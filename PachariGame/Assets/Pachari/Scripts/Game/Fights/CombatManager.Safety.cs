@@ -251,6 +251,7 @@ namespace Pachari.Game
             {
                 var foe = boss.Foe(phase, BestStyleLevel);
                 int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
+                if (blow * BossMoves.HardestBlow(foe, HeavyThrough(style)) >= PlayerMaximumHealth) return false; // no potion helps against that
                 var fight = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = PotionHealing(potion), Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),

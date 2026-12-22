@@ -174,6 +174,16 @@ namespace Pachari.Game
         /// <summary>The most a move takes before a potion can help, as a multiple of a normal blow.</summary>
         public static double WorstOf(string enemyId, BossMove move) => TotalOf(enemyId, move);
 
+        /// <summary>The hardest blow of this enemy, as a multiple of a normal one.</summary>
+        /// <param name="through">The part of a heavy blow that gets through the guard.</param>
+        public static double HardestBlow(CombatEnemyDefinition foe, double through)
+        {
+            double hardest = 1;
+            var moves = HeavyOf(foe);
+            for (int i = 0; i < moves.Count; i++) hardest = Math.Max(hardest, TotalOf(foe.Id, moves[i]) * through);
+            return hardest;
+        }
+
         /// <summary>One of how many blows is a move, and which one is the first, for a boss that hits this often.</summary>
         internal static (int first, int every) RhythmOf(double interval) =>
             (Math.Max(2, (int)Math.Ceiling(FirstSeconds / interval)), Math.Max(3, (int)Math.Ceiling(BetweenSeconds / interval)));

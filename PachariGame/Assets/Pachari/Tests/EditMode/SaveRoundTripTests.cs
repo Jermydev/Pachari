@@ -118,7 +118,9 @@ namespace Pachari.Tests
         {
             var database = Database();
             var old = JsonUtility.FromJson<SaveData>(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text);
-            var first = Copy(GameSession.FromSave(0, old, database).ToSaveData(DateTime.UtcNow));
+            var opened = GameSession.FromSave(0, old, database);
+            opened.Bounties.Tick(DateTime.Now); // as the game does right after the time away, however old the save is
+            var first = Copy(opened.ToSaveData(DateTime.UtcNow));
             var second = GameSession.FromSave(0, Copy(first), database).ToSaveData(DateTime.UtcNow);
             CollectionAssert.IsEmpty(Differences(first, second));
         }

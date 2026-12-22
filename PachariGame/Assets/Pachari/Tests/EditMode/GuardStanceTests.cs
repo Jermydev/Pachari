@@ -127,6 +127,51 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// Far too little Defence and old armour: the heavy blow takes more than the whole health, and then the strongest potion is no help. The page
+        /// has to say so, and may only call it safe behind the guard, where nothing takes everything at once.
+        /// </summary>
+        [Test]
+        public void ABlowThatTakesTheWholeHealthIsNeverCalledSafe([Values("melee", "ranged", "magic")] string style)
+        {
+            var golem = Enemy("crystal_golem").enemy;
+            var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).ToList();
+            foreach (var stance in Ways.Where(w => w != Stance.HeavyBlows))
+            {
+                var session = Player(7, style, stance);
+                foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(id == "defence" ? 2 : 27));
+                double heavy = session.Combat.IncomingDamageFrom(golem, style) * BossMoves.StrongBlow * session.Combat.HeavyThrough(style);
+                bool takesAll = heavy >= session.Combat.PlayerMaximumHealth;
+                Assert.AreEqual(stance == Stance.Attack, takesAll, $"{stance}: {heavy} of {session.Combat.PlayerMaximumHealth}");
+                var best = kinds.OrderByDescending(k => k.HealingAmount).First();
+                Assert.AreEqual(!takesAll, session.Combat.IsStrongEnough(best, golem, style), $"{stance}: {best.Id}");
+                session.Inventory.Set(best.Id, 100_000);
+                Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, best));
+                Fight(session, golem.Id, style);
+                Assert.AreEqual(takesAll, session.Combat.PotionTooWeak, session.Combat.SurvivalText);
+                for (int i = 0; i < 4 * 600 && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
+                Assert.AreEqual(takesAll, session.Combat.IsDead, $"{stance}: ten minutes with {best.Id}");
+            }
+        }
+
+        /// <summary>The same with friends: the raid page may not call a potion strong enough when one move of the boss takes everything.</summary>
+        [Test]
+        public void ARaidIsNotCalledSafeWhenOneMoveTakesTheWholeHealth([Values("melee", "ranged", "magic")] string style)
+        {
+            var best = database.FindItem("divine_health_potion");
+            var boss = RaidCatalog.Find("nightmaw");
+            foreach (bool isPrepared in new[] { true, false })
+            {
+                var session = Player(boss.MinimumLevel, style);
+                if (!isPrepared) session.Skills.SetXp("defence", XpTable.XpForLevel(25));
+                var foe = boss.Foe(0, boss.MinimumLevel);
+                double blow = session.Combat.IncomingDamageFrom(foe, style) * RaidCatalog.BlowStrength(boss, RaidTemper.Steady, 600);
+                Assert.Less(blow, session.Combat.PlayerMaximumHealth, "a normal one does not");
+                Assert.AreEqual(isPrepared, blow * BossMoves.HardestBlow(foe, 1) < session.Combat.PlayerMaximumHealth);
+                Assert.AreEqual(isPrepared, session.Combat.IsStrongEnoughInGroup(best, boss, style, 2), $"prepared: {isPrepared}");
+            }
+        }
+
         /// <summary>In the attack stance a boss is what he was. The guard takes its part off the heavy blows and off nothing else.</summary>
         [Test]
         public void TheGuardOnlySoftensHeavyBlows([ValueSource(typeof(StoryBossTests), nameof(StoryBossTests.Bosses))] string boss)

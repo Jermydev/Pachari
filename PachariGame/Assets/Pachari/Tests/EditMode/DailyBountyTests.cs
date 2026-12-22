@@ -193,6 +193,21 @@ namespace Pachari.Tests
             Assert.That(report.XpGained, Is.InRange(plain.XpGained, plain.XpGained * 1.05));
         }
 
+        /// <summary>The same for an evening that is really over: by the time the save is opened the clock has long gone past its midnight.</summary>
+        [Test]
+        public void ASavedEveningIsPlayedOutBeforeTheNewDayBegins()
+        {
+            var evening = DateTime.Now.Date.AddHours(-1);
+            while (BountyCalendar.GatherSkill(BountyCalendar.DayOf(evening)) != "woodcutting") evening = evening.AddDays(-1);
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(ChoppingAt(evening, 5, out var job).ToSaveData(evening.ToUniversalTime())));
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = evening.ToUniversalTime().Ticks; // written then, not now
+            var back = GameSession.FromSave(0, data, database).WithoutPetLuck();
+            Assert.AreEqual((data.bountyDay, job.Goal - 5), (back.Bounties.Day, back.Bounties.Today[1].Progress), "still that evening until the time away is played out");
+            back.ApplyOfflineProgress(evening.ToUniversalTime(), DateTime.UtcNow);
+            Assert.AreEqual(1, back.Stats.Get(GameStats.BountiesDone), "the last five logs before midnight ended the job, and it was paid");
+            Assert.AreEqual(BountyCalendar.DayOf(DateTime.Now), back.Bounties.Day);
+        }
+
         [Test]
         public void WorkDoneAwayAfterMidnightCountsForTheNewDay()
         {
