@@ -41,7 +41,7 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             var state = journal.GetProgress(quest.Id);
             string shape = string.Join(" ", state?.accepted == true, state?.claimed == true, state?.progress >= quest.Goal, journal.IsUnlocked(quest),
-                journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0));
+                journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0), TownPeople.IsThere(quest, journal));
             return new KeptRows.Row(quest.Id, shape, () => QuestCard(quest));
         }
 

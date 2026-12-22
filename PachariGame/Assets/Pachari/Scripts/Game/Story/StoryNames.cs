@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Pachari.Game
 {
@@ -22,6 +23,11 @@ namespace Pachari.Game
 
         /// <summary>The name as this player may read it.</summary>
         public static string Of(string enemyId, string name) => Hidden(enemyId) is { until: { } until, quest: { } quest } && !Knows(enemyId, quest) ? until : name;
+
+        private static readonly string[] WithTwoNames = { "antler_saint", "hollow_sovereign" };
+
+        /// <summary>Which of them this player knows, for lists that are built once: when this changes, the names in them are old.</summary>
+        public static int Known => WithTwoNames.Select((id, i) => Knows(id, Hidden(id).quest) ? 1 << i : 0).Sum();
 
         private static bool Knows(string enemyId, string quest) =>
             player.TryGetTarget(out var session) && (session.Combat.DefeatedCount(enemyId) > 0 || session.Quests.HasComeTo(quest));

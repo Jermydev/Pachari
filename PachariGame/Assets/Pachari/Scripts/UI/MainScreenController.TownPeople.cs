@@ -150,11 +150,11 @@ namespace Pachari.UI
 
         // ---- From the board to the town ----
 
-        /// <summary>"Marla Flint, Blacksmith" under the title of a card. In the town it leads to that building.</summary>
+        /// <summary>"Marla Flint, Blacksmith" under the title of a card. It leads to that building as long as she is there.</summary>
         private VisualElement GiverLine(QuestDefinition quest)
         {
             if (quest.GivenBy.Length == 0) return null;
-            if (quest.Building is not { } building) return Plain(Words(quest.GivenBy, "quest-card__giver"));
+            if (quest.Building is not { } building || !TownPeople.IsThere(quest, currentSession.Quests)) return Plain(Words(quest.GivenBy, "quest-card__giver"));
             var line = new Button(() => VisitTown(building.Id, quest.Giver)) { text = quest.GivenBy, enableRichText = false, tooltip = $"Go to the {building.Name}" };
             line.AddToClassList("quest-card__giver");
             line.AddToClassList("quest-card__giver--town");

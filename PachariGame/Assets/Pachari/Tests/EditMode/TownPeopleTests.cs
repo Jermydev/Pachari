@@ -76,7 +76,10 @@ namespace Pachari.Tests
             string At(string stop, string building) { ComeTo(game, stop); return string.Join(", ", TownPeople.At(building, game.Quests).Select(p => p.Name)); }
             Assert.AreEqual("Idda", At("quest.act3.silk-road", "market"), "Oakes builds boats at the bay");
             Assert.AreEqual("Bram Oakes, Idda", At("quest.act9.cold-stove", "market"));
-            Assert.AreEqual("Bram Oakes", At("quest.act4.ridge-packs", "market"), "Idda keeps your fire burning");
+            Assert.AreEqual("", At("quest.act4.ridge-packs", "market"), "Idda keeps your fire burning, and Oakes builds ladders in the tower");
+            Assert.AreEqual("", At("quest.act2.deep-veins", "blacksmith"), "Marla stands at the mine, and her quest is there");
+            Assert.AreEqual("", At("quest.act10.wells", "library"));
+            Assert.AreEqual("Pell", At("quest.act10.map", "library"), "he has come home with you");
             foreach (var building in TownCatalog.Buildings) Assert.AreEqual("", At("quest.act11.weavers", building.Id), "the queen has fetched them all");
         }
 

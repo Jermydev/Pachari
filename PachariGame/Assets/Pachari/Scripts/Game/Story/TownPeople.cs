@@ -42,8 +42,25 @@ namespace Pachari.Game
             ("perrin", "bakery", new[] { After }),
         };
 
-        /// <summary>From this quest of act 9 on Idda sits at your fire and keeps it burning.</summary>
-        private const string IddaAtTheFire = "quest.act4.ridge-packs";
+        // In these steps of an act they are somewhere else, as the quests say it: Oakes lays the road over the pass and builds ladders in the tower, Idda keeps your
+        // fire burning, Tobin walks to his brother, and Pell is in the desert, but for the step in which he comes home with you to look for the temple.
+        private static readonly (string person, int act, int from, int to)[] Away =
+            { ("bram", 7, 3, 4), ("bram", 9, 3, 4), ("idda", 9, 3, 4), ("tobin", 10, 1, 1), ("pell", 10, 1, 2), ("pell", 10, 4, 4) };
+
+        /// <summary>At home, also without a quest. Whoever asks you for something outside the town now is out there.</summary>
+        private static bool IsAtHome(string person, string building, QuestJournal quests)
+        {
+            int act = ActOf(quests), step = quests.CurrentStop - (quests.Definitions.FirstOrDefault(q => q.ActNumber == act)?.Stop ?? 0) + 1;
+            return Homes.Any(h => h.person == person && h.building == building && h.acts.Contains(act))
+                && !Away.Any(a => a.person == person && a.act == act && step >= a.from && step <= a.to)
+                && !quests.At(StoryGivers.Fire).Any(q => IdOf(q.Giver) == person);
+        }
+
+        private static int ActOf(QuestJournal quests) => quests.IsActFinished(After - 1) ? After : quests.CurrentActNumber;
+
+        /// <summary>Whoever gave this quest is in their building now.</summary>
+        public static bool IsThere(QuestDefinition quest, QuestJournal quests) =>
+            quest?.Building is { } building && (quests.At(building.Id).Any(q => q.Giver == quest.Giver) || IsAtHome(IdOf(quest.Giver), building.Id, quests));
 
         /// <summary>
         /// What stands below somebody's name in their building: their page, from which act on, and one sentence of their pages, word for word. It never comes
@@ -84,11 +101,11 @@ namespace Pachari.Game
         public static IReadOnlyList<TownPerson> At(string building, QuestJournal quests)
         {
             if (quests == null) return Array.Empty<TownPerson>();
-            int act = quests.IsActFinished(After - 1) ? After : quests.CurrentActNumber;
+            int act = ActOf(quests);
             var here = quests.At(building).ToList();
             var people = here.Where(q => q.Giver.Length > 0).GroupBy(q => q.Giver).Select(g => Person(g.Key, IdOf(g.Key), g.ToList(), quests, act)).ToList();
-            foreach (var (id, home, acts) in Homes)
-                if (home == building && acts.Contains(act) && !(id == "idda" && quests.HasComeTo(IddaAtTheFire)) && NameOf(id) is { } name && people.All(p => p.Name != name)) people.Add(Person(name, id, Array.Empty<QuestDefinition>(), quests, act));
+            foreach (var (id, home, _) in Homes)
+                if (home == building && IsAtHome(id, building, quests) && NameOf(id) is { } name && people.All(p => p.Name != name)) people.Add(Person(name, id, Array.Empty<QuestDefinition>(), quests, act));
             return people.OrderByDescending(p => p.Mark).ToList();
         }
 
