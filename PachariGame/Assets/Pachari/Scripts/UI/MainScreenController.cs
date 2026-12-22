@@ -2168,10 +2168,11 @@ namespace Pachari.UI
             if (listed) notifications.AddMessage(message, DateTime.Now);
             if (HoldNotice(message)) return;
             statusText.text = message;
-            statusText.AddToClassList("status-notice--shown");
+            statusText.AddToClassList(NoticeShown);
+            noticeNow = message;
             PlaceNotice();
             noticeHide?.Pause();
-            noticeHide = statusText.schedule.Execute(() => statusText.RemoveFromClassList("status-notice--shown")).StartingIn(3500);
+            noticeHide = statusText.schedule.Execute(() => { statusText.RemoveFromClassList(NoticeShown); noticeNow = null; }).StartingIn(3500);
         }
 
         // Helpers -----------------------------------------------------------------------------

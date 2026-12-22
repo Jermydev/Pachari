@@ -28,6 +28,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ALineThatAWindowCoversComesAgainAfterIt()
+        {
+            Play(1, false).Fire.SawPrologue();
+            Held.Clear();
+            Call("ShowNotice", "3 new quests.", true);
+            Call("TickHeldNews");
+            Assert.IsTrue(Notice.ClassListContains("status-notice--shown"), "nothing lies over it");
+            Set("petGift", new VisualElement()); // the companion after act 1 comes in the same moment
+            Call("TickHeldNews");
+            Assert.IsFalse(Notice.ClassListContains("status-notice--shown"));
+            CollectionAssert.AreEqual(new[] { "3 new quests." }, Held);
+            Set("petGift", null);
+        }
+
+        [Test]
         public void NoTipCoversSomebodyInTheTownWhoTalks()
         {
             var session = Play(1, false);
