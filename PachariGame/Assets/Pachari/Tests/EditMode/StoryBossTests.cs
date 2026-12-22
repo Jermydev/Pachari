@@ -49,6 +49,39 @@ namespace Pachari.Tests
             Assert.IsEmpty(weak, string.Join("\n", weak));
         }
 
+        /// <summary>The law of every fight holds for a knight without a shield, too: every hunt and every boss of the story.</summary>
+        [Test]
+        public void AGreatswordHoldsEveryHuntOfTheStory([Values] Stance stance)
+        {
+            var weak = new List<string>();
+            foreach (var quest in story.Where(q => q.TargetEnemyId != null))
+            {
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies).FirstOrDefault(e => e.Id == quest.TargetEnemyId);
+                if (enemy == null) continue;
+                var fighter = new StoryFighter(database, story, quest, "melee", true, stance) { BothHands = true };
+                var combat = fighter.Ready().Combat;
+                if (!combat.IsStrongEnough(fighter.Potion, enemy, "melee")) weak.Add($"stop {quest.Stop} {enemy.Id}: {combat.FallsPerHour(fighter.Potion, enemy, "melee"):0.##} falls an hour, crushed {combat.CanBeCrushed(enemy, "melee")}, {string.Join(" ", fighter.Worn)}");
+            }
+            Assert.IsEmpty(weak, string.Join("\n", weak));
+        }
+
+        [Test]
+        public void AGreatswordBeatsEveryBossOfTheStory([ValueSource(nameof(Bosses))] string boss, [Values] Stance stance)
+        {
+            var fighter = Fighter(boss, "melee", stance);
+            fighter.BothHands = true;
+            // The goods of the story are reckoned for a shield. Where they are too weak without one, the card says so, and the next potion is enough.
+            if (!fighter.Ready().Combat.WhatToBring(fighter.Dungeon, "melee").isReady)
+            {
+                Assert.AreEqual("drowned_crown", boss, "only there");
+                fighter.Potion = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i.HealingAmount > fighter.Potion.HealingAmount).OrderBy(i => i.HealingAmount).First();
+            }
+            string line = fighter.Line(Fights);
+            TestContext.WriteLine(line);
+            StringAssert.Contains($"fell 0 of {Fights}", line);
+            StringAssert.Contains("SAFE", line);
+        }
+
         /// <summary>Act 9 has no boss of its own but the tower: its story floor, with a good stock of the potion that the story led to.</summary>
         [Test]
         public void TheFloorOfTheStoryIsReachedWithEnoughPotions([Values("melee", "ranged", "magic")] string style, [Values] Stance stance)

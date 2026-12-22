@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Items;
 using UnityEngine.UIElements;
 
@@ -59,13 +60,24 @@ namespace Pachari.UI
             if (candidate is { IsAmmo: true }) // its damage is no stat of the outfit
                 return (candidate.AmmoDamagePercent - (worn?.AmmoDamagePercent ?? 0)) is var more && more == 0 ? "No change" : $"{more:+0;-0}% damage";
             string numbers = EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(candidate)), effects = EffectChange(worn, candidate, withLost);
+            if (HandsChange(worn, candidate) is { Length: > 0 } hands) numbers = numbers == "No change" ? hands : $"{numbers}, {hands}";
             if (effects.Length == 0) return numbers;
             return numbers == "No change" ? effects : $"{numbers}. {effects}";
         }
 
-        /// <summary>Better in something and worse in nothing. A piece whose special effect would be lost is never called better.</summary>
+        // Both kinds of sword have the same power in one metal: what they do with it is said in words.
+        private static string HandsChange(ItemDefinition worn, ItemDefinition candidate)
+        {
+            float more = ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
+            return candidate.IsGreatsword() == worn.IsGreatsword() || worn == null && !candidate.IsGreatsword() ? ""
+                : candidate.IsGreatsword() ? $"{(more - 1) * 100:0}% more damage overall, no shield" : $"{(1 - 1 / more) * 100:0}% less damage overall, room for a shield";
+        }
+
+        /// <summary>Better in something and worse in nothing. A sword for both hands is another way to fight, so it is never called better than one for one hand.
+        /// A piece whose special effect would be lost is never called better.</summary>
         public static bool IsUpgrade(ItemDefinition worn, ItemDefinition candidate)
         {
+            if (worn != null && candidate.IsGreatsword() != worn.IsGreatsword()) return false;
             GearStats before = GearStats.Of(worn), after = GearStats.Of(candidate);
             if (worn != null && worn.GearPerks.Any(p => !candidate.GearPerks.Any(o => o.perk == p.perk && o.amount >= p.amount))) return false;
             return EquipmentCompare.IsUpgrade(before, after) ||

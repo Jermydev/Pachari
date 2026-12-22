@@ -24,6 +24,8 @@ namespace Pachari.Tests
         public readonly Stance Stance;
         /// <summary>The crafting and gathering levels the story asked for, and Defence. A test can try others.</summary>
         public readonly Dictionary<string, int> Asked = new();
+        /// <summary>A knight who fights with a greatsword instead of a shield, as soon as one can be forged.</summary>
+        public bool BothHands;
         public ItemDefinition Potion;
         public readonly List<string> Worn = new();
 
@@ -78,10 +80,10 @@ namespace Pachari.Tests
             foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
             foreach (var worn in session.Equipment.All.ToList()) { session.Equipment.Unequip(worn.skillId, worn.slot, session.Inventory); session.Inventory.Set(worn.itemId, 0); }
             Worn.Clear();
-            Wear(session, Style, EquipmentSlot.Tool, i => Style != "magic" || i.IsStaff());
+            if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => i.IsGreatsword())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsGreatsword() && (Style != "magic" || i.IsStaff()));
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
-            if (Style == "melee") Wear(session, "defence", EquipmentSlot.Tool);
+            if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);
             Wear(session, "combat", EquipmentSlot.Charm, i => i.Id.EndsWith("_necklace"));
             foreach (var enemy in Database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             foreach (var dungeon in Database.Dungeons) session.Combat.Note(dungeon.Id);
@@ -93,12 +95,13 @@ namespace Pachari.Tests
             return session;
         }
 
-        private void Wear(GameSession session, string owner, EquipmentSlot slot, Func<ItemDefinition, bool> suits = null)
+        private bool Wear(GameSession session, string owner, EquipmentSlot slot, Func<ItemDefinition, bool> suits = null)
         {
             var best = Database.AllItems.Where(i => i != null && i.Fits(owner, slot) && !i.IsBoltAmmo && !i.IsCrossbow && i.RequiredSkillLevel <= StyleLevel && !i.Id.StartsWith("elite_")
                     && CanMake(i) && suits?.Invoke(i) != false)
                 .OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower + i.CombatGuard).FirstOrDefault();
             if (best != null) Put(session, owner, slot, best);
+            return best != null;
         }
 
         private void Put(GameSession session, string owner, EquipmentSlot slot, ItemDefinition item)

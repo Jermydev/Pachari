@@ -70,8 +70,9 @@ namespace Pachari.Tests
             }
         }
 
-        // The wait for the next enemy is not kept: after loading it stands there at once and counts as fought. The wave says nothing outside of a dungeon.
+        // The wait for the next enemy is not kept: after loading it stands there at once and counts as fought. With a new wave that is another enemy. The wave says nothing outside of a dungeon.
         private static string[] NotKept(SaveData saved) => (saved.fightAwaitingRespawn ? new[] { "fightAwaitingRespawn", "statistics" } : new string[0])
+            .Concat(saved.fightAwaitingRespawn && !string.IsNullOrEmpty(saved.fightDungeonId) ? new[] { "fightEnemyId" } : new string[0])
             .Concat(string.IsNullOrEmpty(saved.fightDungeonId) ? new[] { "fightWave" } : new string[0]).ToArray();
 
         private static T Any<T>(IEnumerable<T> all, System.Random dice) { var list = all.ToList(); return list.Count == 0 ? default : list[dice.Next(list.Count)]; }

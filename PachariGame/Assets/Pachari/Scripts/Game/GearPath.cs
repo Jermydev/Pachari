@@ -122,7 +122,7 @@ namespace Pachari.Game
             var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
             double worn = Worth(piece.Worn);
             var better = database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot) && Worth(i) > worn &&
-                (style != "magic" || slot != EquipmentSlot.Tool || i.EquipmentSkillId == "magic" && (piece.Worn == null || i.IsWand() == piece.Worn.IsWand())) &&
+                (slot != EquipmentSlot.Tool || SuitsTheHands(session, style, piece.Worn, i)) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 
             var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault();
@@ -159,13 +159,23 @@ namespace Pachari.Game
             return piece;
         }
 
-        /// <summary>Damage over time for a weapon (a crossbow is slower and hits harder, a wand is quicker), guard and spell power for armour.</summary>
+        // The advice stays with the way a fighter has chosen: staff or wand, sword and shield or greatsword. It never names a shield for somebody whose hands are full.
+        private static bool SuitsTheHands(GameSession session, string style, ItemDefinition worn, ItemDefinition item) => style switch
+        {
+            "magic" => item.EquipmentSkillId == "magic" && (worn == null || item.IsWand() == worn.IsWand()),
+            "melee" => item.IsGreatsword() == worn.IsGreatsword(),
+            "defence" => !item.IsShield || !session.Combat.BothHandsTaken("melee"),
+            _ => true,
+        };
+
+        /// <summary>Damage over time for a weapon (a crossbow or a greatsword is slower and hits harder, a wand is quicker), guard and spell power for armour.</summary>
         internal static double Worth(ItemDefinition item)
         {
             if (item == null) return 0;
             double power = item.CombatPower;
             if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
             else if (item.IsWand()) power *= MageWeapons.WandDamage / MageWeapons.WandInterval;
+            else if (item.IsGreatsword()) power *= ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
             return power + item.CombatGuard + (item.IsSpellBook() ? ClassDefence.BarrierOf(item) : 0);
         }
     }

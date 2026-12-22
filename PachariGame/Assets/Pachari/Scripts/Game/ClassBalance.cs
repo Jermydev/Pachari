@@ -16,11 +16,17 @@ namespace Pachari.Game
         public static float Damage(string style) => style == "ranged" ? 1.07f : style == "magic" ? 1.14f : .95f;
 
         /// <summary>
+        /// A greatsword: each blow does this much more and takes this much longer than one with the sword of the same metal. Without a shield a knight takes clearly more,
+        /// and with both hands on the sword he is about as quick as an archer.
+        /// </summary>
+        public const float GreatswordDamage = 1.48f, GreatswordInterval = 1.34f;
+
+        /// <summary>
         /// How much of a blow lands. Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it: up to level 50
         /// that is 28% less for archers and 25% for mages, then it shrinks to 18% and 23% at level 95. A knight has metal, a shield and his blocks instead, and a
-        /// little less from here, so that his longer fights cost him no more potions: nothing at level 1, where bare hands must stay too little, and 8% from level 8 on.
+        /// little less from here, so that his longer fights cost him no more potions: nothing at level 1, where bare hands must stay too little, and 8% from level 8 on. With a greatsword his fights are no longer, and he gets none of it.
         /// </summary>
-        public static float Taken(string style, int enemyLevel) =>
-            style == "ranged" ? Mathf.Lerp(.72f, .82f, Mathf.InverseLerp(50, 95, enemyLevel)) : style == "magic" ? Mathf.Lerp(.75f, .77f, Mathf.InverseLerp(50, 95, enemyLevel)) : Mathf.Lerp(1f, .92f, Mathf.InverseLerp(1, 8, enemyLevel));
+        public static float Taken(string style, int enemyLevel, bool bothHands = false) =>
+            style == "ranged" ? Mathf.Lerp(.72f, .82f, Mathf.InverseLerp(50, 95, enemyLevel)) : style == "magic" ? Mathf.Lerp(.75f, .77f, Mathf.InverseLerp(50, 95, enemyLevel)) : bothHands ? 1f : Mathf.Lerp(1f, .92f, Mathf.InverseLerp(1, 8, enemyLevel));
     }
 }

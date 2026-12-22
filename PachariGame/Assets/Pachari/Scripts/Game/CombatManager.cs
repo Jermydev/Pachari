@@ -170,10 +170,12 @@ namespace Pachari.Game
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
             int level = EquipLevel(owner, item);
             if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
+            bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsGreatsword() && !item.IsTwoHanded();
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
-            if (!equippedItem && putAway != null) equipment.TryEquip("magic", EquipmentSlot.Book, putAway, inventory, level);
+            if (!equippedItem && putAway != null) TakeBack(putAway);
+            var shield = equippedItem && freesAHand ? TakeShield() : null;
             LastMessage = equippedItem
-                ? putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
+                ? shield != null ? $"{item.DisplayName} equipped, and your {shield.DisplayName} with it." : putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
             Changed?.Invoke();
@@ -943,6 +945,7 @@ namespace Pachari.Game
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (UsingWand) baseTime *= MageWeapons.WandInterval;
+                if (UsingGreatsword) baseTime *= ClassBalance.GreatswordInterval;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
                 if (BitingRule?.Cost == RuleCost.SlowHits) baseTime *= (float)BossRules.SlowTimes;
                 return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
@@ -965,7 +968,7 @@ namespace Pachari.Game
             float edge = enemy.Level - defence;
             // Enemies above your Defence hit harder; enemies far below it barely scratch you.
             float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
-            float style = ClassBalance.Taken(styleId, enemy.Level);
+            float style = ClassBalance.Taken(styleId, enemy.Level, ValidStyle(styleId) == "melee" && BothHandsTaken("melee"));
             bool guarding = IsGuarded(styleId);
             float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (UsesShield(styleId) ? 5f : 0f);
             float less = 1f - GearPerkFor(styleId, GearPerk.Guard) / 100f;
@@ -1019,6 +1022,7 @@ namespace Pachari.Game
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
+            if (UsingGreatsword) damage *= ClassBalance.GreatswordDamage;
             damage *= ClassBalance.Damage(ActiveSkillId);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;

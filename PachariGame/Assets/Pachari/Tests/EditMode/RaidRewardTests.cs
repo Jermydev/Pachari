@@ -113,9 +113,13 @@ namespace Pachari.Tests
                 }
                 if (RaidFighter.Styles.Contains(skill))
                 {
+                    // One for both hands is compared with the one for both hands that is forged.
+                    string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool);
+                    if (item.IsGreatsword()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
                     double before = Dps(skill);
                     Wear(id);
                     Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.13), id);
+                    if (item.IsGreatsword()) session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, db, boss.Level);
                 }
                 else
                 {
