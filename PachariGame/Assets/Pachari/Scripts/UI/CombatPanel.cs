@@ -477,6 +477,7 @@ namespace Pachari.UI
                 card.Add(bring);
                 var potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
                 potions.AddToClassList("button");
+                potions.style.alignSelf = Align.FlexStart;
                 potions.style.display = DisplayStyle.None;
                 dungeonPotions.Add(potions);
                 card.Add(potions);
