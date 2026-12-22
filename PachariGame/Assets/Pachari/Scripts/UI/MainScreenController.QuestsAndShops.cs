@@ -120,20 +120,14 @@ namespace Pachari.UI
         {
             var combat = currentSession.Combat;
             if (combat.LastFightName is not { } fight) return null;
-            if (!IsKnownOr("shop", () => combat.KnowsLastFight(offer.Item), RefreshOpenShop)) return TryingOutRow();
-            var buy = currentSession.PotionsMissing(offer);
+            if (!IsKnownOr("shop", () => currentSession.KnowsPotionAdvice(offer.Item), RefreshOpenShop)) return TryingOutRow();
             var row = Div("potion-hours");
             if (combat.CanBeCrushedInLastFight)
             {
                 row.Add(Words($"{fight}: one blow can take all your health there. Your armor is far too weak, and better potions do not help.", "potion-hours__text"));
                 return row;
             }
-            bool weak = buy.Needed > 0 && !combat.SuitsLastFight(offer.Item); // no number of these is enough
-            row.Add(Words(weak ? $"{fight}: {CombatManager.TooWeakText(offer.Item, "there")}"
-                : buy.Needed == 0 ? $"{fight}: you hold out there without potions."
-                : buy.Held >= buy.Needed ? $"{fight}: your potions should last you a long night there."
-                : buy.Held * 4 >= buy.Needed ? $"{fight}: your potions will last a while there, but not for a long night."
-                : $"{fight}: you have very few potions for that place.", "potion-hours__text"));
+            row.Add(Words($"{fight}: {currentSession.PotionAdvice(offer.Item)}", "potion-hours__text"));
             return row;
         }
 

@@ -53,7 +53,9 @@ namespace Pachari.Game
         public bool KnowsPotionToBuy(IReadOnlyList<ShopOffer> potions)
         {
             if (!Combat.KnowsLastFight(null)) return false;
-            foreach (var offer in Sold(potions))
+            var sold = Sold(potions);
+            if (sold.FirstOrDefault(o => o.Item.Id == Equipment.GetItemId("combat", EquipmentSlot.Potion)) is { } worn && Combat.SuitsLastFight(worn.Item)) return true;
+            foreach (var offer in sold)
             {
                 if (!Combat.KnowsLastFight(offer.Item)) return false;
                 if (Combat.SuitsLastFight(offer.Item)) return true;
@@ -71,6 +73,24 @@ namespace Pachari.Game
             if (price > 0) packs = Math.Min(packs, Gold / price);
             int whole = (int)Math.Min(packs, 1_000_000);
             return new PotionPurchase(needed, held, whole, (long)whole * offer.UnitsPerPurchase, (long)whole * price);
+        }
+
+        /// <summary><see cref="PotionAdvice"/> can answer at once.</summary>
+        public bool KnowsPotionAdvice(ItemDefinition offered) => Combat.KnowsLastFight(offered) && Combat.PotionsInOrder().All(p => Combat.KnowsLastFight(p.potion));
+
+        /// <summary>How the potions of the player do in a night of the last fight, in words. Every strong kind in the bank counts, also one that nobody sells to the player.</summary>
+        /// <param name="offered">The kind on sale: it is judged when the player has none that is strong enough.</param>
+        public string PotionAdvice(ItemDefinition offered)
+        {
+            const double night = PotionHours * 3600;
+            if (Combat.PotionsForTime(offered, night) == 0) return "you hold out there without potions.";
+            var mine = Combat.PotionsInOrder();
+            var strong = mine.Where(p => Combat.SuitsLastFight(p.potion)).ToList();
+            if (strong.Count == 0 && !Combat.SuitsLastFight(offered)) return CombatManager.TooWeakText(offered, "there");
+            double nights = strong.Sum(p => p.count / (double)Math.Max(1, Combat.PotionsForTime(p.potion, night)));
+            return nights >= 1 ? "your potions should last you a long night there."
+                : nights >= .25 ? "your potions will last a while there, but not for a long night."
+                : "you have very few potions for that place.";
         }
 
         /// <summary>Buys health potions, and puts them in the slot when the kind there is too weak for the last fight.</summary>

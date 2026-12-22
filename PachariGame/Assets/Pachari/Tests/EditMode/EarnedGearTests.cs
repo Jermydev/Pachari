@@ -173,6 +173,27 @@ namespace Pachari.Tests
         // ---- Warnings in words ----
 
         [Test]
+        public void TheShopCountsStrongPotionsThatItDoesNotSellToThePlayer()
+        {
+            var story = StoryQuests.Build();
+            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
+            var ready = fighter.Ready(100_000);
+            ready.Skills.SetXp("alchemy", XpTable.XpForLevel(1)); // a friend brewed them
+            Assert.IsNotEmpty(ready.WhyNotSold(fighter.Potion), "the test needs a kind that is not sold");
+            Assert.IsTrue(ready.Combat.StartDungeon(fighter.Dungeon, "melee"));
+            var sold = ShopTabs.Find(database, ShopTabs.PotionsKey).Potions;
+            while (!ready.KnowsPotionToBuy(sold)) { }
+            var offered = ready.PotionToBuy(sold).Item;
+            Assert.AreNotEqual(fighter.Potion, offered);
+            while (!ready.KnowsPotionAdvice(offered)) { }
+            Assert.AreEqual("your potions should last you a long night there.", ready.PotionAdvice(offered));
+            ready.Inventory.Set(fighter.Potion.Id, 3);
+            Assert.AreEqual("you have very few potions for that place.", ready.PotionAdvice(offered));
+            ready.Inventory.Set(fighter.Potion.Id, 0);
+            Assert.AreEqual(CombatManager.TooWeakText(offered, "there"), ready.PotionAdvice(offered));
+        }
+
+        [Test]
         public void WhoFallsWithAnEmptySlotIsNotToldThatThePotionsRanOut()
         {
             var story = StoryQuests.Build();
