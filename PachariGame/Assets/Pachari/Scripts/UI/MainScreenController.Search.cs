@@ -227,8 +227,8 @@ namespace Pachari.UI
             PointOut(shopView, entry.Name, ToolUpgrades.Find(database, entry.Id)?.DisplayName);
         }
 
-        /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment.</summary>
-        private static void PointOut(VisualElement page, string name, string orName = null)
+        /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment. A controller stands on it at once.</summary>
+        private void PointOut(VisualElement page, string name, string orName = null)
         {
             page?.schedule.Execute(() =>
             {
@@ -242,6 +242,7 @@ namespace Pachari.UI
                     card = card.parent;
                 scroll.ScrollTo(card);
                 LightUp(card);
+                if (pad?.Active == true && PadNavigator.IsSpot(card) && pad.CanReach(card)) pad.Go(card);
             }).StartingIn(80);
         }
 
