@@ -41,8 +41,8 @@ namespace Pachari.Game
         // The same for every enemy; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
 
-        /// <summary>Not in the tower: the people of the story who are met only once.</summary>
-        private static readonly string[] StoryPeople = { "antler_saint", "eclipse_queen", "hollow_sovereign" };
+        /// <summary>Not in the tower: whoever is met only once in the story.</summary>
+        private static readonly string[] StoryPeople = { "white_stag", "antler_saint", "eclipse_queen", "hollow_sovereign" };
 
         /// <summary>Act 9 ends here: the king stands at this floor every week, with the numbers of whoever would stand there else.</summary>
         public const int KingsFloor = 20;

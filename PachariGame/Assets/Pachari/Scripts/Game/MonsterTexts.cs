@@ -80,7 +80,8 @@ namespace Pachari.Game
             ["briar_ranger"] = "Look at the arrows. They all stick in the ground in front of you.",
             ["moon_stag"] = "It runs behind the white stag. It has never learned anything else.",
             ["frost_owl"] = "It came down from the pass, where it is always winter. It finds this wood too warm.",
-            ["antler_saint"] = "Somebody tried it out on a stag first. He has not lain down since. He is very tired.",
+            ["white_stag"] = "Somebody tried it out on a stag first. He has not lain down since. He is very tired.",
+            ["antler_saint"] = "Somebody taught him everything, and he does it half a breath sooner. He is waiting for her to come home.",
 
             // Obsidian Citadel
             ["obsidian_golem"] = "Built to turn people round, not to hurt them. It has forgotten the difference.",

@@ -104,6 +104,13 @@ namespace Pachari.Skills
             copy.attackInterval = interval;
             return copy;
         }
+        /// <summary>Another enemy with the same strength.</summary>
+        public CombatEnemyDefinition EditorAs(string newId, string newName, Texture2D art)
+        {
+            var copy = (CombatEnemyDefinition)MemberwiseClone();
+            (copy.id, copy.displayName, copy.icon) = (newId, newName, art);
+            return copy;
+        }
         /// <summary>The same enemy with another reward, which its XP and its gold are worked out from.</summary>
         public CombatEnemyDefinition EditorWithReward(int reward)
         {

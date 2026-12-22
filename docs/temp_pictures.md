@@ -14,7 +14,7 @@ Nothing was taken away. They are finished paintings, but what they show is no lo
 
 - `Resources/Pachari/Stories/fall_of_pachari.png`: a star over the town. New: the same town in the snow, the first carts leave at night, and no window is lit.
 - `Resources/Pachari/Stories/five_keepers.png`: five keepers in robes. New: an empty table with a letter, a hammer, a rope, a flute and a plate on it, and beside each of them something small and black.
-- `Resources/Pachari/Frontier/antler_saint.png` and `hollow_sovereign.png`: the bosses of acts 6 and 12 are Kester and Veyra now. Both pictures lie unused.
+- `Resources/Pachari/Frontier/hollow_sovereign.png`: the boss of act 12 is Veyra now. The picture lies unused.
 
 ## People without a portrait
 

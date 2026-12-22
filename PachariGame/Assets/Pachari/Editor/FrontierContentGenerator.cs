@@ -238,6 +238,9 @@ namespace Pachari.Editor
             var rewards = new Dictionary<string, int> { ["antler_saint"] = 1490, ["eclipse_queen"] = 1980, ["astral_hydra"] = 2990 };
             CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
                 blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
+            // The white stag comes right before Kester. He is as strong as the Moonlit Stag that once stood there.
+            foes["white_stag"] = foes["moon_stag"].EditorAs("white_stag", "The White Stag", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Resources/Pachari/Frontier/antler_saint.png"));
+            CombatEnemyDefinition InWave(string dungeon, string enemy) => foes[dungeon == "spiritwood_hollow" && enemy == "moon_stag" ? "white_stag" : enemy];
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
                 CombatDamageType weak, string common, string supply, string uncommon, string rare, ItemDefinition relic)
@@ -246,7 +249,7 @@ namespace Pachari.Editor
                 var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
                 if (rewards.TryGetValue(bossId, out int reward)) boss = boss.EditorWithReward(reward);
                 var waves = original.Waves.Take(original.Waves.Count - 1)
-                    .Select(w => new DungeonWaveDefinition(Fitted(id, foes[w.Enemy.Id]), w.Count)).ToList();
+                    .Select(w => new DungeonWaveDefinition(Fitted(id, InWave(id, w.Enemy.Id)), w.Count)).ToList();
                 waves.Add(new DungeonWaveDefinition(Fitted(id, boss), 1));
                 var chest = Make(id + "_chest", title, 0);
                 var drops = new[] { new CombatDropDefinition(items[common], 44, 4, 9),

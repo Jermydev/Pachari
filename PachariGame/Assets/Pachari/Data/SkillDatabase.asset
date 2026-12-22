@@ -3090,8 +3090,8 @@ MonoBehaviour:
           maximumQuantity: 1
       count: 2
     - enemy:
-        id: moon_stag
-        displayName: Moonlit Stag
+        id: white_stag
+        displayName: The White Stag
         level: 58
         maximumHealth: 372
         attackDamage: 20
@@ -3103,7 +3103,7 @@ MonoBehaviour:
         attackInterval: 3.3
         experienceReward: 680
         boss: 0
-        icon: {fileID: 2800000, guid: 5c25deaafc6e490e9b9d6f9afc5bf113, type: 3}
+        icon: {fileID: 2800000, guid: 1284891f1d3a43d28d1685b1e10091e5, type: 3}
         drops:
         - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
           chancePercent: 52
