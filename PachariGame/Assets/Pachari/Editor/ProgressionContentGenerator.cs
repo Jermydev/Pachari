@@ -422,7 +422,7 @@ namespace Pachari.Editor
                 new("spiritwood", "Spiritwood", 50, "Ancient roots and moonlit clearings are home to thorn treants and spectral stags.", new[] { thornTreant, moonStag }),
                 new("obsidian_citadel", "Obsidian Citadel", 60, "Black stone halls shelter heavily armored golems, guards and dusk wraiths.", new[] { obsidianGolem, blackguard, duskWraith }),
                 new("voidreach", "Voidreach", 75, "The sky darkens beyond the rift. Void stalkers hunt beside night drakes.", new[] { voidStalker, nightDrake }),
-                new("starfall_summit", "Starfall Summit", 90, "Here the star stood. The Starfall Tyrant guards the place for nobody, and the level 99 Ancient Dragon came for the view.", new[] { starTyrant, ancientDragon })
+                new("starfall_summit", "Starfall Summit", 90, "The last mountain. Lords kneel in the snow here and have forgotten how one gets up, and the level 99 Ancient Dragon came for the view.", new[] { starTyrant, ancientDragon })
             };
             var dungeons = new List<DungeonDefinition>
             {

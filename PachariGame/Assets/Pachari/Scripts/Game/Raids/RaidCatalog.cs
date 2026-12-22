@@ -138,7 +138,7 @@ namespace Pachari.Game
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
-            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a spark of the star. Light does not fill you up, so it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light does not fill you up, so it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),

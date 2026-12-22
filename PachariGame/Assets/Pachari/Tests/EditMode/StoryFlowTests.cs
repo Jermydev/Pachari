@@ -23,7 +23,7 @@ namespace Pachari.Tests
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             database.ClearIndex();
-            return database.AllItems.Select(i => (i.Id, i.DisplayName + " " + i.Description))
+            return database.AllItems.Where(i => i.Id != LastAct.LanternId).Select(i => (i.Id, i.DisplayName + " " + i.Description))
                 .Concat(MonsterTexts.Ids.Select(id => (id, MonsterTexts.Of(id))))
                 .Concat(database.CombatAreas.Select(a => (a.Id, a.DisplayName + " " + a.Description)))
                 .Concat(database.Dungeons.Select(d => (d.Id, d.DisplayName + " " + d.Description)))

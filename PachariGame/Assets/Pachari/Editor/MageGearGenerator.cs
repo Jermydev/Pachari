@@ -28,7 +28,7 @@ namespace Pachari.Editor
         // Id and file name never change (saves and assets find the book by them), name shown, level, power, the cloth of its pages, the leather of its cover and what it looks like.
         private static readonly (string id, string name, string file, int level, int power, string cloth, string leather, string text)[] Books =
         {
-            ("apprentice_spell_book", "Lamplighter's Spell Primer", "Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles. The first word in it is Wren, in big careful letters."),
+            ("apprentice_spell_book", "Lamplighter's Spell Primer", "Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles: a house, a lamp, and very many windows."),
             ("book_of_sparks", "Book of Sparks", "Book of Sparks", 10, 4, "linen_cloth", "pig_leather", "It crackles when you turn a page too fast."),
             ("frostbound_tome", "Frostbound Tome", "Frostbound Tome", 20, 6, "hemp_cloth", "cow_leather", "The clasp is ice. It has been in a cold house."),
             ("book_of_whispering_winds", "Book of Whispering Winds", "Book of Whispering Winds", 30, 8, "silk_cloth", "deer_leather", "Leave it open and it reads itself aloud."),

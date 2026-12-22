@@ -15,7 +15,7 @@ MonoBehaviour:
   id: starwood_logs
   displayName: Heartwood Logs
   rarity: 
-  description: Cut one, and count the rings. Sixty of them have no winter.
+  description: Cut one, and count the rings. One of them is very thin. That was the hungry winter.
   baseValue: 92
   icon: {fileID: 2800000, guid: 50b4f9691af05b44caeb5c424192b95a, type: 3}
   equipmentSkillId: 

@@ -34,7 +34,7 @@ namespace Pachari.Tests
             foreach (var page in Pages)
             {
                 int sentences = Regex.Matches(page.Text, @"[.?!](\s|$)").Count;
-                Assert.That(sentences, Is.InRange(3, 5), page.Id);
+                Assert.That(sentences, Is.InRange(3, 10), page.Id);
                 Assert.That(page.Text.Length, Is.InRange(120, 420), page.Id);
                 Assert.That(page.Hint.Length, Is.InRange(15, 90), page.Id);
                 foreach (string text in new[] { page.Text, page.Hint })

@@ -313,4 +313,4 @@ ring_of_the_last_breath | Ring of the Last Breath | combat | ring | legendary | 
 pendant_of_the_phoenix | Pendant of the Phoenix | combat | charm | legendary | potionsave 20, potionheal 15 | Every ending in it is a warm beginning. | 70 | 25 | 25
 eye_of_the_storm | Eye of the Storm | combat | charm | legendary | twice 5 | Quiet in the middle. You are the middle. | 70 | 26 | 25
 cloak_of_the_night_king | Cloak of the Sleepless King | combat | accessory | legendary | raredrop 35, xp 8 | He ruled when others slept, and he never slept himself. | 70 | 0 | 0
-cloak_of_falling_stars | Cloak of Falling Stars | combat | accessory | legendary | boss 12 | Make a wish. The big one in front of you will not. | 70 | 0 | 0
+cloak_of_falling_stars | Cloak of Falling Stars | combat | accessory | legendary | boss 12 | Make a wish. There are enough of them. | 70 | 0 | 0

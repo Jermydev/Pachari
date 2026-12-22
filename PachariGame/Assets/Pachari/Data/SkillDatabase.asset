@@ -1248,7 +1248,7 @@ MonoBehaviour:
   - id: blight_acres
     displayName: Blight Acres
     requiredLevel: 3
-    description: 'Once the summer fields: sixty harvests and never a winter to rest. Now even the hens are angry. Hunt here for meat, leather and feathers.'
+    description: Once the best fields in the valley. Then everybody left in one night, but for the hens, and those are angry. Hunt here for meat, leather and feathers.
     enemies:
     - id: bristlecomb
       displayName: Bristlecomb the Giant
@@ -2404,7 +2404,7 @@ MonoBehaviour:
   - id: starfall_summit
     displayName: Starfall Summit
     requiredLevel: 90
-    description: Here the star stood. The Starfall Tyrant guards the place for nobody, and the level 99 Ancient Dragon came for the view.
+    description: The last mountain. Lords kneel in the snow here and have forgotten how one gets up, and the level 99 Ancient Dragon came for the view.
     enemies:
     - id: dawn_griffin
       displayName: Dawn Griffin

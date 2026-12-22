@@ -10,7 +10,7 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// Adds the Act 4 content on top of what is already there (it never rebuilds anything else): the short dungeon
-    /// "The Hollow Throne", its boss, its chest and the Sealkeeper's Lantern charm. Safe to run again. If
+    /// "The Hollow Throne", its boss, its chest and the lamp for the end of the story. Safe to run again. If
     /// FrontierContentGenerator is ever run whole it rewrites the dungeon list, so run this one after it.
     /// The boss picture and the charm icon are painted files.
     /// </summary>
@@ -42,7 +42,7 @@ namespace Pachari.Editor
             string charmPath = $"{ItemsRoot}/{CharmId}.asset";
             var charm = AssetDatabase.LoadAssetAtPath<ItemDefinition>(charmPath);
             if (charm == null) { charm = ScriptableObject.CreateInstance<ItemDefinition>(); AssetDatabase.CreateAsset(charm, charmPath); }
-            charm.EditorInitEquipment(CharmId, "Sealkeeper's Lantern", 9000, "combat", EquipmentSlot.Charm, 4 + 95 / 15, 3 + 95 / 20, 0);
+            charm.EditorInitEquipment(CharmId, "Ansel's Lamp", 9000, "combat", EquipmentSlot.Charm, 4 + 95 / 15, 3 + 95 / 20, 0);
             charm.EditorSetCombatStats(6, 5);
             charm.EditorSetRequiredSkillLevel(95);
             PaintedIcons.Assign(charm);

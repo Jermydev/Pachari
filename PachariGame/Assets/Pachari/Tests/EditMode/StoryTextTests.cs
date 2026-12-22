@@ -86,14 +86,26 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void NobodyIsNamedAsTheKing()
+        public void NobodyIsNamedBeforeTheStoryDoesIt()
         {
-            var texts = database.AllItems.Select(i => i.Description).Concat(MonsterTexts.Ids.Select(id => MonsterTexts.Of(id)))
+            var texts = database.AllItems.Where(i => i.Id != LastAct.LanternId).Select(i => i.DisplayName + " " + i.Description).Concat(MonsterTexts.Ids.Select(id => MonsterTexts.Of(id)))
                 .Concat(database.CombatAreas.Select(a => a.Description)).Concat(RaidCatalog.Bosses.Select(b => b.Description))
                 .Concat(CompanionCatalog.All.Select(p => p.Blurb));
-            foreach (string text in texts) Assert.IsFalse(text.Contains("Ansel") || text.Contains("ANS"), text);
+            foreach (string text in texts) StringAssert.DoesNotMatch(@"\bAnsel\b|\bASHE\b|\bAshe\b", text);
             foreach (string id in new[] { "old_coin", "moonpetal_roast", "sealkeepers_lantern", "dawnfruit" })
                 Assert.AreNotEqual(LaterTexts.All.Single(t => t.id == id).text, database.FindItem(id).Description, id);
+        }
+
+        [Test]
+        public void NothingOutsideTheActsTellsTheOldStory()
+        {
+            var texts = database.AllItems.Select(i => (id: i.Id, text: i.DisplayName + ". " + i.Description)).Concat(MonsterTexts.Ids.Select(id => (id, text: MonsterTexts.Of(id))))
+                .Concat(database.CombatAreas.Select(a => (id: a.Id, text: a.Description))).Concat(RaidCatalog.Bosses.Select(b => (id: b.Id, text: b.Description)))
+                .Concat(LaterTexts.All.Select(t => (id: t.id, t.text))).Concat(Stories.All.SelectMany(s => s.Pages).Select(p => (id: p.Id, text: p.Hint + " " + p.Text)))
+                .Concat(Stories.All.Select(s => (id: s.Id, text: s.Name + ". " + s.Title))).Concat(SecretRecipes.All.Select(r => (id: r.Id, text: r.Hint)))
+                .Concat(TrophyCatalog.For(database).All.Select(t => (id: t.Id, text: t.Name + ". " + t.How + " " + t.Told)));
+            foreach (var (id, text) in texts)
+                StringAssert.DoesNotMatch(@"(?i)\bseal(s|keeper'?s?)?\b|five keepers|\bold king\b|star (stood|broke|went out|was shining|has stood)|the star\b(?! on)|\bfor six\b|Anselm|seventy years|the sky (went|is free|came back)", text ?? "", id);
         }
 
         [Test]
@@ -139,8 +151,8 @@ namespace Pachari.Tests
         public void TheShardOfTheTowerTellsWhatItIs()
         {
             var trophy = TrophyCatalog.For(database).Find("tower.20");
-            StringAssert.Contains("table for six", trophy.Told);
-            StringAssert.DoesNotContain("table for six", trophy.How);
+            StringAssert.Contains("the tea in it was never drunk", trophy.Told);
+            StringAssert.DoesNotContain("tea", trophy.How);
         }
 
         private static IEnumerable<(string name, double place, string text)> MainStory() => StoryPlaces.All();

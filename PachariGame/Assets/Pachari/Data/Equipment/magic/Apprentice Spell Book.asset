@@ -15,7 +15,7 @@ MonoBehaviour:
   id: apprentice_spell_book
   displayName: Lamplighter's Spell Primer
   rarity: 
-  description: Half of the pages are doodles. The first word in it is Wren, in big careful letters.
+  description: 'Half of the pages are doodles: a house, a lamp, and very many windows.'
   baseValue: 11
   icon: {fileID: 2800000, guid: 64bbcc896e2f88d49a56a96caca60c83, type: 3}
   equipmentSkillId: magic
