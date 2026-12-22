@@ -34,7 +34,7 @@ namespace Pachari.UI
         private readonly Label floorName = Text("raid-fight__name"), floorClock = Text("raid-fight__clock"), foeHealth = Text("raid-bar__value"), foeWeak = Text("raid-fight__weak"), foeKind = Text("raid-fight__temper");
         private readonly VisualElement foeFill = Box("raid-bar__fill"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
         private readonly Image foePicture = Picture("raid-fight__picture");
-        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownNote = Text("raid__why");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly FloorRow nextFloor;
         private readonly Label nextNote = Text("raid__copy"), soFar = Text("raid__copy");
 
@@ -66,7 +66,7 @@ namespace Pachari.UI
             Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
             Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your style when the next enemy is weak to another.";
             Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
-            Add(left, Text("raid__copy")).text = "Your other work waits while you climb. Closing the game ends the climb.";
+            Add(left, Text("raid__copy")).text = "Your other work and your brews wait while you climb. Closing the game ends the climb.";
             Add(left, Text("raid__caption")).text = "REWARDS";
             left.Add(rewards);
             var middle = Add(columns, Box("raid__column raid__column--supplies"));
@@ -99,6 +99,7 @@ namespace Pachari.UI
             ownBar.Add(ownHealth);
             own.Add(ownHits);
             own.Add(ownPotions);
+            own.Add(ownBrews);
             Add(own, Text("raid__caption")).text = "CHANGE STYLE";
             own.Add(MakeStyles(climbStyles, "tower-change-"));
             own.Add(ownNote);
@@ -220,6 +221,8 @@ namespace Pachari.UI
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
+            ownBrews.text = session.BrewNote;
+            Show(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor.WeakStyle, style => session.Combat.CanBeCrushed(floor.Foe, style));
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : tower.AdvisedStyle(floor) != null ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";

@@ -16,7 +16,7 @@ namespace Pachari.UI
         private readonly Image fightPicture = Picture("raid-fight__picture");
         // The party beside the boss: the same figures that sit at the camp fire, two on each side.
         private readonly Image[] partyFigures = new Image[RaidCatalog.MaximumPlayers];
-        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownNote = Text("raid__why");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own"), ownStyles = Box("raid__group");
         private readonly List<PlayerRow> group = new();
         private StylePicker fightStyles;
@@ -51,6 +51,7 @@ namespace Pachari.UI
             own.Add(ownBar);
             own.Add(ownHits);
             own.Add(ownPotions);
+            own.Add(ownBrews);
             Add(ownStyles, Text("raid__caption raid__caption--next")).text = "CHANGE STYLE";
             fightStyles = new StylePicker(this);
             ownStyles.Add(fightStyles.Root);
@@ -179,6 +180,8 @@ namespace Pachari.UI
             var me = raids.Fighter;
             ownName.text = me == null ? "You are watching" : session.ProfileName;
             foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) Show(part, me != null);
+            ownBrews.text = session.BrewNote;
+            Show(ownBrews, ownBrews.text.Length > 0);
             if (me == null)
             {
                 Show(leaveButton, false);

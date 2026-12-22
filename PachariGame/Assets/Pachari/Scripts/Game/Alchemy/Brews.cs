@@ -84,7 +84,8 @@ namespace Pachari.Game
 
     /// <summary>
     /// What the player drank: one brew for fights and one for work at a time. The time only runs while the game is open, so
-    /// nothing is wasted by closing it, and time away is counted without them.
+    /// nothing is wasted by closing it, and time away is counted without them. It stands still, too, in fights where they do
+    /// nothing (see GameSession.BrewWaits).
     /// </summary>
     public sealed class ActiveBrews
     {
@@ -121,12 +122,12 @@ namespace Pachari.Game
             else { Work = brew; WorkSeconds = seconds; }
         }
 
-        internal void Tick(float seconds)
+        internal void Tick(float seconds, bool fightWaits = false, bool workWaits = false)
         {
             if (seconds <= 0) return;
             bool over = false;
-            if (Fight != null && (FightSeconds -= seconds) <= 0) { Set(true, null, 0); over = true; }
-            if (Work != null && (WorkSeconds -= seconds) <= 0) { Set(false, null, 0); over = true; }
+            if (Fight != null && !fightWaits && (FightSeconds -= seconds) <= 0) { Set(true, null, 0); over = true; }
+            if (Work != null && !workWaits && (WorkSeconds -= seconds) <= 0) { Set(false, null, 0); over = true; }
             if (over) Changed?.Invoke();
         }
 
