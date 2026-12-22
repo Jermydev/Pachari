@@ -73,9 +73,9 @@ namespace Pachari.Game
             ["apothecary"] = Levels(
                 "nettle 40 tiny_health_potion 20",
                 "thyme 120 minor_health_potion 40",
-                "wolfsbane 450 large_health_potion 220",
-                "royal_health_potion 800 ghostcap 1500",
-                "dreamblossom 1500 divine_health_potion 1000 embervine 1500"),
+                "wolfsbane 450 large_health_potion 140",
+                "royal_health_potion 400 ghostcap 1500",
+                "dreamblossom 1500 divine_health_potion 500 starlight_cordial 150"),
             ["bakery"] = Levels(
                 "wheat 50 potato 50",
                 "harvest_medley 10 cabbage 50",

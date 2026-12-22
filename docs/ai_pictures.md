@@ -235,6 +235,6 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Cauldrons (3, 512 px, Assets/Pachari/Resources/Pachari/Cauldrons)
 - cauldron_empty.png, cauldron_brewing.png, cauldron_ready.png: the cauldrons of the Alchemy page.
 
-## Goods and brews of Alchemy (28, Assets/Pachari/Art/Icons/item_<id>.png), TEMP placeholders until the painted ones are put over the files
+## Goods and brews of Alchemy (28, 256 px, Assets/Pachari/Art/Icons/item_<id>.png)
 - sand_bucket, water_bucket, glass, small_empty_vial, small_empty_bottle, empty_bottle, large_empty_bottle, great_flask
 - foragers_tea, miners_brew, lumber_tonic, anglers_draught, brew_of_strength, steady_hand, clear_mind, cooling_draught, stoneskin_draught, plant_food, tide_draught, hunters_draught, smiths_coolant, frostward_draught, crafters_tonic, moonwort_draught, brew_of_heroes, gatherers_nectar, dragonskin_draught, starlight_cordial

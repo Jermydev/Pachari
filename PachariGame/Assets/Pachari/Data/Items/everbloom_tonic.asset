@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Everbloom Tonic
   rarity: 
   description: It wakes up tired soil, and tired farmers.
-  baseValue: 128
+  baseValue: 110
   icon: {fileID: 2800000, guid: 02a8c5f97a2e470ca195c22a25be0dbd, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

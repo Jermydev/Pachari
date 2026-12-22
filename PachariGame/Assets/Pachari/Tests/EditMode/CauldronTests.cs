@@ -181,7 +181,8 @@ namespace Pachari.Tests
             Assert.IsFalse(steps.Any(s => s.Id.StartsWith("tools.")), "Alchemy has no tools in the shop");
             foreach (var step in steps)
             {
-                Assert.IsNotNull(database.FindItem(step.Materials.Single().ItemId), step.Id);
+                Assert.LessOrEqual(step.Materials.Count, 1, step.Id);
+                foreach (var cost in step.Materials) Assert.IsNotNull(database.FindItem(cost.ItemId), step.Id);
                 Assert.GreaterOrEqual(step.GoldCost, 5_000, $"{step.Id}: no step is a trifle");
                 if (step.PreviousId == null) continue;
                 var before = ToolUpgrades.Find(database, step.PreviousId);

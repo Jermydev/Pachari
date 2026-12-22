@@ -96,6 +96,6 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((18, 4, 165), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((19, 4, 170), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
     }
 }

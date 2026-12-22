@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stargazer Tea
   rarity: 
   description: Best at midnight, with the window open.
-  baseValue: 88
+  baseValue: 75
   icon: {fileID: 2800000, guid: 169f55418fea458bbde23d44e3ee63f4, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

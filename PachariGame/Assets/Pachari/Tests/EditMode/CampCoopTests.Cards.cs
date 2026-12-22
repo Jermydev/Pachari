@@ -48,7 +48,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var mira = Dressed();
-            Assert.IsTrue(mira.Runner.TryStart(db.Get("mining").Actions.First(a => a.IsUnlocked(mira.Skills))));
+            Assert.IsTrue(mira.Runner.TryStart(db.Get("mining").Actions.First(a => a.IsUnlocked(mira.Skills) && !a.IsSupply)));
             var card = FriendCard.Read(FriendCard.Of(mira, db).Write(), db);
             Assert.AreEqual(("Mira", "magic", 60, 42), (card.Name, card.Style, card.StyleLevel, card.Levels["mining"]));
             Assert.AreEqual(db.Skills.Sum(s => mira.Skills.GetLevel(s.Id)), card.TotalLevel);

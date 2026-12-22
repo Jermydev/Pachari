@@ -26,7 +26,7 @@ namespace Pachari.Game
         };
         private static readonly (int level, string item, int count, int potions)[] Bigger =
         {
-            (1, "glass", 5, 30), (20, "iron_bar", 30, 40), (40, "silver_bar", 50, 50),
+            (1, null, 0, 30), (20, "iron_bar", 30, 40), (40, "silver_bar", 50, 50),
             (57, "bloodstone_bar", 60, 70), (72, "cobalt_bar", 80, 90), (90, "aetherite_bar", 100, 100),
         };
         private static readonly (int level, int coal, int percent, int byHand)[] Fire =
@@ -35,7 +35,7 @@ namespace Pachari.Game
         internal static IEnumerable<ToolUpgrade> Steps(SkillDefinition skill)
         {
             ToolUpgrade Step(string key, int rank, string name, int level, long gold, string item, int count, params (UpgradeKind, int)[] does) =>
-                new(key + rank, skill.Id, skill.DisplayName, rank, name, level, gold, new[] { new ToolUpgradeCost(item, count) }, does) { IsDear = gold >= DearFrom };
+                new(key + rank, skill.Id, skill.DisplayName, rank, name, level, gold, item == null ? null : new[] { new ToolUpgradeCost(item, count) }, does) { IsDear = gold >= DearFrom };
             for (int i = 0; i < MoreCauldrons.Length; i++)
                 yield return Step(CauldronKey, i + 1, MoreCauldrons[i].name, MoreCauldrons[i].level, CauldronGold[i], MoreCauldrons[i].item, MoreCauldrons[i].count, (UpgradeKind.Cauldrons, 1));
             for (int i = 0; i < Bigger.Length; i++)

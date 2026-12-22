@@ -209,7 +209,7 @@ namespace Pachari.Editor
         private static void AddWorkFinds(SkillDatabase database, Dictionary<string, ItemDefinition> byId)
         {
             foreach (string skillId in new[] { "mining", "woodcutting" })
-                foreach (var action in database.Get(skillId).Actions.Where(a => a != null))
+                foreach (var action in database.Get(skillId).Actions.Where(a => a != null && !a.IsSupply))
                 {
                     var find = GearFinds.WorkFindFor(skillId, action.RequiredLevel);
                     action.EditorSetChanceDrops(action.ChanceDrops.Where(d => GearFinds.WorkFindOf(d.item?.Id) == null)

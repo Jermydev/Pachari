@@ -54,7 +54,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             foreach (string skill in new[] { "mining", "woodcutting" })
-                foreach (var action in db.Get(skill).Actions.Where(a => a != null))
+                foreach (var action in db.Get(skill).Actions.Where(a => a != null && !a.IsSupply))
                 {
                     var find = GearFinds.WorkFindFor(skill, action.RequiredLevel);
                     var drop = action.ChanceDrops.Single(d => GearFinds.WorkFindOf(d.item?.Id) != null);

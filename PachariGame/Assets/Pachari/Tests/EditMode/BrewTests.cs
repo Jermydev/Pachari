@@ -105,9 +105,10 @@ namespace Pachari.Tests
             var session = New("brew_of_strength", "stoneskin_draught");
             session.Skills.SetXp("melee", XpTable.XpForLevel(40));
             session.Skills.SetXp("defence", XpTable.XpForLevel(40));
-            var area = database.CombatAreas.OrderByDescending(a => a.RequiredLevel).First(a => a.RequiredLevel <= 30);
+            var area = database.CombatAreas[0]; // open from the start
             var foe = area.Enemies[0];
             session.Combat.StartAreaCombat(area, foe, "melee");
+            Assert.IsTrue(session.Combat.IsActive);
             int hit = session.Combat.PlayerDamage(), blow = session.Combat.IncomingDamageFrom(foe, "melee");
             double raid = session.Combat.RaidHit(foe, "melee");
             session.DrinkBrew("brew_of_strength");

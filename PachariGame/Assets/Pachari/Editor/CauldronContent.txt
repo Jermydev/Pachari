@@ -3,7 +3,7 @@
 # make | action id | action name | level | XP | what it makes | how many | category | what it uses, as id:count
 item | sand_bucket | Bucket of Sand | 0 | Marla sifts it twice. The second time is for whatever was asleep in it.
 item | water_bucket | Bucket of Water | 0 | From the Clear Spring. Carry it with both hands and don't sing.
-item | glass | Glass | 1 | It was sand this morning. It is still a little surprised.
+item | glass | Glass | 2 | It was sand this morning. It is still a little surprised.
 item | small_empty_vial | Small Empty Vial | 1 | Room for one sip. Ysolde says one sip is a start.
 item | small_empty_bottle | Small Empty Bottle | 2 | It fits in a boot, for those who fight in a hurry.
 item | empty_bottle | Empty Bottle | 3 | Thick at the bottom. It has been dropped by experts.

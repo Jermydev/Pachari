@@ -249,7 +249,7 @@ namespace Pachari.Tests
             Assert.IsTrue(makes.Any(m => m.Item.BaitBigFishPercent > 0), "one bait brings bigger fish");
             Assert.IsTrue(makes.Any(m => m.Item.BaitRarePercent > 0), "one bait finds more treasure");
             Assert.IsTrue(makes.Any(m => m.Item.BaitBitePercent > 0), "one bait makes fish bite sooner");
-            foreach (var pick in database.Get("herbalism").Actions)
+            foreach (var pick in database.Get("herbalism").Actions.Where(a => !a.IsSupply))
                 Assert.IsTrue(pick.ChanceDrops.Any(d => d.item != null && d.item.Id.EndsWith("worm") || d.item.Id == "nightcrawler"), $"{pick.DisplayName} turns up worms");
         }
 

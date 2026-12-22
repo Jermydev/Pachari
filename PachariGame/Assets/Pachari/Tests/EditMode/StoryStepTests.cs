@@ -39,8 +39,9 @@ namespace Pachari.Tests
 
         // ---- The steps ----
 
-        // The levels at which a skill has something new.
-        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null)
+        // The levels at which a skill has something new. Alchemy counts with its health potions: it also has brews in between, and the story does
+        // not ask for them yet, so it still climbs from one potion to the next in steps of 10 and 11.
+        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null && (i.HealingAmount > 0 || database.FindSourceAction(i.Id)?.Skill.Id != Cauldrons.SkillId))
             .Select(i => QuestGoods.MakerOf(database, i.Id)).Where(m => m != null).GroupBy(m => m.Value.skill.Id)
             .ToDictionary(g => g.Key, g => g.Select(m => m.Value.level).Distinct().ToList());
 

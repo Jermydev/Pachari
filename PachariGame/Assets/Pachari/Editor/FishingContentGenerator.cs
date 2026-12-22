@@ -316,7 +316,7 @@ namespace Pachari.Editor
         internal static void SetWormDrops(SkillDefinition herbalism, System.Func<string, ItemDefinition> find)
         {
             if (herbalism == null) return;
-            foreach (var pick in herbalism.Actions.Where(a => a != null))
+            foreach (var pick in herbalism.Actions.Where(a => a != null && !a.IsSupply))
             {
                 var worm = Worms.First(w => pick.RequiredLevel >= w.from && pick.RequiredLevel <= w.to || w.to == 99);
                 if (pick.ChanceDrops.Count == 1 && pick.ChanceDrops[0].item == find(worm.id)) continue;
