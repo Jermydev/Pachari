@@ -174,9 +174,10 @@ namespace Pachari.Game
         }
 
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
-        public void Tick(DateTime local)
+        public void Tick(DateTime local) => GoTo(BountyCalendar.DayOf(Mark.ObserveLocal(local)));
+
+        private void GoTo(long day)
         {
-            long day = BountyCalendar.DayOf(Mark.ObserveLocal(local));
             if (HasJobs && day <= Day && day >= Day - ClockSlackDays) return;
             PayFinishedJobs();
             StartDay(day);
@@ -413,11 +414,11 @@ namespace Pachari.Game
                 {
                     Array.Copy(loaded, today, Count);
                     Day = data.bountyDay;
-                    Tick(local); // an older day pays what was finished and starts today's jobs
+                    GoTo(day); // an older day pays what was finished and starts new jobs. The clock itself is long past the save, so it is not asked here.
                     return;
                 }
             }
-            Tick(local);
+            GoTo(day);
         }
     }
 }
