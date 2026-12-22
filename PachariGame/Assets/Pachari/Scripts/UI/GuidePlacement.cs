@@ -105,6 +105,14 @@ namespace Pachari.UI
 
         private static Spot At(Rect box, GuideSide side, Rect target)
         {
+            float apart = side switch
+            {
+                GuideSide.Right => box.x - target.xMax,
+                GuideSide.Left => target.x - box.xMax,
+                GuideSide.Above => target.y - box.yMax,
+                _ => box.y - target.yMax,
+            };
+            if (apart > Gap * 2f) return new Spot { Box = box, Side = side }; // it would point at whatever lies between them
             bool upright = side is GuideSide.Right or GuideSide.Left;
             float along = upright ? target.center.y - box.y : target.center.x - box.x, length = upright ? box.height : box.width;
             return new Spot { Box = box, Side = side, Arrow = along >= ArrowEdge && along <= length - ArrowEdge ? along : null };

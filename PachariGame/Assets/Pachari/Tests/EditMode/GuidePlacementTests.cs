@@ -41,6 +41,16 @@ namespace Pachari.Tests
             Assert.AreEqual(GuideSide.Left, GuidePlacement.Place(new Rect(1800, 500, 100, 40), Size, Screen, Beside, Nothing).Side);
 
         [Test]
+        public void FarBelowItsThingItHasNoArrow()
+        {
+            var button = new Rect(350, 14, 76, 84);
+            var head = new Rect(290, 100, 1300, 160); // the head of the page lies between them
+            var spot = GuidePlacement.Place(button, new Vector2(300, 110), new Vector2(1600, 900), new[] { GuideSide.Below }, new[] { head });
+            Assert.GreaterOrEqual(spot.Box.y, head.yMax);
+            Assert.IsNull(spot.Arrow, "it would point at the search field of the bank");
+        }
+
+        [Test]
         public void ItMovesDownFromATitleAndLosesItsArrowWhenThatIsTooFar()
         {
             var row = new Rect(20, 140, 250, 40);
