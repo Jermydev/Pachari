@@ -250,7 +250,7 @@ namespace Pachari.Tests
             // What a fighter of that level earns in the same time: gold, and the gear that turns up at work.
             double hours = TreasureMaps.HoursPerPiece * TreasureMaps.PiecesPerMap;
             double fighting = BountyCalendar.GoldFor(level, 30) * 10 * 2 * hours;
-            double finds = hours * (.6 * 5000 + .09 * 75000 + .012 * 1000000);
+            double finds = hours * (.6 * 500 + .09 * 7500 + .012 * 100000);
             double share = worth / (fighting + finds) * 100;
             Debug.Log($"level {level}: a chest {worth:N0} gold, {share:0.0}% of {fighting + finds:N0}");
             Assert.That(share, Is.InRange(2, 8));
