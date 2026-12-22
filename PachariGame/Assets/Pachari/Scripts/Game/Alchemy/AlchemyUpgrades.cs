@@ -13,33 +13,35 @@ namespace Pachari.Game
     {
         private const string CauldronKey = "up.alchemy.cauldron.", SizeKey = "up.alchemy.size.", FireKey = "up.alchemy.fire.";
 
-        private static readonly (int level, long gold, string item, int count, string name)[] MoreCauldrons =
-        {
-            (15, 8_000, "iron_bar", 40, "Second Cauldron"), (35, 90_000, "silver_bar", 60, "Third Cauldron"),
-            (55, 600_000, "obsidian_bar", 80, "Fourth Cauldron"), (75, 3_000_000, "cobalt_bar", 120, "Fifth Cauldron"),
-        };
-        private static readonly (int level, long gold, string item, int count, int potions)[] Bigger =
-        {
-            (1, 150, "glass", 5, 30), (20, 12_000, "iron_bar", 30, 40), (40, 100_000, "silver_bar", 50, 50),
-            (57, 500_000, "bloodstone_bar", 60, 70), (72, 1_600_000, "cobalt_bar", 80, 90), (90, 4_000_000, "aetherite_bar", 100, 100),
-        };
-        private static readonly (int level, long gold, int coal, int percent, int byHand)[] Fire =
-        {
-            (8, 1_500, 40, 6, 2), (28, 35_000, 150, 7, 2), (45, 160_000, 300, 8, 2),
-            (62, 700_000, 500, 9, 2), (78, 2_200_000, 800, 10, 3), (93, 5_000_000, 1_200, 10, 3),
-        };
+        // What each step costs, in gold. All prices of this page stand here and nowhere else.
+        private static readonly long[] CauldronGold = { 15_000, 120_000, 700_000, 3_000_000 };
+        private static readonly long[] SizeGold = { 5_000, 25_000, 150_000, 600_000, 1_800_000, 4_000_000 };
+        private static readonly long[] FireGold = { 8_000, 50_000, 200_000, 800_000, 2_200_000, 5_000_000 };
         private const long DearFrom = 1_500_000;
+
+        private static readonly (int level, string item, int count, string name)[] MoreCauldrons =
+        {
+            (15, "iron_bar", 40, "Second Cauldron"), (35, "silver_bar", 60, "Third Cauldron"),
+            (55, "obsidian_bar", 80, "Fourth Cauldron"), (75, "cobalt_bar", 120, "Fifth Cauldron"),
+        };
+        private static readonly (int level, string item, int count, int potions)[] Bigger =
+        {
+            (1, "glass", 5, 30), (20, "iron_bar", 30, 40), (40, "silver_bar", 50, 50),
+            (57, "bloodstone_bar", 60, 70), (72, "cobalt_bar", 80, 90), (90, "aetherite_bar", 100, 100),
+        };
+        private static readonly (int level, int coal, int percent, int byHand)[] Fire =
+            { (8, 40, 6, 2), (28, 150, 7, 2), (45, 300, 8, 2), (62, 500, 9, 2), (78, 800, 10, 3), (93, 1_200, 10, 3) };
 
         internal static IEnumerable<ToolUpgrade> Steps(SkillDefinition skill)
         {
             ToolUpgrade Step(string key, int rank, string name, int level, long gold, string item, int count, params (UpgradeKind, int)[] does) =>
                 new(key + rank, skill.Id, skill.DisplayName, rank, name, level, gold, new[] { new ToolUpgradeCost(item, count) }, does) { IsDear = gold >= DearFrom };
             for (int i = 0; i < MoreCauldrons.Length; i++)
-                yield return Step(CauldronKey, i + 1, MoreCauldrons[i].name, MoreCauldrons[i].level, MoreCauldrons[i].gold, MoreCauldrons[i].item, MoreCauldrons[i].count, (UpgradeKind.Cauldrons, 1));
+                yield return Step(CauldronKey, i + 1, MoreCauldrons[i].name, MoreCauldrons[i].level, CauldronGold[i], MoreCauldrons[i].item, MoreCauldrons[i].count, (UpgradeKind.Cauldrons, 1));
             for (int i = 0; i < Bigger.Length; i++)
-                yield return Step(SizeKey, i + 1, $"Bigger Cauldrons {ToolUpgrade.Roman(i + 1)}", Bigger[i].level, Bigger[i].gold, Bigger[i].item, Bigger[i].count, (UpgradeKind.CauldronSize, Bigger[i].potions));
+                yield return Step(SizeKey, i + 1, $"Bigger Cauldrons {ToolUpgrade.Roman(i + 1)}", Bigger[i].level, SizeGold[i], Bigger[i].item, Bigger[i].count, (UpgradeKind.CauldronSize, Bigger[i].potions));
             for (int i = 0; i < Fire.Length; i++)
-                yield return Step(FireKey, i + 1, $"Better Fire {ToolUpgrade.Roman(i + 1)}", Fire[i].level, Fire[i].gold, "coal", Fire[i].coal, (UpgradeKind.CauldronSpeed, Fire[i].percent), (UpgradeKind.Speed, Fire[i].byHand));
+                yield return Step(FireKey, i + 1, $"Better Fire {ToolUpgrade.Roman(i + 1)}", Fire[i].level, FireGold[i], "coal", Fire[i].coal, (UpgradeKind.CauldronSpeed, Fire[i].percent), (UpgradeKind.Speed, Fire[i].byHand));
         }
 
         // ---- The steps of older saves ----
@@ -66,8 +68,8 @@ namespace Pachari.Game
             if (old.Count == 0) return null;
             var ids = had.Where(id => !IsOld(id)).ToList();
             long worth = old.Sum(id => Old[id]);
-            var next = Fire.Select((s, i) => (id: FireKey + (i + 1), s.gold)).Concat(Bigger.Select((s, i) => (id: SizeKey + (i + 1), s.gold)))
-                .Concat(MoreCauldrons.Select((s, i) => (id: CauldronKey + (i + 1), s.gold))).Where(s => !ids.Contains(s.id)).Take(old.Count).ToList();
+            var next = FireGold.Select((gold, i) => (id: FireKey + (i + 1), gold)).Concat(SizeGold.Select((gold, i) => (id: SizeKey + (i + 1), gold)))
+                .Concat(CauldronGold.Select((gold, i) => (id: CauldronKey + (i + 1), gold))).Where(s => !ids.Contains(s.id)).Take(old.Count).ToList();
             ids.AddRange(next.Select(s => s.id));
             return (ids, next.Count, Math.Max(0, worth - next.Sum(s => s.gold)));
         }
