@@ -18,6 +18,9 @@ namespace Pachari.Game
         /// <summary>Too many pictures were counted on this screen.</summary>
         public bool TooFast { get; private set; }
 
+        /// <summary>Vsync is left out. Never without a cap: then nothing at all would hold the game back.</summary>
+        public bool CapAlone(int cap) => TooFast && cap > 0;
+
         /// <summary>Another screen, or another kind of window: what was counted says nothing about it.</summary>
         public void Forget()
         {

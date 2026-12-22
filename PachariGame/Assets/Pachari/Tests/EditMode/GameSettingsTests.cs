@@ -47,6 +47,8 @@ namespace Pachari.Tests
             Assert.IsFalse(Run(200, 10, 60));
             Assert.IsTrue(Run(300, 2, 240));
             Assert.IsTrue(pace.TooFast);
+            Assert.IsTrue(pace.CapAlone(144));
+            Assert.IsFalse(pace.CapAlone(-1), "no limit: vsync stays, or it would draw without any end");
             Assert.IsFalse(Run(302.25, 5, 240), "told once");
             pace.Forget();
             Assert.IsFalse(pace.TooFast, "another screen");

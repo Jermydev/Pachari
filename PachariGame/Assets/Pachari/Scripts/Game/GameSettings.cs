@@ -299,7 +299,7 @@ namespace Pachari.Game
             int cap = QuietDrawing.FramesFor(place, FrameRateLimit);
             screenRate = Screen.currentResolution.refreshRateRatio.value;
             screenMode = Screen.fullScreenMode;
-            QualitySettings.vSyncCount = VSync && place == WindowPlace.Front && !pace.TooFast
+            QualitySettings.vSyncCount = VSync && place == WindowPlace.Front && !pace.CapAlone(cap)
                 ? VSyncCountFor(cap, screenRate) : 0;
             Application.targetFrameRate = cap <= 0 ? -1 : cap;
             pace.CountAnew();
