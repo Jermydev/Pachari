@@ -255,7 +255,7 @@ namespace Pachari.UI
             string kind = item.IsForAnySkill ? "Ring · any skill"
                 : item.IsEquipment ? $"{item.EquipmentSlot} · {database?.Get(item.EquipmentSkillId)?.DisplayName}" : "Item";
             popupMeta.text = $"{kind}  ·  id: {item.Id}" + (item.Icon == null ? "  ·  NO ICON" :
-                item.Icon.width != 32 || item.Icon.height != 32 ? $"  ·  icon {item.Icon.width}x{item.Icon.height}" : "");
+                item.Icon.width < 128 ? $"  ·  icon {item.Icon.width}x{item.Icon.height}" : "");
             bool registered = database.FindItem(item.Id) == item;
             grant.SetEnabled(registered);
             popupDescription.text = ItemCatalog.Describe(item, database);

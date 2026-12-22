@@ -273,20 +273,20 @@ namespace Pachari.Editor
         /// <summary>Draws a flat shape with the word TEMP for every item that has no picture yet. Never touches a picture that is there.</summary>
         internal static void MakeIcons(IEnumerable<(string id, string shape, GearRarity rarity)> wanted)
         {
-            var made = new List<string>();
+            var made = new List<(string path, bool big)>();
             foreach (var (id, shape, rarity) in wanted)
             {
                 string path = $"{IconFolder}/item_{id}.png";
                 if (File.Exists(Path.GetFullPath(path))) continue;
                 File.WriteAllBytes(Path.GetFullPath(path), Draw(shape, rarity));
-                made.Add(path);
+                made.Add((path, rarity is GearRarity.Rare or GearRarity.Legendary));
             }
             if (made.Count == 0) return;
             AssetDatabase.Refresh();
-            foreach (string path in made)
+            foreach (var (path, big) in made)
             {
                 var importer = AssetImporter.GetAtPath(path);
-                importer.userData = PixelArtImporter.SmoothMarker;
+                importer.userData = big ? PixelArtImporter.BigSmoothMarker : PixelArtImporter.SmoothMarker;
                 importer.SaveAndReimport();
             }
         }

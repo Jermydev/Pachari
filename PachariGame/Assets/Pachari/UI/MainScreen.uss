@@ -1449,16 +1449,19 @@
 }
 .bank-slot__count {
     position: absolute;
-    right: 6px;
-    bottom: 3px;
+    right: 2px;
+    bottom: 1px;
+    padding: 0 4px;
+    border-radius: 4px;
+    /* It sits over the corner of the picture: on a light one (silver, a pale fish) only a dark ground keeps it readable. */
+    background-color: rgba(16, 9, 6, 0.72);
     font-size: 16px;
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
     -unity-text-align: lower-right;
-    /* Sits over the icon's corner. */
-    text-shadow: 1px 1px 0 rgb(20, 12, 8);
 }
-/* 32x32 item icon at 2x, centred below the name strip. */
+.bank-slot--empty .bank-slot__count { background-color: rgba(0, 0, 0, 0); }
+/* The picture, centred below the name strip. */
 .bank-slot__icon {
     position: absolute;
     left: 22px;
@@ -1919,9 +1922,9 @@
 }
 .action-card__need-icon {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-right: 6px;
+    width: 20px;
+    height: 20px;
+    margin-right: 4px;
 }
 .action-card__need-name {
     flex-grow: 1;
@@ -5678,7 +5681,7 @@
 .combat-loadout-panel { overflow: hidden; }
 .combat-equipment-slots--compact .combat-equipment-slot,
 .combat-equipment-slots--compact .combat-equipment-spacer { height: 65px; }
-.combat-equipment-slots--compact .combat-equipment-slot__icon { width: 29px; height: 29px; margin-left: -14px; top: 3px; }
+.combat-equipment-slots--compact .combat-equipment-slot__icon { width: 29px; height: 29px; padding: 0; margin-left: -14px; top: 3px; }
 .combat-equipment-slots--compact .combat-equipment-slot__name { top: 32px; height: 13px; }
 .combat-equipment-slots--compact .combat-equipment-slot__item { top: 45px; height: 13px; }
 .combat-equipment-slots--small .combat-equipment-spacer,
@@ -6574,9 +6577,9 @@
     font-size: 14px;
 }
 .fishing-spot__icon {
-    width: 12px;
-    height: 12px;
-    margin-right: 3px;
+    width: 18px; /* wider than the gap it stands in: at 12 pixels a rod was a scratch */
+    height: 18px;
+    margin: -2px 0 -2px -3px;
 }
 .fishing-spot__rod {
     margin: 0;
@@ -6597,7 +6600,7 @@
     color: rgb(226, 150, 90);
 }
 .fishing-spot--blocked .fishing-spot__icon {
-    opacity: 0.5;
+    opacity: 0.85;
 }
 .fishing__areas--header .fishing-area {
     height: 108px;
@@ -6900,9 +6903,9 @@
     border-radius: 6px;
 }
 .fishing__gear--side .fishing-picker__icon {
-    width: 28px;
-    height: 28px;
-    margin-right: 8px;
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
     border-radius: 4px;
 }
 .fishing__gear--side .fishing-picker__caption { font-size: 14px; }

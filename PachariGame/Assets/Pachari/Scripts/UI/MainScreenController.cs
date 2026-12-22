@@ -1729,7 +1729,7 @@ namespace Pachari.UI
         /// <summary>The Bank button's chest icon, small, standing for "in your bank".</summary>
         private VisualElement BankSymbol()
         {
-            var symbol = new Image { image = bankIcon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore, tooltip = "In your bank" };
+            var symbol = new Image { image = SmallPicture.Of(bankIcon), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore, tooltip = "In your bank" };
             symbol.AddToClassList("action-card__bank-symbol");
             return symbol;
         }
