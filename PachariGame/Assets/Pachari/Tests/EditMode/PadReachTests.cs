@@ -315,6 +315,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePrologueIsTurnedAndSkippedWithAController()
+        {
+            Begin(1, prologue: true);
+            LayOut();
+            Open(() => { if (root.Q("act-ending") == null) Call("ShowPrologue"); });
+            Assert.AreEqual("act-ending-close", pad.Current?.name);
+            Assert.IsTrue(pad.CanReach(root.Q("prologue-skip")));
+            Assert.IsTrue(pad.Move(Vector2.up), "down on the screen");
+            Assert.AreEqual("prologue-skip", pad.Current.name);
+            Call("SkipPrologue");
+        }
+
+        [Test]
         public void TheBoxOfAnItemClosesWithItsCard()
         {
             Begin(90);
@@ -614,9 +627,10 @@ namespace Pachari.Tests
         // ---- the walk ---------------------------------------------------------------------------
 
         // With some of everything, not all: a bank of a thousand items takes minutes to walk through.
-        private void Begin(int level)
+        private void Begin(int level, bool prologue = false)
         {
             var session = Play(level, false);
+            if (!prologue) session.Fire.SawPrologue(); // it opens by itself in a new game
             if (level > 1)
             {
                 session.GiveGold(1_000_000_000);

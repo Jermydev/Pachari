@@ -456,6 +456,7 @@ namespace Pachari.Tests
         {
             var entry = new QuestProgressEntry { id = id, accepted = true };
             if (StoryBefore.Parts.TryGetValue(id, out var before)) entry.parts.AddRange(before.Select(b => new QuestPartEntry { key = b.key, count = (b.count + 1) / 2 }));
+            else if (Quest(id).Parts.Count > 0) entry.progress = OldGoal(id) / 2; // it only counted jobs then
             return entry;
         }
 

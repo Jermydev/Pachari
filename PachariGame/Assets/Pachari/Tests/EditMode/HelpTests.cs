@@ -79,7 +79,7 @@ namespace Pachari.Tests
             var step = NextSteps.For(session, database)[0];
             Assert.AreEqual("quest", step.Id);
             StringAssert.Contains(quest.Title, step.Title);
-            Assert.AreEqual(quest.SkillId, step.Link.Id, "to where it is done");
+            Assert.AreEqual(database.Get("woodcutting").Actions.First(a => a.Item?.Id == quest.Parts[0].TargetId).Id, step.Link.Id, "to where it is done");
         }
 
         [Test]

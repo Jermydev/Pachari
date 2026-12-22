@@ -92,7 +92,8 @@ namespace Pachari.Tests
             var second = session.Quests.Definitions[1];
             session.Quests.TakeNext();
             StringAssert.StartsWith("Finish first: ", session.Quests.UnlockReason(second));
-            session.Quests.RecordAction(database.Get("woodcutting").Actions[0], 20);
+            session.Inventory.Add(session.Quests.Definitions[0].Parts[0].TargetId, 20);
+            Assert.IsTrue(session.Quests.HandOver(session.Quests.Definitions[0].Id));
             StringAssert.StartsWith("Claim first: ", session.Quests.UnlockReason(second));
         }
 
