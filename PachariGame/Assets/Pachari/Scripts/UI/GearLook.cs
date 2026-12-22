@@ -70,7 +70,7 @@ namespace Pachari.UI
         {
             float more = ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
             return candidate.IsGreatsword() == worn.IsGreatsword() || worn == null && !candidate.IsGreatsword() ? ""
-                : candidate.IsGreatsword() ? $"{(more - 1) * 100:0}% more damage in the same time, no shield" : $"{(1 - 1 / more) * 100:0}% less damage in the same time, room for a shield";
+                : candidate.IsGreatsword() ? $"{(more - 1) * 100:0}% more damage overall, no shield" : $"{(1 - 1 / more) * 100:0}% less damage overall, room for a shield";
         }
 
         /// <summary>Better in something and worse in nothing. A sword for both hands is another way to fight, so it is never called better than one for one hand.
