@@ -13,7 +13,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private const long FireComesAfter = 900; // milliseconds: the reward is seen first
-        private const long FlickerEvery = 170;
+        private const long FlickerEvery = 300;
 
         private Button fireSign;
         private Label fireSignTitle;
@@ -93,7 +93,7 @@ namespace Pachari.UI
             var glow = Div("fire-glow", style);
             glow.pickingMode = PickingMode.Ignore;
             glow.style.backgroundImage = CombatPanel.Glow();
-            glow.schedule.Execute(() => { if (GameSettings.ScreenEffects) glow.style.opacity = Random.Range(.55f, 1f); }).Every(FlickerEvery);
+            glow.schedule.Execute(() => { if (GameSettings.ScreenEffects) glow.style.opacity = Random.Range(.7f, 1f); }).Every(FlickerEvery);
             return glow;
         }
 

@@ -79,7 +79,7 @@
 .header-nav .nav-tile .nav-tile__count--dot { min-width: 13px; width: 13px; height: 13px; padding: 0; border-radius: 7px; }
 
 /* A night at the fire (MainScreenController.FireNight): the sign on the board, the window and the place in the journal. */
-.fire-glow { position: absolute; -unity-background-image-tint-color: rgb(255, 150, 60); transition-property: opacity; transition-duration: 0.2s; }
+.fire-glow { position: absolute; -unity-background-image-tint-color: rgb(255, 150, 60); transition-property: opacity; transition-duration: 0.3s; }
 .quest-board-frame > .button.fire-sign, .quest-board-frame > .fire-sign { flex-direction: row; align-items: center; justify-content: flex-start; align-self: stretch; flex-shrink: 0; height: 52px; margin: 0 0 7px 0; padding: 0 16px; border-width: 2px; border-radius: 4px; border-color: rgb(214, 128, 48); background-image: none; background-color: rgb(36, 16, 8); overflow: hidden; }
 .quest-board-frame > .fire-sign:hover, .quest-board-frame > .fire-sign:focus { border-color: rgb(255, 190, 96); background-color: rgb(56, 26, 12); }
 .fire-sign__glow { left: -70px; width: 220px; top: -60px; height: 170px; }
@@ -88,8 +88,8 @@
 .fire-sign__hint { flex-shrink: 0; margin: 0 0 0 14px; padding: 0; font-size: 15px; color: rgb(240, 176, 104); }
 
 .modal.skill-party.fire-night { background-color: rgba(6, 3, 2, 0.9); }
-.modal__panel.act-ending__card.fire-night__card { width: 980px; background-color: rgb(20, 9, 5); -unity-background-image-tint-color: rgb(196, 150, 128); }
-.fire-night__glow { left: 14px; right: 14px; bottom: 12px; height: 62%; }
+.modal__panel.act-ending__card.fire-night__card { width: 980px; overflow: hidden; background-color: rgb(20, 9, 5); -unity-background-image-tint-color: rgb(196, 150, 128); }
+.fire-night__glow { left: 10px; right: 10px; bottom: -230px; height: 480px; -unity-background-image-tint-color: rgba(255, 140, 50, 0.7); }
 .fire-night__faces { width: 132px; margin: 0 22px 0 0; flex-shrink: 0; align-items: center; }
 .fire-face { align-items: center; flex-shrink: 0; margin: 0 0 12px 0; }
 .fire-face > .fire-face__picture { width: 120px; height: 120px; flex-shrink: 0; border-color: rgb(214, 128, 48); }
