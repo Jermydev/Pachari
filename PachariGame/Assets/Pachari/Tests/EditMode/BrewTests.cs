@@ -6,6 +6,7 @@ using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -116,6 +117,21 @@ namespace Pachari.Tests
             Assert.AreEqual(raid, session.Combat.RaidHit(foe, "melee"), "it does not count in a raid");
             session.DrinkBrew("stoneskin_draught");
             Assert.AreEqual(blow, session.Combat.IncomingDamageFrom(foe, "melee"), "what the cards and the warnings reckon with stays the same");
+        }
+
+        [Test]
+        public void TheCardOfABossNamesTheDraughtBeforeAndAfterItIsDrunk()
+        {
+            var session = New("tide_draught");
+            string Card()
+            {
+                var card = new Pachari.UI.BossRuleCard();
+                card.Show(BossRules.Of("drowned_crown"), "melee", session.Combat, database);
+                return card.Q<Label>(className: "boss-rule__help").text;
+            }
+            Assert.AreEqual("What helps: a spear. You hold none. A Tide Draught helps as well.", Card());
+            session.DrinkBrew("tide_draught");
+            Assert.AreEqual("Your Tide Draught takes care of it.", Card());
         }
 
         [Test]
