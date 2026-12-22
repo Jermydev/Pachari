@@ -109,7 +109,7 @@ namespace Pachari.Tests
             Level("woodworking", 12);
             foreach (string behind in new[] { "weaving", "herbalism", "woodcutting" }) Level(behind, 20);
             Assert.AreEqual("also needs a Willow Rod", QuestBoardWords.Also(session, database, "raw_trout", 5), "the rod that is easiest to make, not the kit from Smithing 15");
-            Assert.AreEqual("also needs Woodworking 15 and a Hazel Rod", QuestBoardWords.Also(session, database, Bass, 5));
+            Assert.AreEqual("Hazel Rod needs Woodworking 15", QuestBoardWords.Also(session, database, Bass, 5));
             Level("woodworking", 15);
             Assert.AreEqual("also needs a Hazel Rod", QuestBoardWords.Also(session, database, Bass, 5), "it can be made now, but is not there yet");
             session.Inventory.Add("hazel_rod", 1);
