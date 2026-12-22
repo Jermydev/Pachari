@@ -71,7 +71,7 @@ namespace Pachari.Game
 
         // ---- Saving ----
 
-        public void Save(SaveData data) => (data.fireSaved, data.fireSeen) = (true, seen.OrderBy(id => id, StringComparer.Ordinal).ToList());
+        public void Save(SaveData data) => data.fireSeen = seen.OrderBy(id => id, StringComparer.Ordinal).ToList();
 
         /// <summary>
         /// Needs the quests. In a save from before the nights at the fire, those that would have come already are in the journal and do not
@@ -82,7 +82,7 @@ namespace Pachari.Game
             seen.Clear();
             seen.UnionWith(data?.fireSeen ?? new List<string>());
             Remember();
-            if (data == null || data.fireSaved) return 0;
+            if (data == null || data.version >= SaveData.FireVersion) return 0;
             seen.UnionWith(known);
             return known.Count;
         }

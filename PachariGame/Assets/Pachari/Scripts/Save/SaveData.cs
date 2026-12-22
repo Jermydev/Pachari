@@ -214,8 +214,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> storyPages = new();
         // Paragraphs about the people of the story that were read, "wren.4" (see PeopleBook). Missing in older saves: none read yet.
         public System.Collections.Generic.List<string> peopleRead = new();
-        // The nights at the fire that were seen, "fire." and their quest (see FireNights). fireSaved is false in older saves: those that have come already count as seen.
-        public bool fireSaved;
+        // The nights at the fire that were seen, "fire." and their quest (see FireNights). In saves before FireVersion those that have come already count as seen.
+        public const int FireVersion = 18;
         public System.Collections.Generic.List<string> fireSeen = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();

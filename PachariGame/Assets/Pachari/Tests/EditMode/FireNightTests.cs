@@ -113,7 +113,7 @@ namespace Pachari.Tests
         {
             Quests.Restore(Quests.Definitions.Where(q => q.ActNumber <= 3).Select(Claimed), 0);
             var data = session.ToSaveData(DateTime.UtcNow);
-            (data.fireSaved, data.fireSeen) = (false, null);
+            (data.version, data.fireSeen) = (SaveData.FireVersion - 1, null);
             var again = GameSession.FromSave(0, data, database);
             Assert.IsNull(again.Fire.Waiting);
             Assert.IsTrue(again.Fire.All.Where(s => s.Act <= 3).All(again.Fire.HasCome));
@@ -122,7 +122,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, later.LoadNotes.Count(n => n.Contains("at the fire")), "only once");
 
             data = New("Fresh").ToSaveData(DateTime.UtcNow);
-            data.fireSaved = false;
+            data.version = SaveData.FireVersion - 1;
             Assert.AreEqual(0, GameSession.FromSave(0, data, database).LoadNotes.Count(n => n.Contains("at the fire")), "nothing to tell before the first night");
         }
 
