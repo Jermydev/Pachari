@@ -52,7 +52,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act1.bows-for-the-wall", Parts = new[] { Bring(4, "pine_spear"), Bring(4, "rough_bow"), Bring(12, "linen_cloth") },
                     GoldReward = 240, XpSkillId = "woodworking", XpReward = 1200,
                     ItemRewards = new[] { R(30, "birch_logs") } },
-                new QuestDefinition { Id = "quest.act1.medics-shelf", Parts = new[] { Bring(15, "minor_health_potion"), Bring(12, "common_fillet") },
+                new QuestDefinition { Id = "quest.act1.medics-shelf", Parts = new[] { Bring(15, "minor_health_potion"), Bring(12, "common_fillet"), Bring(20, "water_bucket"), Bring(20, "glass") },
                     GoldReward = 220, XpSkillId = "alchemy", XpReward = 1200,
                     ItemRewards = new[] { Brew(15, "minor_health_potion") } });
             book.Stop(
@@ -75,7 +75,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act2.deep-veins", SkillId = "mining", Goal = 40,
                     GoldReward = 300, XpSkillId = "mining", XpReward = 2200,
                     RequiredSkillId = "mining", RequiredSkillLevel = 10, ItemRewards = new[] { R(30, "coal") } },
-                new QuestDefinition { Id = "quest.act2.fertile-ground", Parts = new[] { Bring(10, "carrot") },
+                new QuestDefinition { Id = "quest.act2.fertile-ground", Parts = new[] { Bring(10, "carrot"), Bring(20, "small_empty_bottle") },
                     GoldReward = 275, XpSkillId = "farming", XpReward = 2000,
                     OldGoal = 15, ItemRewards = new[] { R(30, "carrot_seed") } },
                 new QuestDefinition { Id = "quest.act2.clear-the-highway", TargetEnemyId = "bandit_scout", Goal = 20,
@@ -90,7 +90,7 @@ namespace Pachari.Game
                     GoldReward = 400, XpSkillId = "melee", XpReward = 2600,
                     RequiredSkillId = "combat", RequiredSkillLevel = 14, ItemRewards = new[] { Brew(15, "small_health_potion") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.act2.potions-for-the-watch", Parts = new[] { Bring(20, "small_health_potion"), Bring(60, "chamomile") },
+                new QuestDefinition { Id = "quest.act2.potions-for-the-watch", Parts = new[] { Bring(20, "small_health_potion"), Bring(60, "chamomile"), FillCauldron() },
                     GoldReward = 350, XpSkillId = "alchemy", XpReward = 2500,
                     OldGoal = 12, ItemRewards = new[] { Brew(15, "small_health_potion") } },
                 Goods("quest.act2.hot-meal", 15, 0.3, "cooking", new[] { R(20, "cabbage_seed") },
@@ -117,7 +117,7 @@ namespace Pachari.Game
                     ItemRewards = new[] { R(10, "small_health_potion") } });
             book.Stop(
                 WasSmaller(1, Goods("quest.act2.forge-armor", 20, 0.3, "smithing", new[] { R(30, "coal") },
-                    Bring(30, "iron_bar"), Bring(4, "iron_boots"), Bring(60, "iron_ore"))),
+                    Bring(30, "iron_bar"), Bring(4, "iron_boots"), Bring(60, "iron_ore"), Bring(10, "clear_mind"))),
                 Goods("quest.act2.before-the-mine", 20, 0.3, "cooking", new[] { Brew(15, "medium_health_potion") },
                     Bring(12, "miners_handpie"), Bring(10, "cabbage"), Bring(200, "hemp"), Bring(250, "cow_leather")),
                 new QuestDefinition { Id = "quest.act2.reed-lurkers", TargetEnemyId = "boglurker", Goal = 25,

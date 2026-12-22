@@ -49,16 +49,17 @@ namespace Pachari.Tests
         [Test]
         public void AQuestForGoodsTakesWhatIsInTheBank()
         {
-            session.Inventory.Add("carrot", 5);
-            ComeTo("quest.act2.fertile-ground");
-            Assert.AreEqual(0, session.Quests.GetProgress("quest.act2.fertile-ground").progress);
-            Assert.IsTrue(session.Quests.HandOver("quest.act2.fertile-ground"));
-            Assert.AreEqual(5, session.Quests.GetProgress("quest.act2.fertile-ground").progress);
-            Assert.AreEqual(0, session.Inventory.Count("carrot"));
-            session.Inventory.Add("carrot", 10);
-            session.Quests.HandOver("quest.act2.fertile-ground");
-            Assert.AreEqual(5, session.Inventory.Count("carrot"), "no more than it asks for");
-            Assert.IsTrue(session.Quests.TryClaim("quest.act2.fertile-ground"));
+            const string harvest = "quest.farming.first-harvest";
+            session.Inventory.Set("wheat", 2);
+            ComeTo(harvest);
+            Assert.AreEqual(0, session.Quests.GetProgress(harvest).progress);
+            Assert.IsTrue(session.Quests.HandOver(harvest));
+            Assert.AreEqual(2, session.Quests.GetProgress(harvest).progress);
+            Assert.AreEqual(0, session.Inventory.Count("wheat"));
+            session.Inventory.Add("wheat", 10);
+            session.Quests.HandOver(harvest);
+            Assert.AreEqual(9, session.Inventory.Count("wheat"), "no more than it asks for");
+            Assert.IsTrue(session.Quests.TryClaim(harvest));
         }
 
         [Test]

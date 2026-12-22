@@ -115,7 +115,8 @@ namespace Pachari.Game
             WireAlchemy();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
-                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, IsInUse = IsInUse };
+                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, FullCauldrons = () => Cauldrons.All.Count(c => c.State != CauldronState.Empty), IsInUse = IsInUse };
+            Cauldrons.Filled += Quests.CheckStanding;
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>

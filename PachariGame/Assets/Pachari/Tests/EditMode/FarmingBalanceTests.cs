@@ -130,7 +130,7 @@ namespace Pachari.Tests
                 var quest = quests.Single(q => q.Id == "quest.act2.fertile-ground");
                 var crop = farming.Crops.Single(c => c.Id == quest.Parts[0].TargetId);
                 int plots = PlotsAt(crop.RequiredLevel);
-                return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
+                return Math.Ceiling(quest.Parts[0].Count / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
             }
             Assert.LessOrEqual(WheatHours(), 2.0, "wheat quest");
             Assert.LessOrEqual(CarrotHours(), 4.0, "carrot quest");

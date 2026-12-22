@@ -2,9 +2,9 @@ using System;
 
 namespace Pachari.Game
 {
-    public enum QuestPartKind { Bring, Defeat, Level, TowerFloor }
+    public enum QuestPartKind { Bring, Defeat, Level, TowerFloor, Cauldron }
 
-    /// <summary>One of up to four things a quest asks for: goods that are handed over, wins, a level, or a floor of the Endless Tower.</summary>
+    /// <summary>One of up to four things a quest asks for: goods that are handed over, wins, a level, a floor of the Endless Tower, or a cauldron that brews.</summary>
     public sealed class QuestPart
     {
         public QuestPartKind Kind { get; private set; }
@@ -22,6 +22,7 @@ namespace Pachari.Game
             QuestPartKind.Bring => "bring:" + TargetId,
             QuestPartKind.Defeat => $"defeat:{TargetId}:{Style}",
             QuestPartKind.Level => "level:" + TargetId,
+            QuestPartKind.Cauldron => "cauldron",
             _ => "tower",
         };
 
@@ -29,6 +30,8 @@ namespace Pachari.Game
         public static QuestPart Wins(int count, string style, int minimumLevel) =>
             new() { Kind = QuestPartKind.Defeat, Style = style, Count = Math.Max(1, count), MinimumLevel = minimumLevel };
         public static QuestPart Level(string skillId, int level) => new() { Kind = QuestPartKind.Level, TargetId = skillId, Count = level };
+        /// <summary>One cauldron is filled and brews, or is ready.</summary>
+        public static QuestPart FillCauldron() => new() { Kind = QuestPartKind.Cauldron, TargetId = Cauldrons.SkillId, Count = 1 };
         public static QuestPart Floor(int floor) => new() { Kind = QuestPartKind.TowerFloor, Count = floor };
     }
 }
