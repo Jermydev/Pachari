@@ -185,6 +185,7 @@ namespace Pachari.Tests
             private void ClickFight(Player p)
             {
                 var raids = p.Raids;
+                if (Dice.Next(6) == 0) p.Session.Combat.SetStance(RaidFighter.Styles[Dice.Next(3)], (Stance)Dice.Next(3));
                 if (raids.IsFighting)
                 {
                     if (raids.FindBoss(raids.Board.fight.boss) is { } foe && Dice.Next(3) > 0) raids.UseStyle(RaidCatalog.StyleOf(foe.Foe(raids.Board.fight.phase, 99).Weakness));
@@ -426,7 +427,7 @@ namespace Pachari.Tests
                 {
                     string mood = new[] { "", "raid", "giant", "dungeon" }[seed % 4];
                     var (l, s) = Play(seed, 2 + seed / 4 % 3, 12, mood.Length > 0 ? .25 : seed % 8 == 0 ? .2 : 1, seed % 5 == 0 ? SundayNight : Saturday, mood);
-                    Add("trades", l.Trades); Add("paid potions", l.PaidPotions); Add("gifts", l.Gifts); Add("raids", l.Raids); Add("dungeons", l.Dungeons); Add("giants", l.Giants); Add("cut short", l.CutShort);
+                    Add("trades", l.Trades); Add("paid potions", l.PaidPotions); Add("gifts", l.Gifts); Add("raids", l.Raids); Add("dungeons", l.Dungeons); Add("giants", l.Giants); Add("struck back", l.StruckBack); Add("cut short", l.CutShort);
                     Add("crashes", l.Crashes); Add("chat", l.Chats); Add("breaks", s.Breaks); Add("lost", s.Lost); Add("doubled", s.Doubled);
                     foreach (var pair in s.Sent) longest[pair.Key] = Math.Max(longest.TryGetValue(pair.Key, out int n) ? n : 0, pair.Value.longest);
                 }
@@ -434,7 +435,72 @@ namespace Pachari.Tests
             Debug.Log($"NASTY {runs} evenings: " + string.Join(", ", sum.Select(p => $"{p.Value} {p.Key}")) + "\nlongest: " + string.Join(", ", longest.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}")));
             Assert.IsEmpty(failed.ToString());
             if (runs < 12) return; // too few for a bit of everything
-            foreach (string what in new[] { "trades", "paid potions", "gifts", "raids", "dungeons", "giants", "crashes", "lost", "doubled" }) Assert.Greater(sum[what], 0, what);
+            foreach (string what in new[] { "trades", "paid potions", "gifts", "raids", "dungeons", "giants", "struck back", "crashes", "lost", "doubled" }) Assert.Greater(sum[what], 0, what);
         }
+
+        /// <summary>
+        /// Whole fights over a bad line, everyone in another stance, with hits back: what each game saw itself is what the host counted, every side
+        /// hears the same end, and the XP comes once, shared as the player stood.
+        /// </summary>
+        [Test]
+        public void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("duskwyrm", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
+        {
+            var evening = new Evening(players * 31 + fight.Length, players, Saturday);
+            foreach (var p in evening.Players) p.Start(0);
+            var host = evening.Players[0];
+            evening.Meet(host, evening.Players.Skip(1).ToArray());
+            evening.Pass(15);
+            var boss = host.Raids.FindBoss(fight);
+            if (boss.IsDungeon) host.Raids.ChooseDungeon(fight);
+            else
+            {
+                host.Raids.Choose(fight);
+                foreach (var supply in boss.Supplies)
+                {
+                    host.Session.Inventory.Add(supply.ItemId, supply.PerPlayer * players);
+                    host.Raids.Give(boss, supply.ItemId, supply.PerPlayer * players, true);
+                }
+            }
+            evening.Pass(10);
+            foreach (var p in evening.Players)
+            {
+                foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, StanceIn(p));
+                foreach (string id in CombatSkills.Ids) p.Session.Skills.SetXp(id, XpTable.XpForLevel(98)); // at 99 no XP is counted any more
+                if (boss.IsDungeon) DungeonSimulation.Open(p.Session, boss.Dungeon.Id);
+                Assert.IsTrue(boss.IsDungeon ? p.Raids.SetReadyForDungeon(true) : p.Raids.SetReady(true), $"{evening.Name}: {(boss.IsDungeon ? p.Raids.WhyNotDungeon(boss) : p.Raids.WhyNotReady(boss))}");
+            }
+            evening.Pass(10);
+            var before = evening.Players.ToDictionary(p => p, p => CombatSkills.Ids.ToDictionary(id => id, id => p.Session.Skills.GetXp(id)));
+            Assert.IsTrue(boss.IsDungeon ? host.Raids.StartDungeon() : host.StartRaid(), evening.Name + host.Raids.WhyNotStart());
+            evening.Pass(6);
+            var saw = new Dictionary<Player, double>();
+            for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
+            {
+                if (second % 40 == 7) evening.Steam.Break(1, (ulong)evening.Steam.Random.Next(2, players + 1));
+                foreach (var p in evening.Players.Where(p => p.Raids.IsFighting)) if (p.Raids.AdvisedStyle(boss, RaidCatalog.StyleOf(boss.WeaknessIn(p.Raids.Board.fight.phase))) is { } better) p.Raids.UseStyle(better);
+                evening.Pass(1, () => { foreach (var p in evening.Players) if (p.Raids.Fighter is { } me) saw[p] = me.Damage; });
+            }
+            var all = host.Raids.Result;
+            Assert.IsTrue(all.Won, $"{evening.Name}: {all.Reason}");
+            foreach (var p in evening.Players)
+            {
+                var result = p.Raids.Result;
+                string who = $"{evening.Name}: {p.Id} {StanceIn(p)}";
+                Assert.IsFalse(result.CutShort, who);
+                Assert.AreEqual(string.Join(" ", all.Group.Select(g => $"{g.player}={g.damage:0}")), string.Join(" ", result.Group.Select(g => $"{g.player}={g.damage:0}")), who);
+                Assert.GreaterOrEqual(result.Damage, saw[p] * .97 - 900, $"{who}: all but the last hits. Did {saw[p]:N0}");
+                double even = all.Group.Sum(g => g.damage) / boss.HealthPerPlayer;
+                Assert.That(even, Is.EqualTo(players).Within(3).Percent, "together they did the health of the boss and no more");
+                var paid = CombatSkills.Ids.ToDictionary(id => id, id => result.Xp.Where(x => x.skillId == id).Sum(x => x.xp));
+                foreach (string style in RaidFighter.Styles) Assert.AreEqual(paid[style], p.Session.Skills.GetXp(style) - before[p][style], $"{who}: {style}, once");
+                long guard = p.Session.Skills.GetXp("defence") - before[p]["defence"];
+                if (StanceIn(p) == Stance.Attack) Assert.AreEqual(paid["defence"], guard, who); else Assert.Greater(guard, paid["defence"], who + ": something for every blow withstood");
+                if (!boss.IsDungeon) Assert.That(paid["defence"] / (double)RaidFighter.Styles.Sum(s => paid[s]), Is.EqualTo(GuardRules.DefenceXpPercent(StanceIn(p)) / (double)GuardRules.StyleXpPercent(StanceIn(p))).Within(1).Percent, who);
+                p.Close();
+            }
+            CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct(), evening.Name);
+        }
+
+        private static Stance StanceIn(Player p) => (Stance)((p.Id + 1) % 3);
     }
 }

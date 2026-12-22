@@ -294,7 +294,7 @@ namespace Pachari.Tests
         private sealed class Ledger
         {
             public readonly Dictionary<string, long> Change = new();
-            public int PaidPotions, Trades, Gifts, Raids, Dungeons, Giants, CutShort, Crashes, Chats;
+            public int PaidPotions, Trades, Gifts, Raids, Dungeons, Giants, CutShort, Crashes, Chats, StruckBack;
             /// <summary>Every giant a camp brought the supplies for, and wrote that down.</summary>
             public readonly HashSet<int> SuppliedGiants = new();
             /// <summary>How often each player was paid for a giant.</summary>
@@ -328,6 +328,10 @@ namespace Pachari.Tests
             private readonly Ledger ledger;
             private readonly HandClock clock = new();
             private readonly Dictionary<int, (RaidBoss boss, int players)> started = new();
+            private readonly HashSet<(int slot, int fight)> paid = new();
+            private double hitSoFar, mostASecond;
+            /// <summary>Seconds each profile played outside of fights with the camp, now and as its disk knows it: so long its brew has worked.</summary>
+            private readonly Dictionary<int, double> worked = new(), workedOnDisk = new();
             private float sinceSave;
             public readonly List<string> Lines = new(), Told = new();
             public string Skill = "";
@@ -384,10 +388,18 @@ namespace Pachari.Tests
                 raids.Settled += () => Save();
                 raids.Told += Told.Add;
                 raids.FightStarted += () => { if (raids.Fighter?.Boss.IsDungeon == true && Trade.Stage != TradeStage.None) Trade.Cancel(); };
+                raids.FightStarted += () =>
+                {
+                    mostASecond = RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(Db, raids.Fighter.Boss);
+                    raids.Fighter.Struck += (strike, _) => { if (strike == RaidStrike.StruckBack) ledger.StruckBack++; };
+                };
                 raids.FightEnded += result =>
                 {
                     if (Session != session) Fail("paid into a closed profile");
                     if (result.CutShort) { ledger.CutShort++; return; }
+                    if (!result.Boss.IsGiant && !paid.Add((Slot, raids.Board.fight.id))) Fail("paid twice for one fight");
+                    // The last hits can still be on their way. More than that is only missing when the host did not count it.
+                    if (!result.Boss.IsGiant && result.Damage < hitSoFar - mostASecond * OnTheirWay) Fail($"did {hitSoFar:N0} damage and {result.Damage:N0} counted");
                     if (result.Boss.IsDungeon) ledger.Dungeons++; else if (result.Boss.IsGiant) ledger.Giants++; else ledger.Raids++;
                     if (result.Boss.IsGiant) ledger.PaidForGiant[Id] = (ledger.PaidForGiant.TryGetValue(Id, out int paid) ? paid : 0) + 1;
                     ledger.Add("gold", result.Gold);
@@ -427,6 +439,9 @@ namespace Pachari.Tests
             {
                 if (Session == null) return false;
                 Disk[Slot] = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Session.ToSaveData(DateTime.UtcNow)));
+                workedOnDisk[Slot] = worked.GetValueOrDefault(Slot);
+                double brewLeft = BrewSeconds - workedOnDisk[Slot];
+                if (brewLeft > 60 && Math.Abs(Disk[Slot].fightBrewSeconds - brewLeft) > 1) Fail($"the brew has {Disk[Slot].fightBrewSeconds:0} s left and should have {brewLeft:0}");
                 if (Disk[Slot].raidGiantSupplied) ledger.SuppliedGiants.Add(Disk[Slot].raidGiantId);
                 sinceSave = 0;
                 return true;
@@ -456,6 +471,9 @@ namespace Pachari.Tests
                 town.Tick(seconds);
                 Versions?.Tick(seconds);
                 Raids.Tick(seconds);
+                hitSoFar = Raids.Fighter?.Damage ?? hitSoFar;
+                Session.TickAlchemy(seconds, false);
+                if (!Raids.IsFighting) worked[Slot] = worked.GetValueOrDefault(Slot) + seconds;
                 raidLink.Tick(seconds);
                 Trade.Tick(seconds);
                 Chat.Tick(seconds);
@@ -490,11 +508,14 @@ namespace Pachari.Tests
             public void Crash()
             {
                 ledger.Crashes++;
+                worked[Slot] = workedOnDisk.GetValueOrDefault(Slot);
                 Session = null;
                 Lobby.Die();
                 Lobby = null;
             }
 
+            /// <summary>So many seconds of hits may be missing in what the host counted.</summary>
+            private const double OnTheirWay = 8;
             private void Fail(string what) => steam.Errors.Add($"{Id}: {what}");
         }
 
@@ -514,12 +535,14 @@ namespace Pachari.Tests
         });
 
         private const string Royal = "royal_health_potion";
+        private static readonly double BrewSeconds = BrewCatalog.Of("brew_of_heroes").Seconds * ActiveBrews.MostBottles;
 
         private static SaveData NewProfile(string name, int level, int alchemy)
         {
             var session = RaidSimulation.Crafted(Db, level);
             session.AddTestGold(50_000);
             session.Skills.SetXp(Cauldrons.SkillId, XpTable.XpForLevel(alchemy));
+            for (int i = 0; i < ActiveBrews.MostBottles; i++) session.Brews.Drink(BrewCatalog.Of("brew_of_heroes"));
             foreach (string item in Counted.Skip(1)) session.Inventory.AddSilently(item, 600);
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             data.profileName = name;
