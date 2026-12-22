@@ -39,6 +39,8 @@ namespace Pachari.Game
             Skills.AddXp(recipe.Skill.Id, xp);
             Inventory.Add(recipe.Item.Id, potions);
             Statistics.RecordFound(recipe.Item.Id, recipe.Skill.Id);
+            Stats.Add(GameStats.CauldronsEmptied, 1);
+            Stats.Add(GameStats.PotionsBrewed, potions);
             Statistics.RecordActions(recipe.Skill.Id, rounds);
             Quests.RecordAction(recipe, rounds);
             Goals.RecordAction(recipe, rounds);
@@ -85,6 +87,7 @@ namespace Pachari.Game
             var brew = BrewCatalog.Of(itemId);
             if (!Brews.CanDrink(brew) || Inventory.IsLocked(itemId) || !Inventory.TryRemove(itemId, 1)) return false;
             Brews.Drink(brew);
+            Stats.Add(GameStats.DrunkOf(itemId), 1);
             return true;
         }
 

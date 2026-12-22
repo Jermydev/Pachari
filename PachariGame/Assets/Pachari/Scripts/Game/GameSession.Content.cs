@@ -55,6 +55,7 @@ namespace Pachari.Game
                 if (IsBoss(database, enemyId)) Stats.Add(GameStats.BossKills, 1);
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
+            Combat.HeavyBlowWithstood += struckBack => { Stats.Add(GameStats.Withstood, 1); if (struckBack) Stats.Add(GameStats.StruckBack, 1); };
             Combat.GoldenBeaten += (_, _) => { Stats.Add(GameStats.Golden, 1); FindGear(GoldenEnemies.Gear, GearFinds.AnyWork, fight: true); };
             Goals.Rewarded += _ => { if (!Goals.LastReward.again) Stats.Add(GameStats.CampGoalsDone, 1); };
             Raids.Joined += _ => Stats.Add(GameStats.RaidsJoined, 1);
@@ -228,6 +229,8 @@ namespace Pachari.Game
         {
             Stats.Restore(data);
             if (data?.gameStats == null || data.gameStats.Count == 0) SeedKillsFromRecords(); // no counters yet: an older profile
+            // Every finished round of Alchemy made at least one potion: that much is known about work from before this counter.
+            Stats.RaiseTo(GameStats.PotionsBrewed, Stats.Get(GameStats.ActionsIn(Game.Cauldrons.SkillId)));
             CountTownLevels();
             Bounties.Restore(data, data != null && data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
             Companions.Restore(data);

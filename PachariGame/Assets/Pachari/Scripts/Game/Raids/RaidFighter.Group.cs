@@ -40,6 +40,7 @@ namespace Pachari.Game
                 Count(LastHit);
             }
             Struck?.Invoke(back ? RaidStrike.StruckBack : RaidStrike.Withstood, back ? LastHit : 0);
+            combat.NoteWithstood(back);
         }
 
         private int TakeShield(int blow)

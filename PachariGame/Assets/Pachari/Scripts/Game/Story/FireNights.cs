@@ -52,6 +52,7 @@ namespace Pachari.Game
         public FireScene Waiting => All.FirstOrDefault(s => !seen.Contains(s.Id) && HasCome(s));
         public FireScene Find(string id) => All.FirstOrDefault(s => s.Id == id);
         public void Saw(FireScene scene) => seen.Add(scene.Id);
+        public int SeenCount => All.Count(s => seen.Contains(s.Id));
 
         private void Remember()
         {

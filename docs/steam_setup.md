@@ -50,6 +50,10 @@ already has.
 | `ACH_ACTIONS_1000` | Busy Hands | Finish 1,000 actions. | No |
 | `ACH_ACTIONS_25000` | Never Idle | Finish 25,000 actions. | No |
 | `ACH_ACTIONS_250000` | Tireless | Finish 250,000 actions. | No |
+| `ACH_BREW_1` | Something Is Bubbling | Collect a brew from a cauldron. | No |
+| `ACH_CAULDRONS_5` | Five on the Fire | Own all five cauldrons. | No |
+| `ACH_POTIONS_5000` | Bottled Up | Brew 5,000 potions. | No |
+| `ACH_ALL_BREWS` | A Sip of Everything | Drink every kind of brew once. | No |
 | `ACH_FIRST_KILL` | First Blood | Defeat an enemy. | No |
 | `ACH_KILLS_100` | Monster Hunter | Defeat 100 enemies. | No |
 | `ACH_KILLS_1000` | Slayer | Defeat 1,000 enemies. | No |
@@ -65,6 +69,10 @@ already has.
 | `ACH_COMBAT_50` | Veteran | Reach combat level 50. | No |
 | `ACH_COMBAT_99` | Warlord | Reach combat level 99. | No |
 | `ACH_FIRST_FALL` | Back on Your Feet | Fall in battle once. Everyone does. | Yes |
+| `ACH_WITHSTOOD_1` | Not Today | Withstand a heavy blow. | No |
+| `ACH_WITHSTOOD_1000` | Like a Wall | Withstand 1,000 heavy blows. | No |
+| `ACH_STRUCK_BACK_100` | Right Back at You | Strike back 100 times. | No |
+| `ACH_OWN_ARMOR` | Made It Myself | Wear a whole set of armor that you made. | No |
 | `ACH_ACT_1` | The Greenwood Promise | Finish Act 1. | No |
 | `ACH_ACT_2` | The Drowned Bells | Finish Act 4. | No |
 | `ACH_ACT_3` | The Black Sun | Finish Act 8. | Yes |
@@ -76,6 +84,8 @@ already has.
 | `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three bounties of a day. | No |
 | `ACH_BOUNTY_DAYS_10` | Regular | Finish all three bounties on 10 different days. | No |
 | `ACH_STORIES` | Lost Pages | Find every story page. | No |
+| `ACH_NIGHTS_ALL` | Night Owl | Sit through every night at the fire. | No |
+| `ACH_PEOPLE_ALL` | I Know These People | Read the page of everybody in the journal. | No |
 | `ACH_GOLD_10K` | Pocket Money | Earn 10,000 gold. | No |
 | `ACH_GOLD_1M` | Fortune | Earn 1,000,000 gold. | No |
 | `ACH_GOLD_100M` | Dragon's Hoard | Earn 100,000,000 gold. | No |

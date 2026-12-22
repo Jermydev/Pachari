@@ -48,6 +48,11 @@ namespace Pachari.Game
         public bool HasAnyNews => pages.Any(p => IsOpen(p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
         public void Read(PersonPage person) => read.UnionWith(person.ReadIds);
 
+        /// <summary>How many different people the table has. Each is met in the end: the pieces open with the acts of the story.</summary>
+        public int PeopleCount => pages.Select(p => p.id).Distinct().Count();
+        /// <summary>The people of whom the player has read every piece of the table.</summary>
+        public int FullyReadCount => pages.GroupBy(p => p.id).Count(g => g.All(p => read.Contains(ReadId(p.id, p.afterAct))));
+
         // ---- Saving ----
 
         public void Save(SaveData data) => data.peopleRead = read.OrderBy(id => id, StringComparer.Ordinal).ToList();
