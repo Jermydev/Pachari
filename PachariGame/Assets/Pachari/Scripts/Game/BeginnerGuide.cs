@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
+using Pachari.Items;
 using Pachari.Localization;
+using Pachari.Skills;
 
 namespace Pachari.Game
 {
@@ -26,16 +29,20 @@ namespace Pachari.Game
         /// potions; bare hands drink them all and sometimes fall (see BeginnerFightTests). So the weapon has its tip before the fight.</summary>
         public const string FirstAreaId = "goblin_forest", FirstEnemyId = "goblin_scout";
 
+        /// <summary>
+        /// The quests come first and the selling late: the first quests ask for the first things a new player gathers, and for the first fight. Until
+        /// something is sold that tip stands on every page, where it would hide what the quests lead to, and nothing needs the gold of the first logs.
+        /// </summary>
         public static readonly GuideTip[] Tips =
         {
             new("tree", "Welcome. Click a tree in Woodcutting: the chopping carries on by itself.", GuideTarget.FirstTree),
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
-            new("sell", "Sell what you don't need: gold buys upgrades. \"Sell automatically\" does it for you.", GuideTarget.SellButtons),
             new("quest", "Quests pay gold and XP. Click Quests to see yours.", GuideTarget.QuestsIcon),
             new("weapon", "Make a weapon before you fight. Open Melee, Ranged or Magic: the box there shows you how.", GuideTarget.NextGear),
             new("fight", "With your weapon on, pick the Goblin Scout and press Fight. Bare hands use up your potions.", GuideTarget.FirstFight),
             new("gear", "Falling costs XP. Make a helmet, chest, legs and boots too: the box there shows you how.", GuideTarget.NextGear),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
+            new("sell", "Sell what you don't need: gold buys upgrades. \"Sell automatically\" does it for you.", GuideTarget.SellButtons),
             new("help", "The ? button explains the page you are on. It glows until you have read it.", GuideTarget.HelpButton),
             new("away", "You can close the game. Your work carries on for up to 48 hours.", GuideTarget.Nothing),
         };
@@ -87,11 +94,21 @@ namespace Pachari.Game
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// What the tip about selling points at in the bank: the first thing gathered. Never the seeds, potions and gear of the first day, and
+        /// never what a quest still asks for.
+        /// </summary>
+        public static ItemDefinition FirstToSell(GameSession session, SkillDatabase database) =>
+            session.Inventory.Slots.Select(database.FindItem).FirstOrDefault(i => i is { BaseValue: > 0, IsEquipment: false, HealingAmount: 0 }
+                && !session.Quests.Wants(i.Id) && database.Get("farming")?.Crops.All(c => c?.SeedItem != i) != false);
+
         /// <param name="tipId">The tip by name; empty in older saves, which only have the number.</param>
         public void Restore(bool active, int step, string tipId = null)
         {
             if (string.IsNullOrEmpty(tipId) && step >= 0 && step < OldOrder.Length) tipId = OldOrder[step];
             int named = Array.FindIndex(Tips, t => t.Id == tipId);
+            // Selling stood before the quests until 22 December 2026. Who was at it then has not seen those tips yet.
+            if (tipId == "sell" && step < named) named = Array.FindIndex(Tips, t => t.Id == "quest");
             Step = named >= 0 ? named : Math.Clamp(step, 0, Tips.Length);
             Active = active && !Finished;
         }

@@ -76,10 +76,7 @@ namespace Pachari.UI
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
             if (tip?.Id == "help" && IsHelpOpen) { guide.Advance(); return; } // its window lies over the page, so it is asked first
-            // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
-            bool quiet = tip == null || phoneLayout || currentSession.Fire.PrologueWaits || IsPageCovered()
-                || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
-            if (quiet) { HideGuide(); return; }
+            if (tip == null || IsGuideQuiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))
             {
                 guide.Advance();
@@ -93,6 +90,10 @@ namespace Pachari.UI
             PlaceGuide(tip, guide.Step, target);
             PlaceNotice(); // a line may stand where the tip came
         }
+
+        // While a pop-up has the screen, on the phone layout, before the story has begun, and beside somebody in the town who talks.
+        private bool IsGuideQuiet => phoneLayout || currentSession.Fire.PrologueWaits || IsPageCovered() || town?.Visible == true && IsVisiting
+            || soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0;
 
         // A window lies over the page, so a tip about the page would only cover it.
         private bool IsPageCovered()
@@ -162,9 +163,9 @@ namespace Pachari.UI
             {
                 case GuideTarget.FirstTree: return IsTreeShown ? actionList[0] : RowOf("woodcutting");
                 case GuideTarget.BankIcon: return bankRow;
-                // The first sell button once an item is picked, the first item before that, the Bank icon from anywhere else.
+                // The first sell button once an item is picked, the first item before that and when a quest asks for the one picked, the Bank icon from anywhere else.
                 case GuideTarget.SellButtons:
-                    return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display != DisplayStyle.None ? uiRoot.Q("bank-sell-choices").Q<Button>()
+                    return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display != DisplayStyle.None && !currentSession.Quests.Wants(bank.PickedId) ? uiRoot.Q("bank-sell-choices").Q<Button>()
                         : SlotToSell() ?? uiRoot.Q("bank-item-name");
                 case GuideTarget.QuestsIcon: return questRow;
                 case GuideTarget.NextGear: return IsFightPage ? nextGearBox : RowOf(StyleToArm);
@@ -177,11 +178,9 @@ namespace Pachari.UI
             }
         }
 
-        // Something gathered: never the seeds, potions and gear of the first day.
         private VisualElement SlotToSell()
         {
-            var gathered = inventory.Slots.Select(id => database.FindItem(id)).FirstOrDefault(i => i is { BaseValue: > 0, IsEquipment: false, HealingAmount: 0 }
-                && database.Get("farming")?.Crops.All(c => c?.SeedItem != i) != false);
+            var gathered = BeginnerGuide.FirstToSell(currentSession, database);
             for (var part = gathered == null ? null : bank.IconOf(gathered.Id); part != null; part = part.parent) if (part.ClassListContains("bank-slot")) return part;
             return null;
         }
@@ -286,11 +285,11 @@ namespace Pachari.UI
         }
 
         // What a tip never lies on: the skills, the title and the line under it, the buttons of the page and of the top bar, the two
-        // fighters, your health in a fight and what it says. Of a list it is the first choice.
+        // fighters, your health in a fight and what it says, the rod and the bait. Of a list it is the first choice.
         private static readonly System.Collections.Generic.HashSet<string> GuideClearNames = new() { "skill-list", "detail-description", "camp-note", "town-note", "equipment-toggle", "skill-mastery-button", "skill-bonus-button",
             "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearClasses = new() { "detail__name", "side-view__intro", "help-mark", "combat-health-card", "combat-scene__pace",
-            "nav-tile", "skill-row", "combat-panel-tab", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab" };
+            "nav-tile", "skill-row", "combat-panel-tab", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab", "fishing__gear" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearFirst = new() { "bounty-card", "achievement-card", "action-card",
             "combat-area-choice", "enemy-card", "fishing-area", "farm-plot" };
         private readonly System.Collections.Generic.List<Rect> guideClear = new();

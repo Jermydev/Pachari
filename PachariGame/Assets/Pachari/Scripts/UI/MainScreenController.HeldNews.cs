@@ -15,13 +15,21 @@ namespace Pachari.UI
         private readonly List<VisualElement> heldNews = new();
         private readonly List<string> heldNotices = new();
         private float nextNoticeAt;
+        private string noticeNow; // the line in statusText, as long as it may still be read
 
         // Called from Update. A card that is taken off the screen keeps its timers, and they start anew when it is put back.
         private void TickHeldNews()
         {
+            // A window came by itself over a line that had only just begun, as the companion after act 1.
+            if (noticeNow != null && LiesUnderAWindow && statusText?.ClassListContains(NoticeShown) == true)
+            {
+                statusText.RemoveFromClassList(NoticeShown);
+                noticeHide?.Pause();
+                HoldNotice(noticeNow);
+            }
             int shown = contentToastStack?.panel != null ? contentToastStack.childCount : 0;
             if (shown == 0 && heldNews.Count == 0 && heldNotices.Count == 0) return;
-            if (IsWindowOpen())
+            if (IsWindowOpen() || WindowComes)
             {
                 for (int i = 0; i < shown; i++)
                     if (contentToastStack[i].ClassListContains("content-toast")) heldNews.Add(contentToastStack[i]);
@@ -42,10 +50,18 @@ namespace Pachari.UI
             ShowNotice(next, listed: false);
         }
 
-        // Only under the two windows that open by themselves: in the others a line is the answer to a click.
+        private const string NoticeShown = "status-notice--shown";
+
+        // Only windows that open by themselves count: in the others a line is the answer to a click. The prologue comes a moment after the first quest.
+        private bool LiesUnderAWindow => IsActEndingOpen || IsPetGiftOpen || WindowComes || currentSession?.Fire.PrologueWaits == true
+            || welcomeModal?.style.display == DisplayStyle.Flex || gearMoment?.style.display == DisplayStyle.Flex;
+
+        // The end of an act, and then the companion, open within half a second (see SetupActEnding and SetupPetGift): no reward flashes up before them.
+        private bool WindowComes => currentSession != null && (currentSession.Quests.ActNews > 0 || currentSession.Companions.FreeNews) && !MustPetGiftWait;
+
         private bool HoldNotice(string message)
         {
-            if (welcomeModal?.style.display != DisplayStyle.Flex && gearMoment?.style.display != DisplayStyle.Flex) return false;
+            if (!LiesUnderAWindow) return false;
             heldNotices.Remove(message);
             heldNotices.Add(message);
             if (heldNotices.Count > MostHeldNotices) heldNotices.RemoveAt(0);
@@ -59,7 +75,8 @@ namespace Pachari.UI
             heldNotices.Clear();
             for (int i = (contentToastStack?.childCount ?? 0) - 1; i >= 0; i--)
                 if (contentToastStack[i].ClassListContains("content-toast")) contentToastStack.RemoveAt(i);
-            statusText?.RemoveFromClassList("status-notice--shown");
+            statusText?.RemoveFromClassList(NoticeShown);
+            noticeNow = null;
             if (shopStatus != null) shopStatus.text = "";
             shopShelf.Clear();
             bigBuyAsked = null;

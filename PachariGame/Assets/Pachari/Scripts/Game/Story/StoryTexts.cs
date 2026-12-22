@@ -566,7 +566,7 @@ namespace Pachari.Game
         {
             // Act 1
             ["quest.woodcutting.first-chips"] = ("Wet Wood",
-                "In the morning everybody goes on, each one alone. You walk behind the tall woman and practice your question. You do not get far. There is only one road, and a goblin chief sits on it with his band. He wants a toll, forty gold a head. None of you has that. An hour later you are all back at the fire.\n\n"
+                "In the morning everybody goes on, each one alone. You walk behind the tall woman and practice your question. You do not get far. There is only one road, and a goblin chief sits on it with his band. He wants a toll, a thousand gold a head. None of you has that. An hour later you are all back at the fire.\n\n"
                 + "“Then we stay here until the road is free,” says the tall woman. Her name is Ashe. She has counted the gaps between the trees. “We need a fence before dark. Goblins come at night.”\n\n"
                 + "“I can build one,” says Bramble. “I need twenty pine logs for it. Pine is straight.” He looks at the nearest tree as if he were sorry already. “Can you cut them for me?”"),
             ["quest.mining.first-vein"] = ("The Smithy in the Rain",
@@ -576,7 +576,7 @@ namespace Pachari.Game
                 + "So you go into the town. In front of a smithy without a roof stands Marla Flint, the smith. The rain has washed out her hearth.\n\n"
                 + "“With twenty-five stones I can build a new one,” she says. “No hearth, no nails, no roofs. Take them from the hill. The ones from the creek burst. I cannot pay much, but I pay.”"),
             ["quest.act1.first-fight"] = ("Something in the Grass",
-                "There is smoke over the smithy again. You can see it from the watchtower, halfway between the town and your wood. Sergeant Hale keeps watch there, with four people, one bad knee, and a voice that opens doors.\n\n"
+                "The watchtower stands halfway between the town and your wood. Sergeant Hale keeps watch there, with four people, one bad knee, and a voice that opens doors.\n\n"
                 + "“Scouts,” she says to you. “There, in the high grass. They are counting us for their chief. If they tell him how few of us can hold a shield, he will be here tonight, and then the whole town pays. Chase away five of them for me, and he has to guess.”\n\n"
                 + "Something giggles. A pine cone flies into the wood.\n\n"
                 + "“Ow,” says the wood.\n\n"
@@ -640,7 +640,7 @@ namespace Pachari.Game
                 + "“Blade, bow and spell!” shouts Hale at you, so loud that the crows fly up. You have not done anything."),
             ["quest.act1.last-stand"] = ("The Toll on the Road",
                 "This morning Ghelbak, the goblin chief from the road, stands in the inn. He slams one of the queen’s boards on the counter. He cannot read, but he knows what it pays for a burned cheek.\n\n"
-                + "“Forty gold a head!” he roars. “Or give me the girl with the scar, and the road is free! For the whole town!”\n\n"
+                + "“A thousand gold a head!” he roars. “Or give me the girl with the scar, and the road is free! For the whole town!”\n\n"
                 + "For three weeks no flour has come through, and no salt. Everybody looks into their bowls. It is quiet for much too long.\n\n"
                 + "“No,” says Tobin, and nobody is more surprised than he is.\n\n"
                 + "So there is only one way. Fight through Ghelbak’s Camp and beat him. Then the road is free, for the town and for the four of you."),

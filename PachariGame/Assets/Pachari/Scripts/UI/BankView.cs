@@ -61,6 +61,8 @@ namespace Pachari.UI
         private Action<ItemDefinition, VisualElement> itemHovered;
         private Action itemHoverEnded;
         private string selectedItemId;
+        /// <summary>The item whose buttons are on show below; null for none.</summary>
+        public string PickedId => selectedItemId;
         private int? hoveredIndex;
 
         /// <summary>Picture shown for an item (the controller matches gathered items to their card art).</summary>
@@ -161,8 +163,12 @@ namespace Pachari.UI
         {
             Unbind();
             inventory = newInventory;
-            // Another player's bank starts without the search of the last one: it would look empty.
-            if (!searchedIn.TryGetTarget(out var last) || last != newInventory) searchField.SetValueWithoutNotify(searchText = "");
+            // Another player's bank starts without the search of the last one: it would look empty. And without the finds of his chest.
+            if (!searchedIn.TryGetTarget(out var last) || last != newInventory)
+            {
+                searchField.SetValueWithoutNotify(searchText = "");
+                lastChestFinds = lastChestId = null;
+            }
             searchedIn.SetTarget(newInventory);
             database = newDatabase;
             sellItem = onSellItem;

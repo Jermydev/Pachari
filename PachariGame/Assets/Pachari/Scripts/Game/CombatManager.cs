@@ -1189,14 +1189,14 @@ namespace Pachari.Game
                 {
                     queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
                     enemyRespawnRemaining = RespawnDelaySeconds;
-                    LastMessage = $"Defeated {defeatedName} · +{gold} gold · {enemiesLeftInWave} remain. Respawning soon.";
+                    LastMessage = $"Defeated {defeatedName} · +{gold:N0} gold · {enemiesLeftInWave} remain. Respawning soon.";
                 }
                 else if (++waveIndex < activeDungeon.Waves.Count)
                 {
                     enemiesLeftInWave = activeDungeon.Waves[waveIndex].Count;
                     queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
                     enemyRespawnRemaining = RespawnDelaySeconds;
-                    LastMessage = $"Wave {waveIndex} cleared · +{gold} gold · wave {waveIndex + 1} begins shortly.";
+                    LastMessage = $"Wave {waveIndex} cleared · +{gold:N0} gold · wave {waveIndex + 1} begins shortly.";
                 }
                 else
                 {
@@ -1215,7 +1215,7 @@ namespace Pachari.Game
                     QueueLoot(chest, 1);
                     if (Haul != null) { Haul.runs++; Haul.chests++; if (foundMap) Haul.map = SummitName; }
                     LastMessage = FlushPendingLoot()
-                        ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
+                        ? $"{defeatedName} defeated! +{gold:N0} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";
                     if (foundMap) LastMessage += " Discovered the Starfall Summit map!";
                     if (again) LastMessage += " The next run begins shortly.";
@@ -1225,7 +1225,7 @@ namespace Pachari.Game
             {
                 queuedRespawnEnemy = defeatedEnemy;
                 enemyRespawnRemaining = RespawnDelaySeconds;
-                LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold} gold";
+                LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold:N0} gold";
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
             goldenLoot = IsGolden;

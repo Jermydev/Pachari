@@ -102,8 +102,9 @@ namespace Pachari.Tests
                 log.Add("claimed " + quest.Id);
                 if (quest.IsActFinal && quest.ActNumber == 1)
                 {
-                    Call("ShowActEnding");
-                    if (!session.Companions.FreeGiven) Assert.IsNull(root.Q("act-ending"), "the companion comes in a moment");
+                    session.Companions.GiveFree();
+                    Call("ShowPetGift");
+                    Assert.IsNull(root.Q("pet-gift"), "the story comes before the companion");
                     var data = session.ToSaveData(DateTime.UtcNow);
                     data.companionFree = "nobody";
                     Take(GameSession.FromSave(0, data, database));

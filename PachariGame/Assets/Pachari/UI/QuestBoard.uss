@@ -128,7 +128,10 @@
 .quest-badge { width: 22px; height: 22px; flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(206, 150, 66); background-color: rgb(70, 38, 22); }
 .quest-badge--ready { border-color: rgb(255, 240, 190); background-color: rgb(247, 203, 98); }
 .town-tag { flex-direction: row; align-items: center; }
-.town-tag > .quest-badge { margin: -5px 7px -5px -6px; width: 26px; height: 26px; }
+.town-tag > .quest-badge { margin: -6px 7px -6px -7px; width: 29px; height: 29px; border-width: 2px; }
+/* Somebody waits there: a warm line round the name, still and paler than the gold of what can be handed in. */
+.town-tag.town-tag--asks { border-width: 2px; border-color: rgb(233, 174, 88); }
+.town-tag--asks > .quest-badge { border-color: rgb(233, 174, 88); background-color: rgb(96, 52, 26); }
 .town-info__quest { margin: 2px 0 4px 0; padding: 0; font-size: 16px; -unity-font-style: bold; white-space: normal; color: rgb(250, 214, 124); }
 
 .town-rebuild { max-height: 88%; }
