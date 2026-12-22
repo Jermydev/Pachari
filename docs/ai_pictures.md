@@ -260,3 +260,7 @@ Made by GPT from text descriptions of the story. They took the place of the last
 - Resources/Pachari/Frontier (1024 px): kester (the end of act 6), ansel_burning (the end of act 8), king_nightshirt (floor 20 of the Endless Tower)
 - Resources/Pachari/Faces (512 px): portrait_kester, portrait_perrin, portrait_hild, portrait_joren, on their pages in the journal and on the quest cards. Kester has his page only after act 6, when the helmet has come off.
 - Resources/Pachari/Stories (1024 x 576 px): fall_of_pachari and five_keepers, painted anew for what these two stories tell now
+
+## Item icons painted once more (9, 256 px, 22 December 2026, Assets/Pachari/Art/Icons/item_<id>.png)
+- worldheart_sword, worldheart_greatsword, worldheart_arrows, worldheart_bolts, worldheart_codex, elderwood_arrows, elderwood_bolts, glass: the first ones were hard to read when small
+- hollow_throne_chest: new. The chest of The Hollow Throne had the picture of the Starfall Nest's chest before.

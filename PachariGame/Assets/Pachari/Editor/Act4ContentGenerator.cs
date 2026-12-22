@@ -53,7 +53,7 @@ namespace Pachari.Editor
             var chest = AssetDatabase.LoadAssetAtPath<ItemDefinition>(chestPath);
             if (chest == null) { chest = ScriptableObject.CreateInstance<ItemDefinition>(); AssetDatabase.CreateAsset(chest, chestPath); }
             chest.EditorInit(DungeonId + "_chest", "Hollow Reliquary", 0);
-            chest.EditorSetIcon(items["starfall_raid_chest"].Icon);
+            PaintedIcons.Assign(chest);
             EditorUtility.SetDirty(chest);
 
             var portrait = BossPortrait();
