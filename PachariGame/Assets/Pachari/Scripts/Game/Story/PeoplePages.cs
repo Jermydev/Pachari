@@ -11,6 +11,12 @@ namespace Pachari.Game
     {
         public const string NoPortrait = "none";
 
+        /// <summary>Where the journal lists somebody, by the id. Everybody else is under Elsewhere.</summary>
+        public const string AtTheFire = "At the fire", InTheTown = "In the town", Elsewhere = "Elsewhere";
+        private static readonly HashSet<string> Fire = new() { "you", "wren", "ashe", "bramble", "light" },
+            Town = new() { "town", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ansel", "pell", "perrin" };
+        public static string GroupOf(string id) => Fire.Contains(id) ? AtTheFire : Town.Contains(id) ? InTheTown : Elsewhere;
+
         public static IReadOnlyList<(string id, string name, string portrait, int afterAct, string text)> All { get; } = new[]
         {
             // Wren

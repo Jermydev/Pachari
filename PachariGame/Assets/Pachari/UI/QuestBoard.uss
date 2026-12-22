@@ -174,3 +174,6 @@
 .camp-ask > .quest-badge { margin: 0 10px 0 2px; }
 .camp-ask { max-width: 232px; }
 .camp-ask > .camp-party__text { white-space: normal; flex-shrink: 1; font-size: 16px; }
+/* The people in the journal: at the fire, in the town, elsewhere. */
+.people-part { margin: 10px 0 4px 4px; padding: 0; font-size: 15px; -unity-font-style: bold; color: rgb(224, 172, 92); }
+.people-part:first-child { margin-top: 0; }

@@ -16,8 +16,8 @@ worldheart_ore | Fell from the night sky, older than the hill. It did not notice
 starwood_logs | Cut one, and count the rings. One of them is very thin. That was the hungry winter.
 duskberry | It ripened in Veyra's dark. It is sweeter than it has a right to be.
 dawnfruit | A new fruit. Tobin needed three tries to find a name for it.
-fishermans_chowder | Enough for eleven, and one bowl more. Somebody always comes later.
-chicken_supper | The first thing that was ever cooked on your fire.
+fishermans_chowder | Fourteen people eat at the inn. Tobin says that he cannot do sums.
+chicken_supper | The first chicken that was ever cooked on your fire. It did not last long.
 goose_supper | From a recipe of the Old Road. It is not that goose.
 miners_handpie | Fits in a pocket, survives a fall, and keeps you warm twice.
 turkey_supper | Tobin makes it when somebody comes home. He makes it too often to be sure.

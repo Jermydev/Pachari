@@ -28,7 +28,7 @@ namespace Pachari.Tests
             ("smithing_tool_kit", "Masterwork Hammer", "Marla's Masterwork Hammer", "ProgressionContentGenerator.cs"),
             ("weaving_tool_kit", "Silver Shuttle", "Idda's Silver Shuttle", "ProgressionContentGenerator.cs"),
             ("alchemy_tool_kit", "Moonphase Mortar", "Ysolde's Moonphase Mortar", "ProgressionContentGenerator.cs"),
-            ("fishermans_chowder", "Fisherman's Chowder", "Fish Soup for Eleven", "CraftingProgressionGenerator.cs"),
+            ("fishermans_chowder", "Fisherman's Chowder", "Fish Soup for Eighteen", "CraftingProgressionGenerator.cs"),
             ("smoked_fillet_platter", "Smoked Fillet Platter", "Sea Court Fish Platter", "CookingFilletsContent.cs"),
             ("coral_fillet_stew", "Coral Fillet Stew", "Drowned Bells Fish Stew", "CookingFilletsContent.cs"),
             ("royal_fillet_banquet", "Royal Fillet Banquet", "Long Table Fish Banquet", "CookingFilletsContent.cs"),
@@ -110,7 +110,7 @@ namespace Pachari.Tests
                 StringAssert.EndsWith(name, recipe.DisplayName, $"recipe of {id}");
             }
             Assert.AreEqual("Forge Wren's Geode Pick", database.FindSourceAction("mining_tool_kit").DisplayName);
-            Assert.AreEqual("Prepare Fish Soup for Eleven", database.FindSourceAction("fishermans_chowder").DisplayName);
+            Assert.AreEqual("Prepare Fish Soup for Eighteen", database.FindSourceAction("fishermans_chowder").DisplayName);
             Assert.AreEqual("Bind Lamplighter's Spell Primer", database.FindSourceAction("apprentice_spell_book").DisplayName);
         }
 

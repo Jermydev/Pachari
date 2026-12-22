@@ -15,7 +15,7 @@ MonoBehaviour:
   id: chicken_supper
   displayName: Hearth Chicken
   rarity: 
-  description: The first thing that was ever cooked on your fire.
+  description: The first chicken that was ever cooked on your fire. It did not last long.
   baseValue: 12
   icon: {fileID: 2800000, guid: ef89f07ff59745b0b92f4488b7dd6fa1, type: 3}
   equipmentSkillId: 
