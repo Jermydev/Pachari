@@ -74,15 +74,11 @@ namespace Pachari.Game
             return grown;
         }
 
-        // The kinds of brew drunk once: counted from the day the counters began, and a brew that is working now surely was drunk.
+        // The kinds of brew drunk once: counted from the day the counters began.
         private static long KindsDrunk(GameSession s)
         {
             long kinds = 0;
-            for (int i = 0; i < BrewCatalog.All.Count; i++)
-            {
-                string id = BrewCatalog.All[i].ItemId;
-                if (s.Stats.Get(GameStats.DrunkOf(id)) > 0 || s.Brews.Fight?.ItemId == id || s.Brews.Work?.ItemId == id) kinds++;
-            }
+            for (int i = 0; i < BrewCatalog.All.Count; i++) if (s.Stats.Get(GameStats.DrunkOf(BrewCatalog.All[i].ItemId)) > 0) kinds++;
             return kinds;
         }
         // All four pieces of one crafted set of any fighting style: only crafting makes the pieces of these sets, and the set is known from what is worn.

@@ -140,6 +140,9 @@ namespace Pachari.Tests
             data.gameStats.RemoveAll(e => e.id.StartsWith("brews.drunk."));
             var back = GameSession.FromSave(0, data, database);
             Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("all_brews"), back));
+            back.Brews.Tick(1e6f, false, false);
+            Assert.IsNull(back.Brews.Running(brew.IsForFights));
+            Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("all_brews"), back), "and still when it has worn off");
         }
 
         [Test]

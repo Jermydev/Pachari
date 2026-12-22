@@ -124,6 +124,8 @@ namespace Pachari.Game
         {
             Cauldrons.Restore(data, skillDatabase);
             Brews.Restore(data);
+            // A brew that works was drunk, also in a save from before the counters, and that stays true when it has worn off.
+            foreach (var brew in new[] { Brews.Fight, Brews.Work }) if (brew != null) Stats.RaiseTo(GameStats.DrunkOf(brew.ItemId), 1);
             // In a save from before the counters, a cauldron that is empty and remembers its recipe was emptied once, if Alchemy has worked at all. With the
             // counters it may be a filling that was only taken out again.
             bool isCounted = data.gameStats?.Exists(e => e.id == GameStats.PotionsBrewed) == true;
