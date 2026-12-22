@@ -247,7 +247,7 @@ namespace Pachari.Game
             if (quest == null || IsAhead(quest) || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
                 return false;
 
-            var rewards = ResolveItems(quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
+            var rewards = ResolveItems(quest, quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
             if (rewards.Count != quest.ItemRewards.Count + (quest.IsActFinal ? quest.ActItemRewards.Count : 0))
             {
                 LastMessage = "A reward item is missing from the item catalog. The claim was kept safe; please check the quest content.";
@@ -262,30 +262,33 @@ namespace Pachari.Game
                 return false;
             }
 
+            bool endsAnAct = quest.IsActFinal && !IsLeftBehind(quest); // an older save can stand behind the act already: it pays, and no act ends twice
             entry.claimed = true;
             FindStop();
             awardGold?.Invoke((long)quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0));
             skills?.AddXp(entry.rewardStyle ?? (quest.XpSkillId == QuestDefinition.AnyStyle ? BestStyle : quest.XpSkillId), quest.XpReward);
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
-            string claimed = quest.IsActFinal ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
-            if (quest.IsActFinal) ActNews = quest.ActNumber;
+            string claimed = endsAnAct ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
+            if (endsAnAct) ActNews = quest.ActNumber;
             LastMessage = TakeNext() != null ? $"{claimed} {LastMessage}" : claimed;
             Changed?.Invoke();
             return true;
         }
 
         public IReadOnlyList<(ItemDefinition item, long quantity)> GetResolvedRewards(QuestDefinition quest, bool includeActReward = true) =>
-            ResolveItems((quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
+            ResolveItems(quest, (quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
                 .Concat(includeActReward && quest?.IsActFinal == true ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
 
-        private List<(ItemDefinition item, long quantity)> ResolveItems(IEnumerable<QuestItemReward> itemRewards)
+        private List<(ItemDefinition item, long quantity)> ResolveItems(QuestDefinition quest, IEnumerable<QuestItemReward> itemRewards)
         {
+            // The style the boss was beaten with, or the best one of the player.
+            string style = GetProgress(quest?.Id)?.rewardStyle ?? (skills != null ? BestStyle : "melee");
             var resolved = new List<(ItemDefinition item, long quantity)>();
             foreach (var reward in itemRewards ?? Array.Empty<QuestItemReward>())
             {
                 ItemDefinition item = null;
-                foreach (var itemId in reward.ItemIds)
+                foreach (var itemId in reward.IdsFor(style))
                 {
                     item = database?.FindItem(itemId);
                     if (item != null) break;

@@ -45,26 +45,33 @@ namespace Pachari.Game
             var rods = new List<ItemDefinition>();
             if (count <= 0) return (new List<(SkillDefinition skill, int level)>(), rods);
             int best = BestRod(session, database);
-            Walk(database, itemId, count, levels, rods, (id, wanted) => session.Inventory.Count(id) >= wanted || ShopCatalog.FindOffer(id, database) != null, tier => best >= tier, 0);
+            Walk(database, itemId, count, levels, rods, (need, wanted) => InBank(session, database, need) >= wanted || !need.IsAnyFish && ShopCatalog.FindOffer(need.item.Id, database) != null, tier => best >= tier, 0);
             string own = MakerOf(database, itemId)?.skill.Id;
             return (levels.Where(l => l.Key != own && session.Skills.GetLevel(l.Key) < l.Value).OrderByDescending(l => l.Value).Select(l => (database.Get(l.Key), l.Value)).ToList(), rods);
         }
 
+        // Where any fish of a kind will do, all of them count, but for the locked ones, which stay.
+        private static long InBank(GameSession session, SkillDatabase database, RecipeIngredient need) => !need.IsAnyFish ? session.Inventory.Count(need.item.Id)
+            : session.Inventory.All.Where(p => need.Accepts(database.FindItem(p.Key)) && !session.Inventory.IsLocked(p.Key)).Sum(p => p.Value);
+
         private static void Walk(SkillDatabase database, string itemId, long count, Dictionary<string, int> levels, List<ItemDefinition> rods,
-            Func<string, long, bool> has, Func<int, bool> hasRod, int depth)
+            Func<RecipeIngredient, long, bool> has, Func<int, bool> hasRod, int depth)
         {
             if (depth > DeepestRecipe || WorkFor(database, itemId) is not { } work) return;
             levels[work.Skill.Id] = Math.Max(levels.GetValueOrDefault(work.Skill.Id), work.Level);
-            void Behind(string id, long wanted) { if (!has(id, wanted)) Walk(database, id, wanted, levels, rods, has, hasRod, depth + 1); }
+            void Behind(RecipeIngredient need, long wanted)
+            {
+                if (need.item != null && !has(need, wanted))
+                    Walk(database, need.IsAnyFish ? EasiestFish(database, need.fishTier) : need.item.Id, wanted, levels, rods, has, hasRod, depth + 1);
+            }
             if (work.Rod > 0 && !hasRod(work.Rod) && RodFor(database, work.Rod) is { } rod)
             {
                 if (rods?.Contains(rod) == false) rods.Add(rod);
-                Behind(rod.Id, 1);
+                Behind(new RecipeIngredient(rod, 1), 1);
             }
             if (work.Recipe == null) return;
             long rounds = (count + work.Recipe.Quantity - 1) / Math.Max(1, work.Recipe.Quantity);
-            foreach (var need in work.Recipe.Ingredients)
-                if (need.item != null) Behind(need.IsAnyFish ? EasiestFish(database, need.fishTier) : need.item.Id, rounds * need.quantity);
+            foreach (var need in work.Recipe.Ingredients) Behind(need, rounds * need.quantity);
         }
 
         private static Work? WorkFor(SkillDatabase database, string itemId)

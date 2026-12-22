@@ -474,7 +474,7 @@ namespace Pachari.Game
             if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
             if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
-            if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
+            if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = WeaponPlaces.Needed(database, style); Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
@@ -509,7 +509,7 @@ namespace Pachari.Game
         public void Resume()
         {
             if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
-            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = $"Equip a {ActiveSkillId} weapon to resume."; Changed?.Invoke(); return; }
+            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
             runner?.Stop();
             IsActive = true;
             LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";

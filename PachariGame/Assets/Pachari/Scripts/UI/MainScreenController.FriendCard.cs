@@ -242,7 +242,7 @@ namespace Pachari.UI
             foreach (var achievement in AchievementCatalog.All)
             {
                 if (!card.Achievements.Contains(achievement.Id)) continue;
-                var chip = Words(achievement.Name, "friend__achievement");
+                var chip = Words(achievement.NameFor(currentSession), "friend__achievement"); // a friend can be acts ahead
                 chip.tooltip = achievement.Text;
                 done.Add(chip);
             }

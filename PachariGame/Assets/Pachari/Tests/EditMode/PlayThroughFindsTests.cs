@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Save;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -43,6 +46,31 @@ namespace Pachari.Tests
                 }
             }
             Assert.AreEqual("Skilled Hands", AchievementCatalog.Find("level_30").NameFor(session), "all others keep their names");
+        }
+
+        [Test]
+        public void TheCardOfAFriendWhoIsFurtherNamesNoneEither()
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var holder = new GameObject("screen");
+            try
+            {
+                holder.SetActive(false);
+                var screen = holder.AddComponent<MainScreenController>();
+                void Set(string name, object value) => typeof(MainScreenController).GetField(name, hidden).SetValue(screen, value);
+                var body = new VisualElement();
+                Set("currentSession", session);
+                var game = holder.AddComponent<GameManager>();
+                typeof(GameManager).GetField("database", hidden).SetValue(game, database);
+                Set("game", game);
+                Set("friendBody", body);
+                var card = FriendCard.Of(session, database);
+                card.Achievements.Clear();
+                card.Achievements.AddRange(new[] { "act_1", "act_3", "level_30" });
+                typeof(MainScreenController).GetMethod("DrawFriendFacts", hidden).Invoke(screen, new object[] { card });
+                CollectionAssert.AreEquivalent(new[] { "The Greenwood Promise", "Act 8", "Skilled Hands" }, body.Query<Label>(className: "friend__achievement").ToList().Select(l => l.text));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(holder); }
         }
 
         [Test]

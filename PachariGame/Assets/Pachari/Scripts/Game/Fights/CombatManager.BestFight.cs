@@ -30,7 +30,7 @@ namespace Pachari.Game
         private bool FallsMostRuns()
         {
             var potion = NextPotion;
-            if (!PlayOut(activeDungeon, ActiveSkillId, potion, null, out _).CanFall) return false;
+            if (PlayOut(activeDungeon, ActiveSkillId, potion, null, out _).IsHarmless) return false;
             int falls = 0;
             for (int run = 0; run < RunsToJudge; run++) if (PlayOut(activeDungeon, ActiveSkillId, potion, run, out _).CanFall) falls++;
             return falls * 2 > RunsToJudge;

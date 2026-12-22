@@ -188,6 +188,8 @@ namespace Pachari.Game
             }
             double before = Fighter.Damage;
             string with = Fighter.Style;
+            // A floor on which a prepared player can not fall is kept like one: above them the blows grow past what potions can hold.
+            Fighter.DrinksInTime = Floor.Number <= TowerCatalog.FairFloor(session.Combat.StyleLevel(Fighter.Style));
             Fighter.Tick(seconds, new RaidMoment(Floor.Foe, 1, Floor.BlowStrength)); // the rest between two floors fills the barrier
             double done = Math.Min(FloorHealth, Fighter.Damage - before); // what a hit has too much hits nobody
             FloorHealth -= done;

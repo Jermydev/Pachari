@@ -101,7 +101,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act2.stormglass-finale", TargetEnemyId = "geode_warden", Goal = 1,
                     GoldReward = 1200, XpSkillId = "melee", XpReward = 6000,
-                    RequiredSkillId = "combat", RequiredSkillLevel = 15, OldGoal = 80, IsActFinal = true, ActGoldReward = 1800, ActXpSkillId = "defence", ActXpReward = 5000, ActItemRewards = new[] { R(3, "crystal_shard"), R(1, "moonfang_blade") }, ItemRewards = new[] { R(20, "iron_bar"), R(12, "medium_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 15, OldGoal = 80, IsActFinal = true, ActGoldReward = 1800, ActXpSkillId = "defence", ActXpReward = 5000, ActItemRewards = new[] { R(3, "crystal_shard"), ForStyle("moonfang_blade", "briarstring", "boglight_wand") }, ItemRewards = new[] { R(20, "iron_bar"), R(12, "medium_health_potion") } });
         }
 
         private static void Act3(StoryBook book)
@@ -119,13 +119,13 @@ namespace Pachari.Game
                 WasSmaller(1, Goods("quest.act2.forge-armor", 20, 0.3, "smithing", new[] { R(30, "coal") },
                     Bring(30, "iron_bar"), Bring(4, "iron_boots"), Bring(60, "iron_ore"))),
                 Goods("quest.act2.before-the-mine", 20, 0.3, "cooking", new[] { R(10, "medium_health_potion") },
-                    Bring(12, "miners_handpie"), Bring(10, "cabbage"), Bring(200, "hemp")),
+                    Bring(12, "miners_handpie"), Bring(10, "cabbage"), Bring(200, "hemp"), Bring(250, "cow_leather")),
                 new QuestDefinition { Id = "quest.act2.reed-lurkers", TargetEnemyId = "boglurker", Goal = 25,
                     GoldReward = 700, XpSkillId = "melee", XpReward = 5000,
                     RequiredSkillId = "combat", RequiredSkillLevel = 20, ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 Goods("quest.act3.ash-cloaks", 22, 0.5, "leatherworking", new[] { R(20, "medium_health_potion") },
-                    Bring(10, "cow_leather_hood"), Bring(10, "hemp_cloth_hood"), Bring(20, "oak_staff"), Bring(250, "cow_leather")),
+                    Bring(10, "cow_leather_hood"), Bring(10, "hemp_cloth_hood"), Bring(20, "oak_staff"), Bring(30, "medium_health_potion")),
                 new QuestDefinition { Id = "quest.act2.cave-stingers", TargetEnemyId = "crystal_golem", Goal = 20,
                     GoldReward = 1000, XpSkillId = "melee", XpReward = 9000,
                     RequiredSkillId = "combat", RequiredSkillLevel = 27, OldGoal = 30, ItemRewards = new[] { R(12, "medium_health_potion") } });
@@ -142,7 +142,7 @@ namespace Pachari.Game
                 Goods("quest.act2.steel-and-silk", 24, 0.7, "woodworking", new[] { R(60, "yew_logs") },
                     Bring(300, "oak_logs"), Bring(8, "iron_chestplate"), Bring(50, "hemp_cloth"), Bring(6, "oak_rod")),
                 Goods("quest.act3.crater-camp", 25, 0.4, "alchemy", new[] { R(10, "large_health_potion") },
-                    Bring(60, "medium_health_potion"), Bring(200, "thyme"), Bring(20, "goat_supper")),
+                    Bring(30, "medium_health_potion"), Bring(200, "thyme"), Bring(20, "goat_supper")),
                 new QuestDefinition { Id = "quest.act3.crater-wings", TargetEnemyId = "ash_drake", Goal = 30,
                     GoldReward = QuestPay.FightGold(32, .5), XpSkillId = "melee", XpReward = QuestPay.FightXp(32, .5),
                     RequiredSkillId = "combat", RequiredSkillLevel = 32, ItemRewards = new[] { R(12, "large_health_potion") } });
@@ -156,7 +156,7 @@ namespace Pachari.Game
                 Goods("quest.act3.tidal-boat", 30, 0.5, "woodcutting", new[] { R(20, "large_health_potion") },
                     Bring(400, "yew_logs"), Bring(15, "yew_spear"), Bring(15, "deer_leather_boots"), Bring(100, "silk_cocoon")),
                 Goods("quest.act3.deep-provisions", 30, 0.7, "cooking", new[] { R(20, "large_health_potion") },
-                    Bring(25, "forgefire_pie"), Bring(60, "raw_eel"), Bring(400, "deer_leather")),
+                    Bring(25, "forgefire_pie"), Bring(60, "raw_eel"), Bring(400, "deer_leather"), Bring(10, "silk_cloth_hood")),
                 new QuestDefinition { Id = "quest.act3.harpy-cliff", TargetEnemyId = "ash_harpy", Goal = 35,
                     GoldReward = QuestPay.FightGold(40, .7), XpSkillId = "melee", XpReward = QuestPay.FightXp(40, .7),
                     RequiredSkillId = "combat", RequiredSkillLevel = 40, ItemRewards = new[] { R(14, "large_health_potion") } });
