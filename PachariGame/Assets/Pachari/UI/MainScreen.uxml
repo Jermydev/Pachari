@@ -347,6 +347,7 @@
                             <ui:Button name="quest-act-read" text="&lt;u&gt;Read&lt;/u&gt;" tooltip="Read how this act began" class="quest-act-read" />
                             <ui:Label name="quest-board-status" text="Your quests now." class="quest-board-status" />
                         </ui:VisualElement>
+                        <ui:Button name="quest-fire" class="fire-sign" style="display: none;" />
                         <ui:ScrollView name="quest-list" class="side-view__list quest-board-list" />
                     </ui:VisualElement>
                 </ui:VisualElement>

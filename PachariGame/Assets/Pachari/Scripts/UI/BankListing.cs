@@ -40,8 +40,9 @@ namespace Pachari.UI
         public static List<BankEntry> Arrange(IEnumerable<BankEntry> entries, BankSortMode mode, string search)
         {
             string needle = (search ?? "").Trim();
-            var list = entries.Where(e => needle.Length == 0 ||
-                (e.Name ?? e.Id).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0).Reverse().ToList();
+            var list = needle.Length == 0 ? new List<BankEntry>(entries)
+                : entries.Where(e => (e.Name ?? e.Id).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            list.Reverse();
             // Each sort is stable (OrderBy keeps the incoming order for ties), so equal items stay newest-first.
             switch (mode)
             {

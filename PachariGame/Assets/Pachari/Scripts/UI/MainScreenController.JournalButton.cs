@@ -30,9 +30,14 @@ namespace Pachari.UI
             if (news) about += (about == "" ? "" : "\n") + "There is something new to read about the people you met";
             SetNavCount(journalRowCount, waiting > 9 ? "9+" : waiting > 0 ? $"{waiting}" : "", "Journal\n" + (about == "" ? "Treasure maps, sets, stories, people and secret recipes" : about), true);
             // Something to read is no number of things to do: a dot is enough.
-            bool dot = news && waiting == 0;
-            journalRowCount.EnableInClassList("nav-tile__count--dot", dot);
-            if (dot) journalRowCount.style.display = DisplayStyle.Flex;
+            ShowNavDot(journalRowCount, news && waiting == 0);
+        }
+
+        /// <summary>Call it after SetNavCount, and only where there is no number.</summary>
+        private static void ShowNavDot(Label count, bool shown)
+        {
+            count.EnableInClassList("nav-tile__count--dot", shown);
+            if (shown) count.style.display = DisplayStyle.Flex;
         }
     }
 }

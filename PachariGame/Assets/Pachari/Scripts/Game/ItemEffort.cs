@@ -50,6 +50,8 @@ namespace Pachari.Game
                         if (!makers.TryGetValue(item.Id, out var old) || action.Duration < old.Duration) makers[item.Id] = action;
                 }
             }
+            // Sand lies four steps below a potion (bottle, glass, sand), so the buckets are known at any depth.
+            if (makers.TryGetValue(ingredient.item.Id, out var bucket) && bucket.IsSupply) return bucket.Duration / (double)Math.Max(1, bucket.Quantity);
             if (depth >= 3 || !makers.TryGetValue(ingredient.item.Id, out var maker)) return 10;
             if (maker.Item != ingredient.item)
             {
