@@ -70,6 +70,9 @@ namespace Pachari.Tests
             Call("ShowTown");
             var town = (TownView)Get("town");
             foreach (var building in TownCatalog.Buildings) Look("town, " + building.Id, () => town.Select(building.Id));
+            // With people and their quests: one after the other, and two side by side.
+            TownPeopleTests.ComeTo((GameSession)Get("currentSession"), "quest.act1.bows-for-the-wall");
+            foreach (string building in new[] { "blacksmith", "market", "inn" }) Look("a visit, " + building, () => { town.Select(null); town.Select(building); });
         }
 
         [Test]

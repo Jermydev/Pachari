@@ -42,7 +42,8 @@ namespace Pachari.UI
             SetDisplay(fireSign, scene != null);
         }
 
-        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex;
+        // Where quests are taken and handed in: the board, or a building in which somebody has one.
+        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex || town?.Visible == true && HasTownQuests;
 
         private void OnFireCame(FireScene scene)
         {

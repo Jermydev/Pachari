@@ -23,11 +23,17 @@ namespace Pachari.UI
 
         private void WatchBoardPresses(VisualElement root)
         {
-            questList?.RegisterCallback<PointerDownEvent>(_ => boardPressedAt = Time.unscaledTime, TrickleDown.TrickleDown);
+            WatchPresses(questList);
             void LetGo() => boardPressedAt = float.MinValue;
             root.RegisterCallback<PointerUpEvent>(_ => LetGo(), TrickleDown.TrickleDown);
             root.RegisterCallback<PointerCancelEvent>(_ => LetGo(), TrickleDown.TrickleDown);
-            questList?.RegisterCallback<PointerCaptureOutEvent>(_ => LetGo(), TrickleDown.TrickleDown); // a button keeps the pointer to itself until it is let go
+        }
+
+        // Also for the cards in a building of the town.
+        private void WatchPresses(VisualElement list)
+        {
+            list?.RegisterCallback<PointerDownEvent>(_ => boardPressedAt = Time.unscaledTime, TrickleDown.TrickleDown);
+            list?.RegisterCallback<PointerCaptureOutEvent>(_ => boardPressedAt = float.MinValue, TrickleDown.TrickleDown); // a button keeps the pointer to itself until it is let go
         }
 
         private KeptRows.Row QuestRow(QuestDefinition quest)
@@ -57,7 +63,7 @@ namespace Pachari.UI
             head.Add(Words(definition.Title, "quest-card__title"));
             head.Add(Words(QuestBoardWords.Place(journal, definition), "quest-card__eyebrow"));
             body.Add(head);
-            if (definition.GivenBy.Length > 0) body.Add(Words(definition.GivenBy, "quest-card__giver"));
+            if (GiverLine(definition) is { } giver) body.Add(giver);
             body.Add(BookText.Page(definition.Description, "quest-card__description", currentSession.ProfileName)); // everybody who speaks has a line
             var progressLabel = Words("", "quest-card__progress");
             if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");

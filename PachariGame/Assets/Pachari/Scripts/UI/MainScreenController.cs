@@ -576,6 +576,8 @@ namespace Pachari.UI
                 if (boardState != whatNextBoard) QueueWhatNext();
                 whatNextBoard = boardState;
                 if (questView != null && questView.style.display == DisplayStyle.Flex) RefreshQuestView();
+                RefreshTownMarks();
+                if (town?.SelectedId != null && town.Visible) RefreshTownRebuild();
             }
             if (runner != null)
             {
@@ -1270,6 +1272,7 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
+            RefreshTownMarks();
             RefreshGarrick(); // your fighting level may have opened his work since
             // The town's buildings fill the map; item pop-ups go to the free space in the header instead.
             itemToastStack?.AddToClassList("item-toast-stack--header");

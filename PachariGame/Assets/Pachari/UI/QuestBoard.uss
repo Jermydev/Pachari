@@ -122,3 +122,55 @@
 .fire-page__faces > .fire-face { margin: 0 12px 0 0; }
 .fire-page__faces > .fire-face > .fire-face__picture { width: 64px; height: 64px; }
 .fire-page .story-face__name { color: rgb(92, 48, 18); }
+
+/* ===== Visiting the people in the town (MainScreenController.TownPeople) ===== */
+/* The mark that somebody has a quest here: on the name of a building, beside a name, on the Camp and Town buttons. */
+.quest-badge { width: 22px; height: 22px; flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(206, 150, 66); background-color: rgb(70, 38, 22); }
+.quest-badge--ready { border-color: rgb(255, 240, 190); background-color: rgb(247, 203, 98); }
+.town-tag { flex-direction: row; align-items: center; }
+.town-tag > .quest-badge { margin: -5px 7px -5px -6px; width: 26px; height: 26px; }
+.town-info__quest { margin: 2px 0 4px 0; padding: 0; font-size: 16px; -unity-font-style: bold; white-space: normal; color: rgb(250, 214, 124); }
+
+.town-rebuild { max-height: 88%; }
+.town-rebuild--left { max-height: 96%; }
+.town-rebuild--wide { width: 600px; }
+.town-rebuild__head { flex-shrink: 0; }
+.town-rebuild__scroll { flex-shrink: 1; min-height: 0; margin: 4px 0 0 0; }
+.town-rebuild__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { padding-right: 10px; }
+.town-people { flex-shrink: 0; margin: 4px 0 10px 0; padding: 0 0 12px 0; border-bottom-width: 1px; border-bottom-color: rgb(110, 76, 40); }
+.town-people__faces { flex-direction: row; align-items: stretch; }
+.town-person { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.town-person__face { width: 84px; height: 84px; margin: 0 14px 0 0; flex-shrink: 0; }
+.town-person__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.town-person__head { flex-direction: row; align-items: center; }
+.town-person__head > .quest-badge { margin: 0 8px 0 0; }
+.town-person__name { margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; white-space: normal; flex-shrink: 1; color: rgb(250, 222, 160); }
+.town-person__line { margin: 3px 0 0 0; padding: 0; font-size: 15px; -unity-font-style: italic; white-space: normal; color: rgb(214, 196, 166); }
+/* Several people in one place: side by side, and the one whose quests are shown stands out. */
+.town-people__faces > .town-person--several { margin: 0 8px 0 0; padding: 8px 10px; border-width: 2px; border-radius: 4px; border-color: rgb(96, 66, 42); background-image: none; background-color: rgb(40, 22, 14); -unity-text-align: upper-left; }
+.town-people__faces > .town-person--several:hover, .town-people__faces > .town-person--several:focus { border-color: rgb(190, 136, 66); }
+.town-people__faces > .town-person--shown { border-color: rgb(255, 208, 96); background-color: rgb(66, 38, 24); }
+.town-person--several .town-person__face { width: 64px; height: 64px; margin: 0 10px 0 0; }
+.town-person--several .town-person__name { font-size: 17px; }
+.town-person--several .town-person__line { font-size: 14px; }
+.town-people__news { margin: 10px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(168, 214, 140); }
+
+/* The quest cards of the board in the narrower window: the face and the name stand above them already, and the button goes below. */
+.town-people__quests > .quest-card { flex-direction: column; align-items: stretch; margin: 10px 0 0 0; padding: 10px 14px; }
+.town-people__quests .story-face, .town-people__quests .quest-card__giver { display: none; }
+.town-people__quests .quest-card__side { width: auto; margin: 8px 0 0 0; flex-direction: row; justify-content: space-between; align-items: center; }
+.town-people__quests .quest-card__side > .button { margin: 0; min-width: 150px; }
+.town-people__quests .quest-card__side > .goal-pin { align-self: center; min-width: 0; }
+
+/* On the board the name of somebody in the town leads there. */
+.quest-card__body > .quest-card__giver--town { align-self: flex-start; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0 0 1px 0; border-color: rgb(150, 110, 60); -unity-text-align: middle-left; }
+.quest-card__body > .quest-card__giver--town:hover, .quest-card__body > .quest-card__giver--town:focus { color: rgb(255, 232, 170); border-color: rgb(255, 208, 96); }
+
+.town-rebuild__level-row { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.town-rebuild__level-row > .town-rebuild__level { flex-shrink: 1; white-space: normal; }
+.town-rebuild__level-row > .goal-pin { align-self: center; flex-shrink: 0; margin: 0 0 0 8px; }
+/* On the Camp and Town buttons: only when something can be handed in there. The top right corner belongs to the numbers. */
+.nav-tile__badge > .quest-badge { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; }
+.camp-ask > .quest-badge { margin: 0 10px 0 2px; }
+.camp-ask { max-width: 232px; }
+.camp-ask > .camp-party__text { white-space: normal; flex-shrink: 1; font-size: 16px; }

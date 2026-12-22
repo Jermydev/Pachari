@@ -126,22 +126,22 @@ namespace Pachari.Tests
             var before = (quest.Giver, quest.Place);
             try
             {
-                (quest.Giver, quest.Place) = ("Marla Flint", "blacksmith");
-                Assert.AreEqual("Marla Flint, Blacksmith", quest.GivenBy);
+                (quest.Giver, quest.Place) = ("Marla Flint", "library");
+                Assert.AreEqual("Marla Flint, Library", quest.GivenBy);
                 Call("Bind", session);
                 session.Quests.TakeNext();
                 Call("ShowQuests");
                 Call("RefreshQuestView");
-                Assert.AreEqual("Marla Flint, Blacksmith", root.Q<Label>(className: "quest-card__giver")?.text);
-                Assert.AreEqual((QuestMark.Waiting, QuestMark.None), (session.Quests.MarkAt("blacksmith"), session.Quests.MarkAt("inn")));
+                Assert.AreEqual("Marla Flint, Library", root.Q<TextElement>(className: "quest-card__giver")?.text);
+                Assert.AreEqual((QuestMark.Waiting, QuestMark.None), (session.Quests.MarkAt("library"), session.Quests.MarkAt("inn")));
                 session.Inventory.Add("pine_logs", 20);
-                Assert.AreEqual(QuestMark.Ready, session.Quests.MarkAt("blacksmith"), "it can be handed over");
+                Assert.AreEqual(QuestMark.Ready, session.Quests.MarkAt("library"), "it can be handed over");
                 session.Quests.HandOver(quest.Id);
-                Assert.AreEqual(QuestMark.Ready, session.Quests.MarkAt("blacksmith"), "it can be claimed");
+                Assert.AreEqual(QuestMark.Ready, session.Quests.MarkAt("library"), "it can be claimed");
                 session.Quests.TryClaim(quest.Id);
-                Assert.AreEqual(QuestMark.None, session.Quests.MarkAt("blacksmith"));
+                Assert.AreEqual(QuestMark.None, session.Quests.MarkAt("library"));
                 (quest.Giver, quest.Place) = ("Wren", StoryGivers.Fire);
-                Assert.AreEqual("Wren, at the fire", quest.GivenBy);
+                Assert.AreEqual("Wren", quest.GivenBy, "she is not always at the fire");
                 quest.Giver = "";
                 Assert.AreEqual("", quest.GivenBy);
             }
