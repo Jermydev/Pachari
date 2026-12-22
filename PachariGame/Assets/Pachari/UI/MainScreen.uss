@@ -1922,9 +1922,9 @@
 }
 .action-card__need-icon {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-right: 6px;
+    width: 22px;
+    height: 22px;
+    margin-right: 4px;
 }
 .action-card__need-name {
     flex-grow: 1;
@@ -5681,7 +5681,7 @@
 .combat-loadout-panel { overflow: hidden; }
 .combat-equipment-slots--compact .combat-equipment-slot,
 .combat-equipment-slots--compact .combat-equipment-spacer { height: 65px; }
-.combat-equipment-slots--compact .combat-equipment-slot__icon { width: 29px; height: 29px; margin-left: -14px; top: 3px; }
+.combat-equipment-slots--compact .combat-equipment-slot__icon { width: 29px; height: 29px; padding: 0; margin-left: -14px; top: 3px; }
 .combat-equipment-slots--compact .combat-equipment-slot__name { top: 32px; height: 13px; }
 .combat-equipment-slots--compact .combat-equipment-slot__item { top: 45px; height: 13px; }
 .combat-equipment-slots--small .combat-equipment-spacer,
