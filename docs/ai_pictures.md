@@ -245,6 +245,11 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Steam achievement pictures, 10 more (22 December 2026)
 docs/steam_store/achievements: ACH_BREW_1, ACH_CAULDRONS_5, ACH_POTIONS_5000, ACH_ALL_BREWS, ACH_WITHSTOOD_1, ACH_WITHSTOOD_1000, ACH_STRUCK_BACK_100, ACH_OWN_ARMOR, ACH_NIGHTS_ALL, ACH_PEOPLE_ALL, made from text descriptions like the first 60. The grey `_locked` versions are made from them by a script. Not yet seen by the owner.
 
-## Pictures that must follow the new names (22 December 2026)
-- Heartwood (ids starwood_*, icon files named starwood): the tree, logs and sticks should look red-brown with a green-gold glowing heart. Today they are the old dark blue-violet Starwood look.
-- Nightfall (ids worldheart_*): ore and bar should look like a meteorite, dark as the night sky with fine veins of white-gold light. Today they are the old Worldheart look.
+## All other item icons, painted anew in one quality (725, 256 px, 22 December 2026, Assets/Pachari/Art/Icons/item_<id>.png)
+Until then they were 32 px pixel pictures, many of them by Charlie; the owner wanted all items in one consistent quality. GPT painted each after its old picture (idea, colors, direction) in the style of the finished 256 px icons.
+- ores, gems, bars, logs, sticks, cloth, thread, strings, leathers, feathers, herbs, crops, seeds, baits, raw fish, finds from the water, raw meat, cooked fish, suppers, pies, tokens, dungeon chests
+- arrowheads, bolt heads, arrows, bolts, swords, shields, spears, staffs, bows, wands, crossbows, fishing rods, rings, necklaces, sea treasure
+- plate armor (11 sets), leather armor (11 sets), cloth armor (10 sets), work clothes and tools of every craft
+- ten greatswords (new)
+- with a new look for their new names: Heartwood (ids starwood_*: red-brown, green-gold glowing heart) and Nightfall (ids worldheart_*: a meteorite, dark as the night sky, white-gold veins)
+- Resources/Pachari/Frontier/woodcutting_starwood.png: the Heartwood tree (512 px)
