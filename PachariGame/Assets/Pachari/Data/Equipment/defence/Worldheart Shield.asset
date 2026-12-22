@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Shield
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_shield
-  displayName: Worldheart Shield
+  displayName: Nightfall Shield
   rarity: 
   description: 
   baseValue: 170

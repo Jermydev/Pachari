@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Worldheart Ore
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_ore
-  displayName: Worldheart Ore
+  displayName: Nightfall Ore
   rarity: 
-  description: Older than the star, older than the hill. It did not notice any of this.
+  description: Fell from the night sky, older than the hill. It did not notice any of this.
   baseValue: 92
   icon: {fileID: 2800000, guid: 897eac569f207be40a5a06dee2565e77, type: 3}
   equipmentSkillId: 

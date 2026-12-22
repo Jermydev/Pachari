@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Worldheart Helmet
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.worldheart_helmet
-  displayName: Forge Worldheart Helmet
+  displayName: Forge Nightfall Helmet
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 96
   duration: 3

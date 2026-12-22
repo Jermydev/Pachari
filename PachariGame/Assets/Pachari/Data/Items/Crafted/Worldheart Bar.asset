@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Bar
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_bar
-  displayName: Worldheart Bar
+  displayName: Nightfall Bar
   rarity: 
   description: 
   baseValue: 37

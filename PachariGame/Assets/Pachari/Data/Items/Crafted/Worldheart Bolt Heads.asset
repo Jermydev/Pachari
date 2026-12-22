@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Bolt Heads
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_bolt_heads
-  displayName: Worldheart Bolt Heads
+  displayName: Nightfall Bolt Heads
   rarity: 
   description: 
   baseValue: 4

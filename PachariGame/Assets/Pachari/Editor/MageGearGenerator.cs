@@ -37,7 +37,7 @@ namespace Pachari.Editor
             ("book_of_thorns", "Hunter's Book of Thorns", "Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "A hunter's notes about a stag. Toward the end he only wrote down the weather."),
             ("stormcaller_codex", "Stormcaller Codex", "Stormcaller Codex", 70, 16, "spidersilk_cloth", "moose_leather", "Thunder answers each time it is opened."),
             ("voidbound_grimoire", "Grimoire of Unsent Letters", "Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "Letters by the youngest of five. None of them was ever sent."),
-            ("worldheart_codex", "Worldheart Codex", "Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It beats softly, like a heart."),
+            ("worldheart_codex", "Worldheart Codex", "Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It hums softly, like the night."),
         };
 
         private const string GearFolder = "Assets/Pachari/Data/Equipment/magic", ActionFolder = "Assets/Pachari/Data/Actions";

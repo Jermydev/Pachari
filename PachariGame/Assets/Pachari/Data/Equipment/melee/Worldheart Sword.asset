@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Sword
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_sword
-  displayName: Worldheart Sword
+  displayName: Nightfall Sword
   rarity: 
   description: 
   baseValue: 213

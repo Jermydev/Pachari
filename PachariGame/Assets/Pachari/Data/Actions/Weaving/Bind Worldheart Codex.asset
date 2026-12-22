@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bind Worldheart Codex
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: weaving.worldheart_codex
-  displayName: Bind Worldheart Codex
+  displayName: Bind Nightfall Codex
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
   requiredLevel: 95
   duration: 3

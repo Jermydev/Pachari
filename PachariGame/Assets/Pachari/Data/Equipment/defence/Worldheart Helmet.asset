@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Helmet
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_helmet
-  displayName: Worldheart Helmet
+  displayName: Nightfall Helmet
   rarity: 
   description: 
   baseValue: 176

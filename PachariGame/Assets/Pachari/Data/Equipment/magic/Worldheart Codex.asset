@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Worldheart Codex
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_codex
-  displayName: Worldheart Codex
+  displayName: Nightfall Codex
   rarity: 
-  description: It beats softly, like a heart.
+  description: It hums softly, like the night.
   baseValue: 953
   icon: {fileID: 2800000, guid: 2391616ea57daa140af8bd37016c2323, type: 3}
   equipmentSkillId: magic

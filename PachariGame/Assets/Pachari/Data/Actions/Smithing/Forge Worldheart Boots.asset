@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Worldheart Boots
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.worldheart_boots
-  displayName: Forge Worldheart Boots
+  displayName: Forge Nightfall Boots
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 95
   duration: 3
