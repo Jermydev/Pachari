@@ -466,7 +466,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(string.Join(" ", all.Group.Select(g => $"{g.player}={g.damage:0}")), string.Join(" ", result.Group.Select(g => $"{g.player}={g.damage:0}")), who);
                 Assert.GreaterOrEqual(result.Damage, saw[p] * .97 - 900, $"{who}: all but the last hits. Did {saw[p]:N0}");
                 double even = all.Group.Sum(g => g.damage) / boss.HealthPerPlayer;
-                Assert.That(even, Is.EqualTo(players).Within(3).Percent, "together they did the health of the boss and no more");
+                Assert.That(even, Is.EqualTo(players).Within(boss.IsDungeon ? 4 : 3).Percent, "together they did the health of the boss and no more"); // the last hit can be larger than what is left, and a dungeon boss has less health
                 var paid = CombatSkills.Ids.ToDictionary(id => id, id => result.Xp.Where(x => x.skillId == id).Sum(x => x.xp));
                 foreach (string style in RaidFighter.Styles) Assert.AreEqual(paid[style], p.Session.Skills.GetXp(style) - before[p][style], $"{who}: {style}, once");
                 long guard = p.Session.Skills.GetXp("defence") - before[p]["defence"];

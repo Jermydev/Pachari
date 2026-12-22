@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Save;
@@ -96,7 +97,7 @@ namespace Pachari.Tests
                 if (due && !claimed) Assert.IsTrue(Quests.GetProgress(quest.Id)?.accepted, $"{when}: {quest.Id} began by itself");
             }
             string board = QuestBoardWords.Status(Quests, QuestJournalView.Active);
-            foreach (var hidden in Quests.Definitions.Where(q => !Quests.Shown.Contains(q))) StringAssert.DoesNotContain(hidden.Title, board, when);
+            foreach (var hidden in Quests.Definitions.Where(q => !Quests.Shown.Contains(q))) StringAssert.DoesNotMatch($@"(?<!\w){Regex.Escape(hidden.Title)}(?!\w)", board, when); // one is called V
         }
 
         private void Claim(QuestDefinition quest, string when)
