@@ -51,7 +51,7 @@ namespace Pachari.UI
             if (definition.IsActFinal) card.AddToClassList("quest-card--finale");
             if (!journal.IsUnlocked(definition) && !questComplete && !accepted) card.AddToClassList("quest-card--locked");
             if (questComplete) card.AddToClassList("quest-card--complete");
-            if (StoryFace(StoryFaces.Of(definition.Id), helmet: StoryFaces.WearsHelmet(definition)) is { } face) card.Add(face);
+            if (StoryFace(StoryFaces.Of(definition.Id), look: StoryFaces.Look(definition)) is { } face) card.Add(face);
             var body = Div("quest-card__body");
             var head = Div("quest-card__head");
             head.Add(Words(definition.Title, "quest-card__title"));

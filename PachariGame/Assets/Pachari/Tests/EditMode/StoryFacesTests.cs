@@ -64,11 +64,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AfterActElevenAsheIsShownWithTheCrystal()
+        {
+            Assert.IsNotNull(MainScreenController.StoryPortrait(StoryPerson.Ashe, StoryFaces.Heart));
+            foreach (var quest in StoryQuests.Build().Where(q => StoryFaces.Of(q.Id) == StoryPerson.Ashe))
+                Assert.AreEqual(quest.ActNumber == 12, StoryFaces.Look(quest) == StoryFaces.Heart, quest.Id);
+            foreach (var page in PeoplePages.All.Where(p => p.id == "ashe")) Assert.AreEqual(page.afterAct >= 11 ? "ashe_heart" : "ashe", page.portrait, $"after act {page.afterAct}");
+            foreach (var page in StoryPlaces.Pages().Where(p => p.Act == 12)) CollectionAssert.IsNotSupersetOf(page.Portraits, new[] { "ashe" }, page.Title);
+        }
+
+        [Test]
         public void EveryPersonHasAPortrait()
         {
             foreach (StoryPerson person in Enum.GetValues(typeof(StoryPerson)))
                 Assert.IsNotNull(MainScreenController.StoryPortrait(person), person.ToString());
-            var helmet = MainScreenController.StoryPortrait(StoryPerson.Ashe, helmet: true);
+            var helmet = MainScreenController.StoryPortrait(StoryPerson.Ashe, StoryFaces.Helmet);
             Assert.IsNotNull(helmet, "Ashe in her helmet");
             Assert.AreNotSame(MainScreenController.StoryPortrait(StoryPerson.Ashe), helmet);
         }

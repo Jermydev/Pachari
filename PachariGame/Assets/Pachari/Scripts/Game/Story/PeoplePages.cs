@@ -74,9 +74,9 @@ namespace Pachari.Game
                 "In her old room everything was as she had left it. The bed was made, the water in the jug was fresh, and the gray cloak hung on its hook, a new one, exactly like the old one. She stood in the door for a long time. Then she took the hook for the cup out of the wall and put it into her pocket."),
             ("ashe", "Ashe", "ashe", 10,
                 "The shoulder piece with the scratched star is back in its place. It had been lying beside Wren’s blanket for half a year. One morning it was riveted on, crooked, by somebody who had never held a rivet before. Ashe has not said a word about it. Marla offered to straighten it. “No,” said Ashe."),
-            ("ashe", "Ashe", "ashe", 11,
+            ("ashe", "Ashe", "ashe_heart", 11,
                 "The hole is still in the breastplate, high up, in the middle, no wider than a coin. Behind it, set into the scar, sits a small crystal, and it pulses, purple and slow. It is warm. At first she kept her cloak shut over it. But at night by the fire you can see it all the same, through the linen. When Wren goes farther than twenty steps, it comes a little faster. Ashe says that this is nonsense."),
-            ("ashe", "Ashe", "ashe", 12,
+            ("ashe", "Ashe", "ashe_heart", 12,
                 "She sits at the North Gate, and there is no gate in it any more. She has nothing to do there. When it is cold, her chest pulls a little, and at the same moment Wren puts her hand to her cheek, and both of them say: “Snow.” The old breastplate with the hole hangs in the inn, over the stove. The swallows have moved into it."),
             // Ansel Wick
             ("ansel", "Ansel Wick", "ansel", 0,

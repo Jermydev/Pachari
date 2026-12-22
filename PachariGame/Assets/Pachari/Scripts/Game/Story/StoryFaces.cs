@@ -87,6 +87,13 @@ namespace Pachari.Game
         public static bool WearsHelmet(QuestDefinition quest) => Of(quest.Id) == Ashe && quest.ActNumber >= HelmetIsKnown
             && (!string.IsNullOrEmpty(quest.TargetEnemyId) || quest.Parts.Any(p => p.Kind == QuestPartKind.Defeat));
 
+        /// <summary>After the end of this act Ashe has a crystal behind the hole in her armor: another picture, also on her page and at the fire.</summary>
+        private const int HeartIsKnown = 11;
+        public const string Heart = "_heart", Helmet = "_helmet";
+
+        /// <summary>Which picture of the person on the card: "" for the usual one.</summary>
+        public static string Look(QuestDefinition quest) => Of(quest.Id) != Ashe ? "" : quest.ActNumber > HeartIsKnown ? Heart : WearsHelmet(quest) ? Helmet : "";
+
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);
         public static StoryPerson? OfEnding(int act) => Find(Endings, act);
 
