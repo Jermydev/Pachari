@@ -79,7 +79,7 @@ namespace Pachari.UI
                 padSession = currentSession;
                 // A profile was opened: start at its skill, or in the window that says what happened meanwhile. Or it was left, and the
                 // title screen is back. Once the screen has been laid out.
-                if (pad.Active) uiRoot.schedule.Execute(() => { if (!pad.Active) return; if (currentSession == null || IsWindowOpen()) pad.GoToStart(); else GoToSkill(); }).StartingIn(60);
+                if (pad.Active) uiRoot.schedule.Execute(() => { if (!pad.Active) return; if (currentSession == null || IsWindowOpen()) pad.GoToStart(SkillRowNow()); else GoToSkill(); }).StartingIn(60);
             }
             // The card was drawn anew or taken away: nobody can leave it any more, so its box would stay.
             if (pad.Active && equipmentTooltipAnchor != null && equipmentTooltipAnchor.panel == null) HideEquipmentTooltip();
@@ -129,6 +129,8 @@ namespace Pachari.UI
         // The list of rods or baits. A click beside it closes it; for the controller B does.
         private bool IsFishingMenuOpen => fishingMenu?.panel != null && fishingMenu.worldBound.width > 1f && pad.CanReach(fishingMenu);
 
+        private VisualElement CallNow() => IsPartyCallOpen ? partyPopup : IsTradeCallOpen ? tradeCall : null;
+
         /// <summary>B: closes the topmost menu or window; with none open, goes to the skill list.</summary>
         private void GoBack()
         {
@@ -137,15 +139,32 @@ namespace Pachari.UI
             bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsGoalsOpen || IsMoreMenuOpen;
             if (!menu && pad.PressTop(b => b.text == "Back")) return;
             if (IsFishingMenuOpen) { CloseFishingMenu(); return; }
+            // A friend calls: the first B leads there from anywhere on the page, and only there it means "Not now".
+            if (!IsWindowOpen() && CallNow() is { } call && !call.Contains(pad.Current)) { if (!pad.LeavePart()) pad.GoIntoPart(call); return; }
             if (!IsShortcutBlocked() && CloseTopWindow()) return;
             if (pad.PressTop(UiFeel.IsWindowClose) || pad.LeavePart()) return;
-            if (currentSession != null) GoToSkill();
+            if (IsShown(tradeWindow)) { pad.Go(tradeCancel); return; } // a friend waits there: B only shows the way out
+            if (currentSession == null) pad.GoToStart(); // on the title screen away from "Confirm delete"
+            else if (!IsWindowOpen()) GoToSkill(); // a window that wants an answer stays
+        }
+
+        /// <summary>The page changed by itself, as when a raid begins or ends: the buttons of before are gone, so the controller begins anew.</summary>
+        private void PadToNewPage()
+        {
+            if (pad?.Active == true) uiRoot.schedule.Execute(() => { if (pad.Active && !IsWindowOpen()) pad.GoToStart(); }).StartingIn(200);
         }
 
         private void GoToSkill()
         {
-            if (selected != null && rows.TryGetValue(selected.Id, out var row)) { pad.Go(row.Root); return; }
-            foreach (var any in rows.Values) { pad.Go(any.Root); return; }
+            if (SkillRowNow() is { } row) pad.Go(row);
+        }
+
+        private VisualElement SkillRowNow()
+        {
+            if (currentSession == null) return null;
+            if (selected != null && rows.TryGetValue(selected.Id, out var row)) return row.Root;
+            foreach (var any in rows.Values) return any.Root;
+            return null;
         }
 
         // A window lies over the page when the buttons of the top bar cannot be reached.
@@ -229,6 +248,7 @@ namespace Pachari.UI
         {
             UnityEngine.Cursor.visible = !pad.Active;
             ShowPadHints();
+            RefreshTooltipMore(equipmentTooltipAnchor);
             padRoot.EnableInClassList("pad-on", pad.Active); // the main screen leaves room for the bar
             if (!pad.Active) return;
             FillPadHints();

@@ -410,6 +410,8 @@ namespace Pachari.UI
             public readonly Label Hint = Text("party-own__hint");
             private readonly RaidView view;
             private readonly List<Button> buttons = new();
+            /// <summary>In a fight the controller begins on the style in use: from there everything is near, and a press by mistake changes nothing.</summary>
+            public bool IsWhereTheControllerBegins { private get; set; }
 
             public StylePicker(RaidView view)
             {
@@ -432,6 +434,7 @@ namespace Pachari.UI
                     string style = RaidFighter.Styles[i];
                     bool able = view.raids.CanUse(style), risky = able && view.session.Combat.CanBeCrushed(boss, style);
                     buttons[i].EnableInClassList("raid-styles__button--on", view.raids.Style == style);
+                    buttons[i].EnableInClassList(PadNavigator.StartClass, IsWhereTheControllerBegins && view.raids.Style == style);
                     bool green = style == weakness && !risky;
                     anyGreen |= green;
                     buttons[i].EnableInClassList("raid-styles__button--weak", green);

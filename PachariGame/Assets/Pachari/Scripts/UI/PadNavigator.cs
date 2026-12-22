@@ -18,14 +18,16 @@ namespace Pachari.UI
         private readonly VisualElement root;
         private readonly List<VisualElement> spots = new();
         private readonly List<Rect> places = new();
-        private VisualElement current, pointed, cameFrom, menu, beforeMenu;
+        private VisualElement current, pointed, cameFrom, menu, beforeMenu, lastParent;
         private Rect lastPlace, cameFromPlace;
         private ScrollView scrolling;
         private float checkIn;
         private bool menuWasOpen, menuStays;
-        private float shownAt = float.NegativeInfinity;
-        private const float FirstPress = 0.25f, PartOfAPage = 0.4f, SamePlace = 30f;
+        private float shownAt = float.NegativeInfinity, coveredAt = float.NegativeInfinity, pressedAt = float.NegativeInfinity;
+        private const float FirstPress = 0.25f, OwnDoing = 1f, PartOfAPage = 0.4f, SamePlace = 30f;
         private bool IsFirstPress => Time.realtimeSinceStartup - shownAt < FirstPress;
+        // Something opened over the player by itself, such as a friend's call: a press that was on its way must not answer it.
+        private bool IsTooSoon => IsFirstPress || Time.realtimeSinceStartup - coveredAt < FirstPress;
 
         /// <summary>On the one thing of a screen where the controller should begin.</summary>
         public const string StartClass = "pad-start";
@@ -171,6 +173,7 @@ namespace Pachari.UI
                 if (scroll == home) return more;
                 // Down leads to what is below, never into a list that stands beside this one.
                 if (way.y != 0f && scroll != null && IsBeside(scroll.contentViewport.worldBound, current.worldBound)) return float.PositiveInfinity;
+                if (scroll != null && !scroll.contentViewport.worldBound.Contains(spots[i].worldBound.center)) more += PadSpots.OutOfSight;
                 return home != null ? more + PadSpots.OutOfTheList : more;
             }
             foreach (int at in PadSpots.Ahead(current.worldBound, places, way, Further))
@@ -197,6 +200,7 @@ namespace Pachari.UI
         {
             if (spot == null) return;
             current = spot;
+            lastParent = spot.parent;
             if (!spot.focusable) spot.focusable = true;
             for (var scroll = ScrollOf(spot); scroll != null; scroll = ScrollOf(scroll)) scroll.ScrollTo(spot);
             spot.Focus();
@@ -252,8 +256,10 @@ namespace Pachari.UI
         }
 
         /// <summary>Goes to where one would begin on what is on top now: its main button, else the first thing that does more than close it.</summary>
-        public void GoToStart()
+        /// <param name="back">Where to go when the windows are closed that lie over it now.</param>
+        public void GoToStart(VisualElement back = null)
         {
+            if (back != null) (cameFrom, cameFromPlace) = (back, back.worldBound);
             if (Start(null) is { } start) Go(start);
         }
 
@@ -273,6 +279,7 @@ namespace Pachari.UI
             }
             bool covered = IsShown(current); // still there, so a window opened over it
             if (covered) (cameFrom, cameFromPlace) = (current, current.worldBound);
+            if (covered && Time.realtimeSinceStartup - pressedAt > OwnDoing) coveredAt = Time.realtimeSinceStartup;
             if (next == null && Focused is { } focused && focused != current && CanReach(focused)) next = focused; // the screen chose a place itself
             else if (next == null && covered)
             {
@@ -283,6 +290,8 @@ namespace Pachari.UI
             else if (next == null && IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
             // It may have been drawn anew meanwhile (a slot, after another helmet was put on): then what stands in its place now.
             else if (next == null && cameFrom != null && !IsShown(cameFrom)) next = Best(s => (s.worldBound.center - cameFromPlace.center).sqrMagnitude < SamePlace * SamePlace, s => (s.worldBound.center - cameFromPlace.center).sqrMagnitude);
+            // Its neighbours first: beside a "Pay" that is done lies the gold, not the "+10" of the list above it.
+            if (next == null && !covered && IsShown(lastParent)) next = Best(s => lastParent.Contains(s) && !UiFeel.IsItemLink(s), s => (s.worldBound.center - lastPlace.center).sqrMagnitude);
             next ??= lastPlace.width > 0f ? Nearest(lastPlace.center, current != null && UiFeel.IsItemLink(current)) : Start(null);
             if (next == null) { current = null; return false; }
             Go(next);
@@ -321,7 +330,7 @@ namespace Pachari.UI
             if (IsMenuOpen) return;
             if (IsPadMoving()) SetActive(true);
             var spot = Spot(evt.target as VisualElement);
-            if (spot == null || IsPadMoving() && IsFirstPress)
+            if (spot == null || IsPadMoving() && IsTooSoon)
             {
                 // The focus was lost (the mouse clicked on nothing): the first press only shows where we are.
                 evt.StopPropagation();
@@ -329,6 +338,7 @@ namespace Pachari.UI
                 return;
             }
             current = spot;
+            pressedAt = Time.realtimeSinceStartup;
             if (spot is TextField field) { if (IsPadMoving()) TextWanted?.Invoke(field); return; }
             // Switches and drop-downs know what A means. Cards and rows only know clicks, and some Buttons listen for one too.
             if (IsField(spot)) return;
@@ -393,7 +403,7 @@ namespace Pachari.UI
         // A tab with a dot for something new stands in a box of its own.
         private static VisualElement StripOf(VisualElement tab) => tab.parent.ClassListContains("tab-with-dot") ? tab.parent.parent : tab.parent;
         private static bool IsTab(VisualElement button) => UiFeel.IsTab(button) || HasEnding(StripOf(button), "tabs");
-        private static bool IsChosen(VisualElement tab) => HasEnding(tab, "selected") || HasEnding(tab, "active");
+        private static bool IsChosen(VisualElement tab) => HasEnding(tab, "selected") || HasEnding(tab, "active") || HasEnding(tab, "--on");
 
         private static bool HasEnding(VisualElement element, string ending)
         {
