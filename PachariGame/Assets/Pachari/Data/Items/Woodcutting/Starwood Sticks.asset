@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Sticks
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_sticks
-  displayName: Starwood Sticks
+  displayName: World Heartwood Sticks
   rarity: 
   description: 
   baseValue: 31

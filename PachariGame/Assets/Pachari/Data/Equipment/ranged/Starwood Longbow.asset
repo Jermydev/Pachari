@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Longbow
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_bow
-  displayName: Starwood Longbow
+  displayName: World Heartwood Longbow
   rarity: 
   description: 
   baseValue: 1630

@@ -46,7 +46,7 @@ namespace Pachari.Skills
 
         private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0, string style = "melee")
         {
-            Name = name;
+            Name = Pachari.Game.ShownNames.Of(name); // shown; the item ids below come from the old word
             Effect = effect;
             Guard = guard;
             DamagePercent = damage;

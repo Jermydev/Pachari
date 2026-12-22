@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shape Starwood Staff
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: woodworking.starwood_staff
-  displayName: Shape Starwood Staff
+  displayName: Shape World Heartwood Staff
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
   requiredLevel: 95
   duration: 3

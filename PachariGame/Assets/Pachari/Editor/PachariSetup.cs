@@ -264,7 +264,7 @@ namespace Pachari.Editor
                         // Gems have their own values (see GemValue), so a gem vein stays near the other gathering.
                         int value = itemName.StartsWith("Uncut ") ? GemValue(itemName, level) : GatheringValueAt(level);
                         item = ScriptableObject.CreateInstance<Pachari.Items.ItemDefinition>();
-                        item.EditorInit(itemId, itemName, value);
+                        item.EditorInit(itemId, Pachari.Game.ShownNames.Of(itemName), value);
                         AssetDatabase.CreateAsset(item, itemPath);
                     }
                     // item_<id>.png from Art/Icons/build_icons.py, where one has been made.
@@ -283,7 +283,7 @@ namespace Pachari.Editor
                     if (action == null)
                     {
                         action = ScriptableObject.CreateInstance<Pachari.Skills.SkillAction>();
-                        action.EditorInit(GatheringActionId(skillId, actionName), actionName, skill, level,
+                        action.EditorInit(GatheringActionId(skillId, actionName), Pachari.Game.ShownNames.Of(actionName), skill, level,
                             ActionSeconds, xp, item);
                         AssetDatabase.CreateAsset(action, actionPath);
                     }
