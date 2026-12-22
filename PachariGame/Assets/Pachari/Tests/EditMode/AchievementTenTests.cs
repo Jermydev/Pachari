@@ -85,6 +85,32 @@ namespace Pachari.Tests
             Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("cauldrons_5"), session));
         }
 
+        /// <summary>A filling that was taken out again at once was no brew. Only an older save, whose Alchemy has worked, is believed without the counter.</summary>
+        [Test]
+        public void TakingAFillingOutAgainIsNoBrew()
+        {
+            var session = New();
+            var recipe = database.FindAction("alchemy.batch_large_health_potion") ?? database.Get(Cauldrons.SkillId).Actions[0];
+            session.Skills.SetXp(Cauldrons.SkillId, XpTable.XpForLevel(99));
+            foreach (var input in recipe.Ingredients) session.Inventory.Set(input.item.Id, 1000);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 10));
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            Earn(session);
+            Assert.IsFalse(session.Achievements.IsEarned("brew_1"));
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
+            Earn(back);
+            Assert.IsFalse(back.Achievements.IsEarned("brew_1"), "after a restart");
+
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 10));
+            session.Cauldrons.Tick(1e6, false);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            var old = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            old.gameStats.RemoveAll(e => e.id == GameStats.CauldronsEmptied || e.id == GameStats.PotionsBrewed);
+            var known = GameSession.FromSave(0, old, database);
+            Earn(known);
+            Assert.IsTrue(known.Achievements.IsEarned("brew_1"), "from before the counters");
+        }
+
         [Test]
         public void EveryKindOfBrewDrunkOnceEarnsIt()
         {
