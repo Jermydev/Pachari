@@ -113,7 +113,7 @@ namespace Pachari.UI
             double elapsed = raids.FightElapsed;
             fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
             fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s"
-                : boss.IsGiant ? GiantPart() : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
+                : boss.IsGiant ? GiantPart() : $"Time left {Clock(boss.Minutes * 60 - elapsed)}";
             fightHealth.text = $"{fight.health:N0} / {fight.maximum:N0}";
             SetBar(fightFill, fight.maximum > 0 ? fight.health / fight.maximum : 0);
             if (!boss.IsDungeon && markedBoss != boss.Id)
