@@ -8,7 +8,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The window for the companion that comes as the reward for Act 1. It says that this is the only one that is ever given,
-    /// so it stays until its button is pressed. It never covers another window, a raid or the tower: it waits, also until the
+    /// so it stays until its button is pressed. The story comes first: how the act ended and how the next one begins. It never covers another window, a raid or the tower: it waits, also until the
     /// next start of the game (see Companions.FreeNews).
     /// </summary>
     public partial class MainScreenController
@@ -24,7 +24,7 @@ namespace Pachari.UI
 
         private void ShowPetGift()
         {
-            if (IsPetGiftOpen || IsActEndingOpen || currentSession?.Companions.FreeNews != true || MustPetGiftWait) return;
+            if (IsPetGiftOpen || IsActEndingOpen || currentSession?.Companions.FreeNews != true || currentSession.Quests.ActNews > 0 || MustPetGiftWait) return;
             var pet = CompanionCatalog.Find(currentSession.Companions.FreeId);
             HideEquipmentTooltip();
             hoverBox?.Hide();

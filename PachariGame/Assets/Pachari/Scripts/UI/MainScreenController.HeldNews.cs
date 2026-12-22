@@ -29,7 +29,7 @@ namespace Pachari.UI
             }
             int shown = contentToastStack?.panel != null ? contentToastStack.childCount : 0;
             if (shown == 0 && heldNews.Count == 0 && heldNotices.Count == 0) return;
-            if (IsWindowOpen())
+            if (IsWindowOpen() || WindowComes)
             {
                 for (int i = 0; i < shown; i++)
                     if (contentToastStack[i].ClassListContains("content-toast")) heldNews.Add(contentToastStack[i]);
@@ -53,8 +53,11 @@ namespace Pachari.UI
         private const string NoticeShown = "status-notice--shown";
 
         // Only windows that open by themselves count: in the others a line is the answer to a click. The prologue comes a moment after the first quest.
-        private bool LiesUnderAWindow => IsActEndingOpen || IsPetGiftOpen || currentSession?.Fire.PrologueWaits == true
+        private bool LiesUnderAWindow => IsActEndingOpen || IsPetGiftOpen || WindowComes || currentSession?.Fire.PrologueWaits == true
             || welcomeModal?.style.display == DisplayStyle.Flex || gearMoment?.style.display == DisplayStyle.Flex;
+
+        // The end of an act, and then the companion, open within half a second (see SetupActEnding and SetupPetGift): no reward flashes up before them.
+        private bool WindowComes => currentSession != null && (currentSession.Quests.ActNews > 0 || currentSession.Companions.FreeNews) && !MustPetGiftWait;
 
         private bool HoldNotice(string message)
         {

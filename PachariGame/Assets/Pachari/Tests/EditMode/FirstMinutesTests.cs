@@ -43,6 +43,33 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheCompanionAfterActOneComesWhenItsEndAndTheNextBeginningAreRead()
+        {
+            var session = Play(20, false);
+            Set("bankRow", null); // nothing is laid out, see EveryPageTests
+            TownPeopleTests.ComeTo(session, "quest.act2.deep-veins");
+            session.Quests.RestoreActNews(1);
+            session.Companions.GiveFree();
+            Held.Clear();
+            Notice.RemoveFromClassList("status-notice--shown");
+            Call("ShowNotice", "3 new quests.", true);
+            CollectionAssert.AreEqual(new[] { "3 new quests." }, Held, "it would be covered in a moment");
+            Call("ShowPetGift");
+            Assert.IsNull(root.Q("pet-gift"));
+            var titles = new List<string>();
+            for (Call("ShowActEnding"); root.Q("act-ending") != null; Call("CloseActEnding"))
+            {
+                titles.Add(root.Q("act-ending").Q<Label>(className: "pet-gift__eyebrow").text);
+                Call("ShowPetGift");
+                Assert.IsNull(root.Q("pet-gift"), "not between two leaves");
+            }
+            CollectionAssert.IsSubsetOf(new[] { "ACT 1 FINISHED", "ACT 2" }, titles);
+            Call("ShowPetGift");
+            Assert.IsNotNull(root.Q("pet-gift"));
+            Call("ClosePetGift");
+        }
+
+        [Test]
         public void NoTipCoversSomebodyInTheTownWhoTalks()
         {
             var session = Play(1, false);

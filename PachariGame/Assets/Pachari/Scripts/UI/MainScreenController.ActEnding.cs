@@ -13,7 +13,7 @@ namespace Pachari.UI
     /// ended, the pages that belong to that, how the next act begins and the pages after that. What was not read yet comes first, so that the
     /// story never runs backwards. After the last act the last leaf is the end of the whole story, with the Lantern. By the rules of the companion's
     /// window: never over another window, a raid or the tower, and it waits, also until the next start (see QuestJournal.ActNews). After act 1 the
-    /// companion's window comes too, one after the other. The Quest Board opens the same window to read how the act of now began, at the first look
+    /// companion's window follows when all of it is read. The Quest Board opens the same window to read how the act of now began, at the first look
     /// by itself, and for a night at the fire or a page about somebody (MainScreenController.FireNight).
     /// </summary>
     public partial class MainScreenController
@@ -77,7 +77,6 @@ namespace Pachari.UI
         private void ShowActEnding()
         {
             if (IsActEndingOpen || currentSession?.Quests is not { ActNews: > 0 } quests || IsPetGiftOpen || MustPetGiftWait) return;
-            if (quests.ActNews == 1 && !currentSession.Companions.FreeGiven) return; // it comes in a moment
             Read(LeavesOfNews(quests));
         }
 
