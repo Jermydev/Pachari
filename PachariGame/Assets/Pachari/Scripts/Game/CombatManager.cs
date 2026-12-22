@@ -1000,8 +1000,10 @@ namespace Pachari.Game
         }
 
         private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
-        private int DefenceXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(StanceOf(ActiveSkillId)) / 100);
-        private int StyleXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(StanceOf(ActiveSkillId)) / 100);
+        private int DefenceXpPerDefeat => DefenceXpFor(StanceOf(ActiveSkillId));
+        private int StyleXpPerDefeat => StyleXpFor(StanceOf(ActiveSkillId));
+        private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
+        private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
 
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()

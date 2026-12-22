@@ -253,7 +253,7 @@ namespace Pachari.Game
             };
             double share = RaidRewards.Share(true, damage, me.Boss.HealthOfWaves(waves));
             result.SmallPart = waves > 0 && share < 1;
-            session.Combat.RollDungeon(result, me.Boss.Dungeon, waves, share, me.DamageWith);
+            session.Combat.RollDungeon(result, me.Boss.Dungeon, waves, share, me.DamageWith, me.PartStanding);
             Pay(result, false);
         }
     }
