@@ -133,7 +133,7 @@
 
 .town-rebuild { max-height: 88%; }
 .town-rebuild--left { max-height: 96%; }
-.town-rebuild--wide { width: 600px; }
+.town-rebuild--wide { width: 600px; max-width: 96%; }
 .town-rebuild__head { flex-shrink: 0; }
 .town-rebuild__scroll { flex-shrink: 1; min-height: 0; margin: 4px 0 0 0; }
 .town-rebuild__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { padding-right: 10px; }

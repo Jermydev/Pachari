@@ -66,7 +66,7 @@ namespace Pachari.Tests
             var next = session.Quests.GetProgress("quest.act1.first-fight");
             Assert.AreEqual((true, false, 0), (next.accepted, next.claimed, next.progress), "the wins from before do not count");
             StringAssert.Contains("Rewards claimed", session.Quests.LastMessage);
-            StringAssert.Contains("New quests: The First Vein and Something in the Grass", session.Quests.LastMessage);
+            StringAssert.Contains("New quests: The Smithy in the Rain and Something in the Grass", session.Quests.LastMessage);
         }
 
         [Test]

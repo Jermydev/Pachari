@@ -97,6 +97,7 @@ namespace Pachari.Tests
                 if (due && !claimed) Assert.IsTrue(Quests.GetProgress(quest.Id)?.accepted, $"{when}: {quest.Id} began by itself");
             }
             string board = QuestBoardWords.Status(Quests, QuestJournalView.Active);
+            foreach (var shown in Quests.Shown.OrderByDescending(q => q.Title.Length)) board = board.Replace(shown.Title, ""); // "Two for Everybody" is not "Everybody"
             foreach (var hidden in Quests.Definitions.Where(q => !Quests.Shown.Contains(q))) StringAssert.DoesNotMatch($@"(?<!\w){Regex.Escape(hidden.Title)}(?!\w)", board, when); // one is called V
         }
 

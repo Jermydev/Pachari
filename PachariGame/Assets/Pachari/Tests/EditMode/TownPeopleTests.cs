@@ -73,6 +73,11 @@ namespace Pachari.Tests
                 }
             }
             Assert.IsNotEmpty(TownPeople.At("bakery", game.Quests), "after the end the brother bakes");
+            string At(string stop, string building) { ComeTo(game, stop); return string.Join(", ", TownPeople.At(building, game.Quests).Select(p => p.Name)); }
+            Assert.AreEqual("Idda", At("quest.act3.silk-road", "market"), "Oakes builds boats at the bay");
+            Assert.AreEqual("Bram Oakes, Idda", At("quest.act9.cold-stove", "market"));
+            Assert.AreEqual("Bram Oakes", At("quest.act4.ridge-packs", "market"), "Idda keeps your fire burning");
+            foreach (var building in TownCatalog.Buildings) Assert.AreEqual("", At("quest.act11.weavers", building.Id), "the queen has fetched them all");
         }
 
         [Test]

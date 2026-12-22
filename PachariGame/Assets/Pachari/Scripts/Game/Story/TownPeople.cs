@@ -28,19 +28,22 @@ namespace Pachari.Game
         /// <summary>The act of a player whose story is over.</summary>
         private const int After = 13;
 
-        // The id of the page about them (PeoplePages), the building, and the acts in which they are at home. In act 8 most of the town walks to the castle;
-        // at the end of act 10 the queen has fetched them all, and they are back when the story is over.
+        // The id of the page about them (PeoplePages), the building, and the acts in which they are at home. In act 4 two of them are at the bay to help, in act 8
+        // most of the town walks to the castle; at the end of act 10 the queen has fetched them all, and they are back when the story is over.
         private static readonly (string person, string building, int[] acts)[] Homes =
         {
             ("tobin", "inn", new[] { 1, 2, 3, 4, 5, 6, 7, 9, 10, After }),
             ("marla", "blacksmith", new[] { 1, 2, 3, 4, 5, 6, 7, 9, 10, After }),
-            ("ysolde", "apothecary", new[] { 1, 2, 3, 4, 5, 6, 7, 9, 10, After }),
+            ("ysolde", "apothecary", new[] { 1, 2, 3, 5, 6, 7, 9, 10, After }),
             ("hale", "watchtower", new[] { 1, 2, 3, 4, 5, After }),
-            ("bram", "market", new[] { 1, 2, 3, 4, 5, 6, 7, 9, 10, After }),
+            ("bram", "market", new[] { 1, 2, 3, 5, 6, 7, 9, 10, After }),
             ("idda", "market", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }),
             ("pell", "library", new[] { 10, After }),
             ("perrin", "bakery", new[] { After }),
         };
+
+        /// <summary>From this quest of act 9 on Idda sits at your fire and keeps it burning.</summary>
+        private const string IddaAtTheFire = "quest.act4.ridge-packs";
 
         /// <summary>
         /// What stands below somebody's name in their building: their page, from which act on, and one sentence of their pages, word for word. It never comes
@@ -52,13 +55,13 @@ namespace Pachari.Game
             ("tobin", 2, "“That was the same woman,” says Tobin. “I would like somebody to explain that to me.”"),
             ("tobin", 6, "The pot is washed when the last one is back."),
             ("tobin", 8, "“What do you write after ten years?” he asked."),
-            ("tobin", 10, "“Tell me again how he got up,” he says."),
+            ("tobin", 10, "The pot is washed when the last one is back."),
             ("tobin", After, "But every evening he fills one bowl too many."),
             ("marla", 1, "In the evening she counts her hammers."),
             ("marla", 4, "If she says that something is too thin, make it again."),
             ("marla", After, "“Farther back,” says Marla. “You are holding it too far forward.”"),
             ("bram", 1, "He asks every tree if it minds, and waits for the answer."),
-            ("bram", 4, "His father went north eight years ago to build a tower."),
+            ("bram", 5, "His father went north eight years ago to build a tower."),
             ("bram", 10, "Oakes has not touched any wood since then."),
             ("bram", After, "He builds bridges now, real ones, over real rivers."),
             ("idda", 1, "She is eighty-two and nearly blind, and she knows everybody by their steps."),
@@ -66,7 +69,7 @@ namespace Pachari.Game
             ("idda", 6, "She hums while she weaves."),
             ("idda", 8, "“Bad work,” she said, a little hoarse, as always. “No heart in it.”"),
             ("ysolde", 1, "She asks how you are and really wants to know."),
-            ("ysolde", 4, "She keeps an empty bottle on her shelf and never fills it."),
+            ("ysolde", 5, "She keeps an empty bottle on her shelf and never fills it."),
             ("ysolde", After, "The empty bottle stands on the windowsill, with a flower in it."),
             ("hale", 1, "She calls every one of her mules Captain, so that for once an officer does what she says."),
             ("hale", 2, "“It is for the mules,” says Hale, if anybody asks. “They like music.”"),
@@ -85,7 +88,7 @@ namespace Pachari.Game
             var here = quests.At(building).ToList();
             var people = here.Where(q => q.Giver.Length > 0).GroupBy(q => q.Giver).Select(g => Person(g.Key, IdOf(g.Key), g.ToList(), quests, act)).ToList();
             foreach (var (id, home, acts) in Homes)
-                if (home == building && acts.Contains(act) && NameOf(id) is { } name && people.All(p => p.Name != name)) people.Add(Person(name, id, Array.Empty<QuestDefinition>(), quests, act));
+                if (home == building && acts.Contains(act) && !(id == "idda" && quests.HasComeTo(IddaAtTheFire)) && NameOf(id) is { } name && people.All(p => p.Name != name)) people.Add(Person(name, id, Array.Empty<QuestDefinition>(), quests, act));
             return people.OrderByDescending(p => p.Mark).ToList();
         }
 

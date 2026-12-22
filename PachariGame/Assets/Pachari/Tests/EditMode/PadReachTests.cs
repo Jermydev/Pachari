@@ -318,6 +318,38 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheFlintIsStruckWithAController()
+        {
+            Begin(1);
+            var stone = new Func<FlintStone>(() => (FlintStone)Get("flint"));
+            LayOut();
+            Open(() => { Call("ShowQuests"); Call("ShowBeginning"); });
+            Assert.IsNotNull(stone());
+            Assert.AreEqual("act-ending-close", pad.Current?.name);
+            var texts = root.Q<ScrollView>("act-ending-texts");
+            var close = root.Q<Button>("act-ending-close");
+            Call("PressActButton");
+            LayOut();
+            Assert.IsNotNull(stone(), "it goes down to the flint, not past it");
+            Assert.Greater(texts.scrollOffset.y, 50f);
+            Call("LookAtFlint", texts, close);
+            LayOut();
+            Assert.AreEqual(Visibility.Hidden, close.resolvedStyle.visibility);
+            Assert.IsTrue(pad.CanReach(stone()));
+            Settle();
+            Assert.AreEqual("flint", pad.Current?.name, "the place moves to the flint by itself");
+            System.Threading.Thread.Sleep(300); // a press right after such a move only shows the place
+            Press();
+            Assert.AreEqual(1, stone().Struck, "A strikes it");
+            for (int i = 0; i < 40; i++) Call("LookAtFlint", texts, close);
+            LayOut();
+            Assert.AreEqual(Visibility.Visible, close.resolvedStyle.visibility, "whoever does not strike reads on");
+            Call("PressActButton");
+            Assert.IsNull(stone());
+            Call("CloseActEnding");
+        }
+
+        [Test]
         public void ThePrologueIsTurnedAndSkippedWithAController()
         {
             Begin(1, prologue: true);

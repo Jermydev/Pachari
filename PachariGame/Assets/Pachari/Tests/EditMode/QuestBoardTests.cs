@@ -46,8 +46,13 @@ namespace Pachari.Tests
         [Test]
         public void TheStormglassWardenNamesTheDungeonHeIsIn()
         {
+            // The people do not say the names on the map; the card does, below the text.
+            var session = GameSession.CreateNew(0, "Where", System.DateTime.UtcNow, database);
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             var dungeon = database.Dungeons.Single(d => d.Waves.Any(w => w.Enemy.Id == "geode_warden"));
-            StringAssert.Contains(dungeon.DisplayName, Quest("quest.act2.stormglass-finale").Description);
+            TownPeopleTests.ComeTo(session, "quest.act2.stormglass-finale");
+            StringAssert.Contains(dungeon.DisplayName, NextSteps.Goal(session, database, Quest("quest.act2.stormglass-finale")).Value.text);
         }
 
         [Test]
