@@ -36,8 +36,11 @@ namespace Pachari.Game
         public double Avoid;
         /// <summary>The seconds between two blows, and the wait for the next enemy. Nothing is drunk in that wait.</summary>
         public double Interval, Rest;
-        /// <summary>The seconds by which a dodge ends the fight sooner. Who dodges nothing fights longer, and gets more blows.</summary>
-        public double DodgeSaves;
+        /// <summary>The seconds between two hits of the player, and whether a dodge brings the next one closer. Who dodges nothing fights longer, and gets more blows.</summary>
+        public double HitSeconds;
+        public bool DodgesHasten;
+        /// <summary>The chance that a heavy blow is answered with a hit. The enemy falls sooner then, and there is less time for the potions.</summary>
+        public double StrikesBack;
         /// <summary>The enemies one after the other, as they are really fought.</summary>
         public IReadOnlyList<FightShape> Fights;
         /// <summary>For an enemy that winds up: its heavy blow as a multiple of the normal one, 0 without; which blow is the first heavy one, and one of how many.
@@ -51,14 +54,16 @@ namespace Pachari.Game
         public bool Equals(FallRisk other) => ReferenceEquals(Fights, other.Fights) && Numbers.Equals(other.Numbers);
         public override bool Equals(object other) => other is FallRisk risk && Equals(risk);
         public override int GetHashCode() => Numbers.GetHashCode();
-        private (int, int, int, int, int, int, int, double, double, double, double, double) Numbers =>
-            (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Interval, Rest, DodgeSaves, Heavy); // when a heavy blow comes hangs on the interval
+        private (int, int, int, int, int, int, int, double, double, double, double, bool, double, double) Numbers =>
+            (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Interval, Rest, HitSeconds, DodgesHasten, StrikesBack, Heavy); // when a heavy blow comes hangs on the interval
 
         // Health point by point for every player there is, the wait for a potion in quarters of a second: fine enough, and quick.
         private const int Steps = 600, Quarters = 4, Waits = (int)CombatManager.PotionCooldownSeconds * Quarters + 1;
         /// <summary>So many enemies are looked at, or as many as land this many blows.</summary>
         public const int MostFights = 150;
-        private const int MostBlows = 600, MostDodges = 8;
+        private const int MostBlows = 600;
+        // A dodge brings the next hit a quarter of the wait closer, a hit back a whole one: so many quarters are told apart in one fight.
+        private const int DodgeQuarters = 1, HitQuarters = 4, MostSooner = 14;
         private const double Nothing = 1e-9, Moment = 1e-6;
         // From one round of fights to the next the health may change by this part of the whole and still count as steady.
         private const double Steady = 1e-3;
@@ -102,6 +107,7 @@ namespace Pachari.Game
             }
             // From here on: the luck of the last round again and again, or the end when the health has run down at this pace.
             if (number % Round > 0 && number < Round) atOnce = falls / number;
+            atOnce = Math.Max(atOnce, look.EveryKind(Fights));
             atOnce = Math.Max(Math.Max(atOnce, (1 - alive) / means.Count), steady ? 0 : RunsDown(means, full));
             return atOnce <= 0 ? 0 : 3600 / (time + alive / atOnce * seconds / means.Count);
         }
@@ -140,7 +146,7 @@ namespace Pachari.Game
             {
                 (this.kit, this.unit, this.full) = (kit, unit, full);
                 (heal, drinkAt, third) = (kit.Heal / unit, kit.DrinkAt / unit, kit.Health / 3 / unit);
-                int kinds = kit.DodgeSaves > 0 && kit.Avoid > 0 ? MostDodges + 1 : 1;
+                int kinds = kit.DodgesHasten && kit.Avoid > 0 || kit.StrikesBack > 0 ? MostSooner + 1 : 1;
                 now = new Chances[kinds]; next = new Chances[kinds];
                 for (int d = 0; d < kinds; d++) (now[d], next[d]) = (new Chances(full), new Chances(full));
                 (start, end) = (new Chances(full), new Chances(full));
@@ -148,6 +154,32 @@ namespace Pachari.Game
                 // blocks nothing would else be judged by one lucky round.
                 int scratches = Math.Clamp(kit.Blow / unit, 1, Math.Max(1, full / 3));
                 for (int i = 0; i < scratches; i++) start.Add(0, full - i, 1.0 / scratches);
+            }
+
+            /// <summary>
+            /// The fights with this enemy that are unlike the others come seldom, and then perhaps to somebody who is nearly beaten: the chance to fall in the
+            /// next one, whichever kind it is.
+            /// </summary>
+            public double EveryKind(IReadOnlyList<FightShape> fights)
+            {
+                var kinds = new Dictionary<(int, int, int), (FightShape fight, int count)>();
+                foreach (var fight in fights)
+                {
+                    int guarded = 0;
+                    for (int i = 0; i < fight.Guarded.Length; i++) if (fight.Guarded[i]) guarded = guarded * 31 + i + 1;
+                    var key = ((int)Math.Round(fight.Seconds * 10), fight.Heals.Length > 0 ? 1 + (int)fight.Heals[0].at : 0, guarded);
+                    kinds[key] = kinds.TryGetValue(key, out var had) ? (had.fight, had.count + 1) : (fight, 1);
+                }
+                var standing = new Chances(full);
+                standing.CopyFrom(start);
+                double falls = 0;
+                foreach (var (fight, count) in kinds.Values)
+                {
+                    start.Clear();
+                    start.CopyFrom(standing);
+                    falls += Fight(fight, out _) * count / fights.Count;
+                }
+                return falls;
             }
 
             /// <summary>One enemy. Returns the chance to fall there, and the health on average of those who do not.</summary>
@@ -176,9 +208,10 @@ namespace Pachari.Game
                     for (int d = 0; d < now.Length; d++)
                     {
                         if (now[d].IsEmpty) continue;
-                        double sooner = d * kit.DodgeSaves, over = Math.Max(from, fight.Seconds - sooner);
+                        double sooner = d * kit.HitSeconds / HitQuarters, over = Math.Max(from, fight.Seconds - sooner);
                         bool last = over <= lands + Moment;
-                        fell += Pass(now[d], from, last ? over : lands, lands - BossMoves.WarnSeconds, raised, fight.Heals, sooner, last ? end : next[d], last ? null : next[Math.Min(d + 1, next.Length - 1)], guarded, hard, low);
+                        if (last) fell += Pass(now[d], from, over, lands - BossMoves.WarnSeconds, raised, fight.Heals, sooner, null, guarded, hard, low);
+                        else fell += Pass(now[d], from, lands, lands - BossMoves.WarnSeconds, raised, fight.Heals, sooner, After(d, heavy), guarded, hard, low);
                         now[d].Clear();
                         goesOn |= !last;
                     }
@@ -190,11 +223,27 @@ namespace Pachari.Game
                 return Math.Clamp(fell / (standing + fell), 0, 1);
             }
 
+            // How the fight goes on after a blow, and how likely: with or without a hit back, and for each of them where the blow landed and where it was avoided.
+            private (double part, Chances held, Chances avoided)[] After(int d, bool heavy)
+            {
+                Chances Sooner(int quarters) => next[Math.Min(d + quarters, next.Length - 1)];
+                int dodge = kit.DodgesHasten ? DodgeQuarters : 0;
+                after[0] = (1, next[d], Sooner(dodge));
+                after[1] = default;
+                if (heavy && kit.StrikesBack > 0)
+                {
+                    after[0].part = 1 - kit.StrikesBack;
+                    after[1] = (kit.StrikesBack, Sooner(HitQuarters), Sooner(HitQuarters + dodge));
+                }
+                return after;
+            }
+            private readonly (double part, Chances held, Chances avoided)[] after = new (double, Chances, Chances)[2];
+
             // The time up to a blow, with the potions and the special attacks that heal, and then the blow: it is held off, or it lands. Without one the enemy is beaten.
-            private double Pass(Chances all, double from, double until, double warned, int raised, (double at, int health)[] heals, double sooner, Chances held, Chances dodged, bool guarded, int hard, int low)
+            private double Pass(Chances all, double from, double until, double warned, int raised, (double at, int health)[] heals, double sooner, (double part, Chances held, Chances avoided)[] goesOn, bool guarded, int hard, int low)
             {
                 double fell = 0;
-                bool beaten = dodged == null, healed = false;
+                bool beaten = goesOn == null, healed = false;
                 foreach (var (when, _) in heals) healed |= when - sooner > from - Moment && when - sooner <= until + Moment;
                 double hits = guarded ? 0 : 1 - kit.Avoid;
                 for (int w = 0; w < Waits; w++)
@@ -206,7 +255,7 @@ namespace Pachari.Game
                     {
                         // Most of the time nothing is drunk.
                         int high = Math.Max(all.From[w], raised + 1);
-                        fell += Blow(all.Of[w], high, most, least, more, hits, hard, low, held, guarded ? held : dodged);
+                        foreach (var (part, held, avoided) in goesOn) if (part > 0) fell += Blow(all.Of[w], high, most, least, more, part, hits, hard, low, held, guarded ? held : avoided);
                         most = high - 1;
                     }
                     for (int h = all.From[w]; h <= most; h++)
@@ -228,32 +277,36 @@ namespace Pachari.Game
                         {
                             health = Math.Min(full, health + kit.Recovery / unit);
                             if (ready <= until + Moment && heal > 0 && health <= drinkAt && health < full) { health = Math.Min(full, health + heal); ready = until + CombatManager.PotionCooldownSeconds; }
-                            Put(held, ready - until - kit.Rest, health, chance);
+                            Put(end, ready - until - kit.Rest, health, chance);
                             continue;
                         }
-                        Put(guarded ? held : dodged, ready - until, health, chance * (1 - hits));
-                        if (hits <= 0) continue;
-                        health -= health < third ? low : hard;
-                        if (health <= 0) fell += chance * hits; else Put(held, ready - until, health, chance * hits);
+                        int left = health - (health < third ? low : hard);
+                        foreach (var (part, held, avoided) in goesOn)
+                        {
+                            if (part <= 0) continue;
+                            if (hits < 1) Put(guarded ? held : avoided, ready - until, health, chance * part * (1 - hits));
+                            if (hits > 0 && left > 0) Put(held, ready - until, left, chance * part * hits);
+                        }
+                        if (left <= 0) fell += chance * hits;
                     }
                 }
                 return fell;
             }
 
             // The blow for everybody with this much health and more, who all wait for the next potion as long.
-            private double Blow(double[] all, int from, int most, int least, double more, double hits, int hard, int low, Chances held, Chances avoided)
+            private double Blow(double[] all, int from, int most, int least, double more, double part, double hits, int hard, int low, Chances held, Chances avoided)
             {
                 double fell = 0;
-                if (hits < 1) { avoided.Move(all, from, most, 0, least, (1 - hits) * (1 - more)); if (more > 0) avoided.Move(all, from, most, 0, least + 1, (1 - hits) * more); }
+                if (hits < 1) { avoided.Move(all, from, most, 0, least, part * (1 - hits) * (1 - more)); if (more > 0) avoided.Move(all, from, most, 0, least + 1, part * (1 - hits) * more); }
                 if (hits <= 0) return 0;
-                for (int part = 0; part < 2; part++)
+                for (int half = 0; half < 2; half++)
                 {
                     // Some gear makes a blow weaker for who is nearly beaten.
-                    int first = part == 0 ? from : Math.Max(from, third), last = part == 0 ? Math.Min(most, third - 1) : most, takes = part == 0 ? low : hard;
+                    int first = half == 0 ? from : Math.Max(from, third), last = half == 0 ? Math.Min(most, third - 1) : most, takes = half == 0 ? low : hard;
                     int stands = Math.Max(first, takes + 1);
-                    for (int h = first; h < stands && h <= last; h++) fell += all[h] * hits;
-                    held.Move(all, stands, last, takes, least, hits * (1 - more));
-                    if (more > 0) held.Move(all, stands, last, takes, least + 1, hits * more);
+                    for (int h = first; h < stands && h <= last; h++) fell += all[h] * hits * part;
+                    held.Move(all, stands, last, takes, least, part * hits * (1 - more));
+                    if (more > 0) held.Move(all, stands, last, takes, least + 1, part * hits * more);
                 }
                 return fell;
             }
@@ -323,6 +376,16 @@ namespace Pachari.Game
                 for (int h = first; h <= last; h++) row[h - less] += from[h] * part;
                 From[wait] = Math.Min(From[wait], first - less);
                 To[wait] = Math.Max(To[wait], last - less);
+            }
+
+            public void CopyFrom(Chances other)
+            {
+                IsEmpty = other.IsEmpty;
+                for (int w = 0; w < Waits; w++)
+                {
+                    if (other.To[w] >= 0) Array.Copy(other.Of[w], other.From[w], Of[w], other.From[w], other.To[w] - other.From[w] + 1);
+                    (From[w], To[w]) = (other.From[w], other.To[w]);
+                }
             }
 
             public void Clear()
