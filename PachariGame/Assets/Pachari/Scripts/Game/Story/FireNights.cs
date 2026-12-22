@@ -166,6 +166,8 @@ namespace Pachari.Game
             {
                 seen.UnionWith(known);
                 SawBeginning();
+                // The end of an act that was not read yet comes with its pages, for this player like for everybody.
+                if (quests.ActNews > 0) foreach (var page in AtEndOf(quests.ActNews).Concat(AtBeginningOf(quests.ActNews + 1))) seen.Remove(page.Id);
             }
             CountNights();
             return isOld && quests.GetCompleted().Any();

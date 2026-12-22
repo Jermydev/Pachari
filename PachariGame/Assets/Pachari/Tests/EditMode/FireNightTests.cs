@@ -127,6 +127,42 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhoeverIsInTheOldStoryKeepsTheirPlaceAndCanReadAllOfItInTheJournal()
+        {
+            foreach (var step in Quests.Definitions.GroupBy(q => q.Stop).ToList())
+            {
+                var here = step.First();
+                Quests.Restore(Quests.Definitions.Where(q => q.Stop < step.Key).Select(Claimed).Append(new QuestProgressEntry { id = here.Id, accepted = true, progress = here.Goal / 2 }), 0);
+                var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+                (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, new List<string>());
+                var again = GameSession.FromSave(0, data, database);
+                Assert.AreEqual(session.Gold, again.Gold);
+                Assert.AreEqual(Quests.CurrentStop, again.Quests.CurrentStop, here.Id);
+                CollectionAssert.AreEqual(Quests.AllProgress.Select(p => (p.id, p.accepted, p.claimed, p.progress)), again.Quests.AllProgress.Select(p => (p.id, p.accepted, p.claimed, p.progress)), here.Id);
+                Assert.IsNull(again.Fire.Waiting, here.Id + ": nothing is in the way");
+                Assert.IsFalse(again.Fire.BeginningWaits);
+                Assert.AreEqual(step.Key > 1 ? 1 : 0, again.LoadNotes.Count(n => n == "The story has been written anew. You can read it from the beginning in the journal."), here.Id);
+                foreach (var page in again.Fire.All) Assert.AreEqual(page.Act < here.ActNumber, page.Act < here.ActNumber && again.Fire.HasCome(page), $"{here.Id}: {page.Title}");
+                var later = GameSession.FromSave(0, again.ToSaveData(DateTime.UtcNow), database);
+                Assert.AreEqual(0, later.LoadNotes.Count(n => n.Contains("written anew")), "told once");
+            }
+        }
+
+        [Test]
+        public void AnEndThatWasNotReadYetInAnOldSaveComesWithItsPages()
+        {
+            Finish(11);
+            Quests.RestoreActNews(11);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, null);
+            var again = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(11, again.Quests.ActNews);
+            Assert.IsEmpty(again.Fire.UnreadBeforeEndOf(11));
+            var page = again.Fire.AtEndOf(11).Single();
+            Assert.IsFalse(again.Fire.WasSeen(page));
+        }
+
+        [Test]
         public void TheSearchKnowsANightOnlyAfterItCame()
         {
             var scene = session.Fire.All[0];
