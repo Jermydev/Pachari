@@ -85,6 +85,24 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// A mage avoids nothing, so there is no luck in the fight: where blows and potions are worth the same, a single point decides. This one was called safe
+        /// and fell in the first two minutes.
+        /// </summary>
+        [Test]
+        public void AMageForWhomASinglePointDecidesIsNotCalledSafe()
+        {
+            var kind = Kinds[3];
+            var session = Fighter(27, 7, kind.Id);
+            session.Skills.SetXp("defence", XpTable.XpForLevel(7));
+            var golem = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "crystal_golem");
+            Assert.IsFalse(session.Combat.IsStrongEnough(kind, golem, "magic"));
+            Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[4], golem, "magic"), "the next kind is");
+            Fight(session, golem.Id, "magic");
+            for (int i = 0; i < 4 * 3600 && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
+            Assert.IsTrue(session.Combat.IsDead, "and it is true");
+        }
+
         /// <summary>A mage with little Defence: one blow of the Void Stalker takes more than the usual limit, and he once died waiting for it.</summary>
         [Test]
         public void APotionIsDrunkBeforeTheNextBlowCanEndIt()
