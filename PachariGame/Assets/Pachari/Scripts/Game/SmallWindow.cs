@@ -21,8 +21,18 @@ namespace Pachari.Game
         /// <summary>The strip is as wide as the screen, but no wider than 1920 and no narrower than 1280.</summary>
         public static int StripWidth(int screenWidth) => Mathf.Clamp(screenWidth, MinimumWidth, MaximumWidth);
 
-        /// <summary>Where the strip's top edge goes on the screen.</summary>
-        public static int StripTop(int screenHeight, bool atTop) => atTop ? 0 : Mathf.Max(0, screenHeight - StripHeight);
+        /// <summary>
+        /// Where Windows has to put the strip, so that all of it is on the screen and next to the taskbar, not under or over it.
+        /// Everything is counted in the pixels of the screen, whatever the scaling, and a second screen can lie left of or above 0.
+        /// </summary>
+        /// <param name="window">The whole window with its title bar.</param>
+        /// <param name="seen">What is seen of it: around that Windows keeps an invisible edge for the mouse.</param>
+        /// <param name="room">The screen without the taskbar.</param>
+        public static Vector2Int StripPlace(RectInt window, RectInt seen, RectInt room, bool atTop)
+        {
+            int top = atTop ? room.yMin : Mathf.Max(room.yMin, room.yMax - seen.height); // the title bar never leaves the screen
+            return new Vector2Int(room.xMin, top) - (seen.min - window.min);
+        }
 
         public static string Remember(int width, int height, FullScreenMode mode) =>
             string.Join(",", width.ToString(CultureInfo.InvariantCulture), height.ToString(CultureInfo.InvariantCulture), (int)mode);

@@ -9,13 +9,24 @@ namespace Pachari.Game
     /// <summary>
     /// Makes the real window a strip and keeps it on top of other windows. The Windows calls only exist in a
     /// Windows game build, never in the editor, and no extra packages are used. Elsewhere it only changes the size.
-    /// NEEDS A CHECK IN A REAL BUILD: the editor cannot test any of this.
     /// </summary>
     public static class SmallWindowPlatform
     {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
         [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out Edges edges);
+        [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint otherwise);
+        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+        [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hWnd, int what, out Edges edges, int size);
+        [StructLayout(LayoutKind.Sequential)] private struct Edges
+        {
+            public int left, top, right, bottom;
+            public RectInt Rect => new(left, top, right - left, bottom - top);
+        }
+        [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int size; public Edges all, withoutTaskbar; public uint flags; }
+        private const int SeenEdges = 9;
+        private const uint NearestMonitor = 2;
         private static readonly IntPtr TopMost = new(-1), NotTopMost = new(-2);
         private const uint NoSize = 0x0001, ShowWindow = 0x0040;
 #endif
@@ -37,8 +48,11 @@ namespace Pachari.Game
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             var window = GetActiveWindow();
             if (window == IntPtr.Zero) return;
-            int top = SmallWindow.StripTop(Screen.currentResolution.height, atTop);
-            SetWindowPos(window, TopMost, 0, top, 0, 0, NoSize | ShowWindow);
+            var screen = new MonitorInfo { size = Marshal.SizeOf<MonitorInfo>() };
+            if (!GetWindowRect(window, out var whole) || !GetMonitorInfo(MonitorFromWindow(window, NearestMonitor), ref screen)) return;
+            if (DwmGetWindowAttribute(window, SeenEdges, out var seen, Marshal.SizeOf<Edges>()) != 0) seen = whole;
+            var place = SmallWindow.StripPlace(whole.Rect, seen.Rect, screen.withoutTaskbar.Rect, atTop);
+            SetWindowPos(window, TopMost, place.x, place.y, 0, 0, NoSize | ShowWindow);
 #endif
         }
 

@@ -14,13 +14,29 @@ namespace Pachari.Tests
         public void TheStripIsAsWideAsTheScreenWithinLimits(int screen, int expected) =>
             Assert.AreEqual(expected, SmallWindow.StripWidth(screen));
 
-        [Test]
-        public void TheStripSitsOnTheTopOrBottomEdge()
+        // Window and screen at 100, 125 and 150 % scaling: the title bar, the invisible edge and the taskbar grow, the picture does not.
+        [TestCase(31, 8, 48, 0, 0, 2560, 1440)]
+        [TestCase(38, 9, 60, 0, 0, 1920, 1080)]
+        [TestCase(45, 11, 72, 0, 0, 3840, 2160)]
+        [TestCase(31, 8, 48, -1920, -140, 1920, 1080)] // a second screen left of the main one and a bit higher
+        [TestCase(31, 8, 0, 2560, -1080, 1920, 1080)] // and one without a taskbar
+        public void AllOfTheStripIsOnTheScreenAndNotUnderTheTaskbar(int title, int edge, int taskbar, int left, int top, int width, int height)
         {
-            Assert.AreEqual(0, SmallWindow.StripTop(1080, true));
-            Assert.AreEqual(1080 - SmallWindow.StripHeight, SmallWindow.StripTop(1080, false));
-            Assert.AreEqual(0, SmallWindow.StripTop(50, false), "never off the screen");
+            var room = new RectInt(left, top, width, height - taskbar);
+            var window = new RectInt(300, 200, SmallWindow.StripWidth(width) + 2 * edge, title + SmallWindow.StripHeight + edge);
+            var seen = new RectInt(300 + edge, 200, window.width - 2 * edge, window.height - edge);
+            foreach (bool atTop in new[] { true, false })
+            {
+                seen.position = SmallWindow.StripPlace(window, new RectInt(300 + edge, 200, seen.width, seen.height), room, atTop) + new Vector2Int(edge, 0);
+                Assert.AreEqual(room.xMin, seen.xMin);
+                Assert.AreEqual(atTop ? room.yMin : room.yMax, atTop ? seen.yMin : seen.yMax);
+                Assert.IsTrue(seen.yMin >= room.yMin && seen.yMax <= room.yMax);
+            }
         }
+
+        [Test]
+        public void OnATinyScreenTheTitleBarOfTheStripStays() =>
+            Assert.AreEqual(new Vector2Int(-8, 0), SmallWindow.StripPlace(new RectInt(0, 0, 1296, 135), new RectInt(8, 0, 1280, 127), new RectInt(0, 0, 1280, 100), false));
 
         [Test]
         public void ThePreviousWindowIsRememberedExactly()
