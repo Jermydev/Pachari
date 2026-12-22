@@ -21,7 +21,7 @@ namespace Pachari.Tests
         {
             CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 }, FireScenes.All.Where(s => s.title != Laces).Select(s => s.act));
             Assert.AreEqual(5, FireScenes.All.Single(s => s.title == Laces).act);
-            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.afterQuestId));
+            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.when));
             StringAssert.StartsWith("Late that night Wren kneels in the snow beside Ashe, with a knife at her throat.", StoryTexts.Acts[7].opening);
             CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.title));
         }
@@ -32,7 +32,7 @@ namespace Pachari.Tests
             var quests = StoryQuests.Build();
             foreach (var scene in FireScenes.All)
             {
-                var after = quests.Single(q => q.Id == scene.afterQuestId);
+                var after = quests.Single(q => q.Id == scene.when.Substring(6));
                 Assert.AreEqual(scene.act, after.ActNumber, scene.title);
                 var stops = quests.Where(q => q.ActNumber == scene.act).Select(q => q.Stop).Distinct().OrderBy(s => s).ToList();
                 Assert.AreNotEqual(stops.Last(), after.Stop, scene.title + ": the act ends there");

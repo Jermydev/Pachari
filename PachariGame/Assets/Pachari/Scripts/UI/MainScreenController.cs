@@ -1061,8 +1061,9 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             int ready = journal.GetReadyToClaim().Count() + journal.GetActiveOrAvailable().Count(journal.HasGoodsFor) + currentSession.Bounties.ReadyCount;
             // Only what can be turned in is worth a number, in gold.
-            bool night = currentSession.Fire.Waiting != null;
-            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", "Quests" + (ready > 0 ? $"\n{ready} ready to turn in" : "") + (night ? "\nA night at the fire waits for you" : ""), true);
+            var waiting = currentSession.Fire.Waiting;
+            bool night = waiting != null;
+            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", "Quests" + (ready > 0 ? $"\n{ready} ready to turn in" : "") + (night ? $"\n{waiting.Kind} waits for you" : ""), true);
             ShowNavDot(questRowCount, night && ready == 0);
             RefreshJournalButton(); // a finished set is claimed there
         }

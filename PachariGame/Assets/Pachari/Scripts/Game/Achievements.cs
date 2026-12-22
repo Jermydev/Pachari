@@ -136,7 +136,7 @@ namespace Pachari.Game
             new("bounty_sweep", "Story", "Clean Sweep", "Finish all three bounties of a day.", 1, 2000, s => s.Stats.Get(GameStats.BountyDays)),
             new("bounty_days_10", "Story", "Regular", "Finish all three bounties on 10 different days.", 10, 25000, s => s.Stats.Get(GameStats.BountyDays)),
             new("stories", "Story", "Lost Pages", "Find every story page.", 25, 50000, s => s.Stories?.FoundCount ?? 0, _ => Stories.PageCount),
-            new("nights_all", "Story", "Night Owl", "Sit through every night at the fire.", 12, 25000, s => s.Fire?.SeenCount ?? 0, s => s.Fire?.All.Count ?? 12),
+            new("nights_all", "Story", "Night Owl", "Sit through every night at the fire.", 11, 25000, s => s.Fire?.NightsSeen ?? 0, s => s.Fire?.NightCount ?? 11),
             new("people_all", "Story", "I Know These People", "Read the page of everybody in the journal.", 10, 10000, s => s.People?.FullyReadCount ?? 0, s => s.People?.PeopleCount ?? 10),
 
             new("gold_10k", "Wealth", "Pocket Money", "Earn 10,000 gold.", 10000, 500, s => s.Stats.Get(GameStats.GoldEarned)),

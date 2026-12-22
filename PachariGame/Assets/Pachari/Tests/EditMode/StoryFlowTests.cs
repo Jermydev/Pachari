@@ -25,7 +25,7 @@ namespace Pachari.Tests
                 yield return ($"opening {act.Key}", act.Key * 10, act.Value.opening);
                 yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
             }
-            foreach (var scene in FireScenes.All) yield return ($"scene {scene.act}", scene.act * 10 + StoryQuests.Build().Single(q => q.Id == scene.afterQuestId).Step / 2.0 + .25, scene.title + " " + scene.text);
+            foreach (var scene in FireScenes.All) yield return ($"scene {scene.act}", scene.act * 10 + StoryQuests.Build().Single(q => q.Id == scene.when.Substring(6)).Step / 2.0 + .25, scene.title + " " + scene.text);
             foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Title + " " + quest.Description);
             foreach (var page in PeoplePages.All) yield return ($"page {page.id} {page.afterAct}", page.afterAct * 10 + 9.5, page.text);
             foreach (var later in LaterTexts.All) yield return ($"later {later.id}", later.act * 10 + 9.5, later.text);

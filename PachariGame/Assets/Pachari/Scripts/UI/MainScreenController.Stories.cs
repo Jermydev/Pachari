@@ -15,6 +15,7 @@ namespace Pachari.UI
         private string storyShown = Stories.All[0].Id;
         private readonly HashSet<string> newPages = new(StringComparer.Ordinal);
         private Vector2 storyScroll;
+        private int storyAct; // the act on show; 0 for the one of now
 
         private static Texture2D StoryPicture(Story story) => Resources.Load<Texture2D>("Pachari/Stories/" + story.Id);
 
@@ -83,31 +84,56 @@ namespace Pachari.UI
             return button;
         }
 
-        // All that was told so far, to read again: how each act began, the quests that are done, its night at the fire and how it ended.
+        // All that was told so far, to read again, one act at a time: the whole story is as long as a short book.
         private void AddMainStory(ScrollView scroll)
         {
             var quests = currentSession.Quests;
-            foreach (var act in quests.Definitions.GroupBy(q => q.ActNumber).Where(a => a.Key <= quests.CurrentActNumber))
+            int newest = quests.CurrentActNumber, shown = storyAct is > 0 && storyAct <= newest ? storyAct : newest;
+            var acts = Div("stories__acts");
+            for (int act = 1; act <= newest; act++) acts.Add(ActButton(act, $"{act}", act == shown));
+            scroll.Add(acts);
+            scroll.Add(ActSheet(shown));
+            if (shown == newest) return;
+            var next = ActButton(shown + 1, $"On to act {shown + 1}", false);
+            next.name = "story-next-act";
+            next.AddToClassList("stories__next-act");
+            scroll.Add(next);
+        }
+
+        private Button ActButton(int act, string text, bool shown)
+        {
+            var button = new Button(() => { storyAct = act; storyScroll = Vector2.zero; DrawJournal(); }) { text = text, name = "story-act-" + act, tooltip = $"Read act {act} again" };
+            button.AddToClassList("button");
+            button.EnableInClassList("stories__act-shown", shown);
+            return button;
+        }
+
+        // How the act began, the quests that are done, the pages between them, and how it ended.
+        private VisualElement ActSheet(int act)
+        {
+            var quests = currentSession.Quests;
+            var fire = currentSession.Fire;
+            var all = quests.Definitions.Where(q => q.ActNumber == act).ToList();
+            var pages = fire.All.Where(s => s.Act == act && fire.HasCome(s)).ToList();
+            var sheet = Div("stories__page");
+            sheet.name = "act-" + act;
+            void Add(IEnumerable<FireScene> some) { foreach (var page in some.ToList()) { AddFire(sheet, page); pages.Remove(page); } }
+
+            sheet.Add(Words($"Act {act}: {all[0].ActTitle}", "stories__act"));
+            sheet.Add(StoryWords(all[0].ActOpening, StoryFaces.OfOpening(act), "stories__text"));
+            Add(pages.Where(p => p.IsAtBeginning));
+            foreach (var quest in all.Where(q => quests.GetProgress(q.Id)?.claimed == true))
             {
-                var sheet = Div("stories__page");
-                sheet.name = "act-" + act.Key;
-                sheet.Add(Words($"Act {act.Key}: {act.First().ActTitle}", "stories__act"));
-                sheet.Add(StoryWords(act.First().ActOpening, StoryFaces.OfOpening(act.Key), "stories__text"));
-                var nights = currentSession.Fire.All.Where(s => s.Act == act.Key && currentSession.Fire.HasCome(s)).ToList();
-                foreach (var quest in act.Where(q => quests.GetProgress(q.Id)?.claimed == true))
-                {
-                    sheet.Add(Words(quest.Title, "stories__number"));
-                    sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text", StoryFaces.WearsHelmet(quest)));
-                    foreach (var scene in nights.Where(s => s.AfterQuestId == quest.Id).ToList()) { AddFire(sheet, scene); nights.Remove(scene); }
-                }
-                foreach (var scene in nights) AddFire(sheet, scene); // an older save has gone past its quest
-                if (quests.IsActFinished(act.Key))
-                {
-                    sheet.Add(Words($"How Act {act.Key} ended", "stories__number"));
-                    sheet.Add(EndingWords(act.Last(), "stories__text"));
-                }
-                scroll.Add(sheet);
+                sheet.Add(Words(quest.Title, "stories__number"));
+                sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text", StoryFaces.WearsHelmet(quest)));
+                Add(pages.Where(p => p.AfterQuestId == quest.Id && !p.IsAtEnd));
             }
+            Add(pages.Where(p => !p.IsAtEnd)); // an older save has gone past its quest
+            if (!quests.IsActFinished(act)) return sheet;
+            sheet.Add(Words($"How act {act} ended", "stories__number"));
+            sheet.Add(EndingWords(all[^1], "stories__text"));
+            Add(pages);
+            return sheet;
         }
 
         private void AddPages(ScrollView scroll, Story chosen)

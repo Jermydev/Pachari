@@ -14,7 +14,10 @@
 .quest-card__head { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .quest-card__head > .quest-card__title { margin: 0 14px 0 0; padding: 0; white-space: normal; flex-shrink: 1; }
 .quest-card__head > .quest-card__eyebrow { margin: 0; padding: 3px 0 0 0; }
-.quest-card--story .quest-card__description { margin: 3px 0 0 0; padding: 0; }
+.quest-card--story .book { margin: 3px 0 0 0; }
+.quest-card--story .book > .quest-card__description { margin: 7px 0 0 0; }
+.quest-card--story .book > .book__paragraph--talk { margin-top: 4px; }
+.quest-card--story .book > .book__paragraph--first { margin-top: 0; }
 .quest-card__progress-row { flex-direction: row; align-items: center; margin-top: 5px; }
 .quest-card__progress-row > .quest-card__progress { margin: 0; padding: 0; flex-shrink: 1; }
 .quest-card__progress-row > .quest-card__bar { flex-grow: 1; flex-basis: 0; min-width: 120px; max-width: 460px; margin: 0 0 0 16px; }
@@ -97,6 +100,11 @@
 .fire-face > .fire-face__picture { width: 120px; height: 120px; flex-shrink: 0; border-color: rgb(214, 128, 48); }
 .fire-night .act-ending__text { color: rgb(255, 236, 208); }
 .fire-night .pet-gift__eyebrow { color: rgb(255, 170, 84); }
+/* The twelve acts of the main story in the journal: one is shown at a time. */
+.stories__acts { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 10px 12px 6px 12px; }
+.stories__acts > .button { min-width: 52px; height: 36px; margin: 0 6px 6px 0; padding: 0 10px; font-size: 16px; }
+.stories__acts > .button.stories__act-shown { border-color: rgb(255, 208, 96); background-color: rgb(88, 55, 39); }
+.stories__next-act { align-self: flex-end; margin: 0 12px 12px 12px; }
 .fire-page { margin: 4px 0 12px 0; padding: 10px 14px 12px 14px; border-left-width: 4px; border-left-color: rgb(196, 104, 36); background-color: rgb(236, 210, 160); border-radius: 3px; }
 .stories__pages .fire-page__title { font-size: 17px; color: rgb(150, 66, 16); }
 .fire-page__faces { flex-direction: row; margin: 2px 0 8px 0; }

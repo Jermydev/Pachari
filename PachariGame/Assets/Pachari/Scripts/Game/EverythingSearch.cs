@@ -93,7 +93,7 @@ namespace Pachari.Game
             foreach (var quest in session.Quests.Shown)
                 Add(SearchGroup.Quests, quest.Id, quest.Title, $"Act {quest.ActNumber}, {quest.ActTitle}", null);
             foreach (var scene in session.Fire.All.Where(session.Fire.HasCome))
-                Add(SearchGroup.Quests, scene.Id, scene.Title, $"A night at the fire, act {scene.Act}", null, FireKey);
+                Add(SearchGroup.Quests, scene.Id, scene.Title, $"{scene.Kind}, act {scene.Act}", null, FireKey);
             foreach (var building in TownCatalog.Buildings)
                 Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
 

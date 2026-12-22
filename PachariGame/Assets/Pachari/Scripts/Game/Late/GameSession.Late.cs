@@ -55,7 +55,7 @@ namespace Pachari.Game
             Maps.Restore(data);
             Stories.Restore(data);
             People.Restore(data);
-            if (Fire.Restore(data) > 0) LoadNotes.Add("The nights at the fire are in your journal now, under The Main Story.");
+            if (Fire.Restore(data)) LoadNotes.Add("The story has been written anew. You can read it from the beginning in the journal.");
             Secrets.Restore(data);
         }
 

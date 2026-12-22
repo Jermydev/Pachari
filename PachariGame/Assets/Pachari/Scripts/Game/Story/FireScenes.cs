@@ -9,9 +9,12 @@ namespace Pachari.Game
     /// </summary>
     public static class FireScenes
     {
-        public static IReadOnlyList<(int act, string afterQuestId, string title, string portraits, string text)> All { get; } = new[]
+        /// <summary>In place of whom it is about: the page that closes the story.</summary>
+        public const string Last = "last";
+
+        public static IReadOnlyList<(int act, string when, string about, string title, string portraits, string text)> All { get; } = new[]
         {
-            (1, "quest.cooking.first-supper", "Three People Who Do Not Sleep", "wren,ashe,bramble",
+            (1, "quest:quest.cooking.first-supper", "", "Three People Who Do Not Sleep", "wren,ashe,bramble",
                 "The legend is told, the pot is empty, and the camp has gone to bed. Three people lie around the fire with their eyes shut and do not sleep. You can hear it. Wren breathes like somebody who is listening. Ashe breathes like somebody on guard. Bramble does not breathe at all. You put a piece of wood on the fire.\n\n"
                 + "“You can stop pretending,” says Wren into the dark. “Your armor creaks.”\n\n"
                 + "“So does your knife,” says Ashe. “Whenever you turn over.”\n\n"
@@ -32,7 +35,7 @@ namespace Pachari.Game
                 + "“Good night, tin pot.”\n\n"
                 + "“Sleep,” says Bramble.\n\n"
                 + "It is the first word that he has said to all of them. One after the other, they do."),
-            (2, "quest.act2.palisade", "The Second Watch", "hale,ashe",
+            (2, "quest:quest.act2.palisade", "", "The Second Watch", "hale,ashe",
                 "The second watch is the cold one. You sit behind the fence and splice Idda’s rope, because somebody has to, and after an hour people forget that there is a person at the other end of it.\n\n"
                 + "Ashe comes along the fence from the left, and Hale from the right. Where they meet, Hale’s heels knock together all by themselves.\n\n"
                 + "“All quiet, Com...” says Hale, and begins to cough. “Common cold,” she says. “It is going round.”\n\n"
@@ -58,7 +61,7 @@ namespace Pachari.Game
                 + "“How much of that did you hear, Spark?”\n\n"
                 + "You think about it. “It is not mine to tell,” you say.\n\n"
                 + "She stands there for a while longer. Then she sits down on the frozen ground, takes the other end of the rope and begins to splice toward you. She is very bad at it. You meet in the middle when it gets light."),
-            (3, "quest.act2.before-the-mine", "The Last Clean Well", "bramble",
+            (3, "quest:quest.act2.before-the-mine", "", "The Last Clean Well", "bramble",
                 "The last clean well is so deep that it takes forty pulls to bring up one bucket. Bramble pulls, and you fill the barrels. You do it at night. By day people stand in line here, and when he comes, the line goes quiet.\n\n"
                 + "With every pull he says something under his breath. You think that he is counting, but they are not numbers.\n\n"
                 + "“Dunn. Harl. Pike. Pike’s brother. The tall one with the cough.”\n\n"
@@ -78,7 +81,7 @@ namespace Pachari.Game
                 + "“For whom?” you ask.\n\n"
                 + "He thinks about it for twenty pulls.\n\n"
                 + "“I would like to know,” he says."),
-            (4, "quest.act3.silk-road", "Somebody Else’s Bed", "wren,ashe,bramble",
+            (4, "quest:quest.act3.silk-road", "", "Somebody Else’s Bed", "wren,ashe,bramble",
                 "There is a pool between the rocks, no deeper than Bramble’s belt. He has found it for her. It is two in the morning, the tide is out, and Wren has been standing at the edge for some time, with the line around her middle.\n\n"
                 + "“It is cold,” she says.\n\n"
                 + "“Yes,” says Bramble. He holds the other end of the line. You hold the lantern.\n\n"
@@ -99,7 +102,7 @@ namespace Pachari.Game
                 + "“Ten,” you say.\n\n"
                 + "Wren looks from him to you, dripping.\n\n"
                 + "“Ten,” she says."),
-            (5, "quest.act3.water-through-fire", "The Laces", "ashe_plain,wren",
+            (5, "quest:quest.act3.water-through-fire", "", "The Laces", "ashe_plain,wren",
                 "A blanket hangs over the washing line, and behind it Ashe is getting dressed. It has been going on for some time. Her armor lies on the bottom of the bay, and until Marla has made a new one, Idda has lent her what people wear here. You sit in front of the blanket and peel turnips.\n\n"
                 + "Something rips.\n\n"
                 + "“Wren,” says the blanket at last, very quietly. “Could you come here for a moment?”\n\n"
@@ -128,7 +131,7 @@ namespace Pachari.Game
                 + "“That is hardly older than me!” says Wren. She sounds as if somebody had cheated her.\n\n"
                 + "“Blue,” says Idda, who cannot see it. “I thought so.”\n\n"
                 + "At supper the bow comes open, and Ashe ties it again, all by herself. It is a very crooked bow. Wren looks at it the whole evening, and says nothing, and that costs her a good deal."),
-            (5, "quest.act5.cold-ford", "The Man at the Ford", "bramble,wren,ashe",
+            (5, "quest:quest.act5.cold-ford", "", "The Man at the Ford", "bramble,wren,ashe",
                 "Bramble carries the soup, and you give out the bowls. It goes well enough as long as people look at the soup. Then a man with a gray blanket lifts his head and looks at the one who carries it.\n\n"
                 + "“You,” he says.\n\n"
                 + "He gets up. His left arm hangs there as if somebody had only leaned it against him. In the other hand he has a stick, and all around him people pull their children closer.\n\n"
@@ -149,7 +152,7 @@ namespace Pachari.Game
                 + "It is very quiet at the ford. The river goes by with bits of the bridge in it. After a time Harl looks at the bowl. He has only the one hand, so he has to put down the stick to take it. He sits down with his back to Bramble, and he eats.\n\n"
                 + "He does not say thank you. In the morning his cart with the stones stands on the other side of the river, and nobody has seen who carried it over.\n\n"
                 + "Wren and Ashe notice that they are still standing shoulder to shoulder. They move apart. But not as far as yesterday."),
-            (6, "quest.act6.moonlit-herd", "The Best Evening", "wren,ashe,tobin",
+            (6, "quest:quest.act6.moonlit-herd", "", "The Best Evening", "wren,ashe,tobin",
                 "Nine spoons lie on the map, and they are the queen’s knights. A salt cellar is the stag. The plan is good, it has been good for an hour, and nobody goes to bed.\n\n"
                 + "“Once more,” says Wren. “Spark, hold the stag. They turn here. A hundred steps. I am through before this fellow has his nose round.” She walks two fingers between the spoons. “And you?”\n\n"
                 + "“We stand on the hill and wave,” says Ashe.\n\n"
@@ -166,7 +169,7 @@ namespace Pachari.Game
                 + "Ashe does not move. She does not move for an hour.\n\n"
                 + "“After the wood,” she says at last, very quietly, across the fire. “When this is done, we will tell her everything.”\n\n"
                 + "You nod. Bramble looks at the two of them, and then he looks for more wood, though there is enough."),
-            (8, "quest.act8.wraiths", "The Maids’ Room", "wren,ashe",
+            (8, "quest:quest.act8.wraiths", "", "The Maids’ Room", "wren,ashe",
                 "Twelve beds stand in the maids’ room, and they are shorter than Wren remembers. The queen is two stairs above you. Down here it is warm. The old housekeeper has given you the key and a loaf, and has asked no questions.\n\n"
                 + "“That one was mine,” says Wren. “If you lie like this, you can see the stove, and it cannot see you.” She lies down to show it. Her feet hang out over the end.\n\n"
                 + "Ashe has stopped in the door. She has never been in here. A commander has no business in the maids’ room.\n\n"
@@ -188,7 +191,7 @@ namespace Pachari.Game
                 + "“What is Spark doing there?” asks Ashe.\n\n"
                 + "You have the second hinge off now. It is a heavy door, and it has a bolt, but only on the outside. You carry it down the passage and lean it against a wall, a good long way off. Then you come back in and put more wood on.\n\n"
                 + "“Nothing,” you say."),
-            (9, "quest.act9.pell", "The End of a Candle", "pell,wren",
+            (9, "quest:quest.act9.pell", "", "The End of a Candle", "pell,wren",
                 "Nobody can light the lamps, so on this evening Pell empties his pockets. He sets the candle ends on the stones around the fire, one beside the other. There are more than a hundred. Then he sees that everybody is looking at him, and his ears go red.\n\n"
                 + "“One was not allowed to keep them,” he says. “But they were still good.”\n\n"
                 + "“Do you know which is which?” asks Tobin.\n\n"
@@ -205,7 +208,7 @@ namespace Pachari.Game
                 + "“Are you hungry?” she asks then, without looking up.\n\n"
                 + "“Very,” says Pell.\n\n"
                 + "She pushes over the bowl."),
-            (10, "quest.act10.wells", "Salt", "tobin,bramble",
+            (10, "quest:quest.act10.wells", "", "Salt", "tobin,bramble",
                 "In the desert you wash the dishes with sand. Tobin scrubs, and you dry, though there is nothing to dry. Bramble has the first watch. He sits with his back to you, where the wind comes from.\n\n"
                 + "“Perrin would have hated this,” says Tobin, low, as he always does when he talks about it, because only you know. “Sand in everything. No salt for miles.” He scrubs. “That is what we shouted about, you know. I was nineteen. I had made that soup all day, and he puts down the spoon and says: needs salt. So I told him to go and eat where they had some. And he went. He even whistled.” He holds the pot up to the moon. “He never could stop. Cards, wrestling, it made no difference. You had him flat on his back, and he got up again and said: once more.”\n\n"
                 + "The camp makes noises. The desert makes none. You see how Bramble’s back changes.\n\n"
@@ -222,7 +225,7 @@ namespace Pachari.Game
                 + "Tobin’s chin begins to shake. He turns round and goes to the chest that nobody else may open. Out here a bag of salt is worth more than silver. He fills the bowl from the pot, the one bowl more, and puts in salt, a whole handful, and then another one, and holds it out to Bramble with both hands.\n\n"
                 + "“Eat,” he says. The tears run into his beard. “He was right. It did need salt. He was always right, the pig. Eat!”\n\n"
                 + "Bramble eats. It must taste terrible. He eats all of it."),
-            (11, "quest.act4.ward-bars", "Where To?", "ashe",
+            (11, "quest:quest.act4.ward-bars", "", "Where To?", "ashe",
                 "Tomorrow they will break the King’s Gate, and Ashe will stand in it. Tonight she is up here alone and measures it with her steps, from post to post. You bring her the soup, because she has forgotten to eat.\n\n"
                 + "“We can hold this for a hundred breaths,” she says. “Perhaps a few more. It is a good gate.” She lays a hand on the wood. “The North Gate was one, too. Five generations of us kept it open. Then it was our turn.”\n\n"
                 + "You have known for a long time that you would have to say it. Since the pass. Perhaps since before the pass. You have tried out many ways to begin, and now that you are standing here, there is not one left. So you take the flint out of your pocket and put it into her hand.\n\n"
@@ -240,7 +243,7 @@ namespace Pachari.Game
                 + "“{name},” says Ashe. She says it slowly, as she says the names of her three hundred, so that it stays. “I was on the other side, {name}. I heard you knock.”\n\n"
                 + "Then she gets up. Beside the great gate stands a little house, much older, for a guard whom nobody ever sent. The door is frozen shut. She puts her shoulder against it, once, and once more, and the ice breaks. Inside are a bench, a cold stove, and some wood that has waited there for seventy years. She stands beside the door, very straight, and holds it open with her arm. Her other hand holds out the flint.\n\n"
                 + "“Come in,” she says."),
-            (12, "quest.act4.last-supper", "One Bowl More", "ansel",
+            (12, "quest:quest.act4.last-supper", "", "One Bowl More", "ansel",
                 "It is the last night, and in the end all of them have fallen asleep. You look after the fire. When you lift your head, he is standing on the other side of it, in the old coat. There are no steps behind him in the snow.\n\n"
                 + "“Do not wake them,” says Ansel. “I only wanted to see if everybody is warm.”\n\n"
                 + "You move over. There is room on the log.\n\n"
