@@ -275,6 +275,40 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(lines.Where(e => !seen.Contains(e)).Select(Name));
         }
 
+        // Also the one at the top, which stands right under the buttons of the top bar.
+        [Test]
+        public void FromASkillTheStickGoesOntoItsPageAndNotIntoTheTopBar()
+        {
+            Begin(1);
+            foreach (string id in new[] { "woodcutting", "mining", "herbalism" })
+            {
+                Open(() => Call("Select", database.Get(id)));
+                pad.Go((VisualElement)Call("SkillRowNow"));
+                pad.Move(Vector2.right);
+                Assert.IsTrue(root.Q("skill-detail").Contains(pad.Current), $"{id}: {Name(pad.Current)}");
+            }
+            pad.Go(root.Q("next-goal"));
+            pad.Move(Vector2.down); // up on the screen
+            Assert.IsTrue(root.Q("header").Contains(pad.Current), "the way up still leads there");
+            var before = pad.Current;
+            pad.Move(Vector2.right);
+            Assert.IsTrue(root.Q("header").Contains(pad.Current) && pad.Current != before, "and in the bar one goes from button to button");
+        }
+
+        [Test]
+        public void WhatAQuestLeadsToIsWhereTheControllerStands()
+        {
+            Begin(1);
+            var session = (GameSession)Get("currentSession");
+            Open(() => Call("ShowQuests"));
+            var stone = session.Quests.Definitions.Single(q => q.Id == "quest.mining.first-vein").Parts[0];
+            Call("OpenFound", NextSteps.PartGoal(session, database, stone).Value.link);
+            System.Threading.Thread.Sleep(100);
+            Settle();
+            Assert.IsTrue(pad.Current.ClassListContains("search-found"), Name(pad.Current));
+            Assert.AreEqual("Stone", pad.Current.Query<Label>().Where(l => l.text == "Stone").First()?.text, "not the sand, which is the first card");
+        }
+
         [Test]
         public void TheFirstPressOnlyShowsThePlaceWhereOneBegins()
         {

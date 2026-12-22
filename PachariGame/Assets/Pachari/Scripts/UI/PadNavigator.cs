@@ -168,6 +168,8 @@ namespace Pachari.UI
             float Further(int i)
             {
                 if (IsInTip(spots[i])) return IsInTip(current) ? 0f : PadSpots.OnTop;
+                // The top bar is above: from the first skill the way right led there, and not to the tree beside it.
+                if (way.x != 0f && IsInTopBar(spots[i]) && !IsInTopBar(current)) return float.PositiveInfinity;
                 float more = !linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f;
                 var scroll = ScrollOf(spots[i]);
                 if (scroll == home) return more;
@@ -192,6 +194,9 @@ namespace Pachari.UI
 
         // The beginner tips stand over the page, beside what they are about.
         private static bool IsInTip(VisualElement spot) => spot.parent?.parent?.name == "guide-tip";
+
+        private VisualElement topBar;
+        private bool IsInTopBar(VisualElement spot) => (topBar ??= root.Q("header"))?.Contains(spot) == true;
 
         private static bool IsBeside(Rect list, Rect here) => list.xMax <= here.xMin || list.xMin >= here.xMax;
 
