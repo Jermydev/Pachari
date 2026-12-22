@@ -8,7 +8,12 @@ namespace Pachari.UI
     public static class PadSpots
     {
         // Going sideways is worth three times going straight on, so a column or a row is followed to its end.
-        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, ByTheWay = 300f, Slanting = 400f;
+        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, Slanting = 400f;
+
+        /// <summary>Added for the lesser spots (names of items between the buttons) except on the way up: a page is run down from button to button, and still nothing is out of reach.</summary>
+        public const float ByTheWay = 120f;
+        /// <summary>Added for what is outside the list the player is in, so a list is followed to its end before the way leads out of it.</summary>
+        public const float OutOfTheList = 120f;
 
         /// <summary>
         /// How far a spot is from here in a direction (right is x +1, down is y +1). Infinity if it is not that way at all.
@@ -37,17 +42,14 @@ namespace Pachari.UI
         private static bool Holds(Rect outer, Rect inner) =>
             outer.xMin <= inner.xMin + 1f && outer.xMax >= inner.xMax - 1f && outer.yMin <= inner.yMin + 1f && outer.yMax >= inner.yMax - 1f;
 
-        /// <summary>
-        /// The spots in that direction, nearest first, as places in the list. The lesser ones (names of items between the buttons)
-        /// count as further away except on the way up, so a page is still run down from button to button and nothing is out of reach.
-        /// </summary>
-        public static List<int> Ahead(Rect from, IReadOnlyList<Rect> spots, Vector2 way, Predicate<int> lesser = null)
+        /// <summary>The spots in that direction, nearest first, as places in the list. Some can count as further away than they are.</summary>
+        public static List<int> Ahead(Rect from, IReadOnlyList<Rect> spots, Vector2 way, Func<int, float> further = null)
         {
             var found = new List<(float far, int at)>();
             for (int i = 0; i < spots.Count; i++)
             {
                 float far = Distance(from, spots[i], way);
-                if (lesser != null && way.y >= 0f && lesser(i)) far += ByTheWay;
+                if (further != null) far += further(i);
                 if (!float.IsInfinity(far)) found.Add((far, i));
             }
             found.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.at.CompareTo(b.at));

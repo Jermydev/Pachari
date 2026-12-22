@@ -158,7 +158,9 @@ namespace Pachari.UI
                 places.Add(scroll == null || scroll == home ? spot.worldBound : PadSpots.AtEdge(spot.worldBound, scroll.contentViewport.worldBound));
             }
             // From one item name to the next they count in full, or a list of them would be jumped over.
-            foreach (int at in PadSpots.Ahead(current.worldBound, places, way, UiFeel.IsItemLink(current) ? null : i => UiFeel.IsItemLink(spots[i])))
+            bool linksCount = way.y < 0f || UiFeel.IsItemLink(current);
+            float Further(int i) => (!linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f) + (home != null && ScrollOf(spots[i]) != home ? PadSpots.OutOfTheList : 0f);
+            foreach (int at in PadSpots.Ahead(current.worldBound, places, way, Further))
                 if (spots[at] != current && CanReach(spots[at])) { Go(spots[at]); return true; }
             return false;
         }
