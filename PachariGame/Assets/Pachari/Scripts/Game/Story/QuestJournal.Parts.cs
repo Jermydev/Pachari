@@ -16,6 +16,8 @@ namespace Pachari.Game
         private Dictionary<string, int> enemyLevels;
         /// <summary>The best floor of the Endless Tower.</summary>
         internal Func<int> TowerFloor = () => 0;
+        /// <summary>How many cauldrons have something in them.</summary>
+        internal Func<int> FullCauldrons = () => 0;
         /// <summary>The potions, arrows or bait that the player uses: they only go when the player says so.</summary>
         internal Func<string, bool> IsInUse = _ => false;
 
@@ -56,10 +58,10 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 4, twelve acts with other goods than in 2 and 3. 1 was four acts with goods to hand over,
+        /// The plan of the story in this version of the game: 6, twelve acts with other goods than in 2 to 5. 1 was four acts with goods to hand over,
         /// 0 before that.
         /// </summary>
-        public const int StoryPlan = 5, TwelveActs = 2;
+        public const int StoryPlan = 6, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -133,14 +135,15 @@ namespace Pachari.Game
             return enemyLevels.TryGetValue(enemyId ?? "", out int level) ? level : 0;
         }
 
-        /// <summary>Levels and floors are not events of the journal: it looks at them now and then.</summary>
-        private void CheckStanding()
+        /// <summary>Levels, floors and cauldrons are not events of the journal: it looks at them now and then.</summary>
+        internal void CheckStanding()
         {
             bool changed = false;
             foreach (var quest in QuestDefinitions.Where(Runs))
                 foreach (var part in quest.Parts)
                     if (part.Kind == QuestPartKind.Level) changed |= Note(quest, part, skills.GetLevel(part.TargetId));
                     else if (part.Kind == QuestPartKind.TowerFloor) changed |= Note(quest, part, TowerFloor());
+                    else if (part.Kind == QuestPartKind.Cauldron) changed |= Note(quest, part, FullCauldrons());
             if (changed) Changed?.Invoke();
         }
 
@@ -219,7 +222,7 @@ namespace Pachari.Game
             foreach (var part in quest.Parts)
             {
                 var old = before.FirstOrDefault(b => b.key == part.Key);
-                bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor;
+                bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor or QuestPartKind.Cauldron;
                 int count = old.key == null ? !stands ? (int)(part.Count * whole) : whole >= 1 || isReplaced ? part.Count : 0 : stands && Given(old.key) < old.count ? Math.Min(part.Count, Given(old.key))
                     : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
                 if (count > 0) entry.parts.Add(new QuestPartEntry { key = part.Key, count = count });

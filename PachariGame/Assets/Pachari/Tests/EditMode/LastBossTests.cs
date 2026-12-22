@@ -14,7 +14,7 @@ namespace Pachari.Tests
     /// </summary>
     public class LastBossTests
     {
-        private const string Divine = "divine_health_potion", Grand = "grand_health_potion";
+        private const string Royal = "royal_health_potion", Grand = "grand_health_potion";
         private static readonly EquipmentSlot[] Places = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool };
         private static readonly string[] Cobalt = { "cobalt_helmet", "cobalt_chestplate", "cobalt_leggings", "cobalt_boots", "cobalt_sword" };
 
@@ -59,9 +59,9 @@ namespace Pachari.Tests
         [TestCase("magic", "spidersilk_cloth_hood", "spidersilk_cloth_robe", "spidersilk_cloth_leggings", "spidersilk_cloth_shoes", "cedar_wand")]
         public void WhoFollowedTheStoryWins(string style, params string[] gear)
         {
-            var session = Fighter(style, gear, Divine, 400);
+            var session = Fighter(style, gear, Royal, 400);
             // The story asked for the levels that make this gear.
-            foreach (string piece in gear.Append("emerald_necklace").Append("cobalt_shield"))
+            foreach (string piece in gear.Append("emerald_necklace").Append("cobalt_shield").Append(Royal))
             {
                 var (skill, level) = QuestGoods.MakerOf(database, piece).Value;
                 int asked = session.Quests.Definitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring)
@@ -80,22 +80,22 @@ namespace Pachari.Tests
             var session = Fighter("melee", Cobalt, Grand, 1000);
             var (text, ready) = session.Combat.WhatToBring(throne, "melee");
             Assert.IsFalse(ready);
-            Assert.AreEqual("Grand Health Potions are too weak here: you can fall at any time. Divine Health Potions are strong enough: brew them at Alchemy 88.", text);
+            Assert.AreEqual("Grand Health Potions are too weak here: you can fall at any time. Royal Health Potions are strong enough: brew them at Alchemy 77.", text);
 
-            session = Fighter("melee", Cobalt, Divine, 40);
+            session = Fighter("melee", Cobalt, Royal, 40);
             (text, ready) = session.Combat.WhatToBring(throne, "melee");
             Assert.IsFalse(ready);
-            Assert.AreEqual("Do not go in there like this: you have far too few potions. For more, brew them at Alchemy 88.", text);
+            Assert.AreEqual("Do not go in there like this: you have far too few potions. For more, brew them at Alchemy 77.", text);
 
             // Who could brew them can also buy them.
-            session.Skills.SetXp("alchemy", XpTable.XpForLevel(88));
-            StringAssert.EndsWith("For more, brew them at Alchemy 88, buy them in the shop, or trade marks with Garrick.", session.Combat.WhatToBring(throne, "melee").text);
+            session.Skills.SetXp("alchemy", XpTable.XpForLevel(77));
+            StringAssert.EndsWith("For more, brew them at Alchemy 77, buy them in the shop, or trade marks with Garrick.", session.Combat.WhatToBring(throne, "melee").text);
         }
 
         [Test]
         public void AnEmptyPlaceIsNotToBlameWhenAllOfTheArmourIsFarTooWeak()
         {
-            var session = Fighter("melee", new[] { "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots", "cobalt_sword" }, Divine, 1000);
+            var session = Fighter("melee", new[] { "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots", "cobalt_sword" }, Royal, 1000);
             Assert.AreEqual(CombatManager.CrushingText, session.Combat.WhatToBring(throne, "melee").text);
             session.Equipment.Unequip("melee", EquipmentSlot.Boots, session.Inventory);
             Assert.AreEqual(CombatManager.CrushingText, session.Combat.WhatToBring(throne, "melee").text, "with the boots they are crushed as well");
@@ -117,7 +117,7 @@ namespace Pachari.Tests
         [Test]
         public void APlaceThatAFallHasEmptiedIsNamed()
         {
-            var session = Fighter("melee", Cobalt, Divine, 1000);
+            var session = Fighter("melee", Cobalt, Royal, 1000);
             session.Equipment.Unequip("melee", EquipmentSlot.Chest, session.Inventory);
             Assert.IsTrue(session.Combat.CanBeCrushed(throne, "melee"));
             Assert.AreEqual("One blow can take all your health here: you wear no chest armor. Better potions do not help.", session.Combat.WhatToBring(throne, "melee").text);

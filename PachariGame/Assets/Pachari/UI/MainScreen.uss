@@ -7567,6 +7567,7 @@
 .camp-trade__row { flex-direction: row; align-items: center; padding: 2px 6px; }
 .camp-trade__row-text { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: rgb(238, 228, 199); overflow: hidden; }
 .camp-trade__small { margin: 0 0 0 4px; padding: 2px 8px; font-size: 14px; }
+.camp-trade__least { margin: 0 12px 0 0; padding: 2px 10px; font-size: 14px; flex-shrink: 0; }
 .camp-trade__gold { flex-direction: row; align-items: center; margin-top: 8px; }
 .camp-trade__gold-field { width: 160px; margin: 0 12px; }
 .camp-trade__note { font-size: 14px; color: rgb(190, 180, 160); white-space: normal; }

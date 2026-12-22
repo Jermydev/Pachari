@@ -148,6 +148,7 @@ namespace Pachari.Game
             new HelpPage("trade", "Trading",
                 new HelpCard("How it goes", "Ask a friend from the camp, they see it on whatever page they are. When both of you press Accept, you swap.", "nav:camp"),
                 new HelpCard("The fee", "Who gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
+                new HelpCard("Strong potions", "Who cannot brew a strong health potion yet pays the friend who gives it: at least 70% of the shop price. Who can brew it may get it as a gift.", "item:grand_health_potion"),
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),
             new HelpPage("quests", "Quests",
                 new HelpCard("A few at a time", "Two or three quests make one step: pick the one you like, in any order. When all of them are done, the next step begins by itself.", "nav:quests"),
