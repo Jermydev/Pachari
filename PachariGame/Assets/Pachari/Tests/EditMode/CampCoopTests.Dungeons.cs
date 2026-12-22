@@ -359,6 +359,24 @@ namespace Pachari.Tests
             Assert.AreEqual(1, back.Has(chest));
         }
 
+        /// <summary>Who has fallen only watches: nothing is left that the draught against the boss could do for them.</summary>
+        [Test]
+        public void TheDraughtAgainstTheBossWaitsForAPlayerWhoHasFallen()
+        {
+            var (net, host, guest) = StartedDungeon();
+            Pass(net, 6, host, guest);
+            guest.Session.Inventory.Add("cooling_draught", 1);
+            Assert.IsTrue(guest.Session.DrinkBrew("cooling_draught"));
+            double full = guest.Session.Brews.FightSeconds;
+            guest.Session.TickAlchemy(10, false);
+            Assert.AreEqual(full - 10, guest.Session.Brews.FightSeconds, .01, "it works, so its time runs");
+            guest.Raids.Fighter.GiveUp();
+            Assert.IsTrue(guest.Raids.IsFighting && guest.Raids.Fighter.IsDown);
+            guest.Session.TickAlchemy(10, false);
+            Assert.AreEqual(full - 10, guest.Session.Brews.FightSeconds, .01, "it does nothing any more, so it waits");
+            StringAssert.Contains("Yours waits", guest.Session.BrewNote);
+        }
+
         [Test]
         public void AHostsMadeUpClearPaysNoChest()
         {

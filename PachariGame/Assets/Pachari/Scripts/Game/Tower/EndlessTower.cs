@@ -43,7 +43,7 @@ namespace Pachari.Game
         private string style;
         private int week, weekSeen, paidFloor, payLevel;
         private (double gold, double xp) pay;
-        private readonly Dictionary<string, double> floorDamage = new();
+        private readonly Dictionary<(string style, Stance stance), double> floorDamage = new();
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
         /// <summary>The latest time seen on the clock: the weekly reward is paid once per week by this, not by a clock put back.</summary>
@@ -187,7 +187,7 @@ namespace Pachari.Game
                 return;
             }
             double before = Fighter.Damage;
-            string with = Fighter.Style;
+            var with = (Fighter.Style, session.Combat.StanceOf(Fighter.Style));
             // A floor on which a prepared player can not fall is kept like one: above them the blows grow past what potions can hold.
             Fighter.DrinksInTime = Floor.Number <= TowerCatalog.FairFloor(session.Combat.StyleLevel(Fighter.Style));
             Fighter.Tick(seconds, new RaidMoment(Floor.Foe, 1, Floor.BlowStrength)); // the rest between two floors fills the barrier
@@ -227,8 +227,8 @@ namespace Pachari.Game
             double defence = 0;
             foreach (var part in floorDamage.ToList())
             {
-                var (weapon, guard) = GuardRules.Shared(session.Combat.StanceOf(part.Key), xp * part.Value / Floor.Health);
-                Train(part.Key, weapon);
+                var (weapon, guard) = GuardRules.Shared(part.Key.stance, xp * part.Value / Floor.Health);
+                Train(part.Key.style, weapon);
                 defence += guard;
             }
             Train("defence", defence);

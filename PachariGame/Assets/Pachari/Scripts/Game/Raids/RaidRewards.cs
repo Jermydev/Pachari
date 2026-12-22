@@ -73,8 +73,8 @@ namespace Pachari.Game
         public static long SuppliesCost(RaidBoss boss, SkillDatabase database) =>
             boss.Supplies.Sum(s => (long)s.PerPlayer * (database?.FindItem(s.ItemId)?.BaseValue ?? 0));
 
-        /// <param name="stanceOf">How the player stood in a style: that decides how the XP is shared between the weapon and Defence. Attack without it.</param>
-        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance> stanceOf = null)
+        /// <param name="partStanding">The part of the damage with a style that the player did standing in a way, from 0 to 1: that decides how the XP is shared between the weapon and Defence. All of it in Attack without it.</param>
+        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance, double> partStanding = null)
         {
             var boss = result.Boss;
             var win = WinPay(boss, level);
@@ -87,7 +87,7 @@ namespace Pachari.Game
             if (all > 0)
                 foreach (string style in RaidFighter.Styles)
                 {
-                    var (weapon, guard) = GuardRules.Shared(stanceOf?.Invoke(style) ?? Stance.Attack, xp * damageWith(style) / all);
+                    var (weapon, guard) = GuardRules.Shared(stance => partStanding?.Invoke(style, stance) ?? (stance == Stance.Attack ? 1 : 0), xp * damageWith(style) / all);
                     AddXp(result, style, weapon);
                     defence += guard;
                 }

@@ -40,6 +40,7 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly Random random;
         private readonly Dictionary<string, double> damageByStyle = new();
+        private readonly Dictionary<(string style, Stance stance), double> damageByStance = new();
         private readonly MagicBarrier barrier = new();
         private readonly SpecialFight special;
         private double hitTimer, blowTimer, potionWait;
@@ -99,6 +100,9 @@ namespace Pachari.Game
         public int Falls { get; private set; }
         public double SecondsStanding { get; private set; }
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
+        /// <summary>The part of the damage with this style that was done standing like this, from 0 to 1: the XP is shared by it.</summary>
+        public double PartStanding(string style, Stance stance) =>
+            DamageWith(style) is > 0 and var all ? damageByStance.GetValueOrDefault((style, stance)) / all : stance == Stance.Attack ? 1 : 0;
 
         /// <summary><paramref name="wounds"/>: the health and pause from an earlier stay at the giant, when those still count.</summary>
         public RaidFighter(GameSession session, SkillDatabase database, RaidBoss boss, int fightId, string style, Random random = null,
@@ -216,6 +220,8 @@ namespace Pachari.Game
         {
             Damage += damage;
             damageByStyle[Style] = DamageWith(Style) + damage;
+            var standing = (Style, combat.StanceOf(Style));
+            damageByStance[standing] = damageByStance.GetValueOrDefault(standing) + damage;
         }
 
         private void TakeBlow(RaidMoment now, BossBlow turn)

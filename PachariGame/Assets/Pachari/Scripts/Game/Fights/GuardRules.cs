@@ -43,6 +43,20 @@ namespace Pachari.Game
         /// <summary>This much XP of a fight, shared between the weapon and Defence.</summary>
         public static (double weapon, double defence) Shared(Stance stance, double xp) => (xp * StyleXpPercent(stance) / 100, xp * DefenceXpPercent(stance) / 100);
 
+        /// <summary>The same for somebody who stood in more than one way: each has its part, from 0 to 1.</summary>
+        public static (double weapon, double defence) Shared(Func<Stance, double> partOf, double xp)
+        {
+            double weapon = 0, defence = 0;
+            foreach (var stance in Ways)
+            {
+                var (toWeapon, toDefence) = Shared(stance, xp * partOf(stance));
+                weapon += toWeapon;
+                defence += toDefence;
+            }
+            return (weapon, defence);
+        }
+        public static readonly Stance[] Ways = { Stance.Attack, Stance.Guard, Stance.HeavyBlows };
+
         /// <summary>The name on the button: a knight guards, an archer dodges and a mage raises a ward.</summary>
         public static string Name(string style, Stance stance)
         {

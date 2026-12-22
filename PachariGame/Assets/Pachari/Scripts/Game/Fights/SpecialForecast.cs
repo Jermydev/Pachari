@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Pachari.Game
 {
@@ -66,6 +67,46 @@ namespace Pachari.Game
             }
             int counted = enemies - warmUp;
             return new FightForecast { Seconds = sum.Seconds / counted, Blows = sum.Blows / counted, Healed = sum.Healed / counted };
+        }
+
+        /// <summary>
+        /// So many of these enemies one after the other, each as it is really fought when nothing is dodged and no gear hits harder by luck: how long it
+        /// stands, and when a special attack heals or keeps a blow away. For the chance to fall (FallRisk), where an average is not enough.
+        /// </summary>
+        /// <param name="hit">One normal hit.</param>
+        /// <param name="perSecond">The normal damage a second, by which the special attacks go.</param>
+        public static FightShape[] OneByOne(SpecialLoadout loadout, bool big, string style, int level, int hit, double perSecond, double every, CombatEnemyFacts enemy, int playerHealth)
+        {
+            if (hit <= 0 || every <= 0 || enemy.Interval <= 0) return new[] { new FightShape { Seconds = every } };
+            var fights = new FightShape[enemy.Health > hit * 200L ? 1 : FallRisk.MostFights];
+            var fight = new SpecialFight(loadout, big);
+            var heals = new List<(double, int)>();
+            var guarded = new List<bool>();
+            for (int i = 0; i < fights.Length; i++)
+            {
+                fight.NewEnemy();
+                heals.Clear();
+                guarded.Clear();
+                int health = enemy.Health;
+                double now = 0, toHit = every, toBlow = enemy.Interval;
+                while (health > 0)
+                {
+                    bool mine = toHit <= toBlow + 1e-6;
+                    double step = Math.Max(0, mine ? toHit : toBlow);
+                    now += step; toHit -= step; toBlow -= step;
+                    fight.Wait(step);
+                    double ago = 0;
+                    while (health > 0 && fight.WoundDue >= 0) { ago = fight.WoundDue; health -= fight.Bite(); }
+                    if (health <= 0) { now -= ago; break; }
+                    if (!mine) { guarded.Add(fight.Guard()); toBlow = enemy.Interval; continue; }
+                    toHit = every;
+                    health -= hit;
+                    health -= fight.Strike(style, level, every, perSecond, enemy.IsBoss, health, playerHealth, 0, out int heal);
+                    if (heal > 0) heals.Add((now, heal));
+                }
+                fights[i] = new FightShape { Seconds = now, Heals = heals.Count > 0 ? heals.ToArray() : Array.Empty<(double, int)>(), Guarded = guarded.Contains(true) ? guarded.ToArray() : Array.Empty<bool>() };
+            }
+            return fights;
         }
     }
 

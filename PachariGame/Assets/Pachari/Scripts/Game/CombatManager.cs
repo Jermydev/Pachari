@@ -381,7 +381,7 @@ namespace Pachari.Game
 
         /// <summary>The health one fight gives back: the rest after a win and what special attacks heal.</summary>
         private double EstimatedRecoveryPerFight =>
-            System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
+            RecoveryAfterWin + Forecast.Healed;
 
         /// <summary>The words for how long potions last here: about a night, some hours, and hardly any time.</summary>
         private const double NightHeld = 9 * 3600, AWhile = 3600, NotLong = 300;
@@ -553,6 +553,7 @@ namespace Pachari.Game
                 // The time left over after the wait goes to the fight, so a long step loses nothing.
                 deltaSeconds -= waited;
                 if (deltaSeconds <= 0) return;
+                potionCooldown = System.Math.Max(potionCooldown, -deltaSeconds); // nothing was drunk while nobody was there
             }
             if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
             playerAttackTimer += deltaSeconds;
@@ -578,7 +579,7 @@ namespace Pachari.Game
                 {
                     // A boss's cloud hurts once a second.
                     bites++;
-                    if (potionCooldown + cloudDue < 0) AutoDrinkPotions(-potionCooldown);
+                    DrinkBefore(cloudDue);
                     SufferCloud();
                     if (playerHealth <= 0) { Die(CurrentEnemy.DisplayName); return; }
                     AutoDrinkPotions(cloudDue);
@@ -587,6 +588,7 @@ namespace Pachari.Game
                 if (woundDue >= 0 && (!playerReady || woundDue >= playerDue) && (!enemyReady || woundDue >= enemyDue))
                 {
                     bites++;
+                    DrinkBefore(woundDue);
                     enemyHealth -= Special.Bite();
                     GrowHeads();
                     if (enemyHealth > 0) continue;
@@ -597,6 +599,7 @@ namespace Pachari.Game
                 {
                     playerAttackTimer -= interval;
                     playerBlows++;
+                    DrinkBefore(playerDue);
                     int hit = PlayerDamage() * LuckyHits(ActiveSkillId, unlucky ? neverLucky : rollBelow);
                     enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
                     Hit?.Invoke(true);
@@ -607,8 +610,7 @@ namespace Pachari.Game
                     FinishEnemy((float)playerAttackTimer);
                     break;
                 }
-                // A wait that ended before this blow: the potion comes first. Only steps longer than a frame notice it.
-                if (potionCooldown + enemyDue < 0) AutoDrinkPotions(-potionCooldown);
+                DrinkBefore(enemyDue);
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 bool avoided = TakeTurn(enemyDue);
@@ -628,7 +630,7 @@ namespace Pachari.Game
                 AutoDrinkPotions(enemyDue);
             }
             // The cooldown may end while health is still low and no blow lands: drink then too.
-            if (IsActive && playerHealth > 0 && potionCooldown <= 0) AutoDrinkPotions(-potionCooldown);
+            if (IsActive && enemyHealth > 0 && playerHealth > 0 && potionCooldown <= 0) AutoDrinkPotions(-potionCooldown);
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
             if (playerBlows + enemyBlows + bites > 0) Changed?.Invoke();
 
@@ -638,6 +640,7 @@ namespace Pachari.Game
             {
                 float left = Mathf.Min(deltaSeconds, since);
                 OnEnemyDefeated();
+                if (IsActive) AutoDrinkPotions(since); // at this moment or with the next enemy, also in a long step
                 if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
             }
         }
@@ -799,6 +802,12 @@ namespace Pachari.Game
                 && (style != "magic" || weapon.EquipmentSkillId == "magic");
         }
 
+        // A wait that ended before this moment of the step: the potion comes first, also before the hit that beats the enemy. Only steps longer than a frame notice it.
+        private void DrinkBefore(double secondsAgo)
+        {
+            if (potionCooldown + secondsAgo < 0) AutoDrinkPotions(-potionCooldown);
+        }
+
         /// <param name="secondsAgo">How long before the end of this step it is. Away from the game a step is two seconds, and the
         /// wait between two potions has to be as long there as it is live.</param>
         private void AutoDrinkPotions(double secondsAgo)
@@ -838,11 +847,13 @@ namespace Pachari.Game
             return LastMessage;
         }
 
+        private int RecoveryAfterWin => Mathf.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100);
+
         /// <summary>The player gets some health back while the next enemy is on its way.</summary>
         private void RecoverBetweenFights()
         {
             if (playerHealth <= 0) return;
-            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + Mathf.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100));
+            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + RecoveryAfterWin);
         }
 
         public string LastDeathItemId { get; private set; }
@@ -1000,8 +1011,10 @@ namespace Pachari.Game
         }
 
         private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
-        private int DefenceXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(StanceOf(ActiveSkillId)) / 100);
-        private int StyleXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(StanceOf(ActiveSkillId)) / 100);
+        private int DefenceXpPerDefeat => DefenceXpFor(StanceOf(ActiveSkillId));
+        private int StyleXpPerDefeat => StyleXpFor(StanceOf(ActiveSkillId));
+        private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
+        private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
 
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()

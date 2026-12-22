@@ -408,13 +408,31 @@ namespace Pachari.Tests
             Assert.Less(heavy.hurt, attack.hurt * .97);
         }
 
+        /// <summary>A floor of the tower pays by what was done in each stance, not by how the player stood at the last hit.</summary>
+        [Test]
+        public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFloorPays()
+        {
+            var session = Player(75);
+            Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
+            long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
+            for (int i = 0; i < 4000 && session.Tower.Floor.Number == 1; i++)
+            {
+                if (session.Tower.FloorHealth < session.Tower.Floor.Health * .1) session.Combat.SetStance("melee", Stance.Guard);
+                session.Tower.Tick(.25f);
+            }
+            Assert.AreEqual(2, session.Tower.Floor.Number);
+            Assert.AreEqual(Stance.Guard, session.Combat.StanceOf("melee"));
+            double part = (session.Skills.GetXp("defence") - defence) / (double)(session.Skills.GetXp("melee") - melee);
+            Assert.That(part, Is.InRange(.35, .7), "about a third as in Attack; in Guard it is four times as much");
+        }
+
         [Test]
         public void ARaidPaysByTheStance()
         {
             Dictionary<string, long> Paid(Stance stance)
             {
                 var result = new RaidResult { Boss = RaidCatalog.Bosses[0], Won = true };
-                RaidRewards.Roll(result, 1, 50, s => s == "melee" ? 100 : 0, database, new System.Random(1), _ => stance);
+                RaidRewards.Roll(result, 1, 50, s => s == "melee" ? 100 : 0, database, new System.Random(1), (_, way) => way == stance ? 1 : 0);
                 return result.Xp.ToDictionary(x => x.skillId, x => x.xp);
             }
             double whole = Paid(Stance.Attack)["melee"];

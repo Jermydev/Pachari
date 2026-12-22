@@ -445,33 +445,9 @@ namespace Pachari.Tests
         [Test]
         public void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("duskwyrm", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
         {
-            var evening = new Evening(players * 31 + fight.Length, players, Saturday);
-            foreach (var p in evening.Players) p.Start(0);
+            var (evening, boss) = InAFight(players * 31 + fight.Length, players, fight, StanceIn);
             var host = evening.Players[0];
-            evening.Meet(host, evening.Players.Skip(1).ToArray());
-            evening.Pass(15);
-            var boss = host.Raids.FindBoss(fight);
-            if (boss.IsDungeon) host.Raids.ChooseDungeon(fight);
-            else
-            {
-                host.Raids.Choose(fight);
-                foreach (var supply in boss.Supplies)
-                {
-                    host.Session.Inventory.Add(supply.ItemId, supply.PerPlayer * players);
-                    host.Raids.Give(boss, supply.ItemId, supply.PerPlayer * players, true);
-                }
-            }
-            evening.Pass(10);
-            foreach (var p in evening.Players)
-            {
-                foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, StanceIn(p));
-                foreach (string id in CombatSkills.Ids) p.Session.Skills.SetXp(id, XpTable.XpForLevel(98)); // at 99 no XP is counted any more
-                if (boss.IsDungeon) DungeonSimulation.Open(p.Session, boss.Dungeon.Id);
-                Assert.IsTrue(boss.IsDungeon ? p.Raids.SetReadyForDungeon(true) : p.Raids.SetReady(true), $"{evening.Name}: {(boss.IsDungeon ? p.Raids.WhyNotDungeon(boss) : p.Raids.WhyNotReady(boss))}");
-            }
-            evening.Pass(10);
-            var before = evening.Players.ToDictionary(p => p, p => CombatSkills.Ids.ToDictionary(id => id, id => p.Session.Skills.GetXp(id)));
-            Assert.IsTrue(boss.IsDungeon ? host.Raids.StartDungeon() : host.StartRaid(), evening.Name + host.Raids.WhyNotStart());
+            var before = evening.Players.ToDictionary(p => p, XpOf);
             evening.Pass(6);
             var saw = new Dictionary<Player, double>();
             for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
@@ -500,6 +476,65 @@ namespace Pachari.Tests
             }
             CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct(), evening.Name);
         }
+
+        /// <summary>The XP goes by what was done in each stance, not by the last one.</summary>
+        [Test]
+        public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFightPays([Values("duskwyrm", "dungeon.void_citadel")] string fight)
+        {
+            var (evening, boss) = InAFight(5, 2, fight, _ => Stance.Attack);
+            bool changed = false;
+            for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
+            {
+                evening.Pass(1);
+                var line = evening.Players[0].Raids.Board.fight;
+                if (changed || line.health > line.maximum * .04) continue;
+                changed = true;
+                foreach (var p in evening.Players) foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, Stance.Guard);
+            }
+            Assert.IsTrue(changed);
+            foreach (var p in evening.Players)
+            {
+                var result = p.Raids.Result;
+                Assert.IsTrue(result.Won, result.Reason);
+                double weapon = result.Xp.Where(x => x.skillId != "defence").Sum(x => x.xp), defence = result.Xp.Where(x => x.skillId == "defence").Sum(x => x.xp);
+                Assert.That(defence / weapon, Is.InRange(.3, .5), $"{p.Id}: {defence:N0} for {weapon:N0}, a third as in Attack; in Guard it is four times as much");
+                p.Close();
+            }
+        }
+
+        // Everyone in one camp, with what the fight needs, and the fight has begun.
+        private static (Evening evening, RaidBoss boss) InAFight(int seed, int players, string fight, Func<Player, Stance> stanceOf)
+        {
+            var evening = new Evening(seed, players, Saturday);
+            foreach (var p in evening.Players) p.Start(0);
+            var host = evening.Players[0];
+            evening.Meet(host, evening.Players.Skip(1).ToArray());
+            evening.Pass(15);
+            var boss = host.Raids.FindBoss(fight);
+            if (boss.IsDungeon) host.Raids.ChooseDungeon(fight);
+            else
+            {
+                host.Raids.Choose(fight);
+                foreach (var supply in boss.Supplies)
+                {
+                    host.Session.Inventory.Add(supply.ItemId, supply.PerPlayer * players);
+                    host.Raids.Give(boss, supply.ItemId, supply.PerPlayer * players, true);
+                }
+            }
+            evening.Pass(10);
+            foreach (var p in evening.Players)
+            {
+                foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, stanceOf(p));
+                foreach (string id in CombatSkills.Ids) p.Session.Skills.SetXp(id, XpTable.XpForLevel(98)); // at 99 no XP is counted any more
+                if (boss.IsDungeon) DungeonSimulation.Open(p.Session, boss.Dungeon.Id);
+                Assert.IsTrue(boss.IsDungeon ? p.Raids.SetReadyForDungeon(true) : p.Raids.SetReady(true), $"{evening.Name}: {(boss.IsDungeon ? p.Raids.WhyNotDungeon(boss) : p.Raids.WhyNotReady(boss))}");
+            }
+            evening.Pass(10);
+            Assert.IsTrue(boss.IsDungeon ? host.Raids.StartDungeon() : host.StartRaid(), evening.Name + host.Raids.WhyNotStart());
+            return (evening, boss);
+        }
+
+        private static Dictionary<string, long> XpOf(Player p) => CombatSkills.Ids.ToDictionary(id => id, id => p.Session.Skills.GetXp(id));
 
         private static Stance StanceIn(Player p) => (Stance)((p.Id + 1) % 3);
     }

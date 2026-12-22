@@ -67,9 +67,9 @@ namespace Pachari.Game
         /// <summary>
         /// What a dungeon done together gives this player: for every enemy of the waves that were beaten the same gold, XP
         /// and drops as alone, and the chest for the last one. With less than a whole share there is only that part of the
-        /// gold and XP. The caller pays what is in the result.
+        /// gold and XP. The XP is shared by how the player stood while they did their damage. The caller pays what is in the result.
         /// </summary>
-        internal void RollDungeon(RaidResult result, DungeonDefinition dungeon, int waves, double share, Func<string, double> damageWith)
+        internal void RollDungeon(RaidResult result, DungeonDefinition dungeon, int waves, double share, Func<string, double> damageWith, Func<string, Stance, double> partStanding)
         {
             double all = RaidFighter.Styles.Sum(damageWith);
             if (all <= 0 || share <= 0) return;
@@ -83,9 +83,13 @@ namespace Pachari.Game
                     var enemy = wave.Enemy;
                     gold += GoldFor(enemy);
                     foreach (string style in RaidFighter.Styles)
-                        if (damageWith(style) > 0)
-                            Train(style, As(enemy, style, () => StyleXpPerDefeat * (100 + CombatXpBonusFor(style, true)) / 100.0) * damageWith(style) / all);
-                    Train("defence", As(enemy, mainStyle, () => (double)BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true))));
+                        foreach (var stance in GuardRules.Ways)
+                        {
+                            double part = damageWith(style) / all * partStanding(style, stance);
+                            if (part <= 0) continue;
+                            Train(style, As(enemy, style, () => StyleXpFor(stance) * (100 + CombatXpBonusFor(style, true)) / 100.0) * part);
+                            Train("defence", As(enemy, mainStyle, () => (double)BoostXp(DefenceXpFor(stance), CombatXpBonusFor("defence", true))) * part);
+                        }
                     if (share < 1) continue;
                     As(enemy, mainStyle, () =>
                     {
