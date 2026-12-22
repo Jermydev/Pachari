@@ -102,7 +102,7 @@
 .combat-equipment-slots--compact .combat-equipment-slot__item { top: 46px; height: 18px; }
 /* Less room still (large text on a small screen): five rows always fit, as pictures only. */
 .combat-equipment-slots--small .combat-equipment-slot, .combat-equipment-slots--small .combat-equipment-spacer { height: 19%; max-height: none; }
-.combat-equipment-slots--small .combat-equipment-slot__icon { width: 44px; margin-left: -22px; top: 8%; height: 84%; }
+.combat-equipment-slots--small .combat-equipment-slot__icon { width: 44px; margin-left: -22px; top: 3%; height: 94%; }
 /* A narrow arena: the line starts beside the special attacks, not under them. */
 .combat-scene--narrow .combat-scene__pace { left: 134px; right: 8px; }
 .skill-mastery-modal__panel { height: auto; }
