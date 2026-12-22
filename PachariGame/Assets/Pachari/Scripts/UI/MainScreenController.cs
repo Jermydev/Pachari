@@ -772,7 +772,7 @@ namespace Pachari.UI
             debugSkill = null;
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
-                itemId => BrewCatalog.Of(itemId) != null ? session.DrinkBrew(itemId) : session.ConsumeFood(itemId, database), () => BuffSummary(session),
+                itemId => BrewCatalog.Of(itemId) is { } brew ? Drink(session, brew) : session.ConsumeFood(itemId, database), () => BuffSummary(session),
                 ShowEquipmentTooltip, HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
             goldCounter?.Reset();
@@ -1935,6 +1935,13 @@ namespace Pachari.UI
             RefreshGold();
             RefreshGoldShopIfNeeded();
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
+        }
+
+        private bool Drink(GameSession session, Brew brew)
+        {
+            if (session.DrinkBrew(brew.ItemId)) return true;
+            ShowNotice($"You drank {ActiveBrews.MostBottles} bottles of it already. Drink more when one of them has worn off.", false);
+            return false;
         }
 
         // The meal and the brews that work, one line each.

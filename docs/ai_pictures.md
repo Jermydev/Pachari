@@ -231,3 +231,10 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 - portrait_ashe_plain: Ashe in borrowed common clothes, for the scene of the laces in act 5. Made from portrait_ashe.
 - portrait_veyra, portrait_veyra_before, portrait_veyra_monster: Queen Veyra corrupted, as the great queen she once was, and transformed in the last fight. The corrupted one was made after the eclipse_queen fight picture, the other two after it.
 - portrait_marla, portrait_tobin, portrait_hale, portrait_idda, portrait_bram, portrait_ysolde, portrait_pell, portrait_ghelbak: the other people of the story, on their pages in the journal. Made from text descriptions; Ghelbak after his fight picture. portrait_bramble and portrait_ansel were painted again in the same realistic style.
+
+## Cauldrons (3, 512 px, Assets/Pachari/Resources/Pachari/Cauldrons)
+- cauldron_empty.png, cauldron_brewing.png, cauldron_ready.png: the cauldrons of the Alchemy page.
+
+## Goods and brews of Alchemy (28, Assets/Pachari/Art/Icons/item_<id>.png), TEMP placeholders until the painted ones are put over the files
+- sand_bucket, water_bucket, glass, small_empty_vial, small_empty_bottle, empty_bottle, large_empty_bottle, great_flask
+- foragers_tea, miners_brew, lumber_tonic, anglers_draught, brew_of_strength, steady_hand, clear_mind, cooling_draught, stoneskin_draught, plant_food, tide_draught, hunters_draught, smiths_coolant, frostward_draught, crafters_tonic, moonwort_draught, brew_of_heroes, gatherers_nectar, dragonskin_draught, starlight_cordial
