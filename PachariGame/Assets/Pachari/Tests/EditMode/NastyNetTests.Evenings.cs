@@ -477,6 +477,62 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct(), evening.Name);
         }
 
+        /// <summary>
+        /// Everyone changes style and stance all the time, somebody leaves and somebody's game dies and comes back: the XP of a raid is shared by the damage
+        /// that was done in each stance, to the point, and comes once. Whose game died has no fight any more, and nothing for it.
+        /// </summary>
+        [Test]
+        public void AFightWithChangesLeavingAndACrashPaysWhatWasDoneInEachStance([Values(4, 8)] int seed)
+        {
+            var (evening, _) = InAFight(seed, 4, "mirejaw", StanceIn);
+            Player leaves = evening.Players[1], dies = evening.Players[3];
+            var dice = new Random(seed);
+            var before = evening.Players.ToDictionary(p => p, XpOf);
+            var did = evening.Players.ToDictionary(p => p, _ => new Dictionary<string, double>());
+            var had = new Dictionary<Player, double>();
+            evening.Pass(6);
+            for (int second = 0; second < 1300 && evening.Players.Any(p => p.Session != null && p.Raids.IsFighting); second++)
+            {
+                if (second == 60) leaves.Raids.LeaveFight();
+                if (second == 90) dies.Crash();
+                if (second == 100) { dies.Start(0); dies.Lobby.Join(evening.Players[0].Id); }
+                foreach (var p in evening.Players.Where(p => p.Session != null && p.Raids.IsFighting))
+                {
+                    if (dice.Next(15) == 0) p.Session.Combat.SetStance(p.Raids.Fighter.Style, (Stance)dice.Next(3));
+                    if (dice.Next(40) == 0) p.Raids.UseStyle(RaidFighter.Styles[dice.Next(3)]);
+                }
+                evening.Pass(1, () =>
+                {
+                    foreach (var p in evening.Players.Where(p => p != dies && p.Raids.Fighter != null))
+                    {
+                        var me = p.Raids.Fighter;
+                        double damage = me.Damage - had.GetValueOrDefault(p);
+                        had[p] = me.Damage;
+                        var stance = p.Session.Combat.StanceOf(me.Style);
+                        did[p][me.Style] = did[p].GetValueOrDefault(me.Style) + damage * GuardRules.StyleXpPercent(stance);
+                        did[p]["defence"] = did[p].GetValueOrDefault("defence") + damage * GuardRules.DefenceXpPercent(stance);
+                    }
+                });
+            }
+            Assert.IsNull(dies.Raids.Result, "it knows of no fight");
+            foreach (var p in evening.Players.Where(p => p != dies))
+            {
+                var result = p.Raids.Result;
+                string who = $"{evening.Name}: {p.Id}";
+                Assert.IsTrue(result.Won, who + result.Reason);
+                Assert.AreEqual(p == leaves, result.Left, who);
+                double all = result.Xp.Sum(x => x.xp), due = did[p].Values.Sum();
+                foreach (string id in CombatSkills.Ids)
+                {
+                    long paid = result.Xp.Where(x => x.skillId == id).Sum(x => x.xp), more = p.Session.Skills.GetXp(id) - before[p][id];
+                    Assert.That(paid / all, Is.EqualTo(did[p].GetValueOrDefault(id) / due).Within(.01), $"{who}: {id}"); // the last hits come after the last look
+                    if (id != "defence") Assert.AreEqual(paid, more, $"{who}: {id}, once"); else Assert.GreaterOrEqual(more, paid, who);
+                }
+            }
+            foreach (var p in evening.Players) p.Close();
+            CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct(), evening.Name);
+        }
+
         /// <summary>The XP goes by what was done in each stance, not by the last one.</summary>
         [Test]
         public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFightPays([Values("duskwyrm", "dungeon.void_citadel")] string fight)
