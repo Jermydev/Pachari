@@ -77,3 +77,29 @@
 .tab-with-dot { flex-shrink: 0; }
 .tab-with-dot > .fresh-dot { position: absolute; top: 1px; right: 3px; margin: 0; }
 .header-nav .nav-tile .nav-tile__count--dot { min-width: 13px; width: 13px; height: 13px; padding: 0; border-radius: 7px; }
+/* A companion's "Helps in ..." line wraps inside its card instead of running out of it (narrow screens, large text). */
+.pet-card__body > .quest-card__rewards { white-space: normal; }
+
+/* A night at the fire (MainScreenController.FireNight): the sign on the board, the window and the place in the journal. */
+.fire-glow { position: absolute; -unity-background-image-tint-color: rgb(255, 150, 60); transition-property: opacity; transition-duration: 0.3s; }
+.quest-board-frame > .button.fire-sign, .quest-board-frame > .fire-sign { flex-direction: row; align-items: center; justify-content: flex-start; align-self: stretch; flex-shrink: 0; height: 52px; margin: 0 0 7px 0; padding: 0 16px; border-width: 2px; border-radius: 4px; border-color: rgb(214, 128, 48); background-image: none; background-color: rgb(36, 16, 8); overflow: hidden; }
+.quest-board-frame > .fire-sign:hover, .quest-board-frame > .fire-sign:focus { border-color: rgb(255, 190, 96); background-color: rgb(56, 26, 12); }
+.fire-sign__glow { left: -70px; width: 220px; top: -60px; height: 170px; }
+.fire-sign__picture { width: 40px; height: 40px; margin: 0 16px 0 2px; flex-shrink: 0; }
+.fire-sign__title { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-left; color: rgb(255, 222, 160); }
+.fire-sign__hint { flex-shrink: 0; margin: 0 0 0 14px; padding: 0; font-size: 15px; color: rgb(240, 176, 104); }
+
+.modal.skill-party.fire-night { background-color: rgba(6, 3, 2, 0.9); }
+.modal__panel.act-ending__card.fire-night__card { width: 980px; overflow: hidden; background-color: rgb(20, 9, 5); -unity-background-image-tint-color: rgb(196, 150, 128); }
+.fire-night__glow { left: 10px; right: 10px; bottom: -230px; height: 480px; -unity-background-image-tint-color: rgba(255, 140, 50, 0.7); }
+.fire-night__faces { width: 132px; margin: 0 22px 0 0; flex-shrink: 0; align-items: center; }
+.fire-face { align-items: center; flex-shrink: 0; margin: 0 0 12px 0; }
+.fire-face > .fire-face__picture { width: 120px; height: 120px; flex-shrink: 0; border-color: rgb(214, 128, 48); }
+.fire-night .act-ending__text { color: rgb(255, 236, 208); }
+.fire-night .pet-gift__eyebrow { color: rgb(255, 170, 84); }
+.fire-page { margin: 4px 0 12px 0; padding: 10px 14px 12px 14px; border-left-width: 4px; border-left-color: rgb(196, 104, 36); background-color: rgb(236, 210, 160); border-radius: 3px; }
+.stories__pages .fire-page__title { font-size: 17px; color: rgb(150, 66, 16); }
+.fire-page__faces { flex-direction: row; margin: 2px 0 8px 0; }
+.fire-page__faces > .fire-face { margin: 0 12px 0 0; }
+.fire-page__faces > .fire-face > .fire-face__picture { width: 64px; height: 64px; }
+.fire-page .story-face__name { color: rgb(92, 48, 18); }

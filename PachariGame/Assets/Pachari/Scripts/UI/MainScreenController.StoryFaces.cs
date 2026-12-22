@@ -21,10 +21,17 @@ namespace Pachari.UI
             return face;
         }
 
-        /// <summary>A text of the story with the face of the one who speaks in it, or the text alone; in paragraphs, like a page of a book.</summary>
-        private static VisualElement StoryWords(string text, StoryPerson? speaker, string style, bool helmet = false)
+        /// <summary>A text of the story for a label that shows it as it is: with the player's name in it, and rich text off because of that name.</summary>
+        private void Tell(Label label, string text)
         {
-            var words = BookText.Page(text, style);
+            label.enableRichText = false;
+            label.text = StoryName.Put(text, currentSession?.ProfileName);
+        }
+
+        /// <summary>A text of the story with the face of the one who speaks in it, or the text alone; in paragraphs, like a page of a book.</summary>
+        private VisualElement StoryWords(string text, StoryPerson? speaker, string style, bool helmet = false)
+        {
+            var words = BookText.Page(text, style, currentSession?.ProfileName);
             if (StoryFace(speaker, small: true, helmet) is not { } face) return words;
             var row = Div("story-words");
             row.Add(face);

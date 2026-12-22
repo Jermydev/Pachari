@@ -42,7 +42,7 @@ namespace Pachari.UI
             };
             var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
             if (questCountLabel != null) questCountLabel.text = QuestBoardWords.Count(journal, questViewMode);
-            if (questBoardStatus != null) questBoardStatus.text = QuestBoardWords.Status(journal, questViewMode);
+            if (questBoardStatus != null) Tell(questBoardStatus, QuestBoardWords.Status(journal, questViewMode));
             var rows = new List<KeptRows.Row>();
             if (quests.Count == 0)
             {

@@ -38,8 +38,11 @@ namespace Pachari.Game
         public static double Worth(ItemDefinition item)
         {
             if (item == null) return 0;
+            // The same as adding up GearPerks.Of, which makes garbage: this runs thousands of times a minute.
             double worth = item.RequiredSkillLevel * .001;
-            foreach (var part in GearPerks.Of(item)) worth += part.amount * Weight(part.perk);
+            worth += Math.Max(0, item.SkillXpBonusPercent) * Weight(GearPerk.Xp) + Math.Max(0, item.ActionSpeedBonusPercent) * Weight(GearPerk.Speed) + Math.Max(0, item.YieldBonusPercent) * Weight(GearPerk.Yield);
+            var perks = item.GearPerks;
+            for (int i = 0; i < perks.Count; i++) worth += perks[i].amount * Weight(perks[i].perk);
             return worth;
         }
 

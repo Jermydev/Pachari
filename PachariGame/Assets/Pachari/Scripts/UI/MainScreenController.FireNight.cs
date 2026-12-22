@@ -1,0 +1,111 @@
+using Pachari.Audio;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// A night at the fire (see <see cref="FireNights"/>): a glowing sign on the Quest Board and a dot on its button while one waits, and the
+    /// scene itself in the window of the acts, darker and with the light of the fire. It opens by itself only for a player who is at the
+    /// board when it comes.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const long FireComesAfter = 900; // milliseconds: the reward is seen first
+        private const long FlickerEvery = 300;
+
+        private Button fireSign;
+        private Label fireSignTitle;
+        private FireScene fireShown;
+
+        private void SetUpFireSign(VisualElement root)
+        {
+            fireSign = root.Q<Button>("quest-fire");
+            if (fireSign == null || fireSign.childCount > 0) return;
+            fireSign.Add(FireGlow("fire-sign__glow"));
+            fireSign.Add(ContractImage(campIcon, "fire-sign__picture"));
+            fireSign.Add(fireSignTitle = Words("", "fire-sign__title"));
+            fireSign.Add(Words("Sit down with them", "fire-sign__hint"));
+            fireSign.clicked += () => ReadFire(currentSession?.Fire.Waiting);
+        }
+
+        private void RefreshFireSign()
+        {
+            if (fireSign == null || currentSession == null) return;
+            var scene = boardTab == BoardTab.Story ? currentSession.Fire.Waiting : null;
+            if (scene != null) fireSignTitle.text = $"A night at the fire: {scene.Title}";
+            SetDisplay(fireSign, scene != null);
+        }
+
+        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex;
+
+        private void OnFireCame(FireScene scene)
+        {
+            RefreshQuestNavigation();
+            RefreshFireSign();
+            if (!IsAtQuestBoard) return;
+            var session = currentSession;
+            uiRoot.schedule.Execute(() =>
+            {
+                if (currentSession == session && IsAtQuestBoard && session.Fire.Waiting == scene && !IsPetGiftOpen && !MustPetGiftWait) ReadFire(scene);
+            }).StartingIn(FireComesAfter);
+        }
+
+        private void ReadFire(FireScene scene)
+        {
+            if (scene == null || IsActEndingOpen) return;
+            var texts = OpenActWindow("A NIGHT AT THE FIRE", scene.Title, null, "Back to the fire");
+            fireShown = scene;
+            actEnding.AddToClassList("fire-night");
+            var card = actEnding.Q(className: "act-ending__card");
+            card.AddToClassList("fire-night__card");
+            card.Insert(0, FireGlow("fire-night__glow"));
+            if (scene.Portraits.Count > 0) texts.parent.Insert(0, FireFaces(scene, "fire-night__faces"));
+            texts.Add(BookText.Page(scene.Text, "act-ending__text", currentSession.ProfileName));
+            SoundEffects.PlayCue(Cue.Page);
+        }
+
+        /// <summary>Those who sit at the fire that night, with their names.</summary>
+        private static VisualElement FireFaces(FireScene scene, string style)
+        {
+            var faces = Div(style);
+            foreach (string portrait in scene.Portraits)
+            {
+                string name = FaceName(portrait);
+                var face = Div("fire-face");
+                face.Add(PersonFace(new PersonPage { Name = name, Portrait = portrait }, "fire-face__picture"));
+                face.Add(Words(name, "story-face__name"));
+                faces.Add(face);
+            }
+            return faces;
+        }
+
+        /// <summary>"veyra_before" is a picture of Veyra.</summary>
+        internal static string FaceName(string portrait)
+        {
+            string name = portrait.Split('_')[0];
+            return name.Length == 0 ? "?" : char.ToUpperInvariant(name[0]) + name.Substring(1);
+        }
+
+        private static VisualElement FireGlow(string style)
+        {
+            var glow = Div("fire-glow", style);
+            glow.pickingMode = PickingMode.Ignore;
+            glow.style.backgroundImage = CombatPanel.Glow();
+            glow.schedule.Execute(() => { if (GameSettings.ScreenEffects) glow.style.opacity = Random.Range(.7f, 1f); }).Every(FlickerEvery);
+            return glow;
+        }
+
+        /// <summary>The scene in its place in the main story of the journal.</summary>
+        private void AddFire(VisualElement sheet, FireScene scene)
+        {
+            var night = Div("fire-page");
+            night.name = scene.Id;
+            night.Add(Words($"A night at the fire: {scene.Title}", "stories__number", "fire-page__title"));
+            if (scene.Portraits.Count > 0) night.Add(FireFaces(scene, "fire-page__faces"));
+            night.Add(BookText.Page(scene.Text, "stories__text", currentSession.ProfileName));
+            sheet.Add(night);
+        }
+    }
+}

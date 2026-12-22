@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -48,14 +49,15 @@ namespace Pachari.UI
             return text[at + 1] == ' ' && at + 2 < text.Length && !char.IsLower(text[at + 2]);
         }
 
-        public static VisualElement Page(string text, string style)
+        /// <param name="name">Who stands for {name} in the text.</param>
+        public static VisualElement Page(string text, string style, string name = null)
         {
             var page = new VisualElement();
             page.AddToClassList("book");
             bool spoken = false;
             foreach (string paragraph in Paragraphs(text))
             {
-                var label = new Label(paragraph);
+                var label = new Label(StoryName.Put(paragraph, name)) { enableRichText = false }; // a name may hold anything
                 label.AddToClassList(style);
                 label.AddToClassList("book__paragraph");
                 bool speaks = IsSpoken(paragraph);

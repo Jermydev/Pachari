@@ -1058,7 +1058,9 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             int ready = journal.GetReadyToClaim().Count() + journal.GetActiveOrAvailable().Count(journal.HasGoodsFor) + currentSession.Bounties.ReadyCount;
             // Only what can be turned in is worth a number, in gold.
-            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", ready > 0 ? $"Quests\n{ready} ready to turn in" : "Quests", true);
+            bool night = currentSession.Fire.Waiting != null;
+            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", "Quests" + (ready > 0 ? $"\n{ready} ready to turn in" : "") + (night ? "\nA night at the fire waits for you" : ""), true);
+            ShowNavDot(questRowCount, night && ready == 0);
             RefreshJournalButton(); // a finished set is claimed there
         }
 
@@ -1799,15 +1801,17 @@ namespace Pachari.UI
             $"Lv {action.RequiredLevel}  ·  {(runner != null ? runner.ExperienceFor(action) : action.Xp):N0} XP";
 
         /// <param name="sources">Where the skill's XP boost comes from. The same for all its cards, so a refresh of many asks only once.</param>
-        private void RefreshCardXp(ActionCard card, List<(string source, int percent)> sources = null)
+        /// <param name="parts">The words for them, for the same reason.</param>
+        private void RefreshCardXp(ActionCard card, List<(string source, int percent)> sources = null, string parts = null)
         {
             if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
             long boosted = runner.ExperienceFor(card.Action);
             string text = CardInfoText(card.Action);
             if (card.Info.text != text) card.Info.text = text;
             sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
-            card.Info.tooltip = XpBonusText.Tooltip(card.Action.Xp, boosted, sources);
-            SetTooltipNote(card.Root, XpBonusText.Parts(boosted != card.Action.Xp ? sources : null));
+            parts ??= XpBonusText.Parts(sources);
+            card.Info.tooltip = XpBonusText.TooltipWith(card.Action.Xp, boosted, parts);
+            SetTooltipNote(card.Root, boosted != card.Action.Xp ? parts : "");
         }
 
         private void RefreshCardTime(SkillAction action, ActionCard card)
@@ -1836,6 +1840,7 @@ namespace Pachari.UI
             if (selected == null) return; // another page is open: choosing a skill builds its cards anew
             RefreshFishingPanel();
             var sources = currentSession?.XpBonusSources(selected.Id);
+            string parts = XpBonusText.Parts(sources);
             foreach (var (action, card) in cards)
             {
                 bool unlocked = action.IsUnlocked(playerSkills);
@@ -1865,7 +1870,7 @@ namespace Pachari.UI
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
                 RefreshCardTime(action, card);
-                RefreshCardXp(card, action.Skill.Id == selected.Id ? sources : null);
+                if (action.Skill.Id == selected.Id) RefreshCardXp(card, sources, parts); else RefreshCardXp(card);
                 if (!active) SetMovingFill(card.BarFill, 0f);
             }
         }
