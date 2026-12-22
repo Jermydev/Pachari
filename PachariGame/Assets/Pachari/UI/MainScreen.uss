@@ -1449,16 +1449,19 @@
 }
 .bank-slot__count {
     position: absolute;
-    right: 6px;
-    bottom: 3px;
+    right: 2px;
+    bottom: 1px;
+    padding: 0 4px;
+    border-radius: 4px;
+    /* It sits over the corner of the picture: on a light one (silver, a pale fish) only a dark ground keeps it readable. */
+    background-color: rgba(16, 9, 6, 0.72);
     font-size: 16px;
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
     -unity-text-align: lower-right;
-    /* Sits over the icon's corner. */
-    text-shadow: 1px 1px 0 rgb(20, 12, 8);
 }
-/* 32x32 item icon at 2x, centred below the name strip. */
+.bank-slot--empty .bank-slot__count { background-color: rgba(0, 0, 0, 0); }
+/* The picture, centred below the name strip. */
 .bank-slot__icon {
     position: absolute;
     left: 22px;
