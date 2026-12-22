@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rootbound Greaves
   rarity: Legendary
   description: Stand still and you feel which tree is worth the walk.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: e41c358a6d069c546a48f7f0d4f8f47d, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 2

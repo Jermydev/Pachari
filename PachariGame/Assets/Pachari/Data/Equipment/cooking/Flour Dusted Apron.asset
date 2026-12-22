@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Flour Dusted Apron
   rarity: Uncommon
   description: Shake it over the bowl. Nothing is lost.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 943c043687ada304cb4948c4ced7bb05, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pumpkin Vine Vest
   rarity: Rare
   description: Do not stand still too long in it. It grows.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 369fca09a417af447be530de391c2917, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 1

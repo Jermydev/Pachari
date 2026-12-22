@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Kitchen Brigade Shoes
   rarity: Uncommon
   description: Good grip on wet tiles.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 7950a741cf5f31548a90e9a6a1b0ee64, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chisel of Creation
   rarity: Legendary
   description: The world had sharp corners once. This fixed them.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: f6b7dd80be1d8894cb6c078ad5c53c42, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 4

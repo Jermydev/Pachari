@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pendant of the Phoenix
   rarity: Legendary
   description: Every ending in it is a warm beginning.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: c479b7de1ad753743b2d6719d2566ea5, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

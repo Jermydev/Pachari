@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Branding Iron
   rarity: Rare
   description: Your mark on it doubles what they offer. Nearly.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: aa29d556fae313d4d9b86a82567cd4fd, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Heronstep Boots
   rarity: Rare
   description: Slow, slow, slow, and then very fast.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: f0fc4812f35b60a44bcba68ea2f3328c, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 3

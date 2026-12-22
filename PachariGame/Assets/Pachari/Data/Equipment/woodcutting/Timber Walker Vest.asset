@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Timber Walker Vest
   rarity: Uncommon
   description: Thick wool and six pockets for wedges.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1b53c31070ecdba4998684c5860d5103, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 1

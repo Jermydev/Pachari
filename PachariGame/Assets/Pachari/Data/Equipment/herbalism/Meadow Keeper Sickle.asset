@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Meadow Keeper Sickle
   rarity: Uncommon
   description: Sharp enough, and it fits the hand.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 617577228ed2af94c9c09d12193b1416, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 4

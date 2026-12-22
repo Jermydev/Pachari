@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leggings of Shifting Mist
   rarity: Legendary
   description: Spilled potion just floats back up.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 9083ababac9bf024191924521222e8be, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 2

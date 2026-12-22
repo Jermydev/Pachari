@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bubbling Flask Trousers
   rarity: Uncommon
   description: They dry in every color.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 4fd55fdeca5c8b447b73c482a15a6b81, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 2

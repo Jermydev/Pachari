@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Boots of the Dancing Puppet
   rarity: Legendary
   description: Your feet know the steps before you do.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 8b1057a77bc0858419e0e332a8a0657f, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 3

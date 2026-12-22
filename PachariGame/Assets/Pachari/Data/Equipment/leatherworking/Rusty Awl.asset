@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rusty Awl
   rarity: Uncommon
   description: The rust makes the hole just wide enough for two.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 30479694062626c4398636e9da785267, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 4

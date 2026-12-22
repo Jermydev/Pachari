@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Road Guard's Tag Necklace
   rarity: Uncommon
   description: 'The name is worn off. On the back: king''s road, third watch.'
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: e27857485ee3b9548868f8aeb0aea017, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

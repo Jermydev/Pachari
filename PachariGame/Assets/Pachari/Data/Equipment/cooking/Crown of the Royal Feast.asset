@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crown of the Royal Feast
   rarity: Legendary
   description: The king asked for seconds and paid with his crown.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: c8339cd82cb650349bfb781bf15d7ee2, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 0

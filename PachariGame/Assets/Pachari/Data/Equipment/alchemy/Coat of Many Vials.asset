@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Coat of Many Vials
   rarity: Rare
   description: You always carry one more than you counted.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 9a8bceb1e80c3f94580838e426a54433, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 1

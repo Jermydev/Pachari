@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Harbor Hand Boots
   rarity: Uncommon
   description: They squeak, but only on the pier.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: cf1066a2ecac72c469750ef09fea7fdd, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 3

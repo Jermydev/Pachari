@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Scarecrow Coat
   rarity: Uncommon
   description: Somebody stuffed it with straw and good luck.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 23aa106eb8acd0d43a08b5cf9a7bc338, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Muddy Pier Boots
   rarity: Uncommon
   description: The big ones hide where the mud is deepest.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: d59f2d3be85fdac4893bd8f16be3db81, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 3

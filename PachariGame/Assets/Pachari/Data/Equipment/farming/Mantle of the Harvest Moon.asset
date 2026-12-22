@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Mantle of the Harvest Moon
   rarity: Legendary
   description: On the night of the big moon, the fields fill twice.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: a850b908d6777f24096eae458702e421, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 1

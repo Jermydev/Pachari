@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Trail Finder Jacket
   rarity: Uncommon
   description: Made by hunters who come home every evening.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: abd7842c7f8001347896aa22ddefccc0, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 1

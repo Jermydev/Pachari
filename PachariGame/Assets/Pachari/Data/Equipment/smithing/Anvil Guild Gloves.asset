@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Anvil Guild Gloves
   rarity: Uncommon
   description: Nine fingers of the old owner are still proud of them.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 91dea028730ba6e49b4f06b92ac8512b, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 5

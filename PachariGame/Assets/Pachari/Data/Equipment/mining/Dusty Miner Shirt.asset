@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dusty Miner Shirt
   rarity: Uncommon
   description: Shake it out at the market. The dust is worth something.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: ecad31690eb4f084ba215e80652a3be2, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Master Joiner Apron
   rarity: Uncommon
   description: A loop for every chisel.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 0a10076c6bdd2374095299c083800faa, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 1

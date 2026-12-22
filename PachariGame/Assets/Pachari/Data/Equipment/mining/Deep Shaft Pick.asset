@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deep Shaft Pick
   rarity: Uncommon
   description: Honest iron on good ash wood.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: d51a9dc114b9fec4caf4e805b49ac9ec, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 4

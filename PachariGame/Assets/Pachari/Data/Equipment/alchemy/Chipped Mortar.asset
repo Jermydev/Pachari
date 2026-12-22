@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chipped Mortar
   rarity: Uncommon
   description: The chip gives it a little extra of everything.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 8b8ed213940d9d049a5e173a36341659, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 4

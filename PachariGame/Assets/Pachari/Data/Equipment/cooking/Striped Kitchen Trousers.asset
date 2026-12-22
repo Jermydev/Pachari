@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Striped Kitchen Trousers
   rarity: Uncommon
   description: Guests tip a cook who looks the part.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 4b2eb880777ff1f4e985c8897aa02992, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 2

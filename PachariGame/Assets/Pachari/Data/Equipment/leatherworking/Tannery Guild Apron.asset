@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tannery Guild Apron
   rarity: Uncommon
   description: Cut from the back, where the hide is best.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b8b1b6a5cac9b854990080613078b0d1, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 1

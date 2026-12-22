@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pine Resin Pouch
   rarity: Uncommon
   description: Ship builders pay well for good resin.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1aec8a2c245b688468954bf8f6dc500a, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 5

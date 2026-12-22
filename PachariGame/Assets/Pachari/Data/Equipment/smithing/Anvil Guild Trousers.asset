@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Anvil Guild Trousers
   rarity: Uncommon
   description: Thick, plain and hard to set on fire.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: f56341392a7d1fb44b28c4ef8c72da47, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 2

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cork Float Necklace
   rarity: Uncommon
   description: You will never sink, and neither will your hopes.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 57c0280b8bd43da40a4f9fd673590703, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 5

@@ -67,7 +67,7 @@ namespace Pachari.Tests
             Assert.AreEqual(24, Pieces("combat").Count);
             foreach (var piece in all)
             {
-                Assert.AreEqual(piece.GearRarity switch { GearRarity.Uncommon => 5_000, GearRarity.Rare => 75_000, _ => 1_000_000 }, piece.BaseValue, piece.DisplayName);
+                Assert.AreEqual(piece.GearRarity switch { GearRarity.Uncommon => 500, GearRarity.Rare => 7_500, _ => 100_000 }, piece.BaseValue, piece.DisplayName);
                 Assert.AreEqual(piece.GearRarity.ToString(), piece.Rarity, piece.DisplayName);
                 Assert.IsNotNull(piece.Icon, piece.DisplayName);
                 Assert.That(piece.Description.Length, Is.InRange(15, 140), piece.DisplayName);

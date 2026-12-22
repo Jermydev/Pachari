@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Duelist Signet
   rarity: Rare
   description: One touch, always the same spot.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 82f90322c2d736340b8faad286600903, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 8

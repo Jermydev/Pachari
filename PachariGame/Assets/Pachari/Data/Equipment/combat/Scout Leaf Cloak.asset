@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Scout Leaf Cloak
   rarity: Uncommon
   description: You are already past them when they look up.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: ade25cf87ddcf79409eacd3d9b798073, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 5

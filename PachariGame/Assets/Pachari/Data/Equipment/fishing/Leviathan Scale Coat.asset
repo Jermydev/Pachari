@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leviathan Scale Coat
   rarity: Legendary
   description: One scale was enough for the whole coat.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 4da7ffb2045e380428a8583c62154944, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 1

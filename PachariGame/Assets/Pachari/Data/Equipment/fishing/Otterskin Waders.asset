@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Otterskin Waders
   rarity: Rare
   description: Otters never stop at one fish.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 3f7e9b47293666245b233e597e73be6c, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2

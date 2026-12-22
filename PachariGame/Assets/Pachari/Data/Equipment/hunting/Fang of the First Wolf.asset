@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fang of the First Wolf
   rarity: Legendary
   description: Every wolf alive is its great grandchild.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: df87834b915654f4bbf34144a97a0666, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 5

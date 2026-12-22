@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Gravyproof Breeches
   rarity: Rare
   description: What you spill runs right back into the pot.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 86a3fedc1d027bf438d861fc76229221, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 2

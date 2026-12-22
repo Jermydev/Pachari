@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bubbling Flask Goggles
   rarity: Uncommon
   description: They keep the bubbles on the outside.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 88709883fc3c13a49a3774383217c37d, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 0

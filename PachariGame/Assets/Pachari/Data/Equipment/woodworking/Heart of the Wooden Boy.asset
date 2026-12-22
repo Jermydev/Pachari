@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Heart of the Wooden Boy
   rarity: Legendary
   description: It ticks when you tell the truth.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: be8e8b6ea38f3984ba8c782774504b8e, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Golden Field Hat
   rarity: Uncommon
   description: Straw, sweat and a good wide brim.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 6e7850b8533e6c14799c6f7a94a1bf50, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 0

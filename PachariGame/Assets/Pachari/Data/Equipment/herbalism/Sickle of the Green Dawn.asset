@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Sickle of the Green Dawn
   rarity: Legendary
   description: The first one ever made. The grass still asks it for permission.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: db945a2520856794c94c5fe02c3ca7f6, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 4

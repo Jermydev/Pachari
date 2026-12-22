@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Master Joiner Trousers
   rarity: Uncommon
   description: Two rulers long, one ruler wide.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: f85998d2e107be24ea6eb9771fba2571, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 2

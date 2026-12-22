@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bubbling Flask Shoes
   rarity: Uncommon
   description: They fizz when you run.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 88d66c881b9aee04381653d9ee1d5108, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 3

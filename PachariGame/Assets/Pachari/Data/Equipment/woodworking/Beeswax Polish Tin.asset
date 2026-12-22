@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Beeswax Polish Tin
   rarity: Rare
   description: Shine sells. Any trader will tell you so.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 10f7949f63633434f90801a5b50c8249, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bisonfur Hat
   rarity: Rare
   description: Under it, the world is quiet enough to think.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 579689b3a75c903479c7b2cd6463b0f3, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Trail Finder Hood
   rarity: Uncommon
   description: Brown as the leaves, quiet as the leaves.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 30f6aeff3af4f6240a466f1779290549, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 0

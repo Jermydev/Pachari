@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rubber Waders
   rarity: Uncommon
   description: You stand close enough to take the bait back.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 76cebba977d9df745ac8e8b2f19f5808, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2

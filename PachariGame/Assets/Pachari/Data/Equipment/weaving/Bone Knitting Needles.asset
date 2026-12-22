@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bone Knitting Needles
   rarity: Uncommon
   description: Click, click, two socks.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 40df0ed5094866c4f84b1b08b29eda42, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 4

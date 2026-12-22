@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Trail Finder Trousers
   rarity: Uncommon
   description: They make no sound in dry grass.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: eec3a9a66d9ec1047b7bdb09441c26ab, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 2

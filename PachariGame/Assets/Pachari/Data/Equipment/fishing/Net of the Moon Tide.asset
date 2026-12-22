@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Net of the Moon Tide
   rarity: Legendary
   description: Woven from the shine on the water at midnight.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 4eb3eec3eba1d35448a9ea97d4008ad8, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 12

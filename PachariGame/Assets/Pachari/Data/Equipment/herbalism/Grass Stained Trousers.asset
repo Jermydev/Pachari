@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Grass Stained Trousers
   rarity: Uncommon
   description: They have seen many fine picnics.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 470bc14196f61ea4ba7a4756e1d93325, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 2

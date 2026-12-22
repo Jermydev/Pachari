@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Waxed Thread Spool
   rarity: Uncommon
   description: Goes further than you would think.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1ecacd9181ae72d458850123e12e0472, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 5

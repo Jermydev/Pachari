@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Checkered Headscarf
   rarity: Uncommon
   description: Tie it tight and nobody leaves the table hungry.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 7aff77c54ae544b4299a2644b2c36615, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 0

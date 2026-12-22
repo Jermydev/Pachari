@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Golden Field Shirt
   rarity: Uncommon
   description: Rolled up sleeves come with it.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 3d8df74cf7153614ab9a7678072028fa, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leggings of Fertile Earth
   rarity: Legendary
   description: Kneel in them and the soil turns dark and rich.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: ccca4afe5a5b9ca40acbc9a9f30049c8, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 2

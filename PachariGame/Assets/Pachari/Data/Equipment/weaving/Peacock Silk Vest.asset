@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Peacock Silk Vest
   rarity: Rare
   description: Everybody looks. Somebody buys.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: e36b58b0e64537c498d860df408a53a0, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 1

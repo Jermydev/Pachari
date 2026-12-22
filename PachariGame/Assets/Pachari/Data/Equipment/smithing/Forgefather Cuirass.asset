@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Forgefather Cuirass
   rarity: Legendary
   description: He wore it to his own wedding and went back to work.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 5c256e05c4848474595e192fc54ad580, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 1

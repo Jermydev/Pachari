@@ -25,9 +25,9 @@ namespace Pachari.Editor
         private const string IconFolder = "Assets/Pachari/Art/Icons";
         public const string RecipeCategory = "Work Gear";
 
-        // What the shop pays. A crafted piece costs more to make than it sells for.
+        // What the shop pays. Found pieces come by themselves beside the work, so they bring less than the work does. A crafted piece costs more to make than it sells for.
         private static readonly Dictionary<GearRarity, int> Values = new()
-            { [GearRarity.Uncommon] = 5_000, [GearRarity.Rare] = 75_000, [GearRarity.Legendary] = 1_000_000 };
+            { [GearRarity.Uncommon] = 500, [GearRarity.Rare] = 7_500, [GearRarity.Legendary] = 100_000 };
         private const int RecipeWorth = 6_200;
 
         // ---- Recipes of the crafted sets ----

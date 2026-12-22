@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Muddy Farm Boots
   rarity: Uncommon
   description: They bring a little of every field to the next.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 9f29594f416b54a4d8190bef2b37a449, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 3

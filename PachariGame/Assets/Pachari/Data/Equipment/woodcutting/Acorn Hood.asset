@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Acorn Hood
   rarity: Uncommon
   description: Squirrels follow you home, and they drop things.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: cdbbbe35c2b2eab4297e6d5372939ef5, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 0

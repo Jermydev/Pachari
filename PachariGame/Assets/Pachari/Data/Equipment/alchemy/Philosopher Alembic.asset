@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Philosopher Alembic
   rarity: Legendary
   description: It finishes the thought you had yesterday.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 9fcc08ea2c240bd489278187ce97b1ea, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 4

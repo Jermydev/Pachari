@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tidewalker Waders
   rarity: Legendary
   description: The tide goes out when you step in, and leaves things behind.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 16e244ae856a3984ca6b8afb35c32952, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2

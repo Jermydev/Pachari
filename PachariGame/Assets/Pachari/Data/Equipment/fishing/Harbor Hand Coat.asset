@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Harbor Hand Coat
   rarity: Uncommon
   description: Big pockets, strong buttons, no nonsense.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1d95c532cbb369042ab6826c0ffb586f, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 1

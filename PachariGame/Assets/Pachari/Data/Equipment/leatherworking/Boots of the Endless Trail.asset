@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Boots of the Endless Trail
   rarity: Legendary
   description: They are worn out, and they will never wear out.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 35898c8ccbb6d0b418443cf452f2e9d7, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 3

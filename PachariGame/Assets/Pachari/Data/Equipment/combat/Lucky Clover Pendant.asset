@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Lucky Clover Pendant
   rarity: Uncommon
   description: Four leaves, pressed behind glass.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 61a4e9876f7f2e548aabea77b686f370, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

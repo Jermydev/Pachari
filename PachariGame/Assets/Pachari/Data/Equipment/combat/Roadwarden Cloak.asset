@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Roadwarden Cloak
   rarity: Uncommon
   description: Bandits pay the toll too, once you explain it.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 74f9a382d99b38748b1d8e7e8b155841, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silent Deerskin Leggings
   rarity: Rare
   description: Sneak past the small game. The big one is ahead.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: da908a4462de44646b3243d42e62f8b7, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 2

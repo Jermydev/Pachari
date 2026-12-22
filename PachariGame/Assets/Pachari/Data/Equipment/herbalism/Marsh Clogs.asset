@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Marsh Clogs
   rarity: Uncommon
   description: Loud on stone, silent in mud.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 6f2d3a2965a175840955cc20d19ce801, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cork Soled Shoes
   rarity: Rare
   description: They bounce. A small friend may want to bounce too.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: d9cb1a28f8b4cda468c6444ae7be4af5, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 3

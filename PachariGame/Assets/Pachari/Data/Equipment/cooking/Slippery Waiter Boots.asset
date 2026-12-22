@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Slippery Waiter Boots
   rarity: Uncommon
   description: You stop when the wall says so.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 66187773cd843294ea4630d2c2c52a48, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cinderproof Leggings
   rarity: Rare
   description: Stand closer to the fire than others dare, and see more.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: adf30c87111412c428e5a8dac0cf59d9, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 2

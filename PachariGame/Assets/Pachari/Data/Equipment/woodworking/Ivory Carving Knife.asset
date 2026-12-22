@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ivory Carving Knife
   rarity: Rare
   description: Put it down, and find the next piece already started.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 9bf21ef2292f2284c8f711ced08fc327, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 4

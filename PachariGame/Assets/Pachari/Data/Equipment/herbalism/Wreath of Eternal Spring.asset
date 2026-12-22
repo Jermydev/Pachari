@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wreath of Eternal Spring
   rarity: Legendary
   description: It never wilts, and neither does the meadow behind you.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 2759b2af8974a6c41b5c9f41272149cc, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 0

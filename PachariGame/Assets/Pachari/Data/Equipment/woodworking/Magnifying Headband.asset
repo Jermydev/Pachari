@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Magnifying Headband
   rarity: Rare
   description: The grain of the wood is a map, if you get close enough.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: a66c37093c330c64db73420a5afe0c20, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 0

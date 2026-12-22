@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Knitted Wool Cap
   rarity: Uncommon
   description: Your grandmother is happy now.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 4f9494c865137a644abeefe02dabc2c9, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 0

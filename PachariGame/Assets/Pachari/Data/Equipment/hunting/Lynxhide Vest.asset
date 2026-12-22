@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Lynxhide Vest
   rarity: Rare
   description: You wait like a cat, and the second one walks by.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 92899c14dfe709c49b444810c1312c80, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 1

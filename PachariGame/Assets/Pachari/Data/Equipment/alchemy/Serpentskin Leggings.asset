@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Serpentskin Leggings
   rarity: Rare
   description: A snake wastes nothing, not even its skin.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 720b81e1bdb3c1b4ea80120e7f5d288b, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 2

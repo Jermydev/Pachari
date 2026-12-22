@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pearl Diver Vest
   rarity: Rare
   description: A diver never comes up with one hand empty.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 70a8a158a581d3a42a90a1ddff0153e0, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 1

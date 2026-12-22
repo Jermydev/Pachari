@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leggings of Living Wood
   rarity: Legendary
   description: They grow back what you cut away.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 7fade73c5f1dabd43acb01dc99bc6b20, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 2

@@ -238,3 +238,6 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Goods and brews of Alchemy (28, 256 px, Assets/Pachari/Art/Icons/item_<id>.png)
 - sand_bucket, water_bucket, glass, small_empty_vial, small_empty_bottle, empty_bottle, large_empty_bottle, great_flask
 - foragers_tea, miners_brew, lumber_tonic, anglers_draught, brew_of_strength, steady_hand, clear_mind, cooling_draught, stoneskin_draught, plant_food, tide_draught, hunters_draught, smiths_coolant, frostward_draught, crafters_tonic, moonwort_draught, brew_of_heroes, gatherers_nectar, dragonskin_draught, starlight_cordial
+
+## Health potions (10, 256 px, Assets/Pachari/Art/Icons/item_<id>.png)
+- tiny, minor, small, medium, large, greater, superior, grand, royal and divine_health_potion: each in the bottle it is brewed in. They keep the marks of the older 32 px pictures by Charlie (bow, ring, crown, cross), which they replaced on December 22, 2026.

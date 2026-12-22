@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Duck Call
   rarity: Uncommon
   description: The ducks come. So do the cooks, with money.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 13081ffd3fb1db04db9ed3b48e31369c, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tannery Guild Trousers
   rarity: Uncommon
   description: They creak, but only on stairs.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 406ac750a61e94547804a3c38364e107, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 2

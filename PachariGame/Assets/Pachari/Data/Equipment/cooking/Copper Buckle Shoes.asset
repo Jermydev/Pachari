@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Copper Buckle Shoes
   rarity: Rare
   description: Their tapping makes the guests order more.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 8c92b2d3af3294a4a9c3bc691c83380a, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 3

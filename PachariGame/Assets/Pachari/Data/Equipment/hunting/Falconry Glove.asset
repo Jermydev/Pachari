@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Falconry Glove
   rarity: Rare
   description: Hold out your arm and wait for the wings.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 4405ff9664e772849858c5e02613c6e0, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 5

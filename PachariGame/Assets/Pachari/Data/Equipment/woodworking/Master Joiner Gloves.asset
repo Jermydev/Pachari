@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Master Joiner Gloves
   rarity: Uncommon
   description: Thin enough to feel a splinter coming.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: cfeee775e798fe14886f762a1b5022ec, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 5

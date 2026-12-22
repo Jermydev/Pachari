@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pincushion Bracelet
   rarity: Uncommon
   description: You learn where the pins are. Quickly.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 4824a1175a7f4a74182e25fab2e19ef4, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 5

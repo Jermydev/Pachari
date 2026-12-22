@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Robe of the Philosopher
   rarity: Legendary
   description: He wrote the answer on the inside and forgot about it.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: f7310b9b1faeb4847aacfc74e52e5b6d, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 1

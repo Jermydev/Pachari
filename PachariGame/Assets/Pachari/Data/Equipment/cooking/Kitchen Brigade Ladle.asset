@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Kitchen Brigade Ladle
   rarity: Uncommon
   description: For soup, and for pointing.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 6abe3f6df4a2b284b88a7eece490b20f, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 4

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Harbor Hand Trousers
   rarity: Uncommon
   description: Dry up to the knee.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: f64d1fadea38c9740aebc39ad00ac8eb, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2

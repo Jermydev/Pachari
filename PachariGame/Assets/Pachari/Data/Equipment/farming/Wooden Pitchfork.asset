@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wooden Pitchfork
   rarity: Uncommon
   description: Three prongs, and not one of them is straight.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 89a34c8ac26469444b238d38df8b2a63, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 4

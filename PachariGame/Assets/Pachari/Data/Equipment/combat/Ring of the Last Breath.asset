@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ring of the Last Breath
   rarity: Legendary
   description: It has caught its owner before. Every owner.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 9e0f50dff83d7f64b930efbf5d444487, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 8

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Snare Bundle
   rarity: Uncommon
   description: Set it, forget it, smile later.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 2435bb4fd98ca3b49813da44787a6272, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 4

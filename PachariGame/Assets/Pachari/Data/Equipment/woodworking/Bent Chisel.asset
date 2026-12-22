@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bent Chisel
   rarity: Uncommon
   description: It slips now and then, and you learn something each time.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 40d8860493c488348a42b9807691479c, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 4

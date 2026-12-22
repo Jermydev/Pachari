@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Harbor Hand Cap
   rarity: Uncommon
   description: Smells of tar and early mornings.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b8fe3e0d2f7703748bd72a1fe7bc1e18, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 0

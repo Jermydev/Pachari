@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Acid Burned Coat
   rarity: Uncommon
   description: Full of holes, but the flasks stay full.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 264b73c54b2e62c48bd5737a8519ab47, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 1

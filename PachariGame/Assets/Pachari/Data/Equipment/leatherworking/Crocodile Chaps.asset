@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crocodile Chaps
   rarity: Rare
   description: What these bite, they do not let go.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 0697de12d0714ed4d8fe3f0705592a22, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 2

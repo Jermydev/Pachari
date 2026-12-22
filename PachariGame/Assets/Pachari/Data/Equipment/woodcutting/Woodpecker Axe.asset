@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Woodpecker Axe
   rarity: Rare
   description: Knocks three times before every cut, listening.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: f13218ab45554f74b8a94a4c59503d8b, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 4

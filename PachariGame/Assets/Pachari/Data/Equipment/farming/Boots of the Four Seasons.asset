@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Boots of the Four Seasons
   rarity: Legendary
   description: One step is spring, the next is harvest.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: b083b98350d1e6548acf1a282afb211d, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 3

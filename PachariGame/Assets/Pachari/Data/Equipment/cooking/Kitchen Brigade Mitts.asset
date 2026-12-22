@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Kitchen Brigade Mitts
   rarity: Uncommon
   description: One for each hand, if you find both.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 4486d76a8f45d9f48af86bcd6d3d07a0, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Folding Ruler
   rarity: Uncommon
   description: Measure twice, cut once, waste nothing.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 7c06036e3efba9a43a1b3dac63671def, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 5

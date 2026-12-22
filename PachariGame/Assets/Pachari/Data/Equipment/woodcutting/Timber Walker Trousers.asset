@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Timber Walker Trousers
   rarity: Uncommon
   description: Patched at the knees by someone who knows trees.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 6aa79044a88342d4a91b5e86bafb4511, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 2

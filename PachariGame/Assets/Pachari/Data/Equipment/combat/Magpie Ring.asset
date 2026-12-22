@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Magpie Ring
   rarity: Rare
   description: If it shines, the magpie wants two.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 39b32ce3151c69243ae3293e06447c40, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 8

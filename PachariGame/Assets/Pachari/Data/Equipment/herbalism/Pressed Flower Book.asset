@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pressed Flower Book
   rarity: Uncommon
   description: Somebody drew little notes beside each flower.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 55f50507d7d0a2243a094b4625b31e0a, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 5

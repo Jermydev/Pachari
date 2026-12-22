@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Alchemist Band
   rarity: Rare
   description: The last drop fills the bottle again, now and then.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: d0a7a71080d64cf46aab73defd9acdd1, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 8

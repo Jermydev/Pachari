@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ravenfeather Cloak
   rarity: Rare
   description: A hundred wings, and all of them in a hurry.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: f1b63a8e36b82da49b2dbbd2975ad47d, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 5

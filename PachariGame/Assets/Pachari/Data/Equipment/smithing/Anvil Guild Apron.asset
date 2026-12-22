@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Anvil Guild Apron
   rarity: Uncommon
   description: Stamped with the hammer of the guild.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b7f97916023642643a864322740e9af6, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Gravel Boots
   rarity: Uncommon
   description: The gravel is inside. It keeps you moving.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: cf3a6feb1e14d5f4196f77b3e2c6c5b8, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 3

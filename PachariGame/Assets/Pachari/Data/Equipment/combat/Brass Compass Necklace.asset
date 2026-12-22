@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Brass Compass Necklace
   rarity: Uncommon
   description: It does not point north. It points to the lid.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: d73a8cedc7955a14d8930e62b83f3964, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

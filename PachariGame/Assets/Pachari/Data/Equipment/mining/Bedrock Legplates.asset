@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bedrock Legplates
   rarity: Legendary
   description: Nothing pushes you back, so you always get one layer deeper.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: dd510c62fbe9ad1429ef05f8d3a74ce4, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 2

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thread of Destiny
   rarity: Legendary
   description: Pull it, and something far away moves closer.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 7f342c140ec7fb7469f3a7d524be7b2f, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 5

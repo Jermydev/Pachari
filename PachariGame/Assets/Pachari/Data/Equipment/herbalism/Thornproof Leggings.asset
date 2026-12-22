@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thornproof Leggings
   rarity: Rare
   description: The best plants grow behind the worst thorns.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 7ffcd9c79b7b0bc41aa41311b19df401, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 2

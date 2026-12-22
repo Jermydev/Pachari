@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Patchwork Herb Apron
   rarity: Uncommon
   description: Every patch is a pocket. Every pocket has seeds.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: fe0a1cd96164a0d4582b0296ea4e1603, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 1

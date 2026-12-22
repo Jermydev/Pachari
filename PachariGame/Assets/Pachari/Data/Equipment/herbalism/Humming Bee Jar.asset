@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Humming Bee Jar
   rarity: Rare
   description: The bees bring back more than honey.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: a6f73ecfe94e03b429187fe28741337b, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 5

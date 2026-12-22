@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Timber Walker Hatchet
   rarity: Uncommon
   description: A plain, good hatchet with a straight handle.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 376a00aa0106831419b424ded2af19d1, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 4

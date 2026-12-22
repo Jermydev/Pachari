@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Sunflower Hat
   rarity: Rare
   description: It turns to the sun, and you learn when to water.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 693a324cf6d76aa42913e0db424bd7bf, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 0

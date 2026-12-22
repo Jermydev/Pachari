@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Colorful Patch Cardigan
   rarity: Uncommon
   description: Every scrap found a home in it.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: f9c612563d98457489dac1dbfbc31d8c, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 1

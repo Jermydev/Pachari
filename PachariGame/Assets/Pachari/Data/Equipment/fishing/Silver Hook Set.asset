@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Hook Set
   rarity: Rare
   description: Polished every evening by a very patient man.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: a710b658ec8177c468bf17ab7b877c78, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 12

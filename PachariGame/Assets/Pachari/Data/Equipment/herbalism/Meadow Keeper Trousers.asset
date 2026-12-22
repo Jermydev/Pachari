@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Meadow Keeper Trousers
   rarity: Uncommon
   description: Soft, light and full of grass.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 56021925c3355594391e7d948edf622f, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 2

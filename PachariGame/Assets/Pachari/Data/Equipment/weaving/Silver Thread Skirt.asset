@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Skirt
   rarity: Uncommon
   description: It swings to the rhythm of the loom.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 7d26fd796cbd1064f9307d67079d41f2, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 2

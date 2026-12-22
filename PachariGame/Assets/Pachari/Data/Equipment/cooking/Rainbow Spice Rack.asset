@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rainbow Spice Rack
   rarity: Rare
   description: Seven jars, and the purple one is a secret.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 73c90569562c5194f89a7bdecf6a4310, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 5

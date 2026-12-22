@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Copper Watering Can
   rarity: Rare
   description: Sings a little when it pours.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 24e1b46074139364981a5f004e675de9, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 4

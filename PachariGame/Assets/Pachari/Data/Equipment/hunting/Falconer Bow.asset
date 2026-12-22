@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Falconer Bow
   rarity: Rare
   description: The falcon picks up what the arrow drops.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 565e44ade11582c4a9a11eb2023099bb, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 4

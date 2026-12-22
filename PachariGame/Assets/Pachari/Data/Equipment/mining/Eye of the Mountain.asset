@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Eye of the Mountain
   rarity: Legendary
   description: It has seen every stone there is, and it blinks at the good ones.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 06b8a634cee174945bdef83c60e72127, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 5

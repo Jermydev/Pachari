@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Sap Stained Overalls
   rarity: Uncommon
   description: Twigs stick to them. Useful twigs.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 75424a31026c4d940aae01596a7a90e1, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 2

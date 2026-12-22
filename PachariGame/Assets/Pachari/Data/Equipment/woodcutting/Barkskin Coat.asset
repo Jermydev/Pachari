@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Barkskin Coat
   rarity: Rare
   description: Branches slide off it, so you carry twice as much through the thicket.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: a42a535ca063f2e478eb6c3c15186303, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bearhide Vest
   rarity: Rare
   description: Big enough for a bear, so there is plenty left over.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 71cd836471ae68c499773699f84d5125, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 1

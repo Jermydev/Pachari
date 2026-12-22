@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Eye of the Storm
   rarity: Legendary
   description: Quiet in the middle. You are the middle.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 81d19f64361843c46bc57620cc80892d, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

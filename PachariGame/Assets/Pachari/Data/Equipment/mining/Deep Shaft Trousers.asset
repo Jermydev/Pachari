@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deep Shaft Trousers
   rarity: Uncommon
   description: Reinforced where it matters.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 9f2967d2d9f97884a98c38df3e29f52f, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 2

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Emberwoven Cloak
   rarity: Rare
   description: It burns brighter when something big stands before you.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 9b5af324c91b39445a12ddd8a2a1704b, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 5

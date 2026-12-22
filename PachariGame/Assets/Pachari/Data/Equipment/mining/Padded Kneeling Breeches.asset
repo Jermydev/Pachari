@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Padded Kneeling Breeches
   rarity: Uncommon
   description: You see more when you take the time to kneel.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 7d64ad9005e0d32469da7e5657836da5, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 2

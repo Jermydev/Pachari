@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Steps of the First Bloom
   rarity: Legendary
   description: Something flowers in every footprint.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 4c67cb2f5574e064f84786f6f20801fa, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 3

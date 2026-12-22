@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Squirrelstep Shoes
   rarity: Rare
   description: Light feet, and small animals trust you.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 27a9dcca98fb08841891ea93ff11fa82, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 3

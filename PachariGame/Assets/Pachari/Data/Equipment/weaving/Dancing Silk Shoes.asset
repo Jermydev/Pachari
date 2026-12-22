@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dancing Silk Shoes
   rarity: Rare
   description: Nobody can sit still in these, not even the cat.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 3d6e6523a62f9034b975be27c91c7643, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 3

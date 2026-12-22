@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Mossy Climbing Breeches
   rarity: Rare
   description: Made for going one branch higher than is wise.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: c180d6ff0ce4ab14ba91c025902398c1, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 2

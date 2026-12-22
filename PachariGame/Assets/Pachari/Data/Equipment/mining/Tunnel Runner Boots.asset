@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tunnel Runner Boots
   rarity: Rare
   description: Worn by messengers who never saw the sun.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 3eb30269d4a220e48b61a238a2a2123f, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 3

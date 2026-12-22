@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Canvas Tool Vest
   rarity: Uncommon
   description: Offcuts go in the left pocket and come out useful.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b85225fe27e47c541a0b67ad6c8174b4, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 1

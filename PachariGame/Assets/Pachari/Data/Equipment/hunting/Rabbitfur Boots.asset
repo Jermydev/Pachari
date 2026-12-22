@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rabbitfur Boots
   rarity: Uncommon
   description: Warm, soft and nervous.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 5b51036f84952ae4ea6e5f06914bad92, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 3

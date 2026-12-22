@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Golden Field Gloves
   rarity: Uncommon
   description: Green thumbs on the inside.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 84e1da8f79b140d4bbe45681b40ebdfd, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 5

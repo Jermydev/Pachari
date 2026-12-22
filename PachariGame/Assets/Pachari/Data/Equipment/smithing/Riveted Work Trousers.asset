@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Riveted Work Trousers
   rarity: Uncommon
   description: Customers trust a smith with rivets.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: ceab8bdd07ab85b49abd49a504b77cb2, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 2

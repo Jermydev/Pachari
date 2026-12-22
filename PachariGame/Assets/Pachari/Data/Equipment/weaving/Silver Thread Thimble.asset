@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Thimble
   rarity: Uncommon
   description: Small, shiny, saved many fingers.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1d496bbf900fe3a4980054448ea0e8f5, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 5

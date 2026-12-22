@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Blouse
   rarity: Uncommon
   description: Straight seams and small buttons.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 1583b2335f2e9024aa25edaa23617ca9, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 1

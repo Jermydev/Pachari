@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hunter Moon Pendant
   rarity: Rare
   description: Under a full moon, even bones have treasure.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: e83d5639c36a35b4cb920e68ea1109a2, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

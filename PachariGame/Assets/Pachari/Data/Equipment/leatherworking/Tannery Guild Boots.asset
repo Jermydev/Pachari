@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tannery Guild Boots
   rarity: Uncommon
   description: Two hundred stitches each. Count them.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 77a72858a4ef8e34a8dc9870e02d497e, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pearl of the Abyss
   rarity: Legendary
   description: Look into it and something looks back, kindly.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 13a0d7b3a4b5f604faf69ae4f016773b, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 5

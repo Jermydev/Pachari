@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Saddle Maker Vest
   rarity: Uncommon
   description: Riders remember who made the saddle.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 57a68cc412c96964081bcfc73a17be2e, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 1

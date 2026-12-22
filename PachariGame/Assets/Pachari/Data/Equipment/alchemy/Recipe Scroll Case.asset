@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Recipe Scroll Case
   rarity: Uncommon
   description: Old notes lead to old cupboards.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 8d5c6d25e23aa214ebba05d9ddac55b5, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 5

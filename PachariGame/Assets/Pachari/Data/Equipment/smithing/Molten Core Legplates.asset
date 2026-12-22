@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Molten Core Legplates
   rarity: Legendary
   description: Something still glows inside. Do not poke it.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 29428a569ee749d46a6ddab1db82bbea, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 2

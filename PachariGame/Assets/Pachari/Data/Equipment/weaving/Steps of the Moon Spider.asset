@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Steps of the Moon Spider
   rarity: Legendary
   description: Eight soft steps, and only two of them are yours.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: a38fe106302621a46a183735eb37ff19, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 3

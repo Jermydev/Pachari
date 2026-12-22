@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Kitchen Brigade Apron
   rarity: Uncommon
   description: Strings long enough for any cook.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: ed371a308a894944da8f1c4aaaea72f3, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 1

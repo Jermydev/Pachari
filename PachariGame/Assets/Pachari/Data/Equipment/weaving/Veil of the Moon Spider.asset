@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veil of the Moon Spider
   rarity: Legendary
   description: Look through it and you see the next thread before you need it.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 6b982a3dbddd93c44927fbe0da576b4d, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 0

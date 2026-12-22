@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ostrich Boots
   rarity: Rare
   description: The bird was fast. It left these behind.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 4ab6226395b80bb4098d361c82c464a9, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 3

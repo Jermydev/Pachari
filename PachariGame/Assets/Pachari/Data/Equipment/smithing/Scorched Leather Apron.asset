@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Scorched Leather Apron
   rarity: Uncommon
   description: It has been used to toast bread. Often.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 176424948e8fc794181b246504a983b2, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 1

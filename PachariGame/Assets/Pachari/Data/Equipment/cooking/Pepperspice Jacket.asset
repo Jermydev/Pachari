@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pepperspice Jacket
   rarity: Rare
   description: One sneeze, and there are two pies.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: da9967b0adaa9e04fba3bd8c33cbf956, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 1

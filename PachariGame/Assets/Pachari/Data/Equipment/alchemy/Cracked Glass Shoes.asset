@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cracked Glass Shoes
   rarity: Uncommon
   description: Collectors pay well for strange colors.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 8efe2078b9caa504a90a8bfcea606e6d, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Canary Cage
   rarity: Uncommon
   description: The canary is fine. It likes the trips.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 9b7a9ada4fdc35d4a8209b7820292f12, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 5

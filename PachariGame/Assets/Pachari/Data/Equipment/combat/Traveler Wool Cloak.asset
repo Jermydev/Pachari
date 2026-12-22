@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Nine Carts Wool Cloak
   rarity: Uncommon
   description: Nine carts, thirty people, one cloak too few. They took turns.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 68f70d4270dbdbc48994c2962cd66e8a, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 5

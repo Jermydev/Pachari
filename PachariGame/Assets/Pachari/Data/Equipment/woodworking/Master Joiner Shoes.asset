@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Master Joiner Shoes
   rarity: Uncommon
   description: Quiet shoes for careful work.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b4fb8068b28c3bf479bda3290a0e9543, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 3

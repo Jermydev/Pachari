@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Anvil Guild Hammer
   rarity: Uncommon
   description: The third best hammer in any forge, every day of the week.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 3c792ad56004a4649a49759938311e2a, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 4

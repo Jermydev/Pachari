@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Shuttle
   rarity: Uncommon
   description: Back and forth, and never a knot.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: d79b42bb1c3ffca49bd0accbf896194b, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 4

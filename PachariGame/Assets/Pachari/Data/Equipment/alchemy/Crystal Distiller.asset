@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crystal Distiller
   rarity: Rare
   description: Drip, drip, and a drip that nobody can explain.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 01e7530df986d9c49885eb375d6524aa, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 4

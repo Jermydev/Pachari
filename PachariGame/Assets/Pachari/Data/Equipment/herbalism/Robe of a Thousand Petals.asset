@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Robe of a Thousand Petals
   rarity: Legendary
   description: Count them if you like. They grow back.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 265d35dcbbddd3349ac92987d385964c, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 1

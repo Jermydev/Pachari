@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Trail Finder Gloves
   rarity: Uncommon
   description: Cut short so you feel the string.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: a08cb23884c5eda4c9da72fd81225abb, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 5

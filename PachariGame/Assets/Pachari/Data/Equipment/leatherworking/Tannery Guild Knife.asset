@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Tannery Guild Knife
   rarity: Uncommon
   description: One long cut, no second tries.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 57a20b9e4920c8245a168e527e80c722, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 4

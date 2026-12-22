@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Carved Owl Whistle
   rarity: Rare
   description: One note, and something hollow answers.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 24bfe340d661fac438f1abca67b7cedf, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 5

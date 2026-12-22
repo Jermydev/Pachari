@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cauldron of Plenty
   rarity: Legendary
   description: You can see the bottom. You can never reach it.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: ff5a98260cc5d9c4a9703c721fe57a1b, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 4

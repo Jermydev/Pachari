@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Herbal Band
   rarity: Uncommon
   description: Woven from mint. Everything you drink tastes better.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 2a85eb2403e430346ad5c37873357347, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 8

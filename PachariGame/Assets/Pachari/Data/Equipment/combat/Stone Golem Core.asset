@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stone Golem Core
   rarity: Rare
   description: When you are nearly beaten, it turns your skin to rock.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: f857d1654e814b84dbce64e5406b85d0, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crown of Living Flame
   rarity: Legendary
   description: It burns cold on your head and hot on the anvil.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: c2ea0699ab7a6644d85b39d24916db46, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 0

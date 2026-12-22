@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Boots of the Silent Grove
   rarity: Legendary
   description: Not a leaf moves. You hear which logs are hollow.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 3432f4cc40f81264cac80c58e1ac6cf0, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 3

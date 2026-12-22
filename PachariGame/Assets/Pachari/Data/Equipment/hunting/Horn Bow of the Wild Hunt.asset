@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Horn Bow of the Wild Hunt
   rarity: Legendary
   description: One shot, and a horn answers from far away.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: d4df1be33de164347a88c4c70ef82171, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 4

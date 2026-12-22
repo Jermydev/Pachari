@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Beekeeper Veil
   rarity: Rare
   description: The bees know every plant by name. Now they tell you.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 70bad3c31b3372c4797dae3aa774e799, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 0

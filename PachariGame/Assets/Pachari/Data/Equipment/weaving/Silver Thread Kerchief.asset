@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Kerchief
   rarity: Uncommon
   description: One silver thread runs along the edge.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 30f138de54702644da2d2a0abef9e39b, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 0

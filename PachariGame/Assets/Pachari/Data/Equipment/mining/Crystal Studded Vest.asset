@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crystal Studded Vest
   rarity: Rare
   description: The crystals hum when a rich seam is near.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 557c42c9f41fddd4bae299f5af85f08f, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 1

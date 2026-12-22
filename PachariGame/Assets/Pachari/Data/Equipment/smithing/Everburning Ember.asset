@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Everburning Ember
   rarity: Legendary
   description: It has never gone out. Not once. Not even in the rain.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: e90f36bf07a48e645baae61ba58d1301, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 5

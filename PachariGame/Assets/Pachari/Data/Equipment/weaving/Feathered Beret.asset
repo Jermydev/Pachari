@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Feathered Beret
   rarity: Rare
   description: Tilt it, and every pattern makes sense.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: eff263b71eb3e4c43a14f3ea0590ef36, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 0

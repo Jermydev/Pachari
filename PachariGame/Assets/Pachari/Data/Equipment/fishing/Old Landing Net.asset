@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Old Landing Net
   rarity: Uncommon
   description: It has held bigger fish than you. It says so.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 9369efe56e4108d44bc96b7bb4910264, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 12

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Harbor Hand Tackle Box
   rarity: Uncommon
   description: A place for every hook, and most of them are in it.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 269d8a278fc8c38438a55109301127c2, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 12

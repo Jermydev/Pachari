@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Plague Doctor Mask
   rarity: Rare
   description: Breathe through the herbs and think very clearly.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 20507ce54a3ff1549b50e6cb45105654, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 0

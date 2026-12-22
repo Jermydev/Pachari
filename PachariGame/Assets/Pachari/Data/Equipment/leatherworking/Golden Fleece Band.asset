@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Golden Fleece Band
   rarity: Legendary
   description: A sailor gave up a throne to get it.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 7af01cf218fdb86448a28f5f0846f7fd, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 5

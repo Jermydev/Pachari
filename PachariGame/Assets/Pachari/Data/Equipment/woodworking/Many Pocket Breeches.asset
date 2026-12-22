@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Many Pocket Breeches
   rarity: Rare
   description: Nobody has found the last pocket, but there is wood in it.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: dda29bcb7bc069645bd3928f8ccc7b0e, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 2

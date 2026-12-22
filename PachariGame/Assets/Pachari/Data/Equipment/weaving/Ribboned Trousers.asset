@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ribboned Trousers
   rarity: Rare
   description: One ribbon too many on each side. Good.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: ad4e5f03594cde141bbc3113b328f231, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 2

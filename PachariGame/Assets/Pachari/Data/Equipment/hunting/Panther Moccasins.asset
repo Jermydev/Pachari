@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Panther Moccasins
   rarity: Rare
   description: You will not hear them. Nothing will.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 39b457f1221451c44a3602f599abdb90, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 3

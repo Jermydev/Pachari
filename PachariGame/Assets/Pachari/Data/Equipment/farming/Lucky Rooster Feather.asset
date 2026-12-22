@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Lucky Rooster Feather
   rarity: Uncommon
   description: He lost it in a fight he still talks about.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: fca0109659f587643b75b4574ce61648, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 5

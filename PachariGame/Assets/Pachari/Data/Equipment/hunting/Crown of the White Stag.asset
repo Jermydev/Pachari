@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crown of the White Stag
   rarity: Legendary
   description: He gave it freely, once, to someone who let him go.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 4b773fdf94d1f714e856ace653345750, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ploughman Breeches
   rarity: Rare
   description: Straight rows make full baskets.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 42e3722f89b20f84abab56b1d0e17f16, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 2

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bubbling Flask Stirrer
   rarity: Uncommon
   description: Left three times, right once. Or the other way round.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: 2e23573c49432f646b061f9dcc69d8f4, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 4

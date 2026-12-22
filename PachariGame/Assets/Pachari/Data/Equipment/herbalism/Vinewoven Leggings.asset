@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Vinewoven Leggings
   rarity: Legendary
   description: The vines pull you gently toward rarer things.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 557496c1c6888284a8ba87deb7bc36a5, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 2

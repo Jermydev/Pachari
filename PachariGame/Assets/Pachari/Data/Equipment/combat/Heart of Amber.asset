@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Heart of Amber
   rarity: Rare
   description: Something small and warm is still alive in there.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: 3c7c488ee2b2a004484f187ac00b6cfd, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6

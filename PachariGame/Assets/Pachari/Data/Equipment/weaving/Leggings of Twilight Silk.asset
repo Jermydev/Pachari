@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leggings of Twilight Silk
   rarity: Legendary
   description: Woven in the hour when nothing has a shadow.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: ce96d793cc5ed73488e0e3843be511cd, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 2

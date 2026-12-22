@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Checked Flannel Shirt
   rarity: Uncommon
   description: Warm enough that lunch lasts until evening.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: d7e8d67ae77afd14e80f112b9d17a7b0, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Meadow Keeper Bonnet
   rarity: Uncommon
   description: Keeps the sun off and the bees polite.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: b38c99633cc7d20438b5bae7c82bb877, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 0

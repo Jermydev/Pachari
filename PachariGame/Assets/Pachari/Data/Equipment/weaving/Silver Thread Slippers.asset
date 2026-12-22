@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Thread Slippers
   rarity: Uncommon
   description: They know the pedals by heart.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: c44bf832b0e62864eba3a2af9578d65a, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 3

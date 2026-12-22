@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Golden Field Hoe
   rarity: Uncommon
   description: The handle is worn smooth by happy hands.
-  baseValue: 5000
+  baseValue: 500
   icon: {fileID: 2800000, guid: a29225f5e1a35a2449dd75feddc37174, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 4

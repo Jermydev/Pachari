@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Emberglass Visor
   rarity: Rare
   description: Look through it and you see the second blade in every bar.
-  baseValue: 75000
+  baseValue: 7500
   icon: {fileID: 2800000, guid: e3efb5bbe7858cb479b5fedc7f37f74e, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 0

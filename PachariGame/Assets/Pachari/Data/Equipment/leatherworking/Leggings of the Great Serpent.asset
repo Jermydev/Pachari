@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leggings of the Great Serpent
   rarity: Legendary
   description: One hide, longer than the river it slept in.
-  baseValue: 1000000
+  baseValue: 100000
   icon: {fileID: 2800000, guid: 6066e7f4d1b173c48b255f07fd1ecd15, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 2
