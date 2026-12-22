@@ -69,7 +69,7 @@ namespace Pachari.Tests
             var finale = Quests.Definitions.Single(q => q.TargetEnemyId == "geode_warden");
             ComeTo(finale);
             Quests.RecordEnemyDefeat("geode_warden", style);
-            CollectionAssert.Contains(Quests.GetResolvedRewards(finale), (database.FindItem(material), 20L), "the card shows what will be given");
+            CollectionAssert.Contains(Quests.GetResolvedRewards(finale), (database.FindItem(material), style == "melee" ? 40L : 20L), "the card shows what will be given, 20 bars for everybody included");
             Assert.IsTrue(Quests.TryClaim(finale.Id), Quests.LastMessage);
             foreach (string other in new[] { "cow_leather", "hemp_cloth" }) Assert.AreEqual(other == material ? 20 : 0, session.Inventory.Count(other), other);
             Assert.AreEqual(style == "melee" ? 40 : 20, session.Inventory.Count("iron_bar"));
