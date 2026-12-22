@@ -2,28 +2,30 @@
 .cauldrons { margin-bottom: 12px; }
 .cauldrons__head { flex-direction: row; align-items: center; margin-bottom: 4px; }
 .cauldrons__title { margin: 0 14px 0 0; flex-shrink: 0; }
-.cauldrons__facts { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(214, 198, 168); }
+.cauldrons__lines { margin-bottom: 8px; padding: 5px 12px 6px 12px; background-color: rgba(18, 8, 4, 0.78); border-radius: 4px; }
+.cauldrons__facts { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(236, 222, 194); }
 .cauldrons__shop { flex-shrink: 0; margin: 0 0 0 10px; }
-.cauldrons__brews { margin: 0 0 6px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(160, 214, 146); }
+.cauldrons__brews { margin: 2px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(160, 214, 146); }
 .cauldrons__row { flex-direction: row; }
 .cauldron { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 8px; padding: 10px 10px 12px 10px; align-items: stretch; background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(206, 190, 176); }
 .cauldron:last-child { margin-right: 0; }
 .cauldron--brewing { -unity-background-image-tint-color: rgb(236, 220, 200); }
 .cauldron--ready { -unity-background-image-tint-color: white; }
 .cauldron--locked .cauldron__picture { opacity: 0.35; }
-.cauldron__scene { height: 104px; align-items: center; justify-content: center; }
-.cauldron__picture { width: 104px; height: 104px; }
+.cauldron__scene { height: 92px; align-items: center; justify-content: center; }
+.cauldron__picture { width: 92px; height: 92px; }
 .cauldron__potion { position: absolute; right: 2px; bottom: 0; width: 44px; height: 44px; }
-.cauldron__name { margin: 4px 0 0 0; padding: 0; min-height: 40px; font-size: 16px; white-space: normal; -unity-text-align: middle-center; color: rgb(250, 236, 206); -unity-font-style: bold; }
+.cauldron__name { margin: 4px 0 0 0; padding: 0; min-height: 22px; font-size: 16px; white-space: normal; -unity-text-align: middle-center; color: rgb(250, 236, 206); -unity-font-style: bold; }
 .cauldron--ready .cauldron__name { color: rgb(255, 214, 120); }
-.cauldron__text { margin: 0; padding: 0; min-height: 38px; font-size: 15px; white-space: normal; -unity-text-align: upper-center; color: rgb(214, 198, 168); }
+.cauldron__text { margin: 0; padding: 0; min-height: 20px; flex-grow: 1; font-size: 15px; white-space: normal; -unity-text-align: upper-center; color: rgb(214, 198, 168); }
 .cauldron--ready .cauldron__text { color: rgb(173, 222, 159); }
 .cauldron__track { height: 12px; margin: 4px 0 6px 0; padding: 3px; background-image: url("../Art/UI/bar_track.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.3px; }
 .cauldron__fill { height: 100%; background-image: url("../Art/UI/bar_fill.png"); -unity-background-image-tint-color: rgb(126, 200, 104); }
 .cauldron--ready .cauldron__fill { -unity-background-image-tint-color: rgb(248, 180, 70); }
-.cauldron__button { margin: 0 0 4px 0; padding-left: 6px; padding-right: 6px; font-size: 15px; white-space: normal; }
-.cauldrons__amounts { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.cauldrons__caption { margin: 0 8px 0 0; padding: 0; font-size: 15px; color: rgb(214, 198, 168); }
+.cauldron__buttons { flex-direction: row; flex-wrap: wrap; }
+.cauldron__button { flex-grow: 1; flex-basis: 40%; min-width: 72px; margin: 0 2px 2px 2px; padding-left: 6px; padding-right: 6px; font-size: 15px; white-space: normal; }
+.cauldrons__amounts { flex-direction: row; flex-wrap: wrap; flex-grow: 1; justify-content: flex-end; align-items: center; }
+.cauldrons__caption { margin: 0 8px 0 0; padding: 2px 8px; border-radius: 4px; background-color: rgba(18, 8, 4, 0.78); font-size: 15px; color: rgb(214, 198, 168); }
 .cauldrons__amount { margin: 0 6px 0 0; font-size: 15px; }
 .cauldrons__amount--picked { color: rgb(255, 214, 120); -unity-background-image-tint-color: rgb(255, 226, 170); }
 .cauldron-mark { margin: 0 4px 0 auto; padding: 0 6px; height: 19px; font-size: 14px; border-radius: 9px; background-color: rgb(248, 180, 70); color: rgb(40, 18, 6); -unity-font-style: bold; -unity-text-align: middle-center; }

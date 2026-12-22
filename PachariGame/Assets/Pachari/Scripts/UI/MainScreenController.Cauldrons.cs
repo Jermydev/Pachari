@@ -98,7 +98,11 @@ namespace Pachari.UI
         private void BuildCauldrons()
         {
             RefreshCauldronMark();
-            if (!IsAlchemyShown) { SetDisplay(cauldronPanel, false); return; }
+            if (!IsAlchemyShown)
+            {
+                if (cauldronPanel != null) SetDisplay(cauldronPanel, false); // it is made on the first look at the page
+                return;
+            }
             if (cauldronPanel == null || cauldronPanel.parent == null) MakeCauldronPanel();
             SetDisplay(cauldronPanel, true);
             RefreshCauldrons();
@@ -110,14 +114,16 @@ namespace Pachari.UI
             cauldronPanel.name = "cauldron-panel";
             var head = Div("cauldrons__head");
             head.Add(Words("YOUR CAULDRONS", "section-title", "cauldrons__title"));
-            head.Add(cauldronFacts = Words("", "cauldrons__facts"));
-            var shop = new Button(OpenCauldronShop) { name = "cauldron-shop", text = "Upgrades" };
+            var shop = new Button(() => OpenCauldronShop()) { name = "cauldron-shop", text = "Upgrades" };
             shop.tooltip = "More cauldrons, bigger ones and a better fire: in the shop";
             shop.AddToClassList("button");
             shop.AddToClassList("cauldrons__shop");
             head.Add(shop);
             cauldronPanel.Add(head);
-            cauldronPanel.Add(cauldronBrews = Words("", "cauldrons__brews"));
+            var lines = Div("cauldrons__lines");
+            lines.Add(cauldronFacts = Words("", "cauldrons__facts"));
+            lines.Add(cauldronBrews = Words("", "cauldrons__brews"));
+            cauldronPanel.Add(lines);
 
             for (int i = 0; i < cauldronPictures.Length; i++)
                 cauldronPictures[i] = Resources.Load<Texture2D>("Pachari/Cauldrons/" + new[] { "cauldron_empty", "cauldron_brewing", "cauldron_ready" }[i]);
@@ -141,8 +147,8 @@ namespace Pachari.UI
                 button.AddToClassList("cauldrons__amount");
                 fillAmounts.Add(button);
             }
-            cauldronPanel.Add(fillAmounts);
-            skillDetail.Q("actions-section").Insert(0, cauldronPanel);
+            head.Insert(1, fillAmounts);
+            actionsSection.parent.Insert(actionsSection.parent.IndexOf(actionsSection), cauldronPanel); // before it: the title of that part belongs to the recipes
         }
 
         private CauldronCard MakeCauldronCard()
@@ -162,22 +168,24 @@ namespace Pachari.UI
             card.Track = Div("cauldron__track");
             card.Track.Add(card.Fill = Div("cauldron__fill"));
             card.Root.Add(card.Track);
+            var buttons = Div("cauldron__buttons");
             card.First = new Button(() => card.OnFirst?.Invoke());
             card.Second = new Button(() => card.OnSecond?.Invoke());
             foreach (var button in new[] { card.First, card.Second })
             {
                 button.AddToClassList("button");
                 button.AddToClassList("cauldron__button");
-                card.Root.Add(button);
+                buttons.Add(button);
             }
+            card.Root.Add(buttons);
             return card;
         }
 
-        private void OpenCauldronShop()
+        /// <summary>The shop, at this step or at the first one that is not bought yet.</summary>
+        private void OpenCauldronShop(string stepId = null)
         {
-            ShowShop();
-            shopSelectedCategory = Cauldrons.SkillId;
-            RefreshShopView();
+            var step = ToolUpgrades.Find(database, stepId) ?? ToolUpgrades.ForSkill(database, Cauldrons.SkillId).FirstOrDefault(u => !u.IsBankSpace && !currentSession.Tools.Owns(u.Id));
+            OpenShopAt(new SearchEntry { Group = SearchGroup.Shop, Extra = step != null ? "upgrade" : Cauldrons.SkillId, Id = step?.Id, Name = step?.DisplayName });
         }
 
         private void RefreshCauldrons()
@@ -188,8 +196,8 @@ namespace Pachari.UI
             double each = cauldrons.SecondsPerPotionNow(tended);
             cauldronFacts.text = $"Each holds {cauldrons.Size:N0} potions and makes one every {each:0} seconds, whatever you do meanwhile. "
                 + (tended ? "You brew by hand, so they are twice as fast now." : "Brew by hand as well, and they are twice as fast.");
-            string brews = string.Join("     ", new[] { currentSession.BrewSummary(true), currentSession.BrewSummary(false) }.Where(b => b.Length > 0));
-            cauldronBrews.text = brews.Length > 0 ? "You drank  " + brews : "";
+            string brews = string.Join("\n", new[] { currentSession.BrewSummary(true), currentSession.BrewSummary(false) }.Where(b => b.Length > 0));
+            cauldronBrews.text = brews;
             SetDisplay(cauldronBrews, brews.Length > 0);
             foreach (var child in fillAmounts.Children())
                 if (child is Button { userData: int amount } button) button.EnableInClassList("cauldrons__amount--picked", amount == fillAmount);
@@ -220,7 +228,7 @@ namespace Pachari.UI
                 card.First.SetEnabled(canFirst);
                 card.Second.text = second ?? "";
                 card.OnSecond = onSecond;
-                card.Second.style.visibility = second != null ? Visibility.Visible : Visibility.Hidden;
+                SetDisplay(card.Second, second != null);
             }
 
             if (!mine)
@@ -228,7 +236,7 @@ namespace Pachari.UI
                 var step = ToolUpgrades.Find(database, $"up.alchemy.cauldron.{index}");
                 card.Name.text = CauldronNames[index];
                 card.Text.text = step == null ? "" : $"Alchemy {step.RequiredLevel} · {step.GoldCost:N0} gold";
-                Buttons("In the shop", OpenCauldronShop, true, null, null);
+                Buttons("In the shop", () => OpenCauldronShop(step?.Id), true, null, null);
                 return;
             }
             switch (state)

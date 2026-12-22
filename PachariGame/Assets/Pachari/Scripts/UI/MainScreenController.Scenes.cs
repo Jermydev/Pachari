@@ -56,7 +56,7 @@ namespace Pachari.UI
             {
                 if (selected != skill || playerSkills == null) return; // the profile may be closed by now
                 if (skillScrolls.TryGetValue(skill.Id, out float y)) { scroll.scrollOffset = new Vector2(0, y); return; }
-                if (skill.Id is "fishing" or "farming" || IsCombatSkill(skill.Id)) return;
+                if (skill.Id is "fishing" or "farming" or Cauldrons.SkillId || IsCombatSkill(skill.Id)) return;
                 var goal = runner?.Current?.Skill == skill ? runner.Current : IsCraftingSkill(skill) ? selectedCraftingRecipe
                     : skill.Actions.Where(a => a != null && a.IsUnlocked(playerSkills) && cards.ContainsKey(a)).OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
                 if (goal == null || !cards.TryGetValue(goal, out var card)) return;

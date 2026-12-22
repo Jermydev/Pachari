@@ -40,6 +40,7 @@ namespace Pachari.UI
             }
             AddMaxedSkills(details, report);
             AddGoalsReached(details, report);
+            AddCauldronsToWelcome(details, report);
             details = AddWelcomeSummary(details, report);
             AddWelcomeTimes(details, report);
             if (report.Action != null)
@@ -78,7 +79,6 @@ namespace Pachari.UI
                         : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
                 }
             }
-            AddCauldronsToWelcome(details, report);
             if (report.AutoSold.Count > 0)
             {
                 details.Add(WelcomeLine("SOLD AUTOMATICALLY", "welcome__heading"));

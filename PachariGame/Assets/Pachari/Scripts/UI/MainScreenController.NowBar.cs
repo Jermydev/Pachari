@@ -87,6 +87,7 @@ namespace Pachari.UI
         {
             if (selected == null) return "Pick a skill on the left to start.";
             if (IsCombatSkill(selected.Id)) return currentSession?.Combat.CurrentEnemy != null ? "Press Resume Fight to go on." : "Pick a fight to start.";
+            if (IsAlchemyShown) return "Pick a recipe, then fill a cauldron or brew by hand.";
             if (IsCraftingSkill(selected)) return "Pick a recipe, then press Make.";
             if (selected.Id == "fishing") return RodToMake() != null ? "Make a fishing rod first." : "Pick a water, then press Start fishing.";
             return selected.Id == "farming" ? "Crops grow by themselves once you plant them." : "Click what you want to gather to start.";

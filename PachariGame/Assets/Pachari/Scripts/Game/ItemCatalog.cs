@@ -475,6 +475,9 @@ namespace Pachari.Game
                     AddVisual(used, combatIcon, "Raid gear", $"{RaidCatalog.ShardsForGear} make a piece of {raid.Name}'s gear. Select them in the bank.");
                 if (item.HasSkillBuff && database.Get(item.SkillBuffSkillId) is { } boosted)
                     AddVisual(used, boosted.Icon, boosted.DisplayName, $"Boosts {boosted.DisplayName} for {item.SkillBuffDurationSeconds / 60} min.");
+                if (BrewCatalog.Of(item.Id) is { } brew)
+                    foreach (string id in brew.Effect == BrewEffect.Rule || brew.Effect == BrewEffect.Skin ? new[] { "" } : brew.For.ToArray())
+                        AddVisual(used, database.Get(id)?.Icon ?? combatIcon, database.Get(id)?.DisplayName ?? "Combat", $"Drunk from the bank · {brew.Line}");
                 foreach (var skill in database.Skills.Where(skill => skill != null))
                 {
                     foreach (var action in skill.Actions.Where(action => action != null && action.Ingredients.Any(i => i.Accepts(item))))
