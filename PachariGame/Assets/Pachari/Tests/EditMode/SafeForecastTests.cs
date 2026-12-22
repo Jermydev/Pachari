@@ -15,7 +15,7 @@ namespace Pachari.Tests
     public class SafeForecastTests
     {
         private static readonly DateTime T0 = new(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
-        private const string Large = "large_health_potion", Tiny = "tiny_health_potion", Superior = "superior_health_potion";
+        private const string Large = "large_health_potion", Tiny = "tiny_health_potion", Minor = "minor_health_potion", Superior = "superior_health_potion";
         private SkillDatabase database;
 
         [SetUp]
@@ -189,10 +189,75 @@ namespace Pachari.Tests
         [Test]
         public void HealthThatRunsDownForHundredsOfFightsIsTheEndToo()
         {
-            var kit = new FallRisk { Health = 300, DrinkAt = 100, Heal = 1, Blow = 5, BlowWhenLow = 5, Recovery = 4, Avoid = 0, Blows = 1, Interval = 2, Seconds = 5, Rest = 3 };
+            var kit = new FallRisk { Health = 300, DrinkAt = 100, Heal = 1, Blow = 5, BlowWhenLow = 5, Recovery = 4, Avoid = 0, Interval = 2, Rest = 3, Fights = new[] { new FightShape { Seconds = 3.5 } } };
             Assert.That(kit.PerHour(), Is.InRange(.5, 3));
             kit.Recovery = 5;
             Assert.AreEqual(0, kit.PerHour(), "all of it comes back");
+        }
+
+        /// <summary>
+        /// Fighters at the edge: with the weakest potion that is called safe, and in some of them it was not. The length of a fight, the health a special
+        /// attack gives back and the potion that has to wait for the next enemy differ from one fight to the next, and an average hid it.
+        /// </summary>
+        [Test]
+        public void TheWeakestPotionThatIsCalledSafeIsSafeAtTheEdgeToo()
+        {
+            int judged = 0;
+            foreach (var (id, level, gear, defence, style, stance) in new[]
+            {
+                ("thorn_treant", 52, 42, 27, "magic", Stance.Attack), ("mire_toad", 19, 9, 19, "magic", Stance.Guard), ("cave_troll", 27, 27, 7, "magic", Stance.Attack), ("blind_maw", 29, 19, 21, "ranged", Stance.Guard),
+                ("reef_marauder", 47, 27, 39, "magic", Stance.Guard), ("tide_guard", 54, 54, 54, "ranged", Stance.Attack), ("thorn_treant", 52, 42, 44, "ranged", Stance.Guard),
+                ("moon_stag", 58, 58, 58, "magic", Stance.Guard), ("star_sentinel", 95, 75, 95, "ranged", Stance.HeavyBlows), ("star_sentinel", 99, 79, 91, "ranged", Stance.Attack),
+            })
+            {
+                GameSession Edge(string potion)
+                {
+                    var session = Fighter(level, gear, potion);
+                    session.Skills.SetXp("defence", XpTable.XpForLevel(defence));
+                    session.Combat.SetStance(style, stance);
+                    return session;
+                }
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == id);
+                var asked = Edge(Tiny);
+                var kind = Kinds.First(k => asked.Combat.IsStrongEnough(k, enemy, style));
+                for (int tried = 0; tried < 12; tried++)
+                {
+                    var session = Edge(kind.Id);
+                    UnityEngine.Random.InitState(tried);
+                    Fight(session, id, style);
+                    float step = tried % 2 == 0 ? .25f : CombatManager.AwayStepSeconds;
+                    for (double t = 0; t < 1800 && session.Combat.IsActive; t += step) session.Combat.Tick(step);
+                    Assert.IsFalse(session.Combat.IsDead, $"{id}, level {level}, {style} in {stance}: {kind.Id}, try {tried}");
+                    judged++;
+                }
+            }
+            Assert.AreEqual(120, judged);
+        }
+
+        /// <summary>In the long steps of the time away a potion that got ready between the last blow and the last hit was drunk too late: after the rest, or not at all.</summary>
+        [Test]
+        public void AwayFromTheGamePotionsAreDrunkAtTheSameMoments()
+        {
+            // An archer who dodges and lives on the edge: one missed potion shows.
+            long Drunk(float step)
+            {
+                var session = Fighter(30, 30, Minor);
+                session.Skills.SetXp("defence", XpTable.XpForLevel(10));
+                long had = session.Inventory.Count(Minor);
+                for (int night = 0; night < 6; night++)
+                {
+                    UnityEngine.Random.InitState(night);
+                    Fight(session, "cinder_ram", "ranged");
+                    for (int i = 0; i * step < 3600; i++)
+                    {
+                        session.Combat.Tick(step);
+                        if (i % 100 == 0) foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(id == "defence" ? 10 : 30));
+                    }
+                    Assert.IsTrue(session.Combat.IsActive, $"steps of {step} s");
+                }
+                return had - session.Inventory.Count(Minor);
+            }
+            Assert.That(Drunk(CombatManager.AwayStepSeconds), Is.EqualTo(Drunk(.05f)).Within(2).Percent);
         }
 
         // The archer of the play test: the card said "Bring 61", and three of four runs were lost.

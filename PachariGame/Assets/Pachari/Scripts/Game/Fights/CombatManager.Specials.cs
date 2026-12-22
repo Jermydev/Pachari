@@ -50,6 +50,23 @@ namespace Pachari.Game
             }
         }
 
+        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((int hit, float perSecond, float every, int specials, int level, int health, int mostHealth) of, FightShape[] fights)> shapes = new();
+
+        /// <summary>The current enemy again and again, as it is really fought: for the chance to fall.</summary>
+        private FightShape[] FightsOneByOne
+        {
+            get
+            {
+                float every = PlayerAttackInterval, perSecond = HitsPerSecondDamage(every);
+                var of = (PlayerDamage(), perSecond, every, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(perSecond), PlayerMaximumHealth);
+                if (shapes.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fights;
+                var fights = SpecialForecast.OneByOne(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), PlayerDamage(), perSecond, every,
+                    new CombatEnemyFacts(of.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
+                shapes[(CurrentEnemy, ActiveSkillId)] = (of, fights);
+                return fights;
+            }
+        }
+
         /// <summary>The damage a player adds with their special attacks at this boss, as a factor. For the host of a raid.</summary>
         internal static double MostWithSpecials => 1 + SpecialAttacks.MostShare;
     }

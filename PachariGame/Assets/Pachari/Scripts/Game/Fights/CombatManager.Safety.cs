@@ -51,13 +51,13 @@ namespace Pachari.Game
             return As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
-                blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
+                //blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
                 var kit = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = Math.Max(AutoPotionHealth, SafeFromOneBlow), Heal = potion != null ? PotionHealing(potion) : 0,
-                    Recovery = (int)EstimatedRecoveryPerFight, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1), Barrier = MaximumBarrier,
+                    Recovery = RecoveryAfterWin, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1), Barrier = MaximumBarrier,
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
-                    Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
+                    Interval = enemy.AttackInterval, Rest = RespawnDelaySeconds, DodgeSaves = EvasionPercent > 0 ? ClassDefence.QuickShot * PlayerAttackInterval : 0, Fights = FightsOneByOne,
                 };
                 if (BossMoves.IsStrong(enemy))
                 {
@@ -241,6 +241,8 @@ namespace Pachari.Game
         /// <summary>How long a raid takes, and the chance to fall in it at which a potion is called too weak for its boss.</summary>
         private const double RaidSeconds = 600, RaidRisk = .25;
 
+        private static readonly FightShape[] LongFight = { new() { Seconds = RaidSeconds } };
+
         /// <summary>The same question for the normal blows of a raid boss, or of the enemies of a dungeon done together, as hard as they are at the end of the fight.</summary>
         public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players)
         {
@@ -256,7 +258,7 @@ namespace Pachari.Game
                 {
                     Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = PotionHealing(potion), Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),
                     Barrier = MaximumBarrierFor(style), Avoid = Math.Min(1, (BlockChanceFor(style) + EvasionFor(style)) / 100.0),
-                    Blows = RaidSeconds / foe.AttackInterval, Interval = foe.AttackInterval, Seconds = RaidSeconds,
+                    Interval = foe.AttackInterval, Fights = LongFight,
                 };
                 if (RiskOf(fight) * RaidSeconds / 3600 > RaidRisk) return false;
             }
