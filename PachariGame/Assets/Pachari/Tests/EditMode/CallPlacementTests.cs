@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pachari.UI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -26,6 +27,15 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(call.xMin, rewards.xMin, "the supplies beside it can be given");
             Assert.AreEqual(rewards.xMax, call.xMax, .01f);
             Assert.AreEqual(rewards.yMin, call.yMin, "the bosses and the tabs above it can be chosen");
+        }
+
+        [Test]
+        public void AColumnThatWasNeverDrawnIsNoPlaceForACall()
+        {
+            // The Party page opens for the first time in the same frame in which a friend calls.
+            var call = CallPlacement.Place(Button, new VisualElement().worldBound);
+            Assert.AreEqual(new Vector2(580f, 104f), call.position);
+            Assert.AreEqual(CallPlacement.Width, call.width);
         }
     }
 }

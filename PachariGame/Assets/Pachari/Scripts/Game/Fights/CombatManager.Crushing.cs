@@ -22,13 +22,14 @@ namespace Pachari.Game
 
         public const string CrushingText = "One blow can take all your health here: your armor is far too weak. Better potions do not help.";
         /// <summary>
-        /// The same for a style. A fall can take a worn piece, and then good armour is suddenly far too weak: the empty places are named, so
-        /// that nobody looks for a better set.
+        /// The same for a dungeon and a style. A fall can take a worn piece, and then good armour is suddenly far too weak: the empty places are
+        /// named, so that nobody looks for a better set. Not when all of it is far too weak: a piece like the others would not help then.
         /// </summary>
-        private string CrushingTextFor(string style)
+        private string CrushingTextFor(DungeonDefinition dungeon, string style)
         {
             var empty = ArmourSlots.Where(slot => equipment?.GetItemId(style, slot) is not { Length: > 0 }).Select(PlaceName).ToList();
-            return empty.Count == 0 || empty.Count == ArmourSlots.Length ? CrushingText
+            int worn = ArmourSlots.Length - empty.Count;
+            return empty.Count == 0 || worn == 0 || dungeon.Waves.Any(w => w.Enemy != null && ChanceAgainst(CrushingLevelOf(w.Enemy, dungeon), 1f + (ArmourLevel(style) - 1f) * ArmourSlots.Length / worn) > 0) ? CrushingText
                 : $"One blow can take all your health here: you wear no {string.Join(" and no ", empty)}. Better potions do not help.";
         }
 
@@ -41,17 +42,24 @@ namespace Pachari.Game
 
         /// <summary>Of a hundred blows of this enemy that get through, so many take all health. 0 with armour that is not far too old.</summary>
         /// <param name="dungeon">Where it stands. The armour that is right for the dungeon is right for its strongest enemies too, so its own level counts there.</param>
-        public int CrushingChance(CombatEnemyDefinition enemy, string styleId, DungeonDefinition dungeon = null)
+        public int CrushingChance(CombatEnemyDefinition enemy, string styleId, DungeonDefinition dungeon = null) =>
+            enemy == null ? 0 : CrushingChance(CrushingLevelOf(enemy, dungeon), styleId);
+
+        private static int CrushingLevelOf(CombatEnemyDefinition enemy, DungeonDefinition dungeon)
         {
-            if (enemy == null) return 0;
             int level = enemy.IsBoss ? enemy.Level - BossLevelsAbove : enemy.Level;
-            return CrushingChance(dungeon != null ? Math.Min(level, dungeon.RecommendedLevel) : level, styleId);
+            return dungeon != null ? Math.Min(level, dungeon.RecommendedLevel) : level;
         }
 
         private int CrushingChance(int level, string styleId)
         {
             string style = ValidStyle(styleId);
             float armour = (Worn(style, WornSum.Level, piece => piece.RequiredSkillLevel - 1) + Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel)) / (float)ArmourSlots.Length + EmptyPlaceLevel;
+            return ChanceAgainst(level, armour);
+        }
+
+        private static int ChanceAgainst(int level, float armour)
+        {
             float behind = level - armour - CrushingLevels;
             return level < CrushingFromLevel || behind < 0 ? 0 : Math.Min(MostCrushing, LeastCrushing + (int)(behind * MoreCrushing));
         }
