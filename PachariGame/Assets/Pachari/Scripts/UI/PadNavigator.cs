@@ -488,12 +488,14 @@ namespace Pachari.UI
         private void PointAt(VisualElement spot)
         {
             if (pointed == spot) return;
+            // As with the mouse, a card is left or entered together with the button on it, or its box would stay open for good.
             if (pointed?.panel != null)
-            {
-                using var leave = PointerLeaveEvent.GetPooled(Pointer(pointed, EventType.MouseMove));
-                leave.target = pointed;
-                pointed.SendEvent(leave);
-            }
+                for (var left = pointed; left != null && left != root && (spot == null || !left.Contains(spot)); left = left.parent)
+                {
+                    using var leave = PointerLeaveEvent.GetPooled(Pointer(left, EventType.MouseMove));
+                    leave.target = left;
+                    left.SendEvent(leave);
+                }
             pointed = spot;
             if (spot?.panel == null) return;
             using var enter = PointerEnterEvent.GetPooled(Pointer(spot, EventType.MouseMove));

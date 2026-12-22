@@ -8,7 +8,7 @@ namespace Pachari.UI
     public static class PadSpots
     {
         // Going sideways is worth three times going straight on, so a column or a row is followed to its end.
-        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, Slanting = 400f;
+        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, Slanting = 400f, OffTheLine = 100f;
 
         /// <summary>Added for the lesser spots (names of items between the buttons) except on the way up: a page is run down from button to button, and still nothing is out of reach.</summary>
         public const float ByTheWay = 120f;
@@ -36,7 +36,7 @@ namespace Pachari.UI
             // It stands below me and only reaches a little further: that is hardly "to the right", so what really lies there comes first.
             float slanting = !inside && gap < -2f && across > 0f ? Slanting : 0f;
             float middles = Mathf.Abs((aLow + aHigh) - (bLow + bHigh)) / 2f;
-            return Mathf.Max(0f, gap) + slanting + across * AcrossWeight + Mathf.Min(middles, 600f) * MiddleWeight;
+            return Mathf.Max(0f, gap) + slanting + (across > 0f ? OffTheLine : 0f) + across * AcrossWeight + Mathf.Min(middles, 600f) * MiddleWeight;
         }
 
         private static bool Holds(Rect outer, Rect inner) =>
