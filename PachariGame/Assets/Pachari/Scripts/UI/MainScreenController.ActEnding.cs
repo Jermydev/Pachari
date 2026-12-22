@@ -120,7 +120,8 @@ namespace Pachari.UI
             Draw = button =>
             {
                 var quest = currentSession.Quests.Definitions.First(q => q.ActNumber == act);
-                OpenActWindow($"ACT {act}", quest.ActTitle, null, button).Add(StoryWords(quest.ActOpening, StoryFaces.OfOpening(act), "act-ending__text"));
+                AddStoryPage(OpenActWindow($"ACT {act}", quest.ActTitle, null, button), "start:" + act, quest.ActOpening, !currentSession.Fire.BeginningWaits,
+                    text => StoryWords(text, StoryFaces.OfOpening(act), "act-ending__text"));
             },
         };
 
@@ -160,6 +161,7 @@ namespace Pachari.UI
         private void TurnLeaf()
         {
             actEnding?.RemoveFromHierarchy();
+            ForgetFlint();
             leaf = leaves.Dequeue();
             SoundEffects.PlayCue(Cue.Page);
             leaf.Draw(leaves.Count > 0 ? TurnTheLeaf : leaf.Close);
@@ -192,7 +194,7 @@ namespace Pachari.UI
             texts.AddToClassList("act-ending__texts");
             body.Add(texts);
             card.Add(body);
-            var close = new Button(CloseActEnding) { text = button, name = "act-ending-close" };
+            var close = new Button(PressActButton) { text = button, name = "act-ending-close" };
             foreach (string style in new[] { "button", "button--primary", "skill-party__button", "pet-gift__button" }) close.AddToClassList(style);
             card.Add(close);
             column.Add(card);
@@ -233,6 +235,7 @@ namespace Pachari.UI
         private void CloseActEnding()
         {
             if (actEnding == null) return;
+            if (goOnFromFlint != null) { goOnFromFlint(); return; } // the rest of the page first
             leaf?.Turned?.Invoke();
             if (leaves.Count > 0) { TurnLeaf(); return; }
             RemoveActEnding();
@@ -246,6 +249,7 @@ namespace Pachari.UI
         {
             actEnding?.RemoveFromHierarchy();
             actEnding = null;
+            ForgetFlint();
             leaf = null;
             leaves.Clear();
         }

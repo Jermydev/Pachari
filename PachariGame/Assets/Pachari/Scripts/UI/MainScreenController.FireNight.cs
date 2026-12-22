@@ -82,7 +82,7 @@ namespace Pachari.UI
             card.AddToClassList("fire-night__card");
             if (scene.IsNight) card.Insert(0, FireGlow("fire-night__glow"));
             if (scene.Portraits.Count > 0) texts.parent.Insert(0, FireFaces(scene, "fire-night__faces"));
-            texts.Add(BookText.Page(scene.Text, "act-ending__text", currentSession.ProfileName));
+            AddStoryPage(texts, scene.Title, scene.Text, currentSession.Fire.WasSeen(scene), text => BookText.Page(text, "act-ending__text", currentSession.ProfileName));
         }
 
         /// <summary>Those who sit at the fire that night, with their names.</summary>

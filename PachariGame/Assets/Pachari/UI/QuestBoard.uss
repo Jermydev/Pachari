@@ -177,3 +177,10 @@
 /* The people in the journal: at the fire, in the town, elsewhere. */
 .people-part { margin: 10px 0 4px 4px; padding: 0; font-size: 15px; -unity-font-style: bold; color: rgb(224, 172, 92); }
 .people-part:first-child { margin-top: 0; }
+
+/* ===== The flint on a page of the story (MainScreenController.Flint) ===== */
+.act-ending__texts .flint { align-self: center; align-items: center; width: 190px; margin: 14px 0 10px 0; padding: 8px; border-width: 1px; border-radius: 8px; border-color: rgba(0, 0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); }
+.act-ending__texts .flint:hover, .act-ending__texts .flint:focus { border-color: rgba(214, 150, 70, 0.55); background-color: rgba(255, 170, 80, 0.07); }
+.flint__drawing { width: 150px; height: 96px; }
+.flint__words { margin: 4px 0 0 0; padding: 0; font-size: 16px; -unity-font-style: italic; color: rgb(224, 176, 110); }
+.flint-after { transition-property: opacity; transition-duration: 0.9s; }

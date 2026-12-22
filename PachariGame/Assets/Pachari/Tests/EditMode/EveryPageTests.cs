@@ -88,6 +88,7 @@ namespace Pachari.Tests
                 {
                     Assert.AreEqual(1, root.Query("act-ending").ToList().Count, what);
                     Assert.Greater(texts.Query<Label>().ToList().Sum(l => l.text.Length), 60, what);
+                    if (Get("flint") != null) Call("CloseActEnding"); // the rest of the page
                     read.Add(root.Q("act-ending").Q<Label>(className: "pet-gift__title").text);
                     bool more = root.Q<Button>("act-ending-close").text == "Read on";
                     Call("CloseActEnding");

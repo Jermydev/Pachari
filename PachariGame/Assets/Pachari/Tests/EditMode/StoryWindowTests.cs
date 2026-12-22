@@ -40,6 +40,7 @@ namespace Pachari.Tests
             for (int i = 0; root.Q("act-ending") != null; i++)
             {
                 Assert.Less(i, 40);
+                if (Get("flint") != null) Call("CloseActEnding"); // the rest of the page
                 string leaf = Above;
                 CheckNotTooEarly(leaf);
                 if (dice.Next(8) == 0) { cut.Add(leaf); log.Add("CLOSED at " + leaf); Reopen(); Assert.IsNull(root.Q("act-ending"), "the window of the profile before"); return; }
