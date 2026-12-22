@@ -32,6 +32,7 @@ namespace Pachari.Tests
         }
 
         private GameSession New() => GameSession.CreateNew(0, "Reader", new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc), database);
+        private static void Begin(GameSession game) { game.Fire.SawPrologue(); game.Fire.SawBeginning(); } // nobody was met before
         private PeopleBook Book() => new(session.Quests, Table);
 
         private void Finish(int act) => session.Quests.Restore(session.Quests.Definitions.Where(q => q.ActNumber <= act)
@@ -71,6 +72,7 @@ namespace Pachari.Tests
         [Test]
         public void ASaveKeepsWhatWasRead()
         {
+            Begin(session);
             session.People.Read(session.People.Met[0]);
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             Assert.IsNotEmpty(data.peopleRead);
@@ -81,6 +83,7 @@ namespace Pachari.Tests
         [Test]
         public void AnOlderSaveLoadsAndHasReadNothing()
         {
+            Begin(session);
             foreach (var missing in new[] { null, new List<string>() })
             {
                 var data = session.ToSaveData(DateTime.UtcNow);
@@ -134,6 +137,38 @@ namespace Pachari.Tests
                 var letter = MainScreenController.PersonFace(person).Q<Label>();
                 Assert.AreEqual(painted ? null : person.Name.Substring(0, 1), letter?.text, person.Id);
             }
+        }
+
+        [Test]
+        public void PeopleComeIntoTheJournalOneByOne()
+        {
+            var game = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            string Met() => string.Join(" ", game.People.Met.Select(p => p.Id).OrderBy(id => id));
+            game.Quests.TakeNext();
+            Assert.AreEqual("", Met(), "the story has not begun");
+            Assert.IsFalse(game.People.HasAnyNews);
+            Begin(game);
+            Assert.AreEqual("ashe bramble town", Met(), "Wren has not said her name yet");
+            Assert.IsTrue(game.People.HasAnyNews);
+            foreach (var person in game.People.Met) game.People.Read(person);
+            Assert.IsFalse(game.People.HasAnyNews);
+            TownPeopleTests.ComeTo(game, "quest.mining.first-vein");
+            Assert.AreEqual("ashe bramble hale marla town wren", Met());
+            Assert.IsTrue(game.People.HasAnyNews, "a new page");
+            game.People.Meet("bram");
+            StringAssert.Contains("bram ", Met(), "seen on a visit");
+
+            // It stays after a save, also for somebody who was only seen.
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(game.ToSaveData(DateTime.UtcNow))), database);
+            Assert.AreEqual(Met(), string.Join(" ", back.People.Met.Select(p => p.Id).OrderBy(id => id)));
+            var old = game.ToSaveData(DateTime.UtcNow);
+            old.version = SaveData.NewStoryVersion - 1;
+            old.peopleMet = new List<string>();
+            var once = GameSession.FromSave(0, old, database).People.Met.Select(p => p.Id).ToList();
+            CollectionAssert.IsSubsetOf(PeoplePages.All.Where(p => p.afterAct == 0).Select(p => p.id).Distinct(), once, "whatever was open stays open");
+
+            TownPeopleTests.ComeTo(game, game.Quests.Definitions.First(q => q.ActNumber == 2).Id);
+            CollectionAssert.IsSubsetOf(PeoplePages.All.Where(p => p.afterAct <= 1).Select(p => p.id).Distinct(), game.People.Met.Select(p => p.Id), "by act 2 everybody has turned up");
         }
     }
 }

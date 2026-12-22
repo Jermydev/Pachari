@@ -224,6 +224,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> storyPages = new();
         // Paragraphs about the people of the story that were read, "wren.4" (see PeopleBook). Missing in older saves: none read yet.
         public System.Collections.Generic.List<string> peopleRead = new();
+        /// <summary>The people whose first page is open because the player has met them (ids of PeoplePages).</summary>
+        public System.Collections.Generic.List<string> peopleMet = new();
         // The pages of the story beside the quests that were seen, "fire." and when they come (see FireNights). In saves from before the story was
         // written anew, those that have come already count as seen.
         public const int NewStoryVersion = 24;

@@ -239,7 +239,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Assert.AreEqual(3, Quests.ActiveCount, "they began side by side");
             var next = Quests.GetNextLocked();
-            StringAssert.Contains("Finish first: Supper for Eleven and The Old Man With the Lamp", Quests.UnlockReason(next));
+            StringAssert.Contains("Finish first: Eighteen Bowls and The Old Man With the Lamp", Quests.UnlockReason(next));
 
             session.Inventory.Add("wheat", 10);
             session.Inventory.Add("chicken_leather_hood", 4);
@@ -248,7 +248,7 @@ namespace Pachari.Tests
             WinAgainstDuskcaps();
             Assert.IsTrue(Quests.HandOver(Hoods) && Quests.TryClaim(Hoods));
             Assert.IsFalse(Quests.IsUnlocked(next), "one is still open");
-            StringAssert.Contains("Finish first: Supper for Eleven", Quests.UnlockReason(next));
+            StringAssert.Contains("Finish first: Eighteen Bowls", Quests.UnlockReason(next));
             Assert.IsNull(Quests.TakeNext());
 
             Quests.RecordAction(database.Get("cooking").Actions.First(a => a.RequiredLevel == 1), 18);

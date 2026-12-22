@@ -76,6 +76,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void EveryLineIsASentenceOfTheirPagesAndNeverTooEarly()
+        {
+            foreach (var (person, fromAct, line) in TownPeople.Lines)
+            {
+                string who = person == "perrin" ? "tobin" : person; // the brother has no page of his own after the end
+                var from = PeoplePages.All.Where(p => p.id == who && p.text.Contains(line)).ToList();
+                Assert.IsNotEmpty(from, $"{person}: {line}");
+                Assert.Less(from.Min(p => p.afterAct), fromAct, line);
+                Assert.LessOrEqual(line.Length, 100, line);
+            }
+            foreach (var group in TownPeople.Lines.GroupBy(l => l.person)) CollectionAssert.IsOrdered(group.Select(l => l.fromAct).ToList(), group.Key);
+            var game = GameSession.CreateNew(0, "All", DateTime.UtcNow, database);
+            foreach (string stop in game.Quests.Definitions.GroupBy(q => q.ActNumber).Select(g => g.First().Id).Append(null).ToList())
+            {
+                ComeTo(game, stop);
+                foreach (var person in TownCatalog.Buildings.SelectMany(b => TownPeople.At(b.Id, game.Quests))) Assert.IsNotNull(person.Line, $"{stop}: {person.Name}");
+            }
+        }
+
+        [Test]
         public void MostQuestsOfTheFirstActAreFetchedInTheTown()
         {
             var first = StoryQuests.Build().Where(q => q.ActNumber == 1).ToList();

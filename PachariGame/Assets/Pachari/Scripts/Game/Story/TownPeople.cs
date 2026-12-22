@@ -7,6 +7,8 @@ namespace Pachari.Game
     /// <summary>Somebody whom the player meets in a building of the town, with the quests they have now.</summary>
     public sealed class TownPerson
     {
+        /// <summary>The id of their page in the journal; null for somebody without one.</summary>
+        public string Id { get; internal set; }
         public string Name { get; internal set; }
         /// <summary>As on their page in the journal; PeoplePages.NoPortrait for a frame with the first letter.</summary>
         public string Portrait { get; internal set; }
@@ -41,10 +43,39 @@ namespace Pachari.Game
         };
 
         /// <summary>
-        /// MARKED PLACE for the writer: what somebody says when they have no quest, by the id of their page and from which act on. Empty until the lines are
-        /// written; until then the first sentence of the newest page about them stands there.
+        /// What stands below somebody's name in their building: their page, from which act on, and one sentence of their pages, word for word. It never comes
+        /// before the page that it is from.
         /// </summary>
-        public static readonly IReadOnlyList<(string person, int fromAct, string line)> Lines = Array.Empty<(string, int, string)>();
+        public static readonly IReadOnlyList<(string person, int fromAct, string line)> Lines = new[]
+        {
+            ("tobin", 1, "He forgets nobody’s birthday."),
+            ("tobin", 2, "“That was the same woman,” says Tobin. “I would like somebody to explain that to me.”"),
+            ("tobin", 6, "The pot is washed when the last one is back."),
+            ("tobin", 8, "“What do you write after ten years?” he asked."),
+            ("tobin", 10, "“Tell me again how he got up,” he says."),
+            ("tobin", After, "But every evening he fills one bowl too many."),
+            ("marla", 1, "In the evening she counts her hammers."),
+            ("marla", 4, "If she says that something is too thin, make it again."),
+            ("marla", After, "“Farther back,” says Marla. “You are holding it too far forward.”"),
+            ("bram", 1, "He asks every tree if it minds, and waits for the answer."),
+            ("bram", 4, "His father went north eight years ago to build a tower."),
+            ("bram", 10, "Oakes has not touched any wood since then."),
+            ("bram", After, "He builds bridges now, real ones, over real rivers."),
+            ("idda", 1, "She is eighty-two and nearly blind, and she knows everybody by their steps."),
+            ("idda", 3, "“Then I went blind,” says Idda. She threads a needle while she says it, at the first try."),
+            ("idda", 6, "She hums while she weaves."),
+            ("idda", 8, "“Bad work,” she said, a little hoarse, as always. “No heart in it.”"),
+            ("ysolde", 1, "She asks how you are and really wants to know."),
+            ("ysolde", 4, "She keeps an empty bottle on her shelf and never fills it."),
+            ("ysolde", After, "The empty bottle stands on the windowsill, with a flower in it."),
+            ("hale", 1, "She calls every one of her mules Captain, so that for once an officer does what she says."),
+            ("hale", 2, "“It is for the mules,” says Hale, if anybody asks. “They like music.”"),
+            ("hale", 3, "“One learns to be quiet on a wall,” says Hale, much too loudly."),
+            ("hale", After, "She has been to every post in the north, two hundred and eleven of them."),
+            ("pell", 10, "He is trying to have an opinion. So far he is against stairs."),
+            ("pell", After, "He has the library, and teaches everybody to read who asks."),
+            ("perrin", After, "There is a street between them, and you can hear them quarrel all the same."),
+        };
 
         /// <summary>Everybody in this building, those with a quest first.</summary>
         public static IReadOnlyList<TownPerson> At(string building, QuestJournal quests)
@@ -64,7 +95,7 @@ namespace Pachari.Game
             var line = Lines.LastOrDefault(l => l.person == id && l.fromAct <= act).line;
             return new TownPerson
             {
-                Name = name, Portrait = page.portrait ?? PeoplePages.NoPortrait, Quests = quests, Mark = quests.Select(journal.MarkOf).DefaultIfEmpty(QuestMark.None).Max(),
+                Id = id, Name = name, Portrait = page.portrait ?? PeoplePages.NoPortrait, Quests = quests, Mark = quests.Select(journal.MarkOf).DefaultIfEmpty(QuestMark.None).Max(),
                 Line = line, About = page.text ?? "",
             };
         }

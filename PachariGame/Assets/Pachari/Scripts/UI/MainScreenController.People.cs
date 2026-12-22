@@ -63,7 +63,11 @@ namespace Pachari.UI
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "person-page" };
             scroll.AddToClassList("stories__pages");
             row.Add(scroll);
-            if (chosen == null) return;
+            if (chosen == null)
+            {
+                scroll.Add(Words("You have not met anybody yet.", "quest-empty"));
+                return;
+            }
             var sheet = Div("stories__page", "person");
             var head = Div("person__head");
             head.Add(PersonFace(chosen, "person__face"));

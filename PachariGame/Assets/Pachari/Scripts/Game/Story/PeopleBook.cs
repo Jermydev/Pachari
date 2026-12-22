@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Pachari.Save;
 
 namespace Pachari.Game
@@ -38,16 +39,45 @@ namespace Pachari.Game
         // By act and not by place in the list, so that a paragraph put in later does not make the others new again.
         private static string ReadId(string person, int act) => $"{person}.{act}";
 
-        private bool IsOpen(int afterAct) => afterAct <= 0 || quests.IsActFinished(afterAct);
+        private bool IsOpen(string person, int afterAct) => afterAct > 0 ? quests.IsActFinished(afterAct) : IsMet(person);
 
-        /// <summary>Everyone the player has met, in the order of the table.</summary>
-        public IReadOnlyList<PersonPage> Met => pages.Where(p => IsOpen(p.afterAct)).GroupBy(p => p.id).Select(p => new PersonPage
+        // ---- Met one by one ----
+
+        // By what name somebody turns up in the texts. Who is not here is met with the first page about them. The town is there from the first evening.
+        private static readonly Dictionary<string, string> Names = new()
+        {
+            ["wren"] = "Wren", ["bramble"] = "Bramble", ["ashe"] = "Ashe", ["town"] = "Pachari", ["tobin"] = "Tobin", ["marla"] = "Marla", ["bram"] = "Oakes",
+            ["idda"] = "Idda", ["ysolde"] = "Ysolde", ["hale"] = "Hale", ["ansel"] = "Ansel",
+        };
+        private readonly HashSet<string> met = new(StringComparer.Ordinal);
+
+        /// <summary>The player has read how the story begins. Before that nobody was met.</summary>
+        internal Func<bool> HasBegun = () => true;
+
+        /// <summary>The player has seen their name: in a quest that is open or done, in the beginning of an act, or on a visit in the town.</summary>
+        public bool IsMet(string person)
+        {
+            if (met.Contains(person) || !Names.TryGetValue(person, out string name)) return true;
+            if (!HasBegun()) return false;
+            bool Named(string text) => Regex.IsMatch(text ?? "", $@"\b{name}\b");
+            bool seen = quests.Definitions.Any(q => (quests.IsUnlocked(q) || quests.HasHappened(q.Id)) && (Named(q.Description) || Named(q.Title) || Named(q.Giver))
+                || (q.ActNumber == 1 || quests.IsActFinished(q.ActNumber - 1)) && Named(q.ActOpening))
+                || pages.Any(p => p.id == person && p.afterAct > 0 && quests.IsActFinished(p.afterAct));
+            if (seen) met.Add(person);
+            return seen;
+        }
+
+        /// <summary>The player stands in front of them, in a building of the town.</summary>
+        public void Meet(string person) { if (Names.ContainsKey(person ?? "")) met.Add(person); }
+
+        /// <summary>Everyone the player has met, in the order of the table. What an act tells about somebody comes with its end, their first page when they are met.</summary>
+        public IReadOnlyList<PersonPage> Met => pages.Where(p => IsOpen(p.id, p.afterAct)).GroupBy(p => p.id).Select(p => new PersonPage
         {
             Id = p.Key, Name = StoryName.Put(p.Last().name, playerName), Portrait = p.Last().portrait, Texts = p.Select(row => row.text).ToList(), ReadIds = p.Select(row => ReadId(row.id, row.afterAct)).ToList(),
         }).ToList();
 
         public bool HasNews(PersonPage person) => !person.ReadIds.All(read.Contains);
-        public bool HasAnyNews => pages.Any(p => IsOpen(p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
+        public bool HasAnyNews => pages.Any(p => IsOpen(p.id, p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
         public void Read(PersonPage person)
         {
             read.UnionWith(person.ReadIds);
@@ -62,11 +92,18 @@ namespace Pachari.Game
 
         // ---- Saving ----
 
-        public void Save(SaveData data) => data.peopleRead = read.OrderBy(id => id, StringComparer.Ordinal).ToList();
+        public void Save(SaveData data)
+        {
+            data.peopleRead = read.OrderBy(id => id, StringComparer.Ordinal).ToList();
+            data.peopleMet = met.OrderBy(id => id, StringComparer.Ordinal).ToList();
+        }
 
         public void Restore(SaveData data)
         {
             read.Clear();
+            met.Clear();
+            // Everybody was in the journal from the first day once, and whoever was there stays.
+            met.UnionWith(data != null && data.version < SaveData.NewStoryVersion ? Names.Keys : data?.peopleMet ?? new List<string>());
             // The pages about the people were written anew with the story: in a save from before that nobody has read them yet.
             if (data != null && data.version >= SaveData.NewStoryVersion) read.UnionWith(data.peopleRead ?? new List<string>());
             CountRead();

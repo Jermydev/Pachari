@@ -179,7 +179,7 @@ namespace Pachari.Tests
         [Test]
         public void TheStarOnHerCheekIsSeenOnTheFirstEvening()
         {
-            StringAssert.Contains("Somebody has burnt it in.", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("pressed hot iron into her face", StoryTexts.Acts[1].opening);
             StringAssert.Contains("Twenty years old.", PeoplePages.All.First(p => p.id == "wren").text);
         }
     }

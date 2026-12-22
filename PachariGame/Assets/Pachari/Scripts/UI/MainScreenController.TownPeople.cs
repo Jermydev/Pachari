@@ -39,6 +39,7 @@ namespace Pachari.UI
         {
             var people = TownPeople.At(building.Id, currentSession?.Quests);
             SetDisplay(townPeople, people.Count > 0);
+            foreach (var person in people) currentSession.People.Meet(person.Id);
             var shown = people.FirstOrDefault(p => p.Name == townPerson) ?? people.FirstOrDefault();
             string shape = string.Join("|", people.Select(p => $"{p.Name} {p.Portrait} {p.Mark} {p == shown}")) + shown?.About;
             if (townFaces.userData as string != shape)

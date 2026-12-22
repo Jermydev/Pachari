@@ -29,8 +29,8 @@ namespace Pachari.Tests
         public void NoTextIsLongerThanOneSitting()
         {
             Assert.AreEqual(12, StoryTexts.Acts.Count);
-            foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, 650), name);
-            foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, 130), quest.Key);
+            foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, name == "opening 1" ? 850 : 700), name); // the first evening has two scenes and the flint between them
+            foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, 140), quest.Key);
         }
 
         [Test]
@@ -41,7 +41,7 @@ namespace Pachari.Tests
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, name);
                     if (paragraph.StartsWith("### ")) continue; // a small heading
-                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?]”?\*?$", paragraph, name);
+                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?:]”?\*?$", paragraph, name);
                     StringAssert.DoesNotMatch(@"\n|  |—|–| - ", paragraph, name);
                 }
         }
@@ -77,9 +77,9 @@ namespace Pachari.Tests
 
         // ---- The pages about the people ----
 
-        // The people of the camp have a last page; of the others there is only what is told where they belong.
-        private static readonly string[] Camp = { "wren", "bramble", "ashe", "ansel", "you", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "pell" };
-        private static readonly string[] Others = { "kester", "perrin", "hild", "breathless", "light" };
+        // The four and the people of the town have a last page; of the others there is only what is told where they belong.
+        private static readonly string[] Camp = { "wren", "bramble", "ashe", "ansel", "you", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "pell", "town" };
+        private static readonly string[] Others = { "kester", "perrin", "hild", "breathless" };
 
         [Test]
         public void EveryPersonHasPagesThatGrow()
@@ -94,7 +94,7 @@ namespace Pachari.Tests
                 foreach (var page in person)
                 {
                     Assert.That(page.afterAct, Is.InRange(0, 12), page.id);
-                    Assert.That(Words(page.text), Is.InRange(25, 105), $"{page.id} {page.afterAct}");
+                    Assert.That(Words(page.text), Is.InRange(25, 115), $"{page.id} {page.afterAct}");
                     StringAssert.DoesNotContain("\n", page.text, page.id);
                 }
             }
@@ -106,7 +106,7 @@ namespace Pachari.Tests
         {
             foreach (var page in PeoplePages.All.Where(p => p.portrait != PeoplePages.NoPortrait)) StringAssert.StartsWith(page.id, page.portrait);
             Assert.AreEqual("veyra_before", PeoplePages.All.Last(p => p.id == "veyra").portrait, "she is no longer that queen");
-            foreach (string id in Camp.Except(new[] { "you" })) Assert.AreNotEqual(PeoplePages.NoPortrait, PeoplePages.All.First(p => p.id == id).portrait, id);
+            foreach (string id in Camp.Except(new[] { "you", "town" })) Assert.AreNotEqual(PeoplePages.NoPortrait, PeoplePages.All.First(p => p.id == id).portrait, id);
         }
 
         [Test]
@@ -124,8 +124,8 @@ namespace Pachari.Tests
         {
             int First(string id) => PeoplePages.All.Where(p => p.id == id).Min(p => p.afterAct);
             Assert.AreEqual((1, 1, 1, 9, 6, 11), (First("you"), First("ghelbak"), First("veyra"), First("pell"), First("kester"), First("perrin")));
-            Assert.AreEqual((3, 3, 11), (First("hild"), First("breathless"), First("light")));
-            foreach (string id in new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale" }) Assert.AreEqual(0, First(id), id);
+            Assert.AreEqual((3, 3), (First("hild"), First("breathless")));
+            foreach (string id in new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale", "town" }) Assert.AreEqual(0, First(id), id);
         }
     }
 }

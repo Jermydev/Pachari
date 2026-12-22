@@ -40,6 +40,7 @@ namespace Pachari.Game
             Stories = new Stories(this);
             People = new PeopleBook(Quests, playerName: ProfileName);
             Fire = new FireNights(Quests);
+            People.HasBegun = () => !Fire.BeginningWaits;
             Worked += (skillId, placeId, seconds) => Stories.Work(skillId, placeId, seconds);
             Combat.DungeonCleared += Stories.DungeonCleared;
             Raids.Won += boss => Stories.BossBeaten(boss.Id);
