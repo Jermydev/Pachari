@@ -43,6 +43,8 @@ namespace Pachari.Online
         {
             public string Tid;
             public ulong A, B;
+            /// <summary>Each side's level in Alchemy when the trade began. It counts for the whole trade, so both games judge it alike.</summary>
+            public int BrewsA = 1, BrewsB = 1;
             public bool Started;
             /// <summary>The other player has another request to answer first. This one waits in line, and they do not know of it yet.</summary>
             public bool Waiting;
@@ -80,6 +82,9 @@ namespace Pachari.Online
         /// <summary>The other side's offer could not be read, or has an item that does not exist. It cannot be accepted.</summary>
         public bool TheirOfferBad { get; private set; }
         public long Fee { get; private set; }
+        /// <summary>The level in Alchemy of both sides when the trade began: who cannot brew a strong potion has to pay for it.</summary>
+        public int MyAlchemy { get; private set; } = 1;
+        public int TheirAlchemy { get; private set; } = 1;
         private int myRev, theirRev, acceptance;
         private float askAge, takeBackAge = float.MaxValue;
         private string lastTid = ""; // the trade or request before this one
@@ -248,7 +253,8 @@ namespace Pachari.Online
                 case "ask": HubAsk(from, f); break;
                 case "yes":
                     if (!HubFind(f, from, out var yes) || from != yes.B) break;
-                    if (!yes.Started) HubStart(yes); else if (yes.RevB == 0) SendMember(from, $"started|{yes.Tid}|{yes.A}"); // they did not hear it
+                    if (!yes.Started) { yes.BrewsB = LevelIn(f, 2); HubStart(yes); }
+                    else if (yes.RevB == 0) SendMember(from, Started(yes, from)); // they did not hear it
                     break;
                 case "no":
                     if (HubFind(f, from, out var no) && from == no.B)
@@ -271,9 +277,15 @@ namespace Pachari.Online
         private void HubStart(Hub trade)
         {
             trade.Started = true;
-            SendMember(trade.A, $"started|{trade.Tid}|{trade.B}");
-            SendMember(trade.B, $"started|{trade.Tid}|{trade.A}");
+            SendMember(trade.A, Started(trade, trade.A));
+            SendMember(trade.B, Started(trade, trade.B));
         }
+
+        // started|tid|partner|their level in Alchemy|yours
+        private static string Started(Hub trade, ulong to) =>
+            to == trade.A ? $"started|{trade.Tid}|{trade.B}|{trade.BrewsB}|{trade.BrewsA}" : $"started|{trade.Tid}|{trade.A}|{trade.BrewsA}|{trade.BrewsB}";
+
+        private static int LevelIn(string[] f, int place) => f.Length > place && int.TryParse(f[place], out int level) ? Math.Clamp(level, 1, 99) : 1;
 
         private bool Busy(ulong id) { foreach (var t in hub.Values) if (t.Has(id)) return true; return false; }
 
@@ -287,6 +299,7 @@ namespace Pachari.Online
                 // Both asked each other in the same moment: that is a yes.
                 if (!old.Started && !old.Waiting && old.A == partner && old.B == from)
                 {
+                    old.BrewsB = LevelIn(f, 2);
                     SendMember(from, $"asking|{old.Tid}|{partner}");
                     HubStart(old);
                     return;
@@ -295,7 +308,7 @@ namespace Pachari.Online
                 if (old.A == from && old.B == partner && (!old.Started || old.RevA == 0))
                 {
                     SendMember(from, $"asking|{old.Tid}|{partner}");
-                    if (old.Started) SendMember(from, $"started|{old.Tid}|{partner}");
+                    if (old.Started) SendMember(from, Started(old, from));
                     else if (!old.Waiting) SendMember(partner, $"asked|{old.Tid}|{from}");
                     return;
                 }
@@ -308,7 +321,7 @@ namespace Pachari.Online
             { SendMember(from, "refused|" + (Trading(partner) ? NameOf(partner) + " is busy with another trade." : "You are already in a trade.")); return; }
             if (quietUntil.TryGetValue((from, partner), out float until) && clock < until)
             { SendMember(from, $"refused|You have just asked {NameOf(partner)}. Wait a little before asking again."); return; }
-            var trade = new Hub { Tid = session.Trade.NewTradeId(), A = from, B = partner, Waiting = Busy(partner), Place = ++lastPlace };
+            var trade = new Hub { Tid = session.Trade.NewTradeId(), A = from, B = partner, BrewsA = LevelIn(f, 2), Waiting = Busy(partner), Place = ++lastPlace };
             hub[trade.Tid] = trade;
             SendMember(from, $"asking|{trade.Tid}|{partner}");
             if (!trade.Waiting) SendMember(partner, $"asked|{trade.Tid}|{from}");
@@ -460,6 +473,7 @@ namespace Pachari.Online
                     if (tid != Tid || (Stage != TradeStage.Asking && Stage != TradeStage.Asked)) { SendHost("cancel|" + tid); return; }
                     Stage = TradeStage.Open;
                     Mine = new TradeOffer(); Theirs = new TradeOffer(); myRev = theirRev = acceptance = 0;
+                    (TheirAlchemy, MyAlchemy) = (LevelIn(f, 3), LevelIn(f, 4));
                     MyAccepted = TheirAccepted = TheirOfferBad = false;
                     lastWord = MyOffer;
                     lastWordAge = 0f;
@@ -783,7 +797,7 @@ namespace Pachari.Online
             if (!CanTrade || !IsMember(partnerId) || partnerId == LocalId || !session.Trade.SetAside()) return false;
             Stage = TradeStage.Asking; PartnerId = partnerId; PartnerName = NameOf(partnerId); Tid = ""; askAge = 0f;
             Changed?.Invoke();
-            Tell("ask|" + partnerId);
+            Tell($"ask|{partnerId}|{session.Skills.GetLevel(Cauldrons.SkillId)}");
             Pump();
             return true;
         }
@@ -792,7 +806,7 @@ namespace Pachari.Online
         public void Reply(bool yes)
         {
             if (Stage != TradeStage.Asked) return;
-            if (yes) Tell("yes|" + Tid); else SendHost("no|" + Tid);
+            if (yes) Tell($"yes|{Tid}|{session.Skills.GetLevel(Cauldrons.SkillId)}"); else SendHost("no|" + Tid);
             if (!yes) Reset();
             Pump();
         }
@@ -850,6 +864,8 @@ namespace Pachari.Online
             if (MyAccepted) return "You have already accepted.";
             if (TheirOfferBad) return "Something in their offer cannot be read. Ask them to change it.";
             if (Mine.IsEmpty && Theirs.IsEmpty) return "Put something in the offer first.";
+            if (MissingGold > 0) return $"You cannot brew {TradeRules.BrewersPotions(Theirs, MyAlchemy, database)} yet, so {PartnerName} cannot give them away. Pay at least {Mine.Gold + MissingGold:N0} gold for them.";
+            if (TheirMissingGold > 0) return $"{PartnerName} cannot brew {TradeRules.BrewersPotions(Mine, TheirAlchemy, database)} yet and pays you at least {Theirs.Gold + TheirMissingGold:N0} gold for them.";
             long fee = TradeRules.Fee(Theirs.Items, database);
             long free = Math.Max(0, session.Inventory.Capacity - session.Inventory.UsedSlots);
             int fresh = 0;
@@ -858,6 +874,13 @@ namespace Pachari.Online
             if (fee > session.Gold) return $"You need {fee:N0} gold for the trading fee. You have {session.Gold:N0}.";
             return null;
         }
+
+        /// <summary>The gold this player still has to add for strong potions they could not brew; 0 when nothing is missing.</summary>
+        public long MissingGold => Stage != TradeStage.Open || database == null ? 0 : TradeRules.MissingGold(Mine, MyAlchemy, Theirs, TheirAlchemy, database);
+        private long TheirMissingGold => Stage != TradeStage.Open || database == null ? 0 : TradeRules.MissingGold(Theirs, TheirAlchemy, Mine, MyAlchemy, database);
+
+        /// <summary>Puts the least gold for the strong potions into this player's offer.</summary>
+        public bool PayLeast() => MissingGold is > 0 and var missing && SetGold(Mine.Gold + missing);
 
         /// <summary>Accepts the offers as they are now. The fee is set aside until the trade ends one way or the other.</summary>
         public bool Accept()

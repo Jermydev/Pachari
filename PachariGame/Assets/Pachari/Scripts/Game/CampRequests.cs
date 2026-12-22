@@ -111,6 +111,9 @@ namespace Pachari.Game
         public static bool CanAskFor(ItemDefinition item) =>
             item != null && !item.IsEquipment && item.GearRarity == GearRarity.None && !item.IsChest;
 
+        /// <summary>A strong potion this player could not brew: a friend cannot give it away, only trade it for gold.</summary>
+        private bool IsOnlyForGold(ItemDefinition item) => TradeRules.IsOnlyForBrewers(database, item, session.Skills.GetLevel(Cauldrons.SkillId));
+
         /// <summary>The fee the one who asked pays, as in a trade. Common materials are free.</summary>
         public static long FeeFor(ItemDefinition item, int count, SkillDatabase database)
         {
@@ -127,6 +130,7 @@ namespace Pachari.Game
             var item = database?.FindItem(itemId);
             if (item == null) return "Pick an item first.";
             if (!CanAskFor(item)) return "Gear and chests are not for the board. Trade for them instead.";
+            if (IsOnlyForGold(item)) return $"You cannot brew {item.DisplayName}s yet, so nobody can give them away. Trade for them and pay your friend.";
             if (count < 1) return "Type how many you need.";
             if (count > MostPieces) return $"You can ask for up to {MostPieces:N0} at once.";
             return own.Count >= Most && own.All(r => r.item != itemId) ? $"You already ask for {Most} things. Remove one first." : null;
@@ -149,7 +153,7 @@ namespace Pachari.Game
 
         // ---- A gift arrives ----
 
-        public const string Gone = "gone", NoGold = "gold";
+        public const string Gone = "gone", NoGold = "gold", OnlyForGold = "trade";
 
         /// <summary>This gift was handed over before, and has its answer.</summary>
         public bool HasTaken(string giftId) => taken.Exists(t => t.id == giftId);
@@ -162,6 +166,7 @@ namespace Pachari.Game
             var item = request == null ? null : database?.FindItem(itemId);
             int take = item == null ? 0 : Math.Min(count, request.Missing - Math.Max(0, onTheirWay));
             if (take <= 0) { why = Gone; return 0; }
+            if (IsOnlyForGold(item)) { why = OnlyForGold; return 0; }
             if ((take = Affordable(item, take)) == 0) why = NoGold;
             return take;
         }
@@ -285,6 +290,7 @@ namespace Pachari.Game
             int back = gift.count - count + gift.back;
             Told?.Invoke(count > 0 ? $"You gave {gift.name} {count:N0} {name}." + (back > 0 ? $" {back:N0} came back to you." : "")
                 : why == NoGold ? $"{gift.name} has too little gold for the fee, so your {name} came back."
+                : why == OnlyForGold ? $"{gift.name} cannot brew {name}s yet, so you cannot give them away. They are back in your bank. Trade them for gold instead."
                 : $"{gift.name} does not need {name} any more. It is back in your bank.");
             Changed?.Invoke();
             return SaveGame();

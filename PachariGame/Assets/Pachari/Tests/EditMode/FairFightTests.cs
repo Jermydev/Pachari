@@ -68,7 +68,7 @@ namespace Pachari.Tests
         {
             const double wait = CombatManager.PotionCooldownSeconds;
             double lowest = maximum, every = foe.AttackInterval;
-            int turns = BossMoves.Of(foe.Id).Count * 12;
+            int turns = BossMoves.HeavyOf(foe).Count * 12;
             var clock = new BossMoveClock();
             clock.Start(foe);
             var cloud = new List<double>(); // the seconds until each bite that is still to come
@@ -137,7 +137,7 @@ namespace Pachari.Tests
                 {
                     int blow = Math.Max(1, (int)Math.Round(fighter.Combat.IncomingDamageFrom(foe, style) * strength));
                     double lowest = LowestHealth(fighter.Combat.PlayerMaximumHealth, fighter.Combat.AutoPotionHealth, fighter.Heal, blow, foe.AttackInterval);
-                    if (foe.IsBoss && BossMoves.Of(foe.Id).Count > 0)
+                    if (BossMoves.HeavyOf(foe).Count > 0)
                         lowest = Math.Min(lowest, LowestWithMoves(fighter.Combat.PlayerMaximumHealth, fighter.Combat.AutoPotionHealth, fighter.Heal, fighter.Combat.IncomingDamageFrom(foe, style) * strength, foe));
                     if (lowest <= 0)
                         broken.Add($"{fight}, level {fighter.Level} {style}, {fighter.Armour}: blows of {blow} every {foe.AttackInterval:0.##} s, drinks at {fighter.Combat.AutoPotionHealth}, a potion heals {fighter.Heal}");

@@ -3631,7 +3631,7 @@ MonoBehaviour:
         displayName: The Hollow Sovereign
         level: 99
         maximumHealth: 8000
-        attackDamage: 90
+        attackDamage: 68
         armour: 55
         magicWard: 60
         attackType: 2

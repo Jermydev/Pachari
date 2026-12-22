@@ -54,6 +54,8 @@ namespace Pachari.Game
         /// <summary>Banks what a filling gives and pays its XP and everything that counts brewing; set by the session.</summary>
         internal Action<SkillAction, int> Pay;
         public event Action Changed;
+        /// <summary>A cauldron was filled and brews now.</summary>
+        public event Action Filled;
         /// <summary>This cauldron has just finished.</summary>
         public event Action<Cauldron> Finished;
 
@@ -118,6 +120,7 @@ namespace Pachari.Game
                 if (input.item != null) bank.TryRemove(input.item.Id, (long)rounds * Math.Max(1, input.quantity));
             (cauldron.Recipe, cauldron.Rounds, cauldron.Done) = (recipe, rounds, 0);
             (cauldron.LastRecipe, cauldron.LastPotions) = (recipe, Math.Max(potions, rounds * each));
+            Filled?.Invoke();
             Changed?.Invoke();
             return CauldronAnswer.Done;
         }

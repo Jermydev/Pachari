@@ -19,7 +19,7 @@ namespace Pachari.Game
             book.Act(5);
             book.Stop(
                 Goods("quest.act3.water-through-fire", 32, 0.6, "smithing", new[] { Brew(20, "large_health_potion") },
-                    Bring(10, "steel_chestplate"), Bring(20, "deer_leather_hood"), Bring(20, "goose_supper"), Bring(60, "quartz")),
+                    Bring(10, "steel_chestplate"), Bring(10, "stoneskin_draught"), Bring(20, "goose_supper"), Bring(60, "quartz")),
                 new QuestDefinition { Id = "quest.act3.reef-watch", TargetEnemyId = "bell_crab", Goal = 30,
                     GoldReward = QuestPay.FightGold(46, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(46, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(10, "medium_health_potion") } });
@@ -35,7 +35,7 @@ namespace Pachari.Game
                 Goods("quest.act3.springs-and-oil", 36, 0.4, "smithing", new[] { Brew(20, "greater_health_potion") },
                     Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore")),
                 Goods("quest.act5.short-days", 35, 0.9, "woodcutting", new[] { R(40, "maple_logs") },
-                    Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn")));
+                    Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn"), Bring(10, "plant_food")));
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.clock_king", TargetEnemyId = "clock_king", Goal = 3,
                     GoldReward = QuestPay.FightGold(52, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(52, 1),
@@ -84,7 +84,7 @@ namespace Pachari.Game
                 Goods("quest.act7.ash-road", 45, 1.4, "woodcutting", new[] { Brew(25, "greater_health_potion") },
                     Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian")),
                 Goods("quest.act7.fever", 47, 0.5, "alchemy", new[] { Brew(25, "superior_health_potion") },
-                    Bring(50, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
+                    Bring(10, "hunters_draught"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { Brew(25, "superior_health_potion") },
                     Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),

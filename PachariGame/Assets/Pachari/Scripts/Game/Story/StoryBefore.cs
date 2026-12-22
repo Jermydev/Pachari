@@ -11,11 +11,32 @@ namespace Pachari.Game
             if (plan < QuestJournal.TwelveActs) return Parts.GetValueOrDefault(questId);
             if (plan == QuestJournal.TwelveActs && TwelveActs.TryGetValue(questId, out var before)) return before;
             if (plan < EveryStyle && OneStyle.TryGetValue(questId, out before)) return before;
-            return plan < QuestJournal.StoryPlan ? Gifts.GetValueOrDefault(questId) : null;
+            if (plan <= EveryStyle && Gifts.TryGetValue(questId, out before)) return before;
+            return plan < QuestJournal.StoryPlan ? FewBrews.GetValueOrDefault(questId) : null;
         }
 
         /// <summary>The plan that prepared every style for its bosses, but still handed out armour and the potions for the last one.</summary>
         internal const int EveryStyle = 4;
+
+        /// <summary>
+        /// Plan 5: what the quests asked for before Alchemy rose in even steps, with the new brews between the health potions. Only the quests that ask
+        /// for other goods now.
+        /// </summary>
+        public static readonly Dictionary<string, (string key, int count)[]> FewBrews = new()
+        {
+            ["quest.act1.medics-shelf"] = new[] { ("bring:minor_health_potion", 15), ("bring:common_fillet", 12) },
+            ["quest.act2.fertile-ground"] = new[] { ("bring:carrot", 10) },
+            ["quest.act2.potions-for-the-watch"] = new[] { ("bring:small_health_potion", 20), ("bring:chamomile", 60) },
+            ["quest.act2.forge-armor"] = new[] { ("bring:iron_bar", 30), ("bring:iron_boots", 4), ("bring:iron_ore", 60) },
+            ["quest.act3.water-through-fire"] = new[] { ("bring:steel_chestplate", 10), ("bring:deer_leather_hood", 20), ("bring:goose_supper", 20), ("bring:quartz", 60) },
+            ["quest.act5.short-days"] = new[] { ("bring:yew_logs", 1000), ("bring:boar_supper", 25), ("bring:corn", 30) },
+            ["quest.act7.fever"] = new[] { ("bring:greater_health_potion", 50), ("bring:moonweave_cloth", 60), ("bring:smoked_fillet_platter", 25), ("bring:raw_taimen", 80) },
+            ["quest.act9.pell"] = new[] { ("bring:moonweave_cloth_robe", 12), ("bring:bear_leather_body", 12), ("level:alchemy", 60), ("bring:bloodstone_sword", 8) },
+            ["quest.act10.sand-boots"] = new[] { ("bring:stormweave_cloth_hood", 15), ("bring:redwood_rod", 6), ("bring:lynx_leather", 1000), ("level:alchemy", 63) },
+            ["quest.act10.map"] = new[] { ("bring:stormweave_cloth_robe", 15), ("bring:direwolf_supper", 25), ("bring:direwolf_leather", 150), ("bring:foxglove", 100) },
+            ["quest.act11.many-heads"] = new[] { ("bring:basilisk_supper", 30), ("bring:emberroot", 30), ("bring:griffin_leather", 1000), ("bring:raw_tuna", 60) },
+            ["quest.act4.long-dark"] = new[] { ("bring:grand_health_potion", 150), ("bring:voidlotus", 1000), ("bring:moose_leather_hood", 15), ("bring:spidersilk_cloth_leggings", 15) },
+        };
 
         /// <summary>Plan 4: only the quests that ask for other goods since the player crafts all armour.</summary>
         public static readonly Dictionary<string, (string key, int count)[]> Gifts = new()

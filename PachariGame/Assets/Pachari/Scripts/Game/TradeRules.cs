@@ -99,6 +99,46 @@ namespace Pachari.Game
             return Math.Max(1, (long)Math.Round(fee, MidpointRounding.AwayFromZero));
         }
 
+        // ---- Strong potions for a friend who cannot brew them ----
+
+        /// <summary>Who cannot brew a strong health potion pays the friend who gives it at least this percent of the shop price.</summary>
+        public const int FriendPercent = 70;
+
+        /// <summary>A health potion that the shop sells only to people who could brew it: a friend who cannot has to pay for it, so nobody skips Alchemy.</summary>
+        public static bool IsOnlyForBrewers(SkillDatabase database, ItemDefinition item, int alchemyOfReceiver) =>
+            PotionPlaces.BrewLevel(database, item) is var level && level >= GameSession.PotionsForAll && alchemyOfReceiver < level;
+
+        /// <summary>The least gold for these items from somebody with this level in Alchemy; 0 when they may be given away.</summary>
+        public static long LeastGold(TradeOffer offer, int alchemyOfReceiver, SkillDatabase database)
+        {
+            long least = 0;
+            foreach (var pair in offer.Items)
+                if (database?.FindItem(pair.Key) is { } item && IsOnlyForBrewers(database, item, alchemyOfReceiver))
+                    least += ((ShopCatalog.PotionPrice(database, item) ?? 0) * (long)FriendPercent + 99) / 100 * pair.Value;
+            return least;
+        }
+
+        /// <summary>
+        /// The gold that is still missing from an offer for the strong potions in the other one. Gold that the other side gives back in the same
+        /// trade does not count as paid. Both games work it out from the same two offers and levels, so they always agree.
+        /// </summary>
+        public static long MissingGold(TradeOffer own, int ownAlchemy, TradeOffer other, int otherAlchemy, SkillDatabase database)
+        {
+            long least = LeastGold(other, ownAlchemy, database);
+            if (least == 0) return 0;
+            long comesBack = Math.Max(0, other.Gold - LeastGold(own, otherAlchemy, database));
+            return Math.Max(0, least + comesBack - own.Gold);
+        }
+
+        /// <summary>"Grand Health Potions", or "these potions" when there are several kinds.</summary>
+        public static string BrewersPotions(TradeOffer offer, int alchemyOfReceiver, SkillDatabase database)
+        {
+            var names = new List<string>();
+            foreach (string id in offer.Items.Keys)
+                if (database?.FindItem(id) is { } item && IsOnlyForBrewers(database, item, alchemyOfReceiver)) names.Add(item.DisplayName + "s");
+            return names.Count == 1 ? names[0] : "these potions";
+        }
+
         /// <summary>Reads "gold|id*count,id*count". False for anything out of range, repeated or badly formed.</summary>
         public static bool TryParse(string text, out TradeOffer offer)
         {

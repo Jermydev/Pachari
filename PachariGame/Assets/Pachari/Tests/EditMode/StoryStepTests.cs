@@ -39,9 +39,8 @@ namespace Pachari.Tests
 
         // ---- The steps ----
 
-        // The levels at which a skill has something new. Alchemy counts with its health potions: it also has brews in between, and the story does
-        // not ask for them yet, so it still climbs from one potion to the next in steps of 10 and 11.
-        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null && (i.HealingAmount > 0 || database.FindSourceAction(i.Id)?.Skill.Id != Cauldrons.SkillId))
+        // The levels at which a skill has something new.
+        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null)
             .Select(i => QuestGoods.MakerOf(database, i.Id)).Where(m => m != null).GroupBy(m => m.Value.skill.Id)
             .ToDictionary(g => g.Key, g => g.Select(m => m.Value.level).Distinct().ToList());
 
@@ -59,10 +58,9 @@ namespace Pachari.Tests
                     if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) != null) now.Add((quest.RequiredSkillId, quest.RequiredSkillLevel));
                     foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
                     {
-                        var maker = QuestGoods.MakerOf(database, part.TargetId).Value;
-                        now.Add((maker.skill.Id, maker.level));
                         foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId))
                         {
+                            now.Add((skill, level)); // the line names these, too
                             int before = asked.GetValueOrDefault(skill);
                             bool isNext = !news[skill].Any(l => l > before && l < level);
                             if (level > Math.Max(FirstLevels, before) + Step && !isNext) jumps.Add($"stop {stop.Key} {quest.Id}: {part.TargetId} needs {skill} {level}, asked for before: {before}");
@@ -72,6 +70,61 @@ namespace Pachari.Tests
                 foreach (var (skill, level) in now) asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
             }
             Assert.IsEmpty(jumps, string.Join("\n", jumps));
+        }
+
+        /// <summary>Alchemy has something every few levels, so it needs no excuse: with the brews between the potions no step is higher than eight.</summary>
+        [Test]
+        public void AlchemyClimbsInEvenStepsUpToTheLastPotion()
+        {
+            const string alchemy = Cauldrons.SkillId;
+            int asked = 0, royal = QuestGoods.MakerOf(database, "royal_health_potion").Value.level;
+            var steps = new List<int>();
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            {
+                int now = stop.SelectMany(q => q.Parts).Select(p => p.Kind == QuestPartKind.Level && p.TargetId == alchemy ? p.Count
+                    : p.Kind == QuestPartKind.Bring ? QuestGoods.LevelsBehind(database, p.TargetId).GetValueOrDefault(alchemy) : 0).DefaultIfEmpty(0).Max();
+                if (now <= asked) continue;
+                Assert.LessOrEqual(now, asked + Step, $"stop {stop.Key}: Alchemy from {asked} to {now}");
+                steps.Add(asked = now);
+            }
+            Assert.AreEqual(royal, asked, "the last boss is fought with Royal Health Potions");
+            CollectionAssert.AreEqual(new[] { 8, 15, 22, 25, 33, 35, 38, 45, 48, 55, 58, 64, 66, 69, 74, 77 }, steps);
+        }
+
+        /// <summary>A brewer needs bottles. The first two kinds can be blown with the Smithing that the story has asked for before the potions that go into them.</summary>
+        [Test]
+        public void TheFirstBottlesComeBeforeThePotionsInThem()
+        {
+            foreach (var (bottle, potion) in new[] { ("small_empty_vial", "minor_health_potion"), ("small_empty_bottle", "small_health_potion") })
+            {
+                int stop = Quests.Definitions.First(q => q.Parts.Any(p => p.TargetId == potion)).Stop, needed = QuestGoods.MakerOf(database, bottle).Value.level;
+                int asked = Quests.Definitions.Where(q => q.Stop < stop).SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring)
+                    .Select(p => QuestGoods.LevelsBehind(database, p.TargetId).GetValueOrDefault("smithing")).Append(1).Max();
+                Assert.LessOrEqual(needed, asked, bottle);
+            }
+        }
+
+        [Test]
+        public void TheFirstCauldronIsFilledForTheWatch()
+        {
+            const string watch = "quest.act2.potions-for-the-watch";
+            var part = Quest(watch).Parts.Single(p => p.Kind == QuestPartKind.Cauldron);
+            void ComeToTheWatch() { Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(watch).Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0); Quests.TakeNext(); }
+            Level(Cauldrons.SkillId, 15);
+            var recipe = database.Get(Cauldrons.SkillId).Actions.Single(a => a.Id == "alchemy.tiny_health_potion");
+            foreach (var input in recipe.Ingredients) session.Inventory.Add(input.item.Id, 10);
+            ComeToTheWatch();
+            Assert.AreEqual(1, Quests.LeftOf(Quest(watch), part));
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 5));
+            Assert.AreEqual(0, Quests.LeftOf(Quest(watch), part), "it counts at once");
+            session.Cauldrons.Collect(0);
+            Quests.TakeNext();
+            Assert.AreEqual(0, Quests.LeftOf(Quest(watch), part), "and stays done");
+            // One that brews already when the quest begins counts as well.
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 5));
+            ComeToTheWatch();
+            Assert.AreEqual(0, Quests.LeftOf(Quest(watch), part));
+            Assert.AreEqual(("Fill a cauldron", SearchGroup.Skills, Cauldrons.SkillId), (NextSteps.PartName(database, part), NextSteps.PartGoal(session, database, part).Value.link.Group, NextSteps.PartGoal(session, database, part).Value.link.Id));
         }
 
         [Test]
@@ -219,6 +272,27 @@ namespace Pachari.Tests
             }
         }
 
+        // Plan 5 left Alchemy to climb from one health potion to the next.
+        [Test]
+        public void WhatWasGivenBeforeAlchemyRoseInEvenStepsCounts()
+        {
+            foreach (var (id, before) in StoryBefore.FewBrews)
+            {
+                var quest = Quest(id);
+                foreach (int plan in new[] { 5, StoryBefore.EveryStyle, 3, QuestJournal.TwelveActs })
+                {
+                    if (StoryBefore.Of(id, plan) != before) continue; // it asked for other goods then
+                    List<QuestPartEntry> Gave(double share) => before.Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+                    ReloadFromPlan(plan, new[] { new QuestProgressEntry { id = id, accepted = true, parts = Gave(.5) } });
+                    foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                    ReloadFromPlan(plan, new[] { new QuestProgressEntry { id = id, accepted = true, progress = before.Length == 1 ? before[0].count : before.Length, parts = Gave(1) } });
+                    Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
+                }
+            }
+            Assert.AreSame(StoryBefore.Gifts["quest.act11.many-heads"], StoryBefore.Of("quest.act11.many-heads", StoryBefore.EveryStyle));
+            Assert.IsNull(StoryBefore.Of("quest.act11.many-heads", QuestJournal.StoryPlan));
+        }
+
         // Plan 3 asked one style more than the others for what its boss needs.
         [Test]
         public void WhatWasGivenBeforeEveryStyleWasPreparedCounts()
@@ -244,14 +318,14 @@ namespace Pachari.Tests
         [Test]
         public void ALevelInThePlaceOfGoodsThatWereGivenIsReached()
         {
-            const string pell = "quest.act9.pell"; // it wanted an eagle supper and wants Alchemy 60 now
-            var level = Quest(pell).Parts.Single(p => p.Kind == QuestPartKind.Level);
+            const string heads = "quest.act11.many-heads"; // it wanted raw tuna and wants Alchemy 74 now
+            var level = Quest(heads).Parts.Single(p => p.Kind == QuestPartKind.Level);
             Level("alchemy", 40);
-            ReloadFromPlan(3, new[] { new QuestProgressEntry { id = pell, accepted = true, progress = 1, parts = { new QuestPartEntry { key = "bring:eagle_supper", count = 25 } } } });
-            Assert.AreEqual(0, Quests.LeftOf(Quest(pell), level), "all of the supper was given");
-            ReloadFromPlan(3, new[] { new QuestProgressEntry { id = pell, accepted = true, parts = { new QuestPartEntry { key = "bring:eagle_supper", count = 10 } } } });
+            ReloadFromPlan(5, new[] { new QuestProgressEntry { id = heads, accepted = true, progress = 1, parts = { new QuestPartEntry { key = "bring:raw_tuna", count = 60 } } } });
+            Assert.AreEqual(0, Quests.LeftOf(Quest(heads), level), "all of the tuna was given");
+            ReloadFromPlan(5, new[] { new QuestProgressEntry { id = heads, accepted = true, parts = { new QuestPartEntry { key = "bring:raw_tuna", count = 10 } } } });
             Quests.TakeNext();
-            Assert.AreEqual(40, Quests.DoneOf(Quest(pell), level), "else the level of the player counts");
+            Assert.AreEqual(40, Quests.DoneOf(Quest(heads), level), "else the level of the player counts");
         }
 
         [Test]

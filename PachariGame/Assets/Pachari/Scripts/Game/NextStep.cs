@@ -163,6 +163,7 @@ namespace Pachari.Game
                 QuestPartKind.Bring => database.FindItem(part.TargetId)?.DisplayName ?? part.TargetId,
                 QuestPartKind.Defeat => $"Wins with {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
                 QuestPartKind.Level => $"{skill} level",
+                QuestPartKind.Cauldron => "Fill a cauldron",
                 _ => "Floor of the Endless Tower",
             };
         }
@@ -179,6 +180,8 @@ namespace Pachari.Game
                     return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
                 case QuestPartKind.Level:
                     return part.TargetId == "defence" ? ("Every fight trains Defence, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
+                case QuestPartKind.Cauldron:
+                    return ("Fill a cauldron on the Alchemy page.", SkillLink(database, part.TargetId));
                 default:
                     return ($"Climb to floor {part.Count} of the Endless Tower.", TowerLink());
             }

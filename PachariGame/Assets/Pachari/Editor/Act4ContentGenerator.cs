@@ -23,11 +23,11 @@ namespace Pachari.Editor
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
-        // Boss numbers. It hits as hard and as often as the rule for every fight allows (FairFightTests): with divine potions
-        // and armour of level 90 nobody falls, whatever the luck, and what it costs is potions. At level 99 in the best crafted
-        // gear a knight drinks about 28, an archer 66 and a mage 87, and a third more without what helps against his rule; with a weapon of level 30 about half as many more.
+        // Boss numbers. He hits as hard as Royal Health Potions can hold, the last ones the story leads Alchemy to: in the armour that the
+        // story asked for nobody falls, whatever the luck, and what it costs is potions, about 70 for a knight, 180 for an archer and 200
+        // for a mage (StoryBossTests). With an attack of 72 an archer still fell in one fight of five.
         // It is weak to melee and resists ranged.
-        public static int BossHealth = 8000, BossAttack = 90, BossArmour = 55, BossWard = 60;
+        public static int BossHealth = 8000, BossAttack = 68, BossArmour = 55, BossWard = 60;
         public static float BossInterval = 1.5f;
         public static CombatDamageType BossType = CombatDamageType.Magic, BossWeakness = CombatDamageType.Melee, BossResistance = CombatDamageType.Ranged;
 

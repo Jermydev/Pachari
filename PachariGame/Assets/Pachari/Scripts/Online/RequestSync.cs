@@ -19,7 +19,7 @@ namespace Pachari.Online
     {
         public const float RepeatSeconds = 15f, SendAgainSeconds = 5f, ThanksAfterSeconds = 1.5f;
         private const float OnTheirWaySeconds = 10f;
-        private const string Prefix = "req:", Edition = "2";
+        private const string Prefix = "req:", Edition = "3";
 
         private sealed class Friend
         {
