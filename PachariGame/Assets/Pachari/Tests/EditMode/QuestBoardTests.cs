@@ -76,7 +76,8 @@ namespace Pachari.Tests
             Assert.AreEqual(0, journal.ActiveCount);
             Assert.IsTrue(journal.TryAccept("quest.woodcutting.first-chips"));
             Assert.AreEqual(1, journal.ActiveCount, "a quest in progress is active");
-            journal.RecordAction(database.Get("woodcutting").Actions.First(a => a != null), 20);
+            var first = journal.Definitions[0];
+            journal.Restore(new[] { new QuestProgressEntry { id = first.Id, accepted = true, progress = 20 } });
             Assert.AreEqual(1, journal.ActiveCount, "a finished quest waiting to be claimed is still active");
             Assert.IsTrue(journal.TryClaim("quest.woodcutting.first-chips"));
             Assert.IsTrue(journal.GetProgress("quest.woodcutting.first-chips").claimed);

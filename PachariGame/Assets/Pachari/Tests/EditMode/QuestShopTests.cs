@@ -21,7 +21,7 @@ namespace Pachari.Tests
         public void SetUp()
         {
             wood = ScriptableObject.CreateInstance<ItemDefinition>();
-            wood.EditorInit("logs", "Logs", 30);
+            wood.EditorInit("pine_logs", "Logs", 30);
             hatchet = ScriptableObject.CreateInstance<ItemDefinition>();
             hatchet.EditorInitEquipment("woodcutting_tool_kit", "Sap Hatchet", 14, "woodcutting", EquipmentSlot.Tool, 4, 3, 0);
             woodcutting = ScriptableObject.CreateInstance<SkillDefinition>();
@@ -50,6 +50,7 @@ namespace Pachari.Tests
             Assert.IsFalse(session.Quests.TryAccept(questId), "An accepted quest cannot be accepted twice");
             Assert.IsTrue(session.Runner.TryStart(chop));
             Assert.AreEqual(20, session.Runner.Tick(20));
+            Assert.IsTrue(session.Quests.HandOver(questId));
             Assert.AreEqual(20, session.Quests.GetProgress(questId).progress);
             Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == questId),
                 "A reward-ready quest stays in Active until its reward is claimed");
@@ -61,7 +62,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == questId));
             Assert.IsFalse(session.Quests.TryClaim(questId), "Rewards cannot be claimed twice");
             Assert.AreEqual(220, session.Gold, "gold, not more of the logs the quest asked for");
-            Assert.AreEqual(20, session.Inventory.Count(wood.Id), "Only what was chopped");
+            Assert.AreEqual(0, session.Inventory.Count(wood.Id), "The logs went into the fence");
 
             var restored = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
             Assert.IsTrue(restored.Quests.GetProgress(questId).claimed);
@@ -82,6 +83,7 @@ namespace Pachari.Tests
 
             Assert.IsTrue(session.Runner.TryStart(chop));
             Assert.AreEqual(20, session.Runner.Tick(20));
+            Assert.IsTrue(session.Quests.HandOver(first));
             Assert.IsTrue(session.Quests.GetReadyToClaim().Any(q => q.Id == first));
             Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == first));
             Assert.IsFalse(session.Quests.GetCompleted().Any(q => q.Id == first));

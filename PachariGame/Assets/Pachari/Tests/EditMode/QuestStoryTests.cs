@@ -47,6 +47,7 @@ namespace Pachari.Tests
             StringAssert.Contains("New quest", session.Quests.LastMessage);
             Assert.IsTrue(session.Runner.TryStart(Chop));
             session.Runner.Tick(Chop.Duration * 5 + .1);
+            Assert.IsTrue(session.Quests.HandOver(First));
             Assert.AreEqual(5, session.Quests.GetProgress(First).progress, "the first tree counts already");
         }
 
@@ -55,14 +56,15 @@ namespace Pachari.Tests
         {
             var session = New();
             session.TickContent(.02f);
-            session.Quests.RecordAction(database.Get("mining").Actions.First(a => a.RequiredLevel == 1), 25);
-            session.Quests.RecordAction(Chop, 20);
+            for (int i = 0; i < 5; i++) session.Quests.RecordEnemyDefeat("goblin_scout");
+            session.Inventory.Add(Chop.Item.Id, 20);
+            Assert.IsTrue(session.Quests.HandOver(First));
             var told = new List<string>();
             session.Quests.Began += quests => told.AddRange(quests.Select(q => q.Id));
             Assert.IsTrue(session.Quests.TryClaim(First));
             CollectionAssert.AreEqual(new[] { Second, "quest.act1.first-fight" }, told);
-            var next = session.Quests.GetProgress(Second);
-            Assert.AreEqual((true, false, 0), (next.accepted, next.claimed, next.progress), "the mining from before does not count");
+            var next = session.Quests.GetProgress("quest.act1.first-fight");
+            Assert.AreEqual((true, false, 0), (next.accepted, next.claimed, next.progress), "the wins from before do not count");
             StringAssert.Contains("Rewards claimed", session.Quests.LastMessage);
             StringAssert.Contains("New quests: The First Vein and Something in the Grass", session.Quests.LastMessage);
         }

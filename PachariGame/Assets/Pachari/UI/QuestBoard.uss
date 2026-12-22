@@ -14,6 +14,7 @@
 .quest-card__head { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .quest-card__head > .quest-card__title { margin: 0 14px 0 0; padding: 0; white-space: normal; flex-shrink: 1; }
 .quest-card__head > .quest-card__eyebrow { margin: 0; padding: 3px 0 0 0; }
+.quest-card__giver { margin: 1px 0 0 0; padding: 0; font-size: 15px; -unity-font-style: bold; white-space: normal; color: rgb(238, 200, 130); }
 .quest-card--story .book { margin: 3px 0 0 0; }
 .quest-card--story .book > .quest-card__description { margin: 7px 0 0 0; }
 .quest-card--story .book > .book__paragraph--talk { margin-top: 4px; }

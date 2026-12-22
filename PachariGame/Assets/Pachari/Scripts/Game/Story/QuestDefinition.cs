@@ -7,6 +7,9 @@ namespace Pachari.Game
     public enum QuestObjectiveKind { SkillActions, EnemyDefeats, Parts }
     public enum QuestJournalView { Active, All, Completed }
 
+    /// <summary>The mark at a building of the town (see QuestJournal.MarkAt).</summary>
+    public enum QuestMark { None, Waiting, Ready }
+
     public sealed class QuestItemReward
     {
         public IReadOnlyList<string> ItemIds { get; }
@@ -41,6 +44,12 @@ namespace Pachari.Game
         public string Id { get; internal set; }
         public string Title { get; internal set; }
         public string Description { get; internal set; }
+        /// <summary>The name of the person who asks for it; empty for nobody.</summary>
+        public string Giver { get; internal set; } = "";
+        /// <summary>Where that is: the id of a building of the town, or StoryGivers.Fire.</summary>
+        public string Place { get; internal set; } = StoryGivers.Fire;
+        /// <summary>"Marla Flint, Blacksmith", for the card; empty without a giver.</summary>
+        public string GivenBy => Giver.Length == 0 ? "" : $"{Giver}, {(Place == StoryGivers.Fire ? "at the fire" : TownCatalog.Find(Place)?.Name ?? Place)}";
         public QuestObjectiveKind Objective => Parts.Count > 0 ? QuestObjectiveKind.Parts
             : string.IsNullOrEmpty(SkillId) ? QuestObjectiveKind.EnemyDefeats : QuestObjectiveKind.SkillActions;
         /// <summary>The skill whose jobs count, for a quest that counts jobs.</summary>
@@ -50,7 +59,7 @@ namespace Pachari.Game
         private int goal = 1;
         /// <summary>The number that ends it: jobs, wins, the pieces of its only part, or how many parts it has.</summary>
         public int Goal { get => Parts.Count == 0 ? goal : Parts.Count == 1 ? Parts[0].Count : Parts.Count; internal set => goal = Math.Max(1, value); }
-        /// <summary>What it asked for when it only counted what was made (0: it is new). What was done then counts as the same share now.</summary>
+        /// <summary>What it asked for when it only counted jobs or what was made (0: it is new). What was done then counts as the same share now.</summary>
         public int OldGoal { get; internal set; }
 
         public int ActNumber { get; internal set; } = 1;
@@ -98,6 +107,7 @@ namespace Pachari.Game
             foreach (var quest in quests)
             {
                 (quest.Title, quest.Description) = StoryTexts.Quests[quest.Id];
+                (quest.Giver, quest.Place) = StoryGivers.Of(quest.Id);
                 quest.ActNumber = act;
                 quest.ActTitle = title;
                 quest.ActOpening = opening;
