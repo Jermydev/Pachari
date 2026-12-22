@@ -42,7 +42,8 @@ namespace Pachari.UI
             var item = part.Kind == QuestPartKind.Bring ? database.FindItem(part.TargetId) : null;
             var maker = item != null ? QuestGoods.MakerOf(database, item.Id) : null;
             string skillId = part.Kind == QuestPartKind.Defeat ? part.Style : part.TargetId;
-            var picture = item != null ? item.Icon : part.Kind == QuestPartKind.TowerFloor ? database.Get("defence")?.Icon : database.Get(skillId)?.Icon;
+            var foe = part.Kind == QuestPartKind.Defeat ? NextSteps.EnemyOf(database, part.TargetId) : default;
+            var picture = item != null ? item.Icon : foe.enemy != null ? foe.enemy.Icon : part.Kind == QuestPartKind.TowerFloor ? database.Get("defence")?.Icon : database.Get(skillId)?.Icon;
             var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("quest-part__icon");
             row.Add(icon);
@@ -50,7 +51,7 @@ namespace Pachari.UI
             var words = Div("quest-part__words");
             var name = Words(NextSteps.PartName(database, part), "quest-part__name");
             words.Add(name);
-            var skill = maker != null ? Words("", "quest-part__skill") : null;
+            var skill = maker != null || foe.enemy != null ? Words(foe.enemy != null ? $"{foe.area.DisplayName}, level {foe.enemy.Level}" : "", "quest-part__skill") : null;
             if (skill != null) words.Add(skill);
             if (item != null)
             {

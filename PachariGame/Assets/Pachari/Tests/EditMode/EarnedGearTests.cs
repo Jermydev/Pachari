@@ -209,7 +209,7 @@ namespace Pachari.Tests
         public void TheShopCountsStrongPotionsThatItDoesNotSellToThePlayer()
         {
             var story = StoryQuests.Build();
-            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
+            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee").With(("smithing", 45)); // with an obsidian chestplate (46) the kind on sale is strong enough, too
             var ready = fighter.Ready(100_000);
             ready.Skills.SetXp("alchemy", XpTable.XpForLevel(1)); // a friend brewed them
             Assert.IsNotEmpty(ready.WhyNotSold(fighter.Potion), "the test needs a kind that is not sold");

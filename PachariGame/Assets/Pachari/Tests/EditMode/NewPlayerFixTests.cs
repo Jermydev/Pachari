@@ -52,13 +52,16 @@ namespace Pachari.Tests
             const string harvest = "quest.farming.first-harvest";
             session.Inventory.Set("wheat", 2);
             ComeTo(harvest);
-            Assert.AreEqual(0, session.Quests.GetProgress(harvest).progress);
+            var quest = session.Quests.Definitions.Single(q => q.Id == harvest);
+            Assert.AreEqual(3, session.Quests.LeftOf(quest, quest.Parts[0]));
             Assert.IsTrue(session.Quests.HandOver(harvest));
-            Assert.AreEqual(2, session.Quests.GetProgress(harvest).progress);
+            Assert.AreEqual(1, session.Quests.LeftOf(quest, quest.Parts[0]));
             Assert.AreEqual(0, session.Inventory.Count("wheat"));
             session.Inventory.Add("wheat", 10);
             session.Quests.HandOver(harvest);
             Assert.AreEqual(9, session.Inventory.Count("wheat"), "no more than it asks for");
+            Level("mining", 7);
+            session.Quests.TakeNext();
             Assert.IsTrue(session.Quests.TryClaim(harvest));
         }
 

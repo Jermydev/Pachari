@@ -426,7 +426,7 @@ namespace Pachari.UI
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null)
                         AddCraftingItemRow(craftingInputs, ingredient.item, ingredient.quantity,
-                            database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier);
+                            database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier, LevelsFor(ingredient));
 
             craftingOutputs.Clear();
             if (primaryOutput != null)
@@ -462,7 +462,11 @@ namespace Pachari.UI
             UpdateCraftingProgress();
         }
 
-        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0)
+        // The levels that are missing for a material: "Needs Smithing 52", and "Coal needs Mining 10" for what it is made from.
+        private string LevelsFor(RecipeIngredient need) => currentSession == null ? "" : string.Join("\n",
+            QuestGoods.MissingFor(currentSession, database, need).Select(l => l.item == need.item ? $"Needs {l.skill.DisplayName} {l.level}" : QuestBoardWords.Needs(l.item, l.skill, l.level)));
+
+        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0, string levels = "")
         {
             var row = new VisualElement();
             row.AddToClassList("crafting-item-row");
@@ -480,6 +484,7 @@ namespace Pachari.UI
             amount.AddToClassList("crafting-item-row__amount");
             details.Add(name);
             details.Add(amount);
+            if (levels.Length > 0) details.Add(Words(levels, "crafting-item-row__levels"));
             row.Add(icon);
             row.Add(details);
             RegisterItemTooltip(row, item);

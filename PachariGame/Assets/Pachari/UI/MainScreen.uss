@@ -4703,6 +4703,7 @@
 .crafting-item-row--missing .crafting-item-row__amount {
     color: rgb(228, 123, 103);
 }
+.crafting-item-row__levels { color: rgb(240, 160, 110); font-size: 14px; white-space: normal; }
 .crafting-panel__create,
 .crafting-panel__stop {
     margin-top: 9px;

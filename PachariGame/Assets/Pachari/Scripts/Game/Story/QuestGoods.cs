@@ -38,35 +38,54 @@ namespace Pachari.Game
         /// <summary>Every skill behind an item and the level it needs there: its own, those of all it is made from and of the rod for a fish.</summary>
         public static Dictionary<string, int> LevelsBehind(SkillDatabase database, string itemId)
         {
-            var levels = new Dictionary<string, int>();
+            var levels = new Dictionary<string, (int level, string itemId)>();
             Walk(database, itemId, 1, levels, null, (_, _) => false, _ => false, 0);
-            return levels;
+            return levels.ToDictionary(l => l.Key, l => l.Value.level);
         }
 
         /// <summary>
-        /// What the player still lacks for so many of an item, beside the level of its own skill: levels, the highest first, and rods.
-        /// What lies in the bank or in the shop needs no level any more.
+        /// What the player still lacks for so many of an item, beside its own level: the levels of what it is made from with the material
+        /// that needs each, the highest first, and rods. What lies in the bank or in the shop needs no level any more.
         /// </summary>
-        public static (List<(SkillDefinition skill, int level)> levels, List<ItemDefinition> rods) AlsoMissing(GameSession session, SkillDatabase database, string itemId, long count)
+        public static (List<(ItemDefinition item, SkillDefinition skill, int level)> levels, List<ItemDefinition> rods) AlsoMissing(GameSession session, SkillDatabase database, string itemId, long count)
         {
-            var levels = new Dictionary<string, int>();
-            var rods = new List<ItemDefinition>();
-            if (count <= 0) return (new List<(SkillDefinition skill, int level)>(), rods);
-            int best = BestRod(session, database);
-            Walk(database, itemId, count, levels, rods, (need, wanted) => InBank(session, database, need) >= wanted || !need.IsAnyFish && ShopCatalog.FindOffer(need.item.Id, database) is { } offer && session.WhyNotSold(offer.Item).Length == 0, tier => best >= tier, 0);
-            string own = MakerOf(database, itemId)?.skill.Id;
-            return (levels.Where(l => l.Key != own && session.Skills.GetLevel(l.Key) < l.Value).OrderByDescending(l => l.Value).Select(l => (database.Get(l.Key), l.Value)).ToList(), rods);
+            var (levels, rods) = Missing(session, database, itemId, count);
+            levels.RemoveAll(l => l.item.Id == itemId);
+            return (levels, rods);
         }
+
+        /// <summary>The same for a material of a recipe, with its own level. Nothing for what the shop sells.</summary>
+        public static List<(ItemDefinition item, SkillDefinition skill, int level)> MissingFor(GameSession session, SkillDatabase database, RecipeIngredient need)
+        {
+            long count = need.item == null ? 0 : need.quantity - InBank(session, database, need);
+            if (count <= 0 || IsSold(session, database, need)) return new List<(ItemDefinition, SkillDefinition, int)>();
+            return Missing(session, database, need.IsAnyFish ? EasiestFish(database, need.fishTier) : need.item.Id, count).levels;
+        }
+
+        private static (List<(ItemDefinition item, SkillDefinition skill, int level)> levels, List<ItemDefinition> rods) Missing(GameSession session, SkillDatabase database, string itemId, long count)
+        {
+            var levels = new Dictionary<string, (int level, string itemId)>();
+            var rods = new List<ItemDefinition>();
+            if (count <= 0) return (new List<(ItemDefinition, SkillDefinition, int)>(), rods);
+            int best = BestRod(session, database);
+            Walk(database, itemId, count, levels, rods, (need, wanted) => InBank(session, database, need) >= wanted || IsSold(session, database, need), tier => best >= tier, 0);
+            return (levels.Where(l => session.Skills.GetLevel(l.Key) < l.Value.level).OrderByDescending(l => l.Value.level)
+                .Select(l => (database.FindItem(l.Value.itemId), database.Get(l.Key), l.Value.level)).ToList(), rods);
+        }
+
+        private static bool IsSold(GameSession session, SkillDatabase database, RecipeIngredient need) =>
+            !need.IsAnyFish && ShopCatalog.FindOffer(need.item.Id, database) is { } offer && session.WhyNotSold(offer.Item).Length == 0;
 
         // Where any fish of a kind will do, all of them count, but for the locked ones, which stay.
         private static long InBank(GameSession session, SkillDatabase database, RecipeIngredient need) => !need.IsAnyFish ? session.Inventory.Count(need.item.Id)
             : session.Inventory.All.Where(p => need.Accepts(database.FindItem(p.Key)) && !session.Inventory.IsLocked(p.Key)).Sum(p => p.Value);
 
-        private static void Walk(SkillDatabase database, string itemId, long count, Dictionary<string, int> levels, List<ItemDefinition> rods,
+        // Notes for each skill the highest level and what needs it.
+        private static void Walk(SkillDatabase database, string itemId, long count, Dictionary<string, (int level, string itemId)> levels, List<ItemDefinition> rods,
             Func<RecipeIngredient, long, bool> has, Func<int, bool> hasRod, int depth)
         {
             if (depth > DeepestRecipe || WorkFor(database, itemId) is not { } work) return;
-            levels[work.Skill.Id] = Math.Max(levels.GetValueOrDefault(work.Skill.Id), work.Level);
+            if (work.Level > levels.GetValueOrDefault(work.Skill.Id).level) levels[work.Skill.Id] = (work.Level, itemId);
             void Behind(RecipeIngredient need, long wanted)
             {
                 if (need.item != null && !has(need, wanted))

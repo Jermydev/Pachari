@@ -52,8 +52,32 @@ namespace Pachari.Game
         {
             Cauldrons.Tick(deltaSeconds, working && TendsCauldrons);
             if (Brews.GrowthPercent is > 0 and var faster) Farming.GrowDuringSurge(deltaSeconds, 1 + faster / 100.0);
-            Brews.Tick(deltaSeconds);
+            Brews.Tick(deltaSeconds, BrewWaits(true), BrewWaits(false));
         }
+
+        /// <summary>
+        /// In a raid, in the Endless Tower and in a dungeon with friends the hits and blows are reckoned without brews, and the work waits. So the
+        /// time of a brew stands still there. Only the draught against the boss of that dungeon helps, and plant food goes on in the field.
+        /// </summary>
+        public bool BrewWaits(bool forFights)
+        {
+            var brew = Brews.Running(forFights);
+            if (brew == null || !Raids.IsFighting && !Tower.IsRunning) return false;
+            return brew.Effect switch
+            {
+                BrewEffect.Growth => false,
+                BrewEffect.Rule => BossRules.Of(Raids.Fighter?.Boss.Dungeon) is not { } rule || !brew.For.Contains(rule.BossId),
+                _ => true,
+            };
+        }
+
+        /// <summary>For the page of such a fight: "Brews do not work here. Yours waits." Empty when none waits, or when the draught for this boss works.</summary>
+        public string BrewNote =>
+            BrewWaits(true) || Brews.Fight == null && BrewWaits(false) ? $"Brews do not work here. Yours {(BrewWaits(true) && BrewWaits(false) ? "wait" : "waits")}." : "";
+
+        /// <summary>The brew that would be lost if this one was drunk now, with the seconds it still has. Null when nothing is.</summary>
+        public (Brew brew, double seconds)? BrewLostBy(Brew next) =>
+            next != null && Brews.Running(next.IsForFights) is { } now && now != next ? (now, Brews.SecondsLeft(next.IsForFights)) : null;
 
         /// <summary>Drinks one bottle of a brew. False when it is none, when it is locked or when no more of it fits.</summary>
         public bool DrinkBrew(string itemId)
@@ -68,7 +92,7 @@ namespace Pachari.Game
         public string BrewSummary(bool forFights)
         {
             var brew = Brews.Running(forFights);
-            return brew == null ? "" : $"{skillDatabase?.FindItem(brew.ItemId)?.DisplayName ?? brew.ItemId}: {brew.Does}, {WillLast.Format(TimeSpan.FromSeconds(Brews.SecondsLeft(forFights)))} left";
+            return brew == null ? "" : $"{skillDatabase?.FindItem(brew.ItemId)?.DisplayName ?? brew.ItemId}: {brew.Does}, {WillLast.Format(TimeSpan.FromSeconds(Brews.SecondsLeft(forFights)))} left{(BrewWaits(forFights) ? ", waits during this fight" : "")}";
         }
 
         /// <summary>The time away for the cauldrons: twice as fast for as long as the player brewed by hand meanwhile.</summary>

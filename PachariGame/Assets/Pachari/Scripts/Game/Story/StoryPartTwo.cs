@@ -25,15 +25,15 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 Goods("quest.act5.long-weave", 35, 1.2, "weaving", new[] { Brew(20, "large_health_potion") },
-                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather")),
+                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather"), Level("mining", 32).AddedIn(7)),
                 Goods("quest.act5.cold-ford", 35, 0.5, "alchemy", new[] { Brew(20, "greater_health_potion") },
-                    Bring(100, "large_health_potion"), Bring(250, "rosemary")),
+                    Bring(100, "large_health_potion"), Bring(250, "rosemary"), Level("woodcutting", 32).AddedIn(7), Level("farming", 28).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act5.black-riders", TargetEnemyId = "tide_serpent", Goal = 35,
                     GoldReward = QuestPay.FightGold(49, .9), XpSkillId = "melee", XpReward = QuestPay.FightXp(49, .9),
                     RequiredSkillId = "combat", RequiredSkillLevel = 49, ItemRewards = new[] { R(5, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.springs-and-oil", 36, 0.4, "smithing", new[] { Brew(20, "greater_health_potion") },
-                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore")),
+                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore"), Level("mining", 39).AddedIn(7)),
                 Goods("quest.act5.short-days", 35, 0.9, "woodcutting", new[] { R(40, "maple_logs") },
                     Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn"), Bring(10, "plant_food")));
             book.Stop(
@@ -59,9 +59,9 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 57, ItemRewards = new[] { R(10, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.winter-store", 42, 1.4, "woodcutting", new[] { Brew(20, "greater_health_potion") },
-                    Bring(1500, "maple_logs"), Bring(60, "obsidian_bar")),
+                    Bring(1500, "maple_logs"), Bring(60, "obsidian_bar"), Level("smithing", 47).AddedIn(7)),
                 Goods("quest.act6.light-in-jars", 42, 0.9, "alchemy", new[] { Brew(20, "greater_health_potion") },
-                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(50, "greater_health_potion")),
+                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(50, "greater_health_potion"), Level("herbalism", 46).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act6.moonlit-herd", TargetEnemyId = "moon_stag", Goal = 30,
                     GoldReward = QuestPay.FightGold(58, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(58, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 58, ItemRewards = new[] { R(10, "greater_health_potion") } });

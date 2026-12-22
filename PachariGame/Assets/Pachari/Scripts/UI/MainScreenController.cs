@@ -1942,7 +1942,17 @@ namespace Pachari.UI
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
+        // One brew works at a time: another one takes its place, so the player is asked first.
         private bool Drink(GameSession session, Brew brew)
+        {
+            if (session.BrewLostBy(brew) is not { } lost) return DrinkNow(session, brew);
+            string name = database.FindItem(brew.ItemId).DisplayName, old = database.FindItem(lost.brew.ItemId).DisplayName;
+            AskFirst($"Drink {name} instead of {old}?", $"Only one brew for {(brew.IsForFights ? "fights" : "work")} works at a time. Your {old} still has {WillLast.Format(TimeSpan.FromSeconds(lost.seconds))}. That time would be lost.",
+                "Keep it", $"Drink {name}", () => DrinkNow(session, brew));
+            return false;
+        }
+
+        private bool DrinkNow(GameSession session, Brew brew)
         {
             if (session.DrinkBrew(brew.ItemId)) return true;
             ShowNotice($"You drank {ActiveBrews.MostBottles} bottles of it already. Drink more when one of them has worn off.", false);

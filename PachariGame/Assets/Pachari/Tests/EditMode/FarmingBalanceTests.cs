@@ -123,7 +123,7 @@ namespace Pachari.Tests
                 var crop = farming.Crops.Single(c => c.Id == quest.Parts[0].TargetId);
                 int plots = PlotsAt(crop.RequiredLevel);
                 // Harvests come in whole growth times: every plot gives the crop's quantity each time.
-                return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
+                return Math.Ceiling(quest.Parts[0].Count / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
             }
             double CarrotHours()
             {

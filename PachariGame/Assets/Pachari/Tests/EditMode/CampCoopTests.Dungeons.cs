@@ -56,6 +56,22 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void InADungeonTogetherOnlyTheDraughtAgainstItsBossRunsOn()
+        {
+            var (_, host, guest) = StartedDungeon(); // the Ashen Sanctum, where Karn is
+            foreach (string id in new[] { "clear_mind", "cooling_draught", "tide_draught" }) host.Session.Inventory.Add(id, 1);
+            foreach (var (id, waits) in new[] { ("clear_mind", true), ("tide_draught", true), ("cooling_draught", false) })
+            {
+                Assert.IsTrue(host.Session.DrinkBrew(id));
+                double before = host.Session.Brews.FightSeconds;
+                host.Session.TickAlchemy(60, false);
+                Assert.AreEqual(waits ? before : before - 60, host.Session.Brews.FightSeconds, id);
+                Assert.AreEqual(waits ? "Brews do not work here. Yours waits." : "", host.Session.BrewNote, id);
+            }
+            Assert.AreEqual("", guest.Session.BrewNote, "nothing to say to who drank nothing");
+        }
+
+        [Test]
         public void ADungeonNeedsCompanyButNoWeekendAndNoSupplies()
         {
             var net = new Net();

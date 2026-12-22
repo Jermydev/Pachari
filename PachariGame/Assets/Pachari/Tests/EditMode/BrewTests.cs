@@ -129,6 +129,42 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void InTheTowerTheBrewsWait()
+        {
+            var session = RaidSimulation.Crafted(database, 60);
+            foreach (string id in new[] { "brew_of_strength", "miners_brew", "plant_food" }) session.Inventory.Add(id, 5);
+            Assert.IsTrue(session.DrinkBrew("brew_of_strength") && session.DrinkBrew("miners_brew"));
+            Assert.AreEqual("", session.BrewNote);
+            Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
+            session.TickAlchemy(600, false);
+            Assert.AreEqual((3600d, 7200d), (session.Brews.FightSeconds, session.Brews.WorkSeconds));
+            Assert.AreEqual("Brews do not work here. Yours wait.", session.BrewNote);
+            StringAssert.EndsWith("1 h left, waits during this fight", session.BrewSummary(true));
+            Assert.IsTrue(session.DrinkBrew("plant_food"), "in place of the other one");
+            session.TickAlchemy(600, false);
+            Assert.AreEqual((3600d, 3 * 3600d - 600), (session.Brews.FightSeconds, session.Brews.WorkSeconds), "the crops grow on, and faster");
+            Assert.AreEqual("Brews do not work here. Yours waits.", session.BrewNote);
+            session.Tower.Leave();
+            Assert.AreEqual("", session.BrewNote);
+            session.TickAlchemy(600, true);
+            Assert.AreEqual(3000d, session.Brews.FightSeconds, "and down again it goes on");
+        }
+
+        [Test]
+        public void OnlyADifferentBrewOfTheSameKindTakesTheTimeOfAnother()
+        {
+            var session = New("miners_brew", "lumber_tonic", "steady_hand");
+            var (miner, lumber, hand) = (BrewCatalog.Of("miners_brew"), BrewCatalog.Of("lumber_tonic"), BrewCatalog.Of("steady_hand"));
+            Assert.IsNull(session.BrewLostBy(miner), "nothing runs");
+            session.DrinkBrew("miners_brew");
+            session.TickAlchemy(1200, true);
+            Assert.IsNull(session.BrewLostBy(miner), "more of the same adds its time");
+            Assert.IsNull(session.BrewLostBy(hand), "one for fights has its own place");
+            Assert.AreEqual((miner, 6000d), session.BrewLostBy(lumber));
+            Assert.AreEqual((miner, 6000d), (session.Brews.Work, session.Brews.WorkSeconds), "asking changes nothing");
+        }
+
+        [Test]
         public void TheCardOfABossNamesTheDraughtBeforeAndAfterItIsDrunk()
         {
             var session = New("tide_draught");

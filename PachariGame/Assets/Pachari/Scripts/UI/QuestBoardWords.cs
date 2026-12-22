@@ -1,5 +1,6 @@
 using System.Linq;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 
 namespace Pachari.UI
@@ -26,7 +27,10 @@ namespace Pachari.UI
         private static string NextLine(QuestJournal journal)
         {
             int last = journal.Definitions[^1].Stop;
-            return journal.CurrentStop < last ? NextOpens : journal.CurrentStop == last ? LastOne : "";
+            if (journal.CurrentStop >= last) return journal.CurrentStop == last ? LastOne : "";
+            // A quest that takes its time does not hold the next ones up yet.
+            var slow = journal.GetActiveOrAvailable().FirstOrDefault(q => q.Stop > journal.CurrentStop);
+            return slow == null ? NextOpens : $"What comes next opens when these are done. {slow.Title} has time.";
         }
 
         // How an act ends fills a window of its own, so the line only says that it did.
@@ -55,13 +59,18 @@ namespace Pachari.UI
             quest.Parts.Count > 0 ? "" : NextSteps.ProgressText(quest, done) + (where != null ? $"  ·  {where}" : "");
 
         /// <summary>
-        /// "also needs Fishing 61 and a Redwood Rod": what is still missing for goods beside the level of their own skill. Null when nothing is.
+        /// "Large Empty Bottle needs Smithing 52" and "also needs a Redwood Rod": what is still missing for goods beside their own level. Null when nothing is.
         /// </summary>
         public static string Also(GameSession session, SkillDatabase database, string itemId, long count)
         {
             var (levels, rods) = QuestGoods.AlsoMissing(session, database, itemId, count);
-            var names = levels.Select(l => $"{l.skill.DisplayName} {l.level}").Concat(rods.Select(r => ItemCatalog.WithArticle(r.DisplayName))).ToList();
-            return names.Count == 0 ? null : "also needs " + (names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}");
+            var lines = levels.Select(l => Needs(l.item, l.skill, l.level)).ToList();
+            foreach (var rod in rods.Where(r => levels.All(l => l.item != r))) lines.Add($"also needs {ItemCatalog.WithArticle(rod.DisplayName)}");
+            return lines.Count == 0 ? null : string.Join("  ·  ", lines);
         }
+
+        /// <summary>"Coal needs Mining 10", "Yew Logs need Woodcutting 27".</summary>
+        public static string Needs(ItemDefinition item, SkillDefinition skill, int level) =>
+            $"{item.DisplayName} {(item.DisplayName.EndsWith("s") && !item.DisplayName.EndsWith("ss") ? "need" : "needs")} {skill.DisplayName} {level}";
     }
 }
