@@ -53,7 +53,7 @@ namespace Pachari.UI
             own.Add(ownPotions);
             own.Add(ownBrews);
             Add(ownStyles, Text("raid__caption raid__caption--next")).text = "CHANGE STYLE";
-            fightStyles = new StylePicker(this);
+            fightStyles = new StylePicker(this) { IsWhereTheControllerBegins = true };
             ownStyles.Add(fightStyles.Root);
             own.Add(ownStyles);
             own.Add(ownNote);

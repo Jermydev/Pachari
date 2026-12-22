@@ -5,6 +5,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Online;
 using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -125,6 +126,23 @@ namespace Pachari.Tests
             pad.GoToStart();
             Assert.AreEqual("No", ((Button)pad.Current).text, "A pressed twice by mistake must not take anything away");
             Call("CloseLeaveQuestion");
+            var session = (GameSession)Get("currentSession");
+            string chest = database.Dungeons.First(d => d.ChestDrops.Count > 0 && d.Chest != null).Chest.Id;
+            session.Inventory.Set(chest, 2);
+            Look("a chest", () => Call("ShowChestOpening", session.Open(chest)));
+            pad.GoToStart();
+            Assert.AreEqual("chest-good", pad.Current.name);
+            Call("CloseFightWindow");
+            var fall = root.Q("death-modal");
+            Look("after a fall", () => { Call("ShowFallAdvice", 0L, "melee"); fall.style.display = DisplayStyle.Flex; });
+            pad.GoToStart();
+            Assert.AreEqual("death-close", pad.Current.name);
+            fall.style.display = DisplayStyle.None;
+            var language = root.Q("language-first-run-modal");
+            Look("the first choice of a language", () => language.style.display = DisplayStyle.Flex);
+            pad.GoToStart();
+            Assert.AreEqual("language-first-run-confirm", pad.Current.name);
+            language.style.display = DisplayStyle.None;
             var tab = typeof(MainScreenController).GetNestedType("JournalTab", Hidden);
             foreach (var each in Enum.GetValues(tab)) Look("journal, " + each, () => Call("ShowJournal", each));
             Look("the key of Pachari", () => Call("ShowPachari"));
@@ -316,6 +334,18 @@ namespace Pachari.Tests
             Assert.AreEqual(DisplayStyle.None, box.style.display.value);
         }
 
+        [Test]
+        public void TheRightClickIsOnlySpokenOfWhenThereIsOne()
+        {
+            Begin(90);
+            Open(() => Call("ShowBank"));
+            var line = (VisualElement)Get("tooltipMore");
+            pad.Go(Shown("bank-slot"));
+            Assert.AreEqual(DisplayStyle.None, line.style.display.value);
+            pad.SetActive(false); // the mouse moved
+            Assert.AreEqual(DisplayStyle.Flex, line.style.display.value);
+        }
+
         private void Open(Action page)
         {
             page();
@@ -362,6 +392,160 @@ namespace Pachari.Tests
             pad.Tick(1f);
         }
 
+        // ---- with friends: the three made-up players of development builds -----------------------------
+
+        private RaidSync raidLink;
+        private VersionSync version;
+        private TradeSync trade, friend;
+
+        [TearDown]
+        public void SendTheFriendsAway()
+        {
+            if (!TestParty.IsOn) return;
+            Set("tradeLink", null);
+            TestParty.Empty();
+            foreach (var link in new IDisposable[] { raidLink, version, trade, friend }) link?.Dispose();
+            (raidLink, version, trade, friend) = (null, null, null, null);
+            OnlineServices.Register(new OfflineLobby());
+        }
+
+        private GameSession Together()
+        {
+            TestParty.Empty(); // the last Play Mode may have left one behind
+            Begin(90);
+            var session = (GameSession)Get("currentSession");
+            session.Raids.SaveNow = () => true;
+            TestParty.Fill(session, database);
+            raidLink = new RaidSync(OnlineServices.Lobby);
+            version = new VersionSync(OnlineServices.Lobby);
+            session.Raids.WhyClosed = () => version.Problem;
+            raidLink.SetRaids(session.Raids);
+            Pass(5);
+            return session;
+        }
+
+        private void Pass(double seconds, Func<bool> until = null)
+        {
+            var session = (GameSession)Get("currentSession");
+            for (double t = 0; t < seconds && until?.Invoke() != true; t += .1)
+            {
+                session.Raids.Tick(.1f);
+                raidLink.Tick(.1f);
+                version.Tick(.1f);
+                trade?.Tick(.1f);
+                friend?.Tick(.1f);
+                TestParty.Tick(session, .1f);
+            }
+        }
+
+        [Test]
+        public void AFriendWhoWantsToTrade()
+        {
+            var session = Together();
+            var names = ((System.Collections.IList)typeof(TestParty).GetField("lobbies", Hidden).GetValue(null)).Cast<ILobbyService>().ToList();
+            trade = new TradeSync(OnlineServices.Lobby);
+            trade.SetSession(session, database);
+            friend = new TradeSync(names[1]);
+            var brewer = TestParty.MakePlayer("Brewer", 90, database);
+            brewer.GiveGold(1_000_000);
+            friend.SetSession(brewer, database);
+            Set("tradeLink", trade);
+            Pass(5);
+            Open(() => Call("ShowBank"));
+            var slot = Shown("bank-slot");
+            pad.Go(slot);
+
+            void Ask()
+            {
+                Assert.IsTrue(friend.Ask(1));
+                Pass(5, () => trade.Stage == TradeStage.Asked);
+                Call("RefreshTradeCall");
+                LayOut();
+                pad.Tick(1f);
+            }
+            Ask();
+            var call = root.Q("trade-call");
+            Assert.AreSame(slot, pad.Current, "the call takes no press that was on its way");
+            Look("a call for a trade", null, call, keep: true);
+            pad.Go(slot);
+            Back();
+            Assert.AreEqual("trade-call-open", pad.Current.name, "back leads to the call from anywhere on the page");
+            Back();
+            Pass(5, () => friend.Stage == TradeStage.None);
+            Call("RefreshTradeCall");
+            Settle();
+            Assert.AreEqual(TradeStage.None, friend.Stage, "and there it means not now");
+            Assert.IsTrue(pad.Current.ClassListContains("bank-slot"));
+
+            Pass(90); // the same friend may not ask again at once
+            session.Skills.SetXp("alchemy", 0); // cannot brew what the friend will give: then there is the least gold to pay
+            Ask();
+            Back();
+            Press();
+            Pass(5, () => trade.Stage == TradeStage.Open && friend.Stage == TradeStage.Open);
+            Assert.AreEqual(TradeStage.Open, trade.Stage);
+            string potion = brewer.Equipment.GetItemId("combat", EquipmentSlot.Potion);
+            Assert.IsTrue(friend.SetItem(potion, 5));
+            Assert.IsTrue(trade.SetItem("pine_logs", 10));
+            Pass(5, () => trade.Theirs.Items.Count > 0);
+            Call("RefreshCampTrade");
+            Assert.Greater(trade.MissingGold, 0);
+            Look("a trade", null, (VisualElement)Get("tradeWindow"), keep: true);
+            pad.Go((VisualElement)Get("tradeLeast"));
+            Press();
+            Pass(2);
+            Call("RefreshCampTrade");
+            Settle();
+            Assert.AreEqual(0, trade.MissingGold);
+            Assert.AreSame(Get("tradeGoldField"), pad.Current, "the button Pay is gone: on to the gold beside it");
+            pad.Go(Shown("camp-trade__small"));
+            Back();
+            Assert.AreSame(Get("tradeCancel"), pad.Current, "back shows the way out and does not take it");
+            Assert.AreEqual(TradeStage.Open, trade.Stage);
+        }
+
+        [Test]
+        public void ARaidAndADungeonWithFriends()
+        {
+            var session = Together();
+            var raids = session.Raids;
+            Look("the party with friends", () => Call("OpenParty", false, null));
+            Look("dungeons with friends", () => Call("OpenParty", true, null));
+            var view = (RaidView)Get("raidView");
+            foreach (string tab in new[] { "party-tab-raids", "party-tab-dungeons" }) // the shoulder buttons go from one to the other
+            {
+                Call("DoPadAction", PadAction.NextTab);
+                Settle();
+                Assert.AreEqual(tab, pad.Current.name);
+                Assert.IsTrue(pad.Current.ClassListContains("party-tab--on"));
+            }
+
+            void Fight(string what)
+            {
+                Pass(5, () => raids.FightElapsed > 0);
+                view.Refresh();
+                Look(what, null, view.Element, keep: true);
+                pad.GoToStart();
+                StringAssert.StartsWith("raid-style-", pad.Current.name, "it begins on the style in use, not on Give up");
+                raids.LeaveFight();
+                Pass(3600, () => raids.Result != null);
+                view.Refresh();
+                Look(what + " is over", null, view.Element, keep: true);
+                pad.GoToStart();
+                Assert.AreEqual("raid-result-close", pad.Current.name);
+                raids.CloseResult();
+                Pass(5);
+            }
+            Assert.IsTrue(raids.SetReady(true), raids.WhyNotReady(raids.Chosen));
+            Pass(90, () => raids.Board.ready.Count == 4 && raids.WhyNotStart() == "");
+            Assert.IsTrue(raids.StartRaid(), raids.WhyNotStart());
+            Fight("a raid");
+            Assert.IsTrue(raids.SetReadyForDungeon(true), raids.WhyNotDungeon(raids.ChosenDungeon));
+            Pass(90, () => raids.Board.dungeon.ready.Count == 4 && raids.WhyNotStartDungeon() == "");
+            Assert.IsTrue(raids.StartDungeon(), raids.WhyNotStartDungeon());
+            Fight("a dungeon together");
+        }
+
         // ---- the walk ---------------------------------------------------------------------------
 
         // With some of everything, not all: a bank of a thousand items takes minutes to walk through.
@@ -390,14 +574,14 @@ namespace Pachari.Tests
             for (int i = 0; i < 3; i++) validate.Invoke(root.panel, null); // a page can still move when it hears how large it is
         }
 
-        private void Look(string page, Action open, VisualElement only = null)
+        private void Look(string page, Action open, VisualElement only = null, bool keep = false)
         {
-            Call("CloseEverythingOpen");
-            open();
+            if (!keep) Call("CloseEverythingOpen");
+            open?.Invoke();
             LayOut();
             pad.SetActive(true);
             pad.GoToStart();
-            if (only != null) { pad.GoIntoMenu(only); Settle(); }
+            if (only != null && !keep) { pad.GoIntoMenu(only); Settle(); }
             Assert.IsNotNull(pad.Current, $"{page}: the controller finds no place to begin");
             var start = pad.Current;
             var ways = new Dictionary<VisualElement, List<VisualElement>> { [start] = new() };

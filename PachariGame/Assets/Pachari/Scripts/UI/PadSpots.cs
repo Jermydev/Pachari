@@ -16,6 +16,8 @@ namespace Pachari.UI
         public const float OnTop = -60f;
         /// <summary>Added for what is outside the list the player is in, so a list is followed to its end before the way leads out of it.</summary>
         public const float OutOfTheList = 120f;
+        /// <summary>Added for what another list has scrolled away: one goes into a list where it can be seen, and on from there.</summary>
+        public const float OutOfSight = 300f;
 
         /// <summary>
         /// How far a spot is from here in a direction (right is x +1, down is y +1). Infinity if it is not that way at all.

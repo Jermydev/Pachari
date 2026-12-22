@@ -82,6 +82,7 @@ namespace Pachari.UI
         private void OnRaidFightStarted()
         {
             ShowParty();
+            PadToNewPage();
             if (boundRaids?.Fighter is { } fighter) SoundEffects.PlayBoss(fighter.Boss.Id, BossSound.Arrive);
             if (!string.IsNullOrEmpty(currentSession?.ActiveSkillId)) ShowNotice("Your other work waits until the fight is over", listed: false);
         }
@@ -101,6 +102,7 @@ namespace Pachari.UI
             string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {result.Boss.Name}"
                 : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
             notifications.AddEvent(message, DateTime.Now);
+            if (raidView != null && raidView.Visible) PadToNewPage();
             // Someone who looked away in the meantime finds the result on the Party screen.
             if (raidView == null || !raidView.Visible) ShowNotice(message + ". Open Party to see the result", listed: false);
             QueueForecastRefresh();

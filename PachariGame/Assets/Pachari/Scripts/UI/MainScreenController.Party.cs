@@ -100,6 +100,7 @@ namespace Pachari.UI
             partyCalls.Join(boundRaids);
             HidePartyCall();
             OpenParty(call.Boss.IsDungeon, call.Boss.Id); // there they see who else comes, or why it did not work
+            if (pad?.Active == true) pad.GoInside(PageNow());
         }
 
         private void RefusePartyCall()
