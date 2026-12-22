@@ -110,6 +110,8 @@ namespace Pachari.UI
         // The boss of the last quest. Act 9 ends on a floor of the tower instead.
         private Texture2D PictureOfActEnd(QuestDefinition quest)
         {
+            // The queen has a painting of her own for this moment: the Hollow comes out of her, and one eye is still hers.
+            if (quest.Id == "quest.act3.eclipse_queen" && Resources.Load<Texture2D>("Pachari/Faces/portrait_veyra_monster") is { } hollow) return hollow;
             string boss = quest.TargetEnemyId;
             return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Icon ?? JournalPicture("journal");
         }

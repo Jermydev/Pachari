@@ -188,11 +188,11 @@ namespace Pachari.Game
                 "She asks a great many questions. Is it warm enough? Did you sleep well? Can you run in those shoes? A woman at the ford tells it. The queen gave her a lantern and an hour, and waved to her from the window. “She was not angry at all,” says the woman. “She was having a lovely evening.”"),
             ("veyra", "Veyra", "veyra", 7,
                 "Ashe says that there was another queen once, with the same face. That one fed the north for two years and stood in the snow herself to hand out the bread. Wren has thought about it for three evenings. “Then where did she go?” she asks. Nobody can tell her."),
-            ("veyra", "Veyra", NoPortrait, 8,
+            ("veyra", "Veyra", "veyra_before", 8,
                 "She remembers all of it. She remembers every letter and every village, and that she smiled. She was the youngest of the five keepers. She held on longer than the others, alone and in the dark, so that her father would never get the last light, and it made her into this. She has asked Ashe for one thing only: a list of the names."),
-            ("veyra", "Veyra", NoPortrait, 9,
+            ("veyra", "Veyra", "veyra_before", 9,
                 "Every winter she wrote her father a letter, and never sent one. Pell held the candle. The first ones all begin in the same way: “The first word you taught me was my own name.” In the later ones the writing is more beautiful, and the word father does not come up any more. Wren has read them all. She did not say anything for the rest of the day."),
-            ("veyra", "Veyra", NoPortrait, 12,
+            ("veyra", "Veyra", "veyra_before", 12,
                 "She is not queen of anything now. She takes down her wall with her own hands, and on each stone she writes a name from the list before Bram may build a bridge with it. The light had kept her young. This spring she found the first small line beside her eye and showed it to everybody. Wren has not forgiven her. But she lets her carry the water. “Every day,” says Wren. “I count.”"),
 
             // Queen Veyra, long ago
