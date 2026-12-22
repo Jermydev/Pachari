@@ -228,6 +228,8 @@ namespace Pachari.Save
         // written anew, those that have come already count as seen.
         public const int NewStoryVersion = 24;
         public System.Collections.Generic.List<string> fireSeen = new();
+        // Those that such an older save had gone past already: they wait in the journal and do not count as read until they are read there.
+        public System.Collections.Generic.List<string> firePassed = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();
         // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.

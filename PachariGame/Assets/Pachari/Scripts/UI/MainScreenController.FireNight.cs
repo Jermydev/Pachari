@@ -62,7 +62,7 @@ namespace Pachari.UI
             if (scene == null || IsActEndingOpen) return;
             var story = new List<ActLeaf>();
             for (var page = scene; page != null; page = currentSession.Fire.Following(page))
-                if (page == scene || !currentSession.Fire.WasSeen(page)) story.Add(FireLeaf(page));
+                if (page == scene || !currentSession.Fire.IsBehind(page)) story.Add(FireLeaf(page));
             Read(story);
         }
 
@@ -113,6 +113,18 @@ namespace Pachari.UI
             glow.style.backgroundImage = CombatPanel.Glow();
             glow.schedule.Execute(() => { if (GameSettings.ScreenEffects) glow.style.opacity = Random.Range(.7f, 1f); }).Every(FlickerEvery);
             return glow;
+        }
+
+        /// <summary>
+        /// The pages of the act on show that the player has come to: those that an older save had gone past count as read when they stand on the screen.
+        /// A page that still waits at the Quest Board goes on waiting there.
+        /// </summary>
+        private void ReadPagesInView(ScrollView scroll)
+        {
+            if (currentSession?.Fire is not { } fire) return;
+            var view = scroll.contentViewport.worldBound;
+            foreach (var element in scroll.Query(className: "fire-page").ToList())
+                if (fire.Find(element.name) is { } page && fire.IsBehind(page) && element.worldBound.height > 0 && element.worldBound.yMin < view.yMax && element.worldBound.yMax > view.yMin) fire.Saw(page);
         }
 
         /// <summary>The scene in its place in the main story of the journal.</summary>

@@ -66,7 +66,12 @@ namespace Pachari.UI
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "story-pages" };
             scroll.AddToClassList("stories__pages");
             row.Add(scroll);
-            if (main) AddMainStory(scroll);
+            if (main)
+            {
+                AddMainStory(scroll);
+                scroll.verticalScroller.valueChanged += _ => ReadPagesInView(scroll);
+                scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ReadPagesInView(scroll));
+            }
             else AddPages(scroll, chosen);
             KeepScroll(scroll, storyScroll, at => storyScroll = at);
         }

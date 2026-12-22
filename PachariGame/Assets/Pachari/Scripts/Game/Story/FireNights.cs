@@ -43,7 +43,7 @@ namespace Pachari.Game
         private const string FirstBeginning = "fire.start:1";
 
         private readonly QuestJournal quests;
-        private readonly HashSet<string> seen = new(StringComparer.Ordinal), known = new(StringComparer.Ordinal);
+        private readonly HashSet<string> seen = new(StringComparer.Ordinal), passed = new(StringComparer.Ordinal), known = new(StringComparer.Ordinal);
 
         /// <summary>A page has just come: what it waited for happened this moment.</summary>
         public event Action<FireScene> Came;
@@ -107,19 +107,22 @@ namespace Pachari.Game
 
         public bool HasCome(FireScene scene) => scene.Came();
         /// <summary>The first one that waits, in the order of the story; null for none. While an act has just ended its window comes first and brings these pages along.</summary>
-        public FireScene Waiting => quests.ActNews > 0 ? null : FirstUnseen;
-        private FireScene FirstUnseen => All.FirstOrDefault(s => !seen.Contains(s.Id) && HasCome(s));
+        public FireScene Waiting => quests.ActNews > 0 ? null : All.FirstOrDefault(s => !IsBehind(s) && HasCome(s));
+        /// <summary>It does not come by itself any more: it was read, or the player of an older save was past it when the story was written anew.</summary>
+        public bool IsBehind(FireScene scene) => seen.Contains(scene.Id) || passed.Contains(scene.Id);
         public FireScene Find(string id) => All.FirstOrDefault(s => s.Id == id);
         /// <summary>The page that follows directly on this one, in the same window; null for none.</summary>
         public FireScene Following(FireScene scene) => All.FirstOrDefault(s => s.AfterPage == scene);
         /// <summary>What was told before an act ended and has not been read: it comes before the end, or the story would run backwards.</summary>
-        public IEnumerable<FireScene> UnreadBeforeEndOf(int act) => All.Where(s => s.Act <= act && !(s.IsAtEnd && s.Act == act) && !seen.Contains(s.Id) && HasCome(s)).ToList();
+        public IEnumerable<FireScene> UnreadBeforeEndOf(int act) => All.Where(s => s.Act <= act && !(s.IsAtEnd && s.Act == act) && !IsBehind(s) && HasCome(s)).ToList();
         public IEnumerable<FireScene> AtEndOf(int act) => All.Where(s => s.IsAtEnd && s.Act == act).ToList();
         public IEnumerable<FireScene> AtBeginningOf(int act) => All.Where(s => s.IsAtBeginning && s.Act == act).ToList();
+        /// <summary>The player really read it, in its window or in the journal.</summary>
         public bool WasSeen(FireScene scene) => seen.Contains(scene.Id);
         public void Saw(FireScene scene)
         {
-            seen.Add(scene.Id);
+            if (!seen.Add(scene.Id)) return;
+            passed.Remove(scene.Id);
             CountNights();
         }
 
@@ -144,30 +147,36 @@ namespace Pachari.Game
                 if (!known.Contains(scene.Id) && HasCome(scene))
                 {
                     known.Add(scene.Id);
-                    if (!seen.Contains(scene.Id)) Came?.Invoke(scene);
+                    if (!IsBehind(scene)) Came?.Invoke(scene);
                 }
         }
 
         // ---- Saving ----
 
-        public void Save(SaveData data) => data.fireSeen = seen.OrderBy(id => id, StringComparer.Ordinal).ToList();
+        public void Save(SaveData data)
+        {
+            data.fireSeen = seen.OrderBy(id => id, StringComparer.Ordinal).ToList();
+            data.firePassed = passed.OrderBy(id => id, StringComparer.Ordinal).ToList();
+        }
 
         /// <summary>
         /// Needs the quests. In a save from before the story was written anew, the pages that would have come already are in the journal and do
-        /// not wait. Returns whether there is something to read again for its player.
+        /// not wait. They do not count as read. Returns whether there is something to read again for its player.
         /// </summary>
         public bool Restore(SaveData data)
         {
             seen.Clear();
             seen.UnionWith(data?.fireSeen ?? new List<string>());
+            passed.Clear();
+            passed.UnionWith(data?.firePassed ?? new List<string>());
             Remember();
             bool isOld = data != null && data.version < SaveData.NewStoryVersion;
             if (isOld)
             {
-                seen.UnionWith(known);
+                passed.UnionWith(known.Where(id => !seen.Contains(id)));
                 SawBeginning();
                 // The end of an act that was not read yet comes with its pages, for this player like for everybody.
-                if (quests.ActNews > 0) foreach (var page in AtEndOf(quests.ActNews).Concat(AtBeginningOf(quests.ActNews + 1))) seen.Remove(page.Id);
+                if (quests.ActNews > 0) foreach (var page in AtEndOf(quests.ActNews).Concat(AtBeginningOf(quests.ActNews + 1))) { seen.Remove(page.Id); passed.Remove(page.Id); }
             }
             CountNights();
             return isOld && quests.GetCompleted().Any();

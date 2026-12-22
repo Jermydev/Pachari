@@ -62,12 +62,12 @@ namespace Pachari.UI
             bool last = quests.Definitions.All(q => q.ActNumber <= act);
             var story = fire.UnreadBeforeEndOf(act).Select(FireLeaf).ToList();
             story.Add(EndLeaf(quest));
-            story.AddRange(fire.AtEndOf(act).Where(p => !fire.WasSeen(p)).Select(FireLeaf));
+            story.AddRange(fire.AtEndOf(act).Where(p => !fire.IsBehind(p)).Select(FireLeaf));
             if (last) story.Add(LastLeaf());
             else
             {
                 story.Add(BeginningLeaf(act + 1, "On to the next act"));
-                story.AddRange(fire.AtBeginningOf(act + 1).Where(p => !fire.WasSeen(p)).Select(FireLeaf));
+                story.AddRange(fire.AtBeginningOf(act + 1).Where(p => !fire.IsBehind(p)).Select(FireLeaf));
             }
             var end = story[^1];
             var turned = end.Turned;

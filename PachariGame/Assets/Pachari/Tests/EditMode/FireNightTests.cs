@@ -159,7 +159,31 @@ namespace Pachari.Tests
             Assert.AreEqual(11, again.Quests.ActNews);
             Assert.IsEmpty(again.Fire.UnreadBeforeEndOf(11));
             var page = again.Fire.AtEndOf(11).Single();
-            Assert.IsFalse(again.Fire.WasSeen(page));
+            Assert.IsFalse(again.Fire.IsBehind(page));
+        }
+
+        /// <summary>The nights that the update lets an older save go past are not read by that: the achievement comes when they were read in the journal.</summary>
+        [Test]
+        public void TheAchievementOfTheNightsIsNotGivenByTheUpdate()
+        {
+            Finish(12);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            var old = session.Fire.All.First(p => p.IsNight);
+            (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, new List<string> { old.Id });
+            var again = GameSession.FromSave(0, data, database);
+            Assert.IsNull(again.Fire.Waiting);
+            Assert.AreEqual(1, again.Fire.NightsSeen, "the one that was read then");
+            again.Achievements.Check();
+            Assert.IsFalse(again.Achievements.IsEarned("nights_all"));
+            again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(again.ToSaveData(DateTime.UtcNow))), database);
+            Assert.IsNull(again.Fire.Waiting, "also after the next start");
+            Assert.AreEqual(1, again.Fire.NightsSeen);
+            foreach (var page in again.Fire.All) again.Fire.Saw(page);
+            again.Achievements.Check();
+            Assert.IsTrue(again.Achievements.IsEarned("nights_all"));
+
+            data.achievementsEarned = new List<string> { "nights_all" };
+            Assert.IsTrue(GameSession.FromSave(0, data, database).Achievements.IsEarned("nights_all"), "who has it keeps it");
         }
 
         [Test]
