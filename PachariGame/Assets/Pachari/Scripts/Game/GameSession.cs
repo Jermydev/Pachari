@@ -112,6 +112,7 @@ namespace Pachari.Game
             WireGear();
             WireMaxedSkills();
             WireComfort();
+            WireAlchemy();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
                 countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, IsInUse = IsInUse };
@@ -181,7 +182,7 @@ namespace Pachari.Game
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
             session.Wardrobe.Restore(data.ownedLooks, data.wornOutfit, data.wornDye);
-            session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess); // before the items: it says how big the bank is
+            session.Tools.Restore(session.UpgradesNow(data), database, data.potionLimitLess); // before the items: it says how big the bank is
             session.FitBank();
             if (BankSpace.OldGoldSpent(data.extraBankSlots, data.toolUpgradeIds) is > 0 and var paidBack)
             {
@@ -270,6 +271,7 @@ namespace Pachari.Game
             session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             session.Farming.PlotsTold = data.farmPlotsTold;
+            session.RestoreAlchemy(data);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -279,6 +281,7 @@ namespace Pachari.Game
             }
             if (data.statistics == null || data.version < SaveData.StatisticsVersion) session.SeedLegacyStatistics();
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
+            session.SupplyOldBrew(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.FillHealth();
@@ -363,7 +366,11 @@ namespace Pachari.Game
             // At each midnight on the way the day's bounties change, so work counts for the day it was done.
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
             var closest = WatchClosestFight();
-            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
+            Brews.Asleep = true; // they wait while the game is closed
+            OfflineReport report;
+            try { report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway); }
+            finally { Brews.Asleep = false; }
+            BrewWhileAway(report);
             report.StoppedFight = StoppedFight;
             StoppedFight = null; // told once
             Bounties.Tick(nowUtc.ToLocalTime());
@@ -653,7 +660,7 @@ namespace Pachari.Game
             + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId) + GoalPerkOf(skillId, GearPerk.Xp);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
-            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
+            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + Brews.SpeedFor(skillId) + MasterySpeedBonusPercent(skillId)
             + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
@@ -712,6 +719,7 @@ namespace Pachari.Game
             if (Companions.SpeedBonusFor(skillId) > 0) sources.Add("companion");
             if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
             if (FoodActionSpeedBonusPercent(skillId) > 0) sources.Add("meal");
+            if (Brews.SpeedFor(skillId) > 0) sources.Add("brew");
             if (SkillEvents.SpeedBonusFor(skillId) > 0) sources.Add("surge");
             if (Camp.SpeedBonusFor(skillId) > 0) sources.Add("campmate");
             return sources;
@@ -869,6 +877,8 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
+            Cauldrons.Save(data);
+            Brews.Save(data);
             data.fightNumbersTold = data.armourByStyleTold = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);

@@ -19,6 +19,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: f58dda785f3e34d4cb0074d3fb659174, type: 3}
   backdrop: {fileID: 2800000, guid: 43425d2545354754b6e5ce3933b54a0a, type: 3}
   actions:
+  - {fileID: 11400000, guid: 74556f44fa9bef4439f3c7cab9c4a824, type: 2}
   - {fileID: 11400000, guid: df192b8b4927d804e96f8e498262e3ab, type: 2}
   - {fileID: 11400000, guid: c523fce2740768b4f974e8f2238c83b7, type: 2}
   - {fileID: 11400000, guid: 9465aa3e52f809c47b8f2c0ab63c7a98, type: 2}
@@ -38,6 +39,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e78f066ae56f94f4c824a25d062625af, type: 2}
   - {fileID: 11400000, guid: a651de2d2eafec443836d4fc3f9096e5, type: 2}
   - {fileID: 11400000, guid: 7af554456a19eae45a502b1b05823777, type: 2}
+  secretActions: []
   equipmentItems:
   - {fileID: 11400000, guid: 493d02eb7ff54d958550543ce93958b1, type: 2}
   - {fileID: 11400000, guid: bb71a925c47741d2a59a6d748afbb7bc, type: 2}

@@ -28,7 +28,7 @@ namespace Pachari.Tests
             {
                 Assert.AreEqual(2, recipe.Quantity);
                 Assert.Greater(recipe.Item.HealingAmount, 0);
-                Assert.AreEqual(3, recipe.Ingredients.Sum(i => i.quantity));
+                Assert.AreEqual(3, recipe.Ingredients.Where(i => !Pachari.Game.GameSession.IsBrewSupply(i.item.Id)).Sum(i => i.quantity));
                 Assert.IsTrue(recipe.Ingredients.All(i => i.item != null));
             }
         }

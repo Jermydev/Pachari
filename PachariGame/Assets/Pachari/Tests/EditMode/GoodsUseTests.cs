@@ -55,6 +55,7 @@ namespace Pachari.Tests
             if (item.IsEquipment || item.IsForAnySkill) uses.Add($"Worn: {item.EquipmentSkillId} {item.RequiredSkillLevel}");
             if (item.HealingAmount > 0) uses.Add("Heals");
             if (item.HasSkillBuff) uses.Add($"Eaten: {item.SkillBuffSkillId}");
+            if (BrewCatalog.Of(item.Id) is { } brew) uses.Add($"Drunk: {brew.Does}");
             if (item.IsChest) uses.Add("Opened");
             foreach (var action in database.Skills.SelectMany(s => s.Actions.Concat(s.SecretActions)).Where(a => a != null && a.Ingredients.Any(i => i.Accepts(item))))
                 uses.Add($"Recipe: {action.DisplayName} ({action.Skill.DisplayName} {action.RequiredLevel})");

@@ -228,6 +228,7 @@ namespace Pachari.Editor
             BuildFrontier(database);
             RaidContentGenerator.Apply(database);
             WorkGearGenerator.Apply(database);
+            ApplyCauldrons(database); // after the health potions: it gives them their water and bottles
             ItemTexts.Apply(database); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();

@@ -199,7 +199,7 @@ namespace Pachari.Tests
                 for (int i = 0; i < 100000 && session.Runner.Current != null; i++) session.Runner.Tick(brew.Duration); // one or two at a time, as in play
                 return session;
             }
-            SkillAction Brew() => Database().Get("alchemy").Actions.Where(a => a.Item != null && a.Item.BaseValue > 0 && a.Ingredients.Count > 0 && a.Ingredients.All(i => i.item != null && i.fishTier == 0))
+            SkillAction Brew() => Database().Get("alchemy").Actions.Where(a => a.Item != null && a.Item.BaseValue > 0 && a.Item.HealingAmount == 0 && a.Ingredients.Count > 0 && a.Ingredients.All(i => i.item != null && i.fishTier == 0))
                 .OrderBy(a => a.RequiredLevel).First();
             var potion = Brew();
             var kept = Brewer(false);

@@ -125,6 +125,7 @@ namespace Pachari.Game
                     Link = fights ? Skill(wearer) : new SearchEntry { Group = SearchGroup.Pages, Id = "equipment." + wearer.Id } });
             }
             else if (item.IsForAnySkill) routes.Add(new ItemRoute { Text = "Wear it in a ring slot", Note = "fits any skill", Order = -10 });
+            if (BrewCatalog.Of(item.Id) is { } brew) routes.Add(new ItemRoute { Text = "Drink it", Note = brew.Line, Order = -9, Link = Page("bank") });
             if (item.HasSkillBuff) routes.Add(new ItemRoute { Text = "Eat it for a bonus", Note = database.Get(item.SkillBuffSkillId)?.DisplayName ?? "", Order = -9, Link = Page("bank") });
             if (item.HealingAmount > 0) routes.Add(new ItemRoute { Text = "Heals you in a fight", Note = $"{item.HealingAmount:N0} health", Order = -8, Link = Page("fight") });
             if (item.IsChest || database.DungeonForChest(item.Id) != null) routes.Add(new ItemRoute { Text = "Open it in your bank", Order = -7, Link = Page("bank") });

@@ -89,7 +89,7 @@ namespace Pachari.UI
             if (IsShown(shopView)) return "shop";
             if (selected == null) return null;
             if (IsCombatSkill(selected.Id)) return "combat";
-            return selected.Id == "farming" ? "farming" : IsCraftingSkill(selected) ? "crafting" : "gathering";
+            return selected.Id == "farming" ? "farming" : IsAlchemyShown ? "alchemy" : IsCraftingSkill(selected) ? "crafting" : "gathering";
         }
 
         // Called from Update. Waits until the page has been looked at for a moment, so paging through does not set it off.

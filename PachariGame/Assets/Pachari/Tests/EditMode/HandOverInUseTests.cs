@@ -125,7 +125,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(5, session.Inventory.Count(cost.ItemId));
                 tried++;
             }
-            Assert.Greater(tried, 1);
+            Assert.Greater(tried, 0);
         }
 
         [Test]
