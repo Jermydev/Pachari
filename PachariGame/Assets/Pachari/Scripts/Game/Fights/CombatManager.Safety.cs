@@ -51,7 +51,6 @@ namespace Pachari.Game
             return As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
-                //blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
                 var kit = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = Math.Max(AutoPotionHealth, SafeFromOneBlow), Heal = potion != null ? PotionHealing(potion) : 0,

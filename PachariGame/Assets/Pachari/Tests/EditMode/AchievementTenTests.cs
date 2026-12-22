@@ -85,6 +85,32 @@ namespace Pachari.Tests
             Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("cauldrons_5"), session));
         }
 
+        /// <summary>A filling that was taken out again at once was no brew. Only an older save, whose Alchemy has worked, is believed without the counter.</summary>
+        [Test]
+        public void TakingAFillingOutAgainIsNoBrew()
+        {
+            var session = New();
+            var recipe = database.FindAction("alchemy.batch_large_health_potion") ?? database.Get(Cauldrons.SkillId).Actions[0];
+            session.Skills.SetXp(Cauldrons.SkillId, XpTable.XpForLevel(99));
+            foreach (var input in recipe.Ingredients) session.Inventory.Set(input.item.Id, 1000);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 10));
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            Earn(session);
+            Assert.IsFalse(session.Achievements.IsEarned("brew_1"));
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
+            Earn(back);
+            Assert.IsFalse(back.Achievements.IsEarned("brew_1"), "after a restart");
+
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 10));
+            session.Cauldrons.Tick(1e6, false);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            var old = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            old.gameStats.RemoveAll(e => e.id == GameStats.CauldronsEmptied || e.id == GameStats.PotionsBrewed);
+            var known = GameSession.FromSave(0, old, database);
+            Earn(known);
+            Assert.IsTrue(known.Achievements.IsEarned("brew_1"), "from before the counters");
+        }
+
         [Test]
         public void EveryKindOfBrewDrunkOnceEarnsIt()
         {
@@ -114,6 +140,9 @@ namespace Pachari.Tests
             data.gameStats.RemoveAll(e => e.id.StartsWith("brews.drunk."));
             var back = GameSession.FromSave(0, data, database);
             Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("all_brews"), back));
+            back.Brews.Tick(1e6f, false, false);
+            Assert.IsNull(back.Brews.Running(brew.IsForFights));
+            Assert.AreEqual(1, Achievements.ProgressOf(AchievementCatalog.Find("all_brews"), back), "and still when it has worn off");
         }
 
         [Test]
@@ -172,6 +201,30 @@ namespace Pachari.Tests
             Assert.AreEqual(2, book.PeopleCount);
             foreach (var person in book.Met) book.Read(person);
             Assert.AreEqual(1, book.FullyReadCount, "the late piece of Ann is not open yet");
+            var data = new SaveData();
+            book.Save(data);
+            var back = new PeopleBook(session.Quests, pages);
+            back.Restore(data);
+            Assert.AreEqual(1, back.FullyReadCount, "after a restart");
+        }
+
+        /// <summary>The achievements ask every second. This one question was the largest single piece of garbage on the fight page.</summary>
+        [Test]
+        public void AskingHowManyPeopleWereReadMakesNoGarbage()
+        {
+            var people = New().People;
+            foreach (var person in people.Met) people.Read(person);
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            int asked = people.FullyReadCount + people.PeopleCount;
+            recorder.enabled = false;
+            recorder.FilterToCurrentThread();
+            recorder.enabled = true;
+            for (int i = 0; i < 1000; i++) asked += people.FullyReadCount + people.PeopleCount;
+            recorder.enabled = false;
+            int made = recorder.sampleBlockCount;
+            recorder.CollectFromAllThreads();
+            Assert.Greater(asked, 0);
+            Assert.Less(made, 100, "a thousand questions");
         }
 
         [Test]

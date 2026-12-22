@@ -74,24 +74,12 @@ namespace Pachari.Game
             return grown;
         }
 
-        // The kinds of brew drunk once: counted from the day the counters began, and a brew that is working now surely was drunk.
+        // The kinds of brew drunk once: counted from the day the counters began.
         private static long KindsDrunk(GameSession s)
         {
             long kinds = 0;
-            for (int i = 0; i < BrewCatalog.All.Count; i++)
-            {
-                string id = BrewCatalog.All[i].ItemId;
-                if (s.Stats.Get(GameStats.DrunkOf(id)) > 0 || s.Brews.Fight?.ItemId == id || s.Brews.Work?.ItemId == id) kinds++;
-            }
+            for (int i = 0; i < BrewCatalog.All.Count; i++) if (s.Stats.Get(GameStats.DrunkOf(BrewCatalog.All[i].ItemId)) > 0) kinds++;
             return kinds;
-        }
-        // A cauldron that is empty and still remembers what was in it was emptied once. That is known for work from before the counter.
-        private static long Emptied(GameSession s)
-        {
-            long counted = s.Stats.Get(GameStats.CauldronsEmptied);
-            if (counted > 0) return counted;
-            foreach (var cauldron in s.Cauldrons.All) if (cauldron.State == CauldronState.Empty && cauldron.LastRecipe != null) return 1;
-            return 0;
         }
         // All four pieces of one crafted set of any fighting style: only crafting makes the pieces of these sets, and the set is known from what is worn.
         private static long WearsMadeArmour(GameSession s) => RaidFighter.Styles.Any(style => s.Equipment.ArmourSetFor(style) != null) ? 1 : 0;
@@ -112,7 +100,7 @@ namespace Pachari.Game
             new("actions_1000", "Skills", "Busy Hands", "Finish 1,000 actions.", 1000, 1000, s => s.Stats.Get(GameStats.Actions)),
             new("actions_25000", "Skills", "Never Idle", "Finish 25,000 actions.", 25000, 10000, s => s.Stats.Get(GameStats.Actions)),
             new("actions_250000", "Skills", "Tireless", "Finish 250,000 actions.", 250000, 100000, s => s.Stats.Get(GameStats.Actions)),
-            new("brew_1", "Skills", "Something Is Bubbling", "Collect a brew from a cauldron.", 1, 500, s => Emptied(s)),
+            new("brew_1", "Skills", "Something Is Bubbling", "Collect a brew from a cauldron.", 1, 500, s => s.Stats.Get(GameStats.CauldronsEmptied)),
             new("cauldrons_5", "Skills", "Five on the Fire", "Own all five cauldrons.", Cauldrons.Most, 50000, s => s.Cauldrons.Count),
             new("potions_5000", "Skills", "Bottled Up", "Brew 5,000 potions.", 5000, 25000, s => s.Stats.Get(GameStats.PotionsBrewed)),
             new("all_brews", "Skills", "A Sip of Everything", "Drink every kind of brew once.", 19, 25000, s => KindsDrunk(s), _ => BrewCatalog.All.Count),
