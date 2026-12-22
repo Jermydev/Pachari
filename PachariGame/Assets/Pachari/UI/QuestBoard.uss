@@ -172,8 +172,8 @@
 /* On the Camp and Town buttons: only when something can be handed in there. The top right corner belongs to the numbers. */
 .nav-tile__badge > .quest-badge { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; }
 .camp-ask > .quest-badge { margin: 0 10px 0 2px; }
-.camp-ask { max-width: 232px; }
-.camp-ask > .camp-party__text { white-space: normal; flex-shrink: 1; font-size: 16px; }
+.camp-ask { width: 256px; height: auto; min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
+.camp-ask > .camp-party__text { white-space: normal; flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 15px; -unity-text-align: middle-left; }
 /* The people in the journal: at the fire, in the town, elsewhere. */
 .people-part { margin: 10px 0 4px 4px; padding: 0; font-size: 15px; -unity-font-style: bold; color: rgb(224, 172, 92); }
 .people-part:first-child { margin-top: 0; }

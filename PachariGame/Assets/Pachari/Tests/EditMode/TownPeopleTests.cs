@@ -106,6 +106,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePagesOfTheStoryAlsoComeOnAVisit()
+        {
+            bool AtBoard() => (bool)typeof(MainScreenController).GetProperty("IsAtQuestBoard", Hidden).GetValue(screen);
+            Visit("quest.cooking.first-supper", "inn");
+            Assert.IsTrue(AtBoard());
+            foreach (var quest in session.Quests.At("inn").ToList())
+                session.Quests.Restore(new[] { new QuestProgressEntry { id = quest.Id, accepted = true, claimed = true, progress = quest.Goal } }, -1);
+            Call("RefreshTownRebuild");
+            Assert.IsTrue(AtBoard(), "the last quest there is paid, and the night at the fire follows on it");
+            Town.Select("chapel");
+            Assert.IsFalse(AtBoard(), "nobody is there");
+        }
+
+        [Test]
         public void ABuildingWithoutAnybodyIsAsItWas()
         {
             Visit("quest.mining.first-vein", "chapel");
@@ -122,6 +136,7 @@ namespace Pachari.Tests
             Assert.AreEqual(1, Cards.Count);
             Click(Window.Q<Button>("town-person-Bram Oakes"));
             Assert.IsEmpty(Cards);
+            Assert.IsTrue(Window.ClassListContains("town-rebuild--wide"), "two people need the room, also without a quest");
             Assert.IsTrue(Window.Q("town-person-Bram Oakes").ClassListContains("town-person--shown"));
             Click(Window.Q<Button>("town-person-Idda"));
             Assert.AreEqual(1, Cards.Count);

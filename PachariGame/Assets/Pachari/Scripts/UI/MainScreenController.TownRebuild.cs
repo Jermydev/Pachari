@@ -208,7 +208,7 @@ namespace Pachari.UI
         {
             if (town?.SelectedId is not { } id || rebuildPanel.style.display == DisplayStyle.None) return;
             float width = rebuildPanel.resolvedStyle.width;
-            bool onLeft = town.IsOnRight(id, HasTownQuests);
+            bool onLeft = town.IsOnRight(id, isTownWide);
             SetRebuildSide(onLeft);
             town.SetReserved((float.IsNaN(width) || width <= 0f ? 360f : width) + 16f, onLeft);
         }

@@ -14,12 +14,16 @@ namespace Pachari.UI
     {
         private readonly KeptRows townCards = new();
         private VisualElement townPeople, townFaces, townQuests;
-        private Label townPersonName, townPersonLine, townNews;
+        private Label townNews;
         private string townPerson; // the name of the one on show; null for the first
         private string townNewsKnown = "";
+        private bool isTownWide;
 
         /// <summary>The window of the building on show has quest cards.</summary>
         private bool HasTownQuests => townQuests != null && rebuildPanel.style.display == DisplayStyle.Flex && townQuests.childCount > 0;
+
+        /// <summary>The window of a building is open, and somebody is there.</summary>
+        private bool IsVisiting => townFaces != null && rebuildPanel.style.display == DisplayStyle.Flex && townFaces.childCount > 0;
 
         private VisualElement TownPeoplePart()
         {
@@ -44,7 +48,8 @@ namespace Pachari.UI
                 foreach (var person in people) townFaces.Add(TownFace(person, person == shown, people.Count > 1));
             }
             var cards = shown?.Quests ?? new List<QuestDefinition>();
-            rebuildPanel.EnableInClassList("town-rebuild--wide", cards.Count > 0);
+            isTownWide = cards.Count > 0 || people.Count > 1; // two people side by side need the room, too
+            rebuildPanel.EnableInClassList("town-rebuild--wide", isTownWide);
             townCards.Show(townQuests, cards.Select(QuestRow).ToList());
             // What was just handed in or paid, as the board says it in its own line. Not what was said before the window was opened.
             string news = currentSession?.Quests.LastMessage ?? "";

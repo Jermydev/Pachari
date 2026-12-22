@@ -238,7 +238,7 @@ namespace Pachari.UI
             RemoveActEnding();
             RefreshFireSign();
             RefreshQuestNavigation();
-            if (IsAtQuestBoard) questActRead?.Focus();
+            if (questView?.style.display == DisplayStyle.Flex) questActRead?.Focus();
         }
 
         // Another profile, or none: what was not turned yet stays unread.

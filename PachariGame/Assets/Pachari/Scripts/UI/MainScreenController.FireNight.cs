@@ -42,8 +42,8 @@ namespace Pachari.UI
             SetDisplay(fireSign, scene != null);
         }
 
-        // Where quests are taken and handed in: the board, or a building in which somebody has one.
-        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex || town?.Visible == true && HasTownQuests;
+        // Where quests are taken and handed in: the board, or a visit to somebody in the town. The last quest there may be paid already, so the people count.
+        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex || town?.Visible == true && IsVisiting;
 
         private void OnFireCame(FireScene scene)
         {
