@@ -18,7 +18,7 @@ namespace Pachari.UI
 
         private PadNavigator pad;
         private VisualElement padRoot, padHints;
-        private bool padHintsPlayStation, padHintsInGame;
+        private bool padHintsPlayStation, padHintsInGame, padHintsDrink;
         private SkillDefinition padLastSkill;
         private GameSession padSession;
 
@@ -72,8 +72,8 @@ namespace Pachari.UI
                 var scroll = PadButtons.Scroll(device);
                 if (scroll != Vector2.zero) pad.SetActive(true);
                 pad.Scroll(scroll * (PadScrollSpeed * deltaSeconds));
-                if (pad.Active && (padHintsPlayStation != PadButtons.IsPlayStation(device) || padHintsInGame != (currentSession != null))) FillPadHints();
             }
+            if (pad.Active && (padHintsPlayStation != PadButtons.IsPlayStation(Gamepad.current) || padHintsInGame != (currentSession != null) || padHintsDrink != HasPotionInFight)) FillPadHints();
             if (padSession != currentSession)
             {
                 padSession = currentSession;
@@ -88,6 +88,8 @@ namespace Pachari.UI
 
         private void DoPadAction(PadAction action)
         {
+            // As the key: on any page and in the small window. Outside a fight the stick is pressed in by accident, so nothing happens.
+            if (action == PadAction.Drink) { if (StandsInAFight) RunFromPad(Shortcuts.Potion); return; }
             if (stripOn) { if (action == PadAction.Back) SetSmallWindow(false); return; } // the pages are hidden behind the small window
             if (action == PadAction.Back) { GoBack(); return; }
             if (currentSession == null) return; // the title screen only has slots and windows
@@ -262,10 +264,12 @@ namespace Pachari.UI
         {
             padHintsPlayStation = PadButtons.IsPlayStation(Gamepad.current);
             padHintsInGame = currentSession != null;
+            padHintsDrink = HasPotionInFight;
             padHints.Clear();
             foreach (var (button, does) in PadButtons.Hints(padHintsPlayStation))
             {
                 if (!padHintsInGame && does is not ("Choose" or "Back")) continue; // the title screen has no pages
+                if (!padHintsDrink && does == "Drink") continue;
                 padHints.Add(Words(button, "pad-hints__key"));
                 padHints.Add(Words(does, "pad-hints__text"));
             }

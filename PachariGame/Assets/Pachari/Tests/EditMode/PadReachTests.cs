@@ -346,6 +346,69 @@ namespace Pachari.Tests
             Assert.AreEqual(DisplayStyle.Flex, line.style.display.value);
         }
 
+        private bool BarSaysDrink => ((VisualElement)Get("padHints")).Query<Label>().ToList().Any(l => l.text == "Drink");
+
+        [Test]
+        public void ThePotionHasAButtonAsLongAsAFightRuns()
+        {
+            Begin(90);
+            var session = (GameSession)Get("currentSession");
+            Open(() => Call("ShowBank")); // on any page, as with the key
+            var combat = session.Combat;
+            var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+            session.Inventory.Set(potion.Id, 10);
+            long Left() => session.Inventory.Count(potion.Id);
+            void Hurt() => typeof(CombatManager).GetField("playerHealth", Hidden).SetValue(combat, combat.PlayerMaximumHealth / 2);
+
+            Call("TickPad", 0f);
+            Assert.IsFalse(BarSaysDrink, "no fight");
+            Hurt();
+            Call("DoPadAction", PadAction.Drink);
+            Assert.AreEqual(10, Left(), "the stick pressed in by accident");
+
+            var area = database.CombatAreas[0];
+            Assert.IsTrue(combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            Call("TickPad", 0f);
+            Assert.IsTrue(BarSaysDrink);
+            typeof(CombatManager).GetField("playerHealth", Hidden).SetValue(combat, combat.PlayerMaximumHealth);
+            Call("DoPadAction", PadAction.Drink);
+            Assert.AreEqual(10, Left(), "a full player wastes nothing");
+            Hurt();
+            Call("DoPadAction", PadAction.Drink);
+            Assert.AreEqual(9, Left());
+            Hurt();
+            Call("DoPadAction", PadAction.Drink);
+            Assert.AreEqual(9, Left(), "the same wait between two potions");
+
+            session.Inventory.Set(potion.Id, 0);
+            foreach (var other in database.AllItems.Where(i => i.HealingAmount > 0)) session.Inventory.Set(other.Id, 0);
+            Call("TickPad", 0f);
+            Assert.IsFalse(BarSaysDrink, "nothing left to drink");
+        }
+
+        [Test]
+        public void TheNameSignsAtTheFireComeToRest()
+        {
+            Begin(90);
+            Open(() => Call("ShowCamp"));
+            var camp = (CampView)Get("camp");
+            var names = new[] { "Tour", "Mira", "Tom", "Juniper" };
+            camp.SetMembers(names.Select((name, seat) => new Pachari.Camp.CampMember(name, seat == 0, seat)).ToList());
+            LayOut();
+            var signs = root.Query(className: "camp-tag").ToList().Where(s => s.layout.width > 1f).ToList();
+            Assert.AreEqual(4, signs.Count);
+            // A sign beside a panel was pushed to and fro for ever: at each place its width was rounded another way.
+            var moves = new Dictionary<VisualElement, int>();
+            foreach (var sign in signs) sign.RegisterCallback<GeometryChangedEvent>(_ => moves[sign] = moves.GetValueOrDefault(sign) + 1);
+            for (float right = 200f; right < 420f; right += .7f)
+            {
+                moves.Clear();
+                camp.KeepClear(300f + right / 3f, right);
+                LayOut();
+                Assert.That(moves.Values, Is.All.LessThanOrEqualTo(3), $"with {right} to keep clear on the right");
+            }
+        }
+
         private void Open(Action page)
         {
             page();
@@ -525,6 +588,8 @@ namespace Pachari.Tests
                 Pass(5, () => raids.FightElapsed > 0);
                 view.Refresh();
                 Look(what, null, view.Element, keep: true);
+                Call("TickPad", 0f);
+                Assert.IsTrue(BarSaysDrink, what);
                 pad.GoToStart();
                 StringAssert.StartsWith("raid-style-", pad.Current.name, "it begins on the style in use, not on Give up");
                 raids.LeaveFight();

@@ -41,6 +41,8 @@ namespace Pachari.UI
             public IVisualElementScheduledItem BubbleHide;
             public ulong Id;
             public bool Occupied;
+            /// <summary>How wide the sign was when it got its place.</summary>
+            public float PlacedWidth;
             /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
             public bool Dressed;
         }
@@ -149,7 +151,9 @@ namespace Pachari.UI
                 seat.Badges.AddToClassList("camp-badges");
                 seat.Tag.AddToClassList("camp-tag");
                 seat.Tag.EnableInClassList("camp-tag--below", data.front);
-                seat.Tag.RegisterCallback<GeometryChangedEvent>(e => { if ((clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - e.oldRect.width) > .5f) Arrange(); });
+                // Measured against the width it was placed for: at another place the same sign can be a pixel wider or narrower, and
+                // moving it for that would never end.
+                seat.Tag.RegisterCallback<GeometryChangedEvent>(e => { if ((clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - seat.PlacedWidth) > SignRounding) Arrange(); });
                 if (!data.front) seat.Tag.Add(seat.Badges);
                 seat.Tag.Add(sign);
                 seat.Tag.Add(seat.Work);
@@ -331,6 +335,7 @@ namespace Pachari.UI
 
         // How much of the left side a panel covers, and of the right side at the top.
         private float clearLeft, clearRight;
+        private const float SignRounding = 3f; // a pixel of the screen on each side, also when everything is drawn small
 
         /// <summary>The signs of the players keep out of this much of the left side; those at the back also out of this much of the right side.</summary>
         public void KeepClear(float left, float right)
@@ -372,6 +377,7 @@ namespace Pachari.UI
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
+                seat.PlacedWidth = float.IsNaN(seat.Tag.layout.width) ? 0f : seat.Tag.layout.width;
                 seat.Tag.style.left = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + beside : 0f,
                     clearRight > 0f && !seat.Data.front ? beside + w - clearRight : float.MaxValue);
                 seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);

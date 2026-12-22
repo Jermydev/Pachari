@@ -1,5 +1,6 @@
 using System;
 using Pachari.Game;
+using Pachari.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -149,9 +150,27 @@ namespace Pachari.UI
             return true;
         }
 
+        // In a raid, a dungeon together or the tower; null in an ordinary fight or none.
+        private RaidFighter PartyFighter => currentSession?.Raids.Fighter ?? currentSession?.Tower.Fighter;
+
+        /// <summary>The player stands in a fight of any kind.</summary>
+        private bool StandsInAFight => PartyFighter is { } fighter ? !fighter.IsDown : currentSession?.Combat is { IsActive: true, IsDead: false };
+
+        /// <summary>And DrinkPotionNow would find something to drink.</summary>
+        private bool HasPotionInFight
+        {
+            get
+            {
+                if (!StandsInAFight) return false;
+                if (PartyFighter == null) return currentSession.Combat.NextPotion != null;
+                var potion = database.FindItem(currentSession.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                return potion != null && potion.HealingAmount > 0 && currentSession.Inventory.Count(potion.Id) > 0;
+            }
+        }
+
         private void DrinkPotionNow()
         {
-            var fighter = currentSession.Raids.Fighter ?? currentSession.Tower.Fighter;
+            var fighter = PartyFighter;
             ShowNotice(fighter != null ? fighter.DrinkNow() : currentSession.Combat.DrinkNow(), listed: false);
         }
 
