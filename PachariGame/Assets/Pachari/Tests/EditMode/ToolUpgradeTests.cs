@@ -30,7 +30,7 @@ namespace Pachari.Tests
             {
                 var ranks = ToolsOf(skill.Id);
                 Assert.AreEqual(new[] { 30, 50, 70, 90 }, ranks.Select(r => r.RequiredLevel).ToArray(), skill.Id);
-                var most = new[] { (40_000L, 4.0), (250_000L, 10.0), (1_200_000L, 20.0), (3_000_000L, 25.0) };
+                var most = new[] { (72_000L, 7.2), (450_000L, 18.0), (2_200_000L, 36.0), (5_400_000L, 45.0) };
                 for (int i = 0; i < ranks.Count; i++)
                 {
                     Assert.LessOrEqual(ranks[i].GoldCost, most[i].Item1, ranks[i].Id);
@@ -86,7 +86,7 @@ namespace Pachari.Tests
             long before = session.Gold;
             int xp0 = session.ExtraXpBonusPercent("mining"), speed0 = session.ExtraActionSpeedBonusPercent("mining"), yield0 = session.ExtraYieldBonusPercent("mining");
             Assert.IsTrue(session.BuyToolUpgrade(first.Id));
-            Assert.AreEqual(before - 40_000, session.Gold);
+            Assert.AreEqual(before - 72_000, session.Gold);
             foreach (var cost in first.Materials) Assert.AreEqual(5000 - cost.Count, session.Inventory.Count(cost.ItemId));
             Assert.AreEqual(xp0 + 4, session.ExtraXpBonusPercent("mining"));
             Assert.AreEqual(speed0 + 2, session.ExtraActionSpeedBonusPercent("mining"));

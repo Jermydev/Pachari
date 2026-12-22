@@ -64,14 +64,14 @@ namespace Pachari.Tests
         {
             Level("mining", 20);
             var tab = Tab("mining");
-            GoldIs(1000);
+            GoldIs(10_000);
             Assert.IsTrue(session.BuyShopOffer(tab.Gear[0].Item.Id, 1, database), "one lies in the bank already");
-            int price = session.ShopPrice(tab.Gear[1].GoldCost);
-            GoldIs(price * 3 - 1);
+            var prices = tab.Gear.Skip(1).Select(o => (long)session.ShopPrice(o.GoldCost)).OrderBy(p => p).ToList();
+            GoldIs(prices[0] + prices[1] + prices[2] - 1);
             var set = ShopSet.For(session, database, tab);
-            Assert.AreEqual((tab.Gear.Count - 1, 2, (long)price * 2), (set.Missing.Count, set.Payable.Count, set.Gold));
+            Assert.AreEqual((tab.Gear.Count - 1, 2, prices[0] + prices[1]), (set.Missing.Count, set.Payable.Count, set.Gold));
             Assert.AreEqual(3, set.Buy(session, database, tab.Skill), "the one from the bank is put on, too");
-            Assert.AreEqual(price - 1, session.Gold);
+            Assert.AreEqual(prices[2] - 1, session.Gold);
             Assert.IsTrue(session.Equipment.Wears(tab.Gear[0].Item.Id));
             GoldIs(0);
             set = ShopSet.For(session, database, tab);
@@ -98,11 +98,11 @@ namespace Pachari.Tests
         public void AFullBankBuysNothing()
         {
             Level("mining", 20);
-            GoldIs(1000);
+            GoldIs(20_000);
             foreach (var item in database.AllItems.Where(i => !i.Id.EndsWith("_kit"))) { if (session.Inventory.IsFull) break; session.Inventory.Add(item.Id, 1); }
             Assert.IsTrue(session.Inventory.IsFull);
             Assert.AreEqual(0, ShopSet.For(session, database, Tab("mining")).Buy(session, database, database.Get("mining")));
-            Assert.AreEqual(1000, session.Gold);
+            Assert.AreEqual(20_000, session.Gold);
         }
 
         // ---- The spare work gear ----

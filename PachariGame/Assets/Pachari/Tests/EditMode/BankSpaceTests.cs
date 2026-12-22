@@ -43,7 +43,7 @@ namespace Pachari.Tests
             {
                 var steps = Steps(skill.Id);
                 CollectionAssert.AreEqual(new[] { 20, 40, 60, 80 }, steps.Select(s => s.RequiredLevel).ToArray(), skill.Id);
-                CollectionAssert.AreEqual(new[] { 5_000L, 25_000L, 100_000L, 500_000L }, steps.Select(s => s.GoldCost).ToArray(), skill.Id);
+                CollectionAssert.AreEqual(new[] { 7_500L, 40_000L, 150_000L, 750_000L }, steps.Select(s => s.GoldCost).ToArray(), skill.Id);
                 Assert.IsTrue(steps.All(s => s.Materials.Count == 0 && s.EffectSummary == "+20 bank slots"));
             }
             Assert.AreEqual(120, BankSpace.StartSlots);
@@ -59,7 +59,7 @@ namespace Pachari.Tests
         [Test]
         public void AStepNeedsItsLevelItsGoldAndTheStepBefore()
         {
-            var session = New(4_999, 1);
+            var session = New(7_499, 1);
             string first = "up.mining.bank.1", second = "up.mining.bank.2";
             void Refused(string id, string why)
             {
@@ -79,7 +79,7 @@ namespace Pachari.Tests
 
             long before = session.Gold;
             Assert.IsTrue(session.BuyToolUpgrade(first));
-            Assert.AreEqual((before - 5_000, 140), (session.Gold, session.Inventory.Capacity), "the room is there at once");
+            Assert.AreEqual((before - 7_500, 140), (session.Gold, session.Inventory.Capacity), "the room is there at once");
             Refused(first, "only once");
             Assert.IsTrue(session.BuyToolUpgrade(second));
             Assert.AreEqual(160, session.Inventory.Capacity);
@@ -150,7 +150,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Hinted());
             Assert.IsFalse(GoldUses.For(session, database).Any(u => u.Buy is { IsBankSpace: true }));
             for (int i = 0; session.Inventory.UsedSlots < 102; i++) session.Inventory.Set("filler" + i, 1);
-            Assert.AreEqual(5_000, BankSpace.CheapestFor(session, database).GoldCost);
+            Assert.AreEqual(7_500, BankSpace.CheapestFor(session, database).GoldCost);
             Assert.IsTrue(GoldUses.For(session, database)[0].Buy.IsBankSpace);
             session.Quests.Restore(Array.Empty<QuestProgressEntry>());
             Assert.IsTrue(Hinted());

@@ -101,6 +101,31 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void StarterGearCostsOneToTwoThousandAndNobodyNeedsItToBegin()
+        {
+            var gear = ShopCatalog.GetOffers(database).Where(o => o.Item.IsEquipment).ToList();
+            Assert.AreEqual(12 * 6 + 3 * 4, gear.Count);
+            foreach (var offer in gear)
+            {
+                Assert.That(offer.GoldCost, Is.InRange(1_000, 2_000), offer.Item.Id);
+                Assert.Less(offer.Item.BaseValue, 100, $"{offer.Item.Id} sells for next to nothing");
+            }
+
+            // Every gathering and crafting skill can be begun with what a new player has; the first fights are in BeginnerFightTests.
+            var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            Assert.AreEqual(0, session.Gold);
+            foreach (var skill in database.Skills.Where(s => s.Group != SkillGroup.Combat && s.Id != "farming"))
+                Assert.IsTrue(skill.Actions.Any(a => a != null && a.IsUnlocked(session.Skills) && session.Runner.HasTool(a)), skill.Id);
+            Assert.IsTrue(database.Get("farming").Crops.Any(c => c.RequiredLevel <= 1 && session.Inventory.Count(c.SeedItem.Id) > 0), "seeds to begin with");
+
+            // The first act asks for none of it.
+            var starter = gear.Select(o => o.Item.Id).ToHashSet();
+            foreach (var quest in session.Quests.Definitions.Where(q => q.ActNumber == 1))
+                foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
+                    Assert.IsFalse(starter.Contains(part.TargetId), $"{quest.Id} asks for {part.TargetId}");
+        }
+
+        [Test]
         public void ShopItemsAlwaysCostMoreThanTheySellFor()
         {
             foreach (var offer in ShopCatalog.GetOffers(database))

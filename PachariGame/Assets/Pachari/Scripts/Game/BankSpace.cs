@@ -22,7 +22,7 @@ namespace Pachari.Game
             "woodcutting", "mining", "fishing", "herbalism", "hunting",
             "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving",
         };
-        private static readonly (int level, long gold)[] Steps = { (20, 5_000), (40, 25_000), (60, 100_000), (80, 500_000) };
+        private static readonly (int level, long gold)[] Steps = { (20, 7_500), (40, 40_000), (60, 150_000), (80, 750_000) };
 
         public static int MostSlots => StartSlots + Skills.Length * Steps.Length * SlotsPerStep;
         public static bool Sells(string skillId) => Array.IndexOf(Skills, skillId) >= 0;

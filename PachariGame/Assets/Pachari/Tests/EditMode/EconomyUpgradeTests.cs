@@ -43,7 +43,7 @@ namespace Pachari.Tests
                 var list = ToolUpgrades.ForSkill(database, skill.Id);
                 Assert.That(list.Count(u => !u.IsBankSpace), Is.InRange(12, 18), skill.Id);
                 Assert.AreEqual(1, list[0].RequiredLevel, skill.Id);
-                Assert.That(list[0].GoldCost, Is.InRange(50, 500), $"{skill.Id}: the first gold has a use in the first minutes");
+                Assert.That(list[0].GoldCost, Is.InRange(5_000, 10_000), $"{skill.Id}: the first upgrade is a small event at the end of the first evening");
                 CollectionAssert.IsOrdered(list.Select(u => u.RequiredLevel));
                 Assert.GreaterOrEqual(list[list.Count - 1].RequiredLevel, 90, skill.Id);
                 Assert.GreaterOrEqual(list.SelectMany(u => u.Effects).Select(e => e.kind).Distinct().Count(), 3, $"{skill.Id}: several kinds");
@@ -57,14 +57,17 @@ namespace Pachari.Tests
                 Assert.IsNotNull(before, upgrade.Id);
                 Assert.Less(before.GoldCost, upgrade.GoldCost, upgrade.Id);
             }
+            Assert.GreaterOrEqual(all.Min(u => u.GoldCost), 5_000, "nothing on the Upgrades page is small change");
+            foreach (var upgrade in all.Where(u => !u.IsForEverything && !u.IsBankSpace && u.RequiredLevel <= 10))
+                Assert.That(upgrade.GoldCost, upgrade.RequiredLevel <= 5 ? Is.InRange(5_000, 10_000) : Is.InRange(10_000, 20_000), upgrade.Id);
             foreach (var skill in database.Skills.Where(s => s.Id != Cauldrons.SkillId)) // Alchemy has its own: CauldronTests
             {
                 var dear = ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.IsDear).ToList();
                 Assert.GreaterOrEqual(dear.Count, 3, skill.Id);
-                Assert.That(dear.Min(u => u.GoldCost), Is.InRange(200_000, 10_000_000), skill.Id);
-                Assert.That(dear.Max(u => u.GoldCost), Is.InRange(5_000_000, 25_000_000), skill.Id);
+                Assert.That(dear.Min(u => u.GoldCost), Is.InRange(1_000_000, 15_000_000), skill.Id);
+                Assert.That(dear.Max(u => u.GoldCost), Is.InRange(7_500_000, 37_500_000), skill.Id);
                 foreach (var upgrade in dear) // something to save for, not a second climb to 99
-                    Assert.That(upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, 90), Is.InRange(10, 115), upgrade.Id);
+                    Assert.That(upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, 90), Is.InRange(25, 280), upgrade.Id);
             }
             Assert.IsTrue(ToolUpgrades.ForSkill(database, SkillUpgradeCatalog.Everything).Any(u => u.GoldCost >= 20_000_000), "something for the richest");
         }
@@ -184,9 +187,18 @@ namespace Pachari.Tests
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear && !u.IsBankSpace && u.SkillId != Cauldrons.SkillId))
             {
                 double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.RequiredLevel);
-                if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(14, 21), upgrade.Id);
-                else Assert.That(hours, Is.LessThan(15), upgrade.Id);
+                if (CombatSkills.Contains(upgrade.SkillId)) hours /= 2; // fewer upgrades, and none asks for loot
+                if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(24, 34), upgrade.Id);
+                else Assert.That(hours, Is.LessThan(25), upgrade.Id);
             }
+        }
+
+        [Test]
+        public void PricesOfTheCombatSkillsFollowWhatFightsPay([Values(10, 30, 50, 70, 90)] int level)
+        {
+            double real = CombatSkills.Ids.Where(id => id != "defence")
+                .Average(style => FightClimb.Fights(database, FightClimb.Fighter(database, level, level), style, true)[0].Gain);
+            Assert.That(SkillUpgradeCatalog.EarningsPerHour("melee", level) / real, Is.InRange(.6, 1.6), $"{real:0} gold an hour");
         }
     }
 }

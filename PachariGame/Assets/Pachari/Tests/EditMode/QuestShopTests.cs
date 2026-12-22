@@ -119,7 +119,9 @@ namespace Pachari.Tests
             Assert.AreEqual(60, session.Gold);
 
             var offer = ShopCatalog.GetOffers(database).Single(o => o.Item.Id == hatchet.Id);
-            Assert.AreEqual(42, offer.GoldCost);
+            Assert.AreEqual(2_000, offer.GoldCost);
+            Assert.IsFalse(session.BuyShopOffer(hatchet.Id, 1, database), "60 gold are not enough");
+            session.AddTestGold(1_958);
             Assert.IsTrue(session.BuyShopOffer(hatchet.Id, 1, database));
             Assert.AreEqual(18, session.Gold);
             Assert.AreEqual(1, session.Inventory.Count(hatchet.Id));

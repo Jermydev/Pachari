@@ -128,7 +128,7 @@ namespace Pachari.Tests
         [Test]
         public void TheShopKeepsItsOrderUntilTheNextVisit()
         {
-            session.AddTestGold(1_000);
+            session.AddTestGold(20_000);
             var shelf = new ShopShelf();
             var tab = ShopTabs.All(database).First(t => t.Gear.Count(o => ShopOrder.RankOf(session, database, o) == ShopRank.Now) > 1);
             List<string> Order() => shelf.Keep("gear", ShopOrder.Offers(session, database, tab.Gear), o => o.Item.Id).Select(o => o.Item.Id).ToList();

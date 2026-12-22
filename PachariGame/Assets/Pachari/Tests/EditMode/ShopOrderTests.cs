@@ -65,12 +65,12 @@ namespace Pachari.Tests
         [Test]
         public void BankSpaceForLaterDoesNotOpenATab()
         {
-            session.AddTestGold(100);
+            session.AddTestGold(5_000);
             var parts = ShopOrder.Parts(session, database, Tab("woodcutting"));
-            Assert.AreEqual(ShopPartKind.Upgrades, parts[0]);
+            Assert.AreEqual(ShopPartKind.BankSpace, parts.Last());
             Assert.AreEqual(1, ShopOrder.Upgrades(session, Tab("woodcutting").Upgrades)[0].RequiredLevel, "the nearest upgrade is on top");
             Level("woodcutting", 20);
-            session.AddTestGold(5_000 - session.Gold);
+            session.AddTestGold(7_500 - session.Gold);
             Assert.AreEqual(ShopRank.Now, ShopOrder.RankOf(session, Tab("woodcutting").Upgrades.First(u => u.IsBankSpace)), "it can be bought at level 20");
         }
 
@@ -100,7 +100,7 @@ namespace Pachari.Tests
         public void TheShopOpensOnTheSkillYouComeFromOrWhereSomethingCanBeBought()
         {
             Assert.AreEqual("fishing", ShopOrder.FirstTab(session, database, "fishing"));
-            session.AddTestGold(101);
+            session.AddTestGold(5_001);
             var tab = Tab(ShopOrder.FirstTab(session, database, null));
             Assert.IsTrue(ShopOrder.HasSomethingNow(session, database, tab), tab.Name);
         }
