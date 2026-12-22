@@ -6,7 +6,8 @@ namespace Pachari.UI
 {
     /// <summary>
     /// Draws the bank's slots. With hundreds of items, writing every slot in one frame made each letter of a search stutter
-    /// (60 to 90 ms with 813 items), so the slots on screen are drawn at once and the others over the next frames.
+    /// (60 to 90 ms with 813 items), so the slots on screen are drawn at once and the others over the next frames. A slot that
+    /// already shows the right thing is left alone: while a skill runs, one count of a thousand changes every few seconds.
     /// </summary>
     public sealed partial class BankView
     {
@@ -27,7 +28,7 @@ namespace Pachari.UI
             {
                 bool near = all || IsNear(i, onScreen);
                 ShowContent(slotViews[i], near);
-                if (near) DrawSlot(i); else waiting.Enqueue(i);
+                if (near) DrawSlot(i); else if (slotViews[i].Drawn != StateOf(i)) waiting.Enqueue(i);
             }
             if (waiting.Count == 0) { drawing?.Pause(); return; }
             if (drawing == null) drawing = root.schedule.Execute(DrawWaiting).Every(0); else drawing.Resume();
@@ -46,11 +47,12 @@ namespace Pachari.UI
             return onScreen.measured && place.height > 0 ? place.yMax > onScreen.top && place.yMin < onScreen.bottom : index < AllAtOnce;
         }
 
-        // Every slot keeps its frame and its place, but only those on screen have their picture and words laid out.
+        // Every slot keeps its place, but only those on screen are drawn and have their picture and words laid out.
         private static void ShowContent(SlotView view, bool shown)
         {
             if (view.HasContent == shown) return;
             view.HasContent = shown;
+            view.Root.style.visibility = shown ? StyleKeyword.Null : Visibility.Hidden;
             SetShown(view.Icon, shown);
             SetShown(view.Name, shown);
             SetShown(view.Count, shown);
@@ -80,10 +82,21 @@ namespace Pachari.UI
             if (waiting.Count == 0 || inventory == null) { waiting.Clear(); drawing.Pause(); }
         }
 
+        /// <summary>Everything a slot shows. A free slot has no id.</summary>
+        private (string Id, string Name, long Count, bool Selected, bool Locked, bool AutoSell) StateOf(int index)
+        {
+            if (index >= shown.Count) return default;
+            var entry = shown[index];
+            return (entry.Id, entry.Name, entry.Count, entry.Id == selectedItemId, inventory.IsLocked(entry.Id), inventory.Marks.IsAutoSell(entry.Id));
+        }
+
         private void DrawSlot(int index)
         {
             if (index >= slotViews.Count || inventory == null) return;
             var view = slotViews[index];
+            var state = StateOf(index);
+            if (view.Drawn == state) return;
+            view.Drawn = state;
             if (index >= shown.Count)
             {
                 SetGroupClass(view.Root, null);
@@ -97,18 +110,17 @@ namespace Pachari.UI
                 ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", false);
                 return;
             }
-            var entry = shown[index];
-            var item = database?.FindItem(entry.Id);
-            var skill = SkillFor(entry.Id, item);
+            var item = database?.FindItem(state.Id);
+            var skill = SkillOf(state.Id, item);
             view.Root.RemoveFromClassList("bank-slot--empty");
             SetGroupClass(view.Root, skill != null ? GroupClass(skill.Group) : null);
             GearLook.Mark(view.Root, item);
-            view.Root.EnableInClassList("bank-slot--selected", entry.Id == selectedItemId);
-            view.Name.text = entry.Name;
-            view.Count.text = ShortCount(entry.Count);
+            view.Root.EnableInClassList("bank-slot--selected", state.Selected);
+            view.Name.text = state.Name;
+            view.Count.text = ShortCount(state.Count);
             SetIcon(view.Icon, item != null ? ImageFor(item) : null);
-            ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", inventory.IsLocked(entry.Id));
-            ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", inventory.Marks.IsAutoSell(entry.Id));
+            ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", state.Locked);
+            ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", state.AutoSell);
         }
 
         // Few slots ever have a mark, so one is made when it is first needed: five parts less in each of a thousand slots.
