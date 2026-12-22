@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Pachari.UI;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -7,6 +9,23 @@ namespace Pachari.Tests
     public class FirstMinutesTests : PageTests
     {
         private TownView Town => (TownView)Get("town");
+        private List<string> Held => (List<string>)Get("heldNotices");
+        private VisualElement Notice => (VisualElement)Get("statusText");
+
+        [Test]
+        public void TheNewsOfTheFirstQuestWaitsUntilThePrologueIsRead()
+        {
+            var session = Play(1, false);
+            Held.Clear();
+            Notice.RemoveFromClassList("status-notice--shown");
+            Assert.IsTrue(session.Fire.PrologueWaits);
+            Call("ShowNotice", "New quest: Wet Wood.", true);
+            Assert.IsFalse(Notice.ClassListContains("status-notice--shown"), "it would be over before the prologue is");
+            CollectionAssert.AreEqual(new[] { "New quest: Wet Wood." }, Held);
+            session.Fire.SawPrologue();
+            Call("ShowNotice", "Something else", true);
+            Assert.IsTrue(Notice.ClassListContains("status-notice--shown"));
+        }
 
         [Test]
         public void NoTipCoversSomebodyInTheTownWhoTalks()

@@ -42,10 +42,11 @@ namespace Pachari.UI
             ShowNotice(next, listed: false);
         }
 
-        // Only under the two windows that open by themselves: in the others a line is the answer to a click.
+        // Only under the windows that open by themselves: in the others a line is the answer to a click. The prologue comes a moment after the first quest.
         private bool HoldNotice(string message)
         {
-            if (welcomeModal?.style.display != DisplayStyle.Flex && gearMoment?.style.display != DisplayStyle.Flex) return false;
+            bool story = IsActEndingOpen || currentSession?.Fire.PrologueWaits == true;
+            if (!story && welcomeModal?.style.display != DisplayStyle.Flex && gearMoment?.style.display != DisplayStyle.Flex) return false;
             heldNotices.Remove(message);
             heldNotices.Add(message);
             if (heldNotices.Count > MostHeldNotices) heldNotices.RemoveAt(0);
