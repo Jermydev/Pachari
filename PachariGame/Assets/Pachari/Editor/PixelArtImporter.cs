@@ -61,7 +61,8 @@ namespace Pachari.Editor
         // smaller or larger and do not shimmer, and the alpha clean-up above must not thin their edges.
         public const string SmoothMarker = "smooth";
         // An item picture is drawn at 16 to 90 pixels, so 128 are plenty: all of them are in memory the whole time, and at 256 they took
-        // 100 MB. Only rare and legendary pieces are shown big, when they are found: those carry the longer word and keep 256.
+        // 100 MB. Only a few are shown big: rare and legendary pieces when they are found, and chests when they are opened. Those carry
+        // the longer word and keep 256 (SkillIconTests knows which).
         public const string BigSmoothMarker = "smooth big";
         internal const int ItemPictureSize = 128, BigItemPictureSize = 256;
         private const string ItemPicture = ArtFolder + "Icons/item_";

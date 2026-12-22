@@ -46,8 +46,7 @@ namespace Pachari.Tests
             {
                 Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no picture");
                 string word = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(item.Icon)).userData;
-                // Rare and legendary finds are shown big when they are found, so those keep the whole picture.
-                bool big = item.GearRarity is GearRarity.Rare or GearRarity.Legendary;
+                bool big = IsShownBig(item);
                 Assert.AreEqual(big ? "smooth big" : "smooth", word, $"{item.DisplayName}: the word in the .meta file of its picture (userData)");
                 int size = big ? 256 : 128;
                 Assert.AreEqual(size, item.Icon.width, item.DisplayName);
@@ -57,6 +56,12 @@ namespace Pachari.Tests
                 Assert.Less(item.Icon.mipMapBias, 0f, $"{item.DisplayName} would be drawn from a picture that is too small");
             }
         }
+
+        // Rare and legendary pieces fill a window when they are found, and chests when they are opened, so those keep the whole picture.
+        private static bool IsShownBig(ItemDefinition item) => item.GearRarity is GearRarity.Rare or GearRarity.Legendary ||
+            (item.IsChest || Database.DungeonForChest(item.Id) != null) && Pachari.Game.GearFinds.WorkFindOf(item.Id) == null;
+
+        private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         // They are all in memory the whole time. At 256 pixels each they took 100 MB.
         [Test]
