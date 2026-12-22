@@ -32,6 +32,7 @@ namespace Pachari.UI
         {
             "friend-link", "clickable", "skill-row", "action-card", "bank-slot", "total-badge", "completion-row", "town-building",
             "catalog-category", "catalog-slot", "fishing-area", "fishing-spot", "fishing-picker", "fishing-menu__row", "raid-card",
+            "raid-dungeon", "goal-box__row--quest",
         };
 
         private readonly VisualElement root, ring, line;

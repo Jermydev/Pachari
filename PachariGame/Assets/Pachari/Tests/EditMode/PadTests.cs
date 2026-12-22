@@ -134,6 +134,16 @@ namespace Pachari.Tests
             Assert.IsTrue(UiFeel.IsClickable(new Button()));
         }
 
+        [TestCase("raid-dungeon")]
+        [TestCase("raid-card")]
+        [TestCase("goal-box__row--quest")]
+        public void RowsWithAClickOfTheirOwnCountAsClickable(string className)
+        {
+            var row = new VisualElement();
+            row.AddToClassList(className);
+            Assert.IsTrue(UiFeel.IsClickable(row));
+        }
+
         [TestCase(720, true)]
         [TestCase(768, true)]
         [TestCase(800, true)]
