@@ -160,6 +160,32 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void EveryQuestOfTheStoryHasItsCardAndEveryGoThereLeadsSomewhere()
+        {
+            var story = StoryQuests.Build();
+            foreach (var stop in story.GroupBy(q => q.Stop).OrderBy(g => g.Key))
+            {
+                var data = GameSession.CreateNew(0, "Tour", DateTime.UtcNow, database).ToSaveData(DateTime.UtcNow);
+                data.quests = story.Where(q => q.Stop < stop.Key).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
+                var session = GameSession.FromSave(0, data, database);
+                foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+                Call("Bind", session);
+                session.Quests.TakeNext(); // as with the first picture of the open game
+                foreach (var quest in stop)
+                {
+                    Assert.IsTrue(session.Quests.GetProgress(quest.Id) != null, $"{quest.Id} has begun");
+                    Call("ShowQuests");
+                    StringAssert.Contains(quest.Title, string.Join("\n", root.Q("quest-list").Query<Label>().ToList().Select(l => l.text)), quest.Id);
+                    foreach (var part in quest.Parts.Where(p => session.Quests.LeftOf(quest, p) > 0))
+                    {
+                        Assert.IsNotEmpty(NextSteps.PartName(database, part), quest.Id);
+                        if (NextSteps.PartGoal(session, database, part) is { link: { } link }) Call("OpenFound", link);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void TheWelcomeWindowTellsOfCauldronsThatAreReady()
         {
             var session = Play(99, true);
