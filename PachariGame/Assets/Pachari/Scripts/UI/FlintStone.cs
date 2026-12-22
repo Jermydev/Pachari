@@ -15,7 +15,7 @@ namespace Pachari.UI
         private const float SparkSeconds = .5f, FlameSeconds = 1.1f;
         private const long Frame = 33;
         private static readonly Color Stone = new Color32(92, 96, 108, 255), Light = new Color32(146, 152, 164, 255), Dark = new Color32(54, 56, 66, 255),
-            Wood = new Color32(110, 70, 38, 255), Bark = new Color32(74, 44, 24, 255), Hot = new Color32(255, 232, 160, 255), Glow = new Color32(240, 140, 50, 255), Ember = new Color32(176, 66, 26, 255);
+            Wood = new Color32(158, 104, 58, 255), Bark = new Color32(112, 70, 40, 255), Hot = new Color32(255, 232, 160, 255), Glow = new Color32(240, 140, 50, 255), Ember = new Color32(176, 66, 26, 255);
 
         private readonly VisualElement drawing = new() { pickingMode = PickingMode.Ignore };
         private readonly List<(Vector2 way, float size)> sparks = new();
@@ -56,7 +56,7 @@ namespace Pachari.UI
             if (Burns) return;
             Struck++;
             sparks.Clear();
-            for (int i = 0; i < 7; i++) sparks.Add((new Vector2(-.16f + .34f * (float)dice.NextDouble(), .5f + .5f * (float)dice.NextDouble()), .6f + .6f * (float)dice.NextDouble()));
+            for (int i = 0; i < 9; i++) sparks.Add((new Vector2(-.34f + .6f * (float)dice.NextDouble(), .4f + .6f * (float)dice.NextDouble()), .6f + .6f * (float)dice.NextDouble()));
             sparkAge = 0f;
             (Burns ? Caught : Sparked)?.Invoke();
             if (Burns) flameAge = 0f;

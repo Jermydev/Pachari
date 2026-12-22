@@ -103,6 +103,6 @@ namespace Pachari.Game
         private static IEnumerable<(string id, string name, string portrait, int afterAct, string text)> PagesOf(string id) => PeoplePages.All.Where(p => p.id == id);
         private static string NameOf(string id) => PagesOf(id).FirstOrDefault().name;
         // The brother of Tobin Reed is Perrin on his page and Perrin Reed on a quest.
-        private static string IdOf(string giver) => PeoplePages.All.FirstOrDefault(p => p.name == giver || giver.StartsWith(p.name + " ")).id;
+        internal static string IdOf(string giver) => string.IsNullOrEmpty(giver) ? null : PeoplePages.All.FirstOrDefault(p => p.name == giver || giver.StartsWith(p.name + " ")).id;
     }
 }

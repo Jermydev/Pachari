@@ -21,6 +21,18 @@ namespace Pachari.UI
             return face;
         }
 
+        /// <summary>The face of whoever asks for the quest; null for somebody without a picture. On a card the name stands beside it already.</summary>
+        private static VisualElement QuestFace(QuestDefinition quest, bool small = false)
+        {
+            string portrait = StoryFaces.OfQuest(quest);
+            if (portrait.Length == 0) return null;
+            var face = Div("story-face");
+            face.EnableInClassList("story-face--small", small);
+            face.Add(ContractImage(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + portrait), "story-face__picture"));
+            if (small) face.Add(Words(FaceName(portrait), "story-face__name"));
+            return face;
+        }
+
         /// <summary>A text of the story for a label that shows it as it is: with the player's name in it, and rich text off because of that name.</summary>
         private void Tell(Label label, string text)
         {
@@ -29,10 +41,11 @@ namespace Pachari.UI
         }
 
         /// <summary>A text of the story with the face of the one who speaks in it, or the text alone; in paragraphs, like a page of a book.</summary>
-        private VisualElement StoryWords(string text, StoryPerson? speaker, string style, string look = "")
+        private VisualElement StoryWords(string text, StoryPerson? speaker, string style) => StoryWords(text, StoryFace(speaker, small: true), style);
+        private VisualElement StoryWords(string text, VisualElement face, string style)
         {
             var words = BookText.Page(text, style, currentSession?.ProfileName);
-            if (StoryFace(speaker, small: true, look) is not { } face) return words;
+            if (face == null) return words;
             var row = Div("story-words");
             row.Add(face);
             row.Add(words);

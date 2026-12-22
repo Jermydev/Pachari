@@ -145,7 +145,7 @@ namespace Pachari.UI
             foreach (var quest in all.Where(q => quests.GetProgress(q.Id)?.claimed == true))
             {
                 sheet.Add(Words(quest.Title, "stories__number"));
-                sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text", StoryFaces.Look(quest)));
+                sheet.Add(StoryWords(quest.Description, QuestFace(quest, small: true), "stories__text"));
                 Add(pages.Where(p => p.AfterQuestId == quest.Id && !p.IsAtEnd));
             }
             Add(pages.Where(p => !p.IsAtEnd)); // an older save has gone past its quest
