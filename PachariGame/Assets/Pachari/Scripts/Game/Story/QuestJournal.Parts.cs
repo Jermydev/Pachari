@@ -88,6 +88,25 @@ namespace Pachari.Game
             return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Opens).Append(stop).Max();
         }
 
+        // ---- The town ----
+
+        /// <summary>
+        /// The quests that somebody in this building, or at the fire, has for the player now. Those left behind in an earlier act are only on the
+        /// Quest Board: an older save can have thirty of them, and then there would be a mark on every house.
+        /// </summary>
+        public IEnumerable<QuestDefinition> At(string place) => QuestDefinitions.Where(q => q.Place == place && !IsAhead(q) && !IsClaimed(q.Id) && !IsLeftBehind(q));
+
+        /// <summary>What a mark at this building says: nothing, somebody has a quest there, or one of them can be handed over or claimed now.</summary>
+        public QuestMark MarkAt(string place)
+        {
+            var mark = QuestMark.None;
+            foreach (var quest in At(place)) if (MarkOf(quest) is var one && one > mark) mark = one;
+            return mark;
+        }
+
+        /// <summary>The same for one quest that is open now.</summary>
+        internal QuestMark MarkOf(QuestDefinition quest) => IsDone(quest) || HasGoodsFor(quest) ? QuestMark.Ready : QuestMark.Waiting;
+
         // ---- Parts ----
 
         /// <summary>How much of a part is done: goods given, wins, the level or the floor reached.</summary>

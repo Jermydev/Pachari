@@ -162,6 +162,7 @@ namespace Pachari.Game
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
             var session = new GameSession(slot, profileName, nowUtc, database);
+            if (slot >= 0) StoryNames.For(session); // not the made-up friends of a test party
             session.Guide.Start(); // only new profiles get the beginner tips
             var farming = database?.Get("farming");
             var starterCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
@@ -178,6 +179,7 @@ namespace Pachari.Game
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
+            StoryNames.For(session);
             session.TimeMark.Restore(Math.Max(data.clockMarkUtcTicks, data.lastSavedUtcTicks));
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);

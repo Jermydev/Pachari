@@ -118,7 +118,7 @@ namespace Pachari.UI
             if (questGoodsClock < 1f || currentSession == null) return;
             questGoodsClock = 0;
             var journal = currentSession.Quests;
-            bool shown = boardTab == BoardTab.Story && questView?.style.display == DisplayStyle.Flex;
+            bool shown = boardTab == BoardTab.Story && questView?.style.display == DisplayStyle.Flex || town?.Visible == true && HasTownQuests;
             string now = string.Join(" ", journal.GetActiveOrAvailable().Where(q => q.Parts.Count > 0)
                 .Select(q => shown ? string.Join(",", q.Parts.Select(p => (inventory.Count(p.TargetId), journal.CanGive(q, p), journal.CanGiveInUse(q, p)))) : journal.HasGoodsFor(q) ? "1" : "0"));
             if (now == questGoods) return;

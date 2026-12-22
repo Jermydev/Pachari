@@ -10,7 +10,9 @@ namespace Pachari.Game
     public sealed class Trophy
     {
         public string Id { get; }
-        public string Name { get; }
+        /// <summary>The boss of a dungeon has the name that the player may read now.</summary>
+        public string Name => name();
+        private readonly Func<string> name;
         /// <summary>How to earn it, for the list.</summary>
         public string How { get; }
         /// <summary>What there is to tell about it once it is earned; mostly empty.</summary>
@@ -19,8 +21,9 @@ namespace Pachari.Game
         public string Picture { get; }
         internal readonly Func<GameSession, bool> IsEarned;
 
-        internal Trophy(string id, string name, string how, string picture, Func<GameSession, bool> isEarned, string told = "")
-        { Id = id; Name = name; How = how; Picture = picture; IsEarned = isEarned; Told = told; }
+        internal Trophy(string id, string name, string how, string picture, Func<GameSession, bool> isEarned, string told = "") : this(id, () => name, how, picture, isEarned, told) { }
+        internal Trophy(string id, Func<string> name, string how, string picture, Func<GameSession, bool> isEarned, string told = "")
+        { Id = id; this.name = name; How = how; Picture = picture; IsEarned = isEarned; Told = told; }
     }
 
     /// <summary>
@@ -42,7 +45,7 @@ namespace Pachari.Game
         // Deeds that have a title: the trophy is earned with it.
         private static readonly (string title, string name, string picture)[] Deeds =
         {
-            ("feat.act_4", "The Hollow Throne", "item:sealkeepers_lantern"), ("tower.20", "Shard from Floor 20", null), ("tower.40", "Feather from Floor 40", null),
+            ("feat.act_4", "The Lamp in the Window", "item:sealkeepers_lantern"), ("tower.20", "Shard from Floor 20", null), ("tower.40", "Feather from Floor 40", null),
             ("feat.kills_10000", "Ten Thousand Battles", null), ("book.all", "The Monster Sage's Book", "journal:journal"), ("feat.total_1000", "A Life's Work", null),
             ("feat.town_all", "First Stone of the Town", "item:stone"), ("feat.gold_100m", "The Dragon's Hoard", null),
         };
@@ -72,7 +75,7 @@ namespace Pachari.Game
                 if (dungeon.Waves.Select(w => w?.Enemy).LastOrDefault(e => e != null) is { } boss)
                 {
                     string id = dungeon.Id;
-                    all.Add(new Trophy("dungeon." + id, boss.DisplayName, $"Clear {dungeon.DisplayName}.", "enemy:" + boss.Id, s => s.Combat.DefeatedCount(id) > 0));
+                    all.Add(new Trophy("dungeon." + id, () => boss.DisplayName, $"Clear {dungeon.DisplayName}.", "enemy:" + boss.Id, s => s.Combat.DefeatedCount(id) > 0));
                 }
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
             {
@@ -82,7 +85,7 @@ namespace Pachari.Game
             var titles = TitleCatalog.For(database);
             void FromTitle(string titleId, string name, string picture)
             {
-                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId), titleId == "tower.20" ? "It is a piece of a small spoon, from a table for six." : ""));
+                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId), titleId == "tower.20" ? "It is a piece of a cup. It stood beside a bed, and the tea in it was never drunk." : ""));
             }
             foreach (var (title, name, picture) in Deeds) FromTitle(title, name, picture);
 

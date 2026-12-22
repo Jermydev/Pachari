@@ -133,8 +133,8 @@ namespace Pachari.UI
             var card = Div("quest-card");
             var body = Div("quest-card__body");
             body.Add(Words("THE LAST LIGHT", "quest-card__eyebrow"));
-            body.Add(Words("The Sealkeeper's Lantern", "quest-card__title"));
-            body.Add(Words("Your Lantern is gone. The wardens will forge another for gold.", "quest-card__description"));
+            body.Add(Words("Ansel's Lamp", "quest-card__title"));
+            body.Add(Words("Your lamp is gone. Marla makes another one for gold.", "quest-card__description"));
             body.Add(Words($"PRICE   {GameSession.LanternPrice:N0} gold", "quest-card__rewards"));
             var button = new Button { text = "Buy again" };
             button.AddToClassList("button");

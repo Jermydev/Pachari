@@ -40,12 +40,14 @@ namespace Pachari.UI
         private sealed class Tag : VisualElement
         {
             private readonly Label words;
+            private readonly QuestBadge quest = new();
             private readonly VisualElement mark = new() { pickingMode = PickingMode.Ignore };
 
             public Tag(string name)
             {
                 pickingMode = PickingMode.Ignore;
                 AddToClassList("town-tag");
+                Add(quest);
                 Add(words = new Label(name) { pickingMode = PickingMode.Ignore });
                 words.AddToClassList("town-tag__name");
                 mark.AddToClassList("better-mark");
@@ -54,6 +56,11 @@ namespace Pachari.UI
             }
 
             public string Text { set => words.text = value; }
+            /// <summary>Where the building is, as a part of the picture's width, and which side of the tag stands there.</summary>
+            public float At;
+            public bool Left, Right;
+
+            public QuestMark Quest { set => quest.Mark = value; }
             public bool Marked { set => mark.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
         }
         private readonly HashSet<string> reportedMissing = new();
@@ -68,6 +75,7 @@ namespace Pachari.UI
         private readonly VisualElement info;
         private readonly Label infoHint;
         private readonly VisualElement infoBody;
+        private readonly Label infoQuest = new() { pickingMode = PickingMode.Ignore };
         private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext, infoBonus;
         private readonly VisualElement infoPips;
 
@@ -89,9 +97,9 @@ namespace Pachari.UI
             RefreshInfo();
         }
 
-        /// <summary>The building stands in the right part of the picture, so its panel belongs on the left.</summary>
-        public bool IsOnRight(string id) => buildings.TryGetValue(id ?? "", out var element)
-            && element.Entry.Get(LevelOf(id)) is { } entry && (entry.X + entry.Width / 2f) / size.x > 0.58f;
+        /// <summary>The building stands in the right part of the picture, so its panel belongs on the left. A wide panel covers more than the free side has.</summary>
+        public bool IsOnRight(string id, bool widePanel = false) => buildings.TryGetValue(id ?? "", out var element)
+            && element.Entry.Get(LevelOf(id)) is { } entry && (entry.X + entry.Width / 2f) / size.x > (widePanel ? 0.5f : 0.58f);
 
         /// <summary>The selected building's id, or null.</summary>
         public string SelectedId { get; private set; }
@@ -115,6 +123,8 @@ namespace Pachari.UI
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
             infoBonus = root.Q<Label>("town-info-bonus");
+            infoQuest.AddToClassList("town-info__quest");
+            infoBody?.Insert(1, infoQuest);
             // The card floats over the picture; it must not take the pointer, or moving onto it
             // would count as leaving the building under it.
             if (info != null)
@@ -197,6 +207,7 @@ namespace Pachari.UI
             foreach (var id in buildings.Keys)
             {
                 var tag = new Tag(TownCatalog.Find(id)?.Name ?? id);
+                tag.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepInside(tag); });
                 tags[id] = tag;
                 tagLayer.Add(tag);
             }
@@ -243,6 +254,15 @@ namespace Pachari.UI
         {
             foreach (var (id, tag) in tags) tag.Marked = ids.Contains(id);
         }
+
+        /// <summary>The mark on the name of every building in which somebody has a quest, and the words for it on the building's card.</summary>
+        public void MarkQuests(IReadOnlyDictionary<string, (QuestMark mark, string words)> marks)
+        {
+            questMarks = marks;
+            foreach (var (id, tag) in tags) tag.Quest = marks.TryGetValue(id, out var found) ? found.mark : QuestMark.None;
+            if (CardId != null) RefreshInfo();
+        }
+        private IReadOnlyDictionary<string, (QuestMark mark, string words)> questMarks = new Dictionary<string, (QuestMark, string)>();
 
         /// <summary>Selects a building by id (null clears the selection).</summary>
         public void Select(string id)
@@ -311,10 +331,24 @@ namespace Pachari.UI
             tag.EnableInClassList("town-tag--right", atRight);
             float x = atLeft ? Mathf.Max(0f, entry.X / size.x) : atRight ? Mathf.Min(1f, (entry.X + entry.Width) / size.x) : centre;
             tag.style.left = Length.Percent(x * 100f);
+            (tag.At, tag.Left, tag.Right) = (x, atLeft, atRight);
+            KeepInside(tag);
             // A roofline in the cropped-off top still gets its tag, just at the top of what is shown.
             float top = Mathf.Max((entry.Y + entry.Height * element.TopFraction) / size.y, visibleTop + tagHalf);
             tag.style.top = Length.Percent(top * 100f);
             tag.style.display = DisplayStyle.Flex;
+        }
+
+        /// <summary>Where the picture is cropped at its sides, or a tag is long, the tag moves in, so that its name and marks can always be seen.</summary>
+        private void KeepInside(Tag tag)
+        {
+            float picture = stage.layout.width, area = host.layout.width, width = tag.layout.width;
+            if (!(picture > 0f) || !(area > 0f) || !(width > 0f)) return;
+            const float edge = 7f; // a mark reaches a little over the tag
+            float cropped = Mathf.Max(0f, picture - area) / 2f, at = tag.At * picture;
+            float left = tag.Left ? at + 4f : tag.Right ? at - width : at - width / 2f;
+            float inside = Mathf.Clamp(left, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - width));
+            tag.style.marginLeft = Mathf.Round(inside - left);
         }
 
         private static VisualElement NewOutline(Color tint)
@@ -376,6 +410,8 @@ namespace Pachari.UI
             int level = LevelOf(building.Id);
             if (infoName != null) infoName.text = building.Name;
             if (infoDescription != null) infoDescription.text = building.Description;
+            infoQuest.text = questMarks.TryGetValue(building.Id, out var quest) ? quest.words : "";
+            SetDisplay(infoQuest, infoQuest.text.Length > 0);
             if (infoLevel != null) infoLevel.text = $"Level {level} / {TownCatalog.MaxLevel}";
             if (infoPips != null)
                 for (int i = 0; i < infoPips.childCount; i++)
@@ -452,6 +488,7 @@ namespace Pachari.UI
                 tagHalf = newHalf;
                 foreach (var element in buildings.Values) PlaceTag(element);
             }
+            foreach (var tag in tags.Values) KeepInside(tag);
             PlaceCard();
             host.schedule.Execute(PlaceHunter); // the buildings get their new places first
         }
@@ -507,6 +544,7 @@ namespace Pachari.UI
             stage?.RemoveFromHierarchy();
             missingArt?.RemoveFromHierarchy();
             infoPips?.Clear();
+            infoQuest.RemoveFromHierarchy();
             buildings.Clear();
             marks.Clear();
             tags.Clear();

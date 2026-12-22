@@ -1,7 +1,7 @@
 # What the story tells about goods and places whose generator writes no text of its own: id | text. An area starts with area:
 # Item texts have at most 140 characters. What may only be read after an act stands in Scripts/Game/LaterTexts.cs.
 quartz | Hold it in the dark. It remembers a brighter time.
-crystal_shard | All the light that left the star went somewhere. A little of it went in here.
+crystal_shard | Somebody carried a lamp past it once. It has not forgotten.
 coal | Black, dirty and honest. It gives back all the light it ever took.
 flax | Idda says it is ready when it whispers.
 iron_ore | Copper is for hinges, says Marla. Iron is for people you want back.
@@ -10,14 +10,14 @@ obsidian | Sand that once stood too close to Karn's fire.
 moonpetal | It opens for anyone who is on the way home.
 lavender | Put some under your pillow. You sleep a little better.
 frostlace | It grew here the first summer without a summer.
-starbloom | It only blooms where a star has stood.
+starbloom | It opens at night. The star on the flour sacks has five points. This one has six.
 starmetal_ore | It is still warm on one side. Nobody knows which side was up.
 worldheart_ore | Fell from the night sky, older than the hill. It did not notice any of this.
-starwood_logs | Cut one, and count the rings. Sixty of them have no winter.
+starwood_logs | Cut one, and count the rings. One of them is very thin. That was the hungry winter.
 duskberry | It ripened in Veyra's dark. It is sweeter than it has a right to be.
-dawnfruit | The first new fruit in seventy years. Nobody had a name for it.
-fishermans_chowder | Enough for six, and one bowl more. Tobin has it from his grandmother, who cooked for a king.
-chicken_supper | The first thing that was ever cooked on your fire.
+dawnfruit | A new fruit. Tobin needed three tries to find a name for it.
+fishermans_chowder | Fourteen people eat at the inn. Tobin says that he cannot do sums.
+chicken_supper | The first chicken that was ever cooked on your fire. It did not last long.
 goose_supper | From a recipe of the Old Road. It is not that goose.
 miners_handpie | Fits in a pocket, survives a fall, and keeps you warm twice.
 turkey_supper | Tobin makes it when somebody comes home. He makes it too often to be sure.
@@ -39,15 +39,15 @@ pendulum_staff | It swings the same way every time. Then, once, it did not.
 coilspring_bow | His daughter drew the plan when she was nine.
 thorn_lance | It grew where the stag lay down.
 winterbite | An axe for firewood. Then there was no more wood.
-whitewind_bow | It belonged to the scout who was sent to ask his brother for help.
+whitewind_bow | It belonged to the scout who brought the queen his answer. It was no.
 rime_crosier | He leaned on it while he waited for summer.
-eclipse_fang | Her first teacher gave her a book. She had to find a blade by herself.
+eclipse_fang | It hung over a chair in the citadel, very well polished. Nobody had ever seen it used.
 sun_scepter | She never got to use it. She would have been careful.
-sunfang_khopesh | Gold carries light and does not hold it. That is the whole secret.
-solstice | A piece of the longest day. It lasted sixty years.
+sunfang_khopesh | Gold holds it. That is the whole secret, and it cost her everything that she had.
+solstice | A piece of the longest day. It was still warm when they found it.
 sealkeepers_lantern | An old brass lamp, worn smooth where a hand always held it.
-hunters_compass | It points to whatever the light has spoiled. Garrick does not like looking at it.
+hunters_compass | It points to whatever has stopped breathing and has not noticed. Garrick does not like looking at it.
 trophy_necklace | One tooth for each beast. The empty place is for a flute, he says, and changes the subject.
 sunstone_pendant | It was made for a morning that did not come. This one will do.
-area:blight_acres | Once the summer fields: sixty harvests and never a winter to rest. Now even the hens are angry. Hunt here for meat, leather and feathers.
-area:starfall_summit | Here the star stood. The Starfall Tyrant guards the place for nobody, and the level 99 Ancient Dragon came for the view.
+area:blight_acres | Once the best fields in the valley. Then everybody left in one night, but for the hens, and those are angry. Hunt here for meat, leather and feathers.
+area:starfall_summit | The last mountain. Lords kneel in the snow here and have forgotten how one gets up, and the level 99 Ancient Dragon came for the view.

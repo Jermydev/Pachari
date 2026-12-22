@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: sealkeepers_lantern
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: sealkeepers_lantern
-  displayName: Sealkeeper's Lantern
+  displayName: Ansel's Lamp
   rarity: 
   description: An old brass lamp, worn smooth where a hand always held it.
   baseValue: 9000

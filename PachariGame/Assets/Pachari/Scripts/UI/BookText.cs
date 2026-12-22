@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Pachari.Game;
 using UnityEngine.UIElements;
 
@@ -25,7 +26,7 @@ namespace Pachari.UI
         /// <summary>The first sentence alone, never in the middle of what somebody says.</summary>
         public static string FirstSentence(string text)
         {
-            string first = Paragraphs(text).FirstOrDefault() ?? "";
+            string first = (Paragraphs(text).FirstOrDefault() ?? "").Replace("*", ""); // without the writer's marks
             bool speaking = false;
             for (int i = 0; i < first.Length; i++)
             {
@@ -49,6 +50,16 @@ namespace Pachari.UI
             return text[at + 1] == ' ' && at + 2 < text.Length && !char.IsLower(text[at + 2]);
         }
 
+        // *in another time* and **a name** at the head of a part, as the writer marks them.
+        private static readonly Regex Name = new(@"\*\*(.+?)\*\*"), Leaning = new(@"\*(.+?)\*");
+
+        /// <summary>A paragraph with such marks, for a label with rich text; whatever else looks like a tag in it stays as it is.</summary>
+        internal static string Marked(string paragraph) =>
+            Leaning.Replace(Name.Replace(paragraph.Replace("<", "<noparse><</noparse>"), "<b>$1</b>"), "<i>$1</i>");
+
+        /// <summary>In front of a small heading inside a text.</summary>
+        private const string Heading = "### ";
+
         /// <param name="name">Who stands for {name} in the text.</param>
         public static VisualElement Page(string text, string style, string name = null)
         {
@@ -57,7 +68,17 @@ namespace Pachari.UI
             bool spoken = false;
             foreach (string paragraph in Paragraphs(text))
             {
-                var label = new Label(StoryName.Put(paragraph, name)) { enableRichText = false }; // a name may hold anything
+                if (paragraph.StartsWith(Heading))
+                {
+                    var heading = new Label(paragraph.Substring(Heading.Length)) { enableRichText = false };
+                    heading.AddToClassList(style);
+                    heading.AddToClassList("book__heading");
+                    page.Add(heading);
+                    spoken = false;
+                    continue;
+                }
+                bool marked = paragraph.Contains('*') && !paragraph.Contains(StoryName.Token); // a name may hold anything, so never beside one
+                var label = new Label(marked ? Marked(paragraph) : StoryName.Put(paragraph, name)) { enableRichText = marked };
                 label.AddToClassList(style);
                 label.AddToClassList("book__paragraph");
                 bool speaks = IsSpoken(paragraph);

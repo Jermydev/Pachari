@@ -70,6 +70,9 @@ namespace Pachari.Tests
             Call("ShowTown");
             var town = (TownView)Get("town");
             foreach (var building in TownCatalog.Buildings) Look("town, " + building.Id, () => town.Select(building.Id));
+            // With people and their quests: one after the other, and two side by side.
+            TownPeopleTests.ComeTo((GameSession)Get("currentSession"), "quest.act1.bows-for-the-wall");
+            foreach (string building in new[] { "blacksmith", "market", "inn" }) Look("a visit, " + building, () => { town.Select(null); town.Select(building); });
         }
 
         [Test]
@@ -312,6 +315,51 @@ namespace Pachari.Tests
             Assert.IsFalse(pad.Move(Vector2.up), "the end");
             Assert.IsTrue(pad.Move(Vector2.down));
             Call("CloseActEnding");
+        }
+
+        [Test]
+        public void TheFlintIsStruckWithAController()
+        {
+            Begin(1);
+            var stone = new Func<FlintStone>(() => (FlintStone)Get("flint"));
+            LayOut();
+            Open(() => { Call("ShowQuests"); Call("ShowBeginning"); });
+            Assert.IsNotNull(stone());
+            Assert.AreEqual("act-ending-close", pad.Current?.name);
+            var texts = root.Q<ScrollView>("act-ending-texts");
+            var close = root.Q<Button>("act-ending-close");
+            Call("PressActButton");
+            LayOut();
+            Assert.IsNotNull(stone(), "it goes down to the flint, not past it");
+            Assert.Greater(texts.scrollOffset.y, 50f);
+            Call("LookAtFlint", texts, close);
+            LayOut();
+            Assert.AreEqual(Visibility.Hidden, close.resolvedStyle.visibility);
+            Assert.IsTrue(pad.CanReach(stone()));
+            Settle();
+            Assert.AreEqual("flint", pad.Current?.name, "the place moves to the flint by itself");
+            System.Threading.Thread.Sleep(300); // a press right after such a move only shows the place
+            Press();
+            Assert.AreEqual(1, stone().Struck, "A strikes it");
+            for (int i = 0; i < 40; i++) Call("LookAtFlint", texts, close);
+            LayOut();
+            Assert.AreEqual(Visibility.Visible, close.resolvedStyle.visibility, "whoever does not strike reads on");
+            Call("PressActButton");
+            Assert.IsNull(stone());
+            Call("CloseActEnding");
+        }
+
+        [Test]
+        public void ThePrologueIsTurnedAndSkippedWithAController()
+        {
+            Begin(1, prologue: true);
+            LayOut();
+            Open(() => { if (root.Q("act-ending") == null) Call("ShowPrologue"); });
+            Assert.AreEqual("act-ending-close", pad.Current?.name);
+            Assert.IsTrue(pad.CanReach(root.Q("prologue-skip")));
+            Assert.IsTrue(pad.Move(Vector2.up), "down on the screen");
+            Assert.AreEqual("prologue-skip", pad.Current.name);
+            Call("SkipPrologue");
         }
 
         [Test]
@@ -614,9 +662,10 @@ namespace Pachari.Tests
         // ---- the walk ---------------------------------------------------------------------------
 
         // With some of everything, not all: a bank of a thousand items takes minutes to walk through.
-        private void Begin(int level)
+        private void Begin(int level, bool prologue = false)
         {
             var session = Play(level, false);
+            if (!prologue) session.Fire.SawPrologue(); // it opens by itself in a new game
             if (level > 1)
             {
                 session.GiveGold(1_000_000_000);

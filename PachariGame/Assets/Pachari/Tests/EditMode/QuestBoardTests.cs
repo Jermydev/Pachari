@@ -46,8 +46,13 @@ namespace Pachari.Tests
         [Test]
         public void TheStormglassWardenNamesTheDungeonHeIsIn()
         {
+            // The people do not say the names on the map; the card does, below the text.
+            var session = GameSession.CreateNew(0, "Where", System.DateTime.UtcNow, database);
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             var dungeon = database.Dungeons.Single(d => d.Waves.Any(w => w.Enemy.Id == "geode_warden"));
-            StringAssert.Contains(dungeon.DisplayName, Quest("quest.act2.stormglass-finale").Description);
+            TownPeopleTests.ComeTo(session, "quest.act2.stormglass-finale");
+            StringAssert.Contains(dungeon.DisplayName, NextSteps.Goal(session, database, Quest("quest.act2.stormglass-finale")).Value.text);
         }
 
         [Test]
@@ -66,7 +71,7 @@ namespace Pachari.Tests
             FinishAllBefore(last.Id);
             Assert.IsTrue(journal.TryClaim(last.Id));
             StringAssert.DoesNotContain("New quest", journal.LastMessage);
-            StringAssert.Contains("The Hollow Throne complete", journal.LastMessage);
+            StringAssert.Contains("The Top Button complete", journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
 
@@ -76,7 +81,8 @@ namespace Pachari.Tests
             Assert.AreEqual(0, journal.ActiveCount);
             Assert.IsTrue(journal.TryAccept("quest.woodcutting.first-chips"));
             Assert.AreEqual(1, journal.ActiveCount, "a quest in progress is active");
-            journal.RecordAction(database.Get("woodcutting").Actions.First(a => a != null), 20);
+            var first = journal.Definitions[0];
+            journal.Restore(new[] { new QuestProgressEntry { id = first.Id, accepted = true, progress = 20 } });
             Assert.AreEqual(1, journal.ActiveCount, "a finished quest waiting to be claimed is still active");
             Assert.IsTrue(journal.TryClaim("quest.woodcutting.first-chips"));
             Assert.IsTrue(journal.GetProgress("quest.woodcutting.first-chips").claimed);

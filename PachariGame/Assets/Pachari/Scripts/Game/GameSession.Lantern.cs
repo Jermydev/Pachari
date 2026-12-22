@@ -3,7 +3,7 @@ using System.Linq;
 namespace Pachari.Game
 {
     /// <summary>
-    /// The Sealkeeper's Lantern is a one-off reward and a death can destroy a worn charm for good. Once the story is
+    /// Ansel's lamp is a one-off reward and a death can destroy a worn charm for good. Once the story is
     /// finished, a player who no longer has it can buy it again at the quest board.
     /// </summary>
     public partial class GameSession

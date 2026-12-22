@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cloak_of_falling_stars
   displayName: Cloak of Falling Stars
   rarity: Legendary
-  description: Make a wish. The big one in front of you will not.
+  description: Make a wish. There are enough of them.
   baseValue: 100000
   icon: {fileID: 2800000, guid: 7b15fb7f17b38e74f9d065df8373d462, type: 3}
   equipmentSkillId: combat

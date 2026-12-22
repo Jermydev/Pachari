@@ -106,7 +106,7 @@ namespace Pachari.Game
         internal const double HitShare = 1 - LessPercent / 100.0, SlowTimes = 1 / HitShare;
         /// <summary>A boss that heals gets back this share of its health in all: the same third longer.</summary>
         public const double HealedShare = SlowTimes - 1;
-        /// <summary>The Hollow Hart heals this share of its health a second until it has healed all it can.</summary>
+        /// <summary>Kester heals this share of its health a second until it has healed all it can.</summary>
         public const double RegrowsASecond = .01;
         /// <summary>The Astral Hydra heals in this many steps.</summary>
         public const int Heads = 3;
@@ -132,18 +132,18 @@ namespace Pachari.Game
                 $"It sinks under the water between its blows. Swords, bows and wands barely reach it: they do {Less}."),
             new("clock_king", "Turning Gears", RuleCost.WeakHits, RuleAnswer.Special,
                 $"His gears turn your hits aside: they do {Less}. A blow that is stopped dead jams them.", kind: SpecialKind.Guard),
-            new("antler_saint", "Regrowth", RuleCost.Regrows, RuleAnswer.Special,
-                "Its wounds close again: while you fight, it heals back a third of its health. A wound that stays open stops that.", kind: SpecialKind.Wound),
+            new("antler_saint", "As If Nothing Hurt", RuleCost.Regrows, RuleAnswer.Special,
+                "He fights like somebody you know, and he gets up again: he heals back a third of his health. A wound that stays open stops that.", kind: SpecialKind.Wound),
             new("winter_king", "Bitter Cold", RuleCost.SlowHits, RuleAnswer.Armour,
                 $"His cold gets through thin armor. With numb hands your hits come {LessPercent}% less often.", WarmArmourLevel),
-            new("eclipse_queen", "Moon Curse", RuleCost.WeakHits, RuleAnswer.Charm,
-                $"Her curse falls on everyone who wears no charm: your hits do {Less}."),
+            new("eclipse_queen", "As Warm as a Stove", RuleCost.WeakHits, RuleAnswer.Charm,
+                $"Everything that he touches catches fire. Without a charm the heat gets into your hands: your hits do {Less}."),
             new("sun_queen", "Sun Disc", RuleCost.WeakHits, RuleAnswer.Special,
                 $"A disc of sunlight shields her: your hits do {Less}. One heavy strike shatters it.", kind: SpecialKind.Heavy),
             new("astral_hydra", "Heads Grow Back", RuleCost.HeadsGrowBack, RuleAnswer.Special,
                 "Three times a head you cut off grows back and heals it, a third of its health in all. Cut them all at once and none does.", kind: SpecialKind.Quick),
-            new("hollow_sovereign", "Crown of the Fallen", RuleCost.WeakHits, RuleAnswer.Special,
-                $"He wears the crowns of the bosses you beat and knows your blows: your hits do {Less}. Only a blow made for kings is new to him.", kind: SpecialKind.Boss),
+            new("hollow_sovereign", "She Has Asked About You", RuleCost.WeakHits, RuleAnswer.Special,
+                $"She has asked everybody about you and knows your blows: your hits do {Less}. Only a blow made for crowns is new to her.", kind: SpecialKind.Boss),
         };
 
         private static readonly Dictionary<string, BossRule> byBoss = All.ToDictionary(r => r.BossId, StringComparer.Ordinal);

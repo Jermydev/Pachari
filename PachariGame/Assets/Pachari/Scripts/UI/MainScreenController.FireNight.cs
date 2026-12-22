@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pachari.Audio;
 using Pachari.Game;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// A night at the fire (see <see cref="FireNights"/>): a glowing sign on the Quest Board and a dot on its button while one waits, and the
+    /// A night at the fire or a page about somebody (see <see cref="FireNights"/>): a glowing sign on the Quest Board and a dot on its button while one waits, and the
     /// scene itself in the window of the acts, darker and with the light of the fire. It opens by itself only for a player who is at the
     /// board when it comes.
     /// </summary>
@@ -16,8 +17,7 @@ namespace Pachari.UI
         private const long FlickerEvery = 300;
 
         private Button fireSign;
-        private Label fireSignTitle;
-        private FireScene fireShown;
+        private Label fireSignTitle, fireSignHint;
 
         private void SetUpFireSign(VisualElement root)
         {
@@ -26,7 +26,7 @@ namespace Pachari.UI
             fireSign.Add(FireGlow("fire-sign__glow"));
             fireSign.Add(ContractImage(campIcon, "fire-sign__picture"));
             fireSign.Add(fireSignTitle = Words("", "fire-sign__title"));
-            fireSign.Add(Words("Sit down with them", "fire-sign__hint"));
+            fireSign.Add(fireSignHint = Words("", "fire-sign__hint"));
             fireSign.clicked += () => ReadFire(currentSession?.Fire.Waiting);
         }
 
@@ -34,11 +34,16 @@ namespace Pachari.UI
         {
             if (fireSign == null || currentSession == null) return;
             var scene = boardTab == BoardTab.Story ? currentSession.Fire.Waiting : null;
-            if (scene != null) fireSignTitle.text = $"A night at the fire: {scene.Title}";
+            if (scene != null)
+            {
+                fireSignTitle.text = $"{scene.Kind}: {scene.Title}";
+                fireSignHint.text = scene.IsNight ? "Sit down with them" : "Read it";
+            }
             SetDisplay(fireSign, scene != null);
         }
 
-        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex;
+        // Where quests are taken and handed in: the board, or a visit to somebody in the town. The last quest there may be paid already, so the people count.
+        private bool IsAtQuestBoard => questView?.style.display == DisplayStyle.Flex || town?.Visible == true && IsVisiting;
 
         private void OnFireCame(FireScene scene)
         {
@@ -52,18 +57,32 @@ namespace Pachari.UI
             }).StartingIn(FireComesAfter);
         }
 
+        /// <summary>A page of the story, and in the same go those that follow directly on it and were not read yet.</summary>
         private void ReadFire(FireScene scene)
         {
             if (scene == null || IsActEndingOpen) return;
-            var texts = OpenActWindow("A NIGHT AT THE FIRE", scene.Title, null, "Back to the fire");
-            fireShown = scene;
+            var story = new List<ActLeaf>();
+            for (var page = scene; page != null; page = currentSession.Fire.Following(page))
+                if (page == scene || !currentSession.Fire.IsBehind(page)) story.Add(FireLeaf(page));
+            Read(story);
+        }
+
+        private ActLeaf FireLeaf(FireScene scene) => new()
+        {
+            Close = scene.IsNight ? "Back to the fire" : "Close",
+            Draw = button => DrawFire(scene, button),
+            Turned = () => currentSession?.Fire.Saw(scene),
+        };
+
+        private void DrawFire(FireScene scene, string button)
+        {
+            var texts = OpenActWindow(scene.Kind.ToUpperInvariant(), scene.Title, null, button);
             actEnding.AddToClassList("fire-night");
             var card = actEnding.Q(className: "act-ending__card");
             card.AddToClassList("fire-night__card");
-            card.Insert(0, FireGlow("fire-night__glow"));
+            if (scene.IsNight) card.Insert(0, FireGlow("fire-night__glow"));
             if (scene.Portraits.Count > 0) texts.parent.Insert(0, FireFaces(scene, "fire-night__faces"));
-            texts.Add(BookText.Page(scene.Text, "act-ending__text", currentSession.ProfileName));
-            SoundEffects.PlayCue(Cue.Page);
+            AddStoryPage(texts, scene.Title, scene.Text, currentSession.Fire.WasSeen(scene), text => BookText.Page(text, "act-ending__text", currentSession.ProfileName));
         }
 
         /// <summary>Those who sit at the fire that night, with their names.</summary>
@@ -97,12 +116,24 @@ namespace Pachari.UI
             return glow;
         }
 
+        /// <summary>
+        /// The pages of the act on show that the player has come to: those that an older save had gone past count as read when they stand on the screen.
+        /// A page that still waits at the Quest Board goes on waiting there.
+        /// </summary>
+        private void ReadPagesInView(ScrollView scroll)
+        {
+            if (currentSession?.Fire is not { } fire) return;
+            var view = scroll.contentViewport.worldBound;
+            foreach (var element in scroll.Query(className: "fire-page").ToList())
+                if (fire.Find(element.name) is { } page && fire.IsBehind(page) && element.worldBound.height > 0 && element.worldBound.yMin < view.yMax && element.worldBound.yMax > view.yMin) fire.Saw(page);
+        }
+
         /// <summary>The scene in its place in the main story of the journal.</summary>
         private void AddFire(VisualElement sheet, FireScene scene)
         {
             var night = Div("fire-page");
             night.name = scene.Id;
-            night.Add(Words($"A night at the fire: {scene.Title}", "stories__number", "fire-page__title"));
+            night.Add(Words($"{scene.Kind}: {scene.Title}", "stories__number", "fire-page__title"));
             if (scene.Portraits.Count > 0) night.Add(FireFaces(scene, "fire-page__faces"));
             night.Add(BookText.Page(scene.Text, "stories__text", currentSession.ProfileName));
             sheet.Add(night);

@@ -7,17 +7,29 @@ namespace Pachari.UI
     /// <summary>The painted faces beside the texts of the story: on a quest card, at the end of an act and in the journal (see <see cref="StoryFaces"/>).</summary>
     public partial class MainScreenController
     {
-        internal static Texture2D StoryPortrait(StoryPerson person, bool helmet = false) =>
-            Resources.Load<Texture2D>("Pachari/Faces/portrait_" + person.ToString().ToLowerInvariant() + (helmet ? "_helmet" : ""));
+        internal static Texture2D StoryPortrait(StoryPerson person, string look = "") =>
+            Resources.Load<Texture2D>("Pachari/Faces/portrait_" + person.ToString().ToLowerInvariant() + look);
 
         /// <summary>The face with its name below; null when none of the four speaks, so that the text takes the room.</summary>
-        private static VisualElement StoryFace(StoryPerson? speaker, bool small = false, bool helmet = false)
+        private static VisualElement StoryFace(StoryPerson? speaker, bool small = false, string look = "")
         {
             if (speaker is not { } person) return null;
             var face = Div("story-face");
             face.EnableInClassList("story-face--small", small);
-            face.Add(ContractImage(StoryPortrait(person, helmet), "story-face__picture"));
+            face.Add(ContractImage(StoryPortrait(person, look), "story-face__picture"));
             face.Add(Words(person.ToString(), "story-face__name"));
+            return face;
+        }
+
+        /// <summary>The face of whoever asks for the quest; null for somebody without a picture. On a card the name stands beside it already.</summary>
+        private static VisualElement QuestFace(QuestDefinition quest, bool small = false)
+        {
+            string portrait = StoryFaces.OfQuest(quest);
+            if (portrait.Length == 0) return null;
+            var face = Div("story-face");
+            face.EnableInClassList("story-face--small", small);
+            face.Add(ContractImage(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + portrait), "story-face__picture"));
+            if (small) face.Add(Words(FaceName(portrait), "story-face__name"));
             return face;
         }
 
@@ -29,10 +41,11 @@ namespace Pachari.UI
         }
 
         /// <summary>A text of the story with the face of the one who speaks in it, or the text alone; in paragraphs, like a page of a book.</summary>
-        private VisualElement StoryWords(string text, StoryPerson? speaker, string style, bool helmet = false)
+        private VisualElement StoryWords(string text, StoryPerson? speaker, string style) => StoryWords(text, StoryFace(speaker, small: true), style);
+        private VisualElement StoryWords(string text, VisualElement face, string style)
         {
             var words = BookText.Page(text, style, currentSession?.ProfileName);
-            if (StoryFace(speaker, small: true, helmet) is not { } face) return words;
+            if (face == null) return words;
             var row = Div("story-words");
             row.Add(face);
             row.Add(words);

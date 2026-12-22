@@ -127,8 +127,10 @@ namespace Pachari.Editor
             var items = db.AllItems.ToDictionary(i => i.Id);
             var added = new List<ItemDefinition>();
             // Items have their pictures in Art/Icons, enemies in Resources.
+            // Two bosses are somebody else since the story was written anew: the ids stayed, for the saves.
+            var pictures = new Dictionary<string, string> { ["antler_saint"] = "kester", ["eclipse_queen"] = "ansel_burning" };
             Texture2D Art(string id) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png")
-                ?? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{id}.png")
+                ?? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{pictures.GetValueOrDefault(id, id)}.png")
                 ?? throw new InvalidOperationException("Missing artwork: " + id);
 
             ItemDefinition Make(string id, string name, int value, string style = null, int level = 1, int power = 0)
@@ -236,6 +238,9 @@ namespace Pachari.Editor
             var rewards = new Dictionary<string, int> { ["antler_saint"] = 1490, ["eclipse_queen"] = 1980, ["astral_hydra"] = 2990 };
             CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
                 blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
+            // The white stag comes right before Kester. He is as strong as the Moonlit Stag that once stood there.
+            foes["white_stag"] = foes["moon_stag"].EditorAs("white_stag", "The White Stag", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Resources/Pachari/Frontier/antler_saint.png"));
+            CombatEnemyDefinition InWave(string dungeon, string enemy) => foes[dungeon == "spiritwood_hollow" && enemy == "moon_stag" ? "white_stag" : enemy];
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
                 CombatDamageType weak, string common, string supply, string uncommon, string rare, ItemDefinition relic)
@@ -244,7 +249,7 @@ namespace Pachari.Editor
                 var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
                 if (rewards.TryGetValue(bossId, out int reward)) boss = boss.EditorWithReward(reward);
                 var waves = original.Waves.Take(original.Waves.Count - 1)
-                    .Select(w => new DungeonWaveDefinition(Fitted(id, foes[w.Enemy.Id]), w.Count)).ToList();
+                    .Select(w => new DungeonWaveDefinition(Fitted(id, InWave(id, w.Enemy.Id)), w.Count)).ToList();
                 waves.Add(new DungeonWaveDefinition(Fitted(id, boss), 1));
                 var chest = Make(id + "_chest", title, 0);
                 var drops = new[] { new CombatDropDefinition(items[common], 44, 4, 9),
@@ -261,9 +266,9 @@ namespace Pachari.Editor
                 "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Karn's Ember Staff", 2200, "magic", 30, 19));
             Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
                 "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall Bow", 3800, "ranged", 45, 25));
-            Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "The Hollow Hart", 68, Earth, Melee,
+            Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "Kester", 68, Earth, Melee,
                 "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
-            Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "Veyra, Eclipse Queen", 85, Magic, Ranged,
+            Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "The Burning Man", 85, Magic, Ranged,
                 "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Veyra's Eclipse Blade", 7800, "melee", 75, 38));
             Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
                 "starfall_core", "ancient_dragon_scale", "worldheart_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));

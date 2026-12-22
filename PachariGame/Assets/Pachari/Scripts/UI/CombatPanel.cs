@@ -61,6 +61,7 @@ namespace Pachari.UI
         private string selectedCombatSkill = "melee";
         private readonly List<CombatAreaDefinition> areas = new();
         private readonly List<Button> areaChoices = new();
+        private int builtForNames = -1;   // and which bosses the player knew by their real name then
         private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
         private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
@@ -395,6 +396,7 @@ namespace Pachari.UI
             areas.Clear();
             areaChoices.Clear();
             builtForLevel = combat?.CombatLevel ?? 1;
+            builtForNames = StoryNames.Known;
             previousEnemy = null;
             previousEnemyHealth = -1;
             enemyCards.Clear();
@@ -654,15 +656,18 @@ namespace Pachari.UI
         // The style being fought with when a fight is on, otherwise the one chosen on the encounter screen.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
 
+        // A new combat level may reveal the next area or dungeon, and the story may have told the real name of a boss.
+        private void BuildNewLists()
+        {
+            if (combat == null || combat.CombatLevel == builtForLevel && StoryNames.Known == builtForNames) return;
+            BuildCombatView();
+            BuildDungeonView();
+        }
+
         private void RefreshState()
         {
             if (combat == null) return;
-            // A new combat level may reveal the next area or dungeon.
-            if (combat.CombatLevel != builtForLevel)
-            {
-                BuildCombatView();
-                BuildDungeonView();
-            }
+            BuildNewLists();
             if (combat.CurrentEnemy != previousEnemy || combat.EnemyHealth > previousEnemyHealth) hitPulse = 0f;
             else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = .24f;
             previousEnemy = combat.CurrentEnemy;

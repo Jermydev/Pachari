@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ashkeepers_tongs
   displayName: Ashkeeper's Tongs
   rarity: 
-  description: Karn made them to hold a piece of a star.
+  description: Karn made them for the hot work. By now he no longer needs them.
   baseValue: 6000
   icon: {fileID: 2800000, guid: c4061a5e412b40e7904b5f597a817d72, type: 3}
   equipmentSkillId: smithing

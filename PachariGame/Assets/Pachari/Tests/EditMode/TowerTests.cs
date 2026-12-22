@@ -85,10 +85,30 @@ namespace Pachari.Tests
                     Assert.That(kind.Count(f => f.WeakStyle == style) / (double)kind.Count(), Is.InRange(.2, .47), $"{style}, boss {kind.Key}");
             foreach (var floor in weeks)
             {
-                Assert.IsTrue(known.Any(e => e.Id == floor.Foe.Id && e.DisplayName == floor.Foe.DisplayName && e.Weakness == floor.Foe.Weakness));
                 Assert.IsNotNull(floor.Foe.Icon, floor.Foe.Id);
-                Assert.AreNotEqual("hollow_sovereign", floor.Foe.Id);
+                if (floor.Number == TowerCatalog.KingsFloor) continue;
+                Assert.IsTrue(known.Any(e => e.Id == floor.Foe.Id && e.DisplayName == floor.Foe.DisplayName && e.Weakness == floor.Foe.Weakness));
+                CollectionAssert.DoesNotContain(new[] { "antler_saint", "eclipse_queen", "hollow_sovereign" }, floor.Foe.Id, "Kester, Ansel and Veyra are met only once");
             }
+        }
+
+        [Test]
+        public void TheKingStandsOnFloor20EveryWeekWithTheStrengthOfItsFloor()
+        {
+            var pool = TowerCatalog.Pool(Database());
+            var weak = new HashSet<string>();
+            foreach (int week in Enumerable.Range(0, 20).Select(w => 739000 + 7 * w))
+            {
+                var floor = TowerCatalog.Floor(pool, week, TowerCatalog.KingsFloor);
+                Assert.AreEqual((TowerCatalog.KingId, true, TowerCatalog.HealthOf(20), TowerCatalog.LevelOf(20)), (floor.Foe.Id, floor.IsBoss, floor.Health, floor.Foe.Level));
+                Assert.AreEqual(TowerCatalog.StrengthOf(20), floor.Foe.AttackDamage * floor.BlowStrength / floor.Foe.AttackInterval, .001);
+                Assert.IsNotNull(floor.Foe.Icon);
+                weak.Add(floor.WeakStyle);
+                Assert.IsFalse(Enumerable.Range(1, 60).Where(n => n != TowerCatalog.KingsFloor).Any(n => TowerCatalog.Floor(pool, week, n).Foe.Id == TowerCatalog.KingId));
+            }
+            Assert.AreEqual(3, weak.Count, "every style has its weeks");
+            Assert.IsNotEmpty(BossMoves.Of(TowerCatalog.KingId));
+            Assert.IsTrue(StoryQuests.Build().Any(q => q.ActNumber == 9 && q.IsActFinal && q.Parts.Any(part => part.Kind == QuestPartKind.TowerFloor && part.Count == TowerCatalog.KingsFloor)));
         }
 
         [Test]

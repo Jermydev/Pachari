@@ -236,14 +236,14 @@ namespace Pachari.Editor
             ("pearl", "Pearl", 40, "pearl", "Rare", "A small, perfect pearl from an oyster that took the hook."),
             ("black_pearl", "Black Pearl", 250, "black_pearl", "Rare", "A rare pearl from the deep, dark and shining."),
             ("message_in_a_bottle", "Message in a Bottle", 75, "message_in_a_bottle", "Rare", "\"If you find this, please light a fire. We could not.\" Collectors pay well for it."),
-            ("old_coin", "King's Old Coin", 25, "coin_copper", "Valuable", "A worn coin of the old king. The head on it is young, and the letters are nearly gone."),
+            ("old_coin", "King's Old Coin", 25, "coin_copper", "Valuable", "A worn coin of the young king. Nobody has seen him for years. They say that he is ill."),
             ("silver_locket", "Silver Locket", 120, "locket", "Valuable", "The picture inside has washed away. On the back it says: to Maris, who is always late."),
             ("gold_doubloon", "Gold Doubloon", 300, "coin_gold", "Valuable", "Paid by a ferryman who wanted to leave quickly."),
             ("captains_compass", "Captain's Compass", 650, "compass", "Valuable", "It still points true. That was not the ship's problem."),
             ("jeweled_goblet", "Jeweled Goblet", 1500, "goblet", "Valuable", "Gold, with small gems. One of a set of six."),
             ("sunken_crown", "Sunken Crown", 4000, "crown", "Valuable", "The Sea Court had one for every chair. They are all empty now."),
             ("leviathan_pearl", "Leviathan Pearl", 8000, "big_pearl", "Valuable", "A pearl the size of a fist, from something far bigger than an oyster."),
-            ("starfall_idol", "Starfall Idol", 15000, "idol", "Valuable", "A small figure of fallen star-stone, looking up. Its hands are open."),
+            ("starfall_idol", "Starfall Idol", 15000, "idol", "Valuable", "A small figure of a woman, looking up. Her hands are open. Somebody made it when people still liked her."),
         };
 
         // Trophy fish: rare catches worth far more than their kin. (id, name, value, hue, description).
@@ -265,7 +265,7 @@ namespace Pachari.Editor
             ("eelskin_boots", "Eelskin Boots", 700, "fishing", EquipmentSlot.Boots, 0, 6, 0, 35, "boots", "Slick boots that never slip on wet rocks."),
             ("sunken_captains_hat", "Sunken Captain's Hat", 1600, "fishing", EquipmentSlot.Helmet, 6, 0, 3, 55, "hat", "He went back for one more passenger."),
             ("tidecaller_ring", "Sea Court Ring", 1800, ItemDefinition.AnySkill, EquipmentSlot.Ring1, 3, 0, 2, 40, "ring", "The ladies of the Sea Court wore it when the bells rang."),
-            ("drowned_miners_lamp", "Drowned Miner's Lamp", 1200, "mining", EquipmentSlot.Accessory, 6, 0, 0, 45, "lamp", "From a flooded shaft. It still lights at a touch. Its owner taught others how."),
+            ("drowned_miners_lamp", "Drowned Miner's Lamp", 1200, "mining", EquipmentSlot.Accessory, 6, 0, 0, 45, "lamp", "From a flooded shaft. It still lights at a touch, as if somebody were coming back for it."),
             ("kelpwoven_satchel", "Kelpwoven Satchel", 1200, "herbalism", EquipmentSlot.Accessory, 0, 0, 6, 45, "satchel", "A satchel woven from sea kelp. Herbs stay fresh in it for days."),
             ("coral_chefs_apron", "Coral Chef's Apron", 1300, "cooking", EquipmentSlot.Chest, 6, 0, 0, 50, "apron", "A ship cook's apron, stiff with salt and coral dust."),
             ("mossback_cloak", "Mossback Hunter's Cloak", 1300, "hunting", EquipmentSlot.Chest, 0, 5, 0, 50, "cloak", "It lay under a tree in Spiritwood, folded. A flute had been lying on it."),

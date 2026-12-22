@@ -22,6 +22,7 @@ namespace Pachari.UI
         }
 
         private VisualElement rebuildPanel, rebuildList;
+        private ScrollView rebuildScroll;
         private Label rebuildTitle, rebuildLevel, rebuildNow, rebuildNext, rebuildNote;
         private readonly List<RebuildRow> rebuildRows = new();
         private GameSession rebuildSession;
@@ -46,10 +47,12 @@ namespace Pachari.UI
             rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal under Goals in the top bar" };
             rebuildPin.AddToClassList("button");
             rebuildPin.AddToClassList("goal-pin");
-            head.Add(rebuildPin);
             head.Add(close);
             rebuildLevel = new Label();
             rebuildLevel.AddToClassList("town-rebuild__level");
+            var levelRow = Div("town-rebuild__level-row"); // the pin is for the building, not for a quest above it
+            levelRow.Add(rebuildLevel);
+            levelRow.Add(rebuildPin);
             rebuildNow = new Label();
             rebuildNow.AddToClassList("town-rebuild__bonus");
             rebuildNext = new Label();
@@ -57,15 +60,19 @@ namespace Pachari.UI
             rebuildNext.AddToClassList("town-rebuild__bonus--next");
             var needsTitle = new Label("To rebuild it, give:");
             needsTitle.AddToClassList("town-rebuild__section");
-            // On a small screen (a Steam Deck) four needs are too tall: they scroll instead of squeezing each other until the names are cut.
-            rebuildList = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            rebuildList.AddToClassList("town-rebuild__list");
+            rebuildList = Div("town-rebuild__list");
             rebuildNote = new Label();
             rebuildNote.AddToClassList("town-rebuild__note");
-            foreach (var part in new VisualElement[] { head, rebuildLevel, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
-                rebuildPanel.Add(part);
+            // The people, their quests and four needs are too tall for a small screen (a Steam Deck): all below the title scrolls together.
+            rebuildScroll = new ScrollView(ScrollViewMode.Vertical) { name = "town-rebuild-scroll", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            rebuildScroll.AddToClassList("town-rebuild__scroll");
+            foreach (var part in new VisualElement[] { TownPeoplePart(), levelRow, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
+                rebuildScroll.Add(part);
+            rebuildPanel.Add(head);
+            rebuildPanel.Add(rebuildScroll);
+            rebuildPanel.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 1f) ReserveForPanel(); });
             townRoot.Q(className: "town__body").Add(rebuildPanel);
-            rebuildPanel.schedule.Execute(() => { if (rebuildDirty) RefreshTownRebuild(); }).Every(250);
+            rebuildPanel.schedule.Execute(() => { if (rebuildDirty && !IsBoardPressed) RefreshTownRebuild(); }).Every(250);
         }
 
         private void BindTownRebuild(GameSession session)
@@ -80,6 +87,7 @@ namespace Pachari.UI
             session.Inventory.Marks.Changed += MarkRebuildDirty;
             if (town != null) town.SelectionChanged += RefreshTownRebuild;
             RefreshTownRebuild();
+            questsDirty = true; // the marks of the people come with the next look at the quests
         }
 
         private void UnbindTownRebuild()
@@ -93,6 +101,7 @@ namespace Pachari.UI
             rebuildSession.Inventory.Marks.Changed -= MarkRebuildDirty;
             if (town != null) town.SelectionChanged -= RefreshTownRebuild;
             rebuildSession = null;
+            ForgetTownPeople();
             HideRebuildPanel();
         }
 
@@ -135,9 +144,15 @@ namespace Pachari.UI
                 return;
             }
             // Selecting another building starts a fresh list.
-            if (rebuildBuilding != building.Id) rebuildList.Clear();
-            if (rebuildBuilding != building.Id) rebuildRows.Clear();
+            if (rebuildBuilding != building.Id)
+            {
+                rebuildList.Clear();
+                rebuildRows.Clear();
+                rebuildScroll.scrollOffset = Vector2.zero;
+                townPerson = null;
+            }
             rebuildBuilding = building.Id;
+            RefreshTownPeople(building);
 
             var state = rebuildSession.Town;
             int level = state.GetLevel(building.Id);
@@ -155,7 +170,7 @@ namespace Pachari.UI
             SetDisplay(rebuildNote, rebuildNote.text.Length > 0);
 
             var needs = state.NextNeeds(building.Id);
-            SetDisplay(rebuildList.parent.Q<Label>(className: "town-rebuild__section"), needs.Count > 0);
+            SetDisplay(rebuildScroll.Q<Label>(className: "town-rebuild__section"), needs.Count > 0);
             while (rebuildRows.Count < needs.Count) AddRebuildRow();
             for (int i = 0; i < rebuildRows.Count; i++)
             {
@@ -185,11 +200,17 @@ namespace Pachari.UI
                 int need_ = i;
                 row.Give.userData = (buildingId, need_);
             }
-            float panelWidth = rebuildPanel.resolvedStyle.width;
-            // It lies over the picture, on the side where the building is not.
-            bool onLeft = town != null && town.IsOnRight(building.Id);
+            ReserveForPanel();
+        }
+
+        // It lies over the picture, on the side where the building is not.
+        private void ReserveForPanel()
+        {
+            if (town?.SelectedId is not { } id || rebuildPanel.style.display == DisplayStyle.None) return;
+            float width = rebuildPanel.resolvedStyle.width;
+            bool onLeft = town.IsOnRight(id, isTownWide);
             SetRebuildSide(onLeft);
-            town?.SetReserved((float.IsNaN(panelWidth) || panelWidth <= 0f ? 360f : panelWidth) + 16f, onLeft);
+            town.SetReserved((float.IsNaN(width) || width <= 0f ? 360f : width) + 16f, onLeft);
         }
 
         private readonly Dictionary<string, (string, string)> needSources = new();

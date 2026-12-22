@@ -55,7 +55,7 @@ namespace Pachari.Game
 
     /// <summary>
     /// The story pages: short texts found while working, in dungeons, from the great beasts, in the town and in a treasure
-    /// chest. They tell why Pachari was lost and who its bosses were. Nothing can be missed: a page stays where it is until it
+    /// chest. They tell how Pachari was lost and who its bosses were. Nothing can be missed: a page stays where it is until it
     /// is found, and the book says where to look.
     /// </summary>
     public sealed class Stories
@@ -65,35 +65,35 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<Story> All = new[]
         {
-            new Story("fall_of_pachari", "The Fall of Pachari", "Keeper of the Star",
+            new Story("fall_of_pachari", "The Fall of Pachari", "Keeper of the Fire",
                 new StoryPage(PageSource.Skill, "woodcutting", 0, "Cut wood. Something was carved into an old tree.",
-                    "When this tree was young, a star stood still above our valley. We called it Pachari, and the town we built under it took the same name. The star never moved and never set. Nobody here was afraid of the dark."),
+                    "Here stood the first house of Pachari. We have cut signs into the trees, so that nobody gets lost in the snow. Follow them down to the valley. Whoever comes gets soup, and nobody asks where you come from. That is our only law. We could not agree on a second one."),
                 new StoryPage(PageSource.Skill, "mining", 0, "Mine. The old miners left a note.",
-                    "We dig by starlight, even in the deepest shaft. The light goes through stone the way water goes through cloth. Every crystal keeps a little of it. That is why they glow when you hold them."),
+                    "In the hungry winter the queen sent us flour, forty sacks, with her star on every one. She came along herself and asked each of us for our names. My hands were black, and she shook them. We have dug up a crystal for her, as big as a loaf. She has put it in her window."),
                 new StoryPage(PageSource.Skill, "herbalism", 0, "Pick herbs. A garden book lies in the grass.",
-                    "Under the star our gardens bloom in the snow. My mother boils the flowers into a tonic that wakes up tired soil. I wrote down how she does it, in case the light ever leaves us. She laughed at me for that."),
+                    "After the hungry winter the soil was as tired as we were. My mother boils flowers into a tonic that wakes it up. I wrote down how she does it, in case somebody needs it after us. She laughed at me for that. After us? she said. We are not going anywhere."),
                 new StoryPage(PageSource.Town, "", 5, "Build up the town by 5 levels. There is something behind an old wall.",
-                    "The king has built a throne on the summit, to catch the starlight for himself alone. Five keepers went up to stop him. Tonight the sky is dark for the first time. People are packing their carts."),
+                    "There is a board on the well now. It says to whom we may not give water. We thought that it was a mistake, and somebody wrote her a letter. The answer came after three days, and it was very friendly. Tonight the first carts are leaving. Nobody has lit a lamp."),
                 new StoryPage(PageSource.Skill, "fishing", 0, "Fish. A bottle drifts in the water.",
-                    "Without the light the wells froze in summer and no bread would grow. So we took the last boat down the river. As we rowed, a small splinter of the star fell into the valley behind us. I hope somebody goes back one day and lights a fire beside it.")),
+                    "We are the last boat. They did not burn anything. They only took the fire out of the stoves, and asked if we were warm enough. I have left the key in the door, and dry wood beside the hearth. I hope that somebody goes back one day and lights it.")),
 
-            new Story("five_keepers", "The Five Keepers", "Reader of Seals",
+            new Story("five_keepers", "What They Wanted", "Hearer of Wishes",
                 new StoryPage(PageSource.Dungeon, "ashen_sanctum", 0, "Clear Ashen Sanctum. Karn left his notes there.",
-                    "I am Karn, a smith, and no king. Five of us broke the star’s light into five seals, so that the man on the summit could not have it. Mine burns. I made tongs to hold it, and they are the best thing I ever made. By now I no longer need them, and that frightens me."),
-                new StoryPage(PageSource.Dungeon, "tidal_court", 0, "Clear Tidal Court. Something is written on the wall there.",
-                    "She carried the second seal to the court by the sea and swore to guard it. The sea came to look at the light, and it did not go back. Her people drowned, and she did not feel the water. She would not let go. They call her the Drowned Crown now, and she does not remember her name."),
+                    "She has ordered three hundred breastplates, and every one of them has to be good. I burned my hands so often that I made tongs for the hot work, and they are the best thing I ever made. Since yesterday nothing burns me any more. I hold the iron in my bare hand. That frightens me. Karn."),
+                new StoryPage(PageSource.Dungeon, "tidal_court", 0, "Clear Tidal Court. Somebody wrote it on the wall of a boat.",
+                    "I have run this ferry for eleven years, and I have never left anybody standing on the shore. A lady in a very fine coat came on board tonight. She asked me what I was most afraid of. That somebody goes without me, I said. She held my hand for a moment. How cold hers was!"),
                 new StoryPage(PageSource.Dungeon, "spiritwood_hollow", 0, "Clear Spiritwood Hollow. Look under the roots.",
-                    "The third keeper was a hunter who spoke with animals. He gave his seal to a white stag, because a stag wants no throne. The seal ate the stag from the inside and left the horns standing. The hunter carved a flute from a fallen branch and played for it every night, until he was gone too."),
+                    "I am the hunter here, and I have never shot at the white one. Today men from the castle caught him. They tried something out on him and let him run. He has not lain down since. I have carved a flute from a fallen branch, and I play for him in the evening. Sometimes he walks then."),
                 new StoryPage(PageSource.Dungeon, "void_citadel", 0, "Clear the Citadel of the Black Sun. The queen kept a diary.",
-                    "I, Veyra, am the youngest of the five. First I could not put the light down, and then my hands stopped feeling the cold. With my own hand I burnt my star into a servant girl’s cheek today, so that she remembers where she belongs. I looked into the mirror afterwards, and somebody there was smiling. I must find out who that is."),
-                new StoryPage(PageSource.Dungeon, "starfall_raid", 0, "Clear the Starfall Nest. The last keeper was there.",
-                    "The fifth keeper took her seal back up to the summit, to the place where the star once stood. She thought it would be lonely. Something else came down to it first, with many heads, and it has slept around the light ever since. If someone breaks all five seals, the light will be free. But the king is still up there, waiting for it.")),
+                    "I don’t sleep any more, so I’ve begun to write letters. People are so pleased when somebody asks after them. Today a kitchen girl dropped a cup, and for a moment she was really afraid of me. It’s the first thing that I’ve felt since I was ill. I must find out how that works."),
+                new StoryPage(PageSource.Dungeon, "starfall_raid", 0, "Clear the Starfall Nest. Somebody hid a sheet of paper under a plate.",
+                    "There are nine of us, and for once we are all of one opinion. The wall is too expensive, and the lists have to stop. Somebody must say it to her face, and tonight we will. The treasurer is going to begin. She has invited us to supper, so perhaps she knows it already. It smells of fish.")),
 
             new Story("old_road", "The Old Road", "Walker of the Old Road",
                 new StoryPage(PageSource.Dungeon, "hobgoblin_camp", 0, "Clear Ghelbak's Camp. Their chief collects paper.",
                     "Day 1. We left Pachari with nine carts and my aunt’s goose. The hobgoblins at the edge of the forest wanted a toll. Their chief, a Ghelbak, took the fish soup and gave us back the spoon. I think that is polite for a hobgoblin."),
                 new StoryPage(PageSource.Area, "bandit_trail", 0, "Fight on the Bandit Trail. A traveler lost a diary.",
-                    "Day 4. The bandits on this road were guards of the king once. Nobody pays them any more, so now everybody does. One of them helped us mend a wheel. Then he took the wheel."),
+                    "Day 4. The bandits on this road were guards of the queen once. Nobody pays them any more, so now everybody does. One of them helped us mend a wheel. Then he took the wheel."),
                 new StoryPage(PageSource.Dungeon, "sunken_mine", 0, "Clear Sunken Mine. The warden kept things in his pockets.",
                     "Day 9. The road goes through the old mine, and the mine is full of water. A man with a lantern showed us the way and would not come out with us. He said he would keep the light on until everyone was through. I looked back, and he was still standing there."),
                 new StoryPage(PageSource.Area, "misty_marsh", 0, "Fight in the Misty Marsh. Something sticks out of the mud.",
@@ -103,27 +103,27 @@ namespace Pachari.Game
 
             new Story("great_beasts", "The Great Beasts", "Teller of Beasts",
                 new StoryPage(PageSource.Raid, "mirejaw", 2, "Beat Mirejaw in a raid, or finish 2 contracts for Garrick Thorn.",
-                    "Garrick’s notes, first page. Mirejaw was a small marsh beast when the star went out. It ate what the carts left behind, and then it ate the carts. Its plates are mud, bones and wagon boards. Some of the boards still have names on them."),
+                    "Garrick’s notes, first page. Mirejaw was a small marsh beast when the first carts came through. It ate what they left behind, and then it ate the carts. Its plates are mud, bones and wagon boards. Some of the boards still have names on them."),
                 new StoryPage(PageSource.Raid, "tidemother", 6, "Beat the Tidemother in a raid, or finish 6 contracts for Garrick Thorn.",
                     "Second page. Before the sea took the ruins, the temple there rang its bells for the Tidemother every evening. Now the crabs ring them, always at the wrong time. She comes up to see who it is. She is not angry at you, she is looking for her people."),
                 new StoryPage(PageSource.Raid, "cinderhorn", 12, "Beat Cinderhorn in a raid, or finish 12 contracts for Garrick Thorn.",
-                    "Third page. Karn built a giant of black glass to carry his seal when his own hands began to burn. He called it Cinderhorn and gave it a furnace for a heart. It did the job well. Nobody ever told it that the job was over."),
+                    "Third page. Karn built a giant of black glass to carry the iron up to the castle, because no mule would go there. He called it Cinderhorn and gave it a furnace for a heart. It did the job well. Nobody ever told it that the job was over."),
                 new StoryPage(PageSource.Raid, "nightmaw", 20, "Beat Nightmaw in a raid, or finish 20 contracts for Garrick Thorn.",
-                    "Fourth page. When the star broke, many sparks fell at night, and something in the dark caught one in its mouth. That was Nightmaw. It has been hungry ever since, because light does not fill you up. Keep your lamp behind your back."),
+                    "Fourth page. Once somebody lit a lamp beside every road, and something in the dark had never seen one before. It swallowed the first. That was Nightmaw. It has been hungry ever since, because light does not fill you up. Keep your lamp behind your back."),
                 new StoryPage(PageSource.Raid, "weekend_giant", 4, "Beat Old Grumblestone, or finish 4 contracts for Garrick Thorn.",
-                    "Last page. Old Grumblestone is a hill. He slept well while the star was shining and badly ever since, so on weekends he goes for a walk. I asked him what he wants, and he said quiet. Then he sat down on my tent.")),
+                    "Last page. Old Grumblestone is a hill. He slept well until they broke stones out of him for the wall, and badly ever since, so on weekends he goes for a walk. I asked him what he wants, and he said quiet. Then he sat down on my tent.")),
 
             new Story("forgotten_crowns", "The Forgotten Crowns", "Finder of Crowns",
                 new StoryPage(PageSource.Dungeon, "clockwork_cellar", 0, "Clear The Clockmaker's Cellar. Old Tock writes everything down.",
-                    "The king asked me for a clock that could tell when the star would set. It never sets, I told him, and he said to build it anyway. So I, Tock, made a clock with one hand that never moves. One evening it moved, and I have not dared to open the door since."),
+                    "Monday. The child has a fever, and the doctor will not say for how long. Tuesday. No better. Wednesday. The queen was here herself. I asked her for one more hour, and she said that this was really not much to ask. Thursday. I have wound up the clock. It is still Wednesday."),
                 new StoryPage(PageSource.Dungeon, "frostbound_crypt", 0, "Clear The Frostbound Crypt. There is a letter in the ice.",
-                    "To my brother on the summit. You asked for my soldiers to guard your throne, and I said no. Now my land has no summer, and I think you know why. We will lie down here and wait until the light comes back. Hroth."),
+                    "To the queen in the north. You ask for my soldiers, and you ask so politely. The answer is no. They have children, and you have soldiers enough. If you would like to fetch them all the same, there is only one road. I shall lie down across it. Hroth."),
                 new StoryPage(PageSource.Dungeon, "buried_sun", 0, "Clear the Temple of the Buried Sun. A prayer is cut into the gold.",
-                    "Queen Neferis saw the star go out from her desert. She said: then I will be the sun. She had herself covered in gold and carried under the sand, so she could rise in the morning. Morning has not come for her yet. Be kind when you tell her."),
+                    "Whoever reads this, do not be sorry for me, and do not open it. It was no bigger than a plum stone, and it was good to me, until I was no longer good to others. I have counted the bolts. Be so kind and count them once more before you go. Neferis."),
                 new StoryPage(PageSource.Tower, "", 10, "Beat floor 10 of the Endless Tower. Somebody scratched the wall.",
-                    "The king had this tower built to reach the star if the throne should fail. The builders were never told to stop. So they built on, and after a while there were floors nobody had built. I am on my way down. I have been on my way down for a long time."),
-                new StoryPage(PageSource.Dungeon, "hollow_throne", 0, "Clear The Hollow Throne. The king wrote the last page himself.",
-                    "I only wanted to hold it once. When the seals broke, the light came to my throne after all, and it filled me until there was no room left for me. So this is what a star is: something that cannot be owned. Thank you for letting it go. Tell them the sky is free again.")),
+                    "The queen would like a tower from which she can see everybody. We asked how high it should be. Higher, she said, and brought us tea. That was some years ago. My wife writes that the little one can walk now. I have written back that it is nearly finished."),
+                new StoryPage(PageSource.Dungeon, "hollow_throne", 0, "Clear The Hollow Throne. A child wrote the last page.",
+                    "Father says that I must write something every day. We have a house on the top of the mountain, and in the window there is a lamp, and I may light it myself. He always comes back before it burns down. When I am big I shall have a house with a hundred windows, and a lamp in every one. Veyra, seven years old.")),
         };
 
         private static readonly Dictionary<string, StoryPage> ById = All.SelectMany(s => s.Pages).ToDictionary(p => p.Id, StringComparer.Ordinal);

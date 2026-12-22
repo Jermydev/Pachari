@@ -28,7 +28,6 @@ namespace Pachari.Game
             waves = dungeon.Waves.Where(w => w?.Enemy != null).ToArray();
             Id = DungeonBossId(dungeon.Id);
             name = dungeon.DisplayName;
-            description = dungeon.Description;
             Level = dungeon.RecommendedLevel;
             weaknesses = waves.Select(w => w.Enemy.Weakness).ToArray();
             doneAfter = new double[waves.Length];

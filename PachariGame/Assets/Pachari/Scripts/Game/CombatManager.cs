@@ -239,7 +239,13 @@ namespace Pachari.Game
 
         internal readonly Dictionary<string,long> Records = new();
         /// <summary>How many times this enemy was defeated, or this dungeon cleared.</summary>
-        public long DefeatedCount(string id) => Record(id);
+        /// <summary>
+        /// The name a win is counted under everywhere: records, quests, gates, bounties, contracts and the monster book. The white stag stands in
+        /// Spiritwood Hollow where one of his herd stood before the story was written anew, so he counts as one of them.
+        /// </summary>
+        public static string CountsAs(string enemyId) => enemyId == WhiteStag ? "moon_stag" : enemyId;
+        internal const string WhiteStag = "white_stag";
+        public long DefeatedCount(string id) => Record(CountsAs(id));
         /// <summary>Notes that a story step has been taken, which some dungeon gates wait for.</summary>
         public void Note(string key) => Records[key] = 1;
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
@@ -1144,12 +1150,12 @@ namespace Pachari.Game
             StartRule();
             ShowGolden(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
-            if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
+            if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(CountsAs(enemy.Id));
         }
 
         private void OnEnemyDefeated()
         {
-            string defeatedEnemyId = CurrentEnemy.Id;
+            string defeatedEnemyId = CountsAs(CurrentEnemy.Id);
             if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);

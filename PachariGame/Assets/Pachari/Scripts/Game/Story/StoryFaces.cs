@@ -7,78 +7,37 @@ namespace Pachari.Game
     public enum StoryPerson { Wren, Bramble, Ashe, Ansel }
 
     /// <summary>
-    /// Whose face stands beside a text of StoryTexts: the one of the four who speaks or asks in it. Whoever is only spoken of has no face
-    /// there, and most texts have none. Wren, Bramble and Ashe are together from the first act to the last, and Wren has a face in each
-    /// act. Ansel is not seen after the end of act 8, but for the few places where he speaks himself. Ashe has a second picture,
-    /// with her helmet on, for the quests that are a fight.
+    /// Whose face stands beside a text of StoryTexts. A quest has the face of the one who asks for it, on the board and in the journal. The beginning
+    /// and the end of an act have one of the four who speaks in it. Ansel is not seen after act 8. Ashe has a second picture, with her helmet on, for
+    /// the quests that are a fight; before the end of act 6 nobody has seen that helmet, so nobody is shown it.
     /// </summary>
     internal static class StoryFaces
     {
         private const StoryPerson Wren = StoryPerson.Wren, Bramble = StoryPerson.Bramble, Ashe = StoryPerson.Ashe, Ansel = StoryPerson.Ansel;
 
-        public static readonly IReadOnlyDictionary<string, StoryPerson> Quests = new Dictionary<string, StoryPerson>
-        {
-            // Act 1
-            ["quest.woodcutting.first-chips"] = Ashe,
-            ["quest.mining.first-vein"] = Wren,
-            ["quest.fishing.cast-and-catch"] = Bramble,
-            ["quest.cooking.first-supper"] = Ansel,
-            ["quest.act1.scout-hoods"] = Wren,
-            // Act 2
-            ["quest.act2.palisade"] = Ashe,
-            ["quest.act2.hot-meal"] = Ansel,
-            // Act 3
-            ["quest.act2.watch-bows"] = Bramble,
-            ["quest.act2.road-kits"] = Ansel,
-            ["quest.act2.reed-lurkers"] = Wren,
-            ["quest.act3.ash-cloaks"] = Ansel,
-            // Act 4
-            ["quest.act3.tidal-boat"] = Ashe,
-            ["quest.act3.deep-provisions"] = Wren,
-            ["quest.act3.harpy-cliff"] = Ashe,
-            // Act 5
-            ["quest.act3.reef-watch"] = Bramble,
-            ["quest.act5.black-riders"] = Ashe,
-            ["quest.act5.short-days"] = Ansel,
-            // Act 6
-            ["quest.act6.goblin-guests"] = Ashe,
-            ["quest.act6.black-line"] = Ashe,
-            ["quest.act6.light-in-jars"] = Ansel,
-            ["quest.act6.moonlit-herd"] = Wren,
-            // Act 7
-            ["quest.act7.black-glass"] = Ashe,
-            ["quest.act7.fever"] = Ansel,
-            ["quest.act7.last-camp"] = Wren,
-            // Act 8
-            ["quest.act8.blackguards"] = Ashe,
-            // Act 9
-            ["quest.act9.rift-watchers"] = Wren,
-            ["quest.act9.pell"] = Ashe,
-            // Act 10
-            ["quest.act10.magus"] = Ashe,
-            ["quest.act10.wells"] = Bramble,
-            ["quest.act10.night-drakes"] = Bramble,
-            // Act 11
-            ["quest.act4.ridge-fires"] = Wren,
-            ["quest.act4.cold-stars"] = Bramble,
-            ["quest.act4.ward-bars"] = Ashe,
-            // Act 12
-            ["quest.act12.tyrants"] = Wren,
-            ["quest.act12.ruby-road"] = Bramble,
-            ["quest.act4.every-weapon"] = Ashe,
-            ["quest.act4.hollow-throne"] = Ansel,
-        };
-
         /// <summary>How an act begins, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [5] = Wren, [7] = Ashe, [9] = Bramble, [11] = Ashe };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [3] = Bramble, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Ashe, [8] = Wren, [9] = Bramble, [10] = Bramble, [11] = Ashe, [12] = Wren };
 
         /// <summary>How an act ends, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [4] = Bramble, [6] = Wren, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [1] = Wren, [2] = Wren, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Wren, [8] = Wren, [9] = Bramble, [10] = Ashe, [11] = Ashe, [12] = Wren };
 
-        public static StoryPerson? Of(string questId) => Find(Quests, questId);
+        private const int HelmetIsKnown = 7;
+        /// <summary>After the end of this act Ashe has a crystal behind the hole in her armor: another picture, also on her page and at the fire.</summary>
+        private const int HeartIsKnown = 11;
+        public const string Heart = "_heart", Helmet = "_helmet";
+
         /// <summary>Ashe wears her helmet only to fight: the quest asks for wins, by its enemy or in one of its parts.</summary>
-        public static bool WearsHelmet(QuestDefinition quest) => Of(quest.Id) == Ashe
+        public static bool WearsHelmet(QuestDefinition quest) => TownPeople.IdOf(quest.Giver) == "ashe" && quest.ActNumber is >= HelmetIsKnown and <= HeartIsKnown
             && (!string.IsNullOrEmpty(quest.TargetEnemyId) || quest.Parts.Any(p => p.Kind == QuestPartKind.Defeat));
+
+        /// <summary>The picture of whoever asks for the quest, as they look in that act (the end of the name of a portrait); empty for somebody without one.</summary>
+        public static string OfQuest(QuestDefinition quest)
+        {
+            string id = TownPeople.IdOf(quest.Giver);
+            var pages = PeoplePages.All.Where(p => p.id == id).ToList();
+            string portrait = pages.LastOrDefault(p => p.afterAct < quest.ActNumber).portrait ?? pages.FirstOrDefault().portrait;
+            return portrait is null or PeoplePages.NoPortrait ? "" : WearsHelmet(quest) ? portrait + Helmet : portrait;
+        }
 
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);
         public static StoryPerson? OfEnding(int act) => Find(Endings, act);

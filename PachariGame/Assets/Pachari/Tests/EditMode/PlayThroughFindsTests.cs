@@ -68,7 +68,7 @@ namespace Pachari.Tests
                 card.Achievements.Clear();
                 card.Achievements.AddRange(new[] { "act_1", "act_3", "level_30" });
                 typeof(MainScreenController).GetMethod("DrawFriendFacts", hidden).Invoke(screen, new object[] { card });
-                CollectionAssert.AreEquivalent(new[] { "The Greenwood Promise", "Act 8", "Skilled Hands" }, body.Query<Label>(className: "friend__achievement").ToList().Select(l => l.text));
+                CollectionAssert.AreEquivalent(new[] { "One Fire", "Act 8", "Skilled Hands" }, body.Query<Label>(className: "friend__achievement").ToList().Select(l => l.text));
             }
             finally { UnityEngine.Object.DestroyImmediate(holder); }
         }

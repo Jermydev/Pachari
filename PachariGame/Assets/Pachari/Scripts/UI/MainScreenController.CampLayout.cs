@@ -42,6 +42,7 @@ namespace Pachari.UI
                 campPanel.Body.Add(campView.Q(className: "camp__header"));
                 campPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 right.Add(campPanel);
+                right.Add(CampAskPart());
                 right.Add(PartyBanner());
             }
             campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");

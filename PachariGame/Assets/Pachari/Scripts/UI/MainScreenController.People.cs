@@ -10,6 +10,7 @@ namespace Pachari.UI
     {
         private string personShown = "";
         private Vector2 peopleScroll, personScroll;
+        private static readonly string[] PeopleParts = { PeoplePages.AtTheFire, PeoplePages.InTheTown, PeoplePages.Elsewhere };
 
         internal static Texture2D PersonPortrait(PersonPage person) =>
             string.IsNullOrEmpty(person.Portrait) || person.Portrait == PeoplePages.NoPortrait ? null : Resources.Load<Texture2D>("Pachari/Faces/portrait_" + person.Portrait);
@@ -52,13 +53,21 @@ namespace Pachari.UI
             var list = new ScrollView(ScrollViewMode.Vertical) { name = "people-list" };
             list.AddToClassList("stories__list");
             row.Add(list);
-            foreach (var person in people.Met) list.Add(PersonButton(person, person.Id == chosen?.Id, people.HasNews(person)));
+            foreach (var part in people.Met.GroupBy(p => PeoplePages.GroupOf(p.Id)).OrderBy(g => System.Array.IndexOf(PeopleParts, g.Key)))
+            {
+                list.Add(Words(part.Key, "people-part"));
+                foreach (var person in part) list.Add(PersonButton(person, person.Id == chosen?.Id, people.HasNews(person)));
+            }
             KeepScroll(list, peopleScroll, at => peopleScroll = at);
 
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "person-page" };
             scroll.AddToClassList("stories__pages");
             row.Add(scroll);
-            if (chosen == null) return;
+            if (chosen == null)
+            {
+                scroll.Add(Words("You have not met anybody yet.", "quest-empty"));
+                return;
+            }
             var sheet = Div("stories__page", "person");
             var head = Div("person__head");
             head.Add(PersonFace(chosen, "person__face"));

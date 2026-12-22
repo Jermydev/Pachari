@@ -39,7 +39,7 @@ namespace Pachari.Game
         /// <summary>How an act ends, in the words of the story.</summary>
         public string EndingOf(QuestDefinition quest) => !string.IsNullOrEmpty(quest.ActEnding) ? quest.ActEnding
             : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
-            : $"{quest.ActTitle} complete! Every seal is broken and every quest is done. The frontier is yours.";
+            : $"{quest.ActTitle} complete! Every quest is done. Everybody is home.";
 
         /// <summary>Whether an act is over: its last reward has been claimed, or an older save stands behind it.</summary>
         public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsPast(q));
@@ -68,6 +68,9 @@ namespace Pachari.Game
         /// what it has and waits, so that no act ends before its turn.
         /// </summary>
         public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > CurrentStop;
+
+        /// <summary>The story has come to this quest: it is open, running or done, or an older save stands behind it.</summary>
+        public bool HasComeTo(string questId) => Find(questId) is { } quest && (!IsAhead(quest) || IsPast(quest));
 
         /// <summary>The quests a player may see: those of now and before. What comes later stays hidden until the ones of now are done.</summary>
         public IEnumerable<QuestDefinition> Shown => QuestDefinitions.Where(q => !IsAhead(q) || IsClaimed(q.Id));

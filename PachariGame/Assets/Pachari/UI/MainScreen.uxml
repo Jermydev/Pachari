@@ -325,7 +325,7 @@
                     </ui:VisualElement>
                     <ui:VisualElement class="town__header">
                         <ui:Label text="Town" class="detail__name" />
-                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Click a building to see what it gives and what it needs." class="town__note" />
+                        <ui:Label name="town-note" text="Some people have come back to the old town. Click a building to see who is there and what it needs." class="town__note" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">

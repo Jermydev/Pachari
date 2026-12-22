@@ -34,7 +34,7 @@ namespace Pachari.UI
         }
 
         // How an act ends fills a window of its own, so the line only says that it did.
-        private static string News(QuestJournal journal)
+        internal static string News(QuestJournal journal)
         {
             string news = journal.LastMessage;
             var ended = journal.Definitions.FirstOrDefault(q => q.IsActFinal && news.StartsWith(journal.EndingOf(q)));

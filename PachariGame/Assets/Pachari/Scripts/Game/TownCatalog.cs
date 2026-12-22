@@ -21,7 +21,7 @@ namespace Pachari.Game
         /// <summary>What each level looks like, 0 to <see cref="MaxLevel"/>.</summary>
         public static readonly IReadOnlyList<string> LevelDescriptions = new[]
         {
-            "In ruins. Nothing in it works until it is rebuilt.",
+            "In ruins. It has no bonus for you until it is rebuilt.",
             "Standing again, but in desperate need of repairs.",
             "Patched up: still rough, but holding together.",
             "Fully repaired and kept in good order.",
@@ -57,7 +57,7 @@ namespace Pachari.Game
             new Building("blacksmith", "Blacksmith", "A forge and an anvil for tools, nails, horseshoes and arms.", 0),
             new Building("tavern", "Tavern", "The town's bar: ale, music and a seat after a long day's work.", 0),
             new Building("apothecary", "Apothecary", "Herbs, salves and remedies, mixed by the town's healer.", 0),
-            new Building("bakery", "Bakery", "A big stone oven that bakes bread for the whole town.", 0),
+            new Building("bakery", "Bakery", "A big stone oven, big enough to bake bread for the whole town.", 0),
             new Building("market", "Market", "Stalls where farmers and traders sell their goods.", 0),
             new Building("chapel", "Chapel", "A small stone chapel with a bell tower, beside the old graveyard.", 0),
             new Building("watchtower", "Watchtower", "A lookout just outside town, keeping watch over the forest road.", 0),

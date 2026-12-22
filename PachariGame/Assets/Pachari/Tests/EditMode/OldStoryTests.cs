@@ -40,7 +40,7 @@ namespace Pachari.Tests
         [Test]
         public void ABossLeftBehindEndsNoActAgain()
         {
-            // In the four acts the Hollow Hart came before the Clock King. Today he ends act 6 and the Clock King act 5.
+            // In the four acts the boss of the wood came before the Clock King. Today he ends act 6 and the Clock King act 5.
             string[] done = Quests.Definitions.Where(q => q.IsActFinal && q.Stop < Quest(Clock).Stop).Select(q => q.Id).Append(Hart).ToArray();
             Reload(data =>
             {
@@ -98,6 +98,6 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((23, 7, 174), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((24, 7, 176), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
     }
 }

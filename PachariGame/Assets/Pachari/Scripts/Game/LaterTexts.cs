@@ -14,18 +14,18 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<(string id, int act, string text)> All = new[]
         {
-            ("forgefire_pie", 4, "Baked for the boats. All five came back, and three people shared the last one."),
+            ("forgefire_pie", 4, "Baked for the boats. Wren wrote a name on every one, so that nobody went to sea hungry."),
             ("lavender", 6, "It did not heal the stag. It slept a little better."),
-            ("old_coin", 8, "A worn coin of the old king, with a young head on it. You can still read three letters: ANS."),
+            ("old_coin", 9, "A coin of the young king. He only wanted to sleep. On the back somebody has scratched one word: Stay."),
             ("moonpetal_roast", 8, "The first supper after he had gone. Tobin made far too much."),
-            ("blackguard", 8, "They took an oath to keep one man out. You are not that man. You brought him along."),
-            ("eclipse_queen", 8, "The sun is broken, and she is herself again. She remembers everything. That is the hard part."),
+            ("blackguard", 8, "Two of them wanted to go home. In the morning their boots stood on the wall, very well polished."),
+            ("eclipse_queen", 8, "He lit the lamps, and he asked everybody. You are warm enough. Somebody told him so in the end."),
             ("miners_handpie", 8, "Wren holds the record: nine in one shift."),
-            ("basilisk_supper", 11, "Pell offered it to something with many heads. It asked for seconds."),
-            ("dawnfruit", 12, "The first new fruit since the sky came back."),
-            ("sealkeepers_lantern", 12, "It was never lit by the one who carried it. Now it goes out whenever you want to see the stars."),
-            ("hollow_sovereign", 12, "There was an old man under the crowns, in a coat that was too big. The chair is empty now."),
-            ("weekend_giant", 12, "He is a hill, and he wants to sleep. He snores better since the sky is free."),
+            ("basilisk_supper", 11, "The goblins put thirty plates in front of something with nine heads. It had only one word to say: More."),
+            ("dawnfruit", 12, "It ripened in the first summer without her. Wren gives one to everybody who knocks."),
+            ("sealkeepers_lantern", 12, "It hangs on the old tree again. Every evening somebody else lights it. There is no list for that."),
+            ("hollow_sovereign", 12, "She lies beside her father. They still sing about the queen who held the ladle, and about the other one, too."),
+            ("weekend_giant", 12, "He is a hill, and he wants to sleep. He snores better since nobody builds anything."),
             (Garrick, 6, "My grandfather had a flute. He was a terrible shot. Pick one, there is no hurry."),
             (Peddler, 8, "“You never asked,” he says. “I would have charged you.” His wares are different every time, and some are rare."),
         };

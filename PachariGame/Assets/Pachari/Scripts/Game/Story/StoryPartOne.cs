@@ -18,10 +18,10 @@ namespace Pachari.Game
         {
             book.Act(1);
             book.Stop(
-                new QuestDefinition { Id = "quest.woodcutting.first-chips", SkillId = "woodcutting", Goal = 20,
+                new QuestDefinition { Id = "quest.woodcutting.first-chips", Parts = new[] { Bring(20, "pine_logs") }, OldGoal = 20,
                     GoldReward = 220, XpSkillId = "woodcutting", XpReward = 700 });
             book.Stop(
-                new QuestDefinition { Id = "quest.mining.first-vein", SkillId = "mining", Goal = 25,
+                new QuestDefinition { Id = "quest.mining.first-vein", Parts = new[] { Bring(25, "stone") }, OldGoal = 25,
                     GoldReward = 140, XpSkillId = "mining", XpReward = 850,
                     ItemRewards = new[] { R(20, "copper_ore") } },
                 new QuestDefinition { Id = "quest.act1.first-fight", TargetEnemyId = "goblin_scout", Goal = 5,
@@ -32,7 +32,7 @@ namespace Pachari.Game
                     GoldReward = 125, XpSkillId = "fishing", XpReward = 800,
                     ItemRewards = new[] { R(16, "raw_minnow") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.herbalism.first-bundle", SkillId = "herbalism", Goal = 20,
+                new QuestDefinition { Id = "quest.herbalism.first-bundle", Parts = new[] { Bring(20, "mint") }, OldGoal = 20,
                     GoldReward = 150, XpSkillId = "herbalism", XpReward = 900,
                     ItemRewards = new[] { R(12, "nettle") } });
             book.Stop(
@@ -164,7 +164,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.drowned_crown", TargetEnemyId = "drowned_crown", Goal = 1,
                     GoldReward = QuestPay.FightGold(45, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(45, 1),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 45, IsActFinal = true, IsBigEnding = true, ActGoldReward = QuestPay.FightGold(45, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(45, .25) });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 45, IsActFinal = true, ActGoldReward = QuestPay.FightGold(45, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(45, .25) });
         }
     }
 }

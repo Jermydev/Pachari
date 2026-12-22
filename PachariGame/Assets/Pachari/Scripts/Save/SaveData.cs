@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 23;
+        public const int CurrentVersion = 24;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -224,9 +224,14 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> storyPages = new();
         // Paragraphs about the people of the story that were read, "wren.4" (see PeopleBook). Missing in older saves: none read yet.
         public System.Collections.Generic.List<string> peopleRead = new();
-        // The nights at the fire that were seen, "fire." and their quest (see FireNights). In saves before FireVersion those that have come already count as seen.
-        public const int FireVersion = 18;
+        /// <summary>The people whose first page is open because the player has met them (ids of PeoplePages).</summary>
+        public System.Collections.Generic.List<string> peopleMet = new();
+        // The pages of the story beside the quests that were seen, "fire." and when they come (see FireNights). In saves from before the story was
+        // written anew, those that have come already count as seen.
+        public const int NewStoryVersion = 24;
         public System.Collections.Generic.List<string> fireSeen = new();
+        // Those that such an older save had gone past already: they wait in the journal and do not count as read until they are read there.
+        public System.Collections.Generic.List<string> firePassed = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();
         // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.

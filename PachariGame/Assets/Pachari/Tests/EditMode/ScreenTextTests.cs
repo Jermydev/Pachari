@@ -63,7 +63,7 @@ namespace Pachari.Tests
                     StringAssert.Contains(building.WorksInRuins, ruin);
                     StringAssert.DoesNotContain("not usable", ruin);
                 }
-                else StringAssert.Contains("Nothing in it works", ruin);
+                else StringAssert.Contains("no bonus for you", ruin);
             }
             Assert.IsNotNull(Pachari.Game.TownCatalog.Find("library").WorksInRuins, "Research works from the ruined Library");
             StringAssert.Contains("Standing again", Pachari.Game.TownCatalog.StateText(Pachari.Game.TownCatalog.Find("inn"), 1));

@@ -119,7 +119,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act4.hollow-throne", TargetEnemyId = "hollow_sovereign", Goal = 1,
                     GoldReward = 250000, XpSkillId = "melee", XpReward = QuestPay.FightXp(95, 2),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 95, IsActFinal = true, IsBigEnding = true, ActGoldReward = 150000, ActXpSkillId = "defence", ActXpReward = 3000000, ActItemRewards = new[] { R(1, "sealkeepers_lantern") }, ItemRewards = new[] { R(10, "royal_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 95, IsActFinal = true, ActGoldReward = 150000, ActXpSkillId = "defence", ActXpReward = 3000000, ActItemRewards = new[] { R(1, "sealkeepers_lantern") }, ItemRewards = new[] { R(10, "royal_health_potion") } });
         }
     }
 }

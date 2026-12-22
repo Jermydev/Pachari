@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
@@ -79,29 +80,83 @@ namespace Pachari.Tests
             data.companionFree = "nobody"; // the choice of the first companion comes before the end of act 1
             var session = GameSession.FromSave(0, data, database);
             Call("Bind", session);
-            void Read(string what)
+            // Turns every leaf of the window and says what stood above each.
+            List<string> Read(string what)
             {
-                var texts = root.Q("act-ending-texts");
-                Assert.IsNotNull(texts, $"{what} did not open");
-                Assert.Greater(texts.Query<Label>().ToList().Sum(l => l.text.Length), 100, what);
-                Call("CloseActEnding");
-                Assert.IsNull(root.Q("act-ending"), what);
+                var read = new List<string>();
+                for (var texts = root.Q("act-ending-texts"); texts != null; texts = root.Q("act-ending-texts"))
+                {
+                    Assert.AreEqual(1, root.Query("act-ending").ToList().Count, what);
+                    Assert.Greater(texts.Query<Label>().ToList().Sum(l => l.text.Length), 60, what);
+                    if (Get("flint") != null) Call("CloseActEnding"); // the rest of the page
+                    read.Add(root.Q("act-ending").Q<Label>(className: "pet-gift__title").text);
+                    bool more = root.Q<Button>("act-ending-close").text == "Read on";
+                    Call("CloseActEnding");
+                    Assert.AreEqual(more, root.Q("act-ending") != null, $"{what}: only the last leaf closes the window");
+                }
+                Assert.IsNotEmpty(read, $"{what} did not open");
+                return read;
             }
+            string Title(int act) => session.Quests.Definitions.First(q => q.ActNumber == act).ActTitle;
             Set("bankRow", null); // nothing is laid out here, so no button can be reached, and that would count as an open window
-            for (int act = 1; act <= session.Quests.Definitions.Max(q => q.ActNumber); act++)
+            var fire = session.Fire;
+            int last = session.Quests.Definitions.Max(q => q.ActNumber);
+            for (int act = 1; act <= last; act++)
             {
                 session.Quests.RestoreActNews(act);
                 Call("ShowActEnding");
-                Read($"the end of act {act}");
+                // Nothing was read yet: the pages of the act, its end, what belongs to that, and the next beginning with its pages.
+                var order = fire.All.Where(p => p.Act == act && !p.IsAtEnd && !p.IsAtBeginning).Select(p => p.Title).Append(Title(act)).Concat(fire.AtEndOf(act).Select(p => p.Title));
+                order = act == last ? order.Append("The End of the Story") : order.Append(Title(act + 1)).Concat(fire.AtBeginningOf(act + 1).Select(p => p.Title));
+                CollectionAssert.AreEqual(order, Read($"the end of act {act}"));
+                Assert.AreEqual(0, session.Quests.ActNews);
             }
-            foreach (var night in session.Fire.All) { Call("ReadFire", night); Read(night.Title); }
+            Assert.IsNull(fire.Waiting, "all of them were read on the way");
+            foreach (var page in fire.All) { Call("ReadFire", page); CollectionAssert.AreEqual(new[] { page.Title }, Read(page.Title)); }
             var tab = typeof(MainScreenController).GetNestedType("JournalTab", Hidden);
             foreach (var each in Enum.GetValues(tab)) Call("ShowJournal", each);
+            for (int act = 1; act <= last; act++)
+            {
+                Call("ShowJournal", Enum.Parse(tab, "Stories"));
+                Set("storyShown", "main-story");
+                Set("storyAct", act);
+                Call("DrawJournal");
+                Assert.IsNotNull(root.Q("act-" + act), $"act {act} in the journal");
+                CollectionAssert.AreEqual(fire.All.Where(p => p.Act == act).Select(p => p.Id), root.Query(className: "fire-page").ToList().Select(p => p.name), "each page stands in its place, to read again");
+            }
             Call("ShowJournal", Enum.Parse(tab, "People"));
             Assert.Greater(session.People.Met.Count(), 5);
             foreach (var person in session.People.Met) { Set("personShown", person.Id); Call("DrawJournal"); }
             Call("ShowQuests");
             foreach (QuestJournalView view in Enum.GetValues(typeof(QuestJournalView))) Call("SetQuestView", view);
+        }
+
+        [Test]
+        public void ThePrologueIsReadLeafByLeafOrSkippedAndStandsInTheJournal([Values(false, true)] bool skip)
+        {
+            var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            Call("Bind", session);
+            Set("bankRow", null);
+            Call("ShowPrologue");
+            foreach (var (title, text) in StoryTexts.Prologue)
+            {
+                Assert.AreEqual(title, root.Q("act-ending").Q<Label>(className: "pet-gift__title").text);
+                Assert.IsTrue(root.Q("act-ending-texts").Query<Label>().ToList().Any(l => text.Contains(l.text)), title);
+                bool last = title == StoryTexts.Prologue[^1].title;
+                Assert.AreEqual(!last, root.Q<Button>("prologue-skip") != null);
+                if (skip) { Call("SkipPrologue"); break; }
+                Assert.AreEqual(last ? "Begin" : "Read on", root.Q<Button>("act-ending-close").text);
+                Assert.AreEqual(last, root.Q("act-ending").Q(className: "prologue__end") != null);
+                Call("CloseActEnding");
+            }
+            Assert.IsNull(root.Q("act-ending"));
+            Call("ShowPrologue");
+            Assert.IsNull(root.Q("act-ending"), "once");
+            Assert.IsTrue(session.Fire.BeginningWaits);
+            Call("ShowJournal", Enum.Parse(typeof(MainScreenController).GetNestedType("JournalTab", Hidden), "Stories"));
+            Set("storyShown", "main-story");
+            Call("DrawJournal");
+            Assert.AreEqual(1, root.Query("prologue").ToList().Count, "on top of act 1");
         }
 
         [Test]

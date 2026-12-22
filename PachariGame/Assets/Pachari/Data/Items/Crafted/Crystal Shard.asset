@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: crystal_shard
   displayName: Crystal Shard
-  description: All the light that left the star went somewhere. A little of it went in here.
+  description: Somebody carried a lamp past it once. It has not forgotten.
   baseValue: 24
   icon: {fileID: 2800000, guid: dd76b7ef5604342479051cc6a724f5e7, type: 3}
   equipmentSkillId: 

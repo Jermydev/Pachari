@@ -77,7 +77,7 @@ namespace Pachari.UI
             var tip = guide?.Current;
             if (tip?.Id == "help" && IsHelpOpen) { guide.Advance(); return; } // its window lies over the page, so it is asked first
             // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
-            bool quiet = tip == null || phoneLayout || IsPageCovered()
+            bool quiet = tip == null || phoneLayout || currentSession.Fire.PrologueWaits || IsPageCovered()
                 || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
             if (quiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))

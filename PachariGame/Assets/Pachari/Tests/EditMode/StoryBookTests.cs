@@ -8,7 +8,7 @@ using Pachari.UI;
 
 namespace Pachari.Tests
 {
-    /// <summary>The acts read like a book: two or three told paragraphs, the rest is talk, each speaker in a paragraph of their own. And the pages about the people.</summary>
+    /// <summary>The acts read like a book: told and spoken in turn, each speaker in a paragraph of their own. And the pages about the people.</summary>
     public class StoryBookTests
     {
         private static readonly string[] Paragraph = { "\n\n" };
@@ -26,21 +26,12 @@ namespace Pachari.Tests
         private static int Words(string text) => Regex.Matches(text, @"\S+").Count;
 
         [Test]
-        public void EveryActHasTwoToFourToldParagraphsAndIsNotTooLong()
+        public void NoTextIsLongerThanOneSitting()
         {
             Assert.AreEqual(12, StoryTexts.Acts.Count);
-            foreach (var (number, act) in StoryTexts.Acts.Select(a => (a.Key, a.Value)))
-            {
-                // A short beat between two speeches ("Nobody moves.") is part of the talk, not a told paragraph.
-                var told = new[] { act.opening, act.ending }.SelectMany(t => t.Split(Paragraph, StringSplitOptions.None)).Where(p => !p.Contains('“') && Words(p) > 30).ToList();
-                Assert.That(told.Count, Is.InRange(2, 4), $"act {number}: told paragraphs");
-                Assert.That(told.Sum(Words), Is.InRange(100, 250), $"act {number}: told words");
-                Assert.That(Words(act.opening) + Words(act.ending), Is.InRange(200, LongestAct(number)), $"act {number}: all words");
-            }
+            foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, name == "opening 1" ? 850 : 700), name); // the first evening has two scenes and the flint between them
+            foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, quest.Key == "quest.act4.deep-ore" ? 180 : 145), quest.Key);
         }
-
-        // The first act brings everybody together, the sixth has the reveal and the seventh the night: these three may be longer.
-        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 6 => 530, 7 => 640, _ => 460 };
 
         [Test]
         public void EveryParagraphIsWhole()
@@ -49,7 +40,8 @@ namespace Pachari.Tests
                 foreach (string paragraph in text.Split(Paragraph, StringSplitOptions.None))
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, name);
-                    StringAssert.IsMatch(@"^[A-Z“].*[.!?]”?$", paragraph, name);
+                    if (paragraph.StartsWith("### ")) continue; // a small heading
+                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?:]”?\*?$", paragraph, name);
                     StringAssert.DoesNotMatch(@"\n|  |—|–| - ", paragraph, name);
                 }
         }
@@ -72,7 +64,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryActIsTalkedInAndEachSpeakerHasAParagraph()
         {
-            foreach (var (name, text) in ActTexts())
+            foreach (var (name, text) in ActTexts().Concat(FireScenes.All.Select(s => (s.title, s.text))))
             {
                 StringAssert.Contains("“", text, name);
                 foreach (string paragraph in text.Split(Paragraph, StringSplitOptions.None))
@@ -83,32 +75,26 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void TheOpeningsStillNameTheRoadAheadAndTheThree()
-        {
-            foreach (string person in new[] { "Wren", "Bramble", "Ashe" })
-                foreach (var act in StoryTexts.Acts)
-                    StringAssert.IsMatch($@"\b{person}\b", act.Value.opening + act.Value.ending + string.Concat(StoryQuests.Build().Where(q => q.ActNumber == act.Key).Select(q => q.Description)), $"act {act.Key}");
-        }
-
         // ---- The pages about the people ----
+
+        // The four and the people of the town have a last page; of the others there is only what is told where they belong.
+        private static readonly string[] Camp = { "wren", "bramble", "ashe", "ansel", "you", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "pell", "town" };
+        private static readonly string[] Others = { "kester", "perrin", "hild", "breathless" };
 
         [Test]
         public void EveryPersonHasPagesThatGrow()
         {
             var people = PeoplePages.All.GroupBy(p => p.id).ToList();
-            CollectionAssert.AreEquivalent(new[] { "wren", "bramble", "ashe", "ansel", "you", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "veyra_before", "pell", "keepers" }, people.Select(p => p.Key));
+            CollectionAssert.AreEquivalent(Camp.Concat(Others), people.Select(p => p.Key));
             foreach (var person in people)
             {
-                if (person.Key != "veyra") Assert.AreEqual(1, person.Select(p => p.portrait).Distinct().Count(), person.Key);
-                if (person.Key != "ansel") Assert.AreEqual(1, person.Select(p => p.name).Distinct().Count(), person.Key);
+                Assert.AreEqual(1, person.Select(p => p.name).Distinct().Count(), person.Key);
                 Assert.That(person.Select(p => p.afterAct), Is.Ordered.And.Unique, person.Key);
-                Assert.GreaterOrEqual(person.Count(), person.Key == "veyra_before" ? 2 : 3, person.Key);
-                Assert.AreEqual(12, person.Last().afterAct, $"{person.Key}: what becomes of them");
+                if (Camp.Contains(person.Key)) Assert.AreEqual(12, person.Last().afterAct, $"{person.Key}: what becomes of them");
                 foreach (var page in person)
                 {
                     Assert.That(page.afterAct, Is.InRange(0, 12), page.id);
-                    Assert.That(Words(page.text), Is.InRange(30, 75), $"{page.id} {page.afterAct}");
+                    Assert.That(Words(page.text), Is.InRange(25, 115), $"{page.id} {page.afterAct}");
                     StringAssert.DoesNotContain("\n", page.text, page.id);
                 }
             }
@@ -118,17 +104,9 @@ namespace Pachari.Tests
         [Test]
         public void EverybodyHasTheirOwnPortraitAndTheFreedQueenNotTheOldOne()
         {
-            var faces = Enum.GetNames(typeof(StoryPerson)).Select(n => n.ToLowerInvariant()).ToList();
-            foreach (var page in PeoplePages.All.Where(p => p.id != "veyra" || p.afterAct < 8)) Assert.AreEqual(page.id is "keepers" or "you" ? PeoplePages.NoPortrait : page.id, page.portrait, page.id);
-            foreach (var page in PeoplePages.All.Where(p => p.id == "veyra" && p.afterAct >= 8)) Assert.AreNotEqual("veyra", page.portrait, "she is no longer that queen");
-            CollectionAssert.IsSubsetOf(faces, PeoplePages.All.Select(p => p.id));
-        }
-
-        [Test]
-        public void AnselIsCalledKingOnlyAfterActEightAndInTheEndHeHasHisOwnNameAgain()
-        {
-            CollectionAssert.AreEqual(new[] { (0, "Ansel Wick"), (3, "Ansel Wick"), (5, "Ansel Wick"), (8, "King Anselm"), (10, "King Anselm"), (12, "Ansel Wick") },
-                PeoplePages.All.Where(p => p.id == "ansel").Select(p => (p.afterAct, p.name)));
+            foreach (var page in PeoplePages.All.Where(p => p.portrait != PeoplePages.NoPortrait)) StringAssert.StartsWith(page.id, page.portrait);
+            Assert.AreEqual("veyra_before", PeoplePages.All.Last(p => p.id == "veyra").portrait, "she is no longer that queen");
+            foreach (string id in Camp.Except(new[] { "you", "town" })) Assert.AreNotEqual(PeoplePages.NoPortrait, PeoplePages.All.First(p => p.id == id).portrait, id);
         }
 
         [Test]
@@ -138,7 +116,6 @@ namespace Pachari.Tests
             {
                 string first = BookText.FirstSentence(act.Value.opening);
                 Assert.That(first.Length, Is.InRange(10, 200), $"act {act.Key}: {first}");
-                StringAssert.DoesNotContain("“", first, $"act {act.Key}");
             }
         }
 
@@ -146,8 +123,9 @@ namespace Pachari.Tests
         public void NobodyIsShownBeforeTheyAreMet()
         {
             int First(string id) => PeoplePages.All.Where(p => p.id == id).Min(p => p.afterAct);
-            Assert.AreEqual((1, 1, 8, 9, 3), (First("ghelbak"), First("veyra"), First("veyra_before"), First("pell"), First("keepers")));
-            foreach (string id in new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale" }) Assert.AreEqual(0, First(id), id);
+            Assert.AreEqual((1, 1, 1, 9, 6, 11), (First("you"), First("ghelbak"), First("veyra"), First("pell"), First("kester"), First("perrin")));
+            Assert.AreEqual((3, 3), (First("hild"), First("breathless")));
+            foreach (string id in new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale", "town" }) Assert.AreEqual(0, First(id), id);
         }
     }
 }

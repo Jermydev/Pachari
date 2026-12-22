@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Prepare Fisherman's Chowder
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.fishermans_chowder
-  displayName: Prepare Fish Soup for Six
+  displayName: Prepare Fish Soup for Eighteen
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 10
   duration: 3

@@ -18,27 +18,27 @@ namespace Pachari.Game
         {
             // Goblin Forest and Blight Acres
             ["goblin_scout"] = "He only wants to know what is in the pot.",
-            ["duskcap"] = "It grew in one night, under a tree that remembers better light. Do not sit on it.",
+            ["duskcap"] = "It grew in one night, beside a road that nobody takes any more. Do not sit on it.",
             ["mind_goblin"] = "It guesses what you think. Mostly it guesses soup, and mostly it is right.",
             ["thorn_boar"] = "It walked through the briars once and decided to keep them.",
             ["hobgoblin_brute"] = "He carries the big pot when the camp moves. That is where the arms come from.",
             ["hobgoblin_chief"] = "Every chief is called Ghelbak. It saves work.",
-            ["bristlecomb"] = "The summer fields never had a rest. Neither had the chickens.",
-            ["gloam_ox"] = "It pulled a plow for sixty summers. It does not want to talk about it.",
+            ["bristlecomb"] = "The people left in one night. Nobody told the chickens why.",
+            ["gloam_ox"] = "It pulled a plow for twenty summers. It does not want to talk about it.",
             ["veil_crow"] = "It sat on every scarecrow in the fields and learned to look like one.",
             ["pale_goose"] = "It is not that goose. It only knows her.",
 
             // Bandit Trail
-            ["bandit_scout"] = "He still wears the badge of the king's road, on the inside.",
+            ["bandit_scout"] = "He still wears the badge of the road guard, on the inside.",
             ["moss_beetle"] = "Carts used to stop for it. It still crosses the road as if they would.",
             ["trail_archer"] = "She was paid to watch the road. Nobody told her to stop, and nobody paid her either.",
             ["iron_hound"] = "It guarded a toll gate. The gate is gone, and it took the bars along.",
-            ["scarlet_duelist"] = "He taught the king's guards to bow before a fight. He still waits for you to bow.",
+            ["scarlet_duelist"] = "He taught the queen's guards to bow before a fight. He still waits for you to bow.",
 
             // Misty Marsh
             ["marsh_wolf"] = "It follows lost people at a distance. Sometimes that is meant kindly.",
-            ["night_ram"] = "It came down from the hills when the sky went dark, and it blames everybody.",
-            ["ember_wisp"] = "The light that ran into the ground comes up here at night. It would like company.",
+            ["night_ram"] = "It came down from the hills one cold night, and it blames everybody.",
+            ["ember_wisp"] = "Somebody put out a lamp here once. It comes up at night and asks why. It would like company.",
             ["bloodwing"] = "It drinks a little, says sorry to nobody, and is home before dawn.",
             ["boglurker"] = "Half of it is mud. It has forgotten which half.",
             ["mire_toad"] = "It sits on a sunken wagon and thinks that it is the driver.",
@@ -48,8 +48,8 @@ namespace Pachari.Game
             ["cave_troll"] = "He moved in when the miners moved out. He kept one helmet, for best.",
             ["garnet_sting"] = "The stones on its back are real. So is the other end.",
             ["geode_warden"] = "He has counted everyone who went through. He is still two short.",
-            ["crystal_golem"] = "The light ran into the stone, and one day the stone got up.",
-            ["blind_maw"] = "It never saw the star, so it misses nothing. It only hears you walk.",
+            ["crystal_golem"] = "The miners left a lamp burning in front of it. After some years the stone got up to see who was there.",
+            ["blind_maw"] = "It has never seen a light, so it misses nothing. It only hears you walk.",
 
             // Ember Crater
             ["cinder_ram"] = "It sharpens its horns on a door that is still too hot to open.",
@@ -57,7 +57,7 @@ namespace Pachari.Game
             ["kilnback"] = "The smith built his ovens out of clay. One of them walked away.",
             ["ash_elemental"] = "What a fire leaves when nobody puts it out. It has been waiting for the bucket.",
             ["ash_harpy"] = "She nests over the forge because it never cools down. The eggs do not mind.",
-            ["kiln_king"] = "He was a smith, and no king. He picked up something that he could not put down again.",
+            ["kiln_king"] = "He is a smith, and no king. He only wants to finish this one piece.",
 
             // Sunken Ruins
             ["bell_crab"] = "The bells of the drowned court still ring every evening. Somebody has to ring them.",
@@ -65,27 +65,28 @@ namespace Pachari.Game
             ["veil_jelly"] = "It drifts through the great hall like a guest who came too late for the dance.",
             ["tide_serpent"] = "It lies around the cellar with the wine. It does not drink, it only likes the bottles.",
             ["tide_guard"] = "He keeps the door of a hall that has no roof any more.",
-            ["drowned_crown"] = "She was always late, so they rang the bells for her. She has forgotten who they rang for.",
+            ["drowned_crown"] = "She ran the ferry and never left anybody standing on the shore. One evening the boat went on without her.",
 
             // The Clockmaker's Cellar
             ["windup_mouse"] = "Tock made it to keep the cat busy. It outlived the cat.",
             ["tin_soldier"] = "One of a box of twelve. He still asks about the other eleven.",
             ["cuckoo_sentry"] = "It comes out every hour to say that nobody is here. You have spoiled its record.",
             ["music_box_dancer"] = "She turns to the same tune each time. Hum along, and she misses a step.",
-            ["clock_king"] = "He built a clock for a king and was afraid of it. He winds it every evening all the same.",
+            ["clock_king"] = "He asked for one more hour with his daughter. He winds it up again every evening.",
 
             // Spiritwood
             ["dusk_bloom"] = "It opens for music. Nobody has played here for a long time.",
             ["thorn_treant"] = "It lets deer through. For everybody else it closes the path.",
             ["briar_ranger"] = "Look at the arrows. They all stick in the ground in front of you.",
-            ["moon_stag"] = "It walks one step behind a bigger stag that is not there.",
-            ["frost_owl"] = "It came from a land where the summer stopped. It finds this wood too warm.",
-            ["antler_saint"] = "He was given a light to carry, because a stag wants no throne. He is very tired.",
+            ["moon_stag"] = "It runs behind the white stag. It has never learned anything else.",
+            ["frost_owl"] = "It came down from the pass, where it is always winter. It finds this wood too warm.",
+            ["white_stag"] = "Somebody tried it out on a stag first. He has not lain down since. He is very tired.",
+            ["antler_saint"] = "Somebody taught him everything, and he does it half a breath sooner. He is waiting for her to come home.",
 
             // Obsidian Citadel
             ["obsidian_golem"] = "Built to turn people round, not to hurt them. It has forgotten the difference.",
             ["basalt_gargoyle"] = "It looks inward, at the castle, and not at the road. Nobody asks it why.",
-            ["blackguard"] = "They swore to keep one man out. You are not that man. Listen for a moment: none of them breathes.",
+            ["blackguard"] = "They swore to stand here until somebody relieves them. Listen for a moment: none of them breathes.",
             ["dusk_wraith"] = "Someone who stood guard so long that only the guarding is left.",
             ["brass_bull"] = "It was a present for the queen's gate. Nobody read the note that came with it.",
 
@@ -94,31 +95,31 @@ namespace Pachari.Game
             ["frozen_squire"] = "He was told to wake the king when summer comes. He is still standing beside the bed.",
             ["icebone_archer"] = "His fingers froze around the string. He would let go if he could.",
             ["glacier_golem"] = "It moves one step a year. This is the year.",
-            ["winter_king"] = "He would send no soldiers to guard a throne. Then he lay down to wait for summer.",
+            ["winter_king"] = "He would not send her his soldiers. He lay down across the road instead.",
 
             // Voidreach
-            ["rift_eye"] = "It looks for a light that used to be hidden here.",
+            ["rift_eye"] = "It floats from one old campfire to the next. It is looking for a lamp.",
             ["void_stalker"] = "It hunts whatever carries a lamp. It is not angry, only cold.",
             ["veil_magus"] = "He reads letters that were meant for somebody else, and he answers them.",
-            ["night_drake"] = "It hatched after the star went out. It thinks that this is what a sky looks like.",
+            ["night_drake"] = "It follows travelers from dune to dune and waits until one of them gets tired.",
             ["void_weaver"] = "It mends the holes in the dark. You came in through one of them.",
-            ["eclipse_queen"] = "She was the youngest of five, and she held on longest. She will ask you if you are cold. She would really like to know.",
+            ["eclipse_queen"] = "He is as warm as a stove. He goes from one guest to the next and asks if everybody is comfortable.",
 
             // Temple of the Buried Sun
             ["sun_scarab"] = "It rolls a small gold ball toward the door each morning. In the evening it is back.",
             ["dune_viper"] = "It keeps the only warm step in the temple. You were about to sit on it.",
-            ["linen_guardian"] = "Wrapped with great care, by people who thought that they would be back tomorrow.",
-            ["jackal_lancer"] = "He was told: wake her at sunrise. He has watched the sand every night since.",
-            ["sun_queen"] = "The sky went dark, and she said: then I will be the sun. Be kind when you tell her the time.",
+            ["linen_guardian"] = "Wrapped with great care, by people who wanted to be quite sure.",
+            ["jackal_lancer"] = "He was told: nobody opens this door. He has watched the sand every night since.",
+            ["sun_queen"] = "She had herself buried in gold, and she counted the bolts herself. From the inside.",
 
             // Starfall Summit and The Hollow Throne
-            ["dawn_griffin"] = "They circle the place where the star stood. They think that it is only late.",
-            ["star_tyrant"] = "It guards the empty place on the summit. Nobody asked it to, and nobody dares to say so.",
-            ["star_sentinel"] = "They built the throne. Nobody ever told them that they could go home.",
-            ["stellar_colossus"] = "It carried the stones of the throne up the mountain. It would like to put them back.",
-            ["astral_hydra"] = "Many heads and one light sleeper. They all lie curled around the same small glow.",
-            ["ancient_dragon"] = "It has seen four stars come and go. It liked the second one.",
-            ["hollow_sovereign"] = "He wears the crowns of all the others. Under them there is still somebody.",
+            ["dawn_griffin"] = "Their nests are behind the gate. They think that it is only shut for today.",
+            ["star_tyrant"] = "He was a lord, and he came to pay his respects. She said that he need not get up on her account.",
+            ["star_sentinel"] = "They built the house on the summit. Nobody ever told them that they could go home.",
+            ["stellar_colossus"] = "It carried the beams of the great gate up the mountain. It would like to put them back.",
+            ["astral_hydra"] = "Nine heads and only one opinion. It was a council once.",
+            ["ancient_dragon"] = "It has seen four kingdoms come and go. It liked the second one.",
+            ["hollow_sovereign"] = "She has laid the table and moved the forks four times. She is looking forward to you.",
         };
 
         public static IReadOnlyCollection<string> Ids => texts.Keys;

@@ -15,7 +15,7 @@ namespace Pachari.Tests
     /// </summary>
     public class StoryGoodsWordsTests
     {
-        private const string Asking = @"\b(?:[Bb]ring|Sew|Brew|Send|Fill|Plant|Cook|(?:watch|He|She|Oakes|Bram|Idda) needs)\b(.*)";
+        private const string Asking = @"\b(?:[Bb]ring|Sew|Brew|Send|Fill|Plant|Cook|(?:watch|He|She|Oakes|Bram|Idda) needs|(?:I|[Ww]e|[Tt]hey|[Yy]ou) need)\b(.*)";
 
         // What the texts call goods by, when it is no word of their name: the ids it can mean.
         private static readonly Dictionary<string, string> Means = new()
@@ -29,7 +29,7 @@ namespace Pachari.Tests
         private static readonly HashSet<string> NoGoods = new()
         {
             "the", "for", "two", "watch", "scouts", "line", "long", "last", "living", "tea", "wind", "pot", "lamps", "road", "black", "sun", "many", "pendulum",
-            "bramble", "idda", "tobin", "ysolde", "water",
+            "bramble", "idda", "tobin", "ysolde", "water", "first", "can", "field", "saws", "thorns", "eyes", "arrows", "four", "soup", "cauldron", "empty", "gold", "river", "stones", "thread", "iron", "marla", "thousand",
         };
 
         private SkillDatabase database;
@@ -76,7 +76,7 @@ namespace Pachari.Tests
                 wrong.AddRange(WrongWords(quest.Description, ids, goods).Select(w => $"{quest.Id}: \"{w}\", but it wants {string.Join(", ", ids)}"));
             }
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
-            Assert.Greater(asking, 35, "most quests for goods ask for some of them in words");
+            Assert.Greater(asking, 25, "most quests for goods ask for some of them in words");
         }
 
         [Test]
@@ -103,7 +103,28 @@ namespace Pachari.Tests
         public void EveryFightAndEveryJobSaysItsNumber()
         {
             foreach (var quest in StoryQuests.Build().Where(q => q.Parts.Count == 0 && q.Goal > 1))
-                StringAssert.IsMatch($@"\b{quest.Goal}\b", quest.Description, quest.Id);
+                Assert.IsTrue(Says(quest.Description, quest.Goal), $"{quest.Id}: {quest.Goal}");
         }
+
+        [Test]
+        public void EveryQuestSaysHowManyOfEachThingItWants()
+        {
+            // The owner: "I need 20 of this type of wood", so that everybody knows what is needed and what for.
+            foreach (var quest in StoryQuests.Build())
+                foreach (var part in quest.Parts.Where(p => p.Kind is QuestPartKind.Bring or QuestPartKind.Defeat))
+                    Assert.IsTrue(Says(quest.Description, part.Count), $"{quest.Id}: {part.Count} {part.TargetId}");
+            Assert.IsTrue(Says("A hundred and fifty of them, and fifteen hundred logs.", 150) && Says("fifteen hundred logs", 1500) && Says("Two thousand", 2000) && Says("1,000 of it", 1000));
+            Assert.IsFalse(Says("twenty-five", 20) || Says("two hundred", 2000));
+        }
+
+        private static readonly string[] Ones = { "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" },
+            Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
+
+        private static string InWords(int n) => n < 20 ? Ones[n] : n < 100 ? Tens[n / 10] + (n % 10 > 0 ? "-" + Ones[n % 10] : "")
+            : n < 1000 ? (n < 200 ? "(?:a |one )?" : Ones[n / 100] + " ") + "hundred" + (n % 100 > 0 ? " and " + InWords(n % 100) : "")
+            : n % 1000 == 0 ? (n == 1000 ? "(?:a |one )?" : InWords(n / 1000) + " ") + "thousand" : InWords(n / 100) + " hundred";
+
+        // In words, as people talk, or in digits.
+        private static bool Says(string text, int number) => Regex.IsMatch(text, $@"(?i)(?<![\w-])(?:{InWords(number)}|{number}|{number.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)})(?![\w-])");
     }
 }

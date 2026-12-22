@@ -81,7 +81,7 @@ namespace Pachari.Game
             EnemyHealed?.Invoke(healed);
         }
 
-        /// <summary>The Hollow Hart: a little health back every second, until it has healed all a rule may.</summary>
+        /// <summary>Kester: a little health back every second, until it has healed all a rule may.</summary>
         private void Regrow(double seconds)
         {
             if (enemyHealth <= 0 || BitingRule?.Cost != RuleCost.Regrows) return;

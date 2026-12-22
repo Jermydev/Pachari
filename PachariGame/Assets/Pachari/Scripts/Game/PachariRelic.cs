@@ -26,8 +26,8 @@ namespace Pachari.Game
 
         public static string Rank(int stage) => stage switch
         {
-            0 => "Dormant Shard", 1 => "First Light", 2 => "Broken Seal",
-            3 => "Astral Key", 4 => "Crown of Dusk", _ => "Everstar"
+            0 => "Dormant Shard", 1 => "First Light", 2 => "Warm Light",
+            3 => "Steady Light", 4 => "Crown of Dusk", _ => "Everstar"
         };
 
         public static int NextEvolution(int stage, int maximum) => Math.Min(maximum, stage switch

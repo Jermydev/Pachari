@@ -30,8 +30,8 @@ namespace Pachari.Tests
         private GameSession New(string name) => GameSession.CreateNew(0, name, new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc), database);
 
         // A scene after the first quest of each of the first two acts that is not the last one of its act.
-        private (int act, string, string, string, string)[] Table() => new[] { 1, 2 }
-            .Select(act => (act, After(act).Id, $"Night {act}", "wren, bramble,none,ashe,ansel", "“Who is there?” asks Wren.\n\n“{name},” you say.")).ToArray();
+        private (int act, string, string, string, string, string)[] Table() => new[] { 1, 2 }
+            .Select(act => (act, "quest:" + After(act).Id, "", $"Night {act}", "wren, bramble,none,ashe,ansel", "“Who is there?” asks Wren.\n\n“{name},” you say.")).ToArray();
         private QuestDefinition After(int act) => Quests.Definitions.First(q => q.ActNumber == act && !q.IsActFinal);
 
         private static QuestProgressEntry Claimed(QuestDefinition q) => new() { id = q.Id, accepted = true, claimed = true, progress = q.Goal };
@@ -75,7 +75,7 @@ namespace Pachari.Tests
             QuestDefinition early = quests[0], late = quests[^1];
             Assert.Less(early.Stop, late.Stop);
             ComeTo(late);
-            var fire = new FireNights(Quests, new[] { (5, late.Id, "Late", "ashe_helmet", "Text."), (5, early.Id, "Early", "", "Text.") });
+            var fire = new FireNights(Quests, new[] { (5, "quest:" + late.Id, "Ashe", "Late", "ashe_helmet", "Text."), (5, "quest:" + early.Id, "", "Early", "", "Text.") });
             CollectionAssert.AreEqual(new[] { "Early", "Late" }, fire.All.Select(s => s.Title));
             CollectionAssert.AllItemsAreUnique(fire.All.Select(s => s.Id));
             Assert.IsTrue(Quests.TryClaim(late.Id));
@@ -104,7 +104,7 @@ namespace Pachari.Tests
             fire.Save(data);
             data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
             var again = new FireNights(Quests, Table());
-            Assert.AreEqual(0, again.Restore(data));
+            Assert.IsFalse(again.Restore(data));
             Assert.AreEqual("Night 2", again.Waiting.Title);
         }
 
@@ -113,17 +113,77 @@ namespace Pachari.Tests
         {
             Quests.Restore(Quests.Definitions.Where(q => q.ActNumber <= 3).Select(Claimed), 0);
             var data = session.ToSaveData(DateTime.UtcNow);
-            (data.version, data.fireSeen) = (SaveData.FireVersion - 1, null);
+            (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, null);
             var again = GameSession.FromSave(0, data, database);
             Assert.IsNull(again.Fire.Waiting);
             Assert.IsTrue(again.Fire.All.Where(s => s.Act <= 3).All(again.Fire.HasCome));
-            Assert.AreEqual(1, again.LoadNotes.Count(n => n.Contains("at the fire")));
+            Assert.AreEqual(1, again.LoadNotes.Count(n => n.Contains("written anew")));
             var later = GameSession.FromSave(0, again.ToSaveData(DateTime.UtcNow), database);
-            Assert.AreEqual(0, later.LoadNotes.Count(n => n.Contains("at the fire")), "only once");
+            Assert.AreEqual(0, later.LoadNotes.Count(n => n.Contains("written anew")), "only once");
 
             data = New("Fresh").ToSaveData(DateTime.UtcNow);
-            data.version = SaveData.FireVersion - 1;
-            Assert.AreEqual(0, GameSession.FromSave(0, data, database).LoadNotes.Count(n => n.Contains("at the fire")), "nothing to tell before the first night");
+            data.version = SaveData.NewStoryVersion - 1;
+            Assert.AreEqual(0, GameSession.FromSave(0, data, database).LoadNotes.Count(n => n.Contains("written anew")), "nothing to read again before the first quest");
+        }
+
+        [Test]
+        public void WhoeverIsInTheOldStoryKeepsTheirPlaceAndCanReadAllOfItInTheJournal()
+        {
+            foreach (var step in Quests.Definitions.GroupBy(q => q.Stop).ToList())
+            {
+                var here = step.First();
+                Quests.Restore(Quests.Definitions.Where(q => q.Stop < step.Key).Select(Claimed).Append(new QuestProgressEntry { id = here.Id, accepted = true, progress = here.Goal / 2 }), 0);
+                var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+                (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, new List<string>());
+                var again = GameSession.FromSave(0, data, database);
+                Assert.AreEqual(session.Gold, again.Gold);
+                Assert.AreEqual(Quests.CurrentStop, again.Quests.CurrentStop, here.Id);
+                CollectionAssert.AreEqual(Quests.AllProgress.Select(p => (p.id, p.accepted, p.claimed, p.progress)), again.Quests.AllProgress.Select(p => (p.id, p.accepted, p.claimed, p.progress)), here.Id);
+                Assert.IsNull(again.Fire.Waiting, here.Id + ": nothing is in the way");
+                Assert.IsFalse(again.Fire.BeginningWaits);
+                Assert.AreEqual(step.Key > 1 ? 1 : 0, again.LoadNotes.Count(n => n == "The story has been written anew. You can read it from the beginning in the journal."), here.Id);
+                foreach (var page in again.Fire.All) Assert.AreEqual(page.Act < here.ActNumber, page.Act < here.ActNumber && again.Fire.HasCome(page), $"{here.Id}: {page.Title}");
+                var later = GameSession.FromSave(0, again.ToSaveData(DateTime.UtcNow), database);
+                Assert.AreEqual(0, later.LoadNotes.Count(n => n.Contains("written anew")), "told once");
+            }
+        }
+
+        [Test]
+        public void AnEndThatWasNotReadYetInAnOldSaveComesWithItsPages()
+        {
+            Finish(11);
+            Quests.RestoreActNews(11);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, null);
+            var again = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(11, again.Quests.ActNews);
+            Assert.IsEmpty(again.Fire.UnreadBeforeEndOf(11));
+            var page = again.Fire.AtEndOf(11).Single();
+            Assert.IsFalse(again.Fire.IsBehind(page));
+        }
+
+        /// <summary>The nights that the update lets an older save go past are not read by that: the achievement comes when they were read in the journal.</summary>
+        [Test]
+        public void TheAchievementOfTheNightsIsNotGivenByTheUpdate()
+        {
+            Finish(12);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            var old = session.Fire.All.First(p => p.IsNight);
+            (data.version, data.fireSeen) = (SaveData.NewStoryVersion - 1, new List<string> { old.Id });
+            var again = GameSession.FromSave(0, data, database);
+            Assert.IsNull(again.Fire.Waiting);
+            Assert.AreEqual(1, again.Fire.NightsSeen, "the one that was read then");
+            again.Achievements.Check();
+            Assert.IsFalse(again.Achievements.IsEarned("nights_all"));
+            again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(again.ToSaveData(DateTime.UtcNow))), database);
+            Assert.IsNull(again.Fire.Waiting, "also after the next start");
+            Assert.AreEqual(1, again.Fire.NightsSeen);
+            foreach (var page in again.Fire.All) again.Fire.Saw(page);
+            again.Achievements.Check();
+            Assert.IsTrue(again.Achievements.IsEarned("nights_all"));
+
+            data.achievementsEarned = new List<string> { "nights_all" };
+            Assert.IsTrue(GameSession.FromSave(0, data, database).Achievements.IsEarned("nights_all"), "who has it keeps it");
         }
 
         [Test]
@@ -137,23 +197,120 @@ namespace Pachari.Tests
             Assert.AreSame(scene, session.Fire.Find(scene.Id));
         }
 
+        // ---- When a page comes ----
+
+        private FireNights Pages(params (int, string, string, string, string, string)[] table) => new(Quests, table);
+        private static (int, string, string, string, string, string) Page(int act, string when, string title, string about = "Wren") => (act, when, about, title, "", "Text.");
+        private void Finish(int act) => Quests.Restore(Quests.Definitions.Where(q => q.ActNumber <= act).Select(Claimed), 0);
+
         [Test]
-        public void TheNightsOfTheStoryStandInTheMiddleOfTheirActs()
+        public void APageOfAStepComesWhenEveryQuestOfTheStepIsDone()
         {
-            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.afterQuestId));
-            foreach (var act in FireScenes.All.GroupBy(s => s.act)) Assert.LessOrEqual(act.Count(), 2, $"act {act.Key}");
-            foreach (var scene in FireScenes.All)
+            var step = Quests.Definitions.Where(q => q.ActNumber == 3).GroupBy(q => q.Stop).First().ToList();
+            Assert.Greater(step.Count, 1);
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < step[0].Stop).Select(Claimed).Concat(step.Select(Ready)), 0);
+            var fire = Pages(Page(3, "step:3.1", "The List"));
+            var came = 0;
+            fire.Came += _ => came++;
+            foreach (var quest in step.AsEnumerable().Reverse())
             {
-                var quest = Quests.Definitions.SingleOrDefault(q => q.Id == scene.afterQuestId);
-                Assert.IsNotNull(quest, scene.title);
-                Assert.AreEqual(scene.act, quest.ActNumber, scene.title);
-                Assert.IsFalse(quest.IsActFinal, scene.title + ": the end of the act has its own window");
-                Assert.That(scene.title.Length, Is.InRange(3, 60), scene.title);
-                StringAssert.DoesNotContain(StoryName.Token, scene.title);
-                Assert.IsNotEmpty(BookText.Paragraphs(scene.text), scene.title);
-                foreach (string portrait in scene.portraits.Split(',').Where(p => p.Length > 0 && p != PeoplePages.NoPortrait))
-                    Assert.IsNotNull(MainScreenController.PersonPortrait(new PersonPage { Portrait = portrait.Trim() }), $"{scene.title}: {portrait}");
+                Assert.IsNull(fire.Waiting, "not after one of them");
+                Assert.IsTrue(Quests.TryClaim(quest.Id));
             }
+            Assert.AreEqual((1, "The List"), (came, fire.Waiting?.Title));
+            Assert.AreEqual(step[^1].Id, fire.All[0].AfterQuestId, "in the journal it stands behind the whole step");
+        }
+
+        [Test]
+        public void APageThatFollowsAnotherOneWaitsBehindItAndOpensWithIt()
+        {
+            ComeTo(After(2));
+            var fire = Pages(Page(2, "quest:" + After(2).Id, "First", ""), Page(2, "after:First", "Second"));
+            Assert.IsNull(fire.Waiting);
+            Assert.IsTrue(Quests.TryClaim(After(2).Id));
+            Assert.AreEqual("First", fire.Waiting.Title);
+            Assert.AreSame(fire.All[1], fire.Following(fire.All[0]));
+            Assert.IsNull(fire.Following(fire.All[1]));
+            fire.Saw(fire.Waiting);
+            Assert.AreEqual("Second", fire.Waiting.Title, "who closed the game between them finds the second one");
+        }
+
+        [Test]
+        public void ThePagesOfAnEndAndABeginningComeWithTheWindowOfTheAct()
+        {
+            var last = Quests.Definitions.First(q => q.ActNumber == 2 && q.IsActFinal);
+            ComeTo(last);
+            var early = Quests.Definitions.First(q => q.ActNumber == 2);
+            var fire = Pages(Page(3, "start:3", "Morning"), Page(2, "end:2", "Late"), Page(2, "after:Late", "Later"), Page(2, "quest:" + early.Id, "Early"));
+            CollectionAssert.AreEqual(new[] { "Early", "Late", "Later", "Morning" }, fire.All.Select(p => p.Title), "the order of the story");
+            Assert.IsTrue(Quests.TryClaim(last.Id));
+            Assert.AreEqual(2, Quests.ActNews);
+            Assert.IsNull(fire.Waiting, "the window of the act brings them all");
+            CollectionAssert.AreEqual(new[] { "Early" }, fire.UnreadBeforeEndOf(2).Select(p => p.Title), "what was not read comes before the end");
+            CollectionAssert.AreEqual(new[] { "Late", "Later" }, fire.AtEndOf(2).Select(p => p.Title));
+            CollectionAssert.AreEqual(new[] { "Morning" }, fire.AtBeginningOf(3).Select(p => p.Title));
+            Quests.ActSeen();
+            Assert.AreEqual("Early", fire.Waiting.Title);
+        }
+
+        [Test]
+        public void TheBeginningOfTheStoryIsToldOnceAndOnlyInANewGame()
+        {
+            Assert.IsTrue(session.Fire.BeginningWaits);
+            session.Fire.SawBeginning();
+            var again = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
+            Assert.IsFalse(again.Fire.BeginningWaits);
+            var data = New("Older").ToSaveData(DateTime.UtcNow);
+            data.version = SaveData.NewStoryVersion - 1;
+            Assert.IsFalse(GameSession.FromSave(0, data, database).Fire.BeginningWaits);
+            var third = New("Third");
+            third.Quests.Restore(third.Quests.Definitions.Where(q => q.ActNumber <= 1).Select(Claimed), 0);
+            Assert.IsFalse(third.Fire.BeginningWaits, "act 1 is over");
+        }
+
+        [Test]
+        public void ThePrologueComesOnceAndOnlyInANewGame()
+        {
+            Assert.IsTrue(session.Fire.PrologueWaits);
+            Assert.IsTrue(GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database).Fire.PrologueWaits, "closed in the middle of it: from the beginning again");
+            session.Fire.SawPrologue();
+            var again = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
+            Assert.IsFalse(again.Fire.PrologueWaits);
+            Assert.IsTrue(again.Fire.BeginningWaits, "the first act begins at the Quest Board");
+            var data = New("Older").ToSaveData(DateTime.UtcNow);
+            data.version = SaveData.NewStoryVersion - 1;
+            Assert.IsFalse(GameSession.FromSave(0, data, database).Fire.PrologueWaits);
+        }
+
+        [Test]
+        public void APageSaysWhomItIsAbout()
+        {
+            var fire = Pages(Page(2, "end:2", "A"), Page(2, "after:A", "B", ""), Page(2, "after:B", "C", FireScenes.Last));
+            CollectionAssert.AreEqual(new[] { "A page about Wren", "A night at the fire", "The last page" }, fire.All.Select(p => p.Kind));
+            Assert.AreEqual(1, fire.NightCount);
+        }
+
+        [Test]
+        public void ThePagesOfTheStoryStandInOneOrderAndHaveTheirPictures()
+        {
+            var fire = session.Fire;
+            Assert.AreEqual(FireScenes.All.Count, fire.All.Count);
+            CollectionAssert.AreEqual(FireScenes.All.Select(s => s.title), fire.All.Select(s => s.Title), "the table is written in the order in which the story is told");
+            CollectionAssert.AllItemsAreUnique(fire.All.Select(s => s.Id));
+            CollectionAssert.AllItemsAreUnique(fire.All.Select(s => s.Title));
+            foreach (var scene in fire.All)
+            {
+                if (!scene.IsAtBeginning) Assert.AreEqual(scene.Act, Quests.Definitions.Single(q => q.Id == scene.AfterQuestId).ActNumber, scene.Title);
+                Assert.That(scene.Title.Length, Is.InRange(3, 60), scene.Title);
+                Assert.IsNotEmpty(BookText.Paragraphs(scene.Text), scene.Title);
+                foreach (string portrait in scene.Portraits)
+                    Assert.IsNotNull(MainScreenController.PersonPortrait(new PersonPage { Portrait = portrait }), $"{scene.Title}: {portrait}");
+            }
+            // Read from the first to the last, everything is told once and nothing is left.
+            Finish(12);
+            var told = new List<string>();
+            while (fire.Waiting is { } page) { told.Add(page.Title); fire.Saw(page); }
+            CollectionAssert.AreEqual(FireScenes.All.Select(s => s.title), told);
         }
 
         // ---- The player's name ----

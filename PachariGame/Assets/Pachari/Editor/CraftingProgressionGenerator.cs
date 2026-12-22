@@ -484,7 +484,7 @@ namespace Pachari.Editor
                     cooked, "Simple Meals", 1, need($"raw_{fishId}", $"Raw {fish[i]}"));
             }
 
-            AddMeal("fishermans_chowder", "Fish Soup for Six", 10, 38, "fishing", 4, 2, 360,
+            AddMeal("fishermans_chowder", "Fish Soup for Eighteen", 10, 38, "fishing", 4, 2, 360,
                 need("cooked_trout", "Cooked Trout"), need("potato", "Potato", 2));
             AddMeal("miners_handpie", "Miner's Handpie", 20, 72, "mining", 5, 2, 420,
                 need("cooked_bass", "Cooked Bass"), need("wheat", "Wheat", 2), need("carrot", "Carrot"));

@@ -73,10 +73,10 @@ already has.
 | `ACH_WITHSTOOD_1000` | Like a Wall | Withstand 1,000 heavy blows. | No |
 | `ACH_STRUCK_BACK_100` | Right Back at You | Strike back 100 times. | No |
 | `ACH_OWN_ARMOR` | Made It Myself | Wear a whole set of armor that you made. | No |
-| `ACH_ACT_1` | The Greenwood Promise | Finish Act 1. | No |
-| `ACH_ACT_2` | The Drowned Bells | Finish Act 4. | No |
-| `ACH_ACT_3` | The Black Sun | Finish Act 8. | Yes |
-| `ACH_ACT_4` | The Hollow Throne | Finish Act 12. | Yes |
+| `ACH_ACT_1` | One Fire | Finish Act 1. | No |
+| `ACH_ACT_2` | Five Boats | Finish Act 4. | No |
+| `ACH_ACT_3` | Are You Warm Enough? | Finish Act 8. | Yes |
+| `ACH_ACT_4` | The Top Button | Finish Act 12. | Yes |
 | `ACH_QUESTS_10` | Contract Worker | Finish 10 quests. | No |
 | `ACH_QUESTS_ALL` | Guild Legend | Finish every quest. | No |
 | `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty. | No |

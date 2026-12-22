@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hollow_hart_flute
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: hollow_hart_flute
-  displayName: Hollow Hart Flute
+  displayName: White Stag Flute
   rarity: 
   description: The forest goes quiet and listens.
   baseValue: 6000

@@ -48,7 +48,7 @@ namespace Pachari.Tests
             var session = New();
             Assert.AreEqual(BrewCatalog.All.Count, AchievementCatalog.Find("all_brews").GoalFor(session));
             Assert.AreEqual(Cauldrons.Most, AchievementCatalog.Find("cauldrons_5").GoalFor(session));
-            Assert.AreEqual(session.Fire.All.Count, AchievementCatalog.Find("nights_all").GoalFor(session));
+            Assert.AreEqual(session.Fire.NightCount, AchievementCatalog.Find("nights_all").GoalFor(session));
             Assert.AreEqual(session.People.PeopleCount, AchievementCatalog.Find("people_all").GoalFor(session));
         }
 
@@ -177,11 +177,13 @@ namespace Pachari.Tests
         public void NightsSeenCountAndOlderSavesKeepThem()
         {
             var session = New();
-            Assert.AreEqual(0, session.Fire.SeenCount);
-            foreach (var night in session.Fire.All.Skip(1)) session.Fire.Saw(night);
+            Assert.AreEqual(0, session.Fire.NightsSeen);
+            var nights = session.Fire.All.Where(p => p.IsNight).ToList();
+            foreach (var page in session.Fire.All.Except(nights.Take(1))) session.Fire.Saw(page);
+            Assert.AreEqual(nights.Count - 1, session.Fire.NightsSeen, "a page about somebody is no night");
             Earn(session);
             Assert.IsFalse(session.Achievements.IsEarned("nights_all"));
-            session.Fire.Saw(session.Fire.All[0]);
+            session.Fire.Saw(nights[0]);
             Earn(session);
             Assert.IsTrue(session.Achievements.IsEarned("nights_all"));
             var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
@@ -233,7 +235,7 @@ namespace Pachari.Tests
             var session = New();
             int last = session.Quests.Definitions.Max(q => q.ActNumber);
             foreach (var page in PeoplePages.All) Assert.That(page.afterAct, Is.InRange(0, last), page.id);
-            foreach (var night in FireScenes.All) Assert.NotNull(session.Quests.Definitions.FirstOrDefault(q => q.Id == night.afterQuestId), night.afterQuestId);
+            foreach (var page in session.Fire.All.Where(p => !p.IsAtBeginning)) Assert.NotNull(session.Quests.Definitions.FirstOrDefault(q => q.Id == page.AfterQuestId), page.Title);
         }
     }
 }
