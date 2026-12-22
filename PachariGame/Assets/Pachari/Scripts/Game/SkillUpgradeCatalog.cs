@@ -30,6 +30,8 @@ namespace Pachari.Game
         /// <summary>More bank slots: a number, not percent (see BankSpace).</summary>
         BankSlots,
         MealLength, PetLuck,
+        /// <summary>One more cauldron; more potions in each filling (a number); cauldrons brew faster. See AlchemyUpgrades.</summary>
+        Cauldrons, CauldronSize, CauldronSpeed,
     }
 
     /// <summary>
@@ -57,7 +59,7 @@ namespace Pachari.Game
             ["smithing"] = new[] { 1200, 3000, 5000, 15000, 46000, 82000 },
             ["woodworking"] = new[] { 1800, 5000, 11400, 25000, 46000, 100000 },
             ["cooking"] = new[] { 4800, 5400, 20000, 33000, 49000, 65000 },
-            ["alchemy"] = new[] { 2400, 2800, 9000, 24000, 36000, 80000 },
+            ["alchemy"] = new[] { 1800, 2000, 5300, 12500, 25000, 45000 },
             ["leatherworking"] = new[] { 800, 3000, 8400, 19000, 37000, 74000 },
             ["weaving"] = new[] { 1600, 4000, 11200, 22400, 47500, 84000 },
             ["melee"] = Fighting, ["ranged"] = Fighting, ["magic"] = Fighting, ["defence"] = Fighting,
@@ -142,7 +144,6 @@ namespace Pachari.Game
             ["smithing"] = new[] { Faster("Hotter Forge"), Twice("Twin Molds"), Saver("Scrap Bin") },
             ["woodworking"] = new[] { Faster("Sharp Chisels"), Twice("Twin Cuts"), Saver("Offcut Box") },
             ["cooking"] = new[] { Faster("Steady Flame"), Twice("Second Helping"), Saver("Tidy Pantry") },
-            ["alchemy"] = new[] { Faster("Quick Stirring"), Twice("Second Flask"), Saver("Careful Measures") },
             ["leatherworking"] = new[] { Faster("Strong Thread"), Twice("Paired Patterns"), Saver("Scrap Leather") },
             ["weaving"] = new[] { Faster("Smooth Loom"), Twice("Double Weave"), Saver("Thread Saver") },
             ["melee"] = Fighter("War Horn", "Coin Purse", "Trophy Hook"),
@@ -178,9 +179,11 @@ namespace Pachari.Game
             var all = new List<ToolUpgrade>();
             foreach (var skill in database.Skills)
             {
-                if (skill == null || !SkillLines.TryGetValue(skill.Id, out var lines)) continue;
-                var mine = new List<ToolUpgrade>(ToolUpgrades.ToolRanks(skill));
-                foreach (var line in lines)
+                if (skill == null) continue;
+                bool cauldrons = skill.Id == Cauldrons.SkillId;
+                if (!SkillLines.TryGetValue(skill.Id, out var lines) && !cauldrons) continue;
+                var mine = new List<ToolUpgrade>(cauldrons ? AlchemyUpgrades.Steps(skill) : ToolUpgrades.ToolRanks(skill));
+                foreach (var line in lines ?? Array.Empty<Line>())
                     for (int i = 0; i < line.Steps.Length; i++)
                     {
                         var step = line.Steps[i];
@@ -208,6 +211,7 @@ namespace Pachari.Game
             UpgradeKind.Xp => $"+{amount}% XP",
             UpgradeKind.Speed when skillId == "farming" => $"crops grow {amount}% faster",
             UpgradeKind.Speed when skillId == Everything => $"{amount}% faster",
+            UpgradeKind.Speed when skillId == Cauldrons.SkillId => $"your own brewing {amount}% faster",
             UpgradeKind.Speed => $"{amount}% faster",
             UpgradeKind.Yield => $"{amount}% more items",
             UpgradeKind.Double when skillId == "farming" => $"{amount}% chance of a double harvest",
@@ -225,6 +229,9 @@ namespace Pachari.Game
             UpgradeKind.BankSlots => $"+{amount} bank slots",
             UpgradeKind.MealLength => $"meals last {amount}% longer",
             UpgradeKind.PetLuck => $"companions turn up {amount}% more often",
+            UpgradeKind.Cauldrons => "one more cauldron, with a brew of its own",
+            UpgradeKind.CauldronSize => $"every cauldron holds {amount} potions more",
+            UpgradeKind.CauldronSpeed => $"cauldrons brew {amount}% faster",
             _ => "",
         };
     }

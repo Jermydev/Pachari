@@ -91,6 +91,7 @@ namespace Pachari.Game
                 return true;
             }
             int raw = strength == 1 ? IncomingDamage() : Mathf.Max(1, Mathf.RoundToInt((float)(IncomingDamage() * strength)));
+            if (Brews is { SkinPercent: > 0 and var softer }) raw = Mathf.Max(1, Mathf.RoundToInt(raw * (1 - softer / 100f)));
             WasCrushed = RollsCrushing();
             int blow = AtLowHealth(raw, ActiveSkillId, playerHealth), held = 0;
             if (WasCrushed) blow = PlayerMaximumHealth; // all of it, and no barrier holds it

@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 18;
+        public const int CurrentVersion = 19;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -35,6 +35,10 @@ namespace Pachari.Save
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
         // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
         public int farmPlotsTold;
+        // Alchemy: what is in each cauldron (see Cauldrons), and the brews that work with their seconds left (see ActiveBrews). Missing in older saves: all empty.
+        public System.Collections.Generic.List<CauldronEntry> cauldrons = new();
+        public string fightBrew = "", workBrew = "";
+        public float fightBrewSeconds, workBrewSeconds;
         // The player was told that fighting has new numbers (GameSession.NewNumbers). False in saves from before them.
         public bool fightNumbersTold;
         // Hundredths of a crop from the yield bonus that have not made a whole one yet, by crop.
@@ -228,6 +232,15 @@ namespace Pachari.Save
         public System.Collections.Generic.List<MerchantOfferEntry> merchantOffers = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
+    }
+
+    /// <summary>One cauldron: the recipe in it, its rounds and how many are done, and what was in it last.</summary>
+    [Serializable]
+    public class CauldronEntry
+    {
+        public string recipe = "", lastRecipe = "";
+        public int rounds, lastPotions;
+        public double done;
     }
 
     [Serializable]

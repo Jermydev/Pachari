@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>The cauldrons and the brews of a profile, tied to the session.</summary>
+    public partial class GameSession
+    {
+        /// <summary>From this version of the save on potions need water and a bottle.</summary>
+        private const int CauldronVersion = 19;
+
+        public Cauldrons Cauldrons { get; private set; }
+        /// <summary>What the player drank for a fight or for work (not the health potions).</summary>
+        public ActiveBrews Brews { get; } = new();
+
+        /// <summary>A filling was taken out: the recipe, the potions and the XP.</summary>
+        public event Action<SkillAction, long, long> CauldronEmptied;
+
+        /// <summary>The player stands at the fire and brews by hand.</summary>
+        public bool TendsCauldrons => Runner.Current?.Skill?.Id == Cauldrons.SkillId;
+
+        private void WireAlchemy()
+        {
+            Cauldrons = new Cauldrons(Skills, Inventory, Tools) { Pay = PayFilling };
+            Combat.Brews = Brews;
+        }
+
+        /// <summary>A filling counts as brewing for everything that counts it: quests, bounties, camp tasks, records and the companion.</summary>
+        private void PayFilling(SkillAction recipe, int rounds)
+        {
+            var luck = LuckFor(Game.Cauldrons.SkillId);
+            int Lucky(int percent) { int hits = 0; for (int i = 0; i < rounds && percent > 0; i++) if (GearDice.Next(100) < percent) hits++; return hits; }
+            long paid = rounds + Lucky(luck.AgainPercent), xp = Runner.ExperienceFor(recipe, paid + Lucky(luck.InsightPercent));
+            long potions = Runner.OutputQuantityFor(recipe, (int)Math.Min(int.MaxValue, paid * recipe.Quantity)) + (long)Lucky(luck.DoublePercent) * recipe.Quantity;
+            Skills.AddXp(recipe.Skill.Id, xp);
+            Inventory.Add(recipe.Item.Id, potions);
+            Statistics.RecordFound(recipe.Item.Id, recipe.Skill.Id);
+            Statistics.RecordActions(recipe.Skill.Id, rounds);
+            Quests.RecordAction(recipe, rounds);
+            Goals.RecordAction(recipe, rounds);
+            Bounties.RecordAction(recipe, rounds);
+            Companions.Work(recipe.Skill.Id, rounds * (double)recipe.Duration);
+            CauldronEmptied?.Invoke(recipe, potions, xp);
+        }
+
+        /// <summary>Moves the cauldrons and the brews on. Called with the game open only.</summary>
+        public void TickAlchemy(float deltaSeconds, bool working)
+        {
+            Cauldrons.Tick(deltaSeconds, working && TendsCauldrons);
+            if (Brews.GrowthPercent is > 0 and var faster) Farming.GrowDuringSurge(deltaSeconds, 1 + faster / 100.0);
+            Brews.Tick(deltaSeconds);
+        }
+
+        /// <summary>Drinks one bottle of a brew. False when it is none, when it is locked or when no more of it fits.</summary>
+        public bool DrinkBrew(string itemId)
+        {
+            var brew = BrewCatalog.Of(itemId);
+            if (!Brews.CanDrink(brew) || Inventory.IsLocked(itemId) || !Inventory.TryRemove(itemId, 1)) return false;
+            Brews.Drink(brew);
+            return true;
+        }
+
+        /// <summary>"Miner's Brew: Mining is 5% faster, 1 h 12 min left", or empty.</summary>
+        public string BrewSummary(bool forFights)
+        {
+            var brew = Brews.Running(forFights);
+            return brew == null ? "" : $"{skillDatabase?.FindItem(brew.ItemId)?.DisplayName ?? brew.ItemId}: {brew.Does}, {WillLast.Format(TimeSpan.FromSeconds(Brews.SecondsLeft(forFights)))} left";
+        }
+
+        /// <summary>The time away for the cauldrons: twice as fast for as long as the player brewed by hand meanwhile.</summary>
+        private void BrewWhileAway(OfflineReport report)
+        {
+            var before = Cauldrons.All.Select(c => c.State).ToList();
+            double all = report.TimeApplied.TotalSeconds;
+            double tended = report.Action?.Skill?.Id == Game.Cauldrons.SkillId ? Math.Min(all, report.TimeActive.TotalSeconds) : 0;
+            Cauldrons.Tick(tended, true);
+            Cauldrons.Tick(all - tended, false);
+            for (int i = 0; i < before.Count; i++)
+                if (Cauldrons.All[i] is { State: CauldronState.Ready } ready) report.CauldronsReady.Add((ready.Recipe.Item, ready.Potions, before[i] != CauldronState.Ready));
+        }
+
+        /// <summary>The steps this save bought, with the new ones in place of Alchemy's old tools.</summary>
+        private List<string> UpgradesNow(SaveData data)
+        {
+            if (AlchemyUpgrades.Exchange(data.toolUpgradeIds) is not { } now) return data.toolUpgradeIds;
+            GiveGold(now.gold);
+            LoadNotes.Add($"Alchemy has cauldrons now instead of tools. For the {(now.given == 1 ? "step" : $"{now.given} steps")} you had bought you own {(now.given == 1 ? "a better fire" : "a better fire and more")} already"
+                + (now.gold > 0 ? $", and {now.gold:N0} gold came back to you." : "."));
+            return now.ids;
+        }
+
+        private void RestoreAlchemy(SaveData data)
+        {
+            Cauldrons.Restore(data, skillDatabase);
+            Brews.Restore(data);
+        }
+
+        /// <summary>
+        /// A save from before the bottles was brewing when it was closed: it gets the water and the bottles for the time away, so
+        /// that work ends as it would have.
+        /// </summary>
+        private void SupplyOldBrew(SaveData data, SkillAction action, double awaySeconds)
+        {
+            if (data.version >= CauldronVersion) return;
+            if (Skills.GetLevel(Game.Cauldrons.SkillId) > 1)
+                LoadNotes.Add("Potions need a bottle and a Bucket of Water now, and you have a cauldron that brews by itself while you do something else. See Alchemy.");
+            if (action?.Skill?.Id != Game.Cauldrons.SkillId) return;
+            var added = action.Ingredients.Where(i => i.item != null && IsBrewSupply(i.item.Id)).ToList();
+            long rounds = (long)Math.Ceiling(Math.Min(awaySeconds, OfflineProgress.MaxOfflineTime.TotalSeconds) / Math.Max(.1, Runner.DurationFor(action))) + 100;
+            foreach (var herb in action.Ingredients.Except(added))
+                if (herb.item != null) rounds = Math.Min(rounds, Inventory.Count(herb.item.Id) / Math.Max(1, herb.quantity));
+            if (rounds <= 0 || added.Count == 0) return;
+            foreach (var supply in added) Inventory.PutBack(supply.item.Id, rounds * supply.quantity);
+            LoadNotes.Add($"You were brewing when you left, so Ysolde lent you {string.Join(" and ", added.Select(s => $"{rounds * s.quantity:N0} of {s.item.DisplayName}"))}.");
+        }
+
+        private static readonly HashSet<string> BrewSupplies = new(StringComparer.Ordinal)
+            { "water_bucket", "small_empty_vial", "small_empty_bottle", "empty_bottle", "large_empty_bottle", "great_flask" };
+        internal static bool IsBrewSupply(string itemId) => BrewSupplies.Contains(itemId);
+    }
+}

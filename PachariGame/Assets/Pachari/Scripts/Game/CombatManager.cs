@@ -56,6 +56,8 @@ namespace Pachari.Game
         public event System.Action<long, string> Died;
         /// <summary>Town bonuses, set by the session: how much of the progress to the next level a death takes (25 normally), how many percent more a potion heals, and the chance of an extra drop.</summary>
         public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
+        /// <summary>The brews that work. A trial fight and a question about another place have none, so no warning counts on them.</summary>
+        internal ActiveBrews Brews;
         /// <summary>The shop's upgrades, set by the session. They are comfort only: never damage, defence or health.</summary>
         public ToolUpgrades Upgrades;
         /// <summary>"Stop after" goals, set by the session.</summary>
@@ -1009,6 +1011,7 @@ namespace Pachari.Game
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
+            if (!elsewhere) damage *= 1f + (Brews?.DamageFor(ActiveSkillId) ?? 0) / 100f;
             if (BitingRule?.Cost == RuleCost.WeakHits) damage *= (float)BossRules.HitShare;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }

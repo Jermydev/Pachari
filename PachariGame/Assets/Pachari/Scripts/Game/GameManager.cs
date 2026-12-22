@@ -349,6 +349,7 @@ namespace Pachari.Game
             Current.TickSkillEvents(Time.deltaTime, activeSkill);
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
+            Current.TickAlchemy(Time.deltaTime, !inRaid);
             Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
             Current.TickContent(Time.deltaTime);
             Current.Events.Tick(Time.deltaTime, inRaid || Current.Combat.IsActive || !GameSettings.RandomEvents);

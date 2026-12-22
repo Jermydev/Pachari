@@ -101,6 +101,7 @@ namespace Pachari.Skills
         public bool IsOneOff => IsSecretGear || Category == "Relics" || Category == "Charms" || (id != null && id.Contains(".elite_")) ||
             MakesSpecialGear;
         public const string SecretCategory = "Secret";
+        public const string GlasswareCategory = "Glassware";
         /// <summary>Has to be found before it can be used (see SecretRecipes).</summary>
         public bool IsSecret => Category == SecretCategory;
         /// <summary>A secret piece of gear is made once; secret meals are cooked again and again.</summary>
@@ -141,6 +142,7 @@ namespace Pachari.Skills
             // Finishing work pays up to 30% more at the top of the forge.
             if (skill.Id == "smithing" && requiredLevel > 84)
                 curve *= 1 + (requiredLevel - 84) * .02;
+            if (Category == GlasswareCategory) curve *= .5; // bottles are a material, not a way to level
             return own + (int)Math.Round(curve * weight);
         }
 
@@ -158,7 +160,7 @@ namespace Pachari.Skills
         private static readonly CraftCurve DefaultCurve = new(1.25, 1.14, .18);
         private static CraftCurve CurveFor(string skillId) => skillId switch
         {
-            "alchemy"        => new CraftCurve(2.7, 1.13, .3),
+            "alchemy"        => new CraftCurve(2.4, 1.14, .3),
             "leatherworking" => new CraftCurve(2.3, 1.135, .5),
             "smithing"       => new CraftCurve(11.8, 1.115, .3),
             "weaving"        => new CraftCurve(2.7, 1.15, .5),

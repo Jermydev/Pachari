@@ -42,14 +42,17 @@ namespace Pachari.UI
             style.display = rule == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (rule == null) { shown = null; return; }
             bool ready = combat != null && combat.IsReadyFor(rule, fighter);
+            bool drunk = combat != null && combat.AnsweredByBrew(rule);
             // Asked for with every redraw of a fight: only what changed is written again.
-            string now = $"{rule.BossId}/{fighter}/{ready}/{together}";
+            string now = $"{rule.BossId}/{fighter}/{ready}/{drunk}/{together}";
             if (now == shown) return;
             shown = now;
             picture.image = PictureOf(database, rule.Picture(fighter));
             title.text = $"BOSS RULE  ·  {rule.Name}";
             text.text = together ? rule.TextTogether : rule.Text;
-            help.text = $"{rule.HelpLine(fighter)} {rule.State(ready)}";
+            var draught = BrewCatalog.Against(rule.BossId) is { } brew ? database?.FindItem(brew.ItemId)?.DisplayName : null;
+            help.text = drunk ? $"Your {draught} takes care of it."
+                : $"{rule.HelpLine(fighter)} {rule.State(ready)}" + (!ready && draught != null ? $" A {draught} helps as well." : "");
             EnableInClassList("boss-rule--ready", ready);
         }
 

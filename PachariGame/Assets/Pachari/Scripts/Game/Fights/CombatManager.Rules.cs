@@ -33,9 +33,13 @@ namespace Pachari.Game
         internal BossRule RuleBiting(DungeonDefinition dungeon, CombatEnemyDefinition foe, string style) =>
             foe != null && foe == BossOf(dungeon) ? Biting(BossRules.Of(foe.Id), style) : null;
 
+        /// <summary>A draught the player drank takes this rule away.</summary>
+        public bool AnsweredByBrew(BossRule rule) => rule != null && Brews?.Answers(rule.BossId) == true;
+
         /// <summary>True when the player has what makes this rule harmless, fighting in that style.</summary>
         public bool IsReadyFor(BossRule rule, string styleId)
         {
+            if (AnsweredByBrew(rule)) return true;
             string style = ValidStyle(styleId);
             switch (rule.Answer)
             {
