@@ -6,7 +6,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>A name with &lt; or &gt; in it is shown as typed, never read as formatting (a "&lt;b&gt;" would make the header bold).</summary>
+    /// <summary>A name with &lt; or &gt; in it loses these marks, so it is never read as formatting (a "&lt;b&gt;" would make the header bold).</summary>
     public class PlainNameTests
     {
         private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
