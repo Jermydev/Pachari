@@ -114,7 +114,7 @@ namespace Pachari.Game
                 new HelpCard("Keep it tidy and safe", "Press New tab to make a tab of your own, then drag items there or right click them. Lock an item and it can never be sold or traded by mistake.", "item:iron_sword"),
                 new HelpCard("More room", "Every kind of item takes one slot. At level 20, 40, 60 and 80 most gathering and crafting skills sell 20 more slots in the Shop.", "nav:shop")),
             new HelpPage("shop", "The shop",
-                new HelpCard("Upgrades stay", "An upgrade makes a skill better forever. The first ones are cheap, the last ones cost millions.", "nav:shop"),
+                new HelpCard("Upgrades stay", "An upgrade makes a skill better forever. The first ones cost 5,000 to 10,000 gold, the last ones many millions.", "nav:shop"),
                 new HelpCard("Supplies", "Potions, seeds and starter gear are always here. The Gloam Peddler comes about once an hour, waits if your game is closed, and now and then brings a rare piece.", "item:minor_health_potion"),
                 new HelpCard("Looks", "Outfits and dyes change how you look at the camp fire. They do nothing else.", "look:golden_crown", "look:travel_cape")),
             new HelpPage("camp", "Your camp",

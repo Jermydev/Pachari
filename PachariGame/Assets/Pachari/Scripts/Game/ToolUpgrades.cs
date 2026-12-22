@@ -72,10 +72,10 @@ namespace Pachari.Game
         public const int Ranks = 4;
 
         private static readonly int[] Levels = { 30, 50, 70, 90 };
-        private static readonly long[] Gold = { 40_000, 250_000, 1_200_000, 3_000_000 };
-        // But no more than this many hours of what the skill itself earns at that level: without it the last rank was 23 hours
-        // of mining and 67 of fishing.
-        private static readonly double[] MostHours = { 4, 10, 20, 25 };
+        private static readonly long[] Gold = { 72_000, 450_000, 2_200_000, 5_400_000 };
+        // But no more than this many hours of what the skill itself earns at that level: without it the last rank was 42 hours
+        // of mining and 120 of fishing.
+        private static readonly double[] MostHours = { 7.2, 18, 36, 45 };
         private static long PriceOf(string skillId, int rank) =>
             Math.Min(Gold[rank], SkillUpgradeCatalog.Round(MostHours[rank] * SkillUpgradeCatalog.EarningsPerHour(skillId, Levels[rank])));
 

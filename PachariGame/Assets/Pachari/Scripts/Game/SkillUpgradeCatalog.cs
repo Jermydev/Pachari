@@ -62,7 +62,8 @@ namespace Pachari.Game
             ["weaving"] = new[] { 1600, 4000, 11200, 22400, 47500, 84000 },
             ["melee"] = Fighting, ["ranged"] = Fighting, ["magic"] = Fighting, ["defence"] = Fighting,
         };
-        private static int[] Fighting => new[] { 5000, 18000, 52000, 104000, 190000, 270000 };
+        // The mean of the three styles, potions paid for.
+        private static int[] Fighting => new[] { 3500, 12000, 21000, 42000, 80000, 136000 };
 
         /// <summary>Gold an hour of this skill earns at a level, for prices.</summary>
         public static double EarningsPerHour(string skillId, int level)
@@ -74,20 +75,30 @@ namespace Pachari.Game
             return row[row.Length - 1];
         }
 
-        // An upgrade costs this many hours of the skill's own earnings: minutes at first, a day's play at the top.
+        // An upgrade costs this many hours of the skill's own earnings: an evening at first, more than a day without a break at the top.
         private static readonly (int level, double hours)[] PriceHours =
-            { (1, .07), (5, .4), (10, 1), (20, 2), (30, 3), (40, 4.5), (50, 6.5), (60, 9), (70, 12), (80, 15), (90, 18), (95, 20) };
+            { (1, 2.5), (10, 2.5), (20, 4), (30, 6), (40, 9), (50, 12), (60, 16), (70, 20), (80, 25), (90, 30), (95, 33) };
+        // Fighting sells fewer upgrades and none of them asks for loot, so they cost more hours.
+        private const double FightingFactor = 2;
 
-        internal static double HoursFor(int level)
+        // The first steps are a small event in every skill, however little or much it earns yet: never under the first line, and up
+        // to level 20 never over the second.
+        private static readonly (int level, double gold)[] Least = { (1, 5_000), (5, 7_000), (10, 12_000), (20, 20_000) };
+        private static readonly (int level, double gold)[] Most = { (1, 8_000), (5, 10_000), (10, 20_000), (20, 130_000) };
+
+        internal static double HoursFor(int level) => Between(PriceHours, level);
+
+        // The value at a level on a line through these points; before the first and after the last it stays the same.
+        private static double Between((int level, double value)[] points, int level)
         {
-            for (int i = 1; i < PriceHours.Length; i++)
-                if (level <= PriceHours[i].level)
+            for (int i = 1; i < points.Length; i++)
+                if (level <= points[i].level)
                 {
-                    var (a, x) = PriceHours[i - 1];
-                    var (b, y) = PriceHours[i];
+                    var (a, x) = points[i - 1];
+                    var (b, y) = points[i];
                     return x + (y - x) * (level - a) / (b - a);
                 }
-            return PriceHours[PriceHours.Length - 1].hours;
+            return points[points.Length - 1].value;
         }
 
         /// <summary>Rounded to two figures, so prices are easy to read.</summary>
@@ -97,8 +108,12 @@ namespace Pachari.Game
             return (long)(Math.Round(gold / step) * step);
         }
 
-        private static long PriceFor(string skillId, int level, double factor = 1) =>
-            Math.Max(50, Round(HoursFor(level) * EarningsPerHour(skillId, level) * factor));
+        private static long PriceFor(SkillDefinition skill, int level)
+        {
+            double gold = HoursFor(level) * EarningsPerHour(skill.Id, level) * (skill.Group == SkillGroup.Combat ? FightingFactor : 1);
+            if (level <= Most[Most.Length - 1].level) gold = Math.Min(gold, Between(Most, level));
+            return Round(Math.Max(gold, Between(Least, level)));
+        }
 
         // One step of a line: its level, its amount and, for the dear ones, its own price.
         private readonly struct Step
@@ -123,12 +138,11 @@ namespace Pachari.Game
         }
 
         // The steps with a price of their own are for players with millions: a small effect, and something to save for. Their prices
-        // go a little up or down with what the skill earns: 20 to 100 hours of its own work, about what they cost a fighter. They
-        // were 30 to 250 hours each and 600 in all, more than the whole way from 90 to 99.
+        // go a little up or down with what the skill earns: 30 to 170 hours of its own work, for a fighter up to 280.
         // Speed adds up with the speed of gear, so these come late: with the best gear the way to 99 stays about a quarter shorter.
-        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (92, 1, 4_000_000), (98, 1, 6_000_000));
-        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (84, 1, 2_000_000), (88, 2, 3_500_000));
-        private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 10_000_000));
+        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (92, 1, 6_000_000), (98, 1, 9_000_000));
+        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (84, 1, 3_000_000), (88, 2, 5_250_000));
+        private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 15_000_000));
         private static Line Saver(string name) => Third(name, UpgradeKind.Save, 4, 4, 4, 2);
 
         private static readonly Dictionary<string, Line[]> SkillLines = new()
@@ -150,27 +164,27 @@ namespace Pachari.Game
             ["magic"] = Fighter("Beacon Light", "Gilded Runes", "Finder's Glow"),
             ["defence"] = new[]
             {
-                new Line("limit", "Potion Belt", UpgradeKind.PotionLimit, (5, 4), (30, 4), (55, 4), (80, 4), (92, 2, 10_000_000)),
-                new Line("sips", "Slow Sips", UpgradeKind.PotionSave, (15, 3), (45, 3), (90, 4), (97, 2, 25_000_000)),
-                new Line("gold", "Toll Chest", UpgradeKind.EnemyGold, (1, 1), (65, 2), (85, 1, 5_000_000)),
+                new Line("limit", "Potion Belt", UpgradeKind.PotionLimit, (5, 4), (30, 4), (55, 4), (80, 4), (92, 2, 15_000_000)),
+                new Line("sips", "Slow Sips", UpgradeKind.PotionSave, (15, 3), (45, 3), (90, 4), (97, 2, 37_500_000)),
+                new Line("gold", "Toll Chest", UpgradeKind.EnemyGold, (1, 1), (65, 2), (85, 1, 7_500_000)),
             },
         };
 
         private static Line[] Fighter(string sooner, string gold, string loot) => new[]
         {
-            new Line("respawn", sooner, UpgradeKind.Respawn, (1, 10), (25, 15), (55, 15), (85, 20), (95, 10, 15_000_000)),
-            new Line("gold", gold, UpgradeKind.EnemyGold, (8, 3), (40, 3), (92, 4), (97, 2, 25_000_000)),
-            new Line("loot", loot, UpgradeKind.EnemyLoot, (15, 2), (70, 3), (88, 2, 8_000_000)),
+            new Line("respawn", sooner, UpgradeKind.Respawn, (1, 10), (25, 15), (55, 15), (85, 20), (95, 10, 22_500_000)),
+            new Line("gold", gold, UpgradeKind.EnemyGold, (8, 3), (40, 3), (92, 4), (97, 2, 37_500_000)),
+            new Line("loot", loot, UpgradeKind.EnemyLoot, (15, 2), (70, 3), (88, 2, 12_000_000)),
         };
 
         // Upgrades for everything: the total level they ask for, the price and the amount.
         private static readonly (string key, string name, UpgradeKind kind, (int level, long gold, int amount)[] steps)[] Shared =
         {
-            ("gather", "Camp Wagon", UpgradeKind.Speed, new[] { (100, 15_000L, 1), (500, 1_500_000L, 1), (1100, 20_000_000L, 1) }),
-            ("craft", "Shared Workbench", UpgradeKind.Speed, new[] { (120, 20_000L, 1), (550, 2_000_000L, 1), (1150, 25_000_000L, 1) }),
-            ("meals", "Bigger Plates", UpgradeKind.MealLength, new[] { (200, 60_000L, 10), (700, 4_000_000L, 10) }),
-            ("pets", "Friendly Whistle", UpgradeKind.PetLuck, new[] { (250, 120_000L, 15), (900, 10_000_000L, 15) }),
-            ("gold", "Golden Road", UpgradeKind.EnemyGold, new[] { (1000, 15_000_000L, 2), (1400, 25_000_000L, 3) }),
+            ("gather", "Camp Wagon", UpgradeKind.Speed, new[] { (100, 25_000L, 1), (500, 2_500_000L, 1), (1100, 35_000_000L, 1) }),
+            ("craft", "Shared Workbench", UpgradeKind.Speed, new[] { (120, 35_000L, 1), (550, 3_500_000L, 1), (1150, 42_000_000L, 1) }),
+            ("meals", "Bigger Plates", UpgradeKind.MealLength, new[] { (200, 100_000L, 10), (700, 7_000_000L, 10) }),
+            ("pets", "Friendly Whistle", UpgradeKind.PetLuck, new[] { (250, 200_000L, 15), (900, 17_000_000L, 15) }),
+            ("gold", "Golden Road", UpgradeKind.EnemyGold, new[] { (1000, 25_000_000L, 2), (1400, 42_000_000L, 3) }),
         };
 
         internal static List<ToolUpgrade> Build(SkillDatabase database)
@@ -185,7 +199,7 @@ namespace Pachari.Game
                     {
                         var step = line.Steps[i];
                         mine.Add(new ToolUpgrade($"up.{skill.Id}.{line.Key}.{i + 1}", skill.Id, skill.DisplayName, i + 1, NameOf(line.Name, i + 1),
-                            step.Level, step.Gold > 0 ? DearPrice(skill, step.Gold) : PriceFor(skill.Id, step.Level), null, (line.Kind, step.Amount)) { IsDear = step.Gold > 0 });
+                            step.Level, step.Gold > 0 ? DearPrice(skill, step.Gold) : PriceFor(skill, step.Level), null, (line.Kind, step.Amount)) { IsDear = step.Gold > 0 });
                     }
                 mine.AddRange(BankSpace.StepsOf(skill));
                 all.AddRange(mine.OrderBy(u => u.RequiredLevel));
