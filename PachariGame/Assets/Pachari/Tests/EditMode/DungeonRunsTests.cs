@@ -145,7 +145,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(runs, ended.done);
                 Assert.Less(left, Math.Max(need, session.Combat.NeedOf(dungeon).Potions) + 1, "not before it had to");
                 Assert.Greater(left, 0);
-                StringAssert.Contains($"{left:N0}", ended.why);
+                Assert.AreEqual("Your potions run low, and the next run could go wrong.", ended.why);
                 Assert.IsEmpty(session.WorkGoals.All);
                 if (!away) continue;
                 Assert.AreEqual((CombatAwayStop.PotionsLow, runs), (report.Stop, (long)report.Runs));

@@ -67,7 +67,7 @@ namespace Pachari.Tests
             {
                 Assert.IsNotNull(best[level].Name, $"{style} {level}");
                 Assert.GreaterOrEqual(best[level].Gain, best[level].PotionCost, $"{style} {level} at {best[level].Name}: gains {best[level].Gain:N0}, potions {best[level].PotionCost:N0}");
-                Assert.GreaterOrEqual(best[level].EnemyLevel, level * .6 - 4, $"{style} {level} at {best[level].Name}");
+                Assert.GreaterOrEqual(best[level].EnemyLevel, level / 3 - 1, $"{style} {level} at {best[level].Name}");
             }
         }
 

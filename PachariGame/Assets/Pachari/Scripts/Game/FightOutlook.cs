@@ -24,7 +24,7 @@ namespace Pachari.Game
             string name = database?.Get(combat.ActiveSkillId)?.DisplayName ?? CombatManager.StyleName(combat.ActiveSkillId);
             double run = RunSeconds(combat, database);
             if (run > 0 && standing >= run) return $"About {number(xp / Math.Min(1, standing / Hour) * run / Hour)} {name} XP for the whole dungeon";
-            return standing >= Hour ? $"{number(xp)} {name} XP / hr" : $"{(standing < Soon ? "You won't last long here" : "Your potions won't last long here")}: about {number(xp)} {name} XP before you fall";
+            return standing >= Hour ? $"{number(xp)} {name} XP / hr" : $"{(standing < Soon || combat.NextPotion == null ? "You won't last long here" : "Your potions won't last long here")}: about {number(xp)} {name} XP before you fall";
         }
 
         /// <summary>True when the player should do something about it: they would fall within the hour, or before the dungeon is done.</summary>

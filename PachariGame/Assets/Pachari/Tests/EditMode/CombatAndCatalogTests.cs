@@ -396,20 +396,21 @@ namespace Pachari.Tests
         [TestCase("melee")]
         [TestCase("magic")]
         [TestCase("ranged")]
-        public void ArmourRequiresDefenceOnEquipAndReload(string style)
+        public void ArmourRequiresItsStyleOnEquipAndReload(string style)
         {
             var item = database.AllItems.Where(i => i.ArmourStyle == style && i.RequiredSkillLevel > 1)
                 .OrderByDescending(i => i.EquipmentSkillId == style).First();
             var save = new SaveData { createdUtcTicks = System.DateTime.UtcNow.Ticks };
-            save.skills.Add(new SkillXpEntry { id = style, xp = XpTable.XpForLevel(99) });
+            // Defence once decided, so a save may wear it with either: with neither it goes into the bank.
+            save.skills.Add(new SkillXpEntry { id = style, xp = XpTable.XpForLevel(item.RequiredSkillLevel - 1) });
             save.skills.Add(new SkillXpEntry { id = "defence", xp = XpTable.XpForLevel(item.RequiredSkillLevel - 1) });
             save.equipment.Add(new EquipmentEntry { skillId = style, slot = item.EquipmentSlot, itemId = item.Id });
             var session = GameSession.FromSave(0, save, database);
             Assert.IsNull(session.Equipment.GetItemId(style, item.EquipmentSlot));
             Assert.AreEqual(1, session.Inventory.Count(item.Id));
             Assert.IsFalse(session.Combat.TryEquipItem(style, item.EquipmentSlot, item));
-            session.Skills.SetXp(style, 0);
-            session.Skills.SetXp("defence", XpTable.XpForLevel(item.RequiredSkillLevel));
+            session.Skills.SetXp("defence", 0);
+            session.Skills.SetXp(style, XpTable.XpForLevel(item.RequiredSkillLevel));
             Assert.IsTrue(session.Combat.TryEquipItem(style, item.EquipmentSlot, item));
             var loaded = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
             Assert.AreEqual(item.Id, loaded.Equipment.GetItemId(style, item.EquipmentSlot));
@@ -483,6 +484,7 @@ namespace Pachari.Tests
             {
                 var skills = new PlayerSkills();
                 skills.SetXp("defence", XpTable.XpForLevel(99));
+                skills.SetXp("melee", XpTable.XpForLevel(99));
                 var bank = new Inventory();
                 var combat = new CombatManager(skills, bank, new EquipmentLoadout(), database);
                 bank.Add(chest.Id, 1);

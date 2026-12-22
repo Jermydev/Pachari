@@ -30,7 +30,7 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "Bare", DateTime.UtcNow, database);
             Assert.AreEqual("", Line(session), "no fight, no line");
             Fight(session, "melee");
-            StringAssert.IsMatch(@"^At this level you'd last about \d+ min and get about \d+ Melee XP$", Line(session));
+            StringAssert.IsMatch(@"^(You|Your potions) won't last long here: about \d+ Melee XP before you fall$", Line(session));
             Assert.IsTrue(FightOutlook.IsLosing(session.Combat, database));
         }
 
