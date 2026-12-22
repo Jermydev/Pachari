@@ -263,10 +263,13 @@ namespace Pachari.Game
         }
 
         private static double screenRate;
+        private static FullScreenMode screenMode;
+        private static readonly ScreenPace pace = new();
         /// <summary>The window may have gone to another screen, or the screen has another refresh rate now: 60 frames are another share of it.</summary>
         public static void WatchScreen()
         {
-            if (Screen.currentResolution.refreshRateRatio.value != screenRate) ApplyFrameRate();
+            if (Screen.currentResolution.refreshRateRatio.value != screenRate || Screen.fullScreenMode != screenMode) { pace.Forget(); ApplyFrameRate(); }
+            else if (!Application.isEditor && pace.Watch(Time.frameCount, Time.realtimeSinceStartupAsDouble, QualitySettings.vSyncCount, FrameRateLimit, screenRate)) ApplyFrameRate();
         }
 
         private static WindowPlace place;
@@ -295,9 +298,11 @@ namespace Pachari.Game
         {
             int cap = QuietDrawing.FramesFor(place, FrameRateLimit);
             screenRate = Screen.currentResolution.refreshRateRatio.value;
-            QualitySettings.vSyncCount = VSync && place == WindowPlace.Front
+            screenMode = Screen.fullScreenMode;
+            QualitySettings.vSyncCount = VSync && place == WindowPlace.Front && !pace.TooFast
                 ? VSyncCountFor(cap, screenRate) : 0;
             Application.targetFrameRate = cap <= 0 ? -1 : cap;
+            pace.CountAnew();
         }
 
         /// <summary>
