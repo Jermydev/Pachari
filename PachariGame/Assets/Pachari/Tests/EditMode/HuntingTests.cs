@@ -197,7 +197,7 @@ namespace Pachari.Tests
             {
                 int expected = item.Id switch {
                     "worldheart_helmet" or "worldheart_arrowheads" => 96,
-                    "worldheart_leggings" or "worldheart_sword" => 97,
+                    "worldheart_leggings" or "worldheart_sword" or "worldheart_greatsword" => 97,
                     "worldheart_bolt_heads" or "worldheart_shield" => 98,
                     "worldheart_chestplate" => 99, _ => 95 };
                 Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
