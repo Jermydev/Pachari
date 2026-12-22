@@ -86,6 +86,7 @@ namespace Pachari.UI
 
         private void DoPadAction(PadAction action)
         {
+            if (stripOn) { if (action == PadAction.Back) SetSmallWindow(false); return; } // the pages are hidden behind the small window
             if (action == PadAction.Back) { GoBack(); return; }
             if (currentSession == null) return; // the title screen only has slots and windows
             switch (action)
@@ -107,11 +108,23 @@ namespace Pachari.UI
         // The same actions as the keyboard shortcuts. Windows that need an answer first stay.
         private void RunFromPad(string shortcut) { if (!IsShortcutBlocked()) RunShortcut(shortcut); }
 
-        /// <summary>An item of the bank was chosen: on to its buttons, which are under the whole list.</summary>
         private void OnPadChosen(VisualElement spot)
         {
-            if (bank != null && bank.Visible && bank.ItemAt(spot) != null) pad.GoIntoPart(uiRoot.Q("bank-item"));
+            // An item of the bank: on to its buttons, which are under the whole list.
+            if (bank != null && bank.Visible && bank.ItemAt(spot) != null) { pad.GoIntoPart(uiRoot.Q("bank-item")); return; }
+            if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
+            // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
+            uiRoot.schedule.Execute(() =>
+            {
+                if (MenuOpenNow() is { } opened && !opened.Contains(spot)) pad.GoIntoMenu(opened);
+            }).StartingIn(30);
         }
+
+        private VisualElement MenuOpenNow() => IsSoundPanelOpen ? soundPanel : IsNotificationsOpen ? notificationsPanel : IsCompletionOpen ? completionPanel
+            : IsGoalsOpen ? goalPanel : IsMoreMenuOpen ? headerMoreMenu : IsFishingMenuOpen ? fishingMenu : null;
+
+        // The list of rods or baits. A click beside it closes it; for the controller B does.
+        private bool IsFishingMenuOpen => fishingMenu?.panel != null && fishingMenu.worldBound.width > 1f && pad.CanReach(fishingMenu);
 
         /// <summary>B: closes the topmost menu or window; with none open, goes to the skill list.</summary>
         private void GoBack()
@@ -120,6 +133,7 @@ namespace Pachari.UI
             // In the library, Back goes one step back; a menu over it closes first.
             bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsGoalsOpen || IsMoreMenuOpen;
             if (!menu && pad.PressTop(b => b.text == "Back")) return;
+            if (IsFishingMenuOpen) { CloseFishingMenu(); return; }
             if (!IsShortcutBlocked() && CloseTopWindow()) return;
             if (pad.PressTop(UiFeel.IsWindowClose) || pad.LeavePart()) return;
             if (currentSession != null) GoToSkill();
@@ -211,12 +225,15 @@ namespace Pachari.UI
         private void OnPadActiveChanged()
         {
             UnityEngine.Cursor.visible = !pad.Active;
-            SetDisplay(padHints, pad.Active);
+            ShowPadHints();
             padRoot.EnableInClassList("pad-on", pad.Active); // the main screen leaves room for the bar
             if (!pad.Active) return;
             FillPadHints();
             padHints.BringToFront();
         }
+
+        // The small window is no higher than the bar itself.
+        private void ShowPadHints() { if (padHints != null) SetDisplay(padHints, pad.Active && !stripOn); }
 
         private void FillPadHints()
         {
@@ -229,6 +246,8 @@ namespace Pachari.UI
                 padHints.Add(Words(button, "pad-hints__key"));
                 padHints.Add(Words(does, "pad-hints__text"));
             }
+            // Nothing to press here. The texts lay over the end of long menus, and the stick jumped over every line behind them.
+            foreach (var word in padHints.Children()) word.pickingMode = PickingMode.Ignore;
         }
     }
 }

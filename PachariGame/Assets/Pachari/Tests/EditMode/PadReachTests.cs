@@ -20,6 +20,7 @@ namespace Pachari.Tests
     public class PadReachTests : PageTests
     {
         private static readonly Vector2 DeckScreen = new(1516, 947); // 1280 x 800 with the larger text of a Deck
+        private const float DeckScale = 1280f / 1516f;
         private static readonly Vector2[] Ways = { Vector2.down, Vector2.up, Vector2.left, Vector2.right };
 
         /// <summary>What hears a click but is no place for the controller, and why nothing is lost.</summary>
@@ -114,6 +115,16 @@ namespace Pachari.Tests
             Look("contracts", () => Call("ShowContracts", false));
             Look("the rewards of contracts", () => Call("ShowContracts", true));
             Look("special attacks", () => Call("ShowSpecials", "melee", true));
+            Look("a tab for an item", () => Call("ShowMoveItem", "pine_logs", new[] { "pine_logs", "bronze_sword" }));
+            Look("the clock icon", () => Call("ShowClockIcon"));
+            Look("a night at the fire", () => Call("ReadFire", ((GameSession)Get("currentSession")).Fire.All[0]));
+            Call("CloseActEnding");
+            Look("a legendary find", () => Call("ShowLegendary", database.AllItems.First(i => i.GearRarity == GearRarity.Legendary)));
+            Call("CloseGearMoment");
+            Look("a question", () => Call("AskFirst", "Really?", "It cannot be taken back.", "No", "Yes", (Action)(() => { })));
+            pad.GoToStart();
+            Assert.AreEqual("No", ((Button)pad.Current).text, "A pressed twice by mistake must not take anything away");
+            Call("CloseLeaveQuestion");
             var tab = typeof(MainScreenController).GetNestedType("JournalTab", Hidden);
             foreach (var each in Enum.GetValues(tab)) Look("journal, " + each, () => Call("ShowJournal", each));
             Look("the key of Pachari", () => Call("ShowPachari"));
@@ -133,6 +144,174 @@ namespace Pachari.Tests
             Look("the gear drawer", () => Call("ToggleEquipmentDrawer"));
         }
 
+        // ---- pressing and going back ------------------------------------------------------------
+
+        [Test]
+        public void ADropOfAnEnemyOpensItsWindowAndBackLeadsToItAgain()
+        {
+            Begin(90);
+            Open(() => Call("Select", database.Get("melee")));
+            var chip = Shown("drop-chip");
+            pad.Go(chip);
+            Press();
+            Assert.IsNotNull(Get("itemInfoWindow"));
+            Assert.IsTrue(((VisualElement)Get("itemInfoWindow")).Contains(pad.Current), "the controller is in the window now");
+            Back();
+            Assert.IsNull(Get("itemInfoWindow"));
+            Assert.AreSame(chip, pad.Current);
+        }
+
+        [Test]
+        public void AnItemOfTheBankLeadsToItsButtonsAndBack()
+        {
+            Begin(90);
+            Open(() => Call("ShowBank"));
+            var slot = Shown("bank-slot");
+            var part = root.Q("bank-item");
+            pad.Go(slot);
+            Press();
+            Assert.IsTrue(part.Contains(pad.Current), "else the way there leads through the whole bank");
+            pad.Move(Vector2.up); // down on the screen
+            Back();
+            Assert.IsTrue(pad.Current.ClassListContains("bank-slot"));
+        }
+
+        [Test]
+        public void AMenuTakesTheControllerInAndBackLeadsToItsButton()
+        {
+            Begin(90);
+            Open(() => Call("Select", database.Get("mining")));
+            var more = (VisualElement)Get("headerMoreButton");
+            var menu = (VisualElement)Get("headerMoreMenu");
+            pad.Go(more);
+            Press();
+            Assert.IsTrue(menu.Contains(pad.Current));
+            for (int i = 0; i < 20; i++) pad.Move(Vector2.up);
+            Assert.IsTrue(menu.Contains(pad.Current), "the page under it is not in the way");
+            pad.Go(root.Q("header-music"));
+            Press();
+            Assert.IsNotNull(Get("musicWindow"));
+            Assert.IsTrue(((VisualElement)Get("musicWindow")).Contains(pad.Current));
+            Back();
+            Assert.AreSame(more, pad.Current, "the menu is closed, so back to where it was opened");
+        }
+
+        [Test]
+        public void TheStickGoesDownTheSettingsLineByLine()
+        {
+            Begin(90);
+            Open(() => Call("SetSoundPanelOpen", true));
+            var panel = (VisualElement)Get("soundPanel");
+            Assert.Less(panel.worldBound.yMax, ((VisualElement)Get("padHints")).worldBound.yMin, "the bar with the buttons does not lie over the last line");
+            pad.GoIntoMenu(panel);
+            Settle();
+            var seen = new HashSet<VisualElement>();
+            while (seen.Add(pad.Current)) pad.Move(Vector2.up); // down on the screen
+            var lines = Everything(panel).Where(e => e is Toggle or DropdownField && e.enabledInHierarchy && e.worldBound.width > 1f).ToList();
+            Assert.Greater(lines.Count, 15);
+            CollectionAssert.IsEmpty(lines.Where(e => !seen.Contains(e)).Select(Name));
+        }
+
+        [Test]
+        public void TheFirstPressOnlyShowsThePlaceWhereOneBegins()
+        {
+            Begin(90);
+            Open(() => Call("ShowShop"));
+            var begin = root.Q("shop-tab-mining");
+            begin.AddToClassList(PadNavigator.StartClass);
+            var fresh = new PadNavigator(root) { IsPadMoving = () => true };
+            Send(NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Down), root);
+            Assert.AreSame(begin, fresh.Current);
+        }
+
+        [Test]
+        public void AMessageThatComesAndGoesDoesNotPushTheControllerAway([Values("content-toast", "records-panel")] string kind)
+        {
+            Begin(90);
+            Open(() => Call("ShowShop"));
+            pad.Go(root.Q("shop-tab-mining"));
+            var over = new VisualElement();
+            over.AddToClassList(kind);
+            over.style.position = Position.Absolute;
+            (over.style.left, over.style.top, over.style.width, over.style.height) = (0f, 0f, DeckScreen.x, DeckScreen.y);
+            root.Add(over);
+            LayOut();
+            Assert.AreEqual(kind == "content-toast", pad.CanReach(pad.Current));
+        }
+
+        [Test]
+        public void ALongStoryIsReadWithTheStick()
+        {
+            Begin(90);
+            Open(() => Call("ReadFire", ((GameSession)Get("currentSession")).Fire.All[7]));
+            var text = root.Q("act-ending").Q<ScrollView>();
+            Assert.AreEqual(0f, text.scrollOffset.y);
+            Assert.IsTrue(pad.Move(Vector2.up), "down on the screen");
+            Assert.Greater(text.scrollOffset.y, 100f);
+            for (int i = 0; i < 20 && pad.Move(Vector2.up); i++) { }
+            Assert.IsFalse(pad.Move(Vector2.up), "the end");
+            Assert.IsTrue(pad.Move(Vector2.down));
+            Call("CloseActEnding");
+        }
+
+        [Test]
+        public void TheBoxOfAnItemClosesWithItsCard()
+        {
+            Begin(90);
+            Open(() => Call("ShowShop"));
+            var box = (VisualElement)Get("equipmentTooltip");
+            pad.Go(Shown("shop-card__button"));
+            Assert.AreEqual(DisplayStyle.Flex, box.style.display.value);
+            pad.Go(root.Q("shop-tab-mining"));
+            Assert.AreEqual(DisplayStyle.None, box.style.display.value);
+        }
+
+        private void Open(Action page)
+        {
+            page();
+            LayOut();
+            pad.IsPadMoving = () => true;
+            pad.SetActive(true);
+            pad.GoToStart();
+            System.Threading.Thread.Sleep(300); // the first press only shows the place
+        }
+
+        private VisualElement Shown(string className) => root.Query(className: className).ToList().First(e => e.enabledInHierarchy && pad.CanReach(e));
+
+        private void Press()
+        {
+            Send(NavigationSubmitEvent.GetPooled(), pad.Current);
+            Settle();
+        }
+
+        private void Back()
+        {
+            Call("DoPadAction", PadAction.Back);
+            Settle();
+        }
+
+        private static void Send(EventBase evt, VisualElement to)
+        {
+            using (evt)
+            {
+                evt.target = to;
+                to.SendEvent(evt);
+            }
+        }
+
+        // What waits for the next pictures (the controller goes into a window once that has been laid out), without a running game.
+        private void Settle()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                LayOut();
+                System.Threading.Thread.Sleep(40);
+                root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
+            }
+            LayOut();
+            pad.Tick(1f);
+        }
+
         // ---- the walk ---------------------------------------------------------------------------
 
         // With some of everything, not all: a bank of a thousand items takes minutes to walk through.
@@ -146,9 +325,11 @@ namespace Pachari.Tests
                 foreach (var item in database.AllItems) if (i++ % 25 == 0) session.Inventory.Set(item.Id, 500);
                 foreach (string item in BankItems) session.Inventory.Set(item, 500);
             }
-            root.style.position = Position.Absolute;
-            (root.style.width, root.style.height) = (DeckScreen.x, DeckScreen.y); // whatever the size of the window the tests run in
+            // A Deck, whatever the size of the window the tests run in. The scale counts too: places are rounded to whole pixels.
+            typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { DeckScreen });
+            root.panel.GetType().GetProperty("scale", Any).SetValue(root.panel, DeckScale);
             root.Q("profile-screen").style.display = DisplayStyle.None; // it goes when the game manager opens a profile, which sleeps here
+            ((UiFeel)Get("feel")).Moving = false; // menus close at once instead of fading out
             pad = (PadNavigator)Get("pad");
             Call("OnPadPlatform");
         }
@@ -166,6 +347,7 @@ namespace Pachari.Tests
             LayOut();
             pad.SetActive(true);
             pad.GoToStart();
+            if (only != null) { pad.GoIntoMenu(only); Settle(); }
             Assert.IsNotNull(pad.Current, $"{page}: the controller finds no place to begin");
             var start = pad.Current;
             var ways = new Dictionary<VisualElement, List<VisualElement>> { [start] = new() };

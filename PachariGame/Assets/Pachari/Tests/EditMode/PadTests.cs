@@ -73,6 +73,43 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatStandsLowerIsHardlyToTheRight()
+        {
+            // The last area of the fight page, the button of an enemy beside it, and one in the bar below that only reaches a little further.
+            var spots = new[] { new Rect(700, 510, 150, 34), new Rect(195, 600, 130, 34) };
+            Assert.AreEqual(0, PadSpots.Ahead(new Rect(0, 500, 227, 52), spots, Right)[0]);
+        }
+
+        [Test]
+        public void StraightDownComesBeforeWhatIsNearerAside()
+        {
+            var spots = new[] { new Rect(80, 465, 40, 36), new Rect(-460, 212, 409, 109) };
+            Assert.AreEqual(0, PadSpots.Ahead(new Rect(0, 165, 270, 35), spots, Down)[0]);
+        }
+
+        [Test]
+        public void SomeSpotsCanCountAsFurtherAwayButAreNeverLost()
+        {
+            // The buttons of two cards in a shop, with the name of the second item between them.
+            var spots = new[] { new Rect(0, 50, 250, 62), new Rect(0, 116, 250, 34) };
+            var from = new Rect(0, 0, 250, 34);
+            Assert.AreEqual(0, PadSpots.Ahead(from, spots, Down)[0]);
+            CollectionAssert.AreEqual(new[] { 1, 0 }, PadSpots.Ahead(from, spots, Down, i => i == 0 ? PadSpots.ByTheWay : 0f));
+        }
+
+        [Test]
+        public void TheControllerStandsOnTheNameOfAnItemButTheMouseFeelsNoButtonThere()
+        {
+            var name = new VisualElement();
+            Assert.IsFalse(PadNavigator.IsSpot(name));
+            name.AddToClassList(UiFeel.ItemLinkClass);
+            Assert.IsTrue(PadNavigator.IsSpot(name));
+            Assert.IsFalse(UiFeel.IsClickable(name));
+            name.AddToClassList("clickable");
+            Assert.IsFalse(UiFeel.IsItemLink(name), "a card that is a link as well is a card");
+        }
+
+        [Test]
         public void AButtonOnACardIsReachedFromTheCardAndBack()
         {
             var card = new Rect(0, 0, 200, 200);

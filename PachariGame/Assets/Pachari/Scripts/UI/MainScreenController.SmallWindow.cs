@@ -164,6 +164,7 @@ namespace Pachari.UI
                 SmallWindowPlatform.Leave();
             }
             stripEnterButton.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            ShowPadHints();
         }
 
         private void TickSmallWindow()

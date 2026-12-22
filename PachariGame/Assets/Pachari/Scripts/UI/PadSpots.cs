@@ -8,7 +8,7 @@ namespace Pachari.UI
     public static class PadSpots
     {
         // Going sideways is worth three times going straight on, so a column or a row is followed to its end.
-        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, Slanting = 400f, OffTheLine = 100f;
+        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 600f, Slanting = 400f, OffTheLine = 100f;
 
         /// <summary>Added for the lesser spots (names of items between the buttons) except on the way up: a page is run down from button to button, and still nothing is out of reach.</summary>
         public const float ByTheWay = 120f;
@@ -49,7 +49,7 @@ namespace Pachari.UI
             for (int i = 0; i < spots.Count; i++)
             {
                 float far = Distance(from, spots[i], way);
-                if (further != null) far += further(i);
+                if (further != null && !float.IsInfinity(far)) far += further(i);
                 if (!float.IsInfinity(far)) found.Add((far, i));
             }
             found.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.at.CompareTo(b.at));

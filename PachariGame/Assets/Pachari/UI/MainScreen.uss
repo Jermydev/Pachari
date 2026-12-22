@@ -7842,6 +7842,7 @@
 /* ===== Controller (MainScreenController.Pad): the bar that names the buttons ===== */
 .pad-hints { position: absolute; bottom: 4px; align-self: center; flex-direction: row; align-items: center; padding: 3px 10px; border-radius: 14px; background-color: rgba(20, 12, 8, 0.92); border-width: 1px; border-color: rgba(150, 124, 74, 0.8); }
 .pad-on #main-screen { padding-bottom: 38px; }
+.pad-on .sound-panel { max-height: 79%; }
 .pad-hints__key { margin: 0 5px 0 8px; padding: 1px 7px; min-width: 24px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 14px; color: rgb(29, 17, 12); background-color: rgb(236, 222, 186); border-radius: 10px; }
 .pad-hints__text { margin: 0 6px 0 0; padding: 0; font-size: 14px; color: rgb(228, 222, 206); }
 

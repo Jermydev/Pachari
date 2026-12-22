@@ -25,7 +25,7 @@ namespace Pachari.UI
         private bool menuWasOpen, menuStays;
         private float shownAt = float.NegativeInfinity;
         private const float FirstPress = 0.25f, PartOfAPage = 0.4f, SamePlace = 30f;
-        private bool IsFirstPress => Time.unscaledTime - shownAt < FirstPress;
+        private bool IsFirstPress => Time.realtimeSinceStartup - shownAt < FirstPress;
 
         /// <summary>On the one thing of a screen where the controller should begin.</summary>
         public const string StartClass = "pad-start";
@@ -61,7 +61,7 @@ namespace Pachari.UI
             else
             {
                 // The first press only shows where we are, or it would choose something nobody has seen yet.
-                shownAt = Time.unscaledTime;
+                shownAt = Time.realtimeSinceStartup;
                 if (First(s => s.ClassListContains(StartClass)) is { } start) Go(start); else Recover();
             }
             ActiveChanged?.Invoke();
@@ -159,7 +159,15 @@ namespace Pachari.UI
             }
             // From one item name to the next they count in full, or a list of them would be jumped over.
             bool linksCount = way.y < 0f || UiFeel.IsItemLink(current);
-            float Further(int i) => (!linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f) + (home != null && ScrollOf(spots[i]) != home ? PadSpots.OutOfTheList : 0f);
+            float Further(int i)
+            {
+                float more = !linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f;
+                var scroll = ScrollOf(spots[i]);
+                if (scroll == home) return more;
+                // Down leads to what is below, never into a list that stands beside this one.
+                if (way.y != 0f && scroll != null && IsBeside(scroll.contentViewport.worldBound, current.worldBound)) return float.PositiveInfinity;
+                return home != null ? more + PadSpots.OutOfTheList : more;
+            }
             foreach (int at in PadSpots.Ahead(current.worldBound, places, way, Further))
                 if (spots[at] != current && CanReach(spots[at])) { Go(spots[at]); return true; }
             return way.y != 0f && ReadOn(way.y);
@@ -173,6 +181,8 @@ namespace Pachari.UI
             text.scrollOffset += new Vector2(0f, down * text.contentViewport.layout.height * PartOfAPage);
             return text.scrollOffset != before;
         }
+
+        private static bool IsBeside(Rect list, Rect here) => list.xMax <= here.xMin || list.xMin >= here.xMax;
 
         /// <summary>Goes to something, scrolling it into view.</summary>
         public void Go(VisualElement spot)
@@ -191,8 +201,14 @@ namespace Pachari.UI
         /// <summary>Goes to the first thing inside a menu that was just opened. When it closes, the player is back where they were.</summary>
         public void GoIntoMenu(VisualElement opened)
         {
-            (menu, beforeMenu, menuStays) = (opened, Current, false);
-            GoInside(opened);
+            if (menu == opened) return; // already in it
+            // From one menu into the next (More, then Settings): back means where the first one was opened.
+            var from = Current ?? beforeMenu;
+            opened?.schedule.Execute(() =>
+            {
+                if (First(opened.Contains) is { } first) { (menu, beforeMenu, menuStays) = (opened, from, false); Go(first); }
+                else if (Current == null && IsShown(from)) Go(from); // nothing in it to choose, such as no messages
+            }).StartingIn(30);
         }
 
         /// <summary>
@@ -241,9 +257,10 @@ namespace Pachari.UI
         private bool Recover()
         {
             VisualElement next = null;
-            if (menu != null && (!IsShown(menu) || menuStays && First(menu.Contains) == null))
+            if (menu != null && (!IsShown(menu) || menuStays && !IsShown(current) && First(menu.Contains) == null))
             {
                 if (beforeMenu != null && CanReach(beforeMenu)) next = beforeMenu;
+                else if (IsShown(beforeMenu)) current = beforeMenu; // the menu made way for a window, which leads back there too
                 menu = null;
             }
             bool covered = IsShown(current); // still there, so a window opened over it
