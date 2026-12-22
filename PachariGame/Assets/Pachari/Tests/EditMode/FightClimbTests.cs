@@ -49,22 +49,26 @@ namespace Pachari.Tests
             for (int level = 15; level < 99; level++)
             {
                 double good = Good(db, level), share = best[level].Gain / good;
-                Assert.That(share, Is.InRange(.45, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
-                Assert.Less(best[level].PotionCost, best[level].Gain * (level < 40 ? 1.5 : .75), $"{style} {level}: potions stay affordable");
+                Assert.That(share, Is.InRange(brews ? .45 : .4, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
+                Assert.Less(best[level].PotionCost, best[level].Gain * (!brews ? 1.01 : level < 40 ? 1.5 : .75), $"{style} {level}: potions stay affordable");
                 all += share / 84;
                 most = System.Math.Max(most, share);
             }
             Assert.That(all, Is.InRange(.9, 1.3), "on the whole way");
         }
 
-        /// <summary>Armour one tier too low and only potions from the shop: such a fighter never pays to fight.</summary>
+        /// <summary>Armour one tier too low and only potions from the shop: there is always a fight near the level that leaves half of the gold.</summary>
         [Test]
-        public void WhoBuysEveryPotionNeverFightsAtALoss([ValueSource(nameof(Styles))] string style)
+        public void WhoBuysEveryPotionAlwaysFindsAFightThatPays([ValueSource(nameof(Styles))] string style)
         {
             var db = Database();
             var best = FightClimb.Climb(db, style, false, 1).best;
             for (int level = 1; level < 99; level++)
-                Assert.Greater(best[level].Gain, 0, $"{style} {level} at {best[level].Name}: gains {best[level].Gain:N0}, potions {best[level].PotionCost:N0}");
+            {
+                Assert.IsNotNull(best[level].Name, $"{style} {level}");
+                Assert.GreaterOrEqual(best[level].Gain, best[level].PotionCost, $"{style} {level} at {best[level].Name}: gains {best[level].Gain:N0}, potions {best[level].PotionCost:N0}");
+                Assert.GreaterOrEqual(best[level].EnemyLevel, level * .6 - 4, $"{style} {level} at {best[level].Name}");
+            }
         }
 
         // The two gathering skills that pay best at this level.

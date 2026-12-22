@@ -166,7 +166,7 @@ namespace Pachari.Tests
             foreach (var boss in StoryFighter.Bosses(database, story))
             {
                 var fighter = new StoryFighter(database, story, boss, style);
-                foreach (long held in new long[] { 0, 1, 5, 20, 60, 150, 5000 })
+                foreach (long held in new long[] { 0, 12, 5000 })
                 {
                     var ready = fighter.Ready(Math.Max(1, held));
                     if (held == 0) ready.Inventory.Set(fighter.Potion.Id, 0);

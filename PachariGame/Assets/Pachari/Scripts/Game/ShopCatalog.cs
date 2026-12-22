@@ -32,15 +32,23 @@ namespace Pachari.Game
         // " · +3% XP", and nothing at all for a bonus the item does not have.
         private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
 
-        /// <summary>A health potion costs this many times what it sells for, and one time more for every so many levels of the Alchemy that brews it.</summary>
-        public const double PotionPriceFactor = 3, LevelsForOneMore = 20;
+        /// <summary>The kinds for everybody cost this many times what they sell for: they carry the nights in the open land.</summary>
+        private const double PotionPriceFactor = 3;
+        /// <summary>The stronger ones are for bosses. They cost (Alchemy level / this)² times what they sell for.</summary>
+        private const double LevelsOfAStep = 10;
 
         /// <summary>
         /// What one health potion costs in the shop, by its value and the level of its recipe: always much more than brewing it. The stronger kinds are
         /// only for people who could brew them (<see cref="GameSession.WhyNotSold"/>), so gold saves the time and never the skill. Null for other things.
         /// </summary>
-        public static int? PotionPrice(SkillDatabase database, ItemDefinition potion) =>
-            PotionPlaces.BrewLevel(database, potion) is > 0 and var level ? (int)Math.Ceiling(potion.BaseValue * (PotionPriceFactor + level / LevelsForOneMore) / 5) * 5 : null;
+        public static int? PotionPrice(SkillDatabase database, ItemDefinition potion)
+        {
+            int level = PotionPlaces.BrewLevel(database, potion);
+            if (level <= 0) return null;
+            double price = potion.BaseValue * (level < GameSession.PotionsForAll ? PotionPriceFactor : Math.Pow(level / LevelsOfAStep, 2));
+            double step = Math.Max(1, Math.Pow(10, Math.Floor(Math.Log10(price)) - 1)); // two figures that count: easy to read
+            return (int)(Math.Round(price / step) * step);
+        }
 
         public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
         {

@@ -67,6 +67,9 @@ namespace Pachari.UI
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
         private readonly List<Label> dungeonBrings = new();  // the same
+        private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
+        /// <summary>The player wants to see the health potions of the shop.</summary>
+        public event System.Action PotionsWanted;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
         private readonly BossRuleCard enemyRule = new();
         private Label areaLevelLabel;
@@ -429,6 +432,7 @@ namespace Pachari.UI
             dungeonLevelLabels.Clear();
             dungeonRules.Clear();
             dungeonBrings.Clear();
+            dungeonPotions.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             dungeonView.Add(DungeonExtras);
@@ -471,6 +475,11 @@ namespace Pachari.UI
                 bring.AddToClassList("dungeon-bring");
                 dungeonBrings.Add(bring);
                 card.Add(bring);
+                var potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
+                potions.AddToClassList("button");
+                potions.style.display = DisplayStyle.None;
+                dungeonPotions.Add(potions);
+                card.Add(potions);
                 var description = new Label(dungeon.Description);
                 description.AddToClassList("combat-region__description");
                 card.Add(description);
@@ -1123,16 +1132,19 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>Under "Enter the dungeon": how many potions to bring, and whether the player can fall.</summary>
+        /// <summary>Under "Enter the dungeon": how well prepared the player is, in words, and the way to the shop when it is the potions.</summary>
         private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
         {
             line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+            var toShop = dungeonPotions[dungeonBrings.IndexOf(line)];
+            toShop.style.display = DisplayStyle.None;
             isTryingOut = false;
             if (!unlocked) return;
             var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
             isTryingOut = !known;
             line.text = text;
             line.EnableInClassList("dungeon-bring--bad", !ready);
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
         }
 
         /// <summary>What a locked place asks for: green what the player has already, red only what is missing.</summary>

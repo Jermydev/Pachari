@@ -100,7 +100,7 @@ namespace Pachari.Tests
             session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory);
         }
 
-        /// <summary>Every enemy of the areas that can be held all night, the best XP first.</summary>
+        /// <summary>Every enemy of the areas that can be held all night, the best XP first. Who buys the potions leaves out those that eat more than half of the gold.</summary>
         public static List<Hour> Fights(SkillDatabase database, GameSession session, string style, bool brews, int most = 1, string only = null)
         {
             var found = new List<(CombatAreaDefinition area, CombatEnemyDefinition enemy, double kills)>();
@@ -120,6 +120,7 @@ namespace Pachari.Tests
                     EnemyGold = kills * CombatManager.GoldFor(enemy), Loot = kills * LootOf(enemy),
                 };
                 if (!Drink(session, kinds, p => session.Combat.IsStrongEnough(p, enemy, style), ref hour)) continue;
+                if (!brews && only == null && hour.PotionCost > (hour.EnemyGold + hour.Loot) / 2) continue;
                 hours.Add(hour);
                 if (hours.Count >= most) break;
             }

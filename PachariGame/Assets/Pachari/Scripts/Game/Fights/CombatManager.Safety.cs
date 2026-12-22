@@ -219,6 +219,10 @@ namespace Pachari.Game
             return (need.CanFall ? "You look prepared, but with very bad luck you can still fall." : "You look well prepared.", true);
         }
 
+        /// <summary>The weak point of somebody who is not ready for this dungeon are the potions, not the weapon or an armour that a blow goes through.</summary>
+        public bool LacksPotions(DungeonDefinition dungeon, string styleId) =>
+            dungeon != null && NeedOf(dungeon, ValidStyle(styleId)).CanFinish && !CanBeCrushed(dungeon, ValidStyle(styleId));
+
         /// <summary>With less than this share of the potions a run can take it is hopeless, not close.</summary>
         private const double FarTooFew = .4;
 
