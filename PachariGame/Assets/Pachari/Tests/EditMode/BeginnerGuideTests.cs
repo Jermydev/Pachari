@@ -41,12 +41,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void SellingComesRightAfterTheBankAndTheWeaponRightBeforeTheFirstFight()
+        public void TheQuestsComeBeforeTheSellingAndTheWeaponRightBeforeTheFirstFight()
         {
             var ids = BeginnerGuide.Tips.Select(t => t.Id).ToList();
-            Assert.AreEqual(ids.IndexOf("bank") + 1, ids.IndexOf("sell"));
+            Assert.AreEqual(ids.IndexOf("bank") + 1, ids.IndexOf("quest"));
             Assert.AreEqual(ids.IndexOf("weapon") + 1, ids.IndexOf("fight"));
-            Assert.AreEqual(ids.IndexOf("fight") + 1, ids.IndexOf("gear"), "armour comes after it");
+            Assert.Less(ids.IndexOf("fight"), ids.IndexOf("sell"), "the first quests want logs, stone and a fight: nobody has to sell before");
+            Assert.Less(ids.IndexOf("fight"), ids.IndexOf("gear"), "armour comes after it");
             StringAssert.Contains("Sell automatically", BeginnerGuide.Tips.Single(t => t.Id == "sell").Text, "the button has that name");
         }
 
@@ -91,6 +92,7 @@ namespace Pachari.Tests
         [TestCase(0, "tree")]
         [TestCase(1, "tree")]
         [TestCase(2, "bank")]
+        [TestCase(3, "quest")]
         [TestCase(4, "quest")]
         [TestCase(5, "weapon")]
         [TestCase(6, "weapon")]
@@ -104,6 +106,33 @@ namespace Pachari.Tests
             Assert.AreEqual(tip, GameSession.FromSave(0, save, Database).Guide.Current.Id);
             save.guideStep = 10; // done with all of them
             Assert.IsNull(GameSession.FromSave(0, save, Database).Guide.Current);
+        }
+
+        // Selling was the third tip, before the quests, the weapon and the fight.
+        [TestCase(2, "quest")]
+        [TestCase(5, "sell")]
+        public void WhoWasAtTheTipAboutSellingStillGetsTheTipsThatStoodBehindIt(int step, string tip)
+        {
+            var save = GameSession.CreateNew(0, "At the bank", T0, Database).ToSaveData(T0);
+            (save.guideStep, save.guideTip) = (step, "sell");
+            Assert.AreEqual(tip, GameSession.FromSave(0, save, Database).Guide.Current.Id);
+        }
+
+        [Test]
+        public void TheTipAboutSellingNeverPointsAtWhatAQuestAsksFor()
+        {
+            var session = GameSession.CreateNew(0, "Logs", T0, Database);
+            session.Quests.TakeNext();
+            Assert.IsNull(BeginnerGuide.FirstToSell(session, Database), "seeds and potions are not for sale on the first day");
+            session.Inventory.Add("pine_logs", 14);
+            Assert.IsNull(BeginnerGuide.FirstToSell(session, Database), "Bramble needs them for the fence");
+            session.Inventory.Add("hazel_sticks", 3);
+            Assert.AreEqual("hazel_sticks", BeginnerGuide.FirstToSell(session, Database).Id);
+            session.Inventory.Add("pine_logs", 6);
+            Assert.IsTrue(session.Quests.HandOver("quest.woodcutting.first-chips"));
+            session.Inventory.TryRemove("hazel_sticks", 3);
+            session.Inventory.Add("pine_logs", 5);
+            Assert.AreEqual("pine_logs", BeginnerGuide.FirstToSell(session, Database).Id, "he has his twenty now");
         }
 
         [Test]

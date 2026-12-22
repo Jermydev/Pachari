@@ -61,6 +61,8 @@ namespace Pachari.UI
         private Action<ItemDefinition, VisualElement> itemHovered;
         private Action itemHoverEnded;
         private string selectedItemId;
+        /// <summary>The item whose buttons are on show below; null for none.</summary>
+        public string PickedId => selectedItemId;
         private int? hoveredIndex;
 
         /// <summary>Picture shown for an item (the controller matches gathered items to their card art).</summary>

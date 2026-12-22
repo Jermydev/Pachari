@@ -76,10 +76,7 @@ namespace Pachari.UI
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
             if (tip?.Id == "help" && IsHelpOpen) { guide.Advance(); return; } // its window lies over the page, so it is asked first
-            // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
-            bool quiet = tip == null || phoneLayout || currentSession.Fire.PrologueWaits || IsPageCovered()
-                || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
-            if (quiet) { HideGuide(); return; }
+            if (tip == null || IsGuideQuiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))
             {
                 guide.Advance();
@@ -93,6 +90,10 @@ namespace Pachari.UI
             PlaceGuide(tip, guide.Step, target);
             PlaceNotice(); // a line may stand where the tip came
         }
+
+        // While a pop-up has the screen, on the phone layout, before the story has begun, and beside somebody in the town who talks.
+        private bool IsGuideQuiet => phoneLayout || currentSession.Fire.PrologueWaits || IsPageCovered() || town?.Visible == true && IsVisiting
+            || soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0;
 
         // A window lies over the page, so a tip about the page would only cover it.
         private bool IsPageCovered()
@@ -162,9 +163,9 @@ namespace Pachari.UI
             {
                 case GuideTarget.FirstTree: return IsTreeShown ? actionList[0] : RowOf("woodcutting");
                 case GuideTarget.BankIcon: return bankRow;
-                // The first sell button once an item is picked, the first item before that, the Bank icon from anywhere else.
+                // The first sell button once an item is picked, the first item before that and when a quest asks for the one picked, the Bank icon from anywhere else.
                 case GuideTarget.SellButtons:
-                    return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display != DisplayStyle.None ? uiRoot.Q("bank-sell-choices").Q<Button>()
+                    return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display != DisplayStyle.None && !currentSession.Quests.Wants(bank.PickedId) ? uiRoot.Q("bank-sell-choices").Q<Button>()
                         : SlotToSell() ?? uiRoot.Q("bank-item-name");
                 case GuideTarget.QuestsIcon: return questRow;
                 case GuideTarget.NextGear: return IsFightPage ? nextGearBox : RowOf(StyleToArm);
@@ -177,11 +178,9 @@ namespace Pachari.UI
             }
         }
 
-        // Something gathered: never the seeds, potions and gear of the first day.
         private VisualElement SlotToSell()
         {
-            var gathered = inventory.Slots.Select(id => database.FindItem(id)).FirstOrDefault(i => i is { BaseValue: > 0, IsEquipment: false, HealingAmount: 0 }
-                && database.Get("farming")?.Crops.All(c => c?.SeedItem != i) != false);
+            var gathered = BeginnerGuide.FirstToSell(currentSession, database);
             for (var part = gathered == null ? null : bank.IconOf(gathered.Id); part != null; part = part.parent) if (part.ClassListContains("bank-slot")) return part;
             return null;
         }
