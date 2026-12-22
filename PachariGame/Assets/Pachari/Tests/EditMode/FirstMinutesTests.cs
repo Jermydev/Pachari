@@ -41,5 +41,18 @@ namespace Pachari.Tests
             Call("ShowQuests");
             Assert.IsFalse((bool)Call("get_IsGuideQuiet"), "the window of the town is left behind");
         }
+
+        [Test]
+        public void WhatGoThereLeadsToGetsALineOfItsOwn()
+        {
+            var card = new VisualElement();
+            card.AddToClassList("action-card");
+            root.Add(card);
+            MainScreenController.LightUp(card);
+            MainScreenController.LightUp(card);
+            Assert.AreEqual(1, card.Query(className: "search-found__line").ToList().Count, "twice in a row is still one");
+            Assert.AreEqual(PickingMode.Ignore, card.Q(className: "search-found__line").pickingMode, "the card stays a button");
+            Assert.IsTrue(card.ClassListContains("search-found"));
+        }
     }
 }

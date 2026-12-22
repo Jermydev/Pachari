@@ -209,8 +209,7 @@ namespace Pachari.UI
                 if (control == null) return;
                 var row = control.parent.ClassListContains("sound-panel__row") ? control.parent : control;
                 row.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(row);
-                row.AddToClassList("search-found");
-                row.schedule.Execute(() => row.RemoveFromClassList("search-found")).StartingIn(2500);
+                LightUp(row);
             }).StartingIn(80);
         }
 

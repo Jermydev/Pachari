@@ -241,9 +241,26 @@ namespace Pachari.UI
                 while (!card.ClassListContains("action-card") && card.parent != scroll && card.parent != scroll.contentContainer && !card.parent.Children().Any(other => other != card && other.GetClasses().Any(c => !c.StartsWith("unity-") && card.ClassListContains(c))))
                     card = card.parent;
                 scroll.ScrollTo(card);
-                card.AddToClassList("search-found");
-                card.schedule.Execute(() => card.RemoveFromClassList("search-found")).StartingIn(2500);
+                LightUp(card);
             }).StartingIn(80);
+        }
+
+        private const long LitFor = 4000; // milliseconds: a new page has to be looked over first
+
+        // Many cards have a picture as their frame, which hides the colours of the class. So a line of gold lies on top.
+        internal static void LightUp(VisualElement thing)
+        {
+            thing.Q(className: "search-found__line")?.RemoveFromHierarchy(); // asked for twice in a row
+            var line = new VisualElement { pickingMode = PickingMode.Ignore };
+            line.AddToClassList("search-found__line");
+            thing.Add(line);
+            thing.AddToClassList("search-found");
+            thing.schedule.Execute(() =>
+            {
+                if (line.parent != thing) return;
+                line.RemoveFromHierarchy();
+                thing.RemoveFromClassList("search-found");
+            }).StartingIn(LitFor);
         }
 
         /// <summary>Closes the windows that lie over the page, so the page itself can be seen.</summary>

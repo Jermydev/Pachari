@@ -7876,6 +7876,7 @@
 .search-row__icon { width: 28px; height: 28px; }
 .search-row__name { flex-grow: 1; }
 .search-found { background-color: rgb(75, 58, 34); border-color: rgb(209, 164, 83); transition-property: background-color, border-color; transition-duration: 0.3s; }
+.search-found__line { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 3px; border-radius: 6px; border-color: rgb(255, 214, 96); }
 .phone .settings-shortcuts { display: none; }
 .shortcuts-grid { flex-direction: row; flex-wrap: wrap; }
 .records-row.shortcuts-row { width: 48.5%; margin: 0 0.75% 4px 0.75%; padding: 3px 8px 3px 12px; min-height: 42px; }
