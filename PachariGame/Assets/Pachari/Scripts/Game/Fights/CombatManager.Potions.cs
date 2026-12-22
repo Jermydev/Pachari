@@ -95,9 +95,11 @@ namespace Pachari.Game
         private bool SuitsTheFight(ItemDefinition potion) =>
             HoldsOut(potion, CurrentEnemy, ActiveSkillId) || activeDungeon == null && MakesUpForBlows(potion, CurrentEnemy, ActiveSkillId);
 
-        /// <summary>One of these makes up for every blow until the next one can be drunk, even when none is blocked or dodged.</summary>
+        /// <summary>One of these makes up for every blow until the next one can be drunk, even when none is blocked or dodged. No potion helps against
+        /// a blow that takes the whole health at once.</summary>
         private bool HoldsOut(ItemDefinition potion, CombatEnemyDefinition enemy, string style)
         {
+            if (IncomingDamageFrom(enemy, style) * BossMoves.HardestBlow(enemy, HeavyThrough(style)) >= PlayerMaximumHealth) return false;
             int blows = Math.Max(1, (int)Math.Ceiling(PotionCooldownSeconds / Math.Max(.1f, enemy.AttackInterval)));
             return PotionHealing(potion) >= IncomingDamageFrom(enemy, style) * blows * (enemy.IsBoss ? BossBlowTimes : BossMoves.IsStrong(enemy) ? Math.Max(1, BossMoves.StrongBlow * HeavyThrough(style)) : 1);
         }
