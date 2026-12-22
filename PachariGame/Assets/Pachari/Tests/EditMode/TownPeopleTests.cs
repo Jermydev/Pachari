@@ -202,10 +202,12 @@ namespace Pachari.Tests
             ComeTo(session, "quest.mining.first-vein");
             Call("RefreshTownMarks");
             Assert.AreEqual(QuestMark.Waiting, On(Tag("blacksmith")));
+            Assert.IsTrue(Tag("blacksmith").ClassListContains("town-tag--asks"), "a warm line round the name");
             Assert.AreEqual(QuestMark.None, On((VisualElement)Get("townRow")));
             session.Inventory.Add("stone", 25);
             Call("RefreshTownMarks");
             Assert.AreEqual(QuestMark.Ready, On(Tag("blacksmith")));
+            Assert.IsFalse(Tag("blacksmith").ClassListContains("town-tag--asks"), "gold is enough");
             Assert.AreEqual(QuestMark.Ready, On((VisualElement)Get("townRow")));
         }
 

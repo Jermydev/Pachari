@@ -60,7 +60,7 @@ namespace Pachari.UI
             public float At;
             public bool Left, Right;
 
-            public QuestMark Quest { set => quest.Mark = value; }
+            public QuestMark Quest { set { quest.Mark = value; EnableInClassList("town-tag--asks", value == QuestMark.Waiting); } }
             public bool Marked { set => mark.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
         }
         private readonly HashSet<string> reportedMissing = new();
