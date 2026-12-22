@@ -344,7 +344,7 @@ namespace Pachari.Editor
             if (action == null)
             {
                 action = ScriptableObject.CreateInstance<SkillAction>();
-                action.EditorInit(id, name, owner, level, seconds, xp, output, quantity);
+                action.EditorInit(id, Pachari.Game.ShownNames.Of(name), owner, level, seconds, xp, output, quantity);
                 AssetDatabase.CreateAsset(action, path);
             }
             action.EditorSetRecipe(recipe ?? Array.Empty<RecipeIngredient>(), secondary, secondaryXp);
@@ -563,7 +563,7 @@ namespace Pachari.Editor
             if (item == null)
             {
                 item = ScriptableObject.CreateInstance<ItemDefinition>();
-                item.EditorInit(id, name, value);
+                item.EditorInit(id, Pachari.Game.ShownNames.Of(name), value);
                 AssetDatabase.CreateAsset(item, path);
             }
             index[id] = item;
@@ -588,7 +588,7 @@ namespace Pachari.Editor
             if (item == null)
             {
                 item = ScriptableObject.CreateInstance<ItemDefinition>();
-                item.EditorInitEquipment(id, name, value, skillId, slot, xp, speed, yield);
+                item.EditorInitEquipment(id, Pachari.Game.ShownNames.Of(name), value, skillId, slot, xp, speed, yield);
                 AssetDatabase.CreateAsset(item, path);
             }
             index[id] = item;
@@ -603,7 +603,7 @@ namespace Pachari.Editor
             if (item == null)
             {
                 item = ScriptableObject.CreateInstance<ItemDefinition>();
-                item.EditorInitEquipment(id, name, 14, skillId, slot, xp, speed, yield);
+                item.EditorInitEquipment(id, Pachari.Game.ShownNames.Of(name), 14, skillId, slot, xp, speed, yield);
                 AssetDatabase.CreateAsset(item, path);
             }
             index[id] = item;

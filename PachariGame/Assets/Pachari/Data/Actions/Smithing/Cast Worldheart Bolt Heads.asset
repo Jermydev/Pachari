@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cast Worldheart Bolt Heads
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.worldheart_bolt_heads
-  displayName: Cast Worldheart Bolt Heads
+  displayName: Cast Nightfall Bolt Heads
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 98
   duration: 3

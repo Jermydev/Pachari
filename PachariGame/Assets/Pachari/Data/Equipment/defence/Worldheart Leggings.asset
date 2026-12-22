@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Leggings
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_leggings
-  displayName: Worldheart Leggings
+  displayName: Nightfall Leggings
   rarity: 
   description: 
   baseValue: 255

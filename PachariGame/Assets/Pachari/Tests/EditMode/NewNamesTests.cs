@@ -147,7 +147,7 @@ namespace Pachari.Tests
                 var book = AssetDatabase.LoadAssetAtPath<ItemDefinition>($"Assets/Pachari/Data/Equipment/magic/{file}.asset");
                 Assert.IsNotNull(book, $"{id}: the generator finds its file by the old name");
                 Assert.AreEqual(id, book.Id);
-                Assert.AreEqual(name, book.DisplayName);
+                Assert.AreEqual(Pachari.Game.ShownNames.Of(name), book.DisplayName); // the generator says the old word of the two top materials
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SkillAction>($"Assets/Pachari/Data/Actions/Weaving/Bind {file}.asset"), $"{id}: its recipe file");
                 Assert.AreEqual("weaving." + id, database.FindSourceAction(id).Id);
                 seen.Add(id);

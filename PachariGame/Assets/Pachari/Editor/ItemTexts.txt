@@ -12,7 +12,7 @@ lavender | Put some under your pillow. You sleep a little better.
 frostlace | It grew here the first summer without a summer.
 starbloom | It only blooms where a star has stood.
 starmetal_ore | It is still warm on one side. Nobody knows which side was up.
-worldheart_ore | Older than the star, older than the hill. It did not notice any of this.
+worldheart_ore | Fell from the night sky, older than the hill. It did not notice any of this.
 starwood_logs | Cut one, and count the rings. Sixty of them have no winter.
 duskberry | It ripened in Veyra's dark. It is sweeter than it has a right to be.
 dawnfruit | The first new fruit in seventy years. Nobody had a name for it.

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Chestplate
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_chestplate
-  displayName: Worldheart Chestplate
+  displayName: Nightfall Chestplate
   rarity: 
   description: 
   baseValue: 340

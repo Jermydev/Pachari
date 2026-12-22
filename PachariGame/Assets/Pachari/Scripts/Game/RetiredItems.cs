@@ -116,4 +116,18 @@ namespace Pachari.Game
             return itemId != null && Replacements.TryGetValue(itemId, out now);
         }
     }
+
+    /// <summary>
+    /// The words a player reads for the top tree and the top metal. Ids, asset files and the old words in the generators
+    /// stay as they were (starwood_*, worldheart_*): saves, trades between players and quests hang on the ids.
+    /// Old saves show the new names and lose nothing. Only what is shown goes through here.
+    /// </summary>
+    public static class ShownNames
+    {
+        public const string Wood = "Heartwood";
+        public const string Metal = "Nightfall";
+
+        /// <summary>The old word of a name turned into the one shown: "Starwood Bar" -> "Heartwood Bar".</summary>
+        public static string Of(string name) => name?.Replace("Starwood", Wood).Replace("Worldheart", Metal);
+    }
 }

@@ -37,7 +37,7 @@ namespace Pachari.Editor
             ("book_of_thorns", "Hunter's Book of Thorns", "Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "A hunter's notes about a stag. Toward the end he only wrote down the weather."),
             ("stormcaller_codex", "Stormcaller Codex", "Stormcaller Codex", 70, 16, "spidersilk_cloth", "moose_leather", "Thunder answers each time it is opened."),
             ("voidbound_grimoire", "Grimoire of Unsent Letters", "Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "Letters by the youngest of five. None of them was ever sent."),
-            ("worldheart_codex", "Worldheart Codex", "Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It beats softly, like a heart."),
+            ("worldheart_codex", "Worldheart Codex", "Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It hums softly, like the night."),
         };
 
         private const string GearFolder = "Assets/Pachari/Data/Equipment/magic", ActionFolder = "Assets/Pachari/Data/Actions";
@@ -60,12 +60,12 @@ namespace Pachari.Editor
                 var staff = recipe.Item;
                 string id = $"{wood.ToLowerInvariant()}_wand", name = wood == "Ash" ? "Ashen Wand" : $"{wood} Wand";
                 var wand = Asset<ItemDefinition>(GearFolder, name);
-                wand.EditorInitEquipment(id, name, staff.BaseValue, "magic", EquipmentSlot.Tool, staff.SkillXpBonusPercent, staff.ActionSpeedBonusPercent, 0);
+                wand.EditorInitEquipment(id, Pachari.Game.ShownNames.Of(name), staff.BaseValue, "magic", EquipmentSlot.Tool, staff.SkillXpBonusPercent, staff.ActionSpeedBonusPercent, 0);
                 wand.EditorSetRequiredSkillLevel(staff.RequiredSkillLevel);
                 wand.EditorSetCombatStats(power, 0);
                 Finish(database, wand);
                 var carve = Asset<SkillAction>(ActionFolder + "/Woodworking", $"Carve {wood} Wand");
-                carve.EditorInit($"woodworking.{id}", $"Carve {name}", woodworking, recipe.RequiredLevel, recipe.Duration, Written(recipe), wand);
+                carve.EditorInit($"woodworking.{id}", $"Carve {Pachari.Game.ShownNames.Of(name)}", woodworking, recipe.RequiredLevel, recipe.Duration, Written(recipe), wand);
                 carve.EditorSetRecipe(recipe.Ingredients);
                 carve.EditorSetCategory("Wands");
                 EditorUtility.SetDirty(carve);
@@ -77,7 +77,7 @@ namespace Pachari.Editor
                 var ingredients = new[] { new RecipeIngredient(pages, 2), new RecipeIngredient(cover, 1) };
                 var book = Asset<ItemDefinition>(GearFolder, file);
                 int value = Mathf.RoundToInt(ingredients.Sum(i => i.item.BaseValue * i.quantity) * 1.15f) + 1;
-                book.EditorInitEquipment(id, name, value, "magic", EquipmentSlot.Book, 1 + level / 30, 0, 0);
+                book.EditorInitEquipment(id, Pachari.Game.ShownNames.Of(name), value, "magic", EquipmentSlot.Book, 1 + level / 30, 0, 0);
                 book.EditorSetRequiredSkillLevel(level);
                 book.EditorSetCombatStats(power, 0);
                 book.EditorSetDescription(text);
@@ -85,7 +85,7 @@ namespace Pachari.Editor
                 // Pays like a pair of shoes from the same cloth.
                 var shoes = database.FindAction($"weaving.{cloth}_shoes");
                 var bind = Asset<SkillAction>(ActionFolder + "/Weaving", $"Bind {file}");
-                bind.EditorInit($"weaving.{id}", $"Bind {name}", weaving, level, shoes.Duration, Written(shoes), book);
+                bind.EditorInit($"weaving.{id}", $"Bind {Pachari.Game.ShownNames.Of(name)}", weaving, level, shoes.Duration, Written(shoes), book);
                 bind.EditorSetRecipe(ingredients);
                 bind.EditorSetCategory(BookCategory);
                 EditorUtility.SetDirty(bind);

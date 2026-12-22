@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Wand
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_wand
-  displayName: Starwood Wand
+  displayName: Heartwood Wand
   rarity: 
   description: 
   baseValue: 1312

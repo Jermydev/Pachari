@@ -208,7 +208,7 @@ namespace Pachari.Tests
                 var armour = database.FindItem("worldheart_" + piece);
                 Assert.AreEqual("worldheart_bar", database.FindSourceAction(armour.Id).Ingredients.Single().item.Id);
                 Assert.Greater(armour.CombatGuard, database.FindItem("aetherite_" + piece).CombatGuard);
-                Assert.AreEqual("Worldheart", SmithingArmourSet.ForPiece(armour.Id).Name);
+                Assert.AreEqual(ShownNames.Metal, SmithingArmourSet.ForPiece(armour.Id).Name);
             }
             CollectionAssert.IsEmpty(database.AllItems.Where(i => i.Id.Contains("starforged")).Select(i => i.Id));
             foreach (string id in new[] { "worldheart_sword", "worldheart_arrowheads", "worldheart_bolt_heads",

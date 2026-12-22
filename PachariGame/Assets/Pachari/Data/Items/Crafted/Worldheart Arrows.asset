@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Worldheart Arrows
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: worldheart_arrows
-  displayName: Worldheart Arrows
+  displayName: Nightfall Arrows
   rarity: 
   description: 
   baseValue: 35

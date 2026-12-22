@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Worldheart Leggings
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.worldheart_leggings
-  displayName: Forge Worldheart Leggings
+  displayName: Forge Nightfall Leggings
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 97
   duration: 3

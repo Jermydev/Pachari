@@ -72,7 +72,7 @@ namespace Pachari.Tests
             save.equipment.Add(new EquipmentEntry { skillId = "melee", slot = EquipmentSlot.Tool, itemId = "starforged_sword" });
             var session = Load();
             Assert.AreEqual(1, session.Inventory.Count("worldheart_sword"));
-            CollectionAssert.AreEqual(new[] { "Your Worldheart Sword needs Melee level 95, so it is in your bank now." }, session.LoadNotes);
+            CollectionAssert.AreEqual(new[] { "Your Nightfall Sword needs Melee level 95, so it is in your bank now." }, session.LoadNotes);
 
             foreach (string skill in new[] { "melee", "smithing" }) save.skills.Add(new SkillXpEntry { id = skill, xp = XpTable.XpForLevel(99) });
             session = Load();
