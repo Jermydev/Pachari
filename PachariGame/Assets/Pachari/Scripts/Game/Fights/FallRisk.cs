@@ -82,8 +82,8 @@ namespace Pachari.Game
             if (Blow <= 0 || Health <= 0 || Interval <= 0 || Fights == null || Fights.Count == 0) return 0;
             int unit = Math.Max(1, (Health + Steps - 1) / Steps), full = Health / unit;
             var look = new Look(this, unit, full);
-            // alive: the chance to get this far. fights: how many there are before the fall. since: the falls and the seconds of the last round.
-            double alive = 1, fights = 0, seconds = 0, time = 0, before = -1, falls = 0, atOnce = 0;
+            // alive: the chance to get this far. time: the seconds until the fall, as far as looked. falls: those of the last round.
+            double alive = 1, seconds = 0, time = 0, before = -1, falls = 0, atOnce = 0;
             var means = new List<double>(); // the health on average after each fight
             int blows = 0, number = 0;
             bool steady = false;
@@ -91,7 +91,6 @@ namespace Pachari.Game
             {
                 var fight = Fights[number % Fights.Count];
                 blows += Math.Max(1, BlowsIn(fight));
-                fights += alive;
                 time += alive * (fight.Seconds + Rest);
                 seconds += fight.Seconds + Rest;
                 double fell = look.Fight(fight, out double health);
