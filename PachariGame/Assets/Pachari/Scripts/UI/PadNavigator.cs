@@ -161,6 +161,7 @@ namespace Pachari.UI
             bool linksCount = way.y < 0f || UiFeel.IsItemLink(current);
             float Further(int i)
             {
+                if (IsInTip(spots[i])) return IsInTip(current) ? 0f : PadSpots.OnTop;
                 float more = !linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f;
                 var scroll = ScrollOf(spots[i]);
                 if (scroll == home) return more;
@@ -181,6 +182,9 @@ namespace Pachari.UI
             text.scrollOffset += new Vector2(0f, down * text.contentViewport.layout.height * PartOfAPage);
             return text.scrollOffset != before;
         }
+
+        // The beginner tips stand over the page, beside what they are about.
+        private static bool IsInTip(VisualElement spot) => spot.parent?.parent?.name == "guide-tip";
 
         private static bool IsBeside(Rect list, Rect here) => list.xMax <= here.xMin || list.xMin >= here.xMax;
 
@@ -203,7 +207,7 @@ namespace Pachari.UI
         {
             if (menu == opened) return; // already in it
             // From one menu into the next (More, then Settings): back means where the first one was opened.
-            var from = Current ?? beforeMenu;
+            var from = Current == null || menu != null && !menuStays && menu.Contains(Current) ? beforeMenu : Current;
             opened?.schedule.Execute(() =>
             {
                 if (First(opened.Contains) is { } first) { (menu, beforeMenu, menuStays) = (opened, from, false); Go(first); }
@@ -472,26 +476,26 @@ namespace Pachari.UI
         private static bool IsShown(VisualElement element)
         {
             if (element?.panel == null || element.worldBound.width <= 1f) return false;
-            for (var e = element; e != null; e = e.hierarchy.parent) if (e.resolvedStyle.display == DisplayStyle.None) return false;
+            for (var e = element; e != null; e = e.hierarchy.parent) if (e.resolvedStyle.display == DisplayStyle.None || e.ClassListContains(UiFeel.LeaveClass)) return false;
             return true;
         }
 
         // A message that comes and goes by itself covers nothing: the controller stays where it is and presses through it. Else a
-        // press just then would land on what lies beside it.
+        // press just then would land on what lies beside it. Nor does a menu that is fading out.
         private VisualElement Hit(Vector2 point)
         {
             var top = root.panel?.Pick(point);
-            if (!IsMessage(top)) return top;
+            if (!IsPassing(top)) return top;
             under.Clear();
             root.panel.PickAll(point, under);
-            return under.Find(e => !IsMessage(e));
+            return under.Find(e => !IsPassing(e));
         }
 
         private readonly List<VisualElement> under = new();
 
-        private static bool IsMessage(VisualElement element)
+        private static bool IsPassing(VisualElement element)
         {
-            for (var e = element; e != null; e = e.parent) if (e.ClassListContains("content-toast")) return true;
+            for (var e = element; e != null; e = e.parent) if (e.ClassListContains("content-toast") || e.ClassListContains(UiFeel.LeaveClass)) return true;
             return false;
         }
 

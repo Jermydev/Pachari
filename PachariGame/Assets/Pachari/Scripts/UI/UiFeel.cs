@@ -23,7 +23,9 @@ namespace Pachari.UI
         /// <summary>On the root while screen effects are on. Every movement in the stylesheet needs it.</summary>
         public const string OnClass = "feel";
         private const string PressedClass = "is-pressed", WideClass = "is-wide", KeysClass = "feel-keys";
-        private const string EnterClass = "feel-in", EnterSoftClass = "feel-in-soft", GoClass = "feel-in--go", LeaveClass = "feel-out";
+        private const string EnterClass = "feel-in", EnterSoftClass = "feel-in-soft", GoClass = "feel-in--go";
+        /// <summary>On a menu that is closing and still fades out.</summary>
+        public const string LeaveClass = "feel-out";
         private const long EnterMs = 220, SlideMs = 170, LeaveMs = 130;
         private const float WideFrom = 320f, ShortBelow = 80f;
 

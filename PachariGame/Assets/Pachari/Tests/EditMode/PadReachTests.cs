@@ -134,6 +134,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ABeginnerTipOverTheBank([Values(690f, 805f)] float left)
+        {
+            Begin(99);
+            var tip = (VisualElement)Get("guideBox");
+            Look("a tip", () =>
+            {
+                Call("ShowBank");
+                tip.style.display = DisplayStyle.Flex;
+                (tip.style.left, tip.style.top, tip.style.width) = (left, 320f, 300f);
+                tip.BringToFront();
+            });
+            tip.style.display = DisplayStyle.None;
+        }
+
+        [Test]
         public void EveryMenu()
         {
             Begin(99);
@@ -194,6 +209,12 @@ namespace Pachari.Tests
             Assert.IsTrue(((VisualElement)Get("musicWindow")).Contains(pad.Current));
             Back();
             Assert.AreSame(more, pad.Current, "the menu is closed, so back to where it was opened");
+            Press();
+            pad.Go(root.Q("sound-button"));
+            Press();
+            Assert.IsTrue(((VisualElement)Get("soundPanel")).Contains(pad.Current), "from one menu into the next");
+            Back();
+            Assert.AreSame(more, pad.Current);
         }
 
         [Test]

@@ -98,6 +98,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheButtonOfATipWinsAgainstTheNextSlotUnderIt()
+        {
+            var spots = new[] { new Rect(921, 322, 113, 118), new Rect(885, 399, 95, 34) };
+            var slot = new Rect(805, 322, 111, 118);
+            Assert.AreEqual(0, PadSpots.Ahead(slot, spots, Right)[0], "by place alone the next slot is a little nearer");
+            Assert.AreEqual(1, PadSpots.Ahead(slot, spots, Right, i => i == 1 ? PadSpots.OnTop : 0f)[0]);
+        }
+
+        [Test]
         public void TheControllerStandsOnTheNameOfAnItemButTheMouseFeelsNoButtonThere()
         {
             var name = new VisualElement();

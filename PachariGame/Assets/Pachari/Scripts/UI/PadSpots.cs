@@ -12,6 +12,8 @@ namespace Pachari.UI
 
         /// <summary>Added for the lesser spots (names of items between the buttons) except on the way up: a page is run down from button to button, and still nothing is out of reach.</summary>
         public const float ByTheWay = 120f;
+        /// <summary>Added for the buttons of a small box that floats over the page: they win against what lies right under them, or nobody would get there.</summary>
+        public const float OnTop = -60f;
         /// <summary>Added for what is outside the list the player is in, so a list is followed to its end before the way leads out of it.</summary>
         public const float OutOfTheList = 120f;
 
