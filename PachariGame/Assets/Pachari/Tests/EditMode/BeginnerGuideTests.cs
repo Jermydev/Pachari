@@ -46,8 +46,8 @@ namespace Pachari.Tests
             var ids = BeginnerGuide.Tips.Select(t => t.Id).ToList();
             Assert.AreEqual(ids.IndexOf("bank") + 1, ids.IndexOf("quest"));
             Assert.AreEqual(ids.IndexOf("weapon") + 1, ids.IndexOf("fight"));
-            Assert.Less(ids.IndexOf("fight"), ids.IndexOf("sell"), "the first quests want logs, stone and a fight: nobody has to sell before");
-            Assert.Less(ids.IndexOf("fight"), ids.IndexOf("gear"), "armour comes after it");
+            Assert.AreEqual(ids.IndexOf("fight") + 1, ids.IndexOf("gear"), "armour comes after it");
+            Assert.Less(ids.IndexOf("gear"), ids.IndexOf("sell"), "the first quests want logs, stone and a fight: nobody has to sell before");
             StringAssert.Contains("Sell automatically", BeginnerGuide.Tips.Single(t => t.Id == "sell").Text, "the button has that name");
         }
 
@@ -110,7 +110,7 @@ namespace Pachari.Tests
 
         // Selling was the third tip, before the quests, the weapon and the fight.
         [TestCase(2, "quest")]
-        [TestCase(5, "sell")]
+        [TestCase(7, "sell")]
         public void WhoWasAtTheTipAboutSellingStillGetsTheTipsThatStoodBehindIt(int step, string tip)
         {
             var save = GameSession.CreateNew(0, "At the bank", T0, Database).ToSaveData(T0);
