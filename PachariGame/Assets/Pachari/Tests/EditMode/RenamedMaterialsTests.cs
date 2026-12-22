@@ -16,7 +16,7 @@ namespace Pachari.Tests
         private static readonly (string id, string name)[] Wood =
         {
             ("starwood_logs", "World Heartwood Logs"), ("starwood_sticks", "World Heartwood Sticks"),
-            ("starwood_longbow", "World Heartwood Longbow"), ("starwood_crossbow", "World Heartwood Crossbow"),
+            ("starwood_bow", "World Heartwood Longbow"), ("starwood_crossbow", "World Heartwood Crossbow"),
             ("starwood_spear", "World Heartwood Spear"), ("starwood_staff", "World Heartwood Staff"), ("starwood_wand", "World Heartwood Wand"),
         };
 
