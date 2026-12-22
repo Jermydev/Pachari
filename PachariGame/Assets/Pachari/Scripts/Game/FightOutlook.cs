@@ -17,11 +17,12 @@ namespace Pachari.Game
         {
             if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return "";
             // The game's own estimate: the XP of the next hour, counting only the time the player still stands.
-            double xp = combat.EstimatedXpPerHour(combat.ActiveSkillId), standing = combat.EstimatedSecondsToFall;
+            string trained = combat.IsGuarded(combat.ActiveSkillId) ? "defence" : combat.ActiveSkillId; // behind the guard most of it goes there
+            double xp = combat.EstimatedXpPerHour(trained), standing = combat.EstimatedSecondsToFall;
             if (xp <= 0) return "";
             if (combat.CanBeCrushedHere) return "One blow can take all your health here: your armor is far too weak";
             if (combat.PotionTooWeak) return $"{combat.NextPotion.DisplayName}s are too weak here: you can fall at any time";
-            string name = database?.Get(combat.ActiveSkillId)?.DisplayName ?? CombatManager.StyleName(combat.ActiveSkillId);
+            string name = database?.Get(trained)?.DisplayName ?? CombatManager.StyleName(trained);
             double run = RunSeconds(combat, database);
             if (run > 0 && standing >= run) return $"About {number(xp / Math.Min(1, standing / Hour) * run / Hour)} {name} XP for the whole dungeon";
             return standing >= Hour ? $"{number(xp)} {name} XP / hr" : $"{(standing < Soon || combat.NextPotion == null ? "You won't last long here" : "Your potions won't last long here")}: about {number(xp)} {name} XP before you fall";

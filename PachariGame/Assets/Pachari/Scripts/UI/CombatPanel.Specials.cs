@@ -25,6 +25,7 @@ namespace Pachari.UI
             manager.Special.Wounded += OnWoundShown;
             manager.Moves.Landed += OnMoveShown;
             manager.CloudHurt += OnCloudShown;
+            manager.Withstood += OnWithstoodShown;
         }
 
         private void UnbindMoves(CombatManager manager)
@@ -33,6 +34,7 @@ namespace Pachari.UI
             manager.Special.Wounded -= OnWoundShown;
             manager.Moves.Landed -= OnMoveShown;
             manager.CloudHurt -= OnCloudShown;
+            manager.Withstood -= OnWithstoodShown;
         }
 
         /// <summary>The fight went into or out of a dungeon: some have a picture of their own.</summary>
@@ -51,6 +53,11 @@ namespace Pachari.UI
 
         private void OnWoundShown(SpecialAttack attack, int damage) => effects.Say(FightNumber.Special, damage);
         private void OnMoveShown(BossMove move) { if (IsStageShown) effects.Moves.Land(move); }
+        private void OnWithstoodShown(BossMove move, int struckBack)         {
+            if (!IsStageShown) return;
+            OnAttackBlocked(); // the same pose as for a blocked blow
+            effects.Withstand(struckBack);
+        }
         private void OnCloudShown(int hurt) => effects.Blow(hurt, effectsCombat.PlayerMaximumHealth, false);
 
         // Every frame while the stage is on screen.

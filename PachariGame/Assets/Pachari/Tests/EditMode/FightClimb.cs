@@ -37,7 +37,7 @@ namespace Pachari.Tests
                 return steps <= 0 ? from : Tiers[Math.Max(0, tier - steps)];
             }
             var session = RaidSimulation.Crafted(database, Older(level, olderWeapon), 0);
-            var armour = RaidSimulation.Crafted(database, Older(defence, olderArmour), 0);
+            var armour = RaidSimulation.Crafted(database, Older(level, olderArmour), 0); // armour goes by the fighting style
             foreach (string style in RaidFighter.Styles)
                 foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
                 {
@@ -116,7 +116,7 @@ namespace Pachari.Tests
                 if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                 var hour = new Hour
                 {
-                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * enemy.ExperienceReward, DefenceXp = PlainDefence(session, database, style),
+                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * enemy.ExperienceReward * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100, DefenceXp = PlainDefence(session, database, style),
                     EnemyGold = kills * CombatManager.GoldFor(enemy), Loot = kills * LootOf(enemy),
                 };
                 if (!Drink(session, kinds, p => session.Combat.IsStrongEnough(p, enemy, style), ref hour)) continue;
@@ -153,7 +153,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>The whole way: the best hour at every level from 1 to 98, and the hours it takes to come there.</summary>
-        public static (Hour[] best, double[] hours, int[] defence) Climb(SkillDatabase database, string style, bool brews = true, int olderArmour = 0)
+        public static (Hour[] best, double[] hours, int[] defence) Climb(SkillDatabase database, string style, bool brews = true, int olderArmour = 0, Stance stance = Stance.Attack)
         {
             var best = new Hour[99];
             var hours = new double[100];
@@ -163,6 +163,7 @@ namespace Pachari.Tests
             {
                 defence[level] = Math.Clamp(Enumerable.Range(1, 99).Last(l => XpTable.XpForLevel(l) <= defenceXp), 1, 99);
                 var session = Fighter(database, level, defence[level], olderArmour);
+                session.Combat.SetStance(style, stance);
                 best[level] = Fights(database, session, style, brews).FirstOrDefault();
                 double time = (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / best[level].Xp;
                 hours[level + 1] = hours[level] + time;

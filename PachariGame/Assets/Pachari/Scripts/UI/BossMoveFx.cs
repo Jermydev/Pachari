@@ -24,6 +24,9 @@ namespace Pachari.UI
         private BossMove shown, playing;
         private int shownTenths = -1;
         private float age, length;
+        private const long HeldMs = 1200;
+        private readonly IVisualElementScheduledItem heldTimer;
+        private bool isHeldShown;
         private double lastFrame;
         private readonly System.Random dice = new(7);
 
@@ -48,6 +51,8 @@ namespace Pachari.UI
             warning.Add(words);
             warning.style.display = DisplayStyle.None;
             scene.Add(warning);
+            heldTimer = layer.schedule.Execute(HideHeld);
+            heldTimer.Pause();
             timer = layer.schedule.Execute(Frame).Every(FrameMs);
             timer.Pause();
         }
@@ -59,10 +64,34 @@ namespace Pachari.UI
             return box;
         }
 
+        /// <summary>The bar says for a moment that the heavy blow was withstood.</summary>
+        public void Withstood(bool struckBack)
+        {
+            if (!LivelyTouches.IsShown(scene)) return;
+            isHeldShown = true;
+            shown = null;
+            shownTenths = -1;
+            fill.style.backgroundColor = struckBack ? new Color(.72f, .5f, .12f, .95f) : new Color(.25f, .46f, .24f, .95f);
+            fill.style.width = Length.Percent(100f);
+            words.text = GuardRules.Shout(struckBack);
+            warning.style.display = DisplayStyle.Flex;
+            warning.BringToFront();
+            heldTimer.ExecuteLater(HeldMs);
+        }
+
+        private void HideHeld()
+        {
+            if (!isHeldShown) return;
+            isHeldShown = false;
+            if (shown == null) warning.style.display = DisplayStyle.None;
+        }
+
         /// <summary>Shows how far the next move is. Called from the loop that draws the fight.</summary>
         public void Warn()
         {
             var (move, seconds) = coming();
+            if (isHeldShown && move == null) return;
+            isHeldShown = false;
             int tenths = move == null ? -1 : (int)Math.Ceiling(seconds * 10);
             if (move == shown && tenths == shownTenths) return;
             if (move == null) { if (shown != null) warning.style.display = DisplayStyle.None; shown = null; shownTenths = -1; return; }
@@ -83,6 +112,7 @@ namespace Pachari.UI
         public void Stop()
         {
             warning.style.display = DisplayStyle.None;
+            isHeldShown = false;
             shown = null;
             shownTenths = -1;
             End();
@@ -93,7 +123,7 @@ namespace Pachari.UI
         public void Land(BossMove move, string bossId = null)
         {
             if (move == null || !LivelyTouches.IsShown(scene)) return;
-            SoundEffects.PlayBoss(bossId, BossSound.Move);
+            if (!move.IsOfStrong) SoundEffects.PlayBoss(bossId, BossSound.Move); // hours of hunting stay quiet
             if (!GameSettings.FightEffects) return;
             End();
             playing = move;
@@ -146,14 +176,14 @@ namespace Pachari.UI
             foe.style.marginRight = lunge <= .001f ? StyleKeyword.Null : new StyleLength(lunge * scene.layout.width * .2f); // its place is set elsewhere
 
             // The whole scene shakes for hard moves.
-            if (GameSettings.ScreenEffects && playing.Kind is MoveKind.Crush or MoveKind.Daze)
+            if (GameSettings.ScreenEffects && !playing.IsOfStrong && playing.Kind is MoveKind.Crush or MoveKind.Daze)
             {
                 float force = Mathf.Max(0, 1 - age / .5f) * (playing.Kind == MoveKind.Crush ? 9 : 5);
                 scene.style.translate = new Translate(Mathf.Sin(age * 70) * force, Mathf.Cos(age * 55) * force * .6f);
             }
 
             float flash = playing.Look == MoveLook.Night ? .62f * Bump(age, length) : playing.Kind == MoveKind.Cloud ? .1f * (1 - part) : .3f * Mathf.Max(0, 1 - age / .35f);
-            veil.style.opacity = flash;
+            veil.style.opacity = playing.IsOfStrong ? 0 : flash; // hunting goes on for hours: no flash over the whole picture there
             for (int i = 0; i < Puffs; i++) MovePuff(puffs[i], (Vector4)puffs[i].userData);
         }
 

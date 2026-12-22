@@ -27,7 +27,7 @@ namespace Pachari.Tests
             story = StoryQuests.Build();
         }
 
-        private StoryFighter Fighter(string boss, string style) => new(database, story, story.Single(q => q.TargetEnemyId == boss), style);
+        private StoryFighter Fighter(string boss, string style, Stance stance = Stance.Attack) => new(database, story, story.Single(q => q.TargetEnemyId == boss), style, false, stance);
 
         [Test]
         public void EveryBossOfTheStoryIsInTheList() =>
@@ -35,14 +35,14 @@ namespace Pachari.Tests
 
         /// <summary>The hunts between the bosses go on for hours: with the goods that are asked up to then, and beside them, every style can hold out.</summary>
         [Test]
-        public void EveryHuntOfTheStoryCanBeHeldInEveryStyle([Values("melee", "ranged", "magic")] string style)
+        public void EveryHuntOfTheStoryCanBeHeldInEveryStyle([Values("melee", "ranged", "magic")] string style, [Values] Stance stance)
         {
             var weak = new List<string>();
             foreach (var quest in story.Where(q => q.TargetEnemyId != null))
             {
                 var enemy = database.CombatAreas.SelectMany(a => a.Enemies).FirstOrDefault(e => e.Id == quest.TargetEnemyId);
                 if (enemy == null) continue;
-                var fighter = new StoryFighter(database, story, quest, style, true);
+                var fighter = new StoryFighter(database, story, quest, style, true, stance);
                 var combat = fighter.Ready().Combat;
                 if (!combat.IsStrongEnough(fighter.Potion, enemy, style)) weak.Add($"stop {quest.Stop} {enemy.Id}: {combat.FallsPerHour(fighter.Potion, enemy, style):0.##} falls an hour, crushed {combat.CanBeCrushed(enemy, style)}, {string.Join(" ", fighter.Worn)}");
             }
@@ -51,11 +51,11 @@ namespace Pachari.Tests
 
         /// <summary>Act 9 has no boss of its own but the tower: its story floor, with a good stock of the potion that the story led to.</summary>
         [Test]
-        public void TheFloorOfTheStoryIsReachedWithEnoughPotions([Values("melee", "ranged", "magic")] string style)
+        public void TheFloorOfTheStoryIsReachedWithEnoughPotions([Values("melee", "ranged", "magic")] string style, [Values] Stance stance)
         {
             const long stock = 200;
             var quest = story.Single(q => q.Parts.Any(p => p.Kind == QuestPartKind.TowerFloor));
-            var fighter = new StoryFighter(database, story, quest, style);
+            var fighter = new StoryFighter(database, story, quest, style, false, stance);
             for (int luck = 0; luck < Fights; luck++)
             {
                 var session = fighter.Ready(stock);
@@ -99,9 +99,9 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WhoDidWhatTheStoryAskedNeverFalls([ValueSource(nameof(Bosses))] string boss, [Values("melee", "ranged", "magic")] string style)
+        public void WhoDidWhatTheStoryAskedNeverFalls([ValueSource(nameof(Bosses))] string boss, [Values("melee", "ranged", "magic")] string style, [Values] Stance stance)
         {
-            string line = Fighter(boss, style).Line(Fights);
+            string line = Fighter(boss, style, stance).Line(Fights);
             TestContext.WriteLine(line);
             StringAssert.Contains($"fell 0 of {Fights}", line);
             StringAssert.Contains("SAFE", line);

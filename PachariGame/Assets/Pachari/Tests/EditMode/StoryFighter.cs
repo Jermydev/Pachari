@@ -20,15 +20,18 @@ namespace Pachari.Tests
         public readonly QuestDefinition Quest;
         public readonly DungeonDefinition Dungeon;
         public readonly string Style;
+        /// <summary>How they stood all the way, and stand now.</summary>
+        public readonly Stance Stance;
         /// <summary>The crafting and gathering levels the story asked for, and Defence. A test can try others.</summary>
         public readonly Dictionary<string, int> Asked = new();
         public ItemDefinition Potion;
         public readonly List<string> Worn = new();
 
         /// <param name="withItsStop">Also what is asked beside this fight: for a hunt that goes on for days.</param>
-        public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, bool withItsStop = false)
+        /// <param name="stance">In the attack stance Defence learns least: whoever wins like that wins in every way.</param>
+        public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, bool withItsStop = false, Stance stance = Stance.Attack)
         {
-            (Database, Quest, Style) = (database, boss, style);
+            (Database, Quest, Style, Stance) = (database, boss, style, stance);
             Dungeon = DungeonOf(database, boss);
             var before = story.Where(q => q.Stop < boss.Stop).ToList();
             foreach (var quest in withItsStop ? story.Where(q => q.Stop <= boss.Stop) : before)
@@ -38,8 +41,7 @@ namespace Pachari.Tests
                     if (part.Kind == QuestPartKind.Bring) foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) Want(skill, level);
                     else if (part.Kind == QuestPartKind.Level) Want(part.TargetId, part.Count);
             }
-            // Defence comes along with the wins: the players of the play tests were six levels behind their style, at first two.
-            Want("defence", StyleLevel - (StyleLevel < 20 ? 2 : 6));
+            Want("defence", StyleLevel - Behind(stance, StyleLevel));
             var shown = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Brews == null).SelectMany(r => r.ItemIds).ToList();
             Potion = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && (CanMake(i) || shown.Contains(i.Id))).OrderBy(i => i.HealingAmount).Last();
         }
@@ -50,6 +52,12 @@ namespace Pachari.Tests
             foreach (var (skill, level) in other) Asked[skill] = level;
             return this;
         }
+
+        /// <summary>
+        /// Defence comes along with the wins: so many levels behind the style that a player used all the way in this stance (FightClimb), without the XP
+        /// of quests and gear. Before level 20 guarding heavy blows only is not open yet.
+        /// </summary>
+        public static int Behind(Stance stance, int level) => stance switch { Stance.Guard => 0, Stance.HeavyBlows => level < 20 ? 5 : 2, _ => level < 20 ? 5 : 7 };
 
         private int StyleLevel => Quest.RequiredSkillLevel;
         private void Want(string skill, int level) => Asked[skill] = Math.Max(Asked.GetValueOrDefault(skill, 1), level);
@@ -80,6 +88,7 @@ namespace Pachari.Tests
             session.Combat.Note(LastAct.DungeonOpenRecord);
             Put(session, "combat", EquipmentSlot.Potion, Potion);
             session.Inventory.Set(Potion.Id, potions);
+            session.Combat.SetStance(Style, Stance);
             session.Combat.FillHealth();
             return session;
         }

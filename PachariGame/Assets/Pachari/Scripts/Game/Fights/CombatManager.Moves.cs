@@ -26,7 +26,7 @@ namespace Pachari.Game
         /// Below this a potion is drunk now: the usual limit, or enough to stand the move that is coming. One blow of a strong enemy can take more than
         /// the usual limit, so it is at least enough for the next one: with good potions in the bag nobody waits for the blow that ends it.
         /// </summary>
-        private int DrinkAt => Math.Max(PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage), SafeFromOneBlow);
+        private int DrinkAt => Math.Max(PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer, HeavyThrough(ActiveSkillId)), IncomingDamage), SafeFromOneBlow);
         /// <summary>At or below this health a potion is drunk by itself now, without a move of a boss that is on its way. For showing it.</summary>
         public int DrinksBelow => IsActive ? Math.Max(AutoPotionHealth, SafeFromOneBlow) : AutoPotionHealth;
         /// <summary>With this much health one normal blow of this enemy leaves the player standing.</summary>
@@ -38,20 +38,22 @@ namespace Pachari.Game
         /// <summary>The boss's turn: a normal blow or a move. Returns true when nothing got through.</summary>
         private bool TakeTurn(double sinceBlow)
         {
-            var blow = Moves.Next(sinceBlow);
+            double through = HeavyThrough(ActiveSkillId);
+            var blow = Moves.Next(sinceBlow, through);
             if (blow.Move != null)
             {
-                barrier.GetBack(BossMoves.WarnedBarrier);
-                if (blow.Move.Kind == MoveKind.Daze) playerAttackTimer -= PlayerAttackInterval * BossMoves.DazeWait;
+                if (!blow.Move.IsOfStrong) barrier.GetBack(BossMoves.WarnedBarrier);
+                if (blow.Move.Kind == MoveKind.Daze) playerAttackTimer -= PlayerAttackInterval * BossMoves.DazeWait * through;
             }
             bool avoided = true;
             for (int i = 0; i < blow.Hits && playerHealth > 0; i++) avoided &= TakeBlow(blow.Strength, blow.Move);
+            if (blow.Move != null && through < 1 && playerHealth > 0 && !WasCrushed) WithstandBlow(blow.Move);
             return avoided;
         }
 
         /// <summary>How much more likely the class defence is against a move the player saw coming.</summary>
         internal static int WarnedFor(string style, BossMove move) =>
-            move == null ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
+            move == null || move.IsOfStrong ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
 
         private void SufferCloud()
         {

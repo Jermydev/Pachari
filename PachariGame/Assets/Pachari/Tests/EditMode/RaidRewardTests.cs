@@ -81,7 +81,7 @@ namespace Pachari.Tests
             // In the playtest the page promised the whole reward to a player far above the boss.
             string text = Pachari.UI.RaidView.WinText(RaidCatalog.Bosses[0], 60);
             StringAssert.Contains("3,289 gold", text);
-            StringAssert.Contains("16,000 combat XP, 8,000 Defence XP", text);
+            StringAssert.Contains("16,000 combat XP, 5,600 Defence XP", text);
             StringAssert.Contains("30 levels above it, so you get 44%", text);
         }
 
@@ -153,7 +153,7 @@ namespace Pachari.Tests
             var lost = Roll(boss, false, RaidCatalog.LostShare, 70);
             Assert.AreEqual(boss.Gold * RaidCatalog.LostShare, lost.Gold, 1);
             Assert.AreEqual(boss.Xp * RaidCatalog.LostShare, lost.Xp.Single(x => x.skillId == "magic").xp);
-            Assert.AreEqual(boss.Xp * RaidCatalog.LostShare / 2, lost.Xp.Single(x => x.skillId == "defence").xp);
+            Assert.AreEqual(boss.Xp * RaidCatalog.LostShare * GuardRules.DefenceXpPercent(Stance.Attack) / 100, lost.Xp.Single(x => x.skillId == "defence").xp);
             Assert.IsEmpty(lost.Loot);
             Assert.Less(Roll(boss, true, 1, 55).Xp[0].xp, boss.Xp * .4, "a low player isn't carried up");
         }

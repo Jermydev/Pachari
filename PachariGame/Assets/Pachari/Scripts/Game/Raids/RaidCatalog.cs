@@ -36,7 +36,7 @@ namespace Pachari.Game
         public int HealthPerPlayer { get; }
         public float AttackSeconds { get; }
         public int Gold { get; }
-        /// <summary>XP for the styles used; Defence gets half as much on top, as in any fight.</summary>
+        /// <summary>XP for the styles used; Defence gets its part by the stance, as in any fight.</summary>
         public int Xp { get; }
         public string ShardId { get; }
         /// <summary>A melee, ranged and magic weapon, and a shield or charm.</summary>

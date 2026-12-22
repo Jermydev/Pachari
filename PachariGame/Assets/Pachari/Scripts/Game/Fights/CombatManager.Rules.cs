@@ -44,7 +44,7 @@ namespace Pachari.Game
             switch (rule.Answer)
             {
                 case RuleAnswer.Helmet: return WornPiece(style, EquipmentSlot.Helmet) != null;
-                case RuleAnswer.Stance: return IsGuarded(style);
+                case RuleAnswer.Stance: return StanceOf(style) != Stance.Attack;
                 case RuleAnswer.Potion: return ((NextPotion ?? RunPotion)?.HealingAmount ?? 0) >= rule.Needs;
                 case RuleAnswer.LongWeapon: return IsLongWeapon(WornPiece(style, EquipmentSlot.Tool), style);
                 case RuleAnswer.Armour:

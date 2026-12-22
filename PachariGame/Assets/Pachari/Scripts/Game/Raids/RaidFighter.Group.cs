@@ -29,6 +29,19 @@ namespace Pachari.Game
             Shield = MaximumShield = Math.Max(1, (int)Math.Round(Group.Shield * BlowOf(now) * landing * GroupRoles.ShieldSeconds / now.Foe.AttackInterval));
         }
 
+        /// <summary>A heavy blow was withstood, as in any fight alone: Defence learns from it, and sometimes the player strikes back.</summary>
+        private void WithstandBlow(RaidMoment now)
+        {
+            combat.TrainWithstood(now.Foe, Style);
+            bool back = SwitchSecondsLeft <= 0 && combat.CanFightWith(Style) && random.Next(100) < combat.StruckBackPercent(Style);
+            if (back)
+            {
+                LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now)));
+                Count(LastHit);
+            }
+            Struck?.Invoke(back ? RaidStrike.StruckBack : RaidStrike.Withstood, back ? LastHit : 0);
+        }
+
         private int TakeShield(int blow)
         {
             int taken = Math.Min(blow, Shield);

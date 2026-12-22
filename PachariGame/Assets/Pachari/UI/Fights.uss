@@ -14,7 +14,7 @@
 .fight-number--special { color: rgb(255, 190, 70); }
 
 /* ===== A boss move is coming (BossMoveFx) ===== */
-.move-warning { position: absolute; left: 28%; right: 28%; top: 66px; height: 34px; overflow: hidden; border-width: 2px; border-radius: 5px; border-color: rgb(255, 214, 120); background-color: rgba(24, 11, 7, 0.92); }
+.move-warning { position: absolute; left: 28%; right: 28%; top: 86px; height: 34px; overflow: hidden; border-width: 2px; border-radius: 5px; border-color: rgb(255, 214, 120); background-color: rgba(24, 11, 7, 0.92); }
 .move-warning__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
 .move-warning__text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 12, 8); }
 .move-fx { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }

@@ -687,11 +687,8 @@ namespace Pachari.UI
             stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style)} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defence makes every hit smaller. {ClassDefence.Explain(style)}";
-            bool guarded = combat.IsGuarded(style);
-            stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
-            stanceButton.tooltip = "Switch stance. " + (style == "ranged" ? $"Guard gives {ClassDefence.StanceEvasion}% more evasion"
-                : style == "magic" ? $"Ward gives a barrier of {ClassDefence.StanceBarrier}% more of your health" : $"Guard gives {ClassDefence.StanceBlock}% more block") +
-                ", a little more defence and twice the Defence XP. You deal 8% less damage.";
+            stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
+            stanceButton.tooltip = StanceHelp(style);
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -712,6 +709,19 @@ namespace Pachari.UI
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshEquipmentSlots(selectedCombatSkill);
             RefreshEnemyDetails(enemy);
+        }
+
+        // What the stance of now does, and in a line each what the other two do.
+        private string StanceHelp(string style)
+        {
+            int defence = combat.DefenceLevel;
+            var now = combat.StanceOf(style);
+            string text = $"{GuardRules.Name(style, now)}: {GuardRules.Text(style, now, defence)}";
+            if (now != Stance.Attack && defence >= GuardRules.StrikesBackFrom) text += " Sometimes you strike back at once.";
+            foreach (var other in new[] { Stance.Attack, Stance.Guard, Stance.HeavyBlows })
+                if (other != now)
+                    text += $"\n\n{GuardRules.Name(style, other)}{(other == Stance.HeavyBlows && !combat.CanGuardHeavyBlows ? $" (from Defence {GuardRules.HeavyBlowsFrom})" : "")}: {GuardRules.Text(style, other, defence)}";
+            return text;
         }
 
         private void RefreshEquipmentSlots(string style)
@@ -1170,12 +1180,13 @@ namespace Pachari.UI
         private string PaceText(string style)
         {
             string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
             // Two lines of about the same length: one long one would run into the special attacks.
             if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + BeforeFallNow;
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
+                ? $"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour. {combat.SurvivalText}"
                 : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
 

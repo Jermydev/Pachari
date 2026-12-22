@@ -54,7 +54,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// The gold and the XP of a win for a player of this level who did a fair part: the lobby promises this and
-        /// <see cref="Roll"/> pays it. The XP goes to the styles used, and Defence gets half as much on top.
+        /// <see cref="Roll"/> pays it. The XP goes to the styles used and to Defence, as the player stood (GuardRules).
         /// </summary>
         public static (double gold, double xp) WinPay(RaidBoss boss, int level)
         {
@@ -73,7 +73,8 @@ namespace Pachari.Game
         public static long SuppliesCost(RaidBoss boss, SkillDatabase database) =>
             boss.Supplies.Sum(s => (long)s.PerPlayer * (database?.FindItem(s.ItemId)?.BaseValue ?? 0));
 
-        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random)
+        /// <param name="stanceOf">How the player stood in a style: that decides how the XP is shared between the weapon and Defence. Attack without it.</param>
+        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance> stanceOf = null)
         {
             var boss = result.Boss;
             var win = WinPay(boss, level);
@@ -82,10 +83,15 @@ namespace Pachari.Game
             if (!result.Won) result.Gold = Math.Min(result.Gold, SuppliesCost(boss, database));
             double xp = win.xp * share;
             double all = RaidFighter.Styles.Sum(damageWith);
+            double defence = all > 0 ? 0 : xp * GuardRules.DefenceXpPercent(Stance.Attack) / 100;
             if (all > 0)
                 foreach (string style in RaidFighter.Styles)
-                    AddXp(result, style, xp * damageWith(style) / all);
-            AddXp(result, "defence", xp / 2);
+                {
+                    var (weapon, guard) = GuardRules.Shared(stanceOf?.Invoke(style) ?? Stance.Attack, xp * damageWith(style) / all);
+                    AddXp(result, style, weapon);
+                    defence += guard;
+                }
+            AddXp(result, "defence", defence);
             result.SmallPart = result.Won && share < 1;
             if (!result.Won || share < 1) return;
             AddLoot(result, database.FindItem(boss.ShardId), random.Next(RaidCatalog.MinimumShards, RaidCatalog.MaximumShards + 1));

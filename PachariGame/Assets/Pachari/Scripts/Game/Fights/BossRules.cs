@@ -50,7 +50,7 @@ namespace Pachari.Game
         public string Help(string style) => Answer switch
         {
             RuleAnswer.Helmet => "any helmet or hood",
-            RuleAnswer.Stance => style == "magic" ? "Ward stance" : "Guard stance",
+            RuleAnswer.Stance => $"the {GuardRules.Name(style, Stance.Guard)} stance",
             RuleAnswer.Potion => $"a potion or food that heals {Needs} or more",
             RuleAnswer.LongWeapon => style == "ranged" ? "a crossbow" : style == "magic" ? "a staff" : "a spear",
             RuleAnswer.Armour => $"{BossRules.WarmPieces} pieces of armor of level {Needs} or better",

@@ -59,6 +59,11 @@ namespace Pachari.Game
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
                     Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
                 };
+                if (BossMoves.IsStrong(enemy))
+                {
+                    (kit.Heavy, kit.HeavyEvery) = (BossMoves.StrongBlow * HeavyThrough(style), BossMoves.RhythmOf(enemy.AttackInterval));
+                    kit.DrinkAt = Math.Max(kit.DrinkAt, Math.Min(PlayerMaximumHealth - 1, blow + 1)); // as in the fight: never at less than one blow
+                }
                 return RiskOf(kit);
             });
         }
@@ -117,7 +122,7 @@ namespace Pachari.Game
 
         // The same without the levels.
         private int GearOf(string style, ItemDefinition potion) => HashCode.Combine(equipment?.Version ?? 0,
-            Specials.Version, IsGuarded(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent);
+            Specials.Version, StanceOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent);
 
         /// <summary>The potions that are drunk next are too weak for the fight that runs: the player can fall at any time.</summary>
         public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null
@@ -214,9 +219,10 @@ namespace Pachari.Game
             if (RunPotion is not { } potion) return ("Do not go in there like this: your potion slot is empty.", false);
             if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
             long held = PotionsFor(dungeon);
-            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}", false);
-            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}", false);
-            return (need.CanFall ? "You look prepared, but with very bad luck you can still fall." : "You look well prepared.", true);
+            string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
+            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
+            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
+            return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{guard}" : "You look well prepared.", true);
         }
 
         /// <summary>The weak point of somebody who is not ready for this dungeon are the potions, not the weapon or an armour that a blow goes through.</summary>

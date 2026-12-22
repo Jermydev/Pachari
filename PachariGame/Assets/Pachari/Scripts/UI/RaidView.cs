@@ -207,7 +207,7 @@ namespace Pachari.UI
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
-                : $"{WinText(boss, raids.BestLevel)}\n\n"
+                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
             RefreshSupplies(boss);
@@ -223,13 +223,15 @@ namespace Pachari.UI
         };
 
         /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
-        internal static string WinText(RaidBoss boss, int level)
+        /// <param name="stance">How the player stands: the XP is shared by it.</param>
+        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack)
         {
             var (gold, xp) = RaidRewards.WinPay(boss, level);
+            var (weapon, defence) = GuardRules.Shared(stance, xp);
             int above = level - boss.Level;
             string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
                 : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
-            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(xp))} combat XP, {Short(Math.Round(xp / 2))} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
+            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
                 + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
 
