@@ -7488,7 +7488,9 @@
     white-space: normal;
     margin-top: 8px;
 }
+.town-rebuild__list { flex-shrink: 1; min-height: 0; }
 .town-need {
+    flex-shrink: 0;
     margin-top: 6px;
     padding: 6px 8px;
     border-width: 1px;

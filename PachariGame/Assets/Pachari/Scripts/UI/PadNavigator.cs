@@ -19,12 +19,12 @@ namespace Pachari.UI
         private readonly List<VisualElement> spots = new();
         private readonly List<Rect> places = new();
         private VisualElement current, pointed, cameFrom, menu, beforeMenu;
-        private Rect lastPlace;
+        private Rect lastPlace, cameFromPlace;
         private ScrollView scrolling;
         private float checkIn;
         private bool menuWasOpen, menuStays;
         private float shownAt = float.NegativeInfinity;
-        private const float FirstPress = 0.25f;
+        private const float FirstPress = 0.25f, PartOfAPage = 0.4f, SamePlace = 30f;
         private bool IsFirstPress => Time.unscaledTime - shownAt < FirstPress;
 
         /// <summary>On the one thing of a screen where the controller should begin.</summary>
@@ -162,7 +162,16 @@ namespace Pachari.UI
             float Further(int i) => (!linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f) + (home != null && ScrollOf(spots[i]) != home ? PadSpots.OutOfTheList : 0f);
             foreach (int at in PadSpots.Ahead(current.worldBound, places, way, Further))
                 if (spots[at] != current && CanReach(spots[at])) { Go(spots[at]); return true; }
-            return false;
+            return way.y != 0f && ReadOn(way.y);
+        }
+
+        // Nothing more to choose that way, but perhaps to read: a story, a help page.
+        private bool ReadOn(float down)
+        {
+            if (ListToScroll() is not { } text) return false;
+            var before = text.scrollOffset;
+            text.scrollOffset += new Vector2(0f, down * text.contentViewport.layout.height * PartOfAPage);
+            return text.scrollOffset != before;
         }
 
         /// <summary>Goes to something, scrolling it into view.</summary>
@@ -226,7 +235,8 @@ namespace Pachari.UI
 
         // Within that window, or anywhere.
         private VisualElement Start(VisualElement window) =>
-            First(s => window == null || window.Contains(s), s => s.ClassListContains(StartClass), s => s.ClassListContains("button--primary"), s => UiFeel.KindOf(s) != ClickKind.Close, _ => true);
+            First(s => window == null || window.Contains(s), s => s.ClassListContains(StartClass), s => s.ClassListContains("button--primary"),
+                s => UiFeel.KindOf(s) != ClickKind.Close && !s.ClassListContains("help-mark"), s => UiFeel.KindOf(s) != ClickKind.Close, _ => true);
 
         private bool Recover()
         {
@@ -237,7 +247,7 @@ namespace Pachari.UI
                 menu = null;
             }
             bool covered = IsShown(current); // still there, so a window opened over it
-            if (covered) cameFrom = current;
+            if (covered) (cameFrom, cameFromPlace) = (current, current.worldBound);
             if (next == null && Focused is { } focused && focused != current && CanReach(focused)) next = focused; // the screen chose a place itself
             else if (next == null && covered)
             {
@@ -246,7 +256,9 @@ namespace Pachari.UI
                 next = Start(window);
             }
             else if (next == null && IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
-            next ??= lastPlace.width > 0f ? Nearest(lastPlace.center) : Start(null);
+            // It may have been drawn anew meanwhile (a slot, after another helmet was put on): then what stands in its place now.
+            else if (next == null && cameFrom != null && !IsShown(cameFrom)) next = Best(s => (s.worldBound.center - cameFromPlace.center).sqrMagnitude < SamePlace * SamePlace, s => (s.worldBound.center - cameFromPlace.center).sqrMagnitude);
+            next ??= lastPlace.width > 0f ? Nearest(lastPlace.center, current != null && UiFeel.IsItemLink(current)) : Start(null);
             if (next == null) { current = null; return false; }
             Go(next);
             return true;
@@ -262,7 +274,12 @@ namespace Pachari.UI
             return null;
         }
 
-        private VisualElement Nearest(Vector2 point) => Best(_ => true, s => (s.worldBound.center - point).sqrMagnitude);
+        // From a button that went away on to another button, not to the name of an item, whose box would open over the page.
+        private VisualElement Nearest(Vector2 point, bool links)
+        {
+            float Far(VisualElement s) => (s.worldBound.center - point).sqrMagnitude;
+            return Best(s => links || !UiFeel.IsItemLink(s), Far) ?? Best(_ => true, Far);
+        }
 
         private VisualElement Best(Predicate<VisualElement> fits, Func<VisualElement, float> order)
         {

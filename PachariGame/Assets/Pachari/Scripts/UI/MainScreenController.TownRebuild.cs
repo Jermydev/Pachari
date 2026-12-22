@@ -57,7 +57,9 @@ namespace Pachari.UI
             rebuildNext.AddToClassList("town-rebuild__bonus--next");
             var needsTitle = new Label("To rebuild it, give:");
             needsTitle.AddToClassList("town-rebuild__section");
-            rebuildList = new VisualElement();
+            // On a small screen (a Steam Deck) four needs are too tall: they scroll instead of squeezing each other until the names are cut.
+            rebuildList = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            rebuildList.AddToClassList("town-rebuild__list");
             rebuildNote = new Label();
             rebuildNote.AddToClassList("town-rebuild__note");
             foreach (var part in new VisualElement[] { head, rebuildLevel, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
