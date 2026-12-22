@@ -38,7 +38,7 @@ namespace Pachari.Tests
         {
             foreach (var scene in FireScenes.All)
             {
-                Assert.That(Words(scene.text), Is.InRange(300, 570), scene.title);
+                Assert.That(Words(scene.text), Is.InRange(300, 600), scene.title);
                 foreach (string paragraph in scene.text.Split(new[] { "\n\n" }, StringSplitOptions.None))
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, scene.title);

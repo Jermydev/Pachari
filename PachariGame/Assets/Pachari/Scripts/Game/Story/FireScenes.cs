@@ -496,7 +496,7 @@ namespace Pachari.Game
                 + "“That one is mine,” says Veyra, friendly, and looks at the star on Wren’s cheek. She holds the sword as one holds an umbrella.\n\n"
                 + "Then somebody is standing in front of Wren. There was no time to draw. There was only time to be there.\n\n"
                 + "The queen looks at the sword, and at Ashe. “No,” she says. “Not you.” She lets go of it as if it were hot, and goes back up, one step after the other.\n\n"
-                + "Wren sits in the snow and has Ashe in her arms. There is a hole in the steel, right in the middle, high up on the breastbone. It is hardly wider than a coin.\n\n"
+                + "Wren sits in the snow and has Ashe in her arms. The sword went in at the front and came out at the back. Bramble has pulled it out. The steel has burst open, right in the middle, high up on the breastbone, like ice under a heel.\n\n"
                 + "“Why did you do that?” she sobs. “I said that it was not forgiveness! I said so!”\n\n"
                 + "“In the cell I could not,” says Ashe. She has to stop for breath. “At least I can save you now.”\n\n"
                 + "Her head gets heavy. There is a small white cloud in front of her mouth. The next one does not come.\n\n"
