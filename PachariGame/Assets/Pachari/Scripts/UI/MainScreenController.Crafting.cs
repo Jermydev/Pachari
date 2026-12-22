@@ -83,9 +83,10 @@ namespace Pachari.UI
                 recipes = recipes.OrderBy(a => a.Category switch
                 {
                     "Smelting" => 0,
-                    "Arrowheads" => 1,
-                    "Bolt Heads" => 2,
-                    _ => 3
+                    SkillAction.GlasswareCategory => 1,
+                    "Arrowheads" => 2,
+                    "Bolt Heads" => 3,
+                    _ => 4
                 }).ToList();
             RestoreSelectedCraftingRecipe(recipes);
             if (recipes.Count == 0)

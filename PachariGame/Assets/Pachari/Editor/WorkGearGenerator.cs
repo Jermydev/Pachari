@@ -271,7 +271,7 @@ namespace Pachari.Editor
         };
 
         /// <summary>Draws a flat shape with the word TEMP for every item that has no picture yet. Never touches a picture that is there.</summary>
-        private static void MakeIcons(IEnumerable<(string id, string shape, GearRarity rarity)> wanted)
+        internal static void MakeIcons(IEnumerable<(string id, string shape, GearRarity rarity)> wanted)
         {
             var made = new List<string>();
             foreach (var (id, shape, rarity) in wanted)
@@ -291,7 +291,7 @@ namespace Pachari.Editor
             }
         }
 
-        private static byte[] Draw(string shape, GearRarity rarity)
+        internal static byte[] Draw(string shape, GearRarity rarity)
         {
             const int size = 256;
             var fill = rarity switch
@@ -313,6 +313,9 @@ namespace Pachari.Editor
                     "Tackle" => Box(24, 90, 232, 220) || (Box(88, 46, 168, 90) && !Box(104, 62, 152, 90)),
                     "Ring1" => cx * cx + cy * cy < 104 * 104 && cx * cx + cy * cy > 62 * 62,
                     "Charm" => Math.Abs(cx) + Math.Abs(cy) < 110,
+                    "Bottle" => Box(104, 14, 152, 80) || (cx * cx + (y - 160) * (y - 160) < 80 * 80),
+                    "Bucket" => y >= 60 && y < 236 && Math.Abs(cx) < 100 - (y - 60) / 5,
+                    "Cauldron" => (cx * cx + (y - 130) * (y - 130) < 100 * 100 && y > 60) || Box(20, 50, 236, 76) || Box(50, 200, 76, 246) || Box(180, 200, 206, 246),
                     _ => cx * cx + cy * cy < 100 * 100,
                 };
             }
