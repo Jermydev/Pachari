@@ -23,9 +23,9 @@ namespace Pachari.Tests
         private GameSession New() => GameSession.CreateNew(0, "Ach", DateTime.UtcNow, database);
 
         [Test]
-        public void AboutFiftyGoalsWithSteamReadyIdsAndFairRewards()
+        public void SeventyGoalsWithSteamReadyIdsAndFairRewards()
         {
-            Assert.That(AchievementCatalog.All.Count, Is.InRange(40, 60));
+            Assert.That(AchievementCatalog.All.Count, Is.InRange(40, 70));
             CollectionAssert.AllItemsAreUnique(AchievementCatalog.All.Select(a => a.Id));
             CollectionAssert.AllItemsAreUnique(AchievementCatalog.All.Select(a => a.Name));
             foreach (var a in AchievementCatalog.All)

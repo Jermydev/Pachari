@@ -14,6 +14,9 @@ namespace Pachari.Game
 
         /// <summary>A heavy blow was withstood: the move, and the damage of the hit back, 0 without one.</summary>
         public event Action<BossMove, int> Withstood;
+        /// <summary>Every heavy blow this player withstands, in any fight (also in a raid, the tower and away), and whether it was answered. For the counters.</summary>
+        internal event Action<bool> HeavyBlowWithstood;
+        internal void NoteWithstood(bool struckBack) => HeavyBlowWithstood?.Invoke(struckBack);
 
         /// <summary>How the player stands in this style. The guard for heavy blows only waits for its Defence level.</summary>
         public Stance StanceOf(string style) =>
@@ -68,6 +71,7 @@ namespace Pachari.Game
             }
             LastMessage = GuardRules.Withstood(ActiveSkillId, move.Name, back > 0);
             Withstood?.Invoke(move, back);
+            NoteWithstood(back > 0);
         }
 
         private void SaveStances(SaveData data)

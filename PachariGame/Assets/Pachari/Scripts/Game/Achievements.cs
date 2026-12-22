@@ -74,6 +74,28 @@ namespace Pachari.Game
             return grown;
         }
 
+        // The kinds of brew drunk once: counted from the day the counters began, and a brew that is working now surely was drunk.
+        private static long KindsDrunk(GameSession s)
+        {
+            long kinds = 0;
+            for (int i = 0; i < BrewCatalog.All.Count; i++)
+            {
+                string id = BrewCatalog.All[i].ItemId;
+                if (s.Stats.Get(GameStats.DrunkOf(id)) > 0 || s.Brews.Fight?.ItemId == id || s.Brews.Work?.ItemId == id) kinds++;
+            }
+            return kinds;
+        }
+        // A cauldron that is empty and still remembers what was in it was emptied once. That is known for work from before the counter.
+        private static long Emptied(GameSession s)
+        {
+            long counted = s.Stats.Get(GameStats.CauldronsEmptied);
+            if (counted > 0) return counted;
+            foreach (var cauldron in s.Cauldrons.All) if (cauldron.State == CauldronState.Empty && cauldron.LastRecipe != null) return 1;
+            return 0;
+        }
+        // All four pieces of one crafted set of any fighting style: only crafting makes the pieces of these sets, and the set is known from what is worn.
+        private static long WearsMadeArmour(GameSession s) => RaidFighter.Styles.Any(style => s.Equipment.ArmourSetFor(style) != null) ? 1 : 0;
+
         public static readonly IReadOnlyList<Achievement> All = new List<Achievement>
         {
             new("level_10", "Skills", "Getting the Hang of It", "Reach level 10 in any skill.", 10, 500, s => Best(s)),
@@ -90,6 +112,10 @@ namespace Pachari.Game
             new("actions_1000", "Skills", "Busy Hands", "Finish 1,000 actions.", 1000, 1000, s => s.Stats.Get(GameStats.Actions)),
             new("actions_25000", "Skills", "Never Idle", "Finish 25,000 actions.", 25000, 10000, s => s.Stats.Get(GameStats.Actions)),
             new("actions_250000", "Skills", "Tireless", "Finish 250,000 actions.", 250000, 100000, s => s.Stats.Get(GameStats.Actions)),
+            new("brew_1", "Skills", "Something Is Bubbling", "Collect a brew from a cauldron.", 1, 500, s => Emptied(s)),
+            new("cauldrons_5", "Skills", "Five on the Fire", "Own all five cauldrons.", Cauldrons.Most, 50000, s => s.Cauldrons.Count),
+            new("potions_5000", "Skills", "Bottled Up", "Brew 5,000 potions.", 5000, 25000, s => s.Stats.Get(GameStats.PotionsBrewed)),
+            new("all_brews", "Skills", "A Sip of Everything", "Drink every kind of brew once.", 19, 25000, s => KindsDrunk(s), _ => BrewCatalog.All.Count),
 
             new("first_kill", "Fighting", "First Blood", "Defeat an enemy.", 1, 100, s => s.Stats.Get(GameStats.Kills)),
             new("kills_100", "Fighting", "Monster Hunter", "Defeat 100 enemies.", 100, 500, s => s.Stats.Get(GameStats.Kills)),
@@ -106,6 +132,10 @@ namespace Pachari.Game
             new("combat_50", "Fighting", "Veteran", "Reach combat level 50.", 50, 5000, s => CombatManager.CombatLevelFor(s.Skills)),
             new("combat_99", "Fighting", "Warlord", "Reach combat level 99.", 99, 100000, s => CombatManager.CombatLevelFor(s.Skills)),
             new("first_fall", "Fighting", "Back on Your Feet", "Fall in battle once. Everyone does.", 1, 100, s => s.Stats.Get(GameStats.Deaths)),
+            new("withstood_1", "Fighting", "Not Today", "Withstand a heavy blow.", 1, 500, s => s.Stats.Get(GameStats.Withstood)),
+            new("withstood_1000", "Fighting", "Like a Wall", "Withstand 1,000 heavy blows.", 1000, 25000, s => s.Stats.Get(GameStats.Withstood)),
+            new("struck_back_100", "Fighting", "Right Back at You", "Strike back 100 times.", 100, 10000, s => s.Stats.Get(GameStats.StruckBack)),
+            new("own_armor", "Fighting", "Made It Myself", "Wear a whole set of armor that you made.", 1, 2000, s => WearsMadeArmour(s)),
 
             Achievement.ForAct(1, "act_1", "The Greenwood Promise", 2000),
             Achievement.ForAct(4, "act_2", "The Drowned Bells", 5000),
@@ -118,6 +148,8 @@ namespace Pachari.Game
             new("bounty_sweep", "Story", "Clean Sweep", "Finish all three bounties of a day.", 1, 2000, s => s.Stats.Get(GameStats.BountyDays)),
             new("bounty_days_10", "Story", "Regular", "Finish all three bounties on 10 different days.", 10, 25000, s => s.Stats.Get(GameStats.BountyDays)),
             new("stories", "Story", "Lost Pages", "Find every story page.", 25, 50000, s => s.Stories?.FoundCount ?? 0, _ => Stories.PageCount),
+            new("nights_all", "Story", "Night Owl", "Sit through every night at the fire.", 12, 25000, s => s.Fire?.SeenCount ?? 0, s => s.Fire?.All.Count ?? 12),
+            new("people_all", "Story", "I Know These People", "Read the page of everybody in the journal.", 10, 10000, s => s.People?.FullyReadCount ?? 0, s => s.People?.PeopleCount ?? 10),
 
             new("gold_10k", "Wealth", "Pocket Money", "Earn 10,000 gold.", 10000, 500, s => s.Stats.Get(GameStats.GoldEarned)),
             new("gold_1m", "Wealth", "Fortune", "Earn 1,000,000 gold.", 1000000, 10000, s => s.Stats.Get(GameStats.GoldEarned)),

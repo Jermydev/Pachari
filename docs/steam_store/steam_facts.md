@@ -31,7 +31,7 @@ Source: [Store assets](https://partner.steamgames.com/doc/store/assets),
 | Event header | 1920 x 622 | No | Top of an event. |
 | Bundle header | 707 x 232 | Only for a bundle | Not needed now. |
 | Trailer picture | 1920 x 1080, JPG or PNG | No | Must be a frame of the trailer itself. |
-| Achievement pictures | 256 x 256, two for each | Yes, 60 pairs | Size from [steam_setup.md](../steam_setup.md), not checked again here. Made, see [achievements](achievements). |
+| Achievement pictures | 256 x 256, two for each | Yes, 70 pairs | Size from [steam_setup.md](../steam_setup.md), not checked again here. Made, see [achievements](achievements). |
 
 ## What may be on a capsule
 

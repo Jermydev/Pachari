@@ -241,3 +241,6 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 
 ## Health potions (10, 256 px, Assets/Pachari/Art/Icons/item_<id>.png)
 - tiny, minor, small, medium, large, greater, superior, grand, royal and divine_health_potion: each in the bottle it is brewed in. They keep the marks of the older 32 px pictures by Charlie (bow, ring, crown, cross), which they replaced on December 22, 2026.
+
+## Steam achievement pictures, 10 more (22 December 2026)
+docs/steam_store/achievements: ACH_BREW_1, ACH_CAULDRONS_5, ACH_POTIONS_5000, ACH_ALL_BREWS, ACH_WITHSTOOD_1, ACH_WITHSTOOD_1000, ACH_STRUCK_BACK_100, ACH_OWN_ARMOR, ACH_NIGHTS_ALL, ACH_PEOPLE_ALL, made from text descriptions like the first 60. The grey `_locked` versions are made from them by a script. Not yet seen by the owner.

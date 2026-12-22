@@ -27,6 +27,12 @@ namespace Pachari.Game
         public const string BountyDays = "bounties.days";
         public const string CampGoalsDone = "camp.goals";
         public const string CampMinutes = "camp.minutes";
+        public const string PotionsBrewed = "potions.brewed";
+        /// <summary>Fillings taken out of a cauldron.</summary>
+        public const string CauldronsEmptied = "cauldrons.emptied";
+        /// <summary>Heavy blows withstood, and the ones of them that were answered with a hit.</summary>
+        public const string Withstood = "blows.withstood";
+        public const string StruckBack = "blows.struckback";
         // Counters other features add to (raids, trading). Zero until they do.
         public const string RaidsJoined = "raids.joined";
         public const string RaidsWon = "raids.won";
@@ -34,6 +40,8 @@ namespace Pachari.Game
         public const string TownUpgrades = "town.upgrades";
         /// <summary>Finished actions in one skill, for example "actions.mining".</summary>
         public static string ActionsIn(string skillId) => Actions + "." + skillId;
+        /// <summary>Bottles of one kind of brew drunk, for example "brews.drunk.miners_brew".</summary>
+        public static string DrunkOf(string itemId) => "brews.drunk." + itemId;
 
         private readonly Dictionary<string, long> counters = new(StringComparer.Ordinal);
         // Counters that another part of the game already keeps (the records page). Only what it does not know,

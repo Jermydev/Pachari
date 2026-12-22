@@ -138,6 +138,8 @@ namespace Pachari.Game
                     if (change.Value.Gained <= 0) continue;
                     Statistics.RecordFound(change.Key, action.Skill.Id);
                 }
+                // Potions made by hand count like those from a cauldron.
+                if (action.Skill.Id == Game.Cauldrons.SkillId && action.Item != null && deltas.TryGetValue(action.Item.Id, out var made)) Stats.Add(GameStats.PotionsBrewed, made.Gained);
             };
             Combat.EnemyDefeated += enemy =>
             {
