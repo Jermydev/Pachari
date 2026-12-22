@@ -117,7 +117,7 @@ namespace Pachari.Game
             ("marla", "Marla Flint", "marla", 3,
                 "On a shelf over the forge stands a helmet of copper, with a dent. It is always polished. “Copper is for hinges,” she says, when she sees you looking. “Iron is for people you want back.” Then she works until it is dark."),
             ("marla", "Marla Flint", "marla", 7,
-                "Joss was her husband. He laughed a great deal, and he wore the copper helmet because she had nothing better to give him. That was six years ago. Since then nobody leaves her forge without good iron, paid or not. If she says that something is thin, let her have it."),
+                "Joss was her husband. He laughed a great deal, and he wore the copper helmet because she had nothing better to give him. That was six years ago. Since then nobody leaves her forge before they can make a helmet that holds. If she says that something is thin, let her have it."),
             ("marla", "Marla Flint", "marla", 10,
                 "She and Joss made the small hammer together, for a child who would stand at the anvil one day. No child came. She tells you this in eleven words, and then she looks as surprised as you are."),
             ("marla", "Marla Flint", "marla", 12,

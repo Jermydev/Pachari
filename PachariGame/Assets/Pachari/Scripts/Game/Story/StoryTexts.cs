@@ -251,7 +251,7 @@ namespace Pachari.Game
             ["quest.smithing.first-shift"] = ("Copper for the Fence",
                 "Marla wants to hang a door in the camp fence, and a door wants hinges. “Copper will do. For now.” Bring her bars, and two helmets for the people who stand beside it."),
             ["quest.act1.bows-for-the-wall"] = ("Bows for the Wall",
-                "Idda, the weaver, can hardly see, but she heard steps outside the fence last night. “Iron boots,” she says. “And nobody breathing in them.” Bram Oakes bends your first bow, says nothing and hands you a better knife. The night watch needs spears and bows, and linen for the grips."),
+                "Idda, the weaver, can hardly see, but she heard steps outside the fence last night. “Iron boots,” she says. “And nobody breathing in them.” Bram Oakes looks at your first bow, says nothing, and shows you how he would have done it. The night watch needs spears and bows, and linen for the grips."),
             ["quest.act1.medics-shelf"] = ("The Medic's Shelf",
                 "Ysolde expects bruises. “People who build fences get hit by people who hate fences.” Fill her shelf with potions, and put fish fillets beside them."),
             ["quest.combat.goblins-at-the-gate"] = ("Goblins at the Fence",
@@ -289,7 +289,7 @@ namespace Pachari.Game
             ["quest.act2.ridge-watch"] = ("Bow and Spell on the Ridge",
                 "The dry way to the crater goes over the ridge, and what lives there has learned to stay out of reach of a sword. “Then do not bring one,” says Hale. Go up with a bow, then with a spell. Enemies below level 8 do not count."),
             ["quest.act2.forge-armor"] = ("A Suit of Iron",
-                "Marla hits the first iron bar of the year and nods. Copper is for hinges. Iron is for people you want back. “Hold still, Spark,” she says, and measures your head. Ansel writes down how much of it goes north. “For the bridges,” he says. Bring iron, and boots of it for the ones who stand in the water."),
+                "Marla hits the first iron bar of the year and nods. Copper is for hinges. Iron is for people you want back. “Yours you make yourself, Spark,” she says, and measures your head all the same. Ansel writes down how much of it goes north. “For the bridges,” he says. Bring iron, and boots of it for the ones who stand in the water."),
             ["quest.act2.before-the-mine"] = ("Salt in the Wells",
                 "Midwinter is over, and the days should grow longer. Ansel lights the lamps at six, earlier than last week. You cannot cook with salt water. Tobin tries anyway and makes a face for the children. Bring pies and cabbage, and hemp for the long ropes to the last clean well."),
             ["quest.act2.reed-lurkers"] = ("Lurkers in the Reeds",
@@ -430,7 +430,7 @@ namespace Pachari.Game
                 "The fifth name in the book was Orla. She was the king’s nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Nest."),
             // Act 12
             ["quest.act4.long-dark"] = ("Oil for the Long Dark",
-                "Whatever sits up there drinks the strength of those who come near. Ysolde wants every one of you to carry the best she can brew. She counts the bottles only once. “It has to be enough,” she says."),
+                "Whatever sits up there drinks the strength of those who come near. Ysolde wants every one of you to carry the best that can be brewed, and she cannot do it alone. She counts the bottles only once. “It has to be enough,” she says."),
             ["quest.act12.tyrants"] = ("Crowns on the Snow",
                 "The Starfall Tyrants kneel to the light on the throne. They wear crowns that you have seen before, on people you beat. “Stolen,” says Wren. “I know that when I see it.” Take them back. Beat 45 Tyrants."),
             ["quest.act12.ruby-road"] = ("A Red Line in the Snow",
@@ -442,7 +442,7 @@ namespace Pachari.Game
             ["quest.act4.sentinel-ledger"] = ("The Sentinels' Ledger",
                 "Throne Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel’s fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
             ["quest.act4.hollow-throne"] = ("The Hollow Throne",
-                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. “One more winter,” he says. “Only one more. They were so cold.” Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and drink the Divine Health Potions from Ysolde."),
+                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. “One more winter,” he says. “Only one more. They were so cold.” Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and bring Divine Health Potions, as many as you can brew or buy."),
         };
     }
 }

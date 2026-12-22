@@ -99,7 +99,7 @@ namespace Pachari.Game
                 + "“Ten,” you say.\n\n"
                 + "Wren looks from him to you, dripping.\n\n"
                 + "“Ten,” she says."),
-            (5, "quest.act3.water-through-fire", "The Laces", "wren",
+            (5, "quest.act3.water-through-fire", "The Laces", "ashe_plain,wren",
                 "A blanket hangs over the washing line, and behind it Ashe is getting dressed. It has been going on for some time. Her armor lies on the bottom of the bay, and until Marla has made a new one, Idda has lent her what people wear here. You sit in front of the blanket and peel turnips.\n\n"
                 + "Something rips.\n\n"
                 + "“Wren,” says the blanket at last, very quietly. “Could you come here for a moment?”\n\n"
