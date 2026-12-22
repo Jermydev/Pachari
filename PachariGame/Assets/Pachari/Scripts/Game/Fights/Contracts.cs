@@ -240,7 +240,7 @@ namespace Pachari.Game
             {
                 if (Potion is not { } potion) return 1;
                 double hours = Find(Potions).Price / (double)MarksPerHour;
-                return Math.Clamp((int)(QuestPay.FightGold(Level, hours) / (double)(ShopCatalog.PotionPrice(potion.Id) ?? potion.BaseValue * 3)), 1, MostPotions);
+                return Math.Clamp((int)(QuestPay.FightGold(Level, hours) / (double)(ShopCatalog.PotionPrice(database, potion) ?? potion.BaseValue * 3)), 1, MostPotions);
             }
         }
 

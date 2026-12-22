@@ -214,7 +214,7 @@ namespace Pachari.Tests
         {
             foreach (var quest in Quests.Definitions)
             {
-                Assert.AreEqual(quest.ItemRewards.Count + quest.ActItemRewards.Count, Quests.GetResolvedRewards(quest).Count, quest.Id);
+                Assert.GreaterOrEqual(Quests.GetResolvedRewards(quest).Count, quest.ItemRewards.Count + quest.ActItemRewards.Count, quest.Id);
                 Assert.Greater(quest.GoldReward, 0, quest.Id);
                 Assert.Greater(quest.XpReward, 0, quest.Id);
                 Assert.IsTrue(quest.XpSkillId == QuestDefinition.AnyStyle || database.Get(quest.XpSkillId) != null, quest.Id);

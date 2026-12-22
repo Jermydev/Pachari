@@ -49,22 +49,21 @@ namespace Pachari.Tests
             Assert.IsEmpty(weak, string.Join("\n", weak));
         }
 
-        /// <summary>Act 9 has no boss of its own but the tower: its story floor, with the potions that were handed out at the foot of it.</summary>
+        /// <summary>Act 9 has no boss of its own but the tower: its story floor, with a good stock of the potion that the story led to.</summary>
         [Test]
-        public void TheFloorOfTheStoryIsReachedWithThePotionsFromTheFootOfTheTower([Values("melee", "ranged", "magic")] string style)
+        public void TheFloorOfTheStoryIsReachedWithEnoughPotions([Values("melee", "ranged", "magic")] string style)
         {
+            const long stock = 200;
             var quest = story.Single(q => q.Parts.Any(p => p.Kind == QuestPartKind.TowerFloor));
-            var gifts = story.Where(q => q.Stop == quest.Stop - 1).SelectMany(q => q.ItemRewards).ToList();
-            var fighter = new StoryFighter(database, story, quest, style) { Potion = database.FindItem(gifts[0].ItemIds[0]) };
-            long given = gifts.Where(r => r.ItemIds[0] == fighter.Potion.Id).Sum(r => r.Quantity);
+            var fighter = new StoryFighter(database, story, quest, style);
             for (int luck = 0; luck < Fights; luck++)
             {
-                var session = fighter.Ready(given);
+                var session = fighter.Ready(stock);
                 var tower = new EndlessTower(session, database, _ => { }, new System.Random(luck));
                 tower.UseStyle(style);
                 Assert.IsTrue(tower.Enter(), tower.WhyNot());
                 for (double t = 0; tower.IsRunning && tower.BestFloor < quest.Goal && t < 7200; t += .25) tower.Tick(.25f);
-                Assert.GreaterOrEqual(tower.BestFloor, quest.Goal, $"{style}, climb {luck}: {string.Join(" ", fighter.Worn)}, {session.Inventory.Count(fighter.Potion.Id)} of {given} potions left");
+                Assert.GreaterOrEqual(tower.BestFloor, quest.Goal, $"{style}, climb {luck}: {string.Join(" ", fighter.Worn)}, {session.Inventory.Count(fighter.Potion.Id)} of {stock} {fighter.Potion.Id} left");
             }
         }
 

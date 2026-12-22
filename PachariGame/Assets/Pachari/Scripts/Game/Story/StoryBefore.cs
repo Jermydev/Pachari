@@ -10,8 +10,20 @@ namespace Pachari.Game
         {
             if (plan < QuestJournal.TwelveActs) return Parts.GetValueOrDefault(questId);
             if (plan == QuestJournal.TwelveActs && TwelveActs.TryGetValue(questId, out var before)) return before;
-            return plan < QuestJournal.StoryPlan ? OneStyle.GetValueOrDefault(questId) : null;
+            if (plan < EveryStyle && OneStyle.TryGetValue(questId, out before)) return before;
+            return plan < QuestJournal.StoryPlan ? Gifts.GetValueOrDefault(questId) : null;
         }
+
+        /// <summary>The plan that prepared every style for its bosses, but still handed out armour and the potions for the last one.</summary>
+        internal const int EveryStyle = 4;
+
+        /// <summary>Plan 4: only the quests that ask for other goods since the player crafts all armour.</summary>
+        public static readonly Dictionary<string, (string key, int count)[]> Gifts = new()
+        {
+            ["quest.act4.deep-ore"] = new[] { ("bring:cobalt_ore", 2000), ("bring:cobalt_boots", 10), ("bring:eagle_leather_body", 12) },
+            ["quest.act4.ridge-fires"] = new[] { ("bring:wayfarers_stew", 25), ("bring:raw_tuna", 60), ("bring:cobalt_sword", 8), ("level:woodworking", 66) },
+            ["quest.act11.many-heads"] = new[] { ("bring:basilisk_supper", 30), ("bring:emberroot", 30), ("bring:griffin_leather", 1000), ("bring:moose_leather_boots", 20) },
+        };
 
         /// <summary>
         /// Plan 3: what the quests asked for before the story prepared archers and mages for its bosses as well as knights, and before no skill

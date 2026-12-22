@@ -9,12 +9,11 @@ namespace Pachari.Tests
 {
     /// <summary>
     /// A player who did all the main story asked for before one of its bosses, and nothing more: the armour that can be made with the levels
-    /// behind the goods of the quests before, and the strongest potion of these levels, or the one that was handed out right before the boss.
+    /// behind the goods of the quests before, a necklace of these levels, and the strongest potion of them, or a stronger one that is handed out right before the boss.
     /// </summary>
     public sealed class StoryFighter
     {
-        /// <summary>So many potions of one kind given at the stop before the boss are meant for him.</summary>
-        private const int MeantForTheBoss = 100;
+
         private static readonly EquipmentSlot[] Armour = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
 
         public readonly SkillDatabase Database;
@@ -25,7 +24,6 @@ namespace Pachari.Tests
         public readonly Dictionary<string, int> Asked = new();
         public ItemDefinition Potion;
         public readonly List<string> Worn = new();
-        private readonly List<string> gifts;
 
         /// <param name="withItsStop">Also what is asked beside this fight: for a hunt that goes on for days.</param>
         public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, bool withItsStop = false)
@@ -42,9 +40,8 @@ namespace Pachari.Tests
             }
             // Defence comes along with the wins: the players of the play tests were six levels behind their style, at first two.
             Want("defence", StyleLevel - (StyleLevel < 20 ? 2 : 6));
-            gifts = before.SelectMany(q => q.ItemRewards.Concat(q.ActItemRewards)).SelectMany(r => r.IdsFor(style)).Distinct().ToList();
-            string meant = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Quantity >= MeantForTheBoss && database.FindItem(r.ItemIds[0])?.HealingAmount > 0).Select(r => r.ItemIds[0]).FirstOrDefault();
-            Potion = meant != null ? database.FindItem(meant) : database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && CanMake(i)).OrderBy(i => i.HealingAmount).Last();
+            var shown = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Brews == null).SelectMany(r => r.ItemIds).ToList();
+            Potion = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && (CanMake(i) || shown.Contains(i.Id))).OrderBy(i => i.HealingAmount).Last();
         }
 
         /// <summary>To try out other levels.</summary>
@@ -77,8 +74,7 @@ namespace Pachari.Tests
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
             if (Style == "melee") Wear(session, "defence", EquipmentSlot.Tool);
-            if (gifts.Select(Database.FindItem).Where(i => i != null && i.Fits("combat", EquipmentSlot.Charm)).OrderByDescending(i => i.CombatPower).FirstOrDefault() is { } charm)
-                Put(session, "combat", EquipmentSlot.Charm, charm);
+            Wear(session, "combat", EquipmentSlot.Charm, i => i.Id.EndsWith("_necklace"));
             foreach (var enemy in Database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             foreach (var dungeon in Database.Dungeons) session.Combat.Note(dungeon.Id);
             session.Combat.Note(LastAct.DungeonOpenRecord);
@@ -90,9 +86,8 @@ namespace Pachari.Tests
 
         private void Wear(GameSession session, string owner, EquipmentSlot slot, Func<ItemDefinition, bool> suits = null)
         {
-            int level = owner == "defence" || Armour.Contains(slot) ? Asked["defence"] : StyleLevel;
-            var best = Database.AllItems.Where(i => i != null && i.Fits(owner, slot) && !i.IsBoltAmmo && !i.IsCrossbow && i.RequiredSkillLevel <= level && !i.Id.StartsWith("elite_")
-                    && (gifts.Contains(i.Id) || CanMake(i)) && suits?.Invoke(i) != false)
+            var best = Database.AllItems.Where(i => i != null && i.Fits(owner, slot) && !i.IsBoltAmmo && !i.IsCrossbow && i.RequiredSkillLevel <= StyleLevel && !i.Id.StartsWith("elite_")
+                    && CanMake(i) && suits?.Invoke(i) != false)
                 .OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower + i.CombatGuard).FirstOrDefault();
             if (best != null) Put(session, owner, slot, best);
         }

@@ -34,31 +34,45 @@ namespace Pachari.Tests
         private static readonly string[] Styles = { "melee", "ranged", "magic" };
 
         [Test]
-        public void EveryPieceOfGearTheStoryGivesSuitsTheStyle([ValueSource(nameof(Styles))] string style)
+        public void TheStoryGivesNoGearForFighting([ValueSource(nameof(Styles))] string style)
         {
+            // "The story shouldn't give you armor. You should have to craft it." The lantern is the trophy of the last boss.
             Level(style, 40);
             foreach (var quest in Quests.Definitions)
-                foreach (var (item, _) in Quests.GetResolvedRewards(quest).Where(r => r.item.IsEquipment && r.item.EquipmentSkillId is "melee" or "ranged" or "magic" or "defence"))
-                {
-                    string worn = item.ArmourStyle ?? (item.IsShield ? "melee" : item.EquipmentSkillId);
-                    Assert.AreEqual(style, worn, $"{quest.Id} gives {item.Id}");
-                }
+                foreach (var (item, _) in Quests.GetResolvedRewards(quest).Where(r => r.item.Id != LastAct.LanternId))
+                    Assert.IsFalse(item.IsEquipment && item.EquipmentSkillId is "melee" or "ranged" or "magic" or "defence" or "combat", $"{quest.Id} gives {item.Id}");
         }
 
-        [TestCase("melee", "moonfang_blade")]
-        [TestCase("ranged", "briarstring")]
-        [TestCase("magic", "boglight_wand")]
-        public void TheWardenLeavesAWeaponForTheStyleThatBeatHim(string style, string weapon)
+        [Test]
+        public void PotionsFromTheStoryAreABonusAndManyQuestsGiveWhatTheyAreBrewedFrom()
+        {
+            var brews = Quests.Definitions.Where(q => q.ItemRewards.Any(r => r.Brews != null)).ToList();
+            Assert.Greater(brews.Count, 25);
+            foreach (var quest in brews)
+                foreach (var reward in quest.ItemRewards.Where(r => r.Brews != null))
+                {
+                    var made = QuestGoods.MadeFrom(database, reward.Brews, reward.Quantity);
+                    Assert.IsNotEmpty(made, quest.Id);
+                    CollectionAssert.IsSubsetOf(made, Quests.GetResolvedRewards(quest), $"{quest.Id}: all it takes for {reward.Quantity} × {reward.Brews}");
+                }
+            foreach (var quest in Quests.Definitions)
+                Assert.LessOrEqual(Quests.GetResolvedRewards(quest).Where(r => r.item.HealingAmount > 0 && r.item.Id.EndsWith("_health_potion")).Sum(r => r.quantity), 20, quest.Id);
+        }
+
+        [TestCase("melee", "iron_bar")]
+        [TestCase("ranged", "cow_leather")]
+        [TestCase("magic", "hemp_cloth")]
+        public void TheWardenLeavesMaterialForTheStyleThatBeatHim(string style, string material)
         {
             // A better style does not matter: the one of the win does.
             Level("melee", 40); Level(style, 20);
             var finale = Quests.Definitions.Single(q => q.TargetEnemyId == "geode_warden");
             ComeTo(finale);
             Quests.RecordEnemyDefeat("geode_warden", style);
-            CollectionAssert.Contains(Quests.GetResolvedRewards(finale).Select(r => r.item.Id), weapon, "the card shows what will be given");
+            CollectionAssert.Contains(Quests.GetResolvedRewards(finale), (database.FindItem(material), 20L), "the card shows what will be given");
             Assert.IsTrue(Quests.TryClaim(finale.Id), Quests.LastMessage);
-            foreach (string other in new[] { "moonfang_blade", "briarstring", "boglight_wand" }) Assert.AreEqual(other == weapon ? 1 : 0, session.Inventory.Count(other), other);
-            Assert.IsTrue(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, database.FindItem(weapon)), session.Combat.LastMessage);
+            foreach (string other in new[] { "cow_leather", "hemp_cloth" }) Assert.AreEqual(other == material ? 20 : 0, session.Inventory.Count(other), other);
+            Assert.AreEqual(style == "melee" ? 40 : 20, session.Inventory.Count("iron_bar"));
         }
 
         [TestCase("ranged", "To fight with Ranged you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1, from 5 × Pine Logs), then start the fight again.", "rough_bow")]

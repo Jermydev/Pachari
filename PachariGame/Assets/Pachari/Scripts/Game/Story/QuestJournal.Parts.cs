@@ -56,7 +56,7 @@ namespace Pachari.Game
         /// The plan of the story in this version of the game: 4, twelve acts with other goods than in 2 and 3. 1 was four acts with goods to hand over,
         /// 0 before that.
         /// </summary>
-        public const int StoryPlan = 4, TwelveActs = 2;
+        public const int StoryPlan = 5, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;

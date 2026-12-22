@@ -9,8 +9,8 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// The story prepares for its last boss: who did all it asked for wins with the armour it led to and the potions Ysolde hands out. And the
-    /// card of a dungeon names the potion that is strong enough and where it comes from.
+    /// The story prepares for its last boss: who did all it asked for wins with the armour it led to and enough of the right potion. And the
+    /// card of a dungeon names the potion that is strong enough and where it comes from, but never how many the fight takes.
     /// </summary>
     public class LastBossTests
     {
@@ -39,11 +39,11 @@ namespace Pachari.Tests
                 session.Inventory.Add(gear[i], 1);
                 Assert.IsTrue(session.Combat.TryEquipItem(style, Places[i], database.FindItem(gear[i])), $"{gear[i]}: {session.Combat.LastMessage}");
             }
-            // Marla gives these two (Marla's Answer).
+            // The story asks for the necklaces, and for the level that forges the shield.
             session.Inventory.Add("emerald_necklace", 1);
-            session.Inventory.Add("cobalt_shield", 1);
+            if (style == "melee") session.Inventory.Add("cobalt_shield", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Charm, database.FindItem("emerald_necklace")), session.Combat.LastMessage);
-            Assert.IsTrue(session.Combat.TryEquipItem("defence", EquipmentSlot.Tool, database.FindItem("cobalt_shield")), session.Combat.LastMessage);
+            if (style == "melee") Assert.IsTrue(session.Combat.TryEquipItem("defence", EquipmentSlot.Tool, database.FindItem("cobalt_shield")), session.Combat.LastMessage);
             if (style == "ranged")
             {
                 session.Inventory.Add("cedar_arrows", 5000);
@@ -59,9 +59,9 @@ namespace Pachari.Tests
         [TestCase("magic", "spidersilk_cloth_hood", "spidersilk_cloth_robe", "spidersilk_cloth_leggings", "spidersilk_cloth_shoes", "cedar_wand")]
         public void WhoFollowedTheStoryWins(string style, params string[] gear)
         {
-            var session = Fighter(style, gear, Divine, StoryPartThree.LastBossPotions);
+            var session = Fighter(style, gear, Divine, 400);
             // The story asked for the levels that make this gear.
-            foreach (string piece in gear)
+            foreach (string piece in gear.Append("emerald_necklace").Append("cobalt_shield"))
             {
                 var (skill, level) = QuestGoods.MakerOf(database, piece).Value;
                 int asked = session.Quests.Definitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring)
@@ -69,29 +69,9 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(level, asked, $"{piece}: {skill.Id}");
             }
             Assert.IsTrue(session.Quests.Definitions.SelectMany(q => q.Parts).Any(p => p.Kind == QuestPartKind.Level && p.TargetId == "defence" && p.Count == StoryPartThree.LastBossDefence));
-            foreach (string gift in new[] { "emerald_necklace", "cobalt_shield" })
-                Assert.IsTrue(session.Quests.Definitions.Any(q => q.ItemRewards.Any(r => r.ItemIds.Contains(gift))), gift);
             var (text, ready) = session.Combat.WhatToBring(throne, style);
             Assert.IsTrue(ready, text);
-            StringAssert.StartsWith("Bring ", text);
-        }
-
-        [Test]
-        public void ThePotionsForTheLastBossComeWithTheHuntAndNotBesideIt()
-        {
-            // A mage once drank them on the hunt that stood beside the supper, and stood before the last boss without.
-            var quests = GameSession.CreateNew(0, "Last", DateTime.UtcNow, database).Quests;
-            var giver = quests.Definitions.Single(q => quests.GetResolvedRewards(q).Any(r => r.item.Id == Divine && r.quantity == StoryPartThree.LastBossPotions));
-            Assert.IsNotEmpty(giver.TargetEnemyId);
-        }
-
-        [Test]
-        public void YsoldesPotionsComeRightBeforeTheLastBoss()
-        {
-            var quests = GameSession.CreateNew(0, "Last", DateTime.UtcNow, database).Quests;
-            var finale = quests.Definitions.Single(q => q.Id == LastAct.Finale);
-            long given = quests.Definitions.Where(q => q.Stop == finale.Stop - 1).SelectMany(q => quests.GetResolvedRewards(q)).Where(r => r.item.Id == Divine).Sum(r => r.quantity);
-            Assert.GreaterOrEqual(given, StoryPartThree.LastBossPotions);
+            Assert.AreEqual("You look well prepared.", text);
         }
 
         [Test]
@@ -100,13 +80,16 @@ namespace Pachari.Tests
             var session = Fighter("melee", Cobalt, Grand, 1000);
             var (text, ready) = session.Combat.WhatToBring(throne, "melee");
             Assert.IsFalse(ready);
-            Assert.AreEqual("Grand Health Potions are too weak here: you can fall at any time. Divine Health Potions are strong enough: brew them at Alchemy 88, or trade marks with Garrick.", text);
+            Assert.AreEqual("Grand Health Potions are too weak here: you can fall at any time. Divine Health Potions are strong enough: brew them at Alchemy 88.", text);
 
             session = Fighter("melee", Cobalt, Divine, 40);
             (text, ready) = session.Combat.WhatToBring(throne, "melee");
             Assert.IsFalse(ready);
-            StringAssert.IsMatch(@"^Bring \d+ × Divine Health Potion\. You have 40", text);
-            StringAssert.EndsWith("For more, brew them at Alchemy 88, or trade marks with Garrick.", text);
+            Assert.AreEqual("Do not go in there like this: you have far too few potions. For more, brew them at Alchemy 88.", text);
+
+            // Who could brew them can also buy them.
+            session.Skills.SetXp("alchemy", XpTable.XpForLevel(88));
+            StringAssert.EndsWith("For more, brew them at Alchemy 88, buy them in the shop, or trade marks with Garrick.", session.Combat.WhatToBring(throne, "melee").text);
         }
 
         [Test]

@@ -120,7 +120,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { 96, 95, 97, 99 }, pieces.Select(p => p.RequiredLevel).ToArray());
             foreach (var piece in pieces)
             {
-                Assert.AreEqual(95, piece.Item.RequiredSkillLevel, "Defence 95 to wear it");
+                Assert.AreEqual(95, piece.Item.RequiredSkillLevel, "Magic 95 to wear it");
                 Assert.AreEqual("worldweave_cloth", piece.Ingredients[0].item.Id);
                 Assert.AreEqual("defence", piece.Item.EquipmentSkillId);
                 Assert.IsNotNull(piece.Item.Icon);
@@ -133,16 +133,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheLevel95SetCanBeWornByAMageAtDefence95()
+        public void TheLevel95SetCanBeWornByAMageAtMagic95()
         {
             var database = Database();
             var session = GameSession.CreateNew(0, "Test", DateTime.UtcNow, database);
-            session.Skills.SetXp("magic", XpTable.XpForLevel(99));
-            session.Skills.SetXp("defence", XpTable.XpForLevel(94));
+            session.Skills.SetXp("magic", XpTable.XpForLevel(94));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(99));
             var robe = database.FindItem("worldweave_cloth_shoes");
             session.Inventory.Add(robe.Id, 1);
-            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Defence 94 is not enough");
-            session.Skills.SetXp("defence", XpTable.XpForLevel(95));
+            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Magic 94 is not enough, whatever the Defence");
+            session.Skills.SetXp("magic", XpTable.XpForLevel(95));
             Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe));
         }
 

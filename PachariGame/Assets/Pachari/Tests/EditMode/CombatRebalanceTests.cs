@@ -614,12 +614,13 @@ namespace Pachari.Tests
             Assert.IsTrue(bare.Combat.StartAreaCombat(area, hard, "melee"));
             double without = bare.Combat.EstimatedSecondsToFall;
             Assert.Less(without, 600, "minutes, not hours");
-            StringAssert.Contains("You'd last about", bare.Combat.SurvivalText);
+            StringAssert.Contains("You won't last", bare.Combat.SurvivalText);
+            StringAssert.Contains("no potions ready", bare.Combat.SurvivalText);
 
             var stocked = Knight("superior_health_potion", 150);
             Assert.IsTrue(stocked.Combat.StartAreaCombat(area, hard, "melee"));
             Assert.Greater(stocked.Combat.EstimatedSecondsToFall, without * 5);
-            StringAssert.Contains("with your potions", stocked.Combat.SurvivalText);
+            StringAssert.StartsWith("Your potions", stocked.Combat.SurvivalText);
             // Kills per hour only count the time you stand, so the bare knight is told a smaller number.
             double ideal = 3600.0 / (System.Math.Ceiling(hard.MaximumHealth / (double)bare.Combat.PlayerDamage()) * 2.1 + CombatManager.EnemyRespawnDelaySeconds);
             Assert.Less(bare.Combat.EstimatedKillsPerHour, ideal * .5);

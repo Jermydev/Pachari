@@ -27,6 +27,14 @@ namespace Pachari.Game
         public static (SkillDefinition skill, int level)? MakerOf(SkillDatabase database, string itemId) =>
             WorkFor(database, itemId) is { } work ? (work.Skill, work.Level) : null;
 
+        /// <summary>What so many of an item are made from, by its simplest recipe. Empty when nobody makes it.</summary>
+        public static List<(ItemDefinition item, long count)> MadeFrom(SkillDatabase database, string itemId, long count)
+        {
+            if (WorkFor(database, itemId)?.Recipe is not { } recipe) return new List<(ItemDefinition, long)>();
+            long rounds = (count + recipe.Quantity - 1) / Math.Max(1, recipe.Quantity);
+            return recipe.Ingredients.Where(i => i.item != null).Select(i => (i.item, rounds * i.quantity)).ToList();
+        }
+
         /// <summary>Every skill behind an item and the level it needs there: its own, those of all it is made from and of the rod for a fish.</summary>
         public static Dictionary<string, int> LevelsBehind(SkillDatabase database, string itemId)
         {

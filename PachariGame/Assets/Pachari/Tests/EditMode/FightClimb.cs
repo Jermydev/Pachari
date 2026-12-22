@@ -54,10 +54,10 @@ namespace Pachari.Tests
             return session;
         }
 
-        /// <summary>The potions a fighter of this level can have: the four of the shop at its price, and the brewed ones at what they would sell for.</summary>
+        /// <summary>The potions a fighter of this level can have, with Alchemy as high: those of the shop at its price, or brewed at what they would sell for.</summary>
         public static List<(ItemDefinition potion, double price)> Potions(SkillDatabase database, int level, bool brews)
         {
-            var kinds = ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory && o.UnitsPerPurchase == ShopCatalog.PotionPackSize)
+            var kinds = ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory && (PotionPlaces.BrewLevel(database, o.Item) is var needs && (needs < GameSession.PotionsForAll || needs <= level)))
                 .Select(o => (o.Item, o.GoldCost / (double)o.UnitsPerPurchase)).ToList();
             if (brews)
                 foreach (var brew in database.Get("alchemy").Actions.Where(a => a?.Item != null && a.Item.Id.EndsWith("_health_potion") && a.RequiredLevel <= level))

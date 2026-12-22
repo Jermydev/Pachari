@@ -32,20 +32,15 @@ namespace Pachari.Game
         // " · +3% XP", and nothing at all for a bonus the item does not have.
         private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
 
-        /// <summary>What one health potion costs, the weakest first: always much more than brewing it. The stronger kinds are only for people who could
-        /// brew them (<see cref="GameSession.WhyNotSold"/>), so gold saves the time and never the skill.</summary>
-        private static readonly (string id, int price)[] HealthPotions =
-        {
-            ("tiny_health_potion", 10), ("minor_health_potion", 20), ("small_health_potion", 35), ("medium_health_potion", 60), ("large_health_potion", 120),
-            ("greater_health_potion", 200), ("superior_health_potion", 320), ("grand_health_potion", 600), ("royal_health_potion", 1000), ("divine_health_potion", 2000),
-        };
+        /// <summary>A health potion costs this many times what it sells for, and one time more for every so many levels of the Alchemy that brews it.</summary>
+        public const double PotionPriceFactor = 3, LevelsForOneMore = 20;
 
-        /// <summary>What one of these costs in the shop; null when it is not a health potion.</summary>
-        public static int? PotionPrice(string itemId)
-        {
-            foreach (var (id, price) in HealthPotions) if (id == itemId) return price;
-            return null;
-        }
+        /// <summary>
+        /// What one health potion costs in the shop, by its value and the level of its recipe: always much more than brewing it. The stronger kinds are
+        /// only for people who could brew them (<see cref="GameSession.WhyNotSold"/>), so gold saves the time and never the skill. Null for other things.
+        /// </summary>
+        public static int? PotionPrice(SkillDatabase database, ItemDefinition potion) =>
+            PotionPlaces.BrewLevel(database, potion) is > 0 and var level ? (int)Math.Ceiling(potion.BaseValue * (PotionPriceFactor + level / LevelsForOneMore) / 5) * 5 : null;
 
         public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
         {
@@ -77,8 +72,8 @@ namespace Pachari.Game
                     offers.Add(new ShopOffer(seed, 5, price, "Farming supplies", $"5 seeds · {(crop.GrowthHours < 1 ? $"grows in {crop.GrowthHours * 60:0} minutes" : crop.GrowthHours == 1 ? "grows in 1 hour" : $"grows in {crop.GrowthHours:0.#} hours")}", "farming", true));
                 }
 
-            foreach (var (potionId, price) in HealthPotions)
-                if (database.FindItem(potionId) is { } potion)
+            foreach (var potion in database.HealingItems.OrderBy(i => i.HealingAmount))
+                if (PotionPrice(database, potion) is { } price)
                     offers.Add(new ShopOffer(potion, PotionPackSize, price * PotionPackSize, PotionsCategory, $"{PotionPackSize} potions · heals {potion.HealingAmount} each"));
 
             return offers;

@@ -203,6 +203,21 @@ namespace Pachari.Tests
             }
         }
 
+        // Plan 4 still handed out some of the armour.
+        [Test]
+        public void WhatWasGivenBeforeThePlayerCraftedAllArmourCounts()
+        {
+            foreach (var (id, before) in StoryBefore.Gifts)
+            {
+                var quest = Quest(id);
+                List<QuestPartEntry> Gave(double share) => before.Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+                ReloadFromPlan(StoryBefore.EveryStyle, new[] { new QuestProgressEntry { id = id, accepted = true, parts = Gave(.5) } });
+                foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                ReloadFromPlan(StoryBefore.EveryStyle, new[] { new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = Gave(1) } });
+                Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
+            }
+        }
+
         // Plan 3 asked one style more than the others for what its boss needs.
         [Test]
         public void WhatWasGivenBeforeEveryStyleWasPreparedCounts()
@@ -261,7 +276,7 @@ namespace Pachari.Tests
             Assert.AreEqual(38, Quests.CurrentStop);
             Assert.AreEqual(done.Count, Quests.GetCompleted().Count());
             Assert.IsFalse(session.LoadNotes.Any(n => n.StartsWith("The main story is longer now")));
-            Assert.AreEqual(4, session.ToSaveData(DateTime.UtcNow).storyPlan);
+            Assert.AreEqual(QuestJournal.StoryPlan, session.ToSaveData(DateTime.UtcNow).storyPlan);
         }
     }
 }

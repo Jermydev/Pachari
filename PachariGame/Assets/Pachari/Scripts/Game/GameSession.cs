@@ -809,7 +809,7 @@ namespace Pachari.Game
         public bool BuyMerchantOffer(string itemId, int quantity, int goldCost, SkillDatabase database)
         {
             var item = database != null ? database.FindItem(itemId) : null;
-            if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0) return false;
+            if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0 || WhyNotSold(item).Length > 0) return false;
             if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId))) return false;
             if (Gold < goldCost || !AddBought(itemId, quantity)) return false;
             Gold -= goldCost;

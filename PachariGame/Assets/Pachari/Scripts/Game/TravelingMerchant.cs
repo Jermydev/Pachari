@@ -152,7 +152,7 @@ namespace Pachari.Game
                 int quantity = gear ? 1 : item.HealingAmount > 0 || item.HasSkillBuff ? 3 : 12;
                 bool relic = item.Id == RelicId;
                 int price = relic ? 375000 : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
-                    : ShopCatalog.PotionPrice(item.Id) * quantity ?? Math.Max(1, item.BaseValue) * quantity * 3;
+                    : ShopCatalog.PotionPrice(database, item) * quantity ?? Math.Max(1, item.BaseValue) * quantity * 3;
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;
                 string detail = gear ? $"{title} Lv {level} · {item.EquipmentSlot}" : $"{quantity} × {item.DisplayName} · {title} Lv {level}";
                 if (gear && level > current) detail += level - current == 1 ? " · you need 1 more level" : $" · you need {level - current} more levels";

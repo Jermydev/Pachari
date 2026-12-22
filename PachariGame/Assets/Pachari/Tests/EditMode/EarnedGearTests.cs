@@ -1,0 +1,195 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>
+    /// The player makes the gear and has the level of its fighting style to wear it. Strong potions are only sold to people who could brew them,
+    /// and no text says how many potions a fight takes.
+    /// </summary>
+    public class EarnedGearTests
+    {
+        private static readonly DateTime T0 = new(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
+        private SkillDatabase database;
+        private GameSession session;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            session = GameSession.CreateNew(0, "Test", T0, database).WithoutPetLuck();
+        }
+
+        private void Level(string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+
+        // ---- Wearing ----
+
+        [TestCase("melee", "cobalt_helmet", EquipmentSlot.Helmet, "Melee")]
+        [TestCase("defence", "cobalt_shield", EquipmentSlot.Tool, "Melee")]
+        [TestCase("melee", "cobalt_sword", EquipmentSlot.Tool, "Melee")]
+        [TestCase("ranged", "moose_leather_body", EquipmentSlot.Chest, "Ranged")]
+        [TestCase("ranged", "cedar_bow", EquipmentSlot.Tool, "Ranged")]
+        [TestCase("magic", "spidersilk_cloth_robe", EquipmentSlot.Chest, "Magic")]
+        [TestCase("magic", "cedar_staff", EquipmentSlot.Tool, "Magic")]
+        public void EveryPieceAsksForTheLevelOfItsOwnStyle(string owner, string id, EquipmentSlot slot, string name)
+        {
+            var item = database.FindItem(id);
+            string own = name.ToLowerInvariant();
+            foreach (string skill in CombatSkills.Ids) Level(skill, skill == own ? item.RequiredSkillLevel - 1 : 99);
+            session.Inventory.Add(id, 1);
+            Assert.IsFalse(session.Combat.TryEquipItem(owner, slot, item), "the other levels do not help");
+            StringAssert.Contains($"needs {name} level {item.RequiredSkillLevel}. You are level {item.RequiredSkillLevel - 1}", session.Combat.LastMessage);
+            foreach (string skill in CombatSkills.Ids) Level(skill, skill == own ? item.RequiredSkillLevel : 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(owner, slot, item), session.Combat.LastMessage);
+        }
+
+        [Test]
+        public void TheWordsOfAnItemNameTheLevelOfItsStyle()
+        {
+            foreach (var item in database.AllItems.Where(i => i != null && i.WearStyle != null && i.RequiredSkillLevel > 1))
+            {
+                string text = ItemCatalog.Describe(item, database);
+                StringAssert.Contains($"Needs {item.WearStyleName} level {item.RequiredSkillLevel}", text, item.Id);
+                StringAssert.DoesNotContain("Defence level", text, item.Id);
+            }
+        }
+
+        [Test]
+        public void WhatAnOldSaveWearsStaysOnAndIsToldOnce()
+        {
+            // Armour once asked for Defence: a mage with Defence 70 wore cobalt with Melee 20.
+            Level("defence", 70); Level("melee", 20);
+            var save = session.ToSaveData(T0);
+            save.equipment.Add(new EquipmentEntry { skillId = "melee", slot = EquipmentSlot.Helmet, itemId = "cobalt_helmet" });
+            save.equipment.Add(new EquipmentEntry { skillId = "defence", slot = EquipmentSlot.Tool, itemId = "cobalt_shield" });
+            save.armourByStyleTold = false;
+            for (int start = 0; start < 2; start++)
+            {
+                session = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(save)), database);
+                Assert.AreEqual("cobalt_helmet", session.Equipment.GetItemId("melee", EquipmentSlot.Helmet));
+                Assert.AreEqual("cobalt_shield", session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
+                Assert.AreEqual(start == 0 ? 1 : 0, session.LoadNotes.Count(n => n == GameSession.ArmourByStyleNote));
+                save = session.ToSaveData(T0);
+            }
+            Assert.IsTrue(session.Combat.TryUnequipItem("melee", EquipmentSlot.Helmet));
+            Assert.IsFalse(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("cobalt_helmet")), "not again without the level");
+            Assert.AreEqual(1, session.Inventory.Count("cobalt_helmet"), "it is not lost");
+        }
+
+        // ---- Potions for gold ----
+
+        private ShopOffer Offer(string id) => ShopCatalog.FindOffer(id, database);
+
+        [Test]
+        public void StrongPotionsAreOnlySoldToPeopleWhoCouldBrewThem()
+        {
+            session.GiveGold(1_000_000_000);
+            foreach (var potion in database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")))
+            {
+                int level = QuestGoods.MakerOf(database, potion.Id).Value.level;
+                bool forAll = level < GameSession.PotionsForAll;
+                Level("alchemy", level - 1);
+                Assert.AreEqual(forAll, session.BuyShopOffer(potion.Id, 1, database), potion.Id);
+                Assert.AreEqual(forAll, session.BuyMerchantOffer(potion.Id, 3, 1000, database), potion.Id);
+                if (!forAll)
+                {
+                    Assert.AreEqual($"Ysolde sells these only to people who know what is in them. Alchemy {level}.", session.WhyNotSold(potion));
+                    Assert.AreEqual(ShopRank.Later, ShopOrder.RankOf(session, database, Offer(potion.Id)));
+                    StringAssert.DoesNotContain("shop", PotionPlaces.Ways(session, database, potion));
+                }
+                Level("alchemy", level);
+                Assert.IsTrue(session.BuyShopOffer(potion.Id, 1, database), potion.Id);
+                StringAssert.Contains("buy them in the shop", PotionPlaces.Ways(session, database, potion));
+            }
+        }
+
+        [Test]
+        public void NobodyEarnsWithPotionsAndTheStrongerOnesCostMoreForWhatTheyHeal()
+        {
+            double before = 0;
+            foreach (var offer in ShopTabs.Find(database, ShopTabs.PotionsKey).Potions)
+            {
+                double each = offer.GoldCost / (double)offer.UnitsPerPurchase, heal = each / offer.Item.HealingAmount;
+                Assert.Greater(each * .7, offer.Item.BaseValue, $"{offer.Item.Id}: even with the discount of the market");
+                Assert.Greater(heal, before * .9, offer.Item.Id);
+                before = heal;
+            }
+        }
+
+        [Test]
+        public void GarrickSellsNoPotionsThatThePlayerCouldNotBrewAndIsNoBargain([Values(40, 60, 75, 90)] int level)
+        {
+            Level("melee", level);
+            Level("alchemy", 1);
+            Assert.Less(PotionPlaces.BrewLevel(database, session.Contracts.Potion), GameSession.PotionsForAll);
+            Level("alchemy", 99);
+            var potion = session.Contracts.Potion;
+            Assert.LessOrEqual(PotionPlaces.BrewLevel(database, potion), level);
+            double hours = Contracts.Find(Contracts.Potions).Price / (double)Contracts.MarksPerHour;
+            long gold = QuestPay.FightGold(level, hours);
+            Assert.LessOrEqual(session.Contracts.PotionPack * (long)ShopCatalog.PotionPrice(database, potion), Math.Max(gold, (long)ShopCatalog.PotionPrice(database, potion)));
+            Assert.GreaterOrEqual(session.Contracts.PotionPack, 1);
+        }
+
+        [Test]
+        public void ThePeddlerOnlyBringsPotionsThatThePlayerCouldBrewAndForNoLessThanTheShop()
+        {
+            foreach (int level in new[] { 20, 32, 43, 60, 75 })
+            {
+                Level("alchemy", level);
+                for (int visit = 0; visit < 40; visit++)
+                {
+                    session.Merchant.ForceAppear();
+                    foreach (var offer in session.Merchant.Offers.Where(o => ShopCatalog.PotionPrice(database, o.Item) != null))
+                    {
+                        Assert.IsEmpty(session.WhyNotSold(offer.Item), offer.Item.Id);
+                        Assert.GreaterOrEqual(offer.GoldCost, ShopCatalog.PotionPrice(database, offer.Item) * offer.UnitsPerPurchase, offer.Item.Id);
+                    }
+                }
+            }
+        }
+
+        // ---- Warnings in words ----
+
+        [Test]
+        public void NoWarningOfAFightHasANumber([Values("melee", "ranged", "magic")] string style)
+        {
+            var story = StoryQuests.Build();
+            foreach (var boss in StoryFighter.Bosses(database, story))
+            {
+                var fighter = new StoryFighter(database, story, boss, style);
+                foreach (long held in new long[] { 0, 1, 5, 20, 60, 150, 5000 })
+                {
+                    var ready = fighter.Ready(Math.Max(1, held));
+                    if (held == 0) ready.Inventory.Set(fighter.Potion.Id, 0);
+                    string text = ready.Combat.WhatToBring(fighter.Dungeon, style).text;
+                    // "Alchemy 45" tells where potions come from, not how many.
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(text, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
+                    ready.Combat.StartDungeon(fighter.Dungeon, style);
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.SurvivalText, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.WhyNoOtherRun(fighter.Dungeon), @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
+                }
+            }
+        }
+
+        [Test]
+        public void AfterAFallTheHintSaysThatThePotionsWereGone()
+        {
+            var story = StoryQuests.Build();
+            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
+            var poor = fighter.Ready(1);
+            Assert.IsTrue(poor.Combat.StartDungeon(fighter.Dungeon, "melee"));
+            for (double t = 0; t < 7200 && poor.Combat.IsActive; t += .25) poor.Combat.Tick(.25f);
+            if (!poor.Combat.IsDead) Assert.Inconclusive("a lucky run");
+            StringAssert.Contains("You had no potions left, and the fight was not over.", poor.Combat.LastMessage);
+        }
+    }
+}

@@ -27,6 +27,7 @@ namespace Pachari.Tests
         private GameSession Fighter(int level, string worn, params (string id, long count)[] potions)
         {
             var session = RaidSimulation.Crafted(database, level, 0);
+            session.Skills.SetXp("alchemy", XpTable.XpForLevel(99)); // the shop sells them every kind
             session.Inventory.Set(worn, 1);
             Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(worn), session.Inventory));
             session.Inventory.Set(worn, 0);
@@ -207,7 +208,7 @@ namespace Pachari.Tests
                 long gold = session.Gold;
                 if (buy.Needed > 0)
                 {
-                    Assert.IsTrue(session.BuyPotionsForHours(offer, int.MaxValue, out _));
+                    Assert.IsTrue(session.BuyPotions(offer, buy.Packs, out _));
                     Assert.AreEqual(gold - buy.Gold, session.Gold);
                     Assert.GreaterOrEqual(session.Inventory.Count(Large), buy.Needed);
                     Assert.AreEqual(0, session.PotionsMissing(offer).Packs, "nothing is missing any more");
@@ -225,16 +226,17 @@ namespace Pachari.Tests
             session.TakeGold(session.Gold);
             var offer = Sold.Single(o => o.Item.Id == Large);
             Assert.AreEqual(0, session.PotionsMissing(offer).Packs);
-            Assert.IsFalse(session.BuyPotionsForHours(offer, int.MaxValue, out _));
+            Assert.IsFalse(session.BuyPotions(offer, 1, out _));
             session.GiveGold(session.ShopPrice(offer.GoldCost) * 3 + 1);
             var buy = session.PotionsMissing(offer);
             Assert.AreEqual((3, 15L, false), (buy.Packs, buy.Count, buy.IsAll));
-            Assert.IsTrue(session.BuyPotionsForHours(offer, int.MaxValue, out _));
+            Assert.IsFalse(session.BuyPotions(offer, 4, out _));
+            Assert.IsTrue(session.BuyPotions(offer, buy.Packs, out _));
             Assert.AreEqual(1, session.Gold);
         }
 
         [Test]
-        public void TheWornKindStandsFirstOrTheStrongestThatIsSold()
+        public void TheWornKindStandsFirstOrTheWeakestThatIsStrongEnough()
         {
             var session = Fighter(20, Medium);
             session.GiveGold(100_000);
@@ -243,7 +245,11 @@ namespace Pachari.Tests
             var high = Fighter(75, Tiny);
             high.GiveGold(100_000);
             Fight(high, 75);
-            Assert.AreEqual(Large, high.PotionToBuy(Sold).Item.Id, "tiny ones are too weak there");
+            var sold = Sold.OrderBy(o => o.Item.HealingAmount).ToList();
+            int offered = sold.FindIndex(o => o.Item.Id == high.PotionToBuy(Sold).Item.Id);
+            Assert.Greater(offered, 0, "tiny ones are too weak there");
+            Assert.IsTrue(high.Combat.SuitsLastFight(sold[offered].Item));
+            Assert.IsFalse(high.Combat.SuitsLastFight(sold[offered - 1].Item), "nobody has to pay for more than the fight needs");
         }
     }
 }

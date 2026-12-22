@@ -64,7 +64,7 @@ namespace Pachari.Tests
         [Test]
         public void TheHelmetOnYourHeadIsNotTaken()
         {
-            Level("defence", 40);
+            Level("melee", 40);
             session.Inventory.Add("copper_helmet", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("copper_helmet")), session.Combat.LastMessage);
             ComeTo("quest.smithing.first-shift");
@@ -108,7 +108,7 @@ namespace Pachari.Tests
         {
             session.Inventory.Add("iron_helmet", 1);
             Assert.IsFalse(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("iron_helmet")));
-            StringAssert.Contains($"needs Defence level {database.FindItem("iron_helmet").RequiredSkillLevel}", session.Combat.LastMessage);
+            StringAssert.Contains($"needs Melee level {database.FindItem("iron_helmet").RequiredSkillLevel}", session.Combat.LastMessage);
         }
 
         [Test]

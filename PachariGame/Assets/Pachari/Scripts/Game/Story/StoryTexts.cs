@@ -432,7 +432,7 @@ namespace Pachari.Game
             ["quest.act4.sentinel-ledger"] = ("The Sentinels' Ledger",
                 "Throne Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel’s fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
             ["quest.act4.hollow-throne"] = ("The Hollow Throne",
-                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. “One more winter,” he says. “Only one more. They were so cold.” Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and drink the Divine Health Potions from Ysolde."),
+                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. “One more winter,” he says. “Only one more. They were so cold.” Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and bring the best health potions Ysolde has taught you to brew."),
         };
     }
 }

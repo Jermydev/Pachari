@@ -20,8 +20,14 @@ namespace Pachari.Game
             Quantity = Math.Max(1, quantity);
         }
 
-        /// <summary>One piece of gear for the style the player fights with.</summary>
-        public static QuestItemReward ForTheStyle(string melee, string ranged, string magic) => new(1, melee, ranged, magic) { IsForTheStyle = true };
+        /// <summary>Material for the gear of the style the player fights with. The gear itself is never a reward of the story: it is crafted.</summary>
+        public static QuestItemReward ForTheStyle(long quantity, string melee, string ranged, string magic) => new(quantity, melee, ranged, magic) { IsForTheStyle = true };
+
+        /// <summary>The health potion whose ingredients are given; null for a reward that is given itself.</summary>
+        public string Brews { get; private set; }
+
+        /// <summary>What so many of a health potion are brewed from, by the recipe of the moment.</summary>
+        public static QuestItemReward ToBrew(long potions, string potionId) => new(potions, potionId) { Brews = potionId };
 
         /// <summary>The ids that may be given to somebody with this style, the best first.</summary>
         public IReadOnlyList<string> IdsFor(string style) => IsForTheStyle ? new[] { ItemIds[style == "ranged" ? 1 : style == "magic" ? 2 : 0] } : ItemIds;
@@ -100,8 +106,10 @@ namespace Pachari.Game
         }
 
         public static QuestItemReward R(long count, params string[] ids) => new(count, ids);
-        /// <summary>One piece for a knight, an archer or a mage, whichever the player is.</summary>
-        public static QuestItemReward ForStyle(string melee, string ranged, string magic) => QuestItemReward.ForTheStyle(melee, ranged, magic);
+        /// <summary>Material for a knight, an archer or a mage, whichever the player is.</summary>
+        public static QuestItemReward ForStyle(long count, string melee, string ranged, string magic) => QuestItemReward.ForTheStyle(count, melee, ranged, magic);
+        /// <summary>Everything it takes to brew so many of a health potion.</summary>
+        public static QuestItemReward Brew(long potions, string potionId) => QuestItemReward.ToBrew(potions, potionId);
 
         /// <summary>
         /// A quest that is paid by the hours its goods take (without bonuses, the materials too): gold for all of them, and XP for half

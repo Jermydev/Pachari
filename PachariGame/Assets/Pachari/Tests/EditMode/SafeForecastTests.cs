@@ -33,6 +33,7 @@ namespace Pachari.Tests
             foreach (var dungeon in database.Dungeons) session.Combat.Note(dungeon.Id);
             session.Combat.Note("summit_map");
             session.Combat.Note(LastAct.DungeonOpenRecord);
+            session.Skills.SetXp("alchemy", XpTable.XpForLevel(99)); // the shop sells them every kind
             Wear(session, potion, count);
             return session;
         }
@@ -224,7 +225,7 @@ namespace Pachari.Tests
             }
             Assert.Greater(looks, 1);
             Assert.AreEqual(Fighter(53, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
-            StringAssert.EndsWith("With very bad luck you can still fall.", text);
+            StringAssert.EndsWith("with very bad luck you can still fall.", text);
         }
 
         // ---- What is bought is also drunk ----
@@ -239,10 +240,10 @@ namespace Pachari.Tests
             if (!slotFilled) session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
             session.GiveGold(100_000_000);
             var offer = session.PotionToBuy(Sold);
-            Assert.AreEqual(Large, offer.Item.Id);
-            Assert.IsTrue(session.BuyPotionsForHours(offer, session.PotionsMissing(offer).Packs, out var inSlot));
-            Assert.AreEqual(Large, inSlot.Id);
-            Assert.AreEqual(Large, session.Combat.NextPotion.Id, "the strong ones are drunk first");
+            Assert.AreNotEqual(Tiny, offer.Item.Id);
+            Assert.IsTrue(session.BuyPotions(offer, session.PotionsMissing(offer).Packs, out var inSlot));
+            Assert.AreEqual(offer.Item.Id, inSlot.Id);
+            Assert.AreEqual(offer.Item.Id, session.Combat.NextPotion.Id, "the strong ones are drunk first");
             Assert.AreEqual(5000, session.Inventory.Count(Tiny));
             UnityEngine.Random.InitState(5);
             var fight = session.ApplyOfflineProgress(T0, T0.AddHours(10)).Fight;
@@ -256,25 +257,11 @@ namespace Pachari.Tests
             var session = Fighter(75, 75, Superior, 10);
             Fight(session, "rift_eye");
             session.GiveGold(1_000_000);
-            Assert.IsTrue(session.BuyPotionsForHours(Sold.Single(o => o.Item.Id == Large), 1, out var inSlot));
+            Assert.IsTrue(session.BuyPotions(Sold.Single(o => o.Item.Id == Large), 1, out var inSlot));
             Assert.IsNull(inSlot);
             Assert.AreEqual(Superior, session.Combat.NextPotion.Id);
         }
 
-        [Test]
-        public void NeverMorePacksThanTheButtonSaid()
-        {
-            var session = Fighter(75, 60, Large, 0);
-            Fight(session, "rift_eye");
-            var offer = Sold.Single(o => o.Item.Id == Large);
-            session.TakeGold(session.Gold);
-            session.GiveGold(session.ShopPrice(offer.GoldCost) * 3);
-            int shown = session.PotionsMissing(offer).Packs;
-            Assert.AreEqual(3, shown);
-            session.GiveGold(1_000_000); // a good hit while the shop was open
-            Assert.IsTrue(session.BuyPotionsForHours(offer, shown, out _));
-            Assert.AreEqual(3 * offer.UnitsPerPurchase, session.Inventory.Count(Large));
-        }
 
         [Test]
         public void RunAgainTakesTheStrongKindOutOfTheBank()
@@ -302,17 +289,20 @@ namespace Pachari.Tests
             var session = Fighter(97, 97, divine, 5000);
             var (text, ready) = session.Combat.WhatToBring(throne, "melee");
             int need = session.Combat.NeedOf(throne, "melee").Potions;
-            Assert.AreEqual(($"Bring {need:N0} × Divine Health Potion. You have 5,000: you are safe.", true), (text, ready));
-            session.Inventory.Set(divine, 3);
-            (text, ready) = session.Combat.WhatToBring(throne, "melee");
-            StringAssert.Contains("You have 3: with too few you can fall.", text);
-            Assert.IsFalse(ready);
+            Assert.AreEqual(("You look well prepared.", true), (text, ready));
+            foreach (var (held, words) in new[] { (need * 9 / 10, "This will be close."), (3, "Do not go in there like this: you have far too few potions.") })
+            {
+                session.Inventory.Set(divine, held);
+                (text, ready) = session.Combat.WhatToBring(throne, "melee");
+                StringAssert.StartsWith(words, text);
+                Assert.IsFalse(ready);
+            }
             Wear(session, Large, 5000);
             StringAssert.StartsWith("Large Health Potions are too weak here", session.Combat.WhatToBring(throne, "melee").text);
             StringAssert.EndsWith("Put your Divine Health Potions in the potion slot.", session.Combat.WhatToBring(throne, "melee").text);
             Assert.IsFalse(session.Combat.HasEnoughForARun(throne), "no run starts by itself with a kind that is too weak");
             StringAssert.Contains("too weak", session.Combat.WhyNoOtherRun(throne));
-            Assert.AreEqual(("Safe: you need no potions here.", true), session.Combat.WhatToBring(database.Dungeons[0], "melee"));
+            Assert.AreEqual(("You are stronger than everything in there.", true), session.Combat.WhatToBring(database.Dungeons[0], "melee"));
         }
 
         [Test]

@@ -247,8 +247,9 @@ namespace Pachari.Game
             if (quest == null || IsAhead(quest) || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
                 return false;
 
-            var rewards = ResolveItems(quest, quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
-            if (rewards.Count != quest.ItemRewards.Count + (quest.IsActFinal ? quest.ActItemRewards.Count : 0))
+            var promised = quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()).ToList();
+            var rewards = ResolveItems(quest, promised);
+            if (promised.Any(r => ResolveItems(quest, new[] { r }).Count == 0))
             {
                 LastMessage = "A reward item is missing from the item catalog. The claim was kept safe; please check the quest content.";
                 Changed?.Invoke();
@@ -287,6 +288,11 @@ namespace Pachari.Game
             var resolved = new List<(ItemDefinition item, long quantity)>();
             foreach (var reward in itemRewards ?? Array.Empty<QuestItemReward>())
             {
+                if (reward.Brews != null)
+                {
+                    if (database != null) resolved.AddRange(QuestGoods.MadeFrom(database, reward.Brews, reward.Quantity));
+                    continue;
+                }
                 ItemDefinition item = null;
                 foreach (var itemId in reward.IdsFor(style))
                 {

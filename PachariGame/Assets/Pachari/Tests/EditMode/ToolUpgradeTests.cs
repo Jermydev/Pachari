@@ -138,13 +138,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheShopSellsFourHealthPotionsAtTwoAndAHalfTimesTheirValue()
+        public void TheShopSellsEveryHealthPotionForAtLeastThreeTimesItsValue()
         {
             var offers = ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory).ToList();
-            CollectionAssert.AreEqual(new[] { "tiny_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion" },
-                offers.Select(o => o.Item.Id).ToArray());
+            CollectionAssert.AreEquivalent(database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).Select(i => i.Id), offers.Select(o => o.Item.Id));
             foreach (var offer in offers)
-                Assert.That(offer.GoldCost / (double)offer.UnitsPerPurchase, Is.EqualTo(offer.Item.BaseValue * 2.5).Within(0.6), offer.Item.Id);
+                Assert.GreaterOrEqual(offer.GoldCost / (double)offer.UnitsPerPurchase, offer.Item.BaseValue * 3.0, offer.Item.Id);
             var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).WithoutPetLuck();
             session.AddTestGold(1000);
             Assert.IsTrue(session.BuyShopOffer("small_health_potion", 1, database));

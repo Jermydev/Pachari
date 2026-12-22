@@ -106,13 +106,13 @@ namespace Pachari.Tests
             foreach (var (owner, slot) in GearSets.SlotsOf("melee")) session.Equipment.Unequip(owner, slot, session.Inventory);
             session.Inventory.Set(helmet.Id, 0);                                                         // sold
             Assert.IsTrue(session.Equipment.TryEquip("magic", EquipmentSlot.Ring1, ring, session.Inventory, 99)); // worn elsewhere
-            session.Skills.SetXp("defence", XpTable.XpForLevel(boots.RequiredSkillLevel - 1));           // a level lost
+            session.Skills.SetXp("melee", XpTable.XpForLevel(boots.RequiredSkillLevel - 1));             // a level lost
 
             var report = session.GearSets.Wear(set);
             Assert.AreEqual(3, report.Problems.Count, report.Text);
             StringAssert.Contains($"You have no {helmet.DisplayName}.", report.Text);
             StringAssert.Contains($"You wear your only {ring.DisplayName} for Magic.", report.Text);
-            StringAssert.Contains($"{boots.DisplayName} needs Defence level {boots.RequiredSkillLevel}.", report.Text);
+            StringAssert.Contains($"{boots.DisplayName} needs Melee level {boots.RequiredSkillLevel}.", report.Text);
             Assert.AreEqual(weapon.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
             Assert.AreEqual(charm.Id, session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
             Assert.AreEqual(ring.Id, session.Equipment.GetItemId("magic", EquipmentSlot.Ring1), "never taken from another style");
