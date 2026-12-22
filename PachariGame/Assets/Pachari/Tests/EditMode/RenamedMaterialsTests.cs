@@ -7,7 +7,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The top tree is World Heartwood and the top metal Nightfall (22 December 2026). The ids stay starwood_* and worldheart_*, so saves, trades and quests lose nothing.</summary>
+    /// <summary>The top tree is Heartwood and the top metal Nightfall (22 December 2026). The ids stay starwood_* and worldheart_*, so saves, trades and quests lose nothing.</summary>
     public class RenamedMaterialsTests
     {
         private SkillDatabase database;
@@ -15,18 +15,18 @@ namespace Pachari.Tests
 
         private static readonly (string id, string name)[] Wood =
         {
-            ("starwood_logs", "World Heartwood Logs"), ("starwood_sticks", "World Heartwood Sticks"),
-            ("starwood_bow", "World Heartwood Longbow"), ("starwood_crossbow", "World Heartwood Crossbow"),
-            ("starwood_spear", "World Heartwood Spear"), ("starwood_staff", "World Heartwood Staff"), ("starwood_wand", "World Heartwood Wand"),
+            ("starwood_logs", "Heartwood Logs"), ("starwood_sticks", "Heartwood Sticks"),
+            ("starwood_bow", "Heartwood Longbow"), ("starwood_crossbow", "Heartwood Crossbow"),
+            ("starwood_spear", "Heartwood Spear"), ("starwood_staff", "Heartwood Staff"), ("starwood_wand", "Heartwood Wand"),
         };
 
         [Test]
         public void TheTreeAndItsThingsHaveTheNewNameAndTheOldIds()
         {
             foreach (var (id, name) in Wood) Assert.AreEqual(name, database.FindItem(id).DisplayName, id);
-            Assert.AreEqual("Chop World Heartwood", database.FindAction("woodcutting.starwood").DisplayName);
-            Assert.AreEqual("Shape World Heartwood Crossbow", database.FindAction("woodworking.starwood_crossbow").DisplayName);
-            Assert.AreEqual("Carve World Heartwood Wand", database.FindAction("woodworking.starwood_wand").DisplayName);
+            Assert.AreEqual("Chop Heartwood", database.FindAction("woodcutting.starwood").DisplayName);
+            Assert.AreEqual("Shape Heartwood Crossbow", database.FindAction("woodworking.starwood_crossbow").DisplayName);
+            Assert.AreEqual("Carve Heartwood Wand", database.FindAction("woodworking.starwood_wand").DisplayName);
         }
 
 
@@ -58,8 +58,8 @@ namespace Pachari.Tests
         [Test]
         public void TheShownNameComesFromTheOldWord()
         {
-            Assert.AreEqual("World Heartwood Logs", ShownNames.Of("Starwood Logs"));
-            Assert.AreEqual("Shape World Heartwood Crossbow", ShownNames.Of("Shape Starwood Crossbow"));
+            Assert.AreEqual("Heartwood Logs", ShownNames.Of("Starwood Logs"));
+            Assert.AreEqual("Shape Heartwood Crossbow", ShownNames.Of("Shape Starwood Crossbow"));
             Assert.AreEqual("Nightfall Bar", ShownNames.Of("Worldheart Bar"));
             Assert.AreEqual("Silver Bar", ShownNames.Of("Silver Bar"));
         }

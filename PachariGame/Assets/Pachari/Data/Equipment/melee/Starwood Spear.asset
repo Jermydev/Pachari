@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Spear
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_spear
-  displayName: World Heartwood Spear
+  displayName: Heartwood Spear
   rarity: 
   description: 
   baseValue: 1312

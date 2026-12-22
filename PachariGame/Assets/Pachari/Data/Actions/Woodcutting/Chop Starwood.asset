@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Chop Starwood
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: woodcutting.starwood
-  displayName: Chop World Heartwood
+  displayName: Chop Heartwood
   skill: {fileID: 11400000, guid: ebd99f290b8a9ad47b752a08bb30ca60, type: 2}
   requiredLevel: 95
   duration: 3

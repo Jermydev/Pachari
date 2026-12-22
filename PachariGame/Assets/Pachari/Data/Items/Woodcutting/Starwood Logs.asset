@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Logs
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_logs
-  displayName: World Heartwood Logs
+  displayName: Heartwood Logs
   rarity: 
   description: Cut one, and count the rings. Sixty of them have no winter.
   baseValue: 92

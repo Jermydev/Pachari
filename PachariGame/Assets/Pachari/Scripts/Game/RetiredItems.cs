@@ -124,10 +124,10 @@ namespace Pachari.Game
     /// </summary>
     public static class ShownNames
     {
-        public const string Wood = "World Heartwood";
+        public const string Wood = "Heartwood";
         public const string Metal = "Nightfall";
 
-        /// <summary>The old word of a name turned into the one shown: "Starwood Bar" -> "World Heartwood Bar".</summary>
+        /// <summary>The old word of a name turned into the one shown: "Starwood Bar" -> "Heartwood Bar".</summary>
         public static string Of(string name) => name?.Replace("Starwood", Wood).Replace("Worldheart", Metal);
     }
 }

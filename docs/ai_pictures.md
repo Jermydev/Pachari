@@ -246,5 +246,5 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 docs/steam_store/achievements: ACH_BREW_1, ACH_CAULDRONS_5, ACH_POTIONS_5000, ACH_ALL_BREWS, ACH_WITHSTOOD_1, ACH_WITHSTOOD_1000, ACH_STRUCK_BACK_100, ACH_OWN_ARMOR, ACH_NIGHTS_ALL, ACH_PEOPLE_ALL, made from text descriptions like the first 60. The grey `_locked` versions are made from them by a script. Not yet seen by the owner.
 
 ## Pictures that must follow the new names (22 December 2026)
-- World Heartwood (ids starwood_*, icon files named starwood): the tree, logs and sticks should look red-brown with a green-gold glowing heart. Today they are the old dark blue-violet Starwood look.
+- Heartwood (ids starwood_*, icon files named starwood): the tree, logs and sticks should look red-brown with a green-gold glowing heart. Today they are the old dark blue-violet Starwood look.
 - Nightfall (ids worldheart_*): ore and bar should look like a meteorite, dark as the night sky with fine veins of white-gold light. Today they are the old Worldheart look.

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starwood Crossbow
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_crossbow
-  displayName: World Heartwood Crossbow
+  displayName: Heartwood Crossbow
   rarity: 
   description: 
   baseValue: 1630
