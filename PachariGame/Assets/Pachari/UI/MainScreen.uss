@@ -1922,8 +1922,8 @@
 }
 .action-card__need-icon {
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     margin-right: 4px;
 }
 .action-card__need-name {
@@ -6577,9 +6577,9 @@
     font-size: 14px;
 }
 .fishing-spot__icon {
-    width: 12px;
-    height: 12px;
-    margin-right: 3px;
+    width: 18px; /* wider than the gap it stands in: at 12 pixels a rod was a scratch */
+    height: 18px;
+    margin: -2px 0 -2px -3px;
 }
 .fishing-spot__rod {
     margin: 0;
@@ -6600,7 +6600,7 @@
     color: rgb(226, 150, 90);
 }
 .fishing-spot--blocked .fishing-spot__icon {
-    opacity: 0.5;
+    opacity: 0.85;
 }
 .fishing__areas--header .fishing-area {
     height: 108px;
@@ -6903,9 +6903,9 @@
     border-radius: 6px;
 }
 .fishing__gear--side .fishing-picker__icon {
-    width: 28px;
-    height: 28px;
-    margin-right: 8px;
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
     border-radius: 4px;
 }
 .fishing__gear--side .fishing-picker__caption { font-size: 14px; }
