@@ -87,13 +87,13 @@ namespace Pachari.Tests
                 {
                     // What it was until December 2026: 40% less, and from level 50 to 95 down to 20% (archers) and 30% (mages).
                     float before = UnityEngine.Mathf.Lerp(.6f, style == "ranged" ? .8f : .7f, UnityEngine.Mathf.InverseLerp(50, 95, level));
-                    float now = CombatManager.DistanceFactor(style, level);
+                    float now = ClassBalance.Taken(style, level);
                     Assert.Greater(now, before, $"{style} {level}");
                     Assert.Less(now, 1f, $"{style} {level}");
-                    if (level > 1) Assert.GreaterOrEqual(now, CombatManager.DistanceFactor(style, level - 1));
+                    if (level > 1) Assert.GreaterOrEqual(now, ClassBalance.Taken(style, level - 1));
                 }
             }
-            Assert.AreEqual(1f, CombatManager.DistanceFactor("melee", 99));
+            Assert.AreEqual(.92f, ClassBalance.Taken("melee", 99), "the knight stands in the thick of it");
         }
 
         [Test]

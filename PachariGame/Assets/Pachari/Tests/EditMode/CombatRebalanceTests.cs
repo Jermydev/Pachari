@@ -565,7 +565,7 @@ namespace Pachari.Tests
             float none = MinutesSurvived(Knight(null, 0), area, enemy, 600);
             float lower = MinutesSurvived(Knight("medium_health_potion", 150), area, enemy, 600);
             float right = MinutesSurvived(Knight("superior_health_potion", 150), area, enemy, 600);
-            Assert.Less(none, 6f, "no potion: minutes");
+            Assert.Less(none, 12f, "no potion: minutes, also for the safest class");
             Assert.Greater(right, 60f, "the potion of your level: more than an hour");
             Assert.Greater(right, lower * 1.3f, $"right {right:F0} min against three tiers lower {lower:F0} min");
         }

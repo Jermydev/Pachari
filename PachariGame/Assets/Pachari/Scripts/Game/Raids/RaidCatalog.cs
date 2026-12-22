@@ -117,32 +117,32 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
-            new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 25000, 19, 8, 8, 4.5f,
+            new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 25200, 19, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
-            new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 40500, 34, 9, 9, 4.5f,
+            new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 40800, 34, 9, 9, 4.5f,
                 new[] { Ranged, Magic, Melee }, 15000, 61000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
-            new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 54000, 39, 10, 10, 4.5f,
+            new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 54400, 39, 10, 10, 4.5f,
                 new[] { Magic, Ranged, Melee }, 25000, 122000, "galeshriek_shard",
                 new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
                 new RaidSupply("superior_health_potion", 43), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
-            new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and still waits for the end of its shift.", 70, 72500, 44, 12, 12, 4.5f,
+            new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and still waits for the end of its shift.", 70, 73100, 44, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
-            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a spark of the star. Light does not fill you up, so it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a spark of the star. Light does not fill you up, so it is still hungry.", 90, 94800, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
-            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and there the morning comes late.", 99, 102000, 64, 14, 14, 4.5f,
+            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and there the morning comes late.", 99, 102800, 64, 14, 14, 4.5f,
                 new[] { Melee, Ranged, Magic, Melee }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
@@ -226,7 +226,7 @@ namespace Pachari.Game
         public static double GiantPool(int level) => GiantHours * 3600 * GiantDamagePerSecond(level);
 
         // Measured with crafted gear (RaidSimulation): mostly one style, some potions, the pauses after falling included.
-        private static double GiantDamagePerSecond(int level) => 2 + .55 * level + .0066 * level * level;
+        private static double GiantDamagePerSecond(int level) => 2 + .556 * level + .0067 * level * level;
 
         public static string TemperText(RaidTemper temper) => temper switch
         {
