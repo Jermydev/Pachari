@@ -6908,9 +6908,7 @@
 .fishing__gear--side .fishing-picker__name { font-size: 14px; }
 .fishing__gear--side .fishing-picker__sub {
     font-size: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal; /* the words about rod and bait come to the end, on two lines if need be */
 }
 .fishing__gear--side .fishing-picker__texts { min-width: 0; overflow: hidden; }
 .fishing__gear--side .fishing-picker__arrow { font-size: 14px; margin-left: 6px; }

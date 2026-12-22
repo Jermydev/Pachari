@@ -293,7 +293,7 @@ namespace Pachari.UI
 
         private static void AddText(VisualElement parent, string text, string className)
         {
-            var label = new Label(text);
+            var label = new Label(text) { enableRichText = false }; // it can be a name the player typed
             label.AddToClassList(className);
             parent.Add(label);
         }
