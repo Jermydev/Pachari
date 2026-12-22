@@ -204,7 +204,7 @@ namespace Pachari.UI
                 ? "Use the style it is weak to, but only with good armor for it." : "Use the style it is weak to. It makes a big difference.";
             bossRules.text = boss.IsGiant
                 ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
-                : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
+                : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}\n\n"

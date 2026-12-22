@@ -214,7 +214,7 @@ namespace Pachari.Game
             if (Health <= 0) End(RaidState.Won, Boss.IsDungeon ? $"{Boss.Name} is cleared." : $"{Boss.Name} is beaten.");
             else if (Boss.IsGiant) return; // it waits for the next time
             else if (!Standing.Any()) End(RaidState.Lost, "Everyone has fallen.");
-            else if (!Boss.IsDungeon && Elapsed >= RaidCatalog.TimeLimitSeconds) End(RaidState.Lost, "Time is up.");
+            else if (!Boss.IsDungeon && Elapsed >= Boss.Minutes * 60) End(RaidState.Lost, "Time is up.");
         }
 
         public void End(RaidState state, string reason)

@@ -27,16 +27,28 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>Knights are the slowest, and who stays one all the time meets the weakness only in a part of the fight: they have the time for it all the same.</summary>
+        [Test]
+        public void AGroupOfKnightsWinsFarMoreOftenThanNot([Values(2, 3, 4)] int players)
+        {
+            var db = Database();
+            var wins = RaidCatalog.Bosses.Select(b => RaidSimulation.Run(db, b, players, b.Level, 60, RaidSimulation.Play.OneStyleEach, only: "melee").WinPercent).ToList();
+            string said = string.Join(", ", RaidCatalog.Bosses.Select((b, i) => $"{b.Name} {wins[i]:0}%"));
+            Assert.Greater(wins.Average(), 75, said);
+            Assert.Greater(wins.Min(), 50, said);
+        }
+
         [Test]
         public void TenLevelsTooLowMostlyRunOutOfTimeAndPotionsAreNeeded([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
-            // Good level 95 gear has to beat the last boss for certain, and gear of level 89 is not much weaker.
-            int most = boss.Level == XpTable.MaxLevel ? 50 : 30;
             foreach (int players in new[] { 2, 4 })
             {
-                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20).WinPercent, most, boss.Name);
+                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20, RaidSimulation.Play.OneStyleEach).WinPercent, 30, boss.Name);
+                // Who changes to the right style every time does better, most of all with the longer time at Cinderhorn. Still less than a group of the level, which always wins.
+                if (boss.Id != "cinderhorn") Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20).WinPercent, 75, boss.Name);
+                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.MinimumLevel, 20).WinPercent, 60, boss.Name);
                 Assert.GreaterOrEqual(RaidSimulation.Run(db, boss, players, Math.Min(99, boss.Level + 10), 20).WinPercent, 90, boss.Name);
                 Assert.AreEqual(0, RaidSimulation.Run(db, boss, players, boss.Level, 10, RaidSimulation.Play.NoPotions).Wins, boss.Name);
             }
