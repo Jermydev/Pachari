@@ -85,11 +85,11 @@ namespace Pachari.Tests
             session = Fighter("melee", Cobalt, Divine, 40);
             (text, ready) = session.Combat.WhatToBring(throne, "melee");
             Assert.IsFalse(ready);
-            Assert.AreEqual("Do not go in there like this: you have far too few potions. For more, brew them at Alchemy 88.", text);
+            Assert.AreEqual($"Do not go in there like this: you have far too few potions. For more, brew them at Alchemy 88. {GuardRules.WouldHelp}", text);
 
             // Who could brew them can also buy them.
             session.Skills.SetXp("alchemy", XpTable.XpForLevel(88));
-            StringAssert.EndsWith("For more, brew them at Alchemy 88, buy them in the shop, or trade marks with Garrick.", session.Combat.WhatToBring(throne, "melee").text);
+            StringAssert.Contains("For more, brew them at Alchemy 88, buy them in the shop, or trade marks with Garrick.", session.Combat.WhatToBring(throne, "melee").text);
         }
 
         [Test]

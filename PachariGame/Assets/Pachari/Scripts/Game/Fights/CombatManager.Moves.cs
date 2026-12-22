@@ -42,7 +42,7 @@ namespace Pachari.Game
             var blow = Moves.Next(sinceBlow, through);
             if (blow.Move != null)
             {
-                barrier.GetBack(BossMoves.WarnedBarrier);
+                if (!blow.Move.IsOfStrong) barrier.GetBack(BossMoves.WarnedBarrier);
                 if (blow.Move.Kind == MoveKind.Daze) playerAttackTimer -= PlayerAttackInterval * BossMoves.DazeWait * through;
             }
             bool avoided = true;
@@ -53,7 +53,7 @@ namespace Pachari.Game
 
         /// <summary>How much more likely the class defence is against a move the player saw coming.</summary>
         internal static int WarnedFor(string style, BossMove move) =>
-            move == null ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
+            move == null || move.IsOfStrong ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
 
         private void SufferCloud()
         {

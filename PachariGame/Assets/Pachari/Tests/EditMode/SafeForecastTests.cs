@@ -225,7 +225,7 @@ namespace Pachari.Tests
             }
             Assert.Greater(looks, 1);
             Assert.AreEqual(Fighter(53, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
-            StringAssert.EndsWith("with very bad luck you can still fall.", text);
+            StringAssert.EndsWith($"with very bad luck you can still fall. {GuardRules.WouldHelp}", text);
         }
 
         // ---- What is bought is also drunk ----

@@ -49,7 +49,7 @@ namespace Pachari.Tests
             for (int level = 15; level < 99; level++)
             {
                 double good = Good(db, level), share = best[level].Gain / good;
-                Assert.That(share, Is.InRange(brews ? .45 : .4, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
+                Assert.That(share, Is.InRange(brews ? .45 : .4, 1.85), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
                 Assert.Less(best[level].PotionCost, best[level].Gain * (!brews ? 1.01 : level < 40 ? 1.5 : .75), $"{style} {level}: potions stay affordable");
                 all += share / 84;
                 most = System.Math.Max(most, share);

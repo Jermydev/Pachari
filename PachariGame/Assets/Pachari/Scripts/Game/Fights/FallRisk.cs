@@ -77,7 +77,6 @@ namespace Pachari.Game
                     shield.Recover((float)Interval);
                     double strength = StrengthOf(i);
                     int whole = strength == 1 ? Blow : Math.Max(1, (int)Math.Ceiling(Blow * strength));
-                    if (IsHeavy(i)) shield.GetBack(BossMoves.WarnedBarrier);
                     int hard = Barrier > 0 ? whole - shield.Take(whole, Barrier) : whole, low = Math.Min(hard, (int)Math.Ceiling(BlowWhenLow * strength));
                     // Whoever sees it coming drinks before it, if there is a potion.
                     int drinkAt = IsHeavy(i) ? Math.Max(DrinkAt, whole + 1) : DrinkAt;

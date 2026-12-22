@@ -31,8 +31,10 @@ namespace Pachari.Game
         public MoveKind Kind { get; }
         public MoveLook Look { get; }
         public string Name => PachariLocalization.Get($"move.{Id}", name);
-        internal BossMove(string name, MoveKind kind, MoveLook look)
-        { Id = name.ToLowerInvariant().Replace(' ', '_').Replace("'", ""); this.name = name; Kind = kind; Look = look; }
+        /// <summary>The heavy blow of a strong enemy, not the move of a boss: just the blow, no help from the warning for the class.</summary>
+        public bool IsOfStrong { get; }
+        internal BossMove(string name, MoveKind kind, MoveLook look, bool isOfStrong = false)
+        { IsOfStrong = isOfStrong; Id = name.ToLowerInvariant().Replace(' ', '_').Replace("'", ""); this.name = name; Kind = kind; Look = look; }
 
         /// <summary>What it does, in one short sentence.</summary>
         public string Text => Kind switch
@@ -111,19 +113,20 @@ namespace Pachari.Game
         /// moment have they done more damage than with even blows.</summary>
         private static readonly Dictionary<string, BossMove[]> StrongBook = new(StringComparer.Ordinal)
         {
-            ["boglurker"] = new[] { Move("Bog Slam", MoveKind.Crush, MoveLook.Water) },
-            ["cave_troll"] = new[] { Move("Troll Fist", MoveKind.Crush, MoveLook.Quake) },
-            ["crystal_golem"] = new[] { Move("Crystal Fist", MoveKind.Crush, MoveLook.Frost) },
-            ["ash_drake"] = new[] { Move("Ember Tail", MoveKind.Crush, MoveLook.Fire) },
-            ["reef_marauder"] = new[] { Move("Anchor Swing", MoveKind.Crush, MoveLook.Water) },
-            ["thorn_treant"] = new[] { Move("Falling Bough", MoveKind.Crush, MoveLook.Thorns) },
-            ["obsidian_golem"] = new[] { Move("Black Glass Fist", MoveKind.Crush, MoveLook.Stone) },
-            ["blackguard"] = new[] { Move("Gate Blow", MoveKind.Crush, MoveLook.Night) },
-            ["glacier_golem"] = new[] { Move("Ice Fist", MoveKind.Crush, MoveLook.Frost) },
-            ["night_drake"] = new[] { Move("Night Dive", MoveKind.Crush, MoveLook.Night) },
-            ["linen_guardian"] = new[] { Move("Tomb Door", MoveKind.Crush, MoveLook.Sand) },
-            ["stellar_colossus"] = new[] { Move("Star Step", MoveKind.Crush, MoveLook.Stars) },
+            ["boglurker"] = Strong("Bog Slam", MoveLook.Water),
+            ["cave_troll"] = Strong("Troll Fist", MoveLook.Quake),
+            ["crystal_golem"] = Strong("Crystal Fist", MoveLook.Frost),
+            ["ash_drake"] = Strong("Ember Tail", MoveLook.Fire),
+            ["reef_marauder"] = Strong("Anchor Swing", MoveLook.Water),
+            ["thorn_treant"] = Strong("Falling Bough", MoveLook.Thorns),
+            ["obsidian_golem"] = Strong("Black Glass Fist", MoveLook.Stone),
+            ["blackguard"] = Strong("Gate Blow", MoveLook.Night),
+            ["glacier_golem"] = Strong("Ice Fist", MoveLook.Frost),
+            ["night_drake"] = Strong("Night Dive", MoveLook.Night),
+            ["linen_guardian"] = Strong("Tomb Door", MoveLook.Sand),
+            ["stellar_colossus"] = Strong("Star Step", MoveLook.Stars),
         };
+        private static BossMove[] Strong(string name, MoveLook look) => new[] { new BossMove(name, MoveKind.Crush, look, true) };
         public static IEnumerable<string> StrongEnemies => StrongBook.Keys;
         /// <summary>The heavy blow of a strong enemy and the one before it, as multiples of a normal blow.</summary>
         internal const double StrongBlow = CrushTotal, LightBefore = 2 - CrushTotal;
@@ -135,11 +138,17 @@ namespace Pachari.Game
         /// <summary>One of the strong enemies: no moves of a boss, but a heavy blow of its own.</summary>
         public static bool IsStrong(CombatEnemyDefinition foe) => foe?.Id != null && StrongBook.ContainsKey(foe.Id);
 
-        /// <summary>The heavy blow of a strong enemy, not the move of a boss.</summary>
-        public static bool IsOfStrong(BossMove move)
+        /// <summary>This many first blows of a fight in normal ones: less when some of them are withstood, and for a strong enemy that falls before its heavy blow.</summary>
+        /// <param name="through">The part of a heavy blow that gets through the guard.</param>
+        public static double DamageOf(CombatEnemyDefinition foe, double blows, double through)
         {
-            foreach (var moves in StrongBook.Values) if (Array.IndexOf(moves, move) >= 0) return true;
-            return false;
+            if (!IsStrong(foe)) return blows * (1 - HeavyShare(foe, blows) * (1 - through));
+            var (first, every) = RhythmOf(foe.AttackInterval);
+            bool IsHeavy(int blow) => blow >= first && (blow - first) % every == 0;
+            double done = 0;
+            for (int blow = 1; blow < blows + 1; blow++)
+                done += Math.Min(1, blows - blow + 1) * (IsHeavy(blow) ? StrongBlow * through : IsHeavy(blow + 1) ? LightBefore : 1);
+            return done;
         }
 
         /// <summary>How many of this many first blows of a fight are heavy.</summary>

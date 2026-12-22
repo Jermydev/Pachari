@@ -76,7 +76,7 @@ namespace Pachari.Game
         /// <summary>With less Defence than this a player of an older save is not told about the stances: they have hardly met a heavy blow yet.</summary>
         public const int ToldFrom = 6;
         /// <summary>Told once to a player of a save from before the three stances.</summary>
-        public const string Note = "Heavy blows can be withstood now. The Stance button on the fight page has three ways to stand: Attack trains your weapon, Guard trains Defence, "
+        public const string Note = "Heavy blows can be withstood now. The Stance button on the fight page has three ways to stand: Attack trains your weapon, Guard trains Defence and your weapon only a little, "
             + "and from Defence 20 on you can guard heavy blows only and train both. Your stance is the same as before.";
     }
 }

@@ -175,7 +175,7 @@ namespace Pachari.Game
                 var blow = Moves.Next(blowTimer, through);
                 if (blow.Move != null)
                 {
-                    barrier.GetBack(BossMoves.WarnedBarrier);
+                    if (!blow.Move.IsOfStrong) barrier.GetBack(BossMoves.WarnedBarrier);
                     if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style) * BossMoves.DazeWait * through;
                 }
                 for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);

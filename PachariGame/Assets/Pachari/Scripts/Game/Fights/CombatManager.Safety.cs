@@ -59,7 +59,11 @@ namespace Pachari.Game
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
                     Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
                 };
-                if (BossMoves.IsStrong(enemy)) (kit.Heavy, kit.HeavyEvery) = (BossMoves.StrongBlow * HeavyThrough(style), BossMoves.RhythmOf(enemy.AttackInterval));
+                if (BossMoves.IsStrong(enemy))
+                {
+                    (kit.Heavy, kit.HeavyEvery) = (BossMoves.StrongBlow * HeavyThrough(style), BossMoves.RhythmOf(enemy.AttackInterval));
+                    kit.DrinkAt = Math.Max(kit.DrinkAt, Math.Min(PlayerMaximumHealth - 1, blow + 1)); // as in the fight: never at less than one blow
+                }
                 return RiskOf(kit);
             });
         }

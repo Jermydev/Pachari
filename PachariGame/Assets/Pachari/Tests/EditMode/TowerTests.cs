@@ -184,7 +184,7 @@ namespace Pachari.Tests
             long earned = session.Gold - gold;
             Assert.Greater(earned, 0);
             Assert.Greater(session.Skills.GetXp("magic"), magic);
-            Assert.AreEqual((session.Skills.GetXp("magic") - magic) / 2.0, session.Skills.GetXp("defence") - defence, 3);
+            Assert.AreEqual((session.Skills.GetXp("magic") - magic) * GuardRules.DefenceXpPercent(Stance.Attack) / 100.0, session.Skills.GetXp("defence") - defence, 3);
             tower.Leave();
             Assert.IsFalse(tower.IsRunning);
             Assert.IsFalse(tower.Result.Fell);

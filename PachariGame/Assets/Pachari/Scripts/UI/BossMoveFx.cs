@@ -123,7 +123,7 @@ namespace Pachari.UI
         public void Land(BossMove move, string bossId = null)
         {
             if (move == null || !LivelyTouches.IsShown(scene)) return;
-            if (!BossMoves.IsOfStrong(move)) SoundEffects.PlayBoss(bossId, BossSound.Move); // hours of hunting stay quiet
+            if (!move.IsOfStrong) SoundEffects.PlayBoss(bossId, BossSound.Move); // hours of hunting stay quiet
             if (!GameSettings.FightEffects) return;
             End();
             playing = move;
