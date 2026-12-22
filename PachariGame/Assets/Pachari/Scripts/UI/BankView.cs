@@ -514,6 +514,7 @@ namespace Pachari.UI
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
                 info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
             }
+            if (BrewCatalog.Of(selectedItemId) is { } bottle) info += $"\nWhen you drink it: {bottle.Line}";
             if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} in each. Hover for odds.";
@@ -522,14 +523,15 @@ namespace Pachari.UI
             else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";
             itemInfo.text = info;
             itemInfo.style.display = DisplayStyle.Flex;
-            bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
+            var brew = BrewCatalog.Of(selectedItemId);
+            bool canUseFood = item != null && (item.HasSkillBuff || brew != null) && n > 0 && useFood != null;
             if (useFoodButton != null)
             {
                 useFoodButton.style.display = canUseFood ? DisplayStyle.Flex : DisplayStyle.None;
                 if (canUseFood)
                 {
                     string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                    useFoodButton.text = $"Eat · {skillName} buff";
+                    useFoodButton.text = brew != null ? "Drink" : $"Eat · {skillName} buff";
                     MainScreenController.Allow(useFoodButton, inventory.IsLocked(selectedItemId) ? "This item is locked. Unlock it first." : null);
                 }
             }

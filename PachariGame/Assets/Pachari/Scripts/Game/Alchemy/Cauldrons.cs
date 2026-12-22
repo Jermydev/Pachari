@@ -87,6 +87,9 @@ namespace Pachari.Game
         public double SecondsPerRound(SkillAction recipe, bool tended = false) =>
             recipe == null ? 0 : SecondsPerPotion * Math.Max(1, recipe.Quantity) / (1 + SpeedPercent / 100.0) / (tended ? TendedTimes : 1);
 
+        /// <summary>Seconds for one potion with the fire of now.</summary>
+        public double SecondsPerPotionNow(bool tended) => SecondsPerPotion / (1 + SpeedPercent / 100.0) / (tended ? TendedTimes : 1);
+
         public TimeSpan TimeLeft(Cauldron cauldron, bool tended = false) =>
             TimeSpan.FromSeconds(cauldron?.Recipe == null ? 0 : Math.Max(0, cauldron.Rounds - cauldron.Done) * SecondsPerRound(cauldron.Recipe, tended));
 

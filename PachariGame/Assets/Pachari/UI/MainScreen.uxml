@@ -22,6 +22,7 @@
     <Style src="project://database/Assets/Pachari/UI/Late.uss" />
     <Style src="project://database/Assets/Pachari/UI/Goals.uss" />
     <Style src="project://database/Assets/Pachari/UI/Low.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Cauldrons.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">

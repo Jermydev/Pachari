@@ -542,6 +542,7 @@ namespace Pachari.UI
             TickHeldNews();
             UpdateActionTimes();
             TickResourceChangeTracker(Time.unscaledDeltaTime);
+            TickCauldronPage(Time.unscaledDeltaTime);
             foodBuffUiTimer += Time.unscaledDeltaTime;
             if (foodBuffUiTimer >= 1f)
             {
@@ -739,6 +740,7 @@ namespace Pachari.UI
             session.GoldChanged += OnGoldChanged;
             session.Camp.Changed += OnCampBonusesChanged;
             session.FoodBuffChanged += OnFoodBuffChanged;
+            BindCauldrons(session);
             session.Quests.Changed += OnQuestJournalChanged;
             inventory.Changed += OnInventoryChanged;
             inventory.ItemAdded += OnItemAdded;
@@ -770,7 +772,7 @@ namespace Pachari.UI
             debugSkill = null;
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
-                itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
+                itemId => BrewCatalog.Of(itemId) != null ? session.DrinkBrew(itemId) : session.ConsumeFood(itemId, database), () => BuffSummary(session),
                 ShowEquipmentTooltip, HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
             goldCounter?.Reset();
@@ -802,6 +804,7 @@ namespace Pachari.UI
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
             if (currentSession != null) currentSession.Camp.Changed -= OnCampBonusesChanged;
             if (currentSession != null) currentSession.FoodBuffChanged -= OnFoodBuffChanged;
+            UnbindCauldrons();
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
             if (currentSession != null) currentSession.Town.LevelChanged -= OnTownLevelChanged;
@@ -1379,6 +1382,7 @@ namespace Pachari.UI
 
         private void BuildActionCards()
         {
+            BuildCauldrons();
             actionList.Clear();
             fishingPanel = null;
             RemoveFishingHeaderWaters();
@@ -1933,6 +1937,13 @@ namespace Pachari.UI
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
+        // The meal and the brews that work, one line each.
+        private string BuffSummary(GameSession session)
+        {
+            var lines = new[] { session.FoodBuffRemainingSeconds > 0 ? session.FoodBuffSummary(database) : "", session.BrewSummary(true), session.BrewSummary(false) }.Where(l => l.Length > 0).ToList();
+            return lines.Count > 0 ? string.Join("\n", lines) : session.FoodBuffSummary(database);
+        }
+
         private void OnFoodBuffChanged()
         {
             bank?.RefreshFoodBuffStatus();
@@ -2020,6 +2031,7 @@ namespace Pachari.UI
             row.Percent.text = maxed ? "MAX" : $"{Mathf.Min(99, Mathf.FloorToInt(progress * 100f))}%";
             row.Percent.tooltip = maxed ? "Max level" : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";
             row.Percent.EnableInClassList("skill-row__percent--max", maxed);
+            if (skill.Id == Cauldrons.SkillId) RefreshCauldronMark();
             if (hoveredSkill != null && hoveredSkill.Id == skill.Id)
                 UpdateSkillHoverTooltip(skill, row.Root);
         }

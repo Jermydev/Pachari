@@ -78,6 +78,7 @@ namespace Pachari.UI
                         : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
                 }
             }
+            AddCauldronsToWelcome(details, report);
             if (report.AutoSold.Count > 0)
             {
                 details.Add(WelcomeLine("SOLD AUTOMATICALLY", "welcome__heading"));
@@ -121,7 +122,7 @@ namespace Pachari.UI
 
         /// <summary>A short break with nothing running has nothing to tell: no window to click away.</summary>
         private static bool IsWorthTelling(OfflineReport report) =>
-            report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0
+            report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0 || report.CauldronsReady.Exists(c => c.now)
                 || report.BountiesPaid > 0 || report.BountiesFinished.Count > 0 || report.TimeAway >= TimeSpan.FromMinutes(30));
 
         private void AddWelcomeTimes(VisualElement details, OfflineReport report)

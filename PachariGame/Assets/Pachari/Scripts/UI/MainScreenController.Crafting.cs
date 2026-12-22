@@ -358,6 +358,7 @@ namespace Pachari.UI
 
         private void RefreshCraftingPanels()
         {
+            RefreshCauldrons();
             if (!IsCraftingSkill(selected))
             {
                 SetDisplay(craftingPanels, false);
@@ -456,7 +457,7 @@ namespace Pachari.UI
             missingMaterial = making || !unlocked || !hasTool || hasMaterials || runner.LockedMaterial(action) != null || next.place == null || !next.place.Open && next.place.Link?.Group != SearchGroup.Skills ? null
                 : (next.need.item, next.place.Link, GetButtonText(next.need, next.place));
             craftingCreateButton.SetEnabled(making || missingMaterial?.link != null || (unlocked && hasTool && hasMaterials && hasRoom));
-            craftingCreateButton.text = making ? "Stop" : missingMaterial?.link != null ? missingMaterial.Value.button : "Make";
+            craftingCreateButton.text = making ? "Stop" : missingMaterial?.link != null ? missingMaterial.Value.button : action.Skill.Id == Cauldrons.SkillId ? "Brew by hand" : "Make";
             craftingCreateButton.EnableInClassList("button--primary", !making);
             UpdateCraftingProgress();
         }
