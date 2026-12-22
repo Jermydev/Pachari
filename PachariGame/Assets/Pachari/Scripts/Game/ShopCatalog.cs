@@ -50,8 +50,8 @@ namespace Pachari.Game
             return (int)(Math.Round(price / step) * step);
         }
 
-        /// <summary>What a starter piece costs, by how much its place helps. It is a comfort and never needed: the first tools come with
-        /// the player, and the first weapon and armour are made. It still sells for next to nothing.</summary>
+        /// <summary>What a starter piece costs, by how much its place helps. It is a comfort and never needed: no skill asks for a tool at first
+        /// but Fishing, and the first rod, weapon and armour are made. It still sells for next to nothing.</summary>
         internal static int StarterPrice(EquipmentSlot slot) => slot switch
         {
             EquipmentSlot.Tool => 2_000, EquipmentSlot.Accessory => 1_800, EquipmentSlot.Chest => 1_500, EquipmentSlot.Boots => 1_200, _ => 1_000,
