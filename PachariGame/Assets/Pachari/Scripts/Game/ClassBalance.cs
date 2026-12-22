@@ -18,9 +18,9 @@ namespace Pachari.Game
         /// <summary>
         /// How much of a blow lands. Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it: up to level 50
         /// that is 28% less for archers and 25% for mages, then it shrinks to 18% and 23% at level 95. A knight has metal, a shield and his blocks instead, and a
-        /// little less from here, so that his longer fights cost him no more potions: nothing at level 1, where bare hands must stay too little, and 10% from level 12 on.
+        /// little less from here, so that his longer fights cost him no more potions: nothing at level 1, where bare hands must stay too little, and 8% from level 8 on.
         /// </summary>
         public static float Taken(string style, int enemyLevel) =>
-            style == "ranged" ? Mathf.Lerp(.72f, .82f, Mathf.InverseLerp(50, 95, enemyLevel)) : style == "magic" ? Mathf.Lerp(.75f, .77f, Mathf.InverseLerp(50, 95, enemyLevel)) : Mathf.Lerp(1f, .9f, Mathf.InverseLerp(1, 12, enemyLevel));
+            style == "ranged" ? Mathf.Lerp(.72f, .82f, Mathf.InverseLerp(50, 95, enemyLevel)) : style == "magic" ? Mathf.Lerp(.75f, .77f, Mathf.InverseLerp(50, 95, enemyLevel)) : Mathf.Lerp(1f, .92f, Mathf.InverseLerp(1, 8, enemyLevel));
     }
 }
