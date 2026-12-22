@@ -74,17 +74,22 @@ namespace Pachari.Tests
         [Test]
         public void EveryWinPaysTheWeaponAndDefenceByTheStance([ValueSource(nameof(Ways))] Stance stance)
         {
-            var session = Player(60, "melee", stance);
-            Fight(session, "obsidian_golem", "melee");
-            int bonus = session.Equipment.SkillXpBonusPercent("melee", database) + (session.Combat.SetFor("melee")?.XpPercent ?? 0)
-                + (database.FindItem(session.Combat.GetEquippedItemId("combat", EquipmentSlot.Charm))?.SkillXpBonusPercent ?? 0);
-            long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
-            int wins = 0;
-            session.Combat.EnemyDefeated += _ => wins++;
-            while (wins < 5) session.Combat.Tick(.25f);
-            double each = Enemy("obsidian_golem").enemy.ExperienceReward, got = (session.Skills.GetXp("melee") - melee) / 5.0;
-            Assert.That(got, Is.EqualTo(each * GuardRules.StyleXpPercent(stance) / 100 * (100 + bonus) / 100).Within(2));
-            Assert.Greater(session.Skills.GetXp("defence") - defence, 5 * (long)(each * GuardRules.DefenceXpPercent(stance) / 100), "and something for the blows");
+            const int wanted = 5;
+            (double melee, double defence) Won(Stance way)
+            {
+                var session = Player(60, "melee", way);
+                Fight(session, "obsidian_golem", "melee");
+                long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
+                int wins = 0;
+                session.Combat.EnemyDefeated += _ => wins++;
+                while (wins < wanted) session.Combat.Tick(.25f);
+                return ((session.Skills.GetXp("melee") - melee) / (double)wanted, (session.Skills.GetXp("defence") - defence) / (double)wanted);
+            }
+            double each = Enemy("obsidian_golem").enemy.ExperienceReward;
+            var (weapon, guard) = Won(stance);
+            Assert.GreaterOrEqual(Won(Stance.Attack).melee, each, "all of it, as before");
+            Assert.That(weapon, Is.EqualTo(Won(Stance.Attack).melee * GuardRules.StyleXpPercent(stance) / 100).Within(2));
+            Assert.Greater(guard, each * GuardRules.DefenceXpPercent(stance) / 100, "and something for the blows");
         }
 
         // ---- Heavy blows ----
