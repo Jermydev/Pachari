@@ -208,7 +208,7 @@ namespace Pachari.Game
             if (dungeon == null) return ("", true);
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
-            if (CanBeCrushed(dungeon, style)) return (CrushingTextFor(style), false);
+            if (CanBeCrushed(dungeon, style)) return (CrushingTextFor(dungeon, style), false);
             if (need.IsHarmless) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
             if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);

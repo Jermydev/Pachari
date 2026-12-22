@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using System.Reflection;
 using NUnit.Framework;
+using Pachari.Skills;
 using Pachari.UI;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -45,6 +47,32 @@ namespace Pachari.Tests
             type.GetField("Root").SetValue(message, root);
             stack.Add(root);
             Messages.Add(message);
+        }
+
+        /// <summary>A card of news that lies at the right side of another page.</summary>
+        private VisualElement NewsBesideAPage()
+        {
+            var news = new VisualElement();
+            Set("boardTabsRoot", new VisualElement());
+            Set("contentToastStack", news);
+            typeof(MainScreenController).GetMethod("PlaceContentToasts", Hidden).Invoke(screen, null);
+            Assert.AreNotEqual(stack, news.parent);
+            return news;
+        }
+
+        [Test]
+        public void NewsGoesIntoTheBarWithThePageOfTheTower()
+        {
+            foreach (string name in new[] { "skillDetailHost", "skillForecast", "equipmentDrawer", "questView", "shopView" }) Set(name, new VisualElement());
+            Set("equipmentToggle", new Button());
+            Set("bank", new BankView(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Pachari/UI/MainScreen.uxml").Instantiate().Q("bank-view")));
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            Set("towerView", new TowerView(database, () => { }));
+            var news = NewsBesideAPage();
+            typeof(MainScreenController).GetMethod("ShowTower", Hidden).Invoke(screen, null);
+            Assert.IsTrue(stack.ClassListContains(Bar));
+            Assert.AreEqual(stack, news.parent, "it lay over the next floor until it was gone");
+            Assert.IsTrue(news.ClassListContains("content-toast-stack--bar"));
         }
 
         private void AllEnd()
