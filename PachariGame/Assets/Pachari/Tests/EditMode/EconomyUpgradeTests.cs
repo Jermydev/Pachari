@@ -38,7 +38,7 @@ namespace Pachari.Tests
         public void EverySkillHasAboutAScoreOfUpgradesFromLevelOneUp()
         {
             Assert.AreEqual(16, database.Skills.Count);
-            foreach (var skill in database.Skills)
+            foreach (var skill in database.Skills.Where(s => s.Id != Cauldrons.SkillId)) // Alchemy has its own: CauldronTests
             {
                 var list = ToolUpgrades.ForSkill(database, skill.Id);
                 Assert.That(list.Count(u => !u.IsBankSpace), Is.InRange(12, 18), skill.Id);
@@ -57,7 +57,7 @@ namespace Pachari.Tests
                 Assert.IsNotNull(before, upgrade.Id);
                 Assert.Less(before.GoldCost, upgrade.GoldCost, upgrade.Id);
             }
-            foreach (var skill in database.Skills)
+            foreach (var skill in database.Skills.Where(s => s.Id != Cauldrons.SkillId)) // Alchemy has its own: CauldronTests
             {
                 var dear = ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.IsDear).ToList();
                 Assert.GreaterOrEqual(dear.Count, 3, skill.Id);
@@ -181,7 +181,7 @@ namespace Pachari.Tests
                     double real = UpgradeBuyer.Gathering(database.Get(id), level).Max(w => w.Gold / w.OwnSeconds) * 3600;
                     Assert.That(SkillUpgradeCatalog.EarningsPerHour(id, level) / real, Is.InRange(.5, 2), $"{id} at level {level}: {real:0} gold an hour");
                 }
-            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear && !u.IsBankSpace))
+            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear && !u.IsBankSpace && u.SkillId != Cauldrons.SkillId))
             {
                 double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.RequiredLevel);
                 if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(14, 21), upgrade.Id);

@@ -108,6 +108,8 @@ namespace Pachari.Skills
         public bool IsSecretGear => IsSecret && item != null && item.IsEquipment;
         /// <summary>The recipe of an uncommon piece of gear: hours of materials for one piece.</summary>
         public bool MakesSpecialGear => item != null && item.GearRarity != GearRarity.None;
+        /// <summary>A bucket of sand or water: goods for Alchemy, quick to get, without a price and with next to no XP.</summary>
+        public bool IsSupply => id != null && id.EndsWith("_bucket", StringComparison.Ordinal);
         public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;

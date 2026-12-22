@@ -62,7 +62,7 @@ namespace Pachari.Tests
         {
             var database = Database;
             var recipe = database.FindAction("alchemy.moonbrew");
-            CollectionAssert.AreEquivalent(new[] { ("chamomile", 2), ("thyme", 1) }, recipe.Ingredients.Select(i => (i.item.Id, i.quantity)));
+            CollectionAssert.AreEquivalent(new[] { ("chamomile", 2), ("thyme", 1), ("water_bucket", 1), ("small_empty_bottle", 1) }, recipe.Ingredients.Select(i => (i.item.Id, i.quantity)));
             Assert.AreEqual("moonpetal_elixir", recipe.Item.Id);
         }
     }

@@ -21,7 +21,7 @@ namespace Pachari.Game
 
         private static readonly (int level, string item, int count, string name)[] MoreCauldrons =
         {
-            (15, "iron_bar", 40, "Second Cauldron"), (35, "silver_bar", 60, "Third Cauldron"),
+            (15, "copper_bar", 60, "Second Cauldron"), (35, "silver_bar", 60, "Third Cauldron"),
             (55, "obsidian_bar", 80, "Fourth Cauldron"), (75, "cobalt_bar", 120, "Fifth Cauldron"),
         };
         private static readonly (int level, string item, int count, int potions)[] Bigger =
@@ -30,7 +30,7 @@ namespace Pachari.Game
             (57, "bloodstone_bar", 60, 70), (72, "cobalt_bar", 80, 90), (90, "aetherite_bar", 100, 100),
         };
         private static readonly (int level, int coal, int percent, int byHand)[] Fire =
-            { (8, 40, 6, 2), (28, 150, 7, 2), (45, 300, 8, 2), (62, 500, 9, 2), (78, 800, 10, 3), (93, 1_200, 10, 3) };
+            { (10, 40, 6, 2), (28, 150, 7, 2), (45, 300, 8, 2), (62, 500, 9, 2), (78, 800, 10, 3), (93, 1_200, 10, 3) };
 
         internal static IEnumerable<ToolUpgrade> Steps(SkillDefinition skill)
         {

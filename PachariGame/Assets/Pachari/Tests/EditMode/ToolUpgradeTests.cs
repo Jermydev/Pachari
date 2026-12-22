@@ -24,8 +24,8 @@ namespace Pachari.Tests
         [Test]
         public void EveryGatheringAndCraftingSkillHasFourToolRanksAtTheRightLevelsAndPrices()
         {
-            var skills = database.Skills.Where(s => s.Group != SkillGroup.Combat).ToList();
-            Assert.AreEqual(12, skills.Count);
+            var skills = database.Skills.Where(s => s.Group != SkillGroup.Combat && s.Id != Cauldrons.SkillId).ToList(); // Alchemy has cauldrons instead: CauldronTests
+            Assert.AreEqual(11, skills.Count);
             foreach (var skill in skills)
             {
                 var ranks = ToolsOf(skill.Id);
@@ -61,7 +61,7 @@ namespace Pachari.Tests
         public void TheUpgradesGiveAPurposeToEveryListedMonsterMaterialAndGem()
         {
             var crafted = database.Skills.Where(s => s.Group == SkillGroup.Crafting).SelectMany(s => s.Actions).Where(a => a?.Item != null).Select(a => a.Item.Id).ToHashSet();
-            var used = ToolUpgrades.All(database).SelectMany(u => u.Materials).Select(c => c.ItemId).Where(id => !crafted.Contains(id)).ToHashSet();
+            var used = ToolUpgrades.All(database).SelectMany(u => u.Materials).Select(c => c.ItemId).Where(id => !crafted.Contains(id) && id != "coal").ToHashSet(); // coal is for the fire under the cauldrons
             foreach (string id in LootToSpend) CollectionAssert.Contains(used, id, $"{id} should be used by an upgrade");
             // Beside crafted goods nothing outside that list, and none of them is an ingredient anywhere (they would stop being sell-only).
             CollectionAssert.IsSubsetOf(used, LootToSpend);

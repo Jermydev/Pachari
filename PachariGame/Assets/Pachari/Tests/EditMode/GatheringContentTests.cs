@@ -44,11 +44,11 @@ namespace Pachari.Tests
             }
             Assert.GreaterOrEqual(skill.Actions.Count, skillId == "woodcutting" ? 11 : 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Item.Id));
-            CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
+            CollectionAssert.AllItemsAreUnique(skill.Actions.Where(a => !a.IsSupply).Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
             foreach (var action in skill.Actions)
             {
                 Assert.IsNotNull(action.Item.Icon, $"{action.Item.DisplayName} has no icon");
-                Assert.Greater(action.Item.BaseValue, 0, action.Item.DisplayName);
+                if (!action.IsSupply) Assert.Greater(action.Item.BaseValue, 0, action.Item.DisplayName);
                 Assert.LessOrEqual(action.RequiredLevel, 99, action.DisplayName);
             }
         }
@@ -59,7 +59,7 @@ namespace Pachari.Tests
             var mining = Skill("mining");
             var veins = mining.Actions.Where(a => a.DisplayName.EndsWith(" Vein")).ToList();
             Assert.AreEqual(7, veins.Count);
-            Assert.AreEqual(12, mining.Actions.Count - veins.Count);
+            Assert.AreEqual(12, mining.Actions.Count(a => !a.IsSupply) - veins.Count);
             foreach (var vein in veins)
                 Assert.IsTrue(vein.Item.DisplayName.StartsWith("Uncut "), $"{vein.DisplayName} gives {vein.Item.DisplayName}");
         }
