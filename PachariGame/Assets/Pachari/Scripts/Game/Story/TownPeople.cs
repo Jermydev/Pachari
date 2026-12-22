@@ -69,7 +69,7 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<(string person, int fromAct, string line)> Lines = new[]
         {
             ("tobin", 1, "He forgets nobody’s birthday."),
-            ("tobin", 2, "“That was the same woman,” says Tobin. “I would like somebody to explain that to me.”"),
+            ("tobin", 2, "In the hungry winter he was nineteen and stood in line at the castle, for soup."),
             ("tobin", 6, "The pot is washed when the last one is back."),
             ("tobin", 8, "“What do you write after ten years?” he asked."),
             ("tobin", 10, "The pot is washed when the last one is back."),
