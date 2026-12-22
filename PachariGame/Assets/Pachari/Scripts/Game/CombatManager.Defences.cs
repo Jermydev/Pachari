@@ -16,8 +16,8 @@ namespace Pachari.Game
         public event Action<int> BarrierHit;
 
         private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
-        /// <summary>Only a knight has a hand free for the shield. It stays worn for melee while another style is used.</summary>
-        private bool UsesShield(string style) => ValidStyle(style) == "melee" && EquippedShield?.IsShield == true;
+        /// <summary>Only a knight has a hand free for the shield, and not with a greatsword. It stays worn for melee while another style is used.</summary>
+        private bool UsesShield(string style) => ValidStyle(style) == "melee" && EquippedShield?.IsShield == true && !BothHandsTaken("melee");
 
         /// <summary>Chance to block a whole hit, in percent. Only melee blocks.</summary>
         public int BlockChanceFor(string style)

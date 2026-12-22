@@ -206,6 +206,11 @@ namespace Pachari.UI
                 AddEquipmentTooltipStat("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
                 AddEquipmentTooltipStat("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
             }
+            if (item.IsGreatsword())
+            {
+                AddEquipmentTooltipStat("Damage per blow", $"+{(ClassBalance.GreatswordDamage - 1f) * 100f:0}%");
+                AddEquipmentTooltipStat("Time between blows", $"+{(ClassBalance.GreatswordInterval - 1f) * 100f:0}%");
+            }
             if (item.IsTwoHanded()) AddEquipmentTooltipStat("Hands", "Both");
             if (item.IsWand())
             {

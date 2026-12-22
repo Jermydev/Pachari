@@ -249,7 +249,7 @@ namespace Pachari.Game
                 }
             if (!data.armourByStyleTold && session.Combat.WearsAboveLevel) session.LoadNotes.Add(ArmourByStyleNote);
             if (!data.stancesTold && session.Skills.GetLevel("defence") >= GuardRules.ToldFrom) session.LoadNotes.Add(GuardRules.Note);
-            if (session.Combat.TidyHands() is { } heldBook) session.LoadNotes.Add($"A staff needs both hands, so your {heldBook.DisplayName} is in your bank now.");
+            session.LoadNotes.AddRange(session.Combat.TidyHands());
             // A mark goes with the item when its name was replaced. Names nothing knows any more are dropped.
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
                 .Where(id => database == null || database.FindItem(id) != null).ToList();

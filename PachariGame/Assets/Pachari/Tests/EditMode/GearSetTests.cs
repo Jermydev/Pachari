@@ -29,8 +29,9 @@ namespace Pachari.Tests
             return session;
         }
 
+        // One for both hands would leave no room for the shield (GreatswordTests).
         private ItemDefinition Gear(string owner, EquipmentSlot slot, int number = 0) =>
-            database.AllItems.Where(i => i.IsEquipment && i.Fits(owner, slot) && i.RequiredSkillLevel <= 99).OrderBy(i => i.Id, StringComparer.Ordinal).ElementAt(number);
+            database.AllItems.Where(i => i.IsEquipment && i.Fits(owner, slot) && i.RequiredSkillLevel <= 99 && !i.IsGreatsword()).OrderBy(i => i.Id, StringComparer.Ordinal).ElementAt(number);
 
         private void Put(GameSession session, string owner, EquipmentSlot slot, ItemDefinition item)
         {
