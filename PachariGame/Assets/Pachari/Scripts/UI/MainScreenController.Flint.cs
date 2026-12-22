@@ -9,8 +9,8 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The pages on which the player strikes the flint himself (see <see cref="StoryFlints"/>). The text stands there up to that sentence, with the flint below
-    /// it, and the rest comes when the third spark has caught. The window's button never leads past the flint unseen: from farther up it goes down to it. It
-    /// says "Read on" to whoever knows the page already, or has not struck for a while. Escape goes on at once.
+    /// it, and the rest comes when the third spark has caught. The window's button never leads past the flint unseen: from farther up it goes down page by page.
+    /// It leads on for whoever knows the page already, or has not struck for a while. Escape goes on at once.
     /// </summary>
     public partial class MainScreenController
     {
@@ -33,11 +33,10 @@ namespace Pachari.UI
             }
             var part = write(before);
             var close = actEnding.Q<Button>("act-ending-close");
-            string turn = close.text;
-            close.text = TurnTheLeaf;
             var stone = flint = new FlintStone();
             texts.Add(part);
             texts.Add(stone);
+            RefreshActButton();
             if (page == StoryFlints.FirstFire) stone.Add(Words("Strike the flint", "flint__words")); // the first time it says what it is
             flintWaited = known ? FlintPatience : 0f;
             stone.Sparked += () => { flintWaited = Mathf.Min(flintWaited, known ? FlintPatience : 0f); WantCue(Cue.SwitchOn); };
@@ -68,7 +67,7 @@ namespace Pachari.UI
                 texts.Remove(stone);
                 texts.Insert(texts.IndexOf(part), whole);
                 texts.Remove(part);
-                close.text = turn;
+                RefreshActButton();
                 close.style.visibility = StyleKeyword.Null;
                 close.Focus();
                 var paragraphs = whole.Query(className: "act-ending__text").ToList();
@@ -100,14 +99,6 @@ namespace Pachari.UI
             if (focused && wait) flint.Focus();
         }
 
-        /// <summary>The window's button: down to a flint that is not on the screen yet, else on.</summary>
-        private void PressActButton()
-        {
-            if (Time.unscaledTime - flintDoneAt < AfterFlint) return;
-            if (flint != null && actEnding.Q<ScrollView>("act-ending-texts") is { } texts && !IsInView(texts, flint)) { texts.ScrollTo(flint); return; }
-            CloseActEnding();
-        }
-
         private static void FadeIn(VisualElement element)
         {
             element.style.opacity = 0f;
@@ -116,17 +107,26 @@ namespace Pachari.UI
         }
 
         // The line that has just come true moves up, so that what follows has room below it.
-        private static void SlideTo(ScrollView texts, VisualElement line)
+        private void SlideTo(ScrollView texts, VisualElement line) =>
+            Slide(texts, () => Mathf.Clamp(texts.contentContainer.WorldToLocal(line.worldBound).y - 12f, 0f, Mathf.Max(0f, MostScroll(texts))), 700f, null);
+
+        private IVisualElementScheduledItem textSlide; // only one at a time
+
+        /// <summary>Moves the text down softly, in so many milliseconds, or at once with none. Where to is asked anew each time, because the text may still grow.</summary>
+        private void Slide(ScrollView texts, Func<float> to, float duration, Action arrived)
         {
-            float from = texts.scrollOffset.y, at = 0f;
+            textSlide?.Pause();
+            float from = texts.scrollOffset.y, at = duration > 0f ? 0f : 1f;
+            void Move() => texts.scrollOffset = new Vector2(0f, Mathf.Lerp(from, Mathf.Max(from, to()), Mathf.SmoothStep(0f, 1f, at)));
+            if (at >= 1f) { Move(); arrived?.Invoke(); return; }
             IVisualElementScheduledItem slide = null;
-            slide = texts.schedule.Execute(time =>
+            slide = textSlide = texts.schedule.Execute(time =>
             {
-                at = Mathf.Min(1f, at + time.deltaTime / 700f);
-                float most = Mathf.Max(0f, texts.contentContainer.layout.height - texts.contentViewport.layout.height);
-                float to = Mathf.Clamp(texts.contentContainer.WorldToLocal(line.worldBound).y - 12f, 0f, most);
-                texts.scrollOffset = new Vector2(0f, Mathf.Lerp(from, Mathf.Max(from, to), Mathf.SmoothStep(0f, 1f, at)));
-                if (at >= 1f) slide.Pause();
+                at = Mathf.Min(1f, at + time.deltaTime / duration);
+                Move();
+                if (at < 1f) return;
+                slide.Pause();
+                arrived?.Invoke();
             }).Every(FlintSlide);
         }
     }

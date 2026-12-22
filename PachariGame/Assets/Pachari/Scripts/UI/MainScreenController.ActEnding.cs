@@ -21,6 +21,8 @@ namespace Pachari.UI
         private static readonly Color EndingColour = new(1f, .84f, .43f);
         private const float ActLine = 90f, ActScreen = 330f; // how far an arrow and a Page key move the text
         private const string TurnTheLeaf = "Read on";
+        private const float ActPart = .85f, ActEndNear = 12f, ActTurn = 350f; // the button moves the text by this part of the window, in milliseconds
+        private const float AfterSpace = .15f; // the space bar can also reach the button as a click
 
         /// <summary>One leaf: draws itself with the words for its button, and notes that it was read when it is turned.</summary>
         private sealed class ActLeaf
@@ -33,6 +35,10 @@ namespace Pachari.UI
         private readonly Queue<ActLeaf> leaves = new();
         private ActLeaf leaf;
         private VisualElement actEnding;
+        private string actLastWord; // what the button says when the end of the text is on the screen
+        private float? actScrollsTo;
+        private bool actSpaceHeld;
+        private float actSpaceAt = float.MinValue;
 
         private bool IsActEndingOpen => actEnding != null;
 
@@ -194,9 +200,12 @@ namespace Pachari.UI
             texts.AddToClassList("act-ending__texts");
             body.Add(texts);
             card.Add(body);
-            var close = new Button(PressActButton) { text = button, name = "act-ending-close" };
+            var close = new Button(() => { if (Time.unscaledTime - actSpaceAt > AfterSpace) PressActButton(); }) { text = button, name = "act-ending-close" };
             foreach (string style in new[] { "button", "button--primary", "skill-party__button", "pet-gift__button" }) close.AddToClassList(style);
             card.Add(close);
+            (actLastWord, actScrollsTo) = (button, null);
+            texts.verticalScroller.valueChanged += _ => RefreshActButton();
+            foreach (var part in new[] { texts.contentContainer, texts.contentViewport }) part.RegisterCallback<GeometryChangedEvent>(_ => RefreshActButton());
             column.Add(card);
             actEnding.Add(column);
             uiRoot.Add(actEnding);
@@ -206,8 +215,56 @@ namespace Pachari.UI
             return texts;
         }
 
+        // ---- No text is left behind ----
+
+        /// <summary>As long as there is more to read, the button says so. Its own word comes with the end of the text.</summary>
+        private void RefreshActButton()
+        {
+            if (actEnding?.Q<Button>("act-ending-close") is not { } close) return;
+            string word = flint != null || IsTextBelow(actEnding.Q<ScrollView>("act-ending-texts")) ? TurnTheLeaf : actLastWord;
+            if (close.text != word) close.text = word;
+        }
+
+        private static float MostScroll(ScrollView texts) => texts.contentContainer.layout.height - texts.contentViewport.layout.height;
+
+        // Without a layout (nothing has a size yet) nothing is below.
+        private static bool IsTextBelow(ScrollView texts) => texts != null && MostScroll(texts) - texts.scrollOffset.y > ActEndNear;
+
+        /// <summary>The window's button, the space bar and the A of a controller: on by a page of the window, and from its end on as the button says.</summary>
+        private void PressActButton()
+        {
+            if (Time.unscaledTime - flintDoneAt < AfterFlint) return;
+            if (actEnding?.Q<ScrollView>("act-ending-texts") is { } texts && IsTextBelow(texts)) ScrollByAPage(texts);
+            else CloseActEnding();
+        }
+
+        private void ScrollByAPage(ScrollView texts)
+        {
+            float window = texts.contentViewport.layout.height, most = MostScroll(texts), from = actScrollsTo ?? texts.scrollOffset.y;
+            if (from > most - ActEndNear) return; // it is on its way to the end
+            float to = Mathf.Min(most, from + window * ActPart);
+            if (flint != null && most < from + window - ActLine) to = most; // the flint is the last thing there: it comes whole, and no line is passed over
+            actScrollsTo = to;
+            Slide(texts, () => to, GameSettings.ScreenEffects ? ActTurn : 0f, () => actScrollsTo = null);
+        }
+
         // The button is the only thing to choose here, so the arrows are free to move the text. A controller does it with its right stick.
-        private static void ScrollWithKeys(VisualElement window, ScrollView texts) => window.RegisterCallback<KeyDownEvent>(e =>
+        private void ScrollWithKeys(VisualElement window, ScrollView texts)
+        {
+            window.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode != KeyCode.Space || flint != null && IsInView(texts, flint)) return; // there it strikes the flint
+                if ((e.target as VisualElement)?.name == "prologue-skip") return; // the Tab key led there
+                Swallow(e);
+                if (actSpaceHeld) return;
+                (actSpaceHeld, actSpaceAt) = (true, Time.unscaledTime);
+                PressActButton();
+            }, TrickleDown.TrickleDown);
+            window.RegisterCallback<KeyUpEvent>(e => { if (e.keyCode == KeyCode.Space) actSpaceHeld = false; }, TrickleDown.TrickleDown);
+            MoveWithKeys(window, texts);
+        }
+
+        private static void MoveWithKeys(VisualElement window, ScrollView texts) => window.RegisterCallback<KeyDownEvent>(e =>
         {
             float by = e.keyCode switch { KeyCode.DownArrow => ActLine, KeyCode.UpArrow => -ActLine, KeyCode.PageDown => ActScreen, KeyCode.PageUp => -ActScreen, _ => 0f };
             if (by == 0f) return;

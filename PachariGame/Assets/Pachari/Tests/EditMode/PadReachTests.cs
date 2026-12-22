@@ -363,7 +363,7 @@ namespace Pachari.Tests
             var texts = root.Q<ScrollView>("act-ending-texts");
             var close = root.Q<Button>("act-ending-close");
             Call("PressActButton");
-            LayOut();
+            Arrive(texts);
             Assert.IsNotNull(stone(), "it goes down to the flint, not past it");
             Assert.Greater(texts.scrollOffset.y, 50f);
             Call("LookAtFlint", texts, close);
@@ -381,6 +381,59 @@ namespace Pachari.Tests
             Call("PressActButton");
             Assert.IsNull(stone());
             Call("CloseActEnding");
+        }
+
+        // The text moves softly; this waits until it stands.
+        private void Arrive(ScrollView texts)
+        {
+            float before;
+            int still = 0;
+            for (int i = 0; i < 60 && still < 3; i++)
+            {
+                before = texts.scrollOffset.y;
+                Settle();
+                still = Mathf.Abs(texts.scrollOffset.y - before) < .5f ? still + 1 : 0;
+            }
+        }
+
+        [Test]
+        public void TheButtonOfALongPageGoesDownPageByPageBeforeItCloses([Values(false, true)] bool withTheSpaceBar)
+        {
+            Begin(90);
+            var fire = ((GameSession)Get("currentSession")).Fire;
+            var page = fire.All.Where(p => StoryFlints.Before(p.Title, p.Text) == null && fire.Following(p) == null).OrderByDescending(p => p.Text.Length).First();
+            Open(() => Call("ReadFire", page));
+            Settle();
+            var texts = root.Q<ScrollView>("act-ending-texts");
+            var close = root.Q<Button>("act-ending-close");
+            float window = texts.contentViewport.layout.height, most = texts.contentContainer.layout.height - window;
+            Assert.Greater(most, window * .2f, "a page that is longer than the window");
+            string last = page.IsNight ? "Back to the fire" : "Close";
+            void Turn()
+            {
+                if (!withTheSpaceBar) { Call("PressActButton"); return; }
+                void Key(EventBase e) { using (e) { e.target = close; close.SendEvent(e); } }
+                Key(KeyDownEvent.GetPooled((char)0, KeyCode.Space, EventModifiers.None));
+                Key(KeyDownEvent.GetPooled((char)0, KeyCode.Space, EventModifiers.None)); // it repeats while it is held
+                Key(KeyUpEvent.GetPooled((char)0, KeyCode.Space, EventModifiers.None));
+            }
+            int turns = 0;
+            for (; texts.scrollOffset.y < most - 12f; turns++)
+            {
+                Assert.Less(turns, 20);
+                Assert.AreEqual("Read on", close.text, "there is more below");
+                float before = texts.scrollOffset.y;
+                Turn();
+                Arrive(texts);
+                Assert.IsNotNull(root.Q("act-ending"), "never closed before the end of the text");
+                Assert.Greater(texts.scrollOffset.y, before);
+                Assert.Less(texts.scrollOffset.y - before, window, "and no line is passed over");
+            }
+            Assert.Greater(turns, 0);
+            Assert.AreEqual(last, close.text);
+            Turn();
+            Assert.IsNull(root.Q("act-ending"));
+            Assert.IsTrue(fire.WasSeen(page));
         }
 
         [Test]
