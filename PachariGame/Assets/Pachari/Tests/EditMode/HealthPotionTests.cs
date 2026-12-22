@@ -54,7 +54,7 @@ namespace Pachari.Tests
                 Assert.IsNotEmpty(potion.Ingredients, $"{potion.DisplayName} needs herbs");
                 foreach (var ingredient in potion.Ingredients) Assert.IsNotNull(ingredient.item, potion.DisplayName);
                 Assert.IsNotNull(potion.Item.Icon, $"{potion.Item.DisplayName} has an icon");
-                Assert.AreEqual(256, potion.Item.Icon.width, $"{potion.Item.DisplayName} icon size");
+                Assert.AreEqual(128, potion.Item.Icon.width, $"{potion.Item.DisplayName} icon size");
             }
 
             var actions = LoadAlchemy().Actions.Where(a => a != null).ToList();

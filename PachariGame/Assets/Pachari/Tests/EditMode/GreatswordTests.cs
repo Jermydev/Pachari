@@ -166,6 +166,7 @@ namespace Pachari.Tests
             Assert.IsTrue(Wear(session, "cobalt_greatsword"));
             var hard = session.GearSets.SaveNew("melee", "Hard");
             Assert.IsTrue(session.GearSets.Wear(safe).Complete);
+            Assert.AreEqual("You now wear Safe.", session.Combat.LastMessage, "not that the shield is in the bank");
             Assert.AreEqual(("cobalt_sword", "cobalt_shield"), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), ShieldOf(session)));
             Assert.IsTrue(session.GearSets.Wear(hard).Complete);
             Assert.AreEqual(("cobalt_greatsword", (string)null), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), ShieldOf(session)));

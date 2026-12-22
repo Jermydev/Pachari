@@ -68,6 +68,16 @@ namespace Pachari.Tests
             Assert.IsEmpty(Better(session, style), "the old one is not called better afterwards");
         }
 
+        [Test]
+        public void TheSetStandsInASentenceOfItsOwnWithOneFullStop()
+        {
+            var find = database.AllItems.First(i => i != null && i.GearPerks.Count > 0);
+            var swap = new GearSwap { Slot = find.EquipmentSlot, New = find, Lost = new List<string>(), Set = "Heart of the Forest set: 5 of 5 worn" };
+            string text = Pachari.UI.MainScreenController.ChangeText(swap);
+            StringAssert.EndsWith(". Heart of the Forest set: 5 of 5 worn with all of these", text);
+            StringAssert.DoesNotContain("..", text);
+        }
+
         /// <summary>Whatever lies in the bank: what is put on never makes the fighter worse, and then nothing is better any more.</summary>
         [Test]
         public void PuttingOnAllBetterGearNeverMakesAFighterWorse([ValueSource(nameof(Styles))] string style)

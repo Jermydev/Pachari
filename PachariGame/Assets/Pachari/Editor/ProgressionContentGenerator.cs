@@ -448,7 +448,7 @@ namespace Pachari.Editor
             new DungeonDefinition("void_citadel", "Citadel of the Black Sun", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
                 new[] { new DungeonWaveDefinition(blackguard, 2), new DungeonWaveDefinition(duskWraith, 1), new DungeonWaveDefinition(voidStalker, 1), new DungeonWaveDefinition(nightDrake, 1) },
                 new[] { new CombatDropDefinition(voidEssence, 100, 3, 10), new CombatDropDefinition(dragonScale, 45, 1, 3), new CombatDropDefinition(moonfang, 6) }),
-            new DungeonDefinition("starfall_raid", "Starfall Nest", 90, "The last ascent ends at the Ancient Dragon. Rare Worldheart rewards await the victors.",
+            new DungeonDefinition("starfall_raid", "Starfall Nest", 90, "The last ascent ends at the Ancient Dragon. Rare Nightfall rewards await the victors.",
                 new[] { new DungeonWaveDefinition(nightDrake, 2), new DungeonWaveDefinition(starTyrant, 1), new DungeonWaveDefinition(ancientDragon, 1) },
                 new[] { new CombatDropDefinition(starCore, 100, 2, 5), new CombatDropDefinition(dragonScale, 100, 2, 6), new CombatDropDefinition(moonfang, 12) })
             };

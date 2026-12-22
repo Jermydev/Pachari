@@ -175,8 +175,12 @@ namespace Pachari.Game
                 changes.Add(new Change { Owner = owner, Slot = slot, Wanted = wanted, Worn = worn });
             }
             DropImpossible(changes, report);
-            if (changes.Count > 0) session.Equipment.Swap(changes.Select(c => (c.Owner, c.Slot, c.Wanted)).ToList(), session.Inventory);
             report.Changed = changes.Count;
+            if (changes.Count > 0)
+            {
+                session.Combat.TellOutfit(report.Text); // first: the page is drawn again with the swap
+                session.Equipment.Swap(changes.Select(c => (c.Owner, c.Slot, c.Wanted)).ToList(), session.Inventory);
+            }
             FollowInFights(set.Style, changes.Count > 0, fightWithIt);
             return report;
         }

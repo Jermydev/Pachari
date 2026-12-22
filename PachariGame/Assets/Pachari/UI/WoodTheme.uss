@@ -764,7 +764,7 @@
 
 /* ===== Fight: numbers that read well on the coloured health ===== */
 .combat-health-card__value, .raid-bar__value { font-size: 17px; color: rgb(255, 250, 238); -unity-text-outline-width: 0; text-shadow: 1px 1px 2px rgb(16, 8, 4); }
-.combat-loadout-panel > .gear-sets .gear-sets__button { width: auto; max-width: 98%; }
+.combat-loadout-panel > .gear-sets .gear-sets__button { width: auto; max-width: 98%; margin: 0 4px 4px 2px; }
 .town--small .town__header { width: 240px; }
 .town--small .town__note { display: none; }
 .town--small .town__header .detail__name { margin-bottom: 8px; }

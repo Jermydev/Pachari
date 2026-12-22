@@ -385,7 +385,7 @@ namespace Pachari.UI
             chip.EnableInClassList("equipment-tooltip__source-chip--named", named);
             if (entry.Icon != null)
             {
-                var icon = new Image { image = entry.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = SmallPicture.Of(entry.Icon), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("equipment-tooltip__source-icon");
                 chip.Add(icon);
             }

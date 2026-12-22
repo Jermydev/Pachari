@@ -115,6 +115,9 @@ namespace Pachari.Game
         public string ActiveAreaId => activeDungeon != null ? null : activeArea?.Id;
         public const string NothingYet = "Choose a fight to begin.";
         public string LastMessage { get; private set; } = NothingYet;
+
+        /// <summary>A saved set was put on: that is the news now, not the last single piece. A running fight keeps its own words.</summary>
+        internal void TellOutfit(string text) { if (!IsActive) LastMessage = text; }
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
