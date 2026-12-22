@@ -54,7 +54,7 @@ namespace Pachari.Tests
             Assert.AreEqual($"your {old.Name} set is better until you have more pieces", UseOf(next[0]));
 
             for (int i = 1; i < 4; i++) session.Inventory.Add(next[i].Id, 1);
-            Assert.AreEqual("level 95", UseOf(next[0]));
+            Assert.AreEqual($"{next[0].WearStyleName} level 95", UseOf(next[0]));
             var swaps = Better(session, style);
             CollectionAssert.AreEqual(next, swaps.Select(s => s.New), "all four together");
             string name = SmithingArmourSet.ForPiece(next[0].Id).Name;
