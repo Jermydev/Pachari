@@ -26,11 +26,13 @@ namespace Pachari.Game
         private readonly string playerName;
         private readonly IReadOnlyList<(string id, string name, string portrait, int afterAct, string text)> pages;
         private readonly HashSet<string> read = new(StringComparer.Ordinal);
+        private readonly List<string[]> pieces; // of each person, all of the table
 
         public PeopleBook(QuestJournal quests, IReadOnlyList<(string id, string name, string portrait, int afterAct, string text)> pages = null, string playerName = null)
         {
             (this.quests, this.playerName) = (quests, playerName);
             this.pages = pages ?? PeoplePages.All;
+            pieces = this.pages.GroupBy(p => p.id).Select(g => g.Select(p => ReadId(p.id, p.afterAct)).ToArray()).ToList();
         }
 
         // By act and not by place in the list, so that a paragraph put in later does not make the others new again.
@@ -46,12 +48,17 @@ namespace Pachari.Game
 
         public bool HasNews(PersonPage person) => !person.ReadIds.All(read.Contains);
         public bool HasAnyNews => pages.Any(p => IsOpen(p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
-        public void Read(PersonPage person) => read.UnionWith(person.ReadIds);
+        public void Read(PersonPage person)
+        {
+            read.UnionWith(person.ReadIds);
+            CountRead();
+        }
 
         /// <summary>How many different people the table has. Each is met in the end: the pieces open with the acts of the story.</summary>
-        public int PeopleCount => pages.Select(p => p.id).Distinct().Count();
-        /// <summary>The people of whom the player has read every piece of the table.</summary>
-        public int FullyReadCount => pages.GroupBy(p => p.id).Count(g => g.All(p => read.Contains(ReadId(p.id, p.afterAct))));
+        public int PeopleCount => pieces.Count;
+        /// <summary>The people of whom the player has read every piece of the table. The achievement asks every second, so it is counted only when something was read.</summary>
+        public int FullyReadCount { get; private set; }
+        private void CountRead() => FullyReadCount = pieces.Count(p => p.All(read.Contains));
 
         // ---- Saving ----
 
@@ -61,6 +68,7 @@ namespace Pachari.Game
         {
             read.Clear();
             read.UnionWith(data?.peopleRead ?? new List<string>());
+            CountRead();
         }
     }
 }

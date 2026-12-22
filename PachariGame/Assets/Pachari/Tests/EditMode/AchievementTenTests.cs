@@ -201,6 +201,30 @@ namespace Pachari.Tests
             Assert.AreEqual(2, book.PeopleCount);
             foreach (var person in book.Met) book.Read(person);
             Assert.AreEqual(1, book.FullyReadCount, "the late piece of Ann is not open yet");
+            var data = new SaveData();
+            book.Save(data);
+            var back = new PeopleBook(session.Quests, pages);
+            back.Restore(data);
+            Assert.AreEqual(1, back.FullyReadCount, "after a restart");
+        }
+
+        /// <summary>The achievements ask every second. This one question was the largest single piece of garbage on the fight page.</summary>
+        [Test]
+        public void AskingHowManyPeopleWereReadMakesNoGarbage()
+        {
+            var people = New().People;
+            foreach (var person in people.Met) people.Read(person);
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            int asked = people.FullyReadCount + people.PeopleCount;
+            recorder.enabled = false;
+            recorder.FilterToCurrentThread();
+            recorder.enabled = true;
+            for (int i = 0; i < 1000; i++) asked += people.FullyReadCount + people.PeopleCount;
+            recorder.enabled = false;
+            int made = recorder.sampleBlockCount;
+            recorder.CollectFromAllThreads();
+            Assert.Greater(asked, 0);
+            Assert.Less(made, 100, "a thousand questions");
         }
 
         [Test]
