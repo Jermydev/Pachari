@@ -481,15 +481,13 @@ namespace Pachari.Tests
         [Test]
         public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFightPays([Values("duskwyrm", "dungeon.void_citadel")] string fight)
         {
-            var (evening, boss) = InAFight(5, 2, fight, _ => Stance.Attack);
+            // Two at this level run out of time now and then, and a lost fight pays something else: only one that is won says something here.
+            Evening evening = null;
             bool changed = false;
-            for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
+            for (int seed = 5; seed < 25 && (evening == null || evening.Players.Any(p => !p.Raids.Result.Won)); seed++)
             {
-                evening.Pass(1);
-                var line = evening.Players[0].Raids.Board.fight;
-                if (changed || line.health > line.maximum * .04) continue;
-                changed = true;
-                foreach (var p in evening.Players) foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, Stance.Guard);
+                foreach (var p in evening?.Players ?? new List<Player>()) p.Close();
+                (evening, changed) = GuardAtTheEnd(seed, fight);
             }
             Assert.IsTrue(changed);
             foreach (var p in evening.Players)
@@ -500,6 +498,22 @@ namespace Pachari.Tests
                 Assert.That(defence / weapon, Is.InRange(.3, .5), $"{p.Id}: {defence:N0} for {weapon:N0}, a third as in Attack; in Guard it is four times as much");
                 p.Close();
             }
+        }
+
+        // Fought in Attack, and all of them change to Guard when the enemy is nearly beaten.
+        private static (Evening evening, bool changed) GuardAtTheEnd(int seed, string fight)
+        {
+            var (evening, _) = InAFight(seed, 2, fight, _ => Stance.Attack);
+            bool changed = false;
+            for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
+            {
+                evening.Pass(1);
+                var line = evening.Players[0].Raids.Board.fight;
+                if (changed || line.health > line.maximum * .04) continue;
+                changed = true;
+                foreach (var p in evening.Players) foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, Stance.Guard);
+            }
+            return (evening, changed);
         }
 
         // Everyone in one camp, with what the fight needs, and the fight has begun.

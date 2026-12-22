@@ -965,7 +965,7 @@ namespace Pachari.Game
             float edge = enemy.Level - defence;
             // Enemies above your Defence hit harder; enemies far below it barely scratch you.
             float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
-            float style = DistanceFactor(styleId, enemy.Level);
+            float style = ClassBalance.Taken(styleId, enemy.Level);
             bool guarding = IsGuarded(styleId);
             float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (UsesShield(styleId) ? 5f : 0f);
             float less = 1f - GearPerkFor(styleId, GearPerk.Guard) / 100f;
@@ -993,17 +993,6 @@ namespace Pachari.Game
         /// <summary>The level the armour worn for a style is made for, all four pieces on average. An empty place counts as level 1.</summary>
         public float ArmourLevel(string style) => 1f + Worn(style, WornSum.Level, armour => armour.RequiredSkillLevel - 1) / (float)ArmourSlots.Length;
 
-        /// <summary>
-        /// Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it. Up to
-        /// level 50 that is 28% less for archers and 25% for mages, then it shrinks to 18% and 22% at level 95. It stays
-        /// well below what metal, a shield and blocking do for a knight.
-        /// </summary>
-        public static float DistanceFactor(string styleId, int enemyLevel)
-        {
-            float high = Mathf.InverseLerp(50, 95, enemyLevel);
-            return styleId == "ranged" ? Mathf.Lerp(.72f, .82f, high) : styleId == "magic" ? Mathf.Lerp(.75f, .78f, high) : 1f;
-        }
-
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
             float penetration = 20f + attackerLevel;
@@ -1030,8 +1019,7 @@ namespace Pachari.Game
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
-            // Bows and staffs have lower power than swords at the same tier: this evens that out.
-            damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
+            damage *= ClassBalance.Damage(ActiveSkillId);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;

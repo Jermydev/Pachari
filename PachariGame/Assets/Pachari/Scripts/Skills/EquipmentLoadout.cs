@@ -39,7 +39,7 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Obsidian", "+3 defence, +5% damage", guard: 3, damage: 5));
             Register(new SmithingArmourSet("Bloodstone", "+7% damage", damage: 7));
             Register(new SmithingArmourSet("Cobalt", "+6% damage, 3% faster attacks", damage: 6, speed: 3));
-            Register(new SmithingArmourSet("Starmetal", "+6% damage, +5% combat XP", damage: 6, xp: 5));
+            Register(new SmithingArmourSet("Starmetal", "+2 defence, +6% damage, +5% combat XP", guard: 2, damage: 6, xp: 5));
             Register(new SmithingArmourSet("Aetherite", "+2 defence, +13% damage", guard: 2, damage: 13));
             Register(new SmithingArmourSet("Worldheart", "+3 defence, +16% damage", guard: 3, damage: 16));
         }

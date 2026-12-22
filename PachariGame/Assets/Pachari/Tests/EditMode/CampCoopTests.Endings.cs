@@ -150,7 +150,7 @@ namespace Pachari.Tests
             int tried = 0;
             for (int run = 0; run < 40 && tried < 4; run++)
             {
-                var (net, host, guest) = dungeon ? StartedDungeon(Camp8, 35) : StartedRaid(45);
+                var (net, host, guest) = dungeon ? StartedDungeon(Camp8, 35 - run % 6) : StartedRaid(45); // other levels hit at other moments
                 if (!UntilWon(net, host, guest, lastHitFromTheGuest ? HostGoes.WhenTheLastHitArrives : HostGoes.InTheSameFrame)) continue;
                 tried++;
                 // What was sent still arrives; then the camp is closed. The guest's own game has not had another frame.

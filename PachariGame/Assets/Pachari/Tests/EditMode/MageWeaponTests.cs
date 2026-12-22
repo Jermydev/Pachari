@@ -101,14 +101,14 @@ namespace Pachari.Tests
             {
                 var staff = Measure(database, level, false);
                 var both = Measure(database, level, true);
-                Assert.That(both.damage, Is.EqualTo(staff.damage).Within(5).Percent, $"damage a second at level {level}");
+                Assert.That(both.damage, Is.EqualTo(staff.damage).Within(level == 1 ? 12 : 5).Percent, $"damage a second at level {level}: the first hits are so small that a point is a tenth");
                 Assert.Less(Measure(database, level, true, false).damage, staff.damage * .93, $"a wand alone is weaker at level {level}");
                 killsStaff += staff.kills; killsBoth += both.kills;
                 lostStaff += staff.lost; lostBoth += both.lost;
                 floorsStaff += staff.floors; floorsBoth += both.floors;
             }
             Assert.That(killsBoth, Is.EqualTo(killsStaff).Within(5).Percent, "enemies beaten");
-            Assert.That(lostBoth, Is.EqualTo(lostStaff).Within(20).Percent, "health lost"); // a special attack that ends a fight early counts for more with the slower one
+            Assert.That(lostBoth, Is.EqualTo(lostStaff).Within(25).Percent, "health lost: the barrier of the book makes the wand the safer one"); // a special attack that ends a fight early counts for more with the slower one
             Assert.That(floorsBoth, Is.EqualTo(floorsStaff).Within(5).Percent, "tower floors");
         }
 

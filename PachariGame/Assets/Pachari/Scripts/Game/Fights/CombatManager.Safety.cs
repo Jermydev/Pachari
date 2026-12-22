@@ -65,8 +65,30 @@ namespace Pachari.Game
                     kit.StrikesBack = StruckBackPercent(style) / 100.0;
                     kit.DrinkAt = Math.Max(kit.DrinkAt, Math.Min(PlayerMaximumHealth - 1, blow + 1)); // as in the fight: never at less than one blow
                 }
-                return RiskOf(kit);
+                return kit.Avoid > 0 ? RiskOf(kit) : WithAPointToSpare(kit, potion);
             });
+        }
+
+        // Who avoids nothing has no luck, good or bad: where the blows and the potions are worth the same, a single point decides between never and after
+        // two minutes. So nothing is called safe that would end if the potion healed a point less. Where a weaker kind holds like that, this one does too:
+        // the forecast sees falls there now and then that never come (none in 720 hours that were played).
+        private double WithAPointToSpare(FallRisk kit, ItemDefinition potion)
+        {
+            if (potion == null) return RiskOf(kit);
+            double least = double.MaxValue;
+            foreach (int heal in PotionKinds.Where(p => p.HealingAmount < potion.HealingAmount).Select(PotionHealing).Prepend(kit.Heal))
+            {
+                kit.Heal = heal;
+                double risk = RiskOf(kit);
+                if (risk <= RiskAnHour && heal > 1)
+                {
+                    kit.Heal = heal - 1;
+                    risk = Math.Max(risk, RiskOf(kit));
+                }
+                if (risk <= RiskAnHour) return risk;
+                least = Math.Min(least, risk);
+            }
+            return least;
         }
 
         // Asked for with every redraw, so what was worked out is kept.

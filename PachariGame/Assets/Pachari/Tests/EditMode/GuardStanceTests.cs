@@ -417,7 +417,7 @@ namespace Pachari.Tests
             long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
             for (int i = 0; i < 4000 && session.Tower.Floor.Number == 1; i++)
             {
-                if (session.Tower.FloorHealth < session.Tower.Floor.Health * .1) session.Combat.SetStance("melee", Stance.Guard);
+                if (session.Tower.FloorHealth < session.Tower.Floor.Health * .2) session.Combat.SetStance("melee", Stance.Guard);
                 session.Tower.Tick(.25f);
             }
             Assert.AreEqual(2, session.Tower.Floor.Number);

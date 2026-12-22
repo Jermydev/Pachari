@@ -13,7 +13,7 @@ namespace Pachari.Tests
 
         [TestCase(60, false, 7, 14)]
         [TestCase(90, false, 30, 40)]
-        [TestCase(99, true, 45, 56)]
+        [TestCase(99, true, 45, 58)] // 56 on average since mages hit a little harder
         public void EachLevelGetsAboutThisFar(int level, bool bestGear, int from, int to)
         {
             var climbs = TowerSimulation.Run(Database(), level, 12, bestGear);
