@@ -58,14 +58,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WhatWasGivenIsNeverLost([Values(1, 2)] int plan, [NUnit.Framework.Range(0, 9)] int seed)
+        public void WhatWasGivenIsNeverLost([Values(1, 2, 3, 4)] int plan, [NUnit.Framework.Range(0, 9)] int seed)
         {
             var random = new System.Random(seed);
-            var before = plan == 1 ? StoryBefore.Parts : StoryBefore.TwelveActs;
+            int written = plan == 1 ? 0 : plan;
+            var before = Quests.Definitions.Where(q => StoryBefore.Of(q.Id, written) != null).ToDictionary(q => q.Id, q => StoryBefore.Of(q.Id, written));
+            Assert.GreaterOrEqual(before.Count, 3);
             var given = before.ToDictionary(b => b.Key, b => b.Value.Select(p => (p.key, p.count, given: seed == 0 ? p.count : random.Next(0, p.count + 1))).ToArray());
             Reload(data =>
             {
-                (data.version, data.storyFrom, data.storyPlan) = (plan == 1 ? 16 : 17, 0, plan == 1 ? 0 : plan);
+                (data.version, data.storyFrom, data.storyPlan) = (plan == 1 ? 16 : 17, 0, written);
                 data.quests = given.Select(g => new QuestProgressEntry
                 {
                     id = g.Key, accepted = true, progress = g.Value.Length == 1 ? g.Value[0].given : g.Value.Count(p => p.given == p.count),

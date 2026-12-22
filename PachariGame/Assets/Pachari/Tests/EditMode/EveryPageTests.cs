@@ -127,6 +127,49 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheWholeStoryOpensInItsWindowsAndInTheJournal()
+        {
+            var data = GameSession.CreateNew(0, "Reader <b>", DateTime.UtcNow, database).ToSaveData(DateTime.UtcNow);
+            data.quests = StoryQuests.Build().Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
+            data.companionFree = "nobody"; // the choice of the first companion comes before the end of act 1
+            var session = GameSession.FromSave(0, data, database);
+            Call("Bind", session);
+            void Read(string what)
+            {
+                var texts = root.Q("act-ending-texts");
+                Assert.IsNotNull(texts, $"{what} did not open");
+                Assert.Greater(texts.Query<Label>().ToList().Sum(l => l.text.Length), 100, what);
+                Call("CloseActEnding");
+                Assert.IsNull(root.Q("act-ending"), what);
+            }
+            Set("bankRow", null); // nothing is laid out here, so no button can be reached, and that would count as an open window
+            for (int act = 1; act <= session.Quests.Definitions.Max(q => q.ActNumber); act++)
+            {
+                session.Quests.RestoreActNews(act);
+                Call("ShowActEnding");
+                Read($"the end of act {act}");
+            }
+            foreach (var night in session.Fire.All) { Call("ReadFire", night); Read(night.Title); }
+            var tab = typeof(MainScreenController).GetNestedType("JournalTab", Hidden);
+            foreach (var each in Enum.GetValues(tab)) Call("ShowJournal", each);
+            Call("ShowJournal", Enum.Parse(tab, "People"));
+            Assert.Greater(session.People.Met.Count(), 5);
+            foreach (var person in session.People.Met) { Set("personShown", person.Id); Call("DrawJournal"); }
+            Call("ShowQuests");
+            foreach (QuestJournalView view in Enum.GetValues(typeof(QuestJournalView))) Call("SetQuestView", view);
+        }
+
+        [Test]
+        public void TheWelcomeWindowTellsOfCauldronsThatAreReady()
+        {
+            var session = Play(99, true);
+            var recipe = database.FindAction("alchemy.minor_health_potion");
+            session.Cauldrons.Fill(0, recipe, 10);
+            Call("ShowWelcome", session, session.ApplyOfflineProgress(DateTime.UtcNow.AddHours(-3), DateTime.UtcNow));
+            CollectionAssert.Contains(root.Q("welcome-modal").Query<Label>().ToList().Select(l => l.text), "YOUR CAULDRONS ARE READY");
+        }
+
+        [Test]
         public void EveryOtherPageAndEveryTabOfTheShopOpens([Values(1, 99)] int level)
         {
             Play(level, level > 1);
