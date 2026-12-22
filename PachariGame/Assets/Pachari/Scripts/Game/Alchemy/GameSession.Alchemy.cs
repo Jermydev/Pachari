@@ -57,7 +57,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// In a raid, in the Endless Tower and in a dungeon with friends the hits and blows are reckoned without brews, and the work waits. So the
-        /// time of a brew stands still there. Only the draught against the boss of that dungeon helps, and plant food goes on in the field.
+        /// time of a brew stands still there. Only the draught against the boss of that dungeon helps, for as long as the player stands, and plant food goes on in the field.
         /// </summary>
         public bool BrewWaits(bool forFights)
         {
@@ -66,7 +66,7 @@ namespace Pachari.Game
             return brew.Effect switch
             {
                 BrewEffect.Growth => false,
-                BrewEffect.Rule => BossRules.Of(Raids.Fighter?.Boss.Dungeon) is not { } rule || !brew.For.Contains(rule.BossId),
+                BrewEffect.Rule => Raids.Fighter?.IsDown != false || BossRules.Of(Raids.Fighter.Boss.Dungeon) is not { } rule || !brew.For.Contains(rule.BossId),
                 _ => true,
             };
         }
