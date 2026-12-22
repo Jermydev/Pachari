@@ -524,7 +524,7 @@ namespace Pachari.Tests
         [Test]
         public void ABossOfALaterActBeatenEarlyWaitsForItsAct()
         {
-            // The four acts: the Hollow Hart is beaten and Veyra's quest runs. In the twelve acts she stands one act further on.
+            // The four acts: the boss of the wood is beaten and the quest of the citadel runs. In the twelve acts it stands one act further on.
             const string veyra = "quest.act3.eclipse_queen";
             foreach (var skill in database.Skills) Level(skill.Id, 95);
             int hart = Enumerable.Range(0, FourActs.Length).Single(i => FourActs[i].Contains("quest.act3.antler_saint"));

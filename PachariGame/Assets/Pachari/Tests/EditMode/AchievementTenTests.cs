@@ -48,7 +48,7 @@ namespace Pachari.Tests
             var session = New();
             Assert.AreEqual(BrewCatalog.All.Count, AchievementCatalog.Find("all_brews").GoalFor(session));
             Assert.AreEqual(Cauldrons.Most, AchievementCatalog.Find("cauldrons_5").GoalFor(session));
-            Assert.AreEqual(session.Fire.All.Count, AchievementCatalog.Find("nights_all").GoalFor(session));
+            Assert.AreEqual(session.Fire.NightCount, AchievementCatalog.Find("nights_all").GoalFor(session));
             Assert.AreEqual(session.People.PeopleCount, AchievementCatalog.Find("people_all").GoalFor(session));
         }
 

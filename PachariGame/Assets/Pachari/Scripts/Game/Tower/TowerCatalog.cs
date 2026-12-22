@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
+using UnityEngine;
 
 namespace Pachari.Game
 {
@@ -40,8 +41,13 @@ namespace Pachari.Game
         // The same for every enemy; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
 
-        /// <summary>Not in the tower: the last boss of the story keeps its throne.</summary>
-        private const string StoryBoss = "hollow_sovereign";
+        /// <summary>Not in the tower: the people of the story who are met only once.</summary>
+        private static readonly string[] StoryPeople = { "antler_saint", "eclipse_queen", "hollow_sovereign" };
+
+        /// <summary>Act 9 ends here: the king stands at this floor every week, with the numbers of whoever would stand there else.</summary>
+        public const int KingsFloor = 20;
+        public const string KingId = "tower_king";
+        private const string KingName = "The King in His Nightshirt", KingPicture = "Pachari/Frontier/king_nightshirt";
 
         public static bool IsBossFloor(int floor) => floor % BossEvery == 0;
 
@@ -65,7 +71,7 @@ namespace Pachari.Game
             var pool = new Dictionary<string, CombatEnemyDefinition>(StringComparer.Ordinal);
             if (database == null) return new List<CombatEnemyDefinition>();
             foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
-                if (enemy != null && enemy.Id != StoryBoss && enemy.Weakness is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic)
+                if (enemy != null && !StoryPeople.Contains(enemy.Id) && enemy.Weakness is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic)
                     pool[enemy.Id] = enemy;
             return pool.Values.OrderBy(e => e.Level).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
         }
@@ -81,8 +87,9 @@ namespace Pachari.Game
             var near = kind.Where(e => e.Weakness == weakness).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
             if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
             var own = near[(int)(dice / 3 % near.Count)];
-            var foe = new CombatEnemyDefinition(own.Id, own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
-                own.AttackType, own.Weakness, own.Resistance, own.AttackInterval, 0, own.Icon, null, boss);
+            bool king = number == KingsFloor;
+            var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
+                own.AttackType, own.Weakness, own.Resistance, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss);
             return new TowerFloor
             {
                 Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),

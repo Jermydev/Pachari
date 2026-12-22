@@ -3062,7 +3062,7 @@ MonoBehaviour:
   - id: spiritwood_hollow
     displayName: Spiritwood Hollow
     recommendedLevel: 60
-    description: Defeat The Hollow Hart to win the Briar Chest.
+    description: Defeat Kester to win the Briar Chest.
     waves:
     - enemy:
         id: thorn_treant
@@ -3116,7 +3116,7 @@ MonoBehaviour:
       count: 1
     - enemy:
         id: antler_saint
-        displayName: The Hollow Hart
+        displayName: Kester
         level: 68
         maximumHealth: 866
         attackDamage: 26
@@ -3128,7 +3128,7 @@ MonoBehaviour:
         attackInterval: 3.7
         experienceReward: 1490
         boss: 1
-        icon: {fileID: 2800000, guid: 1284891f1d3a43d28d1685b1e10091e5, type: 3}
+        icon: {fileID: 2800000, guid: 68c18d4144834ff2a3320c19d184b0ab, type: 3}
         drops: []
       count: 1
     chest: {fileID: 11400000, guid: 9c59685a36f8e5543857d8fffc56fd36, type: 2}
@@ -3276,7 +3276,7 @@ MonoBehaviour:
   - id: void_citadel
     displayName: Citadel of the Black Sun
     recommendedLevel: 75
-    description: Defeat Veyra, Eclipse Queen to win the Eclipse Coffer.
+    description: Defeat The Burning Man to win the Eclipse Coffer.
     waves:
     - enemy:
         id: blackguard
@@ -3355,7 +3355,7 @@ MonoBehaviour:
       count: 1
     - enemy:
         id: eclipse_queen
-        displayName: Veyra, Eclipse Queen
+        displayName: The Burning Man
         level: 85
         maximumHealth: 1070
         attackDamage: 32
@@ -3367,7 +3367,7 @@ MonoBehaviour:
         attackInterval: 3.88
         experienceReward: 1980
         boss: 1
-        icon: {fileID: 2800000, guid: 2844bac40e8844758d60e54e17d3ee22, type: 3}
+        icon: {fileID: 2800000, guid: 08107f50a4b94a40a07e59bc8512a5cc, type: 3}
         drops: []
       count: 1
     chest: {fileID: 11400000, guid: 528e2dac03db7c545af4046e6a6903cb, type: 2}
@@ -3609,7 +3609,7 @@ MonoBehaviour:
   - id: hollow_throne
     displayName: The Hollow Throne
     recommendedLevel: 95
-    description: Defeat The Hollow Sovereign to win the Hollow Reliquary.
+    description: Defeat Veyra to win the Hollow Reliquary.
     waves:
     - enemy:
         id: star_sentinel
@@ -3638,7 +3638,7 @@ MonoBehaviour:
       count: 3
     - enemy:
         id: hollow_sovereign
-        displayName: The Hollow Sovereign
+        displayName: Veyra
         level: 99
         maximumHealth: 8000
         attackDamage: 68
@@ -3650,7 +3650,7 @@ MonoBehaviour:
         attackInterval: 1.5
         experienceReward: 90000
         boss: 1
-        icon: {fileID: 2800000, guid: a496736f7ac141d78ed7e088d9ea1f58, type: 3}
+        icon: {fileID: 2800000, guid: 2844bac40e8844758d60e54e17d3ee22, type: 3}
         drops: []
       count: 1
     chest: {fileID: 11400000, guid: fac97cf4832180842894c240a6ec3913, type: 2}

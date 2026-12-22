@@ -24,7 +24,7 @@ namespace Pachari.UI
             var actDefinition = journal.Definitions.FirstOrDefault(q => q.ActNumber == journal.CurrentActNumber);
             if (questActBanner != null)
             {
-                string actTitle = actDefinition?.ActTitle ?? "The Greenwood Promise";
+                string actTitle = actDefinition?.ActTitle ?? "One Fire";
                 questActBanner.text = journal.CurrentActComplete
                     ? $"ACT {journal.CurrentActNumber} CLEARED  /  {actTitle.ToUpperInvariant()}"
                     : $"ACT {journal.CurrentActNumber}  /  {actTitle.ToUpperInvariant()}";

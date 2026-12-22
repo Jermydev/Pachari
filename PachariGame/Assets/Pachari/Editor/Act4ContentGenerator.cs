@@ -18,12 +18,13 @@ namespace Pachari.Editor
     {
         public const string DungeonId = "hollow_throne";
         public const string BossId = "hollow_sovereign";
+        private const string BossPicture = "eclipse_queen"; // Veyra was painted for another act
         public const string CharmId = "sealkeepers_lantern";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
-        // Boss numbers. He hits as hard as Royal Health Potions can hold, the last ones the story leads Alchemy to: in the armour that the
+        // Boss numbers. She hits as hard as Royal Health Potions can hold, the last ones the story leads Alchemy to: in the armour that the
         // story asked for nobody falls, whatever the luck, and what it costs is potions, about 70 for a knight, 180 for an archer and 200
         // for a mage (StoryBossTests). With an attack of 72 an archer still fell in one fight of five.
         // It is weak to melee and resists ranged.
@@ -57,7 +58,7 @@ namespace Pachari.Editor
 
             var portrait = BossPortrait();
             var sentinel = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
-            var boss = new CombatEnemyDefinition(BossId, "The Hollow Sovereign", 99, BossHealth, BossAttack, BossArmour, BossWard,
+            var boss = new CombatEnemyDefinition(BossId, "Veyra", 99, BossHealth, BossAttack, BossArmour, BossWard,
                 BossType, BossWeakness, BossResistance, BossInterval, 90000, portrait, null, true);
             var drops = new[]
             {
@@ -67,7 +68,7 @@ namespace Pachari.Editor
             };
             var waves = new[] { new DungeonWaveDefinition(sentinel, 3), new DungeonWaveDefinition(boss, 1) };
             var dungeon = new DungeonDefinition(DungeonId, "The Hollow Throne", 95,
-                "Defeat The Hollow Sovereign to win the Hollow Reliquary.", waves, drops, chest);
+                "Defeat Veyra to win the Hollow Reliquary.", waves, drops, chest);
 
             db.EditorSetCombatContent(db.EditorCatalog.Where(i => i != null).Concat(new[] { charm, chest }).Distinct().ToList(), db.CombatAreas,
                 db.Dungeons.Where(d => d.Id != DungeonId).Append(dungeon).ToList(), db.CombatBackdrop, db.DungeonBackdrop);
@@ -79,6 +80,6 @@ namespace Pachari.Editor
 
         // The painted picture (1024 px) is a file in Resources/Pachari/Frontier; nothing is drawn here any more.
         private static Texture2D BossPortrait() =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>($"{FrontierArt}/{BossId}.png");
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{FrontierArt}/{BossPicture}.png");
     }
 }
