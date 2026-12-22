@@ -43,7 +43,7 @@ namespace Pachari.Tests
             {
                 var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png");
                 Assert.IsNotNull(icon, id);
-                Assert.AreEqual(256, icon.width, id);
+                Assert.GreaterOrEqual(icon.width, 128, id);
                 Assert.AreEqual(FilterMode.Bilinear, icon.filterMode, id);
                 Assert.Greater(icon.mipmapCount, 1, id + " needs mipmaps so it does not shimmer when small");
                 Assert.IsTrue(items.TryGetValue(id, out var item), id + " item");

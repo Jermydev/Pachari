@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 
 namespace Pachari.Tests
 {
@@ -37,21 +40,42 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EveryItemHasACrispPixelIcon()
+        public void EveryItemHasAPaintedPicture()
         {
-            var guids = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" });
-            Assert.IsNotEmpty(guids);
-            foreach (var guid in guids)
+            foreach (var item in Items())
             {
-                var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py");
-                // Painted (AI made) icons are marked "smooth" in their .meta file: 256 px, bilinear, mipmaps.
-                bool painted = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(item.Icon)).userData == "smooth";
-                int size = painted ? 256 : 32;
+                Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no picture");
+                string word = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(item.Icon)).userData;
+                // Rare and legendary finds are shown big when they are found, so those keep the whole picture.
+                bool big = item.GearRarity is GearRarity.Rare or GearRarity.Legendary;
+                Assert.AreEqual(big ? "smooth big" : "smooth", word, $"{item.DisplayName}: the word in the .meta file of its picture (userData)");
+                int size = big ? 256 : 128;
                 Assert.AreEqual(size, item.Icon.width, item.DisplayName);
                 Assert.AreEqual(size, item.Icon.height, item.DisplayName);
-                Assert.AreEqual(painted ? FilterMode.Bilinear : FilterMode.Point, item.Icon.filterMode, item.DisplayName);
+                Assert.AreEqual(FilterMode.Bilinear, item.Icon.filterMode, item.DisplayName);
+                Assert.Greater(item.Icon.mipmapCount, 1, item.DisplayName);
+                Assert.Less(item.Icon.mipMapBias, 0f, $"{item.DisplayName} would be drawn from a picture that is too small");
             }
         }
+
+        // They are all in memory the whole time. At 256 pixels each they took 100 MB.
+        [Test]
+        public void TheItemPicturesTakeLittleMemory()
+        {
+            double bytes = 0;
+            foreach (var picture in Items().Select(i => i.Icon).Distinct())
+                for (int step = 0; step < picture.mipmapCount; step++)
+                    bytes += GraphicsFormatUtility.ComputeMipmapSize(Mathf.Max(1, picture.width >> step), Mathf.Max(1, picture.height >> step), picture.graphicsFormat);
+            Assert.Less(bytes / (1024 * 1024), 45, "MB for the pictures of all items");
+        }
+
+        private static List<ItemDefinition> Items()
+        {
+            var items = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            Assert.IsNotEmpty(items);
+            return items;
+        }
+
     }
 }

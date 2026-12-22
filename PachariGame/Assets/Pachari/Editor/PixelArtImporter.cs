@@ -13,7 +13,7 @@ namespace Pachari.Editor
     {
         // Raise this when a rule below changes. Unity then imports the pictures again after the new rule has compiled; otherwise a
         // project that gets new pictures and a new rule in one update imports the pictures with the old rule and keeps them so.
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
@@ -60,7 +60,12 @@ namespace Pachari.Editor
         // .meta file (userData). They keep smooth scaling and mipmaps, so they stay clear when drawn
         // smaller or larger and do not shimmer, and the alpha clean-up above must not thin their edges.
         public const string SmoothMarker = "smooth";
-        private bool IsSmoothPicture => assetImporter != null && assetImporter.userData == SmoothMarker;
+        // An item picture is drawn at 16 to 90 pixels, so 128 are plenty: all of them are in memory the whole time, and at 256 they took
+        // 100 MB. Only rare and legendary pieces are shown big, when they are found: those carry the longer word and keep 256.
+        public const string BigSmoothMarker = "smooth big";
+        internal const int ItemPictureSize = 128, BigItemPictureSize = 256;
+        private const string ItemPicture = ArtFolder + "Icons/item_";
+        private bool IsSmoothPicture => assetImporter != null && assetImporter.userData is SmoothMarker or BigSmoothMarker;
 
         private void OnPreprocessSmooth(TextureImporter importer)
         {
@@ -78,6 +83,10 @@ namespace Pachari.Editor
             // sides are not powers of two: without them it takes far less memory.
             importer.mipmapEnabled = Mathf.Max(width, height) <= 1024;
             importer.maxTextureSize = Mathf.Max(width, height) switch { > 1024 => 2048, > 256 => 1024, _ => 256 };
+            if (assetPath.StartsWith(ItemPicture) && importer.userData != BigSmoothMarker) importer.maxTextureSize = ItemPictureSize;
+            // Half a step towards the bigger mipmap: a picture is then always made a little smaller, never drawn bigger from one that is
+            // too small. Thin things (swords, spears, wands) stay sharp in the small places.
+            importer.mipMapBias = -0.5f;
             importer.textureCompression = width % 4 == 0 && height % 4 == 0
                 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
