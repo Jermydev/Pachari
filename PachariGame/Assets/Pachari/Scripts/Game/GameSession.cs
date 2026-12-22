@@ -83,7 +83,7 @@ namespace Pachari.Game
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database,
             System.Collections.Generic.IEnumerable<FarmingPlotEntry> farmingPlots = null)
         {
-            Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
+            Slot = slot; ProfileName = HeroNames.Plain(profileName); CreatedUtc = createdUtc;
             ProfileId = Guid.NewGuid().ToString("N").Substring(0, 16);
             skillDatabase = database;
             Skills.XpChanged += OnSkillXpChanged;
