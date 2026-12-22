@@ -178,6 +178,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ACartFromBeforeHasNoPotionsThatNobodySellsToThePlayerNow()
+        {
+            var save = session.ToSaveData(T0);
+            save.merchantSaved = true;
+            save.merchantVisitLeft = 600;
+            foreach (string id in new[] { "grand_health_potion", "small_health_potion", "iron_bar" })
+                save.merchantOffers.Add(new MerchantOfferEntry { id = id, rarity = "SUPPLIES", detail = "", cost = 100, units = 3, stock = 2 });
+            var loaded = GameSession.FromSave(0, save, database);
+            CollectionAssert.AreEqual(new[] { "small_health_potion", "iron_bar" }, loaded.Merchant.Offers.Select(o => o.Item.Id));
+            Assert.IsTrue(loaded.Merchant.IsPresent);
+        }
+
+        [Test]
         public void ACardOfAQuestNamesEachRewardOnce([Values("melee", "ranged", "magic")] string style)
         {
             Level(style, 50);

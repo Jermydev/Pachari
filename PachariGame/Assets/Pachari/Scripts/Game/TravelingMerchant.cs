@@ -232,7 +232,8 @@ namespace Pachari.Game
             {
                 offers.Clear();
                 foreach (var entry in data.merchantOffers ?? new List<MerchantOfferEntry>())
-                    if (database?.FindItem(ReplacedItems.NameNow(entry.id)) is { } item && entry.cost > 0 && entry.units > 0)
+                    if (database?.FindItem(ReplacedItems.NameNow(entry.id)) is { } item && entry.cost > 0 && entry.units > 0
+                        && player.WhyNotSold(item).Length == 0) // his cart can be from before the strong potions were only for brewers
                         offers.Add(new TravelingMerchantOffer(item, entry.cost, entry.units, Math.Max(0, entry.stock), entry.rarity ?? "", entry.detail ?? ""));
                 IsPresent = data.merchantVisitLeft > 0;
                 Waited = IsPresent && data.merchantWaited;
