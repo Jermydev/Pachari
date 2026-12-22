@@ -124,7 +124,7 @@ namespace Pachari.Tests
             Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 5));
             ComeToTheWatch();
             Assert.AreEqual(0, Quests.LeftOf(Quest(watch), part));
-            Assert.AreEqual(("Fill a cauldron", SearchGroup.Skills, Cauldrons.SkillId), (NextSteps.PartName(database, part), NextSteps.PartGoal(session, database, part)?.link.Group, NextSteps.PartGoal(session, database, part)?.link.Id));
+            Assert.AreEqual(("Fill a cauldron", SearchGroup.Skills, Cauldrons.SkillId), (NextSteps.PartName(database, part), NextSteps.PartGoal(session, database, part).Value.link.Group, NextSteps.PartGoal(session, database, part).Value.link.Id));
         }
 
         [Test]
