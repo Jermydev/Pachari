@@ -114,8 +114,15 @@ namespace Pachari.Tests
             // Every gathering and crafting skill can be begun with what a new player has; the first fights are in BeginnerFightTests.
             var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
             Assert.AreEqual(0, session.Gold);
-            foreach (var skill in database.Skills.Where(s => s.Group != SkillGroup.Combat && s.Id != "farming"))
-                Assert.IsTrue(skill.Actions.Any(a => a != null && a.IsUnlocked(session.Skills) && session.Runner.HasTool(a)), skill.Id);
+            bool CanBegin(string id) => database.Get(id).Actions.Any(a => a != null && a.IsUnlocked(session.Skills) && session.Runner.HasTool(a));
+            foreach (var skill in database.Skills.Where(s => s.Group != SkillGroup.Combat && s.Id is not ("farming" or "fishing")))
+                Assert.IsTrue(CanBegin(skill.Id), skill.Id);
+            // Fishing takes a rod, and the first one is made at level 1 from what grows in the first wood.
+            var rod = database.FindSourceAction("wooden_rod");
+            Assert.IsTrue(rod.IsUnlocked(session.Skills) && rod.Ingredients.All(i => database.FindSourceAction(i.item.Id).IsUnlocked(session.Skills)), "the first rod can be made");
+            session.Inventory.Add("wooden_rod", 1);
+            Assert.IsTrue(session.Equipment.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("wooden_rod"), session.Inventory, 1));
+            Assert.IsTrue(CanBegin("fishing"), "and catches fish");
             Assert.IsTrue(database.Get("farming").Crops.Any(c => c.RequiredLevel <= 1 && session.Inventory.Count(c.SeedItem.Id) > 0), "seeds to begin with");
 
             // The first act asks for none of it.
