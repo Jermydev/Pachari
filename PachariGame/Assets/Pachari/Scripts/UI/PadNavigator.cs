@@ -75,7 +75,11 @@ namespace Pachari.UI
             if (menuWasOpen || (checkIn -= deltaSeconds) > 0) return;
             checkIn = 0.15f;
             if (current == null || !CanReach(current)) Recover();
-            else lastPlace = current.worldBound;
+            else
+            {
+                lastPlace = current.worldBound;
+                if (menu != null && !IsShown(menu)) menu = null; // left without going back, so nothing leads there any more
+            }
         }
 
         /// <summary>A drop-down list is open. It has its own moves, A and B; the rest waits until it closes.</summary>
@@ -371,23 +375,24 @@ namespace Pachari.UI
             int best = -1;
             foreach (var spot in spots)
             {
-                if (spot is not Button || spot.parent == strip || spot.parent.childCount < 2 || !IsTab(spot)) continue;
+                if (spot is not Button || StripOf(spot) == strip || StripOf(spot).childCount < 2 || !IsTab(spot)) continue;
                 int shared = current?.panel == null ? 0 : Depth(current.FindCommonAncestor(spot));
                 if (shared <= best || !CanReach(spot)) continue;
-                (strip, best) = (spot.parent, shared);
+                (strip, best) = (StripOf(spot), shared);
             }
             if (strip == null) return false;
-            var tabs = spots.FindAll(s => s is Button && s.parent == strip);
+            var tabs = spots.FindAll(s => s is Button && StripOf(s) == strip);
             int now = tabs.FindIndex(IsChosen);
             var next = tabs[now < 0 ? 0 : (now + step + tabs.Count) % tabs.Count];
-            lastPlace = next.worldBound;
-            current = next; // if the click builds the row anew, the search starts from here
+            Go(next); // before the click: a page that draws its tabs anew looks at where the focus was, and else the search starts from here
             Click(next);
             if (IsShown(next)) Go(next);
             return true;
         }
 
-        private static bool IsTab(VisualElement button) => UiFeel.IsTab(button) || HasEnding(button.parent, "tabs");
+        // A tab with a dot for something new stands in a box of its own.
+        private static VisualElement StripOf(VisualElement tab) => tab.parent.ClassListContains("tab-with-dot") ? tab.parent.parent : tab.parent;
+        private static bool IsTab(VisualElement button) => UiFeel.IsTab(button) || HasEnding(StripOf(button), "tabs");
         private static bool IsChosen(VisualElement tab) => HasEnding(tab, "selected") || HasEnding(tab, "active");
 
         private static bool HasEnding(VisualElement element, string ending)

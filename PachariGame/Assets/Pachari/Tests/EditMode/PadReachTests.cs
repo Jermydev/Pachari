@@ -218,6 +218,22 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheShoulderButtonsGoThroughEveryTabOfTheJournal()
+        {
+            Begin(90);
+            ((GameSession)Get("currentSession")).Quests.TakeNext();
+            var tab = typeof(MainScreenController).GetNestedType("JournalTab", Hidden);
+            Open(() => Call("ShowJournal", Enum.Parse(tab, "Map")));
+            foreach (string name in new[] { "journal-sets", "journal-stories", "journal-people", "journal-recipes", "journal-map" })
+            {
+                Call("DoPadAction", PadAction.NextTab);
+                Settle();
+                Assert.AreEqual(name, pad.Current.name);
+                Assert.IsTrue(pad.Current.ClassListContains("records-selected"), name);
+            }
+        }
+
+        [Test]
         public void TheStickGoesDownTheSettingsLineByLine()
         {
             Begin(90);
@@ -284,6 +300,14 @@ namespace Pachari.Tests
             pad.Go(Shown("shop-card__button"));
             Assert.AreEqual(DisplayStyle.Flex, box.style.display.value);
             pad.Go(root.Q("shop-tab-mining"));
+            Assert.AreEqual(DisplayStyle.None, box.style.display.value);
+            var card = Shown("shop-card__button");
+            pad.Go(card);
+            Assert.AreEqual(DisplayStyle.Flex, box.style.display.value);
+            Set("shopSelectedCategory", "mining"); // another tab: this card is gone without having been left
+            Call("RefreshShopView");
+            Assert.IsNull(card.panel);
+            Call("TickPad", 0f);
             Assert.AreEqual(DisplayStyle.None, box.style.display.value);
         }
 

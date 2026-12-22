@@ -81,6 +81,8 @@ namespace Pachari.UI
                 // title screen is back. Once the screen has been laid out.
                 if (pad.Active) uiRoot.schedule.Execute(() => { if (!pad.Active) return; if (currentSession == null || IsWindowOpen()) pad.GoToStart(); else GoToSkill(); }).StartingIn(60);
             }
+            // The card was drawn anew or taken away: nobody can leave it any more, so its box would stay.
+            if (pad.Active && equipmentTooltipAnchor != null && equipmentTooltipAnchor.panel == null) HideEquipmentTooltip();
             pad.Tick(deltaSeconds);
         }
 
@@ -114,9 +116,10 @@ namespace Pachari.UI
             if (bank != null && bank.Visible && bank.ItemAt(spot) != null) { pad.GoIntoPart(uiRoot.Q("bank-item")); return; }
             if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
             // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
+            var before = MenuOpenNow();
             uiRoot.schedule.Execute(() =>
             {
-                if (MenuOpenNow() is { } opened && !opened.Contains(spot)) pad.GoIntoMenu(opened);
+                if (MenuOpenNow() is { } opened && opened != before) pad.GoIntoMenu(opened);
             }).StartingIn(30);
         }
 
