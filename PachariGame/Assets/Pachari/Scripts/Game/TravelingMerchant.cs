@@ -146,7 +146,7 @@ namespace Pachari.Game
                 if (item == null || item.IsAmmo || item.GearRarity != GearRarity.None || item.BaseValue <= 0 || exclusive.Contains(item.Id) ||
                     item.Id.StartsWith("elite_", StringComparison.Ordinal) || seen.Contains(item.Id)) return;
                 bool gear = item.IsEquipment;
-                string skill = gear ? item.EquipmentSkillId : source;
+                string skill = gear ? item.WearStyle ?? item.EquipmentSkillId : source; // armour goes by the level of its style
                 if (gear) level = item.RequiredSkillLevel;
                 int current = skill == "combat" ? player.Combat.CombatLevel : player.Skills.GetLevel(skill);
                 if (Math.Abs(level - current) > 5 || player.WhyNotSold(item).Length > 0) return;

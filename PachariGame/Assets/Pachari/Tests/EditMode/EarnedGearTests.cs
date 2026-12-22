@@ -158,6 +158,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePeddlerBringsArmourForTheLevelOfItsOwnStyle()
+        {
+            foreach (string skill in CombatSkills.Ids) Level(skill, 1);
+            Level("defence", 40); Level("ranged", 60);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (int visit = 0; visit < 400; visit++)
+            {
+                session.Merchant.ForceAppear();
+                foreach (var offer in session.Merchant.Offers.Where(o => o.Item.WearStyle != null && o.Item.GearRarity == GearRarity.None))
+                {
+                    int level = session.Skills.GetLevel(offer.Item.WearStyle);
+                    Assert.LessOrEqual(Math.Abs(offer.Item.RequiredSkillLevel - level), 5, $"{offer.Item.Id} for {offer.Item.WearStyle} {level}");
+                    StringAssert.StartsWith($"{offer.Item.WearStyleName} Lv {offer.Item.RequiredSkillLevel}", offer.Detail);
+                    seen.Add(offer.Item.WearStyle);
+                }
+            }
+            Assert.Contains("ranged", seen.ToList());
+        }
+
+        [Test]
         public void ACardOfAQuestNamesEachRewardOnce([Values("melee", "ranged", "magic")] string style)
         {
             Level(style, 50);
