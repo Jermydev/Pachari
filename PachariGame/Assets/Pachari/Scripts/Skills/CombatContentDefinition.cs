@@ -47,7 +47,9 @@ namespace Pachari.Skills
         [SerializeField] private List<CombatDropDefinition> drops = new();
 
         public string Id => id;
-        public string DisplayName => displayName;
+        /// <summary>As the player may read it now (see StoryNames).</summary>
+        public string DisplayName => Pachari.Game.StoryNames.Of(id, displayName);
+        internal string WithShownName(string text) => string.IsNullOrEmpty(text) || string.IsNullOrEmpty(displayName) || DisplayName == displayName ? text : text.Replace(displayName, DisplayName);
         public int Level => level;
         // Authored enemy values are the level-one baseline for that creature. Higher-level
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.
@@ -181,7 +183,8 @@ namespace Pachari.Skills
         public string Id => id;
         public string DisplayName => displayName;
         public int RecommendedLevel => recommendedLevel;
-        public string Description => description;
+        /// <summary>"Defeat Karn to win the Furnace Chest." with the name of the boss that the player may read now.</summary>
+        public string Description => waves is { Count: > 0 } && waves[^1]?.Enemy is { } boss ? boss.WithShownName(description) : description;
         public IReadOnlyList<DungeonWaveDefinition> Waves => waves ?? (IReadOnlyList<DungeonWaveDefinition>)System.Array.Empty<DungeonWaveDefinition>();
         public IReadOnlyList<CombatDropDefinition> ChestDrops => chestDrops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
         public DungeonDefinition(string id, string displayName, int recommendedLevel, string description,

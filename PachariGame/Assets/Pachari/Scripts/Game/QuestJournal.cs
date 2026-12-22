@@ -69,6 +69,9 @@ namespace Pachari.Game
         /// </summary>
         public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > CurrentStop;
 
+        /// <summary>The story has come to this quest: it is open, running or done, or an older save stands behind it.</summary>
+        public bool HasComeTo(string questId) => Find(questId) is { } quest && (!IsAhead(quest) || IsPast(quest));
+
         /// <summary>The quests a player may see: those of now and before. What comes later stays hidden until the ones of now are done.</summary>
         public IEnumerable<QuestDefinition> Shown => QuestDefinitions.Where(q => !IsAhead(q) || IsClaimed(q.Id));
 

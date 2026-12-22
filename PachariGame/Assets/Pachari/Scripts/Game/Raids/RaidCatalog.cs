@@ -28,7 +28,7 @@ namespace Pachari.Game
 
         public string Id { get; }
         public string Name => PachariLocalization.Get($"raid.{Id}", name);
-        public string Description => PachariLocalization.Get($"raid.{Id}.description", description);
+        public string Description => PachariLocalization.Get($"raid.{Id}.description", Dungeon?.Description ?? description);
         /// <summary>The level a group should have. The giant has none of its own (0): it fights each player at their level.</summary>
         public int Level { get; }
         public bool IsGiant => Level == 0;
