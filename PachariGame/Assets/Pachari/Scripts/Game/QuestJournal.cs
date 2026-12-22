@@ -277,9 +277,11 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>What a quest gives, each item once: the last quest of an act can give bars, and the same bars again for the style.</summary>
         public IReadOnlyList<(ItemDefinition item, long quantity)> GetResolvedRewards(QuestDefinition quest, bool includeActReward = true) =>
             ResolveItems(quest, (quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
-                .Concat(includeActReward && quest?.IsActFinal == true ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
+                .Concat(includeActReward && quest?.IsActFinal == true ? quest.ActItemRewards : Array.Empty<QuestItemReward>()))
+                .GroupBy(r => r.item).Select(g => (g.Key, g.Sum(r => r.quantity))).ToList();
 
         private List<(ItemDefinition item, long quantity)> ResolveItems(QuestDefinition quest, IEnumerable<QuestItemReward> itemRewards)
         {

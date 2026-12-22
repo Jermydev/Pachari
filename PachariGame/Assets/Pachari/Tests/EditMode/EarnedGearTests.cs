@@ -157,6 +157,19 @@ namespace Pachari.Tests
             }
         }
 
+        [Test]
+        public void ACardOfAQuestNamesEachRewardOnce([Values("melee", "ranged", "magic")] string style)
+        {
+            Level(style, 50);
+            foreach (var quest in session.Quests.Definitions)
+            {
+                var rewards = session.Quests.GetResolvedRewards(quest);
+                Assert.AreEqual(rewards.Select(r => r.item).Distinct().Count(), rewards.Count, quest.Id);
+            }
+            var boss = session.Quests.Definitions.Single(q => q.IsActFinal && q.ActNumber == 2);
+            if (style == "melee") Assert.AreEqual(40, session.Quests.GetResolvedRewards(boss).Single(r => r.item.Id == "iron_bar").quantity, "20 for all and 20 for the knight");
+        }
+
         // ---- Warnings in words ----
 
         [Test]
