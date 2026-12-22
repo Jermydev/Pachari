@@ -81,7 +81,6 @@ namespace Pachari.UI
             {
                 var texts = OpenActWindow($"ACT {quest.ActNumber} FINISHED", quest.ActTitle, PictureOfActEnd(quest), button);
                 texts.Add(EndingWords(quest, "act-ending__text"));
-                if (quest.IsBigEnding && GameSettings.ScreenEffects) actEnding.Q<Fireworks>().Begin(EndingColour, quest.ActNumber);
             },
         };
 

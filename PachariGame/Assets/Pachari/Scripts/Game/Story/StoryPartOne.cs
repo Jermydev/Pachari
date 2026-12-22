@@ -164,7 +164,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.drowned_crown", TargetEnemyId = "drowned_crown", Goal = 1,
                     GoldReward = QuestPay.FightGold(45, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(45, 1),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 45, IsActFinal = true, IsBigEnding = true, ActGoldReward = QuestPay.FightGold(45, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(45, .25) });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 45, IsActFinal = true, ActGoldReward = QuestPay.FightGold(45, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(45, .25) });
         }
     }
 }

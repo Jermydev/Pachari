@@ -66,7 +66,7 @@ namespace Pachari.Tests
             FinishAllBefore(last.Id);
             Assert.IsTrue(journal.TryClaim(last.Id));
             StringAssert.DoesNotContain("New quest", journal.LastMessage);
-            StringAssert.Contains("The Hollow Throne complete", journal.LastMessage);
+            StringAssert.Contains("The Top Button complete", journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
 

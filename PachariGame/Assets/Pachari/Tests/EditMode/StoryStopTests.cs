@@ -142,7 +142,6 @@ namespace Pachari.Tests
             var finales = Quests.Definitions.Where(q => q.IsActFinal).ToList();
             CollectionAssert.AreEqual(Enumerable.Range(1, 12), finales.Select(q => q.ActNumber));
             CollectionAssert.AreEqual(new[] { "hobgoblin_chief", "geode_warden", "kiln_king", "drowned_crown", "clock_king", "antler_saint", "winter_king", "eclipse_queen", null, "sun_queen", "astral_hydra", "hollow_sovereign" }, finales.Select(q => q.TargetEnemyId));
-            CollectionAssert.AreEqual(new[] { 4, 8, 12 }, finales.Where(q => q.IsBigEnding).Select(q => q.ActNumber));
             Assert.That(finales.Select(q => q.RequiredSkillLevel), Is.Ordered);
         }
 
@@ -240,7 +239,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Assert.AreEqual(3, Quests.ActiveCount, "they began side by side");
             var next = Quests.GetNextLocked();
-            StringAssert.Contains("Finish first: Supper for the Scouts and Hoods for the Scouts", Quests.UnlockReason(next));
+            StringAssert.Contains("Finish first: Supper for Eleven and The Old Man With the Lamp", Quests.UnlockReason(next));
 
             session.Inventory.Add("wheat", 10);
             session.Inventory.Add("chicken_leather_hood", 4);
@@ -249,7 +248,7 @@ namespace Pachari.Tests
             WinAgainstDuskcaps();
             Assert.IsTrue(Quests.HandOver(Hoods) && Quests.TryClaim(Hoods));
             Assert.IsFalse(Quests.IsUnlocked(next), "one is still open");
-            StringAssert.Contains("Finish first: Supper for the Scouts", Quests.UnlockReason(next));
+            StringAssert.Contains("Finish first: Supper for Eleven", Quests.UnlockReason(next));
             Assert.IsNull(Quests.TakeNext());
 
             Quests.RecordAction(database.Get("cooking").Actions.First(a => a.RequiredLevel == 1), 18);
@@ -328,14 +327,14 @@ namespace Pachari.Tests
             ComeToStopOf(Hoods);
             session.Inventory.Marks.SetAutoSell("chicken_feather", true);
             Assert.IsFalse(session.ShouldSellOnArrival("chicken_feather"));
-            var use = ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Single(r => r.Text == "Quest: Hoods for the Scouts");
+            var use = ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Single(r => r.Text == "Quest: The Old Man With the Lamp");
             Assert.AreEqual(("needs 40", true), (use.Note, use.Open));
             var usedIn = ItemCatalog.GetVisualProvenance(database.FindItem("chicken_feather"), database).Single(g => g.Title == "Used in");
-            Assert.IsTrue(usedIn.Entries.Any(i => i.Name == "Quest" && i.Details.Contains("Hoods for the Scouts needs 40")));
+            Assert.IsTrue(usedIn.Entries.Any(i => i.Name == "Quest" && i.Details.Contains("The Old Man With the Lamp needs 40")));
             session.Inventory.Add("chicken_feather", 40);
             Quests.HandOver(Hoods);
             Assert.IsTrue(session.ShouldSellOnArrival("chicken_feather"));
-            Assert.IsFalse(ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Any(r => r.Text == "Quest: Hoods for the Scouts"));
+            Assert.IsFalse(ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Any(r => r.Text == "Quest: The Old Man With the Lamp"));
         }
 
         [Test]

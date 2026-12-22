@@ -121,7 +121,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.eclipse_queen", TargetEnemyId = "eclipse_queen", Goal = 1,
                     GoldReward = QuestPay.FightGold(75, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(75, 1),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 75, IsActFinal = true, IsBigEnding = true, ActGoldReward = QuestPay.FightGold(75, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(75, .25) });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 75, IsActFinal = true, ActGoldReward = QuestPay.FightGold(75, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(75, .25) });
         }
     }
 }

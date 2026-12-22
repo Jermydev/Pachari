@@ -80,8 +80,6 @@ namespace Pachari.Game
         public string ActEnding { get; internal set; }
         /// <summary>How the act begins, for the board and the window that ends the act before.</summary>
         public string ActOpening { get; internal set; }
-        /// <summary>The last boss of a part of the story: its end is celebrated.</summary>
-        public bool IsBigEnding { get; internal set; }
     }
 
     /// <summary>Puts the quests of the story in order (acts, stops and steps) and gives them their words from StoryTexts.</summary>

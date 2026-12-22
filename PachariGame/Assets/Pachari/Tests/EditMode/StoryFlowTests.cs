@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -11,25 +10,13 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// The twelve acts are one story: each begins with something the one before it left behind, the hunter and the clock are felt in every
-    /// act, and who Ashe was is told in one place and nowhere before it.
+    /// The twelve acts are one story: what is laid down early is paid later, the numbers stay the same from the first act to the last, and
+    /// what the player learns is told at its place and nowhere before it.
     /// </summary>
     public class StoryFlowTests
     {
-        private const int Reveal = 69; // the ending of act 6; act 4 begins at 40, its quests follow by their number, and it ends at 49
-
-        private static IEnumerable<(string name, double place, string text)> MainStory()
-        {
-            foreach (var act in StoryTexts.Acts)
-            {
-                yield return ($"opening {act.Key}", act.Key * 10, act.Value.opening);
-                yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
-            }
-            foreach (var scene in FireScenes.All) yield return ($"scene {scene.act}", scene.act * 10 + StoryQuests.Build().Single(q => q.Id == scene.when.Substring(6)).Step / 2.0 + .25, scene.title + " " + scene.text);
-            foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Title + " " + quest.Description);
-            foreach (var page in PeoplePages.All) yield return ($"page {page.id} {page.afterAct}", page.afterAct * 10 + 9.5, page.text);
-            foreach (var later in LaterTexts.All) yield return ($"later {later.id}", later.act * 10 + 9.5, later.text);
-        }
+        private static double PlaceOf(string title) => StoryPlaces.All().Single(t => t.name == title).place;
+        private static IEnumerable<string> Paragraphs(string text) => text.Split("\n\n");
 
         /// <summary>Everything a player may read at any time, so also in act 1.</summary>
         private static IEnumerable<(string name, string text)> AlwaysOpen()
@@ -45,172 +32,109 @@ namespace Pachari.Tests
                 .Concat(Stories.All.SelectMany(s => s.Pages).Select(p => (p.Id, p.Hint + " " + p.Text)));
         }
 
-        private static string WholeAct(int act) => string.Join("\n", MainStory().Where(t => t.place >= act * 10 && t.place <= act * 10 + 9).Select(t => t.text));
+        // ---- What is laid down is paid ----
 
-        // ---- One part leads into the next ----
-
-        // What stands at the end of the act before and at the beginning of this one.
-        [TestCase(2, "letter")]
-        [TestCase(3, "book")]
-        [TestCase(3, "outpost|river|water")]
-        [TestCase(4, "bells")]
-        [TestCase(5, "rider")]
-        [TestCase(6, "Spiritwood")]
-        [TestCase(6, "quickly")]
-        [TestCase(7, "knife|knives")]
-        [TestCase(7, "snow\\w*")]
-        [TestCase(8, "windows?")]
-        [TestCase(9, "lamps?")]
-        [TestCase(10, "gold")]
-        [TestCase(11, "light")]
-        [TestCase(12, "bowl")]
-        public void AnActBeginsWithWhatTheLastOneLeftBehind(int act, string thing)
+        [TestCase("matchbox", 1, 4, 8, 9)]
+        [TestCase("\\bcup\\b", 1, 2, 5, 7, 10)]
+        [TestCase("lamp", 1, 2, 3, 5, 6, 8, 9)]
+        [TestCase("top button", 2, 12)]
+        [TestCase("\\bwash", 1, 5, 8, 12)]
+        [TestCase("\\bknots?\\b", 5, 11)]
+        [TestCase("[Ss]top", 5, 12)]
+        [TestCase("whistle", 5, 6)]
+        [TestCase("gray socks", 3, 12)]
+        [TestCase("[Ff]orty-one", 3, 10, 12)]
+        [TestCase("Hold still", 2, 10, 12)]
+        [TestCase("at that hour|at the hour", 10, 12)]
+        [TestCase("Lise", 8, 10)]
+        [TestCase("Oswin", 8, 12)]
+        [TestCase("short", 2, 9)]
+        [TestCase("horse", 2, 5, 10)]
+        public void WhatIsLaidDownComesBack(string thing, params int[] acts)
         {
-            StringAssert.IsMatch($@"\b({thing})\b", StoryTexts.Acts[act - 1].ending, $"the end of act {act - 1}");
-            StringAssert.IsMatch($@"\b({thing})\b", StoryTexts.Acts[act].opening, $"the beginning of act {act}");
+            foreach (int act in acts) StringAssert.IsMatch(thing, StoryPlaces.Act(act), $"{thing} in act {act}");
         }
 
         [Test]
-        public void TheBookOfTheWardenNamesTheRoadsAhead()
+        public void TheQueenIsFeltInEveryAct()
         {
-            foreach (string road in new[] { "Karn, to his forge in the crater", "Maris, home to the bay", "Thorn, to Spiritwood", "Veyra, north", "The fifth line is washed out" })
-                StringAssert.Contains(road, StoryTexts.Acts[2].ending);
-            StringAssert.Contains("Karn, to his forge in the crater", StoryTexts.Acts[3].opening);
-            StringAssert.Contains("Maris, home to the bay", StoryTexts.Acts[4].opening);
-            StringAssert.Contains("the third name in the book", StoryTexts.Acts[5].opening);
-            StringAssert.Contains("The fourth line in the book says north.", StoryTexts.Acts[7].opening);
-            StringAssert.Contains("The fifth name in the book was Orla.", StoryTexts.Quests["quest.act3.astral_hydra"].text);
+            for (int act = 1; act <= 12; act++) StringAssert.IsMatch(@"\b(Veyra|[Tt]he queen|riders?)\b", StoryPlaces.Act(act), $"act {act}");
         }
 
         [Test]
-        public void TheQueenIsFeltInEveryActUntilSheFalls()
+        public void TheNumbersStayTheSame()
         {
-            for (int act = 1; act <= 8; act++) StringAssert.IsMatch(@"\b(Veyra|[Tt]he queen|riders?)\b", WholeAct(act), $"act {act}");
-        }
-
-        [Test]
-        public void TheLampsAreLitEarlierInEveryAct()
-        {
-            string[] hours = { "at eight", "at seven", "at six", "at five", "at four", "at three", "at noon", "does not put out the lamps at all" };
-            for (int act = 1; act <= hours.Length; act++)
+            StringAssert.Contains("eleven strangers", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("I count eleven bowls", StoryTexts.Acts[1].ending);
+            StringAssert.Contains("There are nineteen names.", StoryPlaces.All().Single(t => t.name == "The Morning").text);
+            foreach (var (name, _, text) in StoryPlaces.All())
             {
-                string text = WholeAct(act);
-                StringAssert.IsMatch($@"\blamps?\b[^.]*{hours[act - 1]}|He lights them {hours[act - 1]}|{hours[act - 1]}", text, $"act {act}");
-                foreach (string other in hours.Where(h => h != hours[act - 1])) StringAssert.DoesNotContain("lamps " + other, text, $"act {act}");
+                foreach (Match days in Regex.Matches(text, @"(\w+) days (?:down there|in the cellar)")) Assert.AreEqual("eleven", days.Groups[1].Value, name);
+                foreach (Match goblins in Regex.Matches(text, @"\b(\w+) goblins\b(?! (?:do|go|have))")) StringAssert.DoesNotMatch("(?i)^(ten|twenty|thirty|fifty)$", goblins.Groups[1].Value, name);
             }
         }
 
-        [Test]
-        public void AFarPlaceIsNamedBeforeTheRoadGoesThere()
-        {
-            foreach (var (place, act) in new[] { ("Tock", 5), ("Spiritwood", 6), (@"[Tt]he pass|That is the pass", 7), (@"queen in the desert", 10), (@"on the summit", 11) })
-                Assert.IsTrue(MainStory().Any(t => t.place < act * 10 && Regex.IsMatch(t.text, place)), $"{place} before act {act}");
-        }
-
-        // ---- The two gates ----
+        // ---- What is told where ----
 
         [Test]
-        public void EveryGateHasItsName()
+        public void ThatAsheWasTheCommanderIsReadFirstAtTheCrossroads()
         {
-            foreach (var (name, _, text) in MainStory().Where(t => Regex.IsMatch(t.text, @"\b[Gg]ates?\b")))
-                StringAssert.IsMatch("North Gate|King’s Gate", text, name + ": which gate?");
+            double crossroads = PlaceOf("The Crossroads");
+            foreach (var (name, place, text) in StoryPlaces.All().Where(t => t.place < crossroads))
+                foreach (string paragraph in Paragraphs(text)) StringAssert.DoesNotMatch(@"(?s)\bAshe\b.*\b[Cc]ommander|\b[Cc]ommander.*\bAshe\b", paragraph, name);
+            foreach (var (name, text) in AlwaysOpen()) StringAssert.DoesNotMatch(@"(?i)\bcommander", text ?? "", name);
+            StringAssert.Contains("Ashe looks up.", FireScenes.All.Single(s => s.title == "The Crossroads").text);
         }
 
         [Test]
-        public void BothGatesAreExplained()
+        public void WhoAnselIsStaysHiddenUntilTheThroneHall()
         {
-            StringAssert.Contains("The one that never opens.", StoryTexts.Acts[1].opening);
-            StringAssert.Contains("Whoever came up the pass got a bowl", FireScenes.All.Single(s => s.act == 2).text);
-            StringAssert.Contains("the only way through the wall: the North Gate", StoryTexts.Acts[8].opening);
-            StringAssert.Contains("“The North Gate was for him,” she says. “Only for him.", StoryTexts.Acts[8].ending);
-            StringAssert.Contains("across the only path to the last seal", StoryTexts.Acts[9].ending);
-            StringAssert.Contains("There are no bridges", StoryTexts.Acts[9].ending);
-            foreach (int act in new[] { 3, 4, 6 })
-                Assert.IsTrue(StoryQuests.Build().Any(q => q.ActNumber == act && Regex.IsMatch(q.Description, "[Ff]or the bridges")), $"goods for the bridges in act {act}");
-            foreach (string text in new[] { StoryTexts.Acts[10].opening, StoryTexts.Acts[11].opening, StoryTexts.Acts[11].ending, FireScenes.All.Single(s => s.act == 11).text })
+            double hall = PlaceOf("The Throne Hall");
+            foreach (var (name, _, text) in StoryPlaces.All().Where(t => t.place < hall))
+                foreach (string paragraph in Paragraphs(text)) StringAssert.DoesNotMatch(@"(?s)\bAnsel\b.*\bVeyra\b|\bVeyra\b.*\bAnsel\b", paragraph, name);
+            foreach (var (name, text) in AlwaysOpen()) StringAssert.DoesNotMatch(@"\bAnsel\b", text ?? "", name);
+            foreach (var later in LaterTexts.All.Where(t => t.act < 8)) StringAssert.DoesNotMatch(@"\bAnsel\b", later.text, later.id);
+        }
+
+        [Test]
+        public void SomeThingsAreFirstNamedInTheirAct()
+        {
+            foreach (var (word, from) in new[] { (@"\bPell\b", 90.0), (@"\bNeferis\b", 100), (@"\bKester\b", 50), (@"\bWenna\b", 40), (@"\bHroth\b", 70), (@"\bSalt\b(?! of)", 90), (@"\bPerrin\b", 59) })
+                foreach (var (name, _, text) in StoryPlaces.All().Where(t => t.place < from)) StringAssert.DoesNotMatch(word, text, name);
+        }
+
+        [Test]
+        public void TheNightWithTheKnifeIsTheBeginningOfActSeven()
+        {
+            StringAssert.StartsWith("Late that night Wren kneels in the snow beside Ashe, with a knife at her throat.", StoryTexts.Acts[7].opening);
+            StringAssert.EndsWith("“I have not finished with you,” she says.", StoryTexts.Acts[7].opening);
+            StringAssert.EndsWith("One is missing.", StoryTexts.Acts[6].ending);
+            var morning = StoryPlaces.Pages().Single(p => p.Title == "The Morning");
+            Assert.IsTrue(morning.IsAtBeginning && morning.Act == 7);
+        }
+
+        [Test]
+        public void ThePageOfTheThroneHallComesAfterTheThreeStepsAndBeforeTheFight()
+        {
+            var quests = StoryQuests.Build();
+            foreach (string title in new[] { "The Throne Hall", "Which Way?" })
             {
-                StringAssert.Contains("North Gate", text);
-                StringAssert.Contains("King’s Gate", text);
+                var page = StoryPlaces.Pages().Single(p => p.Title == title);
+                var after = quests.Single(q => q.Id == page.AfterQuestId);
+                var last = quests.Single(q => q.ActNumber == page.Act && q.IsActFinal);
+                Assert.AreEqual(last.Stop - 1, after.Stop, title);
             }
+            var list = StoryPlaces.Pages().Single(p => p.Title == "The List");
+            Assert.AreEqual(quests.First(q => q.ActNumber == 3).Stop, quests.Single(q => q.Id == list.AfterQuestId).Stop);
         }
 
-        // ---- The commander ----
+        // ---- The old story is gone ----
 
         [Test]
-        public void NobodyIsToldBeforeTheRevealWhatAsheWas()
+        public void NothingOfTheOldStoryIsLeftInTheTextsOfTheActs()
         {
-            foreach (var (name, _, text) in MainStory().Where(t => t.place < Reveal)) StringAssert.DoesNotMatch(@"(?i)\bcommand\w*", text, name);
-            foreach (var (name, text) in AlwaysOpen()) StringAssert.DoesNotMatch(@"(?i)\bcommand\w*", text ?? "", name);
-        }
-
-        [Test]
-        public void TheRevealIsOneWordAndWrensQuestion()
-        {
-            string ending = StoryTexts.Acts[6].ending;
-            int word = ending.IndexOf("“Commander,” he says.", StringComparison.Ordinal), question = ending.IndexOf("“You were their commander?” says Wren.", StringComparison.Ordinal);
-            Assert.Greater(word, 0);
-            Assert.Greater(question, word);
-            StringAssert.Contains("Bramble has Wren, with both arms", ending);
-            StringAssert.EndsWith("One is missing.", ending);
-        }
-
-        [Test]
-        public void TheCluesLieBeforeTheReveal()
-        {
-            StringAssert.Contains("There is one more line.", StoryTexts.Acts[1].ending);
-            StringAssert.Contains("Ashe shakes her head", StoryTexts.Quests["quest.combat.goblins-at-the-gate"].text);
-            StringAssert.Contains("You only stood at the North Gate", StoryTexts.Acts[5].ending);
-            StringAssert.Contains("In that letter. What was it?", StoryTexts.Acts[6].ending.Replace("“", "").Replace("”", ""));
-        }
-
-        [Test]
-        public void InTheNightOnlyTheTwoAreAwakeAndNobodyIsForgiven()
-        {
-            string night = StoryTexts.Acts[7].opening;
-            StringAssert.Contains("Nobody else is awake, not even you.", night);
-            StringAssert.Contains("Bramble sleeps", night);
-            StringAssert.Contains("She does not reach for it.", night);
-            StringAssert.Contains("I have not finished with you", night);
-            StringAssert.DoesNotMatch(@"\b[Ww]e\b", string.Concat(Regex.Matches(night, "“[^”]*”").Select(m => m.Value)), "tonight she says I");
-            StringAssert.DoesNotMatch(@"(?i)forgiv|sorry", night);
-            int words = Regex.Matches(night, @"\S+").Count;
-            foreach (var act in StoryTexts.Acts)
-                foreach (string other in new[] { act.Value.opening, act.Value.ending }.Where(t => t != night)) Assert.Greater(words, Regex.Matches(other, @"\S+").Count, "the longest scene of the story");
-        }
-
-        [Test]
-        public void WhatWrenSaysInTheNightIsAnsweredInTheCitadel()
-        {
-            StringAssert.Contains("There was a stove in the maids’ room", StoryTexts.Acts[7].opening);
-            StringAssert.Contains("One stove for the maids’ room, to be paid from the commander’s wages.", StoryTexts.Quests["quest.act8.light-for-the-lost"].text);
-        }
-
-        [Test]
-        public void AsheHasToAskForHelpWithADress()
-        {
-            string laces = FireScenes.All.First(s => s.act == 5).text;
-            StringAssert.Contains("“Somebody like me.”", laces);
-            StringAssert.Contains("“Twenty-six.”", laces);
-            foreach (var (name, _, text) in MainStory().Where(t => t.place < 50)) StringAssert.DoesNotMatch(@"\bAshe\b[^.]*\btwenty-six\b", text, name);
-        }
-
-        // ---- The queen ----
-
-        [Test]
-        public void TheQueenIsPoliteUntilTheHollowComesOutOfHerAndThenSheIsHerself()
-        {
-            StringAssert.Contains("in its light her shadow has wings", StoryTexts.Quests["quest.act3.eclipse_queen"].text);
-            string ending = StoryTexts.Acts[8].ending;
-            var order = new[] { "the Hollow comes out of her", "a human eye", "When the sun breaks", "only a tired woman", "“It was not you,”", "The North Gate was for him" }.Select(s => ending.IndexOf(s, StringComparison.Ordinal)).ToList();
-            Assert.That(order, Is.Ordered);
-            Assert.Greater(order[0], 0);
-        }
-
-        [Test]
-        public void OnlyAnselAndIddaAreOldAmongThePeopleOfTheCamp()
-        {
-            foreach (var page in PeoplePages.All.Where(p => p.id is "marla" or "tobin" or "hale" or "bram" or "ysolde" or "pell"))
-                StringAssert.DoesNotMatch(@"(?i)past fifty|\b(he|she) is (very )?old\b|old (woman|man|knee)|gr[ae]y (hair|beard)", page.text, $"{page.id} {page.afterAct}");
+            foreach (var (name, _, text) in StoryPlaces.All())
+                StringAssert.DoesNotMatch(@"(?i)\bseals?\b|\bkeepers?\b|Anselm|\bOrla\b|\bThorn\b(?! Treants)|King’s Gate|star stood|the hollow comes", text, name);
         }
     }
 }

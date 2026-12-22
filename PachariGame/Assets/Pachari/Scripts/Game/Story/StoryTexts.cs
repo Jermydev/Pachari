@@ -4,121 +4,228 @@ namespace Pachari.Game
 {
     /// <summary>
     /// Every word of the main story in one place: how the acts begin and end, and the title and text of each quest by its id. What a
-    /// quest asks for and pays stands in StoryPartOne to Three, so these texts can be changed without touching the game.
+    /// quest asks for and pays stands in StoryPartOne to Three, so these texts can be changed without touching the game. The pages between the
+    /// quests stand in FireScenes. *...* leans, **...** is the name of the one from whose side a part is told (BookText shows both).
     /// </summary>
     internal static class StoryTexts
     {
         public static readonly Dictionary<int, (string title, string opening, string ending)> Acts = new()
         {
-            [1] = ("The Greenwood Promise",
-                "Seventy years ago a star stood over this valley, and nobody here was afraid of the dark. Then the sky went black, and the people packed their carts. Tonight three strangers have come down three different roads, to the place where a splinter of the star fell. They sit in the rain around a ring of stones: Wren, thin and quick, with a small star burnt into her cheek; Bramble, as wide as a door, whom the others try not to look at; and Ashe, who sits up straight even now and keeps her wet cloak over one shoulder.\n\n"
-                + "Then the wind lifts the cloak. On the armor under it is a star, too. Somebody has scratched it out, but Wren would know it in the dark.\n\n"
-                + "“That is Queen Veyra’s,” she says, and there is a knife in her hand. “You are from the North Gate. The one that never opens. Which of us did she send you for?”\n\n"
-                + "“Nobody sent us,” says Ashe. “Put that away, thief.”\n\n"
-                + "Bramble gets up without a word and sits down between them, where the wind comes from. The log groans. There is no way past him.\n\n"
-                + "An old man holds up a lamp. “Nothing burns in this place,” he says kindly. “I have tried.”\n\n"
-                + "You kneel down in the wet grass all the same, take an old flint out of your pocket, and strike a light for the three of them. It catches at once. The old man takes a step back. It is a good fire, and on a clear night a good fire can be seen from very far away.",
-                "Ghelbak sits down in the grass and laughs until he coughs. Under the loud voice he is thin, and so is everybody behind him. “The road is yours,” he says, and sniffs the air. “Who made that soup?”\n\n"
-                + "“My grandmother, in a way,” says Tobin, and fills a bowl for him. “Soup for six, she always said, and one bowl more.”\n\n"
-                + "Nobody hears the rider until he stops at the edge of the light, in black armor. It is a cold evening, and his horse breathes steam. He does not. He bows to Ashe, gives her a letter, and rides back into the dark.\n\n"
-                + "Ashe reads it aloud. “Dear little thief, dear knight. I can see your fire from my window. How cozy! I give you a head start, until the snow comes. Then I shall fetch the fire, and the two of you. Do dress warmly. Veyra.”\n\n"
-                + "“I cannot read, but I can count,” says Wren. “There is one more line.”\n\n"
-                + "“Yes,” says Ashe, and puts the letter into the fire.\n\n"
-                + "Ansel looks at the sky. “I light the lamps at eight now. In spring it was nine,” he says. “Where she is, there is no day at all. Open the five seals, and the star comes home, and her dark is over. The five keepers went east, through the old mine. The man with the lantern writes down everybody who passes.”\n\n"
-                + "“Then we need his book before the snow comes,” says Ashe.\n\n"
-                + "“We?” asks Wren, and looks round at you. “Are we a we, Spark?”\n\n"
-                + "You are packing already.\n\n"
-                + "That night Bramble puts her knife and Ashe’s sword under his blanket, and lies down on both."),
-            [2] = ("The Man with the Lantern",
-                "In the morning Bramble hands out the weapons with the porridge, and then they walk east, with him in the middle. The ash of the letter is still in the fire behind them. There is grass on the road. Bandits sit beside it, and every one of them wears a tin badge on the inside of his coat. Sergeant Hale knows that badge. Her grandfather guarded a toll house on a road that nobody took any more, and after him her father did, and both of them polished it every evening.\n\n"
-                + "“Why did they not just go home?” asks Wren.\n\n"
-                + "“Nobody told them to,” says Hale, and pulls her boot tight. “A good guard does not ask.”\n\n"
-                + "“No,” says Wren, and looks at Ashe. “They never do.”\n\n"
-                + "Ashe reaches for her sword. Bramble’s hand is there already.\n\n"
-                + "“And your man with the lantern?” he asks Wren. It is his longest speech since Tuesday.\n\n"
-                + "“Stands in the mine and sends everybody back,” says Wren, who has run ahead to look. “He waved at me. Kindly.”",
-                "The Warden looks past you, at Ansel, and lifts his lantern as one greets a master. Then it goes out. Bramble and Ashe have to open his fingers together. He has not been able to put it down for seventy years.\n\n"
-                + "“Every lamplighter learned from him,” says Ansel, and takes off his hat. “Me too.” He holds his own lamp over the Warden’s little book, and for once it is not quite steady.\n\n"
-                + "Five names stand there, all from one night, and beside each name is a road. Karn, to his forge in the crater. Maris, home to the bay. Thorn, to Spiritwood. The fifth line is washed out. The fourth says: Veyra, north.\n\n"
-                + "“The queen has one of them?” Wren turns round to Ashe. “You knew that.”\n\n"
-                + "“We knew that she keeps a light,” says Ashe. “We never heard what it was.”\n\n"
-                + "“And you did not ask.”\n\n"
-                + "Bramble puts one hand between them, and the other one on the wall. Far below, something has begun to pour. The Warden was not keeping people out. He was keeping the sea in.\n\n"
-                + "“That is not a river,” says Bramble. “Run.”"),
-            [3] = ("Ash and Water",
-                "They have run all night with the whole outpost, and the water has come up the road behind them. Now it stands in the lower field and will not go down again. The wells taste of salt. It is winter, and it rains where it should snow. Ysolde Fenn, the healer, goes from house to house and counts. She has done this before, in a village in the marsh, in a winter of fever. There were twelve beds and eleven bottles.\n\n"
-                + "“How many today?” asks Marla.\n\n"
-                + "“Nineteen,” says Ysolde. “They must boil the water, and the sea puts out every stove.”\n\n"
-                + "Hale takes the Warden’s book out from under her helmet, where it has stayed dry. “First line,” she says. “Karn, to his forge in the crater.”\n\n"
-                + "“There is a smith’s fire that water cannot kill,” says Marla. “I thought that it was a story.”\n\n"
-                + "“We let the water in,” says Ashe. “So we fetch the fire.”\n\n"
-                + "“You go in first,” says Wren. “If you burn, we know that it is hot.”\n\n"
-                + "Bramble carries water up from the last clean well, four buckets at a time. He puts one down in front of Wren and one in front of Ashe. They are heavy, and it is a long way, and for an hour nobody says anything at all.",
-                "Karn’s hammer slips out of his hand, and he looks at his hands as if they had just come home. “Did he send you?” he asks.\n\n"
-                + "“Who?” asks Ashe.\n\n"
-                + "“Never mind. It is over, and I am glad.” He moves his fingers, one after the other. “That is what it does, if you keep it. First you cannot put it down. Then it stops hurting, and you think that you are strong. And then you begin to like it. That is the worst. I was nearly there.”\n\n"
-                + "Wren and Ashe think of the same person. They look at each other, for once without a knife, and look away again.\n\n"
-                + "“How long do we have?” asks Ashe.\n\n"
-                + "“Ask Tock, at the ford on the north road,” says Karn. “He built the king a clock for that. I made the spring.”\n\n"
-                + "Somebody has to carry the ember home. Karn looks from one to the other, and then he puts it into your hands, tongs and all. “You have done this before,” he says.\n\n"
-                + "“The first of five,” says Ansel, and asks for a little of it, for the lamps, against the dark evenings. The next day clean water boils in every pot of the valley. But at night bells ring under the river, louder than before, as if the sea had seen a light and were coming to look at it."),
-            [4] = ("The Drowned Bells",
-                "The bells have not stopped since that night. The sea comes up the river and looks for Karn’s light. Things with crowns of shell walk past the houses and call people by name, and some people go with them. The second line in the Warden’s book says: Maris, home to the bay. So Bram Oakes is building five boats, on the beach where Bramble grew up. His father’s hut still stands there. The door is open, and there is nothing inside but sand and a nail for the nets. Bramble has walked past it three times today and has not looked at it.\n\n"
-                + "“Who taught you that knot?” asks Wren.\n\n"
-                + "“My father,” says Bramble, and pulls it tight. “It holds.”\n\n"
-                + "“And if it does not?”\n\n"
-                + "Bramble thinks about it. “Then I do,” he says.\n\n"
-                + "“Good. Then tie her into another boat,” says Wren, and points at Ashe with her chin.\n\n"
-                + "“We can swim,” says Ashe coldly. “Can you?”\n\n"
-                + "Wren does not answer. Bramble looks at her, and ties the knot a second time.",
-                "A name is cast into the great bell: MARIS. When you say it, she puts down her arms and looks as if somebody had opened a window. “Oh,” she says. “It is cold.” She has stood in that water for seventy years and never felt it.\n\n"
-                + "Then the sea lets go, and the storm comes. It calls Bramble with Wren’s voice, though she sits beside him. For one moment the line runs through his hands, and Wren goes under. Nobody has a line for Ashe. She throws off her armor, crest and all, and jumps. Bramble has the line again. His father’s knot holds, and so does he, all night long.\n\n"
-                + "You are the first on land. You light a fire on the beach, in the middle of the rain, and you sit beside it until morning, so that they can see where the land is.\n\n"
-                + "In the morning there are five boats on the beach and three people in one blanket. The light is gone from the bell, and none of you took it.\n\n"
-                + "“Your soup is getting cold,” says Bramble, very quietly.\n\n"
-                + "Ansel comes over the sand with dry blankets. “All three,” he says, and his knees shake, but he does not sit down. “Good. Good.” His lamp is very bright this morning.\n\n"
-                + "Up on the cliff sits the black rider. He has seen who jumped last night, and for whom. He turns his horse and rides north, and he is in a hurry."),
-            [5] = ("The Clock That Ran Backwards",
-                "The rider was quick. For three days there has been smoke in the north, and now there is no bridge left on the road to Spiritwood and the third name in the book. The sea has gone home, and the wells are sweet again. But it is April, and Ansel lights the lamps at four. Nobody knows how much day is left. So that is your next road: to the burnt ford, where people wait with everything they own on their backs, and where Tock’s house stands, with forty clocks in the window.\n\n"
-                + "“I never asked you to jump,” says Wren to Ashe while they pack.\n\n"
-                + "“No,” says Ashe.\n\n"
-                + "“I would have got out by myself.”\n\n"
-                + "“Of course,” says Ashe, and holds out the bread.\n\n"
-                + "Wren looks at it for a while. Then she takes it, and at the next fire she sits one place closer. It is Bramble’s place. He finds another one. That night he leaves the weapons where they are.\n\n"
-                + "“Bad for the back,” he says.",
-                "The spring breaks, and every clock in the valley stops at the same minute. Old Tock looks relieved. A king once asked him for a clock that shows when a star will set. Stars like that one never set, said Tock, and built it all the same. Then one evening the hand moved, and he locked the cellar door and has been afraid of it ever since.\n\n"
-                + "“It never showed the time,” he says. “It counted down the star. That much is left.” He holds up two fingers with a gap between them. It is not a big gap.\n\n"
-                + "“We need the third keeper,” says Ashe. “Thorn, the hunter.”\n\n"
-                + "“He came every spring and asked if his stag might lie down now,” says Tock. “In Spiritwood. Go quickly. Somebody else has asked me, too. Very politely.”\n\n"
-                + "A door opens upstairs. She was nine years old when he locked himself in. “Supper, Father,” says the old woman.\n\n"
-                + "Wren holds the door for Ashe, and that is new. “You only stood at the North Gate,” she says. “That was all. Was it?”\n\n"
-                + "“We stood at the North Gate,” says Ashe. It is true, and it is not enough, and she knows it.\n\n"
-                + "“Good,” says Wren, and runs up the stairs, whistling."),
-            [6] = ("The White Stag",
-                "You went quickly, and Veyra was quicker. Around Spiritwood stand her knights, shoulder to shoulder, in black armor, and look at the road on which you come. It is May. Ansel lights the lamps at three, and behind the knights leaves fall from the trees, green ones. Nobody blinks. Over none of the helmets is there any breath.\n\n"
-                + "“Are they dead?” asks Wren.\n\n"
-                + "“No. Hollow,” says Ashe. “They swore with one hand on the queen’s light, and since then the armor does not come off. They still know everything. They only do not mind any more.”\n\n"
-                + "“And you?”\n\n"
-                + "“We stood at the end of the line,” says Ashe. She looks along the ring from one helmet to the next, as if she were looking for somebody.\n\n"
-                + "“They leave a gap when they turn,” says Wren. “I can get through it.”\n\n"
-                + "“Every hundred steps,” says Ashe. “We can tell you when.”\n\n"
-                + "Wren looks her up and down, slowly, from the boots to the scratched star. “Then get a map,” she says.",
-                "The stag kneels, and the light runs out of it like milk. Far off somebody whistles a hunter’s song. For as long as the song lasts, nothing moves in the whole wood. Then the black knights step out from between the trees, on every side, and not one of them says a word.\n\n"
-                + "It takes until evening. The last who falls is the rider who brought the letter. His helmet rolls away. He has freckles, and he is hardly older than Wren. The frost melts on his lashes, and all at once there is a small white cloud in front of his mouth. He looks up at Ashe like somebody who has overslept.\n\n"
+            [1] = ("One Fire",
+                "It has rained since noon, and the road south is closed. A goblin sits on it and wants a toll that nobody can pay. So eleven strangers are standing around a ring of old stones at the edge of the Greenwood, and every one of them would like to be somewhere else.\n\n"
+                + "The fire does not burn. An old man has been trying for an hour. He has a small silver box full of matches, and now it is almost empty.\n\n"
+                + "You kneel down in the wet grass, take your father’s flint out of your pocket, and strike. The third spark catches.\n\n"
+                + "“Well,” says the old man, and shuts his little box. “Some people can do that.”\n\n"
+                + "Now there is light, and they see one another. That is not always a good thing. A huge man holds out his hands to the fire. They are all scars. He sees the others looking, and puts them away again. A young woman sits down at the very edge, with one side of her face in the dark. She has a dented tin cup and no plate.\n\n"
+                + "The man with flour on his sleeves passes a loaf around. He holds it out to her, and the fire flares up.\n\n"
+                + "There is a small star on her cheek. Somebody has burnt it in.\n\n"
+                + "The man takes his hand off the bread.\n\n"
+                + "Everybody knows that star. It is on the flour sacks. What has the star on it belongs to the queen, and nobody may touch it, or feed it, or give it a bed.\n\n"
+                + "“It is all right,” says the young woman. She is up already. “I was not hungry.”\n\n"
+                + "“Sit down.”\n\n"
+                + "It is a tall woman with a wet blanket over her armor. She breaks the bread and puts one half beside the tin cup. She looks at the cup for a moment too long.\n\n"
+                + "You have heard that voice once before. It was behind a door, and you were very cold.\n\n"
+                + "The young woman does not look at the bread. The blanket has slipped, and on the steel shoulder somebody has scratched something out. It had five points.\n\n"
+                + "“I know what that was,” she says, and there is a knife in her hand. “Which of us did she send you for?”\n\n"
+                + "“Nobody sent us.”\n\n"
+                + "The huge man gets up. He sits down again exactly between the two of them, and the log groans.\n\n"
+                + "“It is raining,” he says. “Tomorrow.”",
+                "Ghelbak sits down in the grass and laughs until he coughs. Under the loud voice he is thin, and so is everybody behind him. Tobin looks at them for a while. Then he goes and gets the pot.\n\n"
+                + "So the road is free, and that same evening they pack. Oakes ties down his planks, Ysolde her jars. “Well, then,” they say to one another. Wren was ready first. She has nothing.\n\n"
+                + "You are carrying wood to the fence when a rider stops at the door, in black armor. It is cold, and his horse breathes steam. He does not.\n\n"
+                + "“Good evening,” he says. He is young. “Have you seen a woman with a star on her cheek?”\n\n"
+                + "Behind you somebody puts down a tin cup, very quietly.\n\n"
+                + "You hardly know her. She has been rude to you for ten days. But you know what it sounds like when somebody asks at a door, and what it sounds like when it stays shut.\n\n"
+                + "You shake your head.\n\n"
+                + "“Thank you,” says the rider, and looks past you to the fire. “I count eleven bowls,” he says. “And ten people.”\n\n"
+                + "He waits. Then he takes a board from his saddle and nails it to your fence, with four blows. A star, and three lines.\n\n"
+                + "“That is for all of you now,” he says politely. “The queen gives you a head start, until the first frost. She likes it when people run.” His eyes find Ashe, who stands very straight beside the pot. “She asks if you are eating well,” he tells her, and rides away.\n\n"
+                + "It takes a long time before anybody moves.\n\n"
+                + "“Why did you do that?” asks Wren. She sounds as if you had taken something away from her.\n\n"
+                + "You think about it. “It was cold,” you say.\n\n"
+                + "“We cannot take the roads,” says Ashe. “We know where they look.”\n\n"
+                + "“How do you know where they look?”\n\n"
+                + "Ashe picks up the pot.\n\n"
+                + "Bramble goes to Oakes’s cart, unties the planks, and begins to load them again, differently, so that there is room for eleven. Nobody says “Well, then” any more."),
+            [2] = ("Under the Hill",
+                "Wren walks ahead, so that nobody has to look at her.\n\n"
+                + "She has done the sum. Alone she gets caught every third week. With ten people, two carts and a pot it will take three days. When she turns around, there is smoke behind them, where the ring of stones is. That was quick.\n\n"
+                + "“They burn the place where we slept,” says Ashe. “Then they wait for us at the next water.”\n\n"
+                + "“You know a lot,” says Wren.\n\n"
+                + "“We listen well.”\n\n"
+                + "So they do not go to the next water. Ashe leads them over bare rock and up a stream. She lets them rest before anybody is tired, and she never lights a fire on a hill. She is always right. It makes Wren feel sick how right she is.\n\n"
+                + "On the fourth evening they stand in front of the old mine. It goes through to the other side, and horses do not go into mines. The miners’ houses are empty. The gate is half buried, and deep behind it there is a light. It does not flicker.\n\n"
+                + "“Is somebody in there?” asks Ysolde.\n\n"
+                + "Wren has been in already. Nobody asked her to. There is a gap beside the gate, as wide as a cat. “A man with a lantern,” she says. “He says that we must wait. It is not safe yet.”\n\n"
+                + "“How long has he been waiting?” asks Oakes.\n\n"
+                + "Wren thinks of the moss on the man’s shoulders. “It is cold in there,” she says. “You can see your breath. You cannot see his.”\n\n"
+                + "There is one thing that she does not tell them. The gap goes on. She could be through tonight, alone. On the other side is a road that nobody watches.\n\n"
+                + "At supper Bramble gives her the end of the loaf. She likes the end best. She has no idea how he knows that.",
+                "The man is on his knees, and he still holds the lantern up. “Not yet,” he says. “Two are still missing.” The gate does not move, and the water is rising. It has reached Bramble’s belt.\n\n"
+                + "There is the gap.\n\n"
+                + "Wren is through it before anybody has said her name. Outside it is evening. There lies the road that nobody watches. It is quite easy. She has done it all her life.\n\n"
+                + "She only counts because she always counts. Ten, she thinks. Ten and a pot.\n\n"
+                + "“For Bramble,” she says aloud, so that there is no misunderstanding, and turns around.\n\n"
+                + "Marla’s big hammer lies on the cart. The wall is the one that Oakes knocked on. She hits it where he said that nobody should touch it. At the fourth blow the stones breathe in, and then the water goes, all of it at once, down the other side and into the valley. It sounds like people clapping.\n\n"
+                + "Bramble lifts the gate with his back, and they come out one after the other. Wren counts them. She gets to ten.\n\n"
+                + "The man with the lantern has followed them to the gate. The water runs away around his feet. He looks at her.\n\n"
+                + "“Everybody is out,” says Wren.\n\n"
+                + "“The last two, also?”\n\n"
+                + "She has no idea who they are. “Yes,” she says. “They are waiting for you.”\n\n"
+                + "He breathes out. This time you can see it, a small white cloud. Then there is only an old coat on the stones, and something black beside it, no bigger than a plum stone.\n\n"
+                + "“Go on ahead,” says Ansel. “I will put out the light.”\n\n"
+                + "Bramble stands in front of Wren and drips. He looks for words for quite a while. Then he takes the end of a loaf out of his pocket. It is completely wet.\n\n"
+                + "“It was on my way,” says Wren.\n\n"
+                + "“Quiet,” says Hale.\n\n"
+                + "Below them, in the dark, the water is still running. Now there are lights down there, too. They move about quickly, this way and that.\n\n"
+                + "It is the farm. It is the only one with smoke."),
+            [3] = ("The Farm",
+                "The shovel is too small for Bramble. He digs all the same.\n\n"
+                + "They could be gone. The roads on this side are empty, and nobody is behind them yet. “We have two days’ start,” says Ashe every morning, “and we are using it for a ditch.” Then she takes off her gloves and digs, too.\n\n"
+                + "The water from the mine stands knee-deep in Joren’s field. It has taken the winter wheat and eleven hens. Joren has not said anything about that. Hild said: “You could have knocked.” Then she showed them the barn.\n\n"
+                + "Wren works for three and looks at nobody. “It was my hammer,” she says once.\n\n"
+                + "“It was our necks,” says Bramble.\n\n"
+                + "On the second evening Hild comes out with a bowl of flour and a cloth. She does not ask. She takes Wren’s chin in her hand, as one does with a child, and turns the cheek to the lamp. She looks at it for as long as she likes. Then she dips the cloth into the flour and pats it on, until there is nothing left to see.\n\n"
+                + "“There,” says Hild. “Now I have looked. And there was nothing.”\n\n"
+                + "Wren keeps quite still. Bramble has never seen her do that.\n\n"
+                + "He sees the sack, too, in the kitchen door. There is a star on it.\n\n"
+                + "“One more night,” says Joren. “The ditch is not finished.” It is finished. Everybody can see it.\n\n"
+                + "Bramble looks at Ashe. She has her gloves in her hand. She looks at the road, and then at Wren, who has flour on her nose and does not know it.\n\n"
+                + "“One more night,” says Ashe.",
+                "Karn sits beside his anvil, and still his left hand feels for the hammer. On the anvil lies a breastplate, half finished. Marla picks it up. She turns it to the light, first one side, then the other, and takes her time.\n\n"
+                + "“It is good,” she says.\n\n"
+                + "He breathes out, and it is a small white cloud, in all that heat. “You always held it too far forward,” he tells her. Then he sees Wren.\n\n"
+                + "“That is my star,” he says slowly. “I made it for a ring. The day after, I went to her and asked if I could melt it down.” He looks at her cheek as he has looked at the breastplate. “She said that I should not work so much.”\n\n"
+                + "He does not say anything more.\n\n"
+                + "Marla puts out the fire herself. Bramble brings the water, four buckets at a time.\n\n"
+                + "On the back wall hang shoulders made of wood, one pair for each knight, so that the armor fits. Under each pair stands a name. At the very top hangs one pair alone. Ashe looks up at it, only once, and then she goes and stands so that Wren cannot see it.\n\n"
+                + "Bramble cannot read. He does not need to. For twenty years he has looked at people’s shoulders before the bell rang, to see what was coming. He looks at the wooden pair, and he looks at Ashe.\n\n"
+                + "She looks back.\n\n"
+                + "He carries the next two buckets past her and says nothing. But he takes the wooden shoulders down from the wall, and he puts them into the last of the fire.\n\n"
+                + "Outside it is evening. For the first time in three winters there is no smoke over the crater. One will be able to see that from far away, also from a window in the north.\n\n"
+                + "“Now she will come herself,” says Hale. “Where do we go?”\n\n"
+                + "“To the sea,” says Ashe, much too quickly. “To the bay. There is a village.”\n\n"
+                + "“Why there?” asks Wren. She looks at the boot.\n\n"
+                + "“There are boats,” says Ashe.\n\n"
+                + "Bramble puts down the buckets. He knows that village. He has never told anybody that he comes from there."),
+            [4] = ("Five Boats",
+                "**Bramble** sees the hut before the others do. The door is open. There is only sand inside, and a nail for the nets. He walks past it, with ten people behind him who would like to know if he has been here before.\n\n"
+                + "“Once,” he says.\n\n"
+                + "**Wren** pulls her scarf up over her cheek, as she does before every village. An old woman sits on an upturned boat and guts fish. She does it on a board. It is a new board, with a star on it and three lines.\n\n"
+                + "“It is a good size,” says the old woman. Her name is Wenna. She looks at the scarf. “You will have to take that down, child. Nobody can eat through wool.”\n\n"
+                + "**Ashe** counts. Sixty-one people. Nine are old, and two cannot walk. There is no wall, and only one road. Something in her boot presses against her ankle. She goes to find the carpenter.\n\n"
+                + "“We need five boats,” she says.\n\n"
+                + "“There are eleven of us,” says Oakes.\n\n"
+                + "“Five. How fast can you do it?”\n\n"
+                + "He looks at her for quite a while. Then he goes and asks the first tree if it minds.\n\n"
+                + "**You** find the place for the fire. It is on the beach, where you can see it from the water, and there is a ring of stones there already.\n\n"
+                + "It is the first warm evening of the year, and Oakes has taken off his shoes. “That is for whoever is still out,” says Wenna. “It has not gone out for forty years.” She thinks about it. “Once. It rained.”\n\n"
+                + "You put wood on. That night somebody with very heavy steps gets up and puts more on, and tries to do it quietly. You keep your eyes shut.\n\n"
+                + "It is the first night since the farm in which everybody sleeps.",
+                "**Bramble** ships his oars in the middle of the bay, while the waves come in from two sides.\n\n"
+                + "“What are you doing?” shouts Oakes.\n\n"
+                + "“Waiting,” says Bramble. He holds out his hand over the water. “Get in,” he says. “There is room.”\n\n"
+                + "A hand comes up and takes hold of the boat. It holds on for a moment, like somebody who has got there after all. Then the bay lets go of everything that it has held for three years, all at once.\n\n"
+                + "**Wren** lies down on the water like on a bed that belongs to somebody else. It works. She even has time to be proud of it. Then the bed is gone, and it is as black as the cistern, and the line runs, and runs, and nobody is holding it.\n\n"
+                + "**Ashe** has no line. She opens her buckles from the top down, as one learns it. The breastplate goes over the side, and the shoulder with the scratched star. Then she jumps.\n\n"
+                + "**You** are the first on land. You put everything on the fire that burns, oars, too. You stand beside it until morning, so that they can see where the beach is.\n\n"
+                + "They come in one after the other. Four of the boats are only wood now. Bramble has the end of a line around his hand, and it has gone through the glove. At the other end, in one blanket, sit two people with blue lips.\n\n"
+                + "“Ashe,” says Wren.\n\n"
+                + "It is the first time. Ashe turns her head very slowly. “What?”\n\n"
+                + "“Nothing. I only wanted to see if it works.”\n\n"
+                + "One boat still floats. Oakes knocks on it from all sides. “Twelve,” he says. “Fifteen, if nobody breathes in.”\n\n"
+                + "Everybody looks at Wren, and she looks at the boat. On the other side of the water nobody has ever seen a board with a star.\n\n"
+                + "“The old ones,” she says. “And the ones who cannot run.”\n\n"
+                + "So Wenna sits down in the bow, with her fish knife in her lap. “Tam,” she says to Bramble, very quietly. “Your father’s knot.”\n\n"
+                + "“It held,” says Bramble. He pushes the boat out until the water is up to his chest. He does not say what did not hold.\n\n"
+                + "The others go up into the hills, with cork on their cheeks. Up on the cliff the rider turns his horse. He has seen who jumped last night, and for whom.\n\n"
+                + "“Now there is only the ford,” says Ashe."),
+            [5] = ("The Crossroads",
+                "Ashe has not been without armor for ten years. She still walks as if she had it on. It is so hot that the tar runs out of the planks.\n\n"
+                + "“Ashe,” says Wren beside her. “Stone.”\n\n"
+                + "Ashe steps over it.\n\n"
+                + "“Ashe. Puddle.”\n\n"
+                + "She has been doing that since the storm. A word that one does not use gets rusty, she says. They are carrying what is left of four boats up the beach, so that something at least can be burned.\n\n"
+                + "Then they hear it, far away, over the hills: a clock. It strikes once, very low. On the path a man with a cow stops and looks at the ground until it is quiet again.\n\n"
+                + "“What was that?” asks Tobin.\n\n"
+                + "“Somebody’s hour is over,” says the man. “She gives them an hour’s head start. Old Tock counts it, down at the ford. When it strikes, the riders get on their horses.” He pulls at the rope, and the cow goes on. “It strikes nearly every day now.”\n\n"
+                + "They need four minutes, thinks Ashe. Four minutes from the bell to the gate, if the horses have been fed. It used to be seven. Somebody had practiced it with them, the whole winter, until it was four.\n\n"
+                + "The knot on the third bundle was loose. She ties it again. Then the one on the fourth, which was not loose.\n\n"
+                + "“We have to go over that ford,” says Hale. She has come up close. “There is no other. Where would you wait for us?”\n\n"
+                + "“On the right, among the trees,” says Ashe. “At night. When everybody is in the water.”\n\n"
+                + "“Yes,” says Hale. “I was afraid so.”\n\n"
+                + "In the evening Wren puts her blanket down beside Ashe’s. It is because of the wind, she says. There is no wind.\n\n"
+                + "Ashe lies awake for a long time and keeps still, so that nothing changes.",
+                "The spring breaks, and it is so quiet that everybody in the cellar can hear the river. Old Tock looks at the pendulum. Then he looks at the door.\n\n"
+                + "“Supper, Father,” says the young woman there.\n\n"
+                + "He gets up. He has to look up to her a little. “You have grown,” he says, astonished. “When was that?”\n\n"
+                + "She catches him. She is strong enough for it.\n\n"
+                + "“Now,” says Ashe to the others. “While nobody counts.”\n\n"
+                + "They take the two hundred across in the dark, with ropes, one hand on the shoulder in front. The water is up to Tobin’s chest. He carries the pot on his head. They have half of them over when there is a whistle in the trees on the right, three notes, the last one a little too high.\n\n"
+                + "Ashe knows that whistle. She taught it to him.\n\n"
+                + "They come out exactly where she would have come out. Kester rides in front. Beside him rides a boy of nineteen without a helmet. He is beaming, and he waves to her. He has brought her somebody whom she was sure to be glad to see.\n\n"
+                + "“Four minutes?” asks Hale.\n\n"
+                + "“Three,” says Ashe. “He has got better.”\n\n"
+                + "Hale looks at the people in the water, and at the narrow place where the bank begins. She takes a shield from the cart. Then she takes you by the sleeve and pulls you aside.\n\n"
+                + "“Listen, Spark. What I told you last night, on the watch. The cellar, the three men in the yard, the page on the stairs. Her cup.”\n\n"
+                + "You nod.\n\n"
+                + "“If I cannot do it, you tell her. She will never do it herself. She will only tell the bad half.” Hale lets go of your sleeve. “Three minutes,” she says loudly to nobody. “That is nothing with a bad knee.”\n\n"
+                + "“Sergeant,” says Ashe.\n\n"
+                + "“Go, Com...” says Hale, and does not cough. “Go.”\n\n"
+                + "From the other bank you can see her for quite a long time. She stands where there is room for one, and she shouts at them as she shouts at recruits. The last child is across. Then you cannot hear her any more. They put her on a horse. She is sitting very straight.\n\n"
+                + "“They were waiting for us,” says Wren. She is dripping and shaking. “How did they know? *Ashe.* How did they know that?”\n\n"
+                + "Ashe looks across the water at a boy who has stopped waving.\n\n"
+                + "“We do not know,” she says.\n\n"
+                + "It is the first lie since the storm. The ones before that were easier.\n\n"
+                + "Tobin sets down the pot. He looks into it, and then across the river. He puts the lid on, and does not wash it."),
+            [6] = ("Commander",
+                "You carry two things into the wood, and neither of them weighs anything.\n\n"
+                + "One is a tin badge. The other one is a sentence. *You tell her. She will never do it herself.* You have tried it out on the way, in front of the mules. It always comes out wrong.\n\n"
+                + "There is no path in Spiritwood. After an hour Bramble walks into the same tree for the second time.\n\n"
+                + "“Toll!” says the tree.\n\n"
+                + "Something slides down the trunk, with a hat, and with a very old spoon behind its ear. There is more laughter overhead than there are birds.\n\n"
+                + "“Ghelbak,” says Tobin. “We have nothing.”\n\n"
+                + "“I know,” says Ghelbak. He counts you, and gets to a different number each time. “Black riders on the road. Ask for ten. They pay for each one. Good money.” He takes the spoon from behind his ear and looks at it from all sides. Forty goblins sit in the branches and hold their breath.\n\n"
+                + "“You could have a new spoon for that,” says Wren.\n\n"
+                + "“Do not like new spoons,” says Ghelbak.\n\n"
+                + "So the goblins take you where nobody has ever come of his own free will, through a stream, under a fallen oak, and three times around a rock, only to be on the safe side. There is a clearing. There are leaves on the ground, all of them yellow. For the first time in a year, Ashe does not say at once where the way out is.\n\n"
+                + "“Nobody finds that,” says Ghelbak.\n\n"
+                + "Ansel looks up into the thick branches. “It is very dark here,” he says. “Is it not?”\n\n"
+                + "That evening Wren sits down beside you. “You have something,” she says. “You have been putting wood on for an hour, and it is burning quite well.”\n\n"
+                + "You put wood on.\n\n"
+                + "“All right,” says Wren. “Nobody asks.” But she stays there, shoulder to shoulder, until the fire is low.",
+                "He fights like Ashe. He does everything that she does, only half a breath sooner. You have brought him to his knees, and he has got up again, as if nothing hurt. Now it is evening, and Ashe lies on the ground, and his boot is on her sword.\n\n"
+                + "“Come home,” says Kester. His face is calm. “Please.”\n\n"
+                + "She looks up at him. She has a hand free. You have seen what she can do with one hand. She does not do it.\n\n"
+                + "He lifts his arm.\n\n"
+                + "There is a gap there, as wide as a hand. Somebody showed it to Wren, on a spoon.\n\n"
+                + "She does not make a sound. She is simply there, and then her knife is not in her hand any more.\n\n"
+                + "Kester sits down in the leaves, very much astonished. The helmet rolls away. He has freckles, and he is hardly older than Wren. The frost on his lashes melts. He looks past her, at Ashe, like somebody who has overslept.\n\n"
                 + "“Commander,” he says. “You came back.”\n\n"
-                + "“Yes, Kester,” says Ashe, and kneels down in the leaves. The small cloud does not come again.\n\n"
-                + "Nobody moves.\n\n"
-                + "“You were their commander?” says Wren.\n\n"
-                + "Ashe does not turn round. “Yes,” she says.\n\n"
-                + "“We frightened the little ones with you, in the maids’ room, at night. Go to sleep, or the commander comes!” Wren’s voice breaks. “I ate your bread. I slept on your shoulder! You only stood at the North Gate!”\n\n"
-                + "“Wren,” says Ashe. “We were going to tell you.”\n\n"
-                + "“You do not say my name!” Then she has the knife out, and Bramble has Wren, with both arms, off the ground. She kicks and she bites. He lets her bite.\n\n"
-                + "“The last line,” she says at last, out of breath. “In that letter. What was it?”\n\n"
-                + "Ashe closes the boy’s eyes before she answers. “It said: Well done, Commander. You have found my thief.”\n\n"
-                + "Wren stops kicking. That is much worse.\n\n"
-                + "You take off your cloak and put it over the boy.\n\n"
-                + "Nobody counts at the fire that evening. Bramble collects every knife in the camp and lies down on them. Something cold falls on his hand, and then on the grass, and it is white. It is June, and it is snowing. The head start is over. He counts the knives once more, in the dark. One is missing."),
-            [7] = ("Winter in June",
+                + "You can see his breath, a small white cloud. No second one comes. Something black rolls out into the leaves.\n\n"
+                + "“Yes, Kester,” says Ashe.\n\n"
+                + "It is quiet. A leaf falls, and then another one.\n\n"
+                + "“What did he call you?” asks Wren.\n\n"
+                + "Ashe closes his eyes. It takes her a long time. Then she turns around. “Commander,” she says.\n\n"
+                + "Wren laughs. It is quite a small laugh. “No,” she says. “The commander was much taller.”\n\n"
+                + "Nobody says anything.\n\n"
+                + "“The commander had a voice like...” She stops. She looks at Ashe’s mouth. You can see how she puts the helmet on her. “Say it,” says Wren.\n\n"
+                + "“Wren.”\n\n"
+                + "“Say it!”\n\n"
+                + "“Put her out,” says Ashe. You can hardly hear it. “Out of the kingdom, with nothing.”\n\n"
+                + "Wren takes a step back. There is blood on her hand, and she looks at it. “I killed him,” she says. “He was going to take you home, and I killed him. For you.”\n\n"
+                + "Then Bramble is standing between them. He always stands there. Wren looks up into his face, and she sees it.\n\n"
+                + "“You knew,” she says.\n\n"
+                + "He opens his mouth. Nothing comes.\n\n"
+                + "And she turns around to you.\n\n"
+                + "“I told you about it,” says Wren. “In front of the mine. In the dark. I have never told anybody.” She is speaking softly. “And you lay there beside me, and you knew who that was.”\n\n"
+                + "You look at the ground. Then you look at her, because you owe her that.\n\n"
+                + "She nods, like somebody whose sum has come out right. She bends down and wipes her knife on the leaves, first one side and then the other. She unties the scarf from Ashe’s arm, where it has got caught, and she is careful not to touch her.\n\n"
+                + "Bramble digs. You put your coat over the boy. Ashe goes to his horse. Under the saddle lies a blanket, folded very small. She knows it. She lays it over his knees, and she puts the whistle into his hand.\n\n"
+                + "Nobody counts that evening. Nobody says where anybody should sit. When it is dark, something cold falls on your hand. It is the first snow.\n\n"
+                + "Bramble collects all the knives in the camp and lies down on them. Later, in the dark, he counts them.\n\n"
+                + "One is missing."),
+            [7] = ("The Knife",
                 "Late that night Wren kneels in the snow beside Ashe, with a knife at her throat. The fire is low. Bramble sleeps at last, and his hand has slipped off the knives. Nobody else is awake, not even you.\n\n"
                 + "“Well?” says Ashe. Her eyes are open.\n\n"
                 + "“How long have you been awake?”\n\n"
@@ -128,7 +235,21 @@ namespace Pachari.Game
                 + "“I scrubbed its floors.”\n\n"
                 + "“I know. It did not change in one day. First came a wall, against robbers. Then the North Gate was shut. Then came a list. Every order was only a little worse than the one before, and I put my name under each of them. One winter a family knocked. Nobody passes, that was the order. In the morning there were footprints, going away.”\n\n"
                 + "“Where to?”\n\n"
-                + "“I never asked.” For the first time her voice is not steady. “The next time somebody knocked, I opened. I told her what she had become, and she laughed and asked if I was cold. That evening three hundred of mine stood in line to swear on her light, and Kester was so proud. It was not the kingdom I had fought for any more. So I scratched off the star and ran away in the night, like a thief. And I did not wake one of them.”\n\n"
+                + "“I never asked.” For the first time her voice is not steady. “Since yesterday I know it. One of them is lying over there, on the other side of the fire.”\n\n"
+                + "Wren does not look around. But the blade stands still.\n\n"
+                + "“And me?” she says. “Did you know that I was down there?”\n\n"
+                + "“I heard laughter under the floor. I went down. You were lying on the stones, and you did not move.”\n\n"
+                + "“You *saw* me.”\n\n"
+                + "“Yes.”\n\n"
+                + "“And then?”\n\n"
+                + "“Then I went up again,” says Ashe.\n\n"
+                + "It is so quiet that the snow makes a sound on the leaves.\n\n"
+                + "“I had to say thank you to you,” says Wren.\n\n"
+                + "“I know. I stood there.”\n\n"
+                + "“You let me say it.”\n\n"
+                + "“Yes.”\n\n"
+                + "Wren has to change her grip on the knife. Her hand is wet. “He only wanted to take you home,” she says. “That boy. He said please. And I...”\n\n"
+                + "“I taught him to lift his arm like that,” says Ashe. “And I showed you the gap. That was not you, Wren. Both of that was me.”\n\n"
                 + "The snow falls on both of them. The knife stays where it is.\n\n"
                 + "“There was a stove in the maids’ room,” says Wren after a long time. “It was the only good thing in that house. I always wanted to know who put it there.”\n\n"
                 + "Ashe says nothing to that.\n\n"
@@ -137,312 +258,643 @@ namespace Pachari.Game
                 + "“I could still do it.”\n\n"
                 + "“Yes,” says Ashe. “I will not call anybody.”\n\n"
                 + "Wren breathes in, and out. Then she pushes the knife into the snow, one finger from Ashe’s ear, and stands up.\n\n"
-                + "“I have not finished with you,” she says.\n\n"
-                + "In the morning it is still there. Bramble looks at the knife, and at the two of them, and at his own hand. He does not sleep for three nights. Nobody has to ask where they are going. The fourth line in the book says north. If they wait, the queen will come and fetch them, and between her and them lies only the pass, with a dead king on it.",
-                "Hroth lies down again, slowly, like a man after a long day. When he was a boy he had a little brother who was afraid of the dark, and he held his hand on the stairs. When both of them were kings he said no to him, once. It was the right answer, and it cost him every summer he had. The wind drops, and the pass is open.\n\n"
-                + "“That family,” says Wren. It is her question for today. “Were there children?”\n\n"
-                + "“Two,” says Ashe. “The prints were small.”\n\n"
-                + "You look at your own boots. Nobody sees it.\n\n"
-                + "Wren nods, and pulls her scarf tighter. They look down on the other side. Everything there is black, the fields, the roads, the sky. Only the citadel is bright. There is a light in every window.\n\n"
-                + "“She did that when guests came,” says Ashe. “You could see it from three valleys. Everybody was glad.”\n\n"
-                + "“And now?”\n\n"
-                + "“Now it means that she is looking forward to us.”"),
-            [8] = ("The Black Sun",
-                "Below the pass there is no more daylight, and Ansel does not put out the lamps at all. Everyone who can walk goes down toward those windows: farmers, road guards with their tin badges, forty goblins with one drum. At every mile a lantern stands beside the road, freshly filled, with a card on it. “Nearly there. V.” Wren and Ashe walk in front. Bramble does not walk between them any more. He walks behind, where he can see two backs at once.\n\n"
-                + "“How do we get in?” asks Hale. “There is a wall around the whole land.”\n\n"
-                + "“Through the North Gate,” says Ashe, and takes a key out of her boot.\n\n"
-                + "Wren stares at it. “You kept the key?”\n\n"
-                + "“We forgot to give it back,” says Ashe.\n\n"
-                + "“No,” says Bramble behind them.\n\n"
-                + "They walk on for a while.\n\n"
-                + "“No,” says Ashe. “I did not forget.”\n\n"
-                + "Behind the last bend it stands, the only way through the wall: the North Gate, two wings of black oak, as high as a mill. Over it hangs a lantern that nobody has lit for years. The wood is scratched, low down, on the outside, where people have knocked. You stop. It was taller then.\n\n"
-                + "“What is it, Spark?” asks Wren.\n\n"
-                + "“Nothing,” you say.",
-                "Veyra smiles for as long as she is winning. Then the black sun opens, and the Hollow comes out of her: wings, and thorns, and a face of which only one half is still hers. In that half is a human eye, and it is terrified. Wren sees it, and Ashe sees it, and from then on they fight side by side. When the sun breaks, it sounds like ice on a pond. All along the wall helmets fall on the stones, and over every head there is a small white cloud. They are breathing.\n\n"
-                + "What kneels on the floor is only a tired woman. Wren stands over her with a dagger. “Stop,” says Wren, to everybody and to herself.\n\n"
-                + "Veyra looks at her own star on Wren’s cheek. “It was not you,” she says. “I knew that the next morning. I thought that it was funny.” She listens to her own words as if somebody else had said them. “I was found on the road, too. In the snow.”\n\n"
-                + "Nobody helps her up.\n\n"
-                + "Then she sees the old lamplighter, and crawls backward. “The North Gate was for him,” she says. “Only for him. The wall, the order, all of it. Every one you beat was a lock, to keep the last light from him. Father. Please.”\n\n"
-                + "Ansel Wick, who was King Anselm, takes the light out of her hands and puts it into his lamp. It is the only lamp that can carry such a light, and only now do Wren and Ashe recognize it. One winter night it was taken from the queen’s room, and Wren was called a thief. The same night Ashe opened the North Gate for a freezing old man.\n\n"
-                + "“You taught me to read,” says Wren.\n\n"
-                + "“You were the best of them,” says Ansel to the three, and it sounds true. “One light stays on. Look after it.”\n\n"
-                + "Then he is gone, and every lamp in the camp is dark."),
-            [9] = ("The King’s Tower",
-                "The day comes back over the citadel, gray and late, like any other morning, and nobody looks up. The lamps are dark. Only your fire is still burning. Wren, Bramble and Ashe sit at the fire, for the first time in the same row. The old man who told you all your stories was the king in them. The seals would never open for his own hand, so he lit your lamps, sat up with your sick, and waited until you had opened them for him.\n\n"
-                + "“He never sat in his chair,” says Bramble.\n\n"
-                + "“He asked me every night if I was warm enough,” says Wren. “I said yes. I want to take it back.”\n\n"
-                + "“There is one seal left,” says Ashe. “We have to know what he wants it for.”\n\n"
-                + "“And then?” asks Tobin.\n\n"
-                + "“Then we are there first,” says Ashe.\n\n"
-                + "Somebody knocks on the camp fence, very politely. Everybody jumps up.\n\n"
-                + "“I have had enough of polite,” says Wren, and takes her knife.",
-                "Behind the door stands a round table for six. Here the king ate every evening with a smith, a lady of the sea, a hunter, his old nurse, and a girl he had found in the snow. They were friends first, and keepers later. On the last evening they asked him for something, and he said: one more winter. Five plates are clean. On the sixth the soup has been dry for seventy years.\n\n"
-                + "On the wall hangs a plan. The King’s Gate, it says. It is as big as a hill, and it stands on the summit, across the only path to the last seal. Once he is behind it with all five lights, nobody can ever reach him again, or the star. Beside it lies the camp’s book, in his fine hand: your planks, Marla’s iron, Idda’s silk, everything that you ever sent north for the bridges.\n\n"
-                + "“There are no bridges,” says Bram Oakes. He has found his own beams on the plan, with his own pencil marks. He takes the pencil from behind his ear and lays it on the table. “My grandfather wrote that it was nearly finished. I finished it for him.”\n\n"
-                + "“Here is something that he did not want,” says Wren. She can read it, because he taught her. In the margin stands one word, and the king has crossed it out three times: gold."),
-            [10] = ("The Golden Morning",
-                "You built the King’s Gate, all of you, plank by plank, and you never asked. Now it stands on the summit in front of the last seal.\n\n"
-                + "“She shut the North Gate to keep one man out,” says Ashe. “He shuts his to keep out everybody else.”\n\n"
-                + "Even if you get through, nobody can carry that light away. It burns whoever holds it, and the one lamp for it is his. But there is this one word in the margin.\n\n"
-                + "“Why does a man cross out gold?” asks Marla.\n\n"
-                + "“Because it carries light and does not hold it,” says Pell, and his ears go red. “And he wants to hold it.” For thirty years he read about the desert by the ends of the queen’s candles. There was a queen there who had herself covered in gold, to be the sun, and she still lies under the sand. “It is in all the books.”\n\n"
-                + "“Have you ever been anywhere?” asks Wren.\n\n"
-                + "“To the North Gate,” says Pell. “On the inside.”\n\n"
-                + "Wren throws him a pair of boots. They are the right size. “South, then,” she says. “Before he is ready.”",
-                "Wren sits down beside Neferis, because somebody has to. “The morning did not come,” she says. “I am sorry.”\n\n"
-                + "The queen thinks about it. “A sun that does not set burns the field,” she says. “I was going to be careful. Was he?”\n\n"
-                + "And then you all understand the old story. In a hungry winter, when children froze in their beds, a king of nineteen climbed the hill with his lamp and sang to a star. It stayed. Nobody froze for sixty years. But the star did not stay because it loved the valley. It wanted to go on, like every other star, and he held it. First he could not put it down. It has been going out ever since, and he told nobody.\n\n"
-                + "“Then we do not bring it home,” says Ashe. “We let it go.”\n\n"
-                + "“He will not like that,” says Bramble.\n\n"
-                + "“No,” says Wren. “But he asked if I was warm.”\n\n"
-                + "Neferis gives them the gold herself, as much as two camels can carry. That night they see it from the dunes: far in the north, on the summit, there is a light that was not there yesterday. He has begun without them."),
-            [11] = ("The Last Seal",
-                "They have walked toward that light for weeks, and now they stand under the King’s Gate. It is higher than the North Gate was, and it is made of things that you know. Marla has beaten the gold into one thin bowl. It is for the last light, so that nobody has to hold it. Behind the gate something with many heads sleeps around the seal. Tock has come up on a mule and holds two fingers in the air. There is hardly any gap between them.\n\n"
-                + "“And if we are there first, what do we do with a star?” asks Tobin.\n\n"
-                + "“Sing it the rest,” says Idda. As a girl she carried wool through the old court, and behind one door the king’s nurse sang his song to the end. She told nobody. A wool girl does not talk about what she hears. “I am eighty-two now. I have finished with that. But I only heard it once, and I need the words.”\n\n"
-                + "Everybody waits for an order.\n\n"
-                + "“No,” says Ashe. “We have had enough orders, all of us. This time I ask. Who goes?”\n\n"
-                + "All hands go up, even Ghelbak’s both.",
-                "Goblins, farmers, road guards and the queen’s knights go up like one army, and over all of them there is breath. Bramble holds the great rope, alone, with half a mountain on it. Idda pulls her knot. Bram Oakes knocks out the one peg that he was proudest of, and the King’s Gate opens. Ashe stands in it with her shield. “Spark first,” she says, and nobody asks her why. She once kept the North Gate shut, because somebody had ordered it. Nobody has ordered this. She holds it open until everyone is through. Wren should have been on the other side long ago. She stands in the gate and counts.\n\n"
-                + "“Thirty-nine goblins, forty,” she says. “Pell. Bramble. Me.” She takes hold of a sleeve. “And Ashe.” She has never said it aloud before.\n\n"
-                + "Behind them the King’s Gate falls into the snow. The last head has fallen too, and the seal cracks like ice in spring. Marla holds out the golden bowl. The king is only one step faster.\n\n"
-                + "“Thank you,” says Ansel, and he means it. Then the light goes up to the throne.\n\n"
-                + "The bowl is empty. But Idda kneels down at the rock, where the nurse once scratched her last verse, and reads it with her fingers. “So that is how it ends,” she says."),
-            [12] = ("The Hollow Throne",
-                "The golden bowl stands beside the fire, empty. Above them it is bright, day and night, and very quiet. They know what they have to do now, and nobody can sleep. So they say what they will do when the sky is free, and try to sound sure. Marla wants to make plows out of the King’s Gate. Hale has a list of all the guards whom nobody ever sent home. Ysolde wants to sleep. Bramble’s boat is finished. It has two names on it, and neither is his.\n\n"
-                + "“No room for a third,” he says, when somebody asks.\n\n"
-                + "“There are three oars,” says Wren.\n\n"
-                + "“I had three hundred people, and I left them standing,” says Ashe into the fire. “I will not leave him sitting there.”\n\n"
-                + "“One more supper,” says Tobin. “Then we go up and get him.” Nobody asks what he means by get.",
-                "The crowns fall, and there is an old man in a coat that is too big, with a star in his arms. Ashe puts down the chair that Bram made for him.\n\n"
-                + "“I let you in once,” she says. “I would do it again.”\n\n"
-                + "He sits, for the first time in seventy years. “How did you light the fire?” he asks you. “I tried every night.”\n\n"
-                + "You hold out the old flint to him. “Somebody was cold,” you say.\n\n"
-                + "“It was for us,” says Bramble.\n\n"
-                + "Ansel thinks about that for a long time. He only ever wanted to keep it.\n\n"
-                + "Wren holds out the golden bowl. “Put it in there.”\n\n"
-                + "“It will not stay in that,” says Ansel.\n\n"
-                + "“No,” says Wren. “Are you warm enough?”\n\n"
-                + "He laughs, and then he cries, and this time he does not say that it is the wind. They sing him the end of his song: “Go now, for the lamp burns low, go now, for the night is done.” He opens his hands. The star lies in the bowl for as long as one breath, and then it rises, and moves, like all the others.\n\n"
-                + "“Tell them the sky is free again,” says Ansel.\n\n"
-                + "In the morning the chair is empty, and his lamp is filled. That evening Tobin puts one bowl more on the table. A very small goblin has given Bramble a daisy. He sits down where the wind comes from and holds it as if it weighed more than the mountain. Wren counts everybody at the fire, and nobody is left out. Then she puts out the lamp and says good night. Nobody ever knew how many stars there are."),
+                + "“I have not finished with you,” she says.",
+                "He is on his knees for the third time, and still he spreads out his arms, from one wall of rock to the other. “Nobody,” he says. There is no cloud in front of his mouth. “They are asleep down there. They have children.”\n\n"
+                + "Bramble lifts his fist and lets it drop again.\n\n"
+                + "Wren climbs past the two of them to the place where you can look down on the far side. There lies his valley, white and blue in the evening, and she begins to count, because she always counts.\n\n"
+                + "“Forty-three,” she says.\n\n"
+                + "The king turns his head.\n\n"
+                + "“Chimneys,” says Wren. “All of them are smoking.” She sniffs. “Cabbage, I think.”\n\n"
+                + "He tries to get up, and he cannot. So Bramble picks him up, as one picks up a child, and carries him the few steps. He is light. He is almost only ice.\n\n"
+                + "Hroth looks down for a long time. His lips move. He is counting them himself.\n\n"
+                + "“Forty-four,” he says. “My sister’s house. Behind the hill.” He shuts his eyes and sniffs, too. “She burns everything.” He does not open them again.\n\n"
+                + "They lay him where he can see it.\n\n"
+                + "Then they look north. It is dark there already, the fields, the roads, the woods. Only the castle is bright. There is a light in every window.\n\n"
+                + "“She did that when guests came,” says Ashe. “One could see it from three valleys. Everybody was glad.”\n\n"
+                + "“And now?” asks Tobin.\n\n"
+                + "“Now it means that she is looking forward to us.”\n\n"
+                + "Ansel stands a little to one side with his hat in his hands. The light falls on his face, and he looks like a man who sees his own house.\n\n"
+                + "“There is a side door,” he says. “By the kitchen. I still know the way.”\n\n"
+                + "Wren stands beside you. She looks at the wall, and at the small dark place in it. “Which of the two were you?” she asks. “The bigger one or the smaller one?”\n\n"
+                + "“The smaller one,” you say.\n\n"
+                + "She thinks about that. Then she winds the long end of her green scarf around your neck. It is still warm.\n\n"
+                + "“Come on, Spark,” says Wren."),
+            [8] = ("Are You Warm Enough?",
+                "At every mile a lantern stands beside the road down to the castle, freshly filled, with a card on it. “Nearly there. V.” Tobin puts them out, one after the other. “A waste of oil,” he says. His hands shake.\n\n"
+                + "Wren walks beside Ashe. It does not mean anything. It is only easier to ask from there.\n\n"
+                + "Behind the last bend stands the North Gate, two wings of black oak, as high as a mill. Over it hangs a lantern that nobody has lit for years. The wood is scratched, low down, on the outside, where people have knocked.\n\n"
+                + "You stop.\n\n"
+                + "Wren has never seen you like that. You do not look up at the gate, as the others do. You look at the scratches.\n\n"
+                + "“It was taller,” you say.\n\n"
+                + "There is a small door for the guard beside it. Ashe feels along the top of the frame. The key is still lying there. “Wait,” she says, and goes in, and shuts the door behind her.\n\n"
+                + "It is quiet for a long time.\n\n"
+                + "“What is she doing?” asks Oakes.\n\n"
+                + "Wren looks at you, and at the gate, and then she understands it before all the others.\n\n"
+                + "“Knock,” she says.\n\n"
+                + "You shake your head.\n\n"
+                + "“Spark,” says Wren. “Knock.”\n\n"
+                + "You lift your hand. It takes a long time until it gets there. It is not a loud knock. Three times, low down, where the scratches are.\n\n"
+                + "Then you hear a bolt, on the other side, and a second one, and somebody who is pulling at something much too heavy for one person. Snow falls down from above. The big wings groan, and then they open, both of them, as wide as they go, for the first time since that winter.\n\n"
+                + "In the middle stands Ashe with a lantern. She is out of breath.\n\n"
+                + "“Come in,” she says. “It is cold.”\n\n"
+                + "Nobody else goes first. Everybody has understood that much. You walk through, and you do not look to the right or to the left.\n\n"
+                + "Wren sees that Ashe is looking at your boots, and at the tracks that they make, going in.\n\n"
+                + "She turns her head away quickly. She does not want to like this woman again. Nobody has asked her about it.",
+                "He is on his knees, and he still wants to get to Wren.\n\n"
+                + "He has torn down a curtain. He holds it out to her with both hands, as one holds a blanket for a child, and it is burning from one end to the other.\n\n"
+                + "“Are you warm enough?” he asks.\n\n"
+                + "“Get back!” shouts Bramble. Ashe has lifted her sword.\n\n"
+                + "Wren goes toward him. It is so hot that she has to shut one eye. She has asked herself all this time what she would say to him, since the moment when he took off his hat. She had a great deal. She had a whole list.\n\n"
+                + "He looks at her. There is somebody in there. He is waiting for the answer.\n\n"
+                + "“Yes,” says Wren. “I am warm enough.”\n\n"
+                + "“Really?”\n\n"
+                + "“Yes, Ansel. You can go to bed.”\n\n"
+                + "He breathes out. It is a big white cloud, in all that heat. The curtain falls on the stones and goes out, and beside it lies an old man in a coat that is much too big. Something black rolls under the table.\n\n"
+                + "Nobody cries. Wren kneels down and buttons up his coat, because it is open, and in the pocket there is something hard. It is the silver matchbox. She has seen it every evening for a year. She opens it. In the lid, on the gold, stands the crooked V, and after it, much fainter, stand four more letters. When she learned the first one, she did not see that there were others.\n\n"
+                + "*VEYRA*, reads Wren.\n\n"
+                + "“It was in the small chest, in her room,” she says. “He took it out again, and then they came for me. *That* is what I stole.”\n\n"
+                + "She sits there and holds it in her lap. “I told him to do it,” she says. “Last night. I said: whatever she has done.”\n\n"
+                + "You fetch the black thing out from under the table, with the fire tongs, and she lets you put it into the box.\n\n"
+                + "At the head of the table a chair has been pushed in, neatly. The queen has not stayed until the end. Hale is gone, too. Only the chain still swings. On the queen’s plate lies a card.\n\n"
+                + "*Now I’m alone. So I’ll begin at the top.*\n\n"
+                + "They carry him out themselves. Bramble digs. Oakes makes a board out of the chair, and Wren writes the name on it, all five letters. In the evening they sit around a fire in the castle yard, and it gets dark, and it gets darker, and it takes a while before anybody notices what is wrong.\n\n"
+                + "Nobody has lit the lamp."),
+            [9] = ("Who Lights the Lamp?",
+                "Bramble sits where the wind comes from. It is dark, and nobody does anything about it. The lamp stands on the ground in the middle, and everybody looks at it as if it had said something.\n\n"
+                + "“When did you see it?” asks Ysolde.\n\n"
+                + "“What?” asks Tobin.\n\n"
+                + "“With her. That something was wrong.”\n\n"
+                + "It takes a while.\n\n"
+                + "“She drank tea,” says Ysolde. “My teacher had already closed the curtains. I was sixteen. I wrote down that the patient was well.”\n\n"
+                + "“I sold her nails,” says Marla. “Then more nails. Then locks.”\n\n"
+                + "“She used to touch the wool,” says Idda. “She always came down and put her hand into it. When she ordered the black cloaks, she stood in the door.”\n\n"
+                + "“My father wrote that she was so patient with him,” says Oakes. He does not go on.\n\n"
+                + "“She stopped saying good morning,” says Wren. “I was fifteen. It was a Tuesday. We all noticed it, in the maids’ room. We put on thicker stockings, so that she would not hear us.” She shrugs. “We thought that all of you up there knew it, too.”\n\n"
+                + "Ashe has a cup in her hand. She has not drunk from it.\n\n"
+                + "“In the cellar,” she says. “That was when I saw it.”\n\n"
+                + "“That was two years later,” says Wren.\n\n"
+                + "“Yes.”\n\n"
+                + "“Two years!”\n\n"
+                + "“I was away,” says Ashe. “I was winning.”\n\n"
+                + "The wind turns, and Bramble turns with it. He has heard somebody ask something, in a low voice, and everybody has gone quiet. It takes him a moment to notice that he said it.\n\n"
+                + "“And what did you do?” he has asked.\n\n"
+                + "Nobody answers. It is a good question. He has one of those himself, at every well.\n\n"
+                + "Then there is a knock on the open gate, very polite, and everybody jumps up.",
+                "The king has sat down against the door, and his crown is crooked. There is no cloud in front of his mouth. “I cannot hear it,” he says. “She was holding my hand. She said something, the whole time, and I was so tired.”\n\n"
+                + "Pell takes off his cap. “I stood beside the bed, Majesty,” he says. “With the candle. She said: Stay. Night after night. It was only that.”\n\n"
+                + "“Oh,” says the king. “Only that.” He takes off the crown and puts it down beside him, like a cap that one does not need indoors. “I would have liked to,” he says.\n\n"
+                + "Behind the door there is Ansel’s table, and everything on it is in order. The last sheet has no address. Wren reads it aloud. *I found it in the mine. It keeps them alive for the last thing that they wanted, and nothing else is left of them. It lets go when they have it. But she wanted me never to leave her, and that is never finished. Only gold holds it. Never touch it with the bare hand: it takes hold of whatever you are missing. I have not been able to.*\n\n"
+                + "“Gold,” says Marla. “A lot of it.”\n\n"
+                + "They see it from the last ladder. There is no smoke over the camp.\n\n"
+                + "The loom is still moving a little, because of the wind. Idda has laid her head on her arm, as if she were tired. On the cloth all of them can be seen, eleven people around a fire. Two do not have a face yet.\n\n"
+                + "In the snow there are tracks, light ones, small ones. They go to the east.\n\n"
+                + "“She sent her the wrong way,” says Ysolde. She has to say it twice.\n\n"
+                + "Bramble digs. He says the names while he does it, aloud this time, one for each shovel, and Hild, and Joren, and Ansel. Then: “Idda.” He lifts the shovel again. He opens his mouth, and nothing comes, and he stands there with the shovel in the air. It begins at his hands. Then all of him shakes, all that there is of him, and he makes a sound that nobody has ever heard.\n\n"
+                + "Somebody has him by the left arm. Somebody has him by the right one. They are much too small for it, both of them. They hold on to him all the same.\n\n"
+                + "“Salt,” says Bramble. “They called him Salt. He wanted it on everything. He got up again and again. *Once more,* he said. I broke his leg.”\n\n"
+                + "The pot falls into the snow.\n\n"
+                + "“His ear,” says Tobin. “The left one.”\n\n"
+                + "“A piece was missing.”\n\n"
+                + "“That was a dog,” says Tobin. “He was six.” He comes up to Bramble. He is half as wide. Everybody holds their breath. “And then?”\n\n"
+                + "“I carried him. Until it got light. Until I found a healer.”\n\n"
+                + "Tobin nods. He goes on nodding. Then he picks up the pot, and fills a bowl out of what is left in it, and he takes the salt, a whole handful, and another one. He holds it out to him with both hands, and the tears are running down into his collar.\n\n"
+                + "“Eat,” says Tobin.\n\n"
+                + "It must taste terrible. Bramble eats all of it. Wren and Ashe have not let go of him yet. Across his back they are holding each other’s sleeves, too, and neither of them has noticed."),
+            [10] = ("The Gold",
+                "The last house before the desert has a red door, and you can smell the bread half a mile away.\n\n"
+                + "Tobin has been walking faster and faster since the morning. Now, thirty steps before the door, he stops. “You go,” he says to you. “I have forgotten how one does it.”\n\n"
+                + "You knock. It has become easier.\n\n"
+                + "A man opens, with flour up to his elbows and a bad leg. A piece of his left ear is missing. He looks at you, and then at Wren, and at the star. There is a board on his wall, too. He reads it, as if to make sure. Then he limps to the shelf and begins to count out loaves.\n\n"
+                + "“That is eleven,” says Wren. “There are ten of us.”\n\n"
+                + "“I can count,” says the baker. “Somebody always comes later.”\n\n"
+                + "Then he sees who is standing behind her.\n\n"
+                + "It gets very quiet in the shop. Bramble has taken off his cap. He turns it round in his hands, once, and once again. His mouth moves, but there is nothing in it.\n\n"
+                + "“Once more?” says the baker slowly.\n\n"
+                + "Bramble shakes his head.\n\n"
+                + "“It hurts when it rains,” says the baker. “It never rains here. That is why I live here.” He holds the first loaf out to him, over the counter. “You carried me the whole night and did not say one word. I have always wanted to know what you are called.”\n\n"
+                + "“Tam,” says Bramble.\n\n"
+                + "You have never heard him say that to anybody.\n\n"
+                + "The door opens a second time. Tobin stands there, with the black pot under his arm, as if he had only been out for water. His eyes are red. “It does need salt,” he says. “The soup. I have thought about it.”\n\n"
+                + "Perrin looks at him from top to bottom.\n\n"
+                + "“And for that,” he says, “you needed ten years?”\n\n"
+                + "“I wrote you a letter,” says Tobin, and holds it out to him. It has only three words. Perrin reads them for a long time.\n\n"
+                + "You go outside, because the shop is small. You leave the door open.",
+                "Neferis sits on the steps of her own grave, very upright. One of her hands is shaking. She holds it tight with the other one.\n\n"
+                + "“I beg your pardon,” she says. “That was not I. Or it was. One never quite knows, that is the difficulty.”\n\n"
+                + "“What did you do?” asks Ashe. “When you noticed it?”\n\n"
+                + "“I had a girl beaten. She had broken a jug. It did me good.” Neferis says it as one gives a date. “I ordered all this the same evening. It is not hard, if one does it the same evening.”\n\n"
+                + "Ashe looks at the floor.\n\n"
+                + "“We need the gold,” says Marla. “All of it.”\n\n"
+                + "“For another one?”\n\n"
+                + "“Yes.”\n\n"
+                + "“Then there will be nothing left that holds me.” Her hand has got loose. It is moving toward Pell’s throat, slowly, and she fetches it back, as if she were ashamed of it. “Take it,” says Neferis. “Quickly. And then you shut the door. There is a good one, of stone.”\n\n"
+                + "She looks from one to the next. She stops at you.\n\n"
+                + "“You have not said anything yet,” she says. “You will do it. And you will not open it, whatever I say. I shall say please.”\n\n"
+                + "You have not shut a door since that night.\n\n"
+                + "It is heavy. Nobody helps you. It is not that sort of door.\n\n"
+                + "At first it is quiet. Then somebody knocks, three times, low down.\n\n"
+                + "“Please,” says the voice. “I have changed my mind. It is so dark in here.”\n\n"
+                + "You put both hands on the stone.\n\n"
+                + "“Is somebody there? I can hear you. Please. It is cold.”\n\n"
+                + "You know how that sounds. You know it from the other side.\n\n"
+                + "Ashe steps up beside you. She is as white as chalk. She does not tell you that you are doing the right thing. She only puts her hand on the stone, beside yours, and leaves it there.\n\n"
+                + "It takes until evening.\n\n"
+                + "“Is it still shut?” asks the voice then. It is another voice.\n\n"
+                + "“Yes,” you say.\n\n"
+                + "“That is good,” says Neferis. You can hear her breathe out. Something small falls on the other side and rolls away.\n\n"
+                + "You stay there a while longer. “I did not stand there so long,” says Ashe. “That time.”\n\n"
+                + "Three days later you see the red door from afar. It is open. The dough is still rising in the bowl. All the chairs have been pushed in neatly, and on the counter lies a card.\n\n"
+                + "*What a lovely idea, that lamp. I’ve fetched everybody whom you love. We’re having supper on the summit. Do come. V.*\n\n"
+                + "Tobin sits down on the floor, behind the counter, with the pot in his lap."),
+            [11] = ("The Gate",
+                "A table stands beside the road to the summit, in the middle of the snow. It is laid. The soup is still warm, and in front of every plate stands a card with a name. *Tobin. Marla. The old gentleman.* Ashe’s chair has armrests.\n\n"
+                + "Two miles farther up stands the next one. Fish, this time. The candles have not even burned down.\n\n"
+                + "They walk past it without a word. Then you hear it, from behind, a quiet and very thorough noise. Forty goblins have gone from place to place, and there is nothing left on the first table, not even the cards.\n\n"
+                + "“Not poisoned,” says Ghelbak after the third plate. “Needs salt.”\n\n"
+                + "Tobin laughs until he has to hold on to the cart. It does all of them good. Then he stops very suddenly, because he has thought of who used to say that.\n\n"
+                + "Toward evening they see the gate.\n\n"
+                + "Ashe knows gates. Her family kept one for five generations. This one is as big as a hill, it stands across the whole summit, and something is wrong with it. It takes her a moment. She has never seen that before.\n\n"
+                + "“The bolts are on the outside,” she says.\n\n"
+                + "It is not there to keep anybody out.\n\n"
+                + "Oakes has gone up to it. He strokes the beams with his hand, one after the other. All of them are of one odd length. “That is my maple,” he says. “From the wood. That is the ash from the pass. And that...” His father takes him by the sleeve. “It has turned out very fine,” says the old man. He is crying.\n\n"
+                + "And now you can hear them, on the other side, a good many voices. They are singing. It is a song for somebody’s birthday, and they get stuck in the same place every time, and begin again from the start.\n\n"
+                + "“She makes them do that,” says Pell. “As long as they sing, nobody can leave the table.”\n\n"
+                + "Ashe looks at her own hands. She has commanded three hundred people. She has always known what one does with a gate.\n\n"
+                + "“Tell me what I am to do,” she says to the others.\n\n"
+                + "That is new. Everybody begins to talk at once.",
+                "The nine heads lie side by side in the snow. “We have to tell you something, Majesty,” says the one with the beard, all by itself, very clearly. “It cannot go on like this.” There is a small white cloud, and then eight others, one after the other, each a little different.\n\n"
+                + "“Now!” shouts Oakes. He stands high up on the ladder and strikes, once, and the peg flies out as if it had been waiting for it. Bramble and the goblins hang on the vine and pull. Down in the corner, everywhere at the same time, half a year of very bad knots comes undone.\n\n"
+                + "The silk falls down like snow off a roof. Behind it Ashe has her back against the gate already. It groans, and it moves, and it opens as wide as a person.\n\n"
+                + "“You first,” she says to you, between her teeth. “Get them.”\n\n"
+                + "It is a long table. There are forty people, and all of them have paper hats on. They look at you, and they go on singing, very quietly, with their eyes wide open.\n\n"
+                + "You go to the nearest one and pull out his chair for him. You have flour on your sleeve then.\n\n"
+                + "“It is open,” you say.\n\n"
+                + "That is all it takes. A chair falls over, and then all the others. They run, and stumble, and carry one another. An aunt of Marla’s has a fish fork in her hand and looks as if she would use it. Tobin stands in the snow with his arms spread wide, and somebody limps into them, with a paper hat on, and says into his collar: “It *did* need salt. All of it.”\n\n"
+                + "“Seven,” counts Wren beside the gate. “Eight. Nine.” She touches each of them on the shoulder. “Is Hale there? Has anybody seen Hale?”\n\n"
+                + "“She has to hold the ladle,” says an old man. “Up in the house.”\n\n"
+                + "“Thirty,” says Wren. “Thirty-one.” The gate is getting heavier. Ashe’s boots slide back, a hand’s breadth, and she pushes them forward again. She has once held a gate shut, for one night, and it was not nearly so hard as this."),
+            [12] = ("The Top Button",
+                "“What color was the dress?” asks Wren.\n\n"
+                + "“Blue,” says Ashe.\n\n"
+                + "“How many tries did you need for the bow?”\n\n"
+                + "“Five. It was a crooked bow all the same.”\n\n"
+                + "Wren nods. She writes nothing down. She keeps looking at the hole in the steel, and at what comes and goes behind it.\n\n"
+                + "It is the third morning. The forty have been taken down into the valley, with the goblins, and with one drum. The others are sitting around the fire below the last slope. Up there you can see a house, a small one, with a lamp in the window.\n\n"
+                + "“We have nothing any more,” says Oakes. “I only want to say it once. The gold is gone.”\n\n"
+                + "Everybody looks somewhere else, so as not to look at Wren.\n\n"
+                + "“I did that,” says Wren. “I would do it again.” Her voice is rough. “I shall never hear that sentence now. I have thought about it for three nights, and I have noticed something.” She pokes about in the embers. “I would have liked to hear it. But I am not waiting for it any more.”\n\n"
+                + "“She has Hale,” says Tobin.\n\n"
+                + "“She will write a new list,” says Ysolde.\n\n"
+                + "“She will stand up again,” says Bramble. “Every time. I know how that is.” He looks into his bowl. “I do not know what one does then.”\n\n"
+                + "It is quiet. Marla has something wrapped in a cloth on her knees. She unwraps it. It is a breastplate, plain, without a star, and high up in the middle it has a small round window of glass, set in silver.\n\n"
+                + "“So that it can see,” says Marla.\n\n"
+                + "Ashe takes off the old one. It is dirty and stiff with blood, and it has a hole in it. She does not throw it away. She lays it in the snow, next to Wren’s bag, and puts on the new one, and Wren does up the buckles for her, over, under, and through. She does that as quick as a shuttle.\n\n"
+                + "“Well, then,” says Wren.\n\n"
+                + "Nobody has said that since the ring of stones. Everybody gets up.",
+                "You have beaten her three times. She gets up, and not one hair is out of place.\n\n"
+                + "“That was really quite good,” says Veyra to you. “Once more?”\n\n"
+                + "“Do not hit her any more,” says Bramble.\n\n"
+                + "He has gone pale. He looks at her as he must once have looked at a boy with half an ear. “She cannot stay down,” he says. “It does not let her. One can hit until it gets light.” He drops his fists. He walks over to her and puts his arms around her, from behind, and holds her. He does not squeeze. He only does not let go. That is what he did the very first time, when he was eleven and so afraid.\n\n"
+                + "“How funny,” says Veyra.\n\n"
+                + "Then the lights go out. The candles go, one after the other, from the door to the table, and the stove, and last of all the lamp in the window. It is so dark that Wren cannot see her own hand.\n\n"
+                + "“I hate that,” says a voice. It is a small one.\n\n"
+                + "One light has not gone out.\n\n"
+                + "It is purple, behind a little round window, and it comes and goes. It moves through the dark. It comes nearer.\n\n"
+                + "“What have you got there?” asks the queen. “That’s mine.”\n\n"
+                + "“No,” says Ashe. “Yours is cold.”\n\n"
+                + "Two hands feel for it. They lie down on the glass, as one lays one’s hands on a stove when one comes in from the snow. Then it is dark, because the light is underneath.\n\n"
+                + "“Warm,” says Veyra. She sounds surprised. “You came back.”\n\n"
+                + "“I am here,” says Ashe. “I am staying.”\n\n"
+                + "For the length of one breath nothing moves.\n\n"
+                + "*Tick.*\n\n"
+                + "It is only one spark. But Wren has seen it: the collar, and the top button. It is made of mother-of-pearl. She undid it every evening for five years, with cold fingers, mostly in the dark, and she never once pulled a hair.\n\n"
+                + "“Hold still, Majesty,” says Wren.\n\n"
+                + "Under the button it is as cold as a well. She takes hold of it. With her bare hand.\n\n"
+                + "It comes out easily. It lies in her palm, and it waits. It has time. She feels how it goes through her, very politely, from one door to the next, like somebody who is looking for a place to stay. *A bed. Bread, sitting down. Somebody who counts you. Somebody who comes back.* It knocks everywhere.\n\n"
+                + "Somebody lives there already, everywhere.\n\n"
+                + "Wren opens her hand. You can hear it fall, and roll, and lie still."),
         };
 
         public static readonly Dictionary<string, (string title, string text)> Quests = new()
         {
             // Act 1
-            ["quest.woodcutting.first-chips"] = ("A Trail Through the Timber",
-                "Under the stones of the fire lie burnt matches, very old and very many. Ashe sweeps them away. She was a knight at the North Gate, and more than that she will not say. “First a wall,” she says. Bram Oakes, the carpenter, asks the trees if they mind. Cut wood 20 times, so the camp gets walls."),
+            ["quest.woodcutting.first-chips"] = ("Wet Wood",
+                "In the morning nobody is gone, because the goblin is not, either. The tall woman has walked around the camp once and counted the gaps between the trees. Her name is Ashe.\n\n"
+                + "“We need a fence before dark,” she says.\n\n"
+                + "“We?” asks Oakes, the carpenter. He is just asking a birch if it minds. Cut wood 20 times, so that the camp gets one."),
             ["quest.mining.first-vein"] = ("The First Vein",
-                "Wren is twenty. She was a street thief once, and now she is the camp’s scout. A small star is burnt into her cheek, the same star as on Ashe’s armor. “Ask me about it, and I count your teeth,” she says and climbs into a hole. “It goes on!” she calls up. Marla Flint, the smith, counts her hammers and only says: “Ore.” Dig 25 times for them."),
+                "The young woman with the star is called Wren. She has found a hole in the hill, and she likes it, because nobody can look at her in there.\n\n"
+                + "“It goes on!” she calls up.\n\n"
+                + "Marla Flint, the smith, counts her hammers and only says: “Ore.” Dig 25 times for them."),
             ["quest.act1.first-fight"] = ("Something in the Grass",
-                "Something giggles in the high grass and throws a pine cone at Wren. “Stand behind us,” says Ashe. “I would rather stand behind the goblins,” says Wren. “Small ones,” says Sergeant Hale. “A good day to learn.” Take your weapon and beat 5 Goblin Scouts."),
+                "Something giggles in the high grass and throws a pine cone at Wren. Hale comes limping, a sergeant with one bad knee and a voice that opens doors.\n\n"
+                + "“Small ones,” she says to you. “A good day to learn.” Then she sees who has the pine cone in her hair, and forgets what else she wanted to say. Take your weapon and beat 5 Goblin Scouts."),
             ["quest.fishing.cast-and-catch"] = ("Food for the Road",
-                "Bramble sits by the creek, huge and full of scars. Strangers go silent and step aside. He used to fight in the pits. Now he fishes, because it hurts nobody. “Sit,” he says quietly, and makes room. When he thinks you are not listening, he says sorry to a fish. Make 25 catches, so that Tobin has something for the pot."),
-            ["quest.herbalism.first-bundle"] = ("The Healer's Satchel",
-                "Ysolde Fenn, the healer, counts her jars twice and gets the same bad number. Gather 20 times for her. Keep the plants whole and the roots clean."),
-            ["quest.farming.first-harvest"] = ("A Plot Worth Keeping",
-                "“A camp eats what it finds. A town eats what it grows,” says Tobin. Plant wheat and bring him 3. The field works while you do something else."),
-            ["quest.cooking.first-supper"] = ("Supper for the Scouts",
-                "Tobin the cook gives you his second best spoon, which is an honor. Cook 18 meals. Afterwards Ansel, the lamplighter, tells how a star once loved this valley so much that it stood still, until a greedy king wanted it for himself. Five keepers broke its light into five seals, and the sky went dark."),
-            ["quest.act1.scout-hoods"] = ("Hoods for the Scouts",
-                "Wren runs ahead of everybody, even when it rains. “It drips down my neck,” she says. “A thief should like rain,” says Ashe. “It covers the steps.” A moment later a knife sticks in the log between them. Bramble pulls it out, wipes it on his sleeve and sits down there. Sew leather hoods for the scouts, and bring cotton to line them and feathers for the pillows."),
+                "The huge man is called Bramble. He used to fight in the pits, and people walk around him in a wide circle. Now he sits by the creek and fishes. When he thinks that you are not listening, he says sorry to a trout.\n\n"
+                + "“Sit,” he says, and makes room. Make 25 catches, so that there is something for the pot."),
+            ["quest.herbalism.first-bundle"] = ("The Healer’s Satchel",
+                "Ysolde Fenn, the healer, counts her jars twice and gets the same bad number. Then she looks at Wren’s cheek, not as people look at it, but as one looks at a badly sewn seam.\n\n"
+                + "“Does it still pull when it is cold?” she asks.\n\n"
+                + "That is a new question. “Yes,” says Wren, after a while. Gather 20 times for Ysolde. Keep the plants whole and the roots clean."),
+            ["quest.farming.first-harvest"] = ("No Star on the Sack",
+                "Tobin, the cook, has not slept. He is the one who took his hand off the bread.\n\n"
+                + "“I want flour from our own field,” he says. “With no star on the sack. Then nobody can tell me whom I may feed.” Plant wheat and bring him 3. The field works while you do something else."),
+            ["quest.cooking.first-supper"] = ("Supper for Eleven",
+                "Tobin has one black pot for eleven people, and he fills Wren’s bowl first. That is against the law. Nobody says a word about it.\n\n"
+                + "“House rule,” says Tobin. “The pot is washed when the last one is back.”\n\n"
+                + "Everybody laughs, because nobody wants to stay. Cook 18 meals with him."),
+            ["quest.act1.scout-hoods"] = ("The Old Man With the Lamp",
+                "Every evening the old man hangs a lamp on the fence and lights it with his silver matchbox. His name is Ansel.\n\n"
+                + "“So that whoever is still out there finds us,” he says.\n\n"
+                + "“He lit the lamps in the castle,” Wren tells you. “He is all right. He was the only one who cried.” She does not say when that was. The watch has wet ears, so sew leather hoods, and bring cotton to line them and feathers for the pillows."),
             ["quest.smithing.first-shift"] = ("Copper for the Fence",
-                "Marla wants to hang a door in the camp fence, and a door wants hinges. “Copper will do. For now.” Bring her bars, and two helmets for the people who stand beside it."),
-            ["quest.act1.bows-for-the-wall"] = ("Bows for the Wall",
-                "Idda, the weaver, can hardly see, but she heard steps outside the fence last night. “Iron boots,” she says. “And nobody breathing in them.” Bram Oakes looks at your first bow, says nothing, and shows you how he would have done it. The night watch needs spears and bows, and linen for the grips."),
-            ["quest.act1.medics-shelf"] = ("The Medic's Shelf",
-                "Ysolde expects bruises. “People who build fences get hit by people who hate fences.” Fill her shelf with potions, and put fish fillets beside them. She also needs water, and glass for new bottles."),
+                "Marla wants to hang a door in the fence, and a door wants hinges. “Copper will do,” she says. “Iron is for people whom you want back.”\n\n"
+                + "“Which way should it open?”\n\n"
+                + "“Out,” says Ashe.\n\n"
+                + "“In,” you say. Marla looks at you for a while, and hangs it so that it opens both ways. Bring her bars, and two helmets for the people who stand beside it."),
+            ["quest.act1.bows-for-the-wall"] = ("Bows for the Fence",
+                "Idda, the weaver, can hardly see, but she heard steps outside the fence last night. “Iron boots,” she says. “And nobody breathing in them.”\n\n"
+                + "Oakes looks at your first bow, says nothing, and shows you how he would have done it.\n\n"
+                + "“Everybody who runs away from her comes down this road,” says Idda. “She knows that, too.” The night watch needs spears and bows, and linen for the grips."),
+            ["quest.act1.medics-shelf"] = ("The Board at the Inn",
+                "Wren comes back with a box of old bottles from the inn on the hill. The inn is shut. On the door hangs a board, quite new, with a star on it and three lines below. Wren cannot read. She does not have to.\n\n"
+                + "“No bread, no bed, no work,” she says. “Now it hangs down here, too.”\n\n"
+                + "Ysolde takes the box out of her hands. “These are good bottles,” she says. Fill her shelf with potions, and bring fish fillets, water, and glass for more."),
             ["quest.combat.goblins-at-the-gate"] = ("Goblins at the Fence",
-                "Sergeant Hale taught half the valley to hold a shield. “Now you,” she says. Then Ashe walks past, and Hale jumps to her feet. Ashe shakes her head, only a little. Hale sits down again and talks about the weather. Drive off 20 of the things that sniff around the camp. Keep a potion where you can reach it."),
+                "Hale has taught half the valley to hold a shield. “Now you,” she says. Then Ashe walks past, and Hale’s heels knock together, all by themselves.\n\n"
+                + "Ashe shakes her head, only a little.\n\n"
+                + "“My knee,” says Hale, and talks about the weather. Drive off 20 of the things that sniff around the camp. Keep a potion where you can reach it."),
             ["quest.act1.three-ways"] = ("Three Ways to Fight",
-                "Hale has seen good swords fail against thick hides. Show her that you can win with a blade, a bow and a spell, and that you know how to take a blow."),
+                "Wren holds the dented tin cup under Hale’s nose. “You gave me this,” she says. “Down there, when I woke up. You can have it back.”\n\n"
+                + "“Keep it,” says Hale. “It is not mine.”\n\n"
+                + "“Whose is it, then?”\n\n"
+                + "“Blade, bow and spell!” shouts Hale at you, so loud that the crows fly up. “And learn how to take a blow!” You have not done anything."),
             ["quest.act1.last-stand"] = ("The Toll on the Road",
-                "The five keepers went east, says Ansel, but hobgoblins have closed the only road, and their chief wants a toll nobody can pay. “Take him some soup,” says Tobin. Fight through Ghelbak’s Camp and beat Ghelbak. He roars: “Nobody passes Ghelbak for free!”"),
+                "The goblin on the road is called Ghelbak. He cannot read, but he has one of those boards, and he knows what a star on a cheek is worth. “Forty silver!” he roars. “Give me the girl, and the road is free!”\n\n"
+                + "It is quiet in the camp. Nobody looks at Wren.\n\n"
+                + "“No,” says Tobin, and nobody is more surprised than he is. Fight through Ghelbak’s Camp and beat Ghelbak."),
             // Act 2
             ["quest.act2.deep-veins"] = ("Below the Old Road",
-                "The keepers went through the old mine, so you will have to. “Old shafts,” says Marla, and it sounds almost like joy. “Crooked shafts,” says Bram Oakes, and straightens the props while he complains. Dig 40 times along the road and find out which walls still hold."),
-            ["quest.act2.fertile-ground"] = ("The Frontier's First Field",
-                "Halfway to the mine you build an outpost, and Tobin wants a second kitchen there. “Soldiers forgive anything but a bad stew.” Bring him 10 carrots from your plots, and small empty bottles for his vinegar."),
+                "They have to dig out the gate. “Old shafts,” says Marla, and it sounds almost like joy.\n\n"
+                + "“Crooked shafts,” says Oakes, and straightens the props.\n\n"
+                + "In one wall there is a black vein that Marla has never seen before. She takes her hand away from it. “Not that one,” she says. Dig 40 times and find out which walls still hold."),
+            ["quest.act2.fertile-ground"] = ("Two Carrots Too Many",
+                "Below the hill lies a farm, the only one with smoke over the roof. Hild sells carrots there. She talks to Wren and looks at the scales.\n\n"
+                + "“I have not looked at your face, girl,” she says. “So nobody can say that I have.” Then she puts in two too many.\n\n"
+                + "Tobin wants 10 more from your own field, and small empty bottles for his vinegar."),
             ["quest.act2.clear-the-highway"] = ("Clear the High Road",
-                "Bandits stop the wagons on the way to the mine. They were guards of the king once, says Hale, and nobody ever told them that it is over. Beat 20 Bandit Scouts on the Bandit Trail."),
+                "The bandits on the trail wear a tin badge inside their coats. They used to be road guards. Now they get paid for every star that they report. Hale knows that badge, and she takes no pleasure in this.\n\n"
+                + "“I was lucky on a road once,” says Wren. “There was a horse behind me, at a crossroads. It stopped. Then it went the other way.”\n\n"
+                + "“Lucky,” says Ashe, and is busy with a strap. Beat 20 Bandit Scouts on the Bandit Trail."),
             ["quest.act2.palisade"] = ("Stakes and Rope",
-                "Something walks around the outpost at night and tests the fence. In the morning there is frost in its footprints. “Nobody passes,” says Ashe to the guards, and then she looks as if the words taste bad. Wren knows those words. She gets up and sits down somewhere else. Bram Oakes needs birch, and Idda needs flax to twist into rope. “Tie it tight,” says Idda. “It is heavier than a wolf.”"),
-            ["quest.act2.winter-coats"] = ("Coats Before the Frost",
-                "The first frost came early, and the outpost has summer clothes. Wren has only her green scarf, one end longer than the other. For once she did not steal it. At night she counts aloud who is at the fire. “You have forgotten one,” says Tobin. “No,” says Wren. Ashe goes on eating. Sew hoods for both watches. Marla lends you her tools, so make the two awls yourself."),
+                "Something walks around the miners’ houses at night and tests the fence. In the morning there is frost in its footprints.\n\n"
+                + "“Nobody passes,” says Ashe to the watch. Then she looks as if the words tasted bad.\n\n"
+                + "You are carrying a log past her, and you drop it. Oakes needs birch, and Idda needs flax to twist into rope."),
+            ["quest.act2.winter-coats"] = ("The First Frost",
+                "In the night there was frost, two weeks too early. They all know what that means, and they work a little faster.\n\n"
+                + "Wren has only the green scarf that Idda gave her, one end longer than the other. In the evening she counts aloud who is at the fire. “Ten,” she says.\n\n"
+                + "“You have forgotten one,” says Tobin.\n\n"
+                + "“No,” says Wren. Ashe goes on eating. Sew hoods for both watches. Marla lends you her tools, so make the two kits yourself."),
             ["quest.act2.marsh-wings"] = ("Wings over the Marsh",
-                "The road crosses the marsh, and the marsh has teeth. Hale lost two mules there. Bramble sat with the third one for an hour, until it stopped shaking. “It was tired,” he says. Beat 20 Bloodwings, so the wagons can pass before dark."),
-            ["quest.act2.potions-for-the-watch"] = ("Bottles Before Battle",
-                "A man comes out of the marsh at night with a lantern. “Queen Veyra gave it to me, and an hour’s head start,” he says. “She was so polite. Thank you.” He says thank you after everything, and his fingers do not open any more. Ysolde puts him beside the stove. “Twelve would be polite,” she says. “Twenty would let me sleep.” Brew small health potions for the watch. The chamomile is for him. A cauldron brews by itself, so fill yours and do something else meanwhile."),
-            ["quest.act2.hot-meal"] = ("A Hot Meal at the Outpost",
-                "Tobin came all the way out here to cook, and Ansel came for the lamps. He lights them at seven now, and he hums while he fills them: “Stay a while, the lamp is warm, stay a while, the night is long.” Idda puts down her needle. “That was not the end of it,” she says. Ashe moves over. She never has her back to the lamps."),
+                "The way to Hild’s farm crosses the marsh, and the marsh has teeth. Hale lost two mules there. Bramble sat with the third one for an hour, until it stopped shaking.\n\n"
+                + "“It was tired,” he says. Beat 20 Bloodwings, so that the carts can pass before dark."),
+            ["quest.act2.potions-for-the-watch"] = ("One Loaf",
+                "At night a man comes out of the marsh with a lantern. “The queen gave it to me, and an hour’s head start,” he says. “She was so polite. Thank you.” He says thank you after everything, and his fingers do not open any more.\n\n"
+                + "“What have you done?” asks Tobin.\n\n"
+                + "“I sold a woman a loaf. I did not look at her cheek. One has to look.”\n\n"
+                + "Wren gets up and goes outside, and does not come in for supper. Brew small health potions for the watch. The chamomile is for him. A cauldron brews by itself, so fill yours and do something else meanwhile."),
+            ["quest.act2.hot-meal"] = ("The Lamp on the Pole",
+                "Ansel has put up a pole beside the road and hung his best lamp on it. At every place where they have slept he has left one burning.\n\n"
+                + "“For whoever comes after us,” he says.\n\n"
+                + "“A lamp also shows where one is,” says Idda.\n\n"
+                + "“That is what it is for, dear,” says Ansel, and trims the wick. Tobin has guests again tonight, so bring harvest medleys, bass, and two rods to catch more."),
             ["quest.act2.dam-wolves"] = ("Wolves on the Dam",
-                "The only dry way to the mine is an old dam, and it is narrow. “After you,” says Wren. “With you and your knife behind us? No,” says Ashe. Bramble takes them both by the collar and holds them over the water until they are quiet. The Marsh Wolves on the dam have watched it all and are in no hurry. Beat 15 of them."),
-            ["quest.act2.stormglass-finale"] = ("The Man with the Lantern",
-                "He stands in black water to his knees, and his lantern never shakes. “Go home,” he says. “I will keep the light on until everyone is through.” In his pocket is the book with every name in it, and he will not give it away. Defeat The Lantern Warden in the Sunken Mine."),
+                "Behind an old wall the water of the mine stands as high as a house. The path runs along the top. Oakes knocks on the stones. “It holds,” he says. “As long as nobody touches it.”\n\n"
+                + "Halfway across Wren turns around. Ashe is standing at the very back already, with her sword drawn, and behind her come the wolves.\n\n"
+                + "“You could have said something!”\n\n"
+                + "“You would have run,” says Ashe. “On wet stones.” She is right again. Beat 15 Marsh Wolves."),
+            ["quest.act2.stormglass-finale"] = ("The Man With the Lantern",
+                "The gate is free, and they all go in. He stands in black water up to his knees, and his lantern does not shake.\n\n"
+                + "“Not yet,” he says. “Two are still missing.” Behind you the gate comes down again.\n\n"
+                + "Ysolde looks for the small cloud in front of his mouth. There is none. “This man died a long time ago,” she says. “He just has not noticed.” Beat The Lantern Warden in the Sunken Mine."),
             // Act 3
-            ["quest.act2.watch-bows"] = ("Eyes on the River",
-                "“It is still rising,” says Bramble. He says it so quietly that nobody listens, until Ashe wakes with wet feet. Somebody has put her boots on a dry stone. Nobody asks who. Bring rods to test the depth, bows and arrows for what comes out of it, and hides against the wet."),
-            ["quest.act2.road-kits"] = ("Kits for the Road",
-                "Families from the lower farms stand at the camp fence with wet shoes. Before the water came black riders, they say, and asked in every house for the fire from the stove. “And we had to say thank you.” Bram Oakes has made Ansel a chair for his bad back. Ansel thanks him very much and stays on his feet. He gives Ashe the warmest blanket. She holds it out to Wren, and Wren puts it on a mule. Bring tools, potions and warm things."),
+            ["quest.act2.watch-bows"] = ("How Deep It Is",
+                "With the water something has come out of the mine, too, and now it lives in Joren’s ditch. Nobody goes into the field alone.\n\n"
+                + "Ashe wakes with wet feet. Somebody has put her boots on a dry stone. Bramble looks at the sky. Bring rods to test the depth, bows and arrows for what comes out of it, and hides against the wet."),
+            ["quest.act2.road-kits"] = ("A Light for the Door",
+                "On the last morning they leave behind what they can. Oakes has made Hild a chair. Hild gives Wren a pair of gray socks. “They scratch,” she says.\n\n"
+                + "Ansel hangs one of his good lamps over the door and lights it with his silver matchbox. “So that you have a light when you come home,” he says. Bring tools for the ditch, potions, and warm things to wear."),
             ["quest.act2.ridge-watch"] = ("Bow and Spell on the Ridge",
-                "The dry way to the crater goes over the ridge, and what lives there has learned to stay out of reach of a sword. “Then do not bring one,” says Hale. Go up with a bow, then with a spell. Enemies below level 8 do not count."),
-            ["quest.act2.forge-armor"] = ("A Suit of Iron",
-                "Marla hits the first iron bar of the year and nods. Copper is for hinges. Iron is for people you want back. “Yours you make yourself, Spark,” she says, and measures your head all the same. Ansel writes down how much of it goes north. “For the bridges,” he says. Bring iron, boots of it for the ones who stand in the water, and Clear Mind for the ones who keep watch."),
-            ["quest.act2.before-the-mine"] = ("Salt in the Wells",
-                "Midwinter is over, and the days should grow longer. Ansel lights the lamps at six, earlier than last week. You cannot cook with salt water. Tobin tries anyway and makes a face for the children. Bring pies and cabbage, and hemp for the long ropes to the last clean well."),
-            ["quest.act2.reed-lurkers"] = ("Lurkers in the Reeds",
-                "Wren draws a map of the wet way to the crater and marks every place where something moved. “That one is wrong,” says Ashe. “Then go and lie down in it,” says Wren, and holds the pencil like a knife. Bramble takes it away from her. The Bog Lurkers used to live down by the sea. They look as if they were running from something. Beat 25 of them all the same."),
+                "The way on leads over the ridge, and what lives there stays out of reach of a sword. From the top you can see the bridge. Black riders stand on it, in a row. They are not looking for tracks. They are waiting.\n\n"
+                + "“They knew that we would come here,” says Ashe. She looks at the tracks, at the smoke, at every single face. She finds nothing.\n\n"
+                + "So you have to go back, past the farm. Go up with a bow, then with a spell. Enemies below level 8 do not count."),
+            ["quest.act2.forge-armor"] = ("Where the Armor Comes From",
+                "Bramble has washed his hands. He has not hit a man for five years. “Where do they get the armor?” he asks.\n\n"
+                + "“From one forge,” says Marla. “In the crater.”\n\n"
+                + "“Then we put it out,” says Bramble.\n\n"
+                + "Marla lays the first iron bar on the anvil. Iron is for people whom you want back. Bring her iron, and boots of it, and Clear Mind for the ones who keep watch. Ansel writes down how much of it goes north. “For the bridges that they have burned,” he says."),
+            ["quest.act2.before-the-mine"] = ("Nobody Comes to the Gate",
+                "The neighbors have come to the burial. They stand at the end of the field and do not come closer, because of Wren’s cheek. The flour has long since gone.\n\n"
+                + "Then an old woman walks as far as the middle, puts a cabbage on the ground, and goes back without a word. Tobin picks it up as if it were made of glass. “We will cook for all of them,” he says, “and put it where the cabbage was.” Bring pies and cabbage, and hemp for the long rope to the last clean well."),
+            ["quest.act2.reed-lurkers"] = ("Something in Your Boot",
+                "Wren draws a map of the wet way to the crater and marks every place where something moved. She holds it out to Ashe. “Is it right?” she asks.\n\n"
+                + "“Yes.”\n\n"
+                + "“You have something in your boot,” says Wren.\n\n"
+                + "“A stone.”\n\n"
+                + "“Since Tuesday?”\n\n"
+                + "Then the reeds get up. The Bog Lurkers used to live down by the sea, and they look as if they were running from something. Beat 25 of them."),
             ["quest.act3.ash-cloaks"] = ("Cloaks Against the Ash",
-                "The book says only that Karn went to his forge. “He is left-handed, and he burns his porridge,” says Ansel. Then he has to look after a lamp. Hale leafs through the whole book, and it does not say that anywhere. Behind Karn’s door the air burns, so bring hoods, staves to test the ground, and potions against the burns. If one cauldron is not enough, the shop sells a second."),
-            ["quest.act2.cave-stingers"] = ("Stones in the Dark",
-                "In the Ancient Caves the lamp goes out. When it burns again, Wren has her knife in her hand, Ashe has her sword half drawn, and Bramble stands between them with both arms out. “Later,” he says. Then the big crystal beside him gets up. Beat 20 Crystal Golems."),
-            ["quest.act3.kiln_king"] = ("Karn, King of Cinders",
-                "He was a smith, and no king, and his hands have burned for longer than anyone remembers. “Take it,” he says, “if you can hold it. I made tongs once.” Defeat Karn in the Ashen Sanctum."),
+                "“He is left-handed, and he burns his porridge,” says Marla. “His name is Karn. When I was twelve, he put me on a box, so that I could reach the anvil.” She has never said so much about anybody.\n\n"
+                + "Behind Karn’s door the air burns. So bring hoods, staves to test the ground, and potions against the burns. If one cauldron is not enough, the shop sells a second."),
+            ["quest.act2.cave-stingers"] = ("Forty-One, Forty-Two",
+                "In the Ancient Caves the lamp goes out. It is quite dark, and something scrapes over the stone. Somebody begins to count under her breath, to have something to hold on to. “Forty-one. Forty-two.”\n\n"
+                + "Somebody else is counting, too, on the other side, exactly the same numbers.\n\n"
+                + "When the lamp burns again, Wren and Ashe look at each other. They both shut their mouths. Then the big crystal beside them gets up. Beat 20 Crystal Golems."),
+            ["quest.act3.kiln_king"] = ("Only This One",
+                "He stands at the anvil with his back to you. For three winters he has not put the hammer down.\n\n"
+                + "“Only this one,” says Karn. “Then I am done. It is not good yet.” Along the wall lie three hundred that were not good, either. Beat Karn in the Ashen Sanctum."),
             // Act 4
-            ["quest.act2.steel-and-silk"] = ("Planks and Nails",
-                "“We go to them, before they come to us,” says Ashe. Hale is on her feet before the sentence is over. Bram Oakes has never built a boat. He draws one on the table in one night, and it is right. Ansel’s list asks for more planks than five boats need. “The rest is for the bridges in the north,” he says. Bring planks, iron for the nails, hemp for the seams, and rods for Bramble."),
-            ["quest.act3.crater-camp"] = ("The Names on the List",
-                "Eleven people walked into the river this week. Ansel lights the lamps at five and writes them all into the camp’s book, and Wren reads the names aloud, because he has taught her to read. Ysolde sits at the bank with a rope and waits for the twelfth. Bring her potions, thyme against the smell, and supper."),
-            ["quest.act3.crater-wings"] = ("Drakes over the Ash",
-                "Karn’s fire is out, and what lived in its warmth is hungry. The Ash Drakes come down as far as the farms. Beat 30 of them."),
+            ["quest.act2.steel-and-silk"] = ("Twelve in Each",
+                "Oakes has never built a boat. He draws one on the table in one night, and it is right. Every evening Ashe comes and asks how many people fit into it.\n\n"
+                + "“Twelve,” says Oakes.\n\n"
+                + "“Fifteen?”\n\n"
+                + "“If nobody breathes in.” He waits, but she does not tell him why. Bring oak for the planks, hemp cloth for the sails, breastplates for the watch on the beach, and rods."),
+            ["quest.act3.crater-camp"] = ("Tea With Honey",
+                "At night bells ring under the water, and some people get up in their sleep and walk toward them. Ysolde sits on the beach with a rope and holds on to whoever comes past.\n\n"
+                + "“My teacher once gave a queen one night to live,” she tells you, because you have to say something to stay awake. “In the morning she sat up in bed and drank tea. With honey. He never understood it.” Bring her potions, thyme against the smell, and supper."),
+            ["quest.act3.crater-wings"] = ("Behind the Leg",
+                "Karn’s fire is out, and what lived in its warmth is hungry now. The Ash Drakes come down as far as the goats.\n\n"
+                + "Bramble stands in front of the huts with an oar. Something holds on to his trousers. It is a boy, quite a small one, and he has not run away from him. He has run behind him.\n\n"
+                + "The drakes have been gone for an hour, and Bramble is still standing there. He does not dare to move his leg. Beat 30 of them."),
             ["quest.act3.silk-road"] = ("A Line to Hold",
-                "Idda spins silk for the safety lines. “Whoever goes down there must feel that somebody holds the other end.” Bramble will hold Wren’s. Nobody offers to hold Ashe’s, and she does not ask. At night, when he thinks he is alone, Bramble practices the knot until his fingers are sore. Bring steel for the anchor, too."),
-            ["quest.act3.living-ash"] = ("What Karn Left Behind",
-                "In the crater the ash itself has got up and walks. “It is looking for its smith,” says Marla. Beat 35 Ash Elementals before they find the road."),
-            ["quest.act3.tidal-boat"] = ("A Boat for the Tidal Court",
-                "“You wore the queen’s crest,” says Wren, and touches the star on her cheek. “She did this herself, with her own hand. She smiled.” “I wore it,” says Ashe. “I am sorry.” “So were they all. What did you do up there?” Ashe takes a breath. Then Bramble points at the fifth boat. “Three oars,” he says, and the moment is over. Bring yew for the masts and boots that do not slip."),
-            ["quest.act3.deep-provisions"] = ("Provisions for Deep Water",
-                "Nobody dives hungry. Tobin works all night and packs a pie with each name on it. “Ansel went down to the water alone,” Wren tells you. “I think he was crying, Spark. He says it was the wind.”"),
-            ["quest.act3.harpy-cliff"] = ("The Cliff Above the Bay",
-                "The boats have to be carried over the cliff, and the Pyre Harpies nest there. “We go first,” says Ashe, and puts on her helmet. High up sits a rider in black. He has watched the boats for days. When the last one is over, he claps, slowly. Beat 35 harpies, before one of them drops a boat."),
-            ["quest.act3.drowned_crown"] = ("The Drowned Crown",
-                "She swore to guard a light, and the sea came to look at it and never left. “Is it evening?” she asks. “I am always late. Have you come to ring the bells?” Defeat The Drowned Crown in the Tidal Court."),
+                "Idda twists silk into safety lines. “Whoever is out there must feel that somebody holds the other end,” she says.\n\n"
+                + "Bramble will hold Wren’s. Oakes holds Marla’s, and she lets him. Ashe says that she does not need one, and they leave it at that. Bring steel for the anchors, warm coats, and supper."),
+            ["quest.act3.living-ash"] = ("It Is Looking for Its Smith",
+                "The ash itself has got up and come down the road from the crater. It walks from house to house and stops in front of every stove.\n\n"
+                + "“It is looking for its smith,” says Marla. She goes to meet it, alone, with the smallest of her hammers. “He has finished,” she tells it.\n\n"
+                + "Some of it lies down then. The rest does not believe her. Beat 35 Ash Elementals before they find the boats."),
+            ["quest.act3.tidal-boat"] = ("Somebody Else’s Bed",
+                "Wren cannot swim. There is a cistern under the queen’s kitchen, and the small maids had to scrub it, and sometimes whoever held the rope forgot about them. She tells this to the pool between the rocks. Then she lies down on the water and sinks like a plank.\n\n"
+                + "“You fight it,” says somebody above her. “Lie down on it like on a bed that belongs to somebody else. Only for a moment, and be gone before they wake up.” When Wren looks up, there is nobody there.\n\n"
+                + "She knows a good deal about such beds. “Ten breaths,” you say, when she comes out. Bring yew for the masts and the spears, cocoons for more rope, and boots that do not slip."),
+            ["quest.act3.deep-provisions"] = ("V",
+                "Ansel teaches Wren to read. He has no book, so he takes what is at hand. In the lid of his silver matchbox, on the gold inside, somebody has scratched a crooked letter, very low, as a child does it.\n\n"
+                + "“V,” says Wren. “For what?”\n\n"
+                + "“For very old,” says Ansel, and shuts the box.\n\n"
+                + "That evening she writes a name on every pie, so that nobody goes to sea hungry. BRAMBEL, it says, and SPARK. On one it says ASH. Ashe looks at it for a long time, and then she eats around the letters. Bring pies and eel, hides for the wet days, and hoods."),
+            ["quest.act3.harpy-cliff"] = ("A Village Full of Stars",
+                "For three days the rider has stood on the cliff. Now he comes down, very politely, and asks for a woman with a star on her cheek.\n\n"
+                + "They are all on the beach, sixty-one people, and every one of them has a star on the cheek, drawn with a burnt cork. The boy has one on each side. Wenna goes on gutting fish.\n\n"
+                + "He looks along the whole row. For a moment his mouth moves, as if he had once been somebody who laughed at such things. Then he looks at the boats. “Five,” he says to Ashe. “I would not wait for better weather.” Up on the cliff he has woken the harpies. Beat 35 of them, or no boat gets out."),
+            ["quest.act3.drowned_crown"] = ("Wait for Me",
+                "“No ship has got out of this bay for three years,” says Wenna. “It is not the weather. It is Maris.”\n\n"
+                + "She used to run the ferry. When they shut the gate in the north, she took people across at night and never asked for a name. One evening a very friendly woman came on board. “Wait for me,” Maris called, when the boat went on without her. They could hear it up in the huts.\n\n"
+                + "There is a voice under the water. It still says that. Beat The Drowned Crown in the Tidal Court."),
             // Act 5
-            ["quest.act3.water-through-fire"] = ("Six Empty Chairs",
-                "One thing has to be done before you leave the bay. Six families lost somebody to the sea. Marla makes a steel plate with each name on it and will not take money. She makes new armor for Ashe, too. But a fisherman has the old shoulder piece in his net, scratched crest and all, and he hands it to Wren by mistake. She weighs it in her hand. Then she gives it to Ashe. Bring what the living need: a hot supper, Stoneskin Draughts for the ones who go under, and steel for the names."),
+            ["quest.act3.water-through-fire"] = ("The Wrong Shoulder",
+                "Marla measures Ashe for new armor. She measures twice and says: “More steel.”\n\n"
+                + "A boy from the hills comes running with something that was in his father’s net. It is the old shoulder piece, scratched star and all, and he gives it to Wren by mistake. She weighs it in her hand. The sea is right there.\n\n"
+                + "“Here,” says Wren, and gives it to Ashe. “It is yours.” Bring steel for the watch, supper, quartz, and Stoneskin Draughts for whoever has to go into the ford first."),
             ["quest.act3.reef-watch"] = ("Low Tide",
-                "On the last morning at the bay Bramble goes out to the reef and looks at the water. Wren sits down beside him. “I let go of the line,” he says at last. “One moment.” “I know,” says Wren. “And then you did not.” Go with them and beat 30 Bell Tower Crabs."),
-            ["quest.act5.long-weave"] = ("A Hundred Ells of Silk",
-                "The people at the ford have lost their houses, and the nights are long. The camp’s book asks for silk, a great deal of it, far more than they need. Idda weaves until her fingers shake. In one corner she ties a strange little knot. “Old eyes,” she says, when you ask. She is not looking at the cloth."),
-            ["quest.act5.cold-ford"] = ("Cold and Wet at the Ford",
-                "Two hundred people wait at the ford with wet blankets. When their village burned, a rider asked them if it was warm enough. “The queen would like to know,” he said. Ysolde moves from one to the next. “You will live. You will live. You, sit down.” Brew her the large potions, and bring rosemary for the tea."),
-            ["quest.act5.black-riders"] = ("The Bridges Are Burning",
-                "Veyra’s riders burn the last bridge, but before Ashe they lower their lances. “Come home, dear,” says one of them, with a woman’s voice. “They know you,” says Wren. “They know the crest,” says Ashe. A black breastplate drifts past. Marla knocks on it, and it sounds like an empty pot. “Hollow,” she says. Something in the water waits for the people at the ford. Bramble takes off his shoes and gets into the boat. Beat 35 Tide Serpents."),
-            ["quest.act3.springs-and-oil"] = ("Springs, Cogs and Oil",
-                "Old Tock has locked himself in with his clock and answers nobody. Upstairs lives his daughter, and she is an old woman now and wants her father back. She needs silver for the cogs, and helmets for whoever stands under the pendulum. Ansel seals her letter with his ring. She looks at the seal for a long time."),
-            ["quest.act5.short-days"] = ("Lamps at Four o'Clock",
-                "A storm comes down at four in the afternoon and blows out every lamp in the camp. Your fire does not even flicker, and Ashe sleeps well for the first time in weeks. “I do lamps, Spark,” says Ansel. “Fires are for young people.” Bring wood for the fire, and boar ribs and corn for everyone who sits there. The fields hardly see the sun, so they need Plant Food, too."),
-            ["quest.act3.clock_king"] = ("The Clock That Would Not Stop",
-                "“I built it with one hand that never moved,” says Old Tock, and winds himself up again. “Then it moved. Please. I cannot stop it alone.” Defeat him 3 times in The Clockmaker’s Cellar, until the spring breaks."),
+                "On the last morning at the bay Bramble goes into the hut. He hangs the rest of the line on the nail where the nets used to hang. Then he goes out to the reef and looks at the water. Wren sits down beside him.\n\n"
+                + "“I let go of the line,” he says at last. “One moment.”\n\n"
+                + "“I know,” says Wren. “And then you did not.”\n\n"
+                + "In the drowned tower the bells are ringing again. This time it is only the crabs. Go with the two of them and beat 30 Bell Tower Crabs."),
+            ["quest.act5.long-weave"] = ("So Much, and So Politely",
+                "Two hundred people wait at the ford, with everything they own on their backs. They need warm things. But Ansel’s list asks for more than that, a great deal more. “For the bridges in the north,” he says. “One needs covers there, and ropes.”\n\n"
+                + "Idda weaves until her fingers shake. In everything that goes north she ties one knot, down in a corner, where nobody looks.\n\n"
+                + "“That one is wrong,” you say.\n\n"
+                + "“Yes,” says Idda. “I have woven for somebody before who ordered so much and so politely.”"),
+            ["quest.act5.cold-ford"] = ("Warm Enough",
+                "When the village of these people burned, a rider asked them if it was warm enough. “The queen would like to know,” he said.\n\n"
+                + "Ysolde moves from one to the next. “You will live. You will live. You, sit down.” A woman with two children sees the star on Wren’s cheek, and looks at it, and then she moves over, so that there is room at the fire. She has had one of the boards on her own door. Bring large potions for them, and rosemary for the tea."),
+            ["quest.act5.black-riders"] = ("Stop",
+                "While you keep the serpents off the ford, Ashe walks around the camp, among the trees on the right. She finds one of them there, alone, a scout. It does not take long. Then he lies on his back, and his helmet rolls away, and he is nineteen years old and breathing like a horse.\n\n"
+                + "“I ran,” he says. “I ran the whole night. You never said stop.”\n\n"
+                + "Ashe has her sword at his throat. Nobody sees them.\n\n"
+                + "“Stop,” she says, and puts it away. “Go home.”\n\n"
+                + "He laughs, and he is crying, too. He runs off between the trees as if he had been given a present. Beat 35 Tide Serpents."),
+            ["quest.act3.springs-and-oil"] = ("Supper, Father",
+                "Beside the ford stands the house with the clock. Old Tock has locked himself in with it, and his daughter puts his supper in front of the door, every evening since she was small.\n\n"
+                + "“I had the fever,” she says. “He asked the queen for one more hour with me. He only wanted one more hour, and she gave it to him.” She straightens the spoon. “I am eighteen now. He has not noticed yet.” She needs silver for the cogs, so that you can stop it, and helmets for whoever stands under the pendulum."),
+            ["quest.act5.short-days"] = ("Three Nights Without a Lamp",
+                "Ansel has a fever. For three nights nobody hangs up a lamp, and nobody thinks of it. They are quiet nights. No boots, no frost, no smoke. Even Ashe sleeps, sitting up, with her mouth open.\n\n"
+                + "On the fourth evening Ansel stands at the pole again, as white as a sheet, and looks for his matches. “One has to keep on,” he says.\n\n"
+                + "“Lie down,” says Tobin. “One could think that you were paid for it.” Everybody laughs, Ansel, too. Bring wood for the fire, boar ribs and corn for everyone who sits there, and Plant Food for the field."),
+            ["quest.act3.clock_king"] = ("One More Hour",
+                "“Not now,” says Old Tock without turning around. “I am with my daughter. We still have an hour.” There is nobody with him. On the chair beside him sits a doll’s coat.\n\n"
+                + "He winds up the clock, and then he winds up himself. “Only one more hour,” he says. “She is so small still.” Beat him three times, until the spring breaks."),
             // Act 6
-            ["quest.act3.hollow-lanterns"] = ("Lanterns in the Hollow",
-                "No flame burns for long in Spiritwood. Idda weaves frostlace so thin that light can live in it. The frames are silver. “Hang them low,” she says. “Somebody may be walking home.”"),
+            ["quest.act3.hollow-lanterns"] = ("Light That Nobody Sees",
+                "Idda weaves frostlace, so thick and so fine that a lamp can burn behind it, and from ten steps away you see nothing at all.\n\n"
+                + "“But then nobody will find us,” says Ansel.\n\n"
+                + "“That is the idea,” says Idda.\n\n"
+                + "He laughs, and he takes the cloth, and he strokes it with his thumb for quite a while. Marla hammers the frames out of silver. The breastplates are for the watch, and the supper is for everybody."),
             ["quest.act6.thorns"] = ("Thorns That Walk",
-                "The trees at the edge of the wood have pulled up their roots. “They were good trees,” says Bram Oakes, and asks you to be quick about it. The wind from the north smells of snow. “That is the pass,” says Hale. “A king lies up there. He has had no summer for seventy years.” Beat 40 Thorn Treants."),
-            ["quest.act6.goblin-guests"] = ("Guests with Green Ears",
-                "Ghelbak stands at the camp fence with forty goblins, his hat in his hands. The riders have put out the last fire in their forest. “I opened the North Gate once,” says Ashe. “Let them in,” she and Wren say at the same moment, and Wren almost laughs. “We pay,” says Ghelbak, and puts a very old spoon into the bowl that waits for strangers. The goblins are afraid of Bramble. By evening the small ones sit on his boots and learn to fish. Bring pies, pike, boots and rods."),
-            ["quest.act6.black-line"] = ("The Ring Around the Wood",
-                "Between the black knights and the stag stand the Rangers of the White Stag, and they shoot at everyone, at you too. Every arrow lands in front of your feet. “Nobody misses that well,” says Ashe under her helmet. “Those are orders.” “How would you know?” asks Wren. Ashe has to look after a strap. Beat 40 rangers and find a way through."),
-            ["quest.act3.winter-store"] = ("The Rangers' Winter Store",
-                "Bram Oakes builds huts for the rangers. Ansel’s list asks for more beams than that, all of one odd length. “For the bridges in the north,” says Ansel. Bram’s grandfather went up a mountain once to build something for the king, and he never told anybody at home what it was. “Good work is good work,” says Bram. “You do not ask where it goes.” The goblins carry everything and do not drop a single log."),
-            ["quest.act6.light-in-jars"] = ("Something Against the Pain",
-                "Ysolde wants to help the stag, not hunt it. She boils lavender by the basket and hopes. Ansel holds the lamp for her. In the glass one small light moves by itself. “Against the dark evenings,” he says, and turns it away."),
-            ["quest.act6.moonlit-herd"] = ("The Herd Without a Leader",
-                "The herd of the white stag runs through the wood at night and tramples everything. “Too many feet,” says Ghelbak in his tree. “And nobody in front,” says Wren on the next branch. The branch breaks, and Ashe catches her by the scarf. “Thank you,” says Wren. It is out before she can stop it. Beat 30 Moonlit Stags."),
-            ["quest.act3.antler_saint"] = ("The Hollow Hart",
-                "Edmer Thorn gave his seal to a white stag, because a stag wants no throne. He played the flute for it every night until he was gone. The light has eaten it from the inside. It lowers its head and waits. Defeat The Hollow Hart in Spiritwood Hollow."),
+                "The trees at the edge of the wood have pulled up their roots. They let goblins through, and deer. For everybody else they shut the path.\n\n"
+                + "“They were good trees,” says Oakes, and asks you to be quick about it. He goes along behind you and says something to each one of them. Beat 40 Thorn Treants."),
+            ["quest.act6.goblin-guests"] = ("Boots for Guests",
+                "Forty goblins, and not one of them has shoes on. It is getting cold at night. “Guests!” says Tobin, and rolls up his sleeves, though strictly speaking it is their wood.\n\n"
+                + "They were afraid of Bramble for one whole day. Now the small ones sit on his boots and learn to fish. When one of them catches something, all of them say sorry to it, in a chorus. Bring pies, pike, boots and rods."),
+            ["quest.act6.black-line"] = ("In Front of Your Feet",
+                "Arrows come out of the undergrowth. Every one of them lands in front of your feet.\n\n"
+                + "“Nobody misses that well,” says Ashe. “They want us to go away.”\n\n"
+                + "“They want us to stay alive,” says Wren. “That is not the same.” The rangers have been sending people out of this wood for years, before the riders come. They have forgotten how one does it with words. Beat 40 of them, until they listen."),
+            ["quest.act3.winter-store"] = ("Nearly Finished",
+                "Oakes builds huts, and beside that he saws beams for Ansel’s list, all of one odd length. In the evening he has a letter from his father on his left knee and the list on his right one.\n\n"
+                + "“My father writes that they need beams up there,” he says to you. “For his tower. Of an odd length.” He laughs, but not as if it were funny. “There must be a good many people who need beams.” Then he folds up both of them. Good work is good work. Bring maple, and obsidian for the saws."),
+            ["quest.act6.light-in-jars"] = ("What the Stag Wants",
+                "The white stag has not lain down for more than ten years. He runs through the wood in a circle, and in his side there is something black, no bigger than a plum stone. “Somebody tried it out on an animal first,” says Ysolde.\n\n"
+                + "“What does it hold him by?” asks Oakes.\n\n"
+                + "“What does a stag want?” says Wren. “To get away.” She pulls her blanket tighter. Nobody has to say that you can want that for too long. Bring lavender, so that he can sleep for once, and potions, and hoods against the thorns."),
+            ["quest.act6.moonlit-herd"] = ("It Is Out Before She Can Stop It",
+                "The herd runs behind the white stag, because it has never learned anything else, and tramples everything. Wren and Ghelbak are sitting in a tree and counting. Then the branch breaks, and Ashe catches Wren by the scarf.\n\n"
+                + "“Thank you,” says Wren. It is out before she can stop it.\n\n"
+                + "One would think that nobody could be frightened by that. But Ashe lets go of the scarf as if it had burned her. “Do not say that,” she says. “Not to me.” Beat 30 Moonlit Stags."),
+            ["quest.act3.antler_saint"] = ("Good Morning",
+                "In the morning no bird sings. The white stag has broken out of the thicket and stands trembling in the clearing, and behind him, between the trees, stand the black knights, shoulder to shoulder.\n\n"
+                + "“Good morning,” says Kester. He speaks to Ashe as one speaks to somebody whose name one has forgotten on purpose. “The queen says that you may come home, deserter. The others may go. The one with the star stays with me.”\n\n"
+                + "“No,” says Ashe.\n\n"
+                + "“No,” says Bramble.\n\n"
+                + "“No,” says Tobin, and is not surprised any more. Beat Kester in Spiritwood Hollow."),
             // Act 7
-            ["quest.act3.lowland-winter"] = ("Warmth for the Lowlands",
-                "It snows on the wheat, and Ansel lights the lamps at noon. You put the porridge down between Wren and Ashe and ask nothing, and Ashe looks at you a little longer than usual. “Bad joke by sky,” says Ghelbak. The lowland farms have no wood stacked and no winter coats. Send coats of fox, trousers of frostlace, hawk hides for the roofs, and hot hawk with herbs from Tobin’s stove."),
-            ["quest.act7.black-glass"] = ("Feet of Stone",
-                "The road to the pass is guarded by golems of black glass. Wren has not said a word for three days. Now she asks one question. “Kester,” she says. “Who was he?” “He laughed at everything,” says Ashe. “We put him on the night watch, so that the others stayed awake.” She puts on her helmet and does not close it for a while. Beat 40 Obsidian Golems."),
-            ["quest.act7.ash-road"] = ("A Road of Ash",
-                "The snow on the pass is as high as a house. Bram Oakes wants to lay a road on top of it, plank by plank. He has asked Ansel about the odd beams. The old man had a good answer, and now Bram is ashamed that he asked. Bring ash, and shields against the wind."),
-            ["quest.act7.fever"] = ("Ysolde Does Not Sleep",
-                "Half the camp has the winter fever. The queen sends a basket of oranges with a card: “Do get well. It is no fun otherwise.” Ysolde has it too, but will not say so. “Go to bed, all of you,” says Ansel. “You too, Spark. I am awake.” He always is. And every night somebody washes the bowls of the sick, and does not mention it. Wren gets up to see who it is. It is Ashe. Brew Hunter’s Draughts for the few who still go out, and bring Ysolde what she needs, before she falls over."),
-            ["quest.act7.last-camp"] = ("The Last Fire Before the Pass",
-                "“What was she like, before?” asks Wren. That is the question for today. “She knew the names of the stable boys,” says Ashe. “She sang when she thought that nobody heard her. It was terrible.” Wren turns away, but not fast enough to hide her face. Bramble puts more wood on the fire, so that nobody has to stop. Bring bear for the pot, and hides and reed for the beds, because after this there is only ice."),
-            ["quest.act7.gargoyles"] = ("Eyes on the Ridge",
-                "From the ridge you can see the North Gate, the only way into Veyra’s land. “It stood open for five generations,” says Ashe. “Then came the order. It must have been meant for somebody. Nobody told us for whom, so we sent everybody away.” Around you stone heads turn. “Mind the step,” says one, in a friendly voice. “It would be such a pity.” Beat 40 Basalt Gargoyles."),
-            ["quest.act3.winter_king"] = ("A Winter Without End",
-                "“My brother asked me for soldiers, to guard a throne,” says the dead king under the ice. “I said no, and he took my summer. You smell of his lamps. Did he tell you his name?” Defeat Hroth, the Winter King 3 times in The Frostbound Crypt."),
+            ["quest.act7.black-glass"] = ("One Question a Day",
+                "The road north is guarded by golems of black glass. Wren does not speak to Ashe. But once a day she asks her one question, and then she goes away with the answer, like a dog with a bone.\n\n"
+                + "“Kester,” she says today. “What was he like?”\n\n"
+                + "“He laughed at everything,” says Ashe. “I put him on the night watch, so that the others stayed awake.” She says *I* now, carefully, like a word from another language. “He could not whistle. He always got the last note too high.”\n\n"
+                + "Wren nods and goes to the back of the line. Beat 40 Obsidian Golems."),
+            ["quest.act3.lowland-winter"] = ("No Smoke in the Lowlands",
+                "The snow lies up to the windows in the lowlands, and over half of the roofs there is no smoke. The riders have taken the fire out of the stoves. “Nobody stays warm without her,” says a woman. “That is what they told us.” She says it as if it were a bill that you have to pay.\n\n"
+                + "You go from house to house with your flint, from morning till night. Ashe carries the wood for you. She has not asked if she may. Bring coats of fox and frostlace trousers, hides for the roofs, and hot hawk from Tobin’s stove."),
+            ["quest.act7.ash-road"] = ("A Road on Top of the Snow",
+                "The snow on the pass is as high as a house. Oakes wants to lay a road on top of it, plank by plank.\n\n"
+                + "He has asked Ansel about the beams of that one odd length. “There is a river up there that is as wide as that,” said Ansel, and he drew it for him, with every stone. It was a very good answer. Now Oakes is ashamed that he asked. Bring ash for the road, shields against the wind, hides, and obsidian for the nails."),
+            ["quest.act7.fever"] = ("Seven Oranges",
+                "Seven of the ten have the winter fever. In the morning a basket stands in front of the tent, with a card in a beautiful hand: “Do get well. It’s no fun otherwise.” There are oranges in it. Tobin counts them. Seven.\n\n"
+                + "“She guesses well,” says Oakes.\n\n"
+                + "Every night somebody washes the bowls of the sick and does not mention it. Wren gets up to see who it is. It is Ashe, on her knees in the snow, with red hands. Wren goes back to bed. She does not mention it, either. Brew Hunter’s Draughts for whoever still goes out, and bring Ysolde what she needs, before she falls over."),
+            ["quest.act7.last-camp"] = ("What Was She Like?",
+                "“What was she like, before?” asks Wren. That is the question for today, and this time she asks everybody.\n\n"
+                + "“She asked for my name,” says Tobin, “and the next day she still knew it.”\n\n"
+                + "“She sang when she thought that nobody heard her,” says Ashe. “It was terrible.”\n\n"
+                + "“She hated the dark,” says Ansel, and trims the wick. Bring bear for the pot, and hides and reed for the beds, because after this there is only ice."),
+            ["quest.act7.gargoyles"] = ("Mind the Step",
+                "From the ridge you can see it for the first time: a wall, and in the wall a gate, very small from here. You stand there a little too long.\n\n"
+                + "“Is that it?” asks Wren beside you. It is the first thing that she has said to you since the cart.\n\n"
+                + "You nod.\n\n"
+                + "Around you stone heads turn. “Mind the step,” says one, in a friendly voice. “It would be such a pity.” Wren takes hold of your sleeve, and does not let go of it until you are down again. Beat 40 Basalt Gargoyles."),
+            ["quest.act3.winter_king"] = ("Nobody Gets Through",
+                "In the pass lies a king under the ice, with his whole guard around him. The queen once asked him for soldiers. He said no, and when she came to fetch them, he lay down here, in the snow, across the only road to his valley.\n\n"
+                + "“Nobody gets through,” says Hroth, and gets up. His beard breaks like glass.\n\n"
+                + "“We do not want to go to your people,” says Ashe.\n\n"
+                + "“They all said that,” says Hroth. Beat him three times."),
             // Act 8
-            ["quest.act8.marching-supper"] = ("Supper for an Army",
-                "“An army marches on its stomach, and goblins have two,” says Tobin, and has never cooked so much in his life. Ansel drives the wagon with the lamps. He looks north like a man who can see his house. Bring elk, pumpkins and potions, and topaz for his lamps."),
-            ["quest.act8.blackguards"] = ("The Black Guard",
-                "Veyra’s own guard holds the road. They salute Ashe, then they fight, and they all shout the same thing: “Not him! Keep him out!” “Who is him?” asks Wren. “They never told us,” says Ashe, and puts on her helmet. Before every fight she says a name. “Marten. Oswin. Little Hamm.” She knows all of them. After the tenth Wren says the names with her. Beat 45 of Veyra’s Blackguards."),
-            ["quest.act3.eclipse-glass"] = ("Glass Against the Dark",
-                "Whoever looks at Veyra’s black sun forgets the way home. Marla grinds black glass until you can look through it. “Gold would be better,” she says. “Light goes through it and does not stick.” “They say that a queen in the desert was buried in it,” says Idda. Bram Oakes builds the frames. Bring the stone for it, tent cloth, and hoods for the march."),
-            ["quest.act3.three-weapons"] = ("Three Weapons for the Citadel",
-                "The guards on the wall know your favorite weapon by now. “So surprise them,” says Hale, who has taught you all she knows. Enemies below level 25 do not count."),
-            ["quest.act8.light-for-the-lost"] = ("Light for the Lost",
-                "In the guardhouse of the North Gate all the queen’s orders hang on one nail. The newest says: Nobody passes. Wren reads back to the first. “Whoever knocks in winter is let in and fed, and nobody asks. Veyra.” Between them hangs a small bill. One stove for the maids’ room, to be paid from the commander’s wages. Wren reads it twice. She says nothing. Then she goes out and helps Ashe to plant moonpetal along the road, as a light for the scouts who are still out there."),
-            ["quest.act8.wraiths"] = ("What the Dark Lets In",
-                "The dead of the old war walk around the citadel. They look behind you, to where the wagon with the lamps stands. The kitchen door still sticks, and behind it one stove burns, because nobody ever took back the first order. The old housekeeper keeps it for strangers, and in the evening she counts her maids. “One too few,” she says, as she has every night. “Here,” says Wren at the door. Beat 45 Dusk Wraiths."),
-            ["quest.act3.eclipse_queen"] = ("Veyra, Eclipse Queen",
-                "The hall is warm, and the table is laid. “My commander and my little thief, at one table,” says Veyra. “You must be frozen. Do sit down.” On the wall hangs a picture of a young queen who throws her keys into a moat and laughs. Over the throne turns a black sun, and in its light her shadow has wings. Then she sees who stands behind you, and for one moment she forgets to smile. “He tells it well, does he not?” she says. Defeat Veyra in the Citadel of the Black Sun."),
+            ["quest.act8.marching-supper"] = ("Guests With a Drum",
+                "Forty goblins, farmers from the lowlands, a few road guards with their badges on the outside: they have all come along behind you, and nobody has told them to. “Nobody paid us, either,” says Ghelbak.\n\n"
+                + "“An army marches on its stomach, and goblins have two,” says Tobin, and gets out the pot. It has not been washed since the ford.\n\n"
+                + "“Pumpkin soup,” says Ansel suddenly. “My girl always liked that.” He is cheerful today, and he has combed his hair. Bring elk, pumpkins and potions, and topaz for his lamps."),
+            ["quest.act8.blackguards"] = ("Two Pairs of Boots",
+                "The guard in front of the castle salutes Ashe, and then it fights. Before every fight she says a name. She knows them all.\n\n"
+                + "“When they lie down, stop,” she says.\n\n"
+                + "Two of them do not fight. They take off their helmets, and they are young, and they lay their swords in the snow. “We would like to go home, Commander,” says one of them. His name is Oswin. The other one is called Marten.\n\n"
+                + "“Then go,” says Ashe.\n\n"
+                + "In the morning two pairs of boots stand on the castle wall, side by side, very well polished. Beat 45 of the Blackguards."),
+            ["quest.act3.eclipse-glass"] = ("She Wants to Be Looked At",
+                "At night there is a light in every window of the castle. Whoever looks at it for a long time gets up and walks toward it. They are smiling. Ysolde has tied four people to the cart.\n\n"
+                + "Marla grinds black glass until you can look through it and see only windows. “Do not look her in the face,” she says. For Marla that is nearly a speech. Bring the stone for it, tent cloth, hoods that come down over the eyes, and bows for the watch."),
+            ["quest.act3.three-weapons"] = ("Because Hale Would See It",
+                "Nobody shouts “Blade, bow and spell!” any more. You do it all the same, one after the other, every morning, in the snow. You put your left foot too far forward. You always do that.\n\n"
+                + "One of the mules stands at the fence and looks at you. It is the big one, Captain, and it looks exactly like her.\n\n"
+                + "You pull back your foot. Enemies below level 25 do not count."),
+            ["quest.act8.light-for-the-lost"] = ("Paid Out of Her Wages",
+                "In the guardhouse all the queen’s orders hang on one nail. Wren can read them now, down to the very first. “Whoever knocks in winter is let in and fed, and nobody asks. Veyra.”\n\n"
+                + "In between hangs a small bill. *One stove for the maids’ room. To be paid out of the commander’s wages.*\n\n"
+                + "She finds Ashe outside, planting moonpetal beside the road, so that the scouts will find their way back. “I asked you about it,” says Wren, and holds it under her nose. “In the snow!”\n\n"
+                + "“That is why,” says Ashe. “It would have been a bribe.”\n\n"
+                + "Wren opens her mouth, and shuts it. Then she takes half of the moonpetals. Bring more of them, and warm things for the scouts."),
+            ["quest.act8.wraiths"] = ("One Too Few",
+                "What walks around the kitchen at night was once a guard, and it has forgotten how one stops. But behind the kitchen door a stove is burning. The old housekeeper has kept it in for strangers, all these years, because nobody ever took back the first order. In the evening she counts her maids.\n\n"
+                + "“Two too few,” she says, as she does every night.\n\n"
+                + "“Here,” says Wren at the door.\n\n"
+                + "The old woman puts her hand over her mouth. She touches Wren’s cheek, the one with the star. Then she looks behind her. “And Lise?” she asks.\n\n"
+                + "Wren looks at the floor. “No,” she says. Beat 45 Dusk Wraiths."),
+            ["quest.act3.eclipse_queen"] = ("His Hat",
+                "He burns. That is the worst of it. He is as warm as a stove, and everything that he touches catches fire, the chairs, the curtains, the table with the plates. He goes from one to the other, as he did every evening, and he bends down to each of them.\n\n"
+                + "“Is everybody warm?” he asks with Ansel’s voice.\n\n"
+                + "Nobody can say anything to that. Beat him in the Citadel of the Black Sun."),
             // Act 9
-            ["quest.act9.cold-stove"] = ("Somebody Has to Light Them",
-                "The stove is warm and Tobin cooks, but nobody can light the lamps. “It is only your fire now, Spark,” he says. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast and fresh snapper for everybody, and sapphires, because they shine a little by themselves."),
-            ["quest.act9.rift-watchers"] = ("The Blanket Is Gone",
-                "Veyra’s darkness was a blanket, says Wren, who once had to make her bed. Under it he could not see the last light. Now it is off, and other things can see the valley. Beat 45 Rift Watchers in the Voidreach."),
+            ["quest.act9.cold-stove"] = ("It Is Only Your Fire Now",
+                "Wren has cleaned the lamps, all of them, and filled them, and cut the wicks. She says that it has nothing to do with him. Then she put them back into the wagon. Nobody has lit one.\n\n"
+                + "“It is only your fire now, Spark,” says Tobin.\n\n"
+                + "He has made roast. He always makes too much of it when somebody is missing. Bring him what he needs, and sapphires. They shine a little by themselves, and you do not have to light them."),
+            ["quest.act9.rift-watchers"] = ("Eyes on the Road",
+                "There are eyes on the road at night, a great many of them, and no faces. They float from one of the old camps to the next. They look for lamps.\n\n"
+                + "“They have always found one,” says Ysolde slowly. “Every night. Wherever we were.”\n\n"
+                + "Tonight they go right past you, a hand’s breadth over the grass, and find nothing. For the first time in a year everybody is glad that it is dark. Beat 45 Rift Watchers."),
             ["quest.act9.pell"] = ("Empty Hands",
-                "The man at the camp fence is Pell, who carried Veyra’s candles for thirty years. Everybody looks at Ashe. It takes her a long time. “Let him in,” she says. Pell sees the star on Wren’s cheek. “I held the candle that night,” he says. “The queen did it with her own hand. I knew that it was not you, and I was silent.” Wren does not forgive him, but she puts down a bowl for him. Bring Pell a robe, a warm coat and Frostward Draughts, because he has walked through all that snow."),
-            ["quest.act9.stalkers"] = ("The Way to the Tower",
-                "Pell knows a path to the king’s old tower. So does everything else in the dark. Beat 45 Void Stalkers and keep him alive. He has already been brave enough today."),
-            ["quest.act3.summit-ropes"] = ("Ladders for the Tower",
-                "The lower stairs are gone. “I built him his bridges,” says Bram Oakes. “I never asked where they went.” This time he signs every plank. On the lowest step Wren and Ashe talk until the fire is low, about the one winter in which they both ran down the same road, a day apart. Bram needs more redwood than ever before, and boots that grip."),
-            ["quest.act4.ridge-packs"] = ("Poison on the Steps",
-                "The king did not like visitors. Something black grows on the steps of the tower and eats through boots. Pell is afraid of Bramble, until Bramble kneels down without a word and takes him on his back. Bring nightshade against the black, and silverbeet for the climbers."),
-            ["quest.act3.above-the-clouds"] = ("Above the Clouds",
-                "The builders were never told to stop, so the tower still grows. The king’s own room is on the twentieth floor, and something stands in front of the door. Climb the Endless Tower and beat the guardian of floor 20. Bring good armor."),
+                "The man at the gate is called Pell. He is forty, his ears are red, and he holds out both hands, so that you can see that there is nothing in them.\n\n"
+                + "“I carried the candles,” he says. “For thirty years. Nobody looks at somebody who carries a candle.”\n\n"
+                + "He sees the star on Wren’s cheek, and he stops talking. He was there. He held the light for it.\n\n"
+                + "It gets very quiet. Then Tobin puts a bowl on the table, because somebody has to. Pell has walked through all that snow in house shoes, so bring him a robe, a warm coat, and Frostward Draughts, and swords for the ones who go up with you."),
+            ["quest.act9.stalkers"] = ("The Lamp Room",
+                "“He had a room in the tower,” says Pell. “Ansel. Quite high up. He wrote there. He always locked it.”\n\n"
+                + "The tower stands behind the castle, and you cannot see where it ends. The queen has been having it built for years, so that she can see everybody from up there. Whatever hunts around it at night goes for anything that carries a light. So you go without one. Pell walks in the middle and holds on to Bramble’s coat. He has not noticed yet whose coat it is. Beat 45 Void Stalkers."),
+            ["quest.act3.summit-ropes"] = ("His Father’s Hand",
+                "The lower stairs are gone. Oakes looks at the place where they broke, and puts his thumb on the wood. Each step is planed in a very particular way, from left to right, and then once back.\n\n"
+                + "“That is how he taught me,” he says.\n\n"
+                + "He builds ladders for three days and does not ask a single tree if it minds. “Beams of an odd length,” he says from above. “For the bridges. There was no river, was there?” It is quiet below. Bring redwood, rods, and boots that grip."),
+            ["quest.act4.ridge-packs"] = ("Somebody Has to Stay Here",
+                "Something black grows on the steps and eats through the soles of one’s boots. It takes nightshade against it, a great deal of it, and food for four days.\n\n"
+                + "Ghelbak and his forty have gone down into the valley to fetch flour. “I am eighty-two,” says Idda. “I do not climb up towers.” She sits down at her loom beside the fire. There is a cloth on it that nobody has ordered.\n\n"
+                + "Wren hangs one of the full lamps beside her, in case she wants it. “I am nearly blind, child,” says Idda. “What should I do with a lamp?” Then she pulls Wren’s scarf straight, first the short end, then the long one. “Well, go on,” she says."),
+            ["quest.act3.above-the-clouds"] = ("Hush",
+                "On the nineteenth floor an old man is planing a step. “It is nearly finished,” he says without looking up.\n\n"
+                + "Oakes takes the plane out of his hand. He strokes the wood with his thumb, from left to right, and then once back. “It is finished, Father,” he says. “You can come down.”\n\n"
+                + "One floor higher, in front of a bedroom door, stands a man in a nightshirt and a crown. He has his ear against the wood. “Hush,” says the king. “She is saying something.” Beat him on floor 20."),
             // Act 10
-            ["quest.act10.sand-boots"] = ("Dressed for the Desert",
-                "By day the desert cooks you, and by night it freezes you. Pell has read everything about it and seen nothing, and he cannot wait. Wren walks behind him now, not ahead, and counts heads. At night she stands watch beside Ashe. Neither says a word, but she stays. Bring hoods of stormweave, rods to find water, hides for the tents, and Crafter’s Tonic for whoever sews them."),
-            ["quest.act10.magus"] = ("Letters Without a Name",
-                "The Veil Magi carry letters for the king now. Every one of them ends with a line of the old legend. Hale burns them. Wren steals one out of the fire and will not say why. Ashe sends hers back. “No orders,” she says. “Not his, not anybody’s.” Beat 45 Veil Magi."),
-            ["quest.act10.wells"] = ("Forty Days of Sand",
-                "Bramble lies down, puts his ear to the sand and listens. “Here,” he says. In the old well there is water, and a coin with a worn head and three letters: ANS. Bring chili for the diggers, trousers against the sun, and grand potions, because the way is long."),
-            ["quest.act10.night-drakes"] = ("Shadows on the Dunes",
-                "Night Drakes follow the camp from dune to dune. One of them wears a saddle with a crown on it. “He wants to know if we are well, Spark,” says Bramble. “That makes it worse.” Beat 50 of them."),
-            ["quest.act4.deep-ore"] = ("Ore from the Deep Vein",
-                "“He has my iron,” says Marla. “He does not have this.” It is the longest speech she has ever made. She puts a pencil behind Bram’s ear, and he leaves it there. Dig cobalt for them, a mountain of it."),
+            ["quest.act10.sand-boots"] = ("Cooked by Day, Frozen by Night",
+                "“Nobody goes in there for fun,” says Perrin. “By day it cooks you, and by night it freezes you.”\n\n"
+                + "“The sand is supposed to be yellow,” says Pell. He has read everything about it, and he cannot wait. He has brought a list of things that he would like to see. Until now he has crossed out *stairs*, though that was never on it.\n\n"
+                + "Bring hoods of stormweave, rods to find water, hides for the tents, and Crafter’s Tonic for whoever sews them."),
+            ["quest.act10.magus"] = ("Friendly Letters",
+                "The Veil Magi carry the queen’s post. There is a letter for everybody, and in every one there is something that is true. Bramble cannot read his. “Good,” he says. Ashe sends hers back unopened.\n\n"
+                + "Wren reads hers aloud. *Dear child, you count everybody in the evening. So do I. We would get on so well.* She does not say anything for a while. Then she tears it into ten small pieces, one for each of you, and lights the fire with them. Beat 45 Veil Magi."),
+            ["quest.act10.wells"] = ("One Sentence",
+                "Bramble lies down, puts his ear to the sand and listens. “Here,” he says. You dig, the two of you, Wren and you, until it gets damp.\n\n"
+                + "“Do you know what I want it for?” she asks. She means the gold. “It is not that she falls over dead. If one takes it out of her, she is herself again. For one minute, it says. That is enough.” She throws out a shovelful of sand. “She only has to look at me and say it. *It was not you.* It is only four words. I have an answer, too. I have practiced it.”\n\n"
+                + "She does not tell you what it is. Bring supper for the diggers, trousers against the sun, and grand potions, because the way is long."),
+            ["quest.act10.night-drakes"] = ("One of Them Wears a Cushion",
+                "Night Drakes follow you from dune to dune. One of them wears a saddle with a small embroidered cushion on it, and nobody sits there.\n\n"
+                + "“For Ashe,” says Bramble. “In case she gets tired.”\n\n"
+                + "Everybody laughs. Then nobody laughs any more, because you can see that it is meant exactly like that. Beat 50 of them."),
+            ["quest.act4.deep-ore"] = ("Eleven Words",
+                "Oakes has not touched any wood since the tower. He sits beside his father, and they both look at their hands.\n\n"
+                + "“I need a crucible,” says Marla. “For gold. It takes cobalt.” She puts something down in front of him. It is the smallest of the seven hammers. “Joss and I made it. For a child. None came,” she says. “It has never hit anything. That is not good for a hammer.”\n\n"
+                + "She has never told anybody that. She picks up his pencil from the sand, blows on it, and puts it behind his ear. He leaves it there. Dig cobalt for her, a mountain of it."),
             ["quest.act10.map"] = ("The Queen Under the Sand",
-                "Pell finds the temple in an old book and draws you the map. His hand shakes with joy. It is dark down there, so he asks for Moonwort Draughts. Idda weaves cloth to carry the gold home. “And something nice for the queen,” she says. “She has had no visitors for a very long time.”"),
-            ["quest.act10.neferis"] = ("Neferis, the Buried Sun",
-                "“Is it morning?” asks a voice under the sand. The light in the temple is almost right. “You are not my servants,” she says, and gets up. Defeat Neferis in the Temple of the Buried Sun. Be kind, if you can."),
+                "Pell has found the temple, in a book, on the back of a recipe. His hand shakes with joy when he draws the map.\n\n"
+                + "“She had herself buried in gold,” he says. “All the books say that it was out of vanity.” He turns the page. “But it says here that she counted the bolts herself. From the inside. Who does that out of vanity?”\n\n"
+                + "It is dark down there. So bring Moonwort Draughts, and warm things, and supper for the way back."),
+            ["quest.act10.neferis"] = ("Is It Still Shut?",
+                "Somebody has been here before you. The doors have been broken open, with a great deal of patience, and half of the gold lies on the steps. Beside it stands a small folding chair with an embroidered cushion.\n\n"
+                + "“Is it still shut?” asks a voice in the dark. “Please. Say that it is still shut.”\n\n"
+                + "Nobody can say it. Then something comes up the steps, very quickly, and it is crying while it comes. Beat Neferis in the Temple of the Buried Sun."),
             // Act 11
-            ["quest.act4.ridge-fires"] = ("Fires on the Summit",
-                "A fire on every rock, so that nobody up there is ever out of sight of one. Wren writes the camp’s book now. She reads the list out loud, to everybody, twice. There are no secret lists any more."),
-            ["quest.act11.weavers"] = ("What the King Has Hired",
-                "Abyss Weavers have begun to spin a wall across the ridge. Idda feels a thread between her fingers. “Bad work,” she says. “No heart in it.” Beat 45 of them."),
-            ["quest.act4.ward-cloth"] = ("The Knot",
-                "The King’s Gate is hung with your own silk. Idda touches it and smiles for the first time in weeks. “I never trusted a song without an end,” she says. “So I tied him one bad knot. Pull there.” Bring her what it takes to pull a gate down."),
-            ["quest.act4.cold-stars"] = ("Where the Stars Went Quiet",
-                "Once the star stood here. The Dawn Griffins still circle the empty place and let nobody pass. Bramble looks up for a long time. “They are waiting for it, too,” he says. Beat 60 of them."),
-            ["quest.act4.ward-bars"] = ("Marla's Answer",
-                "“My iron holds the King’s Gate up,” says Marla. “And my beams,” says Bram Oakes. “Then you know where it breaks,” says Ashe. She gives everyone a place, and she will hold the gate herself. “Yes, Commander,” says Wren, and this time it is a joke. Marla and Bram forge and saw all night. An emerald hangs in every tent, because cold light fears a green stone."),
-            ["quest.act11.many-heads"] = ("How to Feed Many Heads",
-                "Pell has an idea. If it eats, perhaps it does not bite. Ghelbak thinks it is the best plan he has ever heard. Tobin asks if it has allergies. Bring basilisk, emberroot and hides, enough for a guest with many mouths."),
-            ["quest.act3.astral_hydra"] = ("The Astral Hydra",
-                "The fifth name in the book was Orla. She was the king’s nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Nest."),
+            ["quest.act4.ridge-fires"] = ("So That They See Us",
+                "A fire on every rock, so that the people behind the gate can see that somebody is out here. You light them, one after the other, and you do not get back down until midnight.\n\n"
+                + "Wren keeps the camp’s book now. In the evening she reads out who is where, and what there is still to eat, and what everything is for, loud and clear and from beginning to end. “There are no secret lists any more,” she says. “I do not care if you are bored.” Bring stew, and boots, and swords."),
+            ["quest.act11.weavers"] = ("A Wall of Thread",
+                "Something spins a wall across the ridge, thread by thread, and it does not even look up while it does it.\n\n"
+                + "Wren lays a finger on it. “Bad work,” she says. She stops. That was somebody else’s sentence. She has even said it in the same voice, a little hoarse.\n\n"
+                + "“No heart in it,” says Bramble after a while, because somebody has to say how it goes on. Beat 45 of them."),
+            ["quest.act4.ward-cloth"] = ("Down in the Corner",
+                "The gate is hung with silk, and the ropes that hold it are silk, too. It is so much, and so politely ordered.\n\n"
+                + "Wren climbs up at night and feels along the hem, with her eyes shut, down in the corners, where nobody looks. She finds the first one with her thumb. It is a very bad knot.\n\n"
+                + "“She has done it everywhere,” says Wren from above. You can hear that she is crying, and that she is laughing. “In every single one. Half a year long!” Bring rods and spidervine, to pull on it when the time comes, and feathers for the arrows."),
+            ["quest.act4.cold-stars"] = ("They Only Want to Land",
+                "The Dawn Griffins have their nests up there, behind the gate. For years they have not been allowed back to them. They circle over the summit, day and night, and go for whoever stands below.\n\n"
+                + "Bramble looks up for a long time. “They are just tired,” he says. He has to hit them all the same, and he says sorry to each one. Beat 60 of them."),
+            ["quest.act4.ward-bars"] = ("The Peg",
+                "“Everything hangs on one peg,” says Oakes. “Up there, on the left. I drew it myself, for Ansel’s river. I was so proud of it.” He has a mallet in his hand. “I made it so that nobody can ever get it out.”\n\n"
+                + "“And?” asks Marla.\n\n"
+                + "“And I know how,” says Oakes. He asks the peg if it minds. He waits for the answer, for quite a long time.\n\n"
+                + "At night there is a cold light on the summit, and nobody sleeps well in it. An emerald in each tent helps against that. Bring cedar for the ladders, and bows for the ones who cover him."),
+            ["quest.act11.many-heads"] = ("All of One Opinion",
+                "In front of the gate lies something with nine heads. “That is the council,” says Pell. “The one on the left was the treasurer. He told her that the wall was too expensive.” He counts along. “They all told her the truth, one evening, at one table. She said that they should stay together, since they agreed so well.”\n\n"
+                + "“What do they eat?” asks Tobin. He has never yet let anybody bark at him who might only be hungry.\n\n"
+                + "He puts down thirty plates. All nine heads look at them, and then all nine say the same word: “More.” Bring basilisk and emberroot, and hides for the ones who carry the plates."),
+            ["quest.act3.astral_hydra"] = ("Nine at One Table",
+                "The plates are empty. The nine heads lift themselves up in front of the gate, all of them at the same time and to the same height.\n\n"
+                + "“Nobody leaves the table,” they say, with one voice. It is quite a friendly voice. One of them has a small white beard, and tears are running into it. It says it all the same. Beat the Hydra in the Starfall Nest."),
             // Act 12
-            ["quest.act4.long-dark"] = ("Oil for the Long Dark",
-                "Whatever sits up there drinks the strength of those who come near. Ysolde wants every one of you to carry the best that can be brewed, and she cannot do it alone. She counts the bottles only once. “It has to be enough,” she says."),
-            ["quest.act12.tyrants"] = ("Crowns on the Snow",
-                "The Starfall Tyrants kneel to the light on the throne. They wear crowns that you have seen before, on people you beat. “Stolen,” says Wren. “I know that when I see it.” Take them back. Beat 45 Tyrants."),
-            ["quest.act12.ruby-road"] = ("A Red Line in the Snow",
-                "The light on the summit is so bright that people walk in circles. Bramble lays a red line of rubies, so that everyone finds the way back. “Everyone, Spark,” he says again, and looks at the empty chair. Bring thick coats and a hot supper, too."),
-            ["quest.act4.every-weapon"] = ("Every Weapon You Own",
-                "Hale has nothing left to teach you. She wants to see it all once more, because it is beautiful. Ashe comes in her helmet to fight beside you, and Hale stands up. “Sit down, sergeant,” says Ashe. It has never worked yet. Somebody has painted a small green scarf over the scratched crest on her shoulder. Wren has green paint on her hands. Enemies below level 50 do not count."),
-            ["quest.act4.last-supper"] = ("The Last Supper on the Ridge",
-                "Tobin cooks his grandmother’s soup for six, and one bowl more. She cooked at the old court and never told him who the six were. Now he knows. This time he puts in salt. Bram Oakes has built one long table for all of you. Bring manticore, swordfish and a cloth for it."),
-            ["quest.act4.sentinel-ledger"] = ("The Sentinels' Ledger",
-                "Throne Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel’s fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
-            ["quest.act4.hollow-throne"] = ("The Hollow Throne",
-                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. “One more winter,” he says. “Only one more. They were so cold.” Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and bring the best health potions Ysolde has taught you to brew."),
+            ["quest.act4.long-dark"] = ("The Patient Is Well",
+                "Whatever sits up there drinks the strength of those who come near. Ysolde brews for three days, and she wants every one of you to carry the best that there is.\n\n"
+                + "Beside her lies the old book from the castle, the one from her time as a pupil. At sixteen she wrote into it: *The patient is well.* Now she takes up the pen and writes it once more, underneath, with today’s date and another name. “This time it is true,” she says. Bring what she needs, and hoods and trousers against the cold."),
+            ["quest.act12.tyrants"] = ("They Have Knelt So Long",
+                "They were lords once. They came to pay their respects, and she said that they need not get up on her account. Now they have ice on their shoulders, and crowns on, and they go for everybody who is standing upright.\n\n"
+                + "“You can get up,” says Ashe to each of them, before she draws. Not one of them knows any more how one does that. Beat 45 of them."),
+            ["quest.act12.ruby-road"] = ("Everybody",
+                "It is so bright on the last slope, from the snow, that people walk in circles. Bramble lays a red line, one ruby every ten steps, so that everybody finds the way back.\n\n"
+                + "“Everybody,” he says.\n\n"
+                + "“She will not come down with us,” says Wren. “If you mean that.”\n\n"
+                + "Bramble puts down the next one. “Somebody should lay it for her, too,” he says. Bring him rubies, thick coats, and something hot."),
+            ["quest.act4.every-weapon"] = ("Left Foot",
+                "You do it once more, all of it, in the snow, in the order in which Hale taught it to you. Ashe stands opposite you, with a new breastplate and the light in it. The mule stands at the side.\n\n"
+                + "“Left foot,” says Ashe.\n\n"
+                + "You have not put it too far forward. You look down. It is exactly where it belongs.\n\n"
+                + "“I know,” says Ashe. “I only wanted to have said it for her.” The mule turns round and goes back to its hay. Enemies below level 50 do not count."),
+            ["quest.act4.last-supper"] = ("One Place More",
+                "Oakes has built a table, a long one. It is his first piece of work since the peg. Tobin cooks, and Perrin salts, and each of them pours away what the other one has done, until it is right.\n\n"
+                + "They have laid places for Idda, and for Hild and Joren, and at the very end one for Ansel. Nobody has said who did that last one. Wren sees it, and goes away. Then she comes back, with a candle end, and puts it on the plate. Bring manticore and swordfish, and a cloth for it."),
+            ["quest.act4.sentinel-ledger"] = ("It Is Finished",
+                "They built the house, and the gate, and everything up here, and because nobody ever sent them home, they are still standing around it with their tools. They let nobody pass who does not belong to the construction site.\n\n"
+                + "Oakes’s father walks up to the first one, with his plane under his arm. He looks at the joints in the steps, very closely, and he takes his time. “That is finished,” he says. “That is good. You can go home.”\n\n"
+                + "One of them puts down his hammer. He sits down in the snow and looks at his hands. The others do not believe it yet. Beat 80 of them."),
+            ["quest.act4.hollow-throne"] = ("This One Stays Open",
+                "It is only a small house. *Lamp House*, it says over the door, in a child’s crooked letters. The door falls shut by itself. It is the hinges.\n\n"
+                + "Marla puts her foot in it, and Oakes his shoulder, and Tobin the pot. “This one stays open,” says Tobin.\n\n"
+                + "“There you are at last,” says Veyra. “Who would like to begin?”\n\n"
+                + "Everybody looks at you. Go in and beat her. Bring the best health potions that Ysolde has taught you to brew."),
         };
     }
 }

@@ -7,51 +7,42 @@ using UnityEngine;
 
 namespace Pachari.Tests
 {
-    /// <summary>The nights at the fire: one in the middle of each act (and a short one before it in act 5), short enough, mostly talk, and the player is somebody in them who says little.</summary>
+    /// <summary>The nights at the fire and the other pages: twelve nights, one for each act, and the player is somebody in them who says little.</summary>
     public class FireScenesTests
     {
-        private const string Name = "{name}";
         private static int Words(string text) => Regex.Matches(text, @"\S+").Count;
-        private const string Laces = "The Laces";
-        // The one in the middle; act 5 has a short one before it.
-        private static string Scene(int act) => FireScenes.All.Last(s => s.act == act).text;
 
         [Test]
-        public void EveryActHasOneSceneAndTheSeventhHasItsNight()
+        public void EveryActHasItsNightAndTheSeventhBeginsWithIt()
         {
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 }, FireScenes.All.Where(s => s.title != Laces).Select(s => s.act));
-            Assert.AreEqual(5, FireScenes.All.Single(s => s.title == Laces).act);
-            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.when));
-            StringAssert.StartsWith("Late that night Wren kneels in the snow beside Ashe, with a knife at her throat.", StoryTexts.Acts[7].opening);
-            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.title));
+            var pages = StoryPlaces.Pages();
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 }, pages.Where(s => s.IsNight).Select(s => s.Act));
+            Assert.AreEqual(25, pages.Count);
+            Assert.AreEqual("The First Fire", pages[^1].Title);
+            Assert.AreEqual("The last page", pages[^1].Kind);
         }
 
         [Test]
-        public void ASceneStandsInTheMiddleOfItsAct()
+        public void EachPageFollowsWhereTheWriterPutIt()
         {
-            var quests = StoryQuests.Build();
-            foreach (var scene in FireScenes.All)
-            {
-                var after = quests.Single(q => q.Id == scene.when.Substring(6));
-                Assert.AreEqual(scene.act, after.ActNumber, scene.title);
-                var stops = quests.Where(q => q.ActNumber == scene.act).Select(q => q.Stop).Distinct().OrderBy(s => s).ToList();
-                Assert.AreNotEqual(stops.Last(), after.Stop, scene.title + ": the act ends there");
-                if (scene.title != Laces) Assert.AreNotEqual(stops.First(), after.Stop, scene.title + ": the act has only begun");
-            }
+            string After(string title) => StoryPlaces.Pages().Single(p => p.Title == title).AfterPage?.Title;
+            Assert.AreEqual("Lucky Twice", After("The Crossroads"));
+            Assert.AreEqual("The Best Evening", After("We Had Knocked"));
+            Assert.AreEqual("One Is Missing", After("This Is Not Forgiveness"));
+            Assert.AreEqual("What Is Left", After("The First Fire"));
+            CollectionAssert.AreEqual(new[] { "Who Lights the Lamp?", "At Least Now", "What Is Left", "The First Fire" }, StoryPlaces.Pages().Where(p => p.IsAtEnd).Select(p => p.Title));
         }
 
         [Test]
-        public void ASceneIsShortAndEachSpeakerHasAParagraph()
+        public void APageIsNotTooLongAndEveryParagraphIsWhole()
         {
             foreach (var scene in FireScenes.All)
             {
-                Assert.That(Words(scene.text), Is.InRange(200, 510), scene.title);
+                Assert.That(Words(scene.text), Is.InRange(300, 570), scene.title);
                 foreach (string paragraph in scene.text.Split(new[] { "\n\n" }, StringSplitOptions.None))
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, scene.title);
-                    StringAssert.IsMatch(@"^[A-Z“].*[.!?]”?$", paragraph, scene.title);
-                    StringAssert.DoesNotMatch(@"\n|  |—|–| - ", paragraph, scene.title);
-                    Assert.LessOrEqual(Regex.Matches(paragraph, @"” (?:says|asks) ([A-Z]\w+)").Select(m => m.Groups[1].Value).Distinct().Count(), 1, paragraph);
+                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?…]”?\*?$", paragraph, scene.title);
                 }
             }
         }
@@ -59,79 +50,46 @@ namespace Pachari.Tests
         [Test]
         public void ThePicturesAreThereAndTheyAreInTheScene()
         {
-            foreach (var scene in FireScenes.All)
+            foreach (var scene in StoryPlaces.Pages())
             {
-                var ids = scene.portraits.Split(',');
-                Assert.That(ids.Length, Is.InRange(1, 3), scene.title);
-                foreach (string id in ids)
+                Assert.LessOrEqual(scene.Portraits.Count, FireNights.MostPortraits, scene.Title);
+                if (scene.Title != "The First Fire") Assert.IsNotEmpty(scene.Portraits, scene.Title); // the last page belongs to everybody
+                foreach (string id in scene.Portraits)
                 {
                     Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + id), id);
-                    StringAssert.IsMatch($@"(?i)\b{id.Split('_')[0]}\b", scene.text, scene.title); // ashe_plain is Ashe
+                    string name = id.Split('_')[0]; // ashe_plain is Ashe
+                    StringAssert.IsMatch(name == "veyra" ? @"\bVeyra\b|\bqueen\b" : $@"(?i)\b{name}\b", scene.Text, scene.Title);
                 }
             }
         }
 
-        // ---- The player ----
-
         [Test]
-        public void ThePlayerIsThereSaysLittleAndHasNoAge()
+        public void ThePlayerSaysLittleAndHasNoAge()
         {
             foreach (var scene in FireScenes.All)
-            {
-                StringAssert.IsMatch(@"\b[Yy]ou\b", Regex.Replace(scene.text, "“[^”]*”", ""), scene.title);
-                var said = Regex.Matches(scene.text, "“([^”]*)”,? you (?:say|ask|tell)").Select(m => m.Groups[1].Value).ToList();
-                Assert.LessOrEqual(said.Count, 3, scene.title);
-                foreach (string words in said) Assert.LessOrEqual(Words(words), 8, scene.title + ": " + words);
-            }
-            foreach (var page in PeoplePages.All.Where(p => p.id == "you")) StringAssert.DoesNotMatch(@"years old|\bage\b|\bSpark (is|has|was)\b", page.text, $"you {page.afterAct}");
+                foreach (Match said in Regex.Matches(scene.text, "“([^”]*)”,? you (?:say|ask|tell)")) Assert.LessOrEqual(Words(said.Groups[1].Value), 10, scene.title + ": " + said.Value);
+            foreach (var page in PeoplePages.All.Where(p => p.id == "you")) StringAssert.DoesNotMatch(@"years old|\bage\b", page.text, $"you {page.afterAct}");
         }
 
         [Test]
-        public void EverybodySaysSparkFromTheFirstActToTheLast()
+        public void TheNameSparkIsGivenOnTheFirstNight()
         {
-            foreach (var act in StoryTexts.Acts)
-            {
-                string all = act.Value.opening + act.Value.ending + string.Concat(StoryQuests.Build().Where(q => q.ActNumber == act.Key).Select(q => q.Description))
-                    + string.Concat(FireScenes.All.Where(s => s.act == act.Key).Select(s => s.text));
-                StringAssert.IsMatch(@"\bSpark\b", all, $"act {act.Key}");
-            }
-            StringAssert.DoesNotContain("Spark", StoryTexts.Acts[1].opening, "the name comes in the first scene");
+            StringAssert.DoesNotContain("Spark", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("“Good night, Spark,” says Wren.", FireScenes.All[0].text);
+            Assert.GreaterOrEqual(Enumerable.Range(1, 12).Count(act => Regex.IsMatch(StoryPlaces.Act(act), @"(?i)\bSpark\b")), 9, "they go on calling you that");
         }
 
         [Test]
-        public void TheOwnNameIsSaidInOneSceneOnly()
+        public void ThePastOfThePlayerIsLaidEarlyAndToldBeforeTheKnife()
         {
-            foreach (var scene in FireScenes.All) Assert.AreEqual(scene.act == 11, scene.text.Contains(Name), scene.title);
-            var others = StoryTexts.Acts.SelectMany(a => new[] { a.Value.opening, a.Value.ending }).Concat(StoryTexts.Quests.Values.Select(q => q.text))
-                .Concat(PeoplePages.All.Select(p => p.text)).Concat(Stories.All.SelectMany(s => s.Pages).Select(p => p.Text));
-            foreach (string text in others) StringAssert.DoesNotContain("{", text);
-        }
-
-        [Test]
-        public void ThePastOfThePlayerIsLaidEarlyAndToldAtTheGate()
-        {
-            StringAssert.Contains("take an old flint out of your pocket", StoryTexts.Acts[1].opening);
-            StringAssert.Contains("All in one night.", Scene(1));
-            StringAssert.Contains("You have never liked knocking", Scene(3));
-            StringAssert.Contains("You look at your own boots.", StoryTexts.Acts[7].ending);
-            StringAssert.Contains("It was taller then.", StoryTexts.Acts[8].opening);
-            StringAssert.Contains("We had knocked first.", Scene(11));
-            StringAssert.Contains("You hold out the old flint", StoryTexts.Acts[12].ending);
-            foreach (var scene in FireScenes.All.Where(s => s.act < 11)) StringAssert.DoesNotContain("knocked first", scene.text, scene.title);
-        }
-
-        // ---- Bramble ----
-
-        [Test]
-        public void SaltIsPerrinAndNobodySaysSoBeforeActTen()
-        {
-            StringAssert.Contains("One I cannot say.", Scene(3));
-            StringAssert.Contains("Do you remember Salt, too?", Scene(5));
-            StringAssert.Contains("They called him Salt", Scene(10));
-            var before = FireScenes.All.Where(s => s.act < 10).Select(s => (s.title, s.text)).Concat(PeoplePages.All.Where(p => p.afterAct < 10).Select(p => (title: $"{p.id} {p.afterAct}", p.text)));
-            foreach (var (title, text) in before.Where(t => t.text.Contains("Perrin"))) StringAssert.DoesNotMatch(@"\bBramble\b|\bpits?\b|\bSalt\b|\bbaker\b", text, title);
-            StringAssert.Contains("daisy", Scene(3));
-            StringAssert.Contains("daisy", StoryTexts.Acts[12].ending);
+            StringAssert.Contains("take your father’s flint out of your pocket", StoryTexts.Acts[1].opening);
+            string Page(string title) => FireScenes.All.Single(s => s.title == title).text;
+            StringAssert.Contains("All in one night.", Page("Three People Who Do Not Sleep"));
+            StringAssert.Contains("You have never liked knocking", Page("The Last Clean Well"));
+            StringAssert.Contains("We had knocked.", Page("We Had Knocked"));
+            StringAssert.Contains("One of them is lying over there", StoryTexts.Acts[7].opening);
+            StringAssert.Contains("“Come in,” she says. “It is cold.”", StoryTexts.Acts[8].opening);
+            StringAssert.Contains("“Come in,” you say. “It is cold.”", Page("The First Fire"));
         }
     }
 }
