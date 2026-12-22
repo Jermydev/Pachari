@@ -19,7 +19,7 @@ namespace Pachari.Game
         /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
         private const int TriedRuns = 300;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
-        private const double PatienceMilliseconds = 8;
+        internal const double PatienceMilliseconds = 8;
         private const int KeptRisks = 400;
 
         private sealed class Trial
@@ -73,6 +73,7 @@ namespace Pachari.Game
         private double RiskOf(FallRisk kit)
         {
             if (risks.TryGetValue(kit, out double risk)) return risk;
+            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see KnowsOldArmour
             if (risks.Count >= KeptRisks) risks.Clear();
             return risks[kit] = kit.PerHour();
         }

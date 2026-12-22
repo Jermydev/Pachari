@@ -77,13 +77,22 @@ namespace Pachari.Tests
         {
             var root = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Pachari/UI/MainScreen.uxml").CloneTree();
             panel?.Unbind();
+            shownRoot = root;
             panel = new CombatPanel(root);
             panel.Bind(session.Combat, database);
             panel.ShowForSkill(style);
             return root;
         }
 
-        private void Redraw() { panel.Refresh(); panel.UpdateAnimation(0, .1f); }
+        // Until the cards have their answer: they do not make one picture wait for it.
+        private void Redraw()
+        {
+            panel.Refresh();
+            for (int i = 0; i < 300; i++) { panel.UpdateAnimation(0, .1f); if (!Cards().Any(c => c.Contains(CombatManager.TryingOutText))) return; }
+            Assert.Fail("the cards never knew");
+        }
+        private VisualElement shownRoot;
+        private IEnumerable<string> Cards() => shownRoot.Query(className: "enemy-card").ToList().Select(Texts);
 
         private static bool IsShown(VisualElement element)
         {
@@ -184,6 +193,23 @@ namespace Pachari.Tests
                     if (wins.Success && held > 0) StringAssert.Contains(wins.Value, fight, where);
                 }
             Assert.AreEqual(older == 2, warned > 0, $"{warned} cards"); // three sets older is crushed, which has its own words
+        }
+
+        /// <summary>An archer whose armour is too old and whose potions are weak: that takes a moment to work out. Until then the card says so, and nothing else.</summary>
+        [Test]
+        public void ACardThatDoesNotKnowYetSaysThatAndNotThatAllIsWell()
+        {
+            var session = Fighter(89, 2, "minor_health_potion", ("minor_health_potion", 5000));
+            var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "veil_magus");
+            var root = Page(session, "ranged");
+            Assert.IsFalse(session.Combat.KnowsOldArmour(enemy, "ranged", 0), "nobody has asked yet");
+            panel.ShowArea(AreaOf(enemy).Id); // there was no picture yet, so there is no time for it
+            StringAssert.Contains(CombatManager.TryingOutText, Texts(Card(root, enemy)));
+            StringAssert.DoesNotContain(TooOld, Texts(Card(root, enemy)));
+            Redraw();
+            StringAssert.Contains(TooOld, Texts(Card(root, enemy)));
+            Assert.IsTrue(session.Combat.KnowsOldArmour(enemy, "ranged", 0), "from now on it is just looked up");
+            Assert.IsTrue(session.Combat.IsLostByOldArmour(enemy, "ranged"));
         }
 
         [Test]

@@ -59,6 +59,22 @@ namespace Pachari.Game
             }
         }
 
+        private System.Diagnostics.Stopwatch hurry;
+        private double hurryMilliseconds;
+        private bool isMissing;
+
+        /// <summary>
+        /// <see cref="IsLostByOldArmour(CombatEnemyDefinition, string)"/> and <see cref="WinsBeforeFall"/> are known for this enemy. Works on them for so long
+        /// when they are not; with no time at all it only looks. An archer with weak potions at a strong enemy takes longest.
+        /// </summary>
+        public bool KnowsOldArmour(CombatEnemyDefinition enemy, string styleId, double milliseconds)
+        {
+            (hurry, hurryMilliseconds, isMissing) = (System.Diagnostics.Stopwatch.StartNew(), milliseconds, false);
+            try { if (IsLostByOldArmour(enemy, styleId)) WinsBeforeFall(enemy, styleId); }
+            finally { hurry = null; }
+            return !isMissing;
+        }
+
         /// <summary>Whether another run of this dungeon can start, and why not, is known, also which kind of the bank would do better.</summary>
         public bool KnowsRun(DungeonDefinition dungeon)
         {

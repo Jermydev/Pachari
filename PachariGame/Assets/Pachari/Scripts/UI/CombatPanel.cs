@@ -336,12 +336,14 @@ namespace Pachari.UI
 
         public void UpdateAnimation(float time, float deltaTime, bool animate = true)
         {
+            cardPatience = CombatManager.PatienceMilliseconds;
             // While another page is open nothing is redrawn: showing this one redraws it anyway.
             if (refreshQueued && (combatStage.style.display == DisplayStyle.Flex || encounterModal.style.display == DisplayStyle.Flex))
             {
                 refreshQueued = false;
                 RefreshState();
             }
+            if (areCardsTryingOut && (IsWindowOpen || ChoiceOnStage)) GoOnWithCards();
             if (isTryingOut && (IsWindowOpen || ChoiceOnStage) && selectedDungeon < dungeonBrings.Count) ShowWhatToBring(dungeonBrings[selectedDungeon], dungeonChoices[selectedDungeon], true);
             if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
@@ -623,7 +625,27 @@ namespace Pachari.UI
         private string AttackText(CombatEnemyDefinition enemy, string style) =>
             combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}" +
                 (combat.CanBeCrushed(enemy, style) ? "\n<color=#ff9186>One blow can take all your health: your armor is far too weak</color>"
+                : !KnowsOldArmour(enemy, style) ? $"\n{CombatManager.TryingOutText}"
                 : combat.IsLostByOldArmour(enemy, style) ? $"\n<color=#ff9186>{CombatManager.OldArmourText}{BeforeFall(combat.WinsBeforeFall(enemy, style))}</color>" : "");
+
+        private double cardPatience; // milliseconds left in this picture
+        private bool areCardsTryingOut;
+
+        // All cards of a picture share the time: what is not known by then comes with the next ones.
+        private bool KnowsOldArmour(CombatEnemyDefinition enemy, string style)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            bool known = combat.KnowsOldArmour(enemy, style, cardPatience);
+            cardPatience -= watch.Elapsed.TotalMilliseconds;
+            areCardsTryingOut |= !known;
+            return known;
+        }
+
+        private void GoOnWithCards()
+        {
+            areCardsTryingOut = false;
+            foreach (var entry in enemyCards) entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
+        }
 
         // " About 2 wins before you fall."; nothing when that is an hour away or more.
         private static string BeforeFall(double? wins) => wins is not { } count ? "" : count < 1 ? " Less than 1 win before you fall." : $" About {Wins(count)} before you fall.";
