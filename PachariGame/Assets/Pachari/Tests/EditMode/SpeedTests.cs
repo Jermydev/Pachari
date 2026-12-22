@@ -32,6 +32,33 @@ namespace Pachari.Tests
             Assert.IsFalse(ReadyAhead.Work(few, 60000));
         }
 
+        /// <summary>
+        /// Making methods ready also runs what a class sets up once, on the title screen, before the language is loaded. A name in
+        /// the player's language, a setting or a picture kept there would be the wrong one for the whole game.
+        /// </summary>
+        [Test]
+        public void WhatAClassSetsUpOnceNeedsNoLanguageSettingOrPicture()
+        {
+            var game = typeof(GameSession).Assembly;
+            var early = new[] { typeof(Pachari.Localization.PachariLocalization), typeof(GameSettings), typeof(UnityEngine.Resources), typeof(UnityEngine.PlayerPrefs), typeof(UnityEngine.Application) };
+            int looked = 0;
+            foreach (var type in game.GetTypes().Where(t => !t.ContainsGenericParameters && t.TypeInitializer != null && !early.Contains(t)))
+            {
+                byte[] code = type.TypeInitializer.GetMethodBody()?.GetILAsByteArray();
+                if (code == null) continue;
+                looked++;
+                for (int i = 0; i + 4 < code.Length; i++)
+                {
+                    if (code[i] != 0x28 && code[i] != 0x6F) continue; // call and callvirt; other bytes that look like one lead to no method
+                    MethodBase called;
+                    try { called = game.ManifestModule.ResolveMethod(System.BitConverter.ToInt32(code, i + 1)); }
+                    catch (System.Exception) { continue; }
+                    Assert.IsFalse(early.Contains(called?.DeclaringType) || called?.Name == "get_DisplayName", $"{type.Name} calls {called?.DeclaringType?.Name}.{called?.Name} while it is set up");
+                }
+            }
+            Assert.Greater(looked, 100);
+        }
+
         [Test]
         public void TheBankCountsItsChanges()
         {
