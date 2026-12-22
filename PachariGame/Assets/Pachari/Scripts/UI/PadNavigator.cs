@@ -206,7 +206,7 @@ namespace Pachari.UI
             if (Active) PointAt(spot);
         }
 
-        /// <summary>Goes to the first thing inside a menu that was just opened. When it closes, the player is back where they were.</summary>
+        /// <summary>Goes to where one would begin in a menu that was just opened. When it closes, the player is back where they were.</summary>
         public void GoIntoMenu(VisualElement opened)
         {
             if (menu == opened) return; // already in it
@@ -214,7 +214,7 @@ namespace Pachari.UI
             var from = Current == null || menu != null && !menuStays && menu.Contains(Current) ? beforeMenu : Current;
             opened?.schedule.Execute(() =>
             {
-                if (First(opened.Contains) is { } first) { (menu, beforeMenu, menuStays) = (opened, from, false); Go(first); }
+                if (Start(opened) is { } start) { (menu, beforeMenu, menuStays) = (opened, from, false); Go(start); }
                 else if (Current == null && IsShown(from)) Go(from); // nothing in it to choose, such as no messages
             }).StartingIn(30);
         }

@@ -198,6 +198,11 @@ namespace Pachari.Tests
             Open(() => Call("Select", database.Get("mining")));
             var more = (VisualElement)Get("headerMoreButton");
             var menu = (VisualElement)Get("headerMoreMenu");
+            pad.Go((VisualElement)Get("goalFold"));
+            Press();
+            Assert.IsTrue(((VisualElement)Get("goalPanel")).Contains(pad.Current));
+            Assert.IsFalse(pad.Current.ClassListContains("help-mark"), "not on the question mark");
+            Back();
             pad.Go(more);
             Press();
             Assert.IsTrue(menu.Contains(pad.Current));
