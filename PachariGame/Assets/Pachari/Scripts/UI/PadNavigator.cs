@@ -8,8 +8,9 @@ namespace Pachari.UI
     /// <summary>
     /// Lets a controller reach everything a mouse can click, on every screen, without the screens knowing. The stick or
     /// the cross goes to the nearest clickable thing in that direction, A clicks it, and hover boxes open for it as if the
-    /// mouse rested there. What counts as clickable is the same list that gives buttons their movement (UiFeel), and the
-    /// ring around it is UiFeel's too. Things under an open window cannot be reached, just as with the mouse.
+    /// mouse rested there. What counts as clickable is the same list that gives buttons their movement (UiFeel) and the names
+    /// of items that open a window; the ring around it is UiFeel's too. Things under an open window cannot be reached, just as
+    /// with the mouse.
     /// The arrow keys and Enter work the same way. Tab goes through the same places one after another.
     /// </summary>
     public sealed class PadNavigator
@@ -21,13 +22,21 @@ namespace Pachari.UI
         private Rect lastPlace;
         private ScrollView scrolling;
         private float checkIn;
-        private bool menuWasOpen;
+        private bool menuWasOpen, menuStays;
+        private float shownAt = float.NegativeInfinity;
+        private const float FirstPress = 0.25f;
+        private bool IsFirstPress => Time.unscaledTime - shownAt < FirstPress;
+
+        /// <summary>On the one thing of a screen where the controller should begin.</summary>
+        public const string StartClass = "pad-start";
 
         /// <summary>A controller is in use (and not the mouse).</summary>
         public bool Active { get; private set; }
         public event Action ActiveChanged;
         /// <summary>A was pressed on a text field: time for the on-screen keyboard.</summary>
         public event Action<TextField> TextWanted;
+        /// <summary>A was pressed on something that only knows clicks: a card, a row, a button.</summary>
+        public event Action<VisualElement> Chosen;
         /// <summary>Whether the controller itself is what moves; the arrow keys and Enter send the same events.</summary>
         public Func<bool> IsPadMoving = () => false;
 
@@ -48,8 +57,13 @@ namespace Pachari.UI
             if (Active == on) return;
             Active = on;
             if (!on) PointAt(null);
-            else if (Current == null) Recover();
-            else PointAt(Current);
+            else if (Current != null) PointAt(Current);
+            else
+            {
+                // The first press only shows where we are, or it would choose something nobody has seen yet.
+                shownAt = Time.unscaledTime;
+                if (First(s => s.ClassListContains(StartClass)) is { } start) Go(start); else Recover();
+            }
             ActiveChanged?.Invoke();
         }
 
@@ -102,7 +116,7 @@ namespace Pachari.UI
             evt.StopPropagation();
             root.focusController?.IgnoreEvent(evt);
             if (pad) SetActive(true);
-            Move(way);
+            if (!pad || !IsFirstPress) Move(way);
         }
 
         /// <summary>The Tab key: the next or previous place in the order of the page. What lies under an open window is skipped, so Tab stays inside the window.</summary>
@@ -135,7 +149,7 @@ namespace Pachari.UI
             if (way.x != 0f && current is SliderInt steps) { steps.value += (int)way.x; return true; }
 
             Gather();
-            if (menu != null && IsShown(menu) && menu.Contains(current)) spots.RemoveAll(s => !menu.Contains(s)); // B leaves a menu, not the stick
+            if (menu != null && !menuStays && IsShown(menu) && menu.Contains(current)) spots.RemoveAll(s => !menu.Contains(s)); // B leaves a menu, not the stick
             var home = ScrollOf(current);
             places.Clear();
             foreach (var spot in spots)
@@ -143,7 +157,8 @@ namespace Pachari.UI
                 var scroll = ScrollOf(spot);
                 places.Add(scroll == null || scroll == home ? spot.worldBound : PadSpots.AtEdge(spot.worldBound, scroll.contentViewport.worldBound));
             }
-            foreach (int at in PadSpots.Ahead(current.worldBound, places, way))
+            // From one item name to the next they count in full, or a list of them would be jumped over.
+            foreach (int at in PadSpots.Ahead(current.worldBound, places, way, UiFeel.IsItemLink(current) ? null : i => UiFeel.IsItemLink(spots[i])))
                 if (spots[at] != current && CanReach(spots[at])) { Go(spots[at]); return true; }
             return false;
         }
@@ -165,8 +180,33 @@ namespace Pachari.UI
         /// <summary>Goes to the first thing inside a menu that was just opened. When it closes, the player is back where they were.</summary>
         public void GoIntoMenu(VisualElement opened)
         {
-            (menu, beforeMenu) = (opened, Current);
+            (menu, beforeMenu, menuStays) = (opened, Current, false);
             GoInside(opened);
+        }
+
+        /// <summary>
+        /// Goes to the part of the page that belongs to what was just chosen, such as the buttons for an item of the bank: with a
+        /// long list between them nobody would get there. Back leads to the list again (see LeavePart), and so does the last button
+        /// when it goes away.
+        /// </summary>
+        public void GoIntoPart(VisualElement part)
+        {
+            var from = Current;
+            part?.schedule.Execute(() =>
+            {
+                if (from != Current || Start(part) is not { } start) return;
+                (menu, beforeMenu, menuStays) = (part, from, true);
+                Go(start);
+            }).StartingIn(30);
+        }
+
+        /// <summary>Back to where GoIntoPart came from. False if the player is not in such a part.</summary>
+        public bool LeavePart()
+        {
+            if (menu == null || !menuStays || Current == null || !menu.Contains(Current) || !IsShown(beforeMenu)) return false;
+            menu = null;
+            Go(beforeMenu);
+            return true;
         }
 
         /// <summary>Goes to the first thing inside a page that was just opened.</summary>
@@ -176,25 +216,35 @@ namespace Pachari.UI
             window?.schedule.Execute(() => { if (First(spot => window.Contains(spot)) is { } first) Go(first); }).StartingIn(30);
         }
 
+        /// <summary>Goes to where one would begin on what is on top now: its main button, else the first thing that does more than close it.</summary>
+        public void GoToStart()
+        {
+            if (Start(null) is { } start) Go(start);
+        }
+
+        // Within that window, or anywhere.
+        private VisualElement Start(VisualElement window) =>
+            First(s => window == null || window.Contains(s), s => s.ClassListContains(StartClass), s => s.ClassListContains("button--primary"), s => UiFeel.KindOf(s) != ClickKind.Close, _ => true);
+
         private bool Recover()
         {
             VisualElement next = null;
-            if (menu != null && !IsShown(menu))
+            if (menu != null && (!IsShown(menu) || menuStays && First(menu.Contains) == null))
             {
                 if (beforeMenu != null && CanReach(beforeMenu)) next = beforeMenu;
                 menu = null;
             }
             bool covered = IsShown(current); // still there, so a window opened over it
+            if (covered) cameFrom = current;
             if (next == null && Focused is { } focused && focused != current && CanReach(focused)) next = focused; // the screen chose a place itself
             else if (next == null && covered)
             {
-                cameFrom = current;
                 var window = Hit(current.worldBound.center);
                 while (window?.parent != null && !window.parent.Contains(current)) window = window.parent;
-                next = First(s => window == null || window.Contains(s), s => s.ClassListContains("button--primary"), s => UiFeel.KindOf(s) != ClickKind.Close, _ => true);
+                next = Start(window);
             }
             else if (next == null && IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
-            next ??= lastPlace.width > 0f ? Nearest(lastPlace.center) : First(_ => true);
+            next ??= lastPlace.width > 0f ? Nearest(lastPlace.center) : Start(null);
             if (next == null) { current = null; return false; }
             Go(next);
             return true;
@@ -227,7 +277,7 @@ namespace Pachari.UI
             if (IsMenuOpen) return;
             if (IsPadMoving()) SetActive(true);
             var spot = Spot(evt.target as VisualElement);
-            if (spot == null)
+            if (spot == null || IsPadMoving() && IsFirstPress)
             {
                 // The focus was lost (the mouse clicked on nothing): the first press only shows where we are.
                 evt.StopPropagation();
@@ -237,7 +287,9 @@ namespace Pachari.UI
             current = spot;
             if (spot is TextField field) { if (IsPadMoving()) TextWanted?.Invoke(field); return; }
             // Switches and drop-downs know what A means. Cards and rows only know clicks, and some Buttons listen for one too.
-            if (UiFeel.IsClickable(spot)) SendClick(spot);
+            if (IsField(spot)) return;
+            SendClick(spot);
+            if (IsPadMoving()) Chosen?.Invoke(spot);
         }
 
         /// <summary>Does what a mouse click on it would do.</summary>
@@ -358,17 +410,20 @@ namespace Pachari.UI
                 if (child is Scroller || !child.enabledSelf || child.resolvedStyle.display == DisplayStyle.None
                     || child.resolvedStyle.visibility == Visibility.Hidden) continue;
                 bool field = IsField(child);
-                if ((field || UiFeel.IsClickable(child)) && child.worldBound.width > 1f) spots.Add(child);
+                if (IsSpot(child) && child.worldBound.width > 1f) spots.Add(child);
                 if (!field && child is not Button) Gather(child); // a card can have buttons of its own
             }
         }
 
         private static bool IsField(VisualElement element) => element is TextField or Toggle or Slider or SliderInt or DropdownField;
 
+        /// <summary>Whether the controller can stand on exactly this.</summary>
+        public static bool IsSpot(VisualElement element) => IsField(element) || UiFeel.IsClickable(element) || UiFeel.IsItemLink(element);
+
         /// <summary>The thing the controller can be on that this belongs to.</summary>
         private static VisualElement Spot(VisualElement element)
         {
-            for (var e = element; e != null; e = e.hierarchy.parent) if (IsField(e) || UiFeel.IsClickable(e)) return e;
+            for (var e = element; e != null; e = e.hierarchy.parent) if (IsSpot(e)) return e;
             return null;
         }
 
@@ -385,7 +440,24 @@ namespace Pachari.UI
             return true;
         }
 
-        private VisualElement Hit(Vector2 point) => root.panel?.Pick(point);
+        // A message that comes and goes by itself covers nothing: the controller stays where it is and presses through it. Else a
+        // press just then would land on what lies beside it.
+        private VisualElement Hit(Vector2 point)
+        {
+            var top = root.panel?.Pick(point);
+            if (!IsMessage(top)) return top;
+            under.Clear();
+            root.panel.PickAll(point, under);
+            return under.Find(e => !IsMessage(e));
+        }
+
+        private readonly List<VisualElement> under = new();
+
+        private static bool IsMessage(VisualElement element)
+        {
+            for (var e = element; e != null; e = e.parent) if (e.ClassListContains("content-toast")) return true;
+            return false;
+        }
 
         private static bool Holds(VisualElement spot, VisualElement hit) => hit != null && (hit == spot || spot.Contains(hit));
 

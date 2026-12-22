@@ -606,7 +606,7 @@ namespace Pachari.UI
             chip.Add(text);
             chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
             chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
-            chip.AddToClassList("item-link");
+            chip.AddToClassList(UiFeel.ItemLinkClass);
             chip.RegisterCallback<ClickEvent>(_ => ItemClicked?.Invoke(drop.Item));
             return chip;
         }

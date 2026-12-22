@@ -162,6 +162,13 @@ namespace Pachari.UI
             return false;
         }
 
+        /// <summary>
+        /// The name or picture of an item that opens its window. The mouse feels nothing special there (it is no button), but the
+        /// controller has to be able to stand on it, or that window would be for the mouse only.
+        /// </summary>
+        public const string ItemLinkClass = "item-link";
+        public static bool IsItemLink(VisualElement element) => element.ClassListContains(ItemLinkClass) && !IsClickable(element);
+
         public static bool IsTab(VisualElement element)
         {
             if (element is not Button) return false;

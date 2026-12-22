@@ -121,11 +121,13 @@ namespace Pachari.UI
         {
             slotList.Clear();
             latest = null;
+            latestPlay = null;
             if (OldHome.Problem != null) { ShowOldSavesWait(); return; }
             names.Clear();
             newNames.Clear();
             for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
                 slotList.Add(CreateSlotCard(slot));
+            latestPlay?.AddToClassList(PadNavigator.StartClass);
             // Every empty slot suggests a name, and no two the same.
             foreach (var field in newNames)
             {
@@ -141,6 +143,7 @@ namespace Pachari.UI
 
         // The profile played last, for the greeting.
         private SaveData latest;
+        private Button latestPlay; // where the controller begins
 
         /// <summary>Splash lines for right now: a welcome for the last profile played, the hour.</summary>
         private System.Collections.Generic.List<string> MomentLines()
@@ -177,7 +180,8 @@ namespace Pachari.UI
             buttons.AddToClassList("slot__buttons");
 
             var (needsNewerGame, clash, data) = game.Saves.Look(slot);
-            if (data != null && (latest == null || data.LastSavedUtc > latest.LastSavedUtc)) latest = data;
+            bool isLatest = data != null && (latest == null || data.LastSavedUtc > latest.LastSavedUtc);
+            if (isLatest) latest = data;
             if (needsNewerGame)
             {
                 AddText(top, "Newer save", "slot__empty");
@@ -204,6 +208,7 @@ namespace Pachari.UI
                 var play = new Button(() => game.Play(slot)) { text = "Play" };
                 play.AddToClassList("button");
                 play.AddToClassList("button--primary");
+                if (isLatest) latestPlay = play;
                 buttons.Add(play);
                 buttons.Add(CreateDeleteButton(slot));
             }

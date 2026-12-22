@@ -30,6 +30,7 @@ namespace Pachari.UI
                 pad = new PadNavigator(root) { IsPadMoving = () => PadButtons.IsMoving(Gamepad.current) };
                 pad.ActiveChanged += OnPadActiveChanged;
                 pad.TextWanted += OpenPadKeyboard;
+                pad.Chosen += OnPadChosen;
                 padHints = new VisualElement { name = "pad-hints", pickingMode = PickingMode.Ignore };
                 padHints.AddToClassList("pad-hints");
                 SetDisplay(padHints, false);
@@ -63,6 +64,7 @@ namespace Pachari.UI
             if (pad == null) return;
             if (Gamepad.current is { } device)
             {
+                if (!pad.Active && PadButtons.IsMoving(device)) pad.SetActive(true); // with nothing chosen, the first press comes to nobody
                 // A list that is open (a drop-down) has its own A and B.
                 if (!pad.WasMenuOpen)
                     foreach (var entry in PadButtons.All)
@@ -75,8 +77,9 @@ namespace Pachari.UI
             if (padSession != currentSession)
             {
                 padSession = currentSession;
-                // A profile was opened: start at its skill, once the screen has been laid out.
-                if (pad.Active && padSession != null) uiRoot.schedule.Execute(() => { if (pad.Active && !IsWindowOpen()) GoToSkill(); }).StartingIn(60);
+                // A profile was opened: start at its skill, or in the window that says what happened meanwhile. Or it was left, and the
+                // title screen is back. Once the screen has been laid out.
+                if (pad.Active) uiRoot.schedule.Execute(() => { if (!pad.Active) return; if (currentSession == null || IsWindowOpen()) pad.GoToStart(); else GoToSkill(); }).StartingIn(60);
             }
             pad.Tick(deltaSeconds);
         }
@@ -104,6 +107,12 @@ namespace Pachari.UI
         // The same actions as the keyboard shortcuts. Windows that need an answer first stay.
         private void RunFromPad(string shortcut) { if (!IsShortcutBlocked()) RunShortcut(shortcut); }
 
+        /// <summary>An item of the bank was chosen: on to its buttons, which are under the whole list.</summary>
+        private void OnPadChosen(VisualElement spot)
+        {
+            if (bank != null && bank.Visible && bank.ItemAt(spot) != null) pad.GoIntoPart(uiRoot.Q("bank-item"));
+        }
+
         /// <summary>B: closes the topmost menu or window; with none open, goes to the skill list.</summary>
         private void GoBack()
         {
@@ -112,7 +121,7 @@ namespace Pachari.UI
             bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsGoalsOpen || IsMoreMenuOpen;
             if (!menu && pad.PressTop(b => b.text == "Back")) return;
             if (!IsShortcutBlocked() && CloseTopWindow()) return;
-            if (pad.PressTop(UiFeel.IsWindowClose)) return;
+            if (pad.PressTop(UiFeel.IsWindowClose) || pad.LeavePart()) return;
             if (currentSession != null) GoToSkill();
         }
 

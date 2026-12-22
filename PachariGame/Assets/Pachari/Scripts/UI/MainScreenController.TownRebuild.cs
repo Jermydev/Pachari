@@ -213,7 +213,7 @@ namespace Pachari.UI
             row.Root.AddToClassList("town-need");
             row.Name.AddToClassList("town-need__name");
             row.Amount.AddToClassList("town-need__amount");
-            row.Name.AddToClassList("item-link");
+            row.Name.AddToClassList(UiFeel.ItemLinkClass);
             foreach (var about in new[] { row.Name, row.Source }) about.RegisterCallback<ClickEvent>(_ => { if (row.Name.userData is ItemDefinition item) ShowItemInfo(item); });
             row.Give.AddToClassList("button");
             row.Give.AddToClassList("town-need__give");

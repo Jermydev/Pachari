@@ -51,7 +51,7 @@ namespace Pachari.UI
         private void MakeItemLink(VisualElement element, ItemDefinition item)
         {
             if (element == null || item == null) return;
-            element.AddToClassList("item-link");
+            element.AddToClassList(UiFeel.ItemLinkClass);
             element.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); ShowItemInfo(item); });
         }
 

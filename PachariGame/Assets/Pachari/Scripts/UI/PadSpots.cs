@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace Pachari.UI
     public static class PadSpots
     {
         // Going sideways is worth three times going straight on, so a column or a row is followed to its end.
-        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f;
+        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f, ByTheWay = 300f, Slanting = 400f;
 
         /// <summary>
         /// How far a spot is from here in a direction (right is x +1, down is y +1). Infinity if it is not that way at all.
@@ -27,20 +28,26 @@ namespace Pachari.UI
             float across = Mathf.Max(0f, Mathf.Max(aLow - bHigh, bLow - aHigh));
             // Straight down from a button on the right must not end in the list on the left; better to stay.
             if (!sideways && across > Mathf.Max(MostAside, 3f * gap)) return float.PositiveInfinity;
+            // It stands below me and only reaches a little further: that is hardly "to the right", so what really lies there comes first.
+            float slanting = !inside && gap < -2f && across > 0f ? Slanting : 0f;
             float middles = Mathf.Abs((aLow + aHigh) - (bLow + bHigh)) / 2f;
-            return Mathf.Max(0f, gap) + across * AcrossWeight + Mathf.Min(middles, 600f) * MiddleWeight;
+            return Mathf.Max(0f, gap) + slanting + across * AcrossWeight + Mathf.Min(middles, 600f) * MiddleWeight;
         }
 
         private static bool Holds(Rect outer, Rect inner) =>
             outer.xMin <= inner.xMin + 1f && outer.xMax >= inner.xMax - 1f && outer.yMin <= inner.yMin + 1f && outer.yMax >= inner.yMax - 1f;
 
-        /// <summary>The spots in that direction, nearest first, as places in the list.</summary>
-        public static List<int> Ahead(Rect from, IReadOnlyList<Rect> spots, Vector2 way)
+        /// <summary>
+        /// The spots in that direction, nearest first, as places in the list. The lesser ones (names of items between the buttons)
+        /// count as further away except on the way up, so a page is still run down from button to button and nothing is out of reach.
+        /// </summary>
+        public static List<int> Ahead(Rect from, IReadOnlyList<Rect> spots, Vector2 way, Predicate<int> lesser = null)
         {
             var found = new List<(float far, int at)>();
             for (int i = 0; i < spots.Count; i++)
             {
                 float far = Distance(from, spots[i], way);
+                if (lesser != null && way.y >= 0f && lesser(i)) far += ByTheWay;
                 if (!float.IsInfinity(far)) found.Add((far, i));
             }
             found.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.at.CompareTo(b.at));
