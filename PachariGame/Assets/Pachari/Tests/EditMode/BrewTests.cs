@@ -73,6 +73,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void HoursOfABrewRunDownOnAFastScreenToo()
+        {
+            var session = New("plant_food");
+            for (int i = 0; i < 4; i++) Assert.IsTrue(session.DrinkBrew("plant_food"));
+            for (int frame = 0; frame < 10_000; frame++) session.Brews.Tick(.001f); // ten seconds with a thousand pictures a second
+            Assert.That(session.Brews.SecondsLeft(false), Is.EqualTo(12 * 3600 - 10).Within(.1));
+        }
+
+        [Test]
         public void TimeAwayNeitherUsesABrewUpNorCountsIt()
         {
             var session = New("miners_brew", "steady_hand");
@@ -84,8 +93,8 @@ namespace Pachari.Tests
             var now = DateTime.UtcNow;
             Assert.AreEqual(plain.ApplyOfflineProgress(now.AddMinutes(-20), now).Completions, session.ApplyOfflineProgress(now.AddMinutes(-20), now).Completions);
             var loaded = GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<SaveData>(UnityEngine.JsonUtility.ToJson(session.ToSaveData(now))), database);
-            Assert.AreEqual(("miners_brew", 7200f), (loaded.Brews.Work.ItemId, loaded.Brews.WorkSeconds));
-            Assert.AreEqual(("steady_hand", 3600f), (loaded.Brews.Fight.ItemId, loaded.Brews.FightSeconds));
+            Assert.AreEqual(("miners_brew", 7200d), (loaded.Brews.Work.ItemId, loaded.Brews.WorkSeconds));
+            Assert.AreEqual(("steady_hand", 3600d), (loaded.Brews.Fight.ItemId, loaded.Brews.FightSeconds));
         }
 
         [Test]

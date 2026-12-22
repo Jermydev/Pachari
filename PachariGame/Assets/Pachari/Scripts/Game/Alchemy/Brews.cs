@@ -93,15 +93,16 @@ namespace Pachari.Game
 
         public Brew Fight { get; private set; }
         public Brew Work { get; private set; }
-        public float FightSeconds { get; private set; }
-        public float WorkSeconds { get; private set; }
+        // Not a float: a frame of a fast screen is so short that hours in a float would not feel it, and the brew would never end.
+        public double FightSeconds { get; private set; }
+        public double WorkSeconds { get; private set; }
         /// <summary>Set while time away is worked out.</summary>
         internal bool Asleep;
 
         public event Action Changed;
 
         public Brew Running(bool forFights) => forFights ? Fight : Work;
-        public float SecondsLeft(bool forFights) => forFights ? FightSeconds : WorkSeconds;
+        public double SecondsLeft(bool forFights) => forFights ? FightSeconds : WorkSeconds;
 
         /// <summary>Whether another whole bottle of it still fits.</summary>
         public bool CanDrink(Brew brew) =>
@@ -109,12 +110,12 @@ namespace Pachari.Game
 
         internal void Drink(Brew brew)
         {
-            float left = Running(brew.IsForFights) == brew ? SecondsLeft(brew.IsForFights) : 0;
+            double left = Running(brew.IsForFights) == brew ? SecondsLeft(brew.IsForFights) : 0;
             Set(brew.IsForFights, brew, left + brew.Seconds);
             Changed?.Invoke();
         }
 
-        private void Set(bool forFights, Brew brew, float seconds)
+        private void Set(bool forFights, Brew brew, double seconds)
         {
             if (forFights) { Fight = brew; FightSeconds = seconds; }
             else { Work = brew; WorkSeconds = seconds; }
@@ -145,8 +146,8 @@ namespace Pachari.Game
 
         internal void Save(Pachari.Save.SaveData data)
         {
-            (data.fightBrew, data.fightBrewSeconds) = (Fight?.ItemId ?? "", FightSeconds);
-            (data.workBrew, data.workBrewSeconds) = (Work?.ItemId ?? "", WorkSeconds);
+            (data.fightBrew, data.fightBrewSeconds) = (Fight?.ItemId ?? "", (float)FightSeconds);
+            (data.workBrew, data.workBrewSeconds) = (Work?.ItemId ?? "", (float)WorkSeconds);
         }
 
         internal void Restore(Pachari.Save.SaveData data)
