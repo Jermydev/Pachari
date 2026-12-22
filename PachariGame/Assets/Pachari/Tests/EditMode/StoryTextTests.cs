@@ -182,7 +182,7 @@ namespace Pachari.Tests
                 if (text.Contains("opened the North Gate")) StringAssert.DoesNotMatch(@"Ansel|\blamps?\b|\bold man\b", text, name);
             }
             StringAssert.Contains("I opened the North Gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
-            StringAssert.Contains("Only now do Wren and Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("only now do Wren and Ashe recognize it.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
         }
 

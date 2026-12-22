@@ -103,7 +103,7 @@ namespace Pachari.Tests
         [Test]
         public void AFarPlaceIsNamedBeforeTheRoadGoesThere()
         {
-            foreach (var (place, act) in new[] { ("Tock", 5), ("Spiritwood", 6), (@"[Tt]he pass|That is the pass", 7), (@"queen in the desert", 10), (@"for the summit", 11) })
+            foreach (var (place, act) in new[] { ("Tock", 5), ("Spiritwood", 6), (@"[Tt]he pass|That is the pass", 7), (@"queen in the desert", 10), (@"on the summit", 11) })
                 Assert.IsTrue(MainStory().Any(t => t.place < act * 10 && Regex.IsMatch(t.text, place)), $"{place} before act {act}");
         }
 
@@ -201,7 +201,7 @@ namespace Pachari.Tests
         {
             StringAssert.Contains("in its light her shadow has wings", StoryTexts.Quests["quest.act3.eclipse_queen"].text);
             string ending = StoryTexts.Acts[8].ending;
-            var order = new[] { "the Hollow comes out of her", "a human eye", "When the sun breaks", "only a tired woman", "“It was not you,”", "He took it." }.Select(s => ending.IndexOf(s, StringComparison.Ordinal)).ToList();
+            var order = new[] { "the Hollow comes out of her", "a human eye", "When the sun breaks", "only a tired woman", "“It was not you,”", "The North Gate was for him" }.Select(s => ending.IndexOf(s, StringComparison.Ordinal)).ToList();
             Assert.That(order, Is.Ordered);
             Assert.Greater(order[0], 0);
         }

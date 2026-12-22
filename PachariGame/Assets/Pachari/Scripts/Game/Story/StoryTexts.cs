@@ -295,7 +295,7 @@ namespace Pachari.Game
             ["quest.act2.reed-lurkers"] = ("Lurkers in the Reeds",
                 "Wren draws a map of the wet way to the crater and marks every place where something moved. “That one is wrong,” says Ashe. “Then go and lie down in it,” says Wren, and holds the pencil like a knife. Bramble takes it away from her. The Bog Lurkers used to live down by the sea. They look as if they were running from something. Beat 25 of them all the same."),
             ["quest.act3.ash-cloaks"] = ("Cloaks Against the Ash",
-                "The book says only that Karn went to his forge. “He is left-handed, and he burns his porridge,” says Ansel. Then he has to look after a lamp. Hale leafs through the whole book, and it does not say that anywhere. Behind Karn’s door the air burns, so bring hoods, hides and staves to test the ground."),
+                "The book says only that Karn went to his forge. “He is left-handed, and he burns his porridge,” says Ansel. Then he has to look after a lamp. Hale leafs through the whole book, and it does not say that anywhere. Behind Karn’s door the air burns, so bring hoods, staves to test the ground, and potions against the burns."),
             ["quest.act2.cave-stingers"] = ("Stones in the Dark",
                 "In the Ancient Caves the lamp goes out. When it burns again, Wren has her knife in her hand, Ashe has her sword half drawn, and Bramble stands between them with both arms out. “Later,” he says. Then the big crystal beside him gets up. Beat 20 Crystal Golems."),
             ["quest.act3.kiln_king"] = ("Karn, King of Cinders",

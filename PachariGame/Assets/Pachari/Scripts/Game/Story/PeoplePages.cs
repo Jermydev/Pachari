@@ -51,7 +51,7 @@ namespace Pachari.Game
             ("bramble", "Bramble", "bramble", 11,
                 "Half a mountain hung on that rope. Afterwards it took four people to open his fingers, one after the other. “Everyone through?” he asked. Wren told him the number. He asked for it a second time."),
             ("bramble", "Bramble", "bramble", 12,
-                "“Tam,” he says one evening to a trout. “My father called me Tam.” He has dug a ditch from the river to the old pit, alone, and carp swim where he used to fight. In spring his boat brings people up the river to the North Gate. Two names, three oars. One of the first was a baker with a limp. He looked at Bramble for a while, held out his hand and said: “Once more?”"),
+                "“Tam,” he says one evening to a trout. “My father called me Tam.” He has let the river into the old pit, and carp swim where he used to fight. In spring his boat brings people up the river to the North Gate. Two names, three oars. One of the first was a baker with a limp. He looked at Bramble for a while, held out his hand and said: “Once more?”"),
 
             // Ashe
             ("ashe", "Ashe", "ashe", 0,

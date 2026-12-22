@@ -151,7 +151,7 @@ namespace Pachari.Game
                 + "Wren and Ashe notice that they are still standing shoulder to shoulder. They move apart. But not as far as yesterday."),
             (6, "quest.act6.moonlit-herd", "The Best Evening", "wren,ashe,tobin",
                 "Nine spoons lie on the map, and they are the queen’s knights. A salt cellar is the stag. The plan is good, it has been good for an hour, and nobody goes to bed.\n\n"
-                + "“Once more,” says Wren. “They turn here. A hundred steps. I am through before this fellow has his nose round.” She walks two fingers between the spoons. “And you?”\n\n"
+                + "“Once more,” says Wren. “Spark, hold the stag. They turn here. A hundred steps. I am through before this fellow has his nose round.” She walks two fingers between the spoons. “And you?”\n\n"
                 + "“We stand on the hill and wave,” says Ashe.\n\n"
                 + "“You will hate that.”\n\n"
                 + "“We will bear it.”\n\n"
