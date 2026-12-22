@@ -115,7 +115,7 @@ namespace Pachari.UI
             return row;
         }
 
-        /// <summary>Under the first potion: as many as the last fight takes in 10 hours, for no more than the gold there is.</summary>
+        /// <summary>Under the first potion: how the player's potions do in the last fight, in words. It never says how many a fight takes.</summary>
         private VisualElement PotionHoursRow(ShopOffer offer)
         {
             var combat = currentSession.Combat;
@@ -123,41 +123,28 @@ namespace Pachari.UI
             if (!IsKnownOr("shop", () => combat.KnowsLastFight(offer.Item), RefreshOpenShop)) return TryingOutRow();
             var buy = currentSession.PotionsMissing(offer);
             var row = Div("potion-hours");
-            string hours = $"{GameSession.PotionHours:0} hours", name = offer.Item.DisplayName;
             if (combat.CanBeCrushedInLastFight)
             {
                 row.Add(Words($"{fight}: one blow can take all your health there. Your armor is far too weak, and better potions do not help.", "potion-hours__text"));
                 return row;
             }
-            bool full = !inventory.CanAdd(offer.Item.Id);
-            bool weak = buy.Needed > 0 && !combat.SuitsLastFight(offer.Item); // no pack of these is enough
+            bool weak = buy.Needed > 0 && !combat.SuitsLastFight(offer.Item); // no number of these is enough
             row.Add(Words(weak ? $"{fight}: {CombatManager.TooWeakText(offer.Item, "there")}"
-                : buy.Needed == 0 ? $"{fight}: you need no potions there, by the forecast."
-                : buy.IsAll && buy.Packs == 0 ? $"{fight}: your {buy.Held:N0} are enough for {hours}, by the forecast."
-                : $"{fight}: {hours} take about {buy.Needed:N0} of them, by the forecast. You have {buy.Held:N0}.", "potion-hours__text"));
-            if (weak || buy.Needed == 0 || (buy.IsAll && buy.Packs == 0)) return row;
-            var button = new Button(() =>
-            {
-                long before = inventory.Count(offer.Item.Id);
-                shopStatus.text = !currentSession.BuyPotionsForHours(offer, buy.Packs, out var inSlot) ? "Cannot buy that: check your gold and bank space."
-                    : $"Bought {inventory.Count(offer.Item.Id) - before:N0} × {name}." + (inSlot != null ? " They are in your potion slot now." : "");
-                RefreshShopView();
-            }) { name = "potion-hours", text = buy.Packs == 0 ? $"Enough for {hours}" : buy.IsAll ? $"Enough for {hours}: {buy.Count:N0} for {buy.Gold:N0} gold" : $"As many as you can pay: {buy.Count:N0} for {buy.Gold:N0} gold" };
-            button.AddToClassList("button");
-            button.AddToClassList("button--primary");
-            button.AddToClassList("potion-hours__button");
-            Allow(button, full ? "Your bank is full. Sell something first." : buy.Packs == 0 ? GoldShort(currentSession.ShopPrice(offer.GoldCost)) : null);
-            row.Add(button);
+                : buy.Needed == 0 ? $"{fight}: you hold out there without potions."
+                : buy.Held >= buy.Needed ? $"{fight}: your potions should last you a long night there."
+                : buy.Held * 4 >= buy.Needed ? $"{fight}: your potions will last a while there, but not for a long night."
+                : $"{fight}: you have very few potions for that place.", "potion-hours__text"));
             return row;
         }
 
-        private static readonly int[] PackChoices = { 1, 5, 20 };
+        private static readonly int[] PackChoices = { 1, 10, 50 };
 
         private void BuyShopOffer(ShopOffer offer, int packs = 1)
         {
             if (offer == null || currentSession == null) return;
-            bool bought = currentSession.BuyShopOffer(offer.Item.Id, packs, database);
-            shopStatus.text = bought ? $"Bought {offer.UnitsPerPurchase * packs} × {offer.Item.DisplayName}." : "Cannot buy that offer: check your gold and bank space.";
+            Items.ItemDefinition inSlot = null;
+            bool bought = offer.Category == ShopCatalog.PotionsCategory ? currentSession.BuyPotions(offer, packs, out inSlot) : currentSession.BuyShopOffer(offer.Item.Id, packs, database);
+            shopStatus.text = bought ? $"Bought {offer.UnitsPerPurchase * packs} × {offer.Item.DisplayName}." + (inSlot != null ? " They are in your potion slot now." : "") : "Cannot buy that offer: check your gold and bank space.";
             RefreshShopView();
         }
 

@@ -80,9 +80,7 @@ namespace Pachari.UI
             if (need.CanFinish && need.Potions == 0) return "You need no potions here, so they never run low.";
             string why = combat.WhyNoOtherRun(dungeon);
             if (!need.CanFinish || need.Potions == int.MaxValue) return $"{why} So it ends after this one.";
-            long held = combat.PotionsFor(dungeon);
-            return $"With bad luck a run takes {need.Potions:N0} potions. You have {(held > combat.PotionsHeld ? $"enough for {held:N0}, your other kinds counted" : $"{held:N0}")}. "
-                + (why.Length > 0 ? "So it ends after this one." : $"No run starts by itself when you have fewer than {need.Potions:N0}.");
+            return why.Length > 0 ? $"{why} So it ends after this one." : "No run starts by itself when your potions could run out in it.";
         }
     }
 }

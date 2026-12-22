@@ -1588,7 +1588,7 @@ namespace Pachari.UI
             labels.Add(time);
             if (action.Category == "Armor" && action.Item != null)
             {
-                var guard = new Label($"{ClassDefence.ArmourText(action.Item, "  ·  ")}  ·  Defence {action.Item.RequiredSkillLevel}");
+                var guard = new Label($"{ClassDefence.ArmourText(action.Item, "  ·  ")}  ·  {action.Item.WearStyleName} {action.Item.RequiredSkillLevel}");
                 guard.AddToClassList("armor-guard");
                 labels.Add(guard);
             }

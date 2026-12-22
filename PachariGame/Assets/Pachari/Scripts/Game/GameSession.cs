@@ -149,6 +149,8 @@ namespace Pachari.Game
         }
         /// <summary>Plain lines about what loading an older save changed in the gear worn, for the welcome window.</summary>
         public List<string> LoadNotes { get; } = new();
+        public const string ArmourByStyleNote = "Armor asks for your level in its own fighting style now: Melee for metal, Ranged for leather, Magic for cloth. "
+            + "What you wear stays on. If you take it off, you need that level to put it on again.";
 
         public const string StarterPotionId = "tiny_health_potion";
         public const int StarterPotionCount = 25;
@@ -225,7 +227,7 @@ namespace Pachari.Game
                     // class loadout and apply the current equip gate before restoring it.
                     string owner = entry.skillId == "defence" && item?.ArmourStyle != null
                         ? item.ArmourStyle : entry.skillId;
-                    int level = session.Combat.EquipLevel(owner, item);
+                    int level = session.Combat.WornLevel(owner, item);
                     if (session.Equipment.Restore(owner, entry.slot, itemId, database, level)) continue;
                     if (RetiredItems.Contains(itemId) && item == null)
                     {
@@ -241,6 +243,7 @@ namespace Pachari.Game
                         session.LoadNotes.Add($"Your {item.DisplayName} needs {database.Get(needs)?.DisplayName ?? needs} level {item.RequiredSkillLevel}, so it is in your bank now.");
                     }
                 }
+            if (!data.armourByStyleTold && session.Combat.WearsAboveLevel) session.LoadNotes.Add(ArmourByStyleNote);
             if (session.Combat.TidyHands() is { } heldBook) session.LoadNotes.Add($"A staff needs both hands, so your {heldBook.DisplayName} is in your bank now.");
             // A mark goes with the item when its name was replaced. Names nothing knows any more are dropped.
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
@@ -738,7 +741,7 @@ namespace Pachari.Game
         // Any number of packs of one offer.
         private bool BuyPacks(ShopOffer offer, int purchaseCount)
         {
-            if (purchaseCount <= 0 || offer?.Item == null || offer.GoldCost <= 0) return false;
+            if (purchaseCount <= 0 || offer?.Item == null || offer.GoldCost <= 0 || WhyNotSold(offer.Item).Length > 0) return false;
             string itemId = offer.Item.Id;
             if (offer.Item.IsEquipment)
             {
@@ -866,7 +869,7 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
-            data.fightNumbersTold = true;
+            data.fightNumbersTold = data.armourByStyleTold = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;

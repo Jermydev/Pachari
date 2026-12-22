@@ -142,6 +142,8 @@ namespace Pachari.Save
         public int actNews;
         /// <summary>Quests before this stop hold nothing up (see QuestJournal.StoryFrom); -1 in a save from before it was kept.</summary>
         public int storyFrom = -1;
+        /// <summary>The player was told that armour asks for the level of its fighting style (false in older saves).</summary>
+        public bool armourByStyleTold;
         /// <summary>The plan of the main story this was written with (QuestJournal.StoryPlan); 0 in older saves.</summary>
         public int storyPlan;
         // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.

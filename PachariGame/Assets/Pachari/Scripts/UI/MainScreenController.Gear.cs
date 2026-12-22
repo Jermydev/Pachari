@@ -180,7 +180,7 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             gearMomentIcon.image = ItemImage(item);
             gearMomentName.text = item.DisplayName;
-            gearMomentOwner.text = $"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", level {item.RequiredSkillLevel}" : "");
+            gearMomentOwner.text = $"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : "");
             gearMomentEffects.text = string.Join("\n", GearPerks.Of(item).Select(p => GearPerks.Sentence(p.perk, p.amount, item.EquipmentSkillId)));
             gearMomentText.text = item.Description;
             SetDisplay(gearMoment, true);

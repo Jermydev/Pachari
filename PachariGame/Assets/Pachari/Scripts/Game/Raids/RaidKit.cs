@@ -54,7 +54,7 @@ namespace Pachari.Game
                 var parts = line?.Split('/');
                 if (parts == null || parts.Length != 3 || !int.TryParse(parts[1], out int slot) || !Enum.IsDefined(typeof(EquipmentSlot), slot)) continue;
                 var item = database.FindItem(parts[2]);
-                if (item == null || !gear.Restore(parts[0], (EquipmentSlot)slot, item.Id, database, combat.EquipLevel(parts[0], item))) continue;
+                if (item == null || !gear.Restore(parts[0], (EquipmentSlot)slot, item.Id, database, combat.WornLevel(parts[0], item))) continue;
                 if (item.IsAmmo) bank.Set(item.Id, 1); // loaded, as far as the calculation goes
             }
             return combat;

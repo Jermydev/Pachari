@@ -147,14 +147,21 @@ namespace Pachari.Game
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
         private SmithingArmourSet WornSet => SetFor(ActiveSkillId);
 
-        public static string EquipmentLevelSkill(string owner, ItemDefinition item) =>
-            item?.ArmourStyle != null || item?.EquipmentSkillId == "defence" ? "defence" : owner;
+        /// <summary>Armour asks for the level in its own fighting style, a shield for Melee, all else for the skill that wears it.</summary>
+        public static string EquipmentLevelSkill(string owner, ItemDefinition item) => item?.WearStyle ?? owner;
 
         public int EquipLevel(string owner, ItemDefinition item)
         {
             string levelSkill = EquipmentLevelSkill(owner, item);
             return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
         }
+
+        /// <summary>The same for a piece that is worn already: armour once asked for Defence, and what was put on then stays on.</summary>
+        public int WornLevel(string owner, ItemDefinition item) =>
+            item?.WearStyle == null ? EquipLevel(owner, item) : Mathf.Max(EquipLevel(owner, item), skills.GetLevel("defence"));
+
+        /// <summary>Something is worn that could not be put on again now (see <see cref="WornLevel"/>).</summary>
+        internal bool WearsAboveLevel => equipment.All.Any(e => database?.FindItem(e.itemId) is { WearStyle: not null } item && EquipLevel(e.skillId, item) < item.RequiredSkillLevel);
 
         /// <summary>At rest the hero is whole. Asked once a save has its levels, which decide how much that is.</summary>
         public void FillHealth()
@@ -382,7 +389,10 @@ namespace Pachari.Game
         private double EstimatedRecoveryPerFight =>
             System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
 
-        /// <summary>A short plain line on how long the player would last here, for the pace estimate.</summary>
+        /// <summary>The words for how long potions last here: about a night, some hours, and hardly any time.</summary>
+        private const double NightHeld = 9 * 3600, AWhile = 3600, NotLong = 300;
+
+        /// <summary>A short plain line on how long the player would last here, for the pace estimate. In words: how many potions a fight takes is for the player to find out.</summary>
         public string SurvivalText
         {
             get
@@ -393,10 +403,10 @@ namespace Pachari.Game
                 if (double.IsInfinity(seconds) || seconds >= HeldSeconds) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
                 bool old = !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
-                string span = seconds < 90 ? $"{System.Math.Max(1, (int)seconds)} s"
-                    : seconds < 5400 ? $"{(int)System.Math.Round(seconds / 60)} min"
-                    : $"{seconds / 3600:0.#} h";
-                return $"{(old ? OldArmourText + " " : "")}You'd last about {span}{(withPotions ? " with your potions" : "")}.";
+                if (seconds >= NightHeld) return withPotions ? "Your potions should last you a night here." : "You can hold out here for a night.";
+                if (seconds >= AWhile) return withPotions ? "Your potions last a good while here, but not for a night." : "You can hold out here for a while.";
+                string soon = seconds < NotLong ? "You won't last long here." : withPotions ? "Your potions will soon run out here." : "You won't last an hour here.";
+                return $"{(old ? OldArmourText + " " : "")}{soon}{(withPotions || old ? "" : " You have no potions ready.")}";
             }
         }
 
@@ -873,7 +883,7 @@ namespace Pachari.Game
                 enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
                 playerAttackTimer = enemyAttackTimer = 0;
                 away.Crushed = WasCrushed;
-                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {(WasCrushed ? CrushedText : RuleAdvice)}".TrimEnd();
+                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
                 Changed?.Invoke();
                 return;
             }
@@ -903,10 +913,14 @@ namespace Pachari.Game
                 }
             }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
-            LastMessage = $"You were defeated by {enemyName}. {(WasCrushed ? CrushedText : RuleAdvice)}".TrimEnd();
+            LastMessage = $"You were defeated by {enemyName}. {WhatWasMissing}".TrimEnd();
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
             Changed?.Invoke();
         }
+
+        /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
+        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion == null ? "You had no potions left, and the fight was not over." : "", RuleAdvice }.Where(t => !string.IsNullOrEmpty(t)));
+
         public float AttackProgress => Mathf.Clamp01((float)(playerAttackTimer / PlayerAttackInterval));
 
         private float PlayerAttackInterval

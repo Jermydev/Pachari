@@ -225,13 +225,18 @@ namespace Pachari.Items
             slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest ||
             slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
 
-        // The forged and tanned lines share Defence level requirements in existing saves.
+        // The forged, tanned and woven lines all belong to Defence in the data and in saves.
         // Leatherworking generates stable material IDs in the form <animal>_leather_<piece>,
         // and Weaving <fabric>_cloth_<piece>.
         public string ArmourStyle => !IsBodyArmour(equipmentSlot) || !IsCombatSkill(equipmentSkillId)
             ? null : equipmentSkillId == "defence"
                 ? (id?.Contains("_leather_") == true ? "ranged" : id?.Contains("_cloth_") == true ? "magic" : "melee")
                 : equipmentSkillId;
+
+        /// <summary>Armour and shields: the fighting style whose level they ask for ("melee"). Null for everything else.</summary>
+        public string WearStyle => ArmourStyle ?? (IsShield ? "melee" : null);
+        /// <summary>That style as a word ("Melee").</summary>
+        public string WearStyleName => WearStyle switch { "melee" => "Melee", "ranged" => "Ranged", "magic" => "Magic", _ => "" };
 
         public static string ClassName(string style) => style switch
         {

@@ -40,9 +40,10 @@ namespace Pachari.Game
     /// </summary>
     public static class ShopOrder
     {
-        /// <summary>What a buy button says: y can buy, n not enough gold, f bank full, o owned.</summary>
+        /// <summary>What a buy button says: y can buy, n not enough gold, f bank full, o owned, l not sold to this player yet.</summary>
         public static char StateOf(GameSession session, ShopOffer offer)
         {
+            if (session.WhyNotSold(offer.Item).Length > 0) return 'l';
             bool owned = offer.Item.IsEquipment && (session.Inventory.Count(offer.Item.Id) > 0 || session.Equipment.All.Any(e => e.itemId == offer.Item.Id));
             if (owned) return 'o';
             if (!session.Inventory.CanAdd(offer.Item.Id)) return 'f';
@@ -61,7 +62,7 @@ namespace Pachari.Game
         public static ShopRank RankOf(GameSession session, SkillDatabase database, ShopOffer offer)
         {
             char state = StateOf(session, offer);
-            return state == 'o' ? ShopRank.Owned : IsTooEarly(session, database, offer) ? ShopRank.Later : state == 'y' ? ShopRank.Now : ShopRank.Soon;
+            return state == 'o' ? ShopRank.Owned : state == 'l' || IsTooEarly(session, database, offer) ? ShopRank.Later : state == 'y' ? ShopRank.Now : ShopRank.Soon;
         }
 
         public static ShopRank RankOf(GameSession session, ToolUpgrade upgrade)

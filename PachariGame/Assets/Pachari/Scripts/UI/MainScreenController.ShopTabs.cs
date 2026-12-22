@@ -200,7 +200,8 @@ namespace Pachari.UI
             body.AddToClassList("shop-offer__body");
             var name = new Label(offer.Item.DisplayName);
             name.AddToClassList("shop-offer__name");
-            var detail = new Label(offer.Detail);
+            string locked = currentSession.WhyNotSold(offer.Item);
+            var detail = new Label(locked.Length > 0 ? $"{offer.Detail}\n{locked}" : offer.Detail);
             detail.AddToClassList("shop-offer__detail");
             body.Add(name);
             body.Add(detail);
@@ -228,7 +229,7 @@ namespace Pachari.UI
                     pack.AddToClassList("button");
                     pack.AddToClassList("button--primary");
                     pack.AddToClassList("shop-offer__pack-button");
-                    Allow(pack, inventory.CanAdd(offer.Item.Id) ? GoldShort((long)currentSession.ShopPrice(offer.GoldCost) * packCount) : "Your bank is full. Sell something first.");
+                    Allow(pack, locked.Length > 0 ? locked : inventory.CanAdd(offer.Item.Id) ? GoldShort((long)currentSession.ShopPrice(offer.GoldCost) * packCount) : "Your bank is full. Sell something first.");
                     packs.Add(pack);
                 }
                 row.Add(packs);

@@ -6,11 +6,11 @@ namespace Pachari.Game
 {
     /// <summary>
     /// What the bar at the bottom says about a running fight. An hourly number is only true for a fight that lasts the hour.
-    /// Otherwise it says how long the player would last and what they would get until then, or, for a dungeon, what one run gives.
+    /// Otherwise it says in words that the player will fall and what they would get until then, or, for a dungeon, what one run gives.
     /// </summary>
     public static class FightOutlook
     {
-        private const double Hour = 3600;
+        private const double Hour = 3600, Soon = 300;
 
         /// <param name="number">Writes an amount the way the bar writes its other numbers.</param>
         public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number)
@@ -24,7 +24,7 @@ namespace Pachari.Game
             string name = database?.Get(combat.ActiveSkillId)?.DisplayName ?? CombatManager.StyleName(combat.ActiveSkillId);
             double run = RunSeconds(combat, database);
             if (run > 0 && standing >= run) return $"About {number(xp / Math.Min(1, standing / Hour) * run / Hour)} {name} XP for the whole dungeon";
-            return standing >= Hour ? $"{number(xp)} {name} XP / hr" : $"At this level you'd last about {Span(standing)} and get about {number(xp)} {name} XP";
+            return standing >= Hour ? $"{number(xp)} {name} XP / hr" : $"{(standing < Soon ? "You won't last long here" : "Your potions won't last long here")}: about {number(xp)} {name} XP before you fall";
         }
 
         /// <summary>True when the player should do something about it: they would fall within the hour, or before the dungeon is done.</summary>
@@ -42,7 +42,5 @@ namespace Pachari.Game
             double winsAnHour = combat.EstimatedKillsPerHour / Math.Min(1, combat.EstimatedSecondsToFall / Hour);
             return dungeon == null || winsAnHour <= 0 ? 0 : dungeon.Waves.Sum(w => w.Count) / winsAnHour * Hour;
         }
-
-        private static string Span(double seconds) => seconds < 90 ? $"{Math.Max(1, (int)seconds)} s" : $"{(int)Math.Round(seconds / 60)} min";
     }
 }

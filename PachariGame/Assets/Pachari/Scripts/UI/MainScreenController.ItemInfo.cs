@@ -113,7 +113,7 @@ namespace Pachari.UI
         private void AddGearLines(VisualElement list, ItemDefinition item)
         {
             if (StoryText(item) is { Length: > 0 } words) list.Add(Words(words, "item-window__text"));
-            list.Add(Words($"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", level {item.RequiredSkillLevel}" : ", any level"), "item-window__text"));
+            list.Add(Words($"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : ", any level"), "item-window__text"));
             foreach (var part in GearPerks.Of(item)) list.Add(Words(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId), "item-window__perk"));
             if (SkillSets.Of(item) is not { } set) return;
             int worn = set.CountWorn(equipment, database);

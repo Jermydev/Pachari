@@ -189,7 +189,8 @@ namespace Pachari.Game
         public ItemDefinition OnlyWeakPotion =>
             NextPotion is { } next && !SuitsLastFight(next) && !PotionsInOrder().Any(p => SuitsLastFight(p.potion)) ? next : null;
 
-        /// <summary>What a dungeon's card says before the player goes in alone: how many potions of the kind in the slot, and whether they can fall.</summary>
+        /// <summary>What a dungeon's card says before the player goes in alone: how well prepared they are and what the weak point is, in words. It never says how
+        /// many potions the fight takes; "well prepared" is only said when nobody falls.</summary>
         public (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string styleId) =>
             WhatToBring(dungeon, ValidStyle(styleId), p => IsStrongEnough(p, dungeon, styleId));
 
@@ -209,13 +210,17 @@ namespace Pachari.Game
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (CanBeCrushed(dungeon, style)) return (CrushingTextFor(style), false);
-            if (need.IsHarmless) return ("Safe: you need no potions here.", true);
-            if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
+            if (need.IsHarmless) return ("You are stronger than everything in there.", true);
+            if (RunPotion is not { } potion) return ("Do not go in there like this: your potion slot is empty.", false);
             if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
-            bool enough = PotionsFor(dungeon) >= need.Potions;
-            string bring = $"Bring {need.Potions:N0} × {potion.DisplayName}. You have {PotionsHeld:N0}";
-            return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.{MoreOf(potion)}", enough);
+            long held = PotionsFor(dungeon);
+            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}", false);
+            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}", false);
+            return (need.CanFall ? "You look prepared, but with very bad luck you can still fall." : "You look well prepared.", true);
         }
+
+        /// <summary>With less than this share of the potions a run can take it is hopeless, not close.</summary>
+        private const double FarTooFew = .4;
 
         private string MoreOf(ItemDefinition potion) => PotionWays?.Invoke(potion) is { Length: > 0 } ways ? $" For more, {ways}." : "";
 

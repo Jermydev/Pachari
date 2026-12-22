@@ -5,7 +5,7 @@ using Pachari.Items;
 
 namespace Pachari.Game
 {
-    /// <summary>What "enough for 10 hours" would buy now.</summary>
+    /// <summary>What is missing for a night of the last fight. Only for judging: no screen tells the player how many potions a fight takes.</summary>
     public readonly struct PotionPurchase
     {
         /// <summary>How many the fight takes in the whole time, and how many of them are in the bank.</summary>
@@ -22,18 +22,44 @@ namespace Pachari.Game
     {
         public const double PotionHours = 10;
 
-        /// <summary>The potion to buy: the one in the slot when it is sold and strong enough for the last fight, or else the strongest the gold is enough for.</summary>
-        public ShopOffer PotionToBuy(IEnumerable<ShopOffer> potions)
+        /// <summary>Health potions of a lower Alchemy level than this are sold to everybody.</summary>
+        public const int PotionsForAll = 30;
+
+        /// <summary>Why nobody sells this health potion to the player: only people who could brew the stronger kinds get them, from the shop, Garrick and
+        /// the peddler alike. Empty when they do, and for everything else.</summary>
+        public string WhyNotSold(ItemDefinition potion)
         {
-            var sold = potions.Where(o => o?.Item != null && o.Item.HealingAmount > 0).OrderByDescending(o => o.Item.HealingAmount).ToList();
-            var worn = sold.FirstOrDefault(o => o.Item.Id == Equipment.GetItemId("combat", EquipmentSlot.Potion));
-            var strongest = sold.FirstOrDefault(o => ShopPrice(o.GoldCost) <= Gold) ?? sold.LastOrDefault();
-            if (worn == null) return strongest;
-            return Combat.SuitsLastFight(worn.Item) || strongest == null || strongest.Item.HealingAmount <= worn.Item.HealingAmount ? worn : strongest;
+            int level = PotionPlaces.BrewLevel(skillDatabase, potion);
+            return level < PotionsForAll || Skills.GetLevel("alchemy") >= level ? "" : $"Ysolde sells these only to people who know what is in them. Alchemy {level}.";
         }
 
+        /// <summary>The potion to buy: the one in the slot when it is sold and strong enough for the last fight, or else the weakest that is; they cost
+        /// the least for what they heal. When none is, the strongest the gold is enough for.</summary>
+        public ShopOffer PotionToBuy(IEnumerable<ShopOffer> potions)
+        {
+            var sold = Sold(potions);
+            var worn = sold.FirstOrDefault(o => o.Item.Id == Equipment.GetItemId("combat", EquipmentSlot.Potion));
+            if (worn != null && Combat.SuitsLastFight(worn.Item)) return worn;
+            if (worn == null && Combat.LastFightName == null) return Strongest(sold);
+            return sold.FirstOrDefault(o => Combat.SuitsLastFight(o.Item)) ?? Strongest(sold);
+        }
+
+        private List<ShopOffer> Sold(IEnumerable<ShopOffer> potions) =>
+            potions.Where(o => o?.Item != null && o.Item.HealingAmount > 0 && WhyNotSold(o.Item).Length == 0).OrderBy(o => o.Item.HealingAmount).ToList();
+
+        private ShopOffer Strongest(List<ShopOffer> sold) => sold.LastOrDefault(o => ShopPrice(o.GoldCost) <= Gold) ?? sold.FirstOrDefault();
+
         /// <summary><see cref="PotionToBuy"/> can answer at once. When not, a moment is spent on it: ask again with the next picture.</summary>
-        public bool KnowsPotionToBuy(IReadOnlyList<ShopOffer> potions) => Combat.KnowsLastFight(null) && Combat.KnowsLastFight(PotionToBuy(potions)?.Item);
+        public bool KnowsPotionToBuy(IReadOnlyList<ShopOffer> potions)
+        {
+            if (!Combat.KnowsLastFight(null)) return false;
+            foreach (var offer in Sold(potions))
+            {
+                if (!Combat.KnowsLastFight(offer.Item)) return false;
+                if (Combat.SuitsLastFight(offer.Item)) return true;
+            }
+            return true;
+        }
 
         /// <summary>The packs that are missing for <see cref="PotionHours"/> of the last fight.</summary>
         public PotionPurchase PotionsMissing(ShopOffer offer)
@@ -47,13 +73,12 @@ namespace Pachari.Game
             return new PotionPurchase(needed, held, whole, (long)whole * offer.UnitsPerPurchase, (long)whole * price);
         }
 
-        /// <summary>Buys them, and puts them in the slot when the kind there is too weak for the fight.</summary>
-        /// <param name="shown">The packs the button named: never more than that, whatever was drunk or earned since.</param>
+        /// <summary>Buys health potions, and puts them in the slot when the kind there is too weak for the last fight.</summary>
         /// <param name="inSlot">What went into the slot, or null.</param>
-        public bool BuyPotionsForHours(ShopOffer offer, int shown, out ItemDefinition inSlot)
+        public bool BuyPotions(ShopOffer offer, int packs, out ItemDefinition inSlot)
         {
             inSlot = null;
-            if (offer?.Category != ShopCatalog.PotionsCategory || !BuyPacks(offer, Math.Min(shown, PotionsMissing(offer).Packs))) return false;
+            if (offer?.Category != ShopCatalog.PotionsCategory || !BuyPacks(offer, packs)) return false;
             inSlot = Combat.PutStrongPotionIn(offer.Item);
             return true;
         }

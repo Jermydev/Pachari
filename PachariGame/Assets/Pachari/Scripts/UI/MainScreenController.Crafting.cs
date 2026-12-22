@@ -411,7 +411,7 @@ namespace Pachari.UI
                 if (ItemRoutes.UsedInLine(database, primaryOutput) is { Length: > 0 } uses) summary += "\n" + uses;
             }
             if (action.Category == "Armor" && primaryOutput != null)
-                summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs Defence {primaryOutput.RequiredSkillLevel}";
+                summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs {primaryOutput.WearStyleName} {primaryOutput.RequiredSkillLevel} to wear";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;

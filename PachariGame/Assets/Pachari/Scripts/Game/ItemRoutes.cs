@@ -55,7 +55,7 @@ namespace Pachari.Game
                 }
             }
             if (ShopCatalog.FindOffer(item.Id, database) is { } offer)
-                routes.Add(new ItemRoute { Text = "Buy it in the Shop", Note = offer.UnitsPerPurchase > 1 ? $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold" : $"{offer.GoldCost:N0} gold", Order = 50,
+                routes.Add(new ItemRoute { Text = "Buy it in the Shop", Open = session.WhyNotSold(offer.Item).Length == 0, Note = session.WhyNotSold(offer.Item).Length > 0 ? $"from Alchemy level {PotionPlaces.BrewLevel(database, offer.Item)}" : offer.UnitsPerPurchase > 1 ? $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold" : $"{offer.GoldCost:N0} gold", Order = 50,
                     Link = new SearchEntry { Group = SearchGroup.Shop, Id = item.Id, Name = item.DisplayName, Extra = ShopTabs.KeyFor(offer) } });
 
             string style = session.CampStyle;
@@ -118,7 +118,7 @@ namespace Pachari.Game
             if (item.IsEquipment && !item.IsForAnySkill && database.Get(item.EquipmentSkillId) is { } wearer)
             {
                 bool fights = wearer.Group == SkillGroup.Combat;
-                string note = item.RequiredSkillLevel > 1 ? $"level {item.RequiredSkillLevel}" : "";
+                string note = item.RequiredSkillLevel > 1 ? $"{(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : "";
                 if (item.ArmourStyle is { } style && session.Combat.EquipLevel(wearer.Id, item) >= item.RequiredSkillLevel && GearPath.WaitsBehind(session, database, style, item) is { } set)
                     note = $"your {set.Name} set is better until you have more pieces";
                 routes.Add(new ItemRoute { Text = $"Wear it for {wearer.DisplayName}", Note = note, Icon = wearer.Icon, Order = -10, Open = session.Combat.EquipLevel(wearer.Id, item) >= item.RequiredSkillLevel,

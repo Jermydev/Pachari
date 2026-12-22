@@ -45,7 +45,7 @@ namespace Pachari.Game
             var rods = new List<ItemDefinition>();
             if (count <= 0) return (new List<(SkillDefinition skill, int level)>(), rods);
             int best = BestRod(session, database);
-            Walk(database, itemId, count, levels, rods, (id, wanted) => session.Inventory.Count(id) >= wanted || ShopCatalog.FindOffer(id, database) != null, tier => best >= tier, 0);
+            Walk(database, itemId, count, levels, rods, (id, wanted) => session.Inventory.Count(id) >= wanted || ShopCatalog.FindOffer(id, database) is { } offer && session.WhyNotSold(offer.Item).Length == 0, tier => best >= tier, 0);
             string own = MakerOf(database, itemId)?.skill.Id;
             return (levels.Where(l => l.Key != own && session.Skills.GetLevel(l.Key) < l.Value).OrderByDescending(l => l.Value).Select(l => (database.Get(l.Key), l.Value)).ToList(), rods);
         }

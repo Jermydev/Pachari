@@ -190,7 +190,7 @@ namespace Pachari.UI
             equipmentTooltipStats.Clear();
             if (item.ArmourStyle != null || item.IsShield) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
             if (item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0))
-                AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Needs Defence level" : "Level", item.RequiredSkillLevel.ToString());
+                AddEquipmentTooltipStat(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }

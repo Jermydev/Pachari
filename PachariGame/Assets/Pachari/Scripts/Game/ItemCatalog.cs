@@ -298,14 +298,14 @@ namespace Pachari.Game
                 string skillName = owner != null ? owner.DisplayName : item.EquipmentSkillId;
                 if (item.GearRarity != GearRarity.None)
                 {
-                    lines.Add($"{item.Rarity} {skillName} gear. " + (item.RequiredSkillLevel > 1 ? $"Needs level {item.RequiredSkillLevel}." : "Anyone can wear it."));
+                    lines.Add($"{item.Rarity} {skillName} gear. " + (item.RequiredSkillLevel > 1 ? $"Needs {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}." : "Anyone can wear it."));
                     foreach (var part in GearPerks.Of(item)) lines.Add(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId) + ".");
                     if (SkillSets.Of(item) is { } set)
                         foreach (var (pieces, bonus) in set.Steps) lines.Add($"{set.Name}, {pieces} pieces: {SkillSet.BonusText(bonus, set.SkillId)}.");
                 }
                 else
                 lines.Add($"{skillName} equipment for the {item.EquipmentSlot.ToString().ToLowerInvariant()} slot. " +
-                          $"Needs {skillName} level {item.RequiredSkillLevel}.");
+                          $"Needs {(item.WearStyle != null ? item.WearStyleName : skillName)} level {item.RequiredSkillLevel}.");
             }
             if (database != null)
             {

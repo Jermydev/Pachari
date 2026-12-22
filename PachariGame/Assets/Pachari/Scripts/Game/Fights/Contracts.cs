@@ -42,8 +42,8 @@ namespace Pachari.Game
         public const double GoldShare = .15, XpShare = .10;
         /// <summary>Marks for an hour of fighting enemies of a level, whatever gear the player wears.</summary>
         public const int MarksPerHour = 12;
-        /// <summary>How many potions the shop gives at once.</summary>
-        public const int PotionPack = 25;
+        /// <summary>The most potions he gives at once.</summary>
+        public const int MostPotions = 25;
 
         public const string SecondSet = "second_set", Potions = "hunter_potions";
         private static readonly (string id, int percent)[] GoldenEyes = { ("golden_eye_1", 25), ("golden_eye_2", 25), ("golden_eye_3", 50) };
@@ -229,9 +229,20 @@ namespace Pachari.Game
 
         public int GoldenLuck => GoldenEyes.Where(e => bought.Contains(e.id)).Sum(e => e.percent);
 
-        /// <summary>The potion of the shop: the best one an alchemist of the player's fighting level could brew.</summary>
-        public ItemDefinition Potion => database?.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= Math.Max(Level, 1))
-            .OrderByDescending(a => a.Item.HealingAmount).Select(a => a.Item).FirstOrDefault();
+        /// <summary>The potion of the shop: the best one that an alchemist of the player's fighting level could brew and that is sold to the player.</summary>
+        public ItemDefinition Potion => database?.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= Math.Max(Level, 1)
+            && session.WhyNotSold(a.Item).Length == 0).OrderByDescending(a => a.Item.HealingAmount).Select(a => a.Item).FirstOrDefault();
+
+        /// <summary>As many as the shop would sell for the gold that the time for these marks brings: he is another way, never a cheaper one.</summary>
+        public int PotionPack
+        {
+            get
+            {
+                if (Potion is not { } potion) return 1;
+                double hours = Find(Potions).Price / (double)MarksPerHour;
+                return Math.Clamp((int)(QuestPay.FightGold(Level, hours) / (double)(ShopCatalog.PotionPrice(potion.Id) ?? potion.BaseValue * 3)), 1, MostPotions);
+            }
+        }
 
         internal ItemDefinition ItemOf(ContractGood good) => good.Id == Potions ? Potion : good.ItemId.Length > 0 ? database?.FindItem(good.ItemId) : null;
 

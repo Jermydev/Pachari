@@ -111,7 +111,7 @@ namespace Pachari.UI
                 Text(StoryText(item));
                 var stats = ItemCatalog.Stats(item);
                 if (stats != "None") Text(stats);
-                if (item.IsEquipment) Text($"{database.Get(item.EquipmentSkillId)?.DisplayName ?? "Any skill"}  ·  {PickerSlotName(item.EquipmentSlot)}  ·  {(item.RequiredSkillLevel > 1 ? $"needs level {item.RequiredSkillLevel}" : "no level needed")}");
+                if (item.IsEquipment) Text($"{database.Get(item.EquipmentSkillId)?.DisplayName ?? "Any skill"}  ·  {PickerSlotName(item.EquipmentSlot)}  ·  {(item.RequiredSkillLevel > 1 ? $"needs {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : "no level needed")}");
                 var offer = ShopCatalog.FindOffer(item.Id, database);
                 if (offer != null) Text($"In the Shop: {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold");
                 var links = new HashSet<ItemDefinition>();
