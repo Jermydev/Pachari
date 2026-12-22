@@ -45,7 +45,7 @@ namespace Pachari.Tests
             foreach (var quest in StoryQuests.Build())
             {
                 string face = StoryFaces.OfQuest(quest);
-                if (face.Length == 0) CollectionAssert.Contains(new[] { "Hild", "Joren", "Wenna", "The Clockmaker’s daughter", "The housekeeper", "Perrin Reed", "Oakes’s father" }, quest.Giver, quest.Id);
+                if (face.Length == 0) CollectionAssert.Contains(new[] { "Wenna", "The Clockmaker’s daughter", "The housekeeper", "Oakes’s father" }, quest.Giver, quest.Id);
                 else
                 {
                     Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + face), face);

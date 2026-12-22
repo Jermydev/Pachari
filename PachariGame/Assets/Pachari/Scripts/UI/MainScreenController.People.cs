@@ -71,6 +71,7 @@ namespace Pachari.UI
             var sheet = Div("stories__page", "person");
             var head = Div("person__head");
             head.Add(PersonFace(chosen, "person__face"));
+            foreach (string other in chosen.Portraits.Skip(1)) head.Add(PersonFace(new PersonPage { Name = FaceName(other), Portrait = other }, "person__face"));
             head.Add(Plain(Words(chosen.Name, "stories__act", "person__name")));
             sheet.Add(head);
             sheet.Add(BookText.Page(string.Join("\n\n", chosen.Texts), "stories__text", currentSession.ProfileName));

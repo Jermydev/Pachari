@@ -88,7 +88,7 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 - cinderhorn.png
 - duskwyrm.png
 - galeshriek.png
-- hollow_sovereign.png
+- hollow_sovereign.png (not shown anymore: the boss of act 12 is Veyra)
 - mirejaw.png
 - nightmaw.png
 - tidemother.png
@@ -254,3 +254,9 @@ Until then they were 32 px pixel pictures, many of them by Charlie; the owner wa
 - ten greatswords (new)
 - with a new look for their new names: Heartwood (ids starwood_*: red-brown, green-gold glowing heart) and Nightfall (ids worldheart_*: a meteorite, dark as the night sky, white-gold veins)
 - Resources/Pachari/Frontier/woodcutting_starwood.png: the Heartwood tree (512 px)
+
+## People and scenes of the new story (9, 22 December 2026)
+Made by GPT from text descriptions of the story. They took the place of the last pictures with TEMP on them.
+- Resources/Pachari/Frontier (1024 px): kester (the end of act 6), ansel_burning (the end of act 8), king_nightshirt (floor 20 of the Endless Tower)
+- Resources/Pachari/Faces (512 px): portrait_kester, portrait_perrin, portrait_hild, portrait_joren, on their pages in the journal and on the quest cards. Kester has his page only after act 6, when the helmet has come off.
+- Resources/Pachari/Stories (1024 x 576 px): fall_of_pachari and five_keepers, painted anew for what these two stories tell now

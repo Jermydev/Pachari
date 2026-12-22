@@ -33,6 +33,7 @@ namespace Pachari.Game
         /// <summary>The picture of whoever asks for the quest, as they look in that act (the end of the name of a portrait); empty for somebody without one.</summary>
         public static string OfQuest(QuestDefinition quest)
         {
+            if (quest.Giver is "Hild" or "Joren") return quest.Giver.ToLowerInvariant(); // they share one page
             string id = TownPeople.IdOf(quest.Giver);
             var pages = PeoplePages.All.Where(p => p.id == id).ToList();
             string portrait = pages.LastOrDefault(p => p.afterAct < quest.ActNumber).portrait ?? pages.FirstOrDefault().portrait;
