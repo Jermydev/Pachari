@@ -10,7 +10,7 @@ namespace Pachari.UI
     /// The window for the texts of an act. At its end: the boss that fell, how the act ended and how the next one begins; after the last act
     /// it is the end of the whole story, with the Lantern. By the rules of the companion's window: never over another window, a raid or the
     /// tower, and it waits, also until the next start (see QuestJournal.ActNews). After act 1 the companion's window comes too, one after the other.
-    /// The Quest Board opens the same window to read how the act of now began.
+    /// The Quest Board opens the same window to read how the act of now began, and for a night at the fire (MainScreenController.FireNight).
     /// </summary>
     public partial class MainScreenController
     {
@@ -110,6 +110,8 @@ namespace Pachari.UI
         // The boss of the last quest. Act 9 ends on a floor of the tower instead.
         private Texture2D PictureOfActEnd(QuestDefinition quest)
         {
+            // The queen has a painting of her own for this moment: the Hollow comes out of her, and one eye is still hers.
+            if (quest.Id == "quest.act3.eclipse_queen" && Resources.Load<Texture2D>("Pachari/Faces/portrait_veyra_monster") is { } hollow) return hollow;
             string boss = quest.TargetEnemyId;
             return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Icon ?? JournalPicture("journal");
         }
@@ -126,9 +128,12 @@ namespace Pachari.UI
         private void CloseActEnding()
         {
             if (actEnding == null) return;
+            var night = fireShown;
             bool wasNews = actIsNews;
             if (wasNews) currentSession?.Quests.ActSeen();
+            if (night != null) currentSession?.Fire.Saw(night);
             RemoveActEnding();
+            if (night != null) { RefreshFireSign(); RefreshQuestNavigation(); }
             if (!wasNews) questActRead?.Focus();
         }
 
@@ -137,6 +142,7 @@ namespace Pachari.UI
         {
             actEnding?.RemoveFromHierarchy();
             actEnding = null;
+            fireShown = null;
         }
     }
 }

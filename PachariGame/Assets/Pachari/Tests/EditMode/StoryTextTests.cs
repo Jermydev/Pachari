@@ -155,6 +155,7 @@ namespace Pachari.Tests
                 yield return ($"opening {act.Key}", act.Key * 10, act.Value.opening);
                 yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
             }
+            foreach (var scene in FireScenes.All) yield return ($"scene {scene.act}", scene.act * 10 + StoryQuests.Build().Single(q => q.Id == scene.afterQuestId).Step / 2.0 + .25, scene.title + " " + scene.text);
             foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Description);
             foreach (var page in PeoplePages.All) yield return ($"page {page.id} {page.afterAct}", page.afterAct * 10 + 9.5, page.text);
         }
@@ -166,7 +167,7 @@ namespace Pachari.Tests
                 foreach (string sentence in Sentences(text).Where(s => s.Contains("Ashe")))
                     StringAssert.DoesNotMatch(@"(?i)\b(carpent\w*|bowyer|chisels?|saws?|planes?|planks?|pencils?|beams?|nails?|hammers?)\b", sentence, name);
             string first = StoryTexts.Quests["quest.woodcutting.first-chips"].text;
-            StringAssert.Contains("Ashe sweeps them away. She was a knight in the north", first);
+            StringAssert.Contains("Ashe sweeps them away. She was a knight at the North Gate", first);
             StringAssert.Contains("Bram Oakes, the carpenter", first);
             foreach (var item in database.AllItems) StringAssert.DoesNotMatch(@"\bAshe\b", item.DisplayName + " " + item.Description, item.Id);
             Assert.AreEqual("Bram's Whisperwood Chisel", database.FindItem("woodworking_tool_kit").DisplayName);
@@ -178,10 +179,10 @@ namespace Pachari.Tests
             foreach (var (name, _, text) in MainStory().Where(t => t.place < 89))
             {
                 StringAssert.DoesNotMatch(@"Anselm|freezing|recogni[sz]e|sent away", text, name);
-                if (text.Contains("opened a gate")) StringAssert.DoesNotMatch(@"Ansel|\blamps?\b|\bold man\b", text, name);
+                if (text.Contains("opened the North Gate")) StringAssert.DoesNotMatch(@"Ansel|\blamps?\b|\bold man\b", text, name);
             }
-            StringAssert.Contains("I opened a gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
-            StringAssert.Contains("Only now do Wren and Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("I opened the North Gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
+            StringAssert.Contains("only now do Wren and Ashe recognize it.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
         }
 

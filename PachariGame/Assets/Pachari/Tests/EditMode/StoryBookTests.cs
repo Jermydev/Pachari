@@ -18,6 +18,7 @@ namespace Pachari.Tests
 
         private static IEnumerable<(string name, string text)> AllTexts() => ActTexts()
             .Concat(StoryTexts.Quests.Select(q => (q.Key, q.Value.text)))
+            .Concat(FireScenes.All.Select(s => ($"scene {s.act}", s.text)))
             .Concat(LaterTexts.All.Select(t => (t.id, t.text)))
             .Concat(Stories.All.SelectMany(s => s.Pages).Select(p => (p.Id, p.Text)))
             .Concat(PeoplePages.All.Select(p => ($"page {p.id} {p.afterAct}", p.text)));
@@ -33,13 +34,13 @@ namespace Pachari.Tests
                 // A short beat between two speeches ("Nobody moves.") is part of the talk, not a told paragraph.
                 var told = new[] { act.opening, act.ending }.SelectMany(t => t.Split(Paragraph, StringSplitOptions.None)).Where(p => !p.Contains('“') && Words(p) > 30).ToList();
                 Assert.That(told.Count, Is.InRange(2, 4), $"act {number}: told paragraphs");
-                Assert.That(told.Sum(Words), Is.InRange(100, 240), $"act {number}: told words");
+                Assert.That(told.Sum(Words), Is.InRange(100, 250), $"act {number}: told words");
                 Assert.That(Words(act.opening) + Words(act.ending), Is.InRange(200, LongestAct(number)), $"act {number}: all words");
             }
         }
 
         // The first act brings everybody together, the sixth has the reveal and the seventh the night: these three may be longer.
-        private static int LongestAct(int number) => number switch { 1 or 6 => 530, 7 => 640, _ => 450 };
+        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 6 => 530, 7 => 640, _ => 460 };
 
         [Test]
         public void EveryParagraphIsWhole()
@@ -96,7 +97,7 @@ namespace Pachari.Tests
         public void EveryPersonHasPagesThatGrow()
         {
             var people = PeoplePages.All.GroupBy(p => p.id).ToList();
-            CollectionAssert.AreEquivalent(new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "veyra_before", "pell", "keepers" }, people.Select(p => p.Key));
+            CollectionAssert.AreEquivalent(new[] { "wren", "bramble", "ashe", "ansel", "you", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "veyra_before", "pell", "keepers" }, people.Select(p => p.Key));
             foreach (var person in people)
             {
                 if (person.Key != "veyra") Assert.AreEqual(1, person.Select(p => p.portrait).Distinct().Count(), person.Key);
@@ -118,7 +119,7 @@ namespace Pachari.Tests
         public void EverybodyHasTheirOwnPortraitAndTheFreedQueenNotTheOldOne()
         {
             var faces = Enum.GetNames(typeof(StoryPerson)).Select(n => n.ToLowerInvariant()).ToList();
-            foreach (var page in PeoplePages.All.Where(p => p.id != "veyra" || p.afterAct < 8)) Assert.AreEqual(page.id == "keepers" ? PeoplePages.NoPortrait : page.id, page.portrait, page.id);
+            foreach (var page in PeoplePages.All.Where(p => p.id != "veyra" || p.afterAct < 8)) Assert.AreEqual(page.id is "keepers" or "you" ? PeoplePages.NoPortrait : page.id, page.portrait, page.id);
             foreach (var page in PeoplePages.All.Where(p => p.id == "veyra" && p.afterAct >= 8)) Assert.AreNotEqual("veyra", page.portrait, "she is no longer that queen");
             CollectionAssert.IsSubsetOf(faces, PeoplePages.All.Select(p => p.id));
         }

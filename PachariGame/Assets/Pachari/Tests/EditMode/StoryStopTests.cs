@@ -547,7 +547,7 @@ namespace Pachari.Tests
                 Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(Claimed).ToList(), 0);
                 CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Stop <= stop), Quests.Shown);
                 if (stop % 10 != 1) continue; // the search reads the whole game
-                var found = new EverythingSearch(session, database).All.Where(e => e.Group == SearchGroup.Quests).Select(e => e.Id).ToList();
+                var found = new EverythingSearch(session, database).All.Where(e => e.Group == SearchGroup.Quests && e.Extra != EverythingSearch.FireKey).Select(e => e.Id).ToList(); // the nights at the fire have their own test
                 CollectionAssert.AreEquivalent(Quests.Shown.Select(q => q.Id), found);
             }
         }
