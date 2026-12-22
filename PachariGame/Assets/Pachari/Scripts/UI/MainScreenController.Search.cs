@@ -179,6 +179,7 @@ namespace Pachari.UI
                     else { ShowFightingPage(); combatPanel?.ShowDungeon(entry.Id); }
                     break;
                 case SearchGroup.Quests:
+                    if (entry.Extra == EverythingSearch.FireKey) { ReadFire(currentSession.Fire.Find(entry.Id)); break; }
                     ShowQuests();
                     var quests = currentSession.Quests;
                     if (quests.IsLeftBehind(quests.Definitions.FirstOrDefault(q => q.Id == entry.Id))) showLeftBehind = true;

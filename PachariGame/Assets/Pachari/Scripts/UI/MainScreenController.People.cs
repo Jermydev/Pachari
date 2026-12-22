@@ -19,7 +19,7 @@ namespace Pachari.UI
         {
             var portrait = PersonPortrait(person);
             var face = portrait != null ? ContractImage(portrait, "story-face__picture") : Div("story-face__picture", "story-face__picture--letter");
-            if (portrait == null) face.Add(Words(person.FirstLetter, "story-face__letter"));
+            if (portrait == null) face.Add(Plain(Words(person.FirstLetter, "story-face__letter")));
             foreach (string style in styles) face.AddToClassList(style);
             return face;
         }
@@ -62,9 +62,9 @@ namespace Pachari.UI
             var sheet = Div("stories__page", "person");
             var head = Div("person__head");
             head.Add(PersonFace(chosen, "person__face"));
-            head.Add(Words(chosen.Name, "stories__act", "person__name"));
+            head.Add(Plain(Words(chosen.Name, "stories__act", "person__name")));
             sheet.Add(head);
-            sheet.Add(BookText.Page(string.Join("\n\n", chosen.Texts), "stories__text"));
+            sheet.Add(BookText.Page(string.Join("\n\n", chosen.Texts), "stories__text", currentSession.ProfileName));
             scroll.Add(sheet);
             KeepScroll(scroll, personScroll, at => personScroll = at);
         }
@@ -75,10 +75,17 @@ namespace Pachari.UI
             foreach (string style in new[] { "records-row", "stories__story", "person-row" }) button.AddToClassList(style);
             button.EnableInClassList("stories__story--shown", shown);
             button.Add(PersonFace(person, "person-row__face"));
-            button.Add(Words(person.Name, "stories__name", "person-row__name"));
+            button.Add(Plain(Words(person.Name, "stories__name", "person-row__name")));
             if (fresh) button.Add(FreshDot());
             button.tooltip = fresh ? "Something new to read" : "";
             return button;
+        }
+
+        // The page about the player has the player's own name, and that can hold anything.
+        private static Label Plain(Label label)
+        {
+            label.enableRichText = false;
+            return label;
         }
 
         private static VisualElement FreshDot()
