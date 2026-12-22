@@ -14,9 +14,9 @@ namespace Pachari.Game
         private const string CauldronKey = "up.alchemy.cauldron.", SizeKey = "up.alchemy.size.", FireKey = "up.alchemy.fire.";
 
         // What each step costs, in gold. All prices of this page stand here and nowhere else.
-        private static readonly long[] CauldronGold = { 15_000, 120_000, 700_000, 3_000_000 };
-        private static readonly long[] SizeGold = { 5_000, 25_000, 150_000, 600_000, 1_800_000, 4_000_000 };
-        private static readonly long[] FireGold = { 8_000, 50_000, 200_000, 800_000, 2_200_000, 5_000_000 };
+        private static readonly long[] CauldronGold = { 20_000, 150_000, 900_000, 5_000_000 };
+        private static readonly long[] SizeGold = { 5_000, 25_000, 160_000, 650_000, 2_500_000, 7_000_000 };
+        private static readonly long[] FireGold = { 12_000, 60_000, 220_000, 850_000, 3_500_000, 9_000_000 };
         private const long DearFrom = 1_500_000;
 
         private static readonly (int level, string item, int count, string name)[] MoreCauldrons =

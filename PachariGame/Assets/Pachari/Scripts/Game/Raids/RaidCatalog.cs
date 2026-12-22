@@ -120,7 +120,7 @@ namespace Pachari.Game
             new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 25000, 19, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
-                new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
+                new RaidSupply("medium_health_potion", 45), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 40500, 34, 9, 9, 4.5f,
                 new[] { Ranged, Magic, Melee }, 15000, 61000, "tidemother_shard",
