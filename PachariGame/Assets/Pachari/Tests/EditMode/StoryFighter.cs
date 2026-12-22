@@ -54,10 +54,10 @@ namespace Pachari.Tests
         }
 
         /// <summary>
-        /// Defence comes along with the wins: when it got half of the XP the players of the play tests were six levels behind their style, at first two.
-        /// A quarter of the XP is four or five levels less than that, three quarters two or three more; behind the guard it is as high as the style.
+        /// Defence comes along with the wins: so many levels behind the style that a player used all the way in this stance (FightClimb), without the XP
+        /// of quests and gear. Before level 20 guarding heavy blows only is not open yet.
         /// </summary>
-        public static int Behind(Stance stance, int level) => stance switch { Stance.Guard => 0, Stance.HeavyBlows => level < 20 ? 1 : 4, _ => level < 20 ? 5 : 11 };
+        public static int Behind(Stance stance, int level) => stance switch { Stance.Guard => 0, Stance.HeavyBlows => level < 20 ? 5 : 2, _ => level < 20 ? 5 : 7 };
 
         private int StyleLevel => Quest.RequiredSkillLevel;
         private void Want(string skill, int level) => Asked[skill] = Math.Max(Asked.GetValueOrDefault(skill, 1), level);

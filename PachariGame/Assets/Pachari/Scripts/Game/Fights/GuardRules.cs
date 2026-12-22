@@ -38,7 +38,7 @@ namespace Pachari.Game
         public static int StyleXpPercent(Stance stance) => stance == Stance.Guard ? 25 : stance == Stance.HeavyBlows ? 75 : 100;
 
         /// <summary>What Defence gets on top, in percent of an enemy's XP.</summary>
-        public static int DefenceXpPercent(Stance stance) => stance == Stance.Guard ? 100 : stance == Stance.HeavyBlows ? 75 : 25;
+        public static int DefenceXpPercent(Stance stance) => stance == Stance.Guard ? 100 : stance == Stance.HeavyBlows ? 75 : 35;
 
         /// <summary>This much XP of a fight, shared between the weapon and Defence.</summary>
         public static (double weapon, double defence) Shared(Stance stance, double xp) => (xp * StyleXpPercent(stance) / 100, xp * DefenceXpPercent(stance) / 100);
@@ -60,7 +60,7 @@ namespace Pachari.Game
             {
                 Stance.Guard => $"{held} ({WithstoodPercent(defence)}% of it at your Defence level). You hit {SofterPercent}% softer. Most XP goes to Defence, only a quarter to {skill}.",
                 Stance.HeavyBlows => $"You attack at full strength, and just in time {(style == "ranged" ? "you dodge out of the worst of a heavy blow" : style == "magic" ? "your ward goes up against a heavy blow" : "your guard goes up against a heavy blow")} ({WithstoodPercent(defence)}% of it at your Defence level). {skill} and Defence share the XP.",
-                _ => $"You hit at full strength and take every heavy blow whole. All XP goes to {skill}, and a quarter as much to Defence."
+                _ => $"You hit at full strength and take every heavy blow whole. All XP goes to {skill}, and a third as much to Defence."
             };
         }
 
