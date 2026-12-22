@@ -70,14 +70,10 @@ namespace Pachari.Game
         }
 
         // Who avoids nothing has no luck, good or bad: where the blows and the potions are worth the same, a single point decides between never and after
-        // two minutes. So nothing is called safe that a point more in a blow or a point less in a potion would end.
+        // two minutes. So nothing is called safe that would end if the potion healed a point less.
         private double WithAPointToSpare(FallRisk kit)
         {
             double risk = RiskOf(kit);
-            if (risk > RiskAnHour) return risk;
-            var harder = kit;
-            (harder.Blow, harder.BlowWhenLow) = (kit.Blow + 1, kit.BlowWhenLow + 1);
-            risk = Math.Max(risk, RiskOf(harder));
             if (risk > RiskAnHour || kit.Heal < 2) return risk;
             kit.Heal--;
             return Math.Max(risk, RiskOf(kit));

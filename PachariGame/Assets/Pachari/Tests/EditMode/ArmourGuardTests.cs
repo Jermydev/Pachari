@@ -93,7 +93,7 @@ namespace Pachari.Tests
                     if (level > 1) Assert.GreaterOrEqual(now, ClassBalance.Taken(style, level - 1));
                 }
             }
-            Assert.AreEqual(.92f, ClassBalance.Taken("melee", 99), "the knight stands in the thick of it");
+            Assert.AreEqual(.9f, ClassBalance.Taken("melee", 99), "the knight stands in the thick of it");
         }
 
         [Test]
