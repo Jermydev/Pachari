@@ -137,6 +137,9 @@ namespace Pachari.Game
             var exclusive = new HashSet<string>(database.Dungeons.SelectMany(d => d.ChestDrops)
                 .Where(d => d.Item != null && d.Item.IsEquipment).Select(d => d.Item.Id));
 
+            // What the shop sells too costs no less here.
+            var shopGear = ShopCatalog.GetOffers(database).Where(o => o.Item.IsEquipment).ToDictionary(o => o.Item.Id, o => o.GoldCost);
+
             void Consider(ItemDefinition item, string source, int level)
             {
                 // Ammo is not gear (one per owner) and not a plain supply: the merchant leaves it to the fletcher.
@@ -153,6 +156,7 @@ namespace Pachari.Game
                 bool relic = item.Id == RelicId;
                 int price = relic ? 375000 : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
                     : Math.Max(1, item.BaseValue) * quantity * 3;
+                if (gear && shopGear.TryGetValue(item.Id, out int shopPrice)) price = Math.Max(price, shopPrice);
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;
                 string detail = gear ? $"{title} Lv {level} · {item.EquipmentSlot}" : $"{quantity} × {item.DisplayName} · {title} Lv {level}";
                 if (gear && level > current) detail += level - current == 1 ? " · you need 1 more level" : $" · you need {level - current} more levels";

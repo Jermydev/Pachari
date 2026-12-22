@@ -33,6 +33,13 @@ namespace Pachari.Game
         // " · +3% XP", and nothing at all for a bonus the item does not have.
         private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
 
+        /// <summary>What a starter piece costs, by how much its place helps. It is a comfort and never needed: the first tools come with
+        /// the player, and the first weapon and armour are made. It still sells for next to nothing.</summary>
+        internal static int StarterPrice(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Tool => 2_000, EquipmentSlot.Accessory => 1_800, EquipmentSlot.Chest => 1_500, EquipmentSlot.Boots => 1_200, _ => 1_000,
+        };
+
         private static readonly string[] HealthPotionIds = { "tiny_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion" };
 
         public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
@@ -49,8 +56,7 @@ namespace Pachari.Game
                     if (skill.Group == SkillGroup.Combat && item.ArmourStyle == null) continue;
                     string category = skill.Group == SkillGroup.Combat ? ItemDefinition.ClassName(skill.Id) : skill.DisplayName;
                     string detail = $"Needs {skill.DisplayName} level {item.RequiredSkillLevel}" + Bonus(item.SkillXpBonusPercent, "XP") + Bonus(item.ActionSpeedBonusPercent, "speed") + Bonus(item.YieldBonusPercent, "items");
-                    int price = (int)Math.Min(int.MaxValue, Math.Max(20L, (long)item.BaseValue * 3));
-                    offers.Add(new ShopOffer(item, 1, price, category, detail, skill.Id));
+                    offers.Add(new ShopOffer(item, 1, StarterPrice(item.EquipmentSlot), category, detail, skill.Id));
                 }
             }
 

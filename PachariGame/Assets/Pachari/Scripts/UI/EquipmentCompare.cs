@@ -65,7 +65,7 @@ namespace Pachari.UI
         {
             if (isPotion)
                 return "You have no healing potions. Buy potion packs in the Shop (Potions tab) or brew them with Alchemy, then pick one here to turn on auto-healing.";
-            string source = string.IsNullOrEmpty(craftSkill) ? "from the Shop or by crafting" : $"from the Shop or by crafting with {craftSkill}";
+            string source = string.IsNullOrEmpty(craftSkill) ? "by crafting or from the Shop" : $"by crafting with {craftSkill} or from the Shop";
             return $"You have no {slotName.ToLowerInvariant()} to wear. Get one {source}, and it will show up here.";
         }
     }
