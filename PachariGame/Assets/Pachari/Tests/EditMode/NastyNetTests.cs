@@ -294,7 +294,7 @@ namespace Pachari.Tests
         private sealed class Ledger
         {
             public readonly Dictionary<string, long> Change = new();
-            public int Trades, Gifts, Raids, Dungeons, Giants, CutShort, Crashes, Chats;
+            public int PaidPotions, Trades, Gifts, Raids, Dungeons, Giants, CutShort, Crashes, Chats;
             /// <summary>Every giant a camp brought the supplies for, and wrote that down.</summary>
             public readonly HashSet<int> SuppliedGiants = new();
             /// <summary>How often each player was paid for a giant.</summary>
@@ -398,7 +398,15 @@ namespace Pachari.Tests
                     if (!started.Remove(raids.Board.fight.id, out var raid)) return;
                     foreach (var supply in raid.boss.Supplies) ledger.Add(supply.ItemId, -supply.PerPlayer * raid.players);
                 };
-                session.Trade.TradeFinished += offer => { ledger.Trades++; ledger.Add("gold", -TradeRules.Fee(offer.Items, Db)); };
+                session.Trade.TradeFinished += offer =>
+                {
+                    ledger.Trades++;
+                    ledger.Add("gold", -TradeRules.Fee(offer.Items, Db));
+                    // Nobody's Alchemy changes on these evenings. (A trade that was cut off is settled later, when what was paid is gone from the window.)
+                    long least = TradeRules.LeastGold(offer, session.Skills.GetLevel(Cauldrons.SkillId), Db);
+                    if (least == 0 || Trade.Stage != TradeStage.Open) return;
+                    if (Trade.Mine.Gold >= least) ledger.PaidPotions++; else Fail($"got {offer} for {Trade.Mine.Gold} instead of {least} gold");
+                };
                 session.Requests.SaveNow = Save;
                 session.Requests.Told += Told.Add;
                 Session = session;
@@ -493,7 +501,7 @@ namespace Pachari.Tests
         // Counting ------------------------------------------------------------------------------------------
 
         /// <summary>The things these evenings move around. Nothing else in the game makes or uses them here, except where the ledger says so.</summary>
-        private static readonly string[] Counted = new[] { "gold", "iron_bar", "coal", "oak_logs" }
+        private static readonly string[] Counted = new[] { "gold", "iron_bar", "coal", "oak_logs", Royal }
             .Concat(RaidCatalog.Bosses[0].Supplies.Select(s => s.ItemId)).Concat(RaidCatalog.Giant.Supplies.Select(s => s.ItemId)).ToArray();
 
         /// <summary>Everything of one kind in these saves: in the bank, offered, held, waiting, given, and with the camp.</summary>
@@ -505,10 +513,13 @@ namespace Pachari.Tests
                 + d.raidStock.Concat(d.raidInUse.stock).Where(l => l.item == what).Sum(l => (long)l.count);
         });
 
-        private static SaveData NewProfile(string name, int level)
+        private const string Royal = "royal_health_potion";
+
+        private static SaveData NewProfile(string name, int level, int alchemy)
         {
             var session = RaidSimulation.Crafted(Db, level);
             session.AddTestGold(50_000);
+            session.Skills.SetXp(Cauldrons.SkillId, XpTable.XpForLevel(alchemy));
             foreach (string item in Counted.Skip(1)) session.Inventory.AddSilently(item, 600);
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             data.profileName = name;

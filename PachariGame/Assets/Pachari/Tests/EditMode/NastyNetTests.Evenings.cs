@@ -17,7 +17,7 @@ namespace Pachari.Tests
         private const float Step = .25f;
         private static readonly string[] Works = { "mining", "woodcutting", "smithing", "cooking", "" };
         private static SaveData[] profiles;
-        private static SaveData[] Profiles => profiles ??= Enumerable.Range(0, 6).Select(i => NewProfile("P" + i, 99)).ToArray();
+        private static SaveData[] Profiles => profiles ??= Enumerable.Range(0, 6).Select(i => NewProfile("P" + i, 99, i % 2 == 0 ? 80 : 1 + i)).ToArray(); // every second one can brew the strong potions
 
         /// <summary>One evening: who plays, over which wire, at what time.</summary>
         private sealed class Evening
@@ -172,7 +172,9 @@ namespace Pachari.Tests
                         case TradeStage.Asked: t.Reply(Dice.Next(8) > 0); break;
                         case TradeStage.Open:
                             int dice = Dice.Next(100);
-                            if (dice < 55) { if (t.MyAccepted) { if (Dice.Next(5) == 0) t.Unaccept(); } else t.Accept(); }
+                            if (t.MissingGold > 0 && Dice.Next(2) == 0) t.PayLeast();
+                            else if (dice < 55) { if (t.MyAccepted) { if (Dice.Next(5) == 0) t.Unaccept(); } else t.Accept(); }
+                            else if (dice < 62) t.SetItem(Royal, Dice.Next(0, 5));
                             else if (dice < 80) t.SetItem(Counted[Dice.Next(1, 8)], Dice.Next(0, 60));
                             else if (dice < 92) t.SetGold(Dice.Next(0, 3000));
                             else t.Cancel();
@@ -226,6 +228,7 @@ namespace Pachari.Tests
                     Assert.IsNotNull(b, $"{Name}: {a.Id} trades with someone who is gone");
                     Assert.AreEqual((TradeStage.Open, TradeStage.Open, a.Id), (a.Trade.Stage, b.Trade.Stage, b.Trade.PartnerId), $"{Name}: the window of {a.Id}");
                     Assert.AreEqual(a.Trade.Mine.ToString(), b.Trade.Theirs.ToString(), $"{Name}: what {a.Id} offers is what {b.Id} sees");
+                    Assert.AreEqual((a.Trade.MyAlchemy, a.Trade.TheirAlchemy), (b.Trade.TheirAlchemy, b.Trade.MyAlchemy), $"{Name}: the levels in Alchemy, as {a.Id} and {b.Id} see them");
                     Assert.AreEqual(a.Trade.MyAccepted, b.Trade.TheirAccepted, $"{Name}: {a.Id} has accepted, as {b.Id} sees it");
                     Assert.IsFalse(a.Trade.MyAccepted && b.Trade.MyAccepted, $"{Name}: both have accepted and nothing happens");
                 }
@@ -423,7 +426,7 @@ namespace Pachari.Tests
                 {
                     string mood = new[] { "", "raid", "giant", "dungeon" }[seed % 4];
                     var (l, s) = Play(seed, 2 + seed / 4 % 3, 12, mood.Length > 0 ? .25 : seed % 8 == 0 ? .2 : 1, seed % 5 == 0 ? SundayNight : Saturday, mood);
-                    Add("trades", l.Trades); Add("gifts", l.Gifts); Add("raids", l.Raids); Add("dungeons", l.Dungeons); Add("giants", l.Giants); Add("cut short", l.CutShort);
+                    Add("trades", l.Trades); Add("paid potions", l.PaidPotions); Add("gifts", l.Gifts); Add("raids", l.Raids); Add("dungeons", l.Dungeons); Add("giants", l.Giants); Add("cut short", l.CutShort);
                     Add("crashes", l.Crashes); Add("chat", l.Chats); Add("breaks", s.Breaks); Add("lost", s.Lost); Add("doubled", s.Doubled);
                     foreach (var pair in s.Sent) longest[pair.Key] = Math.Max(longest.TryGetValue(pair.Key, out int n) ? n : 0, pair.Value.longest);
                 }
@@ -431,7 +434,7 @@ namespace Pachari.Tests
             Debug.Log($"NASTY {runs} evenings: " + string.Join(", ", sum.Select(p => $"{p.Value} {p.Key}")) + "\nlongest: " + string.Join(", ", longest.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}")));
             Assert.IsEmpty(failed.ToString());
             if (runs < 12) return; // too few for a bit of everything
-            foreach (string what in new[] { "trades", "gifts", "raids", "dungeons", "giants", "crashes", "lost", "doubled" }) Assert.Greater(sum[what], 0, what);
+            foreach (string what in new[] { "trades", "paid potions", "gifts", "raids", "dungeons", "giants", "crashes", "lost", "doubled" }) Assert.Greater(sum[what], 0, what);
         }
     }
 }

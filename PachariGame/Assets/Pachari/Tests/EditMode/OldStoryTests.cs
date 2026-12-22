@@ -58,7 +58,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WhatWasGivenIsNeverLost([Values(1, 2, 3, 4)] int plan, [NUnit.Framework.Range(0, 9)] int seed)
+        public void WhatWasGivenIsNeverLost([Values(1, 2, 3, 4, 5)] int plan, [NUnit.Framework.Range(0, 9)] int seed)
         {
             var random = new System.Random(seed);
             int written = plan == 1 ? 0 : plan;
