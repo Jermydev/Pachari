@@ -15,6 +15,8 @@ namespace Pachari.Game
         public string Style { get; private set; } = "";
         /// <summary>Weaker enemies than this do not count.</summary>
         public int MinimumLevel { get; private set; }
+        /// <summary>The plan of the story that added it to its quest (see QuestJournal.StoryPlan); 0 when it was there from the first.</summary>
+        public int Since { get; private set; }
 
         /// <summary>What the save calls it: the amount is not in it, so an amount can change later and nothing is lost.</summary>
         public string Key => Kind switch
@@ -29,9 +31,14 @@ namespace Pachari.Game
         public static QuestPart Bring(int count, string itemId) => new() { Kind = QuestPartKind.Bring, TargetId = itemId, Count = Math.Max(1, count) };
         public static QuestPart Wins(int count, string style, int minimumLevel) =>
             new() { Kind = QuestPartKind.Defeat, Style = style, Count = Math.Max(1, count), MinimumLevel = minimumLevel };
+        /// <summary>Wins over one kind of enemy, in any style.</summary>
+        public static QuestPart Beat(int count, string enemyId) => new() { Kind = QuestPartKind.Defeat, TargetId = enemyId, Count = Math.Max(1, count) };
         public static QuestPart Level(string skillId, int level) => new() { Kind = QuestPartKind.Level, TargetId = skillId, Count = level };
         /// <summary>One cauldron is filled and brews, or is ready.</summary>
         public static QuestPart FillCauldron() => new() { Kind = QuestPartKind.Cauldron, TargetId = Cauldrons.SkillId, Count = 1 };
         public static QuestPart Floor(int floor) => new() { Kind = QuestPartKind.TowerFloor, Count = floor };
+
+        /// <summary>It came to a quest that players had begun already: whoever had, has done it.</summary>
+        internal QuestPart AddedIn(int plan) { Since = plan; return this; }
     }
 }

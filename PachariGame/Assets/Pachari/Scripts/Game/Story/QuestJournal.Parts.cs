@@ -33,17 +33,20 @@ namespace Pachari.Game
         public int CurrentStop { get; private set; } = 1;
 
         /// <summary>A quest from before the place where the player is: new since then, or never done. It holds nothing up and still pays.</summary>
-        public bool IsLeftBehind(QuestDefinition quest) => quest != null && quest.Stop < CurrentStop && !IsClaimed(quest.Id);
+        public bool IsLeftBehind(QuestDefinition quest) => quest != null && !IsClaimed(quest.Id) && IsPast(quest);
 
         private void FindStop()
         {
             int stop = Math.Max(1, StoryFrom), last = QuestDefinitions[^1].Stop;
-            while (stop <= last && QuestDefinitions.All(q => q.Stop != stop || IsClaimed(q.Id))) stop++;
+            while (stop <= last && QuestDefinitions.All(q => q.Stop != stop || IsClaimed(q.Id) || IsBeforeOldSave(q))) stop++;
             CurrentStop = stop;
         }
 
         // Done, or told already: the player of an older save stands behind it.
-        private bool IsPast(QuestDefinition quest) => IsClaimed(quest.Id) || quest.Stop < CurrentStop;
+        private bool IsPast(QuestDefinition quest) => IsClaimed(quest.Id) || quest.Stop < CurrentStop || IsBeforeOldSave(quest);
+
+        // It opened before the place where an older save goes on.
+        private bool IsBeforeOldSave(QuestDefinition quest) => quest.Opens < StoryFrom;
 
         /// <summary>Whether the story has gone past this quest: it is claimed, or an older save stands behind it.</summary>
         public bool HasHappened(string questId) => Find(questId) is { } quest && IsPast(quest);
@@ -58,10 +61,10 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 6, twelve acts with other goods than in 2 to 5. 1 was four acts with goods to hand over,
-        /// 0 before that.
+        /// The plan of the story in this version of the game: 7, with levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
+        /// 2 to 5 were twelve acts with other goods, 1 was four acts with goods to hand over, 0 before that.
         /// </summary>
-        public const int StoryPlan = 6, TwelveActs = 2;
+        public const int StoryPlan = 7, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -82,7 +85,7 @@ namespace Pachari.Game
         {
             int stop = 1 + QuestDefinitions.Where(q => q.IsActFinal && IsClaimed(q.Id)).Select(q => q.Stop).DefaultIfEmpty(0).Max();
             int act = QuestDefinitions.FirstOrDefault(q => q.Stop == stop)?.ActNumber ?? 0;
-            return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Stop).Append(stop).Max();
+            return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Opens).Append(stop).Max();
         }
 
         // ---- Parts ----
@@ -232,19 +235,30 @@ namespace Pachari.Game
         private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, int plan)
         {
             if (saved.claimed) return;
+            RestoreGiven(quest, saved, entry, plan);
+            // Who had begun the quest before something was added to it does not have to do that as well.
+            foreach (var added in quest.Parts.Where(p => p.Since > plan))
+            {
+                entry.parts.RemoveAll(p => p.key == added.Key);
+                entry.parts.Add(new QuestPartEntry { key = added.Key, count = added.Count });
+            }
+            int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
+            entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);
+        }
+
+        private static void RestoreGiven(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, int plan)
+        {
             if (saved.parts == null || saved.parts.Count == 0)
             {
                 // From when it counted what was made: the same share of what it asks for now, and done is done.
                 int goal = quest.OldGoal > 0 ? quest.OldGoal : quest.Goal;
                 bool done = saved.progress >= goal;
-                if (!done && (quest.OldGoal == 0 || saved.progress <= 0)) { entry.progress = 0; return; }
+                if (!done && (quest.OldGoal == 0 || saved.progress <= 0)) return;
                 foreach (var part in quest.Parts)
                     entry.parts.Add(new QuestPartEntry { key = part.Key, count = done ? part.Count : (int)((long)part.Count * saved.progress / goal) });
             }
             else if (StoryBefore.Of(quest.Id, plan) is { } before) CarryOver(quest, saved, entry, before);
             else entry.parts.AddRange(saved.parts.Where(p => p != null && p.count > 0 && quest.Parts.Any(q => q.Key == p.key)).Select(p => p.Copy()));
-            int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
-            entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);
         }
     }
 }

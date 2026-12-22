@@ -12,11 +12,13 @@ namespace Pachari.Game
             if (plan == QuestJournal.TwelveActs && TwelveActs.TryGetValue(questId, out var before)) return before;
             if (plan < EveryStyle && OneStyle.TryGetValue(questId, out before)) return before;
             if (plan <= EveryStyle && Gifts.TryGetValue(questId, out before)) return before;
-            return plan < QuestJournal.StoryPlan ? FewBrews.GetValueOrDefault(questId) : null;
+            return plan < EvenAlchemy ? FewBrews.GetValueOrDefault(questId) : null;
         }
 
         /// <summary>The plan that prepared every style for its bosses, but still handed out armour and the potions for the last one.</summary>
         internal const int EveryStyle = 4;
+        /// <summary>The plan in which Alchemy rose in even steps. What came to the quests later stands in their parts (QuestPart.Since).</summary>
+        private const int EvenAlchemy = 6;
 
         /// <summary>
         /// Plan 5: what the quests asked for before Alchemy rose in even steps, with the new brews between the health potions. Only the quests that ask

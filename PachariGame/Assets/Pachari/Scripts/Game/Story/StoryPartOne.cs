@@ -36,17 +36,18 @@ namespace Pachari.Game
                     GoldReward = 150, XpSkillId = "herbalism", XpReward = 900,
                     ItemRewards = new[] { R(12, "nettle") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.farming.first-harvest", Parts = new[] { Bring(3, "wheat") },
+                // The field needs half an hour: the story goes on meanwhile, so nobody has to stand beside it.
+                new QuestDefinition { Id = "quest.farming.first-harvest", MayTake = 2, Parts = new[] { Bring(3, "wheat"), Level("mining", 7).AddedIn(7) },
                     GoldReward = 125, XpSkillId = "farming", XpReward = 650,
                     OldGoal = 10, ItemRewards = new[] { R(30, "wheat_seed") } },
                 new QuestDefinition { Id = "quest.cooking.first-supper", SkillId = "cooking", Goal = 18,
                     GoldReward = 170, XpSkillId = "cooking", XpReward = 1000,
                     RequiredSkillId = "cooking", RequiredSkillLevel = 5, ItemRewards = new[] { R(8, "cooked_minnow") } },
-                new QuestDefinition { Id = "quest.act1.scout-hoods", Parts = new[] { Bring(4, "chicken_leather_hood"), Bring(40, "chicken_feather"), Bring(15, "cotton_cloth") },
+                new QuestDefinition { Id = "quest.act1.scout-hoods", Parts = new[] { Bring(4, "chicken_leather_hood"), Bring(40, "chicken_feather"), Bring(15, "cotton_cloth"), Beat(6, "duskcap").AddedIn(7) },
                     GoldReward = 160, XpSkillId = "leatherworking", XpReward = 900,
                     ItemRewards = new[] { R(10, "pig_leather") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.smithing.first-shift", Parts = new[] { Bring(12, "copper_bar"), Bring(2, "copper_helmet") },
+                new QuestDefinition { Id = "quest.smithing.first-shift", Parts = new[] { Bring(12, "copper_bar"), Bring(2, "copper_helmet"), Beat(8, "mind_goblin").AddedIn(7) },
                     GoldReward = 240, XpSkillId = "smithing", XpReward = 1500,
                     OldGoal = 8, ItemRewards = new[] { R(30, "coal") } },
                 new QuestDefinition { Id = "quest.act1.bows-for-the-wall", Parts = new[] { Bring(4, "pine_spear"), Bring(4, "rough_bow"), Bring(12, "linen_cloth") },
@@ -75,7 +76,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act2.deep-veins", SkillId = "mining", Goal = 40,
                     GoldReward = 300, XpSkillId = "mining", XpReward = 2200,
                     RequiredSkillId = "mining", RequiredSkillLevel = 10, ItemRewards = new[] { R(30, "coal") } },
-                new QuestDefinition { Id = "quest.act2.fertile-ground", Parts = new[] { Bring(10, "carrot"), Bring(20, "small_empty_bottle") },
+                new QuestDefinition { Id = "quest.act2.fertile-ground", Parts = new[] { Bring(10, "carrot"), Bring(20, "small_empty_bottle"), Level("woodworking", 8).AddedIn(7), Level("hunting", 7).AddedIn(7) },
                     GoldReward = 275, XpSkillId = "farming", XpReward = 2000,
                     OldGoal = 15, ItemRewards = new[] { R(30, "carrot_seed") } },
                 new QuestDefinition { Id = "quest.act2.clear-the-highway", TargetEnemyId = "bandit_scout", Goal = 20,
@@ -83,7 +84,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 10, OldGoal = 35, ItemRewards = new[] { R(10, "minor_health_potion") } });
             book.Stop(
                 Goods("quest.act2.palisade", 10, 0.3, "woodcutting", new[] { R(20, "turkey_feather") },
-                    Bring(150, "birch_logs"), Bring(100, "flax")),
+                    Bring(150, "birch_logs"), Bring(100, "flax"), Level("woodworking", 12).AddedIn(7), Level("herbalism", 12).AddedIn(7)),
                 Goods("quest.act2.winter-coats", 12, 0.3, "leatherworking", new[] { R(20, "turkey_leather") },
                     Bring(8, "pig_leather_hood"), Bring(10, "linen_cloth_hood"), Bring(2, "leatherworking_tool_kit")),
                 new QuestDefinition { Id = "quest.act2.marsh-wings", TargetEnemyId = "bloodwing", Goal = 20,
@@ -94,7 +95,7 @@ namespace Pachari.Game
                     GoldReward = 350, XpSkillId = "alchemy", XpReward = 2500,
                     OldGoal = 12, ItemRewards = new[] { Brew(15, "small_health_potion") } },
                 Goods("quest.act2.hot-meal", 15, 0.3, "cooking", new[] { R(20, "cabbage_seed") },
-                    Bring(12, "harvest_medley"), Bring(20, "raw_bass"), Bring(2, "hazel_rod")),
+                    Bring(12, "harvest_medley"), Bring(20, "raw_bass"), Bring(2, "hazel_rod"), Level("woodcutting", 17).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act2.dam-wolves", TargetEnemyId = "marsh_wolf", Goal = 15,
                     GoldReward = 500, XpSkillId = "melee", XpReward = 3000,
                     RequiredSkillId = "combat", RequiredSkillLevel = 14, ItemRewards = new[] { R(5, "small_health_potion") } });
@@ -112,7 +113,7 @@ namespace Pachari.Game
                     Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(300, "birch_arrows"), Bring(150, "turkey_leather")),
                 Goods("quest.act2.road-kits", 17, 0.3, "smithing", new[] { R(30, "iron_ore") },
                     Bring(3, "mining_tool_kit"), Bring(6, "pig_leather_body"), Bring(6, "linen_cloth_robe"), Bring(40, "small_health_potion")),
-                new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15) },
+                new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15), Level("mining", 17).AddedIn(7) },
                     GoldReward = 500, XpSkillId = "defence", XpReward = 3000,
                     ItemRewards = new[] { R(10, "small_health_potion") } });
             book.Stop(
@@ -142,7 +143,7 @@ namespace Pachari.Game
                 Goods("quest.act2.steel-and-silk", 24, 0.7, "woodworking", new[] { R(60, "yew_logs") },
                     Bring(300, "oak_logs"), Bring(8, "iron_chestplate"), Bring(50, "hemp_cloth"), Bring(6, "oak_rod")),
                 Goods("quest.act3.crater-camp", 25, 0.4, "alchemy", new[] { Brew(15, "medium_health_potion") },
-                    Bring(30, "medium_health_potion"), Bring(200, "thyme"), Bring(20, "goat_supper")),
+                    Bring(30, "medium_health_potion"), Bring(200, "thyme"), Bring(20, "goat_supper"), Level("woodcutting", 24).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act3.crater-wings", TargetEnemyId = "ash_drake", Goal = 30,
                     GoldReward = QuestPay.FightGold(32, .5), XpSkillId = "melee", XpReward = QuestPay.FightXp(32, .5),
                     RequiredSkillId = "combat", RequiredSkillLevel = 32, ItemRewards = new[] { R(10, "small_health_potion") } });

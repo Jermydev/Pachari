@@ -58,7 +58,12 @@ namespace Pachari.Game
         /// <summary>Its number in the act, from 1.</summary>
         public int Step { get; internal set; }
         /// <summary>Quests of one stop are open side by side; the next stop opens when all of them are done. Counted through the whole story.</summary>
-        public int Stop { get; internal set; }
+        public int Stop { get; private set; }
+        /// <summary>The stop at which it begins: its own, or an earlier one for something that takes its time beside other work.</summary>
+        public int Opens { get; private set; }
+        /// <summary>So many stops the story goes on before it waits for this quest.</summary>
+        public int MayTake { get; internal set; }
+        internal void PlaceAt(int stop) => (Opens, Stop) = (stop, stop + MayTake);
         public string RequiredSkillId { get; internal set; }
         public int RequiredSkillLevel { get; internal set; } = 1;
         public bool IsActFinal { get; internal set; }
@@ -99,7 +104,7 @@ namespace Pachari.Game
                 quest.ActTitle = title;
                 quest.ActOpening = opening;
                 if (quest.IsActFinal) quest.ActEnding = $"{title} complete! {ending}";
-                quest.Stop = stop;
+                quest.PlaceAt(stop);
                 quest.Step = ++step;
                 Quests.Add(quest);
             }

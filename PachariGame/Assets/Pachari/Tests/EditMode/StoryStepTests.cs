@@ -50,12 +50,13 @@ namespace Pachari.Tests
             var news = LevelsWithSomethingNew();
             var asked = new Dictionary<string, int>();
             var jumps = new List<string>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
             {
                 var now = new List<(string skill, int level)>();
                 foreach (var quest in stop)
                 {
                     if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) != null) now.Add((quest.RequiredSkillId, quest.RequiredSkillLevel));
+                    foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Level)) now.Add((part.TargetId, part.Count));
                     foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
                     {
                         foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId))
@@ -79,7 +80,7 @@ namespace Pachari.Tests
             const string alchemy = Cauldrons.SkillId;
             int asked = 0, royal = QuestGoods.MakerOf(database, "royal_health_potion").Value.level;
             var steps = new List<int>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
             {
                 int now = stop.SelectMany(q => q.Parts).Select(p => p.Kind == QuestPartKind.Level && p.TargetId == alchemy ? p.Count
                     : p.Kind == QuestPartKind.Bring ? QuestGoods.LevelsBehind(database, p.TargetId).GetValueOrDefault(alchemy) : 0).DefaultIfEmpty(0).Max();
@@ -133,7 +134,7 @@ namespace Pachari.Tests
             // Stops 45, 46 and 50 once stood still for a week each: alchemy from 55 to 66, woodworking from 61 to 68, leatherworking from 70 to 76.
             var asked = new Dictionary<string, int>();
             var climbs = new List<string>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
             {
                 var now = new Dictionary<string, int>();
                 void Want(string skill, int level) { if (database.Get(skill).Group == SkillGroup.Crafting) now[skill] = Math.Max(now.GetValueOrDefault(skill), level); }
@@ -187,9 +188,9 @@ namespace Pachari.Tests
         {
             const string stew = "wayfarers_stew";
             Level("cooking", 70); Level("fishing", 39); Level("woodworking", 61); Level("weaving", 60); Level("herbalism", 60); Level("woodcutting", 60); Level("farming", 60);
-            Assert.AreEqual("also needs Fishing 61 and a Redwood Rod", Also(stew));
+            Assert.AreEqual("Raw Tuna needs Fishing 61  ·  also needs a Redwood Rod", Also(stew));
             session.Inventory.Add("redwood_rod", 1);
-            Assert.AreEqual("also needs Fishing 61", Also(stew));
+            Assert.AreEqual("Raw Tuna needs Fishing 61", Also(stew));
             session.Inventory.Add("raw_tuna", 1000);
             Assert.IsNull(Also(stew), "the fish lies in the bank already");
             Assert.IsNull(Also(stew, 0), "nothing is left to make");
@@ -199,7 +200,7 @@ namespace Pachari.Tests
         public void AnyFishOfTheKindInTheBankIsEnoughForAFillet()
         {
             session = GameSession.CreateNew(0, "Fish", DateTime.UtcNow, database);
-            StringAssert.StartsWith("also needs Fishing ", Also("fine_fillet", 5));
+            StringAssert.Contains(" needs Fishing ", Also("fine_fillet", 5));
             string easiest = database.Get("cooking").Actions.Single(a => a.Item?.Id == "fine_fillet").Ingredients.Single().item.Id;
             foreach (var fish in database.AllItems.Where(i => i != null && i.FilletTier == 2))
             {

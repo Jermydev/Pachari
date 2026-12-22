@@ -77,7 +77,7 @@ namespace Pachari.Tests
 
         private void ComeToStopOf(string id)
         {
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(id).Stop).Select(Claimed), 0);
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(id).Opens).Select(Claimed), 0);
             Quests.TakeNext();
         }
 
@@ -240,13 +240,13 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Assert.AreEqual(3, Quests.ActiveCount, "they began side by side");
             var next = Quests.GetNextLocked();
-            StringAssert.Contains("Finish first: A Plot Worth Keeping, Supper for the Scouts and Hoods for the Scouts", Quests.UnlockReason(next));
+            StringAssert.Contains("Finish first: Supper for the Scouts and Hoods for the Scouts", Quests.UnlockReason(next));
 
             session.Inventory.Add("wheat", 10);
             session.Inventory.Add("chicken_leather_hood", 4);
             session.Inventory.Add("chicken_feather", 40);
             session.Inventory.Add("cotton_cloth", 15);
-            Assert.IsTrue(Quests.HandOver(Wheat) && Quests.TryClaim(Wheat));
+            WinAgainstDuskcaps();
             Assert.IsTrue(Quests.HandOver(Hoods) && Quests.TryClaim(Hoods));
             Assert.IsFalse(Quests.IsUnlocked(next), "one is still open");
             StringAssert.Contains("Finish first: Supper for the Scouts", Quests.UnlockReason(next));
@@ -257,6 +257,8 @@ namespace Pachari.Tests
             Assert.IsTrue(Quests.GetProgress(next.Id)?.accepted, "now the next ones began");
             StringAssert.Contains("New quests: ", Quests.LastMessage);
         }
+
+        private void WinAgainstDuskcaps() { for (int i = 0; i < 6; i++) Quests.RecordEnemyDefeat("duskcap"); }
 
         [Test]
         public void AQuestOfTheStopThatWaitsForALevelHoldsOnlyItselfUp()
@@ -291,6 +293,7 @@ namespace Pachari.Tests
             Assert.IsTrue(Quests.HandOver(Hoods));
             Assert.AreEqual(2, session.Inventory.Count("chicken_leather_hood"));
             Assert.IsFalse(Quests.HandOver(Hoods), "done");
+            WinAgainstDuskcaps();
             Assert.IsTrue(Quests.TryClaim(Hoods));
         }
 
@@ -547,7 +550,7 @@ namespace Pachari.Tests
             for (int stop = 1; stop <= Quests.Definitions[^1].Stop; stop++)
             {
                 Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(Claimed).ToList(), 0);
-                CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Stop <= stop), Quests.Shown);
+                CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Opens <= stop), Quests.Shown);
                 if (stop % 10 != 1) continue; // the search reads the whole game
                 var found = new EverythingSearch(session, database).All.Where(e => e.Group == SearchGroup.Quests && e.Extra != EverythingSearch.FireKey).Select(e => e.Id).ToList(); // the nights at the fire have their own test
                 CollectionAssert.AreEquivalent(Quests.Shown.Select(q => q.Id), found);

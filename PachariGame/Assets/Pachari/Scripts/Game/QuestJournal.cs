@@ -52,13 +52,13 @@ namespace Pachari.Game
             progress.TryGetValue(questId ?? "", out var entry) ? entry.Copy() : null;
 
         /// <summary>What can be done now: the quests of this stop first, then those left behind.</summary>
-        public IEnumerable<QuestDefinition> GetActiveOrAvailable() => QuestDefinitions.Where(q => q.Stop <= CurrentStop && !IsClaimed(q.Id)).OrderBy(q => q.Stop < CurrentStop).ToList();
+        public IEnumerable<QuestDefinition> GetActiveOrAvailable() => QuestDefinitions.Where(q => !IsAhead(q) && !IsClaimed(q.Id)).OrderBy(IsLeftBehind).ToList();
 
         /// <summary>Contracts taken and not yet filed, including finished ones waiting to be claimed.</summary>
         public int ActiveCount => progress.Values.Count(entry => entry.accepted && !entry.claimed);
 
         /// <summary>The first quest of the next stop, so the board can say what it is waiting for.</summary>
-        public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => !IsClaimed(q.Id) && q.Stop > CurrentStop);
+        public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => !IsClaimed(q.Id) && IsAhead(q));
 
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
@@ -67,7 +67,7 @@ namespace Pachari.Game
         /// The story has not come to this quest yet. In a save from before the twelve acts such a quest can already run or be done: it keeps
         /// what it has and waits, so that no act ends before its turn.
         /// </summary>
-        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Stop > CurrentStop;
+        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > CurrentStop;
 
         /// <summary>The quests a player may see: those of now and before. What comes later stays hidden until the ones of now are done.</summary>
         public IEnumerable<QuestDefinition> Shown => QuestDefinitions.Where(q => !IsAhead(q) || IsClaimed(q.Id));
@@ -79,7 +79,7 @@ namespace Pachari.Game
             id == "offence" ? Math.Max(skills.GetLevel("melee"), Math.Max(skills.GetLevel("magic"), skills.GetLevel("ranged"))) :
             id == "combat" ? CombatManager.CombatLevelFor(skills) : skills.GetLevel(id);
 
-        public bool IsUnlocked(QuestDefinition quest) => quest != null && quest.Stop <= CurrentStop && LevelMet(quest);
+        public bool IsUnlocked(QuestDefinition quest) => quest != null && !IsAhead(quest) && LevelMet(quest);
 
         private bool LevelMet(QuestDefinition quest) => string.IsNullOrEmpty(quest.RequiredSkillId) || RequirementLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel;
 
@@ -89,7 +89,7 @@ namespace Pachari.Game
         /// </summary>
         public (string skillId, int level)? WaitingFor(QuestDefinition quest)
         {
-            if (quest == null || quest.Stop > CurrentStop || progress.ContainsKey(quest.Id) || LevelMet(quest)) return null;
+            if (quest == null || IsAhead(quest) || progress.ContainsKey(quest.Id) || LevelMet(quest)) return null;
             return (quest.RequiredSkillId is QuestDefinition.AnyStyle or "combat" ? BestStyle : quest.RequiredSkillId, quest.RequiredSkillLevel);
         }
 
@@ -101,13 +101,13 @@ namespace Pachari.Game
         public string UnlockReason(QuestDefinition quest)
         {
             if (quest == null) return "Unknown quest.";
-            if (!IsActOpen(quest) && quest.Stop > CurrentStop) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
+            if (!IsActOpen(quest) && IsAhead(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
             string skillText = LevelMet(quest) ? null
                 : $"{(quest.RequiredSkillId == QuestDefinition.AnyStyle ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId)} level {quest.RequiredSkillLevel}";
-            if (quest.Stop > CurrentStop)
+            if (IsAhead(quest))
             {
                 // Everything still missing before it, so a locked quest never hides what it waits for.
-                var open = QuestDefinitions.Where(q => q.Stop == quest.Stop - 1 && !IsClaimed(q.Id)).ToList();
+                var open = QuestDefinitions.Where(q => q.Stop == quest.Opens - 1 && !IsClaimed(q.Id)).ToList();
                 var undone = open.Where(q => !IsDone(q)).ToList();
                 string first = undone.Count > 0 ? $"Finish first: {Names(undone)}" : $"Claim first: {Names(open)}";
                 return skillText == null ? first : $"{first}. Also needs {skillText}";

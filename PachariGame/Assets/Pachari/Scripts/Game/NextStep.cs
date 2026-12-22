@@ -137,9 +137,8 @@ namespace Pachari.Game
             switch (quest.Objective)
             {
                 case QuestObjectiveKind.EnemyDefeats:
-                    foreach (var area in database.CombatAreas.Where(a => a != null))
-                        if (area.Enemies.FirstOrDefault(e => e != null && e.Id == quest.TargetEnemyId) is { } enemy)
-                            return StepFirst(session, database, area.Id) ?? ($"Fight {enemy.DisplayName} in {area.DisplayName}.", FightLink(database, enemy.Id));
+                    if (EnemyOf(database, quest.TargetEnemyId) is { enemy: { } enemy } place)
+                        return StepFirst(session, database, place.area.Id) ?? ($"Fight {enemy.DisplayName} in {place.area.DisplayName}.", FightLink(database, enemy.Id));
                     foreach (var dungeon in database.Dungeons.Where(d => d != null))
                         if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave)
                             return StepFirst(session, database, dungeon.Id) ?? ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", FightLink(database, dungeon.Id));
@@ -154,6 +153,14 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary>An enemy that waits in an area, and that area. Nothing for the enemies of dungeons.</summary>
+        public static (CombatAreaDefinition area, CombatEnemyDefinition enemy) EnemyOf(SkillDatabase database, string enemyId)
+        {
+            foreach (var area in database.CombatAreas.Where(a => a != null))
+                if (area.Enemies.FirstOrDefault(e => e != null && e.Id == enemyId) is { } enemy) return (area, enemy);
+            return default;
+        }
+
         /// <summary>What a part of a quest asks for, in words: "Oak Bow", "Wins with Ranged, level 8 or higher".</summary>
         public static string PartName(SkillDatabase database, QuestPart part)
         {
@@ -161,6 +168,7 @@ namespace Pachari.Game
             return part.Kind switch
             {
                 QuestPartKind.Bring => database.FindItem(part.TargetId)?.DisplayName ?? part.TargetId,
+                QuestPartKind.Defeat when part.TargetId.Length > 0 => $"Wins against {EnemyOf(database, part.TargetId).enemy?.DisplayName ?? part.TargetId}",
                 QuestPartKind.Defeat => $"Wins with {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
                 QuestPartKind.Level => $"{skill} level",
                 QuestPartKind.Cauldron => "Fill a cauldron",
@@ -175,6 +183,8 @@ namespace Pachari.Game
             {
                 case QuestPartKind.Bring:
                     return database.FindItem(part.TargetId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
+                case QuestPartKind.Defeat when part.TargetId.Length > 0:
+                    return EnemyOf(database, part.TargetId) is { enemy: { } foe } found ? StepFirst(session, database, found.area.Id) ?? ($"Fight {foe.DisplayName} in {found.area.DisplayName}.", FightLink(database, foe.Id)) : null;
                 case QuestPartKind.Defeat:
                     if (session.Skills.GetLevel(part.Style) < part.MinimumLevel && WayToFight(session, database, part.Style, part.MinimumLevel) is { } way) return ($"{way.text}, up to level {part.MinimumLevel}.", way.link);
                     return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
