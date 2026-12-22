@@ -100,13 +100,12 @@ namespace Pachari.Game
         public QuestMark MarkAt(string place)
         {
             var mark = QuestMark.None;
-            foreach (var quest in At(place))
-            {
-                if (IsDone(quest) || HasGoodsFor(quest)) return QuestMark.Ready;
-                mark = QuestMark.Waiting;
-            }
+            foreach (var quest in At(place)) if (MarkOf(quest) is var one && one > mark) mark = one;
             return mark;
         }
+
+        /// <summary>The same for one quest that is open now.</summary>
+        internal QuestMark MarkOf(QuestDefinition quest) => IsDone(quest) || HasGoodsFor(quest) ? QuestMark.Ready : QuestMark.Waiting;
 
         // ---- Parts ----
 

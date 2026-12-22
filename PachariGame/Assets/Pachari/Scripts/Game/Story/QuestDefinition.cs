@@ -46,10 +46,12 @@ namespace Pachari.Game
         public string Description { get; internal set; }
         /// <summary>The name of the person who asks for it; empty for nobody.</summary>
         public string Giver { get; internal set; } = "";
-        /// <summary>Where that is: the id of a building of the town, or StoryGivers.Fire.</summary>
+        /// <summary>Where that is: the id of a building of the town, or StoryGivers.Fire for everybody who is met outside of it.</summary>
         public string Place { get; internal set; } = StoryGivers.Fire;
-        /// <summary>"Marla Flint, Blacksmith", for the card; empty without a giver.</summary>
-        public string GivenBy => Giver.Length == 0 ? "" : $"{Giver}, {(Place == StoryGivers.Fire ? "at the fire" : TownCatalog.Find(Place)?.Name ?? Place)}";
+        /// <summary>The building of the town where it is given, or null outside of it.</summary>
+        public TownCatalog.Building Building => TownCatalog.Find(Place);
+        /// <summary>"Marla Flint, Blacksmith" for the card, or only the name for somebody outside the town; empty without a giver.</summary>
+        public string GivenBy => Giver.Length > 0 && Building is { } building ? $"{Giver}, {building.Name}" : Giver;
         public QuestObjectiveKind Objective => Parts.Count > 0 ? QuestObjectiveKind.Parts
             : string.IsNullOrEmpty(SkillId) ? QuestObjectiveKind.EnemyDefeats : QuestObjectiveKind.SkillActions;
         /// <summary>The skill whose jobs count, for a quest that counts jobs.</summary>
