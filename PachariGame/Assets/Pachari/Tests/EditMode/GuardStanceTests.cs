@@ -154,6 +154,24 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The same with friends: the raid page may not call a potion strong enough when one move of the boss takes everything.</summary>
+        [Test]
+        public void ARaidIsNotCalledSafeWhenOneMoveTakesTheWholeHealth([Values("melee", "ranged", "magic")] string style)
+        {
+            var best = database.FindItem("divine_health_potion");
+            var boss = RaidCatalog.Find("nightmaw");
+            foreach (bool isPrepared in new[] { true, false })
+            {
+                var session = Player(boss.MinimumLevel, style);
+                if (!isPrepared) session.Skills.SetXp("defence", XpTable.XpForLevel(25));
+                var foe = boss.Foe(0, boss.MinimumLevel);
+                double blow = session.Combat.IncomingDamageFrom(foe, style) * RaidCatalog.BlowStrength(boss, RaidTemper.Steady, 600);
+                Assert.Less(blow, session.Combat.PlayerMaximumHealth, "a normal one does not");
+                Assert.AreEqual(isPrepared, blow * BossMoves.HardestBlow(foe, 1) < session.Combat.PlayerMaximumHealth);
+                Assert.AreEqual(isPrepared, session.Combat.IsStrongEnoughInGroup(best, boss, style, 2), $"prepared: {isPrepared}");
+            }
+        }
+
         /// <summary>In the attack stance a boss is what he was. The guard takes its part off the heavy blows and off nothing else.</summary>
         [Test]
         public void TheGuardOnlySoftensHeavyBlows([ValueSource(typeof(StoryBossTests), nameof(StoryBossTests.Bosses))] string boss)
