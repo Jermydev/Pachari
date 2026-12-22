@@ -134,6 +134,10 @@ namespace Pachari.Save
         public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
+        /// <summary>Styles in which the guard only goes up for heavy blows. A game from before that sees them in the attack stance.</summary>
+        public System.Collections.Generic.List<string> heavyGuardStyles = new();
+        /// <summary>The player was told about the three stances (false in older saves).</summary>
+        public bool stancesTold;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

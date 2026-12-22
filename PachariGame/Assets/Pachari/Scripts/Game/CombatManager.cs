@@ -101,14 +101,6 @@ namespace Pachari.Game
         public int AutoPotionHealth => PlayerMaximumHealth * AutoPotionPercent / 100;
         public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
-        private readonly System.Collections.Generic.HashSet<string> guardedStyles = new();
-        public bool IsGuarded(string style) => guardedStyles.Contains(style);
-        public void ToggleStance(string style)
-        {
-            if (!guardedStyles.Remove(style)) guardedStyles.Add(style);
-            Changed?.Invoke();
-        }
-        private bool Guarding => IsGuarded(ActiveSkillId);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
@@ -408,7 +400,8 @@ namespace Pachari.Game
                 if (seconds >= NightHeld) return withPotions ? "Your potions should last you a night here." : "You can hold out here for a night.";
                 if (seconds >= AWhile) return withPotions ? "Your potions last a good while here, but not for a night." : "You can hold out here for a while.";
                 string soon = seconds < NotLong ? "You won't last long here." : withPotions ? "Your potions will soon run out here." : "You won't last an hour here.";
-                return $"{(old ? OldArmourText + " " : "")}{soon}{(withPotions || old ? "" : " You have no potions ready.")}";
+                string guard = GuardAdvice(ActiveSkillId, CurrentEnemy);
+                return $"{(old ? OldArmourText + " " : "")}{soon}{(withPotions || old ? "" : " You have no potions ready.")}{(guard.Length > 0 ? " " + guard : "")}";
             }
         }
 
@@ -433,7 +426,7 @@ namespace Pachari.Game
             return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins * EstimatedKillsPerHour;
         }
 
-        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule) paceFor;
+        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;
         private (int wins, double seconds, double style, double defence) pace;
 
         /// <summary>Wins, seconds and XP of what repeats here: one enemy in an area, a whole run in a dungeon, or its boss alone would promise far too much.</summary>
@@ -447,7 +440,7 @@ namespace Pachari.Game
                 {
                     CurrentEnemy = activeDungeon.Waves[0].Enemy;
                     var key = (activeDungeon, ActiveSkillId, PlayerDamage(), PlayerAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
-                        Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null);
+                        Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null, StanceOf(ActiveSkillId));
                     if (key.Equals(paceFor)) return pace;
                     paceFor = key;
                     pace = default;
@@ -465,7 +458,7 @@ namespace Pachari.Game
             }
         }
 
-        private double StyleXpPerWin => System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + CombatXpBonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
+        private double StyleXpPerWin => System.Math.Round(StyleXpPerDefeat * (100.0 + CombatXpBonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
 
         private double DefenceXpPerWin
         {
@@ -473,7 +466,8 @@ namespace Pachari.Game
             {
                 int bonus = CombatXpBonusFor("defence");
                 int attacksBeforeDefeat = Mathf.Max(0, Mathf.CeilToInt(EstimatedFightSeconds / CurrentEnemy.AttackInterval) - 1);
-                return BoostXp(DefenceXpPerEnemyAttack, bonus) * attacksBeforeDefeat + BoostXp(DefenceXpPerDefeat, bonus);
+                return BoostXp(DefenceXpPerEnemyAttack, bonus) * attacksBeforeDefeat + BoostXp(DefenceXpPerDefeat, bonus)
+                    + BoostXp(XpForWithstanding(CurrentEnemy, ActiveSkillId), bonus) * BossMoves.HeavyBlows(CurrentEnemy, attacksBeforeDefeat);
             }
         }
 
@@ -620,6 +614,11 @@ namespace Pachari.Game
                 bool avoided = TakeTurn(enemyDue);
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 DefenceTrained?.Invoke();
+                if (enemyHealth <= 0 && playerHealth > 0) // the hit back was the last one
+                {
+                    FinishEnemy((float)enemyDue);
+                    break;
+                }
                 if (avoided) continue;
                 if (playerHealth <= 0)
                 {
@@ -652,7 +651,7 @@ namespace Pachari.Game
         /// <summary>Writes the stances and the fight that is running, so it can carry on after a restart.</summary>
         public void SaveFight(SaveData data)
         {
-            data.guardedStyles.AddRange(guardedStyles);
+            SaveStances(data);
             data.onlyWornPotion = !OtherPotions;
             data.lastFightStyle = LastFight.style;
             data.lastFightEnemyId = LastFight.enemy?.Id;
@@ -674,7 +673,7 @@ namespace Pachari.Game
         /// or it can no longer be fought (a changed level, a missing weapon).</summary>
         public bool RestoreFight(SaveData data)
         {
-            foreach (var style in data.guardedStyles) guardedStyles.Add(ValidStyle(style));
+            RestoreStances(data);
             OtherPotions = !data.onlyWornPotion;
             RestoreLastFight(data);
             if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
@@ -921,7 +920,7 @@ namespace Pachari.Game
         }
 
         /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
-        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion == null ? "You had no potions left, and the fight was not over." : "", RuleAdvice }.Where(t => !string.IsNullOrEmpty(t)));
+        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion == null ? "You had no potions left, and the fight was not over." : "", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
 
         public float AttackProgress => Mathf.Clamp01((float)(playerAttackTimer / PlayerAttackInterval));
 
@@ -1000,11 +999,9 @@ namespace Pachari.Game
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
-        private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
-        private int DefenceXpPerEnemyAttack =>
-            Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage / 3 * (float)FightPay.XpShare(CurrentEnemy.Level))) * DefenceStanceXpMultiplier + (UsesShield(ActiveSkillId) ? 1 : 0);
-        private int DefenceXpPerDefeat =>
-            Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * DefenceStanceXpMultiplier;
+        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
+        private int DefenceXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(StanceOf(ActiveSkillId)) / 100);
+        private int StyleXpPerDefeat => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(StanceOf(ActiveSkillId)) / 100);
 
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()
@@ -1017,7 +1014,7 @@ namespace Pachari.Game
             if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
             if (CurrentEnemy.Weakness == type) damage *= 1.3f;
             if (CurrentEnemy.Resistance == type) damage *= .8f;
-            if (Guarding) damage *= .92f;
+            if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
             // Bows and staffs have lower power than swords at the same tier: this evens that out.
@@ -1148,7 +1145,7 @@ namespace Pachari.Game
             if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
-            long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
+            long xp = (long)System.Math.Round(StyleXpPerDefeat * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = GoldFor(CurrentEnemy);
             int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0) + GearSum(GearPerk.EnemyGold);
             if (goldBonus > 0)

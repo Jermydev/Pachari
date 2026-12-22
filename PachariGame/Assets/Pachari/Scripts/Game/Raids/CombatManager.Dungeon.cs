@@ -84,7 +84,7 @@ namespace Pachari.Game
                     gold += GoldFor(enemy);
                     foreach (string style in RaidFighter.Styles)
                         if (damageWith(style) > 0)
-                            Train(style, As(enemy, style, () => enemy.ExperienceReward * (100 + CombatXpBonusFor(style, true)) / 100.0) * damageWith(style) / all);
+                            Train(style, As(enemy, style, () => StyleXpPerDefeat * (100 + CombatXpBonusFor(style, true)) / 100.0) * damageWith(style) / all);
                     Train("defence", As(enemy, mainStyle, () => (double)BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true))));
                     if (share < 1) continue;
                     As(enemy, mainStyle, () =>

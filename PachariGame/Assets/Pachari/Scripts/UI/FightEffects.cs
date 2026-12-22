@@ -162,6 +162,14 @@ namespace Pachari.UI
             for (int i = 1; i < attack.Hits; i++) layer.schedule.Execute(() => Say(FightNumber.Special, each)).StartingIn(i * BetweenQuickHitsMs);
         }
 
+        /// <summary>A heavy blow was withstood; with a number when the player struck back.</summary>
+        public void Withstand(long struckBack)
+        {
+            Say(FightNumber.Dodged, 0, 1, GuardRules.Shout(struckBack > 0));
+            if (struckBack > 0) Say(FightNumber.Hit, struckBack, 1);
+            Moves?.Withstood(struckBack > 0);
+        }
+
         /// <summary>The warning and the pictures of a boss's moves, where this fight shows them.</summary>
         public BossMoveFx Moves;
         /// <summary>The two special attacks beside the fight.</summary>
@@ -203,6 +211,7 @@ namespace Pachari.UI
             else if (strike == RaidStrike.Blocked) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Blocked, 0); }
             else if (strike == RaidStrike.Dodged) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Dodged, 0); }
             else if (strike == RaidStrike.Barrier) Say(FightNumber.Barrier, amount);
+            else if (strike is RaidStrike.Withstood or RaidStrike.StruckBack) Withstand(amount);
             else Say(FightNumber.Heal, amount);
         }
 

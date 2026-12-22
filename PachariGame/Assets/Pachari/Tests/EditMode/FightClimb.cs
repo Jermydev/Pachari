@@ -153,7 +153,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>The whole way: the best hour at every level from 1 to 98, and the hours it takes to come there.</summary>
-        public static (Hour[] best, double[] hours, int[] defence) Climb(SkillDatabase database, string style, bool brews = true, int olderArmour = 0)
+        public static (Hour[] best, double[] hours, int[] defence) Climb(SkillDatabase database, string style, bool brews = true, int olderArmour = 0, Stance stance = Stance.Attack)
         {
             var best = new Hour[99];
             var hours = new double[100];
@@ -163,6 +163,7 @@ namespace Pachari.Tests
             {
                 defence[level] = Math.Clamp(Enumerable.Range(1, 99).Last(l => XpTable.XpForLevel(l) <= defenceXp), 1, 99);
                 var session = Fighter(database, level, defence[level], olderArmour);
+                session.Combat.SetStance(style, stance);
                 best[level] = Fights(database, session, style, brews).FirstOrDefault();
                 double time = (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / best[level].Xp;
                 hours[level + 1] = hours[level] + time;

@@ -107,6 +107,61 @@ namespace Pachari.Game
             move.Kind is MoveKind.Harden or MoveKind.Daze || enemyId == HardestBoss ? 1 : move.Kind == MoveKind.Crush ? CrushTotal : SpreadTotal;
         public static IEnumerable<string> Bosses => Book.Keys;
 
+        /// <summary>Big, slow enemies that are no bosses and wind up for one heavy blow. The one before it is lighter by as much, so at no
+        /// moment have they done more damage than with even blows.</summary>
+        private static readonly Dictionary<string, BossMove[]> StrongBook = new(StringComparer.Ordinal)
+        {
+            ["boglurker"] = new[] { Move("Bog Slam", MoveKind.Crush, MoveLook.Water) },
+            ["cave_troll"] = new[] { Move("Troll Fist", MoveKind.Crush, MoveLook.Quake) },
+            ["crystal_golem"] = new[] { Move("Crystal Fist", MoveKind.Crush, MoveLook.Frost) },
+            ["ash_drake"] = new[] { Move("Ember Tail", MoveKind.Crush, MoveLook.Fire) },
+            ["reef_marauder"] = new[] { Move("Anchor Swing", MoveKind.Crush, MoveLook.Water) },
+            ["thorn_treant"] = new[] { Move("Falling Bough", MoveKind.Crush, MoveLook.Thorns) },
+            ["obsidian_golem"] = new[] { Move("Black Glass Fist", MoveKind.Crush, MoveLook.Stone) },
+            ["blackguard"] = new[] { Move("Gate Blow", MoveKind.Crush, MoveLook.Night) },
+            ["glacier_golem"] = new[] { Move("Ice Fist", MoveKind.Crush, MoveLook.Frost) },
+            ["night_drake"] = new[] { Move("Night Dive", MoveKind.Crush, MoveLook.Night) },
+            ["linen_guardian"] = new[] { Move("Tomb Door", MoveKind.Crush, MoveLook.Sand) },
+            ["stellar_colossus"] = new[] { Move("Star Step", MoveKind.Crush, MoveLook.Stars) },
+        };
+        public static IEnumerable<string> StrongEnemies => StrongBook.Keys;
+        /// <summary>The heavy blow of a strong enemy and the one before it, as multiples of a normal blow.</summary>
+        internal const double StrongBlow = CrushTotal, LightBefore = 2 - CrushTotal;
+
+        /// <summary>The heavy blows of this enemy, whether it is a boss or just strong; none for all the others.</summary>
+        public static IReadOnlyList<BossMove> HeavyOf(CombatEnemyDefinition foe) =>
+            foe == null ? Array.Empty<BossMove>() : foe.IsBoss && Of(foe.Id).Count > 0 ? Of(foe.Id) : IsStrong(foe) ? StrongBook[foe.Id] : Array.Empty<BossMove>();
+
+        /// <summary>One of the strong enemies: no moves of a boss, but a heavy blow of its own.</summary>
+        public static bool IsStrong(CombatEnemyDefinition foe) => foe?.Id != null && StrongBook.ContainsKey(foe.Id);
+
+        /// <summary>The heavy blow of a strong enemy, not the move of a boss.</summary>
+        public static bool IsOfStrong(BossMove move)
+        {
+            foreach (var moves in StrongBook.Values) if (Array.IndexOf(moves, move) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>How many of this many first blows of a fight are heavy.</summary>
+        public static double HeavyBlows(CombatEnemyDefinition foe, double blows)
+        {
+            if (HeavyOf(foe).Count == 0) return 0;
+            var (first, every) = RhythmOf(foe.AttackInterval);
+            return blows < first ? 0 : 1 + Math.Floor((blows - first) / every);
+        }
+
+        /// <summary>The part of the damage of these blows that comes in heavy ones, from 0 to 1.</summary>
+        public static double HeavyShare(CombatEnemyDefinition foe, double blows)
+        {
+            var moves = HeavyOf(foe);
+            if (moves.Count == 0 || blows <= 0) return 0;
+            var (first, every) = RhythmOf(foe.AttackInterval);
+            int all = Math.Clamp((int)Math.Round(blows), 1, 600), number = 0;
+            double heavy = 0;
+            for (int blow = first; blow <= all; blow += every) heavy += TotalOf(foe.Id, moves[number++ % moves.Count]);
+            return Math.Min(1, heavy / all);
+        }
+
         /// <summary>The most a move takes before a potion can help, as a multiple of a normal blow.</summary>
         public static double WorstOf(string enemyId, BossMove move) => TotalOf(enemyId, move);
 
@@ -135,6 +190,7 @@ namespace Pachari.Game
         private IReadOnlyList<BossMove> moves = Array.Empty<BossMove>();
         private double interval = 1, weaker;
         private int blow, first, every, hardHits, cloudTicks;
+        private bool isLightBefore;
         private double cloudTimer, cloudTick;
 
         /// <summary>A move lands now. Comes before its blow.</summary>
@@ -144,7 +200,8 @@ namespace Pachari.Game
         public void Start(CombatEnemyDefinition foe)
         {
             enemyId = foe?.Id;
-            moves = foe is { IsBoss: true } ? BossMoves.Of(enemyId) : Array.Empty<BossMove>();
+            moves = BossMoves.HeavyOf(foe);
+            isLightBefore = BossMoves.IsStrong(foe);
             interval = foe?.AttackInterval ?? 1;
             (first, every) = BossMoves.RhythmOf(interval);
             blow = hardHits = cloudTicks = 0;
@@ -164,21 +221,23 @@ namespace Pachari.Game
         }
 
         /// <summary>The move being warned of, with how hard it can hit; null when none is near.</summary>
-        public (BossMove move, double seconds, double worst) Warning(double sinceBlow)
+        /// <param name="through">The part of a heavy blow that gets through the guard; 1 without one.</param>
+        public (BossMove move, double seconds, double worst) Warning(double sinceBlow, double through = 1)
         {
             if (moves.Count == 0) return (null, 0, 0);
             var (move, seconds) = Coming(sinceBlow);
-            return seconds <= BossMoves.WarnSeconds ? (move, seconds, BossMoves.WorstOf(enemyId, move)) : (null, 0, 0);
+            return seconds <= BossMoves.WarnSeconds ? (move, seconds, BossMoves.WorstOf(enemyId, move) * through) : (null, 0, 0);
         }
 
         /// <summary>The next blow.</summary>
-        public BossBlow Next(double sinceBlow)
+        /// <param name="through">The part of a heavy blow that gets through the guard; 1 without one.</param>
+        public BossBlow Next(double sinceBlow, double through = 1)
         {
             blow++;
             if (moves.Count == 0) return new BossBlow(null, 1);
             if (!IsMove(blow))
             {
-                double strength = 1 - weaker;
+                double strength = isLightBefore && IsMove(blow + 1) ? BossMoves.LightBefore : 1 - weaker;
                 weaker = 0;
                 return new BossBlow(null, strength);
             }
@@ -188,22 +247,22 @@ namespace Pachari.Game
             switch (move.Kind)
             {
                 case MoveKind.Crush:
-                    weaker = total - 1;
-                    return new BossBlow(move, total);
+                    weaker = isLightBefore ? 0 : total - 1;
+                    return new BossBlow(move, total * through);
                 case MoveKind.Flurry:
                     weaker = total - 1;
-                    return new BossBlow(move, total / BossMoves.FlurryHits, BossMoves.FlurryHits);
+                    return new BossBlow(move, total * through / BossMoves.FlurryHits, BossMoves.FlurryHits);
                 case MoveKind.Cloud:
                     weaker = total - 1;
-                    cloudTick = total * (1 - BossMoves.CloudAtOnce) / BossMoves.CloudSeconds;
+                    cloudTick = total * through * (1 - BossMoves.CloudAtOnce) / BossMoves.CloudSeconds;
                     cloudTicks = BossMoves.CloudSeconds;
                     cloudTimer = sinceBlow;
-                    return new BossBlow(move, total * BossMoves.CloudAtOnce);
+                    return new BossBlow(move, total * through * BossMoves.CloudAtOnce);
                 case MoveKind.Harden:
                     hardHits = BossMoves.HardHits;
-                    return new BossBlow(move, 1);
+                    return new BossBlow(move, through);
                 default:
-                    return new BossBlow(move, BossMoves.DazeBlow);
+                    return new BossBlow(move, BossMoves.DazeBlow * through);
             }
         }
 

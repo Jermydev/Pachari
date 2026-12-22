@@ -75,7 +75,9 @@ namespace Pachari.Game
                         double quick = combat.EvasionFor(style) > 0 ? ClassDefence.QuickShot * every / foe.AttackInterval : 0;
                         // Rings that sometimes hit harder: half as lucky again as they are on average.
                         double lucky = 1 + (combat.LuckyHitsOnAverage(style) - 1) * 1.5;
-                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick) * lucky);
+                        // Heavy blows withstood are answered with a hit now and then. A move of a boss comes every third blow at most.
+                        double back = every / (BossMoves.RhythmOf(foe.AttackInterval).every * foe.AttackInterval) * GuardRules.StruckBackPercent(Level(defence)) / 100;
+                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick + back) * lucky);
                     }
             return most * (1 + RaidCatalog.TemperStrength) * Margin * CombatManager.MostWithSpecials;
         }

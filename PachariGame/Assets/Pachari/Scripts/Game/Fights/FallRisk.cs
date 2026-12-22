@@ -25,12 +25,19 @@ namespace Pachari.Game
         public double Avoid;
         /// <summary>Blows an enemy gets in on average, the seconds between two, how long it lasts, and the wait for the next one.</summary>
         public double Blows, Interval, Seconds, Rest;
+        /// <summary>For an enemy that winds up: its heavy blow as a multiple of the normal one, 0 without; which blow is the first heavy one, and one of how many.
+        /// The one before it is lighter (BossMoves.LightBefore).</summary>
+        public double Heavy;
+        public (int first, int every) HeavyEvery;
+
+        private bool IsHeavy(int blow) => Heavy > 0 && blow >= HeavyEvery.first && (blow - HeavyEvery.first) % HeavyEvery.every == 0;
+        private double StrengthOf(int blow) => IsHeavy(blow) ? Heavy : IsHeavy(blow + 1) ? BossMoves.LightBefore : 1;
 
         public bool Equals(FallRisk other) => Numbers.Equals(other.Numbers);
         public override bool Equals(object other) => other is FallRisk risk && Equals(risk);
         public override int GetHashCode() => Numbers.GetHashCode();
-        private (int, int, int, int, int, int, int, double, double, double, double, double) Numbers =>
-            (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Blows, Interval, Seconds, Rest);
+        private (int, int, int, int, int, int, int, double, double, double, double, double, double) Numbers =>
+            (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Blows, Interval, Seconds, Rest, Heavy); // when a heavy blow comes hangs on the interval
 
         // Health in at most this many steps, the wait for a potion in quarters of a second: fine enough, and quick.
         private const int Steps = 300, Quarters = 4, Waits = (int)CombatManager.PotionCooldownSeconds * Quarters + 1;
@@ -68,11 +75,16 @@ namespace Pachari.Game
                 for (int i = 1; i <= blows; i++)
                 {
                     shield.Recover((float)Interval);
-                    int hard = Barrier > 0 ? Blow - shield.Take(Blow, Barrier) : Blow, low = Math.Min(hard, BlowWhenLow);
+                    double strength = StrengthOf(i);
+                    int whole = strength == 1 ? Blow : Math.Max(1, (int)Math.Ceiling(Blow * strength));
+                    if (IsHeavy(i)) shield.GetBack(BossMoves.WarnedBarrier);
+                    int hard = Barrier > 0 ? whole - shield.Take(whole, Barrier) : whole, low = Math.Min(hard, (int)Math.Ceiling(BlowWhenLow * strength));
+                    // Whoever sees it coming drinks before it, if there is a potion.
+                    int drinkAt = IsHeavy(i) ? Math.Max(DrinkAt, whole + 1) : DrinkAt;
                     double hits = (1 - Avoid) * (i == blows ? lastComes : 1);
                     int steps = (hard + unit - 1) / unit;
                     over += hits * (steps - hard / (double)unit);
-                    fell += Next(now, next, full, unit, wait, hits, steps, (low + unit - 1) / unit);
+                    fell += Next(now, next, full, unit, wait, hits, steps, (low + unit - 1) / unit, drinkAt);
                     (now, next) = (next, now);
                     wait = Interval;
                 }
@@ -105,11 +117,11 @@ namespace Pachari.Game
         }
 
         /// <summary>One blow later, that hits with this chance. Returns the chance that it was the last one.</summary>
-        private double Next(Chances now, Chances next, int full, int unit, double wait, double hits, int hard, int low)
+        private double Next(Chances now, Chances next, int full, int unit, double wait, double hits, int hard, int low, int before)
         {
             next.Clear();
             double fell = 0;
-            int heal = Heal / unit, drinkAt = DrinkAt / unit, third = Health / 3 / unit;
+            int heal = Heal / unit, drinkAt = DrinkAt / unit, drinkBefore = before / unit, third = Health / 3 / unit;
             for (int w = 0; w < Waits; w++)
                 for (int h = now.From[w]; h <= now.To[w]; h++)
                 {
@@ -118,7 +130,7 @@ namespace Pachari.Game
                     // The potion that got ready before the blow is drunk then.
                     double ready = w / (double)Quarters - wait;
                     int health = h;
-                    while (ready < 0 && heal > 0 && health <= drinkAt) { health = Math.Min(full, health + heal); ready += CombatManager.PotionCooldownSeconds; }
+                    while (ready < 0 && heal > 0 && health <= drinkBefore) { health = Math.Min(full, health + heal); ready += CombatManager.PotionCooldownSeconds; }
                     int then = After(ref health, ready, 0);
                     next.Add(then, health, chance * (1 - hits));
                     health -= health < third ? low : hard;

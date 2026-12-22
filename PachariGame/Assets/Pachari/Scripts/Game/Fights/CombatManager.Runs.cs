@@ -104,7 +104,7 @@ namespace Pachari.Game
             if (arrows != null) bag.Set(arrows.Id, arrowsHad);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
-            foreach (string guarded in guardedStyles) run.guardedStyles.Add(guarded);
+            foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {

@@ -99,7 +99,7 @@ namespace Pachari.Game
         private bool HoldsOut(ItemDefinition potion, CombatEnemyDefinition enemy, string style)
         {
             int blows = Math.Max(1, (int)Math.Ceiling(PotionCooldownSeconds / Math.Max(.1f, enemy.AttackInterval)));
-            return PotionHealing(potion) >= IncomingDamageFrom(enemy, style) * blows * (enemy.IsBoss ? BossBlowTimes : 1);
+            return PotionHealing(potion) >= IncomingDamageFrom(enemy, style) * blows * (enemy.IsBoss ? BossBlowTimes : BossMoves.IsStrong(enemy) ? Math.Max(1, BossMoves.StrongBlow * HeavyThrough(style)) : 1);
         }
 
         /// <summary>

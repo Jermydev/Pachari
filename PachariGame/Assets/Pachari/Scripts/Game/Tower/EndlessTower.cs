@@ -224,8 +224,14 @@ namespace Pachari.Game
             if (gold > 0) awardGold?.Invoke(gold);
             running.Gold += gold;
             double xp = Floor.Health * pay.xp * TowerCatalog.PayShare;
-            foreach (var part in floorDamage.ToList()) Train(part.Key, xp * part.Value / Floor.Health);
-            Train("defence", xp / 2);
+            double defence = 0;
+            foreach (var part in floorDamage.ToList())
+            {
+                var (weapon, guard) = GuardRules.Shared(session.Combat.StanceOf(part.Key), xp * part.Value / Floor.Health);
+                Train(part.Key, weapon);
+                defence += guard;
+            }
+            Train("defence", defence);
         }
 
         private void Train(string skillId, double xp)

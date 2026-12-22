@@ -63,7 +63,7 @@ namespace Pachari.Game
             new HelpPage("specials", "Special attacks and boss moves",
                 new HelpCard("Two that go off by themselves", "Each fighting style has six special attacks, and you bring two. They charge while you fight and go off on their own, also while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand"),
                 new HelpCard("Choose your two", "Click the two pictures in a fight to change them. New ones open at levels 5, 20, 35, 50, 70 and 90.", "special:flurry", "special:shield_wall"),
-                new HelpCard("Bosses have moves", "A bar fills up before a boss uses one. Your class answers by itself: a shield blocks better, leather dodges better, and part of a mage's barrier comes back.", "boss:mirejaw", "slot:Shield"),
+                new HelpCard("Heavy blows", "A bar fills up before one lands. Press Stance: Attack trains your weapon, Guard withstands a part of it and trains Defence, and from Defence 20 on you can guard heavy blows only.", "boss:mirejaw", "slot:Shield"),
                 new HelpCard("Every dungeon boss has a rule", "The dungeon's page says what it is and what helps. Get that ready before you go in, or the fight takes longer and costs more potions.", "slot:Helmet", "skill:defence", "item:medium_health_potion")),
             new HelpPage("hunting", "Golden enemies and contracts",
                 new HelpCard("Golden enemies", "Now and then an enemy in a combat area is golden. It is no stronger, but it carries 10 times the gold and often something rare.", "skill:melee"),

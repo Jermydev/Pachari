@@ -5,7 +5,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier, Special, Wound, Move, Cloud }
+    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier, Special, Wound, Move, Cloud, Withstood, StruckBack }
 
     /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
     public readonly struct RaidMoment
@@ -171,16 +171,18 @@ namespace Pachari.Game
             if (blowTimer >= now.Foe.AttackInterval)
             {
                 blowTimer -= now.Foe.AttackInterval;
-                var blow = Moves.Next(blowTimer);
+                double through = combat.HeavyThrough(Style);
+                var blow = Moves.Next(blowTimer, through);
                 if (blow.Move != null)
                 {
                     barrier.GetBack(BossMoves.WarnedBarrier);
-                    if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style) * BossMoves.DazeWait;
+                    if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style) * BossMoves.DazeWait * through;
                 }
                 for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
                 if (IsDown) return;
+                if (blow.Move != null && through < 1) WithstandBlow(now);
             }
-            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(UsualPotionLimit(now), Moves.Warning(blowTimer), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
+            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(UsualPotionLimit(now), Moves.Warning(blowTimer, combat.HeavyThrough(Style)), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
             if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
             hitTimer += seconds;
             float every = combat.RaidHitSeconds(Style);

@@ -123,6 +123,7 @@ namespace Pachari.Game
                 double blows = fight.Blows;
                 if (EvasionPercent > 0) blows = Math.Max(blows, fight.Seconds / CurrentEnemy.AttackInterval - .5); // the luck of the dodges shifts the last shot about
                 double landed = blows * (1 - (BlockChancePercent + EvasionPercent) / 100.0) * IncomingDamage();
+                landed *= 1 - BossMoves.HeavyShare(CurrentEnemy, blows) * (1 - HeavyThrough(ActiveSkillId));
                 return Math.Max(0, landed - MaximumBarrier * MagicBarrier.TimesIn(fight.Seconds));
             }
         }

@@ -472,7 +472,7 @@ namespace Pachari.Game
                 Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);
-            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random);
+            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, session.Combat.StanceOf);
             Pay(result, won && share >= 1);
         }
 
@@ -549,8 +549,9 @@ namespace Pachari.Game
             if (giantXp < 100) return;
             long whole = (long)giantXp;
             giantXp -= whole;
-            session.Skills.AddXp(Fighter.Style, whole);
-            session.Skills.AddXp("defence", whole / 2);
+            var (weapon, guard) = GuardRules.Shared(session.Combat.StanceOf(Fighter.Style), whole);
+            session.Skills.AddXp(Fighter.Style, (long)weapon);
+            session.Skills.AddXp("defence", (long)guard);
         }
 
         /// <summary>The reward for a giant that fell, also if the player had gone by then: the host keeps it for them.</summary>
