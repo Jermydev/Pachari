@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
+using Pachari.Game;
 using Pachari.UI;
 using UnityEngine.UIElements;
 
@@ -67,6 +69,27 @@ namespace Pachari.Tests
             Call("ShowPetGift");
             Assert.IsNotNull(root.Q("pet-gift"));
             Call("ClosePetGift");
+        }
+
+        [Test]
+        public void TheBankOfAnotherProfileSaysNothingOfAChestOfTheLastOne()
+        {
+            Play(1, false);
+            var finds = typeof(BankView).GetField("lastChestFinds", Hidden);
+            finds.SetValue(Get("bank"), "You found 3 Rubies.");
+            Play(1, false);
+            Assert.IsNull(finds.GetValue(Get("bank")));
+        }
+
+        [Test]
+        public void TheGoldOfAWinIsWrittenLikeEverywhereElse()
+        {
+            var session = Play(1, false);
+            var area = database.CombatAreas.Single(a => a.Id == BeginnerGuide.FirstAreaId);
+            session.Combat.GoldBonusPercent = _ => 100_000;
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(), "melee"), session.Combat.LastMessage);
+            typeof(CombatManager).GetMethod("OnEnemyDefeated", Hidden).Invoke(session.Combat, null);
+            StringAssert.IsMatch(@"\+\d{1,3}(,\d{3})+ gold", session.Combat.LastMessage);
         }
 
         [Test]

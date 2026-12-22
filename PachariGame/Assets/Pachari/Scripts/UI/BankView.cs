@@ -163,8 +163,12 @@ namespace Pachari.UI
         {
             Unbind();
             inventory = newInventory;
-            // Another player's bank starts without the search of the last one: it would look empty.
-            if (!searchedIn.TryGetTarget(out var last) || last != newInventory) searchField.SetValueWithoutNotify(searchText = "");
+            // Another player's bank starts without the search of the last one: it would look empty. And without the finds of his chest.
+            if (!searchedIn.TryGetTarget(out var last) || last != newInventory)
+            {
+                searchField.SetValueWithoutNotify(searchText = "");
+                lastChestFinds = lastChestId = null;
+            }
             searchedIn.SetTarget(newInventory);
             database = newDatabase;
             sellItem = onSellItem;
