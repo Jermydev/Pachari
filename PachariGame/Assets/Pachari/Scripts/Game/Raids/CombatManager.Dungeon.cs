@@ -94,9 +94,10 @@ namespace Pachari.Game
                     As(enemy, mainStyle, () =>
                     {
                         // Quests, bounties and the records count it like any other enemy.
-                        Records[enemy.Id] = Record(enemy.Id) + 1;
-                        EnemyEncountered?.Invoke(enemy.Id);
-                        EnemyDefeated?.Invoke(enemy.Id);
+                        string counted = CountsAs(enemy.Id);
+                        Records[counted] = Record(counted) + 1;
+                        EnemyEncountered?.Invoke(counted);
+                        EnemyDefeated?.Invoke(counted);
                         foreach (var (item, count) in RollDrops(enemy)) Found(item, count);
                         return 0;
                     });

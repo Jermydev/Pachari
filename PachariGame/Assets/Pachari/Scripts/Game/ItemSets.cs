@@ -104,7 +104,7 @@ namespace Pachari.Game
                 sets.Add(new ItemSet("story." + story.Id, "Story: " + story.Name, Adventure, 60, story.Pages.Select(p => p.Id), SetKind.Pages));
             sets.Add(new ItemSet("recipes.secret", "Every secret recipe", Adventure, 75, SecretRecipes.All.Where(r => database.FindAction(r.Id)?.Item != null).Select(r => r.Id), SetKind.Recipes));
             sets.Add(new ItemSet("companions", "Every companion", Adventure, 99, CompanionCatalog.All.Select(c => c.Id), SetKind.Companions));
-            var enemies = new MonsterBook(database, null).Places.SelectMany(p => p.Enemies).GroupBy(e => e.Id).Select(g => g.First()).OrderBy(e => e.Level).ToList();
+            var enemies = new MonsterBook(database, null).Places.SelectMany(p => p.Enemies).GroupBy(e => CombatManager.CountsAs(e.Id)).Select(g => g.First()).OrderBy(e => e.Level).ToList();
             if (enemies.Count > 0) sets.Add(new ItemSet("monsters", "Every monster beaten", Fights, (int)enemies.Average(e => e.Level), enemies.Select(e => e.Id), SetKind.Monsters));
         }
 

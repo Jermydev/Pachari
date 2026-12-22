@@ -56,12 +56,13 @@ namespace Pachari.Game
             places.Add(place);
             foreach (var enemy in place.Enemies)
             {
-                if (!placesOf.TryGetValue(enemy.Id, out var list)) placesOf[enemy.Id] = list = new List<MonsterPlace>();
+                string counted = CombatManager.CountsAs(enemy.Id);
+                if (!placesOf.TryGetValue(counted, out var list)) placesOf[counted] = list = new List<MonsterPlace>();
                 list.Add(place);
             }
         }
 
-        public int[] StepsFor(CombatEnemyDefinition enemy) => enemy != null && (enemy.IsBoss || !inAreas.Contains(enemy.Id)) ? BossSteps : Steps;
+        public int[] StepsFor(CombatEnemyDefinition enemy) => enemy != null && (enemy.IsBoss || !inAreas.Contains(CombatManager.CountsAs(enemy.Id))) ? BossSteps : Steps;
 
         public int StepsDone(CombatEnemyDefinition enemy, long killed)
         {
@@ -80,7 +81,7 @@ namespace Pachari.Game
         public long Kills(string enemyId) => kills(enemyId);
 
         public IReadOnlyList<MonsterPlace> PlacesOf(string enemyId) =>
-            placesOf.TryGetValue(enemyId ?? "", out var list) ? list : (IReadOnlyList<MonsterPlace>)Array.Empty<MonsterPlace>();
+            placesOf.TryGetValue(CombatManager.CountsAs(enemyId) ?? "", out var list) ? list : (IReadOnlyList<MonsterPlace>)Array.Empty<MonsterPlace>();
 
         /// <summary>How many of the place's enemies have all four steps.</summary>
         public int FinishedEnemies(MonsterPlace place) => place.Enemies.Count(e => StepsDone(e, kills(e.Id)) >= 4);

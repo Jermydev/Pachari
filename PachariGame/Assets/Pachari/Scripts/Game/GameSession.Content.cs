@@ -216,8 +216,6 @@ namespace Pachari.Game
             return id != null && enemyLevels.TryGetValue(id, out int level) ? level : 1000;
         }
 
-        internal const string WhiteStag = "white_stag", Kester = "antler_saint";
-
         private HashSet<string> enemyIds;
         private bool IsEnemyId(string id)
         {
@@ -231,8 +229,6 @@ namespace Pachari.Game
         {
             Stats.Restore(data);
             if (data?.gameStats == null || data.gameStats.Count == 0) SeedKillsFromRecords(); // no counters yet: an older profile
-            // Until then the white stag was the boss that Kester is now: whoever beat him has beaten him, and no finished place opens again.
-            if (data != null && data.version < SaveData.NewStoryVersion && Combat.DefeatedCount(Kester) is > 0 and var beaten) Combat.Records[WhiteStag] = beaten;
             // Every finished round of Alchemy made at least one potion: that much is known about work from before this counter.
             Stats.RaiseTo(GameStats.PotionsBrewed, Stats.Get(GameStats.ActionsIn(Game.Cauldrons.SkillId)));
             CountTownLevels();
