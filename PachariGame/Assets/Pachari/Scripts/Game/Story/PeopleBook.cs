@@ -67,7 +67,8 @@ namespace Pachari.Game
         public void Restore(SaveData data)
         {
             read.Clear();
-            read.UnionWith(data?.peopleRead ?? new List<string>());
+            // The pages about the people were written anew with the story: in a save from before that nobody has read them yet.
+            if (data != null && data.version >= SaveData.NewStoryVersion) read.UnionWith(data.peopleRead ?? new List<string>());
             CountRead();
         }
     }

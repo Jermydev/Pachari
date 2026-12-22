@@ -92,6 +92,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatWasWrittenAnewIsNewInAnOlderSaveAndTheAchievementStays()
+        {
+            Finish(12);
+            foreach (var person in session.People.Met) session.People.Read(person);
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            (data.version, data.achievementsEarned) = (SaveData.NewStoryVersion - 1, new List<string> { "people_all" });
+            var again = GameSession.FromSave(0, data, database);
+            Assert.IsTrue(again.People.Met.All(again.People.HasNews));
+            Assert.IsTrue(again.Achievements.IsEarned("people_all"));
+            again.People.Read(again.People.Met[0]);
+            var later = GameSession.FromSave(0, again.ToSaveData(DateTime.UtcNow), database);
+            Assert.IsFalse(later.People.HasNews(later.People.Met[0]), "marked only once");
+        }
+
+        [Test]
         public void ThePagesOfTheStoryFitTheJournal()
         {
             foreach (var person in PeoplePages.All.GroupBy(p => p.id))
