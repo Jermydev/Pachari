@@ -60,7 +60,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 85, ItemRewards = new[] { R(10, "grand_health_potion") } });
             book.Stop(
                 WasSmaller(100, Goods("quest.act4.deep-ore", 66, 1.8, "mining", new[] { R(100, "coal") },
-                    Bring(2000, "cobalt_ore"), Bring(10, "cobalt_boots"), Bring(15, "eagle_leather_chaps"), Level("woodworking", 66))),
+                    Bring(2000, "cobalt_ore"), Bring(10, "cobalt_boots"), Bring(15, "eagle_leather_hood"), Level("woodworking", 66))),
                 Goods("quest.act10.map", 65, 0.3, "weaving", new[] { Brew(25, "grand_health_potion") },
                     Bring(15, "stormweave_cloth_leggings"), Bring(25, "direwolf_supper"), Bring(150, "direwolf_leather"), Bring(10, "moonwort_draught")));
             book.Stop(

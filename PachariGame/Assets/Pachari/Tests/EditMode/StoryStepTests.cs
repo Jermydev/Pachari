@@ -314,6 +314,26 @@ namespace Pachari.Tests
             Assert.AreSame(StoryBefore.HighWalls["quest.act12.ruby-road"], StoryBefore.Of("quest.act12.ruby-road", 5));
         }
 
+        // In plan 8 Marla wanted fifteen chaps, and now she wants fifteen hoods.
+        [Test]
+        public void ChapsThatMarlaWasGivenLoseNothing()
+        {
+            const string hammer = "quest.act4.deep-ore";
+            var quest = Quest(hammer);
+            var ore = quest.Parts.Single(p => p.TargetId == "cobalt_ore");
+            var hoods = quest.Parts.Single(p => p.TargetId == "eagle_leather_hood");
+            List<QuestPartEntry> Gave(double share) => StoryBefore.Chaps[hammer].Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+            ReloadFromPlan(8, new[] { new QuestProgressEntry { id = hammer, accepted = true, progress = 4, parts = Gave(1) } });
+            Assert.AreEqual(quest.Goal, Quests.GetProgress(hammer).progress, "all was given, so it is done");
+            ReloadFromPlan(8, new[] { new QuestProgressEntry { id = hammer, accepted = true, parts = Gave(.5) } });
+            Assert.AreEqual((1000, 8), (Quests.DoneOf(quest, ore), Quests.DoneOf(quest, hoods)), "half was given");
+            // Only the chaps: all of them count as hoods.
+            ReloadFromPlan(8, new[] { new QuestProgressEntry { id = hammer, accepted = true, progress = 1, parts = { new QuestPartEntry { key = "bring:eagle_leather_chaps", count = 15 } } } });
+            Assert.AreEqual(0, Quests.LeftOf(quest, hoods), "every chap that was given counts for a hood");
+            Assert.IsNull(StoryBefore.Of(hammer, QuestJournal.StoryPlan));
+            Assert.AreSame(StoryBefore.HighWalls[hammer], StoryBefore.Of(hammer, 7));
+        }
+
         // Plan 3 asked one style more than the others for what its boss needs.
         [Test]
         public void WhatWasGivenBeforeEveryStyleWasPreparedCounts()

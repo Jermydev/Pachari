@@ -61,11 +61,11 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 8, in which the goods of the last three acts are spread more evenly over their stops. 7 had
+        /// The plan of the story in this version of the game: 9, in which Marla wants hoods. In 8 the goods of the last three acts were spread more evenly over their stops, 7 had
         /// levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
         /// 2 to 5 were twelve acts with other goods, 1 was four acts with goods to hand over, 0 before that.
         /// </summary>
-        public const int StoryPlan = 8, TwelveActs = 2;
+        public const int StoryPlan = 9, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -242,6 +242,9 @@ namespace Pachari.Game
             double whole = before.Average(b => Share(b.key, b.count));
             // Goods it wants no longer were given in full: a level that is asked for in their place counts as reached.
             bool isReplaced = before.Any(b => Given(b.key) >= b.count && quest.Parts.All(p => p.Key != b.key));
+            // One thing in the place of one other: what was given of the old one counts for the new one.
+            var gone = before.Where(b => b.key.StartsWith("bring:") && quest.Parts.All(p => p.Key != b.key)).ToList();
+            if (gone.Count == 1 && quest.Parts.Count(p => p.Kind == QuestPartKind.Bring && before.All(b => b.key != p.Key)) == 1) whole = Math.Max(whole, Share(gone[0].key, gone[0].count));
             foreach (var part in quest.Parts)
             {
                 var old = before.FirstOrDefault(b => b.key == part.Key);
