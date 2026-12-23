@@ -29,6 +29,9 @@ namespace Pachari.Game
         /// <summary>Which of them this player knows, for lists that are built once: when this changes, the names in them are old.</summary>
         public static int Known => WithTwoNames.Select((id, i) => Knows(id, Hidden(id).quest) ? 1 << i : 0).Sum();
 
+        /// <summary>This player may read the real name of this boss. True for all that have only one.</summary>
+        public static bool IsNamed(string enemyId) => Hidden(enemyId).quest is not { } quest || Knows(enemyId, quest);
+
         private static bool Knows(string enemyId, string quest) =>
             player.TryGetTarget(out var session) && (session.Combat.DefeatedCount(enemyId) > 0 || session.Quests.HasComeTo(quest));
     }

@@ -71,7 +71,7 @@ namespace Pachari.Game
         public const int WarnedBlock = 20, WarnedEvasion = 12;
         public const double WarnedBarrier = .25;
 
-        private static BossMove Move(string name, MoveKind kind, MoveLook look) => new(name, kind, look);
+        internal static BossMove Move(string name, MoveKind kind, MoveLook look) => new(name, kind, look);
 
         private static readonly Dictionary<string, BossMove[]> Book = new(StringComparer.Ordinal)
         {
@@ -226,6 +226,12 @@ namespace Pachari.Game
             (first, every) = BossMoves.RhythmOf(interval);
             blow = hardHits = cloudTicks = 0;
             weaker = 0;
+        }
+
+        /// <summary>The boss has changed. Its moves go on where they were, under other names: they are of the same kinds in the same order.</summary>
+        public void Become(SecondForm form)
+        {
+            if (form != null && form.Moves.Count == moves.Count) moves = form.Moves;
         }
 
         private bool IsMove(int number) => moves.Count > 0 && number >= first && (number - first) % every == 0;

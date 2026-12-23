@@ -18,9 +18,12 @@ namespace Pachari.Game
         /// <summary>Another number is another enemy: a mage's barrier is full again for it.</summary>
         public readonly int Enemy;
 
-        public RaidMoment(CombatEnemyDefinition foe, double damageTaken, double blowStrength, int enemy = 0)
+        /// <summary>The part of its health the enemy has left: some change at half of it (SecondForms).</summary>
+        public readonly double FoeHealth;
+
+        public RaidMoment(CombatEnemyDefinition foe, double damageTaken, double blowStrength, int enemy = 0, double foeHealth = 1)
         {
-            Foe = foe; DamageTaken = damageTaken; BlowStrength = blowStrength; Enemy = enemy;
+            Foe = foe; DamageTaken = damageTaken; BlowStrength = blowStrength; Enemy = enemy; FoeHealth = foeHealth;
         }
     }
 
@@ -83,6 +86,11 @@ namespace Pachari.Game
         /// <summary>The boss's moves against this player, and the last one that landed.</summary>
         public BossMoveClock Moves { get; } = new();
         public BossMove LastMove { get; private set; }
+        /// <summary>What the enemy has become, or null while it is as it came.</summary>
+        public SecondForm Form { get; private set; }
+        private float stillFor;
+        /// <summary>This player neither hits nor is hit for so long, while the change of the enemy is shown. Everyone's own game waits, and the group loses nothing by it.</summary>
+        public void StandStill(float seconds) => stillFor = seconds;
         /// <summary>The rule of a dungeon's boss while it costs this player something, else null.</summary>
         public BossRule Rule => rule;
         /// <summary>The move that is on its way and the seconds left, or null when none is near.</summary>
@@ -139,9 +147,13 @@ namespace Pachari.Game
         public void Tick(float deltaSeconds, RaidMoment now)
         {
             deltaSeconds = Math.Min(deltaSeconds, LongestTick);
+            float waited = Math.Min(stillFor, deltaSeconds);
+            stillFor -= waited;
+            deltaSeconds -= waited;
             if (enemy != now.Enemy) { barrier.Fill(); lastStandUsed = false; special.NewEnemy(); foeId = null; }
             enemy = now.Enemy;
-            if (foeId != now.Foe.Id) { foeId = now.Foe.Id; Moves.Start(now.Foe); } // a raid boss changes its weakness, but it is the same one
+            if (foeId != now.Foe.Id) { foeId = now.Foe.Id; Form = null; Moves.Start(now.Foe); } // a raid boss changes its weakness, but it is the same one
+            if (Form == null && SecondForms.With(foeId, now.FoeHealth) is { } form) { Form = form; Moves.Become(form); }
             for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
         }
 

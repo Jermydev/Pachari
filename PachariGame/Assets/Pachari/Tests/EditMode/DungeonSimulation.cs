@@ -49,7 +49,7 @@ namespace Pachari.Tests
                         foreach (var fighter in fighters) fighter.Heal(dungeon.Wave(rested).Count * CombatManager.RecoveryPercent / 100.0);
                     }
                     var now = new RaidMoment(dungeon.Foe(battle.Phase, level), 1, RaidCatalog.BlowStrength(dungeon, battle.Temper, battle.Elapsed, players),
-                        dungeon.EnemyNumber(battle.Phase, battle.Health, battle.MaximumHealth));
+                        dungeon.EnemyNumber(battle.Phase, battle.Health, battle.MaximumHealth), dungeon.FoeHealthLeft(battle.Phase, battle.Health, battle.MaximumHealth));
                     for (int i = 0; i < players; i++)
                     {
                         var me = fighters[i];
