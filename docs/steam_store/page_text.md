@@ -29,7 +29,7 @@ It has rained since noon, and the road is closed. You light a fire in the woods,
 [list]
 [*][b]Gather:[/b] Woodcutting, Mining, Fishing, Herbalism, Farming and Hunting
 [*][b]Craft:[/b] Smithing, Woodworking, Cooking, Alchemy, Leatherworking and Weaving
-[*][b]Fight:[/b] Melee, Ranged, Magic and Defence
+[*][b]Fight:[/b] Melee, Ranged, Magic and Defense
 [/list]
 Ore becomes armor. Herbs become potions. Armor and potions win fights, and fights bring home what the next piece of gear needs. Every skill goes to level 99. That takes weeks to months of steady work, and good gear makes it shorter.
 
@@ -59,7 +59,7 @@ Ten buildings wait for your wood, stone and gold, each with five levels. An inn,
 [list]
 [*]More than 1,000 items
 [*]More than 300 pieces of uncommon, rare and legendary gear
-[*]15 pets, one for every skill except Defence. Each helps its own skill by itself, and one comes as a present for finishing Act 1
+[*]15 pets, one for every skill except Defense. Each helps its own skill by itself, and one comes as a present for finishing Act 1
 [*]A journal with item sets and trophies to put up at your camp
 [*]Golden enemies, geodes, hollow logs and the Gloam Peddler, who comes by about once an hour and waits if the game is closed
 [*]A main story of 100 quests in twelve acts, with something to do for every skill

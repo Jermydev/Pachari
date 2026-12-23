@@ -222,7 +222,7 @@ namespace Pachari.Tests
             double attack = Lost(Stance.Attack, 70), heavy = Lost(Stance.HeavyBlows, 70), guard = Lost(Stance.Guard, 70);
             Assert.Less(heavy, attack * .95);
             Assert.Less(guard, attack * .95);
-            Assert.Less(Lost(Stance.HeavyBlows, 95) / Lost(Stance.Attack, 95), heavy / attack + .02, "more Defence withstands more");
+            Assert.Less(Lost(Stance.HeavyBlows, 95) / Lost(Stance.Attack, 95), heavy / attack + .02, "more Defense withstands more");
         }
 
         [Test]
@@ -258,7 +258,7 @@ namespace Pachari.Tests
             combat.ToggleStance("magic");
             Assert.AreEqual(Stance.Guard, combat.StanceOf("magic"));
             combat.ToggleStance("magic");
-            Assert.AreEqual(Stance.Attack, combat.StanceOf("magic"), "the third way opens at Defence 20");
+            Assert.AreEqual(Stance.Attack, combat.StanceOf("magic"), "the third way opens at Defense 20");
             session.Skills.SetXp("defence", XpTable.XpForLevel(GuardRules.HeavyBlowsFrom));
             combat.ToggleStance("magic"); combat.ToggleStance("magic");
             Assert.AreEqual(Stance.HeavyBlows, combat.StanceOf("magic"));
@@ -354,7 +354,7 @@ namespace Pachari.Tests
             session.Combat.EnemyDefeated += _ => wins++;
             for (int i = 0; i < 4 * 3600; i++) session.Combat.Tick(.25f);
             Assert.That((double)session.Skills.GetXp(style) - weapon, Is.EqualTo(styleAnHour).Within(8).Percent, "weapon");
-            Assert.That((double)session.Skills.GetXp("defence") - defence, Is.EqualTo(defenceAnHour).Within(10).Percent, "Defence");
+            Assert.That((double)session.Skills.GetXp("defence") - defence, Is.EqualTo(defenceAnHour).Within(10).Percent, "Defense");
             if (style != "magic") Assert.That((session.Combat.DamageTaken - hurt) / (double)wins, Is.EqualTo(perFight).Within(25).Percent, "health");
         }
 

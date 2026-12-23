@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ploughman Breeches
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ploughman_breeches
-  displayName: Ploughman Breeches
+  displayName: Plowman Breeches
   rarity: Rare
   description: Straight rows make full baskets.
   baseValue: 7500

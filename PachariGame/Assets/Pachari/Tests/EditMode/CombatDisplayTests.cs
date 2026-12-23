@@ -43,7 +43,7 @@ namespace Pachari.Tests
             int bare = session.Combat.IncomingDamageFrom(enemy, "melee");
             Assert.Less(session.Combat.IncomingDamageFrom(enemy, "ranged"), bare + 1);
             session.Skills.SetXp("defence", XpTable.XpForLevel(60));
-            Assert.Less(session.Combat.IncomingDamageFrom(enemy, "melee"), bare, "More Defence should lower the hit");
+            Assert.Less(session.Combat.IncomingDamageFrom(enemy, "melee"), bare, "More Defense should lower the hit");
             Assert.GreaterOrEqual(session.Combat.IncomingDamageFrom(enemy, "melee"), 1);
         }
 

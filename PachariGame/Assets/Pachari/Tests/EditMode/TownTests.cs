@@ -13,7 +13,7 @@ namespace Pachari.Tests
 {
     public class TownTests
     {
-        private const string LayoutPath = "Assets/Pachari/Art/Town/town_layout.json";
+        private const string LayoutPath = Pachari.Editor.TownPictures.LayoutPath;
         private static readonly DateTime T0 = new(2026, 12, 6, 12, 0, 0, DateTimeKind.Utc);
         private string directory;
         private SaveSystem saves;
@@ -222,7 +222,7 @@ namespace Pachari.Tests
         public void LayoutHasEveryBuildingAtEveryLevel()
         {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(LayoutPath);
-            if (json == null) Assert.Ignore("town_layout.json missing: run Art/Town/build_town.py in Blender");
+            if (json == null) Assert.Ignore("town_layout.json missing: run Pachari/Take Town Pictures");
             var layout = TownLayout.Parse(json.text);
             if (!layout.HasLevels) Assert.Ignore("town_layout.json has no building levels yet: rebuild the town art");
 
@@ -238,7 +238,7 @@ namespace Pachari.Tests
                     Assert.Greater(level.Height, 0, $"{building.Id} level {level.level} height");
                     Assert.LessOrEqual(level.X + level.Width, layout.Width, $"{building.Id} level {level.level} inside the backdrop");
                     Assert.LessOrEqual(level.Y + level.Height, layout.Height, $"{building.Id} level {level.level} inside the backdrop");
-                    Assert.IsTrue(level.DecodeMask().Any(bit => bit), $"{building.Id} level {level.level} has a clickable mask");
+                    Assert.IsTrue(level.DecodeMask(layout.Cell).Any(bit => bit), $"{building.Id} level {level.level} has a clickable mask");
                 }
             }
         }

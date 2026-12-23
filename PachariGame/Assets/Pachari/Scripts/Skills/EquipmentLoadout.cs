@@ -20,9 +20,9 @@ namespace Pachari.Skills
         {
             // Every set from level 40 up is worth more than the one before: about 3, 5, 7, 9, 11, 13 and 16% more XP an hour.
             Register(new SmithingArmourSet("Fox", "+3% damage", damage: 3, style: "ranged"));
-            Register(new SmithingArmourSet("Bear", "+2 defence, +4% damage, +3% combat XP", guard: 2, damage: 4, xp: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Bear", "+2 defense, +4% damage, +3% combat XP", guard: 2, damage: 4, xp: 3, style: "ranged"));
             Register(new SmithingArmourSet("Eagle", "+6% damage, 3% faster attacks", damage: 6, speed: 3, style: "ranged"));
-            Register(new SmithingArmourSet("Moose", "+3 defence, +10% damage", guard: 3, damage: 10, style: "ranged"));
+            Register(new SmithingArmourSet("Moose", "+3 defense, +10% damage", guard: 3, damage: 10, style: "ranged"));
             Register(new SmithingArmourSet("Wyvern", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "ranged"));
             Register(new SmithingArmourSet("Phoenix", "+10% damage, 3% faster attacks", damage: 10, speed: 3, style: "ranged"));
             Register(new SmithingArmourSet("Thunderbird", "+12% damage, 4% faster attacks", damage: 12, speed: 4, style: "ranged"));
@@ -30,18 +30,18 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Frostlace", "+3% damage", damage: 3, style: "magic"));
             Register(new SmithingArmourSet("Moonweave", "+1% damage, +4% combat XP", damage: 1, xp: 4, style: "magic"));
             Register(new SmithingArmourSet("Stormweave", "+7% damage", damage: 7, style: "magic"));
-            Register(new SmithingArmourSet("Spidersilk", "+2 defence, +6% damage, 3% faster attacks", guard: 2, damage: 6, speed: 3, style: "magic"));
+            Register(new SmithingArmourSet("Spidersilk", "+2 defense, +6% damage, 3% faster attacks", guard: 2, damage: 6, speed: 3, style: "magic"));
             Register(new SmithingArmourSet("Voidweave", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "magic"));
             Register(new SmithingArmourSet("Starsilk", "+13% damage, 3% faster attacks", damage: 13, speed: 3, style: "magic"));
             Register(new SmithingArmourSet("Worldweave", "+16% damage, 4% faster attacks", damage: 16, speed: 4, style: "magic"));
 
             Register(new SmithingArmourSet("Silver", "+3% damage", damage: 3));
-            Register(new SmithingArmourSet("Obsidian", "+3 defence, +5% damage", guard: 3, damage: 5));
+            Register(new SmithingArmourSet("Obsidian", "+3 defense, +5% damage", guard: 3, damage: 5));
             Register(new SmithingArmourSet("Bloodstone", "+7% damage", damage: 7));
             Register(new SmithingArmourSet("Cobalt", "+6% damage, 3% faster attacks", damage: 6, speed: 3));
-            Register(new SmithingArmourSet("Starmetal", "+2 defence, +6% damage, +5% combat XP", guard: 2, damage: 6, xp: 5));
-            Register(new SmithingArmourSet("Aetherite", "+2 defence, +13% damage", guard: 2, damage: 13));
-            Register(new SmithingArmourSet("Worldheart", "+3 defence, +16% damage", guard: 3, damage: 16));
+            Register(new SmithingArmourSet("Starmetal", "+2 defense, +6% damage, +5% combat XP", guard: 2, damage: 6, xp: 5));
+            Register(new SmithingArmourSet("Aetherite", "+2 defense, +13% damage", guard: 2, damage: 13));
+            Register(new SmithingArmourSet("Worldheart", "+3 defense, +16% damage", guard: 3, damage: 16));
         }
 
         private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0, string style = "melee")

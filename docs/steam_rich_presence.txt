@@ -41,7 +41,7 @@
 			"#Skill_melee"	"Melee"
 			"#Skill_ranged"	"Ranged"
 			"#Skill_magic"	"Magic"
-			"#Skill_defence"	"Defence"
+			"#Skill_defence"	"Defense"
 		}
 	}
 }

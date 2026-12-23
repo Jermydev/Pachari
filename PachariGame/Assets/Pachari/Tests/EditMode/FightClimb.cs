@@ -199,7 +199,7 @@ namespace Pachari.Tests
             var text = new StringBuilder();
             var gathering = GatheringHours(database);
             var (best, hours, defence) = Climb(database, style, brews);
-            text.AppendLine($"{style}: {hours[99] / 24:0.0} days to 99 ({(brews ? "brewed" : "bought")} potions), Defence {defence[99]} then; hours to 10/15/20/30/40/50: " +
+            text.AppendLine($"{style}: {hours[99] / 24:0.0} days to 99 ({(brews ? "brewed" : "bought")} potions), Defense {defence[99]} then; hours to 10/15/20/30/40/50: " +
                 string.Join(" / ", new[] { 10, 15, 20, 30, 40, 50 }.Select(l => $"{hours[l]:0.0}")));
             text.AppendLine("bands 1-15 15-30 30-40 40-50 50-60 60-70 70-80 80-90 90-99 in % of the time, fights / gathering: " +
                 string.Join("  ", new[] { (1, 15), (15, 30), (30, 40), (40, 50), (50, 60), (60, 70), (70, 80), (80, 90), (90, 99) }

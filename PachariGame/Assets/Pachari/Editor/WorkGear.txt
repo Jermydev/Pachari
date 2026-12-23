@@ -107,7 +107,7 @@ pumpkin_vine_vest | Pumpkin Vine Vest | farming | chest | rare | xp 3, speed 1, 
 mantle_of_the_harvest_moon | Mantle of the Harvest Moon | farming | chest | legendary | xp 4, speed 2, double 20 | On the night of the big moon, the fields fill twice.
 golden_field_overalls | Golden Field Overalls | farming | legs | crafted | xp 2, speed 1, yield 1 | Two straps, nine pockets, no holes yet.
 patched_denim_overalls | Patched Denim Overalls | farming | legs | found | xp 2, speed 1, gold 5 | Every patch was paid with a good market day.
-ploughman_breeches | Ploughman Breeches | farming | legs | rare | xp 3, speed 1, double 4, gold 3 | Straight rows make full baskets.
+ploughman_breeches | Plowman Breeches | farming | legs | rare | xp 3, speed 1, double 4, gold 3 | Straight rows make full baskets.
 leggings_of_fertile_earth | Leggings of Fertile Earth | farming | legs | legendary | xp 4, speed 2, yield 4, double 10 | Kneel in them and the soil turns dark and rich.
 golden_field_boots | Golden Field Boots | farming | boots | crafted | xp 2, speed 2, yield 1 | Mud slides off if you ask nicely.
 muddy_farm_boots | Muddy Farm Boots | farming | boots | found | xp 2, speed 2, seeds 30 | They bring a little of every field to the next.

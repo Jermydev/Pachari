@@ -148,7 +148,7 @@ namespace Pachari.UI
                 string xp = $"+{fight.StyleXp:N0} {style} XP";
                 if (fight.StyleLevelAfter > fight.StyleLevelBefore) xp += $"   ·   level {fight.StyleLevelBefore} → {fight.StyleLevelAfter}!";
                 if (fight.StyleXp > 0) details.Add(WelcomeLine(xp, "welcome__xp"));
-                if (fight.DefenceXp > 0) details.Add(WelcomeLine($"+{fight.DefenceXp:N0} Defence XP", "welcome__xp"));
+                if (fight.DefenceXp > 0) details.Add(WelcomeLine($"+{fight.DefenceXp:N0} Defense XP", "welcome__xp"));
                 if (fight.Gold > 0) details.Add(WelcomeLine($"+{fight.Gold:N0} gold", "welcome__xp"));
             }
             if (fight.Loot.Count > 0)

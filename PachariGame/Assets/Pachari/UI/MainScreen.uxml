@@ -50,7 +50,7 @@
                     <ui:Button name="header-skill-stats" text="Skill stats" class="button header-new-button" />
                     <ui:Button name="header-pachari" text="Pachari" class="button header-new-button" />
                     <ui:Button name="header-more" tooltip="More: you, notifications, help, music, settings and profiles" class="button header-new-button header-picture-button" />
-                    <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
+                    <ui:Button name="debug-button" text="Debug" tooltip="Item catalog: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="debug-skills-button" text="Debug Skills" tooltip="Developer tools for the selected skill or building: XP, levels, merchant, skill surge, gold" class="button header__debug header__debug-skills" />
                     <ui:Button name="sound-button" text="Settings" tooltip="Audio, display, interface and language settings" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />

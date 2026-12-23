@@ -27,7 +27,7 @@ namespace Pachari.UI
         [Header("Camp art (Art/Camp/build_camp.py)")]
         [SerializeField] private CampArt campArt = new();
 
-        [Header("Town art (Art/Town/build_town.py)")]
+        [Header("Town art (Pachari/Take Town Pictures)")]
         [SerializeField] private TownArt townArt = new();
 
         [Header("Button icons (Art/Icons/build_icons.py)")]
@@ -1106,7 +1106,7 @@ namespace Pachari.UI
             var state = currentSession?.Town;
             if (townRowCount == null || state == null) return;
             string ready = payable.Count == 0 ? "" : $"\nYou can pay for {(payable.Count == 1 ? TownCatalog.Find(payable[0]).Name : $"{payable.Count} buildings")} now";
-            SetNavCount(townRowCount, "", $"Town\n{state.TotalLevels} of {state.MaxTotalLevels} building levels{ready}");
+            SetNavCount(townRowCount, "", $"Town\nTown level {state.TotalLevels} of {state.MaxTotalLevels}{ready}");
         }
 
         // The buildings whose next level can be paid for now, looked up now and then: gold and goods change with every action.
@@ -1275,8 +1275,7 @@ namespace Pachari.UI
             TownNewsIsOld(); // the window of a building may still be open from the last visit
             RefreshTownMarks();
             RefreshGarrick(); // your fighting level may have opened his work since
-            // The town's buildings fill the map; item pop-ups go to the free space in the header instead.
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage(); // the town's buildings fill the map, and the quests of whoever lives there have their buttons at the right
             RefreshDebugTools();
         }
 
@@ -1285,7 +1284,7 @@ namespace Pachari.UI
             ClearNavSelection();
             bankRow.AddToClassList("skill-row--selected");
             bank.Visible = true;
-            itemToastStack?.AddToClassList("item-toast-stack--header"); // not over the sell buttons
+            MessagesOffThePage(); // not over the sell buttons
         }
 
         private void ShowCatalog()
@@ -1300,7 +1299,7 @@ namespace Pachari.UI
             ClearNavSelection();
             questRow.AddToClassList("skill-row--selected");
             SetDisplay(questView, true);
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage(); // a reward brings news, and the next Claim reward lies where the news would be
             RefreshQuestView();
         }
 
@@ -1321,7 +1320,7 @@ namespace Pachari.UI
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage();
             RefreshShopView();
             RefreshMerchantView();
         }

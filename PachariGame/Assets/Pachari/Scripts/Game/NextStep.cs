@@ -189,7 +189,7 @@ namespace Pachari.Game
                     if (session.Skills.GetLevel(part.Style) < part.MinimumLevel && WayToFight(session, database, part.Style, part.MinimumLevel) is { } way) return ($"{way.text}, up to level {part.MinimumLevel}.", way.link);
                     return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
                 case QuestPartKind.Level:
-                    return part.TargetId == "defence" ? ("Every fight trains Defence, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
+                    return part.TargetId == "defence" ? ("Every fight trains Defense, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
                 case QuestPartKind.Cauldron:
                     return ("Fill a cauldron on the Alchemy page.", SkillLink(database, part.TargetId));
                 default:

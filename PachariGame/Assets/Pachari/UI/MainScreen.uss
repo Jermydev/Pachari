@@ -1719,7 +1719,16 @@
     flex-shrink: 0;
     -unity-background-scale-mode: stretch-to-fill;
 }
-/* Buildings and their outlines sit at percentages of the stage (set in code), drawn texel-crisp. */
+/* The new ground while it comes over the old one. */
+.town-ground {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* Buildings and their outlines sit at percentages of the stage (set in code). */
 .town-building, .town-outline {
     position: absolute;
     -unity-background-scale-mode: stretch-to-fill;
@@ -1731,10 +1740,11 @@
     right: 0;
     bottom: 0;
 }
-/* Each building's name, centred on its roofline. */
+/* Each building's name, over its roof. */
 .town-tag {
     position: absolute;
-    translate: -50% -50%;
+    translate: -50% -100%;
+    margin-top: -4px;
     padding: 2px 8px;
     font-size: 14px;
     -unity-font-style: bold;
@@ -1744,12 +1754,6 @@
     border-color: rgba(216, 158, 83, 0.7);
     border-radius: 2px;
     white-space: nowrap;
-}
-.town-tag--left {
-    translate: 4px -50%;
-}
-.town-tag--right {
-    translate: -100% -50%;
 }
 .town-tag--active {
     color: rgb(245, 207, 120);

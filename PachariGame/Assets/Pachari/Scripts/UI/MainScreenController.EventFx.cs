@@ -140,7 +140,7 @@ namespace Pachari.UI
             if (eventBannerBonus != null)
                 eventBannerBonus.text = $"+{surge.XpBonusPercent}% XP" + surge.SkillId switch
                 {
-                    "defence" => "", // attacks take their speed from the fighting style, never Defence
+                    "defence" => "", // attacks take their speed from the fighting style, never Defense
                     "farming" => $"   ·   crops grow {surge.GrowthRate:0.0#}x as fast",
                     "melee" or "ranged" or "magic" => $"   ·   +{surge.DamageBonusPercent}% damage   ·   −{surge.SpeedBonusPercent}% attack time",
                     _ => $"   ·   −{surge.SpeedBonusPercent}% action time"

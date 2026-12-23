@@ -194,7 +194,7 @@ namespace Pachari.Tests
             report.MapPieces = 5;
             report.StoryPages.Add("any");
             Assert.AreEqual("Melee 58 to 60", Tell(report).Headline);
-            Assert.AreEqual("Melee went up from level 58 to 60, and Defence from 40 to 41.", Tell(report).Sentences[1]);
+            Assert.AreEqual("Melee went up from level 58 to 60, and Defense from 40 to 41.", Tell(report).Sentences[1]);
 
             report.Fight.AddLoot(Item("Wolf Crown", "Rare"), 1);
             report.Fight.AddLoot(Item("Night Blade", "Legendary"), 1);

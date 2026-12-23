@@ -49,7 +49,7 @@ namespace Pachari.Tests
             ("kilnblade", "Kilnheart Blade", "Karn's Kilnblade", "FrontierContentGenerator.cs"),
             ("pyre_staff", "Staff of Embers", "Karn's Ember Staff", "FrontierContentGenerator.cs"),
             ("coral_bow", "Tidecall", "Tidecall Bow", "FrontierContentGenerator.cs"),
-            ("mainspring_sabre", "Mainspring Sabre", "Tock's Mainspring Sabre", "FightContentGenerator.cs"),
+            ("mainspring_sabre", "Mainspring Sabre", "Tock's Mainspring Saber", "FightContentGenerator.cs"),
             ("winterbite", "Winterbite", "Hroth's Winter Axe", "FightContentGenerator.cs"),
             ("eclipse_fang", "Eclipse Fang", "Veyra's Eclipse Blade", "FrontierContentGenerator.cs"),
             ("hunters_compass", "Hunter's Compass", "Garrick's Compass", "FightContentGenerator.cs"),

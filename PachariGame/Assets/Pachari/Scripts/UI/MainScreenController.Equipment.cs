@@ -218,7 +218,7 @@ namespace Pachari.UI
                 AddEquipmentTooltipStat("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
             }
             if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
-            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Defence", $"+{item.CombatGuard}");
+            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Defense", $"+{item.CombatGuard}");
             if (ClassDefence.BlockOf(item) is > 0 and var block) AddEquipmentTooltipStat("Chance to block a hit", $"+{block}%");
             if (ClassDefence.EvasionOf(item) is > 0 and var evasion) AddEquipmentTooltipStat("Chance to dodge a hit", $"+{evasion}%");
             if (ClassDefence.BarrierOf(item) is > 0 and var barrier) AddEquipmentTooltipStat("Magic barrier", $"+{barrier}% of health");
@@ -782,7 +782,7 @@ namespace Pachari.UI
             var gives = new List<string>();
             if (GearLook.Effects(item) is { Length: > 0 } effects) gives.Add(effects);
             if (item.CombatPower > 0) gives.Add($"+{item.CombatPower} combat power");
-            if (item.CombatGuard > 0) gives.Add($"+{item.CombatGuard} defence");
+            if (item.CombatGuard > 0) gives.Add($"+{item.CombatGuard} defense");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) gives.Add(own);
             return gives.Count == 0 ? "no bonus" : string.Join(" · ", gives);
         }

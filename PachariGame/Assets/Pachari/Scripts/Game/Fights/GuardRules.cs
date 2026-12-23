@@ -72,9 +72,9 @@ namespace Pachari.Game
             string held = style == "ranged" ? "You dodge out of the worst of a heavy blow" : style == "magic" ? "Your ward holds back a part of every heavy blow" : "You withstand a part of every heavy blow";
             return stance switch
             {
-                Stance.Guard => $"{held} ({WithstoodPercent(defence)}% of it at your Defence level). You hit {SofterPercent}% softer. Most XP goes to Defence, only a quarter to {skill}.",
-                Stance.HeavyBlows => $"You attack at full strength, and just in time {(style == "ranged" ? "you dodge out of the worst of a heavy blow" : style == "magic" ? "your ward goes up against a heavy blow" : "your guard goes up against a heavy blow")} ({WithstoodPercent(defence)}% of it at your Defence level). {skill} and Defence share the XP.",
-                _ => $"You hit at full strength and take every heavy blow whole. All XP goes to {skill}, and a third as much to Defence."
+                Stance.Guard => $"{held} ({WithstoodPercent(defence)}% of it at your Defense level). You hit {SofterPercent}% softer. Most XP goes to Defense, only a quarter to {skill}.",
+                Stance.HeavyBlows => $"You attack at full strength, and just in time {(style == "ranged" ? "you dodge out of the worst of a heavy blow" : style == "magic" ? "your ward goes up against a heavy blow" : "your guard goes up against a heavy blow")} ({WithstoodPercent(defence)}% of it at your Defense level). {skill} and Defense share the XP.",
+                _ => $"You hit at full strength and take every heavy blow whole. All XP goes to {skill}, and a third as much to Defense."
             };
         }
 
@@ -90,7 +90,7 @@ namespace Pachari.Game
         /// <summary>With less Defence than this a player of an older save is not told about the stances: they have hardly met a heavy blow yet.</summary>
         public const int ToldFrom = 6;
         /// <summary>Told once to a player of a save from before the three stances.</summary>
-        public const string Note = "Heavy blows can be withstood now. The Stance button on the fight page has three ways to stand: Attack trains your weapon, Guard trains Defence and your weapon only a little, "
-            + "and from Defence 20 on you can guard heavy blows only and train both. Your stance is the same as before.";
+        public const string Note = "Heavy blows can be withstood now. The Stance button on the fight page has three ways to stand: Attack trains your weapon, Guard trains Defense and your weapon only a little, "
+            + "and from Defense 20 on you can guard heavy blows only and train both. Your stance is the same as before.";
     }
 }

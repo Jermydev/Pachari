@@ -941,7 +941,7 @@ namespace Pachari.Game
             ["quest.act3.three-weapons"] = ("Because Hale Would See It",
                 "Last night the candle in the lowest window burned until morning. Everybody saw it.\n\n"
                 + "Nobody shouts “Blade, bow and spell!” anymore. So Ashe says it, much too quietly.\n\n"
-                + "“You won’t have time to think in that hall,” she says. “Fifty wins with a blade, fifty with a bow, fifty with a spell. Nothing below level 25, that’s just sweeping the yard. And I want you to be able to take a blow. Defence 50.”\n\n"
+                + "“You won’t have time to think in that hall,” she says. “Fifty wins with a blade, fifty with a bow, fifty with a spell. Nothing below level 25, that’s just sweeping the yard. And I want you to be able to take a blow. Defense 50.”\n\n"
                 + "You do it, one after the other, every morning, in the snow. You put your left foot too far forward. You always do.\n\n"
                 + "Hale’s mule stands beside the cart and looks at you. It’s the big one, Captain, and it looks exactly like her.\n\n"
                 + "You pull your foot back."),
@@ -1079,7 +1079,7 @@ namespace Pachari.Game
                 + "“She won’t be coming down with us,” says Wren. “If that’s what you mean.”\n\n"
                 + "Bramble puts down the next ruby. “Somebody should lay it for her, too,” he says."),
             ["quest.act4.every-weapon"] = ("Left Foot",
-                "“She hits harder than anybody you know,” says Ashe. “A hundred wins with a blade, a hundred with a bow, a hundred with a spell, and nothing below level 50. And Defence 90. I want you on your feet when it’s over.”\n\n"
+                "“She hits harder than anybody you know,” says Ashe. “A hundred wins with a blade, a hundred with a bow, a hundred with a spell, and nothing below level 50. And Defense 90. I want you on your feet when it’s over.”\n\n"
                 + "So you do it once more, all of it, in the snow, in the order Hale taught you. Ashe stands across from you, with the new breastplate and the light in it. Hale’s mule stands off to the side.\n\n"
                 + "“Left foot,” says Ashe.\n\n"
                 + "You haven’t put it too far forward. You look down. It’s exactly where it belongs.\n\n"

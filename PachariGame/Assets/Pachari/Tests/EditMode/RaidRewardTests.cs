@@ -69,7 +69,7 @@ namespace Pachari.Tests
                 string text = Pachari.UI.RaidView.WinText(boss, level);
                 StringAssert.Contains($"{paid.Gold:N0} gold", text);
                 if (style < 1_000_000) StringAssert.Contains($"{style:N0} combat XP", text);
-                if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defence XP", text);
+                if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defense XP", text);
                 bool less = paid.Gold < boss.Gold || style < boss.Xp;
                 Assert.AreEqual(less, text.Contains("so you get"), $"level {level}: it says why it is less, and only then");
             }
@@ -81,7 +81,7 @@ namespace Pachari.Tests
             // In the playtest the page promised the whole reward to a player far above the boss.
             string text = Pachari.UI.RaidView.WinText(RaidCatalog.Bosses[0], 60);
             StringAssert.Contains("3,289 gold", text);
-            StringAssert.Contains("16,000 combat XP, 5,600 Defence XP", text);
+            StringAssert.Contains("16,000 combat XP, 5,600 Defense XP", text);
             StringAssert.Contains("30 levels above it, so you get 44%", text);
         }
 

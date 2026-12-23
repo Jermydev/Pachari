@@ -141,7 +141,7 @@ namespace Pachari.Tests
             session.Skills.SetXp("defence", XpTable.XpForLevel(99));
             var robe = database.FindItem("worldweave_cloth_shoes");
             session.Inventory.Add(robe.Id, 1);
-            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Magic 94 is not enough, whatever the Defence");
+            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Magic 94 is not enough, whatever the Defense");
             session.Skills.SetXp("magic", XpTable.XpForLevel(95));
             Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe));
         }

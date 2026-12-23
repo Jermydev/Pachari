@@ -58,7 +58,7 @@ namespace Pachari.Tests
             {
                 string text = ItemCatalog.Describe(item, database);
                 StringAssert.Contains($"Needs {item.WearStyleName} level {item.RequiredSkillLevel}", text, item.Id);
-                StringAssert.DoesNotContain("Defence level", text, item.Id);
+                StringAssert.DoesNotContain("Defense level", text, item.Id);
             }
         }
 

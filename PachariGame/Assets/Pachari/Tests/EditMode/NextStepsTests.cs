@@ -102,7 +102,7 @@ namespace Pachari.Tests
             Assert.AreEqual(3, lines.Count, string.Join("\n", lines));
             StringAssert.StartsWith("Better gear helps most. Next: Copper Sword.", lines[0]);
             Assert.AreEqual("You have no health potions left. The Shop sells them.", lines[1]);
-            StringAssert.Contains("is level 22 and your Defence is 10", lines[2]);
+            StringAssert.Contains("is level 22 and your Defense is 10", lines[2]);
         }
 
         // ---- The next quest ----

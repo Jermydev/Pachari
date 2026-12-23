@@ -4,9 +4,9 @@ namespace Pachari.Game
 {
     /// <summary>
     /// The town's buildings and their upgrade levels. Every building goes from level 0
-    /// (destroyed) to level 5 (grand); the art for each level is rendered by
-    /// Art/Town/build_town.py, which uses the same ids. To add a building, add it here and to the
-    /// town plan in build_town.py, then re-run the script.
+    /// (destroyed) to level 5 (grand); each level has its own painted picture, named by the same
+    /// ids. To add a building, add it here and to the plan of the town (TownPlan in the editor),
+    /// then run Pachari/Take Town Pictures.
     /// </summary>
     public static class TownCatalog
     {

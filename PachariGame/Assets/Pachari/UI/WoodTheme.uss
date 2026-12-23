@@ -573,10 +573,10 @@
 .detail.town { padding: 0; overflow: hidden; }
 .town .town__body { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .town .town__header {
-    position: absolute; left: 12px; top: 12px;
+    position: absolute; left: 12px; top: 8px;
     width: 390px;
     margin: 0;
-    padding: 12px 18px 11px 18px;
+    padding: 9px 18px 8px 18px;
     background-image: url("../Art/UI/panel.png");
     -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
     -unity-slice-scale: 0.36px;
@@ -765,7 +765,8 @@
 /* ===== Fight: numbers that read well on the coloured health ===== */
 .combat-health-card__value, .raid-bar__value { font-size: 17px; color: rgb(255, 250, 238); -unity-text-outline-width: 0; text-shadow: 1px 1px 2px rgb(16, 8, 4); }
 .combat-loadout-panel > .gear-sets .gear-sets__button { width: auto; max-width: 98%; margin: 0 4px 4px 2px; }
-.town--small .town__header { width: 240px; }
+.town--small .town__header { width: 300px; }
+.town--small .town__header .detail__name { font-size: 20px; padding-top: 3px; }
 .town--small .town__note { display: none; }
 .town--small .town__header .detail__name { margin-bottom: 8px; }
 
