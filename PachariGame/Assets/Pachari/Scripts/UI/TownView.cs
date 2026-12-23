@@ -30,7 +30,7 @@ namespace Pachari.UI
         private readonly TownVeil veil = new();
         private readonly TownEyes eyes = new();
         private readonly TownLayout plan;
-        private readonly Label title;
+        private readonly Label title, note;
         private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
         private readonly List<Rect> overPicture = new();
         private readonly VisualElement hoverOutline;
@@ -133,6 +133,7 @@ namespace Pachari.UI
             infoNext = root.Q<Label>("town-info-next");
             infoBonus = root.Q<Label>("town-info-bonus");
             title = root.Q(className: "town__header")?.Q<Label>(className: "detail__name");
+            note = root.Q<Label>("town-note");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);
             // The card floats over the picture; it must not take the pointer, or moving onto it
@@ -272,6 +273,7 @@ namespace Pachari.UI
         private void ShowNight(string rebuilt)
         {
             if (title != null) title.text = $"Town · level {TownLevel}";
+            if (note != null) note.text = TownArt.LineFor(TownLevel);
             if (plan == null || !plan.HasLevels) return;
             lights = TownNight.Lights(plan, groundState, LevelOf);
             veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);

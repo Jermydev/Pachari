@@ -127,6 +127,9 @@ namespace Pachari.Tests
                 if (i > 0) Assert.AreEqual(i - 1, TownArt.GroundFor(TownArt.GroundFrom[i] - 1));
             }
             Assert.AreEqual(4, TownArt.GroundFor(new TownState().MaxTotalLevels));
+            Assert.AreEqual(TownArt.GroundFrom.Length, TownArt.Lines.Length, "one line for each ground");
+            StringAssert.StartsWith("Most of the old town is rubble", TownArt.LineFor(0));
+            StringAssert.StartsWith("Nobody calls it the old town anymore. Click", TownArt.LineFor(new TownState().MaxTotalLevels));
         }
     }
 }

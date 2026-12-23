@@ -23,6 +23,18 @@ namespace Pachari.Town
 
         [NonSerialized] private Dictionary<string, Texture2D> byName;
 
+        /// <summary>What stands above the town, one line for each ground: the town comes back, and the words with it.</summary>
+        public static readonly string[] Lines =
+        {
+            "Most of the old town is rubble, but a few people have come back.",
+            "The old town has neighbors again.",
+            "At night there are lights in the windows again.",
+            "People come here on purpose now.",
+            "Nobody calls it the old town anymore."
+        };
+        public const string HowTo = "Click a building to see who is there and what it needs.";
+        public static string LineFor(int townLevel) => Lines[GroundFor(townLevel)] + " " + HowTo;
+
         /// <summary>The ground that fits a town level: 0 muddy, 1 dry earth, 2 gravel, 3 a paved square and main road, 4 all paved.</summary>
         public static int GroundFor(int townLevel)
         {
