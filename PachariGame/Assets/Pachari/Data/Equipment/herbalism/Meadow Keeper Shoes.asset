@@ -15,7 +15,7 @@ MonoBehaviour:
   id: meadow_keeper_shoes
   displayName: Meadow Keeper Shoes
   rarity: Uncommon
-  description: Flat soles that do not crush the flowers.
+  description: Flat soles that don't crush the flowers.
   baseValue: 500
   icon: {fileID: 2800000, guid: 9c1b19d137c1eea42b7e261d257ec713, type: 3}
   equipmentSkillId: herbalism

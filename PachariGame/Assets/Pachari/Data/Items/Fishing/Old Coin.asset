@@ -15,7 +15,7 @@ MonoBehaviour:
   id: old_coin
   displayName: King's Old Coin
   rarity: Valuable
-  description: A worn coin of the young king. Nobody has seen him for years. They say that he is ill.
+  description: A worn coin of the young king. Nobody has seen him in years. They say he's ill.
   baseValue: 25
   icon: {fileID: 2800000, guid: 920466341021a0c4986491e097c20a7d, type: 3}
   equipmentSkillId: 

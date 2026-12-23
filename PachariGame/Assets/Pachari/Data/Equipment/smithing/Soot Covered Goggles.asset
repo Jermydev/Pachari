@@ -15,7 +15,7 @@ MonoBehaviour:
   id: soot_covered_goggles
   displayName: Soot Covered Goggles
   rarity: Uncommon
-  description: You cannot see much, so you learn to feel the metal.
+  description: You can't see much, so you learn to feel the metal.
   baseValue: 500
   icon: {fileID: 2800000, guid: 8d154bdfc513b0c49a438ebdc91d6528, type: 3}
   equipmentSkillId: smithing

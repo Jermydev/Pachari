@@ -15,7 +15,7 @@ MonoBehaviour:
   id: orecart_leggings
   displayName: Orecart Leggings
   rarity: Rare
-  description: They always roll a little further down the tunnel.
+  description: They always roll a little farther down the tunnel.
   baseValue: 7500
   icon: {fileID: 2800000, guid: 63b7e2a0964a5ea4faa088e04e549965, type: 3}
   equipmentSkillId: mining

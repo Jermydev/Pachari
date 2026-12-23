@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sunfang_khopesh
   displayName: Sunfang Khopesh
   rarity: 
-  description: Gold holds it. That is the whole secret, and it cost her everything that she had.
+  description: Gold holds it. That's the whole secret, and it cost her everything she had.
   baseValue: 12000
   icon: {fileID: 2800000, guid: 806869325b91d374c6c617a6848adf93, type: 3}
   equipmentSkillId: melee

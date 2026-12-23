@@ -15,7 +15,7 @@ MonoBehaviour:
   id: pendulum_staff
   displayName: Pendulum Staff
   rarity: 
-  description: It swings the same way every time. Then, once, it did not.
+  description: It swings the same way every time. Then, once, it didn't.
   baseValue: 3600
   icon: {fileID: 2800000, guid: b2ffc99dd9becd14371d88b6b0c90b74, type: 3}
   equipmentSkillId: magic

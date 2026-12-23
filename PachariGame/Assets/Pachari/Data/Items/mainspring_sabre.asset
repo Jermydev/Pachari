@@ -15,7 +15,7 @@ MonoBehaviour:
   id: mainspring_sabre
   displayName: Tock's Mainspring Sabre
   rarity: 
-  description: Cut from the spring that broke. It is relieved, too.
+  description: Cut from the spring that broke. It's relieved, too.
   baseValue: 3600
   icon: {fileID: 2800000, guid: 4778687b311f6355cb7c5055b362a3c2, type: 3}
   equipmentSkillId: melee

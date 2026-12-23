@@ -1,53 +1,53 @@
 # What the story tells about goods and places whose generator writes no text of its own: id | text. An area starts with area:
 # Item texts have at most 140 characters. What may only be read after an act stands in Scripts/Game/LaterTexts.cs.
 quartz | Hold it in the dark. It remembers a brighter time.
-crystal_shard | Somebody carried a lamp past it once. It has not forgotten.
+crystal_shard | Somebody carried a lamp past it once. It hasn't forgotten.
 coal | Black, dirty and honest. It gives back all the light it ever took.
 flax | Idda says it is ready when it whispers.
 iron_ore | Copper is for hinges, says Marla. Iron is for people you want back.
 silver_ore | Six families asked for silver nameplates. Marla made them of steel and paid for the silver herself.
 obsidian | Sand that once stood too close to Karn's fire.
-moonpetal | It opens for anyone who is on the way home.
-lavender | Put some under your pillow. You sleep a little better.
-frostlace | It grew here the first summer without a summer.
-starbloom | It opens at night, and only for somebody who is still awake.
-starmetal_ore | It is still warm on one side. Nobody knows which side was up.
-worldheart_ore | Fell from the night sky, older than the hill. It did not notice any of this.
+moonpetal | It opens for anybody on their way home.
+lavender | Put some under your pillow. You'll sleep a little better.
+frostlace | It first grew here the year there was no summer.
+starbloom | It opens at night, and only for somebody who's still awake.
+starmetal_ore | It's still warm on one side. Nobody knows which side was up.
+worldheart_ore | Fell from the night sky, older than the hill. It didn't notice any of this.
 starwood_logs | Cut one, and count the rings. One of them is very thin. That was the hungry winter.
-duskberry | It ripened in Veyra's dark. It is sweeter than it has a right to be.
-dawnfruit | A new fruit. Tobin needed three tries to find a name for it.
-fishermans_chowder | Fourteen people eat at the inn. Tobin says that he cannot do sums.
-chicken_supper | The first chicken that was ever cooked on your fire. It did not last long.
-goose_supper | From a recipe of the Old Road. It is not that goose.
+duskberry | It ripened in Veyra's dark. It's sweeter than it has any right to be.
+dawnfruit | A new fruit. It took Tobin three tries to find a name for it.
+fishermans_chowder | Fourteen people eat at the inn. Tobin says he was never any good at sums.
+chicken_supper | The first chicken ever cooked on your fire. It didn't last long.
+goose_supper | An Old Road recipe. It's not that goose.
 miners_handpie | Fits in a pocket, survives a fall, and keeps you warm twice.
 turkey_supper | Tobin makes it when somebody comes home. He makes it too often to be sure.
 forgefire_pie | Baked for the boats: hot in the middle, with a crust that would survive a wave.
-owl_supper | For those who keep watch and those who cannot sleep.
+owl_supper | For those who keep watch and those who can't sleep.
 smoked_fillet_platter | The way the Sea Court served it, before the sea came to dinner.
 moonpetal_roast | For quiet evenings when nobody sings. Tobin always makes far too much.
-wayfarers_stew | It is a different stew every time, and always the right one.
-basilisk_supper | It has to simmer all day. Do not look it in the eye.
+wayfarers_stew | It's a different stew every time, and always the right one.
+basilisk_supper | It has to simmer all day. Don't look it in the eye.
 royal_fillet_banquet | For a table where nobody has to stand.
-starfall_banquet | Eat it outside. You will want to look up.
-moonfang_blade | Traded three chiefs ago for a cart of cabbages. Both sides think that they won.
+starfall_banquet | Eat it outside. You'll want to look up.
+moonfang_blade | Traded for a cartful of cabbages, three chiefs ago. Both sides think they won.
 deepstrike | He never drew it. He asked people to go home, and mostly they did.
 kilnblade | Karn made it for a friend and never gave it to him.
 pyre_staff | He used it to stir the fire. In the end the fire stirred him.
 coral_bow | At high tide the string hums the first notes of an evening bell.
-mainspring_sabre | Cut from the spring that broke. It is relieved, too.
-pendulum_staff | It swings the same way every time. Then, once, it did not.
+mainspring_sabre | Cut from the spring that broke. It's relieved, too.
+pendulum_staff | It swings the same way every time. Then, once, it didn't.
 coilspring_bow | His daughter drew the plan when she was nine.
 thorn_lance | It grew where the stag lay down.
-winterbite | An axe for firewood. Then there was no more wood.
-whitewind_bow | It belonged to the scout who brought the queen his answer. It was no.
+winterbite | An axe for firewood. Then the wood ran out.
+whitewind_bow | It belonged to the scout who brought the queen his answer. The answer was no.
 rime_crosier | He leaned on it while he waited for summer.
-eclipse_fang | It hung over a chair in the citadel, very well polished. Nobody had ever seen it used.
+eclipse_fang | It hung over a chair in the citadel, very well polished. Nobody ever saw it used.
 sun_scepter | She never got to use it. She would have been careful.
-sunfang_khopesh | Gold holds it. That is the whole secret, and it cost her everything that she had.
+sunfang_khopesh | Gold holds it. That's the whole secret, and it cost her everything she had.
 solstice | A piece of the longest day. It was still warm when they found it.
 sealkeepers_lantern | An old brass lamp, worn smooth where a hand always held it.
-hunters_compass | It points to whatever has stopped breathing and has not noticed. Garrick does not like looking at it.
+hunters_compass | It points to whatever has stopped breathing and hasn't noticed. Garrick doesn't like looking at it.
 trophy_necklace | One tooth for each beast. The empty place is for a flute, he says, and changes the subject.
-sunstone_pendant | It was made for a morning that did not come. This one will do.
-area:blight_acres | Once the best fields in the valley. Then everybody left in one night, but for the hens, and those are angry. Hunt here for meat, leather and feathers.
-area:starfall_summit | The last mountain. Lords kneel in the snow here and have forgotten how one gets up, and the level 99 Ancient Dragon came for the view.
+sunstone_pendant | It was made for a morning that never came. This one will do.
+area:blight_acres | Once the best fields in the valley. Then everybody left in one night, except the hens, and they're angry. Hunt here for meat, leather and feathers.
+area:starfall_summit | The last mountain. Lords kneel in the snow here and have forgotten how to get up, and the level 99 Ancient Dragon came for the view.

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: glowing_hollow_log
   displayName: Glowing Hollow Log
   rarity: 
-  description: Something inside glows. It is not a fire.
+  description: Something inside glows. It's not a fire.
   baseValue: 80
   icon: {fileID: 2800000, guid: 159db50356120e24fb185f3f49ded30c, type: 3}
   equipmentSkillId: 
