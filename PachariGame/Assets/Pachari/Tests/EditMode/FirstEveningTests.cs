@@ -58,7 +58,7 @@ namespace Pachari.Tests
             ComeTo(5);
             CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Reload(_ => { }); // the line tells the news first, and a journal that was only loaded has none
-            Assert.AreEqual("What comes next opens when these are done. No Star on the Sack has time.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+            Assert.AreEqual("What comes next opens when these are done. No Thorns on the Sack has time.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
             ComeTo(5, Supper, Hoods);
             Assert.AreEqual(6, Quests.CurrentStop, "the story goes on while it grows");
             Assert.IsTrue(Quests.GetProgress(Wheat).accepted);
@@ -67,7 +67,7 @@ namespace Pachari.Tests
             // Before the first dungeon it has to be done.
             ComeTo(7, "quest.combat.goblins-at-the-gate", "quest.act1.three-ways");
             Assert.AreEqual(7, Quests.CurrentStop);
-            StringAssert.Contains("Finish first: No Star on the Sack", Quests.UnlockReason(Quest("quest.act1.last-stand")));
+            StringAssert.Contains("Finish first: No Thorns on the Sack", Quests.UnlockReason(Quest("quest.act1.last-stand")));
         }
 
         [Test]

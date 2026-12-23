@@ -20,10 +20,10 @@ namespace Pachari.Game
                 + "A young woman is standing in the rain. She is very thin, and she has a dented tin cup in her hand.\n\n"
                 + "“Come in, come in!” says the innkeeper. “You are quite wet. Come to the...”\n\n"
                 + "She steps into the light, and he stops talking.\n\n"
-                + "There is a scar on her cheek. It is as big as a coin, pale and shiny, and the skin stands up around it. It has five points. It is a star, and all its points are the same, so this was no accident. Somebody held her still and pressed hot iron into her face.\n\n"
-                + "Everybody here knows that star. It is the queen’s. It is on her flour sacks and on her gates. What has the queen’s star on it belongs to the queen, and nobody else may touch it.\n\n"
-                + "It gets quiet. Fourteen people look into their bowls. The innkeeper says nothing. He only points at a board beside the door. It is quite new. At the top is the same star, and below it is written:\n\n"
-                + "*Whoever wears this star on the skin: no bread, no bed, no work.*\n\n"
+                + "There is a scar on her cheek. It is as big as a coin, pale and shiny, and the skin stands up around it. It is a small flame in a ring of thorns, and every thorn is in its place, so this was no accident. Somebody held her still and pressed hot iron into her face.\n\n"
+                + "Everybody here knows those thorns. They are the queen’s. They are on her flour sacks and on her gates. What has the queen’s thorns on it belongs to the queen, and nobody else may touch it.\n\n"
+                + "It gets quiet. Fourteen people look into their bowls. The innkeeper says nothing. He only points at a board beside the door. It is quite new. At the top is the same sign, and below it is written:\n\n"
+                + "*Whoever wears this sign on the skin: no bread, no bed, no work.*\n\n"
                 + "The young woman puts her hand over the scar. “It is all right,” she says. “I was not hungry.”\n\n"
                 + "The innkeeper shuts the door in front of her. He does it very slowly, as if that made it better.\n\n"
                 + "You know what a door sounds like when it shuts. You put the loaf under your coat, and you go out after her. You leave the door open.\n\n"
@@ -41,7 +41,7 @@ namespace Pachari.Game
                 + "That was a third voice, behind you. A tall woman comes out of the rain, with a wet blanket over her armor. She takes the loaf out of your hand and breaks it, and breaks it once more. That makes four pieces. She puts one of them down beside the tin cup.\n\n"
                 + "You sit quite still. It is not a young voice anymore, and it does not shake. But you know it.\n\n"
                 + "That is the voice from behind the gate.\n\n"
-                + "The blanket has slipped off her shoulder. There is a sign on the steel, and somebody has tried to scratch it out. You can still see that it had five points.\n\n"
+                + "The blanket has slipped off her shoulder. There is a sign on the steel, and somebody has tried to scratch it out. You can still see the thorns, and the flame in the middle.\n\n"
                 + "The young woman sees it, too. Her hand flies up to the scar.\n\n"
                 + "“I know that symbol anywhere,” she says, and there is a knife in her other hand. “I see it even in my dreams. I guess she sent you?”\n\n"
                 + "“Nobody sent me here,” says the tall woman. “Not anymore.”\n\n"
@@ -51,7 +51,7 @@ namespace Pachari.Game
                 "Ghelbak sits down in the grass and laughs until he coughs. Under the loud voice he is thin, and so is everybody behind him. You tell them about it at the inn. Tobin picks up his pot and carries it out of the door and all the way down to the road. The goblins stand in line for it. They have never done that before.\n\n"
                 + "So nobody has to stay anymore, and that same evening you pack, all four of you. It does not take long. Wren is ready first. She has nothing to pack. Ashe makes four small heaps out of the gold for the toll, and none of you wants to be the first to take one. “Well, then,” you say to one another.\n\n"
                 + "You are carrying the last of the wood to the fence when a rider stops at the door, in black armor. It is cold, and his horse breathes steam. He does not.\n\n"
-                + "“Good evening,” he says. He is young. “I am looking for a woman with a scar. A star, burned into her cheek. Have you seen her?”\n\n"
+                + "“Good evening,” he says. He is young. “I am looking for a woman with a scar. A flame in a ring of thorns, burned into her cheek. Have you seen her?”\n\n"
                 + "Behind you somebody puts down a tin cup, very quietly.\n\n"
                 + "You hardly know her. She has been rude to you for ten days. But you know what it sounds like when somebody asks at a door, and what it sounds like when it stays shut.\n\n"
                 + "You shake your head.\n\n"
@@ -73,7 +73,7 @@ namespace Pachari.Game
                 + "Then she hears the pan. One blow: somebody is coming.\n\n"
                 + "It is Hale, and she has been running, with that knee. “The mine,” she says. “The gate came down at noon. The whole day shift is behind it, eight people. I need somebody with a back.” She looks at Bramble. “I cannot order you. I am only asking.”\n\n"
                 + "Nobody has said yes. But Bramble is on his feet already, and he is looking for his boots.\n\n"
-                + "So in the morning you all stand in front of the old mine. The gate is half buried, and deep behind it there is a light. It does not flicker. The families sit in the grass and wait. When Wren comes, a woman pulls her child to the other side. She does not look at Wren. She looks at the star that is burned into her face.\n\n"
+                + "So in the morning you all stand in front of the old mine. The gate is half buried, and deep behind it there is a light. It does not flicker. The families sit in the grass and wait. When Wren comes, a woman pulls her child to the other side. She does not look at Wren. She looks at the flame and the thorns that are burned into her face.\n\n"
                 + "Wren turns that cheek away, and then she is gone. There is a gap beside the gate, as wide as a cat.\n\n"
                 + "After a while she crawls out again, black all over.\n\n"
                 + "“They are alive,” she says. “All eight. There is a man with a lantern in there, and he does not let them go. He says that they must wait. It is not safe yet.”\n\n"
@@ -88,7 +88,7 @@ namespace Pachari.Game
                 + "“For Bramble,” she says aloud, so that there is no misunderstanding, and goes to the left.\n\n"
                 + "Marla’s big hammer lies on the cart. The wall is the one that Oakes knocked on. She hits it where he said that nobody should touch it. At the fourth blow the stones breathe in, and then the water goes, all of it at once, down the other side and into the valley. It sounds like people clapping.\n\n"
                 + "Bramble lifts the gate with his back, and they come out one after the other. Wren counts them. You are kneeling in the frost already, with your flint. When the third one comes out, it burns.\n\n"
-                + "One of the miners stops in front of her. He has a small bottle in his hand, an empty one. He knows her voice. Now he sees her face for the first time, and the star that is burned into it. He looks at it for quite a while. Then he gives her the bottle.\n\n"
+                + "One of the miners stops in front of her. He has a small bottle in his hand, an empty one. He knows her voice. Now he sees her face for the first time, and the thorns that are burned into it. He looks at them for quite a while. Then he gives her the bottle.\n\n"
                 + "“It was dark in there,” he says. “I have not seen anything.” He goes to the others, and he does not turn around.\n\n"
                 + "The man with the lantern has followed them to the gate. The water runs away around his feet. He looks at Wren.\n\n"
                 + "“Everybody is out,” she says.\n\n"
@@ -105,20 +105,20 @@ namespace Pachari.Game
                 "The shovel is too small for Bramble. He digs all the same.\n\n"
                 + "You could all be at home by now, at your own fire in the wood. The riders have been there, Hale says, and found cold stones. “They will come back,” says Ashe every morning, “and we are digging a ditch.” Then she takes off her gloves and digs, too.\n\n"
                 + "The water from the mine stands knee-deep in Joren’s field. It has taken the winter wheat and all the hens. Joren has not said anything about that. Hild said: “You could have knocked.” Then she showed you the barn.\n\n"
-                + "There is a board on it, like everywhere now. *Whoever wears this star on the skin: no bread, no bed, no work.* Hild has hung her apron over it, to dry.\n\n"
+                + "There is a board on it, like everywhere now. *Whoever wears this sign on the skin: no bread, no bed, no work.* Hild has hung her apron over it, to dry.\n\n"
                 + "Wren works for three and looks at nobody. “It was my hammer,” she says once.\n\n"
                 + "“It was our necks,” says Bramble.\n\n"
-                + "On the second evening Hild comes out with a bowl of flour and a cloth. She does not ask. She takes Wren’s chin in her hand, as you do with a child, and turns the cheek to the lamp. The scar is quite white tonight, because of the cold. You can see every point of it. Hild looks at it for as long as she likes. Then she dips the cloth into the flour and pats it on, until there is nothing left to see.\n\n"
+                + "On the second evening Hild comes out with a bowl of flour and a cloth. She does not ask. She takes Wren’s chin in her hand, as you do with a child, and turns the cheek to the lamp. The scar is quite white tonight, because of the cold. You can see every thorn. Hild looks at it for as long as she likes. Then she dips the cloth into the flour and pats it on, until there is nothing left to see.\n\n"
                 + "“There,” says Hild. “Now I have looked. And there was nothing.”\n\n"
                 + "Wren keeps quite still. Bramble has never seen her do that.\n\n"
-                + "He sees the flour sack, too, in the kitchen door. The queen’s star is on it.\n\n"
+                + "He sees the flour sack, too, in the kitchen door. The queen’s thorns are on it.\n\n"
                 + "“One more night,” says Joren. “The ditch is not finished.” It is finished. Everybody can see it.\n\n"
                 + "Bramble looks at Ashe. She has her gloves in her hand. She looks at the road, and then at Wren, who has flour on her nose and does not know it.\n\n"
                 + "“One more night,” says Ashe.",
                 "Karn sits beside his anvil, and still his left hand feels for the hammer. On the anvil lies a breastplate, half finished. Marla picks it up. She turns it to the light, first one side, then the other, and takes her time.\n\n"
                 + "“It is good,” she says.\n\n"
                 + "He breathes out, and it is a small white cloud, in all that heat. “You always held it too far forward,” he tells her. Then he sees Wren, and the scar on her cheek.\n\n"
-                + "“That is my star,” he says slowly. “I made it for a ring. The day after she burned you with it, I went to the queen and asked if I could melt it down. She said that I should not work so much.” He looks at the scar as he has looked at the breastplate. “Clean edges,” he says.\n\n"
+                + "“That is my work,” he says slowly. “I cut it for a ring. The day after she burned you with it, I went to the queen and asked if I could melt it down. She said that I should not work so much.” He looks at the scar as he has looked at the breastplate. “Clean edges,” he says.\n\n"
                 + "Then he hears what he has said. He does not say anything more.\n\n"
                 + "Marla puts out the fire herself. Bramble and the five miners bring the water, bucket after bucket.\n\n"
                 + "On the back wall hang shoulders made of wood, one pair for each knight, so that the armor fits. Under each pair there is a name. At the very top hangs one pair alone. Ashe looks up at it, only once, and then she goes and stands so that Wren cannot see it.\n\n"
@@ -135,9 +135,9 @@ namespace Pachari.Game
             [4] = ("Five Boats",
                 "**Bramble** sees the hut before the others do. The door is open. There is only sand inside, and a nail for the nets. He walks past it, with three people behind him who would like to know if he has been here before.\n\n"
                 + "“Once,” he says.\n\n"
-                + "**Wren** pulls her scarf up over the scar, as she does before every village. An old woman sits on an upturned boat and guts fish. She does it on a board. It is a new board, with a star on it, and it says the same as everywhere.\n\n"
+                + "**Wren** pulls her scarf up over the scar, as she does before every village. An old woman sits on an upturned boat and guts fish. She does it on a board. It is a new board, with the thorns on it, and it says the same as everywhere.\n\n"
                 + "“It is a good size,” says the old woman. Her name is Wenna. She looks at the scarf. “You will have to take that down, child. Nobody can eat through wool.”\n\n"
-                + "So Wren takes it down. Wenna looks at the star that is burned into her cheek, and then she looks at how thin the cheek is. “Two bowls for this one,” she says over her shoulder.\n\n"
+                + "So Wren takes it down. Wenna looks at the thorns that are burned into her cheek, and then she looks at how thin the cheek is. “Two bowls for this one,” she says over her shoulder.\n\n"
                 + "**Ashe** counts. Sixty-one people. Nine are old, and two cannot walk. There is no wall, and only one road. If riders come down it, there is only the sea left. Something in her boot presses against her ankle. She sends you home to the town, two days there and two days back, and you bring her Oakes, the carpenter, with all his saws.\n\n"
                 + "“We need five boats,” says Ashe.\n\n"
                 + "“There are four of you,” says Oakes.\n\n"
@@ -152,7 +152,7 @@ namespace Pachari.Game
                 + "“Waiting,” says Bramble. He holds out his hand over the water. “Get in,” he says. “There is room.”\n\n"
                 + "A hand comes up and takes hold of the boat. It holds on for a moment, like somebody who has made it after all. Then the bay lets go of everything that it has held for three years, all at once.\n\n"
                 + "**Wren** lies down on the water like on a bed that belongs to somebody else. It works. She even has time to be proud of it. Then the bed is gone, and it is as black as the cistern, and the line runs, and runs, and nobody is holding it.\n\n"
-                + "**Ashe** has no line. She opens her buckles from the top down, as soldiers learn it. The breastplate goes over the side, and the shoulder with the scratched star. Then she jumps.\n\n"
+                + "**Ashe** has no line. She opens her buckles from the top down, as soldiers learn it. The breastplate goes over the side, and the shoulder with the scratched thorns. Then she jumps.\n\n"
                 + "**You** are the first on land. You put everything that burns on the fire, even the oars. You stand beside it until morning, so that they can see where the beach is.\n\n"
                 + "They come in one after the other. Four of the boats are only wood now. Bramble has the end of a line around his hand, and it has gone through the glove. At the other end, in one blanket, sit two people with blue lips.\n\n"
                 + "“Ashe,” says Wren.\n\n"
@@ -409,7 +409,7 @@ namespace Pachari.Game
                 "The last house before the desert has a red door, and you can smell the bread half a mile away.\n\n"
                 + "Tobin has come along with you, because of that door. He has been walking faster and faster since the morning. Now, thirty steps away from it, he stops. “You go,” he says to you. “I have forgotten how to do it.”\n\n"
                 + "You knock. It has become easier.\n\n"
-                + "A man opens, with flour up to his elbows and a bad leg. A piece of his left ear is missing. He looks at you, and then at Wren, and at the star that is burned into her cheek. There is a board on his wall, too. He reads it, as if to make sure. Then he limps to the shelf and begins to count out loaves.\n\n"
+                + "A man opens, with flour up to his elbows and a bad leg. A piece of his left ear is missing. He looks at you, and then at Wren, and at the thorns that are burned into her cheek. There is a board on his wall, too. He reads it, as if to make sure. Then he limps to the shelf and begins to count out loaves.\n\n"
                 + "“That is six,” says Wren. “There are five of us.”\n\n"
                 + "“I can count,” says the baker. “Somebody always comes later.”\n\n"
                 + "Then he sees who is standing behind her.\n\n"
@@ -484,11 +484,11 @@ namespace Pachari.Game
                 + "“Now!” shouts Wren. Bramble and the goblins hang on the vine and pull. Down in the corner, everywhere at the same time, half a year of very bad knots comes undone.\n\n"
                 + "The cloth falls down like snow off a roof. Behind it Ashe has her back against the gate already. It groans, and it moves, and it opens as wide as a person.\n\n"
                 + "“You first,” she says to you, between her teeth. “Get them.”\n\n"
-                + "It is a long table. On top of it, between the plates, stands Oakes, with a hammer from Marla’s apron. There are fifty-three people, and all of them have paper hats on. And every one of them has a star on the cheek, drawn with the soot of the candles. They look at you with their eyes wide open, and nobody dares to get up.\n\n"
+                + "It is a long table. On top of it, between the plates, stands Oakes, with a hammer from Marla’s apron. There are fifty-three people, and all of them have paper hats on. And every one of them has a flame in a ring of thorns on the cheek, drawn with the soot of the candles. They look at you with their eyes wide open, and nobody dares to get up.\n\n"
                 + "You go to the nearest one and pull out his chair for him. You have flour on your sleeve then. It is Tobin.\n\n"
                 + "“It is open,” you say.\n\n"
                 + "That is all it takes. A chair falls over, and then all the others. They run, and stumble, and carry one another. An aunt of Marla’s has a fish fork in her hand and looks as if she would use it. Perrin limps out into the snow and says to everybody he meets: “It *did* need salt. All of it.” Over their heads the last griffins come in, and land.\n\n"
-                + "“Forty,” counts Wren beside the gate. “Forty-one.” She touches each of them on the shoulder. Now she has seen the stars. She looks from one cheek to the next, and she loses count. That has never happened to her before.\n\n"
+                + "“Forty,” counts Wren beside the gate. “Forty-one.” She touches each of them on the shoulder. Now she has seen the thorns. She looks from one cheek to the next, and she loses count. That has never happened to her before.\n\n"
                 + "“Forty-two, forty-three,” says one of the day shift, very quietly, in passing.\n\n"
                 + "“Is Hale there?” asks Wren. She has to clear her throat. “Has anybody seen Hale?”\n\n"
                 + "“She has to hold the ladle,” says an old man. “Up in the house.”\n\n"
@@ -506,7 +506,7 @@ namespace Pachari.Game
                 + "“The queen has Hale,” says Tobin.\n\n"
                 + "“She will write a new list,” says Ysolde.\n\n"
                 + "“She will stand up again,” says Bramble. “Every time. I know how that is.” He looks into his bowl. “I do not know what to do then.”\n\n"
-                + "It is quiet. Marla has something wrapped in a cloth on her knees. She unwraps it. It is a breastplate, plain, without a star, and high up in the middle it has a small round window of glass, set in silver.\n\n"
+                + "It is quiet. Marla has something wrapped in a cloth on her knees. She unwraps it. It is a breastplate, plain, without thorns, and high up in the middle it has a small round window of glass, set in silver.\n\n"
                 + "“So that it can see,” says Marla.\n\n"
                 + "Ashe takes off the old one. It is dirty, and the blood has dried on it, and it has a hole in it. She does not throw it away. She lays it in the snow, next to Wren’s bag, and puts on the new one, and Wren does up the buckles for her, over, under, and through. She does that as quick as a shuttle.\n\n"
                 + "“Well, then,” says Wren.\n\n"
@@ -556,7 +556,7 @@ namespace Pachari.Game
                 + "“Slowly,” says a voice that is used to shouting.\n\n"
                 + "The girl drinks. Behind the voice she can see the door. It is still shut. She begins to count the stones."),
             ("The last door",
-                "A woman stands in the dark and scratches at the steel on her shoulder, until the star on it is not a star anymore.\n\n"
+                "A woman stands in the dark and scratches at the sign on her steel shoulder, until the flame in it can hardly be seen anymore.\n\n"
                 + "A boy is supposed to keep watch outside her room. He has fallen asleep. She lays a blanket over his knees, very slowly, so that her armor does not creak. Then she goes to the horses.\n\n"
                 + "She has never left a post before. She does not look back."),
         };
@@ -592,11 +592,11 @@ namespace Pachari.Game
                 + "At the door she calls you back. “The young woman with the burn on her cheek. Ask her something for me. Does the scar still pull when it is cold?”\n\n"
                 + "You ask. Wren waits for the joke. It does not come. Nobody has ever wanted to know that.\n\n"
                 + "“Yes,” she says."),
-            ["quest.farming.first-harvest"] = ("No Star on the Sack",
+            ["quest.farming.first-harvest"] = ("No Thorns on the Sack",
                 "Tobin Reed, the innkeeper, pays you for the fish and does not look at you. He is the one who shut the door.\n\n"
                 + "“Does the rain come through, out there?” he asks the fish.\n\n"
                 + "“Yes,” you say.\n\n"
-                + "He wipes the counter. It is clean already. “Queen Veyra’s star is on every sack of flour,” he says. “Whoever bakes with it may only feed the people she allows. I want flour from a field of my own. Three sheaves of wheat are enough for the first bread. Then nobody can tell me whom I may feed.”\n\n"
+                + "He wipes the counter. It is clean already. “Queen Veyra’s thorns are on every sack of flour,” he says. “Whoever bakes with it may only feed the people she allows. I want flour from a field of my own. Three sheaves of wheat are enough for the first bread. Then nobody can tell me whom I may feed.”\n\n"
                 + "His field is full of stones. Get good enough with the pickaxe to break them, and plant his wheat. It grows by itself."),
             ["quest.cooking.first-supper"] = ("Eighteen Bowls",
                 "“Eighteen bowls,” says Tobin. “Fourteen people eat at the inn tonight, and I have one pot and two hands. Can you help me cook?”\n\n"
@@ -683,7 +683,7 @@ namespace Pachari.Game
             ["quest.act2.potions-for-the-watch"] = ("One Loaf",
                 "At night a man comes out of the marsh and knocks at Ysolde’s door, with a lantern in his hand. “The queen gave it to me, and an hour’s head start,” he says. “She was so polite. Thank you.” He says thank you after everything, and his fingers do not open anymore.\n\n"
                 + "“What have you done?” asks Ysolde, the healer.\n\n"
-                + "“I sold a woman a loaf. I did not see the star burned into her cheek. One has to look.”\n\n"
+                + "“I sold a woman a loaf. I did not see the thorns burned into her cheek. One has to look.”\n\n"
                 + "“Sixty chamomile, so that he can sleep,” says Ysolde. “And twenty small health potions for the mine. Fill a cauldron. It brews by itself.”\n\n"
                 + "You tell it at the fire. Wren gets up and goes. You find her at the gap in the hill, with her bag on her knees, and you sit down beside her."),
             ["quest.act2.hot-meal"] = ("The Lamp on the Pole",
@@ -789,9 +789,9 @@ namespace Pachari.Game
                 + "“V,” says Wren. “For what?”\n\n"
                 + "“For very old,” says Ansel, and shuts the box.\n\n"
                 + "Then she writes a name on every pie. One says ASH. Ashe looks at it for a long time, and then she eats around the letters."),
-            ["quest.act3.harpy-cliff"] = ("A Village Full of Stars",
-                "For three days the rider has stood on the cliff. Now he comes down, very politely, and asks for a woman with a star burned into her cheek.\n\n"
-                + "They are all on the beach, sixty-one people, and everybody has a star on the cheek, drawn with a burnt cork. The boy has one on each side. Wenna goes on gutting fish.\n\n"
+            ["quest.act3.harpy-cliff"] = ("A Village Full of Thorns",
+                "For three days the rider has stood on the cliff. Now he comes down, very politely, and asks for a woman with a flame and a ring of thorns burned into her cheek.\n\n"
+                + "They are all on the beach, sixty-one people, and everybody has a flame in a ring of thorns on the cheek, drawn with a burnt cork. The boy has one on each side. Wenna goes on gutting fish.\n\n"
                 + "He looks along the whole row. For a moment his mouth moves, as if he had once laughed at such things. Then he looks at the boats. “Five,” he says to Ashe. “I would not wait for better weather.”\n\n"
                 + "Up on the cliff he wakes the harpies.\n\n"
                 + "“Thirty-five,” counts Ashe. “They have to go, or no boat gets out.”"),
@@ -802,7 +802,7 @@ namespace Pachari.Game
             // Act 5
             ["quest.act3.water-through-fire"] = ("The Wrong Shoulder",
                 "Marla has come out to your fire, with a measuring string. She measures Ashe twice. “More steel,” she says. “And ten people go into the ford first and hold the ropes. They need ten steel breastplates, and ten Stoneskin Draughts, because the river throws stones. Sixty quartz to mark the way, it shines in the dark. And twenty goose stews for the cellar.”\n\n"
-                + "A boy from the bay has come, two days on foot, with something that was in his father’s net. It is Ashe’s old shoulder piece, with the scratched star on it, and he gives it to Wren by mistake. She weighs it in her hand. The creek is right there.\n\n"
+                + "A boy from the bay has come, two days on foot, with something that was in his father’s net. It is Ashe’s old shoulder piece, with the scratched flame and thorns on it, and he gives it to Wren by mistake. She weighs it in her hand. The creek is right there.\n\n"
                 + "“Here,” says Wren, and gives it to Ashe. “It is yours.”"),
             ["quest.act3.reef-watch"] = ("Low Tide",
                 "“Hale wants me for the big rope at the ford,” says Bramble. “First I have to go to the bay.” You and Wren go with him.\n\n"
@@ -954,7 +954,7 @@ namespace Pachari.Game
                 "What walks around the castle kitchen at night was once a guard, and it has forgotten how to stop. “Forty-five of them,” says the old housekeeper. “I used to fry eggs for them. Could you see to it that they can lie down?” Behind her a stove is burning. She has kept it burning for strangers, because nobody ever took back the first order.\n\n"
                 + "In the evening she counts her maids. “Two too few,” she says, as she does every night.\n\n"
                 + "“Here,” says Wren at the door.\n\n"
-                + "The old woman puts her hand over her mouth. Then she touches the scar on Wren’s cheek, all five points of it, very lightly, as if the burn were still fresh. She looks behind her. “And Lise?” she asks.\n\n"
+                + "The old woman puts her hand over her mouth. Then she touches the scar on Wren’s cheek, once around the whole ring, very lightly, as if the burn were still fresh. She looks behind her. “And Lise?” she asks.\n\n"
                 + "Wren looks at the floor. “No,” she says."),
             ["quest.act3.eclipse_queen"] = ("His Hat",
                 "He burns. That is the worst of it. He is as warm as a stove, and everything that he touches catches fire, the chairs, the curtains, the table with the plates. He goes from one to the other, as he did every evening, and he bends down to each of them.\n\n"
@@ -975,7 +975,7 @@ namespace Pachari.Game
             ["quest.act9.pell"] = ("Empty Hands",
                 "The man in the house shoes is called Pell. His ears are red, and he holds out two empty hands. “I carried the candles,” he says. “Nobody looks at somebody who carries a candle.”\n\n"
                 + "Twelve of them have run away from the queen. The others stand behind the wall, because he is the brave one. “They want to go home, over the pass. Twelve moonweave robes and twelve bear coats, would that be too much? Ten Frostward Draughts. Two of us come from the mountains and laugh at the cold. Your eight miners know the way. With a bloodstone sword each they would come up once more and take them across.”\n\n"
-                + "Then he sees the scar on Wren’s cheek, all five points, and stops talking. He held the candle for that.\n\n"
+                + "Then he sees the scar on Wren’s cheek, the flame and every thorn, and stops talking. He held the candle for that.\n\n"
                 + "Bramble puts a bowl into his hands, because somebody has to."),
             ["quest.act9.stalkers"] = ("The Lamp Room",
                 "“He had a room in the tower,” says Pell. “Ansel. Quite high up. He wrote there. He always locked it. If anybody knew how you get that thing out of her, he did.”\n\n"

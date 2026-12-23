@@ -169,6 +169,16 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheSignOfTheQueenIsTheThornRingEverywhere()
+        {
+            // The kingdom had a star once. The owner chose the flame in the ring of thorns instead, so the acts have no star at all any more.
+            foreach (var (name, _, text) in MainStory()) StringAssert.DoesNotMatch(@"(?i)\bstars?\b|five points", text, name);
+            foreach (var scene in StoryTexts.Prologue) StringAssert.DoesNotMatch(@"(?i)\bstars?\b", scene.text, scene.title);
+            foreach (var text in Stories.All.SelectMany(s => s.Pages).Select(p => p.Text).Concat(database.AllItems.Select(i => i.Description ?? "")).Concat(MonsterTexts.Ids.Select(id => MonsterTexts.Of(id))))
+                StringAssert.DoesNotMatch(@"(?i)\b(her|queen.s) star\b|star on (the|her|every)\b", text);
+        }
+
+        [Test]
         public void TheThreeAreNeverApart()
         {
             // The owner: Wren, Bramble and Ashe stay together in the story. In every act all three are there.
@@ -177,8 +187,10 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheStarOnHerCheekIsSeenOnTheFirstEvening()
+        public void TheBrandOnHerCheekIsSeenOnTheFirstEvening()
         {
+            StringAssert.Contains("a small flame in a ring of thorns", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("ring of thorns", PeoplePages.All.First(p => p.id == "wren").text);
             StringAssert.Contains("pressed hot iron into her face", StoryTexts.Acts[1].opening);
             StringAssert.Contains("Twenty years old.", PeoplePages.All.First(p => p.id == "wren").text);
         }
