@@ -18,8 +18,15 @@ namespace Pachari.UI
         private float barRoom, barRight;
         private bool barTaken; // the width and the place of the messages are those of the bar
 
-        /// <summary>On the page of a fight or the party the messages lie in the free part of the bottom bar, not over the buttons there.</summary>
+        /// <summary>On the page of a fight, the party, the quests, the town, the bank or the shop the messages lie in the free part of the bottom bar, not over the buttons there.</summary>
         private bool MessagesInBar => itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--bar");
+
+        /// <summary>For a page with buttons down to its lower right corner: a message there would take the click that was meant for one of them.</summary>
+        private void MessagesOffThePage()
+        {
+            itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--header" : "item-toast-stack--bar");
+            PlaceContentToasts();
+        }
 
         private readonly System.Collections.Generic.List<UnityEngine.Rect> noticeAvoids = new();
 

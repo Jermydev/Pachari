@@ -140,7 +140,8 @@ namespace Pachari.UI
             bool covered = IsShortcutBlocked() || IsShown(merchantModal) || IsShown(skillEquipmentModal) || IsShown(skillMasteryModal)
                 || IsRecordsOpen || IsRequestsOpen || IsFriendOpen || IsSearchOpen || IsGearWindowOpen || IsFightWindowOpen || shortcutWindow != null;
             eventCard.style.visibility = covered ? Visibility.Hidden : StyleKeyword.Null;
-            bool onTop = (camp != null && camp.Visible) || (towerView != null && towerView.Visible) || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
+            bool onTop = (camp != null && camp.Visible) || (towerView != null && towerView.Visible) || town?.Visible == true || bank?.Visible == true
+                || questView?.style.display == DisplayStyle.Flex || shopView?.style.display == DisplayStyle.Flex || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
             // On a fighting page the gear is in that corner.
             eventCard.EnableInClassList("event-card--fight", !onTop && selected != null && IsCombatSkill(selected.Id));
             if (onTop == eventCardOnTop) return;
