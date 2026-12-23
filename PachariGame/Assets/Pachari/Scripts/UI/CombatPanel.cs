@@ -92,6 +92,7 @@ namespace Pachari.UI
         // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
         private string shownSlotsKey;
         private CombatEnemyDefinition shownDetailsEnemy;
+        private SecondForm shownDetailsForm;
         private Label enemyAttackStat;
         private BarrierBar healthBar;
         private static readonly EquipmentSlot[] CombatSlots =
@@ -385,7 +386,8 @@ namespace Pachari.UI
             MoveDodge(deltaTime);
             playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
-            enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
+            float grown = formChange?.Grown ?? 1f;
+            enemyPortrait.style.scale = new Scale(new Vector2(grown * (1f + breath * .024f + recoil * .05f), grown * (1f + breath * .018f - recoil * .06f)));
             enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
                 : Color.Lerp(combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
             ShowGolden(time, animate);
@@ -694,7 +696,7 @@ namespace Pachari.UI
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
-            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{enemy.DisplayName} · Lv {enemy.Level}";
+            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{EnemyShownName} · Lv {enemy.Level}";
             enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "";
             // The gold button is for the next step: choosing a fight, and not any more while one goes on.
@@ -729,7 +731,8 @@ namespace Pachari.UI
             DressFigure(style);
             playerPortrait.image = hasEnemy ? playerPoses[0] : null;
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
-            enemyPortrait.image = enemy?.Icon;
+            if (combat.Form == null) formChange?.Stop();
+            enemyPortrait.image = hasEnemy ? EnemyShownPicture : null;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
             enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f);
@@ -869,12 +872,13 @@ namespace Pachari.UI
             if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
             enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
             // Only how hard it hits can change: the card is rebuilt when the enemy changes.
-            if (enemy != null && enemy == shownDetailsEnemy && enemyAttackStat != null)
+            if (enemy != null && enemy == shownDetailsEnemy && combat.Form == shownDetailsForm && enemyAttackStat != null)
             {
                 enemyAttackStat.text = AttackStatText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
+            shownDetailsForm = combat.Form;
             enemyAttackStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
@@ -885,7 +889,7 @@ namespace Pachari.UI
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
             AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
-            foreach (var move in BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
+            foreach (var move in combat.Form?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)

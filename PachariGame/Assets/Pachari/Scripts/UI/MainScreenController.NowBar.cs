@@ -55,7 +55,7 @@ namespace Pachari.UI
             {
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
                 string outlook = combat.IsDead ? "" : FightOutlook.Line(combat, database, FormatForecastRate);
-                text = combat.IsDead ? "You fell in the fight" : $"Fighting {combat.CurrentEnemy?.DisplayName}{place}" + (outlook.Length > 0 ? $"  ·  {outlook}" : "");
+                text = combat.IsDead ? "You fell in the fight" : $"Fighting {combat.EnemyName}{place}" + (outlook.Length > 0 ? $"  ·  {outlook}" : "");
                 go = combat.ActiveSkillId;
             }
             else if (action?.Skill != null)

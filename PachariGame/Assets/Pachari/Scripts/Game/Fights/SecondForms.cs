@@ -46,6 +46,8 @@ namespace Pachari.Game
 
         private static readonly Dictionary<string, SecondForm> All = new(StringComparer.Ordinal)
         {
+            // Her pictures: the queen is the icon of the enemy (BossPicture in Act4ContentGenerator), the monster is named here. The crack begins at the brooch on the
+            // queen's collar, so its place belongs to her picture.
             ["hollow_sovereign"] = new SecondForm("hollow_sovereign", "Veyra, the Eclipse", "What Is Under the Collar", "Pachari/Frontier/eclipse_queen", new Vector2(.38f, .3f),
                 "“Oh,” says Veyra. “Now you have made me untidy.”", "“Oh,” she says. “Now you have made me untidy.”", "The top button holds. Everything else does not.",
                 BossMoves.Move("As Big as the House", MoveKind.Crush, MoveLook.Night), BossMoves.Move("Wings at the Windows", MoveKind.Flurry, MoveLook.Stars),

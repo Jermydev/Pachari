@@ -213,7 +213,7 @@ namespace Pachari.UI
                 forecastCurrentAction.text = "Your plots";
             else if (IsCombatSkill(selected.Id))
                 forecastCurrentAction.text = combat?.CurrentEnemy != null
-                    ? $"Fighting {combat.CurrentEnemy.DisplayName}"
+                    ? $"Fighting {combat.EnemyName}"
                     : selected.DisplayName;
             else
             {

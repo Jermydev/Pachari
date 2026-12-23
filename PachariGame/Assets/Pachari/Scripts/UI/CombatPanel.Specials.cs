@@ -21,9 +21,11 @@ namespace Pachari.UI
                 scene.Add(effects.Specials.Root);
             }
             effects.Moves.Stop();
+            formChange?.Stop();
             manager.Special.Used += OnSpecialShown;
             manager.Special.Wounded += OnWoundShown;
             manager.Moves.Landed += OnMoveShown;
+            manager.FormChanged += OnFormChanged;
             manager.CloudHurt += OnCloudShown;
             manager.Withstood += OnWithstoodShown;
         }
@@ -33,6 +35,7 @@ namespace Pachari.UI
             manager.Special.Used -= OnSpecialShown;
             manager.Special.Wounded -= OnWoundShown;
             manager.Moves.Landed -= OnMoveShown;
+            manager.FormChanged -= OnFormChanged;
             manager.CloudHurt -= OnCloudShown;
             manager.Withstood -= OnWithstoodShown;
         }
