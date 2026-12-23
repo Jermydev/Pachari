@@ -114,6 +114,14 @@ namespace Pachari.Tests
             Assert.AreEqual(quietSeconds + pause, shownSeconds, .001, "the pause and nothing more");
         }
 
+        [Test]
+        public void TheMonsterIsPaintedAndSharpWhereverItIsDrawn()
+        {
+            var picture = SecondForms.Of(Veyra).Picture;
+            Assert.AreEqual((1024, 1024, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode));
+            Assert.Greater(picture.mipmapCount, 1, "or it shimmers when it is small");
+        }
+
         // ---- Exactly once, whatever the speed ----
 
         // The boss with so much health, alone in a dungeon of her own.
