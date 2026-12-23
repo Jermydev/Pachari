@@ -115,6 +115,13 @@ namespace Pachari.Tests
                 foreach (var left in Quests.Definitions.Where(q => q.ActNumber == act && Quests.GetProgress(q.Id)?.claimed != true)) Assert.IsTrue(Quests.IsLeftBehind(left), $"{when}: {left.Id} is still open at the end of act {act}");
             }
             Quests.ActSeen();
+            if (Quests.LastActWaits)
+            {
+                Assert.AreEqual(11, act, when);
+                Assert.IsEmpty(Quests.GetActiveOrAvailable().Where(q => !Quests.IsLeftBehind(q)), $"{when}: the last act has not begun");
+                if (dice.Next(2) == 0) { Reload(); Assert.IsTrue(Quests.LastActWaits, "also after the next start"); }
+                Quests.BeginLastAct();
+            }
         }
 
         private void WalkToTheEnd(int seed, int order)

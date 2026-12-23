@@ -24,7 +24,7 @@ namespace Pachari.Game
         public string LastMessage { get; private set; } = "";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
-        public int CurrentActNumber => QuestDefinitions.FirstOrDefault(q => q.IsActFinal && !IsPast(q))?.ActNumber ?? QuestDefinitions[^1].ActNumber;
+        public int CurrentActNumber => LastActWaits ? FinalAct - 1 : QuestDefinitions.FirstOrDefault(q => q.IsActFinal && !IsPast(q))?.ActNumber ?? QuestDefinitions[^1].ActNumber;
         public bool CurrentActComplete => QuestDefinitions.Where(q => q.ActNumber == CurrentActNumber && q.IsActFinal)
             .All(IsPast);
 
@@ -67,7 +67,7 @@ namespace Pachari.Game
         /// The story has not come to this quest yet. In a save from before the twelve acts such a quest can already run or be done: it keeps
         /// what it has and waits, so that no act ends before its turn.
         /// </summary>
-        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > CurrentStop;
+        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > ToldStop;
 
         /// <summary>The story has come to this quest: it is open, running or done, or an older save stands behind it.</summary>
         public bool HasComeTo(string questId) => Find(questId) is { } quest && (!IsAhead(quest) || IsPast(quest));
@@ -104,6 +104,7 @@ namespace Pachari.Game
         public string UnlockReason(QuestDefinition quest)
         {
             if (quest == null) return "Unknown quest.";
+            if (LastActWaits && quest.ActNumber == FinalAct) return "Open the last act on the Quest Board first";
             if (!IsActOpen(quest) && IsAhead(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
             string skillText = LevelMet(quest) ? null
                 : $"{(quest.RequiredSkillId == QuestDefinition.AnyStyle ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId)} level {quest.RequiredSkillLevel}";
@@ -275,7 +276,8 @@ namespace Pachari.Game
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
             string claimed = endsAnAct ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
             if (endsAnAct) ActNews = quest.ActNumber;
-            LastMessage = TakeNext() != null ? $"{claimed} {LastMessage}" : claimed;
+            if (endsAnAct && quest.ActNumber == FinalAct - 1) LastActWaits = true;
+            LastMessage = TakeNext() != null ? $"{claimed} {LastMessage}" : LastActWaits && endsAnAct ? $"{claimed} The last act waits for you." : claimed;
             Changed?.Invoke();
             return true;
         }

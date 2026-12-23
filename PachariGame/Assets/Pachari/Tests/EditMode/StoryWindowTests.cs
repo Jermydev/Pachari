@@ -94,6 +94,14 @@ namespace Pachari.Tests
                 Call("ShowQuests");
                 Call("ShowBeginning");
                 ReadAll();
+                for (int tries = 0; session.Quests.LastActWaits; tries++)
+                {
+                    Assert.Less(tries, 60, string.Join("\n", log));
+                    Call("ShowQuests"); Call("ShowActEnding"); Call("ShowBeginning");
+                    Assert.IsNull(root.Q("act-ending"), "the last act does not open by itself");
+                    Call("OpenFireSign");
+                    ReadAll();
+                }
                 var open = session.Quests.GetActiveOrAvailable().ToList();
                 var quest = open[dice.Next(open.Count)];
                 Work(quest);

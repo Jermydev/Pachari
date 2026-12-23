@@ -86,7 +86,7 @@ namespace Pachari.Tests
                 StringAssert.StartsWith($"{last.ActTitle} complete!", line);
                 StringAssert.DoesNotContain(last.ActEnding, line);
                 Assert.Less(line.Length, 230, line);
-                if (last.ActNumber < 12) StringAssert.Contains("New quest", line);
+                if (last.ActNumber < 12) StringAssert.Contains(last.ActNumber == 11 ? "The last act waits for you." : "New quest", line);
             }
         }
 

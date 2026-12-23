@@ -61,7 +61,7 @@ namespace Pachari.Game
         public static string AsheNow(QuestJournal quests)
         {
             bool WasRead(int act) => quests.IsActFinished(act) && quests.ActNews != act;
-            if (WasRead(HeartIsKnown)) return "ashe" + NewArmor;
+            if (WasRead(HeartIsKnown)) return "ashe" + (quests.LastActWaits ? Heart : NewArmor); // she takes the old one off where the last act begins
             return WasRead(4) && !quests.IsActFinished(5) && !quests.HasComeTo(InHerArmorAgain) ? "ashe_plain" : "ashe";
         }
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);

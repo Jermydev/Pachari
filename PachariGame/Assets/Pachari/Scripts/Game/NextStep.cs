@@ -35,6 +35,8 @@ namespace Pachari.Game
                 Add("bank", "Make room in your bank", "It is full. Sell what you don't need or buy more space.", PageLink("bank"));
             if (session.Quests.GetReadyToClaim().FirstOrDefault() is { } done)
                 Add("claim", "Collect your quest reward", $"\"{done.Title}\" is finished.", QuestLink(done));
+            if (session.Quests.LastActWaits)
+                Add("lastact", "Begin the last act", $"{QuestJournal.LastActName} waits on the Quest Board. It begins when you open it.", PageLink("quests"));
             if (session.Bounties.ReadyCount > 0)
                 Add("bounty", "Collect your bounty", "A daily bounty is finished.", PageLink("bounties"));
             if (session.ItemSets.ReadyCount > 0)

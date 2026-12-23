@@ -75,6 +75,7 @@ namespace Pachari.Game
         public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1, int plan = StoryPlan)
         {
             progress.Clear();
+            LastActWaits = false; // see RestoreLastAct
             RestoreProgress(entries, plan);
             StoryFrom = storyFrom >= 0 && plan >= TwelveActs ? storyFrom : PlaceInOldSave();
             FindStop();

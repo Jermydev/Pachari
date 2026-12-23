@@ -77,6 +77,10 @@ namespace Pachari.Tests
             Assert.AreEqual("ashe", waiting.Portrait, "the journal does not give the crystal away");
             Assert.IsFalse(waiting.Texts.Any(text => text.Contains("crystal")), "and says nothing about it");
             session.Quests.ActSeen();
+            session.Quests.RestoreLastAct(true);
+            Assert.AreEqual("ashe_heart", Now(), "the end was read, and act 12 waits on the board");
+            Assert.IsTrue(new PeopleBook(session.Quests).Met.Single(p => p.Id == "ashe").Texts.Any(text => text.Contains("crystal")));
+            session.Quests.BeginLastAct();
             Assert.AreEqual("ashe_new", Now(), "she has put it on at the beginning of act 12");
             Finish(12);
             Assert.AreEqual("ashe_new", Now());

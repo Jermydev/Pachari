@@ -47,7 +47,7 @@ namespace Pachari.UI
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
-                    ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready."
+                    ? journal.IsAllDone ? "You have finished every quest." : journal.LastActWaits ? "The last quests come with the last act. The sign above opens it." : "No quest is ready."
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
                         : "No quest has begun yet.";
