@@ -54,19 +54,19 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 83, ItemRewards = new[] { R(15, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act10.wells", 64, 0.3, "cooking", new[] { Brew(25, "grand_health_potion") },
-                    Bring(30, "lynx_supper"), Bring(15, "stormweave_cloth_leggings"), Bring(15, "eagle_leather_chaps"), Bring(100, "grand_health_potion")),
+                    Bring(30, "lynx_supper"), Bring(15, "stormweave_cloth_robe"), Bring(12, "eagle_leather_body"), Bring(100, "grand_health_potion")),
                 new QuestDefinition { Id = "quest.act10.night-drakes", TargetEnemyId = "night_drake", Goal = 50,
                     GoldReward = QuestPay.FightGold(85, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(85, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 85, ItemRewards = new[] { R(10, "grand_health_potion") } });
             book.Stop(
                 WasSmaller(100, Goods("quest.act4.deep-ore", 66, 1.8, "mining", new[] { R(100, "coal") },
-                    Bring(2000, "cobalt_ore"), Bring(10, "cobalt_boots"), Bring(12, "eagle_leather_body"), Level("woodworking", 66))),
+                    Bring(2000, "cobalt_ore"), Bring(10, "cobalt_boots"), Bring(15, "eagle_leather_chaps"), Level("woodworking", 66))),
                 Goods("quest.act10.map", 65, 0.3, "weaving", new[] { Brew(25, "grand_health_potion") },
-                    Bring(15, "stormweave_cloth_robe"), Bring(25, "direwolf_supper"), Bring(150, "direwolf_leather"), Bring(10, "moonwort_draught")));
+                    Bring(15, "stormweave_cloth_leggings"), Bring(25, "direwolf_supper"), Bring(150, "direwolf_leather"), Bring(10, "moonwort_draught")));
             book.Stop(
                 new QuestDefinition { Id = "quest.act10.neferis", TargetEnemyId = "sun_queen", Goal = 1,
                     GoldReward = QuestPay.FightGold(88, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(88, 1),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 88, IsActFinal = true, ActGoldReward = QuestPay.FightGold(88, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(88, .25) });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 89, IsActFinal = true, ActGoldReward = QuestPay.FightGold(88, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(88, .25) });
         }
 
         private static void Act11(StoryBook book)
@@ -74,13 +74,13 @@ namespace Pachari.Game
             book.Act(11);
             book.Stop(
                 Goods("quest.act4.ridge-fires", 70, 0.7, "cooking", new[] { Brew(25, "grand_health_potion"), ForStyle(10, "cobalt_bar", "moose_leather", "spidersilk_cloth") },
-                    Bring(25, "wayfarers_stew"), Bring(12, "moose_leather_boots"), Bring(12, "spidersilk_cloth_shoes"), Bring(8, "cobalt_sword")),
+                    Bring(12, "moose_leather_boots"), Bring(12, "spidersilk_cloth_shoes"), Bring(8, "cobalt_sword")),
                 new QuestDefinition { Id = "quest.act11.weavers", TargetEnemyId = "void_weaver", Goal = 45,
                     GoldReward = QuestPay.FightGold(88, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(88, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 88, ItemRewards = new[] { R(15, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act4.ward-cloth", 72, 1.2, "weaving", new[] { Brew(25, "royal_health_potion") },
-                    Bring(6, "cedar_rod"), Bring(200, "griffin_feather"), Bring(1000, "spidervine"), Level("woodcutting", 74)),
+                    Bring(6, "cedar_rod"), Bring(200, "griffin_feather"), Bring(1000, "spidervine"), Bring(25, "wayfarers_stew").AddedIn(8), Level("woodcutting", 74)),
                 new QuestDefinition { Id = "quest.act4.cold-stars", TargetEnemyId = "dawn_griffin", Goal = 60,
                     GoldReward = QuestPay.FightGold(90, 1.5), XpSkillId = "melee", XpReward = QuestPay.FightXp(90, 1.5),
                     RequiredSkillId = "combat", RequiredSkillLevel = 90, ItemRewards = new[] { R(5, "grand_health_potion") } });
@@ -92,7 +92,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.astral_hydra", TargetEnemyId = "astral_hydra", Goal = 1,
                     GoldReward = QuestPay.FightGold(90, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(90, 1),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 90, IsActFinal = true, ActGoldReward = QuestPay.FightGold(90, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(90, .25) });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 92, IsActFinal = true, ActGoldReward = QuestPay.FightGold(90, .5), ActXpSkillId = "defence", ActXpReward = QuestPay.FightXp(90, .25) });
         }
 
         private static void Act12(StoryBook book)
@@ -100,13 +100,13 @@ namespace Pachari.Game
             book.Act(12);
             book.Stop(
                 WasSmaller(20, Goods("quest.act4.long-dark", 76, 1.4, "alchemy", new[] { Brew(25, "royal_health_potion") },
-                    Bring(100, "royal_health_potion"), Bring(1000, "voidlotus"), Bring(15, "moose_leather_hood"), Bring(15, "spidersilk_cloth_leggings"))),
+                    Bring(100, "royal_health_potion"), Bring(1000, "voidlotus"), Bring(12, "moose_leather_body"))),
                 new QuestDefinition { Id = "quest.act12.tyrants", TargetEnemyId = "star_tyrant", Goal = 45,
                     GoldReward = QuestPay.FightGold(92, 1.4), XpSkillId = "melee", XpReward = QuestPay.FightXp(92, 1.4),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 92, ItemRewards = new[] { R(10, "royal_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 93, ItemRewards = new[] { R(10, "royal_health_potion") } });
             book.Stop(
                 Goods("quest.act12.ruby-road", 80, 0.3, "leatherworking", new[] { Brew(25, "royal_health_potion") },
-                    Bring(60, "uncut_ruby"), Bring(12, "moose_leather_body"), Bring(30, "wyvern_supper"), Bring(200, "wyvern_leather")),
+                    Bring(60, "uncut_ruby"), Bring(15, "spidersilk_cloth_leggings"), Bring(30, "wyvern_supper"), Bring(200, "wyvern_leather")),
                 new QuestDefinition { Id = "quest.act4.every-weapon", Parts = new[] { Wins(100, "melee", 50), Wins(100, "ranged", 50), Wins(100, "magic", 50), Level("defence", LastBossDefence) },
                     GoldReward = QuestPay.FightGold(80, 1.5), XpSkillId = "defence", XpReward = QuestPay.FightXp(80, 1.5),
                     ItemRewards = new[] { R(10, "royal_health_potion") } });

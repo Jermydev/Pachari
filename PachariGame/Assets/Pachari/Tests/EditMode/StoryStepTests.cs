@@ -294,6 +294,26 @@ namespace Pachari.Tests
             Assert.IsNull(StoryBefore.Of("quest.act11.many-heads", QuestJournal.StoryPlan));
         }
 
+        // Plan 7 had three stops of nine to twelve days in the last acts, with light ones between them.
+        [Test]
+        public void WhatWasGivenBeforeTheLateActsWereSpreadCounts()
+        {
+            Assert.AreEqual(6, StoryBefore.HighWalls.Count);
+            foreach (var (id, before) in StoryBefore.HighWalls)
+            {
+                var quest = Quest(id);
+                List<QuestPartEntry> Gave(double share) => before.Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+                ReloadFromPlan(7, new[] { new QuestProgressEntry { id = id, accepted = true, parts = Gave(.5) } });
+                foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                ReloadFromPlan(7, new[] { new QuestProgressEntry { id = id, accepted = true, progress = before.Length, parts = Gave(1) } });
+                Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
+                Assert.IsNull(StoryBefore.Of(id, QuestJournal.StoryPlan));
+            }
+            // An older plan that asked for other things again still counts as it was.
+            Assert.AreSame(StoryBefore.FewBrews["quest.act4.long-dark"], StoryBefore.Of("quest.act4.long-dark", 5));
+            Assert.AreSame(StoryBefore.HighWalls["quest.act12.ruby-road"], StoryBefore.Of("quest.act12.ruby-road", 5));
+        }
+
         // Plan 3 asked one style more than the others for what its boss needs.
         [Test]
         public void WhatWasGivenBeforeEveryStyleWasPreparedCounts()

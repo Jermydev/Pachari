@@ -61,10 +61,11 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 7, with levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
+        /// The plan of the story in this version of the game: 8, in which the goods of the last three acts are spread more evenly over their stops. 7 had
+        /// levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
         /// 2 to 5 were twelve acts with other goods, 1 was four acts with goods to hand over, 0 before that.
         /// </summary>
-        public const int StoryPlan = 7, TwelveActs = 2;
+        public const int StoryPlan = 8, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;

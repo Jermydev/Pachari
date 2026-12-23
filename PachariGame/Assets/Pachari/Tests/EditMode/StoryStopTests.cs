@@ -192,7 +192,7 @@ namespace Pachari.Tests
                 combat = Math.Max(combat, stop.Where(q => q.RequiredSkillId == "combat").Select(q => q.RequiredSkillLevel).DefaultIfEmpty(1).Max());
                 foreach (var quest in stop)
                 {
-                    Assert.LessOrEqual(quest.Parts.Count, 4, quest.Id);
+                    Assert.LessOrEqual(quest.Parts.Count, quest.Parts.LastOrDefault()?.Kind == QuestPartKind.Level ? 5 : 4, $"{quest.Id}: a fifth line is a level");
                     Assert.AreEqual(quest.Parts.Count, quest.Parts.Select(p => p.Key).Distinct().Count(), quest.Id);
                     foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
                     {
@@ -488,16 +488,16 @@ namespace Pachari.Tests
         [Test]
         public void GoodsThatWereGivenCountForWhatTheQuestWantsNow()
         {
-            const string glass = "quest.act3.eclipse-glass", fires = "quest.act4.ridge-fires";
+            const string glass = "quest.act3.eclipse-glass", supper = "quest.act4.last-supper";
             Reload(data => data.quests = new List<QuestProgressEntry>
             {
                 new() { id = Hoods, accepted = true, parts = { new QuestPartEntry { key = "bring:chicken_feather", count = 30 } } },
                 new() { id = glass, accepted = true, parts = StoryBefore.Parts[glass].Select(b => new QuestPartEntry { key = b.key, count = b.count }).ToList() },
-                new() { id = fires, accepted = true, parts = { new QuestPartEntry { key = "bring:wayfarers_stew", count = 40 } } },
+                new() { id = supper, accepted = true, parts = { new QuestPartEntry { key = "bring:raw_swordfish", count = 200 } } },
             }, 0);
             Assert.AreEqual(30, Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_feather")));
             Assert.AreEqual(Quest(glass).Goal, Quests.GetProgress(glass).progress, "all was given, so it is done");
-            Assert.AreEqual(25, Quests.DoneOf(Quest(fires), Part(fires, "wayfarers_stew")), "40 were given and 25 are asked for");
+            Assert.AreEqual(150, Quests.DoneOf(Quest(supper), Part(supper, "raw_swordfish")), "200 were given and 150 are asked for");
         }
 
         [Test]

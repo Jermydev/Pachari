@@ -206,17 +206,18 @@ namespace Pachari.Tests
         public void WhoHadBegunAQuestHasNothingMoreToDoThanBefore()
         {
             var grown = Quests.Definitions.Where(q => q.Parts.Any(p => p.Since > 0)).ToList();
-            Assert.AreEqual(13, grown.Count);
+            Assert.AreEqual(14, grown.Count);
+            foreach (var (plan, version) in new[] { (6, 21), (7, 24) })
             foreach (var quest in grown)
                 foreach (double share in new[] { 0, .5, 1 })
                 {
-                    var old = quest.Parts.Where(p => p.Since == 0).ToList();
+                    var old = quest.Parts.Where(p => p.Since <= plan).ToList();
                     var gave = old.Select(p => new QuestPartEntry { key = p.Key, count = (int)(p.Count * share) }).Where(p => p.count > 0).ToList();
                     int finished = old.Count(p => (int)(p.Count * share) >= p.Count);
-                    Reload(data => (data.version, data.storyPlan, data.storyFrom, data.quests) = (21, 6, 0, Quests.Definitions.Where(q => q.Stop < quest.Opens).Select(Claimed)
+                    Reload(data => (data.version, data.storyPlan, data.storyFrom, data.quests) = (version, plan, 0, Quests.Definitions.Where(q => q.Stop < quest.Opens).Select(Claimed)
                         .Append(new QuestProgressEntry { id = quest.Id, accepted = true, progress = old.Count == 1 ? (int)(old[0].Count * share) : finished, parts = gave }).ToList()));
                     foreach (var part in quest.Parts)
-                        Assert.AreEqual(part.Since > 0 ? 0 : part.Count - (int)(part.Count * share), Quests.LeftOf(quest, part), $"{quest.Id}, {share:0%} given: {part.Key}");
+                        Assert.AreEqual(part.Since > plan ? 0 : part.Count - (int)(part.Count * share), Quests.LeftOf(quest, part), $"{quest.Id} from plan {plan}, {share:0%} given: {part.Key}");
                     Assert.AreEqual(share == 1, Quests.GetReadyToClaim().Any(q => q.Id == quest.Id), $"{quest.Id}: all was given, so it is done");
                     var kept = quest.Parts.Select(p => Quests.DoneOf(quest, p)).ToList();
                     Reload(_ => { });
