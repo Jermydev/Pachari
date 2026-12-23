@@ -20,7 +20,6 @@ namespace Pachari.Editor
         private const string MainScreenUxmlPath = "Assets/Pachari/UI/MainScreen.uxml";
         private const string ScenePath = "Assets/Scenes/MainScreen.unity";
         private const string CampArtFolder = "Assets/Pachari/Art/Camp/";
-        private const string TownArtFolder = "Assets/Pachari/Art/Town/";
         private const string IconFolder = "Assets/Pachari/Art/Icons/";
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
@@ -516,17 +515,19 @@ namespace Pachari.Editor
         }
 
         /// <summary>
-        /// Points the main screen at the layered town art (Art/Town/build_town.py): the backdrop
-        /// without buildings, the layout, and every building sprite and outline in
-        /// Art/Town/Buildings, which the town view looks up by texture name.
+        /// Points the main screen at the painted town (<see cref="TownPictures"/>): its three grounds,
+        /// the layout, and every house and outline, which the town view looks up by texture name.
         /// </summary>
-        private static void SetTownArt(MainScreenController mainScreen)
+        internal static void SetTownArt(MainScreenController mainScreen)
         {
             var so = new SerializedObject(mainScreen);
-            so.FindProperty("townArt.backdrop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(TownArtFolder + "town_bg.png");
-            so.FindProperty("townArt.layout").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(TownArtFolder + "town_layout.json");
+            var grounds = so.FindProperty("townArt.grounds");
+            grounds.arraySize = TownPictures.Grounds.Length;
+            for (int i = 0; i < grounds.arraySize; i++)
+                grounds.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TownPictures.Folder}town_ground_{TownPictures.Grounds[i]}.png");
+            so.FindProperty("townArt.layout").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(TownPictures.LayoutPath);
             var textures = new List<Texture2D>();
-            const string buildingsFolder = TownArtFolder + "Buildings";
+            const string buildingsFolder = TownPictures.Folder + "Houses";
             if (AssetDatabase.IsValidFolder(buildingsFolder))
                 foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { buildingsFolder }))
                 {

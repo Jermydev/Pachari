@@ -27,7 +27,7 @@ namespace Pachari.UI
         [Header("Camp art (Art/Camp/build_camp.py)")]
         [SerializeField] private CampArt campArt = new();
 
-        [Header("Town art (Art/Town/build_town.py)")]
+        [Header("Town art (Pachari/Take Town Pictures)")]
         [SerializeField] private TownArt townArt = new();
 
         [Header("Button icons (Art/Icons/build_icons.py)")]
