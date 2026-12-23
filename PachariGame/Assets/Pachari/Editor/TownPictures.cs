@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// Makes the town of the game from the painted pictures. Put ground_poor.png, ground_mid.png, ground_rich.png and &lt;house&gt;_0.png to &lt;house&gt;_5.png
+    /// Makes the town of the game from the painted pictures. Put ground_poor.png, ground_1.png, ground_mid.png, ground_3.png, ground_rich.png and &lt;house&gt;_0.png to &lt;house&gt;_5.png
     /// (transparent, all six of a house in one scale) into one folder and run the command: it scales every house so that it is as wide as in
     /// <see cref="TownPlan"/>, puts its door step at the end of its path, and writes the pictures, their outlines and town_layout.json (where a house stands,
     /// where it can be clicked, which one is in front). Only what is in the folder is made again; what is missing stays as it is.
@@ -19,7 +19,7 @@ namespace Pachari.Editor
     {
         // Beside Art, not in it: PixelArtImporter gives everything in Art hard pixels, and these are paintings. Their settings are made here and stay in the .meta files.
         public const string Folder = "Assets/Pachari/TownArt/", LayoutPath = Folder + "town_layout.json";
-        public static readonly string[] Grounds = { "poor", "mid", "rich" };
+        public static readonly string[] Grounds = { "poor", "1", "mid", "3", "rich" };
 
         /// <summary>Pixels of a house's picture for one pixel of the ground. On a screen 2560 wide the ground is drawn at 0.86 of its size, so 1 is sharp there; more would only shimmer in small windows.</summary>
         public const float Detail = 1f;
@@ -45,16 +45,25 @@ namespace Pachari.Editor
             var said = new List<string>();
             var written = new List<string>();
 
+            var old = File.Exists(LayoutPath) ? TownLayout.Parse(File.ReadAllText(LayoutPath)) : null;
+            var grounds = new List<TownLayout.Ground>();
             foreach (string ground in Grounds)
             {
-                if (From($"ground_{ground}.png") is not { } file) { said.Add($"ground_{ground}: no picture"); continue; }
+                if (From($"ground_{ground}.png") is not { } file)
+                {
+                    said.Add($"ground_{ground}: no picture, kept as it was");
+                    if (old?.grounds?.FirstOrDefault(g => g.name == ground) is { } before) grounds.Add(before);
+                    continue;
+                }
                 var picture = Painting.Load(file);
                 if (picture.Width != TownPlan.Width || picture.Height < TownPlan.Height)
                     throw new InvalidDataException($"{file} is {picture.Width} x {picture.Height}, the plan is {TownPlan.Width} x {TownPlan.Height}");
-                written.Add(Write($"town_ground_{ground}", picture.Cut(TownPlan.Width, TownPlan.Height), opaque: true)); // a few rows less at the bottom: compressing needs a multiple of 4
+                picture = picture.Cut(TownPlan.Width, TownPlan.Height); // a few rows less at the bottom: compressing needs a multiple of 4
+                written.Add(Write($"town_ground_{ground}", picture, opaque: true));
+                grounds.Add(new TownLayout.Ground { name = ground, brightness = picture.Brightness(), lamps = TownPlan.Lamps[Array.IndexOf(Grounds, ground)] });
+                said.Add($"ground_{ground}: {grounds[^1].lamps.Length / 2} lanterns, brightness {grounds[^1].brightness:0.0}");
             }
 
-            var old = File.Exists(LayoutPath) ? TownLayout.Parse(File.ReadAllText(LayoutPath)) : null;
             var houses = new List<TownLayout.Building>();
             foreach (var lot in TownPlan.Lots)
             {
@@ -70,7 +79,7 @@ namespace Pachari.Editor
                 houses.Add(Place(lot, paintings, written));
             }
 
-            var layout = new TownLayout { image = new[] { TownPlan.Width, TownPlan.Height }, cell = MaskCell, buildings = houses.OrderBy(h => h.door[1]).ToArray() };
+            var layout = new TownLayout { image = new[] { TownPlan.Width, TownPlan.Height }, cell = MaskCell, grounds = grounds.ToArray(), buildings = houses.OrderBy(h => h.door[1]).ToArray() };
             for (int i = 0; i < layout.buildings.Length; i++) layout.buildings[i].order = i; // the nearer one, lower on the screen, stands in front
             File.WriteAllText(LayoutPath, JsonUtility.ToJson(layout));
 
@@ -217,6 +226,8 @@ namespace Pachari.Editor
                 for (int y = 0; y < height; y++) Array.Copy(pixels, y * Width, made.pixels, y * width, width);
                 return made;
             }
+
+            public float Brightness() => pixels.Average(p => p.x * .30f + p.y * .59f + p.z * .11f);
 
             /// <summary>The box around everything that is at least this opaque.</summary>
             public Rect Bounds(byte alpha)

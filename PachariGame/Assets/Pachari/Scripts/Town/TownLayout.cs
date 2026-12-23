@@ -80,8 +80,20 @@ namespace Pachari.Town
             }
         }
 
+        /// <summary>One state of the ground, from muddy to paved.</summary>
+        [Serializable]
+        public class Ground
+        {
+            public string name;
+            /// <summary>How bright the picture is on average, 0 to 255.</summary>
+            public float brightness;
+            /// <summary>The burning lanterns in it: x, y, x, y ...</summary>
+            public int[] lamps = Array.Empty<int>();
+        }
+
         /// <summary>Size of the ground in pixels.</summary>
         public int[] image;
+        public Ground[] grounds;
         /// <summary>How many pixels of the ground a cell of the masks is wide and high.</summary>
         public int cell = 1;
         public Building[] buildings;

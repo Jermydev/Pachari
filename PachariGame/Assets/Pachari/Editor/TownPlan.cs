@@ -45,6 +45,16 @@ namespace Pachari.Editor
             new Lot { Id = "apothecary", PathEnd = new(554, 1090), Middle = 558, GrandWidth = 292, Doors = new[] { 480f, 468, 451, 436, 416, 356 } },
         };
 
+        /// <summary>The middle of every burning lantern in the five grounds, x, y, x, y ..., in the order of TownPictures.Grounds.</summary>
+        public static readonly IReadOnlyList<int[]> Lamps = new[]
+        {
+            new[] { 1370, 1169 },
+            new[] { 1370, 1169, 578, 501, 1516, 511 },
+            new[] { 1365, 1168, 578, 501, 1516, 511, 221, 318, 2164, 308, 1067, 886, 1427, 900, 313, 1010, 2192, 1013 },
+            new[] { 80, 128, 2388, 122, 227, 333, 2103, 352, 128, 523, 2363, 567, 576, 484, 1903, 485, 1025, 466, 1421, 466, 1028, 668, 1412, 674, 1135, 866, 1307, 865, 313, 1010, 2192, 1013, 1149, 1148, 1375, 1154 },
+            new[] { 80, 128, 2388, 122, 227, 333, 2103, 352, 128, 523, 2363, 567, 576, 484, 1903, 485, 1025, 466, 1421, 466, 1028, 668, 1412, 674, 1135, 866, 1307, 865, 364, 1000, 811, 1005, 1655, 1008, 2118, 1010, 100, 783, 2383, 798, 1149, 1148, 1375, 1154 },
+        };
+
         public static Lot Find(string id) => Lots.FirstOrDefault(l => l.Id == id);
 
         /// <summary>The fire in the middle of the square, with its flames and sparks.</summary>

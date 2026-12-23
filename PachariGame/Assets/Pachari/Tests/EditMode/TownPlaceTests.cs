@@ -113,7 +113,7 @@ namespace Pachari.Tests
                 Look("Houses/" + TownLayout.SpriteName(house.id, level.level), level.Width, level.Height);
                 Look("Houses/" + TownLayout.OutlineName(house.id, level.level), level.Width, level.Height);
             }
-            Assert.Less(bytes / 1048576f, 22f, "MB for the whole town");
+            Assert.Less(bytes / 1048576f, 26f, "MB for the whole town");
             TestContext.WriteLine($"{bytes / 1048576f:0.0} MB");
         }
 
@@ -121,12 +121,12 @@ namespace Pachari.Tests
         public void TheGroundFollowsWhatIsRebuilt()
         {
             Assert.AreEqual(0, TownArt.GroundFor(new TownState().TotalLevels), "a new game");
-            Assert.AreEqual(0, TownArt.GroundFor(14));
-            Assert.AreEqual(1, TownArt.GroundFor(15));
-            Assert.AreEqual(1, TownArt.GroundFor(30), "all houses are whole again");
-            Assert.AreEqual(1, TownArt.GroundFor(34));
-            Assert.AreEqual(2, TownArt.GroundFor(35));
-            Assert.AreEqual(2, TownArt.GroundFor(new TownState().MaxTotalLevels));
+            for (int i = 0; i < TownArt.GroundFrom.Length; i++)
+            {
+                Assert.AreEqual(i, TownArt.GroundFor(TownArt.GroundFrom[i]));
+                if (i > 0) Assert.AreEqual(i - 1, TownArt.GroundFor(TownArt.GroundFrom[i] - 1));
+            }
+            Assert.AreEqual(4, TownArt.GroundFor(new TownState().MaxTotalLevels));
         }
     }
 }

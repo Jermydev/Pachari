@@ -143,7 +143,7 @@ namespace Pachari.Game
                 new HelpCard("Easy on your computer", "Behind other windows the game draws less, hidden it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
             new HelpPage("town", "The town",
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests"),
-                new HelpCard("Build it up", "Click a building, then give gold and materials. Every level has a bonus that stays.", "nav:town"),
+                new HelpCard("Build it up", "Click a building, then give gold and materials. Every level has a bonus that stays. All levels together are the town level. As it grows, the roads get better, more lights burn, and fewer eyes watch from the forest.", "nav:town"),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),
                 new HelpCard("Garrick Thorn", "The monster hunter gives you jobs: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),
             new HelpPage("trade", "Trading",

@@ -106,9 +106,13 @@ namespace Pachari.Tests
             GameSettings.ScreenEffects = false;
             string Ground() => Stage.resolvedStyle.backgroundImage.texture.name;
             Assert.AreEqual("town_ground_poor", Ground());
-            Rebuild("5554000000");
+            Rebuild("5500000000");
+            Assert.AreEqual("town_ground_1", Ground());
+            Rebuild("5555000000");
             Assert.AreEqual("town_ground_mid", Ground());
-            Rebuild("5555555000");
+            Rebuild("5555552000");
+            Assert.AreEqual("town_ground_3", Ground());
+            Rebuild("5555555540");
             Assert.AreEqual("town_ground_rich", Ground());
             Assert.AreEqual(DisplayStyle.None, root.Q("town-next-ground").style.display.value, "without effects at once");
             Call("Bind", GameSession.CreateNew(1, "Other", DateTime.UtcNow, database));
@@ -121,15 +125,106 @@ namespace Pachari.Tests
         {
             Begin();
             GameSettings.ScreenEffects = true;
-            Rebuild("5554000000");
+            Rebuild("5555000000");
             var next = root.Q("town-next-ground");
             Assert.AreEqual(DisplayStyle.Flex, next.style.display.value);
             Assert.AreEqual("town_ground_mid", next.resolvedStyle.backgroundImage.texture.name);
-            Assert.AreEqual("town_ground_poor", Stage.resolvedStyle.backgroundImage.texture.name, "the old one lies under it");
+            Assert.AreEqual("town_ground_1", Stage.resolvedStyle.backgroundImage.texture.name, "the old one lies under it");
             Town.Visible = false; // leaving the page ends it
             LayOut();
             Assert.AreEqual(DisplayStyle.None, next.style.display.value);
             Assert.AreEqual("town_ground_mid", Stage.style.backgroundImage.value.texture.name);
+        }
+
+        // ---- the town level, the night and the eyes ----
+
+        private TownEyes Eyes => (TownEyes)root.Q("town-eyes");
+        private TownVeil Veil => (TownVeil)root.Q("town-veil");
+
+        // What a scheduled look at the names does a moment later in the open game.
+        private void ClearTheEyes()
+        {
+            LayOut();
+            typeof(TownView).GetMethod("KeepEyesClear", Any).Invoke(Town, null);
+        }
+
+        [Test]
+        public void TheTitleSaysTheTownLevel()
+        {
+            Begin();
+            var title = root.Q(className: "town__header").Q<Label>(className: "detail__name");
+            Assert.AreEqual("Town · level 1", title.text, "the inn stands from the beginning");
+            Rebuild("3321000000");
+            Assert.AreEqual("Town · level 9", title.text);
+        }
+
+        [TestCase(1920, 1080)]
+        [TestCase(1600, 900)]
+        [TestCase(1516, 947)]
+        public void NobodyLooksOutFromUnderANameOrABox(int width, int height)
+        {
+            Begin(width, height);
+            GameSettings.ScreenEffects = false;
+            foreach (string levels in new[] { "0000000000", "1111111111", "2222222222", "3333333333", "5555500000", "0000055555", "4444444440", "5555555555" })
+            {
+                Rebuild(levels);
+                ClearTheEyes();
+                int level = levels.Sum(c => c - '0');
+                Assert.AreEqual(TownEyes.CountFor(level), Eyes.Watching.Count(), levels + ": there is room for all of them");
+                var stage = Stage.worldBound;
+                float scale = stage.width / 2508f;
+                var over = root.Q("town-tags").Children().Append(root.Q(className: "town__header")).Append(root.Q("town-garrick")).Where(e => e.resolvedStyle.display != DisplayStyle.None).ToList();
+                foreach (int place in Eyes.Watching)
+                {
+                    var box = TownEyes.Places[place].Box;
+                    var at = new Rect(stage.x + box.x * scale, stage.y + box.y * scale, box.width * scale, box.height * scale);
+                    foreach (var element in over) Assert.IsFalse(at.Overlaps(element.worldBound), $"{levels}: eyes at {TownEyes.Places[place].At} under {element.name} {string.Join(".", element.GetClasses())}");
+                    Assert.GreaterOrEqual(at.yMin, root.Q("town-stage-host").worldBound.yMin - 1f);
+                    Assert.LessOrEqual(at.yMax, root.Q("town-stage-host").worldBound.yMax + 1f);
+                }
+            }
+        }
+
+        [Test]
+        public void TheEyesNextToARebuiltHouseClose()
+        {
+            Begin();
+            GameSettings.ScreenEffects = true;
+            bool motion = GameSettings.BackgroundMotion;
+            GameSettings.BackgroundMotion = true;
+            try
+            {
+                ClearTheEyes();
+                var door = new Vector2(554, 1090);
+                int near = Eyes.Watching.OrderBy(p => (TownEyes.Places[p].At - door).sqrMagnitude).First();
+                int before = Eyes.Watching.Count();
+                Assert.AreEqual(15, before);
+                for (int level = 1; level <= 5; level++) session.Town.SetLevel("apothecary", level);
+                CollectionAssert.DoesNotContain(Eyes.Watching, near, "it closed for good");
+                Assert.AreEqual(TownEyes.CountFor(6), Eyes.Watching.Count());
+                for (int i = 0; i < 100; i++) Eyes.Tick(.05f);
+                Assert.AreEqual(TownEyes.CountFor(6), Eyes.Watching.Count());
+                GameSettings.ScreenEffects = false;
+                var still = Eyes.Watching.ToList();
+                typeof(TownEyes).GetMethod("Step", Any).Invoke(Eyes, null);
+                CollectionAssert.IsSubsetOf(Eyes.Watching, still);
+            }
+            finally { GameSettings.BackgroundMotion = motion; }
+        }
+
+        [Test]
+        public void TheNightIsPaintedOnlyWhenSomethingChanges()
+        {
+            Begin();
+            GameSettings.ScreenEffects = false;
+            session.Town.SetLevel("library", 1);
+            int painted = Veil.Painted;
+            Town.Select("library");
+            Town.Select(null);
+            LayOut();
+            Assert.AreEqual(painted, Veil.Painted);
+            session.Town.SetLevel("library", 2);
+            Assert.AreEqual(painted + 1, Veil.Painted);
         }
 
         [Test]

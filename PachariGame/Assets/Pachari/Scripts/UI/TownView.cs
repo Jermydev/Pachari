@@ -27,6 +27,12 @@ namespace Pachari.UI
         private readonly VisualElement stage;
         private readonly VisualElement nextGround = new() { name = "town-next-ground", pickingMode = PickingMode.Ignore };
         private readonly TownRepairFx repair = new();
+        private readonly TownVeil veil = new();
+        private readonly TownEyes eyes = new();
+        private readonly TownLayout plan;
+        private readonly Label title;
+        private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
+        private readonly List<Rect> overPicture = new();
         private readonly VisualElement hoverOutline;
         private readonly VisualElement selectedOutline;
         private readonly Label missingArt;
@@ -84,6 +90,7 @@ namespace Pachari.UI
         private string hoveredId;
         /// <summary>Top of the part of the picture the host shows, as a fraction of its height (the rest is cropped).</summary>
         private float visibleTop;
+        private IVisualElementScheduledItem clearing;
         /// <summary>A name tag's height with its gap as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
         private float tagRoom;
         /// <summary>Width the rebuild panel covers on one side, so the card stays clear of it.</summary>
@@ -125,6 +132,7 @@ namespace Pachari.UI
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
             infoBonus = root.Q<Label>("town-info-bonus");
+            title = root.Q(className: "town__header")?.Q<Label>(className: "detail__name");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);
             // The card floats over the picture; it must not take the pointer, or moving onto it
@@ -161,6 +169,7 @@ namespace Pachari.UI
                 catch (Exception e) { Debug.LogWarning($"Could not read town_layout.json: {e.Message}"); }
             }
 
+            plan = layout;
             size = layout != null ? new Vector2(layout.Width, layout.Height) : new Vector2(art.Ground(0).width, art.Ground(0).height);
             cell = layout?.Cell ?? 1;
             stage = new VisualElement { name = "town-stage" };
@@ -191,6 +200,11 @@ namespace Pachari.UI
                 Debug.LogWarning("town_layout.json has no building levels, so the town shows only its backdrop. Run Pachari/Take Town Pictures, then Pachari/Update Main Screen Scene.");
             }
 
+            stage.Add(repair);
+            // The night lies over houses and ground alike. Eyes, outlines and names are above it.
+            stage.Add(veil);
+            stage.Add(eyes);
+
             // Outlines draw above every building, so a building behind another still shows its whole shape.
             var outlines = new VisualElement { name = "town-outlines", pickingMode = PickingMode.Ignore };
             outlines.AddToClassList("town-outlines");
@@ -199,8 +213,6 @@ namespace Pachari.UI
             outlines.Add(selectedOutline);
             outlines.Add(hoverOutline);
             stage.Add(outlines);
-
-            stage.Add(repair);
 
             // A name tag on every building, above the outlines, so it is clear what each one is.
             var tagLayer = new VisualElement { name = "town-tags", pickingMode = PickingMode.Ignore };
@@ -226,10 +238,12 @@ namespace Pachari.UI
             set
             {
                 root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+                eyes.Run(value);
                 if (value) return;
                 SetHovered(null);
                 repair.End();
                 SettleGround();
+                if (veil.IsChanging) veil.Finish();
             }
         }
 
@@ -247,8 +261,48 @@ namespace Pachari.UI
             repair.End();
             foreach (var element in buildings.Values) ShowLevel(element);
             ShowGround(false);
+            ShowNight(null);
             RefreshOutlines();
             RefreshInfo();
+        }
+
+        /// <summary>The levels of all houses together, 0 to 50. The ground, the light and whatever looks out of the forest follow it.</summary>
+        private int TownLevel => state?.TotalLevels ?? 0;
+
+        private void ShowNight(string rebuilt)
+        {
+            if (title != null) title.text = TownLevel > 0 ? $"Town · level {TownLevel}" : "Town";
+            if (plan == null || !plan.HasLevels) return;
+            lights = TownNight.Lights(plan, groundState, LevelOf);
+            veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);
+            Vector2? house = rebuilt != null && plan.Find(rebuilt) is { } at ? new Vector2(at.door[0], at.door[1]) : null;
+            eyes.Show(size, TownLevel, place => TownNight.LightOn(lights, place.x, place.y), house);
+        }
+
+        /// <summary>Nobody looks out from under a name, the box at the top or the hunter's card.</summary>
+        private void KeepEyesClear()
+        {
+            float scale = stage.layout.width / size.x;
+            if (!(scale > 0f)) return;
+            overPicture.Clear();
+            void Over(VisualElement element)
+            {
+                if (element == null || element.resolvedStyle.display == DisplayStyle.None || !(element.layout.width > 0f)) return;
+                var at = stage.WorldToLocal(element.worldBound);
+                overPicture.Add(new Rect(at.x / scale - 6f, at.y / scale - 6f, at.width / scale + 12f, at.height / scale + 12f));
+            }
+            foreach (var tag in tags.Values) Over(tag);
+            Over(title?.parent);
+            Over(root.Q("town-garrick"));
+            Over(root.Q(className: "help-mark"));
+            foreach (var element in buildings.Values)
+                if (element.Shown) overPicture.Add(new Rect(element.BodyAt.x * size.x, element.BodyAt.y * size.y, element.BodyAt.width * size.x, element.BodyAt.height * size.y));
+            // Nor from beyond the part of the picture that is cropped off.
+            var seen = stage.WorldToLocal(host.worldBound);
+            float left = seen.xMin / scale, right = seen.xMax / scale, top = seen.yMin / scale, bottom = seen.yMax / scale;
+            const float far = 9999f;
+            overPicture.AddRange(new[] { Rect.MinMaxRect(-far, -far, left, far), Rect.MinMaxRect(right, -far, far, far), Rect.MinMaxRect(-far, -far, far, top), Rect.MinMaxRect(-far, bottom, far, far) });
+            eyes.KeepClear(overPicture);
         }
 
         public void Unbind()
@@ -298,11 +352,12 @@ namespace Pachari.UI
                     repair.Begin(before, beforeAt, art.Find(TownLayout.OutlineName(id, level)), element.At, element.BodyAt);
             }
             ShowGround(lively);
+            ShowNight(lively ? id : null);
             RefreshOutlines();
             if (id == SelectedId || id == hoveredId) RefreshInfo();
         }
 
-        // ---- The ground: muddy, tidy or paved ----
+        // ---- The ground: from muddy to paved ----
 
         private const float GroundSeconds = 1.8f;
 
@@ -310,7 +365,8 @@ namespace Pachari.UI
         private void ShowGround(bool softly)
         {
             if (stage == null) return;
-            int now = TownArt.GroundFor(state?.TotalLevels ?? 0);
+            int now = TownArt.GroundFor(TownLevel);
+            while (now > 0 && art.Ground(now) == null) now--; // a picture that is missing: the last one before it
             if (now == groundState) return;
             bool first = groundState < 0;
             SettleGround();
@@ -438,6 +494,8 @@ namespace Pachari.UI
                 if (!moved) break;
             }
             foreach (var (tag, at) in placed) tag.style.marginLeft = Mathf.Round(at.x - (tag.At.x * picture - at.width / 2f));
+            clearing ??= stage.schedule.Execute(KeepEyesClear); // the names get their new places first
+            clearing.ExecuteLater(60);
         }
 
         private static VisualElement NewOutline(Color tint)
@@ -636,6 +694,9 @@ namespace Pachari.UI
             Unbind();
             if (onGeometryChanged != null) host.UnregisterCallback(onGeometryChanged);
             repair.End();
+            eyes.Run(false);
+            veil.Dispose();
+            clearing?.Pause();
             groundTimer?.Pause();
             stage?.RemoveFromHierarchy();
             missingArt?.RemoveFromHierarchy();

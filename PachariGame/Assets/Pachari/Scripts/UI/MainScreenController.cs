@@ -1106,7 +1106,7 @@ namespace Pachari.UI
             var state = currentSession?.Town;
             if (townRowCount == null || state == null) return;
             string ready = payable.Count == 0 ? "" : $"\nYou can pay for {(payable.Count == 1 ? TownCatalog.Find(payable[0]).Name : $"{payable.Count} buildings")} now";
-            SetNavCount(townRowCount, "", $"Town\n{state.TotalLevels} of {state.MaxTotalLevels} building levels{ready}");
+            SetNavCount(townRowCount, "", $"Town\nTown level {state.TotalLevels} of {state.MaxTotalLevels}{ready}");
         }
 
         // The buildings whose next level can be paid for now, looked up now and then: gold and goods change with every action.
