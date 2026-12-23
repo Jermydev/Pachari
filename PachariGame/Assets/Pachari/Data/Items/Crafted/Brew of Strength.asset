@@ -15,7 +15,7 @@ MonoBehaviour:
   id: brew_of_strength
   displayName: Brew of Strength
   rarity: 
-  description: The bottle opens more easily afterwards.
+  description: The bottle opens more easily afterward.
   baseValue: 12
   icon: {fileID: 2800000, guid: a8b0e0ff4fd020d43991615aee67d659, type: 3}
   equipmentSkillId: 

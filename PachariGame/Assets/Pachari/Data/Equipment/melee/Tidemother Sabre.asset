@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tidemother Sabre
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: tidemother_sabre
-  displayName: Tidemother Sabre
+  displayName: Tidemother Saber
   rarity: 
   description: 
   baseValue: 900

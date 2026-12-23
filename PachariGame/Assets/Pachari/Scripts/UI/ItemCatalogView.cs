@@ -43,7 +43,7 @@ namespace Pachari.UI
             var header = new VisualElement();
             header.AddToClassList("side-view__header");
             var heading = new VisualElement();
-            title = new Label("Item catalogue");
+            title = new Label("Item catalog");
             title.AddToClassList("detail__name");
             intro = new Label();
             intro.AddToClassList("side-view__intro");
@@ -147,7 +147,7 @@ namespace Pachari.UI
             foreach (var c in categories)
                 foreach (var item in c.Items)
                     if (seen.Add(item)) total++;
-            title.text = "Item catalogue";
+            title.text = "Item catalog";
             intro.text = $"{total} items  ·  Browse by source or equipment. Check Needs review before removing assets.";
             backButton.style.display = DisplayStyle.None;
             list.Clear();

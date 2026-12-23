@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Defence
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
   id: defence
-  displayName: Defence
+  displayName: Defense
   group: 2
   description: Take less damage and have more health.
   icon: {fileID: 2800000, guid: 9e879b60544254941a0cd3e0c4e20cf8, type: 3}

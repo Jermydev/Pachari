@@ -39,7 +39,7 @@ namespace Pachari.Editor
             ("melee", "Melee", SkillGroup.Combat, "Fight up close with swords, axes and maces. Strong against Ranged."),
             ("ranged", "Ranged", SkillGroup.Combat, "Attack from a distance with bows and thrown weapons. Strong against Magic."),
             ("magic", "Magic", SkillGroup.Combat, "Cast spells with staves and tomes. Strong against Melee."),
-            ("defence", "Defence", SkillGroup.Combat, "Take less damage and have more health."),
+            ("defence", "Defense", SkillGroup.Combat, "Take less damage and have more health."),
         };
 
         private const string ItemsFolder = "Assets/Pachari/Data/Items";

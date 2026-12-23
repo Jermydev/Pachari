@@ -201,7 +201,7 @@ namespace Pachari.Game
             else if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
             else if (isJudged && session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
             int defence = session.Skills.GetLevel("defence");
-            if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
+            if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defense is {defence}. An easier enemy is safer for now.");
             return lines;
         }
 

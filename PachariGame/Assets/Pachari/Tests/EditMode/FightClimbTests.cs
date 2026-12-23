@@ -36,7 +36,7 @@ namespace Pachari.Tests
             }
             for (int level = 2; level < 99; level++)
                 Assert.GreaterOrEqual(best[level].Xp, best[level - 1].Xp * .92, $"level {level} never pays clearly less than the one before");
-            Assert.That(defence[99], Is.InRange(90, 97), "Defence comes along at half the pace");
+            Assert.That(defence[99], Is.InRange(90, 97), "Defense comes along at half the pace");
         }
 
         /// <summary>Drops counted by what they sell for, potions paid for.</summary>

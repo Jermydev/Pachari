@@ -522,7 +522,7 @@ namespace Pachari.Game
             if (item.YieldBonusPercent > 0) parts.Add($"{item.YieldBonusPercent}% more items");
             foreach (var perk in item.GearPerks) parts.Add(GearPerks.Sentence(perk.perk, perk.amount, item.EquipmentSkillId));
             if (item.CombatPower > 0) parts.Add($"Power {item.CombatPower}");
-            if (item.CombatGuard > 0) parts.Add($"Defence {item.CombatGuard}");
+            if (item.CombatGuard > 0) parts.Add($"Defense {item.CombatGuard}");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
             return parts.Count > 0 ? string.Join("  ·  ", parts) : "None";
         }

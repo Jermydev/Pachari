@@ -48,7 +48,7 @@ namespace Pachari.Game
             var parts = new System.Collections.Generic.List<string>();
             if (gold > 0) parts.Add($"{gold:N0} gold");
             if (styleXp > 0) parts.Add($"{styleXp:N0} {CombatManager.StyleName(style)} XP");
-            if (defenceXp > 0) parts.Add($"{defenceXp:N0} Defence XP");
+            if (defenceXp > 0) parts.Add($"{defenceXp:N0} Defense XP");
             if (chest != null && chests > 0) parts.Add(Several(chest.DisplayName, chests));
             return parts.Count < 2 ? string.Concat(parts) : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[parts.Count - 1];
         }

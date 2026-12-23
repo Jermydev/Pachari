@@ -264,7 +264,7 @@ namespace Pachari.Online
                 case "offer": HubOffer(from, f); break;
                 case "accept": HubAccept(from, f); break;
                 case "unaccept": HubUnaccept(from, f); break;
-                case "cancel": if (HubFind(f, from, out var cancel)) HubEnd(cancel, NameOf(from) + " cancelled the trade.", from); break;
+                case "cancel": if (HubFind(f, from, out var cancel)) HubEnd(cancel, NameOf(from) + " canceled the trade.", from); break;
             }
         }
 
@@ -427,7 +427,7 @@ namespace Pachari.Online
             // A request that came to nothing, whoever ended it: the same player is left in peace for a while.
             if (!trade.Started && !trade.Waiting) quietUntil[(trade.A, trade.B)] = clock + AskAgainSeconds;
             foreach (ulong id in new[] { trade.A, trade.B })
-                if (IsMember(id)) SendMember(id, $"ended|{trade.Tid}|{(id == canceller ? "You cancelled the trade. Your things are back in your bank." : why)}");
+                if (IsMember(id)) SendMember(id, $"ended|{trade.Tid}|{(id == canceller ? "You canceled the trade. Your things are back in your bank." : why)}");
         }
 
         // ================================ This player ================================
@@ -934,7 +934,7 @@ namespace Pachari.Online
                     break;
                 case TradeStage.Open:
                     Tell("cancel|" + Tid);
-                    if (!MyAccepted) { Reset(); Say("You cancelled the trade. Your things are back in your bank."); }
+                    if (!MyAccepted) { Reset(); Say("You canceled the trade. Your things are back in your bank."); }
                     break;
             }
             Pump();

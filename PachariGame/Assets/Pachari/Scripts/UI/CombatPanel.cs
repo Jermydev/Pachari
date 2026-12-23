@@ -695,7 +695,7 @@ namespace Pachari.UI
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow:N0} HP or below with an equipped potion in stock." +
-                (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
+                (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defense {combat.NextPotionMilestone}." : " All Defense potion milestones reached.");
             enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{EnemyShownName} · Lv {enemy.Level}";
             enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth):N0} / {combat.EnemyMaximumHealth:N0} HP" : "";
@@ -713,9 +713,9 @@ namespace Pachari.UI
             if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
                 stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
-            stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
+            stageBlock.text = $"Defense {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
-            stageBlock.tooltip = $"Defence makes every hit smaller. {ClassDefence.Explain(style)}";
+            stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
             stanceButton.tooltip = StanceHelp(style);
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
@@ -750,7 +750,7 @@ namespace Pachari.UI
             if (now != Stance.Attack && defence >= GuardRules.StrikesBackFrom) text += " Sometimes you strike back at once.";
             foreach (var other in new[] { Stance.Attack, Stance.Guard, Stance.HeavyBlows })
                 if (other != now)
-                    text += $"\n\n{GuardRules.Name(style, other)}{(other == Stance.HeavyBlows && !combat.CanGuardHeavyBlows ? $" (from Defence {GuardRules.HeavyBlowsFrom})" : "")}: {GuardRules.Text(style, other, defence)}";
+                    text += $"\n\n{GuardRules.Name(style, other)}{(other == Stance.HeavyBlows && !combat.CanGuardHeavyBlows ? $" (from Defense {GuardRules.HeavyBlowsFrom})" : "")}: {GuardRules.Text(style, other, defence)}";
             return text;
         }
 
@@ -1046,7 +1046,7 @@ namespace Pachari.UI
             if (item.IsCrossbow) parts.Add("slower, harder shots");
             else if (MageWeapons.ShortText(item) is { Length: > 0 } hands) parts.Add(hands);
             if (item.IsAmmo) parts.Add(AmmoText(item));
-            if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} defence");
+            if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} defense");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
             foreach (var perk in item.GearPerks) parts.Add(GearPerks.Describe(perk.perk, perk.amount, item.EquipmentSkillId));
@@ -1217,7 +1217,7 @@ namespace Pachari.UI
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour.", combat.SurvivalText)
+                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defense XP" : "")} an hour.", combat.SurvivalText)
                 : OneOrTwoLines(combat.SurvivalText, $"That is about {kills} and {xp}.");
         }
 

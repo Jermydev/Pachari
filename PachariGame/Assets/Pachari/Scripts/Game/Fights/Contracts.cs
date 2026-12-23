@@ -254,7 +254,7 @@ namespace Pachari.Game
             var item = ItemOf(good);
             if (good.Id == Potions) return item == null ? "" : $"Each heals {item.HealingAmount:N0} health.";
             if (item == null) return good.Text;
-            var extras = item.GearPerks.Select(p => GearPerks.Describe(p.perk, p.amount, "combat")).Prepend($"+{item.CombatPower} power, +{item.CombatGuard} defence");
+            var extras = item.GearPerks.Select(p => GearPerks.Describe(p.perk, p.amount, "combat")).Prepend($"+{item.CombatPower} power, +{item.CombatGuard} defense");
             return $"{good.Text} {string.Join(", ", extras)}.";
         }
 

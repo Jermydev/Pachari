@@ -46,7 +46,7 @@ item | lumber_tonic | Lumber Tonic | 7 | Bark, leaves and bad manners. The axe f
 make | alchemy.lumber_tonic | Brew Lumber Tonic | 11 | 18 | lumber_tonic | 1 | Work Brews | nettle:1, sage:1, water_bucket:1, small_empty_vial:1
 item | anglers_draught | Angler's Draught | 8 | Drink it, and the waiting is part of the fun.
 make | alchemy.anglers_draught | Brew Angler's Draught | 13 | 19 | anglers_draught | 1 | Work Brews | sage:2, water_bucket:1, small_empty_bottle:1
-item | brew_of_strength | Brew of Strength | 12 | The bottle opens more easily afterwards.
+item | brew_of_strength | Brew of Strength | 12 | The bottle opens more easily afterward.
 make | alchemy.brew_of_strength | Brew a Brew of Strength | 18 | 23 | brew_of_strength | 1 | Fight Brews | sage:1, chamomile:1, water_bucket:1, small_empty_bottle:1
 item | steady_hand | Steady Hand | 13 | For archers. Also good for soup.
 make | alchemy.steady_hand | Brew Steady Hand | 20 | 24 | steady_hand | 1 | Fight Brews | sage:1, chamomile:1, water_bucket:1, small_empty_bottle:1

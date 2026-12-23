@@ -159,7 +159,7 @@ namespace Pachari.Game
         public SearchResults Find(string text, ICollection<SearchGroup> whole = null)
         {
             var results = new SearchResults();
-            text = (text ?? "").Trim();
+            text = AsTheGameSpells((text ?? "").Trim());
             var words = text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0) return results;
             var found = new List<(SearchEntry entry, int rank)>();
@@ -176,6 +176,14 @@ namespace Pachari.Game
                 results.Groups.Add((group.Key, sorted.Take(shown).ToList(), sorted.Count - shown));
             }
             return results;
+        }
+
+        // Whoever knows the game from before, or writes British English, finds the same things.
+        private static readonly (string british, string american)[] Spellings = { ("defenc", "defens"), ("armour", "armor"), ("sabre", "saber"), ("plough", "plow"), ("catalogue", "catalog") };
+        private static string AsTheGameSpells(string text)
+        {
+            foreach (var (british, american) in Spellings) text = text.Replace(british, american, StringComparison.OrdinalIgnoreCase);
+            return text;
         }
 
         // 0: the whole name, 1: the name begins with it, 2: every word begins a word of the name, 3: somewhere in it, -1: no.

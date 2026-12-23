@@ -56,7 +56,7 @@ namespace Pachari.Game
         public static string ArmourText(ItemDefinition item, string between = " · ")
         {
             if (item == null) return "";
-            string text = $"+{item.CombatGuard} defence", own = TextOf(item);
+            string text = $"+{item.CombatGuard} defense", own = TextOf(item);
             if (own.Length > 0) text += between + own;
             return item.CombatPower > 0 ? $"{text}{between}+{item.CombatPower} power" : text;
         }

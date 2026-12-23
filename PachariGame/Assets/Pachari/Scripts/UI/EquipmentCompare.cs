@@ -31,7 +31,7 @@ namespace Pachari.UI
         {
             var parts = new List<string>();
             Add(parts, candidate.Power - worn.Power, " power");
-            Add(parts, candidate.Guard - worn.Guard, " defence");
+            Add(parts, candidate.Guard - worn.Guard, " defense");
             Add(parts, candidate.Block - worn.Block, "% block");
             Add(parts, candidate.Evasion - worn.Evasion, "% evasion");
             Add(parts, candidate.Barrier - worn.Barrier, "% barrier");

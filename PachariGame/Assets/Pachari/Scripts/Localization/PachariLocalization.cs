@@ -69,7 +69,7 @@ namespace Pachari.Localization
             ("skill.melee", new[] { "Melee", "近战", "Ближний бой", "Cuerpo a cuerpo", "Corpo a corpo", "Nahkampf", "近接", "Mêlée", "Walka wręcz", "근접 전투" }),
             ("skill.ranged", new[] { "Ranged", "远程", "Дальний бой", "A distancia", "À distância", "Fernkampf", "遠距離", "À distance", "Walka dystansowa", "원거리 전투" }),
             ("skill.magic", new[] { "Magic", "魔法", "Магия", "Magia", "Magia", "Magie", "魔法", "Magie", "Magia", "마법" }),
-            ("skill.defence", new[] { "Defence", "防御", "Защита", "Defensa", "Defesa", "Verteidigung", "防御", "Défense", "Obrona", "방어" })
+            ("skill.defence", new[] { "Defense", "防御", "Защита", "Defensa", "Defesa", "Verteidigung", "防御", "Défense", "Obrona", "방어" })
         };
     }
 

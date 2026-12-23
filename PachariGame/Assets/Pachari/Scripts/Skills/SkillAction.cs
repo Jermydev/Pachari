@@ -64,7 +64,7 @@ namespace Pachari.Skills
         [SerializeField, Min(1)] private int quantity = 1;
         [Tooltip("Ingredients consumed for each completion.")]
         [SerializeField] private List<RecipeIngredient> ingredients = new();
-        [Tooltip("Optional second skill trained by this action, such as Defence in a battle.")]
+        [Tooltip("Optional second skill trained by this action, such as Defense in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
         [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming.")]

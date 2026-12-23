@@ -49,7 +49,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("clock_king", "Old Tock, the Clock King", 52, 700, 20, 11, 8, Melee, Magic, 3.7f, 1620, true), 1)
                     },
                     Loot(("dungeon_coins", 39, 4, 9), ("silver_bar", 30, 3, 6), ("stormglass_shard", 15, 2, 4), ("large_health_potion", 7, 1, 2),
-                        Weapon("mainspring_sabre", "Tock's Mainspring Sabre", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
+                        Weapon("mainspring_sabre", "Tock's Mainspring Saber", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
                         Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 21)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
 
                 new DungeonDefinition("frostbound_crypt", "The Frostbound Crypt", 65, "Defeat Hroth, the Winter King to win the Frozen Coffer.", new[]
