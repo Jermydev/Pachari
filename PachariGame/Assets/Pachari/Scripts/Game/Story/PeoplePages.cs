@@ -5,7 +5,7 @@ namespace Pachari.Game
     /// <summary>
     /// The pages about the people of the story in the journal. Each person has a short piece from the beginning or from the act in which
     /// they are met, and one more after certain acts: a piece may be shown when its act is finished (0: always). None tells anything
-    /// before the story does. The portrait is the end of the name of a picture (portrait_...), or NoPortrait.
+    /// before the story does. The portrait is the end of the name of a picture (portrait_...), or NoPortrait; two people on one page have two, parted by a comma.
     /// </summary>
     public static class PeoplePages
     {
@@ -232,7 +232,7 @@ namespace Pachari.Game
             ("veyra", "Veyra", "veyra_before", 12,
                 "She lies in the castle yard, beside her father. Tobin wanted that, and Ashe, and in the end nobody was against it. People in the north still sing about the queen who held the ladle, in the hungry winter, and asked everybody for their name. They sing about the other one, too. Pell has seen to it that both of them stand in the book, on the same page."),
             // Hild and Joren
-            ("hild", "Hild and Joren", NoPortrait, 3,
+            ("hild", "Hild and Joren", "hild,joren", 3,
                 "They had the farm for thirty-one years, a dozen hens, and one field that always got too wet. They knew what a burned star on a cheek means. They knew it when they opened the barn. Wren washes the gray socks every evening and puts them on again when they are still damp."),
             // The Ones Who Do Not Breathe
             ("breathless", "The Ones Who Do Not Breathe", NoPortrait, 3,
@@ -240,7 +240,7 @@ namespace Pachari.Game
             ("breathless", "The Ones Who Do Not Breathe", NoPortrait, 8,
                 "The man in the mine, Karn, the white stag, Kester: every time something black was left lying there, and when you looked for it later, it was gone. “Go on ahead,” Ansel used to say. “I will put out the light.” He was always the last one. Now you know what he had in his pocket when he came after you. He carried them home to her, one by one. This is the only one that he could not take along."),
             // Kester
-            ("kester", "Kester", NoPortrait, 6,
+            ("kester", "Kester", "kester", 6,
                 "He came to the castle as a stable boy and could not sit still. Ashe taught him to read tracks, and to whistle, and that you feed the horse first. He laughed at everything. One night he fell asleep on watch. In the morning there was a blanket over his knees, and he ran out to the gate and stood there until evening, and the queen sat down beside him in the snow. “She’ll come back,” she said. “Would you like to wait for her?”"),
             // Pell
             ("pell", "Pell", "pell", 9,
@@ -250,7 +250,7 @@ namespace Pachari.Game
             ("pell", "Pell", "pell", 12,
                 "He has the library, and teaches everybody to read who asks. The first word is always the name. Over his desk hangs a short sheet of paper, with a line through it, behind glass. When somebody is accused of something, anywhere, Pell gets up. He gets red then. But he gets up."),
             // Perrin Reed
-            ("perrin", "Perrin Reed", NoPortrait, 11,
+            ("perrin", "Perrin Reed", "perrin", 11,
                 "He keeps his paper hat. “I sang for six days,” he says. “She sat beside me and asked if I was having a good time. I said yes. One says yes.” He bakes for more than fifty people now, in the snow, in a wheelbarrow. In the evening he and Tobin quarrel about salt, for hours, and nobody is allowed to interrupt them."),
         };
     }

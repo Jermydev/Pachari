@@ -12,7 +12,9 @@ namespace Pachari.Game
     {
         public string Id { get; internal set; }
         public string Name { get; internal set; }
+        /// <summary>The first one; a page about two people has another (see Portraits).</summary>
         public string Portrait { get; internal set; }
+        public IReadOnlyList<string> Portraits { get; internal set; } = Array.Empty<string>();
         public IReadOnlyList<string> Texts { get; internal set; }
         internal IReadOnlyList<string> ReadIds { get; set; }
 
@@ -73,7 +75,7 @@ namespace Pachari.Game
         /// <summary>Everyone the player has met, in the order of the table. What an act tells about somebody comes with its end, their first page when they are met.</summary>
         public IReadOnlyList<PersonPage> Met => pages.Where(p => IsOpen(p.id, p.afterAct)).GroupBy(p => p.id).Select(p => new PersonPage
         {
-            Id = p.Key, Name = StoryName.Put(p.Last().name, playerName), Portrait = p.Last().portrait, Texts = p.Select(row => row.text).ToList(), ReadIds = p.Select(row => ReadId(row.id, row.afterAct)).ToList(),
+            Id = p.Key, Name = StoryName.Put(p.Last().name, playerName), Portrait = p.Last().portrait.Split(',')[0], Portraits = p.Last().portrait.Split(','), Texts = p.Select(row => row.text).ToList(), ReadIds = p.Select(row => ReadId(row.id, row.afterAct)).ToList(),
         }).ToList();
 
         public bool HasNews(PersonPage person) => !person.ReadIds.All(read.Contains);
