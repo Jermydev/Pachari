@@ -76,7 +76,7 @@ namespace Pachari.UI
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
             };
 
-            effects.Moves = new BossMoveFx(scene, fightPicture, () => raids?.Fighter?.Warning ?? default);
+            effects.Moves = new BossMoveFx(scene, fightPicture, () => formChange?.IsBeforeSwap == true ? default : raids?.Fighter?.Warning ?? default);
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
             scene.Add(effects.Specials.Root);
 

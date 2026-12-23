@@ -1217,9 +1217,13 @@ namespace Pachari.UI
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? $"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour. {combat.SurvivalText}"
-                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
+                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour.", combat.SurvivalText)
+                : OneOrTwoLines(combat.SurvivalText, $"That is about {kills} and {xp}.");
         }
+
+        /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>
+        internal const int PaceLetters = 100;
+        internal static string OneOrTwoLines(string first, string second) => first + (first.Length + second.Length >= PaceLetters ? "\n" : " ") + second;
 
         internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";
 

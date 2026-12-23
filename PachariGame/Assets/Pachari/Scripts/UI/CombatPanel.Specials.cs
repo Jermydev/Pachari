@@ -14,7 +14,7 @@ namespace Pachari.UI
         private void BindMoves(CombatManager manager)
         {
             var scene = playerPortrait.parent;
-            effects.Moves ??= new BossMoveFx(scene, enemyPortrait, () => combat?.Warning ?? default);
+            effects.Moves ??= new BossMoveFx(scene, enemyPortrait, () => IsFirstFormShown ? default : combat?.Warning ?? default);
             if (effects.Specials == null)
             {
                 effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
