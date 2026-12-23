@@ -47,14 +47,14 @@ namespace Pachari.UI
         private void DrawStoriesTab()
         {
             var stories = currentSession.Stories;
-            bool main = storyShown == MainStory;
+            bool main = StorySwitch.IsOn && storyShown == MainStory;
             var chosen = main ? null : Stories.FindStory(storyShown) ?? Stories.All[0];
             var row = Div("stories");
             journalBody.Add(row);
 
             var list = Div("stories__list");
             row.Add(list);
-            list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}", false));
+            if (StorySwitch.IsOn) list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}", false));
             foreach (var entry in Stories.All)
             {
                 var story = entry;
@@ -156,13 +156,15 @@ namespace Pachari.UI
             return sheet;
         }
 
+        private const string PageRests = "You found this page. Its text is being rewritten and comes back later.";
+
         private void AddPages(ScrollView scroll, Story chosen)
         {
             var stories = currentSession.Stories;
             var picture = new Image { image = StoryPicture(chosen), scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("stories__picture");
             picture.EnableInClassList("stories__picture--dark", stories.CountOf(chosen) == 0);
-            scroll.Add(picture);
+            if (StorySwitch.IsOn) scroll.Add(picture);
             for (int i = 0; i < chosen.Pages.Count; i++)
             {
                 var page = chosen.Pages[i];
@@ -173,7 +175,7 @@ namespace Pachari.UI
                 sheet.EnableInClassList("stories__page--missing", !known);
                 if (!known) sheet.tooltip = "Go there";
                 sheet.Add(Words($"Page {i + 1}", "stories__number"));
-                sheet.Add(Words(known ? page.Text : page.Hint, "stories__text"));
+                sheet.Add(Words(!known ? page.Hint : StorySwitch.IsOn ? page.Text : PageRests, "stories__text"));
                 if (known && SecretRecipes.All.FirstOrDefault(r => r.Source == SecretSource.Story && r.Target == page.Id) is { } recipe && database.FindAction(recipe.Id) is { } action)
                     sheet.Add(Words($"On the back: how to make {action.Item.DisplayName} ({action.Skill.DisplayName} level {action.RequiredLevel}).", "stories__recipe"));
                 scroll.Add(sheet);

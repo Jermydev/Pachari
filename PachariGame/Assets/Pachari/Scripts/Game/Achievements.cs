@@ -54,6 +54,11 @@ namespace Pachari.Game
 
     public static class AchievementCatalog
     {
+        // Nobody can earn these while the story is switched off. Who has them keeps them.
+        private static readonly string[] OnlyWithStory = { "nights_all", "people_all" };
+        /// <summary>Those that the lists show this player.</summary>
+        public static IReadOnlyList<Achievement> ShownTo(Achievements board) => StorySwitch.IsOn ? All : All.Where(a => !OnlyWithStory.Contains(a.Id) || board?.IsEarned(a.Id) == true).ToList();
+
         public static readonly string[] Categories = { "Skills", "Fighting", "Story", "Wealth", "Companions", "Together" };
         private static readonly string[] GatheringSkills = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
         private static readonly string[] CraftingSkills = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };

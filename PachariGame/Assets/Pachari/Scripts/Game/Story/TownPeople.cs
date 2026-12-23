@@ -100,7 +100,7 @@ namespace Pachari.Game
         /// <summary>Everybody in this building, those with a quest first.</summary>
         public static IReadOnlyList<TownPerson> At(string building, QuestJournal quests)
         {
-            if (quests == null) return Array.Empty<TownPerson>();
+            if (quests == null || !StorySwitch.IsOn) return Array.Empty<TownPerson>();
             int act = ActOf(quests);
             var here = quests.At(building).ToList();
             var people = here.Where(q => q.Giver.Length > 0).GroupBy(q => q.Giver).Select(g => Person(g.Key, IdOf(g.Key), g.ToList(), quests, act)).ToList();

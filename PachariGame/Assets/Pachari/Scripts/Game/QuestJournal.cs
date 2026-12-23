@@ -39,7 +39,7 @@ namespace Pachari.Game
         /// <summary>How an act ends, in the words of the story.</summary>
         public string EndingOf(QuestDefinition quest) => !string.IsNullOrEmpty(quest.ActEnding) ? quest.ActEnding
             : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
-            : $"{quest.ActTitle} complete! Every quest is done. Everybody is home.";
+            : $"{quest.ActTitle} complete! Every quest is done.{(StorySwitch.IsOn ? " Everybody is home." : "")}";
 
         /// <summary>Whether an act is over: its last reward has been claimed, or an older save stands behind it.</summary>
         public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsPast(q));

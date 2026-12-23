@@ -64,7 +64,8 @@ namespace Pachari.UI
             head.Add(Words(QuestBoardWords.Place(journal, definition), "quest-card__eyebrow"));
             body.Add(head);
             if (GiverLine(definition) is { } giver) body.Add(giver);
-            body.Add(BookText.Page(definition.Description, "quest-card__description", currentSession.ProfileName)); // everybody who speaks has a line
+            if (StorySwitch.IsOn) body.Add(BookText.Page(definition.Description, "quest-card__description", currentSession.ProfileName)); // everybody who speaks has a line
+            else if (QuestBoardWords.Plain(database, definition) is { Length: > 0 } plain) body.Add(Words(plain, "quest-card__description"));
             var progressLabel = Words("", "quest-card__progress");
             if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
             var progressRow = Div("quest-card__progress-row");

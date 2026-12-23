@@ -92,7 +92,7 @@ namespace Pachari.Game
 
             foreach (var quest in session.Quests.Shown)
                 Add(SearchGroup.Quests, quest.Id, quest.Title, $"Act {quest.ActNumber}, {quest.ActTitle}", null);
-            foreach (var scene in session.Fire.All.Where(session.Fire.HasCome))
+            if (StorySwitch.IsOn) foreach (var scene in session.Fire.All.Where(session.Fire.HasCome))
                 Add(SearchGroup.Quests, scene.Id, scene.Title, $"{scene.Kind}, act {scene.Act}", null, FireKey);
             foreach (var building in TownCatalog.Buildings)
                 Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
@@ -108,7 +108,7 @@ namespace Pachari.Game
                 Add(SearchGroup.Shop, dye.Id, dye.Name, session.Wardrobe.Owns(dye.Id) ? "Dye, yours" : $"Dye, for level 75 in {database.Get(skillId)?.DisplayName}", null, "outfit");
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
-            foreach (var page in GamePages.All)
+            foreach (var page in GamePages.All.Where(p => StorySwitch.IsOn || p.Id != GamePages.People))
                 entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = page.Words });
         }
 

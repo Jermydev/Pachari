@@ -30,7 +30,7 @@ namespace Pachari.Game
         public string WhyNotSold(ItemDefinition potion)
         {
             int level = PotionPlaces.BrewLevel(skillDatabase, potion);
-            return level < PotionsForAll || Skills.GetLevel("alchemy") >= level ? "" : $"Ysolde sells these only to people who know what is in them. Alchemy {level}.";
+            return level < PotionsForAll || Skills.GetLevel("alchemy") >= level ? "" : $"{(StorySwitch.IsOn ? "Ysolde sells these only" : "These are sold only")} to people who know what is in them. Alchemy {level}.";
         }
 
         /// <summary>The potion to buy: the one in the slot when it is sold and strong enough for the last fight, or else the weakest that is; they cost

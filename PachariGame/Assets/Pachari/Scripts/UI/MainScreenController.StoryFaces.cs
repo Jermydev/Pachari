@@ -13,7 +13,7 @@ namespace Pachari.UI
         /// <summary>The face with its name below; null when none of the four speaks, so that the text takes the room.</summary>
         private static VisualElement StoryFace(StoryPerson? speaker, bool small = false, string look = "")
         {
-            if (speaker is not { } person) return null;
+            if (!StorySwitch.IsOn || speaker is not { } person) return null;
             var face = Div("story-face");
             face.name = "face-" + person.ToString().ToLowerInvariant();
             face.EnableInClassList("story-face--small", small);

@@ -75,6 +75,7 @@ namespace Pachari.UI
         private void ShowJournal(JournalTab tab)
         {
             if (uiRoot == null || currentSession == null) return;
+            if (!StorySwitch.IsOn && tab == JournalTab.People) tab = JournalTab.Map;
             journalTab = tab;
             journalFind = null;
             journalNote = "";
@@ -105,7 +106,7 @@ namespace Pachari.UI
             Tab(JournalTab.Map, "Treasure map");
             Tab(JournalTab.Sets, currentSession.ItemSets.ReadyCount is > 0 and var ready ? $"Sets ({ready})" : "Sets");
             Tab(JournalTab.Stories, "Stories");
-            Tab(JournalTab.People, "People", currentSession.People.HasAnyNews);
+            if (StorySwitch.IsOn) Tab(JournalTab.People, "People", currentSession.People.HasAnyNews);
             Tab(JournalTab.Recipes, "Secret recipes");
             journalBody.Add(tabs);
             switch (journalTab)

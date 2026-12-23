@@ -43,11 +43,16 @@ namespace Pachari.Game
 
         public string Id { get; internal set; }
         public string Title { get; internal set; }
-        public string Description { get; internal set; }
+        /// <summary>What is told about it; empty while the story is switched off (StorySwitch), like the giver, the place and how its act begins and ends.</summary>
+        public string Description { get => Told(ToldDescription); internal set => ToldDescription = value; }
+        internal string ToldDescription { get; private set; }
+        private static string Told(string text) => StorySwitch.IsOn ? text : "";
         /// <summary>The name of the person who asks for it; empty for nobody.</summary>
-        public string Giver { get; internal set; } = "";
+        public string Giver { get => Told(ToldGiver); internal set => ToldGiver = value; }
+        internal string ToldGiver { get; private set; } = "";
         /// <summary>Where that is: the id of a building of the town, or StoryGivers.Fire for everybody who is met outside of it.</summary>
-        public string Place { get; internal set; } = StoryGivers.Fire;
+        public string Place { get => StorySwitch.IsOn ? toldPlace : StoryGivers.Fire; internal set => toldPlace = value; }
+        private string toldPlace = StoryGivers.Fire;
         /// <summary>The building of the town where it is given, or null outside of it.</summary>
         public TownCatalog.Building Building => TownCatalog.Find(Place);
         /// <summary>"Marla Flint, Blacksmith" for the card, or only the name for somebody outside the town; empty without a giver.</summary>
@@ -88,9 +93,11 @@ namespace Pachari.Game
         public int ActXpReward { get; internal set; }
         public IReadOnlyList<QuestItemReward> ActItemRewards { get; internal set; } = Array.Empty<QuestItemReward>();
         /// <summary>What the board says when this act's finale is filed; empty uses the standard line.</summary>
-        public string ActEnding { get; internal set; }
+        public string ActEnding { get => Told(toldEnding); internal set => toldEnding = value; }
+        private string toldEnding;
         /// <summary>How the act begins, for the board and the window that ends the act before.</summary>
-        public string ActOpening { get; internal set; }
+        public string ActOpening { get => Told(ToldOpening); internal set => ToldOpening = value; }
+        internal string ToldOpening { get; private set; }
     }
 
     /// <summary>Puts the quests of the story in order (acts, stops and steps) and gives them their words from StoryTexts.</summary>

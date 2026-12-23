@@ -8,10 +8,16 @@ namespace Pachari.Game
     /// <summary>One card of a help window: a heading, one or two sentences and the pictures beside them.</summary>
     public sealed class HelpCard
     {
-        public readonly string Title, Text;
+        public string Title => Now.title;
+        public string Text => Now.text;
+        private readonly (string title, string text) told;
+        private (string title, string text)? plain;
+        private (string title, string text) Now => StorySwitch.IsOn || plain == null ? told : plain.Value;
         /// <summary>What to draw, as "item:pine_logs", "skill:mining", "nav:bank" or "boss:mirejaw". The screen finds the pictures.</summary>
         public readonly string[] Pictures;
-        public HelpCard(string title, string text, params string[] pictures) { Title = title; Text = text; Pictures = pictures; }
+        public HelpCard(string title, string text, params string[] pictures) { told = (title, text); Pictures = pictures; }
+        /// <summary>What it says while the story is switched off.</summary>
+        internal HelpCard WithoutStory(string title, string text) { plain = (title, text); return this; }
     }
 
     /// <summary>The help of one page: what the window is called and its two to four cards.</summary>
@@ -72,7 +78,8 @@ namespace Pachari.Game
             new HelpPage("journal", "Your journal",
                 new HelpCard("Treasure maps", "While you gather or fight, map pieces turn up now and then, also while the game is closed. Four pieces make a map, and the Journal button at the top opens it.", "journal:map_piece"),
                 new HelpCard("Where to dig", "Look at the drawing and read the riddle, then pick the place. The right one on the first try pays a quarter more gold, and a wrong one costs nothing.", "journal:treasure"),
-                new HelpCard("Stories and people", "Old pages turn up at work, in dungeons and in the town, and five of one story give you a title. People tells of everyone you met, and a dot on the Journal button means there is more.", "journal:story_page"),
+                new HelpCard("Stories and people", "Old pages turn up at work, in dungeons and in the town, and five of one story give you a title. People tells of everyone you met, and a dot on the Journal button means there is more.", "journal:story_page")
+                    .WithoutStory("Old pages", "Old pages turn up at work, in dungeons and in the town, and five that belong together give you a title. The journal says where to look for each."),
                 new HelpCard("Secret recipes", "Twelve recipes are hidden: on story pages, in treasure chests and behind levels. The journal has a hint for each, and a found one is in its skill, under Secret.", "journal:secret_recipe")),
             new HelpPage("sets", "Sets",
                 new HelpCard("Finish a set", "All logs, a tier of armor, the pages of a story: each is a set. When you have found every piece, claim your reward in the journal under Sets.", "journal:journal", "item:pine_logs"),
@@ -142,7 +149,8 @@ namespace Pachari.Game
                 new HelpCard("Icon by the clock", "Switch it on in the settings, and closing the window hides the game next to the Windows clock. Click the icon to come back.", "nav:camp"),
                 new HelpCard("Easy on your computer", "Behind other windows the game draws less, hidden it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
             new HelpPage("town", "The town",
-                new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests"),
+                new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")
+                    .WithoutStory("The buildings", "Click a building to see what it does for you and what its next level needs. Your quests are all on the Quest Board."),
                 new HelpCard("Build it up", "Click a building to give gold and materials: every level has a bonus that stays. All levels together are the town level, which brings better roads, more light and fewer eyes in the forest.", "nav:town"),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),
                 new HelpCard("Garrick Thorn", "The monster hunter gives you jobs: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),

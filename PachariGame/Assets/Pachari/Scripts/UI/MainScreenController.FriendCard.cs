@@ -236,7 +236,7 @@ namespace Pachari.UI
             }
             list.Add(pets);
 
-            RecordLabel(list, $"Achievements ({card.Achievements.Count} of {AchievementCatalog.All.Count})", "section");
+            RecordLabel(list, $"Achievements ({card.Achievements.Count} of {AchievementCatalog.All.Count(a => AchievementCatalog.ShownTo(currentSession.Achievements).Contains(a) || card.Achievements.Contains(a.Id))})", "section");
             if (card.Achievements.Count == 0) RecordLabel(list, "None yet.", "empty");
             var done = Div("friend__grid");
             foreach (var achievement in AchievementCatalog.All)

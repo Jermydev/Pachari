@@ -114,7 +114,7 @@ namespace Pachari.Game
 
         public bool HasCome(FireScene scene) => scene.Came();
         /// <summary>The first one that waits, in the order of the story; null for none. While an act has just ended its window comes first and brings these pages along.</summary>
-        public FireScene Waiting => quests.ActNews > 0 ? null : All.FirstOrDefault(s => !IsBehind(s) && HasCome(s));
+        public FireScene Waiting => !StorySwitch.IsOn || quests.ActNews > 0 ? null : All.FirstOrDefault(s => !IsBehind(s) && HasCome(s));
         /// <summary>It does not come by itself any more: it was read, or the player of an older save was past it when the story was written anew.</summary>
         public bool IsBehind(FireScene scene) => seen.Contains(scene.Id) || passed.Contains(scene.Id);
         public FireScene Find(string id) => All.FirstOrDefault(s => s.Id == id);
@@ -134,7 +134,7 @@ namespace Pachari.Game
         }
 
         /// <summary>A new game: how the story begins is told once by itself, at the first look at the Quest Board.</summary>
-        public bool BeginningWaits => !seen.Contains(FirstBeginning) && !quests.IsActFinished(1);
+        public bool BeginningWaits => StorySwitch.IsOn && !seen.Contains(FirstBeginning) && !quests.IsActFinished(1);
         public void SawBeginning() => seen.Add(FirstBeginning);
         /// <summary>A new game that has just been made: the prologue opens before everything else. Read or skipped, it does not come again.</summary>
         public bool PrologueWaits => !seen.Contains(Prologue) && BeginningWaits;
@@ -157,7 +157,7 @@ namespace Pachari.Game
                 if (!known.Contains(scene.Id) && HasCome(scene))
                 {
                     known.Add(scene.Id);
-                    if (!IsBehind(scene)) Came?.Invoke(scene);
+                    if (StorySwitch.IsOn && !IsBehind(scene)) Came?.Invoke(scene);
                 }
         }
 

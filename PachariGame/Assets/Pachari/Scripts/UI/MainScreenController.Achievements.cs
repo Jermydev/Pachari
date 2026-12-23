@@ -43,7 +43,7 @@ namespace Pachari.UI
         {
             var board = currentSession.Achievements;
             questActBanner.text = "ACHIEVEMENTS";
-            questCountLabel.text = $"{board.EarnedCount} of {AchievementCatalog.All.Count} earned";
+            questCountLabel.text = $"{board.EarnedCount} of {AchievementCatalog.ShownTo(board).Count} earned";
             questBoardStatus.text = "Goals from the whole game. Each pays gold once, by itself. They also count while you are away.";
 
             var filters = Div("achievement-filters");
@@ -58,7 +58,7 @@ namespace Pachari.UI
             questList.Add(filters);
 
             var grid = Div("achievement-grid");
-            foreach (var achievement in AchievementCatalog.All.OrderBy(a => board.IsEarned(a.Id) ? 1 : 0))
+            foreach (var achievement in AchievementCatalog.ShownTo(board).OrderBy(a => board.IsEarned(a.Id) ? 1 : 0))
             {
                 bool earned = board.IsEarned(achievement.Id);
                 if (achievementFilter == "Earned" && !earned) continue;

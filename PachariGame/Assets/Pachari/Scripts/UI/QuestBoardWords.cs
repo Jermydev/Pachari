@@ -8,7 +8,7 @@ namespace Pachari.UI
     /// <summary>What the Quest Board says beside the story's own texts. Each thing once: the numbers of goods stand in their own lines.</summary>
     internal static class QuestBoardWords
     {
-        private const string NextOpens = "What comes next opens when all of these are done.", LastOne = "This is the last quest of the story.",
+        private const string NextOpens = "What comes next opens when all of these are done.", LastOne = "This is the last quest of the story.", LastQuest = "This is the last quest.",
             ActWaits = "The last act begins when you open it.";
 
         /// <summary>The line above the cards: what just happened, or else what the tab shows. Never both.</summary>
@@ -22,14 +22,29 @@ namespace Pachari.UI
             if (journal.LastActWaits) return ActWaits;
             var first = journal.Definitions.First(q => q.ActNumber == journal.CurrentActNumber);
             string next = NextLine(journal);
-            return first.Stop == journal.CurrentStop ? $"{BookText.FirstSentence(first.ActOpening)} {next}" : next;
+            return StorySwitch.IsOn && first.Stop == journal.CurrentStop ? $"{BookText.FirstSentence(first.ActOpening)} {next}" : next;
+        }
+
+        /// <summary>
+        /// What a quest asks for, on its card while the story is switched off. Empty when it asks for goods and the like: those have their own lines.
+        /// </summary>
+        public static string Plain(SkillDatabase database, QuestDefinition quest)
+        {
+            if (quest.Objective == QuestObjectiveKind.Parts) return "";
+            if (quest.Objective == QuestObjectiveKind.SkillActions) return $"Work in {database.Get(quest.SkillId)?.DisplayName ?? quest.SkillId} {quest.Goal:N0} times.";
+            string times = quest.Goal == 1 ? "" : $" {quest.Goal:N0} times";
+            if (string.IsNullOrEmpty(quest.TargetEnemyId)) return quest.Goal == 1 ? "Win a fight. Any enemy counts." : $"Win {quest.Goal:N0} fights. Any enemy counts.";
+            if (NextSteps.EnemyOf(database, quest.TargetEnemyId) is { enemy: { } enemy, area: { } area }) return $"Beat {enemy.DisplayName}{times} in {area.DisplayName}.";
+            foreach (var dungeon in database.Dungeons.Where(d => d != null))
+                if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave) return $"Beat {wave.Enemy.DisplayName}{times} in {dungeon.DisplayName}.";
+            return "";
         }
 
         // Nothing opens after the last quest, nor while only quests left behind wait.
         private static string NextLine(QuestJournal journal)
         {
             int last = journal.Definitions[^1].Stop;
-            if (journal.CurrentStop >= last) return journal.CurrentStop == last ? LastOne : "";
+            if (journal.CurrentStop >= last) return journal.CurrentStop == last ? StorySwitch.IsOn ? LastOne : LastQuest : "";
             // A quest that takes its time does not hold the next ones up yet.
             var slow = journal.GetActiveOrAvailable().FirstOrDefault(q => q.Stop > journal.CurrentStop);
             return slow == null ? NextOpens : $"What comes next opens when these are done. {slow.Title} has time.";

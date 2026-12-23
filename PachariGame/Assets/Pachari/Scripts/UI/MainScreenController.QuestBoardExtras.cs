@@ -113,7 +113,7 @@ namespace Pachari.UI
             bountiesTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Bounties);
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
-            if (questActRead != null) SetDisplay(questActRead, boardTab == BoardTab.Story);
+            if (questActRead != null) SetDisplay(questActRead, StorySwitch.IsOn && boardTab == BoardTab.Story);
             RefreshFireSign();
             if (boardTab == BoardTab.Story) return false;
             if (boardTab != BoardTab.Bounties) questList.Clear();
@@ -134,7 +134,7 @@ namespace Pachari.UI
             var body = Div("quest-card__body");
             body.Add(Words("THE LAST LIGHT", "quest-card__eyebrow"));
             body.Add(Words("Ansel's Lamp", "quest-card__title"));
-            body.Add(Words("Your lamp is gone. Marla makes another one for gold.", "quest-card__description"));
+            body.Add(Words(StorySwitch.IsOn ? "Your lamp is gone. Marla makes another one for gold." : "Your lamp is gone. You can buy another one for gold.", "quest-card__description"));
             body.Add(Words($"PRICE   {GameSession.LanternPrice:N0} gold", "quest-card__rewards"));
             var button = new Button { text = "Buy again" };
             button.AddToClassList("button");

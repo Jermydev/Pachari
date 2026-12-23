@@ -96,6 +96,7 @@ namespace Pachari.UI
             int act = quests.ActNews;
             var quest = quests.Definitions.First(q => q.ActNumber == act && q.IsActFinal);
             bool last = quests.Definitions.All(q => q.ActNumber <= act);
+            if (!StorySwitch.IsOn) return LeavesWithoutStory(quest, last);
             var story = fire.UnreadBeforeEndOf(act).Select(FireLeaf).ToList();
             story.Add(EndLeaf(quest));
             story.AddRange(fire.AtEndOf(act).Where(p => !fire.IsBehind(p)).Select(FireLeaf));
@@ -112,10 +113,27 @@ namespace Pachari.UI
             return story;
         }
 
+        // While the story is switched off: that the act is done and what is open now, and after the last one the Lantern.
+        private List<ActLeaf> LeavesWithoutStory(QuestDefinition quest, bool last)
+        {
+            var end = EndLeaf(quest);
+            var story = new List<ActLeaf> { end };
+            if (last) story.Add(LastLeaf());
+            story[^1].Turned = () => currentSession?.Quests.ActSeen();
+            return story;
+        }
+
         /// <summary>The sign on the Quest Board was clicked. The act has begun when its page is turned; closed before that, the game brings the sign back.</summary>
         private void BeginLastAct()
         {
             if (IsActEndingOpen || currentSession?.Quests is not { LastActWaits: true, ActNews: 0 } quests) return;
+            if (!StorySwitch.IsOn)
+            {
+                quests.BeginLastAct();
+                RefreshFireSign();
+                RefreshQuestNavigation();
+                return;
+            }
             var beginning = BeginningLeaf(QuestJournal.LastActNumber, "Begin");
             beginning.Turned = quests.BeginLastAct;
             Read(new[] { beginning });
@@ -147,7 +165,7 @@ namespace Pachari.UI
             Close = "Wonderful!",
             Draw = button =>
             {
-                OpenActWindow("ALL TWELVE ACTS", "The End of the Story", JournalPicture("journal"), button).Add(LanternLine());
+                OpenActWindow("ALL TWELVE ACTS", StorySwitch.IsOn ? "The End of the Story" : "Every Quest Is Done", JournalPicture("journal"), button).Add(LanternLine());
                 if (GameSettings.ScreenEffects) actEnding.Q<Fireworks>().Begin(EndingColour, currentSession.Quests.CurrentActNumber);
                 SoundEffects.PlayCue(Cue.Legendary);
             },
@@ -156,15 +174,16 @@ namespace Pachari.UI
         /// <summary>From the Quest Board: how the act of now began, and how it ended when the story is over.</summary>
         private void ReadAct()
         {
-            if (IsActEndingOpen || currentSession?.Quests is not { } quests) return;
+            if (IsActEndingOpen || !StorySwitch.IsOn || currentSession?.Quests is not { } quests) return;
             int act = quests.CurrentActNumber;
             var story = new List<ActLeaf> { BeginningLeaf(act, "Close") };
             if (quests.IsActFinished(act)) story.Add(EndLeaf(quests.Definitions.Last(q => q.ActNumber == act)));
             Read(story);
         }
 
-        private VisualElement EndingWords(QuestDefinition quest, string style) =>
-            StoryWords(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), StoryFaces.OfEnding(quest.ActNumber), style);
+        private VisualElement EndingWords(QuestDefinition quest, string style) => !StorySwitch.IsOn && currentSession.Quests.LastActWaits
+            ? StoryWords("The last act waits on the Quest Board.", (VisualElement)null, style)
+            : StoryWords(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), StoryFaces.OfEnding(quest.ActNumber), style);
 
         // ---- Leaves ----
 
@@ -326,7 +345,7 @@ namespace Pachari.UI
             RemoveActEnding();
             RefreshFireSign();
             RefreshQuestNavigation();
-            if (questView?.style.display == DisplayStyle.Flex) questActRead?.Focus();
+            if (questView?.style.display == DisplayStyle.Flex) (StorySwitch.IsOn ? questActRead : questActiveButton)?.Focus();
         }
 
         // Another profile, or none: what was not turned yet stays unread.

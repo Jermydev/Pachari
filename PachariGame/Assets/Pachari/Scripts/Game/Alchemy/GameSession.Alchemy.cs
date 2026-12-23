@@ -148,7 +148,7 @@ namespace Pachari.Game
                 if (herb.item != null) rounds = Math.Min(rounds, Inventory.Count(herb.item.Id) / Math.Max(1, herb.quantity));
             if (rounds <= 0 || added.Count == 0) return;
             foreach (var supply in added) Inventory.PutBack(supply.item.Id, rounds * supply.quantity);
-            LoadNotes.Add($"You were brewing when you left, so Ysolde lent you {string.Join(" and ", added.Select(s => $"{rounds * s.quantity:N0} of {s.item.DisplayName}"))}.");
+            LoadNotes.Add($"You were brewing when you left, so {(StorySwitch.IsOn ? "Ysolde lent you" : "you were lent")} {string.Join(" and ", added.Select(s => $"{rounds * s.quantity:N0} of {s.item.DisplayName}"))}.");
         }
 
         private static readonly HashSet<string> BrewSupplies = new(StringComparer.Ordinal)

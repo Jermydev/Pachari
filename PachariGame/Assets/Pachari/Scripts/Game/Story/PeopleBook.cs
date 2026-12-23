@@ -66,8 +66,8 @@ namespace Pachari.Game
             if (met.Contains(person) || !Names.TryGetValue(person, out string name)) return true;
             if (!HasBegun()) return false;
             bool Named(string text) => Regex.IsMatch(text ?? "", $@"\b{name}\b");
-            bool seen = quests.Definitions.Any(q => (quests.IsUnlocked(q) || quests.HasHappened(q.Id)) && (Named(q.Description) || Named(q.Title) || Named(q.Giver))
-                || (q.ActNumber == 1 || quests.IsActFinished(q.ActNumber - 1)) && Named(q.ActOpening))
+            bool seen = quests.Definitions.Any(q => (quests.IsUnlocked(q) || quests.HasHappened(q.Id)) && (Named(q.ToldDescription) || Named(q.Title) || Named(q.ToldGiver))
+                || (q.ActNumber == 1 || quests.IsActFinished(q.ActNumber - 1)) && Named(q.ToldOpening))
                 || pages.Any(p => p.id == person && p.afterAct > 0 && quests.IsActFinished(p.afterAct));
             if (seen) met.Add(person);
             return seen;
@@ -83,7 +83,7 @@ namespace Pachari.Game
         }).ToList();
 
         public bool HasNews(PersonPage person) => !person.ReadIds.All(read.Contains);
-        public bool HasAnyNews => pages.Any(p => IsOpen(p.id, p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
+        public bool HasAnyNews => StorySwitch.IsOn && pages.Any(p => IsOpen(p.id, p.afterAct) && !read.Contains(ReadId(p.id, p.afterAct)));
         public void Read(PersonPage person)
         {
             read.UnionWith(person.ReadIds);

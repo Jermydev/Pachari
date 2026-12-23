@@ -1,3 +1,4 @@
+using Pachari.Game;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -28,7 +29,7 @@ namespace Pachari.UI
             string about = maps > 0 ? $"{(maps == 1 ? "A treasure map is" : $"{maps} treasure maps are")} whole. Find out where to dig!" : "";
             if (sets > 0) about += (about == "" ? "" : "\n") + (sets == 1 ? "A finished set has a reward for you" : $"{sets} finished sets have a reward for you");
             if (news) about += (about == "" ? "" : "\n") + "There is something new to read about the people you met";
-            SetNavCount(journalRowCount, waiting > 9 ? "9+" : waiting > 0 ? $"{waiting}" : "", "Journal\n" + (about == "" ? "Treasure maps, sets, stories, people and secret recipes" : about), true);
+            SetNavCount(journalRowCount, waiting > 9 ? "9+" : waiting > 0 ? $"{waiting}" : "", "Journal\n" + (about == "" ? StorySwitch.IsOn ? "Treasure maps, sets, stories, people and secret recipes" : "Treasure maps, sets, stories and secret recipes" : about), true);
             // Something to read is no number of things to do: a dot is enough.
             ShowNavDot(journalRowCount, news && waiting == 0);
         }

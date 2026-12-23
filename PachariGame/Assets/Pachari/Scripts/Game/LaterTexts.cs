@@ -33,7 +33,7 @@ namespace Pachari.Game
         /// <summary>The second text when its act is finished, else the first one.</summary>
         public static string Or(string id, string first, QuestJournal quests)
         {
-            if (quests == null) return first;
+            if (quests == null || !StorySwitch.IsOn) return first;
             var later = All.FirstOrDefault(t => t.id == id);
             return later.id != null && quests.IsActFinished(later.act) ? PachariLocalization.Get($"later.{id}", later.text) : first;
         }

@@ -116,7 +116,7 @@ namespace Pachari.UI
             bool inTown = marks.Values.Any(m => m.Item1 == QuestMark.Ready);
             MarkTile(townRow, inTown ? QuestMark.Ready : QuestMark.None);
             var atFire = quests.At(StoryGivers.Fire).ToList();
-            var mark = quests.MarkAt(StoryGivers.Fire);
+            var mark = StorySwitch.IsOn ? quests.MarkAt(StoryGivers.Fire) : QuestMark.None; // without the story every quest is on the board alone
             MarkTile(campRow, mark == QuestMark.Ready ? mark : QuestMark.None);
             if (campAsk == null) return;
             SetDisplay(campAsk, mark != QuestMark.None && atFire.Any(q => q.Giver.Length > 0));

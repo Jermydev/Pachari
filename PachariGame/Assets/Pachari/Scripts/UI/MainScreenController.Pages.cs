@@ -252,7 +252,7 @@ namespace Pachari.UI
 
             var enemies = RecordEnemies().ToList();
             Of("skills", "Skill levels", playerSkills.TotalLevel(skills), skills.Count * XpTable.MaxLevel, "levels", database.Get("mining")?.Icon);
-            Of("achievements", "Achievements", session.Achievements.EarnedCount, AchievementCatalog.All.Count, "earned", questIcon);
+            Of("achievements", "Achievements", session.Achievements.EarnedCount, AchievementCatalog.ShownTo(session.Achievements).Count, "earned", questIcon);
             Of("titles", "Titles", session.Titles.EarnedCount, session.Titles.All.Count, "earned", database.FindItem("starwood_staff")?.Icon);
             Of("items", "Items found", database.AllItems.Count(i => i != null && session.Statistics.HasFound(i.Id)), database.AllItems.Count(i => i != null), "found", bankIcon);
             Of("monsters", "Monster book", enemies.Count(e => session.Statistics.MonstersFought.TryGetValue(e.Id, out long n) && n > 0), enemies.Count, "fought", enemies.FirstOrDefault()?.Icon);
@@ -265,8 +265,8 @@ namespace Pachari.UI
         private void DrawAchievementRecords(ScrollView list, VisualElement controls, Action<string, int, int> progress)
         {
             var board = currentSession.Achievements;
-            progress("Achievements earned", board.EarnedCount, AchievementCatalog.All.Count);
-            RecordBrowser(controls, list, AchievementCatalog.All.OrderBy(a => board.IsEarned(a.Id) ? 1 : 0).ToList(), a => a.NameFor(currentSession), a => board.IsEarned(a.Id), "Earned", a =>
+            progress("Achievements earned", board.EarnedCount, AchievementCatalog.ShownTo(board).Count);
+            RecordBrowser(controls, list, AchievementCatalog.ShownTo(board).OrderBy(a => board.IsEarned(a.Id) ? 1 : 0).ToList(), a => a.NameFor(currentSession), a => board.IsEarned(a.Id), "Earned", a =>
             {
                 bool earned = board.IsEarned(a.Id);
                 RecordRow(list, a.NameFor(currentSession), $"{a.Text}   /   {a.GoldReward:N0} gold",

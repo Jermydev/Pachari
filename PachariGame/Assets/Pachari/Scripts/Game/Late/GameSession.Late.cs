@@ -56,7 +56,7 @@ namespace Pachari.Game
             Maps.Restore(data);
             Stories.Restore(data);
             People.Restore(data);
-            if (Fire.Restore(data)) LoadNotes.Add("The story has been written anew. You can read it from the beginning in the journal.");
+            if (Fire.Restore(data) && StorySwitch.IsOn) LoadNotes.Add("The story has been written anew. You can read it from the beginning in the journal.");
             Secrets.Restore(data);
         }
 
@@ -64,7 +64,7 @@ namespace Pachari.Game
         private void CatchUpLate()
         {
             int pages = Stories.CatchUp();
-            if (pages > 0) LoadNotes.Add(pages == 1 ? "An old story page was in your bag. Read it in your journal: the button is at the top." : $"{pages} old story pages were in your bag. Read them in your journal: the button is at the top.");
+            if (pages > 0) LoadNotes.Add(pages == 1 ? $"An old story page was in your bag. {(StorySwitch.IsOn ? "Read it in" : "It is in")} your journal: the button is at the top." : $"{pages} old story pages were in your bag. {(StorySwitch.IsOn ? "Read them in" : "They are in")} your journal: the button is at the top.");
             int recipes = Secrets.CatchUp();
             if (recipes > 0) LoadNotes.Add(recipes == 1 ? "You know a secret recipe now. It is in your journal: the button is at the top." : $"You know {recipes} secret recipes now. They are in your journal: the button is at the top.");
         }
