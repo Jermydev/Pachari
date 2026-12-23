@@ -130,6 +130,26 @@ namespace Pachari.Tests
             Assert.AreEqual((fights, enemy), (session.Combat.IsActive, session.Combat.CurrentEnemy));
         }
 
+        /// <summary>The window of a house stays open while the player is on the Quest Board. What the board said there has nothing to do with whoever lives here.</summary>
+        [Test]
+        public void WhatTheBoardSaidIsNoNewsInAHouse()
+        {
+            Begin("quest.mining.first-vein");
+            Label News() => Window.Q<Label>(className: "town-people__news");
+            Call("ShowTown"); Town.Select("inn"); Call("RefreshTownRebuild");
+            Assert.AreEqual("", News().text);
+            Call("ShowQuests");
+            for (int i = 0; i < 5; i++) session.Quests.RecordEnemyDefeat("goblin_scout", "melee");
+            Assert.IsTrue(session.Quests.TryClaim("quest.act1.first-fight"));
+            Call("ShowTown"); Call("RefreshTownRebuild");
+            Assert.AreEqual("", News().text, "Tobin has nothing to do with the scouts");
+            Town.Select("blacksmith"); Call("RefreshTownRebuild");
+            session.Inventory.Add("stone", 25);
+            session.Quests.HandOver("quest.mining.first-vein");
+            Call("RefreshTownRebuild");
+            StringAssert.Contains("Handed over", News().text, "but here it was just handed in");
+        }
+
         // ---- Names ----
 
         /// <summary>The story names Kester on the quest. The dungeon's card has to say the same name then.</summary>
@@ -139,6 +159,12 @@ namespace Pachari.Tests
             Begin("quest.act6.moonlit-herd");
             var panel = Get("combatPanel");
             string Card() => string.Join(" | ", root.Query<Label>(className: "dungeon-wave__name").ToList().Select(l => l.text).Concat(root.Query<Label>(className: "combat-region__description").ToList().Select(l => l.text)).Where(t => t.Contains("Black Rider") || t.Contains("Kester")));
+            void Look()
+            {
+                panel.GetType().GetMethod("Refresh", Hidden | System.Reflection.BindingFlags.Public, null, Type.EmptyTypes, null)?.Invoke(panel, null);
+                panel.GetType().GetMethod("ShowDungeons").Invoke(panel, null);
+            }
+            Look();
             StringAssert.Contains("The Black Rider", Card());
             foreach (var quest in session.Quests.Definitions.Where(q => q.ActNumber == 6 && !q.IsActFinal).ToList())
             {
@@ -147,8 +173,7 @@ namespace Pachari.Tests
                 session.Quests.TryClaim(quest.Id);
             }
             Assert.IsTrue(session.Quests.HasComeTo("quest.act3.antler_saint"));
-            panel.GetType().GetMethod("Refresh", Hidden | System.Reflection.BindingFlags.Public, null, Type.EmptyTypes, null)?.Invoke(panel, null);
-            panel.GetType().GetMethod("ShowDungeons").Invoke(panel, null);
+            Look();
             Assert.AreEqual("Kester", database.Dungeons.Single(d => d.Id == "spiritwood_hollow").Waves.Last().Enemy.DisplayName);
             StringAssert.DoesNotContain("The Black Rider", Card(), "the quest says Kester, the card of the same dungeon still another name");
         }

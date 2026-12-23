@@ -3,6 +3,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Save;
+using Pachari.Skills;
 using UnityEngine;
 
 namespace Pachari.Tests
@@ -28,9 +30,45 @@ namespace Pachari.Tests
             string After(string title) => StoryPlaces.Pages().Single(p => p.Title == title).AfterPage?.Title;
             Assert.AreEqual("Lucky Twice", After("The Crossroads"));
             Assert.AreEqual("The Best Evening", After("We Had Knocked"));
+            Assert.AreEqual("The Only One Who Cried", After("The Throne Hall"));
             Assert.AreEqual("One Is Missing", After("This Is Not Forgiveness"));
             Assert.AreEqual("What Is Left", After("The First Fire"));
             CollectionAssert.AreEqual(new[] { "Who Lights the Lamp?", "At Least Now", "What Is Left", "The First Fire" }, StoryPlaces.Pages().Where(p => p.IsAtEnd).Select(p => p.Title));
+        }
+
+        [TestCase("Lucky Twice", "Tomorrow night")]
+        [TestCase("The Best Evening", "If the knights come")]
+        [TestCase("The Only One Who Cried", "The others are asleep")]
+        [TestCase("What Will You Do?", "Tomorrow. Everybody knows it")]
+        public void TheEveningBeforeAFightComesWhenNothingElseIsLeftToDo(string title, string words)
+        {
+            StringAssert.Contains(words, StoryPlaces.Pages().Single(p => p.Title == title).Text);
+            var quests = new QuestJournal(new PlayerSkills(), null, null, null);
+            int act = StoryPlaces.Pages().Single(p => p.Title == title).Act;
+            var before = quests.Definitions.Where(q => q.Stop == quests.Definitions.Single(f => f.ActNumber == act && f.IsActFinal).Stop - 1).ToList();
+            Assert.Greater(before.Count, 1, "several quests lie side by side");
+            QuestProgressEntry Done(QuestDefinition q) => new() { id = q.Id, accepted = true, claimed = true, progress = q.Goal };
+            foreach (var open in before)
+            {
+                quests.Restore(quests.Definitions.Where(q => q.Stop <= open.Stop && q != open).Select(Done), 0);
+                var fire = new FireNights(quests);
+                Assert.IsFalse(fire.HasCome(fire.All.Single(p => p.Title == title)), $"{open.Title} is not done yet");
+            }
+            quests.Restore(quests.Definitions.Where(q => q.Stop <= before[0].Stop).Select(Done), 0);
+            var all = new FireNights(quests);
+            Assert.IsTrue(all.HasCome(all.All.Single(p => p.Title == title)));
+        }
+
+        [Test]
+        public void APageThatCameAtAnotherMomentOnceKeepsItsPlaceInTheSaves()
+        {
+            string Id(string title) => StoryPlaces.Pages().Single(p => p.Title == title).Id;
+            Assert.AreEqual("fire.quest.act5.short-days", Id("Lucky Twice"));
+            Assert.AreEqual("fire.quest.act6.moonlit-herd", Id("The Best Evening"));
+            Assert.AreEqual("fire.quest.act8.wraiths", Id("The Only One Who Cried"));
+            Assert.AreEqual("fire.step:8.3", Id("The Throne Hall"));
+            Assert.AreEqual("fire.quest.act4.ward-bars", Id("What Will You Do?"));
+            CollectionAssert.AllItemsAreUnique(StoryPlaces.Pages().Select(p => p.Id));
         }
 
         [Test]

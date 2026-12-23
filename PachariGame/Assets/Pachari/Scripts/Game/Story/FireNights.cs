@@ -42,6 +42,13 @@ namespace Pachari.Game
 
         private const string FirstBeginning = "fire.start:1", Prologue = "fire.prologue";
 
+        /// <summary>Pages that came at another moment once. The id is made of that moment, so they keep the one that the saves know.</summary>
+        private static readonly Dictionary<string, string> FirstIds = new()
+        {
+            ["Lucky Twice"] = "fire.quest.act5.short-days", ["The Best Evening"] = "fire.quest.act6.moonlit-herd", ["The Only One Who Cried"] = "fire.quest.act8.wraiths",
+            ["The Throne Hall"] = "fire.step:8.3", ["What Will You Do?"] = "fire.quest.act4.ward-bars",
+        };
+
         private readonly QuestJournal quests;
         private readonly HashSet<string> seen = new(StringComparer.Ordinal), passed = new(StringComparer.Ordinal), known = new(StringComparer.Ordinal);
 
@@ -75,7 +82,7 @@ namespace Pachari.Game
         {
             var all = quests.Definitions.ToList();
             string rest = when.Substring(when.IndexOf(':') + 1);
-            scene.Id = "fire." + (when.StartsWith(Quest) ? rest : when);
+            scene.Id = FirstIds.TryGetValue(scene.Title, out string first) ? first : "fire." + (when.StartsWith(Quest) ? rest : when);
             if (when.StartsWith(After))
             {
                 // Its page stands above it in the table.

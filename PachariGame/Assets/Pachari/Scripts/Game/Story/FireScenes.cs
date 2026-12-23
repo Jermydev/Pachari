@@ -183,7 +183,7 @@ namespace Pachari.Game
                 + "“That’s hardly older than me!” says Wren. She sounds as if she’s been cheated.\n\n"
                 + "“Idda said it had to be the blue one,” says Wren after a while. “She’s never seen you. She can’t see at all! How does she do that?”\n\n"
                 + "At supper the bow comes undone, and Ashe ties it again, all by herself. It’s a very crooked bow. Wren looks at it all evening and doesn’t say a word, and that costs her a good deal."),
-            (5, "quest:quest.act5.short-days", "", "Lucky Twice", "wren,ashe",
+            (5, "step:5.3", "", "Lucky Twice", "wren,ashe",
                 "Tomorrow night they’ll take the people across. The four of you have made your fire at the ford, among the willows. It’s the second watch, and there’s nothing to watch. The river makes its noise. Wren has pulled up her knees and is drinking tea out of her tin cup.\n\n"
                 + "“I was down there for eleven days,” she says suddenly. “In the cellar. Did I ever tell you that?”\n\n"
                 + "“No,” says Ashe.\n\n"
@@ -226,7 +226,7 @@ namespace Pachari.Game
                 + "Small tracks go off to the left. The snow hasn’t covered them yet. Ashe has a horse, and bread for three days, and nobody is watching.\n\n"
                 + "She stands there for a long time.\n\n"
                 + "Then she rides to the right."),
-            (6, "quest:quest.act6.moonlit-herd", "all four", "The Best Evening", "wren,ashe,bramble",
+            (6, "step:6.3", "all four", "The Best Evening", "wren,ashe,bramble",
                 "Twelve spoons lie on the map, and they’re the queen’s knights. They belong to Ghelbak, who has a lot of them. The salt box is the hut where the goblin children sleep. If the knights come, everybody has to know where to stand. The plan is good. It’s been good for an hour, and still nobody goes to bed.\n\n"
                 + "“Once more,” says Wren. “Spark, you’re with the children. The knights come from there. This one’s the tall one with the horse. What do I do with him? He’s all steel.”\n\n"
                 + "“When he lifts his arm,” says Ashe. She takes Wren’s finger and lays it on the spoon, just under the bowl. “Here. There is a gap, as wide as a hand. It cannot be made any other way, or he could not lift it.”\n\n"
@@ -316,7 +316,7 @@ namespace Pachari.Game
                 + "“That’s yours,” says Wren.\n\n"
                 + "Ashe looks at it. She doesn’t take it.\n\n"
                 + "So it stays there, between the two of them. In the morning somebody has picked it up. In the evening it’s standing beside your fire, on the ground, exactly in the middle."),
-            (8, "quest:quest.act8.wraiths", "", "The Only One Who Cried", "ansel,wren",
+            (8, "step:8.3", "", "The Only One Who Cried", "ansel,wren",
                 "The maids’ room is smaller than Wren remembers. Twelve beds, and a stove. The others are asleep on the kitchen floor. She sits in front of the stove and can’t sleep, because she knows how every one of these boards creaks.\n\n"
                 + "One of them creaks.\n\n"
                 + "“I only wanted to see if everybody’s warm,” says Ansel. He has his lamp in his hand. He looks at the shelf over the door. On Sundays there used to be a candle end on it.\n\n"
@@ -341,7 +341,7 @@ namespace Pachari.Game
                 + "“Yes,” says Wren, and yawns.\n\n"
                 + "“That’s good,” says Ansel. “That’s good.”\n\n"
                 + "The board creaks. In the kitchen a door opens, and then it shuts, very carefully, so that nobody wakes up."),
-            (8, "step:8.3", "Wren", "The Throne Hall", "veyra,ansel,ashe",
+            (8, "after:The Only One Who Cried", "Wren", "The Throne Hall", "veyra,ansel,ashe",
                 "In the morning the side door is open. Behind it there are candles all the way up the stairs.\n\n"
                 + "The table is set for all of you. Veyra has lit the candles herself.\n\n"
                 + "“You are late,” she says. Then she looks at the scar on Wren’s cheek, like somebody passing a piece of her own work. “It has healed so nicely.”\n\n"
@@ -486,7 +486,7 @@ namespace Pachari.Game
                 + "Ashe sits with her back to the door, very straight, and doesn’t turn around. She counts.\n\n"
                 + "At forty-one the canvas moves.\n\n"
                 + "The cup is full. Wren holds it out to her."),
-            (11, "quest:quest.act4.ward-bars", "", "What Will You Do?", "wren,ashe,bramble",
+            (11, "step:11.3", "", "What Will You Do?", "wren,ashe,bramble",
                 "Tomorrow. Everybody knows it, so nobody says it. Pell and the goblins have gone to bed. The four of you are sitting there, all on one side of the fire, because of the smoke.\n\n"
                 + "“What will you do?” asks Wren. “When she’s gone?”\n\n"
                 + "Bramble doesn’t have to think. “A boat,” he says. “With three oars.”\n\n"

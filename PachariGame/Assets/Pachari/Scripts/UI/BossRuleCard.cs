@@ -44,11 +44,11 @@ namespace Pachari.UI
             bool ready = combat != null && combat.IsReadyFor(rule, fighter);
             bool drunk = combat != null && combat.AnsweredByBrew(rule);
             // Asked for with every redraw of a fight: only what changed is written again.
-            string now = $"{rule.BossId}/{fighter}/{ready}/{drunk}/{together}";
+            string now = $"{rule.BossId}/{fighter}/{ready}/{drunk}/{together}/{StoryNames.IsHidden(rule.BossId)}";
             if (now == shown) return;
             shown = now;
             picture.image = PictureOf(database, rule.Picture(fighter));
-            title.text = $"BOSS RULE  ·  {rule.Name}";
+            title.text = StoryNames.IsHidden(rule.BossId) ? "BOSS RULE" : $"BOSS RULE  ·  {rule.Name}";
             text.text = together ? rule.TextTogether : rule.Text;
             var draught = BrewCatalog.Against(rule.BossId) is { } brew ? database?.FindItem(brew.ItemId)?.DisplayName : null;
             help.text = drunk ? $"Your {draught} takes care of it."

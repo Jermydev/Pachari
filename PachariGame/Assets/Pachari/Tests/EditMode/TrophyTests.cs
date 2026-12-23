@@ -26,7 +26,7 @@ namespace Pachari.Tests
         {
             var all = TrophyCatalog.For(database).All;
             CollectionAssert.AllItemsAreUnique(all.Select(t => t.Id));
-            CollectionAssert.AllItemsAreUnique(all.Select(t => t.Name));
+            CollectionAssert.AllItemsAreUnique(all.Select(t => t.Name).Where(n => n != StoryNames.Unknown));
             foreach (var trophy in all)
             {
                 Assert.IsNotEmpty(trophy.Name, trophy.Id);

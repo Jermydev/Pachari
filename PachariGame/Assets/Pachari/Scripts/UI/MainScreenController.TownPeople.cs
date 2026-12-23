@@ -60,6 +60,13 @@ namespace Pachari.UI
             SetDisplay(townNews, townNews.text.Length > 0);
         }
 
+        /// <summary>What was said on the way, on the Quest Board for example, is no news in somebody's house.</summary>
+        private void TownNewsIsOld()
+        {
+            townNewsKnown = currentSession?.Quests.LastMessage ?? "";
+            if (IsVisiting) RefreshTownRebuild();
+        }
+
         /// <summary>The cards and faces belong to a profile.</summary>
         private void ForgetTownPeople()
         {

@@ -75,7 +75,8 @@ namespace Pachari.Tests
         {
             Assert.IsNotNull(MainScreenController.StoryPortrait(StoryPerson.Ashe, StoryFaces.Heart));
             foreach (var quest in StoryQuests.Build().Where(q => q.Giver == "Ashe")) Assert.AreEqual(quest.ActNumber == 12, StoryFaces.OfQuest(quest) == "ashe" + StoryFaces.Heart, quest.Id);
-            foreach (var page in PeoplePages.All.Where(p => p.id == "ashe")) Assert.AreEqual(page.afterAct >= 11 ? "ashe_heart" : "ashe", page.portrait, $"after act {page.afterAct}");
+            foreach (var quest in StoryQuests.Build().Where(q => q.Giver == "Ashe")) StringAssert.DoesNotContain("plain", StoryFaces.OfQuest(quest), quest.Id);
+            foreach (var page in PeoplePages.All.Where(p => p.id == "ashe")) Assert.AreEqual(page.afterAct >= 11 ? "ashe_heart" : page.afterAct == 4 ? "ashe_plain" : "ashe", page.portrait, $"after act {page.afterAct}");
             foreach (var page in StoryPlaces.Pages().Where(p => p.Act == 12)) CollectionAssert.IsNotSupersetOf(page.Portraits, new[] { "ashe" }, page.Title);
         }
 

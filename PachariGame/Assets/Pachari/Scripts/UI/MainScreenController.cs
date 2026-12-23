@@ -1272,6 +1272,7 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
+            TownNewsIsOld(); // the window of a building may still be open from the last visit
             RefreshTownMarks();
             RefreshGarrick(); // your fighting level may have opened his work since
             // The town's buildings fill the map; item pop-ups go to the free space in the header instead.

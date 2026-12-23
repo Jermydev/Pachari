@@ -39,7 +39,7 @@ namespace Pachari.UI
             RecordRow(list, "Weak to", "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
 
             AddGoldenRow(list, enemy);
-            if (BossMoves.Of(enemy.Id) is { Count: > 0 } moves)
+            if (!StoryNames.IsHidden(enemy.Id) && BossMoves.Of(enemy.Id) is { Count: > 0 } moves)
             {
                 BookSection(list, "Its moves");
                 foreach (var move in moves) RecordRow(list, move.Name, move.Text, "");
@@ -74,6 +74,7 @@ namespace Pachari.UI
             if (hidden > 0) RecordLabel(list, hidden == 1 ? "1 more drop is still unknown." : $"{hidden} more drops are still unknown.", "empty");
             else if (enemy.Drops.Count == 0) RecordLabel(list, "This enemy drops nothing.", "empty");
 
+            if (kills == 0) return; // people tell about it to those who have beaten it
             string told = MonsterTexts.Of(enemy.Id, currentSession.Quests);
             if (told.Length == 0) return;
             BookSection(list, "Told at the fire");
