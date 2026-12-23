@@ -140,7 +140,7 @@ namespace Pachari.UI
 
             if (act == 1) AddPrologue(sheet);
             sheet.Add(Words($"Act {act}: {all[0].ActTitle}", "stories__act"));
-            sheet.Add(StoryWords(all[0].ActOpening, StoryFaces.OfOpening(act), "stories__text"));
+            sheet.Add(StoryWords(all[0].ActOpening, StoryFace(StoryFaces.OfOpening(act), true, StoryFaces.LookAtOpening(act)), "stories__text"));
             Add(pages.Where(p => p.IsAtBeginning));
             foreach (var quest in all.Where(q => quests.GetProgress(q.Id)?.claimed == true))
             {

@@ -22,7 +22,7 @@ namespace Pachari.UI
         private const float ActLine = 90f, ActScreen = 330f; // how far an arrow and a Page key move the text
         private const string TurnTheLeaf = "Read on";
         private const float ActPart = .85f, ActEndNear = 12f, ActTurn = 350f; // the button moves the text by this part of the window, in milliseconds
-        private const float PageLeast = .55f, PageRoom = 2f, MostEndRoom = 60f; // a page begins at a paragraph if that is not much shorter, and so far above its first line
+        private const float PageLeast = .55f, PageRoom = 0f, MostEndRoom = 60f; // a page begins at a paragraph if that is not much shorter, and so far above its first line
         private const float AfterSpace = .15f; // the space bar can also reach the button as a click
 
         /// <summary>One leaf: draws itself with the words for its button, and notes that it was read when it is turned.</summary>
@@ -127,7 +127,7 @@ namespace Pachari.UI
             {
                 var quest = currentSession.Quests.Definitions.First(q => q.ActNumber == act);
                 AddStoryPage(OpenActWindow($"ACT {act}", quest.ActTitle, null, button), "start:" + act, quest.ActOpening, !currentSession.Fire.BeginningWaits,
-                    text => StoryWords(text, StoryFaces.OfOpening(act), "act-ending__text"));
+                    text => StoryWords(text, StoryFace(StoryFaces.OfOpening(act), true, StoryFaces.LookAtOpening(act)), "act-ending__text"));
             },
         };
 

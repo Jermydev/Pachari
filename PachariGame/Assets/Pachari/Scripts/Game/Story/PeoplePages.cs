@@ -70,7 +70,7 @@ namespace Pachari.Game
                 "She sits up straight even when she’s asleep. “I am not hungry,” she says, and Bramble gives her twice as much. She has no cup of her own and drinks out of whatever’s there. She washes her hands more often than anybody else."),
             ("ashe", "Ashe", "ashe", 1,
                 "Her family kept a gate in the north for five generations, and it always stood open. That’s all she’ll say. Marla has mended the shoulder of her armor. “Who ruined that crest?” she asked you. You carried the question to the woods, and the answer back. “I did.” Marla doesn’t ask twice. She just filed the edge smooth, so nobody would cut themselves on it."),
-            ("ashe", "Ashe", "ashe", 4,
+            ("ashe", "Ashe", "ashe_plain", 4,
                 "She has no armor now. The steel cost her three years’ pay. She doesn’t miss it. But there’s still something in her boot. It got wet in the bay, and at night, when she thinks nobody’s looking, she dries it at the fire and burns her fingers."),
             ("ashe", "Ashe", "ashe", 6,
                 "She was commander of the outer wall at twenty-one, the youngest there ever was, and three hundred people stood up when she came in. She knew all their names, and who had a cough. She has laid the shoulder piece with the scratched thorns beside Wren’s blanket and gone away again. In the morning it’s still lying there. There’s snow on it."),

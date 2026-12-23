@@ -37,9 +37,12 @@ namespace Pachari.Game
             string id = TownPeople.IdOf(quest.Giver);
             var pages = PeoplePages.All.Where(p => p.id == id).ToList();
             string portrait = pages.LastOrDefault(p => p.afterAct < quest.ActNumber).portrait ?? pages.FirstOrDefault().portrait;
+            if (portrait == "ashe_plain") portrait = "ashe"; // by the time she asks for something again, Marla has made her new armor
             return portrait is null or PeoplePages.NoPortrait ? "" : WearsHelmet(quest) ? portrait + Helmet : portrait;
         }
 
+        /// <summary>At the beginning of act 5 Ashe's armor lies at the bottom of the bay (the end of the name of a portrait).</summary>
+        public static string LookAtOpening(int act) => act == 5 ? "_plain" : "";
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);
         public static StoryPerson? OfEnding(int act) => Find(Endings, act);
 
