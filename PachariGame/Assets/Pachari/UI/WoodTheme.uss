@@ -583,7 +583,7 @@
     -unity-slice-type: tiled;
 }
 .town .town__header .detail__name { font-size: 24px; color: rgb(250, 204, 112); margin: 0; padding: 0; }
-.town .town__note { font-size: 15px; color: rgb(232, 216, 186); margin: 3px 0 0 0; padding: 0; white-space: normal; }
+.town .town__note { font-size: 15px; color: rgb(232, 216, 186); margin: 9px 0 0 0; padding: 0; white-space: normal; }
 .town .town__header .button { position: relative; left: auto; right: auto; top: auto; align-self: flex-start; margin: 0; }
 .town-tag { border-color: rgb(176, 122, 54); background-color: rgba(30, 13, 7, 0.94); color: rgb(246, 228, 192); border-radius: 3px; padding: 3px 10px; }
 .town-tag--active { color: rgb(48, 20, 6); background-color: rgb(244, 196, 96); border-color: rgb(255, 226, 150); }
