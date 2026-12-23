@@ -872,13 +872,13 @@ namespace Pachari.UI
             if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
             enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
             // Only how hard it hits can change: the card is rebuilt when the enemy changes.
-            if (enemy != null && enemy == shownDetailsEnemy && combat.Form == shownDetailsForm && enemyAttackStat != null)
+            if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && enemyAttackStat != null)
             {
                 enemyAttackStat.text = AttackStatText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
-            shownDetailsForm = combat.Form;
+            shownDetailsForm = ShownForm;
             enemyAttackStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
@@ -889,7 +889,7 @@ namespace Pachari.UI
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
             AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
-            foreach (var move in combat.Form?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
+            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
