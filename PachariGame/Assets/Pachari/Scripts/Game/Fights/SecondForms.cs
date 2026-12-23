@@ -48,7 +48,7 @@ namespace Pachari.Game
         {
             // Her pictures: the queen is the icon of the enemy (BossPicture in Act4ContentGenerator), the monster is named here. The crack begins at the brooch on the
             // queen's collar, so its place belongs to her picture.
-            ["hollow_sovereign"] = new SecondForm("hollow_sovereign", "Veyra, the Eclipse", "What Is Under the Collar", "Pachari/Frontier/veyra_monster", new Vector2(.38f, .3f),
+            ["hollow_sovereign"] = new SecondForm("hollow_sovereign", "Veyra, the Eclipse", "What Is Under the Collar", "Pachari/Frontier/veyra_monster", new Vector2(.505f, .173f),
                 "“Oh,” says Veyra. “Now you have made me untidy.”", "“Oh,” she says. “Now you have made me untidy.”", "The top button holds. Everything else does not.",
                 BossMoves.Move("The Great Claw", MoveKind.Crush, MoveLook.Night), BossMoves.Move("Rain of Splinters", MoveKind.Flurry, MoveLook.Stars),
                 BossMoves.Move("Ten Winters", MoveKind.Daze, MoveLook.Night)),

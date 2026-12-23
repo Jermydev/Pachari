@@ -18,7 +18,7 @@ namespace Pachari.Editor
     {
         public const string DungeonId = "hollow_throne";
         public const string BossId = "hollow_sovereign";
-        private const string BossPicture = "eclipse_queen"; // Veyra was painted for another act
+        private const string BossPicture = "veyra_queen"; // as VeyraPictures puts her there; what she becomes is in SecondForms
         public const string CharmId = "sealkeepers_lantern";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
         private const string ItemsRoot = "Assets/Pachari/Data/Items";

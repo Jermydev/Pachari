@@ -122,6 +122,15 @@ namespace Pachari.Tests
             Assert.Greater(picture.mipmapCount, 1, "or it shimmers when it is small");
         }
 
+        [Test]
+        public void TheQueenHasAPictureOfHerOwn()
+        {
+            var queen = Boss.Icon;
+            Assert.AreEqual((1024, 1024, FilterMode.Bilinear), (queen.width, queen.height, queen.filterMode));
+            Assert.Greater(queen.mipmapCount, 1);
+            Assert.AreNotEqual(queen, SecondForms.Of(Veyra).Picture);
+        }
+
         // ---- Exactly once, whatever the speed ----
 
         // The boss with so much health, alone in a dungeon of her own.
