@@ -272,3 +272,5 @@ The sign of the queen is the Thorn Ring: a flame in a ring of thorns. It took th
 - portrait_wren: the sign is burned into her cheek as a scar
 - portrait_wren (second round, December 22): closer, thinner and more careful, three hammered silver rings in the rim of her ear, no dagger on her back. Chosen by the owner.
 - portrait_veyra_before: the flame as it was before the thorns
+- portrait_veyra, portrait_veyra_monster (second round): the queen with a braided crown of hair and the mother-of-pearl button, and the same woman with the crystal breaking out of her
+- blackguard (from Charlie; only the sign on the shield is new), frozen_squire (only the brooch is new): the Thorn Ring instead of the star
