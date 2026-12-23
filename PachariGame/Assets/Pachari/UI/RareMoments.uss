@@ -58,7 +58,7 @@
 .chest-window__stage--left { rotate: -5deg; }
 .chest-window__stage--right { rotate: 5deg; }
 .chest-window__closed { width: 220px; height: 220px; }
-.chest-window__open { width: 372px; height: 372px; }
+.chest-window__open { width: 290px; height: 290px; }
 .chest-window__glow { position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; opacity: 0; scale: 0.4; }
 .chest-window__stage--open .chest-window__glow { opacity: 0.7; scale: 1.15; transition-property: scale, opacity; transition-duration: 0.5s; transition-timing-function: ease-out; }
 .chest-window__cards { max-height: 330px; }

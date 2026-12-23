@@ -8,8 +8,9 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Opening a chest from a dungeon or the sea: the chest shakes, the lid opens, and what was in it comes out as cards in the
-    /// colour of their rarity. Geodes and hollow logs are opened by the dozen, so they keep their one line in the bank.
+    /// Opening a chest from a dungeon or the sea: the chest shakes, it begins to glow, and what was in it comes out as cards in the
+    /// colour of their rarity. It keeps its own picture: the open one with the shovel belongs to
+    /// a treasure that was dug up (the journal). Geodes and hollow logs are opened by the dozen, so they keep their one line in the bank.
     /// </summary>
     public partial class MainScreenController
     {
@@ -71,7 +72,6 @@ namespace Pachari.UI
 
             void Open()
             {
-                picture.image = JournalPicture("treasure");
                 picture.RemoveFromClassList("chest-window__closed");
                 picture.AddToClassList("chest-window__open");
                 chestStage.AddToClassList("chest-window__stage--open");
