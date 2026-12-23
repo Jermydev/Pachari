@@ -1275,8 +1275,7 @@ namespace Pachari.UI
             TownNewsIsOld(); // the window of a building may still be open from the last visit
             RefreshTownMarks();
             RefreshGarrick(); // your fighting level may have opened his work since
-            // The town's buildings fill the map; item pop-ups go to the free space in the header instead.
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage(); // the town's buildings fill the map, and the quests of whoever lives there have their buttons at the right
             RefreshDebugTools();
         }
 
@@ -1285,7 +1284,7 @@ namespace Pachari.UI
             ClearNavSelection();
             bankRow.AddToClassList("skill-row--selected");
             bank.Visible = true;
-            itemToastStack?.AddToClassList("item-toast-stack--header"); // not over the sell buttons
+            MessagesOffThePage(); // not over the sell buttons
         }
 
         private void ShowCatalog()
@@ -1300,7 +1299,7 @@ namespace Pachari.UI
             ClearNavSelection();
             questRow.AddToClassList("skill-row--selected");
             SetDisplay(questView, true);
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage(); // a reward brings news, and the next Claim reward lies where the news would be
             RefreshQuestView();
         }
 
@@ -1321,7 +1320,7 @@ namespace Pachari.UI
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            MessagesOffThePage();
             RefreshShopView();
             RefreshMerchantView();
         }
