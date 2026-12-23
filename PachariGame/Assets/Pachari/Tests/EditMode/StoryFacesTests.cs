@@ -95,7 +95,7 @@ namespace Pachari.Tests
                 if (page.StartsWith("start:")) Assert.AreEqual(person, StoryFaces.Openings[int.Parse(page.Substring(6))].ToString().ToLowerInvariant());
                 else StringAssert.Contains(person, FireScenes.All.Single(s => s.title == page).portraits);
             }
-            Assert.AreEqual(50f, MainScreenController.ReadSoFar(read: 0, seconds: 10, scrolledAway: 0, inSight: 300), "at an even pace");
+            Assert.AreEqual(40f, MainScreenController.ReadSoFar(read: 0, seconds: 10, scrolledAway: 0, inSight: 300), "at an even pace");
             Assert.AreEqual(300f, MainScreenController.ReadSoFar(read: 290, seconds: 10, scrolledAway: 0, inSight: 300), "not beyond the edge of the window");
             Assert.AreEqual(220f, MainScreenController.ReadSoFar(read: 50, seconds: .1f, scrolledAway: 220, inSight: 500), "what was scrolled away is read");
             Assert.AreEqual(400f, MainScreenController.ReadSoFar(read: 400, seconds: 1, scrolledAway: 0, inSight: 200), "back at the top nothing is forgotten");

@@ -14,7 +14,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private const long FaceLook = 100, FaceFade = 900; // milliseconds
-        private const float WordsInASecond = 5f; // somebody who reads quickly
+        private const float WordsInASecond = 4f; // an unhurried reader: rather a little late than too early
 
         private void ChangeFaceOnTheWay(string page, ScrollView texts)
         {
