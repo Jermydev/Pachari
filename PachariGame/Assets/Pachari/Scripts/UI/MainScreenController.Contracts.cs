@@ -148,11 +148,11 @@ namespace Pachari.UI
         }
 
         private string GarrickSays(Contracts contracts) =>
-            contractsShop ? "Marks buy these. Gold does not."
+            contractsShop ? "Marks buy these. Gold doesn't."
             : !contracts.IsOpen ? "Come back when you can handle a weapon."
             : contracts.LastMessage.Length > 0 ? contracts.LastMessage
-            : contracts.Current != null ? "Every one you beat counts, also while the game is closed."
-            : LaterTexts.Or(LaterTexts.Garrick, "Pick one. There is no hurry, and I pay as soon as it is done.", currentSession.Quests);
+            : contracts.Current != null ? "Every one you beat counts, even while the game is closed."
+            : LaterTexts.Or(LaterTexts.Garrick, "Pick one. There's no hurry, and I pay as soon as it's done.", currentSession.Quests);
 
         private void DrawContractOffers(Contracts contracts)
         {
