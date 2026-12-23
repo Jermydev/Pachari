@@ -12,31 +12,41 @@ namespace Pachari.Tests
     public class SkillIconTests
     {
         [Test]
-        public void EverySkillHasACrispPixelIcon()
+        public void EverySkillHasAPaintedIcon()
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             Assert.IsNotNull(database, "SkillDatabase missing: run Pachari/Create Default Skills");
             Assert.IsNotEmpty(database.Skills);
             foreach (var skill in database.Skills)
             {
-                Assert.IsNotNull(skill.Icon, $"{skill.DisplayName} has no icon: run Art/Icons/build_icons.py, then Pachari/Create Default Skills");
-                Assert.AreEqual(32, skill.Icon.width, skill.DisplayName);
-                Assert.AreEqual(32, skill.Icon.height, skill.DisplayName);
-                Assert.AreEqual(FilterMode.Point, skill.Icon.filterMode, skill.DisplayName);
+                Assert.IsNotNull(skill.Icon, $"{skill.DisplayName} has no icon: Art/Icons/skill_{skill.Id}.png, then Pachari/Create Default Skills");
+                IsPaintedAndSharp(skill.Icon, skill.DisplayName);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(skill.Icon));
+                Assert.AreEqual(TextureImporterMipFilter.KaiserFilter, importer.mipmapFilter, skill.DisplayName + " is drawn very small in the list, so its small copies are made with the sharper filter");
             }
         }
 
         [TestCase("nav_camp.png")]
+        [TestCase("nav_town.png")]
         [TestCase("nav_bank.png")]
         [TestCase("nav_quests.png")]
+        [TestCase("nav_journal.png")]
         [TestCase("nav_shop.png")]
-        public void NavButtonsHaveCrispPixelIcons(string file)
+        [TestCase("nav_gold.png")]
+        public void TheButtonsOfTheTopBarHavePaintedIcons(string file)
         {
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + file);
-            Assert.IsNotNull(icon, $"{file} missing: run Art/Icons/build_icons.py");
-            Assert.AreEqual(32, icon.width);
-            Assert.AreEqual(32, icon.height);
-            Assert.AreEqual(FilterMode.Point, icon.filterMode);
+            Assert.IsNotNull(icon, file + " is missing");
+            IsPaintedAndSharp(icon, file);
+        }
+
+        // Drawn at 28 to 80 pixels, with every size of the interface: so they are large, and carry the smaller copies of themselves.
+        private static void IsPaintedAndSharp(Texture2D icon, string name)
+        {
+            Assert.AreEqual((256, 256, FilterMode.Bilinear), (icon.width, icon.height, icon.filterMode), name);
+            Assert.Greater(icon.mipmapCount, 1, name + " would shimmer when small");
+            Assert.Less(icon.mipMapBias, 0f, name + " would be drawn from a picture that is too small");
+            Assert.AreEqual("smooth", AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(icon)).userData, name + ": the word in its .meta file (userData)");
         }
 
         [Test]
