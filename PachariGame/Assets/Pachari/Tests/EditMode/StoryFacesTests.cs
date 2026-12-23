@@ -95,10 +95,10 @@ namespace Pachari.Tests
                 if (page.StartsWith("start:")) Assert.AreEqual(person, StoryFaces.Openings[int.Parse(page.Substring(6))].ToString().ToLowerInvariant());
                 else StringAssert.Contains(person, FireScenes.All.Single(s => s.title == page).portraits);
             }
-            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 900, top: 100, height: 600, scrolled: 0, most: 2000, seconds: 99), "far below");
-            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 400, top: 100, height: 600, scrolled: 500, most: 2000, seconds: 1), "it is being read");
-            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 690, top: 100, height: 600, scrolled: 2000, most: 2000, seconds: 1), "the end of the page");
-            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 400, top: 100, height: 900, scrolled: 0, most: 0, seconds: 3), "all on one screen: not at once");
+            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 900, top: 100, height: 600, before: 0, seconds: 99), "below the window");
+            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 500, top: 100, height: 600, before: 120, seconds: 10), "in sight, but nobody has read so far yet");
+            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 500, top: 100, height: 600, before: 120, seconds: 30), "the words above it are read");
+            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 250, top: 100, height: 600, before: 120, seconds: 0), "scrolled past it");
         }
 
         [Test]
