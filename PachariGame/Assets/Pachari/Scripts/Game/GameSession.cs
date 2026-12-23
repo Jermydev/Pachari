@@ -260,6 +260,7 @@ namespace Pachari.Game
             session.Quests.Restore(data.quests, data.storyFrom, data.storyPlan);
             bool isOldStory = data.storyPlan < QuestJournal.TwelveActs;
             session.Quests.RestoreActNews(isOldStory ? QuestJournal.ActNow(data.actNews) : data.actNews);
+            session.Quests.RestoreLastAct(data.lastActWaits);
             if (isOldStory && session.Quests.IsActFinished(1))
                 session.LoadNotes.Add("The main story is longer now: twelve acts. You go on after the last boss you beat, and all you finished stays finished. Your journal tells it from the beginning.");
             session.Town.Restore(data.town);
@@ -889,6 +890,7 @@ namespace Pachari.Game
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;
+            data.lastActWaits = Quests.LastActWaits;
             data.storyFrom = Quests.StoryFrom;
             data.storyPlan = QuestJournal.StoryPlan;
             foreach (var building in Town.All) data.town.Add(building);

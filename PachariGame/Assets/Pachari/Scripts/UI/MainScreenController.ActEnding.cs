@@ -10,7 +10,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The window for the texts of the story. It shows one leaf at a time, and its button turns to the next one: at the end of an act how it
-    /// ended, the pages that belong to that, how the next act begins and the pages after that. What was not read yet comes first, so that the
+    /// ended, the pages that belong to that, how the next act begins and the pages after that. Only the last act waits on the board until it is opened. What was not read yet comes first, so that the
     /// story never runs backwards. After the last act the last leaf is the end of the whole story, with the Lantern. By the rules of the companion's
     /// window: never over another window, a raid or the tower, and it waits, also until the next start (see QuestJournal.ActNews). After act 1 the
     /// companion's window follows when all of it is read. The Quest Board opens the same window to read how the act of now began, at the first look
@@ -100,6 +100,7 @@ namespace Pachari.UI
             story.Add(EndLeaf(quest));
             story.AddRange(fire.AtEndOf(act).Where(p => !fire.IsBehind(p)).Select(FireLeaf));
             if (last) story.Add(LastLeaf());
+            else if (quests.LastActWaits) story[^1].Close = "Back to the fire"; // the last act begins on the Quest Board, when the player opens it
             else
             {
                 story.Add(BeginningLeaf(act + 1, "On to the next act"));
@@ -109,6 +110,15 @@ namespace Pachari.UI
             var turned = end.Turned;
             end.Turned = () => { turned?.Invoke(); currentSession?.Quests.ActSeen(); };
             return story;
+        }
+
+        /// <summary>The sign on the Quest Board was clicked. The act has begun when its page is turned; closed before that, the game brings the sign back.</summary>
+        private void BeginLastAct()
+        {
+            if (IsActEndingOpen || currentSession?.Quests is not { LastActWaits: true, ActNews: 0 } quests) return;
+            var beginning = BeginningLeaf(QuestJournal.LastActNumber, "Begin");
+            beginning.Turned = quests.BeginLastAct;
+            Read(new[] { beginning });
         }
 
         private ActLeaf EndLeaf(QuestDefinition quest) => new()

@@ -42,7 +42,7 @@ namespace Pachari.Game
         /// and what a fight needs are never hidden.
         /// </summary>
         public static bool IsHidden(string enemyId) => enemyId != null && ShownFrom.TryGetValue(enemyId, out int from) && player.TryGetTarget(out var session)
-            && session.Quests.CurrentStop < from && session.Combat.DefeatedCount(enemyId) == 0 && !IsFighting(session, enemyId);
+            && session.Quests.ToldStop < from && session.Combat.DefeatedCount(enemyId) == 0 && !IsFighting(session, enemyId);
 
         private static bool IsFighting(GameSession session, string enemyId) => session.Combat.CurrentEnemy?.Id == enemyId
             || session.Raids?.IsFighting == true && session.Raids.Fighter?.Boss.Dungeon?.Waves.Any(w => w?.Enemy?.Id == enemyId) == true;

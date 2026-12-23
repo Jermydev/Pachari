@@ -116,6 +116,7 @@ namespace Pachari.Tests
             int claimed = 0;
             foreach (var quest in session.Quests.Definitions)
             {
+                session.Quests.BeginLastAct(); // the player opens it when it waits
                 Assert.AreEqual(session.Quests.Definitions.Count(q => q.Stop == quest.Stop && q.Step >= quest.Step), session.Quests.ActiveCount, quest.Id);
                 Assert.IsTrue(session.Quests.GetProgress(quest.Id)?.accepted, quest.Id);
                 session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) { p.progress = Math.Max(quest.Goal, quest.OldGoal); p.parts.Clear(); } return p; }).ToList(), 0);

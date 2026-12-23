@@ -27,7 +27,7 @@ namespace Pachari.UI
             fireSign.Add(ContractImage(campIcon, "fire-sign__picture"));
             fireSign.Add(fireSignTitle = Words("", "fire-sign__title"));
             fireSign.Add(fireSignHint = Words("", "fire-sign__hint"));
-            fireSign.clicked += () => ReadFire(currentSession?.Fire.Waiting);
+            fireSign.clicked += OpenFireSign;
         }
 
         private void RefreshFireSign()
@@ -39,7 +39,16 @@ namespace Pachari.UI
                 fireSignTitle.text = $"{scene.Kind}: {scene.Title}";
                 fireSignHint.text = scene.IsNight ? "Sit down with them" : "Read it";
             }
-            SetDisplay(fireSign, scene != null);
+            // When every page has been read, the last act: it begins with this click and not before.
+            bool act = scene == null && boardTab == BoardTab.Story && currentSession.Quests is { LastActWaits: true, ActNews: 0 };
+            if (act) (fireSignTitle.text, fireSignHint.text) = (QuestJournal.LastActName, "Begin the last act");
+            SetDisplay(fireSign, scene != null || act);
+        }
+
+        private void OpenFireSign()
+        {
+            if (currentSession?.Fire.Waiting is { } scene) ReadFire(scene);
+            else BeginLastAct();
         }
 
         // Where quests are taken and handed in: the board, or a visit to somebody in the town. The last quest there may be paid already, so the people count.

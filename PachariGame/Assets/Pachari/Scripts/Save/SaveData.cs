@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 26;
+        public const int CurrentVersion = 27;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -148,6 +148,8 @@ namespace Pachari.Save
         public int closedAfterFloors;
         // The act whose ending has not been shown yet; 0 for none, also in older saves.
         public int actNews;
+        // The last act waits on the Quest Board until the player opens it. False in older saves: there it had begun by itself (but see QuestJournal.RestoreLastAct).
+        public bool lastActWaits;
         /// <summary>Quests before this stop hold nothing up (see QuestJournal.StoryFrom); -1 in a save from before it was kept.</summary>
         public int storyFrom = -1;
         /// <summary>The player was told that armour asks for the level of its fighting style (false in older saves).</summary>

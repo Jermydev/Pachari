@@ -58,12 +58,12 @@ namespace Pachari.Tests
         [Test]
         public void OnlyTheLastActSaysThereIsNoNextAct()
         {
-            // Every other finale opens the quests of the next act.
+            // Every other finale opens the quests of the next act, but for the one before the last: that act waits until it is opened.
             foreach (var finale in journal.Definitions.Where(q => q.IsActFinal && q.ActNumber < 12))
             {
                 FinishAllBefore(finale.Id);
                 Assert.IsTrue(journal.TryClaim(finale.Id), finale.Id);
-                StringAssert.Contains("New quest", journal.LastMessage);
+                StringAssert.Contains(finale.ActNumber == 11 ? "The last act waits for you." : "New quest", journal.LastMessage);
             }
             // The last one does not.
             var last = journal.Definitions.Last();
