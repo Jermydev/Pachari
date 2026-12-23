@@ -50,8 +50,8 @@ namespace Pachari.Game
             // queen's collar, so its place belongs to her picture.
             ["hollow_sovereign"] = new SecondForm("hollow_sovereign", "Veyra, the Eclipse", "What Is Under the Collar", "Pachari/Frontier/eclipse_queen", new Vector2(.38f, .3f),
                 "“Oh,” says Veyra. “Now you have made me untidy.”", "“Oh,” she says. “Now you have made me untidy.”", "The top button holds. Everything else does not.",
-                BossMoves.Move("As Big as the House", MoveKind.Crush, MoveLook.Night), BossMoves.Move("Wings at the Windows", MoveKind.Flurry, MoveLook.Stars),
-                BossMoves.Move("Nine Winters", MoveKind.Daze, MoveLook.Night)),
+                BossMoves.Move("The Great Claw", MoveKind.Crush, MoveLook.Night), BossMoves.Move("Rain of Splinters", MoveKind.Flurry, MoveLook.Stars),
+                BossMoves.Move("Ten Winters", MoveKind.Daze, MoveLook.Night)),
         };
 
         public static IEnumerable<string> Bosses => All.Keys;

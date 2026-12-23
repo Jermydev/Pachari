@@ -12,7 +12,7 @@ namespace Pachari.UI
         private void OnFormChanged(SecondForm form)
         {
             if (!IsStageShown) return;
-            formChange ??= new FormChangeFx(playerPortrait.parent, enemyPortrait, false);
+            formChange ??= new FormChangeFx(playerPortrait.parent, enemyPortrait, false, stageMessage);
             if (formChange.Play(form, QueueRefresh)) effectsCombat.StandStill(SecondForms.ShowSeconds);
         }
 

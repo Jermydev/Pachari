@@ -24,13 +24,15 @@
 /* ===== A boss changes at half of its health (FormChangeFx) ===== */
 .form-change { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .form-change__veil { position: absolute; left: -12px; right: -12px; top: -12px; bottom: -12px; }
-.form-change__behind, .form-change__crack { position: absolute; }
-.form-change__words { position: absolute; left: 3%; right: 3%; top: 122px; margin: 0; padding: 0; font-size: 34px; -unity-font-style: bold; white-space: normal; -unity-text-align: upper-center; color: rgb(246, 232, 255); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 6, 34); text-shadow: 2px 3px 2px rgb(14, 4, 24); }
+.form-change__part { position: absolute; }
+/* Her words stand over the player, because her own face is at the top on the other side. */
+.form-change__words { position: absolute; left: 1%; right: 37%; top: 122px; margin: 0; padding: 0; font-size: 34px; -unity-font-style: bold; white-space: normal; -unity-text-align: upper-center; color: rgb(246, 232, 255); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 6, 34); text-shadow: 2px 3px 2px rgb(14, 4, 24); }
 .form-change__note { position: absolute; left: 6%; right: 6%; bottom: 7%; margin: 0; padding: 0; font-size: 19px; white-space: normal; -unity-text-align: lower-center; color: rgb(232, 214, 246); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 6, 34); }
 .combat-scene--narrow .form-change__words, .raid-fight__scene .form-change__words { font-size: 27px; }
 /* There the boss fills the whole picture, so the words need something dark under them. */
 .raid-fight__scene .form-change__words, .raid-fight__scene .form-change__note { left: 0; right: 0; padding: 4px 10px 6px 10px; background-color: rgba(16, 8, 24, 0.78); }
-.raid-fight__scene .form-change__words { top: 44px; }
+.raid-fight__scene .form-change__words { top: auto; bottom: 37px; padding-bottom: 0; }
+.raid-fight__scene .form-change__note { bottom: 0; }
 
 /* ===== The window of special attacks and contracts ===== */
 .records-panel.fights-window { width: 1080px; max-width: 94%; height: auto; max-height: 94%; }
