@@ -2690,7 +2690,9 @@
     padding: 16px 20px 12px 20px;
     background-color: rgba(16, 10, 7, 0.28);
 }
+/* It keeps its height: when the page is low, the fight below gives way and not the bars, or the numbers in them are cut off. */
 .combat-stage__health-row {
+    flex-shrink: 0;
     flex-direction: row;
     justify-content: space-between;
     margin-bottom: 12px;
@@ -2717,6 +2719,7 @@
 .combat-health-card__bar {
     position: relative;
     height: 29px;
+    flex-shrink: 0;
     justify-content: center;
     overflow: hidden;
     background-color: rgb(42, 26, 19);
