@@ -15,7 +15,7 @@ MonoBehaviour:
   id: starlit_geode
   displayName: Starlit Geode
   rarity: 
-  description: It fell from somewhere very high, and it is still a little warm.
+  description: It fell from somewhere very high, and it's still a little warm.
   baseValue: 80
   icon: {fileID: 2800000, guid: 71ad915102c97634f9f06464c7e002eb, type: 3}
   equipmentSkillId: 

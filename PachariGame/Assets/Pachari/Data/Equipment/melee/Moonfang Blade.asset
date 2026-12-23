@@ -15,7 +15,7 @@ MonoBehaviour:
   id: moonfang_blade
   displayName: Moonfang Blade
   rarity: 
-  description: Traded three chiefs ago for a cart of cabbages. Both sides think that they won.
+  description: Traded for a cartful of cabbages, three chiefs ago. Both sides think they won.
   baseValue: 250
   icon: {fileID: 2800000, guid: 6396c28c6f404744bbdca21c48e090bd, type: 3}
   equipmentSkillId: melee

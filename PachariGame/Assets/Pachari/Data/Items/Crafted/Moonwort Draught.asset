@@ -15,7 +15,7 @@ MonoBehaviour:
   id: moonwort_draught
   displayName: Moonwort Draught
   rarity: 
-  description: It is dark in the bottle, so it need not be dark anywhere else.
+  description: It's dark in the bottle, so it doesn't have to be dark anywhere else.
   baseValue: 84
   icon: {fileID: 2800000, guid: 7a0392f8692e2ac4d964f4ade8cd44a1, type: 3}
   equipmentSkillId: 

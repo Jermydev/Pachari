@@ -15,7 +15,7 @@ MonoBehaviour:
   id: glass
   displayName: Glass
   rarity: 
-  description: It was sand this morning. It is still a little surprised.
+  description: It was sand this morning. It's still a little surprised.
   baseValue: 2
   icon: {fileID: 2800000, guid: c8191d82a3624d24a95c98d391c87baa, type: 3}
   equipmentSkillId: 

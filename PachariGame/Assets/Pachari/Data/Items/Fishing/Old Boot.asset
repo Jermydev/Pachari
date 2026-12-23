@@ -15,7 +15,7 @@ MonoBehaviour:
   id: old_boot
   displayName: Old Boot
   rarity: Junk
-  description: Someone left in a hurry and never came back for the other one.
+  description: Somebody left in a hurry and never came back for the other one.
   baseValue: 1
   icon: {fileID: 2800000, guid: ceffb0d0f4ed7ed44b1de0940957b133, type: 3}
   equipmentSkillId: 

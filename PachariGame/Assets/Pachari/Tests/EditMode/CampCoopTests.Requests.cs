@@ -377,7 +377,7 @@ namespace Pachari.Tests
             mira.Board.Remove(mira.Board.Own[0].id);
             Pass(net, 2, mira, robin);
             Assert.AreEqual((0L, 100L, 0), (mira.Session.Inventory.Count(Oak), robin.Session.Inventory.Count(Oak), robin.Board.Held.Count));
-            StringAssert.Contains("does not need", robin.Told.Last());
+            StringAssert.Contains("doesn't need", robin.Told.Last());
             CollectionAssert.IsEmpty(robin.Sync.Open());
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: deep_shaft_boots
   displayName: Deep Shaft Boots
   rarity: Uncommon
-  description: Steel toes. You will be glad of them.
+  description: Steel toes. You'll be glad of them.
   baseValue: 500
   icon: {fileID: 2800000, guid: 4a65d048b288bbb4e9a96134ab573db3, type: 3}
   equipmentSkillId: mining

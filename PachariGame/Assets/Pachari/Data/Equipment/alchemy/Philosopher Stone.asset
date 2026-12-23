@@ -15,7 +15,7 @@ MonoBehaviour:
   id: philosopher_stone
   displayName: Philosopher Stone
   rarity: Legendary
-  description: Lead, copper, old spoons. It does not mind what you give it.
+  description: Lead, copper, old spoons. It doesn't mind what you give it.
   baseValue: 100000
   icon: {fileID: 2800000, guid: e5b2f72d59582c0468783fd09f6dea9a, type: 3}
   equipmentSkillId: alchemy

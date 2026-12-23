@@ -15,7 +15,7 @@ MonoBehaviour:
   id: winterbite
   displayName: Hroth's Winter Axe
   rarity: 
-  description: An axe for firewood. Then there was no more wood.
+  description: An axe for firewood. Then the wood ran out.
   baseValue: 6400
   icon: {fileID: 2800000, guid: 8ab35fae69e3dca36e634434d17772a2, type: 3}
   equipmentSkillId: melee

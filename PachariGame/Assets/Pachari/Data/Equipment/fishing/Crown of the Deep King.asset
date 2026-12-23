@@ -15,7 +15,7 @@ MonoBehaviour:
   id: crown_of_the_deep_king
   displayName: Crown of the Sea Court
   rarity: Legendary
-  description: The fish are not sure if they should bite or bow.
+  description: The fish aren't sure whether to bite or bow.
   baseValue: 100000
   icon: {fileID: 2800000, guid: c3084b2328242604fb8de39f74816872, type: 3}
   equipmentSkillId: fishing

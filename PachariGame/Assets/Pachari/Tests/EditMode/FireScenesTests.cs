@@ -42,7 +42,7 @@ namespace Pachari.Tests
                 foreach (string paragraph in scene.text.Split(new[] { "\n\n" }, StringSplitOptions.None))
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, scene.title);
-                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?…]\*?”?\*?$", paragraph, scene.title);
+                    StringAssert.IsMatch(@"^[A-Z“*].*[.!?…]\*?’?”?\*?$", paragraph, scene.title);
                 }
             }
         }
@@ -85,7 +85,7 @@ namespace Pachari.Tests
             StringAssert.Contains("your father’s flint", StoryTexts.Acts[1].opening);
             string Page(string title) => FireScenes.All.Single(s => s.title == title).text;
             StringAssert.Contains("All in one night.", Page("Three People Who Do Not Sleep"));
-            StringAssert.Contains("You have never liked knocking", Page("The Last Clean Well"));
+            StringAssert.Contains("You’ve never liked knocking", Page("The Last Clean Well"));
             StringAssert.Contains("We had knocked.", Page("We Had Knocked"));
             StringAssert.Contains("One of them is lying over there", StoryTexts.Acts[7].opening);
             StringAssert.Contains("“Come in,” she says. “It is cold.”", StoryTexts.Acts[8].opening);

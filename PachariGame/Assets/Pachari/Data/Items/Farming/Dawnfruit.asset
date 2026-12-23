@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dawnfruit
   displayName: Dawnfruit
   rarity: 
-  description: A new fruit. Tobin needed three tries to find a name for it.
+  description: A new fruit. It took Tobin three tries to find a name for it.
   baseValue: 38
   icon: {fileID: 2800000, guid: f798bd03421c4008be7b22f9d30d45bd, type: 3}
   equipmentSkillId: 

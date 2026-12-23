@@ -223,7 +223,7 @@ namespace Pachari.Editor
         // Junk: (id, name, value, description).
         private static readonly (string id, string name, int value, string description)[] Junk =
         {
-            ("old_boot", "Old Boot", 1, "Someone left in a hurry and never came back for the other one."),
+            ("old_boot", "Old Boot", 1, "Somebody left in a hurry and never came back for the other one."),
             ("driftwood", "Driftwood", 1, "A waterlogged branch. Not much use to anyone."),
             ("rusty_tin", "Rusty Tin", 1, "An empty tin, rusted through."),
             ("seaweed", "Seaweed", 2, "A slimy clump of weed from the bottom."),
@@ -236,10 +236,10 @@ namespace Pachari.Editor
             ("pearl", "Pearl", 40, "pearl", "Rare", "A small, perfect pearl from an oyster that took the hook."),
             ("black_pearl", "Black Pearl", 250, "black_pearl", "Rare", "A rare pearl from the deep, dark and shining."),
             ("message_in_a_bottle", "Message in a Bottle", 75, "message_in_a_bottle", "Rare", "\"If you find this, please light a fire. We could not.\" Collectors pay well for it."),
-            ("old_coin", "King's Old Coin", 25, "coin_copper", "Valuable", "A worn coin of the young king. Nobody has seen him for years. They say that he is ill."),
+            ("old_coin", "King's Old Coin", 25, "coin_copper", "Valuable", "A worn coin of the young king. Nobody has seen him in years. They say he's ill."),
             ("silver_locket", "Silver Locket", 120, "locket", "Valuable", "The picture inside has washed away. On the back it says: to Maris, who is always late."),
             ("gold_doubloon", "Gold Doubloon", 300, "coin_gold", "Valuable", "Paid by a ferryman who wanted to leave quickly."),
-            ("captains_compass", "Captain's Compass", 650, "compass", "Valuable", "It still points true. That was not the ship's problem."),
+            ("captains_compass", "Captain's Compass", 650, "compass", "Valuable", "It still points true. That wasn't the ship's problem."),
             ("jeweled_goblet", "Jeweled Goblet", 1500, "goblet", "Valuable", "Gold, with small gems. One of a set of six."),
             ("sunken_crown", "Sunken Crown", 4000, "crown", "Valuable", "The Sea Court had one for every chair. They are all empty now."),
             ("leviathan_pearl", "Leviathan Pearl", 8000, "big_pearl", "Valuable", "A pearl the size of a fist, from something far bigger than an oyster."),
@@ -251,7 +251,7 @@ namespace Pachari.Editor
         {
             ("rainbow_trout", "Rainbow Trout", 120, 300, "A trout with every color on its scales. A creek angler's pride."),
             ("golden_koi", "Golden Koi", 300, 45, "A koi of pure gold. Said to bring luck to whoever lands it."),
-            ("ghost_pike", "Ghost Pike", 450, 190, "Pale and nearly see-through. Bramble has seen it twice and told nobody."),
+            ("ghost_pike", "Ghost Pike", 450, 190, "Pale and nearly see-through. Bramble has seen it twice and hasn't told anybody."),
             ("pearlfish", "Pearlfish", 600, 30, "A silver fish with a pearl-white sheen. Rare and prized at market."),
             ("albino_cavefish", "Albino Cavefish", 900, 0, "A ghost-white cavefish that has never seen the sun."),
             ("kraken_tentacle", "Kraken Tentacle", 1400, 320, "A severed tentacle as long as a boat. Whatever it came from got away."),

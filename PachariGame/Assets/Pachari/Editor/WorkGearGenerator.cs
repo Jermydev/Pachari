@@ -86,13 +86,13 @@ namespace Pachari.Editor
                 { ("uncut_jade", 30f, 1, 3), ("uncut_amethyst", 16f, 1, 1), ("quartz", 14f, 2, 5), ("iron_ore", 14f, 3, 6), ("coal", 12f, 4, 8), ("carrot_seed", 8f, 2, 4), ("uncut_topaz", 6f, 1, 1) }),
             ("crystal_geode", "Crystal Geode", 30, "Light comes out of the cracks. So might something else.", new[]
                 { ("uncut_amethyst", 24f, 1, 3), ("uncut_topaz", 20f, 1, 2), ("uncut_sapphire", 16f, 1, 1), ("silver_ore", 12f, 3, 6), ("obsidian", 10f, 3, 6), ("corn_seed", 10f, 2, 4), ("uncut_emerald", 8f, 1, 1) }),
-            ("starlit_geode", "Starlit Geode", 80, "It fell from somewhere very high, and it is still a little warm.", new[]
+            ("starlit_geode", "Starlit Geode", 80, "It fell from somewhere very high, and it's still a little warm.", new[]
                 { ("uncut_emerald", 22f, 1, 2), ("uncut_ruby", 20f, 1, 2), ("uncut_diamond", 14f, 1, 1), ("starmetal_ore", 14f, 3, 6), ("cobalt_ore", 12f, 4, 8), ("duskberry_seed", 10f, 1, 3), ("aetherite_ore", 8f, 2, 5) }),
             ("small_hollow_log", "Small Hollow Log", 10, "Somebody small used to live here and left a few things.", new[]
                 { ("pine_logs", 20f, 4, 8), ("birch_logs", 18f, 3, 6), ("wheat_seed", 16f, 2, 5), ("earthworm", 14f, 3, 6), ("hazel_sticks", 12f, 3, 6), ("uncut_jade", 12f, 1, 2), ("cabbage_seed", 8f, 2, 4) }),
             ("mossy_hollow_log", "Mossy Hollow Log", 30, "Soft and green outside, and full of surprises inside.", new[]
                 { ("maple_logs", 20f, 3, 6), ("ash_logs", 16f, 3, 6), ("pumpkin_seed", 14f, 2, 4), ("nightcrawler", 14f, 3, 6), ("silk_cocoon", 14f, 2, 5), ("uncut_amethyst", 12f, 1, 2), ("uncut_topaz", 10f, 1, 1) }),
-            ("glowing_hollow_log", "Glowing Hollow Log", 80, "Something inside glows. It is not a fire.", new[]
+            ("glowing_hollow_log", "Glowing Hollow Log", 80, "Something inside glows. It's not a fire.", new[]
                 { ("cedar_logs", 20f, 4, 8), ("ironwood_logs", 18f, 3, 6), ("frostmelon_seed", 12f, 1, 3), ("glowworm", 14f, 3, 6), ("starbloom", 14f, 2, 4), ("uncut_emerald", 12f, 1, 2), ("uncut_ruby", 10f, 1, 1) }),
         };
 

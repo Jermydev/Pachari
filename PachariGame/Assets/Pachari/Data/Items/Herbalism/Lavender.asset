@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: lavender
   displayName: Lavender
-  description: Put some under your pillow. You sleep a little better.
+  description: Put some under your pillow. You'll sleep a little better.
   baseValue: 12
   icon: {fileID: 2800000, guid: 19b6abb90f687744bb8f780e58c6cc57, type: 3}

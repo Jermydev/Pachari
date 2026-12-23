@@ -18,7 +18,7 @@ namespace Pachari.Game
         {
             (FirstFire, "You kneel down in a puddle and strike the flint."),
             ("Who Lights the Lamp?", "You kneel down beside the loom and strike the flint."),
-            ("What Is Left", "You kneel down and strike your flint."),
+            ("What Is Left", "You kneel down beside them and strike your flint."),
             ("The First Fire", "You kneel down in the wet grass and strike the flint."),
         };
 

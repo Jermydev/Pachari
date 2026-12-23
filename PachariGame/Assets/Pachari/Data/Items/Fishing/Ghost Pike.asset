@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ghost_pike
   displayName: Ghost Pike
   rarity: Trophy
-  description: Pale and nearly see-through. Bramble has seen it twice and told nobody.
+  description: Pale and nearly see-through. Bramble has seen it twice and hasn't told anybody.
   baseValue: 450
   icon: {fileID: 2800000, guid: c1a9267379260ad4eaef64b1a1673b9e, type: 3}
   equipmentSkillId: 
