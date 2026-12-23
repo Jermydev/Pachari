@@ -15,7 +15,7 @@ MonoBehaviour:
   id: plant_food
   displayName: Plant Food
   rarity: 
-  description: Fern says the beans now reach for the spoon.
+  description: Tobin says the beans now reach for the spoon.
   baseValue: 28
   icon: {fileID: 2800000, guid: 6042f316aaf9cdb48afa9cdb09c93ae3, type: 3}
   equipmentSkillId: 
