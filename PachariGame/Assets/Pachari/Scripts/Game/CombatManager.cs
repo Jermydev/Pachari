@@ -878,6 +878,7 @@ namespace Pachari.Game
             IsDead = false;
             playerHealth = PlayerMaximumHealth;
             CurrentEnemy = queuedRespawnEnemy = null;
+            EndForm();
             activeDungeon = null;
             activeArea = null;
             playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
@@ -908,6 +909,7 @@ namespace Pachari.Game
                 playerHealth = PlayerMaximumHealth;
                 enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
                 playerAttackTimer = enemyAttackTimer = 0;
+                StartOver();
                 away.Crushed = WasCrushed;
                 LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
                 Changed?.Invoke();

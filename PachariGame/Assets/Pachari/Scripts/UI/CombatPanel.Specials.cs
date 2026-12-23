@@ -36,6 +36,7 @@ namespace Pachari.UI
             manager.Special.Wounded -= OnWoundShown;
             manager.Moves.Landed -= OnMoveShown;
             manager.FormChanged -= OnFormChanged;
+            formChange?.Stop(); // or it goes on to its end, with its sound, when the profile is closed
             manager.CloudHurt -= OnCloudShown;
             manager.Withstood -= OnWithstoodShown;
         }

@@ -134,11 +134,11 @@ namespace Pachari.Tests
         // ---- Exactly once, whatever the speed ----
 
         // The boss with so much health, alone in a dungeon of her own.
-        private (GameSession session, List<string> told) Small(int health)
+        private (GameSession session, List<string> told) Small(int health, int attack = 1)
         {
             var session = RaidSimulation.Crafted(database, 95, 5000);
             DungeonSimulation.Open(session, throne.Id);
-            CombatEnemyDefinition Made(int written) => new(Veyra, "Veyra", 95, written, 1, 55, 60, CombatDamageType.Magic, CombatDamageType.Melee, CombatDamageType.Ranged, 1.5f, 10, null, null, true);
+            CombatEnemyDefinition Made(int written) => new(Veyra, "Veyra", 95, written, attack, 55, 60, CombatDamageType.Magic, CombatDamageType.Melee, CombatDamageType.Ranged, 1.5f, 10, null, null, true);
             int least = Made(0).MaximumHealth; // every enemy has a little by its level alone
             var boss = Made((int)Math.Round((health - least) * 10_000.0 / (Made(10_000).MaximumHealth - least)));
             var small = new DungeonDefinition(throne.Id, "Small", 95, "", new[] { new DungeonWaveDefinition(boss, 1) }, Array.Empty<CombatDropDefinition>(), throne.Chest);
@@ -255,6 +255,51 @@ namespace Pachari.Tests
             Assert.IsNull(session.Combat.Form);
             Assert.AreEqual((area.Enemies[0].DisplayName, area.Enemies[0].Icon), (session.Combat.EnemyName, session.Combat.EnemyPicture));
             CollectionAssert.DoesNotContain(SecondForms.Of(Veyra).Moves, session.Combat.Moves.Coming(0).move);
+        }
+
+        // Somebody who has just brought her to the half, and has no potion for the rest.
+        private (GameSession session, List<string> told) OutOfPotions()
+        {
+            var (session, told) = Small(60_000, 90);
+            Assert.IsTrue(Until(session.Combat, .1f, () => session.Combat.Form != null), session.Combat.LastMessage);
+            session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            session.Combat.UseOtherPotions(false);
+            told.Clear();
+            return (session, told);
+        }
+
+        /// <summary>Whoever falls while away loses nothing and meets the same enemy with all of its health: then it is the queen, and she changes again.</summary>
+        [Test]
+        public void AfterAFallWhileAwayTheQueenStandsThereAgain()
+        {
+            var (session, told) = OutOfPotions();
+            var combat = session.Combat;
+            Assert.AreEqual(CombatAwayStop.Defeated, combat.SimulateAway(3600).Stop);
+            Assert.AreEqual((Veyra, combat.EnemyMaximumHealth), (combat.CurrentEnemy.Id, combat.EnemyHealth));
+            Assert.IsNull(combat.Form, "with all of her health she is the queen");
+            Assert.AreEqual((combat.CurrentEnemy.DisplayName, combat.CurrentEnemy.Icon), (combat.EnemyName, combat.EnemyPicture));
+            CollectionAssert.Contains(BossMoves.Of(Veyra), combat.Moves.Coming(0).move);
+            var potion = session.Inventory.All.Where(i => i.Value > 100).Select(i => database.FindItem(i.Key)).First(i => i.HealingAmount > 0);
+            Assert.IsTrue(combat.TryEquipItem("combat", EquipmentSlot.Potion, potion), combat.LastMessage);
+            combat.Resume();
+            Assert.IsTrue(Until(combat, .1f, () => combat.Form != null), combat.LastMessage);
+            Assert.AreEqual(1, told.Count, "and she changes again, once");
+        }
+
+        [Test]
+        public void AfterAFallNothingIsLeftOfTheMonster()
+        {
+            var (session, told) = OutOfPotions();
+            var combat = session.Combat;
+            Until(combat, .1f, () => false);
+            Assert.IsTrue(combat.IsDead, combat.LastMessage);
+            Assert.IsEmpty(told);
+            StringAssert.Contains(SecondForms.Of(Veyra).Name, combat.LastMessage, "the monster did it");
+            Assert.AreEqual(SecondForms.Of(Veyra), combat.Form, "it stands there until the player gets up");
+            combat.Respawn();
+            Assert.IsNull(combat.Form);
+            Assert.IsNull(combat.EnemyName);
+            Assert.IsNull(combat.EnemyPicture);
         }
 
         // ---- Together ----
