@@ -49,7 +49,7 @@ namespace Pachari.Skills
         public string Id => id;
         /// <summary>As the player may read it now (see StoryNames).</summary>
         public string DisplayName => Pachari.Game.StoryNames.Of(id, displayName);
-        internal string WithShownName(string text) => string.IsNullOrEmpty(text) || string.IsNullOrEmpty(displayName) || DisplayName == displayName ? text : text.Replace(displayName, DisplayName);
+        internal string WithShownName(string text) => string.IsNullOrEmpty(text) || string.IsNullOrEmpty(displayName) || DisplayName == displayName ? text : text.Replace(displayName, Pachari.Game.StoryNames.IsHidden(id) ? "its master" : DisplayName);
         public int Level => level;
         // Authored enemy values are the level-one baseline for that creature. Higher-level
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.
@@ -93,7 +93,7 @@ namespace Pachari.Skills
             }
         }
         public bool IsBoss => boss;
-        public Texture2D Icon => icon;
+        public Texture2D Icon => Pachari.Game.StoryNames.Picture(id, icon);
         public IReadOnlyList<CombatDropDefinition> Drops => drops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
 
 #if UNITY_EDITOR

@@ -99,7 +99,7 @@ namespace Pachari.UI
             dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
             dungeonText.text = "Every extra player makes the enemies tougher, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing. The others then do more damage to make up for you.";
             RefreshWaves(dungeon);
-            dungeonRule.Show(BossRules.Of(dungeon.Dungeon), raids.Style, session.Combat, database, together: true);
+            dungeonRule.Show(BossRules.ToShow(dungeon.Dungeon, session.Combat), raids.Style, session.Combat, database, together: true);
             var chest = dungeon.Dungeon.Chest;
             Show(chestLine, chest != null);
             chestIcon.image = chest?.Icon;

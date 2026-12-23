@@ -507,7 +507,7 @@ namespace Pachari.UI
                     waveName.AddToClassList("dungeon-wave__name");
                     var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
                     waveInfo.AddToClassList("dungeon-wave__info");
-                    if (wave?.Enemy != null && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
+                    if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
                         waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
                     waveText.Add(waveName);
                     waveText.Add(waveInfo);
@@ -1166,7 +1166,7 @@ namespace Pachari.UI
                 dungeonStartButtons[i].parent.style.display = selected ? DisplayStyle.Flex : DisplayStyle.None;
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
-                dungeonRules[i].Show(BossRules.Of(dungeon), selectedCombatSkill, combat, database);
+                dungeonRules[i].Show(BossRules.ToShow(dungeon, combat), selectedCombatSkill, combat, database);
                 if (selected) ShowWhatToBring(dungeonBrings[i], dungeon, unlocked);
                 if (i < dungeonLevelLabels.Count)
                     dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);

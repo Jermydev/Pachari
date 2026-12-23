@@ -159,6 +159,12 @@ namespace Pachari.Tests
             Begin("quest.act6.moonlit-herd");
             var panel = Get("combatPanel");
             string Card() => string.Join(" | ", root.Query<Label>(className: "dungeon-wave__name").ToList().Select(l => l.text).Concat(root.Query<Label>(className: "combat-region__description").ToList().Select(l => l.text)).Where(t => t.Contains("Black Rider") || t.Contains("Kester")));
+            void Look()
+            {
+                panel.GetType().GetMethod("Refresh", Hidden | System.Reflection.BindingFlags.Public, null, Type.EmptyTypes, null)?.Invoke(panel, null);
+                panel.GetType().GetMethod("ShowDungeons").Invoke(panel, null);
+            }
+            Look();
             StringAssert.Contains("The Black Rider", Card());
             foreach (var quest in session.Quests.Definitions.Where(q => q.ActNumber == 6 && !q.IsActFinal).ToList())
             {
@@ -167,8 +173,7 @@ namespace Pachari.Tests
                 session.Quests.TryClaim(quest.Id);
             }
             Assert.IsTrue(session.Quests.HasComeTo("quest.act3.antler_saint"));
-            panel.GetType().GetMethod("Refresh", Hidden | System.Reflection.BindingFlags.Public, null, Type.EmptyTypes, null)?.Invoke(panel, null);
-            panel.GetType().GetMethod("ShowDungeons").Invoke(panel, null);
+            Look();
             Assert.AreEqual("Kester", database.Dungeons.Single(d => d.Id == "spiritwood_hollow").Waves.Last().Enemy.DisplayName);
             StringAssert.DoesNotContain("The Black Rider", Card(), "the quest says Kester, the card of the same dungeon still another name");
         }

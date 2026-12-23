@@ -156,5 +156,9 @@ namespace Pachari.Game
         /// <summary>The rule of this dungeon's boss, or null.</summary>
         public static BossRule Of(Skills.DungeonDefinition dungeon) =>
             dungeon == null || dungeon.Waves.Count == 0 ? null : Of(dungeon.Waves[dungeon.Waves.Count - 1]?.Enemy?.Id);
+
+        /// <summary>The rule as a page may show it now: a boss of whom the story has not told yet has none, until the player can really go in.</summary>
+        public static BossRule ToShow(Skills.DungeonDefinition dungeon, CombatManager combat) =>
+            Of(dungeon) is { } rule && (!StoryNames.IsHidden(rule.BossId) || combat != null && combat.Gate(dungeon.Id).Length == 0) ? rule : null;
     }
 }
