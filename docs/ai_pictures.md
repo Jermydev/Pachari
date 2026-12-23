@@ -270,4 +270,5 @@ The sign of the queen is the Thorn Ring: a flame in a ring of thorns. It took th
 - portrait_ashe, portrait_ashe_helmet: worn plain steel, with the sign on the shoulder
 - portrait_ashe_heart: the same armor, burst open, with the crystal (after act 11)
 - portrait_wren: the sign is burned into her cheek as a scar
+- portrait_wren (second round, December 22): closer, thinner and more careful, three hammered silver rings in the rim of her ear, no dagger on her back. Chosen by the owner.
 - portrait_veyra_before: the flame as it was before the thorns
