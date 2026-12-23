@@ -65,6 +65,26 @@ namespace Pachari.Tests
             Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/hollow_sovereign").width);
         }
 
+        /// <summary>They were pixel pictures of about 260 pixels, and blurred or jagged when they were drawn large.</summary>
+        [TestCase("hobgoblin_chief")]
+        [TestCase("direwolf")]
+        public void AFigureThatWasPaintedAgainIsLargeAndSmooth(string name)
+        {
+            var picture = Resources.Load<Texture2D>("Pachari/Frontier/" + name);
+            Assert.AreEqual((1024, 1024, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode));
+            Assert.Greater(picture.mipmapCount, 1, "or it shimmers on a card");
+        }
+
+        [Test]
+        public void TheForestBehindTheCardsIsSharpDoesNotShimmerAndIsNotCompressed()
+        {
+            var picture = Resources.Load<Texture2D>("Pachari/Frontier/forest");
+            Assert.AreEqual((1024, FilterMode.Bilinear), (picture.width, picture.filterMode));
+            Assert.Greater(picture.height, 144 * 2.4f, "a card of Hunting on a 4K screen with 120 %");
+            Assert.Greater(picture.mipmapCount, 1);
+            Assert.IsFalse(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(picture.graphicsFormat), "no blocks in the evening sky");
+        }
+
         [Test]
         public void JournalIconIsPaintedAndTheTempOneIsGone()
         {
