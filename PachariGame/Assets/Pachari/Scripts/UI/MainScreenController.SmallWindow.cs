@@ -200,9 +200,9 @@ namespace Pachari.UI
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
                 stripTitle.text = combat.IsDead ? "You fell" : $"Fighting {combat.EnemyName}{place}";
                 SetStripFill(stripPlayerFill, combat.PlayerMaximumHealth > 0 ? (float)combat.PlayerHealth / combat.PlayerMaximumHealth : 0);
-                stripPlayerText.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth}";
+                stripPlayerText.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0}";
                 SetStripFill(stripEnemyFill, combat.EnemyMaximumHealth > 0 ? (float)combat.EnemyHealth / combat.EnemyMaximumHealth : 0);
-                stripEnemyText.text = combat.IsEnemyRespawning ? "next one coming" : $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth}";
+                stripEnemyText.text = combat.IsEnemyRespawning ? "next one coming" : $"{Mathf.Max(0, combat.EnemyHealth):N0} / {combat.EnemyMaximumHealth:N0}";
             }
             else if (runner?.Current != null)
             {

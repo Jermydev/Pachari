@@ -505,7 +505,7 @@ namespace Pachari.UI
                     waveText.style.minWidth = 0;
                     var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "BOSS" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
                     waveName.AddToClassList("dungeon-wave__name");
-                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
+                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
                     waveInfo.AddToClassList("dungeon-wave__info");
                     if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
                         waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
@@ -563,7 +563,7 @@ namespace Pachari.UI
             var title = new Label(enemy.DisplayName);
             title.AddToClassList("enemy-card__title");
             if (enemy.IsBoss) title.AddToClassList("enemy-card__title--boss");
-            var identity = new Label($"LEVEL {enemy.Level}  ·  {enemy.MaximumHealth} HP");
+            var identity = new Label($"LEVEL {enemy.Level}  ·  {enemy.MaximumHealth:N0} HP");
             identity.AddToClassList("enemy-card__identity");
             var defence = new Label($"ARMOR {enemy.Armour}  ·  MAGIC WARD {enemy.MagicWard}");
             defence.AddToClassList("enemy-card__stats");
@@ -688,17 +688,17 @@ namespace Pachari.UI
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
-            playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
+            playerHealth.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
-            potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
+            potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
-            playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow} HP or below with an equipped potion in stock." +
+            playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow:N0} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
             enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{EnemyShownName} · Lv {enemy.Level}";
             enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
-            enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "";
+            enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth):N0} / {combat.EnemyMaximumHealth:N0} HP" : "";
             // The gold button is for the next step: choosing a fight, and not any more while one goes on.
             encounterOpenButton.text = hasEnemy ? "Change fight" : "Choose a fight";
             encounterOpenButton.EnableInClassList("button--primary", !hasEnemy);
@@ -714,7 +714,7 @@ namespace Pachari.UI
                 stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
             stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
-                : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style)} HP" : $"Block {combat.BlockChanceFor(style)}%");
+                : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defence makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
             stanceButton.tooltip = StanceHelp(style);
