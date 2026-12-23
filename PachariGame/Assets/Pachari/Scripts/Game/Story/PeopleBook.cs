@@ -41,7 +41,11 @@ namespace Pachari.Game
         // By act and not by place in the list, so that a paragraph put in later does not make the others new again.
         private static string ReadId(string person, int act) => $"{person}.{act}";
 
-        private bool IsOpen(string person, int afterAct) => afterAct > 0 ? quests.IsActFinished(afterAct) : IsMet(person);
+        // What an act tells about somebody waits until its end was read, or the journal would give it away.
+        private bool IsOpen(string person, int afterAct) => afterAct > 0 ? quests.IsActFinished(afterAct) && quests.ActNews != afterAct : IsMet(person);
+
+        // Ashe changes her armor in the middle of an act, and her picture with it.
+        private string PortraitOf(string person, string ofPage) => person == "ashe" && ReferenceEquals(pages, PeoplePages.All) ? StoryFaces.AsheNow(quests) : ofPage;
 
         // ---- Met one by one ----
 
@@ -75,7 +79,7 @@ namespace Pachari.Game
         /// <summary>Everyone the player has met, in the order of the table. What an act tells about somebody comes with its end, their first page when they are met.</summary>
         public IReadOnlyList<PersonPage> Met => pages.Where(p => IsOpen(p.id, p.afterAct)).GroupBy(p => p.id).Select(p => new PersonPage
         {
-            Id = p.Key, Name = StoryName.Put(p.Last().name, playerName), Portrait = p.Last().portrait.Split(',')[0], Portraits = p.Last().portrait.Split(','), Texts = p.Select(row => row.text).ToList(), ReadIds = p.Select(row => ReadId(row.id, row.afterAct)).ToList(),
+            Id = p.Key, Name = StoryName.Put(p.Last().name, playerName), Portrait = PortraitOf(p.Key, p.Last().portrait).Split(',')[0], Portraits = PortraitOf(p.Key, p.Last().portrait).Split(','), Texts = p.Select(row => row.text).ToList(), ReadIds = p.Select(row => ReadId(row.id, row.afterAct)).ToList(),
         }).ToList();
 
         public bool HasNews(PersonPage person) => !person.ReadIds.All(read.Contains);

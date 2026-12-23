@@ -15,6 +15,7 @@ namespace Pachari.UI
         {
             if (speaker is not { } person) return null;
             var face = Div("story-face");
+            face.name = "face-" + person.ToString().ToLowerInvariant();
             face.EnableInClassList("story-face--small", small);
             face.Add(ContractImage(StoryPortrait(person, look), "story-face__picture"));
             face.Add(Words(person.ToString(), "story-face__name"));

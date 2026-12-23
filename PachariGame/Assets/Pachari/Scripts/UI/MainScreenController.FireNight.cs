@@ -83,6 +83,7 @@ namespace Pachari.UI
             if (scene.IsNight) card.Insert(0, FireGlow("fire-night__glow"));
             if (scene.Portraits.Count > 0) texts.parent.Insert(0, FireFaces(scene, "fire-night__faces"));
             AddStoryPage(texts, scene.Title, scene.Text, currentSession.Fire.WasSeen(scene), text => BookText.Page(text, "act-ending__text", currentSession.ProfileName));
+            ChangeFaceOnTheWay(scene.Title, texts);
         }
 
         /// <summary>Those who sit at the fire that night, with their names.</summary>
@@ -93,6 +94,7 @@ namespace Pachari.UI
             {
                 string name = FaceName(portrait);
                 var face = Div("fire-face");
+                face.name = "face-" + name.ToLowerInvariant();
                 face.Add(PersonFace(new PersonPage { Name = name, Portrait = portrait }, "fire-face__picture"));
                 face.Add(Words(name, "story-face__name"));
                 faces.Add(face);

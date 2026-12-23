@@ -82,6 +82,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AFaceChangesAtTheParagraphInWhichItHappens()
+        {
+            foreach (var (page, person, from, portrait) in StoryFaces.Changes)
+            {
+                string text = page.StartsWith("start:") ? StoryTexts.Acts[int.Parse(page.Substring(6))].opening : FireScenes.All.Single(s => s.title == page).text;
+                var lines = BookText.Paragraphs(text).ToList();
+                int at = lines.FindIndex(l => l.StartsWith(from));
+                Assert.Greater(at, 0, page + ": " + from);
+                Assert.AreEqual(1, lines.Count(l => l.StartsWith(from)), from);
+                Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + portrait), portrait);
+                if (page.StartsWith("start:")) Assert.AreEqual(person, StoryFaces.Openings[int.Parse(page.Substring(6))].ToString().ToLowerInvariant());
+                else StringAssert.Contains(person, FireScenes.All.Single(s => s.title == page).portraits);
+            }
+            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 900, top: 100, height: 600, scrolled: 0, most: 2000, seconds: 99), "far below");
+            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 400, top: 100, height: 600, scrolled: 500, most: 2000, seconds: 1), "it is being read");
+            Assert.IsTrue(MainScreenController.IsFaceTurnDue(line: 690, top: 100, height: 600, scrolled: 2000, most: 2000, seconds: 1), "the end of the page");
+            Assert.IsFalse(MainScreenController.IsFaceTurnDue(line: 400, top: 100, height: 900, scrolled: 0, most: 0, seconds: 3), "all on one screen: not at once");
+        }
+
+        [Test]
         public void EveryPersonHasAPortrait()
         {
             foreach (StoryPerson person in Enum.GetValues(typeof(StoryPerson)))

@@ -53,6 +53,36 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AsheLooksAsTheStoryHasHerAtThatMoment()
+        {
+            Begin(session);
+            string Now() => new PeopleBook(session.Quests).Met.Single(p => p.Id == "ashe").Portrait;
+            void Until(string quest) // everything before this quest is done, and it is open
+            {
+                var all = session.Quests.Definitions.ToList();
+                session.Quests.Restore(all.Take(all.FindIndex(q => q.Id == quest)).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            }
+            foreach (int act in new[] { 1, 2, 3 }) { Finish(act); Assert.AreEqual("ashe", Now(), "after act " + act); }
+            Finish(4);
+            session.Quests.RestoreActNews(4);
+            Assert.AreEqual("ashe", Now(), "nobody has read yet what lies at the bottom of the bay");
+            session.Quests.ActSeen();
+            Assert.AreEqual("ashe_plain", Now());
+            Until("quest.act5.black-riders");
+            Assert.AreEqual("ashe", Now(), "at the ford, in the armor Marla has made her");
+            foreach (int act in new[] { 5, 6, 7, 8, 9, 10 }) { Finish(act); Assert.AreEqual("ashe", Now(), "after act " + act); }
+            Finish(11);
+            session.Quests.RestoreActNews(11);
+            var waiting = new PeopleBook(session.Quests).Met.Single(p => p.Id == "ashe");
+            Assert.AreEqual("ashe", waiting.Portrait, "the journal does not give the crystal away");
+            Assert.IsFalse(waiting.Texts.Any(text => text.Contains("crystal")), "and says nothing about it");
+            session.Quests.ActSeen();
+            Assert.AreEqual("ashe_new", Now(), "she has put it on at the beginning of act 12");
+            Finish(12);
+            Assert.AreEqual("ashe_new", Now());
+        }
+
+        [Test]
         public void WhatIsNewHasADotUntilItIsRead()
         {
             var book = Book();

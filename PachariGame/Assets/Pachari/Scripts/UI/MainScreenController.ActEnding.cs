@@ -128,6 +128,7 @@ namespace Pachari.UI
                 var quest = currentSession.Quests.Definitions.First(q => q.ActNumber == act);
                 AddStoryPage(OpenActWindow($"ACT {act}", quest.ActTitle, null, button), "start:" + act, quest.ActOpening, !currentSession.Fire.BeginningWaits,
                     text => StoryWords(text, StoryFace(StoryFaces.OfOpening(act), true, StoryFaces.LookAtOpening(act)), "act-ending__text"));
+                ChangeFaceOnTheWay("start:" + act, actEnding.Q<ScrollView>("act-ending-texts"));
             },
         };
 

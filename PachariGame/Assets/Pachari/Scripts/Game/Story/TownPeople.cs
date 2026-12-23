@@ -115,7 +115,7 @@ namespace Pachari.Game
             var line = Lines.LastOrDefault(l => l.person == id && l.fromAct <= act).line;
             return new TownPerson
             {
-                Id = id, Name = name, Portrait = page.portrait ?? PeoplePages.NoPortrait, Quests = quests, Mark = quests.Select(journal.MarkOf).DefaultIfEmpty(QuestMark.None).Max(),
+                Id = id, Name = name, Portrait = id == "ashe" ? StoryFaces.AsheNow(journal) : page.portrait ?? PeoplePages.NoPortrait, Quests = quests, Mark = quests.Select(journal.MarkOf).DefaultIfEmpty(QuestMark.None).Max(),
                 Line = line, About = page.text ?? "",
             };
         }

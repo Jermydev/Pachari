@@ -16,7 +16,7 @@ namespace Pachari.Game
         private const StoryPerson Wren = StoryPerson.Wren, Bramble = StoryPerson.Bramble, Ashe = StoryPerson.Ashe, Ansel = StoryPerson.Ansel;
 
         /// <summary>How an act begins, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [3] = Bramble, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Ashe, [8] = Wren, [9] = Bramble, [10] = Bramble, [11] = Ashe, [12] = Wren };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [3] = Bramble, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Ashe, [8] = Wren, [9] = Bramble, [10] = Bramble, [11] = Ashe, [12] = Ashe };
 
         /// <summary>How an act ends, by its number.</summary>
         public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [1] = Wren, [2] = Wren, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Wren, [8] = Wren, [9] = Bramble, [10] = Ashe, [11] = Ashe, [12] = Wren };
@@ -42,8 +42,28 @@ namespace Pachari.Game
             return portrait is null or PeoplePages.NoPortrait ? "" : WearsHelmet(quest) ? portrait + Helmet : portrait;
         }
 
-        /// <summary>At the beginning of act 5 Ashe's armor lies at the bottom of the bay (the end of the name of a portrait).</summary>
-        public static string LookAtOpening(int act) => act == 5 ? "_plain" : "";
+        /// <summary>At the beginning of act 5 Ashe's armor lies at the bottom of the bay, at that of act 12 it is still burst open (the end of the name of a portrait).</summary>
+        public static string LookAtOpening(int act) => act == 5 ? "_plain" : act == 12 ? Heart : "";
+
+        /// <summary>
+        /// The pages in the middle of which somebody looks different all at once: the page (as AddStoryPage names it), who it is, how the
+        /// paragraph begins with which it happens, and the picture from there on. Whoever has not read so far does not see it.
+        /// </summary>
+        public static readonly IReadOnlyList<(string page, string person, string from, string portrait)> Changes = new[]
+        {
+            ("At Least Now", "ashe", "Then there is a light under her hand.", "ashe" + Heart),
+            ("start:12", "ashe", "Ashe takes off the old one.", "ashe" + NewArmor),
+        };
+
+        private const string InHerArmorAgain = "quest.act5.black-riders"; // at the ford she wears what Marla has made her
+
+        /// <summary>How Ashe looks now, for the journal and for the town. An act counts when its end was read, and with it how the next one begins.</summary>
+        public static string AsheNow(QuestJournal quests)
+        {
+            bool WasRead(int act) => quests.IsActFinished(act) && quests.ActNews != act;
+            if (WasRead(HeartIsKnown)) return "ashe" + NewArmor;
+            return WasRead(4) && !quests.IsActFinished(5) && !quests.HasComeTo(InHerArmorAgain) ? "ashe_plain" : "ashe";
+        }
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);
         public static StoryPerson? OfEnding(int act) => Find(Endings, act);
 
