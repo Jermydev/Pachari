@@ -13,7 +13,8 @@ namespace Pachari.Game
             if (plan < EveryStyle && OneStyle.TryGetValue(questId, out before)) return before;
             if (plan <= EveryStyle && Gifts.TryGetValue(questId, out before)) return before;
             if (plan < EvenAlchemy && FewBrews.TryGetValue(questId, out before)) return before;
-            return plan < EvenWalls ? HighWalls.GetValueOrDefault(questId) : null;
+            if (plan < EvenWalls && HighWalls.TryGetValue(questId, out before)) return before;
+            return plan == EvenWalls ? Chaps.GetValueOrDefault(questId) : null;
         }
 
         /// <summary>The plan that prepared every style for its bosses, but still handed out armour and the potions for the last one.</summary>
@@ -22,6 +23,12 @@ namespace Pachari.Game
         private const int EvenAlchemy = 6;
         /// <summary>The plan in which no stop of the last three acts is much longer than the others.</summary>
         private const int EvenWalls = 8;
+
+        /// <summary>Plan 8: Marla wanted chaps for the ones who pour the gold. Now she wants hoods.</summary>
+        public static readonly Dictionary<string, (string key, int count)[]> Chaps = new()
+        {
+            ["quest.act4.deep-ore"] = new[] { ("bring:cobalt_ore", 2000), ("bring:cobalt_boots", 10), ("bring:eagle_leather_chaps", 15), ("level:woodworking", 66) },
+        };
 
         /// <summary>
         /// Plan 7: what the quests asked for when three stops of the last acts took nine to twelve days each, with light ones between them. Only the

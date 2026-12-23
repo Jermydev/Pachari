@@ -1010,7 +1010,7 @@ namespace Pachari.Game
                 + "Wren reads hers out loud. *Dear child, you count everybody in the evening, and then you count the windows. So do I. We would get along so well.* She doesn’t say anything for a while. Then she lights the fire with it.\n\n"
                 + "“We can’t let a single one fly home and tell her where it found us,” Ashe says to you. “She has to believe in that lamp. I’ve seen forty-five.”"),
             ["quest.act10.wells"] = ("One Sentence",
-                "“Six days for five people, that’s thirty lynx chilis,” reads Pell. “Fifteen stormweave robes against the sun, twelve eagle leather coats against the thorns. And a hundred grand health potions, because all the books stop at this point, and none of them says why.”\n\n"
+                "“Six days for five people, that’s thirty lynx chilis,” reads Pell. “The desert burns all day and freezes all night. So fifteen stormweave robes for the days, and twelve eagle leather coats for the nights. And a hundred grand health potions, because all the books stop at this point, and none of them says why.”\n\n"
                 + "Bramble puts his ear to the sand. “Here,” he says, and you and Wren dig for water.\n\n"
                 + "“Do you know what I want the gold for?” she asks. “Not so she’ll drop dead. If you take that thing out of her, she’s herself again. For one minute, Ansel wrote. That’s enough.” She tosses out a shovelful of sand. “She just has to look at my face and say it. *It was not you.* Four words. I have an answer, too. I’ve practiced it.”\n\n"
                 + "She doesn’t tell you what it is."),
@@ -1020,7 +1020,7 @@ namespace Pachari.Game
                 + "“For Ashe,” says Bramble. “In case she gets tired.”\n\n"
                 + "Everybody laughs. Then Ashe looks at the stirrups. They’re exactly the right length for her."),
             ["quest.act4.deep-ore"] = ("The Smallest Hammer",
-                "“I need a crucible for that gold,” says Marla when you come home for supplies. “Two thousand cobalt ore. Ten pairs of cobalt boots for the ones who pour, that’s the day shift, Oakes, and me. And fifteen eagle chaps, because the two Reeds will be standing right next to us no matter what I say.”\n\n"
+                "“I need a crucible for that gold,” says Marla when you come home for supplies. “Two thousand cobalt ore. Ten pairs of cobalt boots for the ones who pour, that’s the day shift, Oakes, and me. And fifteen leather hoods, because hot gold spits, and hair burns. Ten of us will be pouring, and five more will be standing right next to us no matter what I say. The two Reeds first.”\n\n"
                 + "Somebody has to carve the mold. “Practice until your hand is steady,” she says. “Oakes won’t touch wood these days.” He’s sitting beside his father, and they’re both looking at their hands.\n\n"
                 + "She puts the smallest of her seven hammers down in front of Oakes. “My Joss and I made it. For a child. None ever came. It’s never hit anything. That’s not good for a hammer.”\n\n"
                 + "She picks his pencil up off the floor and puts it behind his ear. He leaves it there.\n\n"
