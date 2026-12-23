@@ -191,7 +191,7 @@ namespace Pachari.Tests
         {
             StringAssert.Contains("a small flame in a ring of thorns", StoryTexts.Acts[1].opening);
             StringAssert.Contains("ring of thorns", PeoplePages.All.First(p => p.id == "wren").text);
-            StringAssert.Contains("pressed hot iron into her face", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("pressed a hot iron into her face", StoryTexts.Acts[1].opening);
             StringAssert.Contains("Twenty years old.", PeoplePages.All.First(p => p.id == "wren").text);
         }
     }
