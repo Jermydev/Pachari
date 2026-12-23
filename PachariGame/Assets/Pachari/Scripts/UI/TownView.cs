@@ -271,7 +271,7 @@ namespace Pachari.UI
 
         private void ShowNight(string rebuilt)
         {
-            if (title != null) title.text = TownLevel > 0 ? $"Town · level {TownLevel}" : "Town";
+            if (title != null) title.text = $"Town · level {TownLevel}";
             if (plan == null || !plan.HasLevels) return;
             lights = TownNight.Lights(plan, groundState, LevelOf);
             veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);

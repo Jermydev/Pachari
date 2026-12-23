@@ -14,7 +14,7 @@ namespace Pachari.UI
     public sealed class TownEyes : VisualElement
     {
         /// <summary>So many pairs at town level 0, and none from this level on.</summary>
-        public const int Most = 15, GoneFrom = 42, StrangeFrom = 13;
+        public const int Most = 15, GoneFrom = 42, StrangeFrom = 15;
 
         public readonly struct Place
         {
@@ -31,7 +31,7 @@ namespace Pachari.UI
             public Rect Box => new(At.x - Apart / 2f - Size * 1.6f, At.y - Size * 1.4f, Apart + Size * 3.2f, Size * 2.8f);
         }
 
-        private static readonly Color Yellow = new(.98f, .90f, .50f), Amber = new(1f, .74f, .30f), Green = new(.66f, .96f, .52f), Red = new(1f, .36f, .22f);
+        private static readonly Color Yellow = new(.98f, .84f, .34f), Amber = new(.95f, .62f, .20f), Green = new(.56f, .92f, .38f), Red = new(.86f, .24f, .14f);
 
         /// <summary>Dark gaps between the trees all around the picture, chosen by hand. The test looks whether they really are dark in every ground.</summary>
         public static readonly IReadOnlyList<Place> Places = new Place[]
@@ -219,7 +219,7 @@ namespace Pachari.UI
 
         // ---- the picture ----
 
-        private const int Sides = 12;
+        private const int Sides = 16;
         private static readonly int[] OneEye = { 1 }, TwoEyes = { -1, 1 };
 
         private void Draw(MeshGenerationContext context)
@@ -234,38 +234,44 @@ namespace Pachari.UI
                 var place = Places[pair.Place];
                 float dim = 1f - .75f * lightAt(place.At);
                 foreach (int side in place.Single ? OneEye : TwoEyes)
-                    DrawEye(context, box.position + (place.At + new Vector2(side * place.Apart / 2f, 0f)) * scale, Mathf.Max(2.2f, place.Size * scale), side, place, pair.Open, dim);
+                    DrawEye(context, box.position + (place.At + new Vector2(side * place.Apart / 2f, 0f)) * scale, Mathf.Max(3f, place.Size * 1.2f * scale), side, place, pair.Open, dim);
             }
         }
 
         private static void DrawEye(MeshGenerationContext context, Vector2 at, float size, int side, Place place, float open, float dim)
         {
-            float cos = Mathf.Cos(place.Slant * side), sin = Mathf.Sin(place.Slant * side), high = size * .62f * open;
+            float slant = (place.Slant + .12f) * side, cos = Mathf.Cos(slant), sin = Mathf.Sin(slant), high = size * .72f * open;
             Vector2 Turn(float x, float y) => at + new Vector2(x * cos - y * sin, x * sin + y * cos);
             Vertex At(Vector2 where, Color colour, float alpha) { colour.a = Mathf.Clamp01(alpha); return new Vertex { position = new Vector3(where.x, where.y, Vertex.nearZ), tint = (Color32)colour }; }
 
             // The gleam around the eye, the eye itself with a soft edge, and the slit in it.
-            var mesh = context.Allocate(1 + Sides + 1 + 2 * Sides + 4, Sides * 3 + Sides * 3 + Sides * 6 + 6);
-            var hot = Color.Lerp(place.Colour, Color.white, .45f);
-            mesh.SetNextVertex(At(at, place.Colour, .34f * dim * open));
-            for (int i = 0; i < Sides; i++) { float a = i * 2f * Mathf.PI / Sides; mesh.SetNextVertex(At(at + new Vector2(Mathf.Cos(a) * size * 2.3f, Mathf.Sin(a) * size * 1.7f), place.Colour, 0f)); }
+            var mesh = context.Allocate(1 + 3 * Sides + 1 + 2 * Sides + 4, Sides * 3 + 2 * Sides * 6 + Sides * 3 + Sides * 6 + 6);
+            var hot = Color.Lerp(place.Colour, Color.white, .35f);
+            mesh.SetNextVertex(At(at, place.Colour, .10f * dim * open));
+            foreach (var (far, alpha) in new[] { (.9f, .05f), (1.7f, .014f), (2.7f, 0f) })
+                for (int i = 0; i < Sides; i++) { float a = i * 2f * Mathf.PI / Sides; mesh.SetNextVertex(At(at + new Vector2(Mathf.Cos(a) * size * far, Mathf.Sin(a) * size * far * .8f), place.Colour, alpha * dim * open)); }
             mesh.SetNextVertex(At(at, hot, dim));
             for (int ring = 0; ring < 2; ring++)
                 for (int i = 0; i < Sides; i++)
                 {
                     // An almond: pointed at both ends.
-                    float a = i * 2f * Mathf.PI / Sides, x = Mathf.Cos(a), y = Mathf.Sin(a) * (1f - .35f * x * x), more = ring * .9f;
-                    mesh.SetNextVertex(At(Turn(x * (size + more), y * high + Mathf.Sign(y) * (Mathf.Abs(y) > .01f ? more * .8f : 0f)), place.Colour, ring == 0 ? dim : 0f));
+                    float a = i * 2f * Mathf.PI / Sides, x = Mathf.Cos(a), y = Mathf.Sin(a) * (1f - .6f * Mathf.Abs(x)), more = ring * .9f;
+                    mesh.SetNextVertex(At(Turn(x * (size + more), y * high + Mathf.Sign(y) * (Mathf.Abs(y) > .01f ? more * .8f : 0f)), Color.Lerp(place.Colour, Color.black, .15f), ring == 0 ? dim * .9f : 0f));
                 }
-            float slit = Mathf.Max(.5f, size * .13f);
+            float slit = Mathf.Max(.7f, size * .17f);
             foreach (var (x, y) in new[] { (-slit, 0f), (0f, -high * .85f), (slit, 0f), (0f, high * .85f) }) mesh.SetNextVertex(At(Turn(x, y), new Color(.05f, .02f, .02f), dim));
 
             void Triangle(int a, int b, int c) { mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)b); mesh.SetNextIndex((ushort)c); }
-            const int eye = 1 + Sides, inner = eye + 1, outer = inner + Sides, pupil = outer + Sides;
+            const int eye = 1 + 3 * Sides, inner = eye + 1, outer = inner + Sides, pupil = outer + Sides;
             for (int i = 0; i < Sides; i++)
             {
                 int next = (i + 1) % Sides;
                 Triangle(0, 1 + i, 1 + next);
+                for (int ring = 1; ring <= Sides + 1; ring += Sides)
+                {
+                    Triangle(ring + i, ring + Sides + i, ring + Sides + next);
+                    Triangle(ring + i, ring + Sides + next, ring + next);
+                }
                 Triangle(eye, inner + i, inner + next);
                 Triangle(inner + i, outer + i, outer + next);
                 Triangle(inner + i, outer + next, inner + next);

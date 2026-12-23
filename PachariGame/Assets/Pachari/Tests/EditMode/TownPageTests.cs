@@ -194,16 +194,18 @@ namespace Pachari.Tests
             GameSettings.BackgroundMotion = true;
             try
             {
+                Rebuild("1111111111"); // the strange ones were the first to go
+                Assert.IsFalse(Eyes.Watching.Any(p => TownEyes.Places[p].IsStrange));
                 ClearTheEyes();
                 var door = new Vector2(554, 1090);
                 int near = Eyes.Watching.OrderBy(p => (TownEyes.Places[p].At - door).sqrMagnitude).First();
                 int before = Eyes.Watching.Count();
-                Assert.AreEqual(15, before);
-                for (int level = 1; level <= 5; level++) session.Town.SetLevel("apothecary", level);
+                Assert.AreEqual(TownEyes.CountFor(10), before);
+                for (int level = 2; level <= 5; level++) session.Town.SetLevel("apothecary", level);
                 CollectionAssert.DoesNotContain(Eyes.Watching, near, "it closed for good");
-                Assert.AreEqual(TownEyes.CountFor(6), Eyes.Watching.Count());
+                Assert.AreEqual(TownEyes.CountFor(14), Eyes.Watching.Count());
                 for (int i = 0; i < 100; i++) Eyes.Tick(.05f);
-                Assert.AreEqual(TownEyes.CountFor(6), Eyes.Watching.Count());
+                Assert.AreEqual(TownEyes.CountFor(14), Eyes.Watching.Count());
                 GameSettings.ScreenEffects = false;
                 var still = Eyes.Watching.ToList();
                 typeof(TownEyes).GetMethod("Step", Any).Invoke(Eyes, null);

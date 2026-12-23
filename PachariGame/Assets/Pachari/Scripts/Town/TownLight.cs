@@ -27,7 +27,7 @@ namespace Pachari.Town
     public static class TownNight
     {
         /// <summary>The picture of a town in ruins keeps this much of the brightness of its ground.</summary>
-        private const float Darkest = .40f, MostDark = .72f;
+        private const float Darkest = .30f, MostDark = .75f;
 
         /// <summary>How strong the night over the ground is, away from every light: 0 for none. The grounds are not equally bright, so each gets just as much night as the level needs.</summary>
         public static float Darkness(TownLayout layout, int ground, int townLevel)
@@ -59,7 +59,7 @@ namespace Pachari.Town
         {
             var body = house.Get(level)?.Body(layout.Cell) ?? new RectInt(house.door[0] - 50, house.door[1] - 80, 100, 80);
             var middle = new Vector2(body.center.x, body.yMax - Mathf.Min(body.height * .42f, 90f));
-            return level == 0 ? new TownLight(middle, 175f, .50f, 0f) : new TownLight(middle, 210f + 36f * level, .66f + .06f * level, .25f + .15f * level);
+            return level == 0 ? new TownLight(middle, 165f, .38f, 0f) : new TownLight(middle, 210f + 36f * level, .66f + .06f * level, .25f + .15f * level);
         }
 
         /// <summary>How bright it is here through all lights together, 0 to 1.</summary>
