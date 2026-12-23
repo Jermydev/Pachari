@@ -9,10 +9,10 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The town screen: the town seen from high above at an angle, pre-rendered as pixel art in
-    /// Blender (Art/Town/build_town.py). The backdrop is the forest and its paths; every building
-    /// is its own sprite on top, one per upgrade level (0 destroyed to 5 grand), so the town shows
-    /// each building at the level the profile has rebuilt it to. Hovering a building outlines it and
+    /// The town screen: a painted clearing with its roads (muddy, tidy or paved, by how much of the
+    /// town is rebuilt), and every building as its own picture on top, one per upgrade level (0
+    /// destroyed to 5 grand), so the town shows each building at the level the profile has rebuilt
+    /// it to. Hovering a building outlines it and
     /// shows its card beside it; clicking (or tapping, on a phone) selects it, and the card stays on
     /// the selected building while nothing is hovered. Only the building's own texels take the
     /// pointer (the layout's mask), not its shadow or the ground around it.
@@ -21,19 +21,25 @@ namespace Pachari.UI
     {
         private static readonly Color HoverTint = new Color32(245, 207, 120, 255);
         private static readonly Color SelectedTint = Color.white;
-        /// <summary>The soft outline every building always has, so the buildings stand out from the forest.</summary>
-        private static readonly Color MarkTint = new Color(1f, 0.93f, 0.75f, 0.38f);
 
         private readonly VisualElement root;
         private readonly VisualElement host;
         private readonly VisualElement stage;
+        private readonly VisualElement nextGround = new() { name = "town-next-ground", pickingMode = PickingMode.Ignore };
+        private readonly TownRepairFx repair = new();
+        private readonly TownVeil veil = new();
+        private readonly TownEyes eyes = new();
+        private readonly TownLayout plan;
+        private readonly Label title;
+        private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
+        private readonly List<Rect> overPicture = new();
         private readonly VisualElement hoverOutline;
         private readonly VisualElement selectedOutline;
         private readonly Label missingArt;
         private readonly TownArt art;
         private readonly Vector2 size;
+        private readonly int cell = 1;
         private readonly Dictionary<string, BuildingElement> buildings = new();
-        private readonly Dictionary<string, VisualElement> marks = new();
         private readonly Dictionary<string, Tag> tags = new();
 
         /// <summary>A building's name, with a small mark on its corner when the next level can be paid for.</summary>
@@ -56,9 +62,8 @@ namespace Pachari.UI
             }
 
             public string Text { set => words.text = value; }
-            /// <summary>Where the building is, as a part of the picture's width, and which side of the tag stands there.</summary>
-            public float At;
-            public bool Left, Right;
+            /// <summary>The middle of the building's roof, in parts of the picture: the tag stands over it.</summary>
+            public Vector2 At;
 
             public QuestMark Quest { set { quest.Mark = value; EnableInClassList("town-tag--asks", value == QuestMark.Waiting); } }
             public bool Marked { set => mark.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
@@ -67,9 +72,9 @@ namespace Pachari.UI
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
 
         private const float CardGap = 12f;
-        private const float SmallWidth = 1400f;
-        /// <summary>The part of the picture from the highest roof to the lowest wall, with their name tags.</summary>
-        private const float BuildingsHeight = 0.8f;
+        private const float SmallWidth = 1400f, SmallPicture = 900f;
+        /// <summary>The part of the picture from the highest roof with its name to the road below the lowest house.</summary>
+        private const float BuildingsHeight = 0.75f;
 
         private readonly VisualElement body;
         private readonly VisualElement info;
@@ -80,14 +85,18 @@ namespace Pachari.UI
         private readonly VisualElement infoPips;
 
         private TownState state;
+        private int groundState = -1;
+        private IVisualElementScheduledItem groundTimer;
         private string hoveredId;
         /// <summary>Top of the part of the picture the host shows, as a fraction of its height (the rest is cropped).</summary>
         private float visibleTop;
-        /// <summary>Half a name tag's height as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
-        private float tagHalf;
+        private IVisualElementScheduledItem clearing;
+        /// <summary>A name tag's height with its gap as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
+        private float tagRoom;
         /// <summary>Width the rebuild panel covers on one side, so the card stays clear of it.</summary>
         private float reserved;
         private bool reservedLeft;
+        private bool isSmallPicture;
 
         public void SetReserved(float width, bool onLeft)
         {
@@ -123,6 +132,7 @@ namespace Pachari.UI
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
             infoBonus = root.Q<Label>("town-info-bonus");
+            title = root.Q(className: "town__header")?.Q<Label>(className: "detail__name");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);
             // The card floats over the picture; it must not take the pointer, or moving onto it
@@ -144,8 +154,7 @@ namespace Pachari.UI
                 }
             }
 
-            var backdrop = art?.backdrop;
-            if (backdrop == null)
+            if (art?.Ground(0) == null)
             {
                 missingArt = new Label("Town art is missing. Run Pachari/Update Main Screen Scene.");
                 host.Add(missingArt);
@@ -160,19 +169,25 @@ namespace Pachari.UI
                 catch (Exception e) { Debug.LogWarning($"Could not read town_layout.json: {e.Message}"); }
             }
 
-            size = new Vector2(backdrop.width, backdrop.height);
+            plan = layout;
+            size = layout != null ? new Vector2(layout.Width, layout.Height) : new Vector2(art.Ground(0).width, art.Ground(0).height);
+            cell = layout?.Cell ?? 1;
             stage = new VisualElement { name = "town-stage" };
             stage.AddToClassList("town-stage");
-            stage.style.backgroundImage = backdrop;
             stage.RegisterCallback<ClickEvent>(OnStageClicked);
+            // The tags keep inside by the size the picture really has, which it gets only after Arrange.
+            stage.RegisterCallback<GeometryChangedEvent>(_ => KeepApart());
             host.Add(stage);
+            nextGround.AddToClassList("town-ground");
+            nextGround.style.display = DisplayStyle.None;
+            stage.Add(nextGround);
 
             // An older layout (one finished picture, no building levels) shows only the backdrop.
             if (layout != null && layout.HasLevels)
             {
                 foreach (var entry in layout.buildings.Where(b => b != null && TownCatalog.Find(b.id) != null).OrderBy(b => b.order))
                 {
-                    var element = new BuildingElement(entry);
+                    var element = new BuildingElement(entry, cell);
                     element.AddToClassList("town-building");
                     element.RegisterCallback<PointerEnterEvent>(_ => SetHovered(element.Id));
                     element.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredId == element.Id) SetHovered(null); });
@@ -182,19 +197,17 @@ namespace Pachari.UI
             }
             else
             {
-                Debug.LogWarning("town_layout.json has no building levels, so the town shows only its backdrop. Rebuild the town art (Art/Town/build_town.py), then run Pachari/Update Main Screen Scene.");
+                Debug.LogWarning("town_layout.json has no building levels, so the town shows only its backdrop. Run Pachari/Take Town Pictures, then Pachari/Update Main Screen Scene.");
             }
+
+            stage.Add(repair);
+            // The night lies over houses and ground alike. Eyes, outlines and names are above it.
+            stage.Add(veil);
+            stage.Add(eyes);
 
             // Outlines draw above every building, so a building behind another still shows its whole shape.
             var outlines = new VisualElement { name = "town-outlines", pickingMode = PickingMode.Ignore };
             outlines.AddToClassList("town-outlines");
-            foreach (var id in buildings.Keys)
-            {
-                var mark = NewOutline(MarkTint);
-                mark.AddToClassList("town-outline--mark");
-                marks[id] = mark;
-                outlines.Add(mark);
-            }
             selectedOutline = NewOutline(SelectedTint);
             hoverOutline = NewOutline(HoverTint);
             outlines.Add(selectedOutline);
@@ -207,15 +220,13 @@ namespace Pachari.UI
             foreach (var id in buildings.Keys)
             {
                 var tag = new Tag(TownCatalog.Find(id)?.Name ?? id);
-                tag.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepInside(tag); });
+                tag.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepApart(); });
                 tags[id] = tag;
                 tagLayer.Add(tag);
             }
             stage.Add(tagLayer);
 
-            foreach (var element in buildings.Values) ShowLevel(element);
-            RefreshOutlines();
-            RefreshInfo();
+            ShowTown();
 
             onGeometryChanged = _ => Arrange();
             host.RegisterCallback(onGeometryChanged);
@@ -227,7 +238,12 @@ namespace Pachari.UI
             set
             {
                 root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!value) SetHovered(null);
+                eyes.Run(value);
+                if (value) return;
+                SetHovered(null);
+                repair.End();
+                SettleGround();
+                if (veil.IsChanging) veil.Finish();
             }
         }
 
@@ -237,9 +253,56 @@ namespace Pachari.UI
             Unbind();
             state = town;
             if (state != null) state.LevelChanged += OnLevelChanged;
+            ShowTown();
+        }
+
+        private void ShowTown()
+        {
+            repair.End();
             foreach (var element in buildings.Values) ShowLevel(element);
+            ShowGround(false);
+            ShowNight(null);
             RefreshOutlines();
             RefreshInfo();
+        }
+
+        /// <summary>The levels of all houses together, 0 to 50. The ground, the light and whatever looks out of the forest follow it.</summary>
+        private int TownLevel => state?.TotalLevels ?? 0;
+
+        private void ShowNight(string rebuilt)
+        {
+            if (title != null) title.text = $"Town · level {TownLevel}";
+            if (plan == null || !plan.HasLevels) return;
+            lights = TownNight.Lights(plan, groundState, LevelOf);
+            veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);
+            Vector2? house = rebuilt != null && plan.Find(rebuilt) is { } at ? new Vector2(at.door[0], at.door[1]) : null;
+            eyes.Show(size, TownLevel, place => TownNight.LightOn(lights, place.x, place.y), house);
+        }
+
+        /// <summary>Nobody looks out from under a name, the box at the top or the hunter's card.</summary>
+        private void KeepEyesClear()
+        {
+            float scale = stage.layout.width / size.x;
+            if (!(scale > 0f)) return;
+            overPicture.Clear();
+            void Over(VisualElement element)
+            {
+                if (element == null || element.resolvedStyle.display == DisplayStyle.None || !(element.layout.width > 0f)) return;
+                var at = stage.WorldToLocal(element.worldBound);
+                overPicture.Add(new Rect(at.x / scale - 6f, at.y / scale - 6f, at.width / scale + 12f, at.height / scale + 12f));
+            }
+            foreach (var tag in tags.Values) Over(tag);
+            Over(title?.parent);
+            Over(root.Q("town-garrick"));
+            Over(root.Q(className: "help-mark"));
+            foreach (var element in buildings.Values)
+                if (element.Shown) overPicture.Add(new Rect(element.BodyAt.x * size.x, element.BodyAt.y * size.y, element.BodyAt.width * size.x, element.BodyAt.height * size.y));
+            // Nor from beyond the part of the picture that is cropped off.
+            var seen = stage.WorldToLocal(host.worldBound);
+            float left = seen.xMin / scale, right = seen.xMax / scale, top = seen.yMin / scale, bottom = seen.yMax / scale;
+            const float far = 9999f;
+            overPicture.AddRange(new[] { Rect.MinMaxRect(-far, -far, left, far), Rect.MinMaxRect(right, -far, far, far), Rect.MinMaxRect(-far, -far, far, top), Rect.MinMaxRect(-far, bottom, far, far) });
+            eyes.KeepClear(overPicture);
         }
 
         public void Unbind()
@@ -280,9 +343,61 @@ namespace Pachari.UI
 
         private void OnLevelChanged(string id, int level)
         {
-            if (buildings.TryGetValue(id, out var element)) ShowLevel(element);
+            bool lively = GameSettings.ScreenEffects && LivelyTouches.IsShown(stage);
+            if (buildings.TryGetValue(id, out var element))
+            {
+                var (before, beforeAt) = (element.Picture, element.At);
+                ShowLevel(element);
+                if (lively && before != null && element.Shown && element.Picture != before && level > 0)
+                    repair.Begin(before, beforeAt, art.Find(TownLayout.OutlineName(id, level)), element.At, element.BodyAt);
+            }
+            ShowGround(lively);
+            ShowNight(lively ? id : null);
             RefreshOutlines();
             if (id == SelectedId || id == hoveredId) RefreshInfo();
+        }
+
+        // ---- The ground: from muddy to paved ----
+
+        private const float GroundSeconds = 1.8f;
+
+        /// <summary>The ground follows what is rebuilt. While the player looks on, the new one comes slowly over the old one.</summary>
+        private void ShowGround(bool softly)
+        {
+            if (stage == null) return;
+            int now = TownArt.GroundFor(TownLevel);
+            while (now > 0 && art.Ground(now) == null) now--; // a picture that is missing: the last one before it
+            if (now == groundState) return;
+            bool first = groundState < 0;
+            SettleGround();
+            groundState = now;
+            var picture = art.Ground(now) ?? art.Ground(0);
+            if (first || !softly)
+            {
+                stage.style.backgroundImage = picture;
+                return;
+            }
+            nextGround.style.backgroundImage = picture;
+            nextGround.style.opacity = 0f;
+            nextGround.style.display = DisplayStyle.Flex;
+            float started = Time.unscaledTime;
+            groundTimer = stage.schedule.Execute(() =>
+            {
+                float done = (Time.unscaledTime - started) / GroundSeconds;
+                if (done >= 1f) SettleGround();
+                else nextGround.style.opacity = Mathf.SmoothStep(0f, 1f, done);
+            }).Every(33);
+        }
+
+        /// <summary>The change is over: only the new ground is left.</summary>
+        private void SettleGround()
+        {
+            if (groundTimer == null) return;
+            groundTimer.Pause();
+            groundTimer = null;
+            stage.style.backgroundImage = art.Ground(groundState) ?? art.Ground(0);
+            nextGround.style.display = DisplayStyle.None;
+            nextGround.style.backgroundImage = StyleKeyword.Null;
         }
 
         private void OnStageClicked(ClickEvent evt)
@@ -306,14 +421,21 @@ namespace Pachari.UI
             string spriteName = TownLayout.SpriteName(element.Id, level);
             var sprite = entry != null ? art.Find(spriteName) : null;
             if ((entry == null || sprite == null) && reportedMissing.Add(spriteName))
-                Debug.LogWarning($"Town art is missing {spriteName}: rebuild the town art, then run Pachari/Update Main Screen Scene.");
+                Debug.LogWarning($"Town art is missing {spriteName}: run Pachari/Take Town Pictures, then Pachari/Update Main Screen Scene.");
             element.Show(sprite, entry, size);
-            if (tags.TryGetValue(element.Id, out var tag)) tag.Text = (TownCatalog.Find(element.Id)?.Name ?? element.Id) + (level > 0 ? $" · level {level}" : "");
-            if (marks.TryGetValue(element.Id, out var mark)) PlaceOutline(mark, element.Id);
+            NameTag(element.Id);
             PlaceTag(element);
         }
 
-        /// <summary>Puts a building's name tag centred on the top of the building itself (its mask), not its sprite's box.</summary>
+        // "Chapel · level 3", and "Chapel · 3" where the picture is small: on a phone the long words would lie on each other.
+        private void NameTag(string id)
+        {
+            if (!tags.TryGetValue(id, out var tag)) return;
+            int level = LevelOf(id);
+            tag.Text = (TownCatalog.Find(id)?.Name ?? id) + (level == 0 ? "" : isSmallPicture ? $" · {level}" : $" · level {level}");
+        }
+
+        /// <summary>Puts a building's name tag over its roof, in the middle of the building itself (its mask), not of its picture's box.</summary>
         private void PlaceTag(BuildingElement element)
         {
             if (!tags.TryGetValue(element.Id, out var tag)) return;
@@ -323,32 +445,57 @@ namespace Pachari.UI
                 tag.style.display = DisplayStyle.None;
                 return;
             }
-            // A building at the picture's side edge gets its tag lined up with that edge instead of
-            // centred, so the tag is not cut off.
-            float centre = (entry.X + entry.Width * 0.5f) / size.x;
-            bool atLeft = centre < 0.08f, atRight = centre > 0.92f;
-            tag.EnableInClassList("town-tag--left", atLeft);
-            tag.EnableInClassList("town-tag--right", atRight);
-            float x = atLeft ? Mathf.Max(0f, entry.X / size.x) : atRight ? Mathf.Min(1f, (entry.X + entry.Width) / size.x) : centre;
-            tag.style.left = Length.Percent(x * 100f);
-            (tag.At, tag.Left, tag.Right) = (x, atLeft, atRight);
-            KeepInside(tag);
-            // A roofline in the cropped-off top still gets its tag, just at the top of what is shown.
-            float top = Mathf.Max((entry.Y + entry.Height * element.TopFraction) / size.y, visibleTop + tagHalf);
-            tag.style.top = Length.Percent(top * 100f);
+            var body = element.BodyAt;
+            // A roof in the cropped-off top still gets its tag, just at the top of what is shown.
+            tag.At = new Vector2(body.center.x, Mathf.Max(body.yMin, visibleTop + tagRoom));
+            tag.style.left = Length.Percent(tag.At.x * 100f);
+            tag.style.top = Length.Percent(tag.At.y * 100f);
             tag.style.display = DisplayStyle.Flex;
+            KeepApart();
         }
 
-        /// <summary>Where the picture is cropped at its sides, or a tag is long, the tag moves in, so that its name and marks can always be seen.</summary>
-        private void KeepInside(Tag tag)
+        /// <summary>
+        /// Every tag stands in the middle over its roof. Where the picture is cropped at its sides it moves in, so that its name and marks can always be
+        /// seen, and where two long ones would meet (a small window, a quest on both) they make room for each other.
+        /// </summary>
+        private void KeepApart()
         {
-            float picture = stage.layout.width, area = host.layout.width, width = tag.layout.width;
-            if (!(picture > 0f) || !(area > 0f) || !(width > 0f)) return;
-            const float edge = 7f; // a mark reaches a little over the tag
-            float cropped = Mathf.Max(0f, picture - area) / 2f, at = tag.At * picture;
-            float left = tag.Left ? at + 4f : tag.Right ? at - width : at - width / 2f;
-            float inside = Mathf.Clamp(left, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - width));
-            tag.style.marginLeft = Mathf.Round(inside - left);
+            float picture = stage.layout.width, high = stage.layout.height, area = host.layout.width;
+            if (!(picture > 0f) || !(area > 0f)) return;
+            const float edge = 7f, gap = 4f; // a mark reaches a little over the tag
+            float cropped = Mathf.Max(0f, picture - area) / 2f;
+            var placed = new List<(Tag tag, Rect at)>();
+            foreach (var tag in tags.Values)
+                if (tag.layout.width > 0f && tag.style.display != DisplayStyle.None)
+                    placed.Add((tag, new Rect(tag.At.x * picture - tag.layout.width / 2f, tag.At.y * high, tag.layout.width, tag.layout.height)));
+            // A few rounds: what makes room for one may come too near to the next, and at the edge only one of two can move.
+            for (int round = 0; round < 8; round++)
+            {
+                bool moved = false;
+                for (int i = 0; i < placed.Count; i++)
+                    for (int k = i + 1; k < placed.Count; k++)
+                    {
+                        var (a, b) = (placed[i].at, placed[k].at);
+                        if (a.yMin >= b.yMax + gap || b.yMin >= a.yMax + gap) continue;
+                        bool aFirst = a.center.x < b.center.x;
+                        float close = (aFirst ? a.xMax - b.xMin : b.xMax - a.xMin) + gap;
+                        if (close <= 0.5f) continue;
+                        a.x += aFirst ? -close / 2f : close / 2f;
+                        b.x += aFirst ? close / 2f : -close / 2f;
+                        (placed[i], placed[k]) = ((placed[i].tag, a), (placed[k].tag, b));
+                        moved = true;
+                    }
+                for (int i = 0; i < placed.Count; i++)
+                {
+                    var at = placed[i].at;
+                    at.x = Mathf.Clamp(at.x, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - at.width));
+                    placed[i] = (placed[i].tag, at);
+                }
+                if (!moved) break;
+            }
+            foreach (var (tag, at) in placed) tag.style.marginLeft = Mathf.Round(at.x - (tag.At.x * picture - at.width / 2f));
+            clearing ??= stage.schedule.Execute(KeepEyesClear); // the names get their new places first
+            clearing.ExecuteLater(60);
         }
 
         private static VisualElement NewOutline(Color tint)
@@ -471,24 +618,29 @@ namespace Pachari.UI
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            // On a small part of the screen the welcome panel is only its title, or it would lie over the chapel.
-            root.EnableInClassList("town--small", w < SmallWidth);
+            // On a small or a very wide part of the screen the welcome panel is only its title, or it would lie over the chapel.
+            root.EnableInClassList("town--small", w < SmallWidth || h < w * 0.45f);
             // On a very wide screen covering it would cut into the buildings, so there it stops at their height.
             float scale = Mathf.Min(CampView.CoverScale(w, h, size.x, size.y), h / (size.y * BuildingsHeight));
             float sw = size.x * scale, sh = size.y * scale;
             stage.style.width = sw;
             stage.style.height = sh;
+            if (sw < SmallPicture != isSmallPicture)
+            {
+                isSmallPicture = !isSmallPicture;
+                foreach (string id in tags.Keys) NameTag(id);
+            }
             // The host centres the stage (half the crop off each edge). The roofs stand closer to the picture's edge than the lowest walls, so only a fifth comes off the top.
             float shiftY = Mathf.Max(0f, sh - h) * 0.3f;
             stage.style.translate = new Translate(0, shiftY);
-            float newTop = (Mathf.Max(0f, sh - h) / 2f - shiftY) / sh, newHalf = 14f / sh;
-            if (Mathf.Abs(newTop - visibleTop) > 0.001f || Mathf.Abs(newHalf - tagHalf) > 0.001f)
+            float newTop = (Mathf.Max(0f, sh - h) / 2f - shiftY) / sh, newRoom = 34f / sh;
+            if (Mathf.Abs(newTop - visibleTop) > 0.001f || Mathf.Abs(newRoom - tagRoom) > 0.001f)
             {
                 visibleTop = newTop;
-                tagHalf = newHalf;
+                tagRoom = newRoom;
                 foreach (var element in buildings.Values) PlaceTag(element);
             }
-            foreach (var tag in tags.Values) KeepInside(tag);
+            KeepApart();
             PlaceCard();
             host.schedule.Execute(PlaceHunter); // the buildings get their new places first
         }
@@ -541,12 +693,16 @@ namespace Pachari.UI
         {
             Unbind();
             if (onGeometryChanged != null) host.UnregisterCallback(onGeometryChanged);
+            repair.End();
+            eyes.Run(false);
+            veil.Dispose();
+            clearing?.Pause();
+            groundTimer?.Pause();
             stage?.RemoveFromHierarchy();
             missingArt?.RemoveFromHierarchy();
             infoPips?.Clear();
             infoQuest.RemoveFromHierarchy();
             buildings.Clear();
-            marks.Clear();
             tags.Clear();
             SelectionChanged = null;
         }
@@ -558,17 +714,23 @@ namespace Pachari.UI
         private sealed class BuildingElement : VisualElement
         {
             public readonly TownLayout.Building Entry;
+            private readonly int cell;
             private bool[] mask;
             private int maskWidth, maskHeight;
 
             public string Id => Entry.id;
             public bool Shown => mask != null;
-            /// <summary>How far down the sprite's box the building's first texel is (0 top, 1 bottom).</summary>
-            public float TopFraction { get; private set; }
+            /// <summary>What is shown, or null.</summary>
+            public Texture2D Picture { get; private set; }
+            /// <summary>The box of the picture, in parts of the ground.</summary>
+            public Rect At { get; private set; }
+            /// <summary>The box around the house itself, without its shadow, in parts of the ground.</summary>
+            public Rect BodyAt { get; private set; }
 
-            public BuildingElement(TownLayout.Building entry)
+            public BuildingElement(TownLayout.Building entry, int cell)
             {
                 Entry = entry;
+                this.cell = cell;
                 name = "town-building-" + entry.id;
                 pickingMode = PickingMode.Position;
             }
@@ -579,14 +741,17 @@ namespace Pachari.UI
                 if (sprite == null || level == null)
                 {
                     mask = null;
+                    Picture = null;
                     style.display = DisplayStyle.None;
                     return;
                 }
-                mask = level.DecodeMask();
-                maskWidth = level.Width;
-                maskHeight = level.Height;
-                int first = mask != null ? Array.IndexOf(mask, true) : -1;
-                TopFraction = first >= 0 && maskWidth > 0 && maskHeight > 0 ? (first / maskWidth) / (float)maskHeight : 0f;
+                mask = level.DecodeMask(cell);
+                maskWidth = level.Width / cell;
+                maskHeight = level.Height / cell;
+                Picture = sprite;
+                At = new Rect(level.X / backdropSize.x, level.Y / backdropSize.y, level.Width / backdropSize.x, level.Height / backdropSize.y);
+                var body = level.Body(cell);
+                BodyAt = new Rect(body.x / backdropSize.x, body.y / backdropSize.y, body.width / backdropSize.x, body.height / backdropSize.y);
                 style.backgroundImage = sprite;
                 Position(this, level, backdropSize);
                 style.display = DisplayStyle.Flex;
