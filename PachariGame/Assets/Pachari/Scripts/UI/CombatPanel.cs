@@ -872,13 +872,13 @@ namespace Pachari.UI
             if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
             enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
             // Only how hard it hits can change: the card is rebuilt when the enemy changes.
-            if (enemy != null && enemy == shownDetailsEnemy && combat.Form == shownDetailsForm && enemyAttackStat != null)
+            if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && enemyAttackStat != null)
             {
                 enemyAttackStat.text = AttackStatText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
-            shownDetailsForm = combat.Form;
+            shownDetailsForm = ShownForm;
             enemyAttackStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
@@ -889,7 +889,7 @@ namespace Pachari.UI
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
             AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
-            foreach (var move in combat.Form?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
+            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
@@ -1217,9 +1217,13 @@ namespace Pachari.UI
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? $"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour. {combat.SurvivalText}"
-                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
+                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour.", combat.SurvivalText)
+                : OneOrTwoLines(combat.SurvivalText, $"That is about {kills} and {xp}.");
         }
+
+        /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>
+        internal const int PaceLetters = 100;
+        internal static string OneOrTwoLines(string first, string second) => first + (first.Length + second.Length >= PaceLetters ? "\n" : " ") + second;
 
         internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";
 

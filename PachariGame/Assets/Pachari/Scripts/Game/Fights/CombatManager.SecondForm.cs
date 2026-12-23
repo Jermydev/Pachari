@@ -39,6 +39,13 @@ namespace Pachari.Game
             if (away == null) FormChanged?.Invoke(form);
         }
 
+        // The same enemy once more, with all of its health: as it came, with its moves from the first one on.
+        private void StartOver()
+        {
+            EndForm();
+            Moves.Start(CurrentEnemy);
+        }
+
         // Another enemy, or it is beaten: then she who came in the first place lies there, and nothing more is said.
         private void EndForm()
         {

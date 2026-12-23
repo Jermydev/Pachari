@@ -16,8 +16,11 @@ namespace Pachari.UI
             if (formChange.Play(form, QueueRefresh)) effectsCombat.StandStill(SecondForms.ShowSeconds);
         }
 
+        // While the first picture still stands there, nothing on the page and in the bar below tells of the second one.
         private bool IsFirstFormShown => formChange?.IsBeforeSwap == true;
-        private string EnemyShownName => IsFirstFormShown ? combat.CurrentEnemy.DisplayName : combat.EnemyName;
+        private SecondForm ShownForm => IsFirstFormShown ? null : combat?.Form;
+        /// <summary>The name of the enemy as the player sees it now.</summary>
+        public string EnemyShownName => IsFirstFormShown ? combat?.CurrentEnemy?.DisplayName : combat?.EnemyName;
         private Texture2D EnemyShownPicture => IsFirstFormShown ? combat.CurrentEnemy.Icon : combat.EnemyPicture;
     }
 }

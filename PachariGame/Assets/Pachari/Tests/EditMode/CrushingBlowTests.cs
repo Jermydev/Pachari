@@ -97,6 +97,31 @@ namespace Pachari.Tests
             Assert.IsFalse(FallAdvice.NeedsPotions(session), "nobody is sent to buy potions");
         }
 
+        /// <summary>Armour this weak can also lose to normal blows. The first fall names it then as well: somebody whose set is only too old is told at once, too.</summary>
+        [Test]
+        public void TheArmourIsNamedAlsoWhenANormalBlowEndedIt([ValueSource(nameof(Styles))] string style)
+        {
+            for (int seed = 0; seed < 60; seed++)
+            {
+                var session = Bare(20, style);
+                session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+                session.Combat.UseOtherPotions(false);
+                UnityEngine.Random.InitState(seed);
+                Assert.IsTrue(Start(session, style, Enemies(20).OrderBy(e => e.Level).Last()), session.Combat.LastMessage);
+                for (int i = 0; i < 36000 && !session.Combat.IsDead; i++) session.Combat.Tick(.1f);
+                Assert.IsTrue(session.Combat.IsDead, "within the hour");
+                if (session.Combat.WasCrushed || session.Combat.LastDeathItemId != null) continue;
+                Assert.IsTrue(session.Combat.CanBeCrushedInLastFight);
+                string advice = string.Join(" ", FallAdvice.For(session, database, style, session.Combat.CurrentEnemy));
+                StringAssert.Contains("armor", advice);
+                StringAssert.Contains("Better armor does", advice);
+                var piece = FallAdvice.Gear(GearPath.For(session, database, style), session);
+                Assert.IsTrue(piece != null && ItemDefinition.IsBodyArmour(piece.Slot), "the button leads to armour");
+                return;
+            }
+            Assert.Fail("every fall was a crushing blow");
+        }
+
         /// <summary>No warning, no crushing blow: over all enemies, dungeons and tiers. And with a warning nothing calls the fight safe.</summary>
         [Test]
         public void ItIsAlwaysSaidBefore([ValueSource(nameof(Styles))] string style, [Values(0, 2, 3, 4, 6, 9)] int older)

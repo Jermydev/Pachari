@@ -190,7 +190,8 @@ namespace Pachari.Game
         public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy, bool isJudged = true)
         {
             var lines = new List<string>();
-            bool crushed = session?.Combat.WasCrushed == true, old = IsArmourTooOld(session, isJudged);
+            // Whoever can be crushed there wears worse armour than somebody whose set is only too old, also when it was a normal blow this time.
+            bool crushed = IsArmourFarTooWeak(session), old = IsArmourTooOld(session, isJudged);
             if (session == null || (!crushed && !old && session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
             var path = GearPath.For(session, database, style);
             string first = crushed || old ? ArmourLine(path, old) : "Better gear helps most.";
@@ -207,7 +208,9 @@ namespace Pachari.Game
 
         /// <summary>The piece the advice names and its button leads to: armour when that was the reason for the fall, else what helps most.</summary>
         public static GearPiece Gear(IReadOnlyList<GearPiece> path, GameSession session, bool isJudged = true) =>
-            session.Combat.WasCrushed || IsArmourTooOld(session, isJudged) ? GearPath.NextArmour(path) ?? GearPath.Next(path) : GearPath.Next(path);
+            IsArmourFarTooWeak(session) || IsArmourTooOld(session, isJudged) ? GearPath.NextArmour(path) ?? GearPath.Next(path) : GearPath.Next(path);
+
+        private static bool IsArmourFarTooWeak(GameSession session) => session != null && (session.Combat.WasCrushed || session.Combat.CanBeCrushedInLastFight);
 
         private static bool IsArmourTooOld(GameSession session, bool isJudged) => isJudged && session?.Combat.IsLastFightLostByOldArmour == true;
 

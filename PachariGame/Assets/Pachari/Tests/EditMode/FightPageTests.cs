@@ -73,6 +73,15 @@ namespace Pachari.Tests
             Assert.IsTrue(panel.IsChoosingDungeon);
         }
 
+        /// <summary>One long line runs under the special attacks at the left, as in the last fight of a mage whose potions run low.</summary>
+        [Test]
+        public void ALongForecastStandsInTwoLines()
+        {
+            const string low = "Your potions will soon run out here. Its heavy blows hurt. Guarding would help.", wins = "That is about 22 wins and 19,950,241 Magic XP.";
+            Assert.AreEqual($"{low}\n{wins}", CombatPanel.OneOrTwoLines(low, wins));
+            Assert.AreEqual("About 25 wins and 22,439,845 Melee XP an hour. You can hold out here.", CombatPanel.OneOrTwoLines("About 25 wins and 22,439,845 Melee XP an hour.", "You can hold out here."));
+        }
+
         [Test]
         public void TheDungeonListOpensOnThePageToo()
         {
