@@ -62,6 +62,7 @@ namespace Pachari.UI
                 number.Label.style.display = DisplayStyle.None;
                 number.Rise = Timer(() => number.Label.AddToClassList("fight-number--rise"));
                 number.Hide = Timer(() => number.Label.style.display = DisplayStyle.None);
+                number.Label.RegisterCallback<GeometryChangedEvent>(_ => KeepInside(number.Label));
                 layer.Add(number.Label);
                 numbers[i] = number;
             }
@@ -69,6 +70,17 @@ namespace Pachari.UI
             shakeTimer.Pause();
             scene.Add(layer);
         }
+
+        /// <summary>The name of a special attack is long: it moves to the left until all of it is inside the picture.</summary>
+        private void KeepInside(Label label)
+        {
+            if (LeftInside(label.layout.x, label.layout.width, layer.layout.width) is { } left) label.style.left = left;
+        }
+
+        private const float Edge = 8f;
+        /// <summary>Where a text of this width has to begin, or null when it lies inside already.</summary>
+        internal static float? LeftInside(float x, float width, float room) =>
+            !(width > 0f) || !(room > 0f) || x + width <= room - Edge + .5f ? null : Mathf.Max(0f, room - Edge - width) is var left && Mathf.Abs(left - x) > .5f ? left : (float?)null;
 
         private IVisualElementScheduledItem Timer(Action action)
         {

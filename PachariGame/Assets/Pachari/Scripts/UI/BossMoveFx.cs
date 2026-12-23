@@ -57,6 +57,27 @@ namespace Pachari.UI
             timer.Pause();
         }
 
+        // The words on the bar are nearly white.
+        private static readonly Color Words = new Color32(255, 250, 232, 255);
+        internal const float LeastContrast = 4.5f;
+
+        /// <summary>The colour of a move, but so dark that the words on it can be read: frost and light are nearly white themselves.</summary>
+        internal static Color UnderWords(Color colour)
+        {
+            colour = new Color(colour.r * .75f, colour.g * .75f, colour.b * .75f, 1f);
+            while (Contrast(Words, colour) < LeastContrast) colour = new Color(colour.r * .95f, colour.g * .95f, colour.b * .95f, 1f);
+            return colour;
+        }
+
+        /// <summary>From 1 (the same) to 21 (black on white), as the rules for readable pages count it.</summary>
+        internal static float Contrast(Color one, Color other)
+        {
+            float a = Brightness(one), b = Brightness(other);
+            return (Mathf.Max(a, b) + .05f) / (Mathf.Min(a, b) + .05f);
+        }
+
+        private static float Brightness(Color colour) => .2126f * Mathf.GammaToLinearSpace(colour.r) + .7152f * Mathf.GammaToLinearSpace(colour.g) + .0722f * Mathf.GammaToLinearSpace(colour.b);
+
         private static VisualElement Box(string style)
         {
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -71,7 +92,7 @@ namespace Pachari.UI
             isHeldShown = true;
             shown = null;
             shownTenths = -1;
-            fill.style.backgroundColor = struckBack ? new Color(.72f, .5f, .12f, .95f) : new Color(.25f, .46f, .24f, .95f);
+            fill.style.backgroundColor = UnderWords(struckBack ? new Color(.96f, .67f, .16f) : new Color(.33f, .61f, .32f));
             fill.style.width = Length.Percent(100f);
             words.text = GuardRules.Shout(struckBack);
             warning.style.display = DisplayStyle.Flex;
@@ -98,7 +119,7 @@ namespace Pachari.UI
             if (shown != move)
             {
                 var (colour, _) = ColoursOf(move.Look);
-                fill.style.backgroundColor = new Color(colour.r * .75f, colour.g * .75f, colour.b * .75f, .95f);
+                fill.style.backgroundColor = UnderWords(colour);
                 warning.style.display = DisplayStyle.Flex;
                 warning.BringToFront();
             }
