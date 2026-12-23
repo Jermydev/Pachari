@@ -22,6 +22,7 @@ namespace Pachari.UI
         private const float ActLine = 90f, ActScreen = 330f; // how far an arrow and a Page key move the text
         private const string TurnTheLeaf = "Read on";
         private const float ActPart = .85f, ActEndNear = 12f, ActTurn = 350f; // the button moves the text by this part of the window, in milliseconds
+        private const float PageLeast = .55f, PageRoom = 2f, MostEndRoom = 60f; // a page begins at a paragraph if that is not much shorter, and so far above its first line
         private const float AfterSpace = .15f; // the space bar can also reach the button as a click
 
         /// <summary>One leaf: draws itself with the words for its button, and notes that it was read when it is turned.</summary>
@@ -204,7 +205,7 @@ namespace Pachari.UI
             card.Add(close);
             (actLastWord, actScrollsTo) = (button, null);
             texts.verticalScroller.valueChanged += _ => RefreshActButton();
-            foreach (var part in new[] { texts.contentContainer, texts.contentViewport }) part.RegisterCallback<GeometryChangedEvent>(_ => RefreshActButton());
+            foreach (var part in new[] { texts.contentContainer, texts.contentViewport }) part.RegisterCallback<GeometryChangedEvent>(_ => { MakeRoomAtTheEnd(texts); RefreshActButton(); });
             column.Add(card);
             actEnding.Add(column);
             uiRoot.Add(actEnding);
@@ -241,10 +242,27 @@ namespace Pachari.UI
         {
             float window = texts.contentViewport.layout.height, most = MostScroll(texts), from = actScrollsTo ?? texts.scrollOffset.y;
             if (from > most - ActEndNear) return; // it is on its way to the end
-            float to = Mathf.Min(most, from + window * ActPart);
+            float to = Mathf.Min(most, PageBreaks.Before(LinesOf(texts), from + window * PageLeast, from + window * ActPart) - PageRoom);
             if (flint != null && most < from + window - ActLine) to = most; // the flint is the last thing there: it comes whole, and no line is passed over
             actScrollsTo = to;
             Slide(texts, () => to, GameSettings.ScreenEffects ? ActTurn : 0f, () => actScrollsTo = null);
+        }
+
+        /// <summary>The paragraphs of the window: how far down each one begins, how high it is and how many lines it has.</summary>
+        private static List<(float top, float height, int lines)> LinesOf(ScrollView texts) => texts.Query<Label>(className: "act-ending__text").ToList().Where(l => l.layout.height > 0f).Select(l =>
+        {
+            var box = l.ChangeCoordinatesTo(texts.contentContainer, l.contentRect);
+            float line = l.MeasureTextSize("X", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+            return (box.y, box.height, Mathf.Max(1, line > 0f ? Mathf.RoundToInt(box.height / line) : 1));
+        }).ToList();
+
+        // The last page begins at a line as well: below the text there is so much room that it can be moved up that far.
+        private static void MakeRoomAtTheEnd(ScrollView texts)
+        {
+            float room = texts.contentContainer.resolvedStyle.paddingBottom, end = MostScroll(texts) - room;
+            float need = end > ActEndNear ? PageBreaks.After(LinesOf(texts), end) - PageRoom - end : 0f;
+            if (!(need > 0f) || need > MostEndRoom) need = 0f;
+            if (Mathf.Abs(need - room) > .5f) texts.contentContainer.style.paddingBottom = need;
         }
 
         // The button is the only thing to choose here, so the arrows are free to move the text. A controller does it with its right stick.
