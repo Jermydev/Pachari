@@ -22,9 +22,9 @@ namespace Pachari.Game
         public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [1] = Wren, [2] = Wren, [4] = Bramble, [5] = Ashe, [6] = Wren, [7] = Wren, [8] = Wren, [9] = Bramble, [10] = Ashe, [11] = Ashe, [12] = Wren };
 
         private const int HelmetIsKnown = 7;
-        /// <summary>After the end of this act Ashe has a crystal behind the hole in her armor: another picture, also on her page and at the fire.</summary>
+        /// <summary>After the end of this act Ashe has a crystal behind the hole in her armor: another picture, also on her page and at the fire. Marla’s last armor, from act 12 on, leaves the crystal open.</summary>
         private const int HeartIsKnown = 11;
-        public const string Heart = "_heart", Helmet = "_helmet";
+        public const string Heart = "_heart", Helmet = "_helmet", NewArmor = "_new";
 
         /// <summary>Ashe wears her helmet only to fight: the quest asks for wins, by its enemy or in one of its parts.</summary>
         public static bool WearsHelmet(QuestDefinition quest) => TownPeople.IdOf(quest.Giver) == "ashe" && quest.ActNumber is >= HelmetIsKnown and <= HeartIsKnown
@@ -38,6 +38,7 @@ namespace Pachari.Game
             var pages = PeoplePages.All.Where(p => p.id == id).ToList();
             string portrait = pages.LastOrDefault(p => p.afterAct < quest.ActNumber).portrait ?? pages.FirstOrDefault().portrait;
             if (portrait == "ashe_plain") portrait = "ashe"; // by the time she asks for something again, Marla has made her new armor
+            if (portrait == "ashe" + Heart && quest.ActNumber > HeartIsKnown) portrait = "ashe" + NewArmor; // Marla unwraps it at the beginning of act 12
             return portrait is null or PeoplePages.NoPortrait ? "" : WearsHelmet(quest) ? portrait + Helmet : portrait;
         }
 

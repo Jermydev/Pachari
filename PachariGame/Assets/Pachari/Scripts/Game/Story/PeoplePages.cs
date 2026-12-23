@@ -82,7 +82,7 @@ namespace Pachari.Game
                 "The shoulder piece with the scratched thorns is back in its place. It had been lying next to Wren’s blanket since the autumn. After the night in the smithy it got riveted on, crooked, by somebody who had never held a rivet before. Ashe hasn’t said a word about it. Pell offered to straighten it. “No,” said Ashe."),
             ("ashe", "Ashe", "ashe_heart", 11,
                 "The breastplate is still burst open, high up in the middle, as wide as a hand. Behind it, in the bare skin, sits a small crystal, long and sharp like a splinter, and it pulses, purple and slow. There’s no scar. It’s warm. At first she kept her cloak closed over it. But at night by the fire you can see it anyway, right through the linen. When Wren goes more than twenty steps away, it pulses a little faster. Ashe says that’s nonsense."),
-            ("ashe", "Ashe", "ashe_heart", 12,
+            ("ashe", "Ashe", "ashe_new", 12,
                 "In the summer she took the North Gate off its hinges, both wings. It took her four days, and nobody was allowed to help. Now she sits where the town gate used to be. There’s only a gap in the wall, and she has nothing to do there. When it’s cold, her chest pulls a little, and at the same moment Wren’s hand goes to the scar, and they both say, “Snow.” The old breastplate with the hole in it hangs over the stove at the inn. The swallows have moved in."),
             // The Town
             ("town", "The Town", NoPortrait, 0,
