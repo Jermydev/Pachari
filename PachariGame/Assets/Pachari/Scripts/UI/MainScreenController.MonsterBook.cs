@@ -31,6 +31,9 @@ namespace Pachari.UI
             var picture = RecordElement(list, new VisualElement(), "monster-picture");
             if (enemy.Icon != null)
                 RecordElement(picture, new Image { image = enemy.Icon, scaleMode = ScaleMode.ScaleToFit }, "monster-image");
+            // What it becomes in the fight is told only to those who have seen it to the end.
+            var form = kills > 0 ? SecondForms.Of(enemy.Id) : null;
+            if (form != null) RecordElement(picture, new Image { image = form.Picture, scaleMode = ScaleMode.ScaleToFit, tooltip = form.Name }, "monster-image");
             var places = book.PlacesOf(enemy.Id);
             RecordRow(list, "Lives in", "", places.Count == 0 ? "Unknown" : string.Join(", ", places.Select(p => p.Name)));
             RecordRow(list, "Weak to", "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
@@ -40,6 +43,11 @@ namespace Pachari.UI
             {
                 BookSection(list, "Its moves");
                 foreach (var move in moves) RecordRow(list, move.Name, move.Text, "");
+            }
+            if (form != null)
+            {
+                BookSection(list, $"{form.Name}, from half of the health on");
+                foreach (var move in form.Moves) RecordRow(list, move.Name, move.Text, "");
             }
 
             BookSection(list, "Steps");

@@ -547,6 +547,7 @@ namespace Pachari.Game
                 Changed?.Invoke();
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
+            if (IsStandingStill(ref deltaSeconds)) return;
             foughtSeconds += deltaSeconds;
             // Counted to the end of this step: below zero means that the wait ended that long before it.
             potionCooldown = System.Math.Max(0, potionCooldown) - deltaSeconds;
@@ -578,6 +579,7 @@ namespace Pachari.Game
             int playerBlows = 0, enemyBlows = 0, bites = 0;
             while (IsActive && CurrentEnemy != null && enemyHealth > 0)
             {
+                LookForSecondForm();
                 float interval = PlayerAttackInterval;
                 double playerDue = playerAttackTimer - interval;
                 double enemyDue = enemyAttackTimer - CurrentEnemy.AttackInterval;
@@ -592,7 +594,7 @@ namespace Pachari.Game
                     bites++;
                     DrinkBefore(cloudDue);
                     SufferCloud();
-                    if (playerHealth <= 0) { Die(CurrentEnemy.DisplayName); return; }
+                    if (playerHealth <= 0) { Die(EnemyName); return; }
                     AutoDrinkPotions(cloudDue);
                     continue;
                 }
@@ -635,7 +637,7 @@ namespace Pachari.Game
                 if (avoided) continue;
                 if (playerHealth <= 0)
                 {
-                    Die(CurrentEnemy.DisplayName);
+                    Die(EnemyName);
                     return;
                 }
                 AutoDrinkPotions(enemyDue);
@@ -750,6 +752,7 @@ namespace Pachari.Game
             EnemyDefeated += Kill;
             if (Goals != null) Goals.Reached += AtGoal;
             away = report;
+            stillFor = 0; // nobody sees the rest of a pause
             awayDied = false;
             double fought = 0;
             int nextDay = 0;
@@ -1139,6 +1142,7 @@ namespace Pachari.Game
 
         private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
         {
+            EndForm();
             CurrentEnemy = enemy;
             enemyHealth = enemy != null ? enemy.MaximumHealth : 0;
             enemyRespawnRemaining = 0;
@@ -1177,6 +1181,7 @@ namespace Pachari.Game
             if (activeDungeon != null) CountHaul(gold);
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
+            EndForm();
             WorkGoal runsOver = null;
             enemyHealth = 0;
             playerAttackTimer = enemyAttackTimer = 0;

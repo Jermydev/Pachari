@@ -62,6 +62,15 @@ namespace Pachari.Game
             return (left, full, full > 0 ? (int)Math.Ceiling(left / full * waves[phase].Count - 1e-9) : 0);
         }
 
+        /// <summary>The part of its health that the enemy fought now has left, from 0 to 1.</summary>
+        public double FoeHealthLeft(int phase, double health, double maximum)
+        {
+            if (maximum <= 0) return 1;
+            if (!IsDungeon) return Math.Clamp(health / maximum, 0, 1);
+            var (left, full, enemies) = WaveHealth(phase, health, maximum);
+            return full <= 0 || enemies <= 0 ? 0 : Math.Clamp(left / full * Wave(phase).Count - (enemies - 1), 0, 1);
+        }
+
         /// <summary>Which enemy is being fought, as a number that changes with each one. A raid boss is always the same one.</summary>
         public int EnemyNumber(int phase, double health, double maximum) => IsDungeon ? phase * 1000 + WaveHealth(phase, health, maximum).enemies : 0;
 

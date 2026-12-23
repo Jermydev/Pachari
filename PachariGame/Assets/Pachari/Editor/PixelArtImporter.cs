@@ -64,9 +64,13 @@ namespace Pachari.Editor
         // 100 MB. Only a few are shown big: rare and legendary pieces when they are found, and chests when they are opened. Those carry
         // the longer word and keep 256 (SkillIconTests knows which).
         public const string BigSmoothMarker = "smooth big";
-        internal const int ItemPictureSize = 128, BigItemPictureSize = 256;
+        // A painted scene that stands small behind something, such as the forest on the cards of Hunting: 1024 wide is enough for a card on a 4K screen, and
+        // it needs the smaller copies of itself, or it shimmers. Unity cannot compress that size with them, so the sky stays as clean as it was painted.
+        // (The .meta file says the same as this rule, so a project that gets the picture before the rule has it right as well: no higher version is needed.)
+        public const string SceneSmoothMarker = "smooth scene";
+        internal const int ItemPictureSize = 128, BigItemPictureSize = 256, SmallScenePictureSize = 1024;
         private const string ItemPicture = ArtFolder + "Icons/item_";
-        private bool IsSmoothPicture => assetImporter != null && assetImporter.userData is SmoothMarker or BigSmoothMarker;
+        private bool IsSmoothPicture => assetImporter != null && assetImporter.userData is SmoothMarker or BigSmoothMarker or SceneSmoothMarker;
 
         private void OnPreprocessSmooth(TextureImporter importer)
         {
@@ -85,10 +89,12 @@ namespace Pachari.Editor
             importer.mipmapEnabled = Mathf.Max(width, height) <= 1024;
             importer.maxTextureSize = Mathf.Max(width, height) switch { > 1024 => 2048, > 256 => 1024, _ => 256 };
             if (assetPath.StartsWith(ItemPicture) && importer.userData != BigSmoothMarker) importer.maxTextureSize = ItemPictureSize;
+            bool isSmallScene = importer.userData == SceneSmoothMarker;
+            if (isSmallScene) { importer.mipmapEnabled = true; importer.maxTextureSize = SmallScenePictureSize; }
             // Half a step towards the bigger mipmap: a picture is then always made a little smaller, never drawn bigger from one that is
             // too small. Thin things (swords, spears, wands) stay sharp in the small places.
             importer.mipMapBias = -0.5f;
-            importer.textureCompression = width % 4 == 0 && height % 4 == 0
+            importer.textureCompression = !isSmallScene && width % 4 == 0 && height % 4 == 0
                 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
 

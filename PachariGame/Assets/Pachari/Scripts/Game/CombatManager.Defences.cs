@@ -69,7 +69,7 @@ namespace Pachari.Game
         /// <summary>One blow of the current enemy. Returns true when it was blocked or dodged and nothing got through.</summary>
         private bool TakeBlow(double strength, BossMove move)
         {
-            string name = CurrentEnemy.DisplayName;
+            string name = EnemyName;
             WasCrushed = false;
             if (Special.Guard())
             {

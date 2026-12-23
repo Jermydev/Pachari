@@ -180,19 +180,40 @@ namespace Pachari.UI
             var wave = dungeon.Wave(fight.phase);
             var (left, full, enemies) = dungeon.WaveHealth(fight.phase, fight.health, fight.maximum);
             string count = wave.Count > 1 ? $"{enemies} × " : "";
-            fightBoss.text = $"{dungeon.Name} · Wave {fight.phase + 1} of {dungeon.Phases}: {count}{wave.Enemy.DisplayName}";
+            var form = SecondForms.With(wave.Enemy.Id, dungeon.FoeHealthLeft(fight.phase, fight.health, fight.maximum));
+            ShowChange(fight, form);
+            if (formChange?.IsBeforeSwap == true) form = null;
+            fightBoss.text = $"{dungeon.Name} · Wave {fight.phase + 1} of {dungeon.Phases}: {count}{form?.Name ?? wave.Enemy.DisplayName}";
             double elapsed = raids.FightElapsed;
             fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s" : Clock(elapsed);
             fightHealth.text = $"{left:N0} / {full:N0}";
             SetBar(fightFill, full > 0 ? left / full : 0);
             fightTemper.text = "";
-            fightPicture.image = wave.Enemy.Icon;
+            fightPicture.image = (form != null ? form.Picture : null) ?? wave.Enemy.Icon;
             if (markedBoss == dungeon.Id + fight.phase) return;
             // A line between the enemies of one wave.
             markedBoss = dungeon.Id + fight.phase;
             fightPicture.parent.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeon.Dungeon.Id));
             fightMarks.Clear();
             for (int i = 1; i < wave.Count; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / wave.Count);
+        }
+
+        private FormChangeFx formChange;
+        private int firstFormFight;
+        private float firstFormSeen;
+
+        /// <summary>
+        /// The boss changes for everybody who looks on, also for a friend who only watches: each game sees it by the health that the host tells. Who comes to this
+        /// page later finds it changed already.
+        /// </summary>
+        private void ShowChange(RaidFightLine fight, SecondForm form)
+        {
+            if (form == null) { (firstFormFight, firstFormSeen) = (fight.id, Time.realtimeSinceStartup); formChange?.Stop(); return; }
+            bool isNow = firstFormFight == fight.id && Time.realtimeSinceStartup - firstFormSeen < 2;
+            firstFormFight = 0;
+            if (!isNow) return;
+            formChange ??= new FormChangeFx(fightPicture.parent, fightPicture, true);
+            if (formChange.Play(form, Refresh, form.Note)) raids.Fighter?.StandStill(SecondForms.ShowSeconds);
         }
 
         private static string DungeonResultTitle(RaidResult result) => result.Won ? $"{result.Boss.Name} is cleared" : result.Left ? "You left the dungeon" : "The dungeon was too strong";
