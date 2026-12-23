@@ -69,15 +69,58 @@ namespace Pachari.UI
                 return;
             }
             var sheet = Div("stories__page", "person");
-            var head = Div("person__head");
-            head.Add(PersonFace(chosen, "person__face"));
-            foreach (string other in chosen.Portraits.Skip(1)) head.Add(PersonFace(new PersonPage { Name = FaceName(other), Portrait = other }, "person__face"));
-            head.Add(Plain(Words(chosen.Name, "stories__act", "person__name")));
-            sheet.Add(head);
-            sheet.Add(BookText.Page(string.Join("\n\n", chosen.Texts), "stories__text", currentSession.ProfileName));
+            FillPersonSheet(sheet, chosen);
             scroll.Add(sheet);
             KeepScroll(scroll, personScroll, at => personScroll = at);
         }
+
+        /// <summary>
+        /// Somebody with a picture has it large, with the name and the first paragraphs beside it and the rest below. Two people on one page stand side by side
+        /// above the text. Whoever has no picture keeps the small frame with the letter.
+        /// </summary>
+        private void FillPersonSheet(VisualElement sheet, PersonPage person)
+        {
+            var name = Plain(Words(person.Name, "stories__act", "person__name"));
+            var page = BookText.Page(string.Join("\n\n", person.Texts), "stories__text", currentSession.ProfileName);
+            if (PersonPortrait(person) == null)
+            {
+                var head = Div("person__head");
+                head.Add(PersonFace(person, "person__face"));
+                head.Add(name);
+                sheet.Add(head);
+                sheet.Add(page);
+                return;
+            }
+            var top = Div("person__top");
+            top.Add(PersonFace(person, "person__picture"));
+            foreach (string other in person.Portraits.Skip(1)) top.Add(PersonFace(new PersonPage { Name = FaceName(other), Portrait = other }, "person__picture"));
+            sheet.Add(top);
+            bool alone = person.Portraits.Count < 2;
+            var beside = Div("book", "person__beside");
+            if (alone) top.Add(beside);
+            (alone ? beside : sheet).Add(name);
+            sheet.Add(page);
+            if (!alone) return;
+            var paragraphs = page.Children().OfType<Label>().ToList();
+            float flowed = -1f;
+            int times = 0;
+            beside.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float width = beside.contentRect.width;
+                if (!(width > 0f) || Mathf.Abs(width - flowed) < 1f || times++ > 6) return; // a scroll bar that comes and goes must not go on for ever
+                flowed = width;
+                float room = top[0].layout.height - name.layout.height - name.resolvedStyle.marginBottom;
+                bool fits = true;
+                foreach (var paragraph in paragraphs)
+                {
+                    room -= paragraph.MeasureTextSize(paragraph.text, width, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined).y + BesideGap;
+                    fits &= room >= -BesideGap;
+                    (fits ? beside : page).Add(paragraph); // in their order: first those beside the picture, then the rest
+                }
+            });
+        }
+
+        private const float BesideGap = 11f; // between two paragraphs, as in .book
 
         private Button PersonButton(PersonPage person, bool shown, bool fresh)
         {
