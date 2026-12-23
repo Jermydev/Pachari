@@ -69,7 +69,7 @@ namespace Pachari.Game
                 new StoryPage(PageSource.Skill, "woodcutting", 0, "Cut wood. Something was carved into an old tree.",
                     "Here stood the first house of Pachari. We have cut signs into the trees, so that nobody gets lost in the snow. Follow them down to the valley. Whoever comes gets soup, and nobody asks where you come from. That is our only law. We could not agree on a second one."),
                 new StoryPage(PageSource.Skill, "mining", 0, "Mine. The old miners left a note.",
-                    "In the hungry winter the queen sent us flour, forty sacks, with her star on every one. She came along herself and asked each of us for our names. My hands were black, and she shook them. We have dug up a crystal for her, as big as a loaf. She has put it in her window."),
+                    "In the hungry winter the queen sent us flour, forty sacks, with her thorns on every one. She came along herself and asked each of us for our names. My hands were black, and she shook them. We have dug up a crystal for her, as big as a loaf. She has put it in her window."),
                 new StoryPage(PageSource.Skill, "herbalism", 0, "Pick herbs. A garden book lies in the grass.",
                     "After the hungry winter the soil was as tired as we were. My mother boils flowers into a tonic that wakes it up. I wrote down how she does it, in case somebody needs it after us. She laughed at me for that. After us? she said. We are not going anywhere."),
                 new StoryPage(PageSource.Town, "", 5, "Build up the town by 5 levels. There is something behind an old wall.",

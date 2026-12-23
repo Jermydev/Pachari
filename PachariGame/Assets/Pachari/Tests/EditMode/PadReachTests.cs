@@ -352,6 +352,42 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void APersonHasALargePictureAndTheWholeTextInItsOrder([Values("wren", "ashe", "hild", "you", "kester")] string id)
+        {
+            Begin(1);
+            var session = (GameSession)Get("currentSession");
+            TownPeopleTests.ComeTo(session, null);
+            foreach (var each in session.People.Met) session.People.Read(each); // or it opens at somebody new
+            Set("personShown", id);
+            Open(() => Call("ShowJournal", JournalTab("People")));
+            LayOut();
+            var page = root.Q<ScrollView>("person-page");
+            var person = session.People.Met.Single(p => p.Id == id);
+            var pictures = page.Query(className: "person__picture").ToList();
+            Assert.AreEqual(person.Portrait == PeoplePages.NoPortrait ? 0 : person.Portraits.Count, pictures.Count);
+            foreach (var picture in pictures)
+            {
+                Assert.AreEqual(280f, picture.layout.width, 1f);
+                Assert.AreEqual(280f, picture.layout.height, 1f);
+                Assert.LessOrEqual(picture.worldBound.xMax, page.contentViewport.worldBound.xMax, "not cut off");
+            }
+            var texts = page.Query<Label>(className: "stories__text").ToList();
+            CollectionAssert.AreEqual(person.Texts.SelectMany(t => BookText.Paragraphs(t)).Select(t => t.Contains('*') ? BookText.Marked(t) : t), texts.Select(l => l.text), "every paragraph once, in its order");
+            var bottom = pictures.Count == 1 ? pictures[0].worldBound.yMax : 0f;
+            if (pictures.Count == 1)
+            {
+                Assert.IsNotEmpty(page.Q(className: "person__beside").Query<Label>(className: "stories__text").ToList(), "the text begins beside the picture");
+                Assert.LessOrEqual(page.Q(className: "person__beside").Query<Label>(className: "stories__text").Last().worldBound.yMax, bottom + 14f);
+            }
+            page.scrollOffset = new Vector2(0f, 99999f);
+            LayOut();
+            Assert.LessOrEqual(texts[^1].worldBound.yMax, page.contentViewport.worldBound.yMax + 2f, "it scrolls to the end");
+            Call("CloseEverythingOpen");
+        }
+
+        private object JournalTab(string name) => Enum.Parse(Get("journalTab").GetType(), name);
+
+        [Test]
         public void TheFlintIsStruckWithAController()
         {
             Begin(1);

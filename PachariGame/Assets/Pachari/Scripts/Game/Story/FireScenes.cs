@@ -87,13 +87,13 @@ namespace Pachari.Game
                 + "“By Sunday nobody will talk about her. Put her out. Out of the kingdom, with nothing. Then people will see her every day.” The voice in the helmet sounds a little bored.\n\n"
                 + "The queen looks at the helmet for quite a long time. Then she laughs. “Every day!” she says. “Commander, you are wasted on that wall.” She gives the paper to a man with red ears. “But how will they know whose she is?”\n\n"
                 + "And she looks at her ring.\n\n"
-                + "Everybody knows that star. It is on the flour sacks and on the gates. What has it on belongs to the queen, and nobody else may touch it.\n\n"
+                + "Everybody knows the sign on it, the flame in the ring of thorns. It is on the flour sacks and on the gates. What has it on it belongs to the queen, and nobody else may touch it.\n\n"
                 + "The old lamplighter has to light the candle. He needs three matches. The queen does not watch the flame. She watches him. “Do you want to say something, old man?”\n\n"
                 + "“No, Majesty,” he says, and the tears run down his face. He is the only one in that hall who cries. Wren will never forget it.\n\n"
                 + "“What did I do wrong?” she asks.\n\n"
                 + "The queen turns the ring in the flame and hums a little. “No bread,” she says. “No bed. No work. Whoever gives you any is stealing from me. Hold still, dear. I don’t want to do it twice.”\n\n"
                 + "Wren counts. There are fourteen windows. At the ninth it is over.\n\n"
-                + "“There,” says the queen. She looks at the star, small and red and burned deep into the cheek, first from one side and then from the other. She tucks a strand of hair behind Wren’s ear. “Now say thank you to the commander.”\n\n"
+                + "“There,” says the queen. She looks at the flame and the thorns, small and red and burned deep into the cheek, first from one side and then from the other. She tucks a strand of hair behind Wren’s ear. “Now say thank you to the commander.”\n\n"
                 + "“Thank you, Commander,” says Wren."),
             (3, "step:3.1", "Ashe", "The List", "ashe",
                 "Hild and Joren hid the four of you in their barn for three nights. Hild gave Wren a pair of gray socks. You were gone for one day, up on the ridge. Now you have come back.\n\n"
@@ -221,8 +221,8 @@ namespace Pachari.Game
                 + "The queen smiles. “Where’s your cup, by the way?”\n\n"
                 + "*A week later.*\n\n"
                 + "The three men stand at the queen’s door now. They have new gloves.\n\n"
-                + "That night Ashe scratches the star off her shoulder. The gray cloak stays on its hook. Kester sits on watch outside her room, asleep. She lays a blanket over his knees and does not wake him. She goes to the horses.\n\n"
-                + "On the third day she comes to a crossroads. In the last village they have told her about a girl with a star burned into her face. They were proud. Nobody had opened. “That is what it is for,” they said.\n\n"
+                + "That night Ashe scratches the thorns off her shoulder. The gray cloak stays on its hook. Kester sits on watch outside her room, asleep. She lays a blanket over his knees and does not wake him. She goes to the horses.\n\n"
+                + "On the third day she comes to a crossroads. In the last village they have told her about a girl with thorns burned into her face. They were proud. Nobody had opened. “That is what it is for,” they said.\n\n"
                 + "Small tracks go to the left. The snow has not covered them yet. Ashe has a horse, and bread for three days, and there is nobody here who watches.\n\n"
                 + "She stands there for a long time.\n\n"
                 + "Then she rides to the right."),
@@ -241,7 +241,7 @@ namespace Pachari.Game
                 + "Later Wren teaches her to steal. The prize is the old spoon behind Ghelbak’s ear. Wren has it three times without a sound. Ashe goes up to him like a recruit who reports for duty, and puts out her hand.\n\n"
                 + "“Want something?” asks Ghelbak.\n\n"
                 + "“No,” says Ashe. “I am stealing your spoon.”\n\n"
-                + "By midnight only the four of you are left. Wren says that she is not tired, and in the middle of the word tired she falls asleep, sitting up. She tips over slowly, against Ashe’s shoulder. One end of her scarf is longer than the other. It has slipped across Ashe’s arm and lies on the place where the star was scratched out.\n\n"
+                + "By midnight only the four of you are left. Wren says that she is not tired, and in the middle of the word tired she falls asleep, sitting up. She tips over slowly, against Ashe’s shoulder. One end of her scarf is longer than the other. It has slipped across Ashe’s arm and lies on the place where the thorns were scratched out.\n\n"
                 + "Ashe does not move.\n\n"
                 + "Bramble looks at the two of them. Then he gets up, and for once he does not lie down between them, where the wind comes from. He goes to bed."),
             (6, "after:The Best Evening", "", "We Had Knocked", "ashe",
@@ -284,7 +284,7 @@ namespace Pachari.Game
                 + "“I wanted to reach them before her,” says Ashe. She has one bare foot in the snow. “I should have said that, too.”\n\n"
                 + "Bramble gets up. He pulls the knife out of the snow, wipes it dry on his sleeve, and holds it out to Wren, with the handle toward her. He does not stand between them anymore.\n\n"
                 + "“They have to know it, in the town,” says Wren. You are up already. It is always you who goes. “No,” she says. “I can read now.”\n\n"
-                + "At noon she climbs over the old wall, in broad daylight, without her scarf. Everybody can see it, the star that was burned into her cheek, white and shiny, five points. In the market Idda lifts her head and listens to the steps. “She does not walk like a question today,” she says.\n\n"
+                + "At noon she climbs over the old wall, in broad daylight, without her scarf. Everybody can see it, the flame in its ring of thorns, burned into her cheek, white and shiny. In the market Idda lifts her head and listens to the steps. “She does not walk like a question today,” she says.\n\n"
                 + "She stops in the door of the inn, exactly where she stood in the rain. The board still hangs beside it. The room is full, and it gets quiet.\n\n"
                 + "“I am not coming in,” says Wren. “I only have to read something to you.”\n\n"
                 + "She has never read anything to anybody before. She holds the paper with both hands and goes from name to name. At some of them somebody gets up. At “Perrin Reed, baker” the ladle falls into the pot.\n\n"
@@ -376,7 +376,7 @@ namespace Pachari.Game
                 + "Wren knows it. She has only seen it from below, with one eye, in a warm hall. Then she could not read, and she had thought that short was a good sign.\n\n"
                 + "She unfolds it. It is a very beautiful hand.\n\n"
                 + "*The maid Wren, for theft. To be hanged at noon.*\n\n"
-                + "There is a line through it, straight and hard, so that the paper has torn a little. Above it, in the same hand, it says: *Out of the kingdom, with nothing.* And below that there is a little drawing of a star, as you draw something while you are thinking. It has five points. Wren does not need a mirror to know it again. She lays her finger on it, and then on her cheek.\n\n"
+                + "There is a line through it, straight and hard, so that the paper has torn a little. Above it, in the same hand, it says: *Out of the kingdom, with nothing.* And below that there is a little drawing, as you draw something while you are thinking. It is a flame in a ring of thorns. Wren does not need a mirror to know it again. She lays her finger on it, and then on her cheek.\n\n"
                 + "Wren reads it three times. She reads slowly. Each time she hopes that she has read a word wrong.\n\n"
                 + "“She told the truth,” she says.\n\n"
                 + "“She does that,” says Pell. “It is the worst thing about her.” He looks at his hands. “I stood beside the commander. Nobody else could hear it, because of the helmet. She was breathing like somebody who has run up all the stairs. And then she said it, as if she were bored.”\n\n"
@@ -435,7 +435,8 @@ namespace Pachari.Game
                 + "“For a whole year you fetch my soup,” says Tobin, “and you do not say three words, and then you come along with something like that!”\n\n"
                 + "Wren pulls the wick straight. There is nothing wrong with it. “For whoever comes after us,” she says, exactly as he used to say it. She has to swallow. “Good night, Idda.”\n\n"
                 + "You leave before it gets light, past the inn. The board still hangs beside the door. During the night somebody has taken off three small words, very neatly, from left to right, and then once back.\n\n"
-                + "*Whoever wears this star on the skin: bread, bed, work.*"),
+                + "*Whoever wears this sign on the skin: bread, bed, work.*\n\n"
+                + "The sign above it has been planed, too. The thorns are gone. Only the flame is left."),
             (10, "quest:quest.act10.night-drakes", "the three others", "One Is Missing", "wren,ashe,bramble",
                 "The storm comes so fast that you only just get the ropes tied. It roars, and it is as dark as in a sack. Wren goes along the rope, from hand to hand, and counts.\n\n"
                 + "“Two,” she shouts.\n\n"
@@ -509,7 +510,7 @@ namespace Pachari.Game
             (11, "end:11", "Wren", "At Least Now", "wren,ashe",
                 "“That was the last one,” says Wren. “Let go of the gate.”\n\n"
                 + "She has not seen the queen come down the stairs.\n\n"
-                + "“That one is mine,” says Veyra, friendly, and looks at the star that she burned into Wren’s cheek. She holds the sword as one holds an umbrella.\n\n"
+                + "“That one is mine,” says Veyra, friendly, and looks at the thorns that she burned into Wren’s cheek. She holds the sword as one holds an umbrella.\n\n"
                 + "Then somebody is standing in front of Wren. There was no time to draw. There was only time to be there.\n\n"
                 + "The queen looks at the sword, and at Ashe. “No,” she says. “Not you.” She lets go of it as if it were hot, and goes back up, one step after the other.\n\n"
                 + "Wren sits in the snow and has Ashe in her arms. The sword went in at the front and came out at the back. Bramble has pulled it out. The steel has burst open, right in the middle, high up on the breastbone, like ice under a heel.\n\n"
@@ -558,7 +559,7 @@ namespace Pachari.Game
                 + "“It is cold,” says Veyra. She sounds surprised.\n\n"
                 + "Nobody answers. She looks at her hands, first on one side and then on the other. You can see how it comes back to her. It does not stop coming.\n\n"
                 + "“There was a farm,” she says. “The woman gave me soup. I told her that it was very good.” She tries to breathe. “It was very good.”\n\n"
-                + "Then she sees Wren’s cheek. She looks at the scar, and at the ring on her own finger. It is the same star.\n\n"
+                + "Then she sees Wren’s cheek. She looks at the scar, and at the ring on her own finger. It is the same flame, and they are the same thorns.\n\n"
                 + "Wren turns away.\n\n"
                 + "“It was not you,” says Veyra to her back. “I knew it before I put the ring into the candle. I only wanted to hear what you would say.”\n\n"
                 + "It is still. Wren has waited years for that sentence, and in the snow she gave it away. She does not turn around.\n\n"
@@ -600,7 +601,7 @@ namespace Pachari.Game
                 + "You go to the door, and you open it as wide as it will go.\n\n"
                 + "“Come in,” you say. “It is cold.”\n\n"
                 + "“I have only just washed it,” says Hale behind you. But she is already putting water on.\n\n"
-                + "The smallest one stops in front of Wren and looks at the star that is burned into her cheek.\n\n"
+                + "The smallest one stops in front of Wren and looks at the thorns that are burned into her cheek.\n\n"
                 + "“Does it hurt?”\n\n"
                 + "“Only when it is cold,” says Wren. She makes room on the log. “Sit down. It is warm here.”\n\n"
                 + "Later, when everybody is asleep, you put wood on, at the hour that nobody likes. Wren is lying on her back beside Ashe, without her shoes, in gray socks that are more darning than sock. Her lips are moving. Under the linen a small purple light comes and goes, slowly, and she counts how often.\n\n"

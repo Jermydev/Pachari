@@ -83,6 +83,12 @@
 .person__head { flex-direction: row; align-items: center; margin-bottom: 10px; }
 .person__head > .person__face { width: 96px; height: 96px; margin: 0 16px 0 0; flex-shrink: 0; }
 .person__head > .person__name { margin: 0; font-size: 25px; flex-shrink: 1; }
+/* Somebody with a picture: large, so that a scar or a sign can be seen; the text begins beside it and goes on below. */
+.person__top { flex-direction: row; align-items: flex-start; margin-bottom: 11px; flex-shrink: 0; }
+.person__top > .person__picture { width: 280px; height: 280px; margin: 0 18px 0 0; flex-shrink: 0; }
+.person__beside { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.person__beside > .person__name { margin: 0 0 8px 0; font-size: 25px; }
+.person > .person__name { margin: 0 0 8px 0; font-size: 25px; }
 /* Who has no picture: a plain wooden frame with the first letter. */
 .story-face__picture--letter { align-items: center; justify-content: center; border-color: rgb(122, 82, 42); background-color: rgb(84, 55, 34); }
 .story-face__letter { margin: 0; padding: 0; font-size: 44px; -unity-font-style: bold; color: rgb(238, 214, 160); -unity-text-align: middle-center; }

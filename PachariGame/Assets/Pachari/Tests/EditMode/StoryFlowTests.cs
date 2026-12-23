@@ -133,7 +133,7 @@ namespace Pachari.Tests
         public void NothingOfTheOldStoryIsLeftInTheTextsOfTheActs()
         {
             foreach (var (name, _, text) in StoryPlaces.All())
-                StringAssert.DoesNotMatch(@"(?i)\bseals?\b|\bkeepers?\b|Anselm|\bOrla\b|\bThorn\b(?! Treants)|King’s Gate|star stood|the hollow comes", text, name);
+                StringAssert.DoesNotMatch(@"(?i)\bseals?\b|\bkeepers?\b|Anselm|\bOrla\b|(?-i:\bThorn\b)(?! Treants)|King’s Gate|star stood|the hollow comes", text, name);
         }
     }
 }

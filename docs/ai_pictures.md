@@ -264,3 +264,10 @@ Made by GPT from text descriptions of the story. They took the place of the last
 ## Item icons painted once more (9, 256 px, 22 December 2026, Assets/Pachari/Art/Icons/item_<id>.png)
 - worldheart_sword, worldheart_greatsword, worldheart_arrows, worldheart_bolts, worldheart_codex, elderwood_arrows, elderwood_bolts, glass: the first ones were hard to read when small
 - hollow_throne_chest: new. The chest of The Hollow Throne had the picture of the Starfall Nest's chest before.
+
+## Faces with the sign of the kingdom (5, 512 px, 22 December 2026, Assets/Pachari/Resources/Pachari/Faces)
+The sign of the queen is the Thorn Ring: a flame in a ring of thorns. It took the place of a star. They replaced the earlier pictures of the same name.
+- portrait_ashe, portrait_ashe_helmet: worn plain steel, with the sign on the shoulder
+- portrait_ashe_heart: the same armor, burst open, with the crystal (after act 11)
+- portrait_wren: the sign is burned into her cheek as a scar
+- portrait_veyra_before: the flame as it was before the thorns
