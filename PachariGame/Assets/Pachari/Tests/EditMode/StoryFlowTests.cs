@@ -47,7 +47,7 @@ namespace Pachari.Tests
         [TestCase("Hold still", 2, 10, 12)]
         [TestCase("at that hour|at the hour", 10, 12)]
         [TestCase("Lise", 8, 10)]
-        [TestCase("Oswin", 8, 12)]
+        [TestCase("It was not you", 10, 11, 12)] // she says it in the end. The names of Oswin and Marten went with the old last scene
         [TestCase("short", 2, 9)]
         [TestCase("horse", 2, 5, 10)]
         public void WhatIsLaidDownComesBack(string thing, params int[] acts)
@@ -65,7 +65,7 @@ namespace Pachari.Tests
         public void TheNumbersStayTheSame()
         {
             StringAssert.Contains("I count four bowls", StoryTexts.Acts[1].ending);
-            StringAssert.Contains("There are nineteen.", StoryPlaces.All().Single(t => t.name == "The Morning").text);
+            StringAssert.Contains("There are nineteen names.", StoryPlaces.All().Single(t => t.name == "The Morning").text);
             foreach (var (name, _, text) in StoryPlaces.All())
             {
                 foreach (Match days in Regex.Matches(text, @"(\w+) days (?:down there|in the cellar)")) Assert.AreEqual("eleven", days.Groups[1].Value, name);
@@ -105,8 +105,8 @@ namespace Pachari.Tests
         [Test]
         public void TheNightWithTheKnifeIsTheBeginningOfActSeven()
         {
-            StringAssert.StartsWith("Late that night Wren kneels in the snow beside Ashe, with a knife at her throat.", StoryTexts.Acts[7].opening);
-            StringAssert.EndsWith("“I have not finished with you,” she says.", StoryTexts.Acts[7].opening);
+            StringAssert.StartsWith("Late that night, Wren kneels in the snow beside Ashe and holds a knife to her throat.", StoryTexts.Acts[7].opening);
+            StringAssert.EndsWith("“I’m not done with you,” she says.", StoryTexts.Acts[7].opening);
             StringAssert.EndsWith("One is missing.", StoryTexts.Acts[6].ending);
             var morning = StoryPlaces.Pages().Single(p => p.Title == "The Morning");
             Assert.IsTrue(morning.IsAtBeginning && morning.Act == 7);

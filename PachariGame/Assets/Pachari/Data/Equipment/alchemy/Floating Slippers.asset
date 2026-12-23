@@ -15,7 +15,7 @@ MonoBehaviour:
   id: floating_slippers
   displayName: Floating Slippers
   rarity: Rare
-  description: You do not walk to the shelf any more. You drift.
+  description: You don't walk to the shelf anymore. You drift.
   baseValue: 7500
   icon: {fileID: 2800000, guid: e7a6c14d302c62b4a95fefae5ae90a7a, type: 3}
   equipmentSkillId: alchemy

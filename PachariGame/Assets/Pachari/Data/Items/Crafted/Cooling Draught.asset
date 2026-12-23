@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cooling_draught
   displayName: Cooling Draught
   rarity: 
-  description: It keeps cold in a furnace. Karn's furnace is a good place to find out.
+  description: It stays cold in a furnace. Karn's furnace is a good place to find out.
   baseValue: 18
   icon: {fileID: 2800000, guid: 539c567ff9509534fb57907db1c8d3b7, type: 3}
   equipmentSkillId: 

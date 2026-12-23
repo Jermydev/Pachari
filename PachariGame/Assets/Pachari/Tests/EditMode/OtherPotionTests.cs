@@ -126,7 +126,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(CombatAwayStop.StillFighting, report.Fight.Stop);
                 Assert.IsTrue(report.Fight.DrankOthers);
                 Assert.AreEqual(100_000 - session.Inventory.Count(Royal), report.Fight.PotionsUsed.Single(p => p.item.Id == Royal).quantity);
-                StringAssert.Contains("Your Grand Health Potions were used up, so you drink your other health potions now.", text);
+                StringAssert.Contains("Your Grand Health Potions were used up, so you're drinking your other health potions now.", text);
             }
             else
             {

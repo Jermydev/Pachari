@@ -194,12 +194,12 @@ namespace Pachari.Game
                 {
                     CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you{WhyBeaten(fight, facts)} You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
-                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. With Run again in the fight it can go on by itself.",
+                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. Turn on Run again in the fight, and it goes on by itself.",
                     CombatAwayStop.PotionsLow => fight.Goal?.why ?? "Then your potions ran low.",
                     CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",
                     CombatAwayStop.Stopped => "Then the fight stopped. Look at your weapon in Combat.",
-                    CombatAwayStop.StillFighting when fight.DrankOthers && fight.WornPotion != null => $"Your {fight.WornPotion.DisplayName}s were used up, so you drink your other health potions now.",
+                    CombatAwayStop.StillFighting when fight.DrankOthers && fight.WornPotion != null => $"Your {fight.WornPotion.DisplayName}s were used up, so you're drinking your other health potions now.",
                     _ => null,
                 };
             if (report.Action == null) return null;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: crown_of_the_mountain_king
   displayName: Crown of the Mountain King
   rarity: Legendary
-  description: He gave it up for a nap. He is still napping.
+  description: He gave it up for a nap. He's still napping.
   baseValue: 100000
   icon: {fileID: 2800000, guid: 9d6ca4dee44dcba41bf19fa898c6f835, type: 3}
   equipmentSkillId: mining

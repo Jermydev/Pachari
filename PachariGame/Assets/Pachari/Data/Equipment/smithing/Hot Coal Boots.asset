@@ -15,7 +15,7 @@ MonoBehaviour:
   id: coalwalker_boots
   displayName: Hot Coal Boots
   rarity: Rare
-  description: He who walks on coals does not stand around.
+  description: If you walk on coals, you don't stand around.
   baseValue: 7500
   icon: {fileID: 2800000, guid: 61f1a03416ce24440a07539184df7ce5, type: 3}
   equipmentSkillId: smithing

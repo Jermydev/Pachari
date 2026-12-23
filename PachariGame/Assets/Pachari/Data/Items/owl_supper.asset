@@ -15,7 +15,7 @@ MonoBehaviour:
   id: owl_supper
   displayName: Midnight Broth
   rarity: 
-  description: For those who keep watch and those who cannot sleep.
+  description: For those who keep watch and those who can't sleep.
   baseValue: 102
   icon: {fileID: 2800000, guid: 6782151d03a047598e3b9d9504c4af86, type: 3}
   equipmentSkillId: 

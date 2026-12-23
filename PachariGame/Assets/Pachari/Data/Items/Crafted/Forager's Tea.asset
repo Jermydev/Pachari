@@ -15,7 +15,7 @@ MonoBehaviour:
   id: foragers_tea
   displayName: Forager's Tea
   rarity: 
-  description: It tastes of every path you did not take.
+  description: It tastes of every path you didn't take.
   baseValue: 4
   icon: {fileID: 2800000, guid: fea0e288004423f4dba54ed45eaf5294, type: 3}
   equipmentSkillId: 

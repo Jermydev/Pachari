@@ -59,11 +59,11 @@ namespace Pachari.Game
                 Add("treasure", "Dig up a treasure", "Your map is whole. Read the riddle and find the place.", PageLink("journal.map"));
 
             if (session.Contracts is { IsOpen: true, Current: null })
-                Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you can fight anyway.", PageLink("contracts"));
+                Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you'd fight anyway.", PageLink("contracts"));
 
             // What moves the story on, and what gold can do.
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
-                Add("potions", "Get health potions", "You have none left, and fights are won with them. The Shop sells them.",
+                Add("potions", "Get health potions", "You're all out, and fights are won with them. The Shop sells them.",
                     new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
             foreach (var quest in session.Quests.GetActiveOrAvailable().OrderByDescending(session.Quests.HasGoodsFor))
                 if (session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal && Goal(session, database, quest) is { } where)

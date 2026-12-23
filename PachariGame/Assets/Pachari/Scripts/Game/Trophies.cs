@@ -85,7 +85,7 @@ namespace Pachari.Game
             var titles = TitleCatalog.For(database);
             void FromTitle(string titleId, string name, string picture)
             {
-                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId), titleId == "tower.20" ? "It is a piece of a cup. It stood beside a bed, and the tea in it was never drunk." : ""));
+                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId), titleId == "tower.20" ? "It's a piece of a cup. It stood beside a bed, and the tea in it was never drunk." : ""));
             }
             foreach (var (title, name, picture) in Deeds) FromTitle(title, name, picture);
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dowsing_crystal
   displayName: Dowsing Crystal
   rarity: Rare
-  description: Hangs straight down, except when it does not.
+  description: Hangs straight down, except when it doesn't.
   baseValue: 7500
   icon: {fileID: 2800000, guid: 25c0b2c958c93c844aa0cfe548c19da4, type: 3}
   equipmentSkillId: mining

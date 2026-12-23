@@ -291,7 +291,7 @@ namespace Pachari.Game
             Told?.Invoke(count > 0 ? $"You gave {gift.name} {count:N0} {name}." + (back > 0 ? $" {back:N0} came back to you." : "")
                 : why == NoGold ? $"{gift.name} has too little gold for the fee, so your {name} came back."
                 : why == OnlyForGold ? $"{gift.name} cannot brew {name}s yet, so you cannot give them away. They are back in your bank. Trade them for gold instead."
-                : $"{gift.name} does not need {name} any more. It is back in your bank.");
+                : $"{gift.name} doesn't need {name} anymore. It's back in your bank.");
             Changed?.Invoke();
             return SaveGame();
         }

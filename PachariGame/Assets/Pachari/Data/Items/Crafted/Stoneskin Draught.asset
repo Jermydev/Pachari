@@ -15,7 +15,7 @@ MonoBehaviour:
   id: stoneskin_draught
   displayName: Stoneskin Draught
   rarity: 
-  description: You will not feel the first blow. You will hear it.
+  description: You won't feel the first blow. You'll hear it.
   baseValue: 24
   icon: {fileID: 2800000, guid: 0fa1ff162ecd2ae4795fe2cfba26c804, type: 3}
   equipmentSkillId: 

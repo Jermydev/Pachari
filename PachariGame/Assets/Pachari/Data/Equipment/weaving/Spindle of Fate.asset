@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spindle_of_fate
   displayName: Spindle of Fate
   rarity: Legendary
-  description: Do not prick your finger. You have things to do.
+  description: Don't prick your finger. You have things to do.
   baseValue: 100000
   icon: {fileID: 2800000, guid: 8a25bb7d07bdee04c8167c02629e60ff, type: 3}
   equipmentSkillId: weaving

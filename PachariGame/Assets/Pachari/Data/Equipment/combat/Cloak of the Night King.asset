@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cloak_of_the_night_king
   displayName: Cloak of the Sleepless King
   rarity: Legendary
-  description: He ruled when others slept, and he never slept himself.
+  description: He ruled while others slept, and he never slept himself.
   baseValue: 100000
   icon: {fileID: 2800000, guid: f672a26d3d8ba744da6507113c26d839, type: 3}
   equipmentSkillId: combat

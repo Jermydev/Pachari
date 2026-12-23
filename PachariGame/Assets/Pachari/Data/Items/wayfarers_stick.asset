@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wayfarers_stick
   displayName: Wayfarer's Stick
   rarity: 
-  description: It has walked further than you have.
+  description: It has walked farther than you have.
   baseValue: 6000
   icon: {fileID: 2800000, guid: df403fc0830b4c2fbdaec1bce39234a5, type: 3}
   equipmentSkillId: herbalism

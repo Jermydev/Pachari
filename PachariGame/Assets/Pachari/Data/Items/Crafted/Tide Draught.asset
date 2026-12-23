@@ -15,7 +15,7 @@ MonoBehaviour:
   id: tide_draught
   displayName: Tide Draught
   rarity: 
-  description: Under water your arm moves as if the water were not there.
+  description: Underwater, your arm moves as if the water weren't there.
   baseValue: 35
   icon: {fileID: 2800000, guid: 6130ce58bb9612f45ae460ee951037c1, type: 3}
   equipmentSkillId: 
