@@ -130,6 +130,26 @@ namespace Pachari.Tests
             Assert.AreEqual((fights, enemy), (session.Combat.IsActive, session.Combat.CurrentEnemy));
         }
 
+        /// <summary>The window of a house stays open while the player is on the Quest Board. What the board said there has nothing to do with whoever lives here.</summary>
+        [Test]
+        public void WhatTheBoardSaidIsNoNewsInAHouse()
+        {
+            Begin("quest.mining.first-vein");
+            Label News() => Window.Q<Label>(className: "town-people__news");
+            Call("ShowTown"); Town.Select("inn"); Call("RefreshTownRebuild");
+            Assert.AreEqual("", News().text);
+            Call("ShowQuests");
+            for (int i = 0; i < 5; i++) session.Quests.RecordEnemyDefeat("goblin_scout", "melee");
+            Assert.IsTrue(session.Quests.TryClaim("quest.act1.first-fight"));
+            Call("ShowTown"); Call("RefreshTownRebuild");
+            Assert.AreEqual("", News().text, "Tobin has nothing to do with the scouts");
+            Town.Select("blacksmith"); Call("RefreshTownRebuild");
+            session.Inventory.Add("stone", 25);
+            session.Quests.HandOver("quest.mining.first-vein");
+            Call("RefreshTownRebuild");
+            StringAssert.Contains("Handed over", News().text, "but here it was just handed in");
+        }
+
         // ---- Names ----
 
         /// <summary>The story names Kester on the quest. The dungeon's card has to say the same name then.</summary>
