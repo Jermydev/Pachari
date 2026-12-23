@@ -1010,7 +1010,7 @@ namespace Pachari.Game
                 + "Wren reads hers out loud. *Dear child, you count everybody in the evening, and then you count the windows. So do I. We would get along so well.* She doesn’t say anything for a while. Then she lights the fire with it.\n\n"
                 + "“We can’t let a single one fly home and tell her where it found us,” Ashe says to you. “She has to believe in that lamp. I’ve seen forty-five.”"),
             ["quest.act10.wells"] = ("One Sentence",
-                "“Six days for five people, that’s thirty lynx chilis,” reads Pell. “Fifteen pairs of stormweave leggings against the sun, fifteen eagle chaps against the thorns. And a hundred grand health potions, because all the books stop at this point, and none of them says why.”\n\n"
+                "“Six days for five people, that’s thirty lynx chilis,” reads Pell. “Fifteen stormweave robes against the sun, twelve eagle leather coats against the thorns. And a hundred grand health potions, because all the books stop at this point, and none of them says why.”\n\n"
                 + "Bramble puts his ear to the sand. “Here,” he says, and you and Wren dig for water.\n\n"
                 + "“Do you know what I want the gold for?” she asks. “Not so she’ll drop dead. If you take that thing out of her, she’s herself again. For one minute, Ansel wrote. That’s enough.” She tosses out a shovelful of sand. “She just has to look at my face and say it. *It was not you.* Four words. I have an answer, too. I’ve practiced it.”\n\n"
                 + "She doesn’t tell you what it is."),
@@ -1020,14 +1020,14 @@ namespace Pachari.Game
                 + "“For Ashe,” says Bramble. “In case she gets tired.”\n\n"
                 + "Everybody laughs. Then Ashe looks at the stirrups. They’re exactly the right length for her."),
             ["quest.act4.deep-ore"] = ("The Smallest Hammer",
-                "“I need a crucible for that gold,” says Marla when you come home for supplies. “Two thousand cobalt ore. Ten pairs of cobalt boots for the ones who pour, that’s the day shift, Oakes, and me. And twelve eagle leather coats, because the two Reeds will be standing right next to us no matter what I say.”\n\n"
+                "“I need a crucible for that gold,” says Marla when you come home for supplies. “Two thousand cobalt ore. Ten pairs of cobalt boots for the ones who pour, that’s the day shift, Oakes, and me. And fifteen eagle chaps, because the two Reeds will be standing right next to us no matter what I say.”\n\n"
                 + "Somebody has to carve the mold. “Practice until your hand is steady,” she says. “Oakes won’t touch wood these days.” He’s sitting beside his father, and they’re both looking at their hands.\n\n"
                 + "She puts the smallest of her seven hammers down in front of Oakes. “My Joss and I made it. For a child. None ever came. It’s never hit anything. That’s not good for a hammer.”\n\n"
                 + "She picks his pencil up off the floor and puts it behind his ear. He leaves it there.\n\n"
                 + "From the door you can see the lamp over the woods. “Nobody’s come yet,” she says. “The queen looks for a lamp, not for houses. Ashe said so.” She knocks on the wall, twice. “Hurry up out there.”"),
             ["quest.act10.map"] = ("The Queen Under the Sand",
                 "Pell has come home with you because of the library. That’s where he found the temple, in a cookbook, on the back of a recipe. His hand shakes with joy as he draws the map.\n\n"
-                + "“It’s dark down there,” he says. “We need ten Moonwort Draughts, two each, or we won’t see a thing. And it’s cold. Fifteen stormweave robes, so everybody can wear three at once. Twenty-five wolf jerkies for the five days there and back. And a hundred and fifty pieces of direwolf leather, to pack the gold in.”\n\n"
+                + "“It’s dark down there,” he says. “We need ten Moonwort Draughts, two each, or we won’t see a thing. And it’s cold. Fifteen pairs of stormweave leggings, so everybody can wear three at once. Twenty-five wolf jerkies for the five days there and back. And a hundred and fifty pieces of direwolf leather, to pack the gold in.”\n\n"
                 + "He turns the recipe over. “Neferis had herself buried in all that gold. The books say it was vanity. But it says here that she counted the bolts herself. From the inside. Who does that out of vanity?”"),
             ["quest.act10.neferis"] = ("Is It Still Shut?",
                 "Somebody has been here before you. The doors have been broken open, with a great deal of patience, and half of the gold is lying on the steps. Next to it stands a small folding chair with an embroidered cushion.\n\n"
@@ -1037,7 +1037,7 @@ namespace Pachari.Game
             // Act 11
             ["quest.act4.ridge-fires"] = ("So That They See Us",
                 "“They have to see that somebody’s out here,” says Wren. “So we’re lighting a fire on every rock.”\n\n"
-                + "She keeps a book now, and in the evening she reads out loud what everything is for. “Twelve goblins are looking after the fires. So we need twelve pairs of moose boots, and twelve pairs of spidersilk shoes over them, so nobody hears them. Eight cobalt swords, because Ghelbak says eight of his can hold one without cutting themselves. And twenty-five wayfarer’s stews, for whoever comes down at midnight.” She looks up. “No more secret lists. I don’t care if you’re bored.”\n\n"
+                + "She keeps a book now, and in the evening she reads out loud what everything is for. “Twelve goblins are looking after the fires. So we need twelve pairs of moose boots, and twelve pairs of spidersilk shoes over them, so nobody hears them. And eight cobalt swords, because Ghelbak says eight of his can hold one without cutting themselves.” She looks up. “No more secret lists. I don’t care if you’re bored.”\n\n"
                 + "You light them, one after another, up to the last rock. Behind the gate the singing stops for a moment. Then it goes on, a good deal louder."),
             ["quest.act11.weavers"] = ("A Wall of Thread",
                 "Something is spinning a wall across the ridge, thread by thread, and it doesn’t even look up while it works. “Forty-five,” counts Wren. “By tomorrow they’ll be finished, and then we won’t get to the gate at all. Can you stop them?”\n\n"
@@ -1046,7 +1046,7 @@ namespace Pachari.Game
             ["quest.act4.ward-cloth"] = ("Down in the Corner",
                 "The gate is hung with cloth from top to bottom. So much, and so politely ordered. Wren climbs up at night and feels along the hem with her eyes shut, down in the corners, where nobody looks. She finds the first one with her thumb. It’s a very bad knot.\n\n"
                 + "“Idda did it everywhere!” Wren calls down. You can hear that she’s crying, and that she’s laughing. “In every single one!”\n\n"
-                + "When she’s back on the ground, she counts on her fingers. “A thousand spidervine, that’s a rope through all the knots. Two hundred griffin feathers for the arrows that carry it up. And six long cedar rods, for the corners I can’t reach. The cedars up here are as hard as bone. Practice with the axe first.”"),
+                + "When she’s back on the ground, she counts on her fingers. “A thousand spidervine, that’s a rope through all the knots. Two hundred griffin feathers for the arrows that carry it up. Twenty-five wayfarer’s stews, for whoever comes down at midnight. And six long cedar rods, for the corners I can’t reach. The cedars up here are as hard as bone. Practice with the axe first.”"),
             ["quest.act4.cold-stars"] = ("They Only Want to Land",
                 "The Dawn Griffins have their nests up there, behind the gate. They haven’t been allowed back to them in years. They circle over the summit, day and night, and go for whoever is standing below.\n\n"
                 + "Bramble looks up for a long time. “Sixty,” he says. “They’re just tired.” Then he looks at Wren, who is hanging from the gate on her rope. “But she’s up there every night. Will you help me?” He’s already holding your boots."),
@@ -1066,7 +1066,7 @@ namespace Pachari.Game
                 + "“As long as they’re lying there, that gate can’t open, not from the inside and not from the outside,” says Ashe. “I don’t think they want to do this. They just can’t say so anymore.”"),
             // Act 12
             ["quest.act4.long-dark"] = ("The Patient Is Well",
-                "“Whatever’s sitting up there drinks the strength out of everybody who comes near it,” says Ysolde. “I need a thousand voidlotus. I’ll boil them for three days, and that’s our tea against it. And a hundred royal health potions, the best there are. Fifteen of us are coming up to that house with you. So fifteen moose hoods and fifteen pairs of spidersilk leggings, or we’ll be frozen solid before she says good evening.”\n\n"
+                "“Whatever’s sitting up there drinks the strength out of everybody who comes near it,” says Ysolde. “I need a thousand voidlotus. I’ll boil them for three days, and that’s our tea against it. And a hundred royal health potions, the best there are. Fifteen of us are coming up to that house with you, and three have a coat. So twelve moose coats, or we’ll be frozen solid before she says good evening.”\n\n"
                 + "Beside her lies an old book from the castle, from her student days. At sixteen she wrote in it: *The patient is well.* Now she picks up the pen and writes it once more, underneath, with today’s date and a different name.\n\n"
                 + "“This time it’s true,” she says."),
             ["quest.act12.tyrants"] = ("They Have Knelt So Long",
@@ -1075,7 +1075,7 @@ namespace Pachari.Game
                 + "“You can get up,” she says to each of them before she draws. Not one of them remembers how."),
             ["quest.act12.ruby-road"] = ("Everybody",
                 "The snow on the last slope is so bright that people walk in circles. Bramble wants to lay a red line. “Sixty rubies,” he says. “One every ten steps. So everybody finds the way back.”\n\n"
-                + "Where the line ends, he puts up a tent made of two hundred pieces of wyvern leather. “Twelve moose coats,” he says. “Three of the fifteen have one. She took the others from their supper, in their aprons. And thirty wyvern steaks. Hot. For afterward.” It’s good to hear somebody say that word.\n\n"
+                + "Where the line ends, he puts up a tent made of two hundred pieces of wyvern leather. “Fifteen pairs of spidersilk leggings,” he says. “One for each of the fifteen. She took them from their supper, in their aprons. And thirty wyvern steaks. Hot. For afterward.” It’s good to hear somebody say that word.\n\n"
                 + "“She won’t be coming down with us,” says Wren. “If that’s what you mean.”\n\n"
                 + "Bramble puts down the next ruby. “Somebody should lay it for her, too,” he says."),
             ["quest.act4.every-weapon"] = ("Left Foot",

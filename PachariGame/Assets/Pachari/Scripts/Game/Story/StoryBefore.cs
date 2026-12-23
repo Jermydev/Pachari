@@ -12,13 +12,30 @@ namespace Pachari.Game
             if (plan == QuestJournal.TwelveActs && TwelveActs.TryGetValue(questId, out var before)) return before;
             if (plan < EveryStyle && OneStyle.TryGetValue(questId, out before)) return before;
             if (plan <= EveryStyle && Gifts.TryGetValue(questId, out before)) return before;
-            return plan < EvenAlchemy ? FewBrews.GetValueOrDefault(questId) : null;
+            if (plan < EvenAlchemy && FewBrews.TryGetValue(questId, out before)) return before;
+            return plan < EvenWalls ? HighWalls.GetValueOrDefault(questId) : null;
         }
 
         /// <summary>The plan that prepared every style for its bosses, but still handed out armour and the potions for the last one.</summary>
         internal const int EveryStyle = 4;
         /// <summary>The plan in which Alchemy rose in even steps. What came to the quests later stands in their parts (QuestPart.Since).</summary>
         private const int EvenAlchemy = 6;
+        /// <summary>The plan in which no stop of the last three acts is much longer than the others.</summary>
+        private const int EvenWalls = 8;
+
+        /// <summary>
+        /// Plan 7: what the quests asked for when three stops of the last acts took nine to twelve days each, with light ones between them. Only the
+        /// quests that ask for other goods now.
+        /// </summary>
+        public static readonly Dictionary<string, (string key, int count)[]> HighWalls = new()
+        {
+            ["quest.act10.wells"] = new[] { ("bring:lynx_supper", 30), ("bring:stormweave_cloth_leggings", 15), ("bring:eagle_leather_chaps", 15), ("bring:grand_health_potion", 100) },
+            ["quest.act4.deep-ore"] = new[] { ("bring:cobalt_ore", 2000), ("bring:cobalt_boots", 10), ("bring:eagle_leather_body", 12), ("level:woodworking", 66) },
+            ["quest.act10.map"] = new[] { ("bring:stormweave_cloth_robe", 15), ("bring:direwolf_supper", 25), ("bring:direwolf_leather", 150), ("bring:moonwort_draught", 10) },
+            ["quest.act4.ridge-fires"] = new[] { ("bring:wayfarers_stew", 25), ("bring:moose_leather_boots", 12), ("bring:spidersilk_cloth_shoes", 12), ("bring:cobalt_sword", 8) },
+            ["quest.act4.long-dark"] = new[] { ("bring:royal_health_potion", 100), ("bring:voidlotus", 1000), ("bring:moose_leather_hood", 15), ("bring:spidersilk_cloth_leggings", 15) },
+            ["quest.act12.ruby-road"] = new[] { ("bring:uncut_ruby", 60), ("bring:moose_leather_body", 12), ("bring:wyvern_supper", 30), ("bring:wyvern_leather", 200) },
+        };
 
         /// <summary>
         /// Plan 5: what the quests asked for before Alchemy rose in even steps, with the new brews between the health potions. Only the quests that ask
