@@ -66,6 +66,8 @@ namespace Pachari.Tests
                 else StringAssert.Contains("no bonus for you", ruin);
             }
             Assert.IsNotNull(Pachari.Game.TownCatalog.Find("library").WorksInRuins, "Research works from the ruined Library");
+            for (int level = 0; level <= Pachari.Game.TownCatalog.MaxLevel; level++)
+                StringAssert.DoesNotContain(Pachari.Game.TownCatalog.LevelName(level).ToLowerInvariant(), Pachari.Game.TownCatalog.LevelDescription(level).ToLowerInvariant(), "the name stands before it already");
             StringAssert.Contains("Standing again", Pachari.Game.TownCatalog.StateText(Pachari.Game.TownCatalog.Find("inn"), 1));
         }
 
