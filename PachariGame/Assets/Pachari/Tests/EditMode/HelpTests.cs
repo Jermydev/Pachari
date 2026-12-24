@@ -133,7 +133,7 @@ namespace Pachari.Tests
         {
             // A setting is made in the layout file or in the code of the screen; either way its name stands in the text.
             string uxml = System.IO.File.ReadAllText("Assets/Pachari/UI/MainScreen.uxml") +
-                string.Concat(System.IO.Directory.GetFiles("Assets/Pachari/Scripts/UI", "*.cs").Select(System.IO.File.ReadAllText));
+                string.Concat(System.IO.Directory.GetFiles("Assets/Pachari/Scripts/UI", "*.cs", System.IO.SearchOption.AllDirectories).Select(System.IO.File.ReadAllText));
             foreach (var page in GamePages.All.Where(p => p.Id.StartsWith(GamePages.Setting, StringComparison.Ordinal)))
                 StringAssert.Contains($"\"{page.Id[GamePages.Setting.Length..]}\"", uxml, page.Id);
         }
