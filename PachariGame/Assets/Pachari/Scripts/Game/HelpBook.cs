@@ -152,6 +152,8 @@ namespace Pachari.Game
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")
                     .WithoutStory("The buildings", "Click a building to see what it does for you and what its next level needs. Your quests are all on the Quest Board."),
                 new HelpCard("Build it up", "Click a building to give gold and materials: every level has a bonus that stays. All levels together are the town level, which brings better roads, more light and fewer eyes in the forest.", "nav:town"),
+                new HelpCard("The Town Hall leads", "No building can be higher than the Town Hall, and the Town Hall grows with the story. A ruin with red question marks waits for something: point at it to see for what. You can visit the people there anyway.", "nav:town")
+                    .WithoutStory("The Town Hall leads", "No building can be higher than the Town Hall. A ruin with red question marks waits for something: point at it to see for what."),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),
                 new HelpCard("Garrick Thorn", "The monster hunter gives you jobs: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),
             new HelpPage("trade", "Trading",

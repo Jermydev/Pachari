@@ -159,6 +159,7 @@ namespace Pachari.Tests
         public void GoldIsPointedAtAnUpgradeToBuyOneThatWaitsForLootAndATownBuilding()
         {
             Assert.IsEmpty(GoldUses.For(session, database), "no gold, no advice");
+            session.Town.SetLevel("town_hall", 1);
             Level("woodcutting", 32); Level("melee", 20);
             session.Combat.Records["goblin_scout"] = 5;
             session.AddTestGold(100_000);

@@ -1119,6 +1119,7 @@ namespace Pachari.UI
             payableClock -= deltaSeconds;
             if (payableClock > 0 || currentSession == null || townRow == null) return;
             payableClock = 1f;
+            RefreshTownConditions(true);
             var now = TownCatalog.Buildings.Where(b => currentSession.CanPayBuilding(b.Id)).Select(b => b.Id).ToList();
             town?.MarkPayable(now);
             if (townDot?.panel != null && now.SequenceEqual(payable)) return;
@@ -1137,6 +1138,7 @@ namespace Pachari.UI
         private void OnTownLevelChanged(string buildingId, int level)
         {
             RefreshTownCount();
+            RefreshTownConditions(false);
             RefreshDebugTools();
         }
 
@@ -1272,6 +1274,7 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
+            RefreshTownConditions(true);
             TownNewsIsOld(); // the window of a building may still be open from the last visit
             RefreshTownMarks();
             RefreshGarrick(); // your fighting level may have opened his work since

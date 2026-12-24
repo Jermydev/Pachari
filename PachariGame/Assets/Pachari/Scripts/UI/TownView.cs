@@ -33,6 +33,9 @@ namespace Pachari.UI
         private readonly Label title, note;
         private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
         private readonly List<Rect> overPicture = new();
+        /// <summary>What stands on a ruin that still waits for something, instead of its name.</summary>
+        public const string Unknown = "???";
+        private IReadOnlyDictionary<string, string> waiting = new Dictionary<string, string>();
         private readonly VisualElement hoverOutline;
         private readonly VisualElement selectedOutline;
         private readonly Label missingArt;
@@ -83,7 +86,7 @@ namespace Pachari.UI
         private readonly VisualElement info;
         private readonly Label infoHint;
         private readonly VisualElement infoBody;
-        private readonly Label infoQuest = new() { pickingMode = PickingMode.Ignore };
+        private readonly Label infoQuest = new() { pickingMode = PickingMode.Ignore }, infoWaits = new() { name = "town-info-waits", pickingMode = PickingMode.Ignore };
         private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext, infoBonus;
         private readonly VisualElement infoPips;
 
@@ -139,6 +142,8 @@ namespace Pachari.UI
             note = root.Q<Label>("town-note");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);
+            infoWaits.AddToClassList("town-info__waits");
+            infoBody?.Add(infoWaits);
             // The card floats over the picture; it must not take the pointer, or moving onto it
             // would count as leaving the building under it.
             if (info != null)
@@ -332,6 +337,18 @@ namespace Pachari.UI
         }
         private IReadOnlyDictionary<string, (QuestMark mark, string words)> questMarks = new Dictionary<string, (QuestMark, string)>();
 
+        /// <summary>What the next level of a building waits for, in words. A ruin that waits hides its name behind question marks.</summary>
+        public void ShowWaiting(IReadOnlyDictionary<string, string> words)
+        {
+            bool same = words.Count == waiting.Count && words.All(w => waiting.TryGetValue(w.Key, out string old) && old == w.Value);
+            if (same) return;
+            waiting = words;
+            foreach (string id in tags.Keys) NameTag(id);
+            if (CardId != null) RefreshInfo();
+        }
+
+        private bool IsUnknown(string id) => waiting.ContainsKey(id) && LevelOf(id) == 0;
+
         /// <summary>Selects a building by id (null clears the selection).</summary>
         public void Select(string id)
         {
@@ -443,7 +460,9 @@ namespace Pachari.UI
         {
             if (!tags.TryGetValue(id, out var tag)) return;
             int level = LevelOf(id);
-            tag.Text = (TownCatalog.Find(id)?.Name ?? id) + (level == 0 ? "" : isSmallPicture ? $" · {level}" : $" · level {level}");
+            bool unknown = IsUnknown(id);
+            tag.EnableInClassList("town-tag--unknown", unknown);
+            tag.Text = unknown ? Unknown : (TownCatalog.Find(id)?.Name ?? id) + (level == 0 ? "" : isSmallPicture ? $" · {level}" : $" · level {level}");
         }
 
         /// <summary>Puts a building's name tag over its roof, in the middle of the building itself (its mask), not of its picture's box.</summary>
@@ -566,7 +585,19 @@ namespace Pachari.UI
             }
 
             int level = LevelOf(building.Id);
-            if (infoName != null) infoName.text = building.Name;
+            bool unknown = IsUnknown(building.Id);
+            string waits = waiting.TryGetValue(building.Id, out string words) ? words : "";
+            if (infoName != null)
+            {
+                infoName.text = unknown ? Unknown : building.Name;
+                infoName.EnableInClassList("town-unknown", unknown);
+            }
+            SetDisplay(infoDescription, !unknown);
+            SetDisplay(infoLevel?.parent, !unknown);
+            SetDisplay(infoNext, !unknown);
+            SetDisplay(infoBonus, !unknown);
+            infoWaits.text = waits;
+            SetDisplay(infoWaits, waits.Length > 0);
             if (infoDescription != null) infoDescription.text = building.Description;
             infoQuest.text = questMarks.TryGetValue(building.Id, out var quest) ? quest.words : "";
             SetDisplay(infoQuest, infoQuest.text.Length > 0);
@@ -576,7 +607,7 @@ namespace Pachari.UI
                     infoPips[i].EnableInClassList("town-info__pip--filled", i < level);
             if (infoState != null)
             {
-                infoState.text = TownCatalog.StateText(building, level);
+                infoState.text = TownCatalog.StateText(unknown ? null : building, level);
                 infoState.EnableInClassList("town-info__state--destroyed", level == 0);
             }
             if (infoNext != null)
@@ -713,6 +744,7 @@ namespace Pachari.UI
             missingArt?.RemoveFromHierarchy();
             infoPips?.Clear();
             infoQuest.RemoveFromHierarchy();
+            infoWaits.RemoveFromHierarchy();
             buildings.Clear();
             tags.Clear();
             SelectionChanged = null;

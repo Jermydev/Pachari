@@ -162,7 +162,7 @@ namespace Pachari.UI
         {
             if (quest.GivenBy.Length == 0) return null;
             if (quest.Building is not { } building || !TownPeople.IsThere(quest, currentSession.Quests)) return Plain(Words(quest.GivenBy, "quest-card__giver"));
-            var line = new Button(() => VisitTown(building.Id, quest.Giver)) { text = quest.GivenBy, enableRichText = false, tooltip = $"Go to the {building.Name}" };
+            var line = new Button(() => VisitTown(building.Id, quest.Giver)) { text = quest.GivenBy, enableRichText = false, tooltip = TownConditions.IsUnknown(currentSession, building.Id) ? $"Go to {quest.Giver} in the town" : $"Go to the {building.Name}" };
             line.AddToClassList("quest-card__giver");
             line.AddToClassList("quest-card__giver--town");
             return line;

@@ -18,6 +18,8 @@ namespace Pachari.Game
         internal Func<int> TowerFloor = () => 0;
         /// <summary>How many cauldrons have something in them.</summary>
         internal Func<int> FullCauldrons = () => 0;
+        /// <summary>The level of a building of the town.</summary>
+        internal Func<string, int> TownLevel = _ => 0;
         /// <summary>The potions, arrows or bait that the player uses: they only go when the player says so.</summary>
         internal Func<string, bool> IsInUse = _ => false;
 
@@ -61,11 +63,11 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 9, in which Marla wants hoods. In 8 the goods of the last three acts were spread more evenly over their stops, 7 had
+        /// The plan of the story in this version of the game: 10, in which act 1 ends with the Town Hall. In 9 Marla wanted hoods. In 8 the goods of the last three acts were spread more evenly over their stops, 7 had
         /// levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
         /// 2 to 5 were twelve acts with other goods, 1 was four acts with goods to hand over, 0 before that.
         /// </summary>
-        public const int StoryPlan = 9, TwelveActs = 2;
+        public const int StoryPlan = 10, TwelveActs = 2, WithTownHall = 10;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -77,9 +79,20 @@ namespace Pachari.Game
             progress.Clear();
             LastActWaits = false; // see RestoreLastAct
             RestoreProgress(entries, plan);
+            bool shifted = plan < WithTownHall && PassTownHall();
             StoryFrom = storyFrom >= 0 && plan >= TwelveActs ? storyFrom : PlaceInOldSave();
+            if (shifted && StoryFrom == storyFrom && StoryFrom > Find(TownHallEndsActOne.After).Stop) StoryFrom++;
             FindStop();
             LookForLevels();
+        }
+
+        // A save from before act 1 ended with the Town Hall: whoever had finished the act has done this too, and is not paid again.
+        // True: its stops had the numbers of before.
+        private bool PassTownHall()
+        {
+            if (Find(TownHallEndsActOne.QuestId) is not { } hall || progress.ContainsKey(hall.Id)) return false;
+            if (IsClaimed(TownHallEndsActOne.After)) progress[hall.Id] = new QuestProgressEntry { id = hall.Id, accepted = true, claimed = true, progress = hall.Goal };
+            return true;
         }
 
         // The act after the furthest boss that fell, and in it as far as the player has come. The acts before count as told.
@@ -159,7 +172,7 @@ namespace Pachari.Game
             return enemyLevels.TryGetValue(enemyId ?? "", out int level) ? level : 0;
         }
 
-        /// <summary>Levels, floors and cauldrons are not events of the journal: it looks at them now and then.</summary>
+        /// <summary>Levels, floors, cauldrons and buildings are not events of the journal: it looks at them now and then.</summary>
         internal void CheckStanding()
         {
             bool changed = false;
@@ -168,6 +181,7 @@ namespace Pachari.Game
                     if (part.Kind == QuestPartKind.Level) changed |= Note(quest, part, skills.GetLevel(part.TargetId));
                     else if (part.Kind == QuestPartKind.TowerFloor) changed |= Note(quest, part, TowerFloor());
                     else if (part.Kind == QuestPartKind.Cauldron) changed |= Note(quest, part, FullCauldrons());
+                    else if (part.Kind == QuestPartKind.Building) changed |= Note(quest, part, TownLevel(part.TargetId));
             if (changed) Changed?.Invoke();
         }
 
@@ -249,7 +263,7 @@ namespace Pachari.Game
             foreach (var part in quest.Parts)
             {
                 var old = before.FirstOrDefault(b => b.key == part.Key);
-                bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor or QuestPartKind.Cauldron;
+                bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor or QuestPartKind.Cauldron or QuestPartKind.Building;
                 int count = old.key == null ? !stands ? (int)(part.Count * whole) : whole >= 1 || isReplaced ? part.Count : 0 : stands && Given(old.key) < old.count ? Math.Min(part.Count, Given(old.key))
                     : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
                 if (count > 0) entry.parts.Add(new QuestPartEntry { key = part.Key, count = count });
