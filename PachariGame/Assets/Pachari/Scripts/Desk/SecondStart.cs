@@ -19,8 +19,16 @@ namespace Pachari.Desk
         /// <summary>A start option for trying things out with two games on one PC.</summary>
         public const string Allow = "-second";
 
+        private const int AlreadyThere = 183, Refused = 5; // Windows' numbers
+
+        /// <summary>
+        /// What Windows said about the mark means that a game holds it. One that was started as administrator lets nobody else
+        /// at its mark. Any other error says nothing about a second game, and nobody is kept out for it.
+        /// </summary>
+        internal static bool IsTaken(bool hasMark, int error) => error == AlreadyThere || !hasMark && error == Refused;
+
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        private const int AlreadyThere = 183, LongestWait = 5000, Step = 100;
+        private const int LongestWait = 5000, Step = 100;
         private static IntPtr mark; // Windows takes it away with the game, also after a crash
 
         /// <summary>Before anything reads or writes a save: ends this start if the game runs already.</summary>
@@ -42,7 +50,8 @@ namespace Pachari.Desk
             for (int waited = 0; ; waited += Step)
             {
                 mark = CreateMutex(IntPtr.Zero, false, "Pachari_runs_" + productName);
-                bool taken = Marshal.GetLastWin32Error() == AlreadyThere;
+                int error = Marshal.GetLastWin32Error();
+                bool taken = IsTaken(mark != IntPtr.Zero, error);
                 if (!taken && !IsHidden(productName)) { Application.quitting += Release; return First.None; }
                 if (taken && Wake(productName)) { Release(); return First.InFront; }
                 // No window: it is just closing, and its place is free in a moment. Or it is hidden, and stays.
