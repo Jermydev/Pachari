@@ -253,6 +253,32 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ARodThatIsTooWeakIsOnlyYoursWhenYouHaveIt([Values(false, true)] bool owned)
+        {
+            var session = Play(99, false);
+            var deep = database.Get("fishing").Actions.Where(a => a != null && a.CatchesFromTool).OrderByDescending(a => a.RequiredToolTier).First();
+            var rod = database.ToolForTier("fishing", 1);
+            Assert.Less(rod.ToolTier, deep.RequiredToolTier);
+            if (owned) session.Inventory.Set(rod.Id, 1);
+            Look(deep);
+            Set("fishingPreviewRodId", rod.Id);
+            Call("RefreshFishingPanel", true);
+            StringAssert.StartsWith((owned ? "Your " : "A ") + rod.DisplayName + " can't reach", root.Q<Label>(className: "fishing-table__weak").text);
+        }
+
+        [Test]
+        public void OnePotionIsBrewing()
+        {
+            var session = Play(99, true);
+            session.Tools.Grant(ToolUpgrades.Find(database, "up.alchemy.cauldron.1"), database);
+            Look(database.Get(Cauldrons.SkillId).Actions.First(a => a != null && a.Quantity == 1 && Cauldrons.CanBrew(a)));
+            Call("FillCauldron", 0, 1);
+            Assert.AreEqual(1, session.Cauldrons.All[0].Potions);
+            var told = ((System.Collections.Generic.List<string>)Get("heldNotices")).Append(((Label)Get("statusText")).text); // said at once, or as soon as there is room
+            StringAssert.EndsWith(" is brewing", told.First(t => t.Contains("brewing")));
+        }
+
+        [Test]
         public void TheProgressIsWhereTheHelpSaysItIs()
         {
             Play(10, false);

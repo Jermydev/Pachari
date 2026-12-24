@@ -272,7 +272,7 @@ namespace Pachari.UI
         {
             var recipe = selectedCraftingRecipe;
             if (currentSession.Cauldrons.Fill(index, recipe, potions) == CauldronAnswer.Done)
-                ShowNotice($"{PotionsText(recipe.Item, currentSession.Cauldrons.All[index].Potions)} are brewing", false);
+                ShowNotice($"{PotionsText(recipe.Item, currentSession.Cauldrons.All[index].Potions)} {(currentSession.Cauldrons.All[index].Potions == 1 ? "is" : "are")} brewing", false);
         }
 
         private void EmptyCauldron(int index)
