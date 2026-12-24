@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pachari.Camp;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -254,10 +255,10 @@ namespace Pachari.UI
                 seat.Occupied = false;
                 foreach (var m in members)
                     if (m.Seat == i) { member = m; seat.Occupied = true; break; }
-                Show(seat.Figure, seat.Occupied);
-                Show(seat.Contact, seat.Occupied);
-                Show(seat.Tag, seat.Occupied);
-                Show(seat.Empty, !seat.Occupied);
+                SetDisplay(seat.Figure, seat.Occupied);
+                SetDisplay(seat.Contact, seat.Occupied);
+                SetDisplay(seat.Tag, seat.Occupied);
+                SetDisplay(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
                 seat.Id = member.Id;
                 int character = CharacterFor(member.Style, member.Level);
@@ -278,12 +279,12 @@ namespace Pachari.UI
                 seat.Badges.Clear();
                 foreach (var badge in badges) seat.Badges.Add(MainScreenController.Badge(badge, Database));
                 seat.Name.text = member.Name;
-                Show(seat.You, member.IsLocal);
+                SetDisplay(seat.You, member.IsLocal);
                 seat.Level.text = member.Level.ToString();
                 seat.Title.text = title != null ? title.Name : "";
-                Show(seat.Title, title != null);
+                SetDisplay(seat.Title, title != null);
                 seat.Work.text = member.Activity.Length > 0 ? member.Activity : "Resting";
-                Show(seat.Together, member.Together > 0);
+                SetDisplay(seat.Together, member.Together > 0);
                 seat.TogetherText.text = $"+{member.Together}% XP together";
                 seat.Name.style.color = seat.You.style.color = CampSeats.Color(i);
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
@@ -454,9 +455,6 @@ namespace Pachari.UI
             e.style.width = width;
             e.style.height = height;
         }
-
-        private static void Show(VisualElement e, bool visible) =>
-            e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
         /// <summary>Stops the animation, frees the generated textures and takes the stage out of
         /// the panel, so a new CampView can be built in the same place.</summary>

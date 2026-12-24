@@ -175,8 +175,9 @@ namespace Pachari.Tests
         // ---- the parts of the camp ----------------------------------------------------------------
 
         [Test]
-        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together)
+        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together, [Values(1f, 1.2f)] float uiScale)
         {
+            Call("ApplyUiScale", uiScale);
             Begin(size);
             if (together) TestParty.Fill(session, database);
             Call("ShowCamp");
@@ -188,23 +189,34 @@ namespace Pachari.Tests
             LayOut();
             Assert.IsNull(root.Q("camp-debug-fill"));
             Assert.AreEqual($"{names.Length} / 4 at the fire", root.Q<Label>("camp-count").text);
-            var parts = new[] { "camp-name", "camp-top", "camp-host-panel", "camp-goals-panel", "camp-talk-panel", "camp-party", "camp-requests", "camp-trophies" }
-                .Select(n => root.Q(n)).Where(e => e != null && LivelyTouches.IsShown(e) && e.worldBound.width > 1f).ToList();
-            Assert.GreaterOrEqual(parts.Count, 7);
+            var folding = new[] { "camp-goals-panel", "camp-talk-panel", "camp-host-panel" }.Select(n => root.Q<FoldPanel>(n)).ToList();
             var page = root.Q("camp-view").worldBound;
             var wrong = new List<string>();
-            foreach (var part in parts)
+            for (int folds = 0; folds < 8; folds++) // every way to have the three panels open or folded away
             {
-                if (part.worldBound.xMin < page.xMin || part.worldBound.xMax > page.xMax || part.worldBound.yMax > page.yMax + 1f) wrong.Add($"{part.name} does not fit");
-                foreach (var other in parts) if (other != part && other.worldBound.Overlaps(part.worldBound)) wrong.Add($"{part.name} and {other.name}");
-                foreach (var sign in root.Query(className: "camp-tag").ToList())
-                    if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(part.worldBound)) wrong.Add($"{part.name} lies over a sign: {part.worldBound}, {sign.worldBound}");
-                foreach (var figure in root.Q("camp-stage").Query<FireLitFigure>().ToList())
-                    if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"{part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
+                for (int i = 0; i < 3; i++) folding[i].Folded = (folds >> i & 1) == 1;
+                LayOut();
+                LookOver(string.Join(", ", folding.Where(p => p.Folded).Select(p => p.name)));
             }
-            Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
-            Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
+
+            void LookOver(string folded)
+            {
+                var parts = new[] { "camp-name", "camp-top", "camp-host-panel", "camp-goals-panel", "camp-talk-panel", "camp-party", "camp-requests", "camp-trophies" }
+                    .Select(n => root.Q(n)).Where(e => e != null && LivelyTouches.IsShown(e) && e.worldBound.width > 1f).ToList();
+                Assert.GreaterOrEqual(parts.Count, 7);
+                foreach (var part in parts)
+                {
+                    if (part.worldBound.xMin < page.xMin || part.worldBound.xMax > page.xMax || part.worldBound.yMax > page.yMax + 1f) wrong.Add($"folded: {folded}. {part.name} does not fit");
+                    foreach (var other in parts) if (other != part && other.worldBound.Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} and {other.name}");
+                    foreach (var sign in root.Query(className: "camp-tag").ToList())
+                        if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} lies over a sign: {part.worldBound}, {sign.worldBound}");
+                    foreach (var figure in root.Q("camp-stage").Query<FireLitFigure>().ToList())
+                        if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
+                }
+                Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
+                Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));
+            }
         }
 
         // The picture of a figure has an empty edge around the player.

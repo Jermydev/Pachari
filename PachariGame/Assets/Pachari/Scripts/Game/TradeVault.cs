@@ -331,7 +331,7 @@ namespace Pachari.Game
             {
                 data.tradePendingId = PendingId; data.tradePendingHost = PendingHost; data.tradePendingGet = PendingGet;
                 data.tradePendingHostName = PendingHostName; data.tradePendingPartner = PendingPartner;
-                data.tradePendingWait = new HeldWait { days = PendingWait.days, day = PendingWait.day, open = PendingWait.open };
+                data.tradePendingWait = PendingWait.Copy();
                 data.tradePendingUtcTicks = PendingSince.Ticks;
                 data.tradePendingGold = OfferedGold; data.tradePendingFee = FeeGold;
                 foreach (var pair in offered) data.tradePendingItems.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
@@ -352,7 +352,7 @@ namespace Pachari.Game
             id = h.id, host = h.host ?? "", get = h.get ?? "", hostName = h.hostName ?? "", partner = h.partner ?? "",
             gold = Math.Max(0, h.gold), fee = Math.Max(0, h.fee), utcTicks = h.utcTicks,
             items = (h.items ?? new List<ItemCountEntry>()).FindAll(i => !string.IsNullOrEmpty(i.id) && i.count > 0),
-            wait = h.wait == null ? new HeldWait() : new HeldWait { days = h.wait.days, day = h.wait.day, open = h.wait.open },
+            wait = h.wait?.Copy() ?? new HeldWait(),
         };
 
         /// <summary>
@@ -375,7 +375,7 @@ namespace Pachari.Game
             OfferedGold = Math.Max(0, data.tradePendingGold);
             FeeGold = Math.Max(0, data.tradePendingFee);
             SetPending(data.tradePendingId, data.tradePendingHost, data.tradePendingGet, data.tradePendingHostName, data.tradePendingPartner);
-            if (data.tradePendingWait != null) PendingWait = new HeldWait { days = data.tradePendingWait.days, day = data.tradePendingWait.day, open = data.tradePendingWait.open };
+            if (data.tradePendingWait != null) PendingWait = data.tradePendingWait.Copy();
             if (data.tradePendingUtcTicks > 0) PendingSince = new DateTime(data.tradePendingUtcTicks, DateTimeKind.Utc);
         }
     }

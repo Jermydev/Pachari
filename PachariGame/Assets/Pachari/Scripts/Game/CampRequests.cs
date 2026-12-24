@@ -323,7 +323,7 @@ namespace Pachari.Game
         private static CampHeldGift Copy(CampHeldGift g) => new()
         {
             id = g.id, asker = g.asker ?? "", name = g.name ?? "", request = g.request ?? "", item = g.item, count = g.count, sure = g.sure,
-            wait = g.wait == null ? new HeldWait() : new HeldWait { days = g.wait.days, day = g.wait.day, open = g.wait.open },
+            wait = g.wait?.Copy() ?? new HeldWait(),
         };
 
         public void Restore(SaveData data)

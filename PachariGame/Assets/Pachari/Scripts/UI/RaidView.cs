@@ -6,6 +6,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -121,7 +122,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { Show(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); }
         }
 
         public void Bind(GameSession newSession)
@@ -154,9 +155,9 @@ namespace Pachari.UI
             bool result = raids.Result != null;
             // Everyone watches a raid; at the giant those who are not in it can still join.
             bool fighting = !result && (raids.IsFighting || (raids.IsFightOn && fight.boss != RaidCatalog.Giant.Id));
-            Show(resultPage, result);
-            Show(fightPage, fighting);
-            Show(lobbyPage, !result && !fighting && !showDungeons);
+            SetDisplay(resultPage, result);
+            SetDisplay(fightPage, fighting);
+            SetDisplay(lobbyPage, !result && !fighting && !showDungeons);
             RefreshFrame(!result && !fighting);
             if (result) RefreshResult();
             else if (fighting) RefreshFight(fight);
@@ -235,7 +236,7 @@ namespace Pachari.UI
 
         private void RefreshGear(RaidBoss boss)
         {
-            Show(shardLine, !boss.IsGiant);
+            SetDisplay(shardLine, !boss.IsGiant);
             gear.Refresh(raids, database, boss, !OnlyLooks);
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
@@ -289,7 +290,7 @@ namespace Pachari.UI
                 // Pressing it still says why a locked item stays where it is.
                 row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : session.IsInUse(supply.ItemId) ? "Give these too" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
-                Show(row.Give, !OnlyLooks);
+                SetDisplay(row.Give, !OnlyLooks);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
             giftList.text = given.Count == 0 ? "Nobody has given anything yet."
@@ -301,8 +302,8 @@ namespace Pachari.UI
             var giant = raids.Board.giant;
             RefreshRoles(!boss.IsGiant);
             rewardHeading.text = boss.IsGiant ? "THE GIANT'S HEALTH" : "REWARDS";
-            Show(giantBar, boss.IsGiant);
-            Show(giantParts, boss.IsGiant);
+            SetDisplay(giantBar, boss.IsGiant);
+            SetDisplay(giantParts, boss.IsGiant);
             if (boss.IsGiant)
             {
                 SetBar(giantFill, giant.maximum > 0 ? giant.health / giant.maximum : 1);
@@ -331,14 +332,14 @@ namespace Pachari.UI
             if (free && !boss.IsGiant)
                 reason = raids.IsHost ? raids.WhyNotStart() : raids.IsReady ? $"Waiting for {raids.HostName} to start." : "";
             why.text = reason;
-            Show(why, reason.Length > 0);
-            Show(readyButton, !boss.IsGiant);
+            SetDisplay(why, reason.Length > 0);
+            SetDisplay(readyButton, !boss.IsGiant);
             readyButton.text = raids.IsReady ? "I am not ready" : "I am ready";
             readyButton.SetEnabled(free);
             readyButton.EnableInClassList("button--primary", !raids.IsReady);
-            Show(startButton, !boss.IsGiant && raids.IsHost);
+            SetDisplay(startButton, !boss.IsGiant && raids.IsHost);
             startButton.SetEnabled(raids.IsHost && raids.WhyNotStart().Length == 0);
-            Show(joinButton, boss.IsGiant);
+            SetDisplay(joinButton, boss.IsGiant);
             joinButton.SetEnabled(free);
         }
 
@@ -440,7 +441,7 @@ namespace Pachari.UI
                     buttons[i].SetEnabled(able && !(view.raids.Fighter?.IsDown ?? false));
                     buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : view.risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
                 }
-                Show(Hint, anyGreen);
+                SetDisplay(Hint, anyGreen);
             }
         }
 
@@ -480,11 +481,5 @@ namespace Pachari.UI
         }
 
         internal static void SetBar(VisualElement fill, double share) => fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)share));
-
-        internal static void Show(VisualElement element, bool shown)
-        {
-            var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            if (element.style.display != display) element.style.display = display;
-        }
     }
 }

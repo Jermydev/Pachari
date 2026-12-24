@@ -44,11 +44,11 @@ namespace Pachari.UI
             {
                 var row = rows[i];
                 row.Item = i < boss.GearIds.Count ? database.FindItem(boss.GearIds[i]) : null;
-                RaidView.Show(row.Root, row.Item != null);
+                ElementDisplay.SetDisplay(row.Root, row.Item != null);
                 if (row.Item == null) continue;
                 row.Icon.image = row.Item.Icon;
                 row.Name.text = row.Item.DisplayName;
-                RaidView.Show(row.Make, canMake);
+                ElementDisplay.SetDisplay(row.Make, canMake);
                 MainScreenController.Allow(row.Make, raids.WhyNotMake(row.Item.Id));
             }
         }

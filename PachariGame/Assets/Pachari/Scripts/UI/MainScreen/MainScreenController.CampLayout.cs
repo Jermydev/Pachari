@@ -13,7 +13,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private const float NarrowCamp = 1310f; // below this the wide panels would reach the players in front
-        private FoldPanel campTalkPanel, campHostPanel;
+        private FoldPanel campGoalPanel, campTalkPanel, campHostPanel;
         private VisualElement campName;
         private ScrollView campTalk;
 
@@ -37,6 +37,7 @@ namespace Pachari.UI
 
                 var goalPanel = new FoldPanel("camp-goals", "Today's camp tasks");
                 goalPanel.Body.Add(goals);
+                goalPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 left.Add(goalPanel);
                 campTalkPanel = new FoldPanel("camp-talk", "Trade and chat");
                 campTalkPanel.AddToClassList("fold-panel--bottom");
@@ -57,7 +58,7 @@ namespace Pachari.UI
                 right.Add(top);
                 var campPanel = new FoldPanel("camp-host", "Play with friends");
                 campPanel.Body.Add(campView.Q(className: "camp__header"));
-                campPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
+                right.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 right.Add(campPanel);
                 right.Add(CampAskPart());
                 right.Add(PartyBanner());
@@ -65,6 +66,7 @@ namespace Pachari.UI
                 campView.RegisterCallback<GeometryChangedEvent>(e => campView.EnableInClassList("camp--narrow", e.newRect.width < NarrowCamp));
             }
             campName = campView.Q("camp-name");
+            campGoalPanel = campView.Q<FoldPanel>("camp-goals-panel");
             campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");
             campHostPanel = campView.Q<FoldPanel>("camp-host-panel");
             campTalkPanel.Body.Clear();
@@ -95,10 +97,13 @@ namespace Pachari.UI
             KeepSignsClear();
         }
 
-        // On a small screen the panels reach as far as the signs of the players beside them, so the signs move aside.
+        // On a small screen the panels reach as far as the signs of the players beside them, so the signs move aside: on the
+        // left for the wider of the two panels, also when the other one is folded away.
         private void KeepSignsClear() =>
-            camp?.KeepClear(IsShown(campTalkPanel) && !campTalkPanel.Folded ? campTalkPanel.layout.xMax + 18f : 0f,
+            camp?.KeepClear(Mathf.Max(SideTaken(campGoalPanel), SideTaken(campTalkPanel)),
                 campHostPanel?.parent is { } right ? right.layout.width + 18f : 0f, NamePlace());
+
+        private static float SideTaken(FoldPanel panel) => IsShown(panel) && panel.layout.width > 0f ? panel.layout.xMax + 18f : 0f;
 
         // It is held by its middle, which its layout does not say.
         private Rect NamePlace()

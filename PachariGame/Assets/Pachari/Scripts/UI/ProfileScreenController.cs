@@ -38,6 +38,7 @@ namespace Pachari.UI
 
             game.SessionStarted += OnSessionStarted;
             game.SessionEnded += ShowScreen;
+            game.CountingStarted += ShowCounting;
         }
 
         private void Start()
@@ -54,6 +55,7 @@ namespace Pachari.UI
             if (game == null) return;
             game.SessionStarted -= OnSessionStarted;
             game.SessionEnded -= ShowScreen;
+            game.CountingStarted -= ShowCounting;
         }
 
         /// <summary>
@@ -94,6 +96,7 @@ namespace Pachari.UI
 
         private void OnSessionStarted(GameSession session, OfflineReport report)
         {
+            HideCounting();
             profileScreen.style.display = DisplayStyle.None;
             fx?.Hide();
             Pachari.Audio.MusicPlayer.AtTitle = false;
@@ -101,6 +104,7 @@ namespace Pachari.UI
 
         private void ShowScreen()
         {
+            HideCounting();
             Refresh();
             profileScreen.style.display = DisplayStyle.Flex;
             Pachari.Audio.MusicPlayer.AtTitle = true;   // the title theme plays here

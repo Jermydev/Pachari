@@ -202,7 +202,7 @@ namespace Pachari.Game
         /// </summary>
         public bool Play(int slot)
         {
-            if (Saves.FindClash(slot) != null) return false;
+            if (IsCounting || Saves.FindClash(slot) != null) return false;
             var data = Saves.Load(slot);
             if (data == null) return false;
 
@@ -211,19 +211,56 @@ namespace Pachari.Game
             return true;
         }
 
+        // The profile that is being opened while its time away is counted. Until then Current is null: nothing is saved, sent or played.
+        private ProfileOpening opening;
+        // This much is counted at once. Only what takes longer gets the loading picture and a piece in every frame.
+        private const int AtOnceMilliseconds = 50, PieceMilliseconds = 10;
+
+        /// <summary>The time away of a profile is being counted, and there is no open profile yet.</summary>
+        public bool IsCounting => opening != null;
+        /// <summary>How much of it is counted, from 0 to 1.</summary>
+        public float CountedPart => opening?.Part ?? 0;
+
+        /// <summary>Raised when the count takes a while. SessionStarted follows, or SessionEnded if it went wrong.</summary>
+        public event Action CountingStarted;
+
         private void Open(int slot, SaveData data)
         {
-            Current = GameSession.FromSave(slot, data, database);
-            Current.Inventory.Marks.TakeSales(); // only what is sold from now on belongs in the welcome summary
-            // Pets found and bounties finished while away are listed in the summary: nobody listens yet when they happen.
-            var awayNotes = new AwayNotes(Current);
-            var report = Current.ApplyOfflineProgress(data.LastSavedUtc, Current.TimeMark.Observe(DateTime.UtcNow)); // a clock put back pays no time twice
-            awayNotes.Finish(report);
-            var (soldItems, soldGold) = Current.Inventory.Marks.TakeSales();
-            foreach (var sold in soldItems) report.AutoSold.Add((sold.Key, sold.Value));
-            report.AutoSoldGold = soldGold;
+            var begun = new ProfileOpening(slot, data, database, DateTime.UtcNow, () => Saves.Load(slot));
+            if (CountFor(begun, AtOnceMilliseconds)) { StartSession(begun); return; }
+            Current = null;
+            opening = begun;
+            CountingStarted?.Invoke();
+        }
+
+        private static bool CountFor(ProfileOpening profile, int milliseconds)
+        {
+            var now = DateTime.UtcNow;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            return profile.Count(now, () => watch.ElapsedMilliseconds >= milliseconds);
+        }
+
+        private void CountOn()
+        {
+            try { if (!CountFor(opening, PieceMilliseconds)) return; }
+            catch (Exception e)
+            {
+                // Back to the title screen, with the save as it was.
+                Debug.LogError($"Opening slot {opening.Slot + 1} failed: {e}");
+                opening = null;
+                SessionEnded?.Invoke();
+                return;
+            }
+            var done = opening;
+            opening = null;
+            StartSession(done);
+        }
+
+        private void StartSession(ProfileOpening done)
+        {
+            Current = done.Session;
             SaveNow();
-            SessionStarted?.Invoke(Current, report);
+            SessionStarted?.Invoke(Current, done.Report);
         }
 
         private readonly SleepWatch sleepWatch = new();
@@ -236,12 +273,18 @@ namespace Pachari.Game
         private void PlayTimeAsleep()
         {
             Unlink(); // the camp is gone by now, and open trades end as they do when the game closes
-            Open(Current.Slot, Current.SaveDataAsOf(lastFrameTicks));
+            var data = Current.SaveDataAsOf(lastFrameTicks);
+            campGoals?.SetGoals(null);
+            townShare?.SetTown(null);
+            // If the game is closed while the time is counted, the next start begins here.
+            try { Saves.Save(Current.Slot, data); }
+            catch (Exception e) { Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}"); }
+            Open(Current.Slot, data);
         }
 
         public void CreateProfile(int slot, string profileName)
         {
-            if (Saves.NeedsNewerGame(slot)) return; // it came while the title screen was open
+            if (IsCounting || Saves.NeedsNewerGame(slot)) return; // it came while the title screen was open
             profileName = string.IsNullOrWhiteSpace(profileName) ? HeroNames.Pick(UnityEngine.Random.Range(0, HeroNames.All.Length)) : profileName.Trim();
             CloseCurrent();
             Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow, database);
@@ -251,7 +294,7 @@ namespace Pachari.Game
 
         public void DeleteProfile(int slot)
         {
-            if (Saves.NeedsNewerGame(slot)) return;
+            if (IsCounting || Saves.NeedsNewerGame(slot)) return;
             if (Current != null && Current.Slot == slot) { Unlink(); Current = null; }
             Saves.Delete(slot);
         }
@@ -338,6 +381,7 @@ namespace Pachari.Game
         {
             var asleep = sleepWatch.Look(UpTime.Milliseconds);
             if (asleep > TimeSpan.Zero && Current != null && !Application.isEditor) { PlayTimeAsleep(); return; }
+            if (IsCounting) { CountOn(); return; }
 
             // In a raid the player's own action and fight wait, and go on where they were afterwards.
             // The Endless Tower is the same: everything else goes on when the player is down again.

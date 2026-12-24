@@ -6,6 +6,7 @@ using Pachari.Game;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor.SceneManagement;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -16,6 +17,11 @@ namespace Pachari.Tests
     {
         protected const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic;
         private Scene scene;
+        // What a player keeps on this computer about the look of the pages. A test begins as on a new computer and puts it all back.
+        private const string UiScaleKey = "pachari.settings.ui-scale";
+        private static readonly string[] FoldKeys = { "Pachari.Folded.camp-goals", "Pachari.Folded.camp-talk", "Pachari.Folded.camp-host" };
+        private int?[] foldsBefore;
+        private float? uiScaleBefore;
         protected MainScreenController screen;
         protected VisualElement root;
         protected SkillDatabase database;
@@ -23,6 +29,10 @@ namespace Pachari.Tests
         [SetUp]
         public void SetUp()
         {
+            uiScaleBefore = PlayerPrefs.HasKey(UiScaleKey) ? PlayerPrefs.GetFloat(UiScaleKey) : null;
+            foldsBefore = FoldKeys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetInt(k) : (int?)null).ToArray();
+            PlayerPrefs.DeleteKey(UiScaleKey);
+            foreach (string key in FoldKeys) PlayerPrefs.DeleteKey(key);
             scene = EditorSceneManager.OpenScene("Assets/Scenes/MainScreen.unity", OpenSceneMode.Additive);
             screen = scene.GetRootGameObjects().Select(o => o.GetComponentInChildren<MainScreenController>(true)).First(s => s != null);
             root = screen.GetComponent<UIDocument>().rootVisualElement;
@@ -34,10 +44,14 @@ namespace Pachari.Tests
         [TearDown]
         public void TearDown()
         {
+            Call("ApplyUiScale", 1f);
             Call("OnDisable");
             Call("OnDestroy");
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // pictures drawn at run time are thrown away as in the open game, which the editor does not like
             EditorSceneManager.CloseScene(scene, true);
+            if (uiScaleBefore is { } scale) PlayerPrefs.SetFloat(UiScaleKey, scale); else PlayerPrefs.DeleteKey(UiScaleKey);
+            for (int i = 0; i < FoldKeys.Length; i++)
+                if (foldsBefore[i] is { } folded) PlayerPrefs.SetInt(FoldKeys[i], folded); else PlayerPrefs.DeleteKey(FoldKeys[i]);
         }
 
         protected object Call(string name, params object[] with)

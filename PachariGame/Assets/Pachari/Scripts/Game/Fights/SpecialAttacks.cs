@@ -256,6 +256,15 @@ namespace Pachari.Game
         /// <summary>Another enemy: the wound was on the last one. The charge and the guard stay.</summary>
         public void NewEnemy() => woundTicks = 0;
 
+        /// <summary>One of the attacks is ready after this many seconds more, so the next <see cref="Strike"/> needs to know how hard the player hits.</summary>
+        public bool IsReadyIn(string forStyle, int styleLevel, double seconds)
+        {
+            var (a, b) = Pair(forStyle, styleLevel);
+            return IsReady(a) || IsReady(b);
+
+            bool IsReady(SpecialAttack attack) => attack != null && ChargeOf(attack) + seconds * Speed / attack.ChargeSeconds >= 1;
+        }
+
         /// <summary>
         /// The player hit. Full attacks go off with it, unless the hit alone was enough. Returns their damage.
         /// </summary>

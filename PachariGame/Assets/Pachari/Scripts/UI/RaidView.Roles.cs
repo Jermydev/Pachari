@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -34,7 +35,7 @@ namespace Pachari.UI
         /// <summary>The giant has no roles: players come and go there all weekend.</summary>
         private void RefreshRoles(bool shown)
         {
-            Show(roleBox, shown);
+            SetDisplay(roleBox, shown);
             if (!shown) return;
             for (int i = 0; i < roleButtons.Count; i++) roleButtons[i].EnableInClassList("raid-styles__button--on", GroupRoles.All[i].Id == raids.Role);
             roleText.text = RoleLine(raids.GroupWith(raids.Members.Keys.Select(id => id.ToString())));

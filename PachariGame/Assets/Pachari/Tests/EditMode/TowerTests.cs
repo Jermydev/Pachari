@@ -13,6 +13,9 @@ namespace Pachari.Tests
     /// <summary>The Endless Tower: its floors, a climb, its rewards and what is saved.</summary>
     public class TowerTests
     {
+        // The name of a story boss hangs on the profile that was played last. One left over from another test can vanish in the middle of this one.
+        [SetUp] public void NobodyPlays() => StoryNames.For(null);
+
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         private static (GameSession session, EndlessTower tower, TowerSimulation.Clock clock, List<string> told) Climber(int level = 70, int potions = 1000000)
