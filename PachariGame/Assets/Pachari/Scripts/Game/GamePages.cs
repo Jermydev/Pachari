@@ -17,7 +17,7 @@ namespace Pachari.Game
             public Page(string id, string name, string note, string words) { Id = id; Name = name; Note = note; Words = words; }
         }
 
-        public const string Setting = "setting.", People = "journal.people";
+        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level";
 
         public static readonly IReadOnlyList<Page> All = new[]
         {
@@ -76,6 +76,7 @@ namespace Pachari.Game
             new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
             new Page(Setting + "settings-friend-moments", "Friends' big moments", "Setting", "golden messages camp level legendary off"),
             new Page(Setting + "settings-windows-messages", "Windows messages", "Setting", "notification toast popup background alert tell"),
+            new Page(TaskbarLevel, "Level on the taskbar icon", "Setting", "windows ring xp skill number"),
             new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
         };

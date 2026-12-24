@@ -8,10 +8,10 @@ namespace Pachari.Desk
     /// <summary>What a Windows message can be about. Each has its own switch.</summary>
     public enum DeskNews { WorkStopped, CropsReady, BigFind, FriendsFight }
 
-    /// <summary>The switches of the Windows messages, kept on this computer.</summary>
+    /// <summary>The switches of the Windows messages and the taskbar icon, kept on this computer.</summary>
     public static class DeskSettings
     {
-        private const string MessagesKey = "pachari.settings.windows-messages";
+        private const string MessagesKey = "pachari.settings.windows-messages", LevelKey = "pachari.settings.taskbar-level";
 
         /// <summary>The one switch over all of them.</summary>
         public static bool Messages
@@ -22,6 +22,13 @@ namespace Pachari.Desk
 
         public static bool Wants(DeskNews kind) => PlayerPrefs.GetInt(MessagesKey + "." + kind, 1) == 1;
         public static void SetWants(DeskNews kind, bool on) => PlayerPrefs.SetInt(MessagesKey + "." + kind, on ? 1 : 0);
+
+        /// <summary>The icon on the taskbar shows the level of the skill that runs.</summary>
+        public static bool LevelOnTaskbar
+        {
+            get => PlayerPrefs.GetInt(LevelKey, 1) == 1;
+            set => PlayerPrefs.SetInt(LevelKey, value ? 1 : 0);
+        }
     }
 
     /// <summary>

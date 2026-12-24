@@ -1,21 +1,23 @@
 using System.IO;
 using Pachari.Game;
+using Pachari.Skills;
+using Pachari.UI;
 using UnityEngine;
 
 namespace Pachari.Desk
 {
     /// <summary>
-    /// Ties the Windows messages and the quiet drawing to the running game: it watches where the window is, and saves when
-    /// Windows shuts down. It makes itself and lives as long as the game.
+    /// Ties the Windows messages, the level on the taskbar and the quiet drawing to the running game: it watches where the
+    /// window is, and saves when Windows shuts down. It makes itself and lives as long as the game.
     /// </summary>
     public sealed class DeskHost : MonoBehaviour
     {
-        private const float LookEvery = 0.25f;
+        private const float LookEvery = 0.25f, IconEvery = 1f;
         public static DeskHost Instance { get; private set; }
         public DeskMessages Messages { get; } = new();
 
         private GameManager game;
-        private float nextLook;
+        private float nextLook, nextIcon;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Begin()
@@ -55,6 +57,11 @@ namespace Pachari.Desk
                         WindowsDesk.Saved();
                         break;
                 }
+            if (Time.unscaledTime >= nextIcon)
+            {
+                nextIcon = Time.unscaledTime + IconEvery;
+                if (WindowsDesk.Available) TaskbarIcon.Show(DeskSettings.LevelOnTaskbar && Game != null ? LookOf(Game.Current) : null, Time.realtimeSinceStartupAsDouble);
+            }
             bool front = Application.isFocused && GameSettings.Place == WindowPlace.Front;
             if (front) Messages.Take(0, true);
             if (Time.unscaledTime < nextLook) return;
@@ -63,6 +70,17 @@ namespace Pachari.Desk
             LookAtWindow();
             var (title, text) = Messages.Take(Time.realtimeSinceStartupAsDouble, Application.isFocused);
             if (text != null) WindowsDesk.Say(title, text);
+        }
+
+        /// <summary>The skill that is at work now, in a fight the fighting style in use. Null when nothing runs.</summary>
+        public static LevelLook? LookOf(GameSession session)
+        {
+            string skill = session == null ? null : session.Raids.IsFighting ? session.Raids.Style : session.Tower.IsRunning ? session.Tower.Style
+                : session.Combat.IsActive ? session.Combat.ActiveSkillId : session.Runner.Current?.Skill?.Id;
+            if (string.IsNullOrEmpty(skill)) return null;
+            Color32 colour = MainScreenController.ColourOfSkill(skill);
+            long xp = session.Skills.GetXp(skill);
+            return new LevelLook(XpTable.LevelForXp(xp), XpTable.ProgressInLevel(xp), colour.r, colour.g, colour.b);
         }
 
         // GameManager hears when the window comes to the front or goes behind another one; whether it can be seen at all is asked here.

@@ -108,7 +108,7 @@ namespace Pachari.Game
                 Add(SearchGroup.Shop, dye.Id, dye.Name, session.Wardrobe.Owns(dye.Id) ? "Dye, yours" : $"Dye, for level 75 in {database.Get(skillId)?.DisplayName}", null, "outfit");
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
-            foreach (var page in GamePages.All.Where(p => StorySwitch.IsOn || p.Id != GamePages.People))
+            foreach (var page in GamePages.All.Where(p => (StorySwitch.IsOn || p.Id != GamePages.People) && (Desk.WindowsDesk.Available || p.Id != GamePages.TaskbarLevel)))
                 entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = page.Words });
         }
 

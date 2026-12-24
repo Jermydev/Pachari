@@ -77,7 +77,7 @@ namespace Pachari.Desk
 
         private static IntPtr gameWindow;
 
-        private static IntPtr GameWindow()
+        internal static IntPtr GameWindow()
         {
             if (gameWindow != IntPtr.Zero) return gameWindow;
             for (var found = IntPtr.Zero; (found = FindWindowEx(IntPtr.Zero, found, "UnityWndClass", null)) != IntPtr.Zero;)
@@ -101,7 +101,7 @@ namespace Pachari.Desk
 
         // ---- The thread ----
 
-        private static void Order(Action what)
+        internal static void Order(Action what)
         {
             orders.Enqueue(what);
             if (thread == null)
@@ -138,7 +138,10 @@ namespace Pachari.Desk
 
         private static void DoOrders()
         {
-            while (orders.TryDequeue(out var order)) order();
+            while (orders.TryDequeue(out var order))
+            {
+                try { order(); } catch (Exception e) { UnityEngine.Debug.LogException(e); }
+            }
         }
 
         [AOT.MonoPInvokeCallback(typeof(WindowProc))]
@@ -164,7 +167,7 @@ namespace Pachari.Desk
                     return IntPtr.Zero;
                 case 0x0002: PostQuitMessage(0); return IntPtr.Zero;
             }
-            if (message == taskbarCreated && message != 0) { bool again = shown; shown = false; if (again) Add(); } // Explorer started again
+            if (message == taskbarCreated && message != 0) { bool again = shown; shown = false; if (again) Add(); TaskbarIcon.Forget(); } // Explorer started again
             return DefWindowProc(hWnd, message, w, l);
         }
 

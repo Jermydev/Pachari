@@ -9,8 +9,8 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The screen's side of the Windows messages: what is worth a message, and the switches in the settings. DeskHost and
-    /// WindowsDesk do the rest.
+    /// The screen's side of the Windows messages and the level on the taskbar: what is worth a message, and the switches in
+    /// the settings. DeskHost, WindowsDesk and TaskbarIcon do the rest.
     /// </summary>
     public partial class MainScreenController
     {
@@ -50,6 +50,11 @@ namespace Pachari.UI
                 messages.Add(one);
             }
             before.parent.Insert(before.parent.IndexOf(before), messages);
+
+            soundPanel.Q("settings-taskbar-level")?.RemoveFromHierarchy();
+            if (WindowsDesk.Available && soundPanel.Q("settings-item-notifications") is { } neighbour)
+                neighbour.parent.Insert(neighbour.parent.IndexOf(neighbour) + 1, Switch("settings-taskbar-level", "Show my level on the taskbar icon",
+                    "The level of the skill that runs, in a ring that fills up to the next level.", DeskSettings.LevelOnTaskbar, on => DeskSettings.LevelOnTaskbar = on));
 
             static Label Heading(string text)
             {
