@@ -142,7 +142,7 @@ namespace Pachari.UI
         private bool updatingForecastPickers;
         // One action completion changes the bank several times (ingredients out, output in);
         // the panels that depend on it are refreshed once, on the next frame.
-        private bool bankDirty;
+        private bool bankDirty, craftingDirty;
         private bool skillEquipmentPickerDirty;
         private bool questsDirty;
         private float shownProgress = -1f;
@@ -561,6 +561,8 @@ namespace Pachari.UI
                 combatPanel?.Refresh();
                 PopBankArrivals();
             }
+            else if (craftingDirty && runner != null) RefreshCraftingPanels();
+            craftingDirty = false;
             if (skillEquipmentPickerDirty)
             {
                 skillEquipmentPickerDirty = false;
@@ -840,7 +842,7 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             wasMerchantPresent = false;
             bank?.Unbind();
-            bankDirty = false;
+            bankDirty = craftingDirty = false;
             skillEquipmentPickerDirty = false;
             questsDirty = false;
             judging.Clear();
@@ -2021,7 +2023,7 @@ namespace Pachari.UI
             }
             if (selected != null && selected.Id == skillId)
             {
-                RefreshCraftingPanels();
+                craftingDirty = true; // what was made changes the bank as well: the recipe is drawn once for both, next frame
                 if (skillEquipmentModal?.style.display == DisplayStyle.Flex) skillEquipmentPickerDirty = true;
                 if (oldLevel != newLevel)
                 {
