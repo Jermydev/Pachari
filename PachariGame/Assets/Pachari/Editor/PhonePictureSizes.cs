@@ -14,7 +14,7 @@ namespace Pachari.Editor
     {
         private const int PaintingFrom = 700, SmallTo = 128;
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
         public override int GetPostprocessOrder() => 10;
 
         private void OnPreprocessTexture()
@@ -24,6 +24,9 @@ namespace Pachari.Editor
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
             bool isPacked = importer.textureCompression != TextureImporterCompression.Uncompressed;
             if (FormatFor(Mathf.Min(Mathf.Max(width, height), importer.maxTextureSize), isPacked) is not { } format) return;
+            // Unity packs no picture that has smaller copies of itself and sides like 768 x 512: the maps and the pictures of the stories took
+            // six times the room. On a phone they are drawn about as large as they are, so they do without the copies.
+            if (isPacked && Mathf.Max(width, height) >= PaintingFrom && !(Mathf.IsPowerOfTwo(width) && Mathf.IsPowerOfTwo(height))) importer.mipmapEnabled = false;
             var phone = importer.GetPlatformTextureSettings("Android");
             phone.overridden = true;
             phone.maxTextureSize = importer.maxTextureSize;
