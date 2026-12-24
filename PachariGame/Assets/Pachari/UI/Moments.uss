@@ -24,3 +24,17 @@
 .welcome-maxed__icon { width: 44px; height: 44px; margin: 0 12px 0 0; flex-shrink: 0; }
 .welcome-maxed__text { margin: 0; font-size: 19px; white-space: normal; flex-shrink: 1; -unity-font-style: bold; color: rgb(255, 224, 150); }
 .skill-party__game { margin: 14px 0 0 0; font-size: 14px; letter-spacing: 5px; color: rgb(176, 140, 92); -unity-text-align: middle-center; }
+
+/* ===== The eye: takes the page away to look at its picture (MainScreenController.BareScene) ===== */
+.button.eye-mark { position: absolute; right: 78px; top: 28px; width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0; padding: 0; align-items: center; justify-content: center; }
+.eye-glyph { width: 22px; height: 15px; }
+/* All that is left of the page: golden, so it is found again. */
+.button.eye-mark.eye-mark--bare { background-image: url("../Art/UI/button_primary.png"); }
+.screen--low .button.eye-mark { top: 14px; }
+.help-mark.help-mark--bare { visibility: hidden; }
+/* The head of the page leaves room for the eye. */
+.skill-detail-host .detail__heading { padding-right: 104px; }
+.skill-detail-host .combat-stage__health-row { margin-right: 108px; }
+.phone .skill-detail-host .combat-stage__health-row { margin-right: 50px; }
+/* Out of sight and out of reach, with its size and its place in the list kept. */
+.skill-detail-host--bare > .skill-detail-scroll, .skill-detail-host--bare > .combat-stage, .skill-detail-host--bare > .fishing-corner { opacity: 0; visibility: hidden; translate: 0 300%; }

@@ -92,12 +92,15 @@ namespace Pachari.UI
             return mark;
         }
 
-        // The page of a skill scrolls, and its question mark goes with the head of the page instead of lying over the cards.
+        // The page of a skill scrolls, and its question mark and its eye go with the head of the page instead of lying over the cards.
         private void MoveHelpAlong(float _ = 0f)
         {
             if (pageHelp == null) return;
-            float up = LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
-            if (up != pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
+            float up = !IsSceneBare && LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
+            if (up != -pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
+            if (eyeMark == null) return;
+            eyeMark.style.translate = pageHelp.style.translate;
+            SetDisplay(eyeMark, selected != null && LivelyTouches.IsShown(skillDetailHost) && catalog is not { Visible: true } && !phoneLayout);
         }
 
         /// <summary>The help that fits what is on the screen now; null when there is none.</summary>
