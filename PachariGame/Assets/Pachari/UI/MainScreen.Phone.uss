@@ -557,3 +557,7 @@
 .phone .raid__why { margin-bottom: 2px; }
 /* The farm begins with its plots. */
 .phone .farming-panel__hero { display: none; }
+/* The waters: six in a row, so the rod each one needs can be read. */
+.phone .fishing-area { width: 165px; min-width: 165px; flex-basis: 165px; }
+.phone .fishing-spot__icon { display: none; }
+.phone .fishing-spot__rod { margin-left: 6px; }
