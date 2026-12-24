@@ -115,7 +115,7 @@ namespace Pachari.Game
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
             foreach (var page in GamePages.All.Where(GamePages.IsHere))
-                entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = page.Words });
+                entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = GamePages.WordsFor(page) });
 
             // An unknown item is one line: where it is made or sold if the player can go there, else that it exists.
             foreach (var item in database.AllItems)

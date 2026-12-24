@@ -17,7 +17,7 @@ namespace Pachari.Game
             public Page(string id, string name, string note, string words) { Id = id; Name = name; Note = note; Words = words; }
         }
 
-        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level", MuteBehind = Setting + "settings-mute-behind", LargerText = Setting + "settings-larger-text";
+        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level", MuteBehind = Setting + "settings-mute-behind", LargerText = Setting + "settings-larger-text", UiScale = Setting + "settings-ui-scale";
 
         public static readonly IReadOnlyList<Page> All = new[]
         {
@@ -70,7 +70,7 @@ namespace Pachari.Game
             new Page(Setting + "settings-resolution", "Resolution", "Setting", "screen size display"),
             new Page(Setting + "settings-display-mode", "Full screen or window", "Setting", "fullscreen borderless display mode"),
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
-            new Page(Setting + "settings-ui-scale", "Text and button size", "Setting", "ui scale bigger smaller everything"),
+            new Page(UiScale, "Text and button size", "Setting", "ui scale bigger smaller everything"),
             new Page(LargerText, "Larger text", "Setting", "font size letters read eyes accessibility bigger"),
             new Page(Setting + "settings-screen-effects", "Screen effects", "Setting", "animations shake motion"),
             new Page(Setting + "settings-action-animation", "Combat animations", "Setting", "fighter swing motion movement"),
@@ -85,7 +85,13 @@ namespace Pachari.Game
         };
 
         /// <summary>False for a page of the story while it is off, and for a setting this computer or phone does not have.</summary>
-        public static bool IsHere(Page page) => IsHere(page, UnityEngine.Application.isMobilePlatform);
+        public static bool IsHere(Page page) => IsHere(page, OnPhone);
+
+        // A tablet is not laid out as a phone, but has the same settings.
+        private static bool OnPhone => UnityEngine.Application.isMobilePlatform || PhoneWords.On;
+
+        /// <summary>The other words that lead to a page. A phone has no "Larger text", so whoever looks for that finds the size of everything.</summary>
+        public static string WordsFor(Page page) => page.Id == UiScale && OnPhone ? page.Words + " font letters read eyes" : page.Words;
 
         internal static bool IsHere(Page page, bool phone) => page.Id switch
         {

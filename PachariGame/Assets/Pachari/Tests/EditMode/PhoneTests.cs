@@ -55,13 +55,28 @@ namespace Pachari.Tests
         }
 
         /// <summary>The search leads only to settings that a phone shows.</summary>
-        [TestCase("font")]
+        [TestCase("larger text")]
         [TestCase("keyboard")]
         [TestCase("fullscreen")]
         [TestCase("windows")]
         [TestCase("alt tab")]
         public void NothingLeadsToASettingThePhoneDoesNotHave(string words) =>
             CollectionAssert.IsEmpty(GamePages.All.Where(p => GamePages.IsHere(p, true) && $"{p.Name} {p.Words}".ToLowerInvariant().Contains(words)).Select(p => p.Name));
+
+        /// <summary>The phone has no "Larger text", but the size of everything can be set there.</summary>
+        [TestCase("font")]
+        [TestCase("letters")]
+        [TestCase("text size")]
+        public void WhoLooksForLargerLettersFindsTheSizeOfEverything(string words)
+        {
+            var database = UnityEditor.AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            var session = GameSession.CreateNew(0, "Search", System.DateTime.UtcNow, database);
+            string First() => new EverythingSearch(session, database).Find(words).Groups.Where(g => g.group == SearchGroup.Pages).SelectMany(g => g.entries).FirstOrDefault()?.Id;
+            PhoneWords.On = true;
+            Assert.AreEqual("setting.settings-ui-scale", First());
+            PhoneWords.On = false;
+            if (words != "text size") Assert.AreEqual("setting.settings-larger-text", First(), "on a computer");
+        }
 
         [TestCase(60, 30)]
         [TestCase(30, 30)]
