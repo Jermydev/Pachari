@@ -66,6 +66,7 @@ namespace Pachari.Game
             new Page(Setting + "master-volume", "Volume", "Setting", "sound loud audio mute master"),
             new Page(Setting + "music-volume", "Music volume", "Setting", "sound loud audio mute"),
             new Page(Setting + "sfx-volume", "Sound effects", "Setting", "volume loud audio mute"),
+            new Page(Setting + "settings-mute-behind", "Mute when the game isn't in front", "Setting", "sound music audio quiet silent background focus minimize alt tab"),
             new Page(Setting + "settings-resolution", "Resolution", "Setting", "screen size display"),
             new Page(Setting + "settings-display-mode", "Full screen or window", "Setting", "fullscreen borderless display mode"),
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),

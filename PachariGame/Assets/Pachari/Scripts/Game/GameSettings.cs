@@ -27,6 +27,7 @@ namespace Pachari.Game
         private const string FightEffectsKey = "pachari.settings.fight-effects";
         private const string RandomEventsKey = "pachari.settings.random-events";
         private const string HoverSoundsKey = "pachari.settings.hover-sounds";
+        private const string MuteBehindKey = "pachari.settings.mute-behind";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
         private const string SmallWindowKey = "pachari.settings.small-window";
         private const string SmallWindowTopKey = "pachari.settings.small-window-top";
@@ -155,6 +156,12 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(HoverSoundsKey, 1) == 1;
             set => PlayerPrefs.SetInt(HoverSoundsKey, value ? 1 : 0);
+        }
+        /// <summary>No music and no sounds while another window is in front (QuietBehind). Computers only.</summary>
+        public static bool MuteBehind
+        {
+            get => PlayerPrefs.GetInt(MuteBehindKey, 0) == 1;
+            set => PlayerPrefs.SetInt(MuteBehindKey, value ? 1 : 0);
         }
         public static bool ItemNotifications
         {

@@ -10,7 +10,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The screen's side of the Windows messages and the level on the taskbar: what is worth a message, and the switches in
-    /// the settings. DeskHost, WindowsDesk and TaskbarIcon do the rest.
+    /// the settings, with the one that mutes the game behind other windows. DeskHost, WindowsDesk and TaskbarIcon do the rest.
     /// </summary>
     public partial class MainScreenController
     {
@@ -30,6 +30,10 @@ namespace Pachari.UI
         private void SetupDesk()
         {
             soundPanel?.Q("settings-desk-messages")?.RemoveFromHierarchy();
+            soundPanel?.Q("settings-mute-behind")?.RemoveFromHierarchy();
+            if (!Application.isMobilePlatform && soundPanel?.Q("settings-hover-sounds") is { } sounds)
+                sounds.parent.Insert(sounds.parent.IndexOf(sounds) + 1, Switch("settings-mute-behind", "Mute when the game isn't in front",
+                    "Music and sounds go quiet while you use another window, and come back with the game.", GameSettings.MuteBehind, on => GameSettings.MuteBehind = on));
             if (!HasDesk || soundPanel?.Q("settings-language-heading") is not { } before) return;
 
             var messages = new VisualElement { name = "settings-desk-messages" };

@@ -190,6 +190,7 @@ namespace Pachari.Audio
         {
             // A script reload during Play Mode (editor only) drops the tracks but keeps their sources.
             if (camp == null && !RebuildTracks()) return;
+            if (HoldBehind()) return;
             bool snap = snapToVolume;
             snapToVolume = false;
             bool audible = !Muted && !GameSettings.MasterMuted && !Paused;

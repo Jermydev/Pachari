@@ -1,4 +1,5 @@
 using System.IO;
+using Pachari.Audio;
 using Pachari.Game;
 using Pachari.Skills;
 using Pachari.UI;
@@ -39,6 +40,7 @@ namespace Pachari.Desk
         {
             Application.quitting -= WindowsDesk.Close;
             WindowsDesk.Close();
+            QuietBehind.Reset();
             if (Instance == this) Instance = null;
         }
 
@@ -63,6 +65,7 @@ namespace Pachari.Desk
                 if (WindowsDesk.Available) TaskbarIcon.Show(DeskSettings.LevelOnTaskbar && Game != null ? LookOf(Game.Current) : null, Time.realtimeSinceStartupAsDouble);
             }
             bool front = Application.isFocused && GameSettings.Place == WindowPlace.Front;
+            QuietBehind.Tick(front, Time.unscaledDeltaTime);
             if (front) Messages.Take(0, true);
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + LookEvery;

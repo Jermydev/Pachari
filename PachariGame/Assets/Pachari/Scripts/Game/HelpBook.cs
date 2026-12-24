@@ -147,7 +147,7 @@ namespace Pachari.Game
             new HelpPage("desk", "While you do something else",
                 new HelpCard("Windows messages", "When another window is in front, a small message tells you when your work stopped or something big was found. The switches are in the settings.", "nav:quests"),
                 new HelpCard("Your level on the taskbar", "The game's icon shows the level of the skill that runs, and the ring around it fills with XP until the next level. The settings have a switch for it.", "nav:camp"),
-                new HelpCard("Easy on your computer", "Behind other windows the game draws less, minimized it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
+                new HelpCard("Easy on your computer", "Behind other windows the game draws less, minimized it draws nothing. Your work, the clock and the music go on as always, and the settings can mute the game there.", "skill:mining")),
             new HelpPage("town", "The town",
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")
                     .WithoutStory("The buildings", "Click a building to see what it does for you and what its next level needs. Your quests are all on the Quest Board."),
