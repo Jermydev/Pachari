@@ -61,7 +61,7 @@ namespace Pachari.Game
 
         // A copy that tries another kind out has that one in its slot.
         private ItemDefinition trialPotion;
-        private ItemDefinition RunPotion => trialPotion != null ? trialPotion : database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) is { HealingAmount: > 0 } potion ? potion : null;
+        private ItemDefinition RunPotion => trialPotion != null ? trialPotion : WornNow("combat", EquipmentSlot.Potion) is { HealingAmount: > 0 } potion ? potion : null;
         /// <summary>How many of the potion in the slot are in the bank.</summary>
         public long PotionsHeld => RunPotion is { } potion ? inventory?.Count(potion.Id) ?? 0 : 0;
 
@@ -85,7 +85,7 @@ namespace Pachari.Game
             return need;
         }
 
-        private ItemDefinition Arrows(string style) => style == "ranged" ? database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo)) : null;
+        private ItemDefinition Arrows(string style) => style == "ranged" ? WornNow("ranged", EquipmentSlot.Ammo) : null;
 
         private int SteadySpeed(string style) => (extraActionSpeedBonus?.Invoke(style) ?? 0) - (PassingSpeedBonus?.Invoke(style) ?? 0);
 

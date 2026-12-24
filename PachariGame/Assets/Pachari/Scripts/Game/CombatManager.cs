@@ -94,7 +94,7 @@ namespace Pachari.Game
                 int bonus = 0;
                 foreach (int level in PotionMilestones)
                     if (defence >= level) bonus += PotionMilestoneBonus;
-                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                var charm = WornNow("combat", EquipmentSlot.Charm);
                 return 14 + bonus + (charm?.AutoPotionThresholdBonus ?? 0) + (Upgrades?.PotionLimit ?? 0);
             }
         }
@@ -811,7 +811,7 @@ namespace Pachari.Game
         private bool HasRequiredWeapon(string style)
         {
             if (style == "melee") return true; // unarmed melee is the entry-level fallback
-            var weapon = database?.FindItem(equipment?.GetItemId(style, EquipmentSlot.Tool));
+            var weapon = WornNow(style, EquipmentSlot.Tool);
             return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0
                 && (style != "magic" || weapon.EquipmentSkillId == "magic");
         }
@@ -969,7 +969,7 @@ namespace Pachari.Game
         }
 
         private bool UsingCrossbow => ActiveSkillId == "ranged" &&
-            (database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Tool))?.IsCrossbow ?? false);
+            (WornNow("ranged", EquipmentSlot.Tool)?.IsCrossbow ?? false);
 
         /// <summary>What one enemy blow takes off the player, after armour. Not rolled for block.</summary>
         public int IncomingDamage() => IncomingDamageFrom(CurrentEnemy, ActiveSkillId);
@@ -1058,7 +1058,7 @@ namespace Pachari.Game
             if (skillId == "defence" && !UsesShield(ActiveSkillId)) bonus -= EquippedShield?.SkillXpBonusPercent ?? 0;
             if (skillId == ActiveSkillId)
             {
-                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                var charm = WornNow("combat", EquipmentSlot.Charm);
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
             }
             var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
@@ -1085,7 +1085,7 @@ namespace Pachari.Game
         {
             get
             {
-                var weapon = database?.FindItem(equipment?.GetItemId(ActiveSkillId, EquipmentSlot.Tool));
+                var weapon = WornNow(ActiveSkillId, EquipmentSlot.Tool);
                 return weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
             }
         }
@@ -1096,7 +1096,7 @@ namespace Pachari.Game
             get
             {
                 int power = 0;
-                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                var charm = WornNow("combat", EquipmentSlot.Charm);
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
                 power += Worn(ActiveSkillId, WornSum.Power, armour => armour.CombatPower);
                 power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
@@ -1111,9 +1111,9 @@ namespace Pachari.Game
             get
             {
                 if (ActiveSkillId != "ranged" || inventory == null) return null;
-                var ammo = database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo));
+                var ammo = WornNow("ranged", EquipmentSlot.Ammo);
                 if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
-                return ammo.AmmoFitsWeapon(database.FindItem(equipment.GetItemId("ranged", EquipmentSlot.Tool))) ? ammo : null;
+                return ammo.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) ? ammo : null;
             }
         }
 
@@ -1139,7 +1139,7 @@ namespace Pachari.Game
         public int EquippedGuardFor(string style)
         {
             int guard = Worn(style, WornSum.Guard, armour => armour.CombatGuard);
-            var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+            var charm = WornNow("combat", EquipmentSlot.Charm);
             if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
             return guard + (UsesShield(style) ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
         }
