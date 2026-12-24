@@ -24,7 +24,7 @@ namespace Pachari.UI
 
             raidView = new RaidView(database) { TitleAfterName = TitleAfterName, ClassOf = PartyClassOf, InviteFriends = InviteToCamp, AskToGiveInUse = AskToGiveInUse, BringFriend = ShowCamp };
             campView.parent.Insert(campView.parent.IndexOf(campView) + 1, raidView.Element);
-            if (Debug.isDebugBuild)
+            if (TestTools.On)
             {
                 var test = new Button(() => { if (boundRaids != null) boundRaids.OpenForTesting = !boundRaids.OpenForTesting; }) { name = "party-raids-test", text = "Debug: raids any day" };
                 test.AddToClassList("button");

@@ -10,7 +10,8 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// Makes the APK from the command line, never from the menu, in a copy of the project that is already switched to Android:
-    ///   Unity -batchmode -projectPath ... -buildTarget Android -executeMethod Pachari.Editor.AndroidBuild.Run -apk out.apk
+    ///   Unity -batchmode -projectPath ... -buildTarget Android -executeMethod Pachari.Editor.AndroidBuild.Run -apk out.apk -test
+    /// With -test it has the debug menu (TestTools). With -zip it is packed smaller and opens pictures more slowly.
     /// The app must stay the one that is already on the phone, or Android would refuse it as an update and the save would be gone
     /// with the old app: same id, same key, a higher version code. What does not fit stops the build before it begins.
     /// </summary>
@@ -47,13 +48,15 @@ namespace Pachari.Editor
             if (WhyNot() is { Length: > 0 } why) throw new InvalidOperationException(why);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(apk)));
             EditorUserBuildSettings.buildAppBundle = false;
+            bool test = Environment.GetCommandLineArgs().Contains("-test"), zip = Environment.GetCommandLineArgs().Contains("-zip");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = apk,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.CompressWithLz4HC,
+                options = zip ? BuildOptions.None : BuildOptions.CompressWithLz4HC,
+                extraScriptingDefines = test ? new[] { "PACHARI_TEST" } : null,
             });
             var result = report.summary;
             Debug.Log($"APK: {result.result}, {result.totalErrors} errors, {result.totalWarnings} warnings, {result.totalTime:mm\\:ss}, version code {PlayerSettings.Android.bundleVersionCode}");

@@ -34,7 +34,7 @@ namespace Pachari.UI
             if (skillMasteryClose != null) skillMasteryClose.clicked += CloseSkillMastery;
             if (debugStartSkillEvent != null)
             {
-                SetDisplay(debugStartSkillEvent, Debug.isDebugBuild);
+                SetDisplay(debugStartSkillEvent, TestTools.On);
                 debugStartSkillEvent.clicked += SummonSkillSurge;
             }
         }
@@ -122,7 +122,7 @@ namespace Pachari.UI
         /// <summary>Debug: starts a surge for the skill the debug panel names, the last one opened, busy or not.</summary>
         private void SummonSkillSurge()
         {
-            if (!Debug.isDebugBuild || currentSession?.SkillEvents == null || debugSkill == null) return;
+            if (!TestTools.On || currentSession?.SkillEvents == null || debugSkill == null) return;
             currentSession.SkillEvents.Start(debugSkill.Id);
             ShowNotice($"A skill surge has begun for {debugSkill.DisplayName}.", listed: false); // the surge lists itself
         }

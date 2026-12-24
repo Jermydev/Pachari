@@ -21,7 +21,7 @@ namespace Pachari.UI
             var tools = root.Q("debug-tools");
             debugSkillsPanel = root.Q("debug-skills-panel");
             debugSkillsButton = root.Q<Button>("debug-skills-button");
-            if (!Debug.isDebugBuild)
+            if (!TestTools.On)
             {
                 if (debugSkillsButton != null) debugSkillsButton.style.display = DisplayStyle.None;
                 if (debugSkillsPanel != null) debugSkillsPanel.style.display = DisplayStyle.None;
@@ -85,7 +85,7 @@ namespace Pachari.UI
         // Three made-up campmates, to try raids and dungeons together without friends.
         private void SetUpTestParty()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PACHARI_TEST
             if (debugRow == null) return;
             testPartyButton = debugRow.Q<Button>("debug-test-party");
             if (testPartyButton == null)
@@ -106,7 +106,7 @@ namespace Pachari.UI
 
         private void RefreshTestParty()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PACHARI_TEST
             if (testPartyButton == null) return;
             testPartyButton.text = Pachari.Online.TestParty.IsOn ? "Remove test players" : "Add 3 test players";
             Allow(testPartyButton, Pachari.Online.TestParty.WhyNot(currentSession) is { Length: > 0 } why ? why : null,

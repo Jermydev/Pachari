@@ -391,7 +391,7 @@ namespace Pachari.UI
             catalog.ItemHoverEnded += HideEquipmentTooltip;
             debugButton = root.Q<Button>("debug-button");
             // A developer tool: shown in the editor and development builds only.
-            if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
+            if (debugButton != null) SetDisplay(debugButton, TestTools.On);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Database = database, Visible = false };
