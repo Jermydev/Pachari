@@ -180,6 +180,7 @@ namespace Pachari.UI
             row.AddToClassList("records-row");
             row.AddToClassList("item-route");
             row.EnableInClassList("item-route--locked", !route.Open);
+            row.EnableInClassList("item-route--long", route.Text.Length + route.Note.Length > 55); // together too long for two lines when the text is largest
             row.SetEnabled(route.Item != null || route.Link != null);
             var picture = new Image { image = route.Icon != null ? route.Icon : PictureOfLink(route.Link), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("item-route__picture");

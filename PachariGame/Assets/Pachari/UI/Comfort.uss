@@ -121,8 +121,10 @@
 .item-window__text { font-size: var(--text-16); color: rgb(238, 226, 202); margin: 0 4px 4px 4px; padding: 0; white-space: normal; }
 .records-row.item-route { height: auto; min-height: 46px; padding: 3px 12px; margin: 0 0 5px 0; }
 .item-route__picture { width: 34px; height: 34px; margin-right: 12px; flex-shrink: 0; }
-.item-route__text { font-size: var(--text-17); color: rgb(244, 230, 200); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
-.item-route__note { font-size: var(--text-15); color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; flex-shrink: 0; max-width: 48%; white-space: normal; -unity-text-align: middle-right; }
+/* The name keeps its line and the note takes the room that is left; only a very long name gives way. The row grows with its lines, on the phone too.
+   No width in percent here: labels then take that part of their own text and break it far too early. */
+.item-route__text { font-size: var(--text-17); color: rgb(244, 230, 200); margin: 0; padding: 0; flex-shrink: 0; max-width: 390px; white-space: normal; }
+.item-route__note { font-size: var(--text-15); color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; flex-grow: 1; flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; }
 .item-route__go { font-size: var(--text-16); color: rgb(255, 208, 104); margin: 0; padding: 0; width: 42px; -unity-text-align: middle-right; -unity-font-style: bold; }
 .item-route--locked .item-route__picture { opacity: 0.5; }
 .item-route--locked .item-route__text { color: rgb(176, 158, 130); }

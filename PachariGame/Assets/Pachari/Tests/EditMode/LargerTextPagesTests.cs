@@ -365,5 +365,34 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(failed);
             CollectionAssert.IsEmpty(wrong);
         }
+
+        /// <summary>"Where it comes from" and "What it is for" with the longest words there are: they stay in their row, in two lines at most.</summary>
+        [Test]
+        public void TheWaysOfAnItemStayInTheirRows([ValueSource(nameof(Sizes))] Vector2Int size, [Values(100, 110, 125, 140)] int percent, [Values(1, 99)] int level)
+        {
+            session = Play(level, true);
+            PixelsPerPoint(size.x < 1920 ? 1.2f : 1f);
+            typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { (Vector2)size });
+            Call("ShowItemInfo", database.FindItem("barnacled_chest"), false);
+            var list = (ScrollView)root.Q("item-window").Q(className: "item-window__list");
+            var wrong = new List<string>();
+            foreach (var ways in new Func<ItemDefinition, List<ItemRoute>>[] { i => ItemRoutes.Sources(session, database, i), i => ItemRoutes.Uses(session, database, i) })
+            {
+                var all = database.AllItems.SelectMany(ways).GroupBy(r => (r.Text, r.Note, r.Open)).Select(g => g.First()).ToList();
+                list.Clear();
+                foreach (var way in all.OrderByDescending(r => r.Note.Length).Take(60).Union(all.OrderByDescending(r => r.Text.Length).Take(60))
+                             .Union(all.OrderByDescending(r => r.Text.Length + r.Note.Length).Take(60))) list.Add((VisualElement)Call("RouteRow", way));
+                Assert.GreaterOrEqual(list.childCount, 60);
+                Larger(percent);
+                foreach (var row in list.Children())
+                    foreach (var word in row.Query<Label>().ToList())
+                    {
+                        var text = Measure(word);
+                        float line = word.MeasureTextSize("X", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).y;
+                        if (text.Broken || text.Drawn.height > line * 2.5f || !Inside(text.Drawn, row.worldBound, 0.6f)) wrong.Add($"{Say(text)}: {text.Drawn} in {row.worldBound}");
+                    }
+            }
+            CollectionAssert.IsEmpty(wrong);
+        }
     }
 }

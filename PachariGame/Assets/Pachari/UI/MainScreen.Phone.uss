@@ -700,7 +700,3 @@
 .phone .party .party-tabs { justify-content: flex-start; }
 .phone .party .party-tab { width: 330px; }
 .phone .party .party-header__side { width: 240px; }
-/* Where an item comes from and what it is for: the names are short and the notes long, so the note gets the larger part. Both have a fixed part, so that a row knows how high its text is. */
-.phone .item-route__text { flex-grow: 2; flex-shrink: 1; flex-basis: 0; }
-.phone .item-route__note { flex-grow: 3; flex-shrink: 1; flex-basis: 0; max-width: none; margin: 0 10px 0 10px; }
-.phone .records-row.item-route { flex-shrink: 0; }
