@@ -24,6 +24,7 @@ namespace Pachari.UI
 
         private readonly VisualElement root;
         private readonly VisualElement host;
+        private readonly VisualElement box; // with the town's name, at the top
         private readonly VisualElement stage;
         private readonly VisualElement nextGround = new() { name = "town-next-ground", pickingMode = PickingMode.Ignore };
         private readonly TownRepairFx repair = new();
@@ -97,7 +98,9 @@ namespace Pachari.UI
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
             infoBonus = root.Q<Label>("town-info-bonus");
-            title = root.Q(className: "town__header")?.Q<Label>(className: "detail__name");
+            box = root.Q(className: "town__header");
+            box?.RegisterCallback<GeometryChangedEvent>(_ => KeepApart());
+            title = box?.Q<Label>(className: "detail__name");
             note = root.Q<Label>("town-note");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);

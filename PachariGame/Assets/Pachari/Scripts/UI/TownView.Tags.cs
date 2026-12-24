@@ -104,12 +104,19 @@ namespace Pachari.UI
         {
             float picture = stage.layout.width, high = stage.layout.height, area = host.layout.width;
             if (!(picture > 0f) || !(area > 0f)) return;
-            const float edge = 7f, gap = 4f; // a mark reaches a little over the tag
+            const float edge = 7f, gap = 4f, fromTheBox = 8f; // a mark reaches a little over the tag
             float cropped = Mathf.Max(0f, picture - area) / 2f;
             var placed = new List<(Tag tag, Rect at)>();
             foreach (var tag in tags.Values)
                 if (tag.layout.width > 0f && tag.style.display != DisplayStyle.None)
                     placed.Add((tag, new Rect(tag.At.x * picture - tag.layout.width / 2f, tag.At.y * high + (tag.IsBelow ? 4f : -4f - tag.layout.height), tag.layout.width, tag.layout.height)));
+            // Larger letters make the box at the top higher: a sign that would touch it moves down.
+            float boxRight = 0f, boxBottom = 0f;
+            if (GameSettings.TextPercent > 100 && !isSmallPicture && box != null && box.resolvedStyle.display != DisplayStyle.None && box.layout.height > 0f)
+            {
+                var corner = stage.WorldToLocal(box.worldBound.max);
+                (boxRight, boxBottom) = (corner.x + fromTheBox, corner.y + fromTheBox);
+            }
             // A few rounds: what makes room for one may come too near to the next, and at the edge only one of two can move.
             for (int round = 0; round < 8; round++)
             {
@@ -131,11 +138,17 @@ namespace Pachari.UI
                 {
                     var at = placed[i].at;
                     at.x = Mathf.Clamp(at.x, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - at.width));
+                    if (at.x < boxRight && at.y < boxBottom) { at.y = boxBottom; moved = true; }
                     placed[i] = (placed[i].tag, at);
                 }
                 if (!moved) break;
             }
-            foreach (var (tag, at) in placed) tag.style.marginLeft = Mathf.Round(at.x - (tag.At.x * picture - at.width / 2f));
+            foreach (var (tag, at) in placed)
+            {
+                tag.style.marginLeft = Mathf.Round(at.x - (tag.At.x * picture - at.width / 2f));
+                float down = tag.IsBelow ? 0f : at.y - (tag.At.y * high - 4f - at.height);
+                tag.style.marginTop = down > 0.5f ? new StyleLength(Mathf.Ceil(down) - 4f) : StyleKeyword.Null;
+            }
             clearing ??= stage.schedule.Execute(KeepEyesClear); // the names get their new places first
             clearing.ExecuteLater(60);
         }

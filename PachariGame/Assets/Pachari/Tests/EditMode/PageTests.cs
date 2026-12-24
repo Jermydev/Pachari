@@ -41,12 +41,15 @@ namespace Pachari.Tests
             root = screen.GetComponent<UIDocument>().rootVisualElement;
             database = screen.GetComponent<GameManager>().Database;
             database.ClearIndex();
+            densityBefore = Density.GetValue(root.panel);
+            PixelsPerPoint(1f);
             Call("OnEnable"); // the game manager stays asleep: nothing is loaded or saved
         }
 
         [TearDown]
         public void TearDown()
         {
+            Density.SetValue(root.panel, densityBefore);
             Call("ApplyUiScale", 1f);
             Call("OnDisable");
             Call("OnDestroy");
@@ -57,6 +60,13 @@ namespace Pachari.Tests
                 if (foldsBefore[i] is { } folded) PlayerPrefs.SetInt(FoldKeys[i], folded); else PlayerPrefs.DeleteKey(FoldKeys[i]);
             GameSettings.TextPercent = textPercent;
         }
+
+        // How many pixels of the screen one of the page has. Heights and line breaks hang on it, and an editor keeps what its last game window had: 1.17 after
+        // a fresh start, 1 after Play Mode at 1920x1080.
+        private PropertyInfo Density => root.panel.GetType().GetProperties(Hidden | BindingFlags.Public).First(p => p.Name == "scale" && p.CanWrite);
+        private object densityBefore;
+
+        protected void PixelsPerPoint(float pixels) => Density.SetValue(root.panel, pixels);
 
         /// <summary>The setting "Larger text", as one picks it.</summary>
         protected void TextAt(int percent)
