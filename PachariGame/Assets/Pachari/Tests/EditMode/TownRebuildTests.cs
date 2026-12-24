@@ -35,9 +35,9 @@ namespace Pachari.Tests
                 {
                     var needs = TownNeeds.For(building.Id, level);
                     Assert.GreaterOrEqual(needs.Count, 3, $"{building.Id} {level}");
-                    Assert.LessOrEqual(needs.Count, 4, $"{building.Id} {level}");
+                    Assert.LessOrEqual(needs.Count, building.Id == TownConditions.Hall ? 5 : 4, $"{building.Id} {level}");
                     Assert.IsTrue(needs[0].IsGold);
-                    Assert.AreEqual(TownNeeds.Gold[level - 1], needs[0].Count);
+                    Assert.AreEqual(TownNeeds.GoldFor(building.Id, level), needs[0].Count);
                     var ids = new HashSet<string>();
                     for (int i = 1; i < needs.Count; i++)
                     {
@@ -49,7 +49,8 @@ namespace Pachari.Tests
                         Assert.IsTrue(ids.Add(needs[i].ItemId), "no good twice in one level");
                     }
                 }
-            for (int level = 1; level < TownCatalog.MaxLevel; level++) Assert.Less(TownNeeds.Gold[level - 1], TownNeeds.Gold[level]);
+            foreach (var building in TownCatalog.Buildings)
+                for (int level = 1; level < TownCatalog.MaxLevel; level++) Assert.Less(TownNeeds.GoldFor(building.Id, level), TownNeeds.GoldFor(building.Id, level + 1));
             Assert.AreEqual(0, TownNeeds.For("castle", 1).Count);
             Assert.AreEqual(0, TownNeeds.For("inn", 0).Count);
             Assert.AreEqual(0, TownNeeds.For("inn", TownCatalog.MaxLevel + 1).Count);
@@ -78,16 +79,16 @@ namespace Pachari.Tests
             var session = OpenSession();
             var needs = session.Town.NextNeeds("blacksmith");
             Assert.AreEqual(0, session.Town.GetLevel("blacksmith"));
-            session.AddTestGold(1000);
+            session.AddTestGold(needs[0].Count + 600);
             session.Inventory.AddSilently(needs[1].ItemId, 4);
 
             Assert.AreEqual(100, session.DonateToTown("blacksmith", 0, 100));
             Assert.AreEqual(100, session.Town.Given("blacksmith", 0));
-            Assert.AreEqual(900, session.Gold);
+            Assert.AreEqual(needs[0].Count + 500, session.Gold);
             Assert.AreEqual(4, session.DonateToTown("blacksmith", 1, 999), "only what the bank has");
             Assert.AreEqual(0, session.Inventory.Count(needs[1].ItemId));
             Assert.AreEqual(0, session.DonateToTown("blacksmith", 1, 5), "nothing left to give");
-            Assert.AreEqual(300, session.DonateToTown("blacksmith", 0, 5000), "only what the level asks for");
+            Assert.AreEqual(needs[0].Count - 100, session.DonateToTown("blacksmith", 0, 5000), "only what the level asks for");
             Assert.AreEqual(600, session.Gold, "nothing taken beyond that");
 
             session.Inventory.AddSilently(needs[1].ItemId, needs[1].Count);
