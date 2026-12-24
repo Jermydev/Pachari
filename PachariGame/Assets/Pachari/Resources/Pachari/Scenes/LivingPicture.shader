@@ -295,16 +295,19 @@ Shader "Hidden/Pachari/LivingPicture"
                 float3 mask = MaskAt(at);
                 float3 colour = Moved(at, mask);
                 float solid = Solid(at);
+                bool mist = _LightCount.y > 0.5 && _VeilA[mask.z > 0.501 ? 1 : 0].x < 1.5;
                 if (_LightCount.y > 0.5)
                 {
                     float4 behind = BehindAt(at);
                     if (behind.w > 0.02) colour = behind.xyz;
                     if (behind.w > 0.02 && _LightCount.z > 0.5) solid = 1.0 - mask.z; // behind a lantern outside of the wall there is nothing
+                    if (mist) colour = Veiled(at, mask.z, colour); // the things that move are near, the mist passes behind them
                     float4 now = Pieces(fine, colour, solid);
                     colour = now.xyz;
                     solid = now.w;
                 }
-                return float4(saturate(Lit(at, Veiled(at, mask.z, colour))), solid);
+                if (!mist) colour = Veiled(at, mask.z, colour);
+                return float4(saturate(Lit(at, colour)), solid);
             }
             // core end
 

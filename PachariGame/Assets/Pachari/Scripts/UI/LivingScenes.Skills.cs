@@ -293,10 +293,8 @@ namespace Pachari.UI
                 {
                     ScenePiece.Swing(374f, 21f, 186f, 2f, 3.5f), ScenePiece.Swing(1169f, 21f, 222f, 1.6f, 4.2f), // the lantern and the balloon
                     ScenePiece.Swing(183f, 345f, 172f, 2.8f, 2.4f),                            // the pendulum of the clock
-                    ScenePiece.Swing(32f, 45f, 58f, 3.5f, 3.3f), ScenePiece.Swing(64f, 87f, 54f, 3.5f, 3.1f), ScenePiece.Swing(60f, 136f, 52f, 3.5f, 3.4f), ScenePiece.Swing(42f, 168f, 52f, 3.5f, 3f), // the leaves of the ivy
-                    ScenePiece.Swing(64f, 197f, 44f, 3.5f, 3.2f), ScenePiece.Swing(42f, 237f, 50f, 3.5f, 3.5f), ScenePiece.Swing(64f, 279f, 44f, 3.5f, 2.9f), ScenePiece.Swing(53f, 311f, 40f, 4f, 3.1f),
-                    ScenePiece.Swing(440f, 51f, 48f, 3.5f, 3.2f), ScenePiece.Swing(461f, 85f, 44f, 3.5f, 3.4f), ScenePiece.Swing(524f, 25f, 52f, 3.5f, 3f), ScenePiece.Swing(520f, 70f, 48f, 3.5f, 3.3f),
-                    ScenePiece.Swing(540f, 117f, 46f, 3.5f, 3.1f), ScenePiece.Swing(511f, 131f, 42f, 3.5f, 2.9f), ScenePiece.Swing(530f, 167f, 42f, 3.5f, 3.4f), ScenePiece.Swing(520f, 201f, 44f, 4f, 3.2f),
+                    ScenePiece.Swing(64f, 197f, 44f, 3.5f, 3.2f), ScenePiece.Swing(42f, 237f, 50f, 3.5f, 3.5f), ScenePiece.Swing(64f, 279f, 44f, 3.5f, 2.9f), ScenePiece.Swing(53f, 311f, 40f, 4f, 3.1f), // the leaves of the ivy that hang free
+                    ScenePiece.Swing(520f, 70f, 48f, 3.5f, 3.3f), ScenePiece.Swing(511f, 131f, 42f, 3.5f, 2.9f), ScenePiece.Swing(530f, 167f, 42f, 3.5f, 3.4f),
                     ScenePiece.Plant(42f, 513f, 42f, 18f, 2f, 1.4f), ScenePiece.Plant(75f, 483f, 46f, 20f, 2.2f, 1.6f), ScenePiece.Plant(523f, 360f, 34f, 18f, 1.8f, 1.5f), ScenePiece.Plant(543f, 372f, 26f, 16f, 1.6f, 1.3f), // the flames of the candles
                     ScenePiece.Plant(1055f, 401f, 32f, 18f, 1.8f, 1.4f), ScenePiece.Plant(1086f, 380f, 32f, 18f, 1.8f, 1.6f), ScenePiece.Plant(1116f, 401f, 32f, 18f, 1.8f, 1.3f),
                     ScenePiece.Plant(825f, 466f, 34f, 18f, 1.8f, 1.5f), ScenePiece.Plant(1491f, 571f, 30f, 18f, 1.6f, 1.4f), ScenePiece.Plant(1513f, 551f, 40f, 20f, 2f, 1.6f),

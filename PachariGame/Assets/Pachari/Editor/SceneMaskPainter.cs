@@ -137,6 +137,7 @@ namespace Pachari.Editor
             var weight = new float[w * h];
             var veil = new float[w * h];
             var second = new bool[w * h];
+            var near = new bool[w * h]; // "near": the mist passes behind it, up to its edge
             var plant = new byte[w * h]; // of a plant that bends: which one
             byte plants = 0;
             var feather = Enumerable.Repeat(6f, 16).ToArray();
@@ -154,6 +155,7 @@ namespace Pachari.Editor
                 var inside = Inside(line[(colon + 1)..], w, h);
                 int rule = Array.IndexOf(words, "if");
                 if (rule > 0) inside = Fits(words[(rule + 1)..], inside, picture, w, h);
+                if (words[0] == "near") { for (int i = 0; i < inside.Length; i++) near[i] |= inside[i]; continue; }
                 for (int i = 0; i < inside.Length; i++)
                 {
                     if (!inside[i]) continue;
@@ -172,7 +174,7 @@ namespace Pachari.Editor
                     int i = y * step * w + x * step;
                     bool still = wood[i] && wood[Math.Min(y * step + step - 1, h - 1) * w + Math.Min(x * step + step - 1, w - 1)];
                     float strong = zone[i] == 0 || still ? 0f : weight[i] * Mathf.Clamp01(edge[i] / feather[zone[i]]);
-                    float thick = veil[i] * Mathf.Clamp01(veilEdge[i] / veilFeather);
+                    float thick = near[i] ? 0f : veil[i] * Mathf.Clamp01(veilEdge[i] / veilFeather);
                     byte blue = plant[i] > 0 ? plant[i] : (byte)((second[i] ? 128 : 0) + Mathf.RoundToInt(127f * thick));
                     if (behind != null && behind[i].a != 0 && behind[i].r == Nothing.r && behind[i].g == Nothing.g && behind[i].b == Nothing.b) blue = 255;
                     mask[y * across + x] = new Color32((byte)(still ? 0 : zone[i] * 17), (byte)Mathf.RoundToInt(255f * strong), blue, 255);
