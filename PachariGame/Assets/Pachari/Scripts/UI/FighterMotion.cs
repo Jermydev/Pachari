@@ -10,8 +10,10 @@ namespace Pachari.UI
         /// <summary>The weapon is in the hand that is drawn back (only the second picture of the plain figure has one).</summary>
         public bool RearHand;
         public float Angle, Slide, Step, Lean;
-        /// <summary>How far a bow is drawn, 0 to 1.</summary>
+        /// <summary>How far a bow is drawn: 0 not at all, 1 to the hand that is drawn back in the second picture. In the first one only a little.</summary>
         public float Draw;
+        /// <summary>How near the other hand is to the string of a bow, before the arm is drawn back: 0 behind the body, 1 at the string.</summary>
+        public float Reach;
         /// <summary>How far an arrow has flown, 0 to 1; below 0 while none flies.</summary>
         public float Flight;
         /// <summary>1 at rest, 0 in the middle of a blow: how much breathing shows.</summary>
@@ -29,10 +31,12 @@ namespace Pachari.UI
         private const float WindSeconds = .52f, StrikeSeconds = .13f, FollowSeconds = .13f, BackSeconds = .46f, UnhurriedSeconds = 1.35f;
         private const float SmallestBlow = .7f;     // how large the fastest blow is, against an unhurried one
         private const float LongAgo = 100f;
+        // The hand is at the string of a bow after this part of the wind up, and draws it this far before the picture with the arm drawn back comes.
+        private const float AtString = .2f, FirstDraw = .12f;
         // The fight's own clock can jump, when a blow dazes or a dodge hastens the next shot. The figure moves there, it does not jump.
         private const float FastestWind = 14f, FastestUnwind = 5f;
 
-        private struct Key { public float Angle, Slide, Step, Lean, Draw; }
+        private struct Key { public float Angle, Slide, Step, Lean; }
 
         private struct Blow
         {
@@ -47,7 +51,7 @@ namespace Pachari.UI
             public bool Shoots;
         }
 
-        private static Key At(float angle, float step, float lean, float slide = 0, float draw = 0) => new() { Angle = angle, Step = step, Lean = lean, Slide = slide, Draw = draw };
+        private static Key At(float angle, float step, float lean, float slide = 0) => new() { Angle = angle, Step = step, Lean = lean, Slide = slide };
 
         // The blades go back only so far that they stay inside the picture of the fight.
         private static readonly Blow Sword = new()
@@ -77,8 +81,8 @@ namespace Pachari.UI
         };
         private static readonly Blow Bow = new()
         {
-            Rest = At(-16, 0, 0), Wind = At(-10, -2, -5, draw: 1), Hit = At(-6, 0, -1.5f), Follow = At(-12, .5f, 0),
-            WindPose = 1, WindPoseFrom = .35f, HitPose = 1, HitPoseFrom = 0, Shoots = true
+            Rest = At(-16, 0, 0), Wind = At(-10, -2, -5), Hit = At(-6, 0, -1.5f), Follow = At(-12, .5f, 0),
+            WindPose = 1, WindPoseFrom = .42f, HitPose = 1, HitPoseFrom = 0, Shoots = true
         };
         private static readonly Blow Crossbow = new()
         {
@@ -135,11 +139,17 @@ namespace Pachari.UI
                 calm *= 1 - Soft(progress);
                 float strike = Mathf.Clamp01(progress - 1);
                 key = progress <= 1 ? Mix(key, blow.Wind, Soft(progress)) : Mix(blow.Wind, blow.Hit, strike * strike);
-                if (blow.Shoots && progress > 1) { key.Draw = 0; frame.Flight = strike; }
-                else if (blow.Shoots) key.Draw = Soft((progress - blow.WindPoseFrom) / (.75f - blow.WindPoseFrom));
+                if (blow.Shoots && progress > 1) frame.Flight = strike;
                 if (painted) pose = progress > 1 && (blow.Shoots || strike > .5f) ? 2 : progress > .3f ? 1 : pose;
                 else if (progress > 1 && strike >= blow.HitPoseFrom) pose = blow.HitPose;
                 else if (progress > blow.WindPoseFrom) pose = blow.WindPose;
+                // The string is always where the hand is: a little way in the first picture, and all the way as soon as the arm is drawn back.
+                if (kind == WeaponKind.Bow && !painted && progress <= 1)
+                {
+                    bool armBack = progress > blow.WindPoseFrom;
+                    frame.Reach = pose == 0 ? Soft(progress / AtString) : 0;
+                    frame.Draw = armBack ? 1 : pose == 0 ? FirstDraw * Soft((progress - AtString) / (blow.WindPoseFrom - AtString)) : 0;
+                }
             }
             frame.Pose = pose;
             frame.RearHand = !painted && blow.RearHand && pose == 1;
@@ -147,7 +157,6 @@ namespace Pachari.UI
             frame.Slide = key.Slide * large;
             frame.Step = key.Step * large;
             frame.Lean = key.Lean * large;
-            frame.Draw = key.Draw;
             frame.Calm = calm;
             return frame;
         }
@@ -158,7 +167,7 @@ namespace Pachari.UI
         private static Key Mix(Key a, Key b, float part) => new()
         {
             Angle = Mathf.Lerp(a.Angle, b.Angle, part), Slide = Mathf.Lerp(a.Slide, b.Slide, part), Step = Mathf.Lerp(a.Step, b.Step, part),
-            Lean = Mathf.Lerp(a.Lean, b.Lean, part), Draw = Mathf.Lerp(a.Draw, b.Draw, part)
+            Lean = Mathf.Lerp(a.Lean, b.Lean, part)
         };
 
         // Soft at both ends; and quick at first, soft at the end.
