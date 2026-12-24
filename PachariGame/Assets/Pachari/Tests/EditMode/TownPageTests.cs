@@ -64,6 +64,16 @@ namespace Pachari.Tests
         [TestCase(1600, 900, 140)]
         public void NoNameCoversADoorOrAnotherName(int width, int height, int text = 100)
         {
+            foreach (float pixels in new[] { 1f, 7f / 6f, 4f / 3f }) // screens of different sizes; the letters and so the box at the top come out a little higher or lower
+            {
+                PixelsPerPoint(pixels);
+                NamesStandFree(width, height, text);
+                if (height < 600) return;
+            }
+        }
+
+        private void NamesStandFree(int width, int height, int text)
+        {
             Begin(width, height);
             TextAt(text);
             LayOut();
@@ -97,7 +107,8 @@ namespace Pachari.Tests
                     var (name, at) = tags[i];
                     Assert.Greater(at.width, 60, name);
                     if (at.xMin < host.xMin || at.xMax > host.xMax || at.yMin < host.yMin) bad.Add($"{levels}: {name} is cut off");
-                    if (at.Overlaps(head)) bad.Add($"{levels}: {name} lies under the box at the top ({at.yMin:0.0} and {head.yMax:0.0})");
+                    var near = text == 100 ? head : new Rect(head.x, head.y, head.width + 6f, head.height + 6f); // some air, and not only no touch
+                    if (at.Overlaps(near)) bad.Add($"{levels}: {name} lies under the box at the top ({at.yMin:0.0} and {head.yMax:0.0})");
                     for (int k = i + 1; k < tags.Count; k++) if (at.Overlaps(tags[k].at)) bad.Add($"{levels}: {name} and {tags[k].name}");
                     foreach (var house in layout.buildings.Where(_ => height > 600)) // on a phone a long name with a mark may touch the corner of a door
                     {

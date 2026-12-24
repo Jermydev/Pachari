@@ -37,15 +37,6 @@ namespace Pachari.Tests
             }
         }
 
-        private PropertyInfo Density => root.panel.GetType().GetProperties(Any).First(p => p.Name == "scale" && p.CanWrite);
-        private object densityBefore;
-
-        [SetUp]
-        public void RememberTheDensity() => densityBefore = Density.GetValue(root.panel);
-
-        [TearDown]
-        public void PutTheDensityBack() => Density.SetValue(root.panel, densityBefore);
-
         private void Larger(int percent) { TextAt(percent); Frame(); }
 
         private static void Press(Button button)
@@ -342,8 +333,7 @@ namespace Pachari.Tests
         {
             session = Play(60, true);
             session.Fire.SawPrologue();
-            // Pixels of the screen for one of the panel: where lines break hangs on it, and an editor keeps what its last window had.
-            Density.SetValue(root.panel, size.x < 1920 ? 1.2f : 1f);
+            PixelsPerPoint(size.x < 1920 ? 1.2f : 1f);
             typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { (Vector2)size });
             Larger(percent);
             CloseAll();
