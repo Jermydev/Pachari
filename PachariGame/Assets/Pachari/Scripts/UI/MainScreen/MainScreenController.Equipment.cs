@@ -313,6 +313,7 @@ namespace Pachari.UI
             var at = itemHover.Anchor.ClassListContains(CursorTooltipAnchor)
                 ? ItemCardPlace.BesideMouse(equipmentTooltipHost.WorldToLocal(itemHover.Point), size, host, ref tooltipLeftOfMouse)
                 : ItemCardPlace.Beside(equipmentTooltipHost.WorldToLocal(itemHover.Place), size, host);
+            at.x = Mathf.Max(at.x, Mathf.Min(CardsBegin, host.x - size.x));
             var now = equipmentTooltip.style.translate.value;
             if (now.x.value != at.x || now.y.value != at.y) equipmentTooltip.style.translate = new Translate(at.x, at.y);
         }

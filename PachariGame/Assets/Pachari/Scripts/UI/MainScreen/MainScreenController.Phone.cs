@@ -137,6 +137,16 @@ namespace Pachari.UI
                 ApplyPhoneLayout();
         }
 
+        /// <summary>What a style sheet cannot move: also for a page that is made after the layout was chosen.</summary>
+        private void ArrangeForPhone()
+        {
+            if (camp != null) camp.Lower = phoneLayout ? 50f : 0f;
+        }
+
+        /// <summary>How far from the left edge a card may begin: on a phone beside the camera, not under it.</summary>
+        private float CardsBegin => phoneLayout ? cameraSide : 0f;
+        private float cameraSide;
+
         private void ApplyPhoneLayout()
         {
             if (documentRoot == null || layoutRoot == null) return;
@@ -159,6 +169,7 @@ namespace Pachari.UI
                 if (phone) skillList?.BringToFront();
                 else skillList?.SendToBack();
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
+                ArrangeForPhone();
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here
@@ -176,7 +187,7 @@ namespace Pachari.UI
             // from the bottom; the screens are absolutely placed, so the gap goes on their edges, not padding.
             var safe = Screen.safeArea;
             float toLayout = Screen.width > 0 ? panelSize.x / Screen.width : 0f;
-            float left = Mathf.Max(0f, safe.xMin) * toLayout;
+            float left = cameraSide = Mathf.Max(0f, safe.xMin) * toLayout;
             float right = Mathf.Max(0f, Screen.width - safe.xMax) * toLayout;
             float top = Mathf.Max(0f, Screen.height - safe.yMax) * toLayout;
             float bottom = Mathf.Max(0f, safe.yMin) * toLayout;

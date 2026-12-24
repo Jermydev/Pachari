@@ -352,6 +352,7 @@ namespace Pachari.UI
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Database = database, Visible = false };
             camp.MemberClicked = ShowFriend;
+            ArrangeForPhone();
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;

@@ -584,3 +584,7 @@
 .phone .more-messages { align-self: flex-end; margin: 2px 0 0 0; padding: 2px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(150, 104, 52); background-color: rgb(26, 11, 6); }
 /* "Beaten!" stands under the two lines about wins an hour, and its words fit into it. */
 .phone .combat-scene--narrow .combat-scene__respawn { left: 40%; top: 31%; padding: 6px; }
+
+/* Every page looked at once more at 2340 x 1080 -------------------------- */
+/* The camp: the plate with the number of players stands right of the player's own sign, which would be pushed down over the face. */
+.phone .camp-name { left: 62%; }

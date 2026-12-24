@@ -339,6 +339,10 @@ namespace Pachari.UI
         private Rect clearTop;
         private const float SignRounding = 3f; // a pixel of the screen on each side, also when everything is drawn small
 
+        /// <summary>So much lower than the middle the picture may stand (a phone has little height, and the player at the back keeps the head under the sign).</summary>
+        public float Lower { get => lower; set { if (lower == value) return; lower = value; if (stage != null) Arrange(); } }
+        private float lower;
+
         /// <summary>The signs of the players keep out of this much of the left and the right side; those at the back also from under what stands at the top.</summary>
         public void KeepClear(float left, float right, Rect top = default)
         {
@@ -359,6 +363,9 @@ namespace Pachari.UI
             float stageW = layout.Width * scale, stageH = layout.Height * scale;
             stage.style.width = stageW;
             stage.style.height = stageH;
+
+            float down = Mathf.Clamp(lower, 0f, Mathf.Max(0f, (stageH - h) / 2f)); // never so far that the picture ends below the upper edge
+            stage.style.translate = down > 0f ? new Translate(0f, down) : new StyleTranslate(StyleKeyword.Null);
 
             float fireX = layout.fire[0] * stageW, fireY = layout.fire[1] * stageH;
             Place(fireImage, fireX - fire.Width * scale / 2f, fireY - (fire.Height - 2) * scale,
@@ -386,7 +393,7 @@ namespace Pachari.UI
                     clearRight > 0f ? beside + w - clearRight : float.MaxValue);
                 seat.Tag.style.left = middle;
                 seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale
-                    : SignEnd(top - (seat.Dressed ? .14f * size : scale), middle, seat.Tag.layout.size, new Rect(clearTop.x + beside, clearTop.y + (stageH - h) / 2f, clearTop.width, clearTop.height));
+                    : SignEnd(top - (seat.Dressed ? .14f * size : scale), middle, seat.Tag.layout.size, new Rect(clearTop.x + beside, clearTop.y + (stageH - h) / 2f - down, clearTop.width, clearTop.height));
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
                 seat.Empty.style.left = sx;
