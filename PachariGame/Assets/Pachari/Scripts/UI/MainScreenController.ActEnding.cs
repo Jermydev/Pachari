@@ -171,16 +171,6 @@ namespace Pachari.UI
             },
         };
 
-        /// <summary>From the Quest Board: how the act of now began, and how it ended when the story is over.</summary>
-        private void ReadAct()
-        {
-            if (IsActEndingOpen || !StorySwitch.IsOn || currentSession?.Quests is not { } quests) return;
-            int act = quests.CurrentActNumber;
-            var story = new List<ActLeaf> { BeginningLeaf(act, "Close") };
-            if (quests.IsActFinished(act)) story.Add(EndLeaf(quests.Definitions.Last(q => q.ActNumber == act)));
-            Read(story);
-        }
-
         private VisualElement EndingWords(QuestDefinition quest, string style) => !StorySwitch.IsOn && currentSession.Quests.LastActWaits
             ? StoryWords("The last act waits on the Quest Board.", (VisualElement)null, style)
             : StoryWords(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), StoryFaces.OfEnding(quest.ActNumber), style);
@@ -345,7 +335,10 @@ namespace Pachari.UI
             RemoveActEnding();
             RefreshFireSign();
             RefreshQuestNavigation();
-            if (questView?.style.display == DisplayStyle.Flex) (StorySwitch.IsOn ? questActRead : questActiveButton)?.Focus();
+            var back = readFrom;
+            readFrom = null;
+            if (back?.panel != null) back.Focus();
+            else if (questView?.style.display == DisplayStyle.Flex) (StorySwitch.IsOn ? questActRead : questActiveButton)?.Focus();
         }
 
         // Another profile, or none: what was not turned yet stays unread.

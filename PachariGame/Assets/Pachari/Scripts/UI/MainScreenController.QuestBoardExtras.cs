@@ -35,7 +35,7 @@ namespace Pachari.UI
             if (bountiesTabButton != null) bountiesTabButton.clicked += () => SetBoardTab(BoardTab.Bounties);
             if (companionsTabButton != null) companionsTabButton.clicked += () => SetBoardTab(BoardTab.Companions);
             if (achievementsTabButton != null) achievementsTabButton.clicked += () => SetBoardTab(BoardTab.Achievements);
-            if (questActRead != null) questActRead.clicked += ReadAct;
+            if (questActRead != null) questActRead.clicked += ShowMainStory;
         }
 
         private void SetBoardTab(BoardTab tab)

@@ -197,7 +197,7 @@ namespace Pachari.UI
                 case SetKind.Pages:
                     var page = Stories.FindPage(piece);
                     string number = $"Page {page.Story.Pages.ToList().IndexOf(page) + 1}";
-                    return (JournalPicture("story_page"), number, has ? StorySwitch.IsOn ? "Read it under Stories" : "You have this page" : page.Hint, () => { (storyShown, storyScroll) = (page.Story.Id, Vector2.zero); ShowJournal(JournalTab.Stories); });
+                    return (JournalPicture("story_page"), number, has ? StorySwitch.IsOn ? "Read it under Stories" : "You have this page" : page.Hint, () => { storyShown = page.Story.Id; ShowJournal(JournalTab.Stories); });
                 case SetKind.Recipes:
                     var made = database.FindAction(piece).Item;
                     return (made.Icon, has ? made.DisplayName : "???", has ? "See it under Secret recipes" : SecretRecipes.Find(piece)?.Hint, () => ShowJournal(JournalTab.Recipes));

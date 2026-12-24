@@ -107,6 +107,7 @@ namespace Pachari.UI
             side.AddToClassList("quest-card__action");
             var column = Div("quest-card__side");
             column.Add(side);
+            if (ReadQuestButton(definition) is { } read) column.Add(read);
             if (running) column.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
             card.Add(column);
 
@@ -128,7 +129,7 @@ namespace Pachari.UI
                 // A locked card says why in its own line, and with a claimed one there is nothing left to do. Where goods are brought the
                 // place of the button stays free, so the lines do not move when it comes and goes.
                 SetDisplay(side, step != null || running && definition.Parts.Count > 0);
-                SetDisplay(column, step != null || running);
+                SetDisplay(column, step != null || running || HasStoryText(definition));
                 side.style.visibility = step != null ? Visibility.Visible : Visibility.Hidden;
                 if (step == null) return;
                 side.text = step.Value.text;

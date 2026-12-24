@@ -26,7 +26,6 @@
 .prologue__skip { align-self: center; margin: 8px 0 0 0; padding: 4px 14px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); font-size: 16px; color: rgb(190, 168, 132); }
 .prologue__skip:hover, .prologue__skip:focus { color: rgb(255, 226, 170); }
 .stories__prologue { margin: 0 0 16px 0; padding: 0 0 12px 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 110, 66); }
-.stories__prologue > .stories__number { margin-top: 12px; }
 .stories__prologue > .stories__text { margin-top: 14px; white-space: normal; }
 .quest-card__progress-row { flex-direction: row; align-items: center; margin-top: 5px; }
 .quest-card__progress-row > .quest-card__progress { margin: 0; padding: 0; flex-shrink: 1; }
@@ -116,10 +115,11 @@
 .fire-face > .fire-face__picture { width: 120px; height: 120px; flex-shrink: 0; border-color: rgb(214, 128, 48); }
 .fire-night .act-ending__text { color: rgb(255, 236, 208); }
 .fire-night .pet-gift__eyebrow { color: rgb(255, 170, 84); }
-/* The twelve acts of the main story in the journal: one is shown at a time. */
-.stories__acts { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 10px 12px 6px 12px; }
-.stories__acts > .button { min-width: 52px; height: 36px; margin: 0 6px 6px 0; padding: 0 10px; font-size: 16px; -unity-background-image-tint-color: rgb(170, 160, 150); }
-.stories__acts > .button.stories__act-shown { -unity-background-image-tint-color: rgb(255, 255, 255); color: rgb(255, 214, 110); font-size: 19px; }
+/* An act of the main story in the journal: one text, in lines that are not too long to read, with the names of the quests as small signs. */
+.stories__page--act { padding: 18px 24px 26px 24px; }
+.stories__page--act > * { width: 100%; max-width: 760px; align-self: center; }
+.stories__page--act > .stories__act { font-size: 25px; margin-bottom: 4px; }
+.stories__place { margin: 14px 0 3px 0; padding: 0; -unity-text-align: upper-left; font-size: 14px; letter-spacing: 1px; white-space: normal; color: rgb(140, 98, 56); }
 .stories__next-act { align-self: flex-end; margin: 0 12px 12px 12px; }
 .fire-page { margin: 4px 0 12px 0; padding: 10px 14px 12px 14px; border-left-width: 4px; border-left-color: rgb(196, 104, 36); background-color: rgb(236, 210, 160); border-radius: 3px; }
 .stories__pages .fire-page__title { font-size: 17px; color: rgb(150, 66, 16); }

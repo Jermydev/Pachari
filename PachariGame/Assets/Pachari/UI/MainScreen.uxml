@@ -346,7 +346,7 @@
                                 <ui:Button name="quest-tab-completed" text="Completed" class="quest-tab" />
                             </ui:VisualElement>
                             <ui:Label name="quest-act-banner" text="ACT 1  /  THE GREENWOOD PROMISE" class="quest-act-banner" />
-                            <ui:Button name="quest-act-read" text="&lt;u&gt;Read&lt;/u&gt;" tooltip="Read how this act began" class="quest-act-read" />
+                            <ui:Button name="quest-act-read" text="&lt;u&gt;Read the story so far&lt;/u&gt;" tooltip="Opens your journal at this act" class="quest-act-read" />
                             <ui:Label name="quest-board-status" text="Your quests now." class="quest-board-status" />
                             <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                         </ui:VisualElement>

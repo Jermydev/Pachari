@@ -28,7 +28,8 @@ namespace Pachari.UI
         private void BindJournal(GameSession session)
         {
             journalSession = session;
-            (journalTab, storyShown, storyScroll) = (JournalTab.Map, Stories.All[0].Id, Vector2.zero);
+            (journalTab, storyShown, storyAct) = (JournalTab.Map, StorySwitch.IsOn ? MainStory : Stories.All[0].Id, 0);
+            storyScrolls.Clear();
             (personShown, peopleScroll, personScroll) = ("", Vector2.zero, Vector2.zero);
             journalFind = null;
             journalNote = "";
@@ -55,7 +56,7 @@ namespace Pachari.UI
         private void OnJournalChanged()
         {
             RefreshJournalButton();
-            if (IsJournalOpen) DrawJournal();
+            if (IsJournalOpen && !(journalTab == JournalTab.Stories && IsMainStoryShown)) DrawJournal(); // whoever reads the main story is not disturbed: nothing on that page is new
         }
 
         private void OnMapPiece()
