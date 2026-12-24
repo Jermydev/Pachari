@@ -187,6 +187,8 @@ namespace Pachari.Tests
             foreach (var person in game.People.Met) game.People.Read(person);
             Assert.IsFalse(game.People.HasAnyNews);
             TownPeopleTests.ComeTo(game, "quest.mining.first-vein");
+            Assert.AreEqual("ashe bramble marla town wren", Met(), "Hale has the quest after this one");
+            TownPeopleTests.ComeTo(game, "quest.act1.first-fight");
             Assert.AreEqual("ashe bramble hale marla town wren", Met());
             Assert.IsTrue(game.People.HasAnyNews, "a new page");
             game.People.Meet("bram");

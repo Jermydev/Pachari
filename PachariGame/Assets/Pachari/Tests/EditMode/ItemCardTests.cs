@@ -260,14 +260,17 @@ namespace Pachari.Tests
             var card = ItemHover.WholeOf(row);
             Assert.AreNotSame(row, card);
             Bring(card);
+            long time = 0; // of its own: a slow frame is no mouse that rests
+            hover.Clock = () => time;
+            void Wait(int milliseconds) { time += milliseconds; Rest(milliseconds); Frame(); }
             Move(card.worldBound.min + new Vector2(6f, 6f));
             CheckTheCard("the card");
             string made = Title;
             Move(row.worldBound.center);
             Assert.AreEqual(made, Title, "only passing over it changes nothing");
-            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
+            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Wait(20); }
             Assert.AreEqual(made, Title, "also slowly along it");
-            Rest(200);
+            Wait(200);
             ItemHover.MarkedAt(row, out var needed);
             Assert.AreEqual(needed.DisplayName, Title);
             CheckTheCard("the row");

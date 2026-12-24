@@ -156,8 +156,10 @@ namespace Pachari.Tests
             quests.Restore(quests.Definitions.Where(q => q.ActNumber == 5 && q.IsActFinal).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), -1, 0);
             quests.TakeNext();
             Assert.Greater(quests.GetActiveOrAvailable().Count(), 20);
-            foreach (var quest in quests.At(StoryGivers.Fire)) Assert.IsFalse(quests.IsLeftBehind(quest), quest.Id);
-            Assert.IsNotEmpty(quests.At(StoryGivers.Fire));
+            // Only the one quest of the story has a mark, wherever that is.
+            foreach (string place in TownCatalog.Buildings.Select(b => b.Id).Append(StoryGivers.Fire))
+                CollectionAssert.AreEqual(place == quests.Current.Place ? new[] { quests.Current } : new QuestDefinition[0], quests.At(place), place);
+            Assert.AreNotEqual(QuestMark.None, quests.MarkAt(quests.Current.Place));
         }
     }
 }

@@ -151,7 +151,8 @@ namespace Pachari.UI
             return true;
         }
 
-        private static long Now => System.Diagnostics.Stopwatch.GetTimestamp() * 1000 / System.Diagnostics.Stopwatch.Frequency;
+        /// <summary>The time in milliseconds. A test can have its own, so that a slow computer is not taken for a mouse that rests.</summary>
+        internal Func<long> Clock = () => System.Diagnostics.Stopwatch.GetTimestamp() * 1000 / System.Diagnostics.Stopwatch.Frequency;
         private bool Pad => byPad?.Invoke() == true;
 
         private void OnMove(PointerMoveEvent e)
@@ -175,7 +176,7 @@ namespace Pachari.UI
 
         private void Follow(VisualElement over, Vector2 point)
         {
-            Look(over, point, Now);
+            Look(over, point, Clock());
             // Looked after only while the mouse is on something that can have an item: an empty slot may be filled under it.
             if (Anchor != null || IsOnMark(over)) tick.Resume(); else tick.Pause();
         }
