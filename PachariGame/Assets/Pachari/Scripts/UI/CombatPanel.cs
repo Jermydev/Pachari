@@ -89,7 +89,8 @@ namespace Pachari.UI
         // Combat and bank events only mark the panel dirty; it is redrawn at most once a frame.
         private bool refreshQueued;
         // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
-        private string shownSlotsKey;
+        private string shownSlotsKey, shownCountsKey;
+        private readonly List<(Button button, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn)> countedSlots = new();
         private CombatEnemyDefinition shownDetailsEnemy;
         private SecondForm shownDetailsForm;
         private Label enemyAttackStat;
@@ -750,25 +751,37 @@ namespace Pachari.UI
 
         private void RefreshEquipmentSlots(string style)
         {
-            // The buttons only change with the style, the gear and the potion count: rebuild them then.
+            // The buttons only change with the style and the gear: rebuild them then. How many potions and arrows are left is only a text on them.
             var key = new System.Text.StringBuilder(style);
             key.Append('|').Append(combat.GetEquippedItemId("defence", EquipmentSlot.Tool));
             foreach (var slot in CombatSlots)
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
-            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append(combat.NextPotion?.Id).Append(combat.OtherPotionsHeld);
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.NextPotion?.Id);
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
-            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
-            string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
-            if (slotsKey == shownSlotsKey) return;
+            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId);
+            string slotsKey = key.ToString();
+            key.Clear().Append(combat.AutoPotionPercent);
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append('#').Append(combat.OtherPotionsHeld);
+            if (!string.IsNullOrEmpty(ammoId)) key.Append('~').Append(combat.GetItemCount(ammoId));
+            string countsKey = key.ToString();
+            if (slotsKey == shownSlotsKey)
+            {
+                if (countsKey == shownCountsKey) return;
+                shownCountsKey = countsKey;
+                foreach (var counted in countedSlots) ShowSlotCount(counted);
+                return;
+            }
             shownSlotsKey = slotsKey;
+            shownCountsKey = countsKey;
             var set = combat.SetFor(style);
             combatEquipmentHeading.text = set == null
                 ? $"{ItemDefinition.ClassName(style).ToUpperInvariant()} EQUIPMENT"
                 : $"{set.Name.ToUpperInvariant()}  4/4";
             combatEquipmentHeading.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
 
+            countedSlots.Clear();
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
@@ -792,10 +805,7 @@ namespace Pachari.UI
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
-                long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
-                button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? PotionTip(item, worn, count)
-                    : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · without any the bow still shoots · click to change" : $"{item.DisplayName} · click to change"
+                button.tooltip = item != null ? $"{item.DisplayName} · click to change"
                     : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -804,8 +814,7 @@ namespace Pachari.UI
                 // Which kind is drunk now: when the kind in the slot is used up it is another one.
                 var slotName = new Label(slot == EquipmentSlot.Potion && item != null ? (item != worn ? "Now: " : "") + PotionKind(item) : slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
-                var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{count:N0}\nin bank" : slot == EquipmentSlot.Ammo ? $"{count:N0}\nleft" : SlotItemName(item.DisplayName, false)
+                var itemName = new Label(item != null ? SlotItemName(item.DisplayName, false)
                     : slot == EquipmentSlot.Ammo ? "Optional" : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
@@ -813,13 +822,30 @@ namespace Pachari.UI
                 button.Add(itemName);
                 // Two lines hold the name. Where there is room for one only, its first word says enough: the slot is named above it.
                 bool isCount = slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo;
-                var shortName = new Label(item != null && !isCount ? SlotItemName(item.DisplayName, true) : item != null ? $"{count:N0}" : itemName.text);
+                var shortName = new Label(item != null ? SlotItemName(item.DisplayName, true) : itemName.text);
                 shortName.AddToClassList("combat-equipment-slot__item");
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
+                if (item != null && isCount)
+                {
+                    countedSlots.Add((button, itemName, shortName, slot, item, worn));
+                    ShowSlotCount(countedSlots[^1]);
+                }
                 ItemHover.Mark(button, () => item);
                 combatEquipmentSlots.Add(button);
             }
+        }
+
+        // The potions and the ammunition say how many are left, and that changes all the time.
+        private void ShowSlotCount((Button button, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn) counted)
+        {
+            var (button, name, shortName, slot, item, worn) = counted;
+            long count = combat.GetItemCount(item.Id);
+            bool potion = slot == EquipmentSlot.Potion;
+            button.tooltip = potion ? PotionTip(item, worn, count)
+                : $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · without any the bow still shoots · click to change";
+            name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
+            shortName.text = $"{count:N0}";
         }
 
         /// <summary>The other hand's place while the weapon needs both: shown as taken, with the weapon itself faded.</summary>
