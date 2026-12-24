@@ -442,6 +442,8 @@
 .phone .goal-idea__text { font-size: 16px; }
 .phone .item-route__note { font-size: 16px; }
 .phone .tooltip-more { font-size: 15px; }
+.phone .item-facts__worn { font-size: 16px; }
+.phone .item-facts__change-line { font-size: 16px; }
 .phone .resource-change-bar__row--alone .resource-change-bar__title { font-size: 16px; }
 .phone .more-messages { font-size: 16px; }
 .phone .content-toast-stack--bar .content-toast__title { font-size: 15px; }
@@ -473,6 +475,8 @@
 .phone .requests__row .records-note { font-size: 16px; }
 .phone .records-button.requests__ask { font-size: 16px; }
 .phone .records-button.requests__send { font-size: 18px; }
+.phone .friend__side > .records-button.friend__title-pick { font-size: 16px; }
+.phone .friend__gear-none { font-size: 16px; }
 .phone .friend__skill-name { font-size: 16px; }
 .phone .friend__achievement { font-size: 16px; }
 .phone .friend-moment .content-toast__title { font-size: 16px; }

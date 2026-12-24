@@ -457,3 +457,30 @@
 
 /* Settings a phone does not have: the window, the refresh of a monitor, the mouse and the keyboard. */
 .phone #settings-resolution, .phone #settings-display-mode, .phone #settings-vsync, .phone #settings-hover-sounds, .phone .settings-shortcuts { display: none; }
+
+/* The quest board: the title is in the top bar already, so the main story and the tabs share one row, and the page of the quest of now gets the height.
+   The story stands beside the work as on a wide screen (questList, MainScreenController). */
+.phone .quest-view .quest-header { padding: 4px 58px 4px 8px; margin-bottom: 4px; }
+.phone .quest-header > .detail__name { display: none; }
+.phone .quest-story-tab { min-height: 50px; margin: 0 10px 0 0; padding: 3px 12px 5px 12px; }
+.phone .quest-story-tab__quest { margin: 0 12px 0 0; font-size: 20px; }
+.phone .act-bar { height: 6px; margin-top: 2px; }
+.phone .quest-view .quest-board-frame { padding: 4px 6px; }
+.phone .quest-board-line { margin-bottom: 4px; padding: 0 8px; }
+.phone .quest-board-line > .quest-act-read { min-height: 40px; }
+.phone .quest-board-list .quest-card--now { padding: 14px 16px 16px 16px; }
+.phone .quest-board-list .quest-card--now .story-face { width: 88px; margin: 2px 14px 0 0; }
+.phone .quest-board-list .quest-card--now .story-face__picture { width: 84px; height: 84px; }
+.phone .quest-board-list .quest-card--now .quest-card__head > .quest-card__title { font-size: 25px; }
+.phone .quest-board-list .quest-card--now .book > .quest-card__description { margin-top: 11px; font-size: 19px; }
+.phone .quest-board-list .quest-card--now .book > .book__paragraph--talk { margin-top: 6px; }
+.phone .quest-board-list .quest-card--now .quest-card__side { width: 136px; margin-left: 14px; }
+.phone .quest-board-list--wide .quest-card--now .quest-card__work { margin-left: 16px; padding-left: 14px; }
+
+/* The journal: the tabs keep the row, the search beside them is smaller. */
+.phone .journal__search { width: 210px; }
+.phone .stories__page--act { padding: 10px 14px 16px 14px; }
+
+/* The debug menu of the APK to try out (TestTools): wide, so that the tools of the story fit under those of the skills. */
+.phone .debug-skills-panel { width: 640px; max-height: 86%; }
+.phone .debug--panel .debug__button, .phone .debug__act { min-height: 42px; }
