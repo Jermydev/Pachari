@@ -287,6 +287,7 @@ namespace Pachari.Game
         internal void GiveBack(string itemId, long count)
         {
             if (count <= 0 || string.IsNullOrEmpty(itemId) || !session.BringUpToDate(ref itemId, ref count)) return;
+            session.Statistics.RecordFound(itemId); // the bank takes it without a word, so nothing else notes a reward that had to wait
             if (!session.Inventory.AddSilently(itemId, count))
                 waiting[itemId] = WaitingCount(itemId) + count;
         }

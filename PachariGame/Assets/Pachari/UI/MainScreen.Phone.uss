@@ -412,7 +412,6 @@
 .phone .header__clock { margin: 0 2px 0 8px; }
 .phone .header__clock .header__profile, .phone .header__clock-date { display: none; }
 
-.phone .header-search { display: flex; }
 
 /* Windows: never larger than the screen, and clear of the camera and the round corners at the sides. */
 .phone .records-panel, .phone .modal__panel, .phone .encounter-modal__panel, .phone .combat-equipment-modal__panel, .phone .skill-equipment-modal__panel,

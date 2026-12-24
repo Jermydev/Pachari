@@ -11,7 +11,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// Finding the way: "What next" under the skill list and in the goals window, every page and setting by name for the
-    /// search box, and the mark on a skill's Equipment button when something better lies in the bank.
+    /// search, and the mark on a skill's Equipment button when something better lies in the bank.
     /// </summary>
     public partial class MainScreenController
     {
@@ -254,7 +254,7 @@ namespace Pachari.UI
             Of("skills", "Skill levels", playerSkills.TotalLevel(skills), skills.Count * XpTable.MaxLevel, "levels", database.Get("mining")?.Icon);
             Of("achievements", "Achievements", session.Achievements.EarnedCount, AchievementCatalog.ShownTo(session.Achievements).Count, "earned", questIcon);
             Of("titles", "Titles", session.Titles.EarnedCount, session.Titles.All.Count, "earned", database.FindItem("starwood_staff")?.Icon);
-            Of("items", "Items found", database.AllItems.Count(i => i != null && session.Statistics.HasFound(i.Id)), database.AllItems.Count(i => i != null), "found", bankIcon);
+            Of("items", "Items found", database.AllItems.Count(i => i != null && session.ItemSets.HasItem(i.Id)), database.AllItems.Count(i => i != null), "found", bankIcon);
             Of("monsters", "Monster book", enemies.Count(e => session.Statistics.MonstersFought.TryGetValue(e.Id, out long n) && n > 0), enemies.Count, "fought", enemies.FirstOrDefault()?.Icon);
             Of("quests", "Quests", session.Quests.GetCompleted().Count(), session.Quests.Definitions.Count, "done", questIcon);
             Of("pets", "Companions", session.Companions.FoundCount, CompanionCatalog.All.Count, "found", database.Get("hunting")?.Icon);

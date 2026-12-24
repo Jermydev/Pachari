@@ -606,7 +606,7 @@ namespace Pachari.Game
             string shard = RaidCatalog.ForGear(gearId).ShardId;
             // First the shards: the last ones free their own slot.
             if (!session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear)) return false;
-            if (!session.Inventory.Add(gearId, 1))
+            if (!session.AddBought(gearId, 1))
             {
                 session.Inventory.PutBack(shard, RaidCatalog.ShardsForGear);
                 Told?.Invoke("Your bank is full. Free a slot first.");

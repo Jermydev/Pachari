@@ -11,7 +11,7 @@ namespace Pachari.Editor
     /// <summary>
     /// Woodworking's fishing rods, strung with Weaving's strings (WeavingGenerator). A rod sits in Fishing's Tool slot and only decides
     /// which fish can be caught: each fish needs a rod of its tier or better, and there is no
-    /// fishing without one. Icons are Art/Icons/item_&lt;id&gt;.png from Art/Icons/build_icons.py.
+    /// fishing without one. Icons are Art/Icons/item_&lt;id&gt;.png.
     /// </summary>
     public static partial class ProgressionContentGenerator
     {

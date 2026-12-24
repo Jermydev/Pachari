@@ -4,7 +4,7 @@ using System.Linq;
 namespace Pachari.Game
 {
     /// <summary>
-    /// The pages, windows and settings of the game by name, so the search box finds them as well as items and monsters.
+    /// The pages, windows and settings of the game by name, so the search of the journal finds them as well as items and monsters.
     /// The screen knows how to open each one (MainScreenController.Pages).
     /// </summary>
     public static class GamePages

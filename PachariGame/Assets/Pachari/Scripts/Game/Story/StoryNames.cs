@@ -34,7 +34,7 @@ namespace Pachari.Game
         {
             var story = StoryQuests.Build();
             return story.Where(q => q.IsActFinal && !string.IsNullOrEmpty(q.TargetEnemyId)).ToDictionary(q => q.TargetEnemyId,
-                q => q.TargetEnemyId == ToldWithTheFight ? q.Opens : story.First(first => first.ActNumber == q.ActNumber).Opens, StringComparer.Ordinal);
+                q => q.TargetEnemyId == ToldWithTheFight ? q.Stop : story.First(first => first.ActNumber == q.ActNumber).Stop, StringComparer.Ordinal);
         }
 
         /// <summary>

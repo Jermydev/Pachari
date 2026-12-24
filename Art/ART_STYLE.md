@@ -2,7 +2,9 @@
 
 **Read this before making or changing any art: images, icons, backdrops, UI art or generated textures.**
 
-The reference for the look is the **camp fire scene** (`Art/Camp/build_camp.py`, shown on the Camp screen) and the **skill backdrops** (`Assets/Pachari/Art/SkillBackdrops/`): moonlit night, warm lantern light, dark outlines and dithered texture. The **icons** (`Art/Icons/build_icons.py`) are graded to match them. New art should look like it belongs in those scenes.
+**Since December 2026 icons, monsters, people and the town are painted pictures (icons 256 x 256, smooth), listed in `docs/ai_pictures.md`. The rules on pixels below hold only for what is still pixel art: the flame and the plain figures at the camp fire. Mood, light and colors hold for everything.**
+
+The reference for the look is the **camp fire scene** (`Art/Camp/build_camp.py`, shown on the Camp screen) and the **skill backdrops** (`Assets/Pachari/Art/SkillBackdrops/`): moonlit night, warm lantern light, dark outlines and dithered texture. New art should look like it belongs in those scenes.
 
 In one line: **dark, gritty, low-key pixel art.** A cold moonlit world, crisp texels, a small limited palette, and warmth used sparingly as the focal point.
 
@@ -48,7 +50,7 @@ From `Art/Camp/build_camp.py`. The backdrop is quantized to exactly these colour
 
 ### Icon ramps (items, skills, buttons)
 
-`Art/Icons/build_icons.py` uses one **ramp of 4-6 colours per material**, dark to light:
+The first pixel icons used one **ramp of 4-6 colours per material**, dark to light:
 
 - **Hue-shifted:** shadows lean cool (blue/purple), highlights lean warm. For example, metal runs `#1c1e2c` → `#d6dde4` and wood runs `#24140e` → `#c08c58`.
 - **Darkest step is almost black,** so shapes sit into the dark UI.
@@ -108,27 +110,17 @@ From `Art/Camp/build_camp.py`. The backdrop is quantized to exactly these colour
 
 ## 5. How art is made here
 
-Art is built by **Python scripts run in Blender** (through the Blender MCP), then rendered and quantized to the palette. Nothing is hand-painted, so every image can be rebuilt.
+The camp figures and the sounds come from **scripts** and can be made again. The rest is painted.
 
 | Art | Script | Output |
 |---|---|---|
 | Camp scene, light layers, figures | `Art/Camp/build_camp.py` | `Assets/Pachari/Art/Camp/` |
-| Skill, item and button icons | `Art/Icons/build_icons.py` | `Assets/Pachari/Art/Icons/` |
+| Skill, item and button icons | painted, see `docs/ai_pictures.md` | `Assets/Pachari/Art/Icons/` |
 | Background music (an original slow cave theme, synthesised, seamless loop) | `Art/Music/build_music.py` | `Assets/Pachari/Resources/Music/cave_theme.ogg` |
 | Action sounds, moments and clicks (one per skill and per cue, 2 to 5 takes each) | `Art/Sfx/build_sounds.py` | `Assets/Pachari/Resources/Sfx/<skill>_<n>.ogg` |
 
-### Running the icon builder
+### Icons
 
-```python
-__file__ = r"<repo>\Art\Icons\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-```
-
-- **Preview mode:** set `ICON_PREVIEW = ["item_iron_ore", ...]` and `ICON_PREVIEW_DIR = r"<folder>"` before running. It renders only those icons into that folder, and leaves the game files and the .blend alone.
-- **New icons:** add them as a prop function plus an entry in `PROPS`/`ITEM_PROPS`, using the existing helpers (`slab`, `rod`, `ball`, `leaf`, `rock`, `cyl`) and a ramp from `RAMPS`.
-- **Two-pass render:** each icon is rendered twice, once for lighting and once for material IDs.
-  - Each 8×8 block becomes one texel, coloured from its material's ramp.
-  - Then the selective outline is added.
-- **At most 7 materials per icon.**
 - **Naming:**
 
   | Icon type | File name |
@@ -167,4 +159,4 @@ If art is generated in C# instead (for example `Editor/ProgressionContentGenerat
 | Art | Status |
 |---|---|
 | Camp scene, skill backdrops, all 13 skill icons, Camp/Bank buttons, and the 28 gathered-item icons (ores, logs, fish, herbs) | Follow this guide |
-| Crafted items (cooked fish, bars, tonics, gear) | No icons yet. They should be added to `build_icons.py` in the same style as the gathered items. |
+| Crafted items (cooked fish, bars, tonics, gear) | Painted, like all other icons. |

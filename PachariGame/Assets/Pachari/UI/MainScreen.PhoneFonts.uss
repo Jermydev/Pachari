@@ -47,18 +47,14 @@
 .phone .action-card__need-have { font-size: 15px; }
 .phone .equipment-drawer .equipment__summary { font-size: 15px; }
 .phone .equipment-doll__info { font-size: 15px; }
-.phone .farming-panel__eyebrow { font-size: 15px; }
 .phone .farming-panel__intro { font-size: 15px; }
 .phone .farming-panel__overview { font-size: 15px; }
-.phone .farming-panel__passive-tag { font-size: 15px; }
 .phone .farm-plot__state { font-size: 15px; }
 .phone .farm-plot__crop-name { font-size: 15px; }
 .phone .farm-plot__growth-caption { font-size: 15px; }
 .phone .farm-plot__growth-time { font-size: 15px; }
 .phone .farm-plot__status { font-size: 15px; }
 .phone .farm-plot__supplies { font-size: 15px; }
-.phone .encounter-header__description { font-size: 16px; }
-.phone .combat-mode-note { font-size: 15px; }
 .phone .encounter-kicker { font-size: 15px; }
 .phone .combat-region__level { font-size: 15px; }
 .phone .combat-region__description { font-size: 15px; }
@@ -96,7 +92,6 @@
 .phone .skill-forecast__item-name { font-size: 15px; }
 .phone .skill-forecast__item-rate { font-size: 15px; }
 .phone .skill-forecast__empty { font-size: 15px; }
-.phone .quest-board-sign__subtitle { font-size: 15px; }
 .phone .shop-sign__subtitle { font-size: 15px; }
 .phone .side-view__intro { font-size: 15px; }
 .phone .quest-act-banner { font-size: 15px; }
@@ -105,7 +100,6 @@
 .phone .quest-reward-chip__name { font-size: 15px; }
 .phone .quest-empty { font-size: 15px; }
 .phone .shop-category { font-size: 15px; }
-.phone .shop-offer__category { font-size: 15px; }
 .phone .item-toast__gain { font-size: 15px; }
 .phone .item-toast__bank-count { font-size: 15px; }
 .phone .merchant-modal__subtitle { font-size: 15px; }
@@ -147,9 +141,7 @@
 .phone .equipment-tooltip__value-label { font-size: 15px; }
 .phone .equipment-tooltip__source-fallback { font-size: 16px; }
 .phone .skill-mastery-modal__summary { font-size: 15px; }
-.phone .skill-mastery-modal__status { font-size: 15px; }
 .phone .skill-mastery-row__tier { font-size: 16px; }
-.phone .skill-mastery-row__details { font-size: 15px; }
 .phone .skill-mastery-row__status { font-size: 15px; }
 .phone .event-banner__title { font-size: 16px; }
 .phone .event-banner__bonus { font-size: 15px; }
@@ -319,7 +311,6 @@
 .phone .pad-hints__key { font-size: 15px; }
 .phone .pad-hints__text { font-size: 15px; }
 .phone .gear-sets__button { font-size: 15px; }
-.phone .header-search { font-size: 15px; }
 .phone .records-note.shortcuts-warning { font-size: 15px; }
 .phone .slot__note { font-size: 16px; }
 .phone .save-problem { font-size: 16px; }
@@ -347,7 +338,6 @@
 .phone .records-shade { font-size: 16px; }
 .phone .records-note { font-size: 15px; }
 .phone .records-empty { font-size: 15px; }
-.phone .goal-box__fold { font-size: 15px; }
 .phone .goal-box__title { font-size: 15px; }
 .phone .goal-box__eta { font-size: 15px; }
 .phone .goal-box__drop { font-size: 15px; }
@@ -431,6 +421,7 @@
 .phone .combat-stage__block { font-size: 16px; }
 .phone .music-now__mood { font-size: 16px; }
 .phone .music-now__time { font-size: 15px; }
+.phone .slider-tip__text { font-size: 16px; }
 .phone .music-row__mood { font-size: 15px; }
 .phone .button.music-row__switch { font-size: 15px; }
 .phone .song-line__text { font-size: 16px; }
@@ -504,13 +495,20 @@
 .phone .game-fonts .button.quest-act-read { font-size: 16px; }
 .phone .quest-act-read { font-size: 16px; }
 .phone .fire-sign__hint { font-size: 16px; }
-.phone .stories__acts > .button { font-size: 16px; }
-.phone .stories__acts > .button.stories__act-shown { font-size: 19px; }
+.phone .stories__place { font-size: 15px; }
 .phone .town-person__line { font-size: 16px; }
 .phone .town-person--several .town-person__line { font-size: 15px; }
 .phone .town-people__news { font-size: 16px; }
 .phone .camp-ask > .camp-party__text { font-size: 16px; }
 .phone .people-part { font-size: 16px; }
+.phone .quest-story-tab__act { font-size: 16px; }
+.phone .quest-story-tab__beside { font-size: 16px; }
+.phone .quest-board-list .quest-card--now .quest-card__giver { font-size: 17px; }
+.phone .quest-board-list .quest-card--now .book > .quest-card__description { font-size: 20px; }
+.phone .quest-board-list .quest-card--now .quest-card__progress { font-size: 18px; }
+.phone .quest-board-list .quest-card--now .quest-part__skill { font-size: 16px; }
+.phone .quest-board-list .quest-card--now .quest-part__count { font-size: 16px; }
+.phone .quest-board-list .quest-card--now .quest-card__rewards { font-size: 17px; }
 .phone .button.settings-desk__quit { font-size: 16px; }
 .phone .day-bars__date { font-size: 16px; }
 .phone .records-note.fights-window__note { font-size: 16px; }
@@ -527,6 +525,8 @@
 .phone .combat-enemy-sheet .boss-rule__title { font-size: 15px; }
 .phone .combat-enemy-sheet .boss-rule__text { font-size: 15px; }
 .phone .combat-enemy-sheet .boss-rule__help { font-size: 15px; }
+.phone .unknown-picture__marks { font-size: 20px; }
+.phone .records-panel .search-row__icon > .unknown-picture__marks { font-size: 15px; }
 .phone .journal__small { font-size: 16px; }
 .phone .button.treasure__answer--wrong { font-size: 15px; }
 .phone .pet-growth__text { font-size: 15px; }

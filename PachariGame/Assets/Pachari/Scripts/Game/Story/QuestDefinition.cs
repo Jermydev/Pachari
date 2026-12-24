@@ -73,13 +73,11 @@ namespace Pachari.Game
         public string ActTitle { get; internal set; }
         /// <summary>Its number in the act, from 1.</summary>
         public int Step { get; internal set; }
-        /// <summary>Quests of one stop are open side by side; the next stop opens when all of them are done. Counted through the whole story.</summary>
-        public int Stop { get; private set; }
-        /// <summary>The stop at which it begins: its own, or an earlier one for something that takes its time beside other work.</summary>
-        public int Opens { get; private set; }
-        /// <summary>So many stops the story goes on before it waits for this quest.</summary>
-        public int MayTake { get; internal set; }
-        internal void PlaceAt(int stop) => (Opens, Stop) = (stop, stop + MayTake);
+        /// <summary>
+        /// Two or three quests that belong together, counted through the whole story. They are done one after the other; pages of the story, the people in the
+        /// town and older saves go by this number.
+        /// </summary>
+        public int Stop { get; internal set; }
         public string RequiredSkillId { get; internal set; }
         public int RequiredSkillLevel { get; internal set; } = 1;
         public bool IsActFinal { get; internal set; }
@@ -109,7 +107,7 @@ namespace Pachari.Game
 
         public void Act(int number) { act = number; (title, opening, ending) = StoryTexts.Acts[number]; step = 0; }
 
-        /// <summary>Quests that are open side by side. The next stop waits for all of them.</summary>
+        /// <summary>Quests that belong together, in the order in which they are done.</summary>
         public void Stop(params QuestDefinition[] quests)
         {
             stop++;
@@ -121,7 +119,7 @@ namespace Pachari.Game
                 quest.ActTitle = title;
                 quest.ActOpening = opening;
                 if (quest.IsActFinal) quest.ActEnding = $"{title} complete! {ending}";
-                quest.PlaceAt(stop);
+                quest.Stop = stop;
                 quest.Step = ++step;
                 Quests.Add(quest);
             }

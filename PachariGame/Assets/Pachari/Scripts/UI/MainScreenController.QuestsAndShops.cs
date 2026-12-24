@@ -19,20 +19,9 @@ namespace Pachari.UI
         private void RefreshQuestView()
         {
             if (questList == null || currentSession == null) return;
+            RefreshMainStory();
             if (RefreshBoardTab()) return;
             var journal = currentSession.Quests;
-            var actDefinition = journal.Definitions.FirstOrDefault(q => q.ActNumber == journal.CurrentActNumber);
-            if (questActBanner != null)
-            {
-                string actTitle = actDefinition?.ActTitle ?? "One Fire";
-                questActBanner.text = journal.CurrentActComplete
-                    ? $"ACT {journal.CurrentActNumber} CLEARED  /  {actTitle.ToUpperInvariant()}"
-                    : $"ACT {journal.CurrentActNumber}  /  {actTitle.ToUpperInvariant()}";
-            }
-
-            questActiveButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.Active);
-            questAllButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.All);
-            questCompletedButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.Completed);
 
             var quests = questViewMode switch
             {

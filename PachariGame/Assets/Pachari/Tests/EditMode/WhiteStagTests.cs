@@ -65,7 +65,7 @@ namespace Pachari.Tests
             var session = Strong();
             var quests = session.Quests;
             var herd = quests.Definitions.Single(q => q.TargetEnemyId == Herd);
-            quests.Restore(quests.Definitions.Where(q => q.Stop < herd.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            quests.Restore(quests.Definitions.TakeWhile(q => q != herd).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
             quests.TakeNext();
             var told = new List<string>();
             session.Combat.EnemyDefeated += told.Add;

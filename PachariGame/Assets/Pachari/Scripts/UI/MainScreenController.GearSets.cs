@@ -47,7 +47,6 @@ namespace Pachari.UI
         private void UnbindGearSets()
         {
             CloseGearSets();
-            CloseSearch();
             CloseShortcuts();
             CloseLeaveQuestion();
             if (currentSession == null) return;

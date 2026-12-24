@@ -296,7 +296,25 @@ namespace Pachari.Game
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);
             session.TellNewFightNumbers(data);
+            session.NoteWhatIsOwned(data);
             return session;
+        }
+
+        /// <summary>
+        /// Older versions did not write down everything the player found. What the save itself still tells of is noted now, so
+        /// that selling it does not make it unknown again.
+        /// </summary>
+        private void NoteWhatIsOwned(SaveData data)
+        {
+            void Had(string id)
+            {
+                id = ReplacedItems.NameNow(id ?? "");
+                if (skillDatabase?.FindItem(id) != null) Statistics.RecordFound(id);
+            }
+            foreach (var (id, _) in Inventory.All) Had(id);
+            foreach (var worn in Equipment.All) Had(worn.itemId);
+            if (data.soldLately != null) foreach (var sale in data.soldLately) Had(sale?.itemId);
+            if (data.gearSets != null) foreach (var set in data.gearSets) if (set?.pieces != null) foreach (var piece in set.pieces) Had(piece.itemId);
         }
 
         private string leftDungeonAtClose = "";
@@ -441,7 +459,7 @@ namespace Pachari.Game
         // Automatic selling is off while the player is buying, so a purchase always reaches the bank.
         private bool buying;
 
-        private bool AddBought(string itemId, long quantity)
+        internal bool AddBought(string itemId, long quantity)
         {
             buying = true;
             try { return Inventory.CanAdd(itemId) && Inventory.Add(itemId, quantity); }

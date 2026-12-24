@@ -30,7 +30,7 @@ namespace Pachari.UI
         [Header("Town art (Pachari/Take Town Pictures)")]
         [SerializeField] private TownArt townArt = new();
 
-        [Header("Button icons (Art/Icons/build_icons.py)")]
+        [Header("Button icons (Art/Icons/nav_*.png)")]
         [SerializeField] private Texture2D campIcon;
         [SerializeField] private Texture2D townIcon;
         [SerializeField] private Texture2D bankIcon;
@@ -328,6 +328,7 @@ namespace Pachari.UI
             actionTabs = root.Q("action-tabs");
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
+            questList?.RegisterCallback<GeometryChangedEvent>(e => questList.EnableInClassList("quest-board-list--wide", e.newRect.width >= 1080)); // the text of the quest beside its work, or above it
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
             questCountLabel = root.Q<Label>("quest-count");

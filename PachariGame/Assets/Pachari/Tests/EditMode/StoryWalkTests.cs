@@ -33,8 +33,6 @@ namespace Pachari.Tests
             ended.Clear();
         }
 
-        private static bool TakesItsTime(QuestDefinition quest) => quest.Stop > quest.Opens;
-
         // A player who can do everything, so that only the story decides what is open.
         private void Begin(int seed)
         {
@@ -88,11 +86,14 @@ namespace Pachari.Tests
         {
             var open = Quests.GetActiveOrAvailable().ToList();
             Assert.IsNotEmpty(open, $"{when}: something is always to be done");
+            var now = Quests.Definitions.FirstOrDefault(q => q.Stop >= Quests.StoryFrom && Quests.GetProgress(q.Id)?.claimed != true);
+            Assert.AreEqual(now, Quests.Current, when);
+            Assert.AreEqual(now == null ? 0 : 1, open.Count(q => !Quests.IsLeftBehind(q)), $"{when}: one main quest at a time");
             foreach (var quest in Quests.Definitions)
             {
                 bool claimed = Quests.GetProgress(quest.Id)?.claimed == true;
-                bool due = Quests.Definitions.All(q => q.Stop >= quest.Opens || q.Opens < Quests.StoryFrom || Quests.GetProgress(q.Id)?.claimed == true) || quest.Opens <= Quests.StoryFrom;
-                Assert.AreEqual(due, !Quests.IsAhead(quest), $"{when}: {quest.Id}, stop {Quests.CurrentStop}, from {Quests.StoryFrom}");
+                bool due = quest == now || quest.Stop < Quests.StoryFrom;
+                if (!claimed) Assert.AreEqual(due, !Quests.IsAhead(quest), $"{when}: {quest.Id}, stop {Quests.CurrentStop}, from {Quests.StoryFrom}");
                 Assert.AreEqual(due || claimed, Quests.Shown.Contains(quest), $"{when}: {quest.Id} is shown when its time has come, and not before");
                 if (due && !claimed) Assert.IsTrue(Quests.GetProgress(quest.Id)?.accepted, $"{when}: {quest.Id} began by itself");
             }
@@ -134,9 +135,8 @@ namespace Pachari.Tests
                 Look(when);
                 var open = Quests.GetActiveOrAvailable().ToList();
                 if (dice.Next(3) == 0) Work(open[dice.Next(open.Count)], false);
-                // What takes its time is done first, last, or when the dice say so.
-                var slow = open.Where(TakesItsTime).ToList();
-                var next = order == 0 && slow.Count > 0 ? slow[0] : order == 1 && open.Count > slow.Count ? open.Except(slow).ElementAt(dice.Next(open.Count - slow.Count)) : open[dice.Next(open.Count)];
+                // The main quest first, what was left behind first, or as the dice say.
+                var next = order == 0 ? open[0] : order == 1 ? open[^1] : open[dice.Next(open.Count)];
                 if (!Quests.GetReadyToClaim().Contains(next)) Work(next, true);
                 CollectionAssert.Contains(Quests.GetReadyToClaim().ToList(), next, $"{when}: {next.Id} is done");
                 Claim(next, when);
@@ -145,13 +145,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheStoryCanBeWalkedInEveryOrder([Values(0, 1, 2)] int order)
+        public void TheStoryIsWalkedOneQuestAfterTheOther()
         {
-            for (int seed = 0; seed < 4; seed++)
+            for (int seed = 0; seed < 6; seed++)
             {
                 ended.Clear();
-                Begin(seed * 10 + order);
-                WalkToTheEnd(seed, order);
+                Begin(seed);
+                WalkToTheEnd(seed, 0);
                 CollectionAssert.AreEqual(Enumerable.Range(1, 12), ended, "every act ended once, in its turn");
             }
         }
@@ -167,10 +167,10 @@ namespace Pachari.Tests
                 int stop = seed < 10 ? seed + 1 : dice.Next(1, Quests.Definitions[^1].Stop + 1), from = dice.Next(3) == 0 ? dice.Next(1, stop + 1) : 0;
                 var gave = new Dictionary<(string quest, string part), int>();
                 var entries = new List<QuestProgressEntry>();
-                foreach (var quest in Quests.Definitions.Where(q => q.Opens <= stop))
+                foreach (var quest in Quests.Definitions.Where(q => q.Stop <= stop))
                 {
                     // In that plan every quest held up its own stop. Of the time before "from" some were never done.
-                    bool claimed = quest.Opens < stop ? quest.Opens >= from || dice.Next(4) > 0 : dice.Next(3) == 0 && Quests.Definitions.Count(q => q.Opens == stop) > 1 && entries.Count(e => !e.claimed && Quests.Definitions.First(q => q.Id == e.id).Opens == stop) > 0;
+                    bool claimed = quest.Stop < stop ? quest.Stop >= from || dice.Next(4) > 0 : dice.Next(3) == 0 && Quests.Definitions.Count(q => q.Stop == stop) > 1 && entries.Count(e => !e.claimed && Quests.Definitions.First(q => q.Id == e.id).Stop == stop) > 0;
                     var entry = new QuestProgressEntry { id = quest.Id, accepted = true, claimed = claimed, progress = claimed ? quest.Goal : 0 };
                     if (!claimed)
                     {
@@ -197,7 +197,7 @@ namespace Pachari.Tests
                     foreach (var part in quest.Parts)
                         if (part.Since > plan) Assert.AreEqual(0, Quests.LeftOf(quest, part), $"{when}: {quest.Id} had begun, so {part.Key} is no more work");
                         else if (gave.TryGetValue((quest.Id, part.Key), out int given)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), Math.Min(part.Count, given), $"{when}: {quest.Id} {part.Key}");
-                    if (quest.Opens < from) Assert.IsTrue(Quests.IsLeftBehind(quest), $"{when}: {quest.Id} still holds nothing up");
+                    if (quest.Stop < from) Assert.IsTrue(Quests.IsLeftBehind(quest), $"{when}: {quest.Id} still holds nothing up");
                 }
                 WalkToTheEnd(seed, seed % 3);
                 CollectionAssert.IsOrdered(ended, when);

@@ -41,7 +41,6 @@ namespace Pachari.UI
             SetupSkillParty(root);
             SetupPetGift(root);
             SetupActEnding(root);
-            SetupSearch(root);
             SetupShortcuts(root);
             SetupCampChat(root);
             ArrangeCamp(root);

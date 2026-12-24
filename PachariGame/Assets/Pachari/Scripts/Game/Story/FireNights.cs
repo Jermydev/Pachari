@@ -104,7 +104,7 @@ namespace Pachari.Game
             return waitsFor.Select(q => all.IndexOf(q)).DefaultIfEmpty(all.Count).Max() + .1;
         }
 
-        // "3.1" is the first step of act 3: the quests that are open side by side when it begins.
+        // "3.1" is the first step of act 3: the quests of the stop with which it begins.
         private static List<QuestDefinition> OfStep(IReadOnlyList<QuestDefinition> all, string step)
         {
             var parts = step.Split('.').Select(int.Parse).ToArray();
@@ -159,6 +159,18 @@ namespace Pachari.Game
                     known.Add(scene.Id);
                     if (StorySwitch.IsOn && !IsBehind(scene)) Came?.Invoke(scene);
                 }
+        }
+
+        /// <summary>Developer tool, after the quests: the pages from before this act are in the journal and do not wait, those from here on were never read.</summary>
+        internal void PutAtAct(int act)
+        {
+            if (act <= 1) { seen.Clear(); passed.Clear(); }
+            else { SawPrologue(); SawBeginning(); }
+            foreach (var scene in All)
+                if (scene.Act >= act) { seen.Remove(scene.Id); passed.Remove(scene.Id); }
+                else if (!seen.Contains(scene.Id)) passed.Add(scene.Id);
+            Remember();
+            CountNights();
         }
 
         // ---- Saving ----

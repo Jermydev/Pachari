@@ -53,6 +53,14 @@ namespace Pachari.UI
             RecordLabel(row, value, "value");
         }
 
+        private static void UnknownRow(ScrollView list, string hint)
+        {
+            RecordRow(list, Finds.Unknown, hint, "Not found yet", null, true);
+            var row = list[list.childCount - 1];
+            row.Insert(0, UnknownPicture("records-icon"));
+            row.Q<Label>(className: "records-name").AddToClassList("unknown-name");
+        }
+
         private IEnumerable<CombatEnemyDefinition> RecordEnemies() =>
             database.CombatAreas.SelectMany(a => a.Enemies)
                 .Concat(database.Dungeons.SelectMany(d => d.Waves).Select(w => w.Enemy))
@@ -120,15 +128,17 @@ namespace Pachari.UI
             {
                 case "items":
                 {
-                    var seen = new HashSet<string>(stats.FoundItemIds);
+                    // What is unknown is "???" here as well, and not in the order of its names.
+                    var seen = database.AllItems.Where(i => i != null && currentSession.ItemSets.HasItem(i.Id)).Select(i => i.Id).ToHashSet();
                     var items = database.AllItems.Where(i => i != null).OrderByDescending(i => seen.Contains(i.Id))
-                        .ThenBy(i => i.DisplayName).ToList();
+                        .ThenBy(i => seen.Contains(i.Id) ? i.DisplayName : "").ToList();
                     Progress("Items found", items.Count(i => seen.Contains(i.Id)), items.Count);
                     RecordButton(controls, "Sets in your journal", () => { CloseRecords(); ShowJournal(JournalTab.Sets); });
                     RecordBrowser(controls, list, items, i => i.DisplayName, i => seen.Contains(i.Id), "Found", i =>
                     {
                         bool found = seen.Contains(i.Id);
-                        RecordRow(list, currentSession.Secrets.IsHidden(i) ? "Made with a secret recipe" : i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
+                        if (!found && !currentSession.Finds.IsKnown(i)) { UnknownRow(list, currentSession.Finds.HintFor(i)); return; }
+                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
                         GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
@@ -170,7 +180,7 @@ namespace Pachari.UI
                     Progress("Quests completed", done.Count, quests.Definitions.Count);
                     RecordBrowser(controls, list, quests.Shown.ToList(), q => q.Title, q => done.Contains(q.Id), "Completed", q =>
                         RecordRow(list, q.Title, $"Act {q.ActNumber}   /   {q.ActTitle}",
-                            done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id)));
+                            done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id), HasStoryText(q) ? () => ReadQuest(q) : null));
                     break;
                 }
                 case "pets":

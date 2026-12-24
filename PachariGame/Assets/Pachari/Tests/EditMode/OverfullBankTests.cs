@@ -86,6 +86,26 @@ namespace Pachari.Tests
             Assert.IsNotNull(session.Open(chest.Id));
         }
 
+        /// <summary>Gear that brings the next better kind now and then: with one free slot that one must not push out a night of the normal kind.</summary>
+        [Test]
+        public void TheBetterKindNeverTakesTheLastSlotFromTheNormalOne([Values(1, 2)] int free)
+        {
+            var action = database.FindAction("woodcutting.pine");
+            string normal = action.Item.Id, better = ActionRunner.NextBetter(action).Item.Id;
+            var lucky = GameSession.CreateNew(0, "Lucky", DateTime.UtcNow, database).WithoutPetLuck();
+            lucky.Runner.Luck = _ => new ActionLuck { BetterPercent = 10 };
+            var others = database.AllItems.Where(i => i.Id != normal && i.Id != better && lucky.Inventory.Count(i.Id) == 0 && action.ChanceDrops.All(d => d.item != i)).ToList();
+            foreach (var item in others) if (lucky.Inventory.Capacity - lucky.Inventory.UsedSlots > free) lucky.Inventory.Set(item.Id, 1);
+            Assert.AreEqual(free, lucky.Inventory.Capacity - lucky.Inventory.UsedSlots);
+            Assert.IsTrue(lucky.Runner.TryStart(action));
+            const int rounds = 2000;
+            Assert.AreEqual(rounds, lucky.Runner.Tick(action.Duration * rounds + .01));
+            long got = lucky.Inventory.Count(normal), gotBetter = lucky.Inventory.Count(better);
+            Assert.GreaterOrEqual(got, rounds * .8, "the normal kind is all there");
+            Assert.AreEqual(free > 1, gotBetter > 0, "the better kind only where there is a slot for both");
+            Assert.IsNotNull(lucky.Runner.Current, "and the work goes on");
+        }
+
         [Test]
         public void SomethingNewStillDoesNotFit()
         {

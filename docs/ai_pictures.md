@@ -83,12 +83,11 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 - woodcutting.png
 - woodworking.png
 
-## Raid bosses (7) and the final boss (1), Assets/Pachari/Resources/Pachari/Raids and Frontier
+## Raid bosses (7), Assets/Pachari/Resources/Pachari/Raids
 
 - cinderhorn.png
 - duskwyrm.png
 - galeshriek.png
-- hollow_sovereign.png (not shown anymore: the boss of act 12 is Veyra)
 - mirejaw.png
 - nightmaw.png
 - tidemother.png
@@ -230,7 +229,7 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 - portrait_ashe_helmet: Ashe with her helmet on, only on quests that are a fight. Made from portrait_ashe.
 - portrait_ashe_plain: Ashe in borrowed common clothes, for the scene of the laces in act 5. Made from portrait_ashe.
 - portrait_ashe_heart: Ashe after act 11, in the ruined armor with the crystal behind the hole (StoryFaces.Heart): on her page, on her quests of act 12. Made from portrait_ashe; only this one file has to be changed for another version.
-- portrait_veyra, portrait_veyra_before, portrait_veyra_monster: Queen Veyra corrupted, as the great queen she once was, and transformed (not shown any more since the story was written anew). The corrupted one was made after the eclipse_queen fight picture, the other two after it.
+- portrait_veyra, portrait_veyra_before, portrait_veyra_monster: Queen Veyra corrupted, as the great queen she once was, and transformed (not shown any more since the story was written anew). The corrupted one was made after the fight picture the last boss of act 8 had then, the other two after it.
 - portrait_marla, portrait_tobin, portrait_hale, portrait_idda, portrait_bram, portrait_ysolde, portrait_pell, portrait_ghelbak: the other people of the story, on their pages in the journal. Made from text descriptions; Ghelbak after his fight picture. portrait_bramble and portrait_ansel were painted again in the same realistic style.
 
 ## Cauldrons (3, 512 px, Assets/Pachari/Resources/Pachari/Cauldrons)

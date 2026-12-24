@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Pachari.Game
 {
-    public enum SearchGroup { Skills, Items, Recipes, Monsters, Areas, Dungeons, Quests, Town, Shop, Pages }
+    public enum SearchGroup { Journal, Skills, Items, Recipes, Monsters, Areas, Dungeons, Quests, Town, Shop, Pages }
 
     /// <summary>One thing the search box can find. <see cref="Id"/> and <see cref="Extra"/> say what to open.</summary>
     public sealed class SearchEntry
@@ -18,6 +18,11 @@ namespace Pachari.Game
         public string Style = "";
         /// <summary>Other words that find it too, when nothing is called by them.</summary>
         public string Words = "";
+        /// <summary>Only for a thing the player has not found: its name, which finds it but is never shown. <see cref="Name"/> is "???" then.</summary>
+        public string HiddenName = "";
+        public bool IsHidden => HiddenName.Length > 0;
+        /// <summary>What it is called on its own page.</summary>
+        public string RealName => IsHidden ? HiddenName : Name;
         public Texture2D Icon;
     }
 
@@ -28,21 +33,21 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// Finds anything in the game by name. It never gives away what the game still keeps secret: recipes above the player's
-    /// level, and items that only monsters, dungeon chests and raids drop until the player has found one (as in the monster book).
+    /// Finds anything in the game by name, for the search of the journal. It never gives away what the player has not come across
+    /// (<see cref="Finds"/>): such a thing is found, but as "???" without a picture. Recipes above the player's level are left out.
     /// </summary>
     public sealed class EverythingSearch
     {
         public const int MostPerGroup = 5;
         public const string FireKey = "fire"; // a quest entry that is a night at the fire
+        public const string SetKey = "set", StoryKey = "story", PersonKey = "person"; // what a page of the journal is
 
         private readonly List<SearchEntry> entries = new();
         public IReadOnlyList<SearchEntry> All => entries;
-        /// <summary>How many items are left out because the player has not found them yet.</summary>
-        public int HiddenItems { get; private set; }
 
         public static string GroupName(SearchGroup group) => group switch
         {
+            SearchGroup.Journal => "Your journal",
             SearchGroup.Recipes => "Recipes and gathering",
             SearchGroup.Areas => "Combat areas",
             SearchGroup.Dungeons => "Dungeons and raids",
@@ -55,14 +60,15 @@ namespace Pachari.Game
         {
             if (session == null || database == null) return;
             var skills = database.Skills.Where(s => s != null).ToList();
+            var finds = session.Finds;
+            var elsewhere = new HashSet<string>(); // unknown items that a recipe or an offer stands for
+            AddJournal(session);
             foreach (var skill in skills)
                 Add(SearchGroup.Skills, skill.Id, skill.DisplayName, $"Level {session.Skills.GetLevel(skill.Id)}", skill.Icon);
 
-            var secret = SecretItems(session, database);
-            HiddenItems = secret.Count;
             foreach (var item in database.AllItems)
             {
-                if (item == null || secret.Contains(item.Id) || session.Secrets.IsHidden(item)) continue;
+                if (!finds.IsKnown(item)) continue;
                 long have = session.Inventory.Count(item.Id);
                 Add(SearchGroup.Items, item.Id, item.DisplayName, have > 0 ? $"{have:N0} in your bank" : "", item.Icon);
             }
@@ -71,21 +77,21 @@ namespace Pachari.Game
             {
                 foreach (var action in skill.Actions.Concat(session.Secrets.KnownOf(skill)))
                     if (action != null && action.IsUnlocked(session.Skills))
-                        Add(SearchGroup.Recipes, action.Id, action.DisplayName, $"{skill.DisplayName}, level {action.RequiredLevel}", action.Item != null ? action.Item.Icon : skill.Icon, skill.Id);
+                        AddFor(action.Item, SearchGroup.Recipes, action.Id, action.DisplayName, $"{skill.DisplayName}, level {action.RequiredLevel}", action.Item != null ? action.Item.Icon : skill.Icon, skill.Id);
                 foreach (var crop in skill.Crops)
                     if (crop != null && session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel)
-                        Add(SearchGroup.Recipes, crop.Id, crop.DisplayName, $"{skill.DisplayName}, level {crop.RequiredLevel}", crop.ProduceItem != null ? crop.ProduceItem.Icon : skill.Icon, skill.Id);
+                        AddFor(crop.ProduceItem, SearchGroup.Recipes, crop.Id, crop.DisplayName, $"{skill.DisplayName}, level {crop.RequiredLevel}", crop.ProduceItem != null ? crop.ProduceItem.Icon : skill.Icon, skill.Id);
             }
 
             var met = new HashSet<string>();
             foreach (var place in session.Book.Places)
                 foreach (var enemy in place.Enemies)
-                    if (met.Add(enemy.Id)) Add(SearchGroup.Monsters, enemy.Id, enemy.DisplayName, $"Level {enemy.Level}{(enemy.IsBoss ? " boss" : "")}, {place.Name}", enemy.Icon);
+                    if (met.Add(enemy.Id)) AddOne(finds.IsMet(enemy.Id), SearchGroup.Monsters, enemy.Id, enemy.DisplayName, $"Level {enemy.Level}{(enemy.IsBoss ? " boss" : "")}, {place.Name}", enemy.Icon);
 
             foreach (var area in database.CombatAreas)
-                if (area != null) Add(SearchGroup.Areas, area.Id, area.DisplayName, $"From level {area.RequiredLevel}", area.Enemies.FirstOrDefault(e => e != null)?.Icon);
+                if (area != null) Add(SearchGroup.Areas, area.Id, area.DisplayName, $"From level {area.RequiredLevel}", area.Enemies.FirstOrDefault(e => e != null && finds.IsMet(e.Id))?.Icon);
             foreach (var dungeon in database.Dungeons)
-                if (dungeon != null) Add(SearchGroup.Dungeons, dungeon.Id, dungeon.DisplayName, $"Dungeon, from level {dungeon.RecommendedLevel}", dungeon.Chest != null ? dungeon.Chest.Icon : null);
+                if (dungeon != null) Add(SearchGroup.Dungeons, dungeon.Id, dungeon.DisplayName, $"Dungeon, from level {dungeon.RecommendedLevel}", finds.IsKnown(dungeon.Chest) ? dungeon.Chest.Icon : null);
             Add(SearchGroup.Dungeons, "tower", "The Endless Tower", $"From level {TowerCatalog.MinimumLevel}", null, "tower");
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
                 Add(SearchGroup.Dungeons, boss.Id, boss.Name, boss.IsGiant ? "Weekend giant" : $"Weekend raid, level {boss.Level}", null, "raid");
@@ -98,7 +104,7 @@ namespace Pachari.Game
                 Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
 
             foreach (var offer in ShopCatalog.GetOffers(database))
-                if (offer?.Item != null) Add(SearchGroup.Shop, offer.Item.Id, offer.Item.DisplayName, $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold", offer.Item.Icon, ShopTabs.KeyFor(offer));
+                if (offer?.Item != null) AddFor(offer.Item, SearchGroup.Shop, offer.Item.Id, offer.Item.DisplayName, $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold", offer.Item.Icon, ShopTabs.KeyFor(offer));
             foreach (var upgrade in ToolUpgrades.All(database))
                 Add(SearchGroup.Shop, upgrade.Id, upgrade.FullName, session.Tools.Owns(upgrade.Id) ? "Upgrade, you have it" : $"Upgrade, {upgrade.GoldCost:N0} gold", database.Get(upgrade.SkillId)?.Icon, "upgrade");
             Add(SearchGroup.Shop, "bankspace", "Bank space", $"{session.Inventory.Capacity} slots now", null, "bankspace");
@@ -110,6 +116,29 @@ namespace Pachari.Game
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
             foreach (var page in GamePages.All.Where(p => StorySwitch.IsOn || p.Id != GamePages.People))
                 entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = page.Words });
+
+            // An unknown item is one line: where it is made or sold if the player can go there, else that it exists.
+            foreach (var item in database.AllItems)
+                if (item != null && !finds.IsKnown(item) && !elsewhere.Contains(item.Id))
+                    AddOne(false, SearchGroup.Items, item.Id, item.DisplayName, finds.HintFor(item) is { Length: > 0 } hint ? hint : "Not found yet", null);
+
+            void AddFor(ItemDefinition item, SearchGroup group, string id, string name, string note, Texture2D icon, string extra)
+            {
+                bool known = item == null || finds.IsKnown(item);
+                if (!known && name.Contains(item.DisplayName)) elsewhere.Add(item.Id); // "Tan boar hide" would not be found by the name of the leather
+                AddOne(known, group, id, name, note, icon, extra);
+            }
+        }
+
+        // The pages of the journal itself: its sets, its stories and the people met. Their names are no secret there.
+        private void AddJournal(GameSession session)
+        {
+            foreach (var set in session.ItemSets.All.Where(s => s.Kind != SetKind.Pages)) // a story is found as the story
+                Add(SearchGroup.Journal, set.Id, set.Name, $"Set, {session.ItemSets.FoundIn(set)} of {set.Pieces.Count}", null, SetKey);
+            foreach (var story in Stories.All)
+                Add(SearchGroup.Journal, story.Id, story.Name, $"Story, {session.Stories.CountOf(story)} of {story.Pages.Count} pages", null, StoryKey);
+            if (StorySwitch.IsOn) foreach (var person in session.People.Met)
+                Add(SearchGroup.Journal, person.Id, person.Name, "Someone you met", null, PersonKey);
         }
 
         private void Add(SearchGroup group, string id, string name, string note, Texture2D icon, string extra = "")
@@ -117,46 +146,19 @@ namespace Pachari.Game
             if (!string.IsNullOrEmpty(name)) entries.Add(new SearchEntry { Group = group, Id = id, Name = name, Note = note, Icon = icon, Extra = extra });
         }
 
-        /// <summary>Items with no other way to get them than a fight, which the player has not found yet.</summary>
-        public static HashSet<string> SecretItems(GameSession session, SkillDatabase database)
+        private void AddOne(bool known, SearchGroup group, string id, string name, string note, Texture2D icon, string extra = "")
         {
-            var dropped = new HashSet<string>();
-            void Drop(ItemDefinition item) { if (item != null) dropped.Add(item.Id); }
-            foreach (var area in database.CombatAreas) if (area != null) foreach (var enemy in area.Enemies) if (enemy != null) foreach (var drop in enemy.Drops) Drop(drop?.Item);
-            foreach (var dungeon in database.Dungeons)
-            {
-                if (dungeon == null) continue;
-                foreach (var wave in dungeon.Waves) if (wave?.Enemy != null) foreach (var drop in wave.Enemy.Drops) Drop(drop?.Item);
-                foreach (var drop in dungeon.ChestDrops) Drop(drop?.Item);
-            }
-            foreach (var item in RaidCatalog.RewardItems(database)) Drop(item);
-
-            void Known(ItemDefinition item) { if (item != null) dropped.Remove(item.Id); }
-            foreach (var skill in database.Skills)
-            {
-                if (skill == null) continue;
-                foreach (var action in skill.Actions)
-                {
-                    if (action == null) continue;
-                    Known(action.Item);
-                    foreach (var extra in action.Byproducts) Known(extra.item);
-                    foreach (var extra in action.ChanceDrops) Known(extra.item);
-                    foreach (var table in action.RodTables) if (table?.catches != null) foreach (var entry in table.catches) Known(entry.item);
-                }
-                foreach (var crop in skill.Crops) { Known(crop?.ProduceItem); Known(crop?.SeedItem); }
-            }
-            foreach (var offer in ShopCatalog.GetOffers(database)) Known(offer?.Item);
-            foreach (var quest in session.Quests.Definitions) foreach (var (item, _) in session.Quests.GetResolvedRewards(quest)) Known(item);
-            dropped.ExceptWith(session.Statistics.FoundItemIds);
-            dropped.RemoveWhere(id => session.Inventory.Count(id) > 0 || session.Equipment.Wears(id));
-            return dropped;
+            if (known) Add(group, id, name, note, icon, extra);
+            else if (!string.IsNullOrEmpty(name)) entries.Add(new SearchEntry { Group = group, Id = id, Name = Finds.Unknown, HiddenName = name, Note = note, Extra = extra });
         }
 
         /// <summary>
         /// Everything whose name has all the words typed, in groups. Names that begin with them come first, and the group with
-        /// the best find is on top. A group shows five, or all of it when it is <paramref name="whole"/>.
+        /// the best find is on top. A group shows five, or all of it when it is <paramref name="whole"/>. What is unknown stands at the
+        /// end of its group, and not in the order of its names.
         /// </summary>
-        public SearchResults Find(string text, ICollection<SearchGroup> whole = null)
+        /// <param name="top">The group that comes first whatever is found: the one of the page the player looks at.</param>
+        public SearchResults Find(string text, ICollection<SearchGroup> whole = null, SearchGroup? top = null)
         {
             var results = new SearchResults();
             text = AsTheGameSpells((text ?? "").Trim());
@@ -165,13 +167,13 @@ namespace Pachari.Game
             var found = new List<(SearchEntry entry, int rank)>();
             foreach (var entry in entries)
             {
-                int rank = Rank(entry.Name, text, words);
+                int rank = Rank(entry.RealName, text, words);
                 if (rank < 0 && entry.Words.Length > 0 && Rank(entry.Words, text, words) is >= 0 and < 3) rank = 4;
                 if (rank >= 0) found.Add((entry, rank));
             }
-            foreach (var group in found.GroupBy(f => f.entry.Group).OrderBy(g => g.Min(f => f.rank)).ThenBy(g => g.Key))
+            foreach (var group in found.GroupBy(f => f.entry.Group).OrderBy(g => g.Key == top ? 0 : 1).ThenBy(g => g.Min(f => f.rank)).ThenBy(g => g.Key))
             {
-                var sorted = group.OrderBy(f => f.rank).ThenBy(f => f.entry.Name, StringComparer.CurrentCultureIgnoreCase).Select(f => f.entry).ToList();
+                var sorted = group.OrderBy(f => f.entry.IsHidden).ThenBy(f => f.entry.IsHidden ? 0 : f.rank).ThenBy(f => f.entry.IsHidden ? "" : f.entry.Name, StringComparer.CurrentCultureIgnoreCase).Select(f => f.entry).ToList();
                 int shown = whole != null && whole.Contains(group.Key) ? sorted.Count : Math.Min(MostPerGroup, sorted.Count);
                 results.Groups.Add((group.Key, sorted.Take(shown).ToList(), sorted.Count - shown));
             }

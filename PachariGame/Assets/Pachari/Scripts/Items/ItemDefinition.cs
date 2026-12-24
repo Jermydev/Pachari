@@ -60,7 +60,7 @@ namespace Pachari.Items
         [SerializeField, TextArea(2, 4)] private string description;
         [Tooltip("Gold value. Used for selling and for the trade fee.")]
         [SerializeField, Min(0)] private int baseValue;
-        [Tooltip("32x32 pixel-art icon (Art/Icons/build_icons.py), shown at 2x in the bank.")]
+        [Tooltip("Painted icon, 256 px (Art/Icons/item_<id>.png).")]
         [SerializeField] private Texture2D icon;
         [Header("Skill equipment (optional)")]
         [SerializeField] private string equipmentSkillId;

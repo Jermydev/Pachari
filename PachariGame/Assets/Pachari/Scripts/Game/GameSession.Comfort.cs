@@ -63,7 +63,7 @@ namespace Pachari.Game
         private void NewDayAway(DateTime day)
         {
             Progress.Look(day);
-            Bounties.Tick(day);
+            Bounties.NewDayAway(day);
         }
 
         private void WireComfort()

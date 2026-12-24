@@ -169,6 +169,8 @@ namespace Pachari.Game
         };
 
         public static Achievement Find(string id) => All.FirstOrDefault(a => a.Id == id);
+        /// <summary>Those that only the main story gives.</summary>
+        internal static bool IsOfTheStory(Achievement a) => a.Act > 0 || a.Id is "quests_10" or "quests_all" || OnlyWithStory.Contains(a.Id);
     }
 
     /// <summary>
@@ -216,6 +218,15 @@ namespace Pachari.Game
                 if (!quiet) Unlocked?.Invoke(achievement);
             }
             if (quiet) CaughtUp?.Invoke(fresh.Count, gold);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Developer tool: the story was moved. What belongs to it is earned or open as it stands now, without gold and without a word.</summary>
+        internal void FollowTheStory()
+        {
+            foreach (var achievement in AchievementCatalog.All.Where(AchievementCatalog.IsOfTheStory))
+                if (achievement.Progress(session) >= achievement.GoalFor(session)) earned.Add(achievement.Id);
+                else earned.Remove(achievement.Id);
             Changed?.Invoke();
         }
 

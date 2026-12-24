@@ -208,6 +208,27 @@ namespace Pachari.Tests
             Assert.AreEqual(BountyCalendar.DayOf(DateTime.Now), back.Bounties.Day);
         }
 
+        /// <summary>Two midnights on the way: the day between them has jobs of its own, and the work of that day fills and pays them.</summary>
+        [Test]
+        public void ADayThatPassesWholeWhileAwayHasItsOwnJobs()
+        {
+            var evening = DateTime.Now.Date.AddDays(-1).AddHours(-1);
+            while (BountyCalendar.GatherSkill(BountyCalendar.DayOf(evening) + 1) != "woodcutting") evening = evening.AddDays(-1);
+            var session = Player(60, evening);
+            var action = database.Get("woodcutting").Actions.Where(a => a.RequiredLevel <= 60 && a.Ingredients.Count == 0).OrderBy(a => a.RequiredLevel).Last();
+            Assert.IsTrue(session.Runner.TryStart(action));
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(evening.ToUniversalTime())));
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = evening.ToUniversalTime().Ticks; // written then, not now
+            var back = GameSession.FromSave(0, data, database).WithoutPetLuck();
+            var notes = new AwayNotes(back);
+            var report = back.ApplyOfflineProgress(evening.ToUniversalTime(), back.TimeMark.Observe(DateTime.UtcNow));
+            notes.Finish(report);
+            Assert.AreEqual(1, report.BountiesPaid, "the gathering job of the day in between, and no other");
+            Assert.Greater(report.BountyGoldPaid, 0);
+            Assert.AreEqual(1, back.Stats.Get(GameStats.BountiesDone));
+            Assert.AreEqual(BountyCalendar.DayOf(DateTime.Now), back.Bounties.Day);
+        }
+
         [Test]
         public void WorkDoneAwayAfterMidnightCountsForTheNewDay()
         {

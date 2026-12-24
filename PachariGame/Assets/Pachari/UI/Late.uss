@@ -2,7 +2,19 @@
 
 /* ===== The journal window ===== */
 /* One height for all three tabs, so the tabs stay under the mouse. */
-.journal { height: 540px; flex-shrink: 1; }
+.journal { height: 500px; flex-shrink: 1; }
+/* The tabs, and beside them the search, which stays while the page below changes. */
+.journal__top { flex-direction: row; align-items: flex-start; flex-shrink: 0; }
+.fights-tabs.journal__tabs { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.journal__search { flex-direction: row; align-items: center; width: 320px; flex-shrink: 0; margin: 0 4px 8px 8px; }
+.header-picture.journal__search-picture { width: 30px; height: 30px; margin: 0 6px 0 0; }
+.journal__search > .search-field { margin: 0; }
+.journal__search > .search-field > .unity-base-text-field__input--placeholder { color: rgb(160, 144, 118); }
+/* What the player has not found: three question marks for the picture, and red ones for the name. */
+.unknown-picture { align-items: center; justify-content: center; border-width: 1px; border-radius: 4px; border-color: rgb(84, 64, 48); background-color: rgb(38, 26, 19); }
+.unknown-picture__marks { margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(134, 118, 98); }
+.records-panel .search-row__icon > .unknown-picture__marks { font-size: 13px; }
+.records-panel Label.unknown-name { -unity-font-style: bold; color: rgb(240, 104, 86); }
 .journal__title { margin: 0 0 8px 0; padding: 0; font-size: 24px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
 .journal__text { margin: 6px 0; padding: 0; font-size: 17px; white-space: normal; color: rgb(232, 228, 216); }
 .journal__small { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(203, 187, 158); }
@@ -104,9 +116,13 @@
 .sets__piece { width: 32.4%; min-height: 62px; margin: 0 0.4% 6px 0.4%; padding: 5px 8px; flex-direction: row; align-items: center; }
 .sets__picture { width: 48px; height: 48px; margin-right: 10px; flex-shrink: 0; }
 .sets__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-left; color: rgb(246, 226, 178); }
+.sets__heading { margin: 12px 4px 6px 2px; padding: 0 0 3px 0; font-size: 19px; -unity-font-style: bold; border-bottom-width: 1px; border-bottom-color: rgb(154, 128, 76); color: rgb(247, 210, 135); }
+.sets__heading:first-child { margin-top: 0; }
 /* Lighter than a found one, so the dark shape on it can be seen. */
 .sets__grid .sets__piece--missing { background-color: rgb(68, 48, 35); }
 .sets__piece--missing .sets__name { color: rgb(206, 188, 158); }
+.sets__grid .sets__piece--unknown { background-color: rgb(37, 32, 30); border-left-color: rgb(84, 74, 66); }
+.sets__grid .sets__piece--unknown:hover { background-color: rgb(52, 45, 41); }
 
 /* ===== Trophies at the camp ===== */
 .trophies__places { flex-direction: row; justify-content: space-between; flex-shrink: 0; margin: 4px 0 10px 0; }

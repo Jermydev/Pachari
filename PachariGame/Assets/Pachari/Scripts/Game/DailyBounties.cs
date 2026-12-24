@@ -176,6 +176,12 @@ namespace Pachari.Game
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
         public void Tick(DateTime local) => GoTo(BountyCalendar.DayOf(Mark.ObserveLocal(local)));
 
+        /// <summary>
+        /// A midnight within time away that is played out afterwards. The mark is not asked: it has seen the present already, and
+        /// would skip every day in between.
+        /// </summary>
+        internal void NewDayAway(DateTime local) => GoTo(BountyCalendar.DayOf(local));
+
         private void GoTo(long day)
         {
             if (HasJobs && day <= Day && day >= Day - ClockSlackDays) return;

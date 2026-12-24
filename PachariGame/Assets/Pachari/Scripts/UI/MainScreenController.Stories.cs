@@ -8,14 +8,25 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>the stories tab of the journal: the main story and five others on the left, the pages of the chosen one on the right.</summary>
+    /// <summary>The stories tab of the journal: the acts of the main story and five other stories on the left, the pages of the chosen one on the right.</summary>
     public partial class MainScreenController
     {
         private const string MainStory = "main-story";
         private string storyShown = Stories.All[0].Id;
         private readonly HashSet<string> newPages = new(StringComparer.Ordinal);
-        private Vector2 storyScroll;
         private int storyAct; // the act on show; 0 for the one of now
+        private readonly Dictionary<string, Vector2> storyScrolls = new(); // every act and story keeps its place
+
+        private bool IsMainStoryShown => StorySwitch.IsOn && storyShown == MainStory;
+        private int ActOnShow => currentSession.Quests.CurrentActNumber is var newest && storyAct > 0 && storyAct <= newest ? storyAct : newest;
+        private string StoryPlace => IsMainStoryShown ? $"act {ActOnShow}" : storyShown;
+
+        /// <summary>The story up to now: the page of the act of now in the journal.</summary>
+        private void ShowMainStory()
+        {
+            (storyShown, storyAct) = (MainStory, 0);
+            ShowJournal(JournalTab.Stories);
+        }
 
         private static Texture2D StoryPicture(Story story) => Resources.Load<Texture2D>("Pachari/Stories/" + story.Id);
 
@@ -47,14 +58,20 @@ namespace Pachari.UI
         private void DrawStoriesTab()
         {
             var stories = currentSession.Stories;
-            bool main = StorySwitch.IsOn && storyShown == MainStory;
+            bool main = IsMainStoryShown;
             var chosen = main ? null : Stories.FindStory(storyShown) ?? Stories.All[0];
             var row = Div("stories");
             journalBody.Add(row);
 
-            var list = Div("stories__list");
+            var list = new ScrollView(ScrollViewMode.Vertical) { name = "story-list" };
+            list.AddToClassList("stories__list");
             row.Add(list);
-            if (StorySwitch.IsOn) list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}", false));
+            if (StorySwitch.IsOn)
+            {
+                list.Add(Words("The main story", "people-part"));
+                for (int act = 1; act <= currentSession.Quests.CurrentActNumber; act++) list.Add(ActButton(act, main && act == ActOnShow));
+                list.Add(Words("Other stories", "people-part"));
+            }
             foreach (var entry in Stories.All)
             {
                 var story = entry;
@@ -73,12 +90,24 @@ namespace Pachari.UI
                 scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ReadPagesInView(scroll));
             }
             else AddPages(scroll, chosen);
-            KeepScroll(scroll, storyScroll, at => storyScroll = at);
+            string place = StoryPlace;
+            KeepScroll(scroll, storyScrolls.GetValueOrDefault(place), at => storyScrolls[place] = at);
+            KeepScroll(list, storyScrolls.GetValueOrDefault("list"), at => storyScrolls["list"] = at);
+            // What is open stays in sight in the list, also when the board opened it.
+            if (list.Q<Button>(className: "stories__story--shown") is { } open) list.schedule.Execute(() => list.ScrollTo(open));
         }
 
-        private Button StoryButton(string id, bool shown, string name, string text, bool fresh)
+        private Button ActButton(int act, bool shown)
         {
-            var button = new Button(() => { if (storyShown != id) { storyShown = id; storyScroll = Vector2.zero; DrawJournal(); } }) { name = "story-" + id };
+            var button = StoryButton("act-" + act, shown, QuestBoardWords.ActName(currentSession.Quests, act), QuestBoardWords.CountText(currentSession.Quests, act), false,
+                () => (storyShown, storyAct) = (MainStory, act));
+            button.tooltip = $"Read act {act}";
+            return button;
+        }
+
+        private Button StoryButton(string id, bool shown, string name, string text, bool fresh, Action choose = null)
+        {
+            var button = new Button(() => { if (shown) return; if (choose != null) choose(); else storyShown = id; DrawJournal(); }) { name = "story-" + id };
             button.AddToClassList("records-row");
             button.AddToClassList("stories__story");
             button.EnableInClassList("stories__story--shown", shown);
@@ -92,65 +121,55 @@ namespace Pachari.UI
         // All that was told so far, to read again, one act at a time: the whole story is as long as a short book.
         private void AddMainStory(ScrollView scroll)
         {
-            var quests = currentSession.Quests;
-            int newest = quests.CurrentActNumber, shown = storyAct is > 0 && storyAct <= newest ? storyAct : newest;
-            var acts = Div("stories__acts");
-            for (int act = 1; act <= newest; act++) acts.Add(ActButton(act, $"{act}", act == shown));
-            scroll.Add(acts);
+            int shown = ActOnShow;
             scroll.Add(ActSheet(shown));
-            if (shown == newest) return;
-            var next = ActButton(shown + 1, $"On to act {shown + 1}", false);
-            next.name = "story-next-act";
+            if (shown == currentSession.Quests.CurrentActNumber) return;
+            var next = new Button(() => { storyAct = shown + 1; storyScrolls.Remove(StoryPlace); DrawJournal(); }) { text = $"On to act {shown + 1}", name = "story-next-act" };
+            next.AddToClassList("button");
             next.AddToClassList("stories__next-act");
             scroll.Add(next);
-        }
-
-        private Button ActButton(int act, string text, bool shown)
-        {
-            var button = new Button(() => { storyAct = act; storyScroll = Vector2.zero; DrawJournal(); }) { text = text, name = "story-act-" + act, tooltip = $"Read act {act} again" };
-            button.AddToClassList("button");
-            button.EnableInClassList("stories__act-shown", shown);
-            return button;
         }
 
         private static void AddPrologue(VisualElement sheet)
         {
             var prologue = Div("stories__prologue");
             prologue.name = "prologue";
-            prologue.Add(Words($"Prologue: {StoryTexts.PrologueTitle}", "stories__act"));
+            prologue.Add(Words($"Prologue: {StoryTexts.PrologueTitle}", "stories__place"));
             foreach (var (title, text) in StoryTexts.Prologue)
             {
-                prologue.Add(Words(title, "stories__number"));
+                prologue.Add(Words(title, "stories__place"));
                 prologue.Add(BookText.Page(text, "stories__text"));
             }
             prologue.Add(Words(StoryTexts.PrologueEnd, "stories__text"));
             sheet.Add(prologue);
         }
 
-        // How the act began, the quests that are done, the pages between them, and how it ended.
+        // One text without a break: how the act began, what every quest told that the player has come to, the pages between them at their place, and how it ended.
+        // The names of the quests are only small signs in it, to find a place again.
         private VisualElement ActSheet(int act)
         {
             var quests = currentSession.Quests;
             var fire = currentSession.Fire;
             var all = quests.Definitions.Where(q => q.ActNumber == act).ToList();
             var pages = fire.All.Where(s => s.Act == act && fire.HasCome(s)).ToList();
-            var sheet = Div("stories__page");
+            var sheet = Div("stories__page", "stories__page--act");
             sheet.name = "act-" + act;
             void Add(IEnumerable<FireScene> some) { foreach (var page in some.ToList()) { AddFire(sheet, page); pages.Remove(page); } }
 
+            sheet.Add(Words(QuestBoardWords.ActName(quests, act), "stories__act"));
+            sheet.Add(ActProgress(act));
             if (act == 1) AddPrologue(sheet);
-            sheet.Add(Words($"Act {act}: {all[0].ActTitle}", "stories__act"));
             sheet.Add(StoryWords(all[0].ActOpening, StoryFace(StoryFaces.OfOpening(act), true, StoryFaces.LookAtOpening(act)), "stories__text"));
             Add(pages.Where(p => p.IsAtBeginning));
-            foreach (var quest in all.Where(q => quests.GetProgress(q.Id)?.claimed == true))
+            foreach (var quest in all.Where(q => quests.HasComeTo(q.Id)))
             {
-                sheet.Add(Words(quest.Title, "stories__number"));
+                sheet.Add(Words(quest.Title, "stories__place"));
                 sheet.Add(StoryWords(quest.Description, QuestFace(quest, small: true), "stories__text"));
                 Add(pages.Where(p => p.AfterQuestId == quest.Id && !p.IsAtEnd));
             }
             Add(pages.Where(p => !p.IsAtEnd)); // an older save has gone past its quest
             if (!quests.IsActFinished(act)) return sheet;
-            sheet.Add(Words($"How act {act} ended", "stories__number"));
+            sheet.Add(Words($"How act {act} ended", "stories__place"));
             sheet.Add(EndingWords(all[^1], "stories__text"));
             Add(pages);
             return sheet;

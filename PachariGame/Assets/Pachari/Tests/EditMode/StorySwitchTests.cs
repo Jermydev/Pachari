@@ -38,7 +38,7 @@ namespace Pachari.Tests
             foreach (var quest in session.Quests.Definitions)
             {
                 Assert.AreEqual(("", "", ""), (quest.Description, quest.GivenBy, quest.ActOpening + quest.ActEnding), quest.Id);
-                session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop && q != quest).Select(Done), 0);
+                session.Quests.Restore(session.Quests.Definitions.TakeWhile(q => q != quest).Select(Done), 0);
                 session.Quests.TakeNext();
                 var card = ((ValueTuple<VisualElement, Action>)Call("QuestCard", quest)).Item1;
                 AssertPlain(card, quest.Id);

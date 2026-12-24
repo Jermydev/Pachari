@@ -63,7 +63,7 @@ namespace Pachari.Tests
             {
                 FinishAllBefore(finale.Id);
                 Assert.IsTrue(journal.TryClaim(finale.Id), finale.Id);
-                StringAssert.Contains(finale.ActNumber == 11 ? "The last act waits for you." : "New quest", journal.LastMessage);
+                StringAssert.Contains(finale.ActNumber == 11 ? "The last act waits for you." : "quest: ", journal.LastMessage);
             }
             // The last one does not.
             var last = journal.Definitions.Last();
@@ -86,11 +86,11 @@ namespace Pachari.Tests
             Assert.AreEqual(1, journal.ActiveCount, "a finished quest waiting to be claimed is still active");
             Assert.IsTrue(journal.TryClaim("quest.woodcutting.first-chips"));
             Assert.IsTrue(journal.GetProgress("quest.woodcutting.first-chips").claimed);
-            Assert.AreEqual(2, journal.ActiveCount, "a filed quest is not, but the two of the next stop began");
+            Assert.AreEqual(1, journal.ActiveCount, "a filed quest is not, but the next one began");
         }
 
         [Test]
-        public void TheNextSealedContractShowsEverythingItWaitsFor()
+        public void TheNextSealedContractSaysWhatItWaitsFor()
         {
             var next = journal.GetNextLocked();
             Assert.IsNotNull(next, "something is always waiting while the story is unfinished");
@@ -100,7 +100,7 @@ namespace Pachari.Tests
             // A quest that waits for others and for a skill level says both.
             var goblins = Quest("quest.combat.goblins-at-the-gate");
             string reason = journal.UnlockReason(goblins);
-            StringAssert.Contains("Finish first: " + string.Join(", ", journal.Definitions.Where(q => q.Stop == goblins.Stop - 1).Take(2).Select(q => q.Title)), reason);
+            StringAssert.Contains("Finish first: " + journal.Current.Title, reason);
             StringAssert.Contains("Melee, Ranged or Magic level 5", reason);
 
             // Once its quest is filed only the level is missing.

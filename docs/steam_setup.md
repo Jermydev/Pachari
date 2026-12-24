@@ -205,7 +205,7 @@ The names are those of the Deck and an Xbox controller, with PlayStation in brac
 | LB and RB (L1 and R1) | Previous and next tab. In the skill list, or on a skill without tabs: previous and next skill. |
 | LT and RT (L2 and R2) | Previous and next page: the skill, Camp, Town, Bank, Quests, Shop |
 | X (Square) | Bank |
-| Y (Triangle) | Search box of the page, or the search through everything |
+| Y (Triangle) | Search box of the page, or the search in the journal |
 | Menu (Options) | Settings |
 | View (Share) | Records |
 | Right stick | Scroll |

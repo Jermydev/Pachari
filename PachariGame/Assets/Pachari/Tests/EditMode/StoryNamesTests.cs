@@ -27,7 +27,7 @@ namespace Pachari.Tests
         private static void ComeTo(GameSession session, string questId)
         {
             var quest = session.Quests.Definitions.Single(q => q.Id == questId);
-            session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            session.Quests.Restore(session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
         }
 
         // All that names a boss and can be read from the first day.

@@ -50,9 +50,9 @@ namespace Pachari.UI
 
         private void NameSearchKey()
         {
-            if (searchBox == null) return;
-            string key = shortcuts.KeyOf(Shortcuts.Search).Text;
-            searchBox.tooltip = $"Search{(key.Length > 0 ? $" ({key})" : "")}\nFind items, recipes, monsters, quests, pages and settings";
+            if (searchField?.parent is not { } box) return;
+            string key = shortcuts?.KeyOf(Shortcuts.Search).Text ?? "";
+            box[0].tooltip = $"Search{(key.Length > 0 ? $" ({key})" : "")}\nFind items, recipes, monsters, quests, pages and settings"; // on the magnifier: at the box it would lie over the results
         }
 
         private void OnShortcutKeyUp(KeyUpEvent e) { if (e.keyCode == shortcutHeld) shortcutHeld = KeyCode.None; }
@@ -77,8 +77,8 @@ namespace Pachari.UI
             bool typing = IsTyping(focused);
             if (e.keyCode == KeyCode.Escape)
             {
-                // The first Escape leaves a text box, except in the search window, which is nothing but a box.
-                if (typing && !IsSearchOpen) focused.Blur();
+                // The first Escape leaves a text box. In the search of the journal it empties the box, and an empty one closes the journal.
+                if (typing && !IsSearchFocused) focused.Blur();
                 else if (!RunShortcut(Shortcuts.Close)) return;
             }
             else
@@ -120,11 +120,11 @@ namespace Pachari.UI
             if (id == Shortcuts.Potion) { DrinkPotionNow(); return true; }
             // Help explains what is open, so it leaves everything open.
             if (id == Shortcuts.Help) { if (IsHelpOpen) CloseHelp(); else ShowHelp(HelpPageNow() ?? "next"); return true; }
-            bool wasMusic = IsMusicOpen, wasSearch = IsSearchOpen, wasRecords = IsRecordsOpen, wasSettings = IsSoundPanelOpen;
+            bool wasMusic = IsMusicOpen, wasRecords = IsRecordsOpen, wasSettings = IsSoundPanelOpen;
             CloseEverythingOpen();
             switch (id)
             {
-                case Shortcuts.Search: if (!wasSearch) ShowSearch(); break;
+                case Shortcuts.Search: ShowSearch(); break;
                 case Shortcuts.Music: if (!wasMusic) ShowMusic(); break;
                 case Shortcuts.Records: if (!wasRecords) ShowRecords("you"); break;
                 case Shortcuts.Settings:
@@ -184,7 +184,6 @@ namespace Pachari.UI
             else if (IsActEndingOpen) CloseActEnding();
             else if (IsShown(gearMoment)) CloseGearMoment();
             else if (IsShown(welcomeModal) && !IsHelpOpen && !IsItemInfoOpen) CloseWelcome();
-            else if (IsSearchOpen) CloseSearch();
             else if (IsShown(bonusModal)) SetDisplay(bonusModal, false);
             else if (IsMusicOpen) CloseMusic();
             else if (IsHelpOpen) CloseHelp();
@@ -197,6 +196,7 @@ namespace Pachari.UI
             else if (IsSoldLatelyOpen) CloseSoldLately();
             else if (IsClockIconOpen) CloseClockIcon();
             else if (IsGearWindowOpen) CloseGearSets();
+            else if (IsSearching) { ClearJournalSearch(); DrawJournal(); }
             else if (IsFightWindowOpen) CloseFightWindow();
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsPeddlerCallOpen) ForgetPeddlerCall();

@@ -179,6 +179,15 @@ namespace Pachari.Game
             Refresh();
         }
 
+        /// <summary>Developer tool, after the titles: a trophy that is no longer earned comes down, and a new one is not announced.</summary>
+        internal void FollowTheStory()
+        {
+            known.Clear();
+            known.UnionWith(Catalog.All.Where(IsEarned).Select(t => t.Id));
+            for (int i = 0; i < places.Length; i++) if (places[i] != null && !IsEarned(places[i])) places[i] = null;
+            Refresh();
+        }
+
         private void Refresh()
         {
             Shown = TrophyCatalog.Write(places);

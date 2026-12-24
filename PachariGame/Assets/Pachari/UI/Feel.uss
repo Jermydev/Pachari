@@ -88,11 +88,7 @@
 .goal-box { height: 66px; max-width: 420px; margin-left: 4px; }
 .goal-box__eta { color: rgb(237, 226, 209); }
 .goal-box__fill { background-color: rgba(209, 164, 83, 0.28); }
-.goal-box__fold { width: 40px; padding: 0; letter-spacing: 0; -unity-text-align: middle-center; }
 .goal-box__title, .goal-box__eta { letter-spacing: 0; }
-.goal-box--small .goal-box__fold { width: auto; }
-.goal-box--small { flex-grow: 0; flex-basis: auto; height: 48px; padding: 0; }
-.goal-box--small .goal-box__fold { margin: 0; padding: 0 14px; height: 46px; }
 .goal-box__row { height: 20px; }
 .goal-box__drop { width: 20px; height: 20px; }
 .goal-pin { min-height: 26px; font-size: 14px; }
@@ -124,7 +120,7 @@
 .slots, .slot { height: 278px; min-height: 278px; }
 
 /* The signs said the page's name a second time: without them the list below gets the room. */
-.shop-sign, .quest-board-sign { display: none; }
+.shop-sign { display: none; }
 .shop-view .side-view__status { min-height: 0; margin-bottom: 4px; }
 .shop-categories__heading { color: rgb(214, 208, 190); }
 /* Gear slots in a fight: the whole name fits. */
