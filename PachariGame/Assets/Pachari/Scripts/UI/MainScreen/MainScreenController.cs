@@ -619,6 +619,7 @@ namespace Pachari.UI
             Unbind();
             MusicPlayer.AtCamp = false;
             SetSoundPanelOpen(false);
+            SetPhoneMenuOpen(false);
             welcomeModal.style.display = DisplayStyle.None;
             mainScreen.style.display = DisplayStyle.None;
         }

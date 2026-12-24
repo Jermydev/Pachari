@@ -585,3 +585,5 @@
 .phone .town-rebuild__condition-text { margin-bottom: 4px; }
 /* "and 1 more" above the finds stands on a plaque of its own, not on the numbers of a window behind it. */
 .phone .more-messages { align-self: flex-end; margin: 2px 0 0 0; padding: 2px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(150, 104, 52); background-color: rgb(26, 11, 6); }
+/* "Beaten!" stands under the two lines about wins an hour, and its words fit into it. */
+.phone .combat-scene--narrow .combat-scene__respawn { left: 40%; top: 31%; padding: 6px; }
