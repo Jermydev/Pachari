@@ -150,7 +150,7 @@ namespace Pachari.UI
         private bool IsHelpUnwelcome(string page) =>
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
             || page != "trade" && IsShortcutBlocked()
-            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsRequestsOpen || IsFriendOpen || IsStopAfterOpen || IsBankTabWindowOpen || IsSoldLatelyOpen || IsClockIconOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsTradeCallOpen || IsPeddlerCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsRequestsOpen || IsFriendOpen || IsStopAfterOpen || IsBankTabWindowOpen || IsSoldLatelyOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsTradeCallOpen || IsPeddlerCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
 
         private void CloseHelp()

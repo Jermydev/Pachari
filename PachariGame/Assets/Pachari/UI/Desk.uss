@@ -1,8 +1,2 @@
-/* Desk.uss: the Windows messages and the icon by the clock (MainScreenController.Desk). The wood and gold come from WoodTheme.uss. */
+/* Desk.uss: the switches of the Windows messages (MainScreenController.Desk). The wood and gold come from WoodTheme.uss. */
 .settings-desk__one { margin-left: 16px; }
-.button.settings-desk__quit { height: 34px; margin: 4px 6px 6px 0; font-size: 15px; }
-.records-panel.clock-icon-panel { width: 640px; height: auto; max-height: 94%; padding: 22px 26px; }
-.clock-icon-panel__row { flex-direction: row; align-items: center; margin: 14px 0 6px 0; }
-.clock-icon-panel__picture { width: 72px; height: 72px; margin-right: 22px; flex-shrink: 0; }
-.clock-icon-panel__text { flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; color: rgb(240, 228, 202); white-space: normal; }
-.clock-icon-panel__buttons { flex-direction: row; margin-top: 12px; }

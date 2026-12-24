@@ -531,7 +531,6 @@ namespace Pachari.UI
             TickHelp();
             TickSmallWindow();
             TickNowBar();
-            TickDesk();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
