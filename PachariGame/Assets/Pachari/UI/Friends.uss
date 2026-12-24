@@ -36,10 +36,17 @@
 
 /* ===== Looking at a friend ===== */
 .friend-link { cursor: link; }
+/* What leads to a player stays exactly where it is while it is pressed: UiFeel's press moves things, and the sign at the fire is
+   held at its place by the same style (translate), so it jumped away from under the mouse and the click was lost. */
+.feel .friend-link.is-pressed, .feel .friend-link.is-pressed.is-wide { scale: 1; translate: 0 0; }
+.feel .camp-tag.friend-link.is-pressed, .feel .camp-tag.friend-link.is-pressed.is-wide { translate: -50% -100%; }
+.feel .camp-tag.camp-tag--below.friend-link.is-pressed, .feel .camp-tag.camp-tag--below.friend-link.is-pressed.is-wide { translate: -50% 0; }
+.feel .friend-link .camp-sign { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
+.feel .friend-link.is-pressed .camp-sign { scale: 0.95; transition-duration: 0.04s; }
 .friend-link:focus .camp-sign, .camp-tag.friend-link:hover .camp-sign { -unity-background-image-tint-color: rgb(255, 226, 160); }
 .camp-chat__name.friend-link:hover { -unity-font-style: bold; }
 .party-seat.friend-link:hover, .party-seat.friend-link:focus { border-color: rgb(255, 208, 104); }
-.records-panel.friend-panel { width: 1040px; max-width: 94%; height: 820px; max-height: 94%; padding: 18px 22px; }
+.records-panel.friend-panel { width: 1240px; max-width: 94%; height: 820px; max-height: 94%; padding: 18px 22px; }
 .friend-tab--away { opacity: 0.72; }
 .friend { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-top: 8px; }
 .friend__side { width: 260px; flex-shrink: 0; align-items: center; margin-right: 18px; padding: 10px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
@@ -52,14 +59,26 @@
 .friend__side > .records-button { margin-top: 12px; padding: 8px 26px; }
 .friend__list { flex-grow: 1; flex-shrink: 1; }
 .friend__grid { flex-direction: row; flex-wrap: wrap; margin: 0 3px; }
-.friend__skill { flex-direction: row; align-items: center; width: 32.4%; height: 38px; margin: 0 0.4% 4px 0.4%; padding: 2px 10px 2px 6px; background-color: rgba(18, 8, 4, 0.62); }
-.friend__skill-picture { width: 28px; height: 28px; margin-right: 8px; flex-shrink: 0; }
-.friend__skill-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; color: rgb(238, 226, 202); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend__top { flex-direction: row; flex-wrap: wrap; align-items: flex-start; margin: 0 3px 4px 3px; }
+.friend__gear { width: 262px; flex-shrink: 0; margin: 0 16px 8px 0; padding: 10px 12px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(150, 104, 48); }
+.friend__gear-head { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 8px; }
+.friend__gear-title { margin: 0; padding: 0; font-size: 18px; color: rgb(250, 214, 132); -unity-font-style: bold; }
+.friend__gear-none { margin: 4px 0 0 0; padding: 0; font-size: 15px; color: rgb(214, 196, 164); -unity-text-align: middle-center; white-space: normal; }
+.friend__slot--empty, .friend__slot--empty:hover { background-color: rgba(20, 9, 5, 0.6); border-color: rgba(110, 76, 36, 0.6); }
+.friend__slot-taken { position: absolute; left: 5px; top: 4px; width: 56px; height: 56px; opacity: 0.3; }
+.friend__skills { flex-grow: 1; flex-shrink: 1; flex-basis: 480px; }
+.friend__hint { margin: 0 0 8px 0; padding: 0; font-size: 16px; color: rgb(238, 226, 202); white-space: normal; }
+.friend__groups { flex-direction: row; }
+.friend__group { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 8px; }
+.friend__group:last-child { margin-right: 0; }
+.friend__group-name { margin: 0 0 5px 2px; padding: 0; font-size: 17px; color: rgb(250, 204, 112); -unity-font-style: bold; }
+.friend__skill { flex-direction: row; align-items: center; height: 40px; margin: 0 0 5px 0; padding: 2px 8px 2px 5px; background-image: none; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgba(96, 60, 28, 0.6); border-radius: 0; }
+.friend__skill--pick { border-color: rgb(116, 76, 36); }
+.friend__skill--pick:hover, .friend__skill--pick:focus { background-color: rgb(74, 38, 17); border-color: rgb(226, 190, 110); }
+.friend__skill--shown, .friend__skill--shown:hover, .friend__skill--shown:focus { background-color: rgb(92, 50, 18); border-width: 2px; border-color: rgb(255, 208, 104); padding: 1px 7px 1px 4px; }
+.friend__skill-picture { width: 28px; height: 28px; margin-right: 6px; flex-shrink: 0; }
+.friend__skill-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; -unity-text-align: middle-left; color: rgb(238, 226, 202); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .friend__skill-level { margin: 0; padding: 0; font-size: 17px; color: rgb(250, 214, 132); -unity-font-style: bold; }
-.friend__item { flex-direction: row; align-items: center; width: 48.6%; height: 48px; margin: 0 0.6% 4px 0.6%; padding: 2px 10px 2px 6px; background-color: rgba(18, 8, 4, 0.62); background-image: none; border-width: 1px; border-color: rgb(96, 60, 28); }
-.friend__item:hover, .friend__item:focus { background-color: rgb(74, 38, 17); border-color: rgb(255, 208, 104); }
-.friend__item-picture { width: 38px; height: 38px; margin-right: 10px; flex-shrink: 0; }
-.friend__item-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 16px; color: rgb(244, 230, 200); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .friend__pet { width: 56px; height: 56px; margin: 0 8px 6px 0; padding: 3px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
 .friend__pet--with { border-width: 2px; border-color: rgb(255, 208, 104); }
 .friend__achievement { margin: 0 6px 6px 0; padding: 4px 10px; font-size: 15px; color: rgb(238, 226, 202); background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }

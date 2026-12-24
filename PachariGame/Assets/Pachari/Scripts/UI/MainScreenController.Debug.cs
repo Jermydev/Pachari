@@ -19,14 +19,12 @@ namespace Pachari.UI
         private void SetUpDebugTools(VisualElement root)
         {
             var tools = root.Q("debug-tools");
-            var campFill = root.Q<Button>("camp-debug-fill");
             debugSkillsPanel = root.Q("debug-skills-panel");
             debugSkillsButton = root.Q<Button>("debug-skills-button");
             if (!Debug.isDebugBuild)
             {
                 if (debugSkillsButton != null) debugSkillsButton.style.display = DisplayStyle.None;
                 if (debugSkillsPanel != null) debugSkillsPanel.style.display = DisplayStyle.None;
-                campFill.style.display = DisplayStyle.None;
                 return;
             }
             // The drop-down sits over the screen, so it must draw above the body.
@@ -58,7 +56,7 @@ namespace Pachari.UI
             if (debugFishingRodsButton != null) debugFishingRodsButton.clicked += GiveAllFishingRods;
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
-            SetUpTestParty(campFill);
+            SetUpTestParty();
             RefreshDebugTools();
         }
 
@@ -82,46 +80,37 @@ namespace Pachari.UI
         private VisualElement debugRow;
         private Button debugTownLevelUp, debugTownReset, debugTownResetAll, debugTownMax, debugFishingRodsButton;
 
-        private readonly List<Button> testPartyButtons = new();
+        private Button testPartyButton;
 
-        // Three made-up campmates, to try raids and dungeons together without friends: at the camp and in the debug menu.
-        private void SetUpTestParty(Button atCamp)
+        // Three made-up campmates, to try raids and dungeons together without friends.
+        private void SetUpTestParty()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            var inMenu = debugRow?.Q<Button>("debug-test-party");
-            if (inMenu == null && debugRow != null)
+            if (debugRow == null) return;
+            testPartyButton = debugRow.Q<Button>("debug-test-party");
+            if (testPartyButton == null)
             {
-                inMenu = new Button { name = "debug-test-party" };
-                inMenu.AddToClassList("button");
-                inMenu.AddToClassList("debug__button");
-                debugRow.Add(inMenu);
+                testPartyButton = new Button { name = "debug-test-party" };
+                testPartyButton.AddToClassList("button");
+                testPartyButton.AddToClassList("debug__button");
+                debugRow.Add(testPartyButton);
             }
-            testPartyButtons.Clear();
-            foreach (var button in new[] { atCamp, inMenu })
+            testPartyButton.clicked += () =>
             {
-                if (button == null) continue;
-                button.clicked += () =>
-                {
-                    if (Pachari.Online.TestParty.IsOn) Pachari.Online.TestParty.Empty();
-                    else Pachari.Online.TestParty.Fill(currentSession, database);
-                };
-                testPartyButtons.Add(button);
-            }
+                if (Pachari.Online.TestParty.IsOn) Pachari.Online.TestParty.Empty();
+                else Pachari.Online.TestParty.Fill(currentSession, database);
+            };
             RefreshTestParty();
-#else
-            if (atCamp != null) atCamp.style.display = DisplayStyle.None;
 #endif
         }
 
         private void RefreshTestParty()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            foreach (var button in testPartyButtons)
-            {
-                button.text = Pachari.Online.TestParty.IsOn ? "Remove test players" : "Add 3 test players";
-                Allow(button, Pachari.Online.TestParty.WhyNot(currentSession) is { Length: > 0 } why ? why : null,
-                    "Developer test: three made-up players join your camp, so you can try raids and dungeons. What you win is real.");
-            }
+            if (testPartyButton == null) return;
+            testPartyButton.text = Pachari.Online.TestParty.IsOn ? "Remove test players" : "Add 3 test players";
+            Allow(testPartyButton, Pachari.Online.TestParty.WhyNot(currentSession) is { Length: > 0 } why ? why : null,
+                "Developer test: three made-up players join your camp, so you can try raids and dungeons. What you win is real.");
 #endif
         }
 
@@ -165,7 +154,7 @@ namespace Pachari.UI
             bool hasSkill = debugSkill != null;
             if (debugRow != null)
                 foreach (var button in debugRow.Children().OfType<Button>())
-                    if (button != debugSpawnMerchantButton && button != debugAddGoldButton && !IsTownDebugButton(button)) button.SetEnabled(hasSkill);
+                    if (button != debugSpawnMerchantButton && button != debugAddGoldButton && button != testPartyButton && !IsTownDebugButton(button)) button.SetEnabled(hasSkill);
         }
 
         /// <summary>Debug: raises the selected building one level (the town redraws it).</summary>

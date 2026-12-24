@@ -19,9 +19,14 @@ namespace Pachari.Game
 
         public string Profile = "", Name = "", Title = "", Style = "melee", Look = "";
         public readonly Dictionary<string, int> Levels = new();
-        /// <summary>Worn while fighting, and for the skill they work on now (<see cref="WorkSkill"/>).</summary>
+        /// <summary>Worn while fighting, and for the skill they work on now (<see cref="WorkSkill"/>). Only for games from before <see cref="ShownSkill"/>.</summary>
         public readonly List<ItemDefinition> FightGear = new(), WorkGear = new();
         public string WorkSkill = "";
+        /// <summary>The one skill they show, and what they wear for it by its place: the name of the slot, or <see cref="ShieldPlace"/>.</summary>
+        public string ShownSkill = "";
+        public readonly Dictionary<string, ItemDefinition> ShownGear = new();
+        /// <summary>A shield is worn as the "tool" of Defence, but has its own place beside the weapon.</summary>
+        public const string ShieldPlace = "Shield";
         public readonly List<string> Pets = new(), Achievements = new();
         /// <summary>The pet of the skill they work on now, or empty.</summary>
         public string ActivePet = "";
@@ -43,6 +48,7 @@ namespace Pachari.Game
             Gear(card.Style, card.FightGear);
             string work = session.ActiveSkillId;
             if (!string.IsNullOrEmpty(work) && !IsFighting(work)) Gear(card.WorkSkill = work, card.WorkGear);
+            ShowGear(card, session, database);
             card.Pets.AddRange(session.Companions.FoundIds);
             foreach (string id in card.Pets) if (session.Companions.StageOf(id) is > CompanionGrowth.Small and var stage) card.PetStages[id] = stage;
             card.ActivePet = session.Companions.HelperIn(session.ActiveSkillId)?.Id ?? "";
@@ -55,6 +61,40 @@ namespace Pachari.Game
                 foreach (var slot in EquipmentLoadout.AllSlots)
                     if (database.FindItem(session.Equipment.GetItemId(skillId, slot)) is { } item) list.Add(item);
             }
+        }
+
+        /// <summary>What the player chose to show; before that their highest skill, which does not change from minute to minute.</summary>
+        private static void ShowGear(FriendCard card, GameSession session, SkillDatabase database)
+        {
+            card.ShownSkill = database.Get(session.CardSkill)?.Id
+                ?? database.Skills.Where(s => s != null).OrderByDescending(s => session.Skills.GetXp(s.Id)).FirstOrDefault()?.Id ?? "";
+            foreach (var slot in EquipmentLoadout.AllSlots)
+                if (OwnerOf(card.ShownSkill, slot.ToString()) is { } owner && database.FindItem(session.Equipment.GetItemId(owner, slot)) is { } item) card.ShownGear[slot.ToString()] = item;
+            if (OwnerOf(card.ShownSkill, ShieldPlace) is { } knight && database.FindItem(session.Equipment.GetItemId(knight, EquipmentSlot.Tool)) is { } shield) card.ShownGear[ShieldPlace] = shield;
+        }
+
+        /// <summary>Whose gear is worn at a place while doing this skill; null when the skill has no such place. Defence is shown as the knight who holds the shield.</summary>
+        private static string OwnerOf(string skillId, string place)
+        {
+            string style = skillId == "defence" ? "melee" : skillId;
+            if (place == ShieldPlace) return style == "melee" ? "defence" : null;
+            if (!Enum.TryParse(place, out EquipmentSlot slot) || !Enum.IsDefined(typeof(EquipmentSlot), slot)) return null;
+            if (!IsFighting(style)) return skillId;
+            return slot == EquipmentSlot.Ammo && style != "ranged" ? null : CombatManager.EquipmentOwner(slot, style);
+        }
+
+        private static bool FitsAt(string skillId, string place, ItemDefinition item) =>
+            item != null && OwnerOf(skillId, place) is { } owner
+            && (place == ShieldPlace ? item.Fits(owner, EquipmentSlot.Tool) : Enum.Parse<EquipmentSlot>(place) is var slot && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot)));
+
+        /// <summary>The skill on show and its gear by place. The card of an older game has none: then what it said they work on, or their fighting gear.</summary>
+        public (string skill, IReadOnlyDictionary<string, ItemDefinition> gear) OnShow()
+        {
+            if (ShownSkill.Length > 0) return (ShownSkill, ShownGear);
+            var gear = new Dictionary<string, ItemDefinition>();
+            foreach (var item in WorkSkill.Length > 0 ? WorkGear : FightGear)
+                gear.TryAdd(item.EquipmentSlot == EquipmentSlot.Ring1 && gear.ContainsKey(nameof(EquipmentSlot.Ring1)) ? nameof(EquipmentSlot.Ring2) : item.EquipmentSlot.ToString(), item);
+            return (WorkSkill.Length > 0 ? WorkSkill : Style, gear);
         }
 
         private static bool IsFighting(string skillId) => skillId is "melee" or "ranged" or "magic" or "defence";
@@ -94,10 +134,15 @@ namespace Pachari.Game
             database.Skills.Where(s => s != null).SelectMany(s => s.Actions).FirstOrDefault(a => a?.Skill != null && a.Id == id);
 
         // ---- As text: fields with "|" between them, lists with commas ----
+        // An older game only reads a card with exactly these fields, but leaves out of a list what it does not know. So what is
+        // newer goes into the list of achievements: "show:mining" and "wear:Tool:iron_pickaxe".
+
+        private const string ShowMark = "show:", WearMark = "wear:";
 
         public string Write() => string.Join("|", Edition, Profile, Name, Title.Replace("|", ""), Style, Look.Replace("|", ""),
             string.Join(",", Levels.Select(l => l.Key + ":" + l.Value)), Ids(FightGear), WorkSkill, Ids(WorkGear),
-            string.Join(",", Pets.Select(p => PetStages.TryGetValue(p, out int stage) ? p + ":" + stage : p)), ActivePet, string.Join(",", Achievements), Doing, DoingId);
+            string.Join(",", Pets.Select(p => PetStages.TryGetValue(p, out int stage) ? p + ":" + stage : p)), ActivePet,
+            string.Join(",", Achievements.Concat(ShownSkill.Length > 0 ? ShownGear.Select(g => WearMark + g.Key + ":" + g.Value.Id).Prepend(ShowMark + ShownSkill) : Enumerable.Empty<string>())), Doing, DoingId);
 
         private static string Ids(List<ItemDefinition> items) => string.Join(",", items.Select(i => i.Id));
 
@@ -125,6 +170,10 @@ namespace Pachari.Game
             }
             if (card.Pets.Contains(f[11])) card.ActivePet = f[11];
             card.Achievements.AddRange(f[12].Split(',').Distinct().Where(id => AchievementCatalog.Find(id) != null));
+            foreach (string part in f[12].Split(','))
+                if (part.StartsWith(ShowMark, StringComparison.Ordinal)) card.ShownSkill = database.Get(part.Substring(ShowMark.Length))?.Id ?? "";
+                else if (card.ShownSkill.Length > 0 && part.StartsWith(WearMark, StringComparison.Ordinal) && part.Split(':') is { Length: 3 } worn
+                    && database.FindItem(worn[2]) is { } item && FitsAt(card.ShownSkill, worn[1], item)) card.ShownGear[worn[1]] = item;
             bool known = f[13] switch
             {
                 "raid" => f[14].Length <= 60,

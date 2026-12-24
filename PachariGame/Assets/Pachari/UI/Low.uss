@@ -34,9 +34,16 @@
 .screen--low .party .party-own__go { flex-grow: 1; flex-basis: 0; justify-content: center; }
 .screen--low .party .party-own .raid-styles__button--role { font-size: 13px; }
 
+/* Every page begins a little higher, and its question mark with it. */
+.screen--low .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container, .screen--low .detail.quest-view, .screen--low #tower-view { padding-top: 14px; }
+.screen--low .quest-view .side-view__header { padding-top: 4px; padding-bottom: 4px; margin-top: -6px; min-height: 44px; }
+.screen--low .button.help-mark--page { top: 14px; }
+.screen--low .camp-panels { top: 4px; }
+.screen--low .camp-top { height: 52px; margin-bottom: 6px; }
+
 /* Shop and bank: the head and the tabs in as little height as they can be read in. */
-.screen--low .detail.shop-view, .screen--low .detail.bank { padding-top: 10px; padding-bottom: 12px; }
-.screen--low .shop-view .side-view__header, .screen--low .bank__header { padding: 4px 20px; margin-bottom: 6px; }
+.screen--low .detail.shop-view, .screen--low .detail.bank { padding-top: 14px; padding-bottom: 12px; }
+.screen--low .shop-view .side-view__header, .screen--low .bank__header { padding: 4px 68px 4px 20px; margin-top: -6px; margin-bottom: 6px; min-height: 44px; }
 .screen--low .shop-view .detail__name, .screen--low .bank__header .detail__name { font-size: 26px; }
 .screen--low .shop-view .side-view__intro { display: none; }
 .screen--low .shop-view .side-view__status { min-height: 0; margin-bottom: 0; }

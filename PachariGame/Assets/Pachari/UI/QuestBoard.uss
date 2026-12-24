@@ -1,6 +1,6 @@
 /* QuestBoard.uss: the Quest Board (MainScreenController.QuestCards and QuestParts). The wood and gold come from WoodTheme.uss. */
 /* The title and the tabs in one row, and one line under it, so that the list gets the room. */
-.quest-view .quest-header { padding: 6px 20px; margin-bottom: 6px; }
+.quest-view .quest-header { padding: 6px 68px 6px 20px; margin-bottom: 6px; }
 .quest-header > .detail__name { margin: 0; padding: 0; font-size: 28px; flex-shrink: 0; }
 .quest-header > .quest-tabs { margin-left: 22px; flex-shrink: 0; }
 .quest-header > .bank__stat { flex-shrink: 1; }
@@ -181,7 +181,7 @@
 /* On the Camp and Town buttons: only when something can be handed in there. The top right corner belongs to the numbers. */
 .nav-tile__badge > .quest-badge { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; }
 .camp-ask > .quest-badge { margin: 0 10px 0 2px; }
-.camp-ask { width: 256px; height: auto; min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
+.camp-ask { margin-bottom: 8px; width: 256px; height: auto; min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
 .camp-ask > .camp-party__text { white-space: normal; flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 15px; -unity-text-align: middle-left; }
 /* The people in the journal: at the fire, in the town, elsewhere. */
 .people-part { margin: 10px 0 4px 4px; padding: 0; font-size: 15px; -unity-font-style: bold; color: rgb(224, 172, 92); }

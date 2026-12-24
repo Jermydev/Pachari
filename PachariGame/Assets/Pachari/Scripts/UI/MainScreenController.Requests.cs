@@ -175,7 +175,7 @@ namespace Pachari.UI
             var header = RecordElement(panel, new VisualElement(), "header");
             header.Add(Picture(FriendPicture("request_board"), "requests__board"));
             RecordLabel(header, "Camp requests", "title");
-            RecordButton(header, "?", () => ShowHelp("requests")).tooltip = "What can I do here?";
+            header.Add(HelpMark("requests"));
             RecordButton(header, "Close", CloseRequests).name = "requests-close";
             requestBody = Div("requests__body");
             panel.Add(requestBody);

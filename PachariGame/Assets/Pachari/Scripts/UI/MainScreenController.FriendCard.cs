@@ -4,6 +4,7 @@ using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
 using Pachari.Online;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -29,11 +30,11 @@ namespace Pachari.UI
             if (cardLink != null) cardLink.Changed += RefreshFriendWindow;
             if (raidView != null) raidView.MemberClicked = ShowFriend;
             root.Q("camp-friends")?.RemoveFromHierarchy();
-            if (campInviteButton?.parent is not { } row) return;
+            if (root.Q("camp-top") is not { } row) return;
             var button = new Button(() => ShowFriends()) { name = "camp-friends", text = "Friends", tooltip = "Look at the friends in your camp and those you met before" };
             button.AddToClassList("button");
             button.AddToClassList("camp__button");
-            row.Insert(row.IndexOf(campInviteButton) + 1, button);
+            row.Add(button);
         }
 
         /// <summary>A player here can be clicked, or chosen with the keyboard or controller, to look at them. The class tells the controller and the sounds that it can be pressed (see UiFeel).</summary>
@@ -92,7 +93,7 @@ namespace Pachari.UI
             panel.AddToClassList("friend-panel");
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordLabel(header, "Friends", "title");
-            RecordButton(header, "?", () => ShowHelp("friends")).tooltip = "What can I do here?";
+            header.Add(HelpMark("friends"));
             RecordButton(header, "Close", CloseFriend).name = "friend-close";
             friendTabs = RecordElement(panel, new VisualElement(), "tabs");
             friendBody = Div("friend");
@@ -161,7 +162,7 @@ namespace Pachari.UI
             else
             {
                 DrawFriendFigure(shown.id, shown.name, shown.card, shown.seen);
-                DrawFriendFacts(shown.card);
+                DrawFriendFacts(shown.card, shown.id == 0 && shown.seen == null);
                 if (friendBody.Q<ScrollView>("friend-list") is { } list) { list.userData = looked; list.schedule.Execute(() => list.scrollOffset = scrolled).StartingIn(30); }
             }
             if (!string.IsNullOrEmpty(focused) && friendWindow.Q(focused) is { } again) again.Focus();
@@ -202,25 +203,14 @@ namespace Pachari.UI
             trade.SetEnabled(tradeLink != null && string.IsNullOrEmpty(game != null ? game.WhyCampClosed() : ""));
         }
 
-        private void DrawFriendFacts(FriendCard card)
+        private void DrawFriendFacts(FriendCard card, bool own)
         {
             var list = RecordElement(friendBody, new ScrollView(ScrollViewMode.Vertical) { name = "friend-list", horizontalScrollerVisibility = ScrollerVisibility.Hidden }, "list");
             list.AddToClassList("friend__list");
-            AddGear("Fighting gear", card.FightGear, "Nothing worn for a fight.");
-            if (card.WorkSkill.Length > 0) AddGear($"Gear for {SkillName(card.WorkSkill)}", card.WorkGear, "Nothing worn for this.");
-
-            RecordLabel(list, "Skill levels", "section");
-            var skills = Div("friend__grid");
-            foreach (var skill in database.Skills)
-            {
-                if (skill == null || !card.Levels.TryGetValue(skill.Id, out int level)) continue;
-                var cell = Div("friend__skill");
-                cell.Add(Picture(skill.Icon, "friend__skill-picture"));
-                cell.Add(Words(skill.DisplayName, "friend__skill-name"));
-                cell.Add(Words(level.ToString(), "friend__skill-level"));
-                skills.Add(cell);
-            }
-            list.Add(skills);
+            var top = Div("friend__top");
+            top.Add(FriendGear(card));
+            top.Add(FriendSkills(card, own));
+            list.Add(top);
 
             RecordLabel(list, $"Companions ({card.Pets.Count} of {CompanionCatalog.All.Count})", "section");
             if (card.Pets.Count == 0) RecordLabel(list, "None found yet.", "empty");
@@ -247,26 +237,96 @@ namespace Pachari.UI
                 done.Add(chip);
             }
             list.Add(done);
+        }
 
-            void AddGear(string title, List<ItemDefinition> gear, string none)
+        // The levels as in the menu on the left: gathering, crafting and combat beside each other. On their own page the player
+        // picks here the one skill whose gear the page shows.
+        private VisualElement FriendSkills(FriendCard card, bool own)
+        {
+            string onShow = card.OnShow().skill;
+            var part = Div("friend__skills");
+            if (own) part.Add(Words("Click a skill to show its gear on your page. Your friends see the one you pick.", "friend__hint"));
+            var groups = Div("friend__groups");
+            foreach (SkillGroup group in Enum.GetValues(typeof(SkillGroup)))
             {
-                RecordLabel(list, title, "section");
-                if (gear.Count == 0) { RecordLabel(list, none, "empty"); return; }
-                var grid = Div("friend__grid");
-                foreach (var item in gear)
+                var column = Div("friend__group");
+                column.Add(Words(group.ToString(), "friend__group-name"));
+                foreach (var skill in database.Skills)
                 {
-                    var worn = item;
-                    var button = new Button(() => ShowItemInfo(worn));
-                    button.AddToClassList("friend__item");
-                    GearLook.Mark(button, item);
-                    button.Add(Picture(ItemImage(item), "friend__item-picture"));
-                    var name = Words(item.DisplayName, "friend__item-name");
-                    GearLook.MarkName(name, item);
-                    button.Add(name);
-                    RegisterItemTooltip(button, item);
-                    grid.Add(button);
+                    if (skill == null || skill.Group != group || !card.Levels.TryGetValue(skill.Id, out int level)) continue;
+                    string id = skill.Id;
+                    var cell = own ? new Button(() => PutOnShow(id)) { tooltip = id == onShow ? "Your page shows this skill" : $"Show your {skill.DisplayName} gear on your page" } : new VisualElement();
+                    cell.name = "friend-skill-" + id;
+                    cell.AddToClassList("friend__skill");
+                    cell.EnableInClassList("friend__skill--pick", own);
+                    cell.EnableInClassList("friend__skill--shown", id == onShow);
+                    cell.Add(Picture(skill.Icon, "friend__skill-picture"));
+                    cell.Add(Words(skill.DisplayName, "friend__skill-name"));
+                    cell.Add(Words(level.ToString(), "friend__skill-level"));
+                    foreach (var inside in cell.Children()) inside.pickingMode = PickingMode.Ignore;
+                    column.Add(cell);
                 }
-                list.Add(grid);
+                groups.Add(column);
+            }
+            part.Add(groups);
+            return part;
+        }
+
+        private void PutOnShow(string skillId)
+        {
+            if (currentSession == null) return;
+            currentSession.CardSkill = skillId; // the card says it, and so goes out to the camp by itself (see CardSync)
+            DrawFriendWindow();
+        }
+
+        // What they wear for the skill on show, every piece at the place it has on the equipment screens. Only to look at.
+        private VisualElement FriendGear(FriendCard card)
+        {
+            var (skillId, gear) = card.OnShow();
+            var skill = database.Get(skillId);
+            var box = Div("friend__gear");
+            var head = Div("friend__gear-head");
+            head.Add(Picture(skill?.Icon, "friend__skill-picture"));
+            head.Add(Words($"{skill?.DisplayName} gear", "friend__gear-title"));
+            box.Add(head);
+            var doll = Div("equipment-doll");
+            string style = skillId == "defence" ? "melee" : skillId;
+            bool fights = skill?.Group == SkillGroup.Combat;
+            var cells = fights ? CombatPanel.CellsFor(style).ToList() : (skillId == "fishing" ? FishingEquipmentLayout : EquipmentLayout).SelectMany(row => row).Select(slot => (slot, shield: false)).ToList();
+            gear.TryGetValue(nameof(EquipmentSlot.Tool), out var weapon);
+            for (int i = 0; i < cells.Count; i += 3)
+            {
+                var line = Div("equipment-doll__row");
+                for (int k = i; k < i + 3; k++) line.Add(Cell(cells[k].slot, cells[k].shield, fights && k % 3 == 2 && cells[k - 1].slot == EquipmentSlot.Chest && weapon.IsTwoHanded()));
+                doll.Add(line);
+            }
+            box.Add(doll);
+            if (gear.Count == 0) box.Add(Words("Nothing worn for this skill.", "friend__gear-none"));
+            return box;
+
+            VisualElement Cell(EquipmentSlot? slot, bool shield, bool taken)
+            {
+                if (taken) return Empty(Picture(ItemImage(weapon), "friend__slot-taken"), "The weapon needs both hands");
+                if (slot == null && !shield) return Div("equipment-doll__gap");
+                string place = shield ? FriendCard.ShieldPlace : slot.ToString();
+                string name = shield ? "Shield" : slot == EquipmentSlot.Tool && fights ? "Weapon" : SlotName(slot.Value);
+                if (!gear.TryGetValue(place, out var item))
+                    return Empty(Picture(shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot.Value, fights), "equipment-doll__icon"), name + ": empty");
+                var button = new Button(() => ShowItemInfo(item)) { name = "friend-gear-" + place };
+                button.AddToClassList("equipment-doll__slot");
+                button.AddToClassList("equipment-doll__slot--filled");
+                GearLook.Mark(button, item);
+                button.Add(Picture(ItemImage(item), "equipment-doll__icon"));
+                RegisterItemTooltip(button, item);
+                return button;
+            }
+
+            VisualElement Empty(Image picture, string says)
+            {
+                var cell = Div("equipment-doll__slot", "friend__slot--empty");
+                cell.tooltip = says;
+                cell.Add(picture);
+                return cell;
             }
         }
     }

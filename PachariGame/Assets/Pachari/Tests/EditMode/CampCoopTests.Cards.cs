@@ -63,6 +63,70 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ACardShowsTheOneSkillThePlayerChose()
+        {
+            var db = Database();
+            var mira = Dressed();
+            FriendCard Sent() => FriendCard.Read(FriendCard.Of(mira, db).Write(), db);
+            Assert.AreEqual("magic", Sent().OnShow().skill, "no choice yet: her highest");
+            mira.CardSkill = "mining";
+            var (skill, gear) = Sent().OnShow();
+            Assert.AreEqual(("mining", "iron_pickaxe", 1), (skill, gear["Tool"].Id, gear.Count));
+            Assert.AreEqual("mining", GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<SaveData>(UnityEngine.JsonUtility.ToJson(mira.ToSaveData(DateTime.UtcNow))), db).CardSkill, "and it is saved");
+            Assert.AreEqual("", GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<SaveData>("{}"), db).CardSkill, "a save from before");
+            mira.CardSkill = "no such skill";
+            Assert.AreEqual("magic", Sent().OnShow().skill);
+
+            // A knight with a shield and a potion: each at its own place.
+            foreach (var (id, owner, slot) in new[] { ("iron_sword", "melee", EquipmentSlot.Tool), ("iron_helmet", "melee", EquipmentSlot.Helmet), ("steel_shield", "defence", EquipmentSlot.Tool), ("minor_health_potion", "combat", EquipmentSlot.Potion) })
+            {
+                mira.Inventory.AddSilently(id, 1);
+                Assert.IsTrue(mira.Equipment.TryEquip(owner, slot, db.FindItem(id), mira.Inventory, 99), id);
+            }
+            foreach (string shown in new[] { "melee", "defence" })
+            {
+                mira.CardSkill = shown;
+                (skill, gear) = Sent().OnShow();
+                Assert.AreEqual(shown, skill);
+                CollectionAssert.AreEquivalent(new[] { "Tool:iron_sword", "Helmet:iron_helmet", "Shield:steel_shield", "Potion:minor_health_potion" }, gear.Select(g => g.Key + ":" + g.Value.Id));
+            }
+            Assert.AreEqual(Sent().Write(), FriendCard.Read(Sent().Write(), db).Write());
+        }
+
+        [Test]
+        public void OldAndNewGamesReadEachOthersCards()
+        {
+            var db = Database();
+            var mira = Dressed();
+            mira.CardSkill = "mining";
+            var f = FriendCard.Of(mira, db).Write().Split('|');
+            // What the game before this read: these fields, in this order, no more of them, and lists in which it skips what it does not know.
+            Assert.AreEqual((15, "1", "magic"), (f.Length, f[0], f[4]));
+            StringAssert.Contains("oak_staff", f[7]);
+            var newer = f[12].Split(',').Where(a => AchievementCatalog.Find(a) == null).ToList();
+            CollectionAssert.AreEqual(new[] { "show:mining", "wear:Tool:iron_pickaxe" }, newer);
+
+            // And what it sent: without the choice. Then the page shows what they work on, or else what they fight in.
+            f[12] = "first_gather";
+            var old = FriendCard.Read(string.Join("|", f), db);
+            Assert.AreEqual(("magic", "oak_staff"), (old.OnShow().skill, old.OnShow().gear["Tool"].Id));
+            (f[8], f[9]) = ("mining", "iron_pickaxe");
+            old = FriendCard.Read(string.Join("|", f), db);
+            Assert.AreEqual(("mining", "iron_pickaxe"), (old.OnShow().skill, old.OnShow().gear["Tool"].Id));
+            Assert.AreEqual("first_gather", old.Achievements.Single());
+            Assert.AreEqual(string.Join("|", f), old.Write(), "kept for later as it came");
+
+            // Nonsense is left out.
+            foreach (string odd in new[] { "show:cooking,wear:Tool:iron_pickaxe", "show:mining,wear:Helmet:iron_pickaxe", "show:mining,wear:Hat:iron_pickaxe", "show:mining,wear:Tool:<b>", "show:mining,wear:Shield:steel_shield", "show:mining,wear:Tool" })
+            {
+                f[12] = odd;
+                Assert.AreEqual(0, FriendCard.Read(string.Join("|", f), db).ShownGear.Count, odd);
+            }
+            f[12] = "show:nothing,wear:Tool:iron_pickaxe";
+            Assert.AreEqual(("", "mining"), (FriendCard.Read(string.Join("|", f), db).ShownSkill, FriendCard.Read(string.Join("|", f), db).OnShow().skill));
+        }
+
+        [Test]
         public void NothingPrivateIsInACardAndNonsenseIsLeftOut()
         {
             var db = Database();

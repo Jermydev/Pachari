@@ -141,7 +141,7 @@ namespace Pachari.Game
                 new HelpCard("Nothing gets lost", "If a friend leaves before your gift arrives, they get it the next time you play together.", "nav:bank")),
             new HelpPage("friends", "Looking at a friend",
                 new HelpCard("Click a friend", "Click a player at the fire, a name under Trade and chat or a seat of the party. You see their levels, gear, companions and achievements.", "nav:camp", "nav:party"),
-                new HelpCard("Their gear", "Point at a piece to see what it does. Click it to see where it comes from.", "item:iron_sword", "slot:Chest"),
+                new HelpCard("The skill on show", "Everybody shows one skill and the gear for it: pick yours on your own page. Point at a piece to see what it does.", "item:iron_sword", "slot:Chest"),
                 new HelpCard("Friends who are away", "You see them as they were the last time you sat at the fire together.", "nav:quests"),
                 new HelpCard("Big moments", "A golden message tells you when a friend reaches level 50 or 99, finds something legendary or a companion, or wins a big fight. You can turn it off in the settings.", "friend:big_moment")),
             new HelpPage("desk", "While you do something else",

@@ -111,6 +111,12 @@ namespace Pachari.UI
         // Beside the chest, the other hand: a knight's shield (which uses the Defence tool loadout), a mage's spell book, or
         // "Both hands" for a staff, a greatsword or a bow. An archer's ammo is at the bottom right.
         private const int OffHandCell = 8, AmmoCell = 14;
+
+        /// <summary>The fifteen cells of a fighter's gear, three beside each other: which slot each is, or the shield; neither is an empty cell.</summary>
+        internal static IEnumerable<(EquipmentSlot? slot, bool shield)> CellsFor(string style) => CombatSlotLayout.Select((_, i) => CellAt(i, style));
+
+        private static (EquipmentSlot? slot, bool shield) CellAt(int i, string style) =>
+            (i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i], i == OffHandCell && style == "melee");
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
@@ -780,8 +786,7 @@ namespace Pachari.UI
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
                 if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
-                var position = i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i];
-                bool shield = i == OffHandCell && style == "melee";
+                var (position, shield) = CellAt(i, style);
                 if (!position.HasValue && !shield)
                 {
                     var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
