@@ -208,6 +208,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ALinkToAnAnimalOfAnotherTrailShowsItsCard()
+        {
+            var session = Play(99, true);
+            var hunting = database.Get("hunting");
+            Call("Select", hunting);
+            Set("huntingRegion", "A trail without animals");
+            Call("BuildActionCards");
+            var animal = hunting.Actions.First(a => a != null);
+            bool HasCard() => ((System.Collections.IDictionary)Get("cards")).Contains(animal);
+            Assert.IsFalse(HasCard());
+            Look(animal);
+            Assert.IsTrue(HasCard());
+            Set("huntingRegion", "A trail without animals");
+            Call("Unbind");
+            Call("Bind", session);
+            Call("Select", hunting);
+            Assert.IsTrue(HasCard(), "and another profile begins with all trails");
+        }
+
+        [Test]
         public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
         {
             Texture ShelfOf(string boss)

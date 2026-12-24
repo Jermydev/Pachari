@@ -262,6 +262,7 @@ namespace Pachari.UI
             var action = database.FindAction(entry.Id);
             if (action != null && IsCraftingSkill(skill)) wantedRecipe = action;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
+            if (skill.Id == "hunting") huntingRegion = null; // all trails, so its card is there
             if (action?.CatchesFromTool == true) fishingAreaId = action.Id; // the very spot, shallow or deep
             openedCard = action; // shown even when the low cards are folded away
             Select(skill);
