@@ -168,5 +168,18 @@ namespace Pachari.Tests
             }
             Assert.AreNotSame(ShelfOf(RaidCatalog.Bosses[0].Id), ShelfOf(RaidCatalog.Bosses[1].Id));
         }
+
+        [Test]
+        public void TheProgressIsWhereTheHelpSaysItIs()
+        {
+            Play(10, false);
+            using (var click = ClickEvent.GetPooled())
+            {
+                var badge = root.Q("total-level-badge");
+                click.target = badge;
+                badge.SendEvent(click);
+            }
+            Assert.IsNotNull(root.Query<Button>().Where(b => b.text == "Progress").First(), "a tab beside the skills");
+        }
     }
 }
