@@ -22,6 +22,9 @@ namespace Pachari.Game
         public int DaysLeft => Math.Max(0, Days - days);
         public bool IsOver => days >= Days;
 
+        /// <summary>The same wait in an object of its own, for the save: what happens to one does not change the other.</summary>
+        public HeldWait Copy() => (HeldWait)MemberwiseClone();
+
         /// <summary>Time passes with the game open. True when another day was counted.</summary>
         public bool Tick(double seconds, DateTime localNow)
         {

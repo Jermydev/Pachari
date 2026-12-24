@@ -342,5 +342,23 @@ namespace Pachari.Tests
             }
             finally { TradeRules.IsLocked = realLock; }
         }
+
+        /// <summary>A copy has every field, also one that is added later, and stands on its own.</summary>
+        [Test]
+        public void ACopiedWaitHasEveryFieldAndStandsOnItsOwn()
+        {
+            var fields = typeof(HeldWait).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            var wait = new HeldWait();
+            for (int i = 0; i < fields.Length; i++)
+            {
+                Assert.IsTrue(fields[i].FieldType.IsPrimitive, $"{fields[i].Name}: a list or an object would be shared by both, so Copy() has to copy it itself");
+                fields[i].SetValue(wait, fields[i].FieldType == typeof(bool) ? true : Convert.ChangeType(i + 2, fields[i].FieldType));
+            }
+            var copy = wait.Copy();
+            foreach (var field in fields) Assert.AreEqual(field.GetValue(wait), field.GetValue(copy), field.Name);
+            Assert.GreaterOrEqual(fields.Length, 3);
+            wait.days++;
+            Assert.AreEqual(wait.days - 1, copy.days);
+        }
     }
 }
