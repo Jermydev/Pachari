@@ -98,6 +98,36 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((27, 10, 177), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((28, 10, 178), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+
+        /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
+        [Test]
+        public void ASaveOfVersion27LosesNothing()
+        {
+            session.AddTestGold(4321);
+            session.Inventory.AddSilently("pine_logs", 77);
+            session.Skills.SetXp("mining", XpTable.XpForLevel(97));
+            Quests.Restore(Quests.Definitions.Where(q => q.ActNumber == 1).Select(Claimed));
+            Quests.TakeNext();
+            session.CardSkill = "cooking";
+            string now = JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow));
+            StringAssert.Contains("\"version\":28,", now);
+            var old = JsonUtility.FromJson<SaveData>(now);
+            (old.version, old.storyPlan) = (27, 9);
+            old.quests.RemoveAll(q => q.id == TownHallEndsActOne.QuestId);
+            string text = JsonUtility.ToJson(old).Replace(",\"cardSkill\":\"cooking\"", "");
+            StringAssert.DoesNotContain("cardSkill", text);
+
+            var before = Quests.GetCompleted().Select(q => q.Id).ToList();
+            var (gold, open) = (session.Gold, Quests.Current.Id);
+            session = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(text), database);
+            Assert.AreEqual((gold, 77L), (session.Gold, session.Inventory.Count("pine_logs")));
+            foreach (var skill in database.Skills) Assert.AreEqual(XpTable.XpForLevel(skill.Id == "mining" ? 97 : 95), session.Skills.GetXp(skill.Id), skill.Id);
+            CollectionAssert.AreEquivalent(before, Quests.GetCompleted().Select(q => q.Id), "with the Town Hall, which came later");
+            Assert.AreEqual((true, 2, 0, open), (Quests.IsActFinished(1), Quests.CurrentActNumber, Quests.ActNews, Quests.Current.Id));
+            Assert.AreEqual(("", "mining"), (session.CardSkill, FriendCard.Of(session, database).ShownSkill), "the highest skill");
+            var saved = session.ToSaveData(DateTime.UtcNow);
+            Assert.AreEqual((28, 10), (saved.version, saved.storyPlan));
+        }
     }
 }
