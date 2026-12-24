@@ -171,7 +171,12 @@ namespace Pachari.Skills
                 return true;
             }
             if (action.Byproducts.Count == 0) return action.Item == null || inventory.CanAdd(action.Item.Id);
-            // Each output the bank doesn't hold yet needs a free slot of its own.
+            return inventory.HasSlotsFor(NewSlotsFor(action));
+        }
+
+        // Each output the bank doesn't hold yet needs a free slot of its own.
+        private int NewSlotsFor(SkillAction action)
+        {
             int newSlots = 0;
             if (action.Item != null && inventory.NeedsNewSlot(action.Item.Id)) newSlots++;
             for (int i = 0; i < action.Byproducts.Count; i++)
@@ -182,7 +187,7 @@ namespace Pachari.Skills
                 for (int j = 0; j < i; j++) counted |= action.Byproducts[j].item == drop;
                 if (!counted) newSlots++;
             }
-            return inventory.HasSlotsFor(newSlots);
+            return newSlots;
         }
         /// <summary>How many of an ingredient may be used up: what the bank holds, but never a locked stack. For "any fish", all the fish of that tier together.</summary>
         private long Have(RecipeIngredient ingredient) =>
@@ -380,11 +385,14 @@ namespace Pachari.Skills
             int yieldPercent = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
                                (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
             long made = action.Item == null ? completions : 0; // for a "stop after" goal
+            bool bankFull = false;
             if (action.Item != null)
             {
-                // Now and then the next better kind comes instead. Of the best kind there is simply one more.
+                // Now and then the next better kind comes instead. Of the best kind there is simply one more, and also while the
+                // better kind would take the last free slot: a whole night of the normal kind would have no place then.
                 long better = once ? 0 : Lucky(rounds, luck.BetterPercent), normal = rounds;
-                if (better > 0 && NextBetter(action) is { } next && inventory.CanAdd(next.Item.Id) && inventory.Add(next.Item.Id, better * next.Quantity))
+                if (better > 0 && NextBetter(action) is { } next && (!inventory.NeedsNewSlot(next.Item.Id) || inventory.HasSlotsFor(NewSlotsFor(action) + 1))
+                    && inventory.Add(next.Item.Id, better * next.Quantity))
                 {
                     AddGained(resourceDeltas, next.Item.Id, better * next.Quantity);
                     made += better * next.Quantity;
@@ -394,6 +402,7 @@ namespace Pachari.Skills
                 long gained = once ? normal * action.Quantity : WithYield(action.Item.Id, normal * action.Quantity, yieldPercent);
                 if (!once) gained += Lucky(rounds, luck.DoublePercent) * action.Quantity;
                 if (gained > 0 && inventory.Add(action.Item.Id, gained)) { AddGained(resourceDeltas, action.Item.Id, gained); made += gained; }
+                else bankFull = gained > 0;
             }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
@@ -401,6 +410,7 @@ namespace Pachari.Skills
                     long each = System.Math.Max(1, drop.quantity);
                     long gained = WithYield(drop.item.Id, rounds * each, yieldPercent) + Lucky(rounds, luck.SparePercent) * each;
                     if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
+                    else bankFull |= gained > 0;
                 }
             // Lucky finds: each completion rolls once. They never stop the action; a full bank just misses them.
             foreach (var drop in action.ChanceDrops)
@@ -429,6 +439,7 @@ namespace Pachari.Skills
             if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
             if (Goals?.Count(action.Id, made) == true) StopAtGoal(action);
+            else if (bankFull) { Stop(); BankFull?.Invoke(action); } // something found no place: the player is told, and no more is lost
             else if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
         }
