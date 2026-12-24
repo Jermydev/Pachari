@@ -94,8 +94,16 @@ namespace Pachari.Game
                     database.AllItems.Where(i => i.Rarity == rarity && i.GearRarity == GearRarity.None).OrderBy(i => i.Id));
             Add(Crafting, "heals", "Everything that heals", database.HealingItems.OrderBy(i => i.HealingAmount));
             AddOthers(database, sets);
-            return sets;
+            return InOrder(sets);
         }
+
+        /// <summary>
+        /// The order of the journal: the groups one after the other, and in each what belongs together. Work comes in the order of the
+        /// skill menu, armor by level and then the work gear of each skill, and fights in the order the places open: the sets are made
+        /// that way above, except for fights, whose areas, dungeons and raids are mixed by level.
+        /// </summary>
+        private static List<ItemSet> InOrder(List<ItemSet> sets) =>
+            sets.OrderBy(s => Array.IndexOf(Groups, s.Group)).ThenBy(s => s.Group != Fights ? 0 : s.Kind == SetKind.Items ? s.Level : int.MaxValue).ToList();
 
         // The collections that are no items. Their levels only set the reward: about where most players finish them.
         private static void AddOthers(SkillDatabase database, List<ItemSet> sets)

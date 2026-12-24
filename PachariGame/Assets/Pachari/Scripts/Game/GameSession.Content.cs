@@ -25,6 +25,8 @@ namespace Pachari.Game
         public MonsterBook Book { get; private set; }
         /// <summary>Themes of things to find (all logs, a tier of armour, a story): each finished set has a reward to claim in the journal.</summary>
         public ItemSets ItemSets { get; private set; }
+        /// <summary>What the player has come across; everything else is "???" in the journal.</summary>
+        public Finds Finds { get; private set; }
         /// <summary>Small things that happen now and then while training.</summary>
         public RandomEvents Events { get; private set; }
         /// <summary>Up to three pinned goals with the time left at the current speed.</summary>
@@ -78,6 +80,7 @@ namespace Pachari.Game
 
             Achievements = new Achievements(this, amount => AddGold(amount));
             ItemSets = new ItemSets(this, database, amount => AddGold(amount));
+            Finds = new Finds(this, database);
             Pins = new GoalTracker(this, database);
             Events = new RandomEvents(this, database, AddGold);
             GearSets = new GearSets(this, database);

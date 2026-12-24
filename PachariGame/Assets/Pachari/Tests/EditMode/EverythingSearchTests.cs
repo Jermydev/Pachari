@@ -32,14 +32,15 @@ namespace Pachari.Tests
                 Assert.IsTrue(search.All.Any(e => e.Group == group), $"{group} is empty");
             foreach (var entry in search.All)
             {
-                var results = search.Find(entry.Name, new HashSet<SearchGroup> { entry.Group });
-                Assert.IsTrue(results.Groups.Any(g => g.entries.Contains(entry)), $"'{entry.Name}' does not find itself");
+                var results = search.Find(entry.RealName, new HashSet<SearchGroup> { entry.Group });
+                Assert.IsTrue(results.Groups.Any(g => g.entries.Contains(entry)), $"'{entry.RealName}' does not find itself");
             }
         }
 
         [Test]
         public void BestMatchesComeFirstAndLongGroupsAreShort()
         {
+            foreach (var item in database.AllItems) session.Statistics.RecordFound(item.Id);
             var search = Search;
             var results = search.Find("mining");
             Assert.AreEqual(SearchGroup.Skills, results.Groups[0].group);
@@ -55,6 +56,7 @@ namespace Pachari.Tests
         [Test]
         public void WordsMayComeInAnyOrderAndAnyCase()
         {
+            session.Inventory.Add("iron_bar", 1);
             var search = Search;
             string Best(string text) => search.Find(text).Groups.SelectMany(g => g.entries).FirstOrDefault(e => e.Group == SearchGroup.Items)?.Name;
             Assert.AreEqual("Iron Bar", Best("IRON bar"));
@@ -64,17 +66,24 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MonsterDropsStayHiddenUntilFound()
+        public void AnItemIsUnknownUntilItIsFoundAndThenKnownForGood()
         {
-            var secret = EverythingSearch.SecretItems(session, database);
-            Assert.Greater(secret.Count, 10, "a new player has found no drops");
-            string id = secret.First(s => database.DungeonForChest(s) == null);
-            Assert.IsFalse(Search.All.Any(e => e.Group == SearchGroup.Items && secret.Contains(e.Id)));
-            Assert.AreEqual(secret.Count, Search.HiddenItems);
-            session.Inventory.Add(id, 1);
-            Assert.IsTrue(Search.All.Any(e => e.Group == SearchGroup.Items && e.Id == id));
-            session.Inventory.TryRemove(id, 1);
-            Assert.IsTrue(Search.All.Any(e => e.Group == SearchGroup.Items && e.Id == id), "found once is found for good");
+            var item = database.AllItems.First(i => session.Finds.HintFor(i) == "Won in fights");
+            SearchEntry Entry() => Search.All.Single(e => e.Group == SearchGroup.Items && e.Id == item.Id);
+            Assert.AreEqual(("???", item.DisplayName), (Entry().Name, Entry().RealName));
+            session.Inventory.Add(item.Id, 1);
+            Assert.AreEqual(item.DisplayName, Entry().Name);
+            session.Inventory.TryRemove(item.Id, 1);
+            Assert.AreEqual(item.DisplayName, Entry().Name, "found once is found for good");
+        }
+
+        [Test]
+        public void WhatIsUnknownStandsAtTheEndOfItsGroup()
+        {
+            foreach (string known in new[] { "iron_bar", "silver_bar" }) session.Inventory.Add(known, 1);
+            var bars = Search.Find("bar", new[] { SearchGroup.Items }).Groups.First(g => g.group == SearchGroup.Items).entries;
+            Assert.IsTrue(bars.Any(e => e.IsHidden) && bars.Any(e => !e.IsHidden));
+            CollectionAssert.IsOrdered(bars.Select(e => e.IsHidden));
         }
 
         [Test]

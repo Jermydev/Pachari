@@ -9,11 +9,12 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The magnifying glass in the top bar and its window. EverythingSearch finds things; this opens the right page for each.</summary>
+    /// <summary>
+    /// The search in the journal. While something is typed, what was found takes the place of the page; an empty box brings the page
+    /// back. EverythingSearch finds things; this opens the right page for each.
+    /// </summary>
     public partial class MainScreenController
     {
-        private Button searchBox;
-        private VisualElement searchWindow;
         private TextField searchField;
         private ScrollView searchList;
         private EverythingSearch everything;
@@ -22,69 +23,86 @@ namespace Pachari.UI
         private int searchChosen;
         // Set by the town library, so a found item opens on its own page there.
         private Action<ItemDefinition> readInLibrary;
-        private bool IsSearchOpen => searchWindow != null;
 
-        private void SetupSearch(VisualElement root)
-        {
-            var more = root.Q<Button>("header-more");
-            if (more == null) return;
-            searchBox?.RemoveFromHierarchy();
-            searchBox = new Button(ShowSearch) { name = "header-search", tooltip = "Search: find items, recipes, monsters, quests and everything else" };
-            searchBox.AddToClassList("button");
-            searchBox.AddToClassList("header-new-button");
-            searchBox.AddToClassList("header-picture-button");
-            searchBox.AddToClassList("header-search");
-            AddHeaderPicture(searchBox, "header-picture--search");
-            more.parent.Insert(more.parent.IndexOf(more), searchBox);
-        }
+        /// <summary>Something is typed, so the journal shows what was found.</summary>
+        private bool IsSearching => IsJournalOpen && searchField?.value.Trim().Length > 0;
+        /// <summary>Also while the box is still empty but waits for a word.</summary>
+        private bool IsSearchOpen => IsSearching || IsJournalOpen && IsSearchFocused;
+        private bool IsSearchFocused => searchField?.panel?.focusController.focusedElement is VisualElement focus && (focus == searchField || searchField.Contains(focus));
 
-        private void CloseSearch()
+        private VisualElement JournalSearchBox()
         {
-            searchWindow?.RemoveFromHierarchy();
-            searchWindow = null;
-            searchField = null;
-            searchList = null;
-            everything = null;
+            var box = Div("journal__search");
+            box.Add(Div("header-picture", "header-picture--search", "journal__search-picture"));
+            searchField = new TextField { name = "journal-search", maxLength = 40 };
+            searchField.AddToClassList("search-field");
+            searchField.textEdition.placeholder = "Search everything";
+            searchField.textEdition.hidePlaceholderOnFocus = false;
+            searchField.RegisterValueChangedCallback(_ => OnSearchTyped());
+            searchField.RegisterCallback<KeyDownEvent>(OnSearchKey, TrickleDown.TrickleDown);
+            // While there are results the arrows choose one of them; they must not also move the focus out of the box.
+            searchField.RegisterCallback<NavigationMoveEvent>(e =>
+            {
+                if (!IsSearching) return;
+                e.StopPropagation();
+                searchField.focusController?.IgnoreEvent(e);
+            }, TrickleDown.TrickleDown);
+            (everything, searchList) = (null, null);
             searchRows.Clear();
             searchWhole.Clear();
+            box.Add(searchField);
+            NameSearchKey();
+            return box;
         }
 
+        /// <summary>The way of the keyboard and the controller: the journal as it was left, ready to type.</summary>
         private void ShowSearch()
         {
             if (uiRoot == null || currentSession == null || database == null) return;
-            CloseSearch();
-            HideEquipmentTooltip();
-            everything = new EverythingSearch(currentSession, database);
-            var shade = searchWindow = RecordElement(uiRoot, new VisualElement { name = "search-window" }, "shade");
-            shade.AddToClassList("search-shade");
-            shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseSearch(); });
-            var panel = RecordElement(shade, new VisualElement(), "panel");
-            panel.AddToClassList("search-panel");
-            var top = RecordElement(panel, new VisualElement(), "header");
-            searchField = new TextField { name = "search-field", maxLength = 40 };
-            searchField.AddToClassList("search-field");
-            searchField.textEdition.placeholder = "Find an item, monster, page, setting...";
-            searchField.textEdition.hidePlaceholderOnFocus = false;
-            top.Add(searchField);
-            RecordButton(top, "Close", CloseSearch);
-            searchList = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
-            searchField.RegisterValueChangedCallback(_ => { searchWhole.Clear(); searchChosen = 0; DrawSearch(); });
-            panel.RegisterCallback<KeyDownEvent>(OnSearchKey, TrickleDown.TrickleDown);
-            // The arrows choose a result; they must not also move the focus out of the box.
-            panel.RegisterCallback<NavigationMoveEvent>(e => { e.StopPropagation(); panel.focusController?.IgnoreEvent(e); }, TrickleDown.TrickleDown);
-            DrawSearch();
+            ShowJournal(journalTab);
             searchField.Focus();
+        }
+
+        private void OnSearchTyped()
+        {
+            searchWhole.Clear();
+            searchChosen = 0;
+            bool open = searchList != null;
+            if (IsSearching)
+            {
+                if (!open)
+                {
+                    HideEquipmentTooltip();
+                    everything = new EverythingSearch(currentSession, database); // anew for each search: things are found all the time
+                    journalBody.Clear();
+                    searchList = RecordElement(journalBody, new ScrollView(ScrollViewMode.Vertical) { name = "journal-found" }, "list");
+                    DrawJournalTabs();
+                }
+                DrawSearch();
+            }
+            else if (open)
+            {
+                ClearJournalSearch();
+                DrawJournal();
+            }
+        }
+
+        private void ClearJournalSearch()
+        {
+            searchField?.SetValueWithoutNotify("");
+            (everything, searchList) = (null, null);
+            searchRows.Clear();
         }
 
         private void OnSearchKey(KeyDownEvent e)
         {
+            if (!IsSearching) return;
             switch (e.keyCode)
             {
-                case KeyCode.Escape: CloseSearch(); break;
                 case KeyCode.DownArrow: ChooseSearchRow(searchChosen + 1); break;
                 case KeyCode.UpArrow: ChooseSearchRow(searchChosen - 1); break;
                 case KeyCode.Return or KeyCode.KeypadEnter:
-                    if (searchChosen >= 0 && searchChosen < searchRows.Count) searchRows[searchChosen].open();
+                    if (searchChosen >= 0 && searchChosen < searchRows.Count) searchRows[searchChosen].open?.Invoke();
                     break;
                 default: return;
             }
@@ -104,50 +122,57 @@ namespace Pachari.UI
             if (searchList == null) return;
             searchList.Clear();
             searchRows.Clear();
-            string text = searchField.value.Trim();
-            if (text.Length == 0)
-            {
-                RecordLabel(searchList, "Type part of a name. Use the arrow keys to choose and Enter to open it.", "empty");
-                return;
-            }
-            var results = everything.Find(text, searchWhole);
+            // On the page of the sets the search is first of all a search for a set, and shows every one.
+            SearchGroup? here = journalTab == JournalTab.Sets ? SearchGroup.Journal : null;
+            var whole = here is { } page ? searchWhole.Append(page).ToHashSet() : searchWhole;
+            var results = everything.Find(searchField.value, whole, here);
             foreach (var (group, found, more) in results.Groups)
             {
                 RecordLabel(searchList, EverythingSearch.GroupName(group), "section");
                 foreach (var entry in found)
                 {
                     var chosen = entry;
-                    AddSearchRow(entry.Name, entry.Note, entry.Icon, () => OpenFound(chosen));
-                    if (group == SearchGroup.Items) GearLook.MarkName(searchRows[searchRows.Count - 1].row.Q<Label>(className: "search-row__name"), database.FindItem(entry.Id));
+                    AddSearchRow(entry.Name, entry.Note, entry.Icon, entry.IsHidden, () => OpenFound(chosen));
+                    if (group == SearchGroup.Items && !entry.IsHidden) GearLook.MarkName(searchRows[searchRows.Count - 1].row.Q<Label>(className: "search-row__name"), database.FindItem(entry.Id));
                 }
                 if (more > 0)
                 {
-                    var whole = group;
-                    AddSearchRow($"Show {more:N0} more", "", null, () =>
+                    var all = group;
+                    AddSearchRow($"Show {more:N0} more", "", null, false, () =>
                     {
                         int at = searchChosen;
-                        searchWhole.Add(whole);
+                        searchWhole.Add(all);
                         DrawSearch();
                         ChooseSearchRow(at);
                     });
                 }
             }
             if (results.Count == 0) RecordLabel(searchList, "Nothing has that name.", "empty");
-            if (everything.HiddenItems > 0) RecordLabel(searchList, "Monster drops you have not found yet are not shown.", "empty");
             ChooseSearchRow(Math.Min(searchChosen, searchRows.Count - 1));
         }
 
-        private void AddSearchRow(string title, string note, Texture2D icon, Action open)
+        private void AddSearchRow(string title, string note, Texture2D icon, bool unknown, Action open)
         {
             var row = new Button(open) { focusable = false }; // the typing stays in the box
             row.AddToClassList("records-row");
             row.AddToClassList("search-row");
-            var image = RecordElement(row, new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }, "icon");
-            image.AddToClassList("search-row__icon");
-            RecordLabel(row, title, "name").AddToClassList("search-row__name");
+            if (unknown) row.Add(UnknownPicture("records-icon", "search-row__icon"));
+            else RecordElement(row, new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }, "icon").AddToClassList("search-row__icon");
+            var name = RecordLabel(row, title, "name");
+            name.AddToClassList("search-row__name");
+            name.EnableInClassList("unknown-name", unknown);
             RecordLabel(row, note, "note");
             searchList.Add(row);
             searchRows.Add((row, open));
+        }
+
+        /// <summary>Three question marks where the picture of a thing would be that the player has not found.</summary>
+        private static VisualElement UnknownPicture(params string[] styles)
+        {
+            var box = Div("unknown-picture");
+            foreach (string style in styles) box.AddToClassList(style);
+            box.Add(Plain(Words(Finds.Unknown, "unknown-picture__marks")));
+            return box;
         }
 
         // ---- Opening what was found ----
@@ -160,14 +185,17 @@ namespace Pachari.UI
                 case SearchGroup.Skills:
                     Select(database.Get(entry.Id));
                     break;
+                case SearchGroup.Journal:
+                    OpenInJournal(entry);
+                    break;
                 case SearchGroup.Items:
-                    ShowItemInfo(database.FindItem(entry.Id));
+                    if (entry.IsHidden) ShowSetWith(entry.Id); else ShowItemInfo(database.FindItem(entry.Id));
                     break;
                 case SearchGroup.Recipes:
                     OpenRecipe(entry);
                     break;
                 case SearchGroup.Monsters:
-                    ShowRecords("monster", entry.Id);
+                    if (entry.IsHidden) GoToMonster(entry.Id); else ShowRecords("monster", entry.Id);
                     break;
                 case SearchGroup.Areas:
                     ShowFightingPage(entry.Style);
@@ -201,6 +229,28 @@ namespace Pachari.UI
             }
         }
 
+        private void OpenInJournal(SearchEntry entry)
+        {
+            if (entry.Extra == EverythingSearch.StoryKey) { storyShown = entry.Id; ShowJournal(JournalTab.Stories); }
+            else if (entry.Extra == EverythingSearch.PersonKey) ShowPerson(entry.Id);
+            else if (currentSession.ItemSets.Find(entry.Id) is { } set) ShowSet(set);
+        }
+
+        // Where an unknown item is missing says enough: its name stays out of it.
+        private void ShowSetWith(string itemId)
+        {
+            var set = currentSession.ItemSets.All.FirstOrDefault(s => s.Kind == SetKind.Items && s.Pieces.Contains(itemId));
+            if (set != null) ShowSet(set); else ShowJournal(JournalTab.Sets);
+        }
+
+        /// <summary>To the place where a monster lives, for one that was never met: its page in the monster book would name it.</summary>
+        private void GoToMonster(string enemyId)
+        {
+            if (currentSession.Book.PlacesOf(enemyId).FirstOrDefault() is not { } place) return;
+            ShowFightingPage();
+            if (place.IsDungeon) combatPanel?.ShowDungeon(place.Id); else combatPanel?.ShowArea(place.Id);
+        }
+
         private void ShowFightingPage() => ShowFightingPage(currentSession.CampStyle);
         private void ShowFightingPage(string style) => Select(database.Get(style.Length > 0 ? style : currentSession.CampStyle) ?? database.Get("melee"));
 
@@ -214,7 +264,7 @@ namespace Pachari.UI
             if (action?.CatchesFromTool == true) fishingAreaId = action.Id; // the very spot, shallow or deep
             openedCard = action; // shown even when the low cards are folded away
             Select(skill);
-            PointOut(skillDetail, entry.Name, action?.Item?.DisplayName); // most cards carry the name of what they give
+            PointOut(skillDetail, entry.RealName, action?.Item?.DisplayName); // most cards carry the name of what they give
         }
 
         private void OpenShopAt(SearchEntry entry)
@@ -224,7 +274,7 @@ namespace Pachari.UI
             shopSelectedCategory = entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } upgrade ? ShopTabs.KeyFor(upgrade) : entry.Extra;
             if (entry.Extra == "outfit") triedLookId = entry.Id;
             RefreshShopView();
-            PointOut(shopView, entry.Name, ToolUpgrades.Find(database, entry.Id)?.DisplayName);
+            PointOut(shopView, entry.RealName, ToolUpgrades.Find(database, entry.Id)?.DisplayName);
         }
 
         /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment. A controller stands on it at once.</summary>
@@ -267,7 +317,6 @@ namespace Pachari.UI
         /// <summary>Closes the windows that lie over the page, so the page itself can be seen.</summary>
         private void CloseEverythingOpen()
         {
-            CloseSearch();
             CloseMusic();
             CloseHelp();
             CloseItemInfo();

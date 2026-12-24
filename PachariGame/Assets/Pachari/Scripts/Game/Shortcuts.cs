@@ -66,7 +66,7 @@ namespace Pachari.Game
         public Shortcuts(SkillDatabase database, string saved = "")
         {
             void Add(string id, string name, KeyCode key) => actions.Add(new ShortcutAction { Id = id, Name = name, Standard = new KeyChord(key) });
-            Add(Search, "Search everything", KeyCode.F);
+            Add(Search, "Search in the journal", KeyCode.F);
             Add(Camp, "Camp", KeyCode.C);
             Add(Town, "Town", KeyCode.T);
             Add(Bank, "Bank", KeyCode.B);

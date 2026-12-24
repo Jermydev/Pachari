@@ -8,13 +8,13 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The traveler's journal: one window with a tab for the treasure map, the sets, the stories, the people and the secret recipes.</summary>
+    /// <summary>The traveler's journal: one window with a tab for the treasure map, the sets, the stories, the people and the secret recipes, and a search over everything beside them (see Search).</summary>
     public partial class MainScreenController
     {
         private enum JournalTab { Map, Sets, Stories, People, Recipes }
 
         private JournalTab journalTab = JournalTab.Map;
-        private VisualElement journalBody;
+        private VisualElement journalTabs, journalBody; // the search box stands beside the tabs and is never drawn again, so typing goes on
         private GameSession journalSession;
         private string journalNote = "";
         private Treasure journalFind;
@@ -81,34 +81,59 @@ namespace Pachari.UI
             journalNote = "";
             if (tab == JournalTab.People) ChoosePerson();
             var panel = OpenFightWindow("journal-window", "Journal", tab == JournalTab.Sets ? "sets" : "journal");
+            var top = Div("journal__top");
+            top.Add(journalTabs = Div("fights-tabs", "journal__tabs"));
+            top.Add(JournalSearchBox());
+            panel.Add(top);
             panel.Add(journalBody = Div("journal"));
+            DrawJournal();
+        }
+
+        /// <summary>A page of the journal, chosen with its tab. It takes the place of what was searched for.</summary>
+        private void TurnTo(JournalTab tab)
+        {
+            (journalTab, journalFind, journalNote) = (tab, null, "");
+            if (tab == JournalTab.People) ChoosePerson();
+            ClearJournalSearch();
             DrawJournal();
         }
 
         private void DrawJournal()
         {
-            string focused = (journalBody.panel?.focusController.focusedElement as VisualElement)?.name;
-            journalBody.Clear();
-            if (journalTab == JournalTab.People) ReadPerson();
-            var tabs = Div("fights-tabs");
+            var focus = journalBody.panel?.focusController.focusedElement as VisualElement;
+            string focused = focus != null && (journalBody.Contains(focus) || journalTabs.Contains(focus)) ? focus.name : null;
+            if (journalTab == JournalTab.People && !IsSearching) ReadPerson();
+            DrawJournalTabs();
+            if (!IsSearching) DrawJournalPage(); // what was found stays until the search box is empty
+            // A redraw must not take the place of a keyboard or controller player away.
+            if (!string.IsNullOrEmpty(focused)) ((journalBody.Q<Button>(focused) ?? journalTabs.Q<Button>(focused)) is { enabledSelf: true } same ? same : journalTabs.Q<Button>(TabButton(journalTab)))?.Focus();
+        }
+
+        private void DrawJournalTabs()
+        {
+            journalTabs.Clear();
             void Tab(JournalTab tab, string text, bool fresh = false)
             {
-                var button = SmallButton(text, () => { journalTab = tab; journalFind = null; journalNote = ""; if (tab == JournalTab.People) ChoosePerson(); DrawJournal(); });
+                var button = SmallButton(text, () => TurnTo(tab));
                 button.name = TabButton(tab);
-                button.EnableInClassList("records-selected", journalTab == tab);
-                if (!fresh) { tabs.Add(button); return; }
+                button.EnableInClassList("records-selected", journalTab == tab && !IsSearching);
+                if (!fresh) { journalTabs.Add(button); return; }
                 var holder = Div("tab-with-dot"); // a button with something in it no longer makes room for its own words
                 button.tooltip = "Something new to read";
                 holder.Add(button);
                 holder.Add(FreshDot());
-                tabs.Add(holder);
+                journalTabs.Add(holder);
             }
             Tab(JournalTab.Map, "Treasure map");
             Tab(JournalTab.Sets, currentSession.ItemSets.ReadyCount is > 0 and var ready ? $"Sets ({ready})" : "Sets");
             Tab(JournalTab.Stories, "Stories");
             if (StorySwitch.IsOn) Tab(JournalTab.People, "People", currentSession.People.HasAnyNews);
             Tab(JournalTab.Recipes, "Secret recipes");
-            journalBody.Add(tabs);
+        }
+
+        private void DrawJournalPage()
+        {
+            journalBody.Clear();
             switch (journalTab)
             {
                 case JournalTab.Sets: DrawSetsTab(); break;
@@ -117,8 +142,6 @@ namespace Pachari.UI
                 case JournalTab.Recipes: DrawRecipesTab(); break;
                 default: DrawTreasureTab(); break;
             }
-            // A redraw must not take the place of a keyboard or controller player away.
-            if (!string.IsNullOrEmpty(focused)) (journalBody.Q<Button>(focused) is { enabledSelf: true } same ? same : journalBody.Q<Button>(TabButton(journalTab)))?.Focus();
         }
 
         // ---- Treasure map ----

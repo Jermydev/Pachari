@@ -34,6 +34,13 @@ namespace Pachari.UI
             personScroll = Vector2.zero;
         }
 
+        private void ShowPerson(string id)
+        {
+            ShowJournal(JournalTab.People); // it opens at someone with news
+            (personShown, personScroll) = (id, Vector2.zero);
+            DrawJournal();
+        }
+
         private PersonPage PersonOnShow => currentSession.People.Met.FirstOrDefault(p => p.Id == personShown) ?? currentSession.People.Met.FirstOrDefault();
 
         // Before anything is drawn, so that the dots of what is read now are gone at once.

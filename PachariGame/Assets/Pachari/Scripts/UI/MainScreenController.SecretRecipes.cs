@@ -50,9 +50,9 @@ namespace Pachari.UI
                 card.AddToClassList("records-row");
                 card.AddToClassList("secrets__card");
                 card.EnableInClassList("secrets__card--hidden", !known);
-                card.Add(ContractImage(known ? action.Item.Icon : JournalPicture("secret_recipe"), "secrets__picture"));
+                card.Add(known ? ContractImage(action.Item.Icon, "secrets__picture") : UnknownPicture("secrets__picture"));
                 var words = Div("secrets__words");
-                words.Add(Words(known ? action.Item.DisplayName : "Not found yet", "secrets__name"));
+                words.Add(known ? Words(action.Item.DisplayName, "secrets__name") : Words(Finds.Unknown, "secrets__name", "unknown-name"));
                 words.Add(Words(known ? $"{action.Skill.DisplayName} level {action.RequiredLevel}" : recipe.Hint, "secrets__text"));
                 card.Add(words);
                 if (known) RegisterItemTooltip(card, action.Item);

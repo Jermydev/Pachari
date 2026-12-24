@@ -214,7 +214,7 @@ namespace Pachari.UI
             return null;
         }
 
-        /// <summary>Y: the search box of this page if it has one, else the search through everything.</summary>
+        /// <summary>Y: the search box of this page if it has one, else the one of the journal, which finds everything.</summary>
         private void SearchHere()
         {
             if (VisibleSearch() is { } here) { Type(here); return; }
@@ -232,7 +232,7 @@ namespace Pachari.UI
         private TextField VisibleSearch()
         {
             foreach (var field in uiRoot.Query<TextField>().ToList())
-                if (((field.name ?? "").EndsWith("search") || field.ClassListContains("records-search") || field == searchField) && pad.CanReach(field)) return field;
+                if (((field.name ?? "").EndsWith("search") || field.ClassListContains("records-search")) && pad.CanReach(field)) return field;
             return null;
         }
 

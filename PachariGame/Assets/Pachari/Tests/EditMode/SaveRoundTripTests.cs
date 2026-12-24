@@ -55,6 +55,8 @@ namespace Pachari.Tests
             foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, Math.Max(session.Skills.GetXp(skill.Id), XpTable.XpForLevel(dice.Next(10, 99))));
             session.Inventory.AddSlots(400);
             foreach (var item in database.AllItems.OrderBy(_ => dice.Next()).Take(150)) if (!item.IsEquipment) session.Inventory.Add(item.Id, dice.Next(1, 400));
+            // The simulation puts gear on without the bank; whoever plays has found all they wear, and a load would note it.
+            foreach (var id in session.Equipment.All.Select(e => e.itemId).Concat(session.Inventory.All.Select(e => e.Key)).ToList()) session.Statistics.RecordFound(id);
             session.AddTestGold(5_000_000);
             session.Merchant.ForceAppear();
             for (int step = 0; step < 120; step++)
