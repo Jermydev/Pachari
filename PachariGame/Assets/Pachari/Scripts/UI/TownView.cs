@@ -29,6 +29,7 @@ namespace Pachari.UI
         private readonly TownRepairFx repair = new();
         private readonly TownVeil veil = new();
         private readonly TownEyes eyes = new();
+        private readonly TownLife life = new();
         private readonly TownLayout plan;
         private readonly Label title, note;
         private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
@@ -228,6 +229,7 @@ namespace Pachari.UI
             // The night lies over houses and ground alike. Eyes, outlines and names are above it.
             stage.Add(veil);
             stage.Add(board); // in the light of the fire, whatever the night is like
+            stage.Add(life);
             stage.Add(eyes);
 
             // Outlines draw above every building, so a building behind another still shows its whole shape.
@@ -275,6 +277,7 @@ namespace Pachari.UI
             {
                 root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
                 eyes.Run(value);
+                life.Look();
                 if (value) return;
                 SetHovered(null);
                 repair.End();
@@ -312,6 +315,7 @@ namespace Pachari.UI
             if (plan == null || !plan.HasLevels) return;
             lights = TownNight.Lights(plan, groundState, LevelOf);
             veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);
+            life.Show(plan, groundState, LevelOf, TownLevel, rebuilt);
             Vector2? house = rebuilt != null && plan.Find(rebuilt) is { } at ? new Vector2(at.door[0], at.door[1]) : null;
             eyes.Show(size, TownLevel, place => TownNight.LightOn(lights, place.x, place.y), house);
         }

@@ -327,6 +327,40 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheTownLivesOnlyWhereSomebodySeesIt()
+        {
+            Begin();
+            var life = (TownLife)root.Q("town-life");
+            bool motion = GameSettings.BackgroundMotion;
+            try
+            {
+                GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+                life.Look();
+                Assert.IsTrue(life.IsMoving);
+                Assert.IsTrue(life.visible);
+                foreach (Action<bool> setting in new Action<bool>[] { on => GameSettings.ScreenEffects = on, on => GameSettings.BackgroundMotion = on })
+                {
+                    setting(false);
+                    life.Look();
+                    Assert.IsFalse(life.IsMoving);
+                    Assert.IsFalse(life.visible, "switched off means gone");
+                    setting(true);
+                    life.Look();
+                    Assert.IsTrue(life.IsMoving);
+                }
+                Town.Visible = false;
+                Assert.IsFalse(life.IsMoving, "another page is open");
+                Town.Visible = true;
+                Assert.IsTrue(life.IsMoving);
+                // It never paints the night again.
+                int painted = Veil.Painted;
+                typeof(TownLife).GetMethod("Step", Any).Invoke(life, null);
+                Assert.AreEqual(painted, Veil.Painted);
+            }
+            finally { GameSettings.BackgroundMotion = motion; }
+        }
+
+        [Test]
         public void TheNightIsPaintedOnlyWhenSomethingChanges()
         {
             Begin();
