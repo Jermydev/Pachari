@@ -286,6 +286,38 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void QuickGiftsDoNotFloodTheCamp()
+        {
+            var camp = new Camp();
+            var host = NewHost(camp, out _, out _, out _);
+            var guest = NewPlayer(camp, 2);
+            void Frames(int count) { for (int i = 0; i < count; i++) { foreach (var player in camp.Here.ToList()) player.Sync.Tick(1f / 60f); camp.Deliver(); } }
+            int Count(string word) => camp.Said.Count(t => t.StartsWith($"build:{word}|1|{host.Session.ProfileId}"));
+
+            // Somebody arrives: the host says who it is when the camp changes and at their first word, not in every frame between.
+            Frames(120);
+            Assert.That(Count("who"), Is.InRange(1, 2));
+            Assert.That(Count("town"), Is.InRange(1, 4));
+
+            var needs = guest.Sync.Host.Needs.Where(n => !n.IsGold && n.Room > 0).Select(n => (n.Building, n.Item)).Take(4).ToList();
+            Assert.AreEqual(4, needs.Count);
+            foreach (var (_, item) in needs) guest.Session.Inventory.Add(item, 3);
+            camp.Said.Clear();
+            foreach (var (building, item) in needs)
+            {
+                Assert.IsTrue(guest.Sync.Give(guest.Need(item, building), 1), item);
+                Frames(6);
+            }
+            Frames(114);
+            Assert.AreEqual(4, camp.Said.Count(t => t.StartsWith("build:took")));
+            Assert.AreEqual(0, Count("who"), "nobody asked who the host is");
+            Assert.That(Count("town"), Is.InRange(1, 3), "all gifts together");
+            foreach (var (building, item) in needs) Assert.AreEqual(1, guest.Need(item, building).Given, "and the guest sees them");
+            Frames(600);
+            Assert.AreEqual(1, Count("who"), "the regular word still goes out");
+        }
+
+        [Test]
         public void WhenTheHostFillsItInTheMeantimeTheRestComesBack()
         {
             var camp = new Camp();

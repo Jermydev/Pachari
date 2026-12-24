@@ -3,16 +3,16 @@
 /* ===== Music (MainScreenController.Music) ===== */
 .records-panel.music-panel { width: 560px; height: auto; max-height: 92%; padding: 20px 24px; }
 .music-now { flex-shrink: 0; align-items: center; margin-top: 6px; }
-.music-now__title { margin: 0; padding: 0; font-size: 26px; color: rgb(250, 226, 160); -unity-text-align: middle-center; white-space: normal; }
+.music-now__title { margin: 0; padding: 0; font-size: var(--text-26); color: rgb(250, 226, 160); -unity-text-align: middle-center; white-space: normal; }
 .game-fonts .music-now__title, .game-fonts .music-row__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); }
-.music-now__mood { margin: 2px 0 8px 0; padding: 0; font-size: 15px; color: rgb(212, 198, 172); -unity-text-align: middle-center; white-space: normal; }
-.music-now__time { align-self: flex-end; margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(212, 198, 172); }
+.music-now__mood { margin: 2px 0 8px 0; padding: 0; font-size: var(--text-15); color: rgb(212, 198, 172); -unity-text-align: middle-center; white-space: normal; }
+.music-now__time { align-self: flex-end; margin: 2px 0 0 0; padding: 0; font-size: var(--text-14); color: rgb(212, 198, 172); }
 .music-buttons { flex-direction: row; justify-content: center; align-items: center; margin: 2px 0 8px 0; }
 .button.music-button { width: 58px; height: 46px; margin: 0 5px; padding: 0; align-items: center; justify-content: center; }
 .music-glyph { width: 22px; height: 22px; flex-shrink: 0; }
 .music-button--off .music-glyph { opacity: 0.35; }
 .music-volume { flex-direction: row; align-items: center; flex-shrink: 0; }
-.music-volume__name { width: 74px; margin: 0; padding: 0; font-size: 16px; color: rgb(240, 226, 196); }
+.music-volume__name { width: 74px; margin: 0; padding: 0; font-size: var(--text-16); color: rgb(240, 226, 196); }
 .music-volume__slider { width: 190px; margin: 0; flex-shrink: 1; }
 
 /* ===== The time bar and the volume sliders (SliderTip): a tall field to hit, a thin line to see, and a sign above the handle ===== */
@@ -21,17 +21,17 @@
 .music-now__bar .unity-base-slider__fill, .music-volume__slider .unity-base-slider__fill, .sound-panel__volume .unity-base-slider__fill { background-color: rgb(222, 170, 78); border-radius: 3px; }
 .slider-tip { position: absolute; left: -48px; right: -48px; bottom: 100%; margin: 0 0 5px 0; align-items: center; opacity: 0; transition-property: opacity; transition-duration: 0.12s; }
 .slider--told .slider-tip { opacity: 1; }
-.slider-tip__text { margin: 0; padding: 2px 8px; border-width: 1px; border-radius: 4px; border-color: rgb(190, 136, 62); background-color: rgb(30, 14, 8); font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; color: rgb(255, 232, 170); }
+.slider-tip__text { margin: 0; padding: 2px 8px; border-width: 1px; border-radius: 4px; border-color: rgb(190, 136, 62); background-color: rgb(30, 14, 8); font-size: var(--text-15); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; color: rgb(255, 232, 170); }
 .records-note.music-note { margin: 8px 0 4px 0; flex-shrink: 0; white-space: normal; }
 .records-list.music-list { flex-grow: 0; flex-shrink: 1; }
 .records-row.music-row { min-height: 42px; margin: 2px 0; padding: 2px 8px; flex-shrink: 0; }
 .music-row__play { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; height: 38px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .music-row__sign { width: 18px; height: 18px; margin-right: 10px; opacity: 0; }
 .music-row--now .music-row__sign { opacity: 1; }
-.music-row__title { flex-grow: 1; margin: 0; padding: 0; font-size: 16px; color: rgb(238, 232, 218); -unity-text-align: middle-left; }
+.music-row__title { flex-grow: 1; margin: 0; padding: 0; font-size: var(--text-16); color: rgb(238, 232, 218); -unity-text-align: middle-left; }
 .music-row__play:hover .music-row__title, .music-row--now .music-row__title { color: rgb(255, 222, 140); }
-.music-row__mood { margin: 0 12px 0 6px; padding: 0; font-size: 14px; color: rgb(206, 190, 162); }
-.button.music-row__switch { width: 104px; margin: 0; padding: 2px 4px; font-size: 14px; }
+.music-row__mood { margin: 0 12px 0 6px; padding: 0; font-size: var(--text-14); color: rgb(206, 190, 162); }
+.button.music-row__switch { width: 104px; margin: 0; padding: 2px 4px; font-size: var(--text-14); }
 .music-announce { margin: 10px 0 0 0; flex-shrink: 0; }
 .song-line {
     position: absolute; left: 24px; bottom: 97px; max-width: 246px; flex-direction: row; align-items: center; padding: 9px 14px 9px 12px; /* the empty foot of the skill list */
@@ -41,14 +41,14 @@
 .song-line--beside { left: 118px; }
 .song-line--shown { opacity: 1; translate: 0 0; }
 .song-line .music-glyph { width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0; }
-.song-line__text { flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(246, 226, 178); }
+.song-line__text { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-15); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(246, 226, 178); }
 
 /* ===== The other hand of a staff or a bow (CombatPanel.BothHandsCell) ===== */
 .combat-equipment-slot--taken, .combat-equipment-slot--taken:hover { -unity-background-image-tint-color: rgb(150, 140, 132); background-color: rgba(0, 0, 0, 0.35); }
 .combat-equipment-slot--taken .combat-equipment-slot__name { color: rgb(190, 174, 150); }
 
 /* ===== Help: the question marks and their window (MainScreenController.Help) ===== */
-.button.help-mark { width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0 0 0 8px; padding: 0; font-size: 19px; -unity-text-align: middle-center; color: rgb(255, 214, 122); flex-shrink: 0; flex-grow: 0; align-self: center; }
+.button.help-mark { width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0 0 0 8px; padding: 0; font-size: var(--text-19); -unity-text-align: middle-center; color: rgb(255, 214, 122); flex-shrink: 0; flex-grow: 0; align-self: center; }
 .side-view__header > .bank__stat { margin-left: auto; }
 #tower-back { margin-left: auto; }
 .equipment-drawer__header > .help-mark, .encounter-modal__header > .help-mark { margin-left: auto; margin-right: 8px; }
@@ -65,7 +65,7 @@
 .phone .bank__header, .phone .quest-view .side-view__header, .phone .shop-view .side-view__header { margin: 0 0 8px 0; padding: 4px 50px 4px 8px; min-height: 40px; }
 .phone .button.help-mark--page { right: 12px; top: 12px; }
 .phone .combat-stage__health-row { margin-right: 50px; }
-.button.help-mark--new { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: 22px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(30, 9, 2); } /* its help was not read yet */
+.button.help-mark--new { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: var(--text-22); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(30, 9, 2); } /* its help was not read yet */
 .records-panel.help-panel { width: 720px; height: auto; max-height: 92%; padding: 20px 24px; }
 .help-cards { margin: 10px 0 0 0; flex-shrink: 1; }
 .help-card { flex-direction: row; align-items: center; min-height: 92px; margin: 0 0 8px 0; padding: 10px 14px 10px 10px; background-color: rgba(18, 9, 5, 0.72); border-width: 1px; border-color: rgb(116, 76, 36); flex-shrink: 0; }
@@ -73,25 +73,25 @@
 .help-card__picture { width: 46px; height: 46px; margin: 0 2px; flex-shrink: 0; }
 .help-card__pictures--one .help-card__picture { width: 66px; height: 66px; }
 .help-card__words { flex-grow: 1; flex-shrink: 1; }
-.help-card__title { font-size: 19px; color: rgb(250, 204, 112); margin: 0 0 3px 0; padding: 0; -unity-font-style: bold; }
-.help-card__text { font-size: 17px; color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
+.help-card__title { font-size: var(--text-19); color: rgb(250, 204, 112); margin: 0 0 3px 0; padding: 0; -unity-font-style: bold; }
+.help-card__text { font-size: var(--text-17); color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
 .help-foot { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 4px; flex-shrink: 0; }
-.help-foot__note { font-size: 15px; color: rgb(200, 182, 150); white-space: normal; flex-shrink: 1; flex-grow: 1; margin: 0 12px 0 0; padding: 0; }
+.help-foot__note { font-size: var(--text-15); color: rgb(200, 182, 150); white-space: normal; flex-shrink: 1; flex-grow: 1; margin: 0 12px 0 0; padding: 0; }
 .help-topics { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .records-row.help-topic { width: 49%; height: 56px; margin: 0 0 8px 0; padding: 4px 12px; }
 .help-topic__picture { width: 38px; height: 38px; margin-right: 12px; flex-shrink: 0; }
-.help-topic__name { flex-shrink: 1; white-space: normal; font-size: 18px; color: rgb(244, 230, 200); margin: 0; padding: 0; }
+.help-topic__name { flex-shrink: 1; white-space: normal; font-size: var(--text-18); color: rgb(244, 230, 200); margin: 0; padding: 0; }
 
 /* ===== What next: under the skill list and in the goals window ===== */
 .what-next { height: 48px; margin: 6px 0 0 0; padding: 5px 10px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(209, 164, 83); background-color: rgb(38, 21, 10); -unity-text-align: upper-left; overflow: hidden; }
 .what-next:hover { background-color: rgb(70, 40, 18); }
-.what-next__caption { font-size: 14px; color: rgb(250, 204, 112); margin: 0; padding: 0; letter-spacing: 1px; }
-.what-next__title { font-size: 15px; color: rgb(244, 230, 200); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.what-next__caption { font-size: var(--text-14); color: rgb(250, 204, 112); margin: 0; padding: 0; letter-spacing: 1px; }
+.what-next__title { font-size: var(--text-15); color: rgb(244, 230, 200); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .goal-ideas { margin-top: 14px; flex-shrink: 0; }
 .goal-idea { margin: 0 0 6px 0; padding: 7px 10px; border-width: 1px; border-radius: 2px; border-color: rgb(116, 76, 36); background-color: rgb(24, 12, 7); -unity-text-align: upper-left; }
 .goal-idea:hover { background-color: rgb(62, 35, 16); border-color: rgb(209, 164, 83); }
-.goal-idea__title { font-size: 17px; color: rgb(250, 222, 160); margin: 0; padding: 0; white-space: normal; }
-.goal-idea__text { font-size: 15px; color: rgb(214, 198, 168); margin: 1px 0 0 0; padding: 0; white-space: normal; }
+.goal-idea__title { font-size: var(--text-17); color: rgb(250, 222, 160); margin: 0; padding: 0; white-space: normal; }
+.goal-idea__text { font-size: var(--text-15); color: rgb(214, 198, 168); margin: 1px 0 0 0; padding: 0; white-space: normal; }
 
 /* ===== Skill gear: something better lies in the bank ===== */
 .better-mark { position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 8px; border-width: 2px; border-color: rgb(30, 16, 8); background-color: rgb(120, 214, 92); }
@@ -105,8 +105,8 @@
 .records-row.you-card { width: 49.2%; height: 104px; margin: 0 0 10px 0; padding: 10px 18px 10px 14px; }
 .you-card__picture { width: 64px; height: 64px; margin-right: 18px; flex-shrink: 0; }
 .you-card__body { flex-grow: 1; flex-shrink: 1; }
-.you-card__name { font-size: 20px; color: rgb(250, 214, 132); margin: 0; padding: 0; -unity-font-style: bold; }
-.you-card__value { font-size: 16px; color: rgb(226, 212, 184); margin: 2px 0 0 0; padding: 0; white-space: normal; }
+.you-card__name { font-size: var(--text-20); color: rgb(250, 214, 132); margin: 0; padding: 0; -unity-font-style: bold; }
+.you-card__value { font-size: var(--text-16); color: rgb(226, 212, 184); margin: 2px 0 0 0; padding: 0; white-space: normal; }
 .you-card__bar { height: 7px; margin-top: 7px; background-color: rgb(24, 12, 7); border-radius: 2px; }
 .you-card__fill { height: 100%; background-color: rgb(214, 160, 66); border-radius: 2px; }
 
@@ -114,19 +114,19 @@
 .records-panel.item-window { width: 760px; height: auto; max-height: 90%; padding: 18px 22px; }
 .item-window__picture { width: 64px; height: 64px; margin-right: 16px; flex-shrink: 0; }
 .item-window__names { flex-grow: 1; flex-shrink: 1; }
-.item-window__name { font-size: 24px; color: rgb(250, 204, 112); margin: 0; padding: 0; -unity-font-style: bold; white-space: normal; }
-.item-window__facts { font-size: 16px; color: rgb(214, 198, 168); margin: 2px 0 0 0; padding: 0; white-space: normal; }
+.item-window__name { font-size: var(--text-24); color: rgb(250, 204, 112); margin: 0; padding: 0; -unity-font-style: bold; white-space: normal; }
+.item-window__facts { font-size: var(--text-16); color: rgb(214, 198, 168); margin: 2px 0 0 0; padding: 0; white-space: normal; }
 .item-window__list { margin-top: 10px; }
-.item-window__text { font-size: 16px; color: rgb(238, 226, 202); margin: 0 4px 4px 4px; padding: 0; white-space: normal; }
+.item-window__text { font-size: var(--text-16); color: rgb(238, 226, 202); margin: 0 4px 4px 4px; padding: 0; white-space: normal; }
 .records-row.item-route { height: auto; min-height: 46px; padding: 3px 12px; margin: 0 0 5px 0; }
 .item-route__picture { width: 34px; height: 34px; margin-right: 12px; flex-shrink: 0; }
-.item-route__text { font-size: 17px; color: rgb(244, 230, 200); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
-.item-route__note { font-size: 15px; color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; flex-shrink: 0; max-width: 48%; white-space: normal; -unity-text-align: middle-right; }
-.item-route__go { font-size: 16px; color: rgb(255, 208, 104); margin: 0; padding: 0; width: 42px; -unity-text-align: middle-right; -unity-font-style: bold; }
+.item-route__text { font-size: var(--text-17); color: rgb(244, 230, 200); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
+.item-route__note { font-size: var(--text-15); color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; flex-shrink: 0; max-width: 48%; white-space: normal; -unity-text-align: middle-right; }
+.item-route__go { font-size: var(--text-16); color: rgb(255, 208, 104); margin: 0; padding: 0; width: 42px; -unity-text-align: middle-right; -unity-font-style: bold; }
 .item-route--locked .item-route__picture { opacity: 0.5; }
 .item-route--locked .item-route__text { color: rgb(176, 158, 130); }
 .item-link:hover { background-color: rgba(214, 160, 66, 0.16); }
-.tooltip-more { font-size: 14px; color: rgb(186, 164, 124); margin: 8px 2px 0 2px; padding: 0; white-space: normal; }
+.tooltip-more { font-size: var(--text-14); color: rgb(186, 164, 124); margin: 8px 2px 0 2px; padding: 0; white-space: normal; }
 .equipment-drawer { top: 64px; } /* under the Equipment button, so that still reads and closes it */
 
 /* The longest look names take two lines, so the tiles are a little higher and the name stays inside. */
@@ -141,17 +141,17 @@
 .welcome-find:hover { background-color: rgba(64, 40, 26, 0.95); }
 .welcome-find__icon { width: 48px; height: 48px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .welcome-find__words { flex-grow: 1; flex-shrink: 1; }
-.welcome-find__name { font-size: 17px; color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
-.welcome-find__count { font-size: 16px; color: rgb(150, 214, 138); margin: 0; padding: 0; }
+.welcome-find__name { font-size: var(--text-17); color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
+.welcome-find__count { font-size: var(--text-16); color: rgb(150, 214, 138); margin: 0; padding: 0; }
 .welcome-find--gold { background-color: rgba(92, 60, 16, 0.92); border-width: 2px; border-color: rgb(255, 204, 92); }
 .welcome-find--gold .welcome-find__name { color: rgb(255, 220, 128); -unity-font-style: bold; }
 .welcome-find--gold .welcome-find__count { color: rgb(255, 240, 200); }
 .welcome-gains { margin-top: 8px; }
 .welcome-gain { flex-direction: row; justify-content: space-between; align-items: center; height: 30px; }
-.welcome-gain__name { font-size: 18px; color: rgb(226, 212, 184); margin: 0; padding: 0; }
-.welcome-gain__amount { font-size: 18px; color: rgb(150, 214, 138); margin: 0; padding: 0; }
+.welcome-gain__name { font-size: var(--text-18); color: rgb(226, 212, 184); margin: 0; padding: 0; }
+.welcome-gain__amount { font-size: var(--text-18); color: rgb(150, 214, 138); margin: 0; padding: 0; }
 .welcome-gain--up .welcome-gain__name { color: rgb(255, 214, 116); -unity-font-style: bold; }
-.welcome-more { align-self: flex-start; height: 34px; margin: 10px 0 0 0; font-size: 16px; }
+.welcome-more { align-self: flex-start; height: 34px; margin: 10px 0 0 0; font-size: var(--text-16); }
 .welcome-rest { max-height: 300px; margin-top: 6px; padding-right: 8px; }
 .welcome-buttons { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .welcome-buttons .button { margin: 0 0 0 10px; min-width: 130px; }
@@ -165,32 +165,32 @@ Label.gear-name.gear--uncommon, .records-panel Label.gear-name.gear--uncommon, .
 Label.gear-name.gear--rare, .records-panel Label.gear-name.gear--rare, .game-fonts Label.gear-name.gear--rare { color: rgb(134, 194, 255); }
 Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary, .game-fonts Label.gear-name.gear--legendary { color: rgb(255, 204, 92); }
 .gear--legendary .item-window__picture, .gear--rare .item-window__picture, .gear--uncommon .item-window__picture { width: 84px; height: 84px; }
-.item-window__perk { font-size: 17px; color: rgb(246, 238, 220); margin: 0 4px 2px 4px; padding: 0; white-space: normal; -unity-font-style: bold; }
-.item-window__set { font-size: 16px; color: rgb(250, 204, 112); margin: 8px 4px 0 4px; padding: 0; }
-.item-window__step { font-size: 16px; color: rgb(176, 160, 134); margin: 0 4px 0 14px; padding: 0; white-space: normal; }
+.item-window__perk { font-size: var(--text-17); color: rgb(246, 238, 220); margin: 0 4px 2px 4px; padding: 0; white-space: normal; -unity-font-style: bold; }
+.item-window__set { font-size: var(--text-16); color: rgb(250, 204, 112); margin: 8px 4px 0 4px; padding: 0; }
+.item-window__step { font-size: var(--text-16); color: rgb(176, 160, 134); margin: 0 4px 0 14px; padding: 0; white-space: normal; }
 .item-window__step--active { color: rgb(150, 214, 138); }
 .welcome-find.gear--uncommon .welcome-find__name { color: rgb(142, 216, 134); }
 .welcome-find.gear--rare .welcome-find__name { color: rgb(134, 194, 255); }
 .welcome-find.gear--rare { border-color: rgb(88, 156, 232); }
 
 /* A search or a tab of the bank without items: it has to be readable, or the bank looks empty. */
-#bank-tab-empty { color: rgb(240, 222, 184); font-size: 20px; margin: 8px 4px 12px 4px; }
+#bank-tab-empty { color: rgb(240, 222, 184); font-size: var(--text-20); margin: 8px 4px 12px 4px; }
 
 /* ===== The item window: the numbers of an item, one line each (MainScreenController.ItemInfo) ===== */
 .item-facts__heading { flex-direction: row; align-items: flex-end; justify-content: space-between; }
 .item-facts__heading > .records-section { margin-top: 4px; }
-.item-facts__worn { font-size: 15px; color: rgb(206, 188, 154); margin: 0 6px 6px 12px; padding: 0; flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; }
+.item-facts__worn { font-size: var(--text-15); color: rgb(206, 188, 154); margin: 0 6px 6px 12px; padding: 0; flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; }
 .item-facts { background-color: rgba(20, 11, 7, 0.55); border-width: 1px; border-color: rgb(112, 84, 52); border-radius: 3px; padding: 4px 12px; margin: 0 4px 10px 4px; flex-shrink: 0; }
 .item-fact { flex-direction: row; align-items: center; min-height: 28px; padding: 3px 0; border-bottom-width: 1px; border-bottom-color: rgba(112, 84, 52, 0.35); }
 .item-fact--last { border-bottom-width: 0; }
-.item-fact__name { font-size: 16px; color: rgb(206, 188, 154); margin: 0 12px 0 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
-.item-fact__value { font-size: 17px; color: rgb(250, 220, 150); margin: 0; padding: 0; flex-shrink: 1; max-width: 72%; white-space: normal; -unity-font-style: bold; -unity-text-align: middle-right; }
-.item-fact__change { font-size: 16px; color: rgb(176, 160, 134); margin: 0 0 0 14px; padding: 0; width: 112px; flex-shrink: 0; -unity-text-align: middle-right; }
+.item-fact__name { font-size: var(--text-16); color: rgb(206, 188, 154); margin: 0 12px 0 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
+.item-fact__value { font-size: var(--text-17); color: rgb(250, 220, 150); margin: 0; padding: 0; flex-shrink: 1; max-width: 72%; white-space: normal; -unity-font-style: bold; -unity-text-align: middle-right; }
+.item-fact__change { font-size: var(--text-16); color: rgb(176, 160, 134); margin: 0 0 0 14px; padding: 0; width: 112px; flex-shrink: 0; -unity-text-align: middle-right; }
 .item-fact__change--up { color: rgb(150, 214, 138); -unity-font-style: bold; }
 .item-fact__change--down { color: rgb(240, 138, 116); -unity-font-style: bold; }
-.item-fact--perk > .item-fact__name { font-size: 17px; color: rgb(246, 238, 220); -unity-font-style: bold; }
+.item-fact--perk > .item-fact__name { font-size: var(--text-17); color: rgb(246, 238, 220); -unity-font-style: bold; }
 .item-fact--off > .item-fact__name { color: rgb(176, 160, 134); }
-.item-facts__change-line { font-size: 15px; color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
+.item-facts__change-line { font-size: var(--text-15); color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
 .item-facts--two { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .item-facts--two > .item-fact { width: 48%; border-bottom-width: 0; }
 .item-facts--two > .item-fact > .item-fact__name { flex-shrink: 0; flex-basis: auto; }

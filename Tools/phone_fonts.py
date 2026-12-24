@@ -29,12 +29,13 @@ def last_part(selector):
 
 
 uxml = open(os.path.join(UI, "MainScreen.uxml"), encoding="utf-8").read()
-sheets = [s for s in re.findall(r'<Style src="[^"]*/UI/([\w.]+\.uss)', uxml) if ".Phone" not in s]
+# The phone has no "Larger text", so the sheet that makes room for it is left out.
+sheets = [s for s in re.findall(r'<Style src="[^"]*/UI/([\w.]+\.uss)', uxml) if ".Phone" not in s and s != "LargerText.uss"]
 found = []  # (selector, size), in the order in which they count
 for sheet in sheets:
     css = re.sub(r"/\*.*?\*/", "", open(os.path.join(UI, sheet), encoding="utf-8").read(), flags=re.S)
     for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
-        match = re.search(r"font-size:\s*(\d+)px", body)
+        match = re.search(r"font-size:\s*(?:var\(--text-)?(\d+)", body)
         if match:
             found += [(s.strip(), int(match.group(1))) for s in selectors.split(",") if s.strip()]
 
@@ -43,7 +44,7 @@ for selector, size in found:
     if size in SIZES:
         small |= last_part(selector)
 last = {selector: at for at, (selector, _) in enumerate(found)}
-rules = [f".phone {selector} {{ font-size: {SIZES.get(size, size)}px; }}" for at, (selector, size) in enumerate(found)
+rules = [f".phone {selector} {{ font-size: var(--text-{SIZES.get(size, size)}); }}" for at, (selector, size) in enumerate(found)
          if last[selector] == at and ".phone" not in selector and last_part(selector) & small]
 
 with open(os.path.join(UI, TARGET), "w", encoding="utf-8", newline="\n") as out:

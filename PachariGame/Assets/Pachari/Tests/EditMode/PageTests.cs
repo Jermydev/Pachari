@@ -25,6 +25,7 @@ namespace Pachari.Tests
         protected MainScreenController screen;
         protected VisualElement root;
         protected SkillDatabase database;
+        private int textPercent;
 
         [SetUp]
         public void SetUp()
@@ -33,6 +34,8 @@ namespace Pachari.Tests
             foldsBefore = FoldKeys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetInt(k) : (int?)null).ToArray();
             PlayerPrefs.DeleteKey(UiScaleKey);
             foreach (string key in FoldKeys) PlayerPrefs.DeleteKey(key);
+            textPercent = GameSettings.TextPercent;
+            GameSettings.TextPercent = 100; // whatever this editor was left at
             scene = EditorSceneManager.OpenScene("Assets/Scenes/MainScreen.unity", OpenSceneMode.Additive);
             screen = scene.GetRootGameObjects().Select(o => o.GetComponentInChildren<MainScreenController>(true)).First(s => s != null);
             root = screen.GetComponent<UIDocument>().rootVisualElement;
@@ -52,6 +55,14 @@ namespace Pachari.Tests
             if (uiScaleBefore is { } scale) PlayerPrefs.SetFloat(UiScaleKey, scale); else PlayerPrefs.DeleteKey(UiScaleKey);
             for (int i = 0; i < FoldKeys.Length; i++)
                 if (foldsBefore[i] is { } folded) PlayerPrefs.SetInt(FoldKeys[i], folded); else PlayerPrefs.DeleteKey(FoldKeys[i]);
+            GameSettings.TextPercent = textPercent;
+        }
+
+        /// <summary>The setting "Larger text", as one picks it.</summary>
+        protected void TextAt(int percent)
+        {
+            GameSettings.TextPercent = percent;
+            Call("ApplyLargerText");
         }
 
         protected object Call(string name, params object[] with)

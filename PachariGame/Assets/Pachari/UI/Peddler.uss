@@ -15,8 +15,8 @@
     background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0;
 }
 .merchant-toast__open:hover .merchant-toast__message { color: rgb(255, 240, 200); }
-.merchant-toast__title { margin: 0; padding: 0; font-size: 16px; white-space: normal; -unity-text-align: middle-left; -unity-font-style: bold; color: rgb(255, 224, 150); }
-.merchant-toast__message { margin: 1px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-left; -unity-font-style: normal; }
+.merchant-toast__title { margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: middle-left; -unity-font-style: bold; color: rgb(255, 224, 150); }
+.merchant-toast__message { margin: 1px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; -unity-text-align: middle-left; -unity-font-style: normal; }
 .merchant-toast__close { right: 4px; top: 4px; width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
 
 /* ===== His window: room for his whole cart ===== */

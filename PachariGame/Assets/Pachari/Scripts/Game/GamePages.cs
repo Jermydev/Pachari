@@ -17,7 +17,7 @@ namespace Pachari.Game
             public Page(string id, string name, string note, string words) { Id = id; Name = name; Note = note; Words = words; }
         }
 
-        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level", MuteBehind = Setting + "settings-mute-behind";
+        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level", MuteBehind = Setting + "settings-mute-behind", LargerText = Setting + "settings-larger-text";
 
         public static readonly IReadOnlyList<Page> All = new[]
         {
@@ -70,7 +70,8 @@ namespace Pachari.Game
             new Page(Setting + "settings-resolution", "Resolution", "Setting", "screen size display"),
             new Page(Setting + "settings-display-mode", "Full screen or window", "Setting", "fullscreen borderless display mode"),
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
-            new Page(Setting + "settings-ui-scale", "Text and button size", "Setting", "ui scale bigger smaller font"),
+            new Page(Setting + "settings-ui-scale", "Text and button size", "Setting", "ui scale bigger smaller everything"),
+            new Page(LargerText, "Larger text", "Setting", "font size letters read eyes accessibility bigger"),
             new Page(Setting + "settings-screen-effects", "Screen effects", "Setting", "animations shake motion"),
             new Page(Setting + "settings-action-animation", "Combat animations", "Setting", "fighter swing motion movement"),
             new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
@@ -86,7 +87,7 @@ namespace Pachari.Game
         /// <summary>False for a page of the story while it is off, and for a setting this computer or phone does not have.</summary>
         public static bool IsHere(Page page) => page.Id switch
         {
-            People => StorySwitch.IsOn, TaskbarLevel => Desk.WindowsDesk.Available, MuteBehind => !UnityEngine.Application.isMobilePlatform, _ => true,
+            People => StorySwitch.IsOn, TaskbarLevel => Desk.WindowsDesk.Available, MuteBehind or LargerText => !UnityEngine.Application.isMobilePlatform, _ => true,
         };
 
         public static Page Find(string id) => All.FirstOrDefault(p => p.Id == id);

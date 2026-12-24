@@ -19,8 +19,8 @@
 .party-call__head { flex-direction: row; align-items: center; }
 .party-call__picture { width: 76px; height: 76px; flex-shrink: 0; margin-right: 14px; }
 .party-call__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.party-call__title { margin: 0; padding: 0; font-size: 19px; white-space: normal; -unity-font-style: bold; color: rgb(250, 230, 186); }
-.party-call__note { margin: 4px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(214, 202, 176); }
+.party-call__title { margin: 0; padding: 0; font-size: var(--text-19); white-space: normal; -unity-font-style: bold; color: rgb(250, 230, 186); }
+.party-call__note { margin: 4px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(214, 202, 176); }
 .party-call__buttons { flex-direction: row; justify-content: flex-end; margin-top: 12px; }
 .party-call__buttons > .raid__button { margin: 0 0 0 10px; min-width: 110px; }
 
@@ -34,11 +34,11 @@
 .party-header { height: 68px; margin-bottom: 12px; }
 .party-header__title { width: 300px; margin: 0; text-shadow: 0 2px 4px rgb(0, 0, 0); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(16, 10, 8); }
 .party-header__side { width: 300px; align-items: flex-end; justify-content: center; }
-.party-header__debug { margin: 0 0 4px 0; padding: 2px 8px; font-size: 14px; }
-.party .raid__countdown { margin: 0; padding: 3px 10px; font-size: 16px; -unity-font-style: bold; background-color: rgba(18, 12, 9, 0.88); border-radius: 3px; }
+.party-header__debug { margin: 0 0 4px 0; padding: 2px 8px; font-size: var(--text-14); }
+.party .raid__countdown { margin: 0; padding: 3px 10px; font-size: var(--text-16); -unity-font-style: bold; background-color: rgba(18, 12, 9, 0.88); border-radius: 3px; }
 .party-trophies { flex-direction: row; align-items: center; margin-top: 4px; padding: 0 10px; background-color: rgba(18, 12, 9, 0.88); border-radius: 3px; }
 .party-trophies__icon { width: 30px; height: 30px; margin-right: 4px; }
-.party-trophies__bonus { margin: 0 0 0 4px; padding: 0; font-size: 14px; color: rgb(146, 208, 120); }
+.party-trophies__bonus { margin: 0 0 0 4px; padding: 0; font-size: var(--text-14); color: rgb(146, 208, 120); }
 
 .party-tabs { flex-direction: row; justify-content: center; flex-grow: 1; }
 .party-tab {
@@ -57,7 +57,7 @@
 .party-tab:hover { background-color: rgb(62, 42, 29); border-color: rgb(190, 146, 76); }
 .party-tab--on, .party-tab--on:hover { background-color: rgb(88, 56, 32); border-color: rgb(240, 196, 110); }
 .party-tab__icon { width: 46px; height: 46px; margin-right: 12px; }
-.party-tab__text { margin: 0; padding: 0; font-size: 24px; -unity-font-style: bold; color: rgb(222, 206, 172); }
+.party-tab__text { margin: 0; padding: 0; font-size: var(--text-24); -unity-font-style: bold; color: rgb(222, 206, 172); }
 .party-tab--on .party-tab__text { color: rgb(255, 238, 200); }
 
 .party .raid__column { padding: 12px 18px; background-color: rgba(27, 19, 15, 0.96); border-color: rgb(122, 88, 50); border-bottom-width: 2px; border-bottom-color: rgb(122, 88, 50); border-radius: 4px; }
@@ -69,7 +69,7 @@
 .party .raid__caption--next { margin-top: 14px; }
 .party .raid-fight__top { background-color: rgba(27, 19, 15, 0.95); border-color: rgb(150, 92, 54); border-bottom-width: 2px; border-bottom-color: rgb(150, 92, 54); border-radius: 4px; }
 .party .raid-result { background-color: rgba(27, 19, 15, 0.97); border-color: rgb(190, 146, 76); border-bottom-width: 2px; border-radius: 4px; }
-.party .raid__copy { font-size: 16px; }
+.party .raid__copy { font-size: var(--text-16); }
 
 .party .raid-card { background-color: rgb(34, 24, 18); border-color: rgb(112, 80, 46); border-radius: 4px; }
 .party .raid-card:hover { background-color: rgb(56, 38, 27); }
@@ -105,21 +105,21 @@
 .party-seat--ready { border-color: rgb(126, 190, 102); }
 .party-seat--free { background-color: rgba(24, 17, 13, 0.88); border-color: rgb(72, 54, 36); }
 .party-seat__icon { width: 64px; height: 64px; margin-bottom: 6px; }
-.party-seat__name { max-width: 100%; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(244, 230, 200); }
+.party-seat__name { max-width: 100%; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-18); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(244, 230, 200); }
 .party-seat--free .party-seat__name { color: rgb(176, 158, 128); }
-.party-seat__class { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-text-align: middle-center; color: rgb(196, 182, 152); }
-.party-seat__role { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(240, 196, 110); }
-.party-seat__state { max-width: 100%; max-height: 62px; overflow: hidden; margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(226, 178, 120); }
-.party-seat__state--good { font-size: 17px; -unity-font-style: bold; color: rgb(150, 214, 124); }
+.party-seat__class { margin: 2px 0 0 0; padding: 0; font-size: var(--text-15); -unity-text-align: middle-center; color: rgb(196, 182, 152); }
+.party-seat__role { margin: 2px 0 0 0; padding: 0; font-size: var(--text-15); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(240, 196, 110); }
+.party-seat__state { max-width: 100%; max-height: 62px; overflow: hidden; margin: 6px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; -unity-text-align: middle-center; color: rgb(226, 178, 120); }
+.party-seat__state--good { font-size: var(--text-17); -unity-font-style: bold; color: rgb(150, 214, 124); }
 .party-seat .raid__small-button { margin-top: 10px; }
 .party-own > * { flex-shrink: 0; }
 .party-own { width: 460px; flex-shrink: 0; padding: 10px 16px; background-color: rgba(27, 19, 15, 0.95); border-width: 2px; border-color: rgb(122, 88, 50); border-radius: 4px; }
-.party-own__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(150, 214, 124); }
+.party-own__hint { margin: 0; padding: 0; font-size: var(--text-14); color: rgb(150, 214, 124); }
 .party-own__hint--quiet { color: rgb(196, 182, 152); }
 .party-own__next { margin-top: 6px; }
-.party-own .raid-styles__button--role { min-height: 44px; padding: 3px 2px; font-size: 14px; }
-.party-own .raid__copy { font-size: 14px; }
-.party-own .raid__why { margin-top: 4px; padding: 5px 10px; font-size: 15px; }
+.party-own .raid-styles__button--role { min-height: 44px; padding: 3px 2px; font-size: var(--text-14); }
+.party-own .raid__copy { font-size: var(--text-14); }
+.party-own .raid__why { margin-top: 4px; padding: 5px 10px; font-size: var(--text-15); }
 .party-own .raid__buttons { margin-top: 8px; }
 .party-own .raid__buttons > .raid__button { flex-grow: 1; flex-basis: 0; }
 
@@ -129,5 +129,5 @@
 /* Seven raid bosses with little room beside each other. */
 .party .raid-cards--narrow .raid-card, .party .raid-cards--narrow .raid-card:hover { margin-right: 6px; padding: 8px 9px; }
 .party .raid-cards--narrow .raid-card__picture { width: 40px; margin-right: 5px; }
-.party .raid-cards--narrow .raid-card__name, .party .raid-cards--narrow .raid-card__level, .party .raid-cards--narrow .raid-card__mark { font-size: 13px; }
+.party .raid-cards--narrow .raid-card__name, .party .raid-cards--narrow .raid-card__level, .party .raid-cards--narrow .raid-card__mark { font-size: var(--text-13); }
 .party .raid-cards--narrow .raid-card__level { white-space: normal; }

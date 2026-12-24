@@ -101,7 +101,7 @@
 
 /* Header tiles: name over a smaller icon; the counts ("1 / 4") are left to the screens themselves. */
 .phone .header-nav .nav-tile .nav-tile__name {
-    font-size: 13px;
+    font-size: var(--text-13);
     margin-bottom: 0;
 }
 .phone .header-nav .nav-tile .badge.nav-tile__badge {
@@ -129,7 +129,7 @@
     margin-right: 12px;
 }
 .phone .detail__description {
-    font-size: 15px;
+    font-size: var(--text-15);
     margin-bottom: 8px;
 }
 .phone .skill-stat-strip {
@@ -164,10 +164,10 @@
     height: 28px;
 }
 .phone .detail__name {
-    font-size: 26px;
+    font-size: var(--text-26);
 }
 .phone .detail__group {
-    font-size: 15px;
+    font-size: var(--text-15);
 }
 .phone .badge--icon.badge--large {
     width: 48px;
@@ -332,7 +332,7 @@
     padding: 2px 8px;
 }
 .phone .skill-stat-strip__level-value {
-    font-size: 18px;
+    font-size: var(--text-18);
 }
 .phone .section-title {
     margin: 4px 0 6px 0;
@@ -364,7 +364,7 @@
     width: 210px;
 }
 .phone .skill-forecast__metric-caption {
-    font-size: 11px;
+    font-size: var(--text-11);
 }
 .phone .skill-forecast__items {
     height: 52px;
@@ -404,9 +404,9 @@
 .phone .header.header--stack .header__left { height: auto; flex-shrink: 0; justify-content: flex-start; }
 .phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 1; }
 .phone .header--compact .header-nav .nav-half { width: 56px; margin: 0 2px 0 0; }
-.phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: 16px; }
-.phone .header .gold-wallet__amount { min-width: 0; font-size: 18px; }
-.phone .header .total-badge__percent { font-size: 17px; }
+.phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: var(--text-16); }
+.phone .header .gold-wallet__amount { min-width: 0; font-size: var(--text-18); }
+.phone .header .total-badge__percent { font-size: var(--text-17); }
 .phone .header .header__right #header-pachari { min-width: 104px; padding-left: 54px; }
 .phone .header .header__right .header-picture-button { width: 52px; padding: 0; }
 .phone .header__clock { margin: 0 2px 0 8px; }
@@ -442,7 +442,7 @@
 
 /* Fingers: a finger needs 7 mm, which is about 50 units. */
 .phone .button, .phone .records-button { min-height: 42px; }
-.phone .header-more-menu .button { min-height: 44px; font-size: 16px; }
+.phone .header-more-menu .button { min-height: 44px; font-size: var(--text-16); }
 .phone .goal-pin, .phone .next-gear__button, .phone .sound-panel__toggle, .phone .archives-chip, .phone .camp-chat .button, .phone .camp-mate__button,
 .phone .notifications-panel__clear, .phone .bank__mark-button, .phone .quest-tab, .phone .achievement-filters .button { min-height: 40px; }
 .phone .encounter-modal__close, .phone .skill-mastery-modal__close, .phone .equipment-drawer__close, .phone .merchant-toast__close, .phone .event-card__close { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
@@ -462,7 +462,7 @@
 .phone .quest-view .quest-header { padding: 4px 58px 4px 8px; margin-bottom: 4px; }
 .phone .quest-header > .detail__name { display: none; }
 .phone .quest-story-tab { min-height: 50px; margin: 0 10px 0 0; padding: 3px 12px 5px 12px; }
-.phone .quest-story-tab__quest { margin: 0 12px 0 0; font-size: 20px; }
+.phone .quest-story-tab__quest { margin: 0 12px 0 0; font-size: var(--text-20); }
 .phone .act-bar { height: 6px; margin-top: 2px; }
 .phone .quest-view .quest-board-frame { padding: 4px 6px; }
 .phone .quest-board-line { margin-bottom: 4px; padding: 0 8px; }
@@ -470,8 +470,8 @@
 .phone .quest-board-list .quest-card--now { padding: 14px 16px 16px 16px; }
 .phone .quest-board-list .quest-card--now .story-face { width: 88px; margin: 2px 14px 0 0; }
 .phone .quest-board-list .quest-card--now .story-face__picture { width: 84px; height: 84px; }
-.phone .quest-board-list .quest-card--now .quest-card__head > .quest-card__title { font-size: 25px; }
-.phone .quest-board-list .quest-card--now .book > .quest-card__description { margin-top: 11px; font-size: 19px; }
+.phone .quest-board-list .quest-card--now .quest-card__head > .quest-card__title { font-size: var(--text-25); }
+.phone .quest-board-list .quest-card--now .book > .quest-card__description { margin-top: 11px; font-size: var(--text-19); }
 .phone .quest-board-list .quest-card--now .book > .book__paragraph--talk { margin-top: 6px; }
 .phone .quest-board-list .quest-card--now .quest-card__side { width: 136px; margin-left: 14px; }
 .phone .quest-board-list--wide .quest-card--now .quest-card__work { margin-left: 16px; padding-left: 14px; }
@@ -494,7 +494,7 @@
 .phone .item-toast__bank-count { display: none; }
 .phone .item-toast__icon-frame { width: 24px; height: 24px; margin-right: 6px; }
 .phone .item-toast__icon { width: 22px; height: 22px; }
-.phone .item-toast__gain { margin: 0; padding: 0; font-size: 15px; white-space: nowrap; }
+.phone .item-toast__gain { margin: 0; padding: 0; font-size: var(--text-15); white-space: nowrap; }
 /* A find on a card is a name on one line; how many the bank has shows when a finger is held on it. */
 .phone .action-card__need--drop > .action-card__bank-pill { display: none; }
 .phone .item-toast-stack { bottom: 8px; }
@@ -512,11 +512,11 @@
 .phone .bank__item { position: absolute; right: 6px; top: 52px; bottom: 6px; width: 470px; margin: 0; padding: 8px 14px; overflow: hidden; }
 .phone .bank__item-head { margin-bottom: 2px; }
 .phone .bank__item-icon { width: 42px; height: 42px; margin-right: 8px; }
-.phone .bank__item-name { font-size: 20px; flex-shrink: 1; white-space: normal; }
-.phone .bank__item .bank__item-info { font-size: 16px; }
+.phone .bank__item-name { font-size: var(--text-20); flex-shrink: 1; white-space: normal; }
+.phone .bank__item .bank__item-info { font-size: var(--text-16); }
 .phone .bank__sell { margin-top: 4px; padding-top: 2px; }
 .phone .bank__sell-title { display: none; }
-.phone .bank__item .button { margin: 4px 6px 0 0; padding-left: 9px; padding-right: 9px; font-size: 15px; }
+.phone .bank__item .button { margin: 4px 6px 0 0; padding-left: 9px; padding-right: 9px; font-size: var(--text-15); }
 /* A lucky find: small and under the top bar, so that it covers neither a story nor a button for its few seconds. */
 .phone .rare-moments { left: 200px; right: 200px; top: 82px; }
 .phone .rare-moment { min-width: 0; min-height: 0; padding: 6px 22px 6px 12px; }
@@ -549,7 +549,7 @@
 .phone .shop-tabgroup__tabs > .upgrade-group { width: 151px; min-width: 151px; }
 /* Raids: lower bosses and seats, so that what is written about a raid can be read. */
 .phone .raid-card { height: 76px; min-height: 0; padding: 2px 6px; overflow: hidden; }
-.phone .raid-card__body Label { font-size: 14px; }
+.phone .raid-card__body Label { font-size: var(--text-14); }
 .phone .raid-card--last > .raid-card__picture { display: none; }
 .phone .party-seat { height: 44px; min-height: 0; padding: 2px 10px; }
 .phone .party-seat__icon { width: 36px; height: 38px; }
@@ -574,7 +574,7 @@
 .phone .town .town__header > * { display: none; }
 .phone .town.town--window-left .town__header { display: none; }
 .phone .town .town__header--guest { padding: 5px 12px; border-radius: 4px; background-color: rgba(26, 11, 6, 0.92); }
-.phone .town .town__header--guest > .detail__name { display: flex; margin: 0 14px 0 0; padding: 0; flex-shrink: 1; font-size: 19px; }
+.phone .town .town__header--guest > .detail__name { display: flex; margin: 0 14px 0 0; padding: 0; flex-shrink: 1; font-size: var(--text-19); }
 .phone .town .town__header .button.town__switch { margin: 0; align-self: center; }
 .phone .town .town__header > .town__gifts { width: 100%; margin: 3px 0 0 0; padding: 4px 10px; border-radius: 4px; background-color: rgba(26, 11, 6, 0.92); -unity-text-align: middle-center; }
 /* A building's window goes from top to bottom beside the question mark, so its goods show. It says all that the small card says, which comes when a finger is held. */

@@ -1,9 +1,9 @@
 /* Progress.uss: the charts on the Progress page of the You window (DayBars, DayLine, MainScreenController.Progress). */
-.progress-page__first { margin: 2px 4px 10px 4px; padding: 0; font-size: 18px; color: rgb(250, 212, 124); white-space: normal; }
+.progress-page__first { margin: 2px 4px 10px 4px; padding: 0; font-size: var(--text-18); color: rgb(250, 212, 124); white-space: normal; }
 .day-bars { margin: 0 4px 12px 4px; padding: 10px 14px 8px 14px; flex-shrink: 0; background-color: rgba(18, 8, 4, 0.72); border-width: 1px; border-color: rgb(96, 62, 30); border-radius: 4px; }
 .day-bars__head { flex-direction: row; justify-content: space-between; margin-bottom: 6px; }
-.day-bars__title { margin: 0; padding: 0; font-size: 18px; color: rgb(250, 204, 112); }
-.day-bars__reading { margin: 0; padding: 0; font-size: 18px; color: rgb(250, 238, 212); }
+.day-bars__title { margin: 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); }
+.day-bars__reading { margin: 0; padding: 0; font-size: var(--text-18); color: rgb(250, 238, 212); }
 .day-bars__plot { flex-direction: row; height: 104px; border-bottom-width: 1px; border-bottom-color: rgb(140, 98, 52); }
 .day-bars__day { flex-grow: 1; flex-basis: 0; height: 100%; justify-content: flex-end; align-items: center; }
 .day-bars__day--on { background-color: rgba(255, 220, 150, 0.1); }
@@ -11,11 +11,11 @@
 .day-bars__bar--none { height: 0; }
 .day-bars__day--on > .day-bars__bar, .day-bars__bar--today { background-color: rgb(250, 196, 92); }
 .day-bars__days { flex-direction: row; justify-content: space-between; margin-top: 2px; }
-.day-bars__date { margin: 0; padding: 0; font-size: 15px; color: rgb(206, 188, 156); }
+.day-bars__date { margin: 0; padding: 0; font-size: var(--text-15); color: rgb(206, 188, 156); }
 .progress-skills { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin: 2px 4px; }
 .progress-skill { width: 49.4%; height: 60px; flex-direction: row; align-items: center; margin-bottom: 8px; padding: 6px 14px 6px 10px; background-color: rgba(18, 8, 4, 0.72); border-width: 1px; border-color: rgb(96, 62, 30); border-radius: 4px; }
 .progress-skill__icon { width: 36px; height: 36px; margin-right: 12px; flex-shrink: 0; }
 .progress-skill__body { flex-grow: 1; flex-shrink: 1; }
-.progress-skill__name { margin: 0; padding: 0; font-size: 17px; color: rgb(250, 236, 206); }
-.progress-skill__xp { margin: 0; padding: 0; font-size: 16px; color: rgb(214, 198, 168); }
+.progress-skill__name { margin: 0; padding: 0; font-size: var(--text-17); color: rgb(250, 236, 206); }
+.progress-skill__xp { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(214, 198, 168); }
 .day-line { width: 180px; height: 40px; flex-shrink: 0; color: rgb(236, 172, 74); }

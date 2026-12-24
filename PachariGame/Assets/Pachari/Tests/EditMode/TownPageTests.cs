@@ -56,9 +56,17 @@ namespace Pachari.Tests
         [TestCase(1516, 947)] // 1280 x 800 with 120 %
         [TestCase(1170, 540)] // a phone
         [TestCase(2560, 1080)]
-        public void NoNameCoversADoorOrAnotherName(int width, int height)
+        [TestCase(1920, 1080, 110)]
+        [TestCase(1920, 1080, 125)]
+        [TestCase(1920, 1080, 140)]
+        [TestCase(1600, 900, 110)]
+        [TestCase(1600, 900, 125)]
+        [TestCase(1600, 900, 140)]
+        public void NoNameCoversADoorOrAnotherName(int width, int height, int text = 100)
         {
             Begin(width, height);
+            TextAt(text);
+            LayOut();
             if (height < 600)
             {
                 Set("phoneLayout", true);
