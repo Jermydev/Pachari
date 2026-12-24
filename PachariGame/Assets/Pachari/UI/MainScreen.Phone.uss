@@ -583,3 +583,5 @@
 .phone--hold .town-info { visibility: visible; }
 .phone .town-rebuild__condition { margin: 4px 0 2px 0; padding: 6px 10px; }
 .phone .town-rebuild__condition-text { margin-bottom: 4px; }
+/* "and 1 more" above the finds stands on a plaque of its own, not on the numbers of a window behind it. */
+.phone .more-messages { align-self: flex-end; margin: 2px 0 0 0; padding: 2px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(150, 104, 52); background-color: rgb(26, 11, 6); }
