@@ -223,7 +223,7 @@ namespace Pachari.UI
                 tail = Vector2.Lerp(back, RearFist, frame.Draw);
                 // The hand comes out from behind the body, takes the string and draws it.
                 bool reaches = pose == 0 && frame.Reach > .001f;
-                Show(otherArm, reaches);
+                SetDisplay(otherArm, reaches);
                 if (reaches) PutOtherArm(tail - Fist[0] - new Vector2(HandComesFrom * (1 - frame.Reach), 0));
             }
             if (drawn)
