@@ -144,12 +144,62 @@ namespace Pachari.Tests
             session.Equipment.Unequip("melee", EquipmentSlot.Chest, session.Inventory);
             panel.ShowForSkill("melee");
             var portrait = root.Q<Image>("combat-stage-player-portrait");
-            var shown = portrait.Query<Image>().ToList().Where(i => i != portrait && i.image != null && i.style.display != DisplayStyle.None).Select(i => i.image).ToList();
+            var shown = portrait.Query<Image>().ToList().Where(i => i != portrait && i.image != null && i.style.display != DisplayStyle.None && !i.image.name.StartsWith(CombatPanel.PlainFigure)).Select(i => i.image).ToList();
             var worn = new[] { EquipmentSlot.Helmet, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool }
                 .Select(slot => database.FindItem(session.Equipment.GetItemId("melee", slot))).Append(database.FindItem(session.Equipment.GetItemId("defence", EquipmentSlot.Tool)))
                 .Where(i => i != null).Select(i => (Texture)i.Icon).ToList();
             CollectionAssert.IsNotEmpty(worn);
             CollectionAssert.AreEquivalent(worn, shown);
+        }
+
+        // The arm is drawn once more over the handle, so the weapon lies in the fist and not on top of it.
+        [Test]
+        public void TheArmLiesOverTheWeapon([ValueSource(nameof(Styles))] string style)
+        {
+            Assert.IsTrue(Fight(style), session.Combat.LastMessage);
+            session.Equipment.Unequip(style, EquipmentSlot.Chest, session.Inventory);
+            panel.ShowForSkill(style);
+            Redraw();
+            Image weapon = root.Q<Image>("weapon"), arm = root.Q<Image>("arm");
+            Assert.AreEqual(database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool)).Icon, weapon.image);
+            Assert.AreEqual(DisplayStyle.Flex, arm.style.display.value);
+            Assert.Greater(arm.parent.IndexOf(arm), weapon.parent.IndexOf(weapon));
+            Assert.AreEqual(root.Q<Image>("combat-stage-player-portrait").image, arm.image);
+        }
+
+        [Test]
+        public void TheSettingsKeepTheFigureStill([Values(true, false)] bool effectsOff)
+        {
+            bool before = GameSettings.FightEffects;
+            try
+            {
+                GameSettings.FightEffects = !effectsOff;
+                Assert.IsTrue(Fight("melee"), session.Combat.LastMessage);
+                panel.ShowForSkill("melee");
+                var portrait = root.Q<Image>("combat-stage-player-portrait");
+                panel.UpdateAnimation(0, .02f, effectsOff);
+                var (picture, at, turned) = (portrait.image, portrait.style.translate, portrait.style.rotate);
+                for (int i = 1; i < 200; i++)
+                {
+                    session.Combat.Tick(.05f);
+                    panel.UpdateAnimation(i * .05f, .05f, effectsOff);
+                    Assert.AreEqual((picture, at, turned), (portrait.image, portrait.style.translate, portrait.style.rotate));
+                }
+            }
+            finally { GameSettings.FightEffects = before; }
+        }
+
+        [Test]
+        public void NothingMovesWhileThePageIsClosed()
+        {
+            Assert.IsTrue(Fight("melee"), session.Combat.LastMessage);
+            panel.ShowForSkill("melee");
+            Redraw();
+            var portrait = root.Q<Image>("combat-stage-player-portrait");
+            root.Q("combat-stage").style.display = DisplayStyle.None;
+            var (at, turned) = (portrait.style.translate, portrait.style.rotate);
+            for (int i = 1; i < 100; i++) { session.Combat.Tick(.05f); panel.UpdateAnimation(i * .05f, .05f); }
+            Assert.AreEqual((at, turned), (portrait.style.translate, portrait.style.rotate));
         }
     }
 }

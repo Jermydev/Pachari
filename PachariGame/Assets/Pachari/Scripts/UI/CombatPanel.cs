@@ -81,11 +81,10 @@ namespace Pachari.UI
         private EquipmentSlot pickerSlot;
         private int previousEnemyHealth = -1;
         private CombatEnemyDefinition previousEnemy;
-        private Texture2D[] playerPoses;
         private float hitPulse;
+        private const float FlinchSeconds = .3f;
         private const float BlockDuration = .52f;
         private float blockRemaining;
-        private Texture2D[] guardPoses;
         private int shownRespawn = int.MinValue;   // what the respawn label last said (see UpdateAnimation)
         // Combat and bank events only mark the panel dirty; it is redrawn at most once a frame.
         private bool refreshQueued;
@@ -157,6 +156,7 @@ namespace Pachari.UI
                 float inset = (half - size) * .5f;
                 playerPortrait.style.width = playerPortrait.style.height = size;
                 playerPortrait.style.left = inset;
+                enemyAt = size > 0 ? (half / size + .5f) * 64f - 6f : 0f; // in squares of the figure
                 float foeSize = Mathf.Min(half * .95f, evt.newRect.height * .915f);
                 enemyPortrait.style.width = enemyPortrait.style.height = foeSize;
                 enemyPortrait.style.right = (half - foeSize) * .5f;
@@ -373,30 +373,21 @@ namespace Pachari.UI
                         stageRespawn.text = respawn >= 0 ? $"Beaten! The next {(combat.IsBetweenRuns ? "run begins" : "one comes")} in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
                 }
             }
-            if (playerPoses != null && playerPortrait != null)
-            {
-                bool moving = animate && combat.IsActive && !combat.IsEnemyDefeated;
-                bool guarding = moving && blockRemaining > 0 && HasGuardPose;
-                var sequence = guarding ? (guardPoses ??= SkillPoses.Load("defence")) : playerPoses;
-                float progress = guarding ? 1f - blockRemaining / BlockDuration : combat.AttackProgress;
-                int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
-                if (playerPortrait.image != sequence[pose]) playerPortrait.image = sequence[pose];
-                PlaceWorn(pose);
-            }
+            bool moves = animate && GameSettings.FightEffects;
+            MoveFighter(time, deltaTime, moves);
             float breath = animate && !combat.IsEnemyDefeated ? (Mathf.Sin(time * 2.7f) + 1f) * .5f : 0f;
-            float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
-            float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
-            float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
-            playerPortrait.tintColor = effects.Flash(Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard), deltaTime);
-            MoveDodge(deltaTime);
-            playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
-            enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
+            float hit = moves ? Mathf.Clamp01(hitPulse / FlinchSeconds) : 0f;
+            float recoil = Flinch(1f - hit);
+            enemyPortrait.style.translate = new Translate(14f * recoil, -3f * recoil);
             float grown = formChange?.Grown ?? 1f;
             enemyPortrait.style.scale = new Scale(new Vector2(grown * (1f + breath * .024f + recoil * .05f), grown * (1f + breath * .018f - recoil * .06f)));
             enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
                 : Color.Lerp(combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
             ShowGolden(time, animate);
         }
+
+        // The enemy is thrown back at once when it is hit, and comes back slowly. 0 to 1.
+        private static float Flinch(float part) => part < .15f ? part / .15f : (1f - part) * (1f - part) / .7225f;
 
         private void BuildCombatView()
         {
@@ -675,7 +666,7 @@ namespace Pachari.UI
             if (combat == null) return;
             BuildNewLists();
             if (combat.CurrentEnemy != previousEnemy || combat.EnemyHealth > previousEnemyHealth) hitPulse = 0f;
-            else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = .24f;
+            else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = FlinchSeconds;
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
             PlaceChoice();
@@ -733,7 +724,6 @@ namespace Pachari.UI
                 shownRespawn = -2;
             }
             DressFigure(style);
-            playerPortrait.image = hasEnemy ? playerPoses[0] : null;
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             if (combat.Form == null) formChange?.Stop();
             enemyPortrait.image = hasEnemy ? EnemyShownPicture : null;

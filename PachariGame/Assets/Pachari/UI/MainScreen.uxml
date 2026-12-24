@@ -432,9 +432,9 @@
                 <ui:Slider name="settings-ui-scale" tooltip="Makes all text and buttons larger or smaller." label="UI scale" low-value="0.8" high-value="1.2" value="1" class="settings-panel__field" />
                 <ui:Toggle name="settings-compact-numbers" tooltip="Shows amounts per hour as 1.2M instead of 1,200,000." label="Compact large numbers" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-background-motion" tooltip="The camp fire and the title picture move. Switch off to keep them still." label="Background motion" class="settings-panel__toggle" />
-                <ui:Toggle name="settings-action-animation" tooltip="Moves the picture of what you are working on." label="Action animations" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-action-animation" tooltip="Fighters breathe, swing their weapons and flinch. Switch off to keep them still." label="Combat animations" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-screen-effects" label="Screen effects" tooltip="Buttons that bounce, windows that fade in and items that pop into the bank. Switch off for a still screen." class="settings-panel__toggle" />
-                <ui:Toggle name="settings-fight-effects" label="Fight effects" tooltip="Numbers that jump out of a target, a flash on the one hit and a small shake when a boss lands a blow." class="settings-panel__toggle" />
+                <ui:Toggle name="settings-fight-effects" label="Fight effects" tooltip="Numbers that jump out of a target, a flash on the one hit and a small shake when a boss lands a blow. Switched off, the fighters stand still too." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-random-events" label="Random events" tooltip="Small things that happen every 30 to 60 minutes while you train. They wait 10 minutes for an answer and never stop your work." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-item-notifications" tooltip="Shows a small box at the bottom right when you get an item." label="Item notifications" class="settings-panel__toggle" />
                 <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />

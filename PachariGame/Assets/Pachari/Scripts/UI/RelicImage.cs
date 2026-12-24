@@ -78,7 +78,7 @@ namespace Pachari.UI
         {
             float phase = Mathf.Repeat(Time.unscaledTime * (.26f + .045f * stage), 1f);
             float Flash(float t) => Mathf.Exp(-t * t * 55f);
-            float power = GameSettings.ActionAnimations ? stage * .2f : 0;
+            float power = GameSettings.ScreenEffects ? stage * .2f : 0;
             float glow = power * Mathf.Sin(phase * 2 * Mathf.PI);
             style.scale = new Scale(new Vector3(1 + .024f * glow, 1 + .024f * glow, 1));
             for (int i = 0; i < rings.Length; i++)

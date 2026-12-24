@@ -950,6 +950,8 @@ namespace Pachari.Game
         private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
 
         public float AttackProgress => Mathf.Clamp01((float)(playerAttackTimer / PlayerAttackInterval));
+        /// <summary>From one blow of the player to the next.</summary>
+        public float AttackSeconds => PlayerAttackInterval;
 
         private float PlayerAttackInterval
         {

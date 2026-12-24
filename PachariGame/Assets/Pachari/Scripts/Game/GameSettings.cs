@@ -120,6 +120,7 @@ namespace Pachari.Game
             get => PlayerPrefs.GetInt(BackgroundMotionKey, 1) == 1;
             set => PlayerPrefs.SetInt(BackgroundMotionKey, value ? 1 : 0);
         }
+        /// <summary>"Combat animations" in Settings: the fighters on the fight page breathe, strike and flinch. It was called "Action animations", and is still stored under that name.</summary>
         public static bool ActionAnimations
         {
             get => PlayerPrefs.GetInt(ActionAnimationsKey, 1) == 1;
