@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// How pictures are packed for a phone (ASTC). Everything at the finest setting made the APK three times as large as it has to
-    /// be. Large paintings are soft and lose nothing one can see at 6x6, pictures of items and people take 5x5, and pixel art
+    /// How pictures are packed for a phone (ASTC). Everything at the finest setting would take nearly twice the room it has to
+    /// take. Large paintings are soft and lose nothing one can see at 6x6, pictures of items and people take 5x5, and pixel art
     /// that must keep its exact colors stays as it is. ASTC takes any size, so the paintings with 941 rows are packed here too.
     /// Runs after PixelArtImporter, whose choice (packed or not, sharp or smooth) it goes by.
     /// </summary>
