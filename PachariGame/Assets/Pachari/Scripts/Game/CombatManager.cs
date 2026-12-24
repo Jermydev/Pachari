@@ -11,10 +11,6 @@ namespace Pachari.Game
     public sealed partial class CombatManager
     {
         public const float EnemyRespawnDelaySeconds = 2.75f;
-        /// <summary>Share of maximum health the player gets back while the next enemy is on its way.</summary>
-        public const int RecoveryPercent = 6;
-        /// <summary>Seconds before another potion can be drunk: one potion per drink, so it has to suit the enemy.</summary>
-        public const float PotionCooldownSeconds = 3f;
         /// <summary>Below this level in the style, death can't destroy a worn item.</summary>
         public const int ItemSafeLevel = 15;
         private readonly PlayerSkills skills;
@@ -33,7 +29,6 @@ namespace Pachari.Game
         private int enemiesLeftInWave;
         private double playerAttackTimer;
         private double enemyAttackTimer;
-        private double potionCooldown;
         private int playerHealth;
         private int enemyHealth;
         private float enemyRespawnRemaining;
@@ -74,26 +69,8 @@ namespace Pachari.Game
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
         public bool IsDead { get; private set; }
-        public long LastDeathXpLoss { get; private set; }
         /// <summary>Health lost to enemy blows since this manager was made, before recovery and potions.</summary>
         public long DamageTaken { get; private set; }
-        public string LastDeathSkillId { get; private set; }
-        public const int PotionMilestoneBonus = 4;
-        private static readonly int[] PotionMilestones = { 10, 25, 50, 75, 99 };
-        public int NextPotionMilestone => System.Array.Find(PotionMilestones, level => level > skills.GetLevel("defence"));
-        public int AutoPotionPercent
-        {
-            get
-            {
-                int defence = skills.GetLevel("defence");
-                int bonus = 0;
-                foreach (int level in PotionMilestones)
-                    if (defence >= level) bonus += PotionMilestoneBonus;
-                var charm = WornNow("combat", EquipmentSlot.Charm);
-                return 14 + bonus + (charm?.AutoPotionThresholdBonus ?? 0) + (Upgrades?.PotionLimit ?? 0);
-            }
-        }
-        public int AutoPotionHealth => PlayerMaximumHealth * AutoPotionPercent / 100;
         public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
         public int EnemyHealth => enemyHealth;
@@ -466,139 +443,6 @@ namespace Pachari.Game
             return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0
                 && (style != "magic" || weapon.EquipmentSkillId == "magic");
         }
-
-        // A wait that ended before this moment of the step: the potion comes first, also before the hit that beats the enemy. Only steps longer than a frame notice it.
-        private void DrinkBefore(double secondsAgo)
-        {
-            if (potionCooldown + secondsAgo < 0) AutoDrinkPotions(-potionCooldown);
-        }
-
-        /// <param name="secondsAgo">How long before the end of this step it is. Away from the game a step is two seconds, and the
-        /// wait between two potions has to be as long there as it is live.</param>
-        private void AutoDrinkPotions(double secondsAgo)
-        {
-            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > DrinkAt) return;
-            if (DrinkOne()) potionCooldown -= System.Math.Max(0, secondsAgo);
-        }
-
-        /// <summary>One potion per drink, then a short wait: a weak potion can't keep up with a hard hitter.</summary>
-        private bool DrinkOne()
-        {
-            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || NextPotion is not { } potion) return false;
-            int spare = PotionSavePercent(ActiveSkillId);
-            int uses = (int)System.Math.Min(PotionsADrink, inventory.Count(potion.Id));
-            if (spare > 0 && !unlucky && Random.Range(0, 100) < spare) uses = 0;
-            else if (!inventory.TryRemove(potion.Id, uses)) return false;
-            else away?.AddPotions(potion, uses);
-            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
-            playerHealth += heal;
-            Healed?.Invoke(heal);
-            potionCooldown = PotionCooldownSeconds;
-            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP." + (uses > 1 ? " A second one boiled away." : "");
-            return true;
-        }
-
-        /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>
-        public string DrinkNow()
-        {
-            if (NextPotion is not { } potion) return "You have no potion ready. Put one in the potion slot on a combat page.";
-            if (playerHealth <= 0) return "You can not drink now.";
-            if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
-            if (potionCooldown > 0) return "Wait a moment before the next potion.";
-            int before = playerHealth;
-            DrinkOne();
-            LastMessage = $"You drank {potion.DisplayName} and got {playerHealth - before} health.";
-            Changed?.Invoke();
-            return LastMessage;
-        }
-
-        private int RecoveryAfterWin => Mathf.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100);
-
-        /// <summary>The player gets some health back while the next enemy is on its way.</summary>
-        private void RecoverBetweenFights()
-        {
-            if (playerHealth <= 0) return;
-            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + RecoveryAfterWin);
-        }
-
-        public string LastDeathItemId { get; private set; }
-
-        public void Respawn()
-        {
-            if (!IsDead) return;
-            IsDead = false;
-            playerHealth = PlayerMaximumHealth;
-            CurrentEnemy = queuedRespawnEnemy = null;
-            EndForm();
-            activeDungeon = null;
-            activeArea = null;
-            playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
-            LastMessage = "You are back on your feet. Choose a fight when you are ready.";
-            Changed?.Invoke();
-        }
-
-        private int DeathLoss => System.Math.Max(0, DeathLossPercent?.Invoke() ?? TownBonuses.DeathLossBasePercent);
-
-        /// <summary>
-        /// High levels take a day and more, so a share of the level alone would cost most of a night. A fall never takes more
-        /// than two hours of the same fight, and less with a Chapel.
-        /// </summary>
-        private long MostXpLostInAFall =>
-            (long)(Pace.style / Pace.seconds * 3600 * MostHoursLostInAFall * DeathLoss / TownBonuses.DeathLossBasePercent);
-        public const double MostHoursLostInAFall = 2;
-
-        private void Die(string enemyName)
-        {
-            if (IsDead) return;
-            if (trial) { trialFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
-            if (activeDungeon != null) Goals?.Clear(WorkGoals.DungeonId(activeDungeon.Id)); // a fall ends the runs
-            if (away != null)
-            {
-                // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
-                awayDied = true;
-                IsActive = false;
-                playerHealth = PlayerMaximumHealth;
-                enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
-                playerAttackTimer = enemyAttackTimer = 0;
-                StartOver();
-                away.Crushed = WasCrushed;
-                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
-                Changed?.Invoke();
-                return;
-            }
-            long mostLost = MostXpLostInAFall; // worked out while the fight still counts as running
-            playerHealth = 0;
-            IsActive = false;
-            IsDead = true;
-            LastDeathSkillId = ActiveSkillId;
-            long currentXp = skills.GetXp(ActiveSkillId);
-            long levelProgress = currentXp - XpTable.XpForLevel(skills.GetLevel(ActiveSkillId));
-            LastDeathXpLoss = System.Math.Min(mostLost, (System.Math.Max(0L, levelProgress) * DeathLoss + 99) / 100);
-            LastDeathItemId = null;
-            // A newcomer can't lose a worn item: that is how the first sword used to vanish.
-            if (equipment != null && skills.GetLevel(ActiveSkillId) >= ItemSafeLevel && Random.Range(0, 5) == 0)
-            {
-                var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion && entry.slot != EquipmentSlot.Ammo &&
-                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || (ActiveSkillId == "melee" && entry.skillId == "defence" && entry.slot == EquipmentSlot.Tool))).ToList();
-                if (candidates.Count > 0)
-                {
-                    var lost = candidates[Random.Range(0, candidates.Count)];
-                    // A legendary piece is never lost. When the dice pick one, nothing is, so the other pieces are in no more danger.
-                    if (database?.FindItem(lost.itemId)?.GearRarity != GearRarity.Legendary)
-                    {
-                        LastDeathItemId = lost.itemId;
-                        equipment.DestroyEquipped(lost.skillId, lost.slot);
-                    }
-                }
-            }
-            if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
-            LastMessage = $"You were defeated by {enemyName}. {WhatWasMissing}".TrimEnd();
-            Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
-            Changed?.Invoke();
-        }
-
-        /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
-        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
 
         private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
         {
