@@ -388,7 +388,7 @@ namespace Pachari.Game
 
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
-            // At each midnight on the way the day's bounties change, so work counts for the day it was done.
+            // At each midnight on the way the day's bounties and camp tasks change, so work counts for the day it was done.
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
             var closest = WatchClosestFight();
             Brews.Asleep = true; // they wait while the game is closed
@@ -399,6 +399,7 @@ namespace Pachari.Game
             report.StoppedFight = StoppedFight;
             StoppedFight = null; // told once
             Bounties.Tick(nowUtc.ToLocalTime());
+            Goals.NewDayAway(nowUtc);
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
             if (report.Fight is { } fight)

@@ -105,6 +105,7 @@ namespace Pachari.Game
         private readonly HashSet<ulong> present = new(); // the other players in the camp now
         private (int total, int target, bool reached)[] fromHost; // as a guest, once the host has said
         private CampGoal[] goals;
+        private readonly List<CampGoal> owed = new(); // finished alone on a day that ended while the game was closed: paid on return
 
         public long Day { get; private set; }
         public IReadOnlyList<CampGoal> Goals => goals;
@@ -192,6 +193,7 @@ namespace Pachari.Game
 
         public void Tick(float deltaSeconds, DateTime nowUtc)
         {
+            PayOwed();
             long today = CampGoalCalendar.DayOf(Mark.Observe(nowUtc));
             if (today > Day || today < Day - ClockSlackDays)
             {
@@ -202,6 +204,20 @@ namespace Pachari.Game
             if (BonusSecondsLeft <= 0f || deltaSeconds <= 0f) return;
             BonusSecondsLeft = Math.Max(0f, BonusSecondsLeft - deltaSeconds);
             if (BonusSecondsLeft <= 0f) Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// A midnight within time away that is played out afterwards. What was finished on the day before still gives its bonus,
+        /// but on return, as <see cref="PayAlone"/> says.
+        /// </summary>
+        internal void NewDayAway(DateTime utc)
+        {
+            long day = CampGoalCalendar.DayOf(utc);
+            if (day <= Day) return;
+            for (int i = 0; i < Count; i++)
+                if (IsEarnedAlone(i)) owed.Add(goals[i]);
+            StartDay(day);
+            Changed?.Invoke();
         }
 
         private void StartDay(long day)
@@ -225,29 +241,38 @@ namespace Pachari.Game
                 if (IsHost && !reached[i] && Total(i) >= Target(i)) reached[i] = true;
                 if (rewarded[i] || own[i] < goals[i].OwnPart || !IsReached(i)) continue;
                 rewarded[i] = true;
-                Pay(i, rewardedAlone[i] ? BonusSecondsPerGoal - BonusSecondsAlone : BonusSecondsPerGoal, rewardedAlone[i]);
+                Pay(goals[i], rewardedAlone[i] ? BonusSecondsPerGoal - BonusSecondsAlone : BonusSecondsPerGoal, rewardedAlone[i]);
             }
         }
+
+        private bool IsEarnedAlone(int goal) => !InCamp && !IsRewardedAlone(goal) && DoneAlone(goal) >= TargetAlone(goal);
 
         // With the clock of the open game and not with the work: work done while the game was closed counts too, but its
         // bonus must begin when the player is back and not lie over all the hours away.
         private void PayAlone()
         {
-            if (InCamp) return;
             for (int i = 0; i < Count; i++)
             {
-                if (IsRewardedAlone(i) || DoneAlone(i) < TargetAlone(i)) continue;
+                if (!IsEarnedAlone(i)) continue;
                 rewardedAlone[i] = true;
-                Pay(i, BonusSecondsAlone, false);
+                Pay(goals[i], BonusSecondsAlone, false);
                 Changed?.Invoke();
             }
         }
 
-        private void Pay(int goal, float seconds, bool again)
+        private void PayOwed()
+        {
+            if (owed.Count == 0) return;
+            foreach (var goal in owed) Pay(goal, BonusSecondsAlone, false);
+            owed.Clear();
+            Changed?.Invoke();
+        }
+
+        private void Pay(CampGoal goal, float seconds, bool again)
         {
             BonusSecondsLeft = Math.Min(MaximumBonusSeconds, BonusSecondsLeft + seconds);
             LastReward = (seconds, again);
-            Rewarded?.Invoke(goals[goal]);
+            Rewarded?.Invoke(goal);
         }
 
         // Messages ----------------------------------------------------------------------------
@@ -318,7 +343,7 @@ namespace Pachari.Game
         public void Save(SaveData data)
         {
             data.campGoalDay = Day;
-            data.campGoalBonusSeconds = BonusSecondsLeft;
+            data.campGoalBonusSeconds = Math.Min(MaximumBonusSeconds, BonusSecondsLeft + owed.Count * BonusSecondsAlone);
             data.campGoals = new List<CampGoalEntry>();
             for (int i = 0; i < Count; i++)
                 data.campGoals.Add(new CampGoalEntry { done = own[i], reached = reached[i], rewarded = rewarded[i], alone = alone[i], rewardedAlone = rewardedAlone[i] });
@@ -331,8 +356,8 @@ namespace Pachari.Game
         public void Restore(SaveData data, double awaySeconds)
         {
             BonusSecondsLeft = (float)Math.Max(0, Math.Min(MaximumBonusSeconds, data.campGoalBonusSeconds) - Math.Max(0, awaySeconds));
-            // A day that has passed starts over; one saved ahead of the clock is kept by Tick's rule.
-            if (data.campGoalDay < Day || data.campGoalDay > Day + ClockSlackDays || data.campGoals == null || data.campGoals.Count != Count) return;
+            // A day that has passed is kept, too: the time away is played out from there, or Tick starts the new day. One saved ahead of the clock is kept by Tick's rule.
+            if (data.campGoalDay <= 0 || data.campGoalDay > Day + ClockSlackDays || data.campGoals == null || data.campGoals.Count != Count) return;
             StartDay(data.campGoalDay);
             for (int i = 0; i < Count; i++)
             {
