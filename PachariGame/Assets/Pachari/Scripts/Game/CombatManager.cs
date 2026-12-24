@@ -27,7 +27,6 @@ namespace Pachari.Game
         private readonly System.Func<string, int> rewardXpBonus;
         private readonly System.Func<string, int> extraActionSpeedBonus;
         private readonly System.Func<string, int> extraDamageBonus;
-        private readonly List<CombatLootResult> pendingLoot = new();
         private CombatAreaDefinition activeArea;
         private DungeonDefinition activeDungeon;
         private int waveIndex;
@@ -70,7 +69,6 @@ namespace Pachari.Game
         public float RespawnDelaySeconds => EnemyRespawnDelaySeconds - UpgradeSum(ActiveSkillId, UpgradeKind.Respawn) / 100f;
         /// <summary>The monster book's gold bonus for an enemy (by id), in percent. The part of a gold piece it adds is carried over to the next kill.</summary>
         public System.Func<string, int> GoldBonusPercent;
-        private int goldCarry;
         private static readonly System.Func<int, int> rollBelow = most => Random.Range(0, most); // kept, so a hit costs no garbage
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
@@ -115,8 +113,6 @@ namespace Pachari.Game
 
         /// <summary>A saved set was put on: that is the news now, not the last single piece. A running fight keeps its own words.</summary>
         internal void TellOutfit(string text) { if (!IsActive) LastMessage = text; }
-        public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
-
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
             System.Action<long> awardGold = null, ActionRunner runner = null, System.Func<string, int> extraXpBonus = null,
             System.Func<string, int> extraActionSpeedBonus = null, System.Func<string, int> rewardXpBonus = null,
@@ -452,11 +448,6 @@ namespace Pachari.Game
 
         public const float AwayStepSeconds = 2f;
 
-        internal void RestoreLoot(ItemDefinition item, int quantity)
-        {
-            if (item != null && quantity > 0) pendingLoot.Add(new CombatLootResult(item, quantity));
-        }
-
         private string ValidStyle(string id) => id == "ranged" || id == "magic" ? id : "melee";
 
         // Bows and staffs have no fight without one, so the best weapon in the bank goes on by itself.
@@ -609,32 +600,6 @@ namespace Pachari.Game
         /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
         private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
 
-        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
-        private int DefenceXpPerDefeat => DefenceXpFor(StanceOf(ActiveSkillId));
-        private int StyleXpPerDefeat => StyleXpFor(StanceOf(ActiveSkillId));
-        private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
-        private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
-
-        /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
-        private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);
-
-        private int CombatXpBonusFor(string skillId, bool reward = false)
-        {
-            int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
-            // The shield's Defence XP goes with using it.
-            if (skillId == "defence" && !UsesShield(ActiveSkillId)) bonus -= EquippedShield?.SkillXpBonusPercent ?? 0;
-            if (skillId == ActiveSkillId)
-            {
-                var charm = WornNow("combat", EquipmentSlot.Charm);
-                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
-            }
-            var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
-        }
-
-        private static long BoostXp(int amount, int bonusPercent) =>
-            (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
-
         private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
         {
             EndForm();
@@ -650,122 +615,6 @@ namespace Pachari.Game
             ShowGolden(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(CountsAs(enemy.Id));
-        }
-
-        private void OnEnemyDefeated()
-        {
-            string defeatedEnemyId = CountsAs(CurrentEnemy.Id);
-            if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
-            EnemyDefeated?.Invoke(defeatedEnemyId);
-            int bonus = CombatXpBonusFor(ActiveSkillId, true);
-            long xp = (long)System.Math.Round(StyleXpPerDefeat * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            int gold = GoldFor(CurrentEnemy);
-            int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0) + GearSum(GearPerk.EnemyGold);
-            if (goldBonus > 0)
-            {
-                goldCarry += gold * goldBonus;
-                gold += goldCarry / 100;
-                goldCarry %= 100;
-            }
-            gold = WithGoldLuck(gold);
-            if (IsGolden) gold *= GoldenEnemies.GoldTimes;
-            awardGold?.Invoke(gold);
-            if (away != null) away.Gold += gold;
-            skills.AddXp(ActiveSkillId, xp);
-            skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
-            if (activeDungeon != null) CountHaul(gold);
-            string defeatedName = CurrentEnemy.DisplayName;
-            var defeatedEnemy = CurrentEnemy;
-            EndForm();
-            WorkGoal runsOver = null;
-            enemyHealth = 0;
-            playerAttackTimer = enemyAttackTimer = 0;
-            RecoverBetweenFights();
-            barrier.Fill();
-            if (activeDungeon != null)
-            {
-                enemiesLeftInWave--;
-                if (enemiesLeftInWave > 0)
-                {
-                    queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
-                    enemyRespawnRemaining = RespawnDelaySeconds;
-                    LastMessage = $"Defeated {defeatedName} · +{gold:N0} gold · {enemiesLeftInWave} remain. Respawning soon.";
-                }
-                else if (++waveIndex < activeDungeon.Waves.Count)
-                {
-                    enemiesLeftInWave = activeDungeon.Waves[waveIndex].Count;
-                    queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
-                    enemyRespawnRemaining = RespawnDelaySeconds;
-                    LastMessage = $"Wave {waveIndex} cleared · +{gold:N0} gold · wave {waveIndex + 1} begins shortly.";
-                }
-                else
-                {
-                    bool foundMap = RecordCleared(activeDungeon);
-                    var chest = activeDungeon.Chest;
-                    bool again = RunsAgain(activeDungeon, out runsOver);
-                    if (again) QueueNextRun(activeDungeon);
-                    else
-                    {
-                        IsActive = false;
-                        queuedRespawnEnemy = null;
-                        enemyRespawnRemaining = 0;
-                        activeDungeon = null;
-                        CurrentEnemy = null;
-                    }
-                    QueueLoot(chest, 1);
-                    if (Haul != null) { Haul.runs++; Haul.chests++; if (foundMap) Haul.map = SummitName; }
-                    LastMessage = FlushPendingLoot()
-                        ? $"{defeatedName} defeated! +{gold:N0} gold · {chest.DisplayName} sent to your bank."
-                        : $"Bank full · free one slot to collect {chest.DisplayName}.";
-                    if (foundMap) LastMessage += " Discovered the Starfall Summit map!";
-                    if (again) LastMessage += " The next run begins shortly.";
-                }
-            }
-            else
-            {
-                queuedRespawnEnemy = defeatedEnemy;
-                enemyRespawnRemaining = RespawnDelaySeconds;
-                LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold:N0} gold";
-            }
-            // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
-            goldenLoot = IsGolden;
-            RollEnemyDrops(defeatedEnemy);
-            if (goldenLoot) BeatGolden(defeatedEnemy, gold);
-            goldenLoot = false;
-            if (activeArea != null) RollGolden(defeatedEnemy);
-            if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
-            if (activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true) StopAtGoal(defeatedEnemyId);
-            if (runsOver != null) Goals.Finish(runsOver.id);
-            Changed?.Invoke();
-        }
-
-        private void RollEnemyDrops(CombatEnemyDefinition enemy)
-        {
-            foreach (var (item, count) in RollDrops(enemy)) QueueLoot(item, count);
-            if (!FlushPendingLoot() && IsActive)
-            {
-                IsActive = false;
-                LastMessage = "Bank full · combat loot is waiting. Free a slot, then resume.";
-            }
-        }
-
-        private void QueueLoot(ItemDefinition item, int count)
-        {
-            pendingLoot.Add(new CombatLootResult(item, count));
-            LootDiscovered?.Invoke(item.Id);
-        }
-
-        private bool FlushPendingLoot()
-        {
-            for (int i = pendingLoot.Count - 1; i >= 0; i--)
-            {
-                var reward = pendingLoot[i];
-                if (reward.item == null || !inventory.CanAdd(reward.item.Id)) continue;
-                inventory.Add(reward.item.Id, reward.quantity);
-                away?.AddLoot(reward.item, reward.quantity);
-                pendingLoot.RemoveAt(i);
-            }
-            return pendingLoot.Count == 0;
         }
     }
 }
