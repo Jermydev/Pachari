@@ -199,7 +199,10 @@ namespace Pachari.UI
             }
             var body = Div("content-toast__body");
             body.Add(Words(title, "content-toast__title"));
-            body.Add(Words(text, "content-toast__text"));
+            // The bar at the bottom has room for one line under the title, and cuts it at its end. Elsewhere the words wrap by themselves.
+            var line = Words(text?.Replace("\n", " "), "content-toast__text");
+            line.tooltip = text;
+            body.Add(line);
             toast.Add(body);
             toast.RegisterCallback<ClickEvent>(_ => { toast.RemoveFromHierarchy(); onClick?.Invoke(); });
             while (contentToastStack.childCount >= MostMessagesKept) contentToastStack[0].RemoveFromHierarchy();

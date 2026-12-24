@@ -100,6 +100,7 @@ namespace Pachari.UI
         private readonly VisualElement infoPips;
 
         private TownState state;
+        private string owner = "Town";
         private int groundState = -1;
         private IVisualElementScheduledItem groundTimer;
         private string hoveredId;
@@ -310,7 +311,7 @@ namespace Pachari.UI
 
         private void ShowNight(string rebuilt)
         {
-            if (title != null) title.text = $"Town · level {TownLevel}";
+            ShowTitle();
             if (note != null) note.text = TownArt.LineFor(TownLevel);
             if (plan == null || !plan.HasLevels) return;
             lights = TownNight.Lights(plan, groundState, LevelOf);
@@ -318,6 +319,19 @@ namespace Pachari.UI
             life.Show(plan, groundState, LevelOf, TownLevel, rebuilt);
             Vector2? house = rebuilt != null && plan.Find(rebuilt) is { } at ? new Vector2(at.door[0], at.door[1]) : null;
             eyes.Show(size, TownLevel, place => TownNight.LightOn(lights, place.x, place.y), house);
+        }
+
+        /// <summary>Whose town this is, for the title.</summary>
+        public void ShowOwner(string words)
+        {
+            if (owner == words) return;
+            owner = words;
+            ShowTitle();
+        }
+
+        private void ShowTitle()
+        {
+            if (title != null) title.text = $"{owner} · level {TownLevel}";
         }
 
         /// <summary>What hangs on the notice board: a few words under its name, and the whole of it for its card.</summary>

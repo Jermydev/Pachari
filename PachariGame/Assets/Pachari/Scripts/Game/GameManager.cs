@@ -39,8 +39,11 @@ namespace Pachari.Game
         /// <summary>News of legendary finds for the camp.</summary>
         public FindSync Finds => finds;
         private RequestSync requests;
+        private TownGiftSync townGifts;
         /// <summary>The camp request board.</summary>
         public RequestSync Requests => requests;
+        /// <summary>The host's town, and what this player gives to it.</summary>
+        public TownGiftSync TownGifts => townGifts;
         private CardSync cards;
         /// <summary>The cards of the friends in the camp.</summary>
         public CardSync Cards => cards;
@@ -74,6 +77,7 @@ namespace Pachari.Game
             finds.Found += chat.AddNews;
             requests = new RequestSync(OnlineServices.Lobby) { IsMuted = chat.IsMuted };
             requests.Thanked += chat.AddNews;
+            townGifts = new TownGiftSync(OnlineServices.Lobby);
             cards = new CardSync(OnlineServices.Lobby);
             moments = new MomentSync(OnlineServices.Lobby) { IsMuted = chat.IsMuted };
             moments.News += chat.AddNews;
@@ -105,6 +109,7 @@ namespace Pachari.Game
             chat?.Dispose();
             finds?.Dispose();
             requests?.Dispose();
+            townGifts?.Dispose();
             cards?.Dispose();
             moments?.Dispose();
             versions?.Dispose();
@@ -123,6 +128,7 @@ namespace Pachari.Game
             chat.Bind(OnlineServices.Lobby);
             finds.Bind(OnlineServices.Lobby);
             requests.Bind(OnlineServices.Lobby);
+            townGifts.Bind(OnlineServices.Lobby);
             cards.Bind(OnlineServices.Lobby);
             moments.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
@@ -165,6 +171,9 @@ namespace Pachari.Game
             if (Current != null) Current.Requests.SaveNow ??= TrySave;
             requests.SetSession(Current, database);
             requests.Tick(Time.unscaledDeltaTime);
+            if (Current != null) Current.TownGifts.SaveNow ??= TrySave;
+            townGifts.SetSession(Current);
+            townGifts.Tick(Time.unscaledDeltaTime);
             cards.SetSession(Current, database);
             cards.Tick(Time.unscaledDeltaTime);
             moments.SetSession(Current, database);
@@ -320,6 +329,7 @@ namespace Pachari.Game
             trade?.SetSession(null, null);
             raidLink?.SetRaids(null);
             requests?.SetSession(null, null);
+            townGifts?.SetSession(null);
             cards?.SetSession(null, null);
             moments?.SetSession(null, null);
         }

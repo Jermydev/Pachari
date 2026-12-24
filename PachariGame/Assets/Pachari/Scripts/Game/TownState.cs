@@ -14,6 +14,8 @@ namespace Pachari.Game
         private readonly Dictionary<string, int> levels = new();
         // What has been given toward each building's next level: building id, then need number, then amount.
         private readonly Dictionary<string, Dictionary<int, long>> given = new();
+        // How much of that came from guests in the player's camp.
+        private readonly Dictionary<string, Dictionary<int, long>> byGuests = new();
         // The host's levels while in their camp (only the buildings that help skills), else empty.
         private readonly Dictionary<string, int> shared = new();
 
@@ -45,6 +47,7 @@ namespace Pachari.Game
             if (level == current) return false;
             levels[id] = level;
             given.Remove(id); // what was given belonged to the next level of the old one
+            byGuests.Remove(id);
             LevelChanged?.Invoke(id, level);
             return true;
         }
@@ -127,6 +130,35 @@ namespace Pachari.Game
             return take;
         }
 
+        // ---- What guests in the player's camp give ----
+
+        /// <summary>The town is the host's own work: this much of every good comes from them, and all of the gold.</summary>
+        public const int HostPercent = 25;
+
+        /// <summary>The most that guests together may give of a need.</summary>
+        public static long MostFromGuests(TownNeed need) => need.IsGold ? 0 : need.Count - (need.Count * HostPercent + 99) / 100;
+
+        /// <summary>How much of what was given came from guests.</summary>
+        public long GivenByGuests(string id, int need) =>
+            id != null && byGuests.TryGetValue(id, out var row) && row.TryGetValue(need, out long amount) ? amount : 0;
+
+        /// <summary>How much guests may still give of a need.</summary>
+        public long RoomForGuests(string id, int need)
+        {
+            var needs = NextNeeds(id);
+            return need >= 0 && need < needs.Count ? Math.Max(0, Math.Min(Remaining(id, need), MostFromGuests(needs[need]) - GivenByGuests(id, need))) : 0;
+        }
+
+        /// <summary>Counts a guest's gift, up to what guests may give, and returns how much was taken.</summary>
+        public long GiveFromGuest(string id, int need, long amount)
+        {
+            long take = Math.Min(Math.Max(0, amount), RoomForGuests(id, need));
+            if (take <= 0) return 0;
+            if (!byGuests.TryGetValue(id, out var row)) byGuests[id] = row = new Dictionary<int, long>();
+            row[need] = GivenByGuests(id, need) + take;
+            return Give(id, need, take);
+        }
+
         private bool AllGiven(string id)
         {
             int count = NextNeeds(id).Count;
@@ -145,7 +177,7 @@ namespace Pachari.Game
                         var needs = NextNeeds(building.Id);
                         foreach (var pair in row)
                             if (pair.Value > 0 && pair.Key < needs.Count)
-                                yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value, of = needs[pair.Key].Count };
+                                yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value, of = needs[pair.Key].Count, goods = needs.Count - 1, guests = GivenByGuests(building.Id, pair.Key) };
                     }
             }
         }
@@ -160,7 +192,7 @@ namespace Pachari.Game
             long sigilsBack = 0;
             GiftsConverted = false;
             if (entries == null) return 0;
-            var old = new HashSet<string>(); // buildings whose gifts are from before the late goods changed
+            var goodsThen = new Dictionary<string, int>(); // how many goods the level of a building asked for when they were given
             foreach (var entry in entries)
             {
                 if (entry.building == null || !levels.ContainsKey(entry.building)) continue;
@@ -169,19 +201,26 @@ namespace Pachari.Game
                 if (!given.TryGetValue(entry.building, out var row)) given[entry.building] = row = new Dictionary<int, long>();
                 var need = needs[entry.need];
                 bool sigils = need.ItemId == TownNeeds.Sigil;
-                var before = entry.of > 0 ? null : TownNeeds.GoodsBefore(entry.building, GetLevel(entry.building) + 1);
-                if (before != null) old.Add(entry.building);
-                long asked = entry.of > 0 ? entry.of : before != null && entry.need > 0 && entry.need <= before.Count ? before[entry.need - 1] : need.Count;
+                int level = GetLevel(entry.building) + 1;
+                var before = TownNeeds.GoodsBefore(entry.building, level);
+                goodsThen[entry.building] = entry.goods > 0 ? entry.goods : entry.of > 0 ? TownNeeds.GoodsCountThen(entry.building, level) : before.Count;
+                long asked = entry.of > 0 ? entry.of : entry.need == 0 ? TownNeeds.GoldBefore(level) : entry.need <= before.Count ? before[entry.need - 1] : need.Count;
                 row[entry.need] = sigils ? Math.Max(0, Math.Min(need.Count, entry.amount)) : SamePart(entry.amount, asked, need.Count);
+                if (entry.need > 0 && entry.amount > 0 && asked != need.Count) GiftsConverted = true;
                 if (sigils) sigilsBack += Math.Max(0, Math.Min(TownNeeds.SigilsBefore, entry.amount) - need.Count);
+                long guests = Math.Min(Math.Min(row[entry.need], MostFromGuests(need)), SamePart(entry.guests, asked, need.Count));
+                if (guests <= 0) continue;
+                if (!byGuests.TryGetValue(entry.building, out var guestRow)) byGuests[entry.building] = guestRow = new Dictionary<int, long>();
+                guestRow[entry.need] = guests;
             }
-            foreach (string id in old) CreditNewGoods(id);
+            foreach (var (id, goods) in goodsThen) CreditNewGoods(id, goods);
             // Only the sigils were missing, and there are enough of them now: nothing else would ever finish this level.
             foreach (var building in TownCatalog.Buildings)
                 if (given.ContainsKey(building.Id) && AllGiven(building.Id))
                 {
                     levels[building.Id]++;
                     given.Remove(building.Id);
+                    byGuests.Remove(building.Id);
                 }
             return sigilsBack;
         }
@@ -197,11 +236,11 @@ namespace Pachari.Game
         }
 
         // A level that asks for one good more than it did: that one counts as given as far as the others were.
-        private void CreditNewGoods(string id)
+        private void CreditNewGoods(string id, int goodsBefore)
         {
             var needs = NextNeeds(id);
             var row = given[id];
-            int goodsBefore = TownNeeds.GoodsBefore(id, GetLevel(id) + 1).Count;
+            if (goodsBefore >= needs.Count - 1) return;
             double part = 0;
             for (int i = 1; i <= goodsBefore; i++)
             {

@@ -166,16 +166,18 @@ namespace Pachari.Tests
             data.townDonations = new List<TownDonationEntry> { new() { building = "bakery", need = 0, amount = 150 }, new() { building = "town_hall", need = 0, amount = 1000 } };
             var game = GameSession.FromSave(0, data, database);
             Assert.AreEqual((2, 3, 0), (game.Town.GetLevel("blacksmith"), game.Town.GetLevel("town_hall"), game.Town.GetLevel("bakery")));
-            Assert.AreEqual((150L, 1000L), (game.Town.Given("bakery", 0), game.Town.Given("town_hall", 0)));
+            // The same part of the way as before: 150 of 400 gold, 1,000 of 400,000.
+            long bakery = 150 * TownNeeds.GoldFor("bakery", 1) / 400, hall = 1000 * TownNeeds.GoldFor("town_hall", 4) / 400_000;
+            Assert.AreEqual((bakery, hall), (game.Town.Given("bakery", 0), game.Town.Given("town_hall", 0)));
             Assert.IsNull(TownConditions.Holding(game, "blacksmith"), "it stands already, and the hall is higher");
             Assert.AreEqual(7, TownConditions.Holding(game, "town_hall").First.Count, "only its next level waits");
             Assert.IsFalse(TownConditions.IsUnknown(game, "town_hall"));
             Assert.AreEqual(4, TownBonuses.SkillXpPercent(game.Town, "smithing") + 2, "and its bonus goes on");
             var again = GameSession.FromSave(0, game.ToSaveData(DateTime.UtcNow), database);
-            Assert.AreEqual((3, 150L, 1000L), (again.Town.GetLevel("town_hall"), again.Town.Given("bakery", 0), again.Town.Given("town_hall", 0)));
+            Assert.AreEqual((3, bakery, hall), (again.Town.GetLevel("town_hall"), again.Town.Given("bakery", 0), again.Town.Given("town_hall", 0)));
             Opened(again, hall: 3);
             again.AddTestGold(1000);
-            Assert.AreEqual(250, again.DonateToTown("bakery", 0, 1000), "the rest of the 400");
+            Assert.AreEqual(TownNeeds.GoldFor("bakery", 1) - bakery, again.DonateToTown("bakery", 0, 1000), "the rest of the 400");
         }
 
         [Test]
@@ -409,7 +411,7 @@ namespace Pachari.Tests
             Assert.AreEqual("Town Hall · level 1", Name("town_hall"));
             Assert.AreEqual("Finish act 3 of the story to raise this to level 2. You are in act 2.", Window.Q<Label>(className: "town-rebuild__condition-text").text);
             var give = Window.Query<Button>(className: "town-need__give").ToList().Where(b => b.parent.style.display != DisplayStyle.None).ToList();
-            Assert.AreEqual(3, give.Count);
+            Assert.AreEqual(TownNeeds.For("town_hall", 2).Count, give.Count);
             foreach (var button in give) Assert.IsFalse(button.enabledSelf);
             Assert.AreEqual("Go to the Quest Board", Window.Q<Button>("town-condition-go").text);
         }
@@ -480,7 +482,7 @@ namespace Pachari.Tests
             Assert.AreNotEqual("blacksmith", GoldUses.For(session, database).FirstOrDefault(u => u.Link?.Group == SearchGroup.Town)?.Link.Id);
             var use = ItemRoutes.Uses(session, database, database.FindItem("copper_bar")).Single(r => r.Text == "Build the Blacksmith");
             Assert.IsFalse(use.Open);
-            Assert.AreEqual("level 1 needs 10, first Town Hall level 1 and Smithing level 10", use.Note);
+            Assert.AreEqual($"level 1 needs {TownNeeds.For("blacksmith", 1)[1].Count}, first Town Hall level 1 and Smithing level 10", use.Note);
             Opened(session, hall: 1);
             Assert.AreEqual("blacksmith", GoldUses.For(session, database).First(u => u.Link?.Group == SearchGroup.Town).Link.Id);
             Assert.IsTrue(ItemRoutes.Uses(session, database, database.FindItem("copper_bar")).Single(r => r.Text == "Build the Blacksmith").Open);

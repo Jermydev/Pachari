@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Online;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,7 +18,7 @@ namespace Pachari.UI
         private sealed class RebuildRow
         {
             public VisualElement Root, Fill;
-            public Label Name, Amount, Source;
+            public Label Name, Amount, Source, Guests;
             public Button Give;
         }
 
@@ -94,7 +95,9 @@ namespace Pachari.UI
             session.Inventory.Changed += OnRebuildInventoryChanged;
             session.Inventory.Marks.Changed += MarkRebuildDirty;
             if (town != null) town.SelectionChanged += RefreshTownRebuild;
+            ListenToTownGifts(session.TownGifts);
             RefreshTownConditions(true);
+            RefreshHostTown();
             RefreshTownRebuild();
             questsDirty = true; // the marks of the people come with the next look at the quests
         }
@@ -110,6 +113,9 @@ namespace Pachari.UI
             rebuildSession.Inventory.Marks.Changed -= MarkRebuildDirty;
             if (town != null) town.SelectionChanged -= RefreshTownRebuild;
             rebuildSession = null;
+            ListenToTownGifts(null);
+            shownHost = null;
+            prefersOwnTown = false;
             ForgetTownPeople();
             HideRebuildPanel();
         }
@@ -164,9 +170,15 @@ namespace Pachari.UI
             rebuildBuilding = building.Id;
             RefreshTownPeople(building);
 
+            rebuildPanel.style.display = DisplayStyle.Flex;
+            if (shownHost != null)
+            {
+                ShowHostBuilding(building, shownHost);
+                ReserveForPanel();
+                return;
+            }
             var state = rebuildSession.Town;
             int level = state.GetLevel(building.Id);
-            rebuildPanel.style.display = DisplayStyle.Flex;
             var waits = TownConditions.Holding(rebuildSession, building.Id);
             bool unknown = waits != null && level == 0; // nothing but what it waits for, and whoever is there
             ShowTownCondition(waits);
@@ -203,6 +215,9 @@ namespace Pachari.UI
                 row.Source.text = sourceLine;
                 row.Source.tooltip = sourceTip;
                 SetDisplay(row.Source, sourceLine.Length > 0);
+                row.Guests.text = GuestsPart(building.Id, i, need);
+                SetDisplay(row.Guests, row.Guests.text.Length > 0);
+                SetDisplay(row.Give, true);
                 row.Amount.text = $"{given:N0} / {need.Count:N0}";
                 row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
                 row.Root.EnableInClassList("town-need--done", left == 0);
@@ -249,8 +264,10 @@ namespace Pachari.UI
 
         private void AddRebuildRow()
         {
-            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Source = new Label { enableRichText = false }, Give = new Button() };
+            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Source = new Label { enableRichText = false }, Guests = new Label { enableRichText = false }, Give = new Button() };
             row.Source.AddToClassList("town-need__source");
+            row.Guests.AddToClassList("town-need__source");
+            row.Guests.AddToClassList("town-need__guests");
             row.Root.AddToClassList("town-need");
             row.Name.AddToClassList("town-need__name");
             row.Amount.AddToClassList("town-need__amount");
@@ -269,10 +286,12 @@ namespace Pachari.UI
             row.Root.Add(line);
             row.Root.Add(track);
             row.Root.Add(row.Source);
+            row.Root.Add(row.Guests);
             row.Root.Add(row.Give);
             var captured = row;
             row.Give.clicked += () =>
             {
+                if (captured.Give.userData is HostNeed wanted) { GiveToHost(wanted); return; }
                 if (captured.Give.userData is not ValueTuple<string, int> target || rebuildSession == null) return;
                 var needs = rebuildSession.Town.NextNeeds(target.Item1);
                 if (target.Item2 < needs.Count && !needs[target.Item2].IsGold && rebuildSession.IsLocked(needs[target.Item2].ItemId))

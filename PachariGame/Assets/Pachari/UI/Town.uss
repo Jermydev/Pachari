@@ -12,3 +12,8 @@
 .town-rebuild__condition { flex-shrink: 0; align-items: flex-start; margin: 8px 0 4px 0; padding: 10px 12px; border-left-width: 3px; border-left-color: rgb(214, 66, 48); background-color: rgb(48, 22, 16); }
 .town-rebuild__condition-text { margin: 0 0 8px 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(250, 226, 196); }
 .town-rebuild__condition > .button { margin: 0; }
+.town .town__header .button.town__switch { position: relative; right: auto; top: auto; margin: 10px 0 2px 0; align-self: flex-start; }
+.town-need__guests { color: rgb(224, 190, 120); }
+/* A friend's name makes the title long: it stays beside the library button, on two lines if need be. */
+.town .town__header--guest .detail__name { margin-right: 128px; white-space: normal; }
+.town__gifts { margin: 8px 0 4px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(224, 190, 120); }

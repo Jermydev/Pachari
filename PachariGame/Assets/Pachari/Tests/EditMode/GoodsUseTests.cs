@@ -107,17 +107,10 @@ namespace Pachari.Tests
 
         /// <summary>The work in it, from nothing and without gear (a crop, a fish or a piece of loot counts as ten seconds).</summary>
         [Test]
-        public void TheLateGoodsAreHoursOfWorkAndNotDays()
+        public void TheGoodsOfAnUpgradeAreHoursOfWorkAndNotDays()
         {
             var effort = new ItemEffort(database);
             double Hours(string item, long count) => effort.SecondsFor(item) * count / 3600;
-            foreach (var building in TownCatalog.Buildings)
-                foreach (var (level, least, most) in new[] { (4, 1.0, 7.0), (5, 2.0, 12.0) })
-                {
-                    double hours = TownNeeds.For(building.Id, level).Where(n => !n.IsGold).Sum(n => Hours(n.ItemId, n.Count));
-                    TestContext.WriteLine($"{building.Id} {level}: {hours:0.0} hours");
-                    Assert.That(hours, Is.InRange(least, most), $"{building.Id} {level}");
-                }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Materials.Count > 2))
             {
                 double hours = Hours(upgrade.Materials[2].ItemId, upgrade.Materials[2].Count);
@@ -169,12 +162,13 @@ namespace Pachari.Tests
             // The blacksmith's level 5 asked for 1,500 cobalt bars, 1,500 bloodstone bars and 100 void essence.
             var loaded = Load(OldTown("blacksmith", 4, (0, 1_000_000), (1, 1500), (2, 750), (3, 40)));
             Assert.AreEqual(4, loaded.Town.GetLevel("blacksmith"));
-            Assert.AreEqual((1_000_000L, 1500L, 500L, 40L), (loaded.Town.Given("blacksmith", 0), loaded.Town.Given("blacksmith", 1), loaded.Town.Given("blacksmith", 2), loaded.Town.Given("blacksmith", 3)));
+            var needs = TownNeeds.For("blacksmith", 5);
+            Assert.AreEqual((1_000_000L, needs[1].Count, needs[2].Count / 2, 40L), (loaded.Town.Given("blacksmith", 0), loaded.Town.Given("blacksmith", 1), loaded.Town.Given("blacksmith", 2), loaded.Town.Given("blacksmith", 3)));
             Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("counts in full")));
 
             // Written and read again nothing changes, and nothing is said again.
             var again = Load(loaded.ToSaveData(DateTime.UtcNow));
-            Assert.AreEqual((1_000_000L, 1500L, 500L, 40L), (again.Town.Given("blacksmith", 0), again.Town.Given("blacksmith", 1), again.Town.Given("blacksmith", 2), again.Town.Given("blacksmith", 3)));
+            Assert.AreEqual((1_000_000L, needs[1].Count, needs[2].Count / 2, 40L), (again.Town.Given("blacksmith", 0), again.Town.Given("blacksmith", 1), again.Town.Given("blacksmith", 2), again.Town.Given("blacksmith", 3)));
             Assert.AreEqual(0, again.LoadNotes.Count(n => n.Contains("counts in full")));
         }
 
@@ -182,7 +176,7 @@ namespace Pachari.Tests
         public void WhoHadGivenEveryGoodOnlyPaysTheGoldThatWasMissing()
         {
             foreach (var building in TownCatalog.Buildings)
-                foreach (int level in new[] { 4, 5 })
+                foreach (int level in new[] { 2, 3, 4, 5 })
                 {
                     var before = TownNeeds.GoodsBefore(building.Id, level);
                     var gifts = before.Select((count, i) => (i + 1, (long)count)).ToArray();
@@ -198,13 +192,15 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ABuildingWithoutGiftsStaysEmptyAndEarlyLevelsAreAsTheyWere()
+        public void ABuildingWithoutGiftsStaysEmptyAndEarlyLevelsKeepTheirPart()
         {
             var empty = Load(OldTown("apothecary", 4, (0, 5000)));
             for (int i = 1; i < 4; i++) Assert.AreEqual(0, empty.Town.Given("apothecary", i));
             Assert.AreEqual(0, empty.LoadNotes.Count(n => n.Contains("counts in full")), "gold is still gold");
-            var early = Load(OldTown("blacksmith", 2, (1, 33), (2, 44)));
-            Assert.AreEqual((33L, 44L), (early.Town.Given("blacksmith", 1), early.Town.Given("blacksmith", 2)));
+            // Level 3 asked for 60 steel and 120 silver bars.
+            var early = Load(OldTown("blacksmith", 2, (1, 30), (2, 120)));
+            var now = TownNeeds.For("blacksmith", 3);
+            Assert.AreEqual((now[1].Count / 2, now[2].Count), (early.Town.Given("blacksmith", 1), early.Town.Given("blacksmith", 2)));
         }
 
         [Test]

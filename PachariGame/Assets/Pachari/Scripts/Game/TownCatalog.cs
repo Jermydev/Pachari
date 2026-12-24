@@ -23,10 +23,10 @@ namespace Pachari.Game
         {
             "In ruins. It has no bonus for you until it is rebuilt.",
             "Standing again, but in desperate need of repairs.",
-            "Patched up: still rough, but holding together.",
+            "Still rough, but holding together.",
             "Fully repaired and kept in good order.",
-            "Well kept, with a few fine touches.",
-            "As complete and grand as it can be.",
+            "Well kept, with a few nice touches.",
+            "Nothing is missing anymore.",
         };
 
         public sealed class Building

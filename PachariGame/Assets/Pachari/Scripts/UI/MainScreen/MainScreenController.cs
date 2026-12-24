@@ -358,6 +358,7 @@ namespace Pachari.UI
             town.BoardOpened += ShowContracts;
             AddLibrary(root.Q("town-view"));
             SetupTownRebuild(root.Q("town-view"));
+            SetupHostTown(root.Q("town-view"));
 
             if (wiredRoot != root)
             {
@@ -440,6 +441,7 @@ namespace Pachari.UI
         {
             camp?.Dispose();
             camp = null;
+            ListenToHostTown(null);
             town?.Dispose();
             town = null;
             MusicPlayer.AtCamp = false;

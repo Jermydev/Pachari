@@ -21,7 +21,7 @@ namespace Pachari.UI
             bool known = townWaitsOf == currentSession; // another profile has its own past
             var before = townWaits;
             (townWaits, townWaitsOf) = (now, currentSession);
-            town?.ShowWaiting(now.ToDictionary(w => w.Key, w => w.Value.words));
+            if (shownHost == null) town?.ShowWaiting(now.ToDictionary(w => w.Key, w => w.Value.words));
             if (town?.SelectedId is { } open && before.GetValueOrDefault(open) != now.GetValueOrDefault(open)) MarkRebuildDirty();
             if (!known || !tell) return;
             foreach (var (id, waited) in before)
@@ -34,6 +34,7 @@ namespace Pachari.UI
         private void ShowTownCondition(TownHold hold)
         {
             SetDisplay(rebuildCondition, hold != null);
+            SetDisplay(rebuildConditionGo, hold != null);
             rebuildConditionText.text = hold?.Describe(rebuildSession) ?? "";
             if (hold != null) rebuildConditionGo.text = hold.First.WayThere(rebuildSession).words;
         }
