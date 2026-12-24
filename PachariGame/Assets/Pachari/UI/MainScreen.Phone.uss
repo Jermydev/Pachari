@@ -598,6 +598,29 @@
 .phone .combat-enemy-sheet__drop-heading { margin: 0; padding: 0 2px; }
 .phone .drop-chip__text { margin: 0; padding: 0; }
 .phone .combat-loadout-panel .combat-equipment-slot__icon { margin-left: -19px; top: 3px; }
+/* The tower and a raid: everything stands in its column, and the button to leave in the corner of the enemy's picture. */
+.phone .raid__column { padding: 12px 16px; }
+.phone .raid__column > .raid__caption { margin-top: 6px; }
+.phone .raid__page > .raid-fight__top { padding-top: 5px; padding-bottom: 5px; margin-bottom: 8px; }
+.phone .raid-fight__top > .raid-bar--boss { height: 32px; margin-top: 4px; margin-bottom: 2px; }
+.phone .raid-fight__weak { margin: 0; font-size: var(--text-18); }
+.phone #tower-view .raid__column { padding: 12px 16px; }
+.phone #tower-view .raid__caption { margin-top: 8px; }
+.phone .raid-styles, .phone .gear-sets { flex-shrink: 0; }
+.phone .raid__column--own > .raid__caption { display: none; }
+.phone .raid__column--own .raid-styles { margin-top: 6px; margin-bottom: 4px; }
+.phone .raid-fight__scene > .button--danger { position: absolute; right: 0; bottom: 0; margin: 0; }
+.phone .tower .raid__copy { font-size: var(--text-15); margin-top: 3px; }
+.phone .tower .raid__column--own > .raid-fight__name, .phone .tower .raid__column--own > .raid__hits, .phone .tower .raid__column--own .gear-sets__edit { display: none; }
+.phone .tower .raid__column--own > .raid__why { margin-top: 4px; padding: 5px 10px; }
+.phone .tower .raid-wave { margin-top: 3px; padding: 2px 8px; }
+.phone .tower .raid-wave__icon { width: 40px; height: 40px; }
+.phone .tower .raid__column--boss { width: 32%; }
+.phone .tower .raid__column--boss .raid__caption { margin-top: 0; }
+.phone .tower .raid__column--last { width: 35%; }
+.phone .tower .raid__column--last.raid__column--group { width: 29%; }
+.phone .tower .raid__column--last .raid-styles__button { height: 50px; }
+.phone .tower .raid__column--last .raid__buttons > .button { margin-right: 4px; }
 /* The gear of a new player has a hint above the slots: it is one line with its button, and the buttons under the slots stand side by side, so that the last ones do not fall out of the frame. */
 .phone .combat-loadout-panel { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; }
 .phone .combat-loadout-panel > .combat-panel-heading, .phone .combat-loadout-panel > .combat-equipment-slots { width: 100%; }
@@ -610,3 +633,14 @@
 .phone .combat-loadout-panel > .gear-sets .gear-sets__button { margin: 0 4px 3px 0; }
 .phone .combat-loadout-panel > .gear-sets .button, .phone .combat-loadout-panel > .gear-bonus-pair .button { padding: 0 7px; font-size: var(--text-14); }
 .phone .combat-loadout-panel > .gear-bonus-pair { flex-wrap: nowrap; }
+/* The party page: lower seats, and the way to a friend beside its line, so that the boxes about a raid show five lines instead of three. */
+.phone .screen--low .party .party-seat { height: 54px; padding: 2px 10px; }
+.phone .screen--low .party .party-seat > .party-seat__icon { width: 44px; height: 46px; }
+.phone .screen--low .party .party-own__go { flex-direction: row; align-items: center; }
+.phone .screen--low .party .party-own__go > .raid__why { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 14px 0 0; }
+.phone .screen--low .party .party-own__go > .raid__buttons { width: 360px; margin: 0; }
+.phone .raid-wave .raid-supply__own { white-space: normal; }
+/* A dungeon: the button to enter stands beside its name. */
+.phone .dungeon-card > .dungeon-card__header { height: 42px; min-height: 0; margin-bottom: 4px; padding: 0; }
+.phone .dungeon-card > .dungeon-start { position: absolute; right: 14px; top: 10px; margin: 0; }
+.phone .tower .raid__scroll { flex-grow: 1; flex-basis: 0; min-height: 0; }

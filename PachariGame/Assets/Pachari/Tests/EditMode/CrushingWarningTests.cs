@@ -157,6 +157,25 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void OnAPhoneTheTowerKeepsEveryWordAndTheWayOut()
+        {
+            var view = new TowerView(database, () => { });
+            view.Bind(Fighter(99));
+            view.Visible = true;
+            string before = Texts(view.Element);
+            var leave = view.Element.Q<Button>("tower-leave");
+            var column = leave.parent;
+            for (int i = 0; i < 2; i++) view.ArrangeForPhone(true);
+            Assert.AreEqual(before.Split('\n').OrderBy(x => x), Texts(view.Element).Split('\n').OrderBy(x => x));
+            Assert.AreEqual(1, view.Element.Query<ScrollView>().ToList().Count);
+            Assert.IsTrue(leave.parent.ClassListContains("raid-fight__scene"));
+            for (int i = 0; i < 2; i++) view.ArrangeForPhone(false);
+            Assert.AreEqual(before, Texts(view.Element), "on a computer it is as it was");
+            Assert.AreSame(column, leave.parent);
+            Assert.IsEmpty(view.Element.Query<ScrollView>().ToList());
+        }
+
+        [Test]
         public void OnAFloorARiskyStyleTakesASecondClick()
         {
             var session = Fighter(99, "ranged");

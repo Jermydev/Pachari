@@ -98,6 +98,7 @@ namespace Pachari.UI
             var ownBar = Add(own, Box("raid-bar raid-bar--own"));
             ownBar.Add(ownFill);
             ownBar.Add(ownHealth);
+            ownHits.AddToClassList("raid__hits");
             own.Add(ownHits);
             own.Add(ownPotions);
             own.Add(ownBrews);
@@ -133,6 +134,20 @@ namespace Pachari.UI
 
         /// <summary>The player wants to choose special attacks.</summary>
         public event Action SpecialsWanted;
+
+        /// <summary>A phone has little height: the button to leave goes into the corner of the enemy's picture, and what the tower is about can be pushed up.</summary>
+        public void ArrangeForPhone(bool on)
+        {
+            (on ? foePicture.parent : ownNote.parent).Add(leaveButton);
+            if (on == (aboutScroll != null)) return;
+            var from = rewards.parent;
+            var to = on ? aboutScroll = new ScrollView() : aboutScroll.parent;
+            if (on) aboutScroll.AddToClassList("raid__scroll");
+            foreach (var part in from.Children().ToList()) to.Add(part);
+            if (on) from.Add(aboutScroll);
+            else { aboutScroll.RemoveFromHierarchy(); aboutScroll = null; }
+        }
+        private ScrollView aboutScroll;
 
         /// <summary>Adds something beside the button that starts a climb.</summary>
         public void AddBesideEnter(VisualElement element) => enterButton.parent.Add(element);

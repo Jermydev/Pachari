@@ -31,6 +31,7 @@ namespace Pachari.UI
                 test.AddToClassList("party-header__debug");
                 raidView.Element.Q(className: "party-header__side").Insert(0, test);
             }
+            ArrangeForPhone();
             SetupPartyCalls();
         }
 

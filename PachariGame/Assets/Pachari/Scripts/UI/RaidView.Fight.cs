@@ -91,6 +91,9 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>Puts the button to leave into the corner of the boss's picture (a phone has no room for it under the gear), or back.</summary>
+        public void LeaveBesideFoe(bool on) => (on ? fightPicture.parent : ownNote.parent).Add(leaveButton);
+
         /// <summary>The player wants to choose special attacks.</summary>
         public event Action SpecialsWanted;
 

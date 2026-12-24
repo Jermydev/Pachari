@@ -32,6 +32,7 @@ namespace Pachari.UI
             towerPin.AddToClassList("button");
             towerPin.AddToClassList("goal-pin");
             towerView.AddBesideEnter(towerPin);
+            ArrangeForPhone();
         }
 
         private void BindTower(GameSession session)
