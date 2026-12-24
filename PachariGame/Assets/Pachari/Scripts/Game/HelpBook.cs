@@ -154,8 +154,7 @@ namespace Pachari.Game
                 new HelpCard("Build it up", "Click a building to give gold and materials: every level has a bonus that stays. All levels together are the town level, which brings better roads, more light and fewer eyes in the forest.", "nav:town"),
                 new HelpCard("The Town Hall leads", "No building can be higher than the Town Hall, and the Town Hall grows with the story. A ruin with red question marks waits for something: point at it to see for what. You can visit the people there anyway.", "nav:town")
                     .WithoutStory("The Town Hall leads", "No building can be higher than the Town Hall. A ruin with red question marks waits for something: point at it to see for what."),
-                new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),
-                new HelpCard("The notice board", "It stands on the square by the fire. Garrick Thorn, the monster hunter, puts up his jobs there: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),
+                new HelpCard("Library and notice board", "The Library tells you what every item you know does and where it comes from. The board by the fire has the jobs of Garrick Thorn, the monster hunter.", "item:pine_logs", "item:hunters_compass")),
             new HelpPage("trade", "Trading",
                 new HelpCard("How it goes", "Ask a friend from the camp, they see it on whatever page they are. When both of you press Accept, you swap.", "nav:camp"),
                 new HelpCard("The fee", "Who gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
