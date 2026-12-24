@@ -28,8 +28,8 @@ namespace Pachari.UI
         {
             string names = string.Join(", ", titles.Select(t => t.Name));
             notifications.AddEvent($"New title: {names}. {WearTitleHint}", DateTime.Now);
-            ShowContentToast(TitlePicture(titles[0], database), titles.Count == 1 ? "New title" : $"{titles.Count} new titles",
-                $"{names}\nClick to wear {(titles.Count == 1 ? "it" : "one")}.", () => ShowRecords("titles"));
+            ShowContentToast(TitlePicture(titles[0], database), titles.Count == 1 ? "New title: click to wear it" : $"{titles.Count} new titles: click to wear one",
+                names, () => ShowRecords("titles"));
         }
 
         /// <summary>Where titles are put on, for every message that gives one.</summary>
