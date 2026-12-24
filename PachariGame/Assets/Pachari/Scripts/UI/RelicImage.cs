@@ -42,7 +42,11 @@ namespace Pachari.UI
             beat?.Pause();
             foreach (var layer in rings)
             {
-                if (layer.image != null) Object.Destroy(layer.image);
+                if (layer.image != null)
+                {
+                    if (Application.isPlaying) Object.Destroy(layer.image);
+                    else Object.DestroyImmediate(layer.image); // in the tests of the editor
+                }
                 layer.image = null;
             }
         }
