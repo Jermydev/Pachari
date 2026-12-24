@@ -28,31 +28,31 @@
 .event-card--special .event-card__title, .event-card--special .event-card__hint { color: rgb(255, 214, 110); }
 .event-card__picture { border-radius: 5px; }
 .event-card__text { flex-shrink: 1; }
-.event-card__title { margin: 0; padding: 0; font-size: 16px; color: rgb(246, 226, 178); white-space: normal; }
-.event-card__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(180, 178, 170); }
+.event-card__title { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(246, 226, 178); white-space: normal; }
+.event-card__hint { margin: 0; padding: 0; font-size: var(--text-14); color: rgb(180, 178, 170); }
 .event-card__body { padding: 2px 12px 10px 12px; }
-.event-card__story { margin: 4px 0 8px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.event-card__story { margin: 4px 0 8px 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(232, 228, 216); }
 .event-card__choice { align-items: flex-start; margin: 0 0 6px 0; padding: 6px 12px; }
-.event-card__choice-name { margin: 0; padding: 0; font-size: 15px; color: rgb(244, 236, 218); }
-.event-card__choice-gives { margin: 1px 0 0 0; padding: 0; font-size: 14px; color: rgb(150, 214, 140); white-space: normal; -unity-text-align: middle-left; }
+.event-card__choice-name { margin: 0; padding: 0; font-size: var(--text-15); color: rgb(244, 236, 218); }
+.event-card__choice-gives { margin: 1px 0 0 0; padding: 0; font-size: var(--text-14); color: rgb(150, 214, 140); white-space: normal; -unity-text-align: middle-left; }
 .event-card__choice-gives--risky { color: rgb(236, 190, 110); }
-.event-card__close { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; margin: 0; padding: 0; font-size: 16px; color: rgb(203, 187, 158); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.event-card__close { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; margin: 0; padding: 0; font-size: var(--text-16); color: rgb(203, 187, 158); background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .feel .event-card { opacity: 0; translate: 0 12px; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; }
 .feel .event-card--in { opacity: 1; translate: 0 0; }
 
 /* ===== Fight effects (FightEffects): numbers that jump out of a fighter and fade. Drawn big enough to read, gone in under a second. ===== */
 .fight-numbers { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
-.fight-number { position: absolute; margin: 0; padding: 0; font-size: 22px; -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 12, 8); text-shadow: 1px 2px 0 rgb(20, 12, 8); opacity: 1; translate: 0 0; transition-property: translate, opacity; transition-duration: 0s; }
+.fight-number { position: absolute; margin: 0; padding: 0; font-size: var(--text-22); -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 12, 8); text-shadow: 1px 2px 0 rgb(20, 12, 8); opacity: 1; translate: 0 0; transition-property: translate, opacity; transition-duration: 0s; }
 .fight-number--rise { translate: 0 -54px; opacity: 0; transition-duration: 0.75s, 0.35s; transition-delay: 0s, 0.42s; transition-timing-function: ease-out, ease-in; }
-.fight-number--middling { font-size: 28px; }
-.fight-number--big { font-size: 38px; }
+.fight-number--middling { font-size: var(--text-28); }
+.fight-number--big { font-size: var(--text-38); }
 .fight-number--hit { color: rgb(255, 236, 190); }
 .fight-number--blow { color: rgb(255, 120, 96); }
-.fight-number--blocked { color: rgb(158, 184, 208); font-size: 20px; }
-.fight-number--dodged { color: rgb(190, 232, 150); font-size: 20px; }
-.fight-number--barrier { color: rgb(120, 190, 255); font-size: 20px; }
+.fight-number--blocked { color: rgb(158, 184, 208); font-size: var(--text-20); }
+.fight-number--dodged { color: rgb(190, 232, 150); font-size: var(--text-20); }
+.fight-number--barrier { color: rgb(120, 190, 255); font-size: var(--text-20); }
 .fight-number--heal { color: rgb(132, 220, 120); }
-.fight-number--friend { color: rgb(204, 200, 186); font-size: 17px; }
+.fight-number--friend { color: rgb(204, 200, 186); font-size: var(--text-17); }
 
 /* ===== Small touches (LivelyTouches): on for a moment, then back by the transition. All of it needs .feel. ===== */
 .feel .bank-slot__icon, .feel .resource-change-entry__icon { transition-property: scale; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
@@ -63,7 +63,7 @@
 .level-burst { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; align-items: center; justify-content: center; border-radius: 29px; border-width: 3px; border-color: rgb(255, 236, 180); background-color: rgb(206, 132, 44); opacity: 1; scale: 0.4; }
 .level-burst--grown { scale: 1; transition-property: scale, opacity; transition-duration: 0.18s, 0.14s; transition-timing-function: ease-out-back, ease-in; }
 .level-burst--gone { opacity: 0; }
-.level-burst__level { margin: 0; padding: 0; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); text-shadow: 0 2px 0 rgb(96, 52, 12); }
+.level-burst__level { margin: 0; padding: 0; font-size: var(--text-28); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); text-shadow: 0 2px 0 rgb(96, 52, 12); }
 
 /* A mage's magic barrier: the blue part on the health bars (BarrierBar.cs). */
 .barrier-fill { background-color: rgb(58, 128, 206); border-left-width: 1px; border-left-color: rgb(160, 210, 255); }

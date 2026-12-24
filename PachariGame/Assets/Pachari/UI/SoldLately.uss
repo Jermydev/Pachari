@@ -1,26 +1,26 @@
 /* SoldLately.uss: the last sales and buying them back (MainScreenController.SoldLately). The wood and gold come from WoodTheme.uss. */
 /* One button for the whole set of a skill (MainScreenController.ShopSet). */
-.button.shop-set { align-self: flex-start; min-height: 40px; margin: 0 0 10px 4px; padding: 4px 20px; font-size: 17px; white-space: normal; }
+.button.shop-set { align-self: flex-start; min-height: 40px; margin: 0 0 10px 4px; padding: 4px 20px; font-size: var(--text-17); white-space: normal; }
 /* On a quest that waits for a fighting level: where to get it and how long it takes. */
 .quest-card .quest-card__way { color: rgb(255, 214, 120); -unity-font-style: bold; }
 /* The spare work gear in the bank (MainScreenController.SpareGear). */
 .spare-list { flex-grow: 1; flex-shrink: 1; margin-top: 4px; }
 .spare-row { min-height: 54px; padding: 4px 12px; }
 .spare-row .sold-row__picture { width: 38px; height: 38px; margin-left: 8px; }
-.spare-row__gold { margin: 0 0 0 12px; padding: 0; font-size: 17px; color: rgb(250, 204, 112); flex-shrink: 0; }
-.button.spare-sell { align-self: center; min-width: 340px; min-height: 44px; margin: 10px 0 0 0; font-size: 18px; flex-shrink: 0; }
-.button.sold-lately-button { height: 34px; margin: 0 0 0 12px; padding: 2px 16px; font-size: 16px; flex-shrink: 0; }
+.spare-row__gold { margin: 0 0 0 12px; padding: 0; font-size: var(--text-17); color: rgb(250, 204, 112); flex-shrink: 0; }
+.button.spare-sell { align-self: center; min-width: 340px; min-height: 44px; margin: 10px 0 0 0; font-size: var(--text-18); flex-shrink: 0; }
+.button.sold-lately-button { height: 34px; margin: 0 0 0 12px; padding: 2px 16px; font-size: var(--text-16); flex-shrink: 0; }
 .shop-tabgroup__tabs > .button.sold-lately-button { align-self: center; height: 42px; }
 .records-panel.sold-panel { width: 860px; height: 780px; max-height: 94%; padding: 22px 26px; }
-.sold-panel__about { margin: 8px 0 8px 0; padding: 0; font-size: 17px; color: rgb(240, 228, 202); white-space: normal; flex-shrink: 0; }
+.sold-panel__about { margin: 8px 0 8px 0; padding: 0; font-size: var(--text-17); color: rgb(240, 228, 202); white-space: normal; flex-shrink: 0; }
 .sold-panel__amounts { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
-.sold-panel__caption { margin: 0 12px 0 0; padding: 0; font-size: 18px; color: rgb(250, 204, 112); }
+.sold-panel__caption { margin: 0 12px 0 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); }
 .sold-panel__list { flex-grow: 1; }
-.sold-panel__empty { margin: 40px 0; padding: 0; font-size: 18px; color: rgb(220, 206, 178); -unity-text-align: middle-center; white-space: normal; }
+.sold-panel__empty { margin: 40px 0; padding: 0; font-size: var(--text-18); color: rgb(220, 206, 178); -unity-text-align: middle-center; white-space: normal; }
 .sold-row { flex-direction: row; align-items: center; min-height: 64px; margin: 0 8px 6px 0; padding: 6px 12px; flex-shrink: 0; background-color: rgba(18, 8, 4, 0.72); border-width: 1px; border-color: rgb(96, 62, 30); border-radius: 4px; }
 .sold-row:hover { border-color: rgb(190, 140, 70); }
 .sold-row__picture { width: 46px; height: 46px; margin-right: 14px; flex-shrink: 0; }
 .sold-row__body { flex-grow: 1; flex-shrink: 1; }
-.sold-row__name { margin: 0; padding: 0; font-size: 18px; color: rgb(250, 236, 206); white-space: normal; }
-.sold-row__detail { margin: 2px 0 0 0; padding: 0; font-size: 16px; color: rgb(214, 198, 168); white-space: normal; }
-.button.sold-row__button { min-width: 230px; height: 42px; margin: 0 0 0 12px; font-size: 17px; flex-shrink: 0; }
+.sold-row__name { margin: 0; padding: 0; font-size: var(--text-18); color: rgb(250, 236, 206); white-space: normal; }
+.sold-row__detail { margin: 2px 0 0 0; padding: 0; font-size: var(--text-16); color: rgb(214, 198, 168); white-space: normal; }
+.button.sold-row__button { min-width: 230px; height: 42px; margin: 0 0 0 12px; font-size: var(--text-17); flex-shrink: 0; }

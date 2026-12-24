@@ -101,7 +101,7 @@
 
 /* Header tiles: name over a smaller icon; the counts ("1 / 4") are left to the screens themselves. */
 .phone .header-nav .nav-tile .nav-tile__name {
-    font-size: 13px;
+    font-size: var(--text-13);
     margin-bottom: 0;
 }
 .phone .header-nav .nav-tile .badge.nav-tile__badge {
@@ -129,7 +129,7 @@
     margin-right: 12px;
 }
 .phone .detail__description {
-    font-size: 15px;
+    font-size: var(--text-15);
     margin-bottom: 8px;
 }
 .phone .skill-stat-strip {
@@ -164,10 +164,10 @@
     height: 28px;
 }
 .phone .detail__name {
-    font-size: 26px;
+    font-size: var(--text-26);
 }
 .phone .detail__group {
-    font-size: 15px;
+    font-size: var(--text-15);
 }
 .phone .badge--icon.badge--large {
     width: 48px;
@@ -332,7 +332,7 @@
     padding: 2px 8px;
 }
 .phone .skill-stat-strip__level-value {
-    font-size: 18px;
+    font-size: var(--text-18);
 }
 .phone .section-title {
     margin: 4px 0 6px 0;
@@ -364,7 +364,7 @@
     width: 210px;
 }
 .phone .skill-forecast__metric-caption {
-    font-size: 11px;
+    font-size: var(--text-11);
 }
 .phone .skill-forecast__items {
     height: 52px;
