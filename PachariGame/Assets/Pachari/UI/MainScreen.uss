@@ -306,8 +306,9 @@
 }
 /* Volume: a slim slider in the UI colours, gold handle like the other accents. */
 .sound-panel__volume {
-    flex-grow: 1;
-    margin: 0 12px 0 0;
+    width: 170px;
+    flex-shrink: 1;
+    margin: 0 auto 0 0;
 }
 .sound-panel__volume--off {
     opacity: 0.4;

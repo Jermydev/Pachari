@@ -6,8 +6,6 @@
 .music-now__title { margin: 0; padding: 0; font-size: 26px; color: rgb(250, 226, 160); -unity-text-align: middle-center; white-space: normal; }
 .game-fonts .music-now__title, .game-fonts .music-row__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); }
 .music-now__mood { margin: 2px 0 8px 0; padding: 0; font-size: 15px; color: rgb(212, 198, 172); -unity-text-align: middle-center; white-space: normal; }
-.music-now__bar { width: 100%; height: 8px; border-radius: 4px; background-color: rgb(24, 13, 8); border-width: 1px; border-color: rgb(120, 88, 48); overflow: hidden; }
-.music-now__fill { height: 100%; width: 0; background-color: rgb(222, 170, 78); }
 .music-now__time { align-self: flex-end; margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(212, 198, 172); }
 .music-buttons { flex-direction: row; justify-content: center; align-items: center; margin: 2px 0 8px 0; }
 .button.music-button { width: 58px; height: 46px; margin: 0 5px; padding: 0; align-items: center; justify-content: center; }
@@ -15,7 +13,15 @@
 .music-button--off .music-glyph { opacity: 0.35; }
 .music-volume { flex-direction: row; align-items: center; flex-shrink: 0; }
 .music-volume__name { width: 74px; margin: 0; padding: 0; font-size: 16px; color: rgb(240, 226, 196); }
-.music-volume__slider { flex-grow: 1; }
+.music-volume__slider { width: 190px; margin: 0; flex-shrink: 1; }
+
+/* ===== The time bar and the volume sliders (SliderTip): a tall field to hit, a thin line to see, and a sign above the handle ===== */
+.music-now__bar { align-self: stretch; margin: 0; }
+.music-now__bar .unity-base-slider__input, .music-now__bar .unity-base-slider__drag-container { height: 30px; }
+.music-now__bar .unity-base-slider__fill, .music-volume__slider .unity-base-slider__fill, .sound-panel__volume .unity-base-slider__fill { background-color: rgb(222, 170, 78); border-radius: 3px; }
+.slider-tip { position: absolute; left: -48px; right: -48px; bottom: 100%; margin: 0 0 5px 0; align-items: center; opacity: 0; transition-property: opacity; transition-duration: 0.12s; }
+.slider--told .slider-tip { opacity: 1; }
+.slider-tip__text { margin: 0; padding: 2px 8px; border-width: 1px; border-radius: 4px; border-color: rgb(190, 136, 62); background-color: rgb(30, 14, 8); font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; color: rgb(255, 232, 170); }
 .records-note.music-note { margin: 8px 0 4px 0; flex-shrink: 0; white-space: normal; }
 .records-list.music-list { flex-grow: 0; flex-shrink: 1; }
 .records-row.music-row { min-height: 42px; margin: 2px 0; padding: 2px 8px; flex-shrink: 0; }

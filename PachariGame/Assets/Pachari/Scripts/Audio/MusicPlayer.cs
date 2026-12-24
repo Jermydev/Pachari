@@ -123,6 +123,8 @@ namespace Pachari.Audio
             public AudioSource Source;
             public bool Started;    // played at least once, so a later visit resumes rather than restarts
             public bool Restart;    // start from the top next time (the title theme opens with its build-up)
+            public float SeekTo = -1f; // the place in the song the player picked, until it is there; -1 for none
+            public bool ComesBack;  // it was turned down for that jump and is on its way up again
 
             public void SetClip(AudioClip clip)
             {
@@ -130,6 +132,7 @@ namespace Pachari.Audio
                 Source.clip = clip;
                 Source.volume = 0f; // always fades in
                 Started = false;
+                (SeekTo, ComesBack) = (-1f, false);
             }
         }
 
@@ -222,6 +225,8 @@ namespace Pachari.Audio
             return true;
         }
 
+        private const float SeekDownSeconds = .06f, SeekUpSeconds = .15f;
+
         private void UpdateTrack(Track track, float target, float level, bool snap, float fadeIn)
         {
             var s = track.Source;
@@ -234,6 +239,15 @@ namespace Pachari.Audio
                 if (!track.Started || track.Restart || s.loop && !s.isPlaying) { s.Play(); track.Started = true; }
             }
 
+            // To another place in the song: down for a moment, so that nothing clicks, then there and up again. A held song goes there when it goes on.
+            if (track.SeekTo >= 0f && target > 0f && s.isPlaying)
+            {
+                if (s.volume > 0f) { s.volume = Mathf.MoveTowards(s.volume, 0f, Time.unscaledDeltaTime / SeekDownSeconds * Mathf.Max(level, .01f)); return; }
+                s.time = Mathf.Min(track.SeekTo, Mathf.Max(0f, s.clip.length - 1f));
+                (track.SeekTo, track.ComesBack) = (-1f, true);
+                return;
+            }
+
             if (snap && target > 0f)
             {
                 s.volume = target;     // the slider moved: follow it at once
@@ -243,10 +257,12 @@ namespace Pachari.Audio
             if (!Mathf.Approximately(s.volume, target))
             {
                 // Fades take the same time whatever the volume setting: in slowly, out quickly.
-                float seconds = target > s.volume ? fadeIn : fadeOutSeconds;
+                float seconds = target <= s.volume ? fadeOutSeconds : track.ComesBack ? SeekUpSeconds : fadeIn;
                 float step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
                 s.volume = Mathf.MoveTowards(s.volume, target, step * Mathf.Max(level, 0.01f));
             }
+
+            if (s.volume >= target) track.ComesBack = false;
 
             // Silent and meant to stay that way: stop decoding the stream until needed again.
             if (target <= 0f && s.volume <= 0f && s.isPlaying)
