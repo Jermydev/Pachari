@@ -85,10 +85,15 @@ namespace Pachari.Game
         };
 
         /// <summary>False for a page of the story while it is off, and for a setting this computer or phone does not have.</summary>
-        public static bool IsHere(Page page) => page.Id switch
+        public static bool IsHere(Page page) => IsHere(page, UnityEngine.Application.isMobilePlatform);
+
+        internal static bool IsHere(Page page, bool phone) => page.Id switch
         {
-            People => StorySwitch.IsOn, TaskbarLevel => Desk.WindowsDesk.Available, MuteBehind or LargerText => !UnityEngine.Application.isMobilePlatform, _ => true,
+            People => StorySwitch.IsOn, TaskbarLevel => !phone && Desk.WindowsDesk.Available, _ => !phone || !NotOnPhones.Contains(page.Id),
         };
+
+        // The window, the keyboard and the letters, which are large on a phone anyway.
+        private static readonly string[] NotOnPhones = { "keys", MuteBehind, LargerText, Setting + "settings-resolution", Setting + "settings-display-mode", Setting + "settings-windows-messages" };
 
         public static Page Find(string id) => All.FirstOrDefault(p => p.Id == id);
     }

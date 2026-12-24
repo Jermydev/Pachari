@@ -54,6 +54,15 @@ namespace Pachari.Tests
                     StringAssert.DoesNotContain(word, PhoneWords.For(card.Text), card.Title);
         }
 
+        /// <summary>The search leads only to settings that a phone shows.</summary>
+        [TestCase("font")]
+        [TestCase("keyboard")]
+        [TestCase("fullscreen")]
+        [TestCase("windows")]
+        [TestCase("alt tab")]
+        public void NothingLeadsToASettingThePhoneDoesNotHave(string words) =>
+            CollectionAssert.IsEmpty(GamePages.All.Where(p => GamePages.IsHere(p, true) && $"{p.Name} {p.Words}".ToLowerInvariant().Contains(words)).Select(p => p.Name));
+
         [TestCase(60, 30)]
         [TestCase(30, 30)]
         [TestCase(-1, 30)]
