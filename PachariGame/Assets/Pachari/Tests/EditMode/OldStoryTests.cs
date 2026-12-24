@@ -107,7 +107,7 @@ namespace Pachari.Tests
             session.AddTestGold(4321);
             session.Inventory.AddSilently("pine_logs", 77);
             session.Skills.SetXp("mining", XpTable.XpForLevel(97));
-            Quests.Restore(Quests.Definitions.Where(q => q.ActNumber == 1).Select(Claimed));
+            Quests.Restore(Quests.Definitions.Where(q => q.ActNumber == 1).Select(Claimed), 0);
             Quests.TakeNext();
             session.CardSkill = "cooking";
             string now = JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow));
