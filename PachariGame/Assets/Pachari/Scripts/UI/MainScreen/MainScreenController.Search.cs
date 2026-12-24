@@ -260,7 +260,7 @@ namespace Pachari.UI
             var skill = database.Get(entry.Extra);
             if (skill == null) return;
             var action = database.FindAction(entry.Id);
-            if (action != null && IsCraftingSkill(skill)) selectedCraftingRecipeIds[skill.Id] = action.Id;
+            if (action != null && IsCraftingSkill(skill)) wantedRecipe = action;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
             if (action?.CatchesFromTool == true) fishingAreaId = action.Id; // the very spot, shallow or deep
             openedCard = action; // shown even when the low cards are folded away

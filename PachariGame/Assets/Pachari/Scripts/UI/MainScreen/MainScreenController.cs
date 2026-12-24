@@ -770,6 +770,7 @@ namespace Pachari.UI
             RefreshHeader();
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
             RefreshSkillSurge();
+            selectedCraftingRecipe = null; // a page that is opened begins with the running recipe again
             debugSkill = skill;
             RefreshDebugTools();
             if (rows.TryGetValue(skill.Id, out var row))

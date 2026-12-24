@@ -245,11 +245,17 @@ namespace Pachari.UI
             SetDisplay(actionsHint, false);
         }
 
+        // A link or the search asked for this one: the page opens with it, whatever is being made.
+        private SkillAction wantedRecipe;
+
+        // First the recipe that was asked for, then the one the player is looking at (a new level draws the list again), then the running one.
         private void RestoreSelectedCraftingRecipe(List<SkillAction> recipes)
         {
-            selectedCraftingRecipe = null;
+            var shown = wantedRecipe ?? selectedCraftingRecipe;
+            wantedRecipe = null;
+            selectedCraftingRecipe = recipes.Contains(shown) ? shown : null;
             if (recipes.Count == 0) return;
-            if (runner?.Current != null && runner.Current.Skill == selected)
+            if (selectedCraftingRecipe == null && runner?.Current != null && runner.Current.Skill == selected)
                 selectedCraftingRecipe = runner.Current;
             if (selectedCraftingRecipe == null && selectedCraftingRecipeIds.TryGetValue(selected.Id, out var recipeId))
                 selectedCraftingRecipe = recipes.FirstOrDefault(action => action.Id == recipeId && action.IsUnlocked(playerSkills));
