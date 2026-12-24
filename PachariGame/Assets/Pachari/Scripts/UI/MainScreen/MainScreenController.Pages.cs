@@ -6,6 +6,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -205,14 +206,14 @@ namespace Pachari.UI
             if (soundPanel == null) return;
             if (headerMoreButton != null) PlaceUnder(soundPanel, headerMoreButton); // its own button is inside the closed menu
             if (name == null) return;
-            soundPanel.schedule.Execute(() =>
+            OnceLaidOut(soundPanel, () =>
             {
                 var control = soundPanel.Q(name);
                 if (control == null) return;
                 var row = control.parent.ClassListContains("sound-panel__row") ? control.parent : control;
                 row.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(row);
                 LightUp(row);
-            }).StartingIn(80);
+            }, 80);
         }
 
         // ---- You ----

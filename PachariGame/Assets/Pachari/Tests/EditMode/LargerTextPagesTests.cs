@@ -30,11 +30,12 @@ namespace Pachari.Tests
 
         private void Frame()
         {
-            for (int i = 0; i < 3; i++)
-            {
-                root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
-                root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
-            }
+            // A skill scrolls to where it was left (KeepScrollOf), and its question mark with it. When that came in the middle of measuring, a page had
+            // faults on some days. So here the time for it is over, and every page is looked at from its top.
+            for (int i = 0; i < 3; i++) Picture(300);
+            root.Q<ScrollView>("skill-detail").scrollOffset = Vector2.zero;
+            Call("MoveHelpAlong", 0f); // as in every picture of the game
+            Picture(0);
         }
 
         private void Larger(int percent) { TextAt(percent); Frame(); }

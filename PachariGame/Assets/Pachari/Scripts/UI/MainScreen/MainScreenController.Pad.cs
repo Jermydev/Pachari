@@ -5,6 +5,7 @@ using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -119,7 +120,7 @@ namespace Pachari.UI
             if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
             // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
             var before = MenuOpenNow();
-            PadNavigator.OnceLaidOut(uiRoot, () =>
+            OnceLaidOut(uiRoot, () =>
             {
                 if (MenuOpenNow() is { } opened && opened != before) pad.GoIntoMenu(opened);
             });
@@ -219,7 +220,7 @@ namespace Pachari.UI
         {
             if (VisibleSearch() is { } here) { Type(here); return; }
             RunFromPad(Shortcuts.Search);
-            PadNavigator.OnceLaidOut(uiRoot, () => Type(VisibleSearch()));
+            OnceLaidOut(uiRoot, () => Type(VisibleSearch()));
 
             void Type(TextField box)
             {

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -214,14 +215,6 @@ namespace Pachari.UI
             checkIn = 0.15f;
             if (Active) PointAt(spot);
         }
-
-        /// <summary>
-        /// Does something once what was just opened has its place on the screen. A picture does what is due before it lays out the page, so after
-        /// a slow one, as when a large page opens, the 30 ms were over and the place not known yet: the controller then stayed outside. The
-        /// second step comes a picture later, however long the first one took.
-        /// </summary>
-        public static void OnceLaidOut(VisualElement opened, Action then) =>
-            opened?.schedule.Execute(() => opened.schedule.Execute(then)).StartingIn(30);
 
         /// <summary>Goes to where one would begin in a menu that was just opened. When it closes, the player is back where they were.</summary>
         public void GoIntoMenu(VisualElement opened)

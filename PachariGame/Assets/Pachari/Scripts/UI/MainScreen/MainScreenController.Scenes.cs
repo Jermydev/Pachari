@@ -6,6 +6,7 @@ using Pachari.Skills;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -52,7 +53,7 @@ namespace Pachari.UI
             if (scrolledSkillId != null) skillScrolls[scrolledSkillId] = scroll.scrollOffset.y;
             scrolledSkillId = skill.Id;
             scroll.scrollOffset = Vector2.zero;
-            scroll.schedule.Execute(() =>
+            OnceLaidOut(scroll, () =>
             {
                 if (selected != skill || playerSkills == null) return; // the profile may be closed by now
                 if (skillScrolls.TryGetValue(skill.Id, out float y)) { scroll.scrollOffset = new Vector2(0, y); return; }
@@ -70,7 +71,7 @@ namespace Pachari.UI
                 }
                 Show();
                 scroll.schedule.Execute(Show).StartingIn(250); // while the game loads, the cards find their places a little later
-            }).StartingIn(30);
+            });
         }
 
         private void StyleSkillScene(SkillDefinition skill)

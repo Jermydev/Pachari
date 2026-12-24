@@ -6,6 +6,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -282,7 +283,7 @@ namespace Pachari.UI
         /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment. A controller stands on it at once.</summary>
         private void PointOut(VisualElement page, string name, string orName = null)
         {
-            page?.schedule.Execute(() =>
+            OnceLaidOut(page, () =>
             {
                 var label = page.Query<Label>().Where(l => (l.text == name || orName != null && l.text == orName) && l.resolvedStyle.display != DisplayStyle.None && l.worldBound.width > 0).ToList()
                     .FirstOrDefault(l => l.GetFirstAncestorOfType<ScrollView>() != null);
@@ -295,7 +296,7 @@ namespace Pachari.UI
                 scroll.ScrollTo(card);
                 LightUp(card);
                 if (pad?.Active == true && PadNavigator.IsSpot(card) && pad.CanReach(card)) pad.Go(card);
-            }).StartingIn(80);
+            }, 80);
         }
 
         private const long LitFor = 4000; // milliseconds: a new page has to be looked over first

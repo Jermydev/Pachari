@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -12,5 +13,13 @@ namespace Pachari.UI
             var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             if (element.style.display != display) element.style.display = display;
         }
+
+        /// <summary>
+        /// Does something once what was just opened has its place on the screen, such as scrolling to it. A picture does what is due before it lays
+        /// out the page, so after a slow one, as when a large page opens, the time was over and the place not known yet. The second step comes a
+        /// picture later, however long the first one took.
+        /// </summary>
+        internal static void OnceLaidOut(VisualElement opened, Action then, long milliseconds = 30) =>
+            opened?.schedule.Execute(() => opened.schedule.Execute(then)).StartingIn(milliseconds);
     }
 }

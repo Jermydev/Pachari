@@ -5,6 +5,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -258,7 +259,7 @@ namespace Pachari.UI
             if (index >= 0) ScrollToChoice(areaPicker, areaChoices[index]);
             if (enemyCards.FirstOrDefault(c => c.Enemy.Id == enemyId)?.Root is not { } card) return;
             card.AddToClassList("enemy-card--wanted");
-            card.schedule.Execute(() => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card)).StartingIn(60);
+            OnceLaidOut(card, () => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card), 60);
             card.schedule.Execute(() => card.RemoveFromClassList("enemy-card--wanted")).StartingIn(4000);
         }
 

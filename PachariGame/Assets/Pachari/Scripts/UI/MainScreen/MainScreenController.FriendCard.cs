@@ -7,6 +7,7 @@ using Pachari.Online;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -164,7 +165,7 @@ namespace Pachari.UI
                 bool own = shown.id == 0 && shown.seen == null;
                 DrawFriendFigure(shown.id, shown.name, shown.card, shown.seen, own);
                 DrawFriendFacts(shown.card, own);
-                if (friendBody.Q<ScrollView>("friend-list") is { } list) { list.userData = looked; list.schedule.Execute(() => list.scrollOffset = scrolled).StartingIn(30); }
+                if (friendBody.Q<ScrollView>("friend-list") is { } list) { list.userData = looked; OnceLaidOut(list, () => list.scrollOffset = scrolled); }
             }
             if (!string.IsNullOrEmpty(focused) && friendWindow.Q(focused) is { } again) again.Focus();
         }

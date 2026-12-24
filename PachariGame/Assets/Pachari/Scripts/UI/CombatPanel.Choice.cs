@@ -1,6 +1,7 @@
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -100,10 +101,10 @@ namespace Pachari.UI
         private void ScrollToChoice(ScrollView list, VisualElement picked)
         {
             if (picked == null) return;
-            list.schedule.Execute(() =>
+            OnceLaidOut(list, () =>
             {
                 if (picked.panel != null && picked.parent != null && list.Contains(picked) && list.contentViewport.layout.height > 0) list.ScrollTo(picked);
-            }).StartingIn(60);
+            }, 60);
         }
 
         private void ShowList(bool dungeons)
