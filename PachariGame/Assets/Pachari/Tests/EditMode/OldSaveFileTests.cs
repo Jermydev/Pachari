@@ -85,7 +85,11 @@ namespace Pachari.Tests
                 var quest = session.Quests.Definitions.Single(d => d.Id == q.id);
                 return System.Math.Min(quest.Goal, quest.OldGoal > 0 && !q.claimed ? quest.Goal * q.progress / quest.OldGoal : q.progress);
             }
-            CollectionAssert.AreEquivalent(old.quests.Select(q => (q.id, Now(q), q.accepted, q.claimed)), now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
+            // Act 1 ends with the Town Hall today: whoever had finished it has that quest too, done and paid, and nobody else has it.
+            var expected = old.quests.Select(q => (q.id, Now(q), q.accepted, q.claimed)).ToList();
+            if (old.quests.Any(q => q.id == TownHallEndsActOne.After && q.claimed))
+                expected.Add((TownHallEndsActOne.QuestId, session.Quests.Definitions.Single(d => d.Id == TownHallEndsActOne.QuestId).Goal, true, true));
+            CollectionAssert.AreEquivalent(expected, now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
             CollectionAssert.IsSubsetOf(old.combatRecords.Select(e => (e.id, e.count)), now.combatRecords.Select(e => (e.id, e.count))); // the story may show a map
             CollectionAssert.AreEquivalent(old.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)), now.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)));
             CollectionAssert.IsSubsetOf(old.permanentSkillUpgradeIds, now.permanentSkillUpgradeIds);
