@@ -29,7 +29,7 @@ namespace Pachari.UI
                 var journal = currentSession.Quests;
                 var left = journal.GetActiveOrAvailable().Where(journal.IsLeftBehind).ToList();
                 int ready = left.Count(q => journal.HasGoodsFor(q) || journal.GetProgress(q.Id)?.progress >= q.Goal);
-                text.text = (left.Count == 1 ? "1 quest from earlier. It holds nothing up and still pays." : $"{left.Count} quests from earlier. They hold nothing up and still pay.") +
+                text.text = (left.Count == 1 ? "1 optional quest from earlier. The story does not wait for it, and it still pays." : $"{left.Count} optional quests from earlier. The story does not wait for them, and they still pay.") +
                     (ready > 0 ? $" Something waits at {ready} of them." : "");
             });
         }

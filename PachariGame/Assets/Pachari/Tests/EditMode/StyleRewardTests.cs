@@ -27,7 +27,7 @@ namespace Pachari.Tests
 
         private void ComeTo(QuestDefinition quest)
         {
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            Quests.Restore(Quests.Definitions.TakeWhile(q => q != quest).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
             Quests.TakeNext();
         }
 

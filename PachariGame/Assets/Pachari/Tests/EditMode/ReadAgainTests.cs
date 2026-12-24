@@ -50,7 +50,8 @@ namespace Pachari.Tests
             foreach (var quest in Quests.Definitions.ToList())
                 foreach (bool done in new[] { false, true })
                 {
-                    ComeTo(done ? quest.Stop + 1 : quest.Stop);
+                    Quests.Restore(Quests.Definitions.TakeWhile(q => q != quest).Concat(done ? new[] { quest } : new QuestDefinition[0]).Select(Done), 0);
+                    Quests.TakeNext();
                     if (Quests.LastActWaits) Quests.BeginLastAct();
                     Call("ShowQuests");
                     Call("SetQuestView", done ? QuestJournalView.Completed : QuestJournalView.Active);

@@ -163,13 +163,13 @@ namespace Pachari.Tests
             var story = StoryQuests.Build();
             var bad = new HashSet<string>();
             void Look(string where) { foreach (var label in root.Query<Label>().ToList()) if (label.text != null && label.text.Contains('*')) bad.Add($"{where}: {label.text.Substring(0, Math.Min(120, label.text.Length))}"); }
-            foreach (var stop in story.GroupBy(q => q.Stop))
+            foreach (var quest in story)
             {
-                data.quests = story.Where(q => q.Stop < stop.Key).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
+                data.quests = story.TakeWhile(q => q.Id != quest.Id).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
                 data.companionFree = "nobody";
                 Take(GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), database));
                 Call("ShowQuests");
-                foreach (QuestJournalView view in Enum.GetValues(typeof(QuestJournalView))) { Call("SetQuestView", view); Look($"stop {stop.Key} {view}"); }
+                foreach (QuestJournalView view in Enum.GetValues(typeof(QuestJournalView))) { Call("SetQuestView", view); Look($"{quest.Id} {view}"); }
             }
             Assert.IsEmpty(bad, string.Join("\n", bad));
         }

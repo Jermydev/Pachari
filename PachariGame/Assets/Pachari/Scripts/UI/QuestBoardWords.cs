@@ -9,7 +9,7 @@ namespace Pachari.UI
     /// <summary>What the Quest Board says beside the story's own texts. Each thing once: the numbers of goods stand in their own lines.</summary>
     internal static class QuestBoardWords
     {
-        private const string NextOpens = "What comes next opens when all of these are done.", LastOne = "This is the last quest of the story.", LastQuest = "This is the last quest.",
+        private const string NextOpens = "The next quest opens when you claim this one.", LastOne = "This is the last quest of the story.", LastQuest = "This is the last quest.",
             ActWaits = "The last act begins when you open it.";
 
         /// <summary>The line above the cards: what just happened, or else what the tab shows. Never both.</summary>
@@ -23,7 +23,7 @@ namespace Pachari.UI
             if (journal.LastActWaits) return ActWaits;
             var first = journal.Definitions.First(q => q.ActNumber == journal.CurrentActNumber);
             string next = NextLine(journal);
-            return StorySwitch.IsOn && first.Stop == journal.CurrentStop ? $"{BookText.FirstSentence(first.ActOpening)} {next}" : next;
+            return StorySwitch.IsOn && first == journal.Current ? $"{BookText.FirstSentence(first.ActOpening)} {next}" : next;
         }
 
         /// <summary>
@@ -44,11 +44,8 @@ namespace Pachari.UI
         // Nothing opens after the last quest, nor while only quests left behind wait.
         private static string NextLine(QuestJournal journal)
         {
-            int last = journal.Definitions[^1].Stop;
-            if (journal.CurrentStop >= last) return journal.CurrentStop == last ? StorySwitch.IsOn ? LastOne : LastQuest : "";
-            // A quest that takes its time does not hold the next ones up yet.
-            var slow = journal.GetActiveOrAvailable().FirstOrDefault(q => q.Stop > journal.CurrentStop);
-            return slow == null ? NextOpens : $"What comes next opens when these are done. {slow.Title} has time.";
+            if (journal.Current == null) return "";
+            return journal.Current != journal.Definitions[^1] ? NextOpens : StorySwitch.IsOn ? LastOne : LastQuest;
         }
 
         // How an act ends fills a window of its own, so the line only says that it did.
@@ -62,10 +59,7 @@ namespace Pachari.UI
         /// <summary>The number beside the title: of the quests on this tab, and never of those that are still hidden.</summary>
         public static string Count(QuestJournal journal, QuestJournalView view)
         {
-            int open = journal.GetActiveOrAvailable().Count(), done = journal.GetCompleted().Count();
-            return view == QuestJournalView.All ? $"{done} done in the whole story, {open} open"
-                : view == QuestJournalView.Completed ? $"{done} done in the whole story"
-                : $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
+            return view == QuestJournalView.Active ? "" : $"{journal.GetCompleted().Count()} done in the whole story";
         }
 
         // ---- Where the story stands: for the main story button of the board, and for the journal ----
@@ -83,30 +77,22 @@ namespace Pachari.UI
         /// <summary>"7 of 27 quests done".</summary>
         public static string CountText(QuestJournal journal, int act) => ActCount(journal, act) is var (done, all) ? $"{done} of {all} quests done" : "";
 
-        /// <summary>The quests of now, the one to name first in front: a finished one that waits to be claimed, and one that may take its time last.</summary>
-        public static IReadOnlyList<QuestDefinition> Now(QuestJournal journal) =>
-            journal.GetActiveOrAvailable().Where(q => !journal.IsLeftBehind(q)).OrderBy(q => IsClaimable(journal, q) ? 0 : 1).ThenBy(q => q.Stop).ToList();
-
         private static bool IsClaimable(QuestJournal journal, QuestDefinition quest) => journal.GetProgress(quest.Id) is { claimed: false } state && state.progress >= quest.Goal;
 
         /// <summary>The name of the quest of now, or what there is when no quest is open. A later quest is never named.</summary>
-        public static string QuestName(QuestJournal journal) => Now(journal).FirstOrDefault()?.Title
+        public static string QuestName(QuestJournal journal) => journal.Current?.Title
             ?? (journal.LastActWaits ? "The last act waits for you" : StorySwitch.IsOn ? "The story is finished" : "Every quest is done");
 
-        /// <summary>Beside the name: what the quest waits for, and how many others are open.</summary>
+        /// <summary>Beside the name: what the quest waits for.</summary>
         public static string Beside(QuestJournal journal)
         {
-            var now = Now(journal);
-            if (now.Count == 0)
+            if (journal.Current is not { } now)
             {
                 int left = journal.GetActiveOrAvailable().Count();
-                return left == 0 ? "" : left == 1 ? "1 quest from earlier is open" : $"{left} quests from earlier are open";
+                return left == 0 ? "" : left == 1 ? "1 optional quest from earlier" : $"{left} optional quests from earlier";
             }
-            string waits = IsClaimable(journal, now[0]) ? "Done! Claim your reward"
-                : journal.MarkOf(now[0]) == QuestMark.Ready ? "You can hand something over"
-                : journal.WaitingFor(now[0]) != null ? journal.UnlockReason(now[0]) : "";
-            string others = now.Count == 1 ? "" : $"and {now.Count - 1} more";
-            return waits.Length > 0 && others.Length > 0 ? $"{others}  ·  {waits}" : others + waits;
+            return IsClaimable(journal, now) ? "Done! Claim your reward" : journal.MarkOf(now) == QuestMark.Ready ? "You can hand something over"
+                : journal.WaitingFor(now) != null ? journal.UnlockReason(now) : "";
         }
 
         /// <summary>The act of a quest, on its card.</summary>

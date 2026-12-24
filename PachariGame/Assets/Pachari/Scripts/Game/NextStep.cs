@@ -67,7 +67,7 @@ namespace Pachari.Game
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
                 Add("potions", "Get health potions", "You're all out, and fights are won with them. The Shop sells them.",
                     new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
-            foreach (var quest in session.Quests.GetActiveOrAvailable().OrderByDescending(session.Quests.HasGoodsFor))
+            foreach (var quest in session.Quests.GetActiveOrAvailable()) // the one of the story comes first
                 if (session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal && Goal(session, database, quest) is { } where)
                 {
                     Add("quest", $"Quest: {quest.Title}", $"{ProgressText(quest, progress.progress)}. {where.text}", where.link);

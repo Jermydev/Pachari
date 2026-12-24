@@ -34,7 +34,7 @@ namespace Pachari.Tests
         private void EndActEleven()
         {
             Take(Play(99, false));
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < Boss.Stop).Select(Done), 0);
+            Quests.Restore(Quests.Definitions.TakeWhile(q => q != Boss).Select(Done), 0);
             foreach (var page in session.Fire.All.Where(session.Fire.HasCome)) session.Fire.Saw(page);
             session.Fire.SawBeginning(); session.Fire.SawPrologue();
             Quests.TakeNext();
@@ -94,7 +94,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Quests.LastActWaits);
             Assert.AreEqual(DisplayStyle.None, Sign.style.display.value);
             Assert.AreEqual(12, Quests.CurrentActNumber);
-            CollectionAssert.AreEquivalent(new[] { "quest.act4.long-dark", "quest.act12.tyrants" }, Quests.GetActiveOrAvailable().Select(q => q.Id));
+            CollectionAssert.AreEqual(new[] { "quest.act4.long-dark" }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Assert.IsTrue(Quests.GetActiveOrAvailable().All(q => Quests.GetProgress(q.Id)?.accepted == true));
             Assert.AreEqual("ashe_new", StoryFaces.AsheNow(Quests));
         }
@@ -141,7 +141,7 @@ namespace Pachari.Tests
             Call("ShowQuests"); Call("OpenFireSign"); Call("CloseActEnding");
             Reload();
             Assert.IsFalse(Quests.LastActWaits);
-            Assert.AreEqual(2, Quests.GetActiveOrAvailable().Count());
+            Assert.AreEqual(1, Quests.GetActiveOrAvailable().Count());
         }
 
         // As the game saved it before: the quests of act 12 had begun with the claim, and the save knows nothing of an act that waits.
@@ -195,7 +195,7 @@ namespace Pachari.Tests
             EndActEleven();
             Reload(data => AsBefore(data, 0));
             Assert.IsFalse(Quests.LastActWaits, "it read how the act begins");
-            Assert.AreEqual(2, Quests.GetActiveOrAvailable().Count());
+            Assert.AreEqual(1, Quests.GetActiveOrAvailable().Count());
             Reload(data => { AsBefore(data, 0); data.quests = Quests.Definitions.Select(Done).ToList(); });
             Assert.IsFalse(Quests.LastActWaits);
             Assert.IsTrue(Quests.IsAllDone);

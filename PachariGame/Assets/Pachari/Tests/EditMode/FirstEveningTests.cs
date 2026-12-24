@@ -36,9 +36,9 @@ namespace Pachari.Tests
         private void Level(string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
         private static QuestProgressEntry Claimed(QuestDefinition quest) => new() { id = quest.Id, accepted = true, claimed = true, progress = quest.Goal };
 
-        private void ComeTo(int stop, params string[] doneAsWell)
+        private void ComeTo(string id)
         {
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop || doneAsWell.Contains(q.Id)).Select(Claimed), 0);
+            Quests.Restore(Quests.Definitions.TakeWhile(q => q.Id != id).Select(Claimed), 0);
             Quests.TakeNext();
         }
 
@@ -52,32 +52,40 @@ namespace Pachari.Tests
         // ---- The field ----
 
         [Test]
-        public void TheWheatGrowsBesideTwoStopsOfOtherWork()
+        public void TheWheatHasItsTurnLikeEveryOtherQuest()
         {
             Level("cooking", 5);
-            ComeTo(5);
-            CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
+            ComeTo(Wheat);
+            CollectionAssert.AreEqual(new[] { Wheat }, Quests.GetActiveOrAvailable().Select(q => q.Id));
             Reload(_ => { }); // the line tells the news first, and a journal that was only loaded has none
-            Assert.AreEqual("What comes next opens when these are done. No Thorns on the Sack has time.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
-            ComeTo(5, Supper, Hoods);
-            Assert.AreEqual(6, Quests.CurrentStop, "the story goes on while it grows");
-            Assert.IsTrue(Quests.GetProgress(Wheat).accepted);
-            Assert.IsFalse(Quests.IsLeftBehind(Quest(Wheat)), "it still belongs to the story");
-            CollectionAssert.Contains(Quests.GetActiveOrAvailable().Select(q => q.Id), Wheat);
-            // Before the first dungeon it has to be done.
-            ComeTo(7, "quest.combat.goblins-at-the-gate", "quest.act1.three-ways");
-            Assert.AreEqual(7, Quests.CurrentStop);
-            StringAssert.Contains("Finish first: No Thorns on the Sack", Quests.UnlockReason(Quest("quest.act1.last-stand")));
+            Assert.AreEqual("The next quest opens when you claim this one.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+            StringAssert.Contains("Finish first: No Thorns on the Sack", Quests.UnlockReason(Quest(Supper)));
+        }
+
+        /// <summary>It grew beside two stops of other work once, so a save can stand behind it with its field still empty.</summary>
+        [Test]
+        public void WhoWentOnWhileItGrewDoesItFirstAndLosesNothing()
+        {
+            const string door = "quest.smithing.first-shift";
+            Reload(data => (data.version, data.storyPlan, data.storyFrom, data.quests) = (24, 9, 0, Quests.Definitions.TakeWhile(q => q.Id != door && q.Id != Wheat)
+                .Concat(new[] { Quest(Supper), Quest(Hoods) }).Select(Claimed)
+                .Append(new QuestProgressEntry { id = Wheat, accepted = true })
+                .Append(new QuestProgressEntry { id = door, accepted = true, parts = { new QuestPartEntry { key = "bring:copper_bar", count = 9 } } }).ToList()));
+            Assert.AreEqual(Wheat, Quests.Current.Id);
+            Level("mining", 7);
+            Quests.TakeNext();
+            session.Inventory.Add("wheat", 3);
+            Assert.IsTrue(Quests.HandOver(Wheat) && Quests.TryClaim(Wheat));
+            Assert.AreEqual(door, Quests.Current.Id, "what was claimed already is not asked for again");
+            Assert.AreEqual(9, Quests.DoneOf(Quest(door), Quest(door).Parts[0]));
         }
 
         [Test]
-        public void ThereIsMoreWorkBesideTheWheatThanItNeedsToGrow()
+        public void OneHarvestOfHalfAnHourIsEnough()
         {
             var crop = database.Get("farming").Crops.Single(c => c.Id == "wheat");
             int harvests = (Quest(Wheat).Parts[0].Count + crop.HarvestQuantity - 1) / crop.HarvestQuantity;
-            Assert.LessOrEqual(harvests * crop.GrowthHours, 1, "played, the two stops take about an hour and a half");
-            Assert.AreEqual((5, 7), (Quest(Wheat).Opens, Quest(Wheat).Stop));
-            foreach (var other in Quests.Definitions.Where(q => q.Id != Wheat)) Assert.AreEqual(other.Opens, other.Stop, other.Id);
+            Assert.LessOrEqual(harvests * crop.GrowthHours, .5, "the story waits for it");
         }
 
         [Test]
@@ -85,7 +93,7 @@ namespace Pachari.Tests
         {
             foreach (int from in new[] { 6, 7 })
             {
-                Quests.Restore(Quests.Definitions.Where(q => q.Opens < from && q.Id != Wheat).Select(Claimed).Append(new QuestProgressEntry { id = Wheat, accepted = true }), from, 6);
+                Quests.Restore(Quests.Definitions.Where(q => q.Stop < from && q.Id != Wheat).Select(Claimed).Append(new QuestProgressEntry { id = Wheat, accepted = true }), from, 6);
                 Assert.AreEqual(from, Quests.CurrentStop);
                 Assert.IsTrue(Quests.IsLeftBehind(Quest(Wheat)), "it still pays, but nothing waits for it");
             }
@@ -96,7 +104,7 @@ namespace Pachari.Tests
         [Test]
         public void NoStopBetweenTheFirstFightAndTheFirstDungeonIsWithoutAFightForLong()
         {
-            var fights = Quests.Definitions.Where(q => q.ActNumber == 1 && (q.Objective == QuestObjectiveKind.EnemyDefeats || q.Parts.Any(p => p.Kind == QuestPartKind.Defeat))).Select(q => q.Opens).Distinct().ToList();
+            var fights = Quests.Definitions.Where(q => q.ActNumber == 1 && (q.Objective == QuestObjectiveKind.EnemyDefeats || q.Parts.Any(p => p.Kind == QuestPartKind.Defeat))).Select(q => q.Stop).Distinct().ToList();
             CollectionAssert.AreEqual(new[] { 2, 5, 6, 7, 8 }, fights);
         }
 
@@ -129,7 +137,7 @@ namespace Pachari.Tests
         public void TheLineOfAFightNamesTheEnemyAndTheWayThere()
         {
             Level("cooking", 5);
-            ComeTo(5);
+            ComeTo(Hoods);
             var part = Quest(Hoods).Parts.Single(p => p.Kind == QuestPartKind.Defeat);
             Assert.AreEqual("Wins against Duskcap", NextSteps.PartName(database, part));
             var way = NextSteps.PartGoal(session, database, part);
@@ -148,7 +156,7 @@ namespace Pachari.Tests
             // Not even in the first hour. The levels of the goods themselves stand on the card and have their own test (NoSkillHasToJump).
             var asked = new Dictionary<string, int>();
             var springs = new List<string>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 var now = new List<(string skill, int level)>();
                 var own = new Dictionary<string, int>(); // what a line of this stop asks for openly
@@ -171,7 +179,7 @@ namespace Pachari.Tests
         public void ALevelThatIsAskedForAloneClimbsAtMostEight()
         {
             var asked = new Dictionary<string, int>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 foreach (var part in stop.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Level && p.Since > 0))
                     Assert.LessOrEqual(part.Count, asked.GetValueOrDefault(part.TargetId, 1) + 8, $"stop {stop.Key}: {part.TargetId} {part.Count}, before {asked.GetValueOrDefault(part.TargetId)}");
@@ -214,7 +222,7 @@ namespace Pachari.Tests
                     var old = quest.Parts.Where(p => p.Since <= plan).ToList();
                     var gave = old.Select(p => new QuestPartEntry { key = p.Key, count = (int)(p.Count * share) }).Where(p => p.count > 0).ToList();
                     int finished = old.Count(p => (int)(p.Count * share) >= p.Count);
-                    Reload(data => (data.version, data.storyPlan, data.storyFrom, data.quests) = (version, plan, 0, Quests.Definitions.Where(q => q.Stop < quest.Opens).Select(Claimed)
+                    Reload(data => (data.version, data.storyPlan, data.storyFrom, data.quests) = (version, plan, 0, Quests.Definitions.TakeWhile(q => q != quest).Select(Claimed)
                         .Append(new QuestProgressEntry { id = quest.Id, accepted = true, progress = old.Count == 1 ? (int)(old[0].Count * share) : finished, parts = gave }).ToList()));
                     foreach (var part in quest.Parts)
                         Assert.AreEqual(part.Since > plan ? 0 : part.Count - (int)(part.Count * share), Quests.LeftOf(quest, part), $"{quest.Id} from plan {plan}, {share:0%} given: {part.Key}");
@@ -229,10 +237,12 @@ namespace Pachari.Tests
         public void ASaveFromTheNewPlanKeepsWhatIsStillToDo()
         {
             Level("cooking", 5);
-            ComeTo(5);
+            ComeTo(Hoods);
             Quests.RecordEnemyDefeat("duskcap", "melee");
             Reload(_ => { });
             Assert.AreEqual(5, Quests.LeftOf(Quest(Hoods), Quest(Hoods).Parts.Single(p => p.Kind == QuestPartKind.Defeat)));
+            ComeTo(Wheat);
+            Reload(_ => { });
             Assert.AreEqual(6, Quests.LeftOf(Quest(Wheat), Quest(Wheat).Parts.Single(p => p.Kind == QuestPartKind.Level)), "Mining 1 of 7");
         }
     }

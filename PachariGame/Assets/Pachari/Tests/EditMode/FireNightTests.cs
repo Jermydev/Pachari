@@ -38,7 +38,7 @@ namespace Pachari.Tests
         private static QuestProgressEntry Ready(QuestDefinition q) => new() { id = q.Id, accepted = true, progress = q.Goal };
 
         // Everything before the quest is done, and it can be claimed.
-        private void ComeTo(QuestDefinition quest) => Quests.Restore(Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(Claimed).Append(Ready(quest)), 0);
+        private void ComeTo(QuestDefinition quest) => Quests.Restore(Quests.Definitions.TakeWhile(q => q != quest).Select(Claimed).Append(Ready(quest)), 0);
 
         [Test]
         public void ANightComesWithItsClaimAndWaitsUntilItIsSeen()
@@ -212,7 +212,7 @@ namespace Pachari.Tests
             var fire = Pages(Page(3, "step:3.1", "The List"));
             var came = 0;
             fire.Came += _ => came++;
-            foreach (var quest in step.AsEnumerable().Reverse())
+            foreach (var quest in step)
             {
                 Assert.IsNull(fire.Waiting, "not after one of them");
                 Assert.IsTrue(Quests.TryClaim(quest.Id));

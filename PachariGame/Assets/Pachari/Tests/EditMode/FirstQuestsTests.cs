@@ -39,7 +39,7 @@ namespace Pachari.Tests
             var quest = Quest(session, id);
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             data.version = SaveData.NewStoryVersion - 1;
-            data.quests = session.Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
+            data.quests = session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
                 .Append(new QuestProgressEntry { id = id, accepted = true, claimed = claimed, progress = progress }).ToList();
             return GameSession.FromSave(0, data, database);
         }

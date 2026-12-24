@@ -51,23 +51,30 @@ namespace Pachari.Game
         public QuestProgressEntry GetProgress(string questId) =>
             progress.TryGetValue(questId ?? "", out var entry) ? entry.Copy() : null;
 
-        /// <summary>What can be done now: the quests of this stop first, then those left behind.</summary>
+        /// <summary>
+        /// The one quest of the main story that is open now: the first that is not handed in, in the order of the story. The next one opens when its reward is
+        /// claimed. Null while the last act waits, and at the end.
+        /// </summary>
+        public QuestDefinition Current => LastActWaits ? null : current;
+        private QuestDefinition current = QuestDefinitions[0];
+
+        /// <summary>What can be done now: the quest of the story first, then those left behind, which are optional.</summary>
         public IEnumerable<QuestDefinition> GetActiveOrAvailable() => QuestDefinitions.Where(q => !IsAhead(q) && !IsClaimed(q.Id)).OrderBy(IsLeftBehind).ToList();
 
-        /// <summary>Contracts taken and not yet filed, including finished ones waiting to be claimed.</summary>
-        public int ActiveCount => progress.Values.Count(entry => entry.accepted && !entry.claimed);
+        /// <summary>Quests taken and not yet handed in, with finished ones that wait to be claimed, but without those that wait for their turn.</summary>
+        public int ActiveCount => QuestDefinitions.Count(q => !IsAhead(q) && progress.TryGetValue(q.Id, out var entry) && entry.accepted && !entry.claimed);
 
-        /// <summary>The first quest of the next stop, so the board can say what it is waiting for.</summary>
+        /// <summary>The next quest of the story, so the board can say what it is waiting for.</summary>
         public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => !IsClaimed(q.Id) && IsAhead(q));
 
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
 
         /// <summary>
-        /// The story has not come to this quest yet. In a save from before the twelve acts such a quest can already run or be done: it keeps
-        /// what it has and waits, so that no act ends before its turn.
+        /// The story has not come to this quest yet. In an older save such a quest can already run or be done: it keeps what it has and waits, and goes on
+        /// from there when its turn comes.
         /// </summary>
-        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Opens > ToldStop;
+        public bool IsAhead(QuestDefinition quest) => quest != null && (quest.Stop > ToldStop || quest != current && !IsPast(quest));
 
         /// <summary>The story has come to this quest: it is open, running or done, or an older save stands behind it.</summary>
         public bool HasComeTo(string questId) => Find(questId) is { } quest && (!IsAhead(quest) || IsPast(quest));
@@ -110,17 +117,11 @@ namespace Pachari.Game
                 : $"{(quest.RequiredSkillId == QuestDefinition.AnyStyle ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId)} level {quest.RequiredSkillLevel}";
             if (IsAhead(quest))
             {
-                // Everything still missing before it, so a locked quest never hides what it waits for.
-                var open = QuestDefinitions.Where(q => q.Stop == quest.Opens - 1 && !IsClaimed(q.Id)).ToList();
-                var undone = open.Where(q => !IsDone(q)).ToList();
-                string first = undone.Count > 0 ? $"Finish first: {Names(undone)}" : $"Claim first: {Names(open)}";
+                string first = $"{(IsDone(current) ? "Claim" : "Finish")} first: {current.Title}";
                 return skillText == null ? first : $"{first}. Also needs {skillText}";
             }
             return skillText != null ? $"Requires {skillText}" : "Available to accept";
         }
-
-        private static string Names(IReadOnlyList<QuestDefinition> quests) =>
-            quests.Count < 2 ? string.Concat(quests.Select(q => q.Title)) : $"{string.Join(", ", quests.Take(quests.Count - 1).Select(q => q.Title))} and {quests[^1].Title}";
 
         public bool TryAccept(string questId)
         {
@@ -139,8 +140,8 @@ namespace Pachari.Game
         private readonly HashSet<string> waitForLevel = new();
 
         /// <summary>
-        /// The story goes on by itself: every quest that is open and has not begun begins now. Only wins and jobs from here on
-        /// count. Returns the first of them, or null when there is none.
+        /// The story goes on by itself: the quest that is open begins now, if it has not begun yet, and in an older save those left behind. Only wins and jobs
+        /// from here on count. Returns the first of them, or null when there is none.
         /// </summary>
         public QuestDefinition TakeNext()
         {
@@ -150,13 +151,23 @@ namespace Pachari.Game
             return first;
         }
 
+        // The next quest did not begin just now: it waits for a level, or an older save had begun it beside others and it goes on with what it has. Null when there is no other quest.
+        private QuestDefinition GoOnAfter(QuestDefinition before)
+        {
+            if (Current is not { } next || next == before) return null;
+            if (!progress.ContainsKey(next.Id)) { LastMessage = $"Next quest: {next.Title}. {UnlockReason(next)}."; return next; }
+            LastMessage = $"Next quest: {next.Title}. " + (IsDone(next) ? "It is done already. Claim its reward." : "What you did for it before still counts.");
+            Began?.Invoke(new[] { next });
+            return next;
+        }
+
         // An older save can find a dozen quests at once: those from before its place are only counted.
         private string NewsOf(IReadOnlyList<QuestDefinition> begun)
         {
-            var here = begun.Where(q => !IsLeftBehind(q)).ToList();
-            int earlier = begun.Count - here.Count;
-            string news = here.Count > 0 ? $"New quest{(here.Count == 1 ? "" : "s")}: {Names(here)}." : "";
-            if (earlier > 0) news += earlier == 1 ? " 1 new quest from earlier waits below the others." : $" {earlier} new quests from earlier wait below the others.";
+            var here = begun.FirstOrDefault(q => !IsLeftBehind(q));
+            int earlier = here == null ? begun.Count : begun.Count - 1;
+            string news = here != null ? $"New quest: {here.Title}." : "";
+            if (earlier > 0) news += earlier == 1 ? " 1 optional quest from earlier waits below." : $" {earlier} optional quests from earlier wait below.";
             return news.Trim();
         }
 
@@ -231,7 +242,7 @@ namespace Pachari.Game
 
         private bool Advance(QuestDefinition quest, long amount)
         {
-            if (!progress.TryGetValue(quest.Id, out var entry) || !entry.accepted || entry.claimed || entry.progress >= quest.Goal)
+            if (!progress.TryGetValue(quest.Id, out var entry) || !entry.accepted || entry.claimed || entry.progress >= quest.Goal || IsAhead(quest))
                 return false;
             entry.progress = (int)Math.Min(quest.Goal, (long)entry.progress + Math.Max(0, amount));
             if (entry.progress >= quest.Goal) Complete(quest);
@@ -268,6 +279,7 @@ namespace Pachari.Game
             }
 
             bool endsAnAct = quest.IsActFinal && !IsLeftBehind(quest); // an older save can stand behind the act already: it pays, and no act ends twice
+            var before = current;
             entry.claimed = true;
             FindStop();
             awardGold?.Invoke((long)quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0));
@@ -277,7 +289,7 @@ namespace Pachari.Game
             string claimed = endsAnAct ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
             if (endsAnAct) ActNews = quest.ActNumber;
             if (endsAnAct && quest.ActNumber == FinalAct - 1) LastActWaits = true;
-            LastMessage = TakeNext() != null ? $"{claimed} {LastMessage}" : LastActWaits && endsAnAct ? $"{claimed} The last act waits for you." : claimed;
+            LastMessage = (TakeNext() ?? GoOnAfter(before)) != null ? $"{claimed} {LastMessage}" : LastActWaits && endsAnAct ? $"{claimed} The last act waits for you." : claimed;
             Changed?.Invoke();
             return true;
         }

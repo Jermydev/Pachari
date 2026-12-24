@@ -104,7 +104,7 @@ namespace Pachari.Game
             return waitsFor.Select(q => all.IndexOf(q)).DefaultIfEmpty(all.Count).Max() + .1;
         }
 
-        // "3.1" is the first step of act 3: the quests that are open side by side when it begins.
+        // "3.1" is the first step of act 3: the quests of the stop with which it begins.
         private static List<QuestDefinition> OfStep(IReadOnlyList<QuestDefinition> all, string step)
         {
             var parts = step.Split('.').Select(int.Parse).ToArray();

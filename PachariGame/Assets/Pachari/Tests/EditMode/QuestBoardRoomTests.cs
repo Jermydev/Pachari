@@ -65,7 +65,7 @@ namespace Pachari.Tests
         {
             int last = Quests.Definitions[^1].Stop;
             ComeTo(last - 1);
-            StringAssert.Contains("What comes next", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+            StringAssert.Contains("The next quest opens", QuestBoardWords.Status(Quests, QuestJournalView.Active));
             ComeTo(last);
             Assert.AreEqual("This is the last quest of the story.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
             // The story is over, and a quest from an old save is still open.
@@ -86,7 +86,7 @@ namespace Pachari.Tests
                 StringAssert.StartsWith($"{last.ActTitle} complete!", line);
                 StringAssert.DoesNotContain(last.ActEnding, line);
                 Assert.Less(line.Length, 230, line);
-                if (last.ActNumber < 12) StringAssert.Contains(last.ActNumber == 11 ? "The last act waits for you." : "New quest", line);
+                if (last.ActNumber < 12) StringAssert.Contains(last.ActNumber == 11 ? "The last act waits for you." : "quest: ", line);
             }
         }
 
@@ -94,11 +94,11 @@ namespace Pachari.Tests
         public void TheCountsAreOfTheTabAndNeverOfWhatIsHidden()
         {
             ComeTo(11);
-            int open = Quests.Definitions.Count(q => q.Stop == 11), done = Quests.Definitions.Count(q => q.Stop < 11);
-            Assert.AreEqual($"{open} active", QuestBoardWords.Count(Quests, QuestJournalView.Active));
-            Assert.AreEqual($"{done} done in the whole story, {open} open", QuestBoardWords.Count(Quests, QuestJournalView.All));
+            int done = Quests.Definitions.Count(q => q.Stop < 11);
+            Assert.AreEqual("", QuestBoardWords.Count(Quests, QuestJournalView.Active), "there is only one");
+            Assert.AreEqual($"{done} done in the whole story", QuestBoardWords.Count(Quests, QuestJournalView.All));
             Assert.AreEqual($"{done} done in the whole story", QuestBoardWords.Count(Quests, QuestJournalView.Completed));
-            Assert.AreEqual(done + open, Quests.Shown.Count(), "the numbers are the cards that are there");
+            Assert.AreEqual(done + 1, Quests.Shown.Count(), "the numbers are the cards that are there");
         }
 
         [Test]

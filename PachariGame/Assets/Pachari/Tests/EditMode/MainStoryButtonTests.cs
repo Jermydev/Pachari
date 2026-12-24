@@ -43,27 +43,24 @@ namespace Pachari.Tests
                 var ofAct = Quests.Definitions.Where(q => q.ActNumber == act).ToList();
                 StringAssert.EndsWith($"ACT {act}: {ofAct[0].ActTitle.ToUpperInvariant()}", On("act"));
                 Assert.AreEqual($"{ofAct.Count(q => Quests.GetProgress(q.Id)?.claimed == true)} of {ofAct.Count} quests done", On("count"));
-                var open = Quests.GetActiveOrAvailable().ToList();
-                Assert.IsTrue(open.Any(q => q.Title == On("quest") && q.Stop == stop), $"{stop}: {On("quest")}");
-                Assert.AreEqual(open.Count > 1, On("beside").Contains("more"), $"{stop}: {On("beside")}");
-                foreach (var later in Quests.Definitions.Where(q => Quests.IsAhead(q) && open.All(o => o.Title != q.Title)))
-                    Assert.IsFalse(Story.Query<Label>().ToList().Any(l => l.text.Contains(later.Title)), $"{stop} gives away {later.Title}");
+                Assert.AreEqual(Quests.Definitions.First(q => q.Stop == stop).Title, On("quest"));
+                Assert.AreEqual(1, root.Q("quest-list").Query(className: "quest-card").ToList().Count, $"{stop}: one quest at a time");
+                foreach (var later in Quests.Definitions.Where(q => Quests.IsAhead(q) && !On("quest").Contains(q.Title)))
+                    Assert.IsFalse(Story.Query<Label>().ToList().Any(l => Regex.IsMatch(l.text, $@"(?<!\w){Regex.Escape(later.Title)}(?!\w)")), $"{stop} gives away {later.Title}");
                 foreach (var label in root.Q("quest-view").Query<TextElement>().ToList()) Assert.IsFalse(Numbered.IsMatch(label.text ?? ""), $"{stop}: {label.text}");
             }
         }
 
         [Test]
-        public void AFinishedQuestIsNamedFirst()
+        public void ItSaysWhenTheQuestCanBeClaimed()
         {
-            int stop = Quests.Definitions.GroupBy(q => q.Stop).First(g => g.Count(q => q.Opens == g.Key) > 1).Key;
-            ComeTo(stop);
-            var last = QuestBoardWords.Now(Quests)[^1];
-            Assert.AreNotEqual(last.Title, On("quest"));
-            Quests.Restore(Quests.AllProgress.Where(p => p.id != last.Id).Append(new QuestProgressEntry
-                { id = last.Id, accepted = true, progress = last.Goal, parts = last.Parts.Select(p => new QuestPartEntry { key = p.Key, count = p.Count }).ToList() }), 0);
+            ComeTo(2);
+            Assert.AreEqual("", On("beside"));
+            var quest = Quests.Current;
+            Quests.Restore(Quests.AllProgress.Where(p => p.id != quest.Id).Append(new QuestProgressEntry
+                { id = quest.Id, accepted = true, progress = quest.Goal, parts = quest.Parts.Select(p => new QuestPartEntry { key = p.Key, count = p.Count }).ToList() }), 0);
             Call("RefreshQuestView");
-            Assert.AreEqual(last.Title, On("quest"));
-            StringAssert.Contains("Claim your reward", On("beside"));
+            Assert.AreEqual((quest.Title, "Done! Claim your reward"), (On("quest"), On("beside")));
         }
 
         [Test]
@@ -81,7 +78,7 @@ namespace Pachari.Tests
             Quests.Restore(Quests.Definitions.Skip(1).Select(Done), Quests.Definitions[^1].Stop);
             Call("RefreshQuestView");
             Assert.AreEqual("The story is finished", On("quest"));
-            Assert.AreEqual("1 quest from earlier is open", On("beside"));
+            Assert.AreEqual("1 optional quest from earlier", On("beside"));
         }
 
         [Test]
