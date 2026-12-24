@@ -6,7 +6,7 @@ namespace Pachari.Game
 {
     /// <summary>
     /// What only a phone needs while the game is open: fewer pictures a second when nobody has touched the screen for a while
-    /// (the battery), silence while the phone rings or somebody talks on it, and going to the background. It makes itself on a
+    /// (the battery), fewer pictures in memory when it runs short, silence while the phone rings or somebody talks on it, and going to the background. It makes itself on a
     /// phone and nowhere else.
     /// </summary>
     public sealed class PhoneHost : MonoBehaviour
@@ -28,6 +28,11 @@ namespace Pachari.Game
             DontDestroyOnLoad(host);
             host.AddComponent<PhoneHost>();
         }
+
+        // The phone runs short of memory and would close the game next: pictures that no page shows any more go. They are loaded again when needed.
+        private void OnEnable() => Application.lowMemory += LetGoOfPictures;
+        private void OnDisable() => Application.lowMemory -= LetGoOfPictures;
+        private static void LetGoOfPictures() => Resources.UnloadUnusedAssets();
 
         private void Update()
         {
