@@ -381,6 +381,80 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatHangsOnAHouseSwingsOnlyWhereSomebodySeesIt()
+        {
+            Begin();
+            bool motion = GameSettings.BackgroundMotion;
+            try
+            {
+                GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+                foreach (var building in TownCatalog.Buildings) session.Town.SetLevel(building.Id, 3);
+                var house = root.Q("town-building-tavern");
+                var life = house.Q<SceneLife>();
+                Texture Living() => life.style.backgroundImage.value.renderTexture;
+                void See()
+                {
+                    // Its mask is unpacked beside the game.
+                    for (int i = 0; i < 100 && Living() == null; i++) { life.Look(); System.Threading.Thread.Sleep(10); }
+                }
+                See();
+                if (Living() == null && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("no graphics card");
+                StringAssert.StartsWith("town_tavern_3", Living().name);
+                Assert.AreEqual(0f, house.style.unityBackgroundImageTintColor.value.a, "the still lantern is not seen under the one that swings");
+                GameSettings.BackgroundMotion = false;
+                life.Look();
+                Assert.IsTrue(Living() == null && house.style.unityBackgroundImageTintColor.keyword == StyleKeyword.Null, "switched off means the still picture");
+                GameSettings.BackgroundMotion = true;
+                See();
+                Assert.IsTrue(Living() != null);
+                Town.Visible = false;
+                Assert.IsTrue(Living() == null && !life.IsMoving, "another page is open: its memory is free");
+            }
+            finally { GameSettings.BackgroundMotion = motion; }
+        }
+
+        [Test]
+        public void TheWindBlowsOnlyWhereSomebodySeesIt()
+        {
+            Begin();
+            var wind = (SceneLife)root.Q("town-wind");
+            Texture Living() => wind.style.backgroundImage.value.renderTexture;
+            void See()
+            {
+                for (int i = 0; i < 300 && Living() == null; i++) { wind.Look(); System.Threading.Thread.Sleep(10); }
+            }
+            bool motion = GameSettings.BackgroundMotion;
+            try
+            {
+                GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+                See();
+                if (Living() == null && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("no graphics card");
+                StringAssert.StartsWith("town_ground_poor", Living().name);
+                GameSettings.BackgroundMotion = false;
+                wind.Look();
+                Assert.IsTrue(Living() == null && !wind.visible, "switched off means the still picture");
+                GameSettings.BackgroundMotion = true;
+                See();
+                Assert.IsTrue(Living() != null && wind.IsMoving);
+                Town.Visible = false;
+                Assert.IsTrue(Living() == null && !wind.IsMoving, "another page is open: its memory is free");
+                Town.Visible = true;
+                See();
+                var before = Living();
+                Assert.IsTrue(before != null);
+                // Another ground: the old one goes, the new one lives.
+                GameSettings.ScreenEffects = false;
+                foreach (var building in TownCatalog.Buildings) session.Town.SetLevel(building.Id, 5);
+                GameSettings.ScreenEffects = true;
+                wind.Look();
+                See();
+                StringAssert.StartsWith("town_ground_rich", Living().name);
+                Assert.IsTrue(before == null, "only one ground lives");
+            }
+            finally { GameSettings.BackgroundMotion = motion; }
+        }
+
+        [Test]
         public void TheNightIsPaintedOnlyWhenSomethingChanges()
         {
             Begin();

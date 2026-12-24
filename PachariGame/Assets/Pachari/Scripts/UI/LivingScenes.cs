@@ -1,0 +1,268 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Pachari.UI
+{
+    /// <summary>What a part of a picture does. The numbers are the ones the shader knows.</summary>
+    public enum SceneMove { Still = 0, Sway = 1, Water = 2, Drift = 3, Flame = 4, Flow = 5, Shine = 6, Bend = 7 }
+
+    /// <summary>How one part of a picture moves. Which part it is stands in the picture's mask. Lengths are pixels of the picture, times seconds.</summary>
+    public readonly struct MoveZone
+    {
+        public readonly Vector4 A, B, C, D;
+        private MoveZone(SceneMove kind, Vector3 how, Vector4 b, Vector4 c, Vector4 d) { A = new Vector4((float)kind, how.x, how.y, how.z); B = b; C = c; D = d; }
+
+        /// <summary>The same movement calmer (below 1) or livelier (above 1): how far things go and how much their light plays, for what passes by also how fast.</summary>
+        public MoveZone Stronger(float by)
+        {
+            var kind = (SceneMove)(int)A.x;
+            Vector4 a = A, b = B, d = D;
+            if (kind is SceneMove.Sway or SceneMove.Water or SceneMove.Flame) (a.y, a.z) = (a.y * by, a.z * by);
+            if (kind == SceneMove.Bend) a.y *= by;
+            if (kind is SceneMove.Drift or SceneMove.Flow) a.w *= by;
+            if (kind == SceneMove.Drift) b.y *= by;
+            if (kind == SceneMove.Water) d.w *= by;
+            b.z *= by;
+            return new MoveZone(kind, new Vector3(a.y, a.z, a.w), b, C, d);
+        }
+
+        /// <summary>Plants: "side" and "up" are the farthest they bend, "wide" and "high" how long a wave is through them, "wind" how much of it comes in gusts.</summary>
+        public static MoveZone Sway(float side, float up, float speed, float wide, float high, float light = .05f, float wind = .4f) =>
+            new(SceneMove.Sway, new Vector3(side, up, speed), new Vector4(6.2832f / wide, 6.2832f / high, light, 0f), new Vector4(0f, 0f, wind, 0f), default);
+
+        /// <summary>Plants that bend as a whole from their root: "side" pixels at the tip, once there and back in "seconds". Each "plant" line in SceneMasks.txt is one of them, with a beat of its own.</summary>
+        public static MoveZone Bend(float side, float seconds, float light = .03f) => new(SceneMove.Bend, new Vector3(side, 0f, seconds), new Vector4(0f, 0f, light, 0f), default, default);
+
+        /// <summary>Water seen from the side, from its far shore (top) to the front (bottom). "wide" and "high" is a wave in front, "current" how fast its light travels.</summary>
+        public static MoveZone Water(float top, float bottom, float side, float up, float speed, float wide, float high, float current, float light, float glitter, Color shine) =>
+            new(SceneMove.Water, new Vector3(side, up, speed), new Vector4(wide, high, light, 0f), new Vector4(top, bottom, current, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
+
+        /// <summary>Clouds and mist that pass: "x" and "y" is the way they go before they begin again unseen, "speed" pixels a second, "roll" how much they curl.</summary>
+        public static MoveZone Drift(float x, float y, float speed, float curl = 40f, float roll = 2f, float light = .25f) =>
+            new(SceneMove.Drift, new Vector3(x, y, speed), new Vector4(1f / curl, roll, light, 0f), default, default);
+
+        /// <summary>A fire between its highest tip and its coals. "side" and "up" are painted pixels, "wide" and "high" a tongue in them.</summary>
+        public static MoveZone Flame(float top, float bottom, float side, float up, float speed, float wide = 3f, float high = 7f, float light = .3f) =>
+            new(SceneMove.Flame, new Vector3(side, up, speed), new Vector4(1f / wide, 1f / high, light, 0f), new Vector4(top, bottom, 0f, 0f), default);
+
+        /// <summary>For a fire: how large its painted pixels are and where one of them begins. So it burns in whole painted pixels.</summary>
+        public MoveZone On(float size, float x, float y) => new((SceneMove)(int)A.x, new Vector3(A.y, A.z, A.w), new Vector4(B.x, B.y, B.z, size), new Vector4(C.x, C.y, x, y), D);
+
+        /// <summary>Falling or rushing water: "x" and "y" is the way, "speed" pixels a second.</summary>
+        public static MoveZone Flow(float x, float y, float speed, float wide, float high, float light, Color foam) =>
+            new(SceneMove.Flow, new Vector3(x, y, speed), new Vector4(1f / wide, 1f / high, light, 0f), default, new Vector4(foam.r, foam.g, foam.b, 0f));
+
+        /// <summary>Things with a light of their own. The light wanders with "x" and "y" (waves a second); it takes only what is brighter than "from".</summary>
+        public static MoveZone Shine(float x, float y, float wide, float high, float light, float from = .05f, float full = .3f) =>
+            new(SceneMove.Shine, new Vector3(x, y, .8f), new Vector4(1f / wide, 1f / high, light, 0f), new Vector4(from, full, 0f, 0f), default);
+    }
+
+    /// <summary>How a light burns: a fire is restless, a candle quick and small, a lamp quiet, a glow (moon, crystals) only breathes.</summary>
+    public enum LightKind { Fire, Lamp, Glow, Candle }
+
+    /// <summary>A light in a picture, in the picture's pixels. Its coming and going falls on everything around it.</summary>
+    public readonly struct SceneLight
+    {
+        public readonly Vector2 At; public readonly float Radius, Strength, Haze; public readonly Color Colour; public readonly LightKind Kind;
+        /// <summary>The number of the piece this light hangs in, or 0: it swings along.</summary>
+        public readonly int Piece;
+        public SceneLight(LightKind kind, float x, float y, float radius, float strength, Color colour, float haze = .02f, int piece = 0)
+        { Kind = kind; Piece = piece; At = new Vector2(x, y); Radius = radius; Strength = strength; Colour = colour; Haze = haze; }
+
+        /// <summary>How bright it is at this moment, around 0: below, its surroundings get darker than they were painted. Seen by the eye, a fire of strength 1
+        /// changes what lies near it by up to a fifth, a candle by an eighth and a lamp by a tenth. No two lights are in step.</summary>
+        public float Now(float t, int seed)
+        {
+            // Slow, quick and quickest, each around 0. All of them are soft: even the quickest takes a sixth of a second from low to high.
+            float beat = 1f + .13f * (seed % 5), a = 2f * Wander(t * .7f * beat, seed) - 1f, b = 2f * Wander(t * 2.3f * beat, seed + 50) - 1f, c = 2f * Wander(t * 5.7f * beat, seed + 90) - 1f;
+            float breath = Mathf.Sin(t * 1.25f + seed * 1.9f);
+            return Strength * Kind switch
+            {
+                LightKind.Fire => .26f * a + .26f * b + .17f * c,
+                LightKind.Candle => .1f * a + .2f * b + .15f * c,
+                LightKind.Lamp => .14f * a + .13f * b + .05f * c,
+                _ => .5f * breath + .15f * a
+            };
+        }
+
+        // A number that wanders softly between 0 and 1.
+        internal static float Wander(float x, int seed)
+        {
+            int whole = Mathf.FloorToInt(x);
+            return Mathf.SmoothStep(SceneLife.Chance(whole, seed, 77), SceneLife.Chance(whole + 1, seed, 77), x - whole);
+        }
+    }
+
+    /// <summary>
+    /// A thing that is cut out of the picture and moves as one: around a hook (lanterns, pans, signs) or bent from its root (plants, cloth,
+    /// herbs that hang). What it covers was filled in once (Scenes/..._behind). It never moves inside itself, so it keeps its shape.
+    /// </summary>
+    public readonly struct ScenePiece
+    {
+        public readonly bool Turns; public readonly Vector2 Root, Axis, Aside; public readonly float Length, Half, Power, By, Seconds;
+        private ScenePiece(bool turns, Vector2 root, Vector2 axis, float length, float half, float power, float by, float seconds, Vector2 aside)
+        { Turns = turns; Root = root; Axis = axis.normalized; Length = length; Half = half; Power = power; By = by; Seconds = seconds; Aside = aside; }
+
+        /// <summary>Stiff, on a hook at x, y: chain and lantern turn together, "degrees" to each side, once there and back in "seconds". "length" reaches past its farthest corner.</summary>
+        public static ScenePiece Swing(float x, float y, float length, float degrees, float seconds) => new(true, new Vector2(x, y), Vector2.up, length, 0f, 1f, degrees, seconds, default);
+
+        /// <summary>Hangs from its upper edge, at the height y: "by" pixels to each side at its lower end. "half" is half its width.</summary>
+        public static ScenePiece Hang(float x, float y, float length, float half, float by, float seconds, float power = 1.2f) => new(false, new Vector2(x, y), Vector2.up, length, half, power, by, seconds, default);
+
+        /// <summary>Grows up from the ground at the height y.</summary>
+        public static ScenePiece Plant(float x, float y, float length, float half, float by, float seconds, float power = 1.5f) => new(false, new Vector2(x, y), Vector2.down, length, half, power, by, seconds, default);
+
+        /// <summary>A branch from x, y to its tip.</summary>
+        public static ScenePiece Branch(float x, float y, float tipX, float tipY, float half, float by, float seconds, float power = 1.4f)
+        { var way = new Vector2(tipX - x, tipY - y); return new(false, new Vector2(x, y), way, way.magnitude, half, power, by, seconds, default); }
+
+        /// <summary>Rides on water or hovers: "aside" and "up" pixels around its place, and tilts by some degrees.</summary>
+        public static ScenePiece Float(float x, float y, float radius, float aside, float up, float seconds, float degrees = 0f) =>
+            new(true, new Vector2(x, y), Vector2.up, radius, 0f, 1f, degrees, seconds, new Vector2(aside, up));
+
+        /// <summary>Where it is at this moment: how far it has turned (degrees) or bent (pixels at the tip), and how far it was carried.</summary>
+        public (float by, Vector2 aside) Now(float t, int seed)
+        {
+            // Each has its own beat, but the wind is the same for all: in a gust everything goes a little farther.
+            float own = seed * 2.399f, beat = t * Mathf.PI * 2f / (Seconds * (1f + .07f * (seed % 4))), wind = SceneLight.Wander(t * .19f + Root.x * .0004f, 700);
+            float swing = Turns ? Mathf.Sin(beat + own) * (.55f + .45f * wind) : (.62f * Mathf.Sin(beat + own) + .38f * Mathf.Sin(beat * .43f + own * 1.7f)) * (.45f + .55f * wind) + .3f * (wind - .5f);
+            return (By * swing, new Vector2(Aside.x * Mathf.Sin(beat * .5f + own), Aside.y * Mathf.Sin(beat + own * 1.3f)));
+        }
+
+        /// <summary>A point of the thing, where it is now.</summary>
+        public Vector2 Carried(Vector2 point, float t, int seed)
+        {
+            if (!Turns) return point;
+            var (by, aside) = Now(t, seed);
+            float sin = Mathf.Sin(by * Mathf.Deg2Rad), cos = Mathf.Cos(by * Mathf.Deg2Rad);
+            Vector2 far = point - Root;
+            return Root + aside + new Vector2(cos * far.x - sin * far.y, sin * far.x + cos * far.y);
+        }
+    }
+
+    /// <summary>Mist that passes in front of a part of the picture, or rays of light that fall through water.</summary>
+    public readonly struct SceneVeil
+    {
+        public readonly Vector4 A, B, C;
+        private SceneVeil(Vector4 a, Vector4 b, Color colour) { A = a; B = b; C = colour; }
+        public static SceneVeil Mist(float speed, float wide, float strength, Color colour, float from = .42f, float full = .8f, float cell = 2f) =>
+            new(new Vector4(1f, speed, 1f / wide, strength), new Vector4(from, full, 0f, cell), colour);
+        public static SceneVeil Rays(float speed, float wide, float strength, Color colour, float slant = .5f, float cell = 2f) =>
+            new(new Vector4(2f, speed, 1f / wide, strength), new Vector4(slant, 0f, 0f, cell), colour);
+        public SceneVeil Stronger(float by) => new(new Vector4(A.x, A.y, A.z, A.w * by), B, C);
+    }
+
+    /// <summary>All that moves inside one picture.</summary>
+    public sealed class LivingScene
+    {
+        public const int MostZones = 11, MostLights = 24, MostPieces = 30;
+        /// <summary>The one number for the whole picture: 1 as below, .5 half as lively, 1.5 livelier.</summary>
+        public float Strength = 1f;
+        /// <summary>A painted pixel, counted in the file's pixels.</summary>
+        public float Cell = 1f;
+        /// <summary>A house or another thing with nothing around it.</summary>
+        public bool HasHoles;
+        /// <summary>The parts 1, 2, 3 ... of the mask.</summary>
+        public MoveZone[] Zones = System.Array.Empty<MoveZone>();
+        /// <summary>The things that swing and bend, in the order of their numbers in SceneMasks.txt. Later ones lie in front.</summary>
+        public ScenePiece[] Pieces = System.Array.Empty<ScenePiece>();
+        public SceneLight[] Lights = System.Array.Empty<SceneLight>();
+        /// <summary>One or two; the mask says where each passes.</summary>
+        public SceneVeil[] Veils = System.Array.Empty<SceneVeil>();
+
+        /// <summary>A light and a piece as the shader wants them at this moment.</summary>
+        public Vector4 LightNow(int i, float t)
+        {
+            var light = Lights[i];
+            var at = light.Piece > 0 ? Pieces[light.Piece - 1].Carried(light.At, t, light.Piece - 1) : light.At;
+            return new Vector4(at.x, at.y, light.Radius, light.Now(t, i) * Strength);
+        }
+        public Vector4 PieceNow(int i, float t)
+        {
+            var (by, aside) = Pieces[i].Now(t, i);
+            (by, aside) = (by * Strength, aside * Strength);
+            return Pieces[i].Turns ? new Vector4(Mathf.Sin(by * Mathf.Deg2Rad), Mathf.Cos(by * Mathf.Deg2Rad), aside.x, aside.y) : new Vector4(by, 0f, 0f, 0f);
+        }
+    }
+
+    /// <summary>
+    /// How the big pictures of the skill pages come alive, by the picture's file name. The pictures themselves are never touched: a
+    /// mask of the same name in Resources/Pachari/Scenes says which part is meant (made from Editor/SceneMasks.txt), and these are its movements.
+    /// </summary>
+    public static partial class LivingScenes
+    {
+        private static readonly Dictionary<string, LivingScene> Scenes = new();
+
+        static LivingScenes()
+        {
+            foreach (var part in new[] { Examples, Waters, Skills, Town, Houses })
+                foreach (var (name, scene) in part) Scenes.Add(name, scene);
+        }
+
+        // No fields: the pictures in the other files are made in no fixed order.
+        private static Color Fire => new(1f, .42f, .12f);
+        private static Color Lamp => new(1f, .62f, .26f);
+        private static Color Teal => new(.2f, .95f, .8f);
+        private static Color Rgb(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f).linear;
+
+        private static readonly Dictionary<string, LivingScene> Examples = new()
+        {
+            ["smithing"] = new LivingScene
+            {
+                Cell = 5.3333f,
+                Zones = new[]
+                {
+                    MoveZone.Flame(286f, 390f, 2.4f, 7f, 2.6f, 2.6f, 7f, .35f),                // the forge
+                    MoveZone.Flame(213f, 266f, 1.6f, 5.5f, 3.4f, 2f, 5f, .3f),                  // the torch on the left
+                    MoveZone.Shine(.5f, .9f, 18f, 14f, .55f, .02f, .2f),                       // the coals under the flames
+                    MoveZone.Water(655f, 760f, 6f, 1.4f, 1.5f, 190f, 26f, 14f, .5f, .7f, Rgb(120, 60, 24)), // the trough
+                    MoveZone.Flow(0f, 60f, 70f, 36f, 60f, .9f, Rgb(52, 62, 84)),               // the water that runs over its edge
+                    MoveZone.Shine(.12f, 0f, 46f, 200f, .5f, .1f, .5f),                        // the hot end of the anvil
+                },
+                Lights = new[]
+                {
+                    new SceneLight(LightKind.Fire, 1362f, 370f, 640f, 1f, Fire), new SceneLight(LightKind.Fire, 92f, 262f, 380f, .9f, Fire),
+                    new SceneLight(LightKind.Fire, 380f, 960f, 300f, .5f, Fire, 0f), new SceneLight(LightKind.Fire, 1230f, 920f, 300f, .5f, Fire, 0f),
+                },
+            },
+            ["water_kelp"] = new LivingScene
+            {
+                Cell = 1f,
+                Zones = new[]
+                {
+                    MoveZone.Sway(9f, 2f, 1.05f, 420f, 210f, .16f, .3f),                       // the kelp in front
+                    MoveZone.Sway(4f, 1f, .8f, 300f, 170f, .1f, .3f),                          // the kelp and the water behind it
+                    MoveZone.Water(190f, 236f, 5f, 1.6f, 1.5f, 90f, 13f, 9f, .55f, .5f, Rgb(70, 130, 120)), // the surface
+                    MoveZone.Sway(3.4f, .8f, 1.15f, 90f, 120f, .06f, .7f),                     // the moss that hangs from the cave
+                    MoveZone.Sway(1.7f, .3f, 1.1f, 60f, 200f, .05f, .8f),                      // the tops of the pines
+                    MoveZone.Water(396f, 432f, 4f, 1.2f, 1.7f, 60f, 11f, 8f, .6f, .7f, Rgb(70, 130, 120)),  // the pool in front
+                    MoveZone.Flow(0f, -9f, 11f, 9f, 9f, .5f, Rgb(120, 170, 170)),              // the spray on the rocks
+                },
+                Veils = new[] { SceneVeil.Rays(1f, 58f, .5f, Rgb(40, 150, 104), .62f, 1f), SceneVeil.Mist(6f, 90f, .5f, Rgb(118, 166, 176), .4f, .78f, 1f) },
+            },
+            ["water_trench"] = new LivingScene
+            {
+                Cell = 1f,
+                Zones = new[]
+                {
+                    MoveZone.Drift(14f, 0f, 3f, 46f, 0f, .45f),                                // the clouds
+                    MoveZone.Water(255f, 432f, 2.4f, .7f, 1.05f, 150f, 26f, 10f, .6f, .8f, Rgb(28, 62, 102)), // the sea
+                    MoveZone.Shine(.05f, .75f, 60f, 34f, .8f, .1f, .4f),                    // the light that runs down the rocks
+                    MoveZone.Flow(0f, 30f, 17f, 7f, 22f, .7f, Rgb(20, 90, 130)),               // the fall of light in the middle
+                },
+                Lights = new[]
+                {
+                    new SceneLight(LightKind.Glow, 240f, 236f, 190f, .8f, new Color(.2f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 100f, 236f, 90f, .7f, new Color(.4f, .5f, 1f), .01f),
+                    new SceneLight(LightKind.Glow, 582f, 156f, 90f, .8f, new Color(.25f, .5f, 1f), .01f), new SceneLight(LightKind.Glow, 530f, 200f, 60f, .7f, new Color(.4f, .5f, 1f), .01f),
+                    new SceneLight(LightKind.Glow, 372f, 178f, 90f, .7f, new Color(.2f, .75f, 1f), .01f), new SceneLight(LightKind.Glow, 512f, 372f, 80f, .6f, new Color(.2f, .85f, 1f), .01f),
+                },
+                Veils = new[] { SceneVeil.Mist(9f, 105f, .6f, Rgb(62, 100, 140), .44f, .78f, 1f) },
+            },
+        };
+
+        /// <summary>How this picture moves; null for one nobody wrote anything for.</summary>
+        public static LivingScene For(string picture) => !string.IsNullOrEmpty(picture) && Scenes.TryGetValue(picture, out var scene) ? scene : null;
+
+        public static IEnumerable<string> Pictures => Scenes.Keys;
+    }
+}

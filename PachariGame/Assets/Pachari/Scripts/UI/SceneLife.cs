@@ -11,13 +11,15 @@ namespace Pachari.UI
     /// inside the element whose background is the picture, finds out by itself which picture that is, and draws little
     /// squares the size of the picture's own pixels.
     ///
-    /// It costs next to nothing: one mesh of a few dozen squares, twenty times a second, and only while it is on the
+    /// The big pictures move themselves as well (LivingPicture): this shows their living form and draws the small things over it.
+    ///
+    /// It costs next to nothing: one mesh of a few dozen squares and one drawn picture, twenty times a second, and only while it is on the
     /// screen, the window is in front, and "Screen effects" and "Background motion" are on. Nothing is kept about the
     /// single leaf: where it is follows from the time alone.
     /// </summary>
     public sealed class SceneLife : VisualElement
     {
-        private const long StepMs = 50, LookMs = 500;
+        private const long StepMs = 50, LookMs = 250;
         /// <summary>Never more moving things than this in one picture.</summary>
         public const int Most = 64;
         private const int GlowSides = 20, GlowRings = 4, RippleDots = 14, PuffDots = 7;
@@ -25,6 +27,8 @@ namespace Pachari.UI
         private readonly IVisualElementScheduledItem step, look;
         private IReadOnlyList<LifeSpot> spots = Array.Empty<LifeSpot>();
         private Texture2D picture;
+        private LivingPicture living;
+        private bool isLiving; // the living picture lies over the still one
         private float time, last;
         private readonly List<(Rect box, Color colour)> squares = new(256);
 
@@ -40,6 +44,7 @@ namespace Pachari.UI
             step = schedule.Execute(Step).Every(StepMs);
             step.Pause();
             look = schedule.Execute(Look).Every(LookMs);
+            RegisterCallback<DetachFromPanelEvent>(_ => Still());
         }
 
         public static bool IsWanted => GameSettings.ScreenEffects && GameSettings.BackgroundMotion;
@@ -50,18 +55,50 @@ namespace Pachari.UI
             var now = parent == null ? null : parent.resolvedStyle.backgroundImage.texture;
             if (now != picture)
             {
+                Still();
                 picture = now;
                 spots = SceneLifeBook.For(now != null ? now.name : null);
                 MarkDirtyRepaint();
             }
-            bool shown = IsWanted && spots.Count > 0;
+            bool shown = IsWanted && (spots.Count > 0 || picture != null && LivingScenes.For(picture.name) != null);
             // Switched off: gone at once. Window behind another one: it only stands still.
             if (visible != shown) visible = shown;
-            bool move = shown && !GameSettings.InBackground && LivelyTouches.IsShown(this);
+            bool seen = shown && LivelyTouches.IsShown(this);
+            if (!seen) Still();
+            else if (living == null || !living.IsWhole) Live();
+            bool move = seen && !GameSettings.InBackground;
             if (move == IsMoving) return;
             IsMoving = move;
             if (move) { last = Time.unscaledTime; step.Resume(); }
             else step.Pause();
+        }
+
+        // The picture's living form takes memory, so it is there only while somebody can see it.
+        private void Live()
+        {
+            if (living?.Image != null) Still(); // the graphics card lost it, and its mask with it
+            living ??= LivingPicture.For(picture);
+            isLiving = false;
+            Show();
+        }
+
+        // Its mask is unpacked first; until then the still picture is seen.
+        private void Show()
+        {
+            if (living?.Draw(time) != true || isLiving) return;
+            isLiving = true;
+            style.backgroundImage = Background.FromRenderTexture(living.Image);
+            if (living.HasHoles && parent != null) parent.style.unityBackgroundImageTintColor = Color.clear; // the still lantern must not be seen under the one that swings
+        }
+
+        private void Still()
+        {
+            if (living == null) return;
+            style.backgroundImage = StyleKeyword.Null;
+            if (living.HasHoles && parent != null) parent.style.unityBackgroundImageTintColor = StyleKeyword.Null;
+            living.Dispose();
+            living = null;
+            isLiving = false;
         }
 
         private void Step()
@@ -69,6 +106,7 @@ namespace Pachari.UI
             float now = Time.unscaledTime;
             time += Mathf.Min(now - last, .2f);
             last = now;
+            Show();
             MarkDirtyRepaint();
         }
 
@@ -87,7 +125,7 @@ namespace Pachari.UI
             if (picture == null || spots.Count == 0 || box.width < 8f || box.height < 8f) return;
             var whole = Cropped(box, picture.width, picture.height);
             squares.Clear();
-            for (int i = 0; i < spots.Count; i++)
+            for (int i = 0; i < spots.Count && living?.HasLights != true; i++) // a living picture has its light in itself
                 if (spots[i].Kind == LifeKind.Glow) DrawGlow(context, spots[i], whole, i, time);
             Fill(spots, whole, time, squares);
             int kept = 0;

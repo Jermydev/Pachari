@@ -148,14 +148,10 @@ namespace Pachari.UI
             MarkDirtyRepaint();
         }
 
-        /// <summary>How bright a light is at this moment, about 0.45 to 1. A lantern breathes slowly, a fire is restless; no two do it together.</summary>
-        internal static float Breath(bool isFire, int seed, float t)
-        {
-            float own = SceneLife.Chance(seed, 3, 7) * 2f * Mathf.PI;
-            return isFire
-                ? .74f + .12f * Mathf.Sin(t * 2.1f + own) + .08f * Mathf.Sin(t * 5.3f + own * 2f) + .06f * Mathf.Sin(t * 11.7f + own * 3f)
-                : .72f + .24f * Mathf.Sin(t * (1.15f + .5f * SceneLife.Chance(seed, 5, 7)) + own) + .04f * Mathf.Sin(t * 6.1f + own * 2f);
-        }
+        /// <summary>How bright a light is at this moment, around .8. It flickers as the lights of the other pictures do: a fire is restless, a lantern quiet, a window hardly
+        /// moves, and no two do it together.</summary>
+        internal static float Breath(Glow glow, int seed, float t) =>
+            .8f + (glow.IsFire ? 1f : glow.Colour == Window ? .2f : .7f) * new SceneLight(glow.IsFire ? LightKind.Fire : LightKind.Lamp, 0f, 0f, 1f, 1f, glow.Colour).Now(t, seed);
 
         /// <summary>Where a small wandering light is: it strolls around its own part of the town and never stands still.</summary>
         internal static Vector2 Wanderer(int index, float t, Vector2 ground)
@@ -174,7 +170,7 @@ namespace Pachari.UI
             for (int i = 0; i < glows.Count; i++)
             {
                 var glow = glows[i];
-                float bright = Breath(glow.IsFire, i, time);
+                float bright = Breath(glow, i, time);
                 float there = glow.House != null && glow.House == newHouse ? Mathf.Clamp01((time - newSince - LightsUpAfter) / LightsUpSeconds) : 1f;
                 if (there > 0f) DrawGlow(context, box.position + glow.At * scale, glow.Reach * scale * (.9f + .1f * bright), glow.Strength * bright * there, glow.Colour);
             }

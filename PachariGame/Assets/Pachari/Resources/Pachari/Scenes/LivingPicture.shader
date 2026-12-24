@@ -1,0 +1,320 @@
+// Draws a painted background again with its water, plants, clouds and flames moved (LivingPicture.cs). Every colour comes from
+// the picture itself, moved by whole pixels of it, so it stays as crisp as it was painted. The mask says which part moves how.
+Shader "Hidden/Pachari/LivingPicture"
+{
+    Properties
+    {
+        _MainTex ("Picture", 2D) = "black" {}
+        _Mask ("Mask", 2D) = "black" {}
+        _Behind ("What is behind the pieces", 2D) = "black" {}
+    }
+    SubShader
+    {
+        Cull Off ZWrite Off ZTest Always
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.5
+            #include "UnityCG.cginc"
+
+            sampler2D _MainTex, _Mask, _Behind;
+            float4 _Size;                                    // width, height, size of a painted pixel, time in seconds
+            float4 _ZoneA[12], _ZoneB[12], _ZoneC[12], _ZoneD[12]; // what each part does, see MoveZone
+            float4 _LightA[24], _LightB[24];                 // x, y, radius, strength now; colour
+            float4 _LightCount;                              // lights, pieces, and 1 for a picture with nothing around it (a house): it keeps its holes
+            float4 _PieceA[30], _PieceB[30], _PieceC[30];    // cut out things that swing or bend, see ScenePiece
+            float4 _VeilA[2], _VeilB[2], _VeilC[2];          // mist or rays, see SceneVeil
+
+            struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            Input Vert(appdata_img v) { Input o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
+
+            // Places are counted in the picture's pixels from its top left corner.
+            float2 Place(float2 at) { return float2((at.x + 0.5) / _Size.x, 1.0 - (at.y + 0.5) / _Size.y); }
+            float3 Picture(float2 at) { return tex2Dlod(_MainTex, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).rgb; }
+            float Solid(float2 at) { return _LightCount.z > 0.5 ? tex2Dlod(_MainTex, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).a : 1.0; }
+            float3 MaskAt(float2 at) { return tex2Dlod(_Mask, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).rgb; }
+            // Behind a piece: what is seen when it swings aside, and in the last place which piece this pixel belongs to.
+            float4 BehindAt(float2 at) { return tex2Dlod(_Behind, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)); }
+
+            // core begin
+            float Chance(float x, float y, float z)
+            {
+                uint h = (uint)((int)x * 374761393 + (int)y * 668265263 + (int)z * 1274126177);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h = h ^ (h >> 16);
+                return (float)(h & 0xFFFFFFu) / 16777216.0;
+            }
+
+            // Soft hills and valleys from 0 to 1.
+            float Hills(float x, float y, float seed)
+            {
+                float cx = floor(x), cy = floor(y), fx = x - cx, fy = y - cy;
+                fx = fx * fx * (3.0 - 2.0 * fx);
+                fy = fy * fy * (3.0 - 2.0 * fy);
+                return lerp(lerp(Chance(cx, cy, seed), Chance(cx + 1.0, cy, seed), fx), lerp(Chance(cx, cy + 1.0, seed), Chance(cx + 1.0, cy + 1.0, seed), fx), fy);
+            }
+
+            float Bright(float3 colour) { return max(colour.x, max(colour.y, colour.z)); }
+            float ZoneOf(float3 mask) { return floor(mask.x * 15.0 + 0.5); }
+
+            // Where a pixel takes its colour from: whole pixels away, and never out of its own part of the picture. So a rock
+            // or a dock beside the water stands still and leaves no trace in it.
+            float2 From(float2 at, float2 by, float zone)
+            {
+                float2 whole = floor(by + 0.5);
+                if (ZoneOf(MaskAt(at + whole)) == zone) return at + whole;
+                whole = floor(by * 0.5 + 0.5);
+                if (ZoneOf(MaskAt(at + whole)) == zone) return at + whole;
+                return at;
+            }
+
+            // The picture pulled along by "way", over and over: two copies, half a round apart, take turns.
+            float3 Pulled(float2 at, float2 way, float rounds, float2 bent, float zone)
+            {
+                float turn = frac(rounds), other = frac(rounds + 0.5);
+                float3 one = Picture(From(at, bent - way * (turn - 0.5), zone)), two = Picture(From(at, bent - way * (other - 0.5), zone));
+                return lerp(one, two, smoothstep(0.15, 0.85, abs(turn * 2.0 - 1.0)));
+            }
+
+            float3 Water(float2 at, float zone, float weight, float4 a, float4 b, float4 c, float4 d)
+            {
+                // Seen from the side: far waves are small and close together, near ones large.
+                float steep = 0.78 / max(c.y - c.x, 1.0), near = clamp(0.22 + steep * (at.y - c.x), 0.22, 1.3);
+                float u = (at.x - _Size.x * 0.5) / near, v = log(near) / steep, t = _Size.w * a.w;
+                float bend = 0.6 * sin(6.2832 * v / b.y + t + 1.5 * sin(6.2832 * u / b.x + t * 0.35)) + 0.4 * sin(14.6 * v / b.y - t * 1.3 + 4.0 * u / b.x);
+                float lift = sin(5.0 * u / b.x + 2.0 * v / b.y + t * 0.7);
+                float3 colour = Picture(From(at, float2(a.y * near * bend, a.z * near * lift) * weight, zone));
+                // Crests: flat lines of light, a little bent, that travel with the water and thin out at their ends.
+                float rows = v / (b.y * 0.5) + 0.7 * Hills(u / (b.x * 0.6) + 3.0, v / b.y - t * 0.15, 3.0) + t * 0.05, row = floor(rows);
+                float there = smoothstep(0.52, 0.8, Hills((u - _Size.w * c.z) / (b.x * 0.3) + row * 17.3, row + t * 0.08, 5.0));
+                float thin = max(0.13 * there, 0.55 / (b.y * 0.5 * near)), crest = there * step(abs(rows - row - 0.5), thin);
+                float hollow = smoothstep(0.4, 0.15, Hills((u - _Size.w * c.z * 0.5) / (b.x * 0.5), v / (b.y * 0.8) + t * 0.1, 7.0));
+                colour = colour * (1.0 + weight * b.z * (1.4 * crest - 0.4 * hollow)) + d.xyz * (weight * b.z * crest * (0.4 + 0.6 * near));
+                // What shines in the picture glitters.
+                float glitter = Hills(floor(at.x / 3.0) * 0.9, floor(at.y / 2.0) * 1.7 + _Size.w * 1.6, 9.0);
+                return colour * (1.0 + weight * d.w * smoothstep(0.08, 0.4, Bright(colour)) * (glitter * 2.0 - 0.9));
+            }
+
+            float3 Sway(float2 at, float zone, float weight, float4 a, float4 b, float4 c)
+            {
+                // A picture painted in big pixels: each of them moves as a whole.
+                float2 spot = at;
+                if (_Size.z > 1.5)
+                {
+                    spot = floor((floor(at / _Size.z) + 0.5) * _Size.z);
+                    float3 here = MaskAt(spot);
+                    weight = ZoneOf(here) == zone ? here.y : 0.0;
+                }
+                float t = _Size.w * a.w, along = spot.x * b.x + spot.y * b.y;
+                float gust = Hills(spot.x * 0.008 - _Size.w * 0.22, spot.y * 0.004, 7.0);
+                float bend = (0.6 * sin(t + along) + 0.4 * sin(t * 0.43 + along * 1.9 + 1.7)) * (1.0 - c.z + 2.0 * c.z * gust) + c.z * (gust - 0.5);
+                float3 colour = Picture(From(at, float2(a.y * bend, a.z * sin(t * 0.8 + along * 1.3)) * weight, zone));
+                return colour * (1.0 + b.z * bend * weight);
+            }
+
+            // A plant in the wind: all of it leans to one side at a time, the more the farther from its root. Which plant a pixel belongs to stands
+            // in the mask, so no two are in step. It takes its colour only from itself: what stands beside it is not pulled along.
+            float3 Bend(float2 at, float zone, float weight, float plant, float4 a, float4 b)
+            {
+                float own = 6.2832 * Chance(plant, 3.0, 61.0), beat = _Size.w * 6.2832 / (a.w * (0.85 + 0.35 * Chance(plant, 5.0, 63.0)));
+                float wind = Hills(_Size.w * 0.19 + 0.6 * Chance(plant, 7.0, 65.0), 0.5, 67.0);
+                float lean = (0.62 * sin(beat + own) + 0.38 * sin(beat * 0.43 + own * 1.7)) * (0.45 + 0.55 * wind) + 0.3 * (wind - 0.5);
+                float from = at.x - a.y * lean * weight * sqrt(weight), left = floor(from), part = saturate((from - left - 0.5) * 2.0 + 0.5);
+                float3 one = MaskAt(float2(left, at.y)), two = MaskAt(float2(left + 1.0, at.y));
+                float3 colour = Picture(at);
+                float3 near = ZoneOf(one) == zone && abs(one.z - plant) < 0.002 ? Picture(float2(left, at.y)) : colour, next = ZoneOf(two) == zone && abs(two.z - plant) < 0.002 ? Picture(float2(left + 1.0, at.y)) : colour;
+                return lerp(near, next, part) * (1.0 + b.z * lean * weight);
+            }
+
+            float3 Drift(float2 at, float zone, float weight, float4 a, float4 b)
+            {
+                float2 way = a.yz;
+                float rounds = _Size.w * a.w / max(length(way), 1.0) + 0.6 * Hills(at.x * 0.003, at.y * 0.005, 11.0);
+                float2 roll = float2(Hills(at.x * b.x - _Size.w * 0.07, at.y * b.x * 1.6 + _Size.w * 0.11, 13.0), Hills(at.x * b.x + 30.0, at.y * b.x * 1.6 - _Size.w * 0.13, 17.0)) - 0.5;
+                float3 colour = Pulled(at, way * weight, rounds, roll * (2.0 * b.y * weight), zone);
+                float light = Hills(at.x * 0.013 - _Size.w * a.w * 0.016, at.y * 0.03, 19.0) - 0.5;
+                return colour * (1.0 + b.z * light * weight);
+            }
+
+            // As bright as a flame (for the eye, not in light).
+            bool Burns(float3 colour) { return dot(sqrt(colour), float3(0.3, 0.59, 0.11)) > 0.38; }
+
+            float3 Flame(float2 at, float zone, float weight, float4 a, float4 b, float4 c)
+            {
+                // Tongues that climb, thin out and fall back, in whole painted pixels. At the bottom the fire stands on its coals.
+                float size = b.w > 0.5 ? b.w : _Size.z;
+                float2 cell = floor((at - c.zw) / size), middle = floor((cell + 0.5) * size + c.zw);
+                float3 here = MaskAt(middle);
+                weight = ZoneOf(here) == zone ? here.y : 0.0;
+                float t = _Size.w * a.w, high = saturate((c.y - middle.y) / (c.y - c.x));
+                float lean = Hills(cell.x * b.x * 0.5 + 9.0, cell.y * b.y + t, 21.0) * 1.2 + Hills(cell.x * b.x, cell.y * b.y * 1.6 + t * 1.7, 23.0) * 0.8 - 1.0;
+                float reach = Hills(cell.x * b.x, t * 0.55, 25.0) * 0.65 + Hills(cell.x * b.x * 2.3 + 5.0, cell.y * b.y * 0.5 + t * 1.3, 27.0) * 0.7 - 0.62;
+                float2 by = floor(float2(lean * a.y * high, reach * a.z * smoothstep(0.0, 0.35, high)) * weight + 0.5) * size;
+                by.y = min(by.y, max(0.0, floor((c.y - middle.y) / size) * size));
+                // A painted pixel that comes from elsewhere has one colour, the one in its middle: so no thin slivers of its neighbours show.
+                float2 source = floor(middle + by + 0.5);
+                float3 colour = Picture(at);
+                if (dot(by, by) > 0.5 && ZoneOf(MaskAt(source)) == zone)
+                {
+                    // The wall never shows inside the fire: where it burns in the painting, only what burns can come.
+                    float3 taken = Picture(source);
+                    if (Burns(taken) || !Burns(Picture(middle))) colour = taken;
+                }
+                float heat = Hills(cell.x * 0.25, cell.y * 0.3 + t * 1.2, 29.0) - 0.45;
+                return colour * (1.0 + b.z * heat * weight);
+            }
+
+            float3 Flow(float2 at, float zone, float weight, float4 a, float4 b, float4 c, float4 d)
+            {
+                // The painted water stays; light runs down it in short threads, each thread at its own pace.
+                float2 along = a.yz / max(length(a.yz), 0.01);
+                float side = at.x * along.y - at.y * along.x, thread = floor(side * b.x * 3.0), pace = 0.8 + 0.4 * Chance(thread, 3.0, 31.0);
+                float down = (dot(at, along) - _Size.w * a.w * pace) * b.y + 40.0 * Chance(thread, 7.0, 32.0);
+                float streak = smoothstep(0.5, 0.85, Hills(down, thread, 33.0) * 0.7 + Hills(down * 2.3, thread, 35.0) * 0.3);
+                float3 colour = Picture(at);
+                return colour * (1.0 + weight * b.z * (1.7 * streak - 0.45)) + d.xyz * (weight * b.z * streak);
+            }
+
+            // Things with a light of their own (crystals, glowing moss, coals): the light wanders through them.
+            float3 Shine(float2 at, float weight, float4 a, float4 b, float4 c)
+            {
+                float3 colour = Picture(at);
+                float wave = Hills(at.x * b.x - _Size.w * a.y, at.y * b.y - _Size.w * a.z, 37.0) * 0.7 + 0.3 * Hills(at.x * b.x * 3.0, at.y * b.y * 3.0 - _Size.w * a.w, 39.0);
+                return colour * (1.0 + weight * b.z * smoothstep(c.x, c.y, Bright(colour)) * (wave * 2.4 - 1.0));
+            }
+
+            float3 Moved(float2 at, float3 mask)
+            {
+                float zone = ZoneOf(mask), weight = mask.y;
+                int i = (int)zone;
+                float4 a = _ZoneA[i], b = _ZoneB[i], c = _ZoneC[i], d = _ZoneD[i];
+                float3 colour;
+                if (zone < 0.5 || a.x < 0.5) colour = Picture(at);
+                else if (a.x < 1.5) colour = Sway(at, zone, weight, a, b, c);
+                else if (a.x < 2.5) colour = Water(at, zone, weight, a, b, c, d);
+                else if (a.x < 3.5) colour = Drift(at, zone, weight, a, b);
+                else if (a.x < 4.5) colour = Flame(at, zone, weight, a, b, c);
+                else if (a.x < 5.5) colour = Flow(at, zone, weight, a, b, c, d);
+                else if (a.x > 6.5) colour = Bend(at, zone, weight, mask.z, a, b);
+                else colour = Shine(at, weight, a, b, c);
+                return colour;
+            }
+
+            // Things cut out of the picture: a lantern turns around its hook, a plant bends from its root. Each moves as one, so it keeps its shape.
+            float4 Pieces(float2 at, float3 colour, float solid)
+            {
+                float3 bare = colour; // where nothing is, its colour still shows at the soft edge of the house
+                colour = colour * solid;
+                int count = (int)_LightCount.y;
+                for (int i = 0; i < count; i++)
+                {
+                    float4 a = _PieceA[i], b = _PieceB[i], c = _PieceC[i];
+                    float2 far = at - a.xy - c.zw, from;
+                    if (b.x < 1.5)
+                    {
+                        if (dot(far, far) > b.y * b.y) continue;
+                        from = a.xy + float2(c.y * far.x + c.x * far.y, c.y * far.y - c.x * far.x);
+                    }
+                    else
+                    {
+                        // "along" runs from the root to the tip, and the push goes across it: so the inverse is exact and nothing gets longer.
+                        float along = dot(far, a.zw), across = far.y * a.z - far.x * a.w;
+                        if (along < -4.0 || along > b.y || abs(across) > b.z) continue;
+                        if (_Size.z > 1.5 && abs(a.z * a.w) < 0.01) along = dot((floor((a.xy + far) / _Size.z) + 0.5) * _Size.z - a.xy, a.zw); // big painted pixels stay square
+                        float push = c.x * pow(saturate(along / b.y), b.w);
+                        from = a.xy + far - float2(-a.w, a.z) * push;
+                    }
+                    // Four pixels, each only if it belongs to this piece; between them a short soft step, so it glides and stays crisp.
+                    float2 corner = floor(from), part = saturate((from - corner - 0.5) * 2.0 + 0.5);
+                    float3 sum = float3(0.0, 0.0, 0.0);
+                    float covered = 0.0, thick = 0.0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float2 next = float2(k == 1 || k == 3 ? 1.0 : 0.0, k > 1 ? 1.0 : 0.0), spot = corner + next;
+                        float share = (next.x > 0.5 ? part.x : 1.0 - part.x) * (next.y > 0.5 ? part.y : 1.0 - part.y);
+                        if (share < 0.002 || abs(BehindAt(spot).w * 31.875 - (float)(i + 1)) > 0.3) continue;
+                        float3 inside = MaskAt(spot); // a fire burns on in a basket that swings
+                        sum += (inside.x > 0.0 && abs(_ZoneA[(int)ZoneOf(inside)].x - 4.0) < 0.5 ? Moved(spot, inside) : Picture(spot)) * (share * Solid(spot));
+                        thick += share * Solid(spot);
+                        covered += share;
+                    }
+                    colour = colour * (1.0 - covered) + sum;
+                    solid = solid * (1.0 - covered) + thick;
+                }
+                return float4(solid > 0.004 ? colour / max(solid, 0.004) : bare, solid);
+            }
+
+            // Mist that passes, or light that falls through water.
+            float3 Veiled(float2 at, float blue, float3 colour)
+            {
+                int i = blue > 0.501 ? 1 : 0; // the upper half of the mask's blue is the second veil
+                float weight = saturate(blue * 2.008 - (float)i * 1.008);
+                float4 a = _VeilA[i], b = _VeilB[i];
+                if (a.x < 0.5 || weight < 0.01) return colour;
+                float2 cell = floor(at / b.w) * b.w;
+                float t = _Size.w * a.y;
+                if (a.x < 1.5)
+                {
+                    float x = cell.x * a.z - t * a.z, y = cell.y * a.z * 2.4;
+                    float bank = Hills(x, y + _Size.w * 0.02, 41.0) * 0.5 + Hills(x * 2.1 - t * a.z * 0.6, y * 2.1, 43.0) * 0.3 + Hills(x * 4.3 - t * a.z, y * 4.3 - _Size.w * 0.05, 45.0) * 0.2;
+                    float thick = smoothstep(b.x, b.y, bank) * a.w * weight;
+                    return lerp(colour, _VeilC[i].xyz, floor(thick * 24.0 + Chance(cell.x, cell.y, 47.0)) / 24.0);
+                }
+                float ray = (cell.x + cell.y * b.x) * a.z;
+                float shaft = Hills(ray + t * 0.13, _Size.w * 0.12, 51.0) * Hills(ray * 2.7 - t * 0.21, _Size.w * 0.17, 53.0);
+                float shine = smoothstep(0.18, 0.62, shaft) * a.w * weight;
+                return colour * (1.0 + 1.6 * shine) + _VeilC[i].xyz * (0.35 * shine);
+            }
+
+            // Fires and lamps: their light comes and goes on everything around them.
+            float3 Lit(float2 at, float3 colour)
+            {
+                int count = (int)_LightCount.x;
+                for (int i = 0; i < count; i++)
+                {
+                    float4 light = _LightA[i];
+                    float far = saturate(1.0 - length(at - light.xy) / light.z);
+                    if (far <= 0.0) continue;
+                    if (far <= 0.0) continue;
+                    float play = 0.7 + 0.6 * Hills(at.x * 5.0 / light.z + (float)i * 9.0, at.y * 5.0 / light.z + _Size.w * 1.3, 55.0);
+                    float amount = light.w * far * far * (3.0 - 2.0 * far) * play;
+                    // Brighter in the colour of the fire; darker it keeps its red longest, or a yellow flame would look green.
+                    float3 tint = amount > 0.0 ? lerp(float3(1.0, 1.0, 1.0), _LightB[i].xyz, 0.55) : float3(0.7, 0.85, 0.9);
+                    // What is as bright as it can be stays as it is: more light would push a yellow flame into green.
+                    float room = amount > 0.0 ? saturate(1.1 - max(colour.x, max(colour.y, colour.z))) : 1.0;
+                    colour = colour * (1.0 + amount * room * tint) + _LightB[i].xyz * (max(0.0, amount) * room * _LightB[i].w);
+                }
+                return colour;
+            }
+
+            // "at" is a pixel of the picture, "fine" the same place between them when more is drawn than was painted.
+            float4 Living(float2 at, float2 fine)
+            {
+                float3 mask = MaskAt(at);
+                float3 colour = Moved(at, mask);
+                float solid = Solid(at);
+                if (_LightCount.y > 0.5)
+                {
+                    float4 behind = BehindAt(at);
+                    if (behind.w > 0.02) colour = behind.xyz;
+                    if (behind.w > 0.02 && _LightCount.z > 0.5) solid = 1.0 - mask.z; // behind a lantern outside of the wall there is nothing
+                    float4 now = Pieces(fine, colour, solid);
+                    colour = now.xyz;
+                    solid = now.w;
+                }
+                return float4(saturate(Lit(at, Veiled(at, mask.z, colour))), solid);
+            }
+            // core end
+
+            float4 Frag(Input input) : SV_Target
+            {
+                float2 fine = float2(input.uv.x, 1.0 - input.uv.y) * _Size.xy;
+                return Living(floor(fine), fine - 0.5);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}

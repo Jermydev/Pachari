@@ -26,6 +26,8 @@ namespace Pachari.UI
         private readonly VisualElement host;
         private readonly VisualElement box; // with the town's name, at the top
         private readonly VisualElement stage;
+        /// <summary>The ground in the wind: it lies over the still picture and under the next one.</summary>
+        private readonly SceneLife wind = new() { name = "town-wind" };
         private readonly VisualElement nextGround = new() { name = "town-next-ground", pickingMode = PickingMode.Ignore };
         private readonly TownRepairFx repair = new();
         private readonly TownVeil veil = new();
@@ -149,6 +151,9 @@ namespace Pachari.UI
             // The tags keep inside by the size the picture really has, which it gets only after Arrange.
             stage.RegisterCallback<GeometryChangedEvent>(_ => KeepApart());
             host.Add(stage);
+            wind.RemoveFromClassList("scene-life"); // the stage has the shape of the picture: nothing is cut off
+            wind.AddToClassList("town-ground");
+            stage.Add(wind);
             nextGround.AddToClassList("town-ground");
             nextGround.style.display = DisplayStyle.None;
             stage.Add(nextGround);
@@ -227,6 +232,8 @@ namespace Pachari.UI
                 root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
                 eyes.Run(value);
                 life.Look();
+                wind.Look();
+                foreach (var element in buildings.Values) element.Look();
                 if (value) return;
                 SetHovered(null);
                 repair.End();
@@ -400,6 +407,7 @@ namespace Pachari.UI
             if (first || !softly)
             {
                 stage.style.backgroundImage = picture;
+                wind.Look();
                 LetGo(before);
                 return;
             }
@@ -423,6 +431,7 @@ namespace Pachari.UI
             groundTimer = null;
             var before = stage.style.backgroundImage.value.texture;
             stage.style.backgroundImage = art.Ground(groundState) ?? art.Ground(0);
+            wind.Look();
             nextGround.style.display = DisplayStyle.None;
             nextGround.style.backgroundImage = StyleKeyword.Null;
             LetGo(before);
@@ -543,6 +552,9 @@ namespace Pachari.UI
             private bool[] mask;
             private int maskWidth, maskHeight;
 
+            // What hangs on the house swings, and its fire burns (LivingScenes.Houses).
+            private readonly SceneLife life = new() { name = "town-house-life" };
+
             public string Id => Entry.id;
             public bool Shown => mask != null;
             /// <summary>What is shown, or null.</summary>
@@ -558,7 +570,13 @@ namespace Pachari.UI
                 this.cell = cell;
                 name = "town-building-" + entry.id;
                 pickingMode = PickingMode.Position;
+                life.RemoveFromClassList("scene-life");
+                life.AddToClassList("town-ground");
+                Add(life);
             }
+
+            /// <summary>Starts or stops at once, for a page that opens or closes.</summary>
+            public void Look() => life.Look();
 
             /// <summary>Shows a level's sprite at its rect; a missing sprite hides the building.</summary>
             public void Show(Texture2D sprite, TownLayout.Level level, Vector2 backdropSize)
@@ -580,6 +598,7 @@ namespace Pachari.UI
                 style.backgroundImage = sprite;
                 Position(this, level, backdropSize);
                 style.display = DisplayStyle.Flex;
+                life.Look();
             }
 
             public override bool ContainsPoint(Vector2 localPoint)
