@@ -26,6 +26,7 @@ namespace Pachari.Game
             ["quest.combat.goblins-at-the-gate"] = ("Sergeant Hale", "watchtower"),
             ["quest.act1.three-ways"] = ("Sergeant Hale", "watchtower"),
             ["quest.act1.last-stand"] = ("Tobin Reed", "inn"),
+            ["quest.act1.town-hall"] = ("Tobin Reed", "inn"),
             ["quest.act2.deep-veins"] = ("Marla Flint", "fire"),
             ["quest.act2.fertile-ground"] = ("Hild", "fire"),
             ["quest.act2.clear-the-highway"] = ("Sergeant Hale", "watchtower"),

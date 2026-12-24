@@ -327,7 +327,7 @@ namespace Pachari.Tests
             try
             {
                 StringAssert.Contains("locked", TradeRules.LockedMessage("Coal"));
-                var session = GameSession.CreateNew(0, "L", DateTime.UtcNow, Database());
+                var session = TownConditionTests.Opened(GameSession.CreateNew(0, "L", DateTime.UtcNow, Database()));
                 session.Inventory.AddSilently(Coal, 500);
                 session.AddTestGold(10_000_000);
                 // Find a building level that asks for coal, or fall back to checking the gate directly.

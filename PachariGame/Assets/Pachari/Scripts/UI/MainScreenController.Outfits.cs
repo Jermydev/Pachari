@@ -34,7 +34,7 @@ namespace Pachari.UI
             var note = new Label(tried == null ? "Pick an outfit or a dye to try it on."
                 : wardrobe.IsWorn(tried.Id) ? "You have this on."
                 : wardrobe.Owns(tried.Id) ? "Yours. Changing is free."
-                : Wardrobe.IsHunterLook(tried) ? "Garrick Thorn in the town gives it for contract marks."
+                : Wardrobe.IsHunterLook(tried) ? "Garrick Thorn gives it for contract marks, at the notice board in the town."
                 : LevelGoalCatalog.GoalOfLook(tried.Id) is { } goal ? $"You get it for level {goal.Level} in {database.Get(goal.SkillId)?.DisplayName}."
                 : "Looks only: it does not change any numbers.");
             note.AddToClassList("outfits__note");

@@ -111,6 +111,7 @@ namespace Pachari.Tests
             StringAssert.Contains("locked", guest.Told.Last());
             Assert.AreEqual(had, guest.Has(supply));
 
+            TownConditionTests.Opened(guest.Session);
             var needs = guest.Session.Town.NextNeeds("blacksmith");
             int need = needs.ToList().FindIndex(n => !n.IsGold);
             string goods = needs[need].ItemId;

@@ -43,7 +43,7 @@ namespace Pachari.UI
             var maker = item != null ? QuestGoods.MakerOf(database, item.Id) : null;
             string skillId = part.Kind == QuestPartKind.Defeat ? part.Style : part.TargetId;
             var foe = part.Kind == QuestPartKind.Defeat ? NextSteps.EnemyOf(database, part.TargetId) : default;
-            var picture = item != null ? item.Icon : foe.enemy != null ? foe.enemy.Icon : part.Kind == QuestPartKind.TowerFloor ? database.Get("defence")?.Icon : database.Get(skillId)?.Icon;
+            var picture = item != null ? item.Icon : foe.enemy != null ? foe.enemy.Icon : part.Kind == QuestPartKind.TowerFloor ? database.Get("defence")?.Icon : part.Kind == QuestPartKind.Building ? townIcon : database.Get(skillId)?.Icon;
             var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("quest-part__icon");
             row.Add(icon);
@@ -53,6 +53,7 @@ namespace Pachari.UI
             words.Add(name);
             var skill = maker != null || foe.enemy != null ? Words(foe.enemy != null ? $"{foe.area.DisplayName}, level {foe.enemy.Level}" : "", "quest-part__skill") : null;
             if (skill != null) words.Add(skill);
+            if (part.Kind == QuestPartKind.Building) words.Add(Words(NextSteps.BuildingGoods(database, part), "quest-part__skill"));
             if (item != null)
             {
                 GearLook.MarkName(name, item);

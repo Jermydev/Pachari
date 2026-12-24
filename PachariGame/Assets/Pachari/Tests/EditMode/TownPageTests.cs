@@ -80,7 +80,10 @@ namespace Pachari.Tests
                 foreach (var house in root.Query(className: "town-building").ToList())
                     if (house.worldBound.yMax > host.yMax + 1f) bad.Add($"{levels}: {house.name} is cut off below");
                 var tags = root.Q("town-tags").Children().Select(t => (name: t.Q<Label>().text, at: t.worldBound)).ToList();
-                Assert.AreEqual(10, tags.Count);
+                Assert.AreEqual(11, tags.Count, "ten buildings and the notice board");
+                var board = root.Q("town-board").worldBound;
+                Assert.IsTrue(host.Contains(board.min) && host.Contains(board.max), $"{levels}: the notice board is cut off");
+                if (height > 600) foreach (var tag in tags.Where(t => !t.name.StartsWith(TownBoard.Title))) Assert.IsFalse(tag.at.Overlaps(board), $"{levels}: {tag.name} at {tag.at} lies on the notice board at {board}");
                 for (int i = 0; i < tags.Count; i++)
                 {
                     var (name, at) = tags[i];
@@ -149,6 +152,115 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheNameDoesWhatTheBuildingDoes()
+        {
+            Begin(1920, 1080);
+            LayOut();
+            var outline = root.Q("town-outlines")[1];
+            var card = root.Q("town-info");
+            void Mouse<T>(VisualElement at) where T : PointerEventBase<T>, new()
+            {
+                using var evt = PointerEventBase<T>.GetPooled(new Event { type = EventType.MouseMove, mousePosition = at.worldBound.center });
+                evt.target = at;
+                at.SendEvent(evt);
+            }
+            foreach (var building in TownCatalog.Buildings)
+            {
+                var (house, tag) = (root.Q("town-building-" + building.Id), root.Q("town-tag-" + building.Id));
+                Assert.AreEqual(tag, root.panel.Pick(tag.worldBound.center), building.Id + ": the mouse finds the name");
+                Mouse<PointerEnterEvent>(house);
+                var (lit, at, words) = (outline.style.backgroundImage.value.texture, outline.style.left.value, root.Q<Label>("town-info-name").text);
+                Assert.IsNotNull(lit, building.Id);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value);
+                Mouse<PointerLeaveEvent>(house);
+                Assert.AreEqual(DisplayStyle.None, outline.style.display.value);
+                Mouse<PointerEnterEvent>(tag);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value, building.Id + ": its name lights it up");
+                Assert.AreEqual((lit, at, words), (outline.style.backgroundImage.value.texture, outline.style.left.value, root.Q<Label>("town-info-name").text));
+                Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
+                Assert.IsTrue(tag.ClassListContains("town-tag--active"));
+                // From the name down to the house: the name is left last or first, the house stays lit.
+                Mouse<PointerLeaveEvent>(tag);
+                Mouse<PointerEnterEvent>(house);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value);
+                Mouse<PointerLeaveEvent>(house);
+                using (var click = ClickEvent.GetPooled())
+                {
+                    click.target = tag;
+                    tag.SendEvent(click);
+                }
+                Assert.AreEqual(building.Id, Town.SelectedId, "a click on the name chooses the building");
+                Town.Select(null);
+            }
+        }
+
+        // ---- The notice board ----
+
+        [Test]
+        public void TheNoticeBoardStandsWhereTheGroundIsFree()
+        {
+            var layout = TownLayout.Parse(((TownArt)Get("townArt")).layout.text);
+            var place = TownBoard.Place;
+            foreach (var house in layout.buildings)
+            {
+                foreach (var level in house.levels)
+                {
+                    var body = level.Body(layout.Cell);
+                    Assert.IsFalse(place.Overlaps(new Rect(body.x, body.y, body.width, body.height)), $"{house.id} {level.level}");
+                }
+                Assert.IsFalse(place.Contains(new Vector2(house.door[0], house.door[1])), house.id);
+            }
+            foreach (var ground in layout.grounds)
+                for (int i = 0; i + 1 < ground.lamps.Length; i += 2)
+                    Assert.IsFalse(place.Overlaps(new Rect(ground.lamps[i] - 8, ground.lamps[i + 1] - 20, 16, 40)), $"{ground.name}: the light of the lantern at {ground.lamps[i]}");
+            Assert.IsFalse(place.Overlaps(new Rect(1177, 520, 100, 115)), "the fire");
+        }
+
+        [Test]
+        public void TheNoticeBoardOpensTheContractsAndSaysHowTheyStand()
+        {
+            Begin();
+            string Few() => root.Q("town-tag-" + TownBoard.Id).Q<Label>().text;
+            var board = root.Q<Button>("town-board");
+            Assert.IsNull(root.Q("town-garrick"), "the old card is gone");
+            Call("RefreshNoticeBoard");
+            StringAssert.Contains($"From fighting level {Contracts.MinimumLevel}", Few());
+            session.Skills.SetXp("melee", Pachari.Skills.XpTable.XpForLevel(40));
+            session.Contracts.Look();
+            Call("RefreshNoticeBoard");
+            StringAssert.Contains("New contracts", Few());
+
+            void Opens(Action click, string how)
+            {
+                click();
+                Assert.IsTrue((bool)typeof(MainScreenController).GetProperty("IsContractsOpen", Hidden).GetValue(screen), how);
+                Call("CloseFightWindow");
+            }
+            Opens(() => { using var submit = NavigationSubmitEvent.GetPooled(); submit.target = board; board.SendEvent(submit); }, "the board");
+            var tag = root.Q("town-tag-" + TownBoard.Id);
+            Opens(() => { using var click = ClickEvent.GetPooled(); click.target = tag; tag.SendEvent(click); }, "its name");
+            Assert.IsNull(Town.SelectedId);
+
+            var job = session.Contracts.Offered[0];
+            session.Contracts.Take(job);
+            StringAssert.Contains($"0 of {job.Goal:N0}", Few());
+            using (var enter = PointerEnterEvent.GetPooled()) { enter.target = board; board.SendEvent(enter); }
+            Assert.AreEqual("Notice Board", root.Q<Label>("town-info-name").text);
+            StringAssert.Contains(session.Contracts.EnemyOf(job).DisplayName, root.Q<Label>("town-info-next").text);
+            Assert.AreEqual(DisplayStyle.Flex, board[1].style.display.value, "it lights up");
+            using (var leave = PointerLeaveEvent.GetPooled()) { leave.target = board; board.SendEvent(leave); }
+            Assert.AreEqual(DisplayStyle.None, board[1].style.display.value);
+            Assert.AreEqual(DisplayStyle.None, root.Q("town-info").style.display.value);
+            // A building after it has its own card again.
+            using (var enter = PointerEnterEvent.GetPooled()) { enter.target = root.Q("town-building-inn"); root.Q("town-building-inn").SendEvent(enter); }
+            Assert.AreEqual("Inn", root.Q<Label>("town-info-name").text);
+            foreach (string part in new[] { "town-info-state", "town-info-next", "town-info-bonus", "town-info-description" }) Assert.AreEqual(DisplayStyle.Flex, root.Q(part).style.display.value, part);
+
+            for (int i = 0; i < job.Goal; i++) typeof(Contracts).GetMethod("Record", Any).Invoke(session.Contracts, new object[] { job.EnemyId });
+            StringAssert.Contains("Contract done", Few());
+        }
+
+        [Test]
         public void TheTitleSaysTheTownLevel()
         {
             Begin();
@@ -173,7 +285,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(TownEyes.CountFor(level), Eyes.Watching.Count(), levels + ": there is room for all of them");
                 var stage = Stage.worldBound;
                 float scale = stage.width / 2508f;
-                var over = root.Q("town-tags").Children().Append(root.Q(className: "town__header")).Append(root.Q("town-garrick")).Where(e => e.resolvedStyle.display != DisplayStyle.None).ToList();
+                var over = root.Q("town-tags").Children().Append(root.Q(className: "town__header")).Append(root.Q("town-board")).Where(e => e.resolvedStyle.display != DisplayStyle.None).ToList();
                 foreach (int place in Eyes.Watching)
                 {
                     var box = TownEyes.Places[place].Box;
@@ -210,6 +322,40 @@ namespace Pachari.Tests
                 var still = Eyes.Watching.ToList();
                 typeof(TownEyes).GetMethod("Step", Any).Invoke(Eyes, null);
                 CollectionAssert.IsSubsetOf(Eyes.Watching, still);
+            }
+            finally { GameSettings.BackgroundMotion = motion; }
+        }
+
+        [Test]
+        public void TheTownLivesOnlyWhereSomebodySeesIt()
+        {
+            Begin();
+            var life = (TownLife)root.Q("town-life");
+            bool motion = GameSettings.BackgroundMotion;
+            try
+            {
+                GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+                life.Look();
+                Assert.IsTrue(life.IsMoving);
+                Assert.IsTrue(life.visible);
+                foreach (Action<bool> setting in new Action<bool>[] { on => GameSettings.ScreenEffects = on, on => GameSettings.BackgroundMotion = on })
+                {
+                    setting(false);
+                    life.Look();
+                    Assert.IsFalse(life.IsMoving);
+                    Assert.IsFalse(life.visible, "switched off means gone");
+                    setting(true);
+                    life.Look();
+                    Assert.IsTrue(life.IsMoving);
+                }
+                Town.Visible = false;
+                Assert.IsFalse(life.IsMoving, "another page is open");
+                Town.Visible = true;
+                Assert.IsTrue(life.IsMoving);
+                // It never paints the night again.
+                int painted = Veil.Painted;
+                typeof(TownLife).GetMethod("Step", Any).Invoke(life, null);
+                Assert.AreEqual(painted, Veil.Painted);
             }
             finally { GameSettings.BackgroundMotion = motion; }
         }

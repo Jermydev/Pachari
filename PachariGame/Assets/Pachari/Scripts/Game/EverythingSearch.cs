@@ -101,7 +101,7 @@ namespace Pachari.Game
             if (StorySwitch.IsOn) foreach (var scene in session.Fire.All.Where(session.Fire.HasCome))
                 Add(SearchGroup.Quests, scene.Id, scene.Title, $"{scene.Kind}, act {scene.Act}", null, FireKey);
             foreach (var building in TownCatalog.Buildings)
-                Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
+                Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}{(TownConditions.Holding(session, building.Id) is { } waits ? $", next needs {waits.Short(session)}" : "")}", null);
 
             foreach (var offer in ShopCatalog.GetOffers(database))
                 if (offer?.Item != null) AddFor(offer.Item, SearchGroup.Shop, offer.Item.Id, offer.Item.DisplayName, $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold", offer.Item.Icon, ShopTabs.KeyFor(offer));

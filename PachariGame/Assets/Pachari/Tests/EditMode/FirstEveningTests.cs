@@ -172,7 +172,7 @@ namespace Pachari.Tests
                 foreach (var (skill, level) in now) asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
             }
             // Farming has nothing between 70 and 80 that a quest could ask for.
-            CollectionAssert.AreEqual(new[] { "stop 50: wyvern_supper needs farming 80, asked for before: 70" }, springs);
+            CollectionAssert.AreEqual(new[] { "stop 51: wyvern_supper needs farming 80, asked for before: 70" }, springs);
         }
 
         [Test]

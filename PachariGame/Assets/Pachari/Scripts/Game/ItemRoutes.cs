@@ -145,11 +145,12 @@ namespace Pachari.Game
             {
                 // The first level still to come that asks for it: the next one is open, a later one is something to save for.
                 int next = session.Town.GetLevel(building.Id) + 1;
+                var waits = TownConditions.Holding(session, building.Id);
                 for (int level = next; level <= TownCatalog.MaxLevel; level++)
                 {
                     var need = TownNeeds.For(building.Id, level).FirstOrDefault(n => n.ItemId == item.Id);
                     if (need.ItemId == null) continue;
-                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {level} needs {need.Count:N0}", Order = 110 + level, Open = level == next, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
+                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {level} needs {need.Count:N0}{(waits == null ? "" : $", first {waits.Short(session)}")}", Order = 110 + level, Open = level == next && waits == null, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
                     break;
                 }
             }

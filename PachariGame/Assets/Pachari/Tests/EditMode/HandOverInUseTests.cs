@@ -147,6 +147,7 @@ namespace Pachari.Tests
             var (building, _) = TownWants("tiny_health_potion");
             foreach (var need in session.Town.NextNeeds(building)) if (need.IsGold) session.AddTestGold(need.Count); else session.Inventory.Set(need.ItemId, need.Count);
             session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory); // the starter potions are in it
+            TownConditionTests.Opened(session);
             Assert.IsTrue(session.CanPayBuilding(building));
             PutInSlot("combat", EquipmentSlot.Potion, "tiny_health_potion");
             Assert.IsFalse(session.CanPayBuilding(building));
@@ -156,6 +157,7 @@ namespace Pachari.Tests
         public void ATownGiftLeavesThePotionsOfTheSlot()
         {
             var (building, need) = TownWants("tiny_health_potion");
+            TownConditionTests.Opened(session);
             session.Inventory.Set("tiny_health_potion", 25);
             PutInSlot("combat", EquipmentSlot.Potion, "tiny_health_potion");
             Assert.AreEqual(0, session.DonateToTown(building, need, long.MaxValue));

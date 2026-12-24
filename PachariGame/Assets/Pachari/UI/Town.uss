@@ -1,0 +1,14 @@
+/* ===== The notice board on the square (TownBoard): only its picture, nothing of a button ===== */
+.town-stage .town-board.unity-button, .town-stage .town-board.unity-button:hover, .town-stage .town-board.unity-button:active, .town-stage .town-board.unity-button:focus { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.town-board__picture { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.town-tag.town-tag--below { translate: -50% 0; margin-top: 4px; }
+.town-tag--below > .town-tag__name { -unity-text-align: middle-center; white-space: nowrap; }
+
+/* ===== The town: ruins that wait for something (TownConditions) ===== */
+.town-tag.town-tag--unknown > .town-tag__name { color: rgb(255, 92, 72); font-size: 18px; letter-spacing: 3px; margin: -2px -3px -2px 0; }
+.town-tag.town-tag--unknown.town-tag--active > .town-tag__name { color: rgb(158, 16, 8); }
+.town-info .town-info__name.town-unknown, .town-rebuild .town-rebuild__title.town-unknown { color: rgb(255, 92, 72); letter-spacing: 3px; }
+.town-info__waits { margin: 6px 0 0 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(255, 190, 150); }
+.town-rebuild__condition { flex-shrink: 0; align-items: flex-start; margin: 8px 0 4px 0; padding: 10px 12px; border-left-width: 3px; border-left-color: rgb(214, 66, 48); background-color: rgb(48, 22, 16); }
+.town-rebuild__condition-text { margin: 0 0 8px 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(250, 226, 196); }
+.town-rebuild__condition > .button { margin: 0; }

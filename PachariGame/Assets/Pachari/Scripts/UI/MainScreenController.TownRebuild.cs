@@ -23,6 +23,9 @@ namespace Pachari.UI
 
         private VisualElement rebuildPanel, rebuildList;
         private ScrollView rebuildScroll;
+        private VisualElement rebuildLevelRow, rebuildCondition;
+        private Label rebuildConditionText;
+        private Button rebuildConditionGo;
         private Label rebuildTitle, rebuildLevel, rebuildNow, rebuildNext, rebuildNote;
         private readonly List<RebuildRow> rebuildRows = new();
         private GameSession rebuildSession;
@@ -53,6 +56,11 @@ namespace Pachari.UI
             var levelRow = Div("town-rebuild__level-row"); // the pin is for the building, not for a quest above it
             levelRow.Add(rebuildLevel);
             levelRow.Add(rebuildPin);
+            rebuildLevelRow = levelRow;
+            rebuildCondition = Div("town-rebuild__condition");
+            rebuildCondition.Add(rebuildConditionText = Words("", "town-rebuild__condition-text"));
+            rebuildCondition.Add(rebuildConditionGo = new Button(GoToTownCondition) { name = "town-condition-go", enableRichText = false });
+            rebuildConditionGo.AddToClassList("button");
             rebuildNow = new Label();
             rebuildNow.AddToClassList("town-rebuild__bonus");
             rebuildNext = new Label();
@@ -66,7 +74,7 @@ namespace Pachari.UI
             // The people, their quests and four needs are too tall for a small screen (a Steam Deck): all below the title scrolls together.
             rebuildScroll = new ScrollView(ScrollViewMode.Vertical) { name = "town-rebuild-scroll", horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             rebuildScroll.AddToClassList("town-rebuild__scroll");
-            foreach (var part in new VisualElement[] { TownPeoplePart(), levelRow, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
+            foreach (var part in new VisualElement[] { TownPeoplePart(), levelRow, rebuildCondition, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
                 rebuildScroll.Add(part);
             rebuildPanel.Add(head);
             rebuildPanel.Add(rebuildScroll);
@@ -86,6 +94,7 @@ namespace Pachari.UI
             session.Inventory.Changed += OnRebuildInventoryChanged;
             session.Inventory.Marks.Changed += MarkRebuildDirty;
             if (town != null) town.SelectionChanged += RefreshTownRebuild;
+            RefreshTownConditions(true);
             RefreshTownRebuild();
             questsDirty = true; // the marks of the people come with the next look at the quests
         }
@@ -129,6 +138,7 @@ namespace Pachari.UI
             var building = TownCatalog.Find(id);
             if (building == null) return;
             string message = $"{building.Name} rebuilt: level {level}. {TownBonuses.Describe(id, level)}";
+            if (id == TownConditions.Hall && level > 0) message += level == 1 ? ". Now the other ruins can be rebuilt" : $". Now the other buildings can go up to level {level}";
             ShowNotice(message);
         }
 
@@ -157,19 +167,26 @@ namespace Pachari.UI
             var state = rebuildSession.Town;
             int level = state.GetLevel(building.Id);
             rebuildPanel.style.display = DisplayStyle.Flex;
-            rebuildTitle.text = building.Name;
+            var waits = TownConditions.Holding(rebuildSession, building.Id);
+            bool unknown = waits != null && level == 0; // nothing but what it waits for, and whoever is there
+            ShowTownCondition(waits);
+            rebuildTitle.text = unknown ? TownView.Unknown : building.Name;
+            rebuildTitle.EnableInClassList("town-unknown", unknown);
+            SetDisplay(rebuildLevelRow, !unknown);
+            SetDisplay(rebuildNow, !unknown);
             RefreshRebuildPin(level);
             rebuildLevel.text = level >= TownCatalog.MaxLevel ? $"Level {level} / {TownCatalog.MaxLevel}: fully rebuilt"
                 : $"Level {level} / {TownCatalog.MaxLevel}, going to level {level + 1}";
             rebuildNow.text = "Now: " + TownBonuses.Describe(building.Id, level);
-            SetDisplay(rebuildNext, level < TownCatalog.MaxLevel);
+            SetDisplay(rebuildNext, level < TownCatalog.MaxLevel && !unknown);
             rebuildNext.text = level < TownCatalog.MaxLevel ? "Next level: " + TownBonuses.Describe(building.Id, level + 1) : "";
             int shared = state.SharedLevel(building.Id);
             rebuildNote.text = shared > level ? $"In the host's camp you use their level {shared} for this."
                 : TownBonuses.IsShared(building.Id) ? "Campmates use your level for this while they are in your camp." : "";
+            var needs = unknown ? Array.Empty<TownNeed>() : state.NextNeeds(building.Id);
+            if (unknown) rebuildNote.text = state.NextNeeds(building.Id).Select((_, i) => state.Given(building.Id, i)).Any(given => given > 0) ? "What you gave here stays given." : "";
             SetDisplay(rebuildNote, rebuildNote.text.Length > 0);
 
-            var needs = state.NextNeeds(building.Id);
             SetDisplay(rebuildScroll.Q<Label>(className: "town-rebuild__section"), needs.Count > 0);
             while (rebuildRows.Count < needs.Count) AddRebuildRow();
             for (int i = 0; i < rebuildRows.Count; i++)
@@ -193,9 +210,10 @@ namespace Pachari.UI
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
                 else if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsInUse(need.ItemId)) row.Give.text = GiveInUse; // asks first
+                if (left > 0 && waits != null) row.Give.text = $"You have {have:N0}";
                 bool kept = left > 0 && have == 0 && !need.IsGold && rebuildSession.Inventory.Count(need.ItemId) > 0;
                 if (kept) row.Give.text = "In a gear set";
-                Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : kept ? "Your last one belongs to a saved gear set, so it stays." : "You have none to give yet.");
+                Allow(row.Give, left == 0 ? "This part is done." : waits != null ? rebuildConditionText.text : canGive > 0 ? null : kept ? "Your last one belongs to a saved gear set, so it stays." : "You have none to give yet.");
                 string buildingId = building.Id;
                 int need_ = i;
                 row.Give.userData = (buildingId, need_);

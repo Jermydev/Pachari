@@ -48,12 +48,18 @@ namespace Pachari.Game
                 + "Bramble gets up. He sits back down exactly between the two of them, and the log groans.\n\n"
                 + "“It’s raining,” he says. “Tomorrow.”\n\n"
                 + "Nobody says anything more that night. You put a piece of wood on the fire. You’ve come all this way to ask one question. You don’t ask it.",
-                "Ghelbak sits down in the grass and laughs until he coughs. Under that loud voice he’s thin, and so is everybody behind him. You tell them about it at the inn. Tobin picks up his pot and carries it out the door and all the way down to the road. The goblins stand in line for it. They’ve never done that before.\n\n"
-                + "So nobody has to stay anymore, and that same evening you pack, all four of you. It doesn’t take long. Wren is ready first. She has nothing to pack. Ashe divides the gold for the toll into four small piles, and none of you wants to be the first to take one. “Well, then,” you say to each other.\n\n"
+                "The last beam is the big one. Eight people try to lift it, and then it gets dark, and they go home.\n\n"
+                + "In the morning it’s up there. Oakes measures the nails, and they’re all exactly the same distance apart. In the mud below there’s a footprint as long as Marla’s arm.\n\n"
+                + "“Must have been the wind,” says Marla.\n\n"
+                + "That evening eleven people sit in the new hall. They have their hands on the table, and nobody knows what to do with them.\n\n"
+                + "“It’s cold in here,” says Tobin at last. “Who’s for a stove?”\n\n"
+                + "They look at each other. One hand goes up, and then another one, and then all of them.\n\n"
+                + "At the edge of the woods Wren counts the lit windows. She gets one more than yesterday, and starts over.\n\n"
+                + "The hall has a roof, and the road is free. So nobody has to stay anymore, and that same evening you pack, all four of you. It doesn’t take long. Wren is ready first. She has nothing to pack. Ashe divides the gold for the toll into four small piles, and none of you wants to be the first to take one. “Well, then,” you say to each other.\n\n"
                 + "You’re carrying the last of the wood to the fence when a rider stops at the door, in black armor. It’s cold, and his horse is breathing steam. He isn’t.\n\n"
                 + "“Good evening,” he says. He’s young. “I am looking for a woman with a scar. A flame in a ring of thorns, burned into her cheek. Have you seen her?”\n\n"
                 + "Behind you somebody puts down a tin cup, very quietly.\n\n"
-                + "You hardly know her. She’s been rude to you for ten days. But you know what it sounds like when somebody asks at a door, and what it sounds like when the door stays shut.\n\n"
+                + "You hardly know her. She’s been rude to you for weeks. But you know what it sounds like when somebody asks at a door, and what it sounds like when the door stays shut.\n\n"
                 + "You shake your head.\n\n"
                 + "“Thank you,” says the rider. “The innkeeper has not seen her, either. He salted the soup twice while he was telling me.” He looks past you at the fire. “I count four bowls,” he says. “And three people.”\n\n"
                 + "He waits. Then he takes a board from his saddle and nails it to your fence, with four blows. It’s the same one as at the inn. *No bread, no bed, no work.*\n\n"
@@ -67,7 +73,7 @@ namespace Pachari.Game
                 + "Bramble goes to the fence and pulls the board off with one hand. The log by the fire has been wobbling since the first evening. He shoves the board under it, sits down, and tries it out. It doesn’t wobble anymore.\n\n"
                 + "Then he unrolls his blanket again. Ashe pushes the four small piles of gold back together. Nobody says “Well, then” now."),
             [2] = ("Under the Hill",
-                "In the evening Wren stands at the edge of the woods and counts the lit windows of the town. Ever since the rider came, there have been fewer every day. People have closed their shutters. When you go down and ask for work, they hand it to you through a crack in the door.\n\n"
+                "In the evening Wren stands at the edge of the woods and counts the lit windows of the town. Ever since the rider came, there have been fewer every day. People have closed their shutters. When you go down and ask for work, they hand it to you through a crack in the door. The hall has its new roof, and nobody goes in.\n\n"
                 + "She’s worked out the rest, too. One woman alone is hard to find. Four people and a fire are easy. The riders will come with the first frost, and that isn’t far off.\n\n"
                 + "“By then we have to be somewhere horses can’t go,” says Ashe. She’s always right. It makes Wren sick how right she is.\n\n"
                 + "Then she hears the pan. One bang: somebody’s coming.\n\n"
@@ -452,7 +458,7 @@ namespace Pachari.Game
                 + "Then you come over the last hill, at night, and there’s the town. Lamps are burning on all thirty poles. There’s a light in every window, for the first time, in every single one. Wren stands still and counts them, and then she grabs Ashe’s sleeve. “All of them!” she says. “Look! All of them!”\n\n"
                 + "She gets to be happy for one breath.\n\n"
                 + "Nobody hits the pan.\n\n"
-                + "The town wall has been swept clean, and in the middle of it lies a card. *Welcome home.* In the bakery the dough is still rising. In the inn the soup is warm, and all the chairs have been pushed in, neatly. There’s a card on every door, too, with a name on it, and below that: *Supper on the summit.*\n\n"
+                + "The town wall has been swept clean, and in the middle of it lies a card. *Welcome home.* In the bakery the dough is still rising. In the inn the soup is warm, and there and in the hall all the chairs have been pushed in, neatly. There’s a card on every door, too, with a name on it, and below that: *Supper on the summit.*\n\n"
                 + "In the smithy the crucible is sitting in the coals, red-hot and empty. On the anvil are the smallest hammer and a strip of paper. *Thin. Slowly. Count.*\n\n"
                 + "The last card is out in the woods, by your fire, on the pole with the lamp. There was oil for nine nights, and those are long gone. Somebody has filled it up again. You take the card down.\n\n"
                 + "*What a lovely idea, that lamp. I have fetched everybody you love. Do come. V.*\n\n"
@@ -645,6 +651,16 @@ namespace Pachari.Game
                 + "No flour has come through for three weeks, and no salt. Everybody looks into their bowls. It’s quiet for much too long.\n\n"
                 + "“No,” says Tobin, and nobody is more surprised than he is.\n\n"
                 + "So there’s only one way left. Fight your way through Ghelbak’s Camp and beat him. Then the road is free, for the town and for the four of you."),
+            ["quest.act1.town-hall"] = ("A House Without Bowls",
+                "Ghelbak sits down in the grass and laughs until he coughs. Under that loud voice he’s thin, and so is everybody behind him. You tell them about it at the inn. Tobin picks up his pot and carries it out the door and all the way down to the road. The goblins stand in line for it. They’ve never done that before.\n\n"
+                + "Across from the inn there’s a heap of stones with a staircase in it. You’ve walked past it every day. That was the Town Hall, says Tobin. When the queen had the town cleared out, her riders pulled that house down first.\n\n"
+                + "“I said no to that goblin,” he says. He still sounds surprised. “And then I looked around, and everybody was looking into their bowls.” He wipes the counter. “I can’t even be mad at them. I’m the one who hands out the bowls.”\n\n"
+                + $"He pushes a list across to you. {StoryTownHall.List()} “It’s a lot,” he says. “It was a big house. We need one with no soup in it. Just a table, and chairs, and a door that isn’t mine.”\n\n"
+                + "Somebody at the back asks if that’s allowed.\n\n"
+                + "“There’s no board against it,” says Tobin. “I looked.”\n\n"
+                + "Oakes is already over there, asking the old beams if they’d mind doing it again.\n\n"
+                + "“I know the road’s free,” says Tobin. For once he isn’t talking to the fish. He’s looking at you.\n\n"
+                + "You take the list."),
             // Act 2
             ["quest.act2.deep-veins"] = ("Which Wall Holds?",
                 "“There are eight people behind that gate,” says Marla. She has come up from the smithy with all her hammers. “But if we pull on it, the hill comes down on them. First I have to know which walls still hold. Dig along the gate, forty times, a little everywhere. Where it sounds hollow, nobody stands.”\n\n"

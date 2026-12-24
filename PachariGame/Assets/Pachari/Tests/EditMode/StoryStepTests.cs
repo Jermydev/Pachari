@@ -143,7 +143,7 @@ namespace Pachari.Tests
                     else if (part.Kind == QuestPartKind.Bring) foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) Want(skill, level);
                 foreach (var (skill, level) in now)
                 {
-                    if (stop.Key > 41 && level > asked.GetValueOrDefault(skill) + 6) climbs.Add($"stop {stop.Key}: {skill} from {asked.GetValueOrDefault(skill)} to {level}");
+                    if (stop.Key > 42 && level > asked.GetValueOrDefault(skill) + 6) climbs.Add($"stop {stop.Key}: {skill} from {asked.GetValueOrDefault(skill)} to {level}");
                     asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
                 }
             }

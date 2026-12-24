@@ -16,6 +16,7 @@ namespace Pachari.Tests
             AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:SkillDatabase").Single()));
 
         private static GameSession NewSession() => GameSession.CreateNew(0, "T", DateTime.UtcNow, Db());
+        private static GameSession OpenSession() => TownConditionTests.Opened(NewSession(), wholeStory: true); // no building waits for anything
 
         /// <summary>Gives everything a level asks for, as if the player had it all in the bank.</summary>
         private static void Stock(GameSession session, string building)
@@ -74,7 +75,7 @@ namespace Pachari.Tests
         [Test]
         public void GivingPartsFillsTheBarsAndFinishingRaisesTheBuilding()
         {
-            var session = NewSession();
+            var session = OpenSession();
             var needs = session.Town.NextNeeds("blacksmith");
             Assert.AreEqual(0, session.Town.GetLevel("blacksmith"));
             session.AddTestGold(1000);
@@ -103,8 +104,8 @@ namespace Pachari.Tests
         [Test]
         public void WholeTownCanBeRebuiltAndNothingMoreCanBeGiven()
         {
-            var session = NewSession();
-            foreach (var building in TownCatalog.Buildings)
+            var session = TownConditionTests.Opened(NewSession(), wholeStory: true, hall: 0);
+            foreach (var building in TownCatalog.Buildings.OrderByDescending(b => b.Id == TownConditions.Hall)) // it leads the others
                 for (int step = session.Town.GetLevel(building.Id); step < TownCatalog.MaxLevel; step++)
                 {
                     Stock(session, building.Id);
@@ -123,7 +124,7 @@ namespace Pachari.Tests
         [Test]
         public void GivenGoodsAreSavedAndOldSavesStillLoad()
         {
-            var session = NewSession();
+            var session = OpenSession();
             var needs = session.Town.NextNeeds("market");
             session.AddTestGold(900);
             session.DonateToTown("market", 0, 250);
@@ -174,7 +175,7 @@ namespace Pachari.Tests
         [Test]
         public void ChangingALevelByHandClearsWhatWasGiven()
         {
-            var session = NewSession();
+            var session = OpenSession();
             session.AddTestGold(50);
             session.DonateToTown("chapel", 0, 50);
             session.Town.SetLevel("chapel", 3);

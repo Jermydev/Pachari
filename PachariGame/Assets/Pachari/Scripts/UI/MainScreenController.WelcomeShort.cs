@@ -47,6 +47,7 @@ namespace Pachari.UI
                     string name = skill != null ? skill.DisplayName : gain.SkillId;
                     bool up = gain.To > gain.From;
                     gains.Add(WelcomeGain(up ? $"{name} level {gain.From} to {gain.To}" : $"{name} level {gain.To}", $"+{gain.Xp:N0} XP", up));
+                    foreach (var building in TownConditions.OpenedBy(currentSession, gain.SkillId, gain.From, gain.To)) gains.Add(WelcomeGain($"You can rebuild the {building.Name}", "Town", true));
                 }
                 if (summary.Gold > 0) gains.Add(WelcomeGain("Gold", $"+{summary.Gold:N0}", true));
                 if (report.ContractsFinished.Count > 0) gains.Add(WelcomeGain("Contract finished", "Paid", true));
