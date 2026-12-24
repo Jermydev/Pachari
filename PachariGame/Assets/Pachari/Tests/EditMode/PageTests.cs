@@ -43,6 +43,7 @@ namespace Pachari.Tests
             database.ClearIndex();
             densityBefore = Density.GetValue(root.panel);
             PixelsPerPoint(1f);
+            RunAllThatIsDue(true);
             Call("OnEnable"); // the game manager stays asleep: nothing is loaded or saved
         }
 
@@ -50,6 +51,7 @@ namespace Pachari.Tests
         public void TearDown()
         {
             Density.SetValue(root.panel, densityBefore);
+            RunAllThatIsDue(false);
             Call("ApplyUiScale", 1f);
             Call("OnDisable");
             Call("OnDestroy");
@@ -67,6 +69,14 @@ namespace Pachari.Tests
         private object densityBefore;
 
         protected void PixelsPerPoint(float pixels) => Density.SetValue(root.panel, pixels);
+
+        // In the game Unity stops after 20 ms and leaves the rest of what is due for the next picture. On a busy PC a test then looked too early.
+        private void RunAllThatIsDue(bool all)
+        {
+            const BindingFlags any = Hidden | BindingFlags.Public;
+            var scheduler = root.panel.GetType().GetProperties(any).First(p => p.Name == "scheduler").GetValue(root.panel);
+            scheduler.GetType().GetField("disableThrottling", any).SetValue(scheduler, all);
+        }
 
         /// <summary>The setting "Larger text", as one picks it.</summary>
         protected void TextAt(int percent)

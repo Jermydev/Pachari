@@ -242,6 +242,33 @@ namespace Pachari.Tests
             Assert.AreSame(more, pad.Current);
         }
 
+        // A picture runs what is due and lays out the page after that. When the rest of a picture took long, that was too early to go in.
+        [Test]
+        public void TheControllerGoesIntoWhatItOpenedAlsoWhenAPictureTakesLong([Values("settings", "rods", "an item of the bank", "the page before")] string what)
+        {
+            Begin(90);
+            Open(() => { if (what == "an item of the bank") Call("ShowBank"); else Call("Select", database.Get("fishing")); });
+            Func<VisualElement> inside;
+            switch (what)
+            {
+                case "settings": Call("DoPadAction", PadAction.Settings); inside = () => (VisualElement)Get("soundPanel"); break;
+                case "the page before": pad.Go((VisualElement)Call("SkillRowNow")); Call("DoPadAction", PadAction.PreviousPage); inside = () => (VisualElement)Call("PageNow"); break;
+                default:
+                    pad.Go(what == "rods" ? (VisualElement)Get("fishingRodPicker") : Shown("bank-slot"));
+                    Send(NavigationSubmitEvent.GetPooled(), pad.Current);
+                    inside = () => what == "rods" ? (VisualElement)Get("fishingMenu") : root.Q("bank-item");
+                    break;
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                System.Threading.Thread.Sleep(35);
+                RunWhatIsDue();
+                LayOut();
+                pad.Tick(.035f);
+            }
+            Assert.IsTrue(inside().Contains(pad.Current), Name(pad.Current));
+        }
+
         [Test]
         public void TheShoulderButtonsGoThroughEveryTabOfTheJournal()
         {
@@ -407,7 +434,6 @@ namespace Pachari.Tests
             Assert.IsTrue(pad.CanReach(stone()));
             Settle();
             Assert.AreEqual("flint", pad.Current?.name, "the place moves to the flint by itself");
-            System.Threading.Thread.Sleep(300); // a press right after such a move only shows the place
             Press();
             Assert.AreEqual(1, stone().Struck, "A strikes it");
             for (int i = 0; i < 40; i++) Call("LookAtFlint", texts, close);
@@ -593,6 +619,9 @@ namespace Pachari.Tests
 
         private void Press()
         {
+            // A press right after something opened by itself only shows the place, and on a busy PC what a press opened counts as that too.
+            var tooSoon = typeof(PadNavigator).GetProperty("IsTooSoon", Hidden);
+            while ((bool)tooSoon.GetValue(pad)) System.Threading.Thread.Sleep(20);
             Send(NavigationSubmitEvent.GetPooled(), pad.Current);
             Settle();
         }
@@ -615,15 +644,17 @@ namespace Pachari.Tests
         // What waits for the next pictures (the controller goes into a window once that has been laid out), without a running game.
         private void Settle()
         {
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 4; i++) // into a menu it takes twice two steps (PadNavigator.OnceLaidOut)
             {
                 LayOut();
-                System.Threading.Thread.Sleep(40);
-                root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
+                System.Threading.Thread.Sleep(35);
+                RunWhatIsDue();
             }
             LayOut();
             pad.Tick(1f);
         }
+
+        private void RunWhatIsDue() => root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
 
         // ---- with friends: the three made-up players of development builds -----------------------------
 

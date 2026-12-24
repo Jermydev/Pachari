@@ -215,17 +215,25 @@ namespace Pachari.UI
             if (Active) PointAt(spot);
         }
 
+        /// <summary>
+        /// Does something once what was just opened has its place on the screen. A picture does what is due before it lays out the page, so after
+        /// a slow one, as when a large page opens, the 30 ms were over and the place not known yet: the controller then stayed outside. The
+        /// second step comes a picture later, however long the first one took.
+        /// </summary>
+        public static void OnceLaidOut(VisualElement opened, Action then) =>
+            opened?.schedule.Execute(() => opened.schedule.Execute(then)).StartingIn(30);
+
         /// <summary>Goes to where one would begin in a menu that was just opened. When it closes, the player is back where they were.</summary>
         public void GoIntoMenu(VisualElement opened)
         {
             if (menu == opened) return; // already in it
             // From one menu into the next (More, then Settings): back means where the first one was opened.
             var from = Current == null || menu != null && !menuStays && menu.Contains(Current) ? beforeMenu : Current;
-            opened?.schedule.Execute(() =>
+            OnceLaidOut(opened, () =>
             {
                 if (Start(opened) is { } start) { (menu, beforeMenu, menuStays) = (opened, from, false); Go(start); }
                 else if (Current == null && IsShown(from)) Go(from); // nothing in it to choose, such as no messages
-            }).StartingIn(30);
+            });
         }
 
         /// <summary>
@@ -236,12 +244,12 @@ namespace Pachari.UI
         public void GoIntoPart(VisualElement part)
         {
             var from = Current;
-            part?.schedule.Execute(() =>
+            OnceLaidOut(part, () =>
             {
                 if (from != Current || Start(part) is not { } start) return;
                 (menu, beforeMenu, menuStays) = (part, from, true);
                 Go(start);
-            }).StartingIn(30);
+            });
         }
 
         /// <summary>Back to where GoIntoPart came from. False if the player is not in such a part.</summary>
@@ -256,8 +264,7 @@ namespace Pachari.UI
         /// <summary>Goes to the first thing inside a page that was just opened.</summary>
         public void GoInside(VisualElement window)
         {
-            // Its place on the screen is only known after it has been laid out.
-            window?.schedule.Execute(() => { if (First(spot => window.Contains(spot)) is { } first) Go(first); }).StartingIn(30);
+            OnceLaidOut(window, () => { if (First(spot => window.Contains(spot)) is { } first) Go(first); });
         }
 
         /// <summary>Goes to where one would begin on what is on top now: its main button, else the first thing that does more than close it.</summary>

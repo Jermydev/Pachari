@@ -119,10 +119,10 @@ namespace Pachari.UI
             if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
             // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
             var before = MenuOpenNow();
-            uiRoot.schedule.Execute(() =>
+            PadNavigator.OnceLaidOut(uiRoot, () =>
             {
                 if (MenuOpenNow() is { } opened && opened != before) pad.GoIntoMenu(opened);
-            }).StartingIn(30);
+            });
         }
 
         private VisualElement MenuOpenNow() => IsSoundPanelOpen ? soundPanel : IsNotificationsOpen ? notificationsPanel : IsCompletionOpen ? completionPanel
@@ -219,7 +219,7 @@ namespace Pachari.UI
         {
             if (VisibleSearch() is { } here) { Type(here); return; }
             RunFromPad(Shortcuts.Search);
-            uiRoot.schedule.Execute(() => Type(VisibleSearch())).StartingIn(50); // once the window has been laid out
+            PadNavigator.OnceLaidOut(uiRoot, () => Type(VisibleSearch()));
 
             void Type(TextField box)
             {
