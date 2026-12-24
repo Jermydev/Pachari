@@ -101,7 +101,15 @@ namespace Pachari.Tests
             LayOut();
         }
 
-        private void Rest(int milliseconds) { for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;) Frame(); }
+        // The last frame does what came due while a slow one was made.
+        private void Rest(int milliseconds) { for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;) Frame(); Frame(); }
+
+        // As a page that was open before: it stays where it was left. The first time it goes to its best card a moment later, in the middle of the test.
+        private void Open(SkillDefinition skill)
+        {
+            ((Dictionary<string, float>)Get("skillScrolls"))[skill.Id] = 0f;
+            Call("Select", skill);
+        }
 
         private void Point(EventBase e, Vector2 at)
         {
@@ -193,7 +201,7 @@ namespace Pachari.Tests
         public void OnTheSkillPages([Values("smithing", "cooking", "alchemy", "mining", "woodcutting", "hunting", "fishing")] string skill, [Values(2f, 17f)] float step)
         {
             Begin();
-            Call("Select", database.Get(skill));
+            Open(database.Get(skill));
             GoOver(skill, step);
         }
 
@@ -214,9 +222,9 @@ namespace Pachari.Tests
             LayOut();
             if (ItemsOnThePage(1).Count > 0) GoOver("journal", 5f);
             Call("CloseRecords");
-            Call("Select", database.Get("melee"));
+            Open(database.Get("melee"));
             GoOver("fighting gear", 5f);
-            Call("Select", database.Get("mining"));
+            Open(database.Get("mining"));
             Assert.IsTrue(session.Equipment.TryEquip("mining", EquipmentSlot.Tool, database.EquipmentFor("mining").First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.RequiredSkillLevel <= 60), session.Inventory, 60));
             Call("ToggleEquipmentDrawer");
             GoOver("work gear", 5f);
@@ -227,7 +235,7 @@ namespace Pachari.Tests
         {
             Begin();
             var smithing = database.Get("smithing");
-            Call("Select", smithing);
+            Open(smithing);
             Assert.IsTrue(session.Runner.TryStart(smithing.Actions.First(a => a.IsUnlocked(session.Skills) && session.Runner.HasMaterials(a))));
             GoOver("smithing at work", 3f, () => { session.Runner.Tick(3f); Call("RefreshCards"); Call("RefreshCraftingPanels"); });
         }
@@ -236,7 +244,7 @@ namespace Pachari.Tests
         public void ACardDrawnAnewUnderARestingMouseKeepsItsBox()
         {
             Begin();
-            Call("Select", database.Get("mining"));
+            Open(database.Get("mining"));
             Rest(150);
             Move(ItemsOnThePage(1)[0].worldBound.center);
             Rest(200);
@@ -260,14 +268,17 @@ namespace Pachari.Tests
             var card = ItemHover.WholeOf(row);
             Assert.AreNotSame(row, card);
             Bring(card);
+            long time = 0; // of its own: a slow frame is no mouse that rests
+            hover.Clock = () => time;
+            void Wait(int milliseconds) { time += milliseconds; Rest(milliseconds); }
             Move(card.worldBound.min + new Vector2(6f, 6f));
             CheckTheCard("the card");
             string made = Title;
             Move(row.worldBound.center);
             Assert.AreEqual(made, Title, "only passing over it changes nothing");
-            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
+            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Wait(20); }
             Assert.AreEqual(made, Title, "also slowly along it");
-            Rest(200);
+            Wait(200);
             ItemHover.MarkedAt(row, out var needed);
             Assert.AreEqual(needed.DisplayName, Title);
             CheckTheCard("the row");
@@ -294,7 +305,7 @@ namespace Pachari.Tests
         public void ARightClickOpensTheWindowOnceAndItStays()
         {
             Begin();
-            Call("Select", database.Get("smithing"));
+            Open(database.Get("smithing"));
             ((UiFeel)Get("feel")).Moving = true;
             Rest(150);
             var at = ItemsOnThePage(1)[0].worldBound.center;
