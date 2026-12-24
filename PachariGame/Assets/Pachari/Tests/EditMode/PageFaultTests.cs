@@ -244,6 +244,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheSpaceKeyIsFreeAgainAfterAStoryWindow()
+        {
+            Play(10, false);
+            Set("actSpaceHeld", true); // it closed the last page, and comes up when the window is gone
+            Call("RemoveActEnding");
+            Assert.IsFalse((bool)Get("actSpaceHeld"));
+        }
+
+        [Test]
         public void TheProgressIsWhereTheHelpSaysItIs()
         {
             Play(10, false);
