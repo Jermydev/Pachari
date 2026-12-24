@@ -188,6 +188,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePotionShopIsDrawnAgainOnlyWhenItLooksDifferent()
+        {
+            var session = Play(50, false);
+            Call("ShowShop");
+            Set("shopSelectedCategory", ShopTabs.PotionsKey);
+            Call("RefreshShopView");
+            bool Same() => (bool)Call("GoldShopUnchanged");
+            Assert.IsTrue(Same());
+            session.Inventory.Add("pine_logs", 5);
+            Assert.IsTrue(Same(), "logs are not on this page");
+            var list = (VisualElement)Get("shopList");
+            var row = list[0];
+            session.GiveGold(1_000_000);
+            Assert.AreNotSame(row, list[0], "now the packs can be paid");
+            Assert.IsTrue(Same());
+            while (!session.Inventory.IsFull) session.Inventory.Set("filler" + session.Inventory.UsedSlots, 1);
+            Assert.IsFalse(Same(), "the bank is full");
+        }
+
+        [Test]
         public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
         {
             Texture ShelfOf(string boss)

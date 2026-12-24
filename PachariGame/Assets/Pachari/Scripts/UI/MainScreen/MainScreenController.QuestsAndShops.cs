@@ -79,6 +79,7 @@ namespace Pachari.UI
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
+            goldShopKey = GoldShopKey();
             // How the potions do in the last dungeon may have to be tried out first: the shelf is there at once, the advice a moment later.
             if (!IsKnownOr("shop", () => currentSession.KnowsPotionToBuy(SelectedShopTab.Potions), RefreshOpenShop))
             {

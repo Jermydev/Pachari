@@ -30,12 +30,28 @@ namespace Pachari.UI
         /// True while one of these pages is open and nothing on it would look different. Gold and items change all the time
         /// while the player works, and redrawing then would swallow clicks.
         /// </summary>
-        private bool GoldShopUnchanged() => IsGoldShopPage && goldShopKey == GoldShopKey();
+        private bool GoldShopUnchanged() => goldShopKey == GoldShopKey();
+
+        // The potions: the price of each pack and whether it can be paid, and what is said about the last fight.
+        private string PotionShopKey(StringBuilder key)
+        {
+            var potions = SelectedShopTab.Potions;
+            foreach (var offer in potions)
+            {
+                long price = currentSession.ShopPrice(offer.GoldCost);
+                key.Append(OfferState(offer)).Append(price).Append(currentSession.WhyNotSold(offer.Item));
+                foreach (int packs in PackChoices) key.Append(currentSession.Gold >= price * packs ? 'y' : 'n');
+            }
+            if (!currentSession.KnowsPotionToBuy(potions) || currentSession.PotionToBuy(potions) is not { } best) return key.Append('?').ToString();
+            key.Append(best.Item.Id).Append(currentSession.Combat.LastFightName).Append(currentSession.Combat.LastFightName != null && currentSession.Combat.CanBeCrushedInLastFight);
+            return key.Append(!currentSession.KnowsPotionAdvice(best.Item) ? "?" : currentSession.Combat.LastFightName != null ? currentSession.PotionAdvice(best.Item) : "").ToString();
+        }
 
         private string GoldShopKey()
         {
             var key = new StringBuilder(shopSelectedCategory).Append('/').Append(inventory.Capacity);
             foreach (var goal in currentSession.Pins.Goals) key.Append(goal.Key);
+            if (shopSelectedCategory == ShopTabs.PotionsKey) return PotionShopKey(key);
             if (shopSelectedCategory == OutfitsCategory)
             {
                 var tried = Wardrobe.Find(triedLookId);
@@ -71,7 +87,7 @@ namespace Pachari.UI
         {
             RefreshBankMoreButton();
             if (shopView == null || currentSession == null || shopView.style.display != DisplayStyle.Flex) return;
-            if (IsGoldShopPage && !GoldShopUnchanged()) RefreshShopView();
+            if (!GoldShopUnchanged()) RefreshShopView();
         }
     }
 }
