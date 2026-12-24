@@ -199,7 +199,7 @@ namespace Pachari.Items
                                     (SkillBuffXpPercent > 0 || SkillBuffActionSpeedPercent > 0);
         public int CombatPower => combatPower;
         /// <summary>Crossbows shoot slower than bows, and each bolt hits harder.</summary>
-        public bool IsCrossbow => equipmentSlot == EquipmentSlot.Tool && id != null && id.EndsWith("_crossbow");
+        public bool IsCrossbow => equipmentSlot == EquipmentSlot.Tool && id != null && id.EndsWith("_crossbow", System.StringComparison.Ordinal); // asked several times with every shot, and only Ordinal is quick
         public const float CrossbowIntervalMultiplier = 1.4f;
         // Each bolt hits 36% harder and takes 40% longer. That keeps a crossbow's damage per second within a few
         // percent of a bow of the same tier (its power is one higher).

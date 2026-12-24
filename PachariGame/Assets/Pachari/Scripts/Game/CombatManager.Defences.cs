@@ -15,7 +15,7 @@ namespace Pachari.Game
         /// <summary>The mage's barrier took this much of a hit.</summary>
         public event Action<int> BarrierHit;
 
-        private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
+        private ItemDefinition EquippedShield => WornNow("defence", EquipmentSlot.Tool);
         /// <summary>Only a knight has a hand free for the shield, and not with a greatsword. It stays worn for melee while another style is used.</summary>
         private bool UsesShield(string style) => ValidStyle(style) == "melee" && EquippedShield?.IsShield == true && !BothHandsTaken("melee");
 
@@ -60,7 +60,7 @@ namespace Pachari.Game
             if (wornSums.TryGetValue((style, what), out int sum)) return sum;
             foreach (var slot in ArmourSlots)
             {
-                var armour = database?.FindItem(equipment?.GetItemId(style, slot));
+                var armour = WornNow(style, slot);
                 if (armour != null && armour.Fits(style, slot)) sum += percentOf(armour);
             }
             return wornSums[(style, what)] = sum;

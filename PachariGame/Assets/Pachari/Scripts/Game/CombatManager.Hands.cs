@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
@@ -8,8 +9,27 @@ namespace Pachari.Game
     /// <summary>What a fighter holds in their hands: staffs, bows and greatswords need both. Beside a wand there is room for a spell book, beside a sword or a spear for a shield.</summary>
     public sealed partial class CombatManager
     {
-        private ItemDefinition EquippedFocus => database?.FindItem(equipment?.GetItemId("magic", EquipmentSlot.Tool));
-        private ItemDefinition EquippedBlade => database?.FindItem(equipment?.GetItemId("melee", EquipmentSlot.Tool));
+        // What is worn is asked for many times with every blow, and 48 hours away are a hundred thousand of them. So it is kept until the gear changes.
+        private readonly ItemDefinition[] wornNow = new ItemDefinition[OwnersKept * SlotsKept];
+        private readonly bool[] wornKnown = new bool[OwnersKept * SlotsKept];
+        private int wornVersion = -1;
+        private const int OwnersKept = 5, SlotsKept = 32;
+
+        /// <summary>The item in this slot of this style, or null.</summary>
+        private ItemDefinition WornNow(string owner, EquipmentSlot slot)
+        {
+            if (equipment == null || database == null) return null;
+            int row = owner switch { "melee" => 0, "ranged" => 1, "magic" => 2, "defence" => 3, "combat" => 4, _ => -1 };
+            if (row < 0 || (int)slot < 0 || (int)slot >= SlotsKept) return database.FindItem(equipment.GetItemId(owner, slot));
+            if (wornVersion != equipment.Version) { Array.Clear(wornKnown, 0, wornKnown.Length); wornVersion = equipment.Version; }
+            int at = row * SlotsKept + (int)slot;
+            if (wornKnown[at]) return wornNow[at];
+            wornKnown[at] = true;
+            return wornNow[at] = database.FindItem(equipment.GetItemId(owner, slot));
+        }
+
+        private ItemDefinition EquippedFocus => WornNow("magic", EquipmentSlot.Tool);
+        private ItemDefinition EquippedBlade => WornNow("melee", EquipmentSlot.Tool);
         private bool UsingWand => ActiveSkillId == "magic" && EquippedFocus.IsWand();
         private bool UsingGreatsword => ActiveSkillId == "melee" && EquippedBlade.IsGreatsword();
 
@@ -17,16 +37,16 @@ namespace Pachari.Game
         private ItemDefinition BookFor(string style)
         {
             if (ValidStyle(style) != "magic" || !EquippedFocus.IsWand()) return null;
-            var book = database.FindItem(equipment.GetItemId("magic", EquipmentSlot.Book));
+            var book = WornNow("magic", EquipmentSlot.Book);
             return book.IsSpellBook() ? book : null;
         }
 
         /// <summary>The weapon of this style needs both hands, so the other hand's slot is taken.</summary>
-        public bool BothHandsTaken(string style) => database?.FindItem(equipment?.GetItemId(ValidStyle(style), EquipmentSlot.Tool)).IsTwoHanded() == true;
+        public bool BothHandsTaken(string style) => WornNow(ValidStyle(style), EquipmentSlot.Tool).IsTwoHanded() == true;
 
         // Where the piece for the other hand is worn: a mage's book in their own gear, a knight's shield in that of Defence.
         private static (string owner, EquipmentSlot slot) OtherHand(string style) => style == "magic" ? ("magic", EquipmentSlot.Book) : ("defence", EquipmentSlot.Tool);
-        private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? database?.FindItem(equipment?.GetItemId(owner, slot)) : null;
+        private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? WornNow(owner, slot) : null;
         private static string InBothHands(string style) => style == "magic" ? "A staff" : "A greatsword";
 
         // A book beside a staff or a shield beside a greatsword cannot be held: say so. Taking up one for both hands puts the other piece back in the bank first.

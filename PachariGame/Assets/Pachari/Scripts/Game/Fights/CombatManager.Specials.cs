@@ -24,7 +24,9 @@ namespace Pachari.Game
         /// <summary>The special attacks that go off with this hit.</summary>
         private void StrikeSpecials(float interval, double sinceHit)
         {
-            enemyHealth -= Special.Strike(ActiveSkillId, skills.GetLevel(ActiveSkillId), interval, HitsPerSecondDamage(interval), CurrentEnemy.IsBoss,
+            int level = skills.GetLevel(ActiveSkillId);
+            double perSecond = Special.IsReadyIn(ActiveSkillId, level, interval) ? HitsPerSecondDamage(interval) : 0;
+            enemyHealth -= Special.Strike(ActiveSkillId, level, interval, perSecond, CurrentEnemy.IsBoss,
                 enemyHealth, PlayerMaximumHealth, sinceHit, out int heal);
             if (heal > 0 && playerHealth > 0) playerHealth = Math.Min(PlayerMaximumHealth, playerHealth + heal);
         }

@@ -12,7 +12,7 @@ namespace Pachari.Game
     {
         private static IReadOnlyList<QuestDefinition> QuestDefinitions = StoryQuests.Build();
         /// <summary>For the tests that switch TownHallEndsActOne: no journal from before may be used after it.</summary>
-        internal static void BuildStory() => QuestDefinitions = StoryQuests.Build();
+        internal static void BuildStory() => (QuestDefinitions, winQuests) = (StoryQuests.Build(), null);
         private readonly Dictionary<string, QuestProgressEntry> progress = new();
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
@@ -231,7 +231,7 @@ namespace Pachari.Game
         public void RecordEnemyDefeat(string enemyId, string style)
         {
             bool changed = RecordWin(enemyId, style);
-            foreach (var quest in QuestDefinitions)
+            foreach (var quest in WinQuests)
                 if (quest.Objective == QuestObjectiveKind.EnemyDefeats &&
                     (string.IsNullOrEmpty(quest.TargetEnemyId) || quest.TargetEnemyId == enemyId))
                     if (Advance(quest, 1))

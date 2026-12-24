@@ -151,14 +151,22 @@ namespace Pachari.Game
             return true;
         }
 
+        // The quests that count wins, in their order: asked for with every enemy that falls, and most quests are about other things.
+        private static QuestDefinition[] winQuests;
+        private static QuestDefinition[] WinQuests => winQuests ??= QuestDefinitions
+            .Where(q => q.Objective == QuestObjectiveKind.EnemyDefeats || q.Parts.Any(p => p.Kind == QuestPartKind.Defeat)).ToArray();
+
         private bool RecordWin(string enemyId, string style)
         {
             bool changed = false;
-            foreach (var quest in QuestDefinitions.Where(Runs))
+            foreach (var quest in WinQuests)
+            {
+                if (!Runs(quest)) continue;
                 foreach (var part in quest.Parts)
                     if (part.Kind == QuestPartKind.Defeat && (part.TargetId.Length == 0 || part.TargetId == enemyId) &&
                         (part.Style.Length == 0 || part.Style == style) && LevelOf(enemyId) >= part.MinimumLevel)
                         changed |= Note(quest, part, DoneOf(quest, part) + 1);
+            }
             return changed;
         }
 
