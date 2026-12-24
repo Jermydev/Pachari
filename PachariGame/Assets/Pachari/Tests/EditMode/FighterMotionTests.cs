@@ -95,6 +95,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheStringIsInTheHandThatDrawsIt([ValueSource(nameof(Speeds))] float every)
+        {
+            int drawn = 0;
+            Play(WeaponKind.Bow, every, every * 4.5f, (frame, _) =>
+            {
+                // The arm of the second picture is all the way back, and the hand of the first one has to be at the string before it moves.
+                if (frame.Pose == 1 && frame.Draw > 0) { drawn++; Assert.AreEqual(1, frame.Draw); }
+                else if (frame.Draw > 0) { Assert.AreEqual(0, frame.Pose); Assert.AreEqual(1, frame.Reach, 1e-4f); Assert.Less(frame.Draw, .2f); }
+                if (frame.Flight >= 0) Assert.AreEqual(0, frame.Draw);
+            });
+            Assert.Greater(drawn, 3);
+        }
+
+        [Test]
         public void ADazedFighterLowersTheWeaponSlowly()
         {
             var motion = new FighterMotion();

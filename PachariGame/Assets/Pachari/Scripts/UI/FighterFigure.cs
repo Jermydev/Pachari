@@ -24,12 +24,15 @@ namespace Pachari.UI
         // In the second picture the near arm is drawn back.
         private static readonly Vector2 RearFist = new(19.6f, 25.6f);
         private static readonly Rect RearArm = new(14, 21.5f, 10.4f, 7.7f);
+        // Only the fist and the wrist: beside them the string and the arrow run in front of the shoulder.
+        private static readonly Rect RearHand = new(14, 21.5f, 8, 7.7f);
         // The front of the body, which hides what is behind it.
         private static readonly Rect Front = new(28, 24, 36, 40);
         // The class pictures were painted with the third one further to the left, to make room for the flash. This much keeps the feet where they are.
         private static readonly Dictionary<string, float> ThirdPicture = new() { { "melee", 7.6f }, { "ranged", 6.9f }, { "magic", 4.3f } };
 
-        private const float ArrowLong = 25f, BoltLong = 13f;
+        private const float ArrowLong = 34f, BoltLong = 13f;
+        private const float HandComesFrom = 7f;
         private static readonly Vector2 ShieldAt = new(46, 38);
 
         private sealed class Piece
@@ -212,14 +215,20 @@ namespace Pachari.UI
             {
                 Vector2 other = ahead * OtherHand(grip.Kind);
                 if (other.x > 1 && grip.Kind != WeaponKind.Crossbow) other.x = 1; // or the cut edge of the arm comes out from behind the body
-                var area = Arm[pose];
-                otherArm.style.translate = new Translate(Length.Percent(other.x / area.width * 100), Length.Percent(other.y / area.height * 100));
+                PutOtherArm(other);
             }
             Vector2 tail = Vector2.zero;
-            if (drawn)
+            if (grip.HasString)
             {
                 Vector2 middle = (grip.StringFrom + grip.StringTo) / 2, back = at + Turn((middle - grip.Hand) * grip.Size, turned);
-                tail = Vector2.Lerp(back, RearFist + new Vector2(3, 0), frame.Draw);
+                tail = Vector2.Lerp(back, RearFist, frame.Draw);
+                // The hand comes out from behind the body, takes the string and draws it.
+                bool reaches = pose == 0 && frame.Reach > .001f;
+                Show(otherArm, reaches);
+                if (reaches) PutOtherArm(tail - Fist[0] - new Vector2(HandComesFrom * (1 - frame.Reach), 0));
+            }
+            if (drawn)
+            {
                 bow.Draw(grip.Hand + Turn(tail - at, -turned) / grip.Size);
                 MoveHeld(bow, at, grip.Size, turned);
             }
@@ -232,6 +241,10 @@ namespace Pachari.UI
                 arrow.Put(Vector2.Lerp(from, to, frame.Flight), to - from);
             }
         }
+
+        // The other arm is the first one once more, moved by so much.
+        private void PutOtherArm(Vector2 by) =>
+            otherArm.style.translate = new Translate(Length.Percent(by.x / Arm[pose].width * 100), Length.Percent(by.y / Arm[pose].height * 100));
 
         // How far from the first hand the second one holds on, along the weapon.
         private static float OtherHand(WeaponKind kind) => kind switch { WeaponKind.Greatsword => -4.6f, WeaponKind.Spear => -9, WeaponKind.Staff => -8, _ => 6 };
@@ -263,7 +276,7 @@ namespace Pachari.UI
             if (!holds) return;
             Cut(otherArm, Arm[pose]);
             Cut(arm, Arm[pose]);
-            Cut(rearArm, RearArm);
+            Cut(rearArm, grip.HasString ? RearHand : RearArm);
         }
 
         // A part of the picture, exactly over the place it is cut from.
