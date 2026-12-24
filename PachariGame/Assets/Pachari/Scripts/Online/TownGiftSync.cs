@@ -57,7 +57,8 @@ namespace Pachari.Online
         private HostTown host;
         private string lastTown = "";
         private float clock, sinceSaid = RepeatSeconds, sinceTown = RepeatSeconds, sinceHeard;
-        private bool changed;
+        private bool changed; // the town: the host says it again soon
+        private bool sayWho = true; // which profile is open: said again at once, and only once
 
         /// <summary>The town of the host whose guest this player is; null in the own camp, alone, or when the host's game does not show it.</summary>
         public HostTown Host => host;
@@ -120,7 +121,7 @@ namespace Pachari.Online
             session = value;
             profile = value?.ProfileId ?? "";
             if (session != null) { session.Town.LevelChanged += OnLevelChanged; session.Town.ProgressChanged += OnProgressChanged; }
-            changed = true;
+            changed = sayWho = true;
         }
 
         private void OnLevelChanged(string id, int level) => changed = true;
@@ -135,17 +136,17 @@ namespace Pachari.Online
             if (!InCamp) { Forget(); return; }
             foreach (ulong id in profiles.Keys.ToList()) if (lobby.Members.All(m => m.Id != id)) profiles.Remove(id);
             if (host != null && (lobby.IsHost || !IsHost(host.Id))) LoseHost();
-            changed = true;
+            changed = sayWho = true;
         }
 
         public void Tick(float deltaSeconds)
         {
             clock += deltaSeconds;
             if (session == null || !InCamp) return;
-            if ((sinceSaid += deltaSeconds) >= RepeatSeconds || changed)
+            if ((sinceSaid += deltaSeconds) >= RepeatSeconds || sayWho)
             {
                 sinceSaid = 0f;
-                if (!lobby.IsHost) changed = false;
+                sayWho = false;
                 lobby.SendToAll($"{Prefix}who|{Edition}|{profile}");
             }
             if (lobby.IsHost)
@@ -309,7 +310,7 @@ namespace Pachari.Online
 
         private void HearWho(ulong from, string theirProfile)
         {
-            if (!profiles.ContainsKey(from)) changed = true; // their first word: what was said before may have come too early for them
+            if (!profiles.ContainsKey(from)) changed = sayWho = true; // their first word: what was said before may have come too early for them
             profiles[from] = theirProfile;
         }
 
