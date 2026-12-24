@@ -561,3 +561,11 @@
 .phone .fishing-area { width: 165px; min-width: 165px; flex-basis: 165px; }
 .phone .fishing-spot__icon { display: none; }
 .phone .fishing-spot__rod { margin-left: 6px; }
+/* The story's own windows use the whole height, so that a page of it fits without pushing. */
+.phone .act-ending__card { max-height: 510px; padding-top: 14px; padding-bottom: 14px; }
+.phone .act-ending__card > .pet-gift__title { margin-bottom: 0; }
+.phone .act-ending__body { margin-top: 6px; }
+.phone .act-ending__stage { width: 130px; height: 130px; }
+.phone .act-ending__picture { width: 124px; height: 124px; }
+.phone .prologue__skip { position: absolute; right: 26px; bottom: 16px; min-width: 70px; min-height: 42px; margin: 0; }
+.phone .fire-face > .fire-face__picture { width: 84px; height: 84px; }
