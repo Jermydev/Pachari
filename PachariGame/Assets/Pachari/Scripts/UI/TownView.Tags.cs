@@ -110,12 +110,13 @@ namespace Pachari.UI
             foreach (var tag in tags.Values)
                 if (tag.layout.width > 0f && tag.style.display != DisplayStyle.None)
                     placed.Add((tag, new Rect(tag.At.x * picture - tag.layout.width / 2f, tag.At.y * high + (tag.IsBelow ? 4f : -4f - tag.layout.height), tag.layout.width, tag.layout.height)));
-            // Larger letters make the box at the top higher: a sign that would touch it moves down.
-            float boxRight = 0f, boxBottom = 0f;
-            if (GameSettings.TextPercent > 100 && !isSmallPicture && box != null && box.resolvedStyle.display != DisplayStyle.None && box.layout.height > 0f)
+            // The box at the top grows with larger letters and with a friend's name in it: a sign that would touch it moves down. At the normal size only
+            // one that really touches, so nothing in the player's own town moves.
+            float boxRight = 0f, boxBottom = 0f, near = GameSettings.TextPercent > 100 ? fromTheBox : 0f;
+            if (!isSmallPicture && box != null && box.resolvedStyle.display != DisplayStyle.None && box.layout.height > 0f)
             {
                 var corner = stage.WorldToLocal(box.worldBound.max);
-                (boxRight, boxBottom) = (corner.x + fromTheBox, corner.y + fromTheBox);
+                (boxRight, boxBottom) = (corner.x, corner.y);
             }
             // A few rounds: what makes room for one may come too near to the next, and at the edge only one of two can move.
             for (int round = 0; round < 8; round++)
@@ -138,7 +139,7 @@ namespace Pachari.UI
                 {
                     var at = placed[i].at;
                     at.x = Mathf.Clamp(at.x, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - at.width));
-                    if (at.x < boxRight && at.y < boxBottom) { at.y = boxBottom; moved = true; }
+                    if (at.x < boxRight + near && at.y < boxBottom + near) { at.y = boxBottom + fromTheBox; moved = true; }
                     placed[i] = (placed[i].tag, at);
                 }
                 if (!moved) break;

@@ -151,12 +151,15 @@ namespace Pachari.Tests
             Assert.IsFalse(Shown(line));
         }
 
-        /// <summary>With larger letters the box with the host's name has two or three rows: the signs of high houses, which stand close to it, move down.</summary>
+        /// <summary>The box with the host's name has two or three rows, also with normal letters: the signs of high houses, which stand close to it, move down.</summary>
         [Test]
-        public void NoSignTouchesTheBoxWithTheHostsName([Values(1600, 1920)] int width, [Values(110, 125, 140)] int text)
+        public void NoSignTouchesTheBoxWithTheHostsName([Values(1280, 1920)] int screenWidth, [Values(1f, 1.2f)] float uiScale, [Values(100, 110, 125, 140)] int text, [Values(1UL, 8888888888888UL)] ulong hostId)
         {
+            // The page is 1920 wide on every screen, and 1600 with the largest buttons: a small screen has fewer pixels for it.
+            int width = uiScale > 1f ? 1600 : 1920;
+            PixelsPerPoint((float)screenWidth / width);
             camp = new TownGiftTests.Camp();
-            host = TownGiftTests.NewPlayer(camp, 8888888888888);
+            host = TownGiftTests.NewPlayer(camp, hostId);
             foreach (var building in TownCatalog.Buildings) host.Session.Town.SetLevel(building.Id, TownCatalog.MaxLevel);
             guest = TownGiftTests.NewPlayer(camp, 2);
             Call("Bind", guest.Session);
@@ -172,7 +175,7 @@ namespace Pachari.Tests
                 if (own) Click(Switch);
                 for (int i = 0; i < 4; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
                 var box = root.Q("town-view").Q(className: "town__header").worldBound;
-                Assert.Greater(box.height, 60, "the name and its buttons");
+                Assert.Greater(box.height, 40, "the name and its buttons");
                 var signs = root.Q("town-tags").Children().Select(t => (t.Q<Label>().text, at: t.worldBound)).ToList();
                 foreach (var (name, at) in signs)
                 {
