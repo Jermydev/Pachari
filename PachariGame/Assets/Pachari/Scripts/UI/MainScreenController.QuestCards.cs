@@ -41,7 +41,7 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             var state = journal.GetProgress(quest.Id);
             string shape = string.Join(" ", state?.accepted == true, state?.claimed == true, state?.progress >= quest.Goal, journal.IsUnlocked(quest),
-                journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0), TownPeople.IsThere(quest, journal));
+                quest == journal.Current, journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0), TownPeople.IsThere(quest, journal));
             return new KeptRows.Row(quest.Id, shape, () => QuestCard(quest));
         }
 
@@ -59,13 +59,27 @@ namespace Pachari.UI
             if (questComplete) card.AddToClassList("quest-card--complete");
             if (QuestFace(definition) is { } face) card.Add(face);
             var body = Div("quest-card__body");
+            // The quest of now has the board to itself: its text on one side with room to breathe, what is to do on the other.
+            bool isNow = definition == journal.Current;
+            var told = isNow ? Div("quest-card__told") : body;
+            var work = isNow ? Div("quest-card__work") : body;
+            if (isNow)
+            {
+                card.AddToClassList("quest-card--now");
+                body.Add(told);
+                body.Add(work);
+            }
             var head = Div("quest-card__head");
             head.Add(Words(definition.Title, "quest-card__title"));
             head.Add(Words(QuestBoardWords.Place(journal, definition), "quest-card__eyebrow"));
-            body.Add(head);
-            if (GiverLine(definition) is { } giver) body.Add(giver);
-            if (StorySwitch.IsOn) body.Add(BookText.Page(definition.Description, "quest-card__description", currentSession.ProfileName)); // everybody who speaks has a line
-            else if (QuestBoardWords.Plain(database, definition) is { Length: > 0 } plain) body.Add(Words(plain, "quest-card__description"));
+            told.Add(head);
+            if (GiverLine(definition) is { } giver) told.Add(giver);
+            if (StorySwitch.IsOn)
+            {
+                var page = BookText.Page(definition.Description, "quest-card__description", currentSession.ProfileName); // everybody who speaks has a line
+                told.Add(isNow ? BookText.Airy(page) : page);
+            }
+            else if (QuestBoardWords.Plain(database, definition) is { Length: > 0 } plain) told.Add(Words(plain, "quest-card__description"));
             var progressLabel = Words("", "quest-card__progress");
             if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
             var progressRow = Div("quest-card__progress-row");
@@ -77,7 +91,7 @@ namespace Pachari.UI
                 bar.Add(barFill = Div("quest-card__bar-fill"));
                 progressRow.Add(bar);
             }
-            if (!claimed) body.Add(progressRow);
+            if (!claimed) work.Add(progressRow);
             Action fillParts = null;
             if (definition.Parts.Count > 0 && !claimed)
             {
@@ -88,16 +102,16 @@ namespace Pachari.UI
                     rows.Add(row);
                     fillParts += fillRow;
                 }
-                body.Add(rows);
+                work.Add(rows);
                 card.AddToClassList("quest-card--parts");
             }
             var way = Words("", "quest-card__progress", "quest-card__way");
-            body.Add(way);
+            work.Add(way);
             var pay = Div("quest-card__pay");
             if (claimed) pay.Add(progressRow); // a card to look back at: one line is enough
             pay.Add(Words(RewardSummary(journal, definition), "quest-card__rewards"));
             if (QuestRewardStrip(definition) is { } rewards) pay.Add(rewards);
-            body.Add(pay);
+            work.Add(pay);
             card.Add(body);
 
             Action click = null;
@@ -107,8 +121,10 @@ namespace Pachari.UI
             side.AddToClassList("quest-card__action");
             var column = Div("quest-card__side");
             column.Add(side);
+            if (ReadQuestButton(definition) is { } read) column.Add(read);
             if (running) column.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
-            card.Add(column);
+            if (isNow) work.Insert(0, column); // above what it asks for, so it is in sight however long that is
+            else card.Add(column);
 
             void Fill()
             {
@@ -128,7 +144,7 @@ namespace Pachari.UI
                 // A locked card says why in its own line, and with a claimed one there is nothing left to do. Where goods are brought the
                 // place of the button stays free, so the lines do not move when it comes and goes.
                 SetDisplay(side, step != null || running && definition.Parts.Count > 0);
-                SetDisplay(column, step != null || running);
+                SetDisplay(column, step != null || running || HasStoryText(definition));
                 side.style.visibility = step != null ? Visibility.Visible : Visibility.Hidden;
                 if (step == null) return;
                 side.text = step.Value.text;

@@ -352,7 +352,7 @@ namespace Pachari.Tests
             Assert.AreEqual("What Is Under the Collar", form.Name);
             StringAssert.DoesNotContain("Veyra", form.Cry + form.Note);
             var quest = session.Quests.Definitions.Single(q => q.Id == Quest);
-            session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            session.Quests.Restore(session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
             Assert.AreEqual("Veyra, the Eclipse", form.Name);
             Assert.AreEqual("“Oh,” says Veyra. “Now you have made me untidy.”", form.Cry);
         }

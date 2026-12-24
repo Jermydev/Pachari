@@ -47,7 +47,7 @@ namespace Pachari.Tests
             const string healers = "quest.act3.crater-camp", curry = "goat_supper";
             var quest = session.Quests.Definitions.Single(q => q.Id == healers);
             foreach (var skill in database.Skills) if (skill.Id != "cooking") session.Skills.SetXp(skill.Id, XpTable.XpForLevel(45));
-            session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            session.Quests.Restore(session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
             session.Quests.TakeNext();
             bool IsLow() => session.LowCards.Among(Cards("cooking")).Any(a => a.Item != null && a.Item.Id == curry);
             session.Inventory.Add(curry, 19);
@@ -113,7 +113,8 @@ namespace Pachari.Tests
                 var group = Cards(action.Skill.Id).Where(a => a.Category == action.Category).ToList();
                 if (!session.LowCards.Among(group).Contains(action)) continue;
                 var data = session.ToSaveData(DateTime.UtcNow);
-                data.quests.Add(new QuestProgressEntry { id = quest.Id, accepted = true });
+                data.quests = session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
+                    .Append(new QuestProgressEntry { id = quest.Id, accepted = true }).ToList();
                 var loaded = GameSession.FromSave(0, data, database);
                 foreach (var done in loaded.Bounties.Today) done.Progress = done.Goal;
                 CollectionAssert.DoesNotContain(loaded.LowCards.Among(group), action, quest.Id);

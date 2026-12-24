@@ -55,10 +55,16 @@ namespace Pachari.Audio
         public static void PreviousSong()
         {
             if (Instance == null) return;
-            if (Instance.Playing is { } now && now.Source.time > BackRestartsAfter) { now.Source.time = 0f; return; }
+            if (Instance.Playing != null && Position.at > BackRestartsAfter) { Seek(0f); return; }
             var song = Instance.queue.Previous();
             if (song != null) Instance.Pick(song, false);
-            else if (Instance.Playing is { } same) same.Source.time = 0f;
+            else Seek(0f);
+        }
+
+        /// <summary>The song goes on from this second. While it is held it stays there and goes on from it later.</summary>
+        public static void Seek(float seconds)
+        {
+            if (Instance?.Playing is { } track && track.Source.clip != null) track.SeekTo = Mathf.Clamp(seconds, 0f, Mathf.Max(0f, track.Source.clip.length - 1f));
         }
 
         /// <summary>Where the song is, in seconds, and how long it lasts.</summary>
@@ -66,8 +72,8 @@ namespace Pachari.Audio
         {
             get
             {
-                var source = Instance?.Playing?.Source;
-                return source == null || source.clip == null ? (0f, 0f) : (source.time, source.clip.length);
+                var track = Instance?.Playing;
+                return track == null || track.Source.clip == null ? (0f, 0f) : (track.SeekTo >= 0f ? track.SeekTo : track.Source.time, track.Source.clip.length);
             }
         }
 

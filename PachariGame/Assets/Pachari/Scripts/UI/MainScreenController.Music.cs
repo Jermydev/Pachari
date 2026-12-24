@@ -9,7 +9,9 @@ namespace Pachari.UI
     /// <summary>The music window behind the three dots, and the small line that names a song when it starts. The music itself is in MusicPlayer.</summary>
     public partial class MainScreenController
     {
-        private VisualElement musicWindow, musicFill, songLine;
+        private VisualElement musicWindow, songLine;
+        private Slider musicPlace;
+        private SliderTip musicPlaceTip;
         private Label musicTitle, musicMood, musicTime, songLineText;
         private MusicGlyph musicPlaySign, musicShuffleSign;
         private Button musicShuffle;
@@ -87,8 +89,18 @@ namespace Pachari.UI
             var now = Part(panel, "music-now");
             musicTitle = Text(now, "music-now__title");
             musicMood = Text(now, "music-now__mood");
-            var bar = Part(now, "music-now__bar");
-            musicFill = Part(bar, "music-now__fill");
+            // The time bar: click anywhere on it or drag, and the song goes on from there.
+            musicPlace = new Slider(0f, 1f) { name = "music-place", tooltip = "Click or drag to go to another part of the song" };
+            musicPlace.AddToClassList("music-now__bar");
+            now.Add(musicPlace);
+            Song heldSong = null;
+            musicPlace.RegisterCallback<PointerDownEvent>(_ => heldSong = MusicPlayer.NowPlaying, TrickleDown.TrickleDown);
+            musicPlaceTip = SliderTip.On(musicPlace, at => Clock(at * MusicPlayer.Position.length), at =>
+            {
+                if (heldSong == null || heldSong == MusicPlayer.NowPlaying) MusicPlayer.Seek(at * MusicPlayer.Position.length); // else another song began meanwhile
+                heldSong = null;
+                RefreshMusicTime();
+            });
             musicTime = Text(now, "music-now__time");
 
             var buttons = Part(now, "music-buttons");
@@ -103,6 +115,7 @@ namespace Pachari.UI
             slider.AddToClassList("music-volume__slider");
             slider.RegisterValueChangedCallback(e => { if (musicVolume != null) musicVolume.value = e.newValue; else MusicPlayer.Volume = e.newValue; });
             loud.Add(slider);
+            SliderTip.On(slider, SliderTip.Percent);
 
             RecordLabel(panel, "Click a song to play it. Switch it off and it never comes by itself again.", "note").AddToClassList("music-note");
             var list = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
@@ -217,12 +230,13 @@ namespace Pachari.UI
         {
             if (!IsMusicOpen) return;
             var (at, length) = MusicPlayer.Position;
-            musicFill.style.width = Length.Percent(length > 0 ? Mathf.Clamp01(at / length) * 100f : 0f);
+            if (!musicPlaceTip.IsHeld) musicPlace.SetValueWithoutNotify(length > 0 ? Mathf.Clamp01(at / length) : 0f);
+            musicPlace.SetEnabled(length > 0);
             musicTime.text = length > 0 ? $"{Clock(at)} / {Clock(length)}" : "";
             var sign = IsMusicHeard ? MusicGlyph.Sign.Pause : MusicGlyph.Sign.Play;
             if (musicPlaySign.Shown != sign) musicPlaySign.Shown = sign;
-
-            static string Clock(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
         }
+
+        private static string Clock(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
     }
 }

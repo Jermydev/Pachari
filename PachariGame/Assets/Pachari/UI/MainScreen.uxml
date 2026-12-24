@@ -330,21 +330,24 @@
                 <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">
                     <ui:VisualElement class="side-view__header quest-header">
                         <ui:Label text="Quest Board" class="detail__name" />
+                        <ui:Button name="quest-tab-story" tooltip="The quests of the main story" class="quest-story-tab" />
                         <ui:VisualElement class="quest-tabs">
-                            <ui:Button name="quest-tab-active" text="Active" class="quest-tab quest-tab--selected" />
-                            <ui:Button name="quest-tab-all" text="So far" class="quest-tab" />
-                            <ui:Button name="quest-tab-completed" text="Completed" class="quest-tab" />
                             <ui:Button name="quest-tab-bounties" text="Bounties" class="quest-tab quest-tab--extra" />
                             <ui:Button name="quest-tab-companions" text="Companions" class="quest-tab quest-tab--extra" />
                             <ui:Button name="quest-tab-achievements" text="Achievements" class="quest-tab quest-tab--extra" />
                         </ui:VisualElement>
-                        <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>
                     <ui:VisualElement class="quest-board-frame">
                         <ui:VisualElement class="quest-board-line">
+                            <ui:VisualElement class="quest-views">
+                                <ui:Button name="quest-tab-active" text="Active" class="quest-tab quest-tab--selected" />
+                                <ui:Button name="quest-tab-all" text="So far" class="quest-tab" />
+                                <ui:Button name="quest-tab-completed" text="Completed" class="quest-tab" />
+                            </ui:VisualElement>
                             <ui:Label name="quest-act-banner" text="ACT 1  /  THE GREENWOOD PROMISE" class="quest-act-banner" />
-                            <ui:Button name="quest-act-read" text="&lt;u&gt;Read&lt;/u&gt;" tooltip="Read how this act began" class="quest-act-read" />
+                            <ui:Button name="quest-act-read" text="&lt;u&gt;Read the story so far&lt;/u&gt;" tooltip="Opens your journal at this act" class="quest-act-read" />
                             <ui:Label name="quest-board-status" text="Your quests now." class="quest-board-status" />
+                            <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                         </ui:VisualElement>
                         <ui:Button name="quest-fire" class="fire-sign" style="display: none;" />
                         <ui:ScrollView name="quest-list" class="side-view__list quest-board-list" />

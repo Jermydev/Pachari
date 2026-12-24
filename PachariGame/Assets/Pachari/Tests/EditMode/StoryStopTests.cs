@@ -75,9 +75,9 @@ namespace Pachari.Tests
         private void Level(string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
         private static QuestProgressEntry Claimed(QuestDefinition quest) => new() { id = quest.Id, accepted = true, claimed = true, progress = quest.Goal };
 
-        private void ComeToStopOf(string id)
+        private void ComeTo(string id)
         {
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(id).Opens).Select(Claimed), 0);
+            Quests.Restore(Quests.Definitions.TakeWhile(q => q.Id != id).Select(Claimed), 0);
             Quests.TakeNext();
         }
 
@@ -163,7 +163,7 @@ namespace Pachari.Tests
             session.Combat.Records.Clear();
             foreach (var quest in Quests.Definitions.Where(q => !string.IsNullOrEmpty(q.TargetEnemyId)))
             {
-                ComeToStopOf(quest.Id);
+                ComeTo(quest.Id);
                 session.TickContent(1.1f); // gives the maps
                 var dungeon = database.Dungeons.FirstOrDefault(d => d.Waves.Last().Enemy.Id == quest.TargetEnemyId);
                 string place = dungeon?.Id ?? database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == quest.TargetEnemyId)).Id;
@@ -232,39 +232,31 @@ namespace Pachari.Tests
         // ---- The stop ----
 
         [Test]
-        public void TheStoryStopsUntilEveryQuestOfTheStopIsClaimed()
+        public void TheNextQuestOpensWhenTheOneBeforeIsClaimed()
         {
             foreach (string skill in new[] { "melee", "defence", "cooking" }) Level(skill, 40);
-            ComeToStopOf(Wheat);
-            CollectionAssert.AreEquivalent(new[] { Wheat, Supper, Hoods }, Quests.GetActiveOrAvailable().Select(q => q.Id));
-            Assert.AreEqual(3, Quests.ActiveCount, "they began side by side");
-            var next = Quests.GetNextLocked();
-            StringAssert.Contains("Finish first: Eighteen Bowls and The Old Man With the Lamp", Quests.UnlockReason(next));
-
-            session.Inventory.Add("wheat", 10);
-            session.Inventory.Add("chicken_leather_hood", 4);
-            session.Inventory.Add("chicken_feather", 40);
-            session.Inventory.Add("cotton_cloth", 15);
+            ComeTo(Supper);
+            CollectionAssert.AreEqual(new[] { Supper }, Quests.GetActiveOrAvailable().Select(q => q.Id));
+            Assert.AreEqual((1, Hoods), (Quests.ActiveCount, Quests.GetNextLocked().Id));
             WinAgainstDuskcaps();
-            Assert.IsTrue(Quests.HandOver(Hoods) && Quests.TryClaim(Hoods));
-            Assert.IsFalse(Quests.IsUnlocked(next), "one is still open");
-            StringAssert.Contains("Finish first: Eighteen Bowls", Quests.UnlockReason(next));
+            Quests.RecordAction(database.Get("cooking").Actions.First(a => a.RequiredLevel == 1), 17);
+            Assert.AreEqual("Finish first: Eighteen Bowls", Quests.UnlockReason(Quest(Hoods)));
+            Quests.RecordAction(database.Get("cooking").Actions.First(a => a.RequiredLevel == 1), 1);
+            Assert.AreEqual("Claim first: Eighteen Bowls", Quests.UnlockReason(Quest(Hoods)));
             Assert.IsNull(Quests.TakeNext());
-
-            Quests.RecordAction(database.Get("cooking").Actions.First(a => a.RequiredLevel == 1), 18);
             Assert.IsTrue(Quests.TryClaim(Supper));
-            Assert.IsTrue(Quests.GetProgress(next.Id)?.accepted, "now the next ones began");
-            StringAssert.Contains("New quests: ", Quests.LastMessage);
+            Assert.AreEqual(Hoods, Quests.Current.Id);
+            Assert.AreEqual((true, 0), (Quests.GetProgress(Hoods).accepted, Quests.GetProgress(Hoods).progress), "what was done before it began does not count");
+            StringAssert.EndsWith("New quest: The Old Man With the Lamp.", Quests.LastMessage);
         }
 
         private void WinAgainstDuskcaps() { for (int i = 0; i < 6; i++) Quests.RecordEnemyDefeat("duskcap"); }
 
         [Test]
-        public void AQuestOfTheStopThatWaitsForALevelHoldsOnlyItselfUp()
+        public void AQuestThatWaitsForALevelBeginsWithIt()
         {
-            ComeToStopOf(Wheat);
-            Assert.AreEqual(2, Quests.ActiveCount);
-            Assert.AreEqual(Supper, Quests.WaitingForLevel?.Id);
+            ComeTo(Supper);
+            Assert.AreEqual((0, Supper, Supper), (Quests.ActiveCount, Quests.WaitingForLevel?.Id, Quests.Current.Id));
             session.Skills.AddXp("cooking", XpTable.XpForLevel(5));
             Assert.IsTrue(Quests.GetProgress(Supper)?.accepted, "it began with the level");
         }
@@ -274,7 +266,7 @@ namespace Pachari.Tests
         [Test]
         public void APartOfTheGoodsCanBeGivenAndIsKeptInTheSave()
         {
-            ComeToStopOf(Hoods);
+            ComeTo(Hoods);
             Assert.IsFalse(Quests.HandOver(Hoods), "nothing there");
             session.Inventory.Add("chicken_leather_hood", 1);
             session.Inventory.Add("chicken_feather", 100);
@@ -300,7 +292,7 @@ namespace Pachari.Tests
         public void LockedGoodsTheLastPieceOfAGearSetAndLegendariesStay()
         {
             Level("defence", 10); Level("melee", 10); Level("ranged", 10);
-            ComeToStopOf(Hoods);
+            ComeTo(Hoods);
             var part = Part(Hoods, "chicken_leather_hood");
             var hood = database.FindItem("chicken_leather_hood");
             session.Inventory.Add(hood.Id, 2);
@@ -324,7 +316,7 @@ namespace Pachari.Tests
         [Test]
         public void TheBankKeepsWhatAQuestStillNeedsAndTheItemSaysSo()
         {
-            ComeToStopOf(Hoods);
+            ComeTo(Hoods);
             session.Inventory.Marks.SetAutoSell("chicken_feather", true);
             Assert.IsFalse(session.ShouldSellOnArrival("chicken_feather"));
             var use = ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Single(r => r.Text == "Quest: The Old Man With the Lamp");
@@ -358,7 +350,7 @@ namespace Pachari.Tests
             const string ridge = "quest.act2.ridge-watch";
             foreach (var skill in database.Skills) Level(skill.Id, 15);
             Level("defence", 1);
-            ComeToStopOf(ridge);
+            ComeTo(ridge);
             int Done(string style) => Quests.DoneOf(Quest(ridge), Quest(ridge).Parts.Single(p => p.Style == style));
             Quests.RecordEnemyDefeat("goblin_scout", "ranged"); // level 1
             Quests.RecordEnemyDefeat("iron_hound", "melee");
@@ -379,7 +371,7 @@ namespace Pachari.Tests
         {
             const string clouds = "quest.act3.above-the-clouds";
             foreach (var skill in database.Skills) Level(skill.Id, 90);
-            ComeToStopOf(clouds);
+            ComeTo(clouds);
             Assert.AreEqual(0, Quests.GetProgress(clouds).progress);
             Quests.TowerFloor = () => 19;
             Quests.TakeNext();
@@ -518,7 +510,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Quests.TryClaim(quest.Id));
             Assert.AreEqual((gold, false), (session.Gold, Quests.IsActFinished(quest.ActNumber)));
             var kept = Quests.GetProgress(quest.Id);
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(Claimed).Append(kept).ToList(), 0);
+            Quests.Restore(Quests.Definitions.TakeWhile(q => q != quest).Select(Claimed).Append(kept).ToList(), 0);
             Assert.AreEqual(quest.Stop, Quests.CurrentStop);
         }
 
@@ -550,7 +542,7 @@ namespace Pachari.Tests
             for (int stop = 1; stop <= Quests.Definitions[^1].Stop; stop++)
             {
                 Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(Claimed).ToList(), 0);
-                CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Opens <= stop), Quests.Shown);
+                CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Stop < stop).Append(Quests.Definitions.First(q => q.Stop == stop)), Quests.Shown);
                 if (stop % 10 != 1) continue; // the search reads the whole game
                 var found = new EverythingSearch(session, database).All.Where(e => e.Group == SearchGroup.Quests && e.Extra != EverythingSearch.FireKey).Select(e => e.Id).ToList(); // the nights at the fire have their own test
                 CollectionAssert.AreEquivalent(Quests.Shown.Select(q => q.Id), found);
@@ -566,7 +558,7 @@ namespace Pachari.Tests
             const string glass = "quest.act3.eclipse-glass";
             StringAssert.Contains("The main story asks for it later.", Said());
             StringAssert.DoesNotContain(Quest(glass).Title, Said());
-            ComeToStopOf(glass);
+            ComeTo(glass);
             StringAssert.Contains(Quest(glass).Title, Said());
         }
 
@@ -580,7 +572,7 @@ namespace Pachari.Tests
             Quests.TakeNext();
             Assert.AreEqual(Quests.Definitions.Count - OldStory.Length, Quests.ActiveCount);
             Assert.IsTrue(Quests.GetActiveOrAvailable().All(Quests.IsLeftBehind));
-            StringAssert.EndsWith("new quests from earlier wait below the others.", Quests.LastMessage, "a dozen names would fill the board");
+            StringAssert.EndsWith("optional quests from earlier wait below.", Quests.LastMessage, "a dozen names would fill the board");
         }
     }
 }

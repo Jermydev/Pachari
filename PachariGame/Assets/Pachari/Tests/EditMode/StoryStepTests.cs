@@ -50,7 +50,7 @@ namespace Pachari.Tests
             var news = LevelsWithSomethingNew();
             var asked = new Dictionary<string, int>();
             var jumps = new List<string>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 var now = new List<(string skill, int level)>();
                 foreach (var quest in stop)
@@ -80,7 +80,7 @@ namespace Pachari.Tests
             const string alchemy = Cauldrons.SkillId;
             int asked = 0, royal = QuestGoods.MakerOf(database, "royal_health_potion").Value.level;
             var steps = new List<int>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 int now = stop.SelectMany(q => q.Parts).Select(p => p.Kind == QuestPartKind.Level && p.TargetId == alchemy ? p.Count
                     : p.Kind == QuestPartKind.Bring ? QuestGoods.LevelsBehind(database, p.TargetId).GetValueOrDefault(alchemy) : 0).DefaultIfEmpty(0).Max();
@@ -110,7 +110,7 @@ namespace Pachari.Tests
         {
             const string watch = "quest.act2.potions-for-the-watch";
             var part = Quest(watch).Parts.Single(p => p.Kind == QuestPartKind.Cauldron);
-            void ComeToTheWatch() { Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(watch).Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0); Quests.TakeNext(); }
+            void ComeToTheWatch() { Quests.Restore(Quests.Definitions.TakeWhile(q => q.Id != watch).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0); Quests.TakeNext(); }
             Level(Cauldrons.SkillId, 15);
             var recipe = database.Get(Cauldrons.SkillId).Actions.Single(a => a.Id == "alchemy.tiny_health_potion");
             foreach (var input in recipe.Ingredients) session.Inventory.Add(input.item.Id, 10);
@@ -134,7 +134,7 @@ namespace Pachari.Tests
             // Stops 45, 46 and 50 once stood still for a week each: alchemy from 55 to 66, woodworking from 61 to 68, leatherworking from 70 to 76.
             var asked = new Dictionary<string, int>();
             var climbs = new List<string>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Opens))
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 var now = new Dictionary<string, int>();
                 void Want(string skill, int level) { if (database.Get(skill).Group == SkillGroup.Crafting) now[skill] = Math.Max(now.GetValueOrDefault(skill), level); }
@@ -364,7 +364,8 @@ namespace Pachari.Tests
             Level("alchemy", 40);
             ReloadFromPlan(5, new[] { new QuestProgressEntry { id = heads, accepted = true, progress = 1, parts = { new QuestPartEntry { key = "bring:raw_tuna", count = 60 } } } });
             Assert.AreEqual(0, Quests.LeftOf(Quest(heads), level), "all of the tuna was given");
-            ReloadFromPlan(5, new[] { new QuestProgressEntry { id = heads, accepted = true, parts = { new QuestPartEntry { key = "bring:raw_tuna", count = 10 } } } });
+            ReloadFromPlan(5, Quests.Definitions.TakeWhile(q => q.Id != heads).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
+                .Append(new QuestProgressEntry { id = heads, accepted = true, parts = { new QuestPartEntry { key = "bring:raw_tuna", count = 10 } } }));
             Quests.TakeNext();
             Assert.AreEqual(40, Quests.DoneOf(Quest(heads), level), "else the level of the player counts");
         }

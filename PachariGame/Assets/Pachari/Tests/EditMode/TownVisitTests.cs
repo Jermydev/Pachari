@@ -79,7 +79,7 @@ namespace Pachari.Tests
             {
                 Begin(id);
                 var quest = session.Quests.Definitions.Single(q => q.Id == id);
-                session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop && q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
+                session.Quests.Restore(session.Quests.Definitions.TakeWhile(q => q != quest).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal })
                     .Append(new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = quest.Parts.Select(p => new QuestPartEntry { key = p.Key, count = p.Count }).ToList() }), 0);
                 Call("ShowQuests"); Call("RefreshQuestView");
                 var board = HandOver(Board, quest);
@@ -134,7 +134,7 @@ namespace Pachari.Tests
         [Test]
         public void WhatTheBoardSaidIsNoNewsInAHouse()
         {
-            Begin("quest.mining.first-vein");
+            Begin("quest.act1.first-fight");
             Label News() => Window.Q<Label>(className: "town-people__news");
             Call("ShowTown"); Town.Select("inn"); Call("RefreshTownRebuild");
             Assert.AreEqual("", News().text);
@@ -143,6 +143,8 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Quests.TryClaim("quest.act1.first-fight"));
             Call("ShowTown"); Call("RefreshTownRebuild");
             Assert.AreEqual("", News().text, "Tobin has nothing to do with the scouts");
+            Begin("quest.mining.first-vein");
+            Call("ShowTown");
             Town.Select("blacksmith"); Call("RefreshTownRebuild");
             session.Inventory.Add("stone", 25);
             session.Quests.HandOver("quest.mining.first-vein");

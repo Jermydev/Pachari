@@ -180,7 +180,7 @@ namespace Pachari.UI
                     Progress("Quests completed", done.Count, quests.Definitions.Count);
                     RecordBrowser(controls, list, quests.Shown.ToList(), q => q.Title, q => done.Contains(q.Id), "Completed", q =>
                         RecordRow(list, q.Title, $"Act {q.ActNumber}   /   {q.ActTitle}",
-                            done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id)));
+                            done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id), HasStoryText(q) ? () => ReadQuest(q) : null));
                     break;
                 }
                 case "pets":

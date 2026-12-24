@@ -29,7 +29,7 @@ namespace Pachari.Game
         /// </summary>
         public int StoryFrom { get; private set; }
 
-        /// <summary>The stop whose quests all have to be done before the story goes on.</summary>
+        /// <summary>The stop where the story is: its quests are done one after the other, and the pages of the story and the people in the town go by it.</summary>
         public int CurrentStop { get; private set; } = 1;
 
         /// <summary>A quest from before the place where the player is: new since then, or never done. It holds nothing up and still pays.</summary>
@@ -40,13 +40,14 @@ namespace Pachari.Game
             int stop = Math.Max(1, StoryFrom), last = QuestDefinitions[^1].Stop;
             while (stop <= last && QuestDefinitions.All(q => q.Stop != stop || IsClaimed(q.Id) || IsBeforeOldSave(q))) stop++;
             CurrentStop = stop;
+            current = QuestDefinitions.FirstOrDefault(q => !IsPast(q));
         }
 
         // Done, or told already: the player of an older save stands behind it.
         private bool IsPast(QuestDefinition quest) => IsClaimed(quest.Id) || quest.Stop < CurrentStop || IsBeforeOldSave(quest);
 
-        // It opened before the place where an older save goes on.
-        private bool IsBeforeOldSave(QuestDefinition quest) => quest.Opens < StoryFrom;
+        // It came before the place where an older save goes on.
+        private bool IsBeforeOldSave(QuestDefinition quest) => quest.Stop < StoryFrom;
 
         /// <summary>Whether the story has gone past this quest: it is claimed, or an older save stands behind it.</summary>
         public bool HasHappened(string questId) => Find(questId) is { } quest && IsPast(quest);
@@ -87,7 +88,7 @@ namespace Pachari.Game
         {
             int stop = 1 + QuestDefinitions.Where(q => q.IsActFinal && IsClaimed(q.Id)).Select(q => q.Stop).DefaultIfEmpty(0).Max();
             int act = QuestDefinitions.FirstOrDefault(q => q.Stop == stop)?.ActNumber ?? 0;
-            return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Opens).Append(stop).Max();
+            return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Stop).Append(stop).Max();
         }
 
         // ---- The town ----
@@ -120,7 +121,8 @@ namespace Pachari.Game
 
         public int LeftOf(QuestDefinition quest, QuestPart part) => part.Count - DoneOf(quest, part);
 
-        private bool Runs(QuestDefinition quest) => quest.Parts.Count > 0 && progress.TryGetValue(quest.Id, out var entry) && !entry.claimed && entry.progress < quest.Goal;
+        // One that waits for its turn stands still.
+        private bool Runs(QuestDefinition quest) => quest.Parts.Count > 0 && progress.TryGetValue(quest.Id, out var entry) && !entry.claimed && entry.progress < quest.Goal && !IsAhead(quest);
 
         // Notes how far a part is, never less than before, and whether that ends the quest. False when nothing changed.
         private bool Note(QuestDefinition quest, QuestPart part, int done)

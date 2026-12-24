@@ -37,7 +37,7 @@ namespace Pachari.Game
                     ItemRewards = new[] { R(12, "nettle") } });
             book.Stop(
                 // The field needs half an hour: the story goes on meanwhile, so nobody has to stand beside it.
-                new QuestDefinition { Id = "quest.farming.first-harvest", MayTake = 2, Parts = new[] { Bring(3, "wheat"), Level("mining", 7).AddedIn(7) },
+                new QuestDefinition { Id = "quest.farming.first-harvest", Parts = new[] { Bring(3, "wheat"), Level("mining", 7).AddedIn(7) },
                     GoldReward = 125, XpSkillId = "farming", XpReward = 650,
                     OldGoal = 10, ItemRewards = new[] { R(30, "wheat_seed") } },
                 new QuestDefinition { Id = "quest.cooking.first-supper", SkillId = "cooking", Goal = 18,

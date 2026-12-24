@@ -10,7 +10,7 @@ namespace Pachari.Game
     public sealed partial class QuestJournal
     {
         private static int FinalAct => QuestDefinitions[^1].ActNumber;
-        private static int LastActOpens => QuestDefinitions.First(q => q.ActNumber == FinalAct).Opens;
+        private static int LastActOpens => QuestDefinitions.First(q => q.ActNumber == FinalAct).Stop;
 
         /// <summary>The act before the last one is over, and the player has not opened the last one yet.</summary>
         public bool LastActWaits { get; private set; }

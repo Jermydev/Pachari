@@ -93,6 +93,7 @@ namespace Pachari.UI
                 if (index >= 0) GameSettings.FrameRateLimit = index == FrameRateChoices.Length - 1 ? -1 : new[] { 30, 60, 120, 144 }[index];
             });
             vsyncToggle?.RegisterValueChangedCallback(change => GameSettings.VSync = change.newValue);
+            foreach (var volume in new[] { masterVolume, musicVolume, sfxVolume, uiVolume }) SliderTip.On(volume, SliderTip.Percent);
             uiScaleSlider?.RegisterValueChangedCallback(change => { if (IsDraggingUiScale) NameUiScale(change.newValue); else ApplyUiScale(change.newValue); });
             uiScaleSlider?.RegisterCallback<PointerCaptureOutEvent>(_ => ApplyUiScale(uiScaleSlider.value), TrickleDown.TrickleDown);
             compactNumbersToggle?.RegisterValueChangedCallback(change =>

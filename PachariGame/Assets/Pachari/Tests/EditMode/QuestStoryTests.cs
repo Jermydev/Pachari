@@ -62,11 +62,14 @@ namespace Pachari.Tests
             var told = new List<string>();
             session.Quests.Began += quests => told.AddRange(quests.Select(q => q.Id));
             Assert.IsTrue(session.Quests.TryClaim(First));
-            CollectionAssert.AreEqual(new[] { Second, "quest.act1.first-fight" }, told);
+            CollectionAssert.AreEqual(new[] { Second }, told);
+            Assert.IsNull(session.Quests.GetProgress("quest.act1.first-fight"), "one at a time");
+            StringAssert.Contains("Rewards claimed", session.Quests.LastMessage);
+            StringAssert.Contains("New quest: The Smithy in the Rain.", session.Quests.LastMessage);
+            session.Inventory.Add("stone", 25);
+            Assert.IsTrue(session.Quests.HandOver(Second) && session.Quests.TryClaim(Second));
             var next = session.Quests.GetProgress("quest.act1.first-fight");
             Assert.AreEqual((true, false, 0), (next.accepted, next.claimed, next.progress), "the wins from before do not count");
-            StringAssert.Contains("Rewards claimed", session.Quests.LastMessage);
-            StringAssert.Contains("New quests: The Smithy in the Rain and Something in the Grass", session.Quests.LastMessage);
         }
 
         [Test]
@@ -99,11 +102,11 @@ namespace Pachari.Tests
         {
             var session = OldSave(Second, data => data.quests.Add(new QuestProgressEntry { id = Second, accepted = true, progress = 7 }));
             session.TickContent(2);
-            Assert.AreEqual(2, session.Quests.ActiveCount, "the first fight stands beside it");
+            Assert.AreEqual(1, session.Quests.ActiveCount);
             Assert.AreEqual(7, session.Quests.GetProgress(Second).progress);
             var ready = OldSave(Second, data => data.quests.Add(new QuestProgressEntry { id = Second, accepted = true, progress = 25 }));
             ready.TickContent(2);
-            Assert.AreEqual(2, ready.Quests.ActiveCount, "the next stop waits for the claim");
+            Assert.AreEqual(1, ready.Quests.ActiveCount, "the next quest waits for the claim");
             Assert.AreEqual(1, ready.Quests.GetReadyToClaim().Count());
         }
 
@@ -117,13 +120,13 @@ namespace Pachari.Tests
             foreach (var quest in session.Quests.Definitions)
             {
                 session.Quests.BeginLastAct(); // the player opens it when it waits
-                Assert.AreEqual(session.Quests.Definitions.Count(q => q.Stop == quest.Stop && q.Step >= quest.Step), session.Quests.ActiveCount, quest.Id);
+                Assert.AreEqual((1, quest), (session.Quests.ActiveCount, session.Quests.Current), quest.Id);
                 Assert.IsTrue(session.Quests.GetProgress(quest.Id)?.accepted, quest.Id);
                 session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) { p.progress = Math.Max(quest.Goal, quest.OldGoal); p.parts.Clear(); } return p; }).ToList(), 0);
                 Assert.IsTrue(session.Quests.TryClaim(quest.Id), quest.Id + ": " + session.Quests.LastMessage);
                 claimed++;
             }
-            Assert.AreEqual(100, claimed);
+            Assert.AreEqual(session.Quests.Definitions.Count, claimed);
             Assert.AreEqual(0, session.Quests.ActiveCount);
             Assert.IsNull(session.Quests.TakeNext(), "nothing is left");
         }
