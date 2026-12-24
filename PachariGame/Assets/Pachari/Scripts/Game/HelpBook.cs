@@ -172,20 +172,13 @@ namespace Pachari.Game
         public static HelpPage Find(string id) => Pages.FirstOrDefault(p => p.Id == id);
     }
 
-    /// <summary>Which help was read already, and the switch that stops it from opening by itself. Kept on the computer, not in a profile.</summary>
+    /// <summary>Which help was read already. Kept on the computer, not in a profile. The switch that stops tutorials is GameSettings.Tutorials.</summary>
     public static class HelpSeen
     {
-        private const string SeenKey = "pachari.help.seen", OpensKey = "pachari.settings.help-opens";
+        private const string SeenKey = "pachari.help.seen";
         private static HashSet<string> seen;
 
         private static HashSet<string> Seen => seen ??= new HashSet<string>(PlayerPrefs.GetString(SeenKey, "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
-
-        /// <summary>Help opens by itself the first time a page is seen.</summary>
-        public static bool OpensByItself
-        {
-            get => PlayerPrefs.GetInt(OpensKey, 1) == 1;
-            set => PlayerPrefs.SetInt(OpensKey, value ? 1 : 0);
-        }
 
         public static bool Has(string page) => Seen.Contains(page);
 

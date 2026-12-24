@@ -213,7 +213,7 @@ namespace Pachari.UI
 
         private void ClaimSet(ItemSet set)
         {
-            if (currentSession.ItemSets.Claim(set.Id) > 0) TellAboutClaim($"Reward for {set.Name}: {RewardText(set)}.");
+            if (currentSession.ItemSets.Claim(set.Id) > 0) TellAboutClaim($"Reward for {set.Name}: {RewardText(set)}.{(set.Title != null ? " " + WearTitleHint : "")}");
         }
 
         private void ClaimAllSets()

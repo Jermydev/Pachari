@@ -31,6 +31,7 @@ namespace Pachari.Game
         private const string SmallWindowKey = "pachari.settings.small-window";
         private const string SmallWindowTopKey = "pachari.settings.small-window-top";
         private const string PreviousWindowKey = "pachari.settings.small-window-previous";
+        private const string TutorialsKey = "pachari.settings.help-opens"; // the name from when it only stopped the help
         private const string LanguageKey = "pachari.settings.language";
         private const string LanguageSelectedKey = "pachari.settings.language-selected";
 
@@ -155,6 +156,12 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(HoverSoundsKey, 1) == 1;
             set => PlayerPrefs.SetInt(HoverSoundsKey, value ? 1 : 0);
+        }
+        /// <summary>"Tutorials" in Settings: the help that opens by itself on a new page, and the beginner tips. The ? button works either way.</summary>
+        public static bool Tutorials
+        {
+            get => PlayerPrefs.GetInt(TutorialsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(TutorialsKey, value ? 1 : 0);
         }
         public static bool ItemNotifications
         {

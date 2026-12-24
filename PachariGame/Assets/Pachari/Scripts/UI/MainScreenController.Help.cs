@@ -11,7 +11,7 @@ namespace Pachari.UI
     /// <summary>
     /// The question marks: one on every page, each opens a short window with a few cards. The words are in HelpBook. The first
     /// time a page is seen its help opens by itself, never while the beginner tips run, never during a fight and never over
-    /// another window, and a switch in the settings stops that. Until it is read, its question mark glows.
+    /// another window, and "Tutorials" in the settings stops that and the tips. Until it is read, its question mark glows.
     /// </summary>
     public partial class MainScreenController
     {
@@ -52,9 +52,10 @@ namespace Pachari.UI
             Mark(goalPanel, corner: true, page: "next");
 
             settingsHelpToggle?.RemoveFromHierarchy();
-            settingsHelpToggle = new Toggle("Open help the first time I see a page") { name = "settings-help-opens", value = HelpSeen.OpensByItself };
+            settingsHelpToggle = new Toggle("Tutorials") { name = "settings-tutorials", value = GameSettings.Tutorials,
+                tooltip = "Help that opens on a new page, and the beginner tips. The ? button always works." };
             settingsHelpToggle.AddToClassList("settings-panel__toggle");
-            settingsHelpToggle.RegisterValueChangedCallback(e => HelpSeen.OpensByItself = e.newValue);
+            settingsHelpToggle.RegisterValueChangedCallback(e => SetTutorials(e.newValue));
             if (settingsGuideButton?.parent is { } settings) settings.Insert(settings.IndexOf(settingsGuideButton), settingsHelpToggle);
 
             void Mark(VisualElement host, string before = null, bool corner = false, string page = null)
@@ -68,6 +69,14 @@ namespace Pachari.UI
                 int at = before == null ? -1 : host.IndexOf(host.Q(before));
                 if (at >= 0) host.Insert(at, mark); else host.Add(mark);
             }
+        }
+
+        private void SetTutorials(bool on)
+        {
+            GameSettings.Tutorials = on;
+            if (on) return;
+            CloseHelp();
+            HideGuide();
         }
 
         /// <summary>The help that fits what is on the screen now; null when there is none.</summary>
@@ -99,17 +108,20 @@ namespace Pachari.UI
             helpNextLook = Time.unscaledTime + HelpLookSeconds;
             string page = HelpPageNow();
             GlowHelpMarks(page);
-            if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
+            if (IsHelpOpen || currentSession == null || phoneLayout) return;
             if (page != helpPageNow) { helpPageNow = page; helpPageSince = Time.unscaledTime; return; }
-            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
+            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds) return;
+            // A page looked at while tutorials are off counts as seen: turning them on again brings no pile of old windows.
+            if (!GameSettings.Tutorials) { HelpSeen.Add(page); return; }
+            if (currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
             ShowHelp(page, byItself: true);
         }
 
-        // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself.
+        // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself. Not with tutorials off.
         private void GlowHelpMarks(string now)
         {
             foreach (var (button, page) in helpMarks)
-                button.EnableInClassList("help-mark--new", HelpSeen.OpensByItself && (page ?? now) is { } about && !HelpSeen.Has(about));
+                button.EnableInClassList("help-mark--new", GameSettings.Tutorials && (page ?? now) is { } about && !HelpSeen.Has(about));
         }
 
         private bool IsHelpUnwelcome(string page) =>

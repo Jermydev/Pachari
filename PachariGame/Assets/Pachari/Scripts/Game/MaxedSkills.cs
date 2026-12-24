@@ -44,6 +44,9 @@ namespace Pachari.Game
             Reached?.Invoke(made);
         }
 
+        /// <summary>A skill that was reset has no card of level 99 any more, and reaching it again is a party again.</summary>
+        internal void Forget(string skillId) => all.RemoveAll(m => m.skill == skillId);
+
         internal void Save(SaveData data)
         {
             foreach (var m in all) data.maxedSkills.Add(new MaxedSkill { skill = m.skill, utcTicks = m.utcTicks, seconds = m.seconds, celebrated = m.celebrated });

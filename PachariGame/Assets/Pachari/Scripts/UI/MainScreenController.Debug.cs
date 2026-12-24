@@ -206,12 +206,14 @@ namespace Pachari.UI
             if (debugSkill != null && playerSkills != null) playerSkills.AddXp(debugSkill.Id, amount);
         }
 
-        /// <summary>Debug: puts the skill back to level 1, stopping an action it can no longer do.</summary>
+        /// <summary>Debug: puts the skill back to level 1 with all its level gave, stopping an action it can no longer do.</summary>
         private void ResetSelected()
         {
-            if (debugSkill == null || playerSkills == null) return;
-            playerSkills.SetXp(debugSkill.Id, 0);
+            if (debugSkill == null || currentSession == null) return;
+            currentSession.ResetSkill(debugSkill.Id);
+            knownOpenChoices.RemoveWhere(id => id.StartsWith(debugSkill.Id + ".", StringComparison.Ordinal)); // earned again, they are told again
             if (runner?.Current != null && !runner.Current.IsUnlocked(playerSkills)) runner.Stop();
+            if (selected != null) Select(database.Get(selected.Id) ?? selected); // the bonuses and recipes on the page are gone too
         }
     }
 }

@@ -97,6 +97,13 @@ namespace Pachari.Game
 
         internal bool Add(string id) => Find(id) != null && owned.Add(id);
 
+        /// <summary>Takes away a look that was given for a level which is gone, off the back first.</summary>
+        internal void Remove(string id)
+        {
+            TakeOff(id);
+            owned.Remove(id);
+        }
+
         /// <summary>Puts on something the player owns.</summary>
         public bool Wear(string id)
         {

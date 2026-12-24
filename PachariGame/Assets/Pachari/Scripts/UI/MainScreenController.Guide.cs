@@ -59,7 +59,7 @@ namespace Pachari.UI
 
             // Settings: tips can be started again.
             settingsGuideButton?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            settingsGuideButton = new Button(() => { currentSession?.Guide.Start(); guideShownStep = -1; HelpSeen.Forget(); ShowNotice("Beginner tips and help are back."); })
+            settingsGuideButton = new Button(() => { GameSettings.Tutorials = true; settingsHelpToggle?.SetValueWithoutNotify(true); currentSession?.Guide.Start(); guideShownStep = -1; HelpSeen.Forget(); ShowNotice("Beginner tips and help are back."); })
                 { text = "Show beginner tips again" };
             settingsGuideButton.AddToClassList("button");
             settingsGuideButton.AddToClassList("settings-panel__guide-button");
@@ -76,7 +76,10 @@ namespace Pachari.UI
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
             if (tip?.Id == "help" && IsHelpOpen) { guide.Advance(); return; } // its window lies over the page, so it is asked first
-            if (tip == null || IsGuideQuiet) { HideGuide(); return; }
+            if (tip == null) { HideGuide(); return; }
+            // With tutorials off nothing shows, but what the player does still counts, so only what is left comes back.
+            if (!GameSettings.Tutorials) { HideGuide(); if (GuideDone(tip.Id)) guide.Advance(); return; }
+            if (IsGuideQuiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))
             {
                 guide.Advance();
