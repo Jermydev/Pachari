@@ -70,7 +70,7 @@ namespace Pachari.Desk
             nextLook = Time.unscaledTime + LookEvery;
             if (front && !WindowsDesk.IsWindowGone()) { GameSettings.WatchScreen(); return; } // minimized is asked too, in case nobody tells
             LookAtWindow();
-            var (title, text) = Messages.Take(Time.realtimeSinceStartupAsDouble, Application.isFocused);
+            var (title, text) = Messages.Take(Time.realtimeSinceStartupAsDouble, GameSettings.Place == WindowPlace.Front);
             if (text != null) WindowsDesk.Say(title, text);
         }
 
