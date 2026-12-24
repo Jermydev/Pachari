@@ -137,7 +137,7 @@ namespace Pachari.Editor
         }
 
         // skill id -> verb for action names, then one item per tier. Item icons are
-        // Art/Icons/item_<id>.png, drawn by Art/Icons/build_icons.py in Blender.
+        // Art/Icons/item_<id>.png.
         private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
         {
             // null: a tier whose item was retired (RetiredItems) or, in Herbalism, makes room for a fibre
@@ -266,7 +266,7 @@ namespace Pachari.Editor
                         item.EditorInit(itemId, Pachari.Game.ShownNames.Of(itemName), value);
                         AssetDatabase.CreateAsset(item, itemPath);
                     }
-                    // item_<id>.png from Art/Icons/build_icons.py, where one has been made.
+                    // The painted icon, where there is one.
                     var itemIcon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}item_{itemId}.png");
                     if (itemIcon != null && item.Icon != itemIcon)
                     {
@@ -379,7 +379,7 @@ namespace Pachari.Editor
                 skill.EditorInit(id, name, group, description);
                 AssetDatabase.CreateAsset(skill, path);
             }
-            // Icon rendered by Art/Icons/build_icons.py, if it exists.
+            // The painted icon, if there is one.
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}skill_{id}.png");
             if (icon != null && skill.Icon != icon)
             {

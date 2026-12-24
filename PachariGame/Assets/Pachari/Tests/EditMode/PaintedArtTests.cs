@@ -62,7 +62,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(512, trophy.width, boss + " trophy");
                 Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, boss);
             }
-            Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/hollow_sovereign").width);
+            Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/veyra_queen").width);
         }
 
         /// <summary>They were pixel pictures of about 260 pixels, and blurred or jagged when they were drawn large.</summary>

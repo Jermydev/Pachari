@@ -264,7 +264,7 @@ namespace Pachari.Editor
 
         // Health potions, smallest first: unlock level, XP per brew (about 1.6x a herb picked at the
         // same level, since every brew uses herbs), health restored, gold value and the herbs used.
-        // Item icons are Art/Icons/item_<id>.png, drawn by build_icons.py (health_potion()).
+        // Item icons are Art/Icons/item_<id>.png.
         public static readonly (string name, int level, int xp, int heal, int value, (string herb, int count)[] herbs)[] HealthPotions =
         {
             ("Tiny",     1,    8,  10,   3, new[] { ("mint", 1) }),

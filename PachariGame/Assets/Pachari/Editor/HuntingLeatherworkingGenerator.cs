@@ -11,8 +11,7 @@ namespace Pachari.Editor
     /// <summary>
     /// Hunting (a gathering skill: each hunt gives the animal's leather, its meat and, for birds,
     /// feathers) and Leatherworking (stitches hides into tiered light Defence armour). Feathers
-    /// also go into Woodworking's arrows. Item icons are Art/Icons/item_&lt;id&gt;.png, drawn by
-    /// Art/Icons/build_icons.py (ANIMALS there lists the same animals).
+    /// also go into Woodworking's arrows. Item icons are Art/Icons/item_&lt;id&gt;.png.
     /// </summary>
     public static partial class ProgressionContentGenerator
     {

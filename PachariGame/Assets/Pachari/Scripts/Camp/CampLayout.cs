@@ -32,7 +32,6 @@ namespace Pachari.Camp
         /// <summary>Backdrop size in texels.</summary>
         public int[] image;
         public float[] fire;
-        public float[] fireTop;
         public Seat[] seats;
         /// <summary>The piece of the picture the wood in front of the flame takes (left, top, width, height); none: the whole picture.</summary>
         public float[] front;

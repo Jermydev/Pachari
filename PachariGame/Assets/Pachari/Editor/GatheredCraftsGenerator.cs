@@ -11,7 +11,7 @@ namespace Pachari.Editor
     /// <summary>
     /// Uses for the gathering items added between the original tiers: the gems from level 50 up are set into rings (two ring slots on every skill) and necklaces (the combat
     /// charm slot). Jade, Amethyst and Topaz are below 50 and are only sold. Icons are
-    /// Art/Icons/item_&lt;id&gt;.png from Art/Icons/build_icons.py.
+    /// Art/Icons/item_&lt;id&gt;.png.
     /// </summary>
     public static partial class ProgressionContentGenerator
     {

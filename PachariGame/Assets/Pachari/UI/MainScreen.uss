@@ -2107,12 +2107,6 @@
     flex-direction: column;
     justify-content: center;
 }
-.farming-panel__eyebrow {
-    color: rgb(170, 220, 126);
-    font-size: 14px;
-    -unity-font-style: bold;
-    letter-spacing: 1.5px;
-}
 .farming-panel__title {
     margin-top: 3px;
     color: rgb(244, 225, 173);
@@ -2141,13 +2135,6 @@
     border-color: rgba(192, 157, 77, 0.75);
     font-size: 14px;
     -unity-font-style: bold;
-}
-.farming-panel__passive-tag {
-    margin-top: 6px;
-    color: rgb(142, 208, 144);
-    font-size: 14px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
 }
 .farming-panel__section-title {
     margin-bottom: 10px;
@@ -2397,30 +2384,6 @@
     color: rgb(241, 228, 190);
     background-color: rgb(88, 67, 39);
     border-color: rgb(192, 151, 76);
-}
-.encounter-header {
-    padding: 15px 17px;
-    margin-bottom: 12px;
-    background-color: rgba(24, 14, 10, 0.88);
-    border-left-width: 4px;
-    border-left-color: rgb(202, 154, 78);
-}
-.encounter-header__title {
-    color: rgb(235, 223, 196);
-    font-size: 27px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.encounter-header__description {
-    color: rgb(208, 196, 178);
-    font-size: 15px;
-    white-space: normal;
-    margin: 3px 0 9px 0;
-}
-.combat-mode-note {
-    color: rgb(218, 190, 126);
-    font-size: 14px;
-    margin-top: 7px;
 }
 /* The "Fighting style" label only takes the room it needs (Unity's default label width
    squeezed the chosen style to nothing), and the dropdowns are dark fields like the panels
@@ -3677,7 +3640,7 @@
     background-image: url("../Art/SkillBackdrops/woodworking.png");
     -unity-background-scale-mode: scale-and-crop;
 }
-.quest-board-sign, .shop-sign {
+.shop-sign {
     align-items: center;
     align-self: center;
     padding: 9px 24px;
@@ -3686,18 +3649,14 @@
     border-color: rgb(116, 73, 38);
     background-color: rgba(42, 25, 16, 0.97);
 }
-.quest-board-sign {
-    min-width: 54%;
-    border-radius: 3px;
-}
-.quest-board-sign__title, .shop-sign__title {
+.shop-sign__title {
     color: rgb(244, 207, 126);
     font-size: 16px;
     letter-spacing: 2px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
-.quest-board-sign__subtitle, .shop-sign__subtitle {
+.shop-sign__subtitle {
     margin-top: 3px;
     color: rgb(193, 157, 99);
     font-size: 14px;
@@ -3897,14 +3856,6 @@
     -unity-text-align: middle-center;
 }
 .quest-card__action { min-width: 122px; margin-left: 14px; }
-.shop-wallet {
-    align-items: flex-end;
-    padding: 7px 12px;
-    border-width: 2px;
-    border-color: rgb(154, 111, 53);
-    border-radius: 2px;
-    background-color: rgba(36, 25, 17, 0.97);
-}
 .shop-categories__heading {
     margin-bottom: 6px;
     color: rgb(183, 165, 138);
@@ -3968,11 +3919,6 @@
     color: rgb(232, 228, 215);
     font-size: 17px;
     -unity-font-style: bold;
-}
-.shop-offer__category {
-    color: rgb(188, 171, 146);
-    font-size: 14px;
-    margin-top: 2px;
 }
 .shop-offer__button { min-width: 148px; margin-left: 14px; }
 .shop-offer__button:disabled { opacity: 0.42; }
@@ -5099,8 +5045,7 @@
     align-items: flex-start;
     margin-bottom: 11px;
 }
-.skill-mastery-modal__summary,
-.skill-mastery-modal__status {
+.skill-mastery-modal__summary {
     color: rgb(187, 169, 144);
     font-size: 14px;
 }
@@ -5154,7 +5099,6 @@
     font-size: 14px;
     -unity-font-style: bold;
 }
-.skill-mastery-row__details,
 .skill-mastery-row__effects {
     color: rgb(192, 176, 152);
     font-size: 14px;
@@ -5173,10 +5117,6 @@
 }
 .skill-mastery-row--earned .skill-mastery-row__status {
     color: rgb(173, 222, 159);
-}
-.skill-mastery-modal__status {
-    margin-top: 8px;
-    color: rgb(218, 188, 119);
 }
 
 /* A skill surge on this skill's page (MainScreenController.EventFx.cs): no dimming, the scene
@@ -7238,7 +7178,6 @@
 /* Mastery window: the list takes the whole height left in the window instead of stopping at 58%. */
 .skill-mastery-modal__panel { height: 82%; }
 .skill-mastery-modal__list { max-height: none; flex-shrink: 1; min-height: 0; }
-.skill-mastery-modal__status { flex-shrink: 0; }
 
 /* Equipment pickers: the change a choice makes against what is worn now. */
 .skill-equipment-choice__change,
@@ -7896,9 +7835,6 @@
 .camp-tag--below { translate: -50% 0; }
 .camp-badges { flex-direction: row; justify-content: center; margin: 3px 0; }
 .camp-badges .title-badge { width: 28px; height: 28px; margin: 0 2px; }
-.shop-offer__pack { flex-direction: row; align-items: center; }
-.shop-offer__pack .shop-offer__pack-button { min-width: 206px; }
-.shop-offer__pack .goal-pin { align-self: center; margin: 0 0 0 6px; width: 84px; }
 /* ===== A save slot this version cannot open (ProfileScreenController) ===== */
 .slot__note { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(228, 208, 160); }
 /* ===== The game cannot be saved (MainScreenController.SaveProblem) ===== */

@@ -14,7 +14,7 @@
 .game-fonts .completion-panel__rank, .game-fonts .notifications-panel__title, .game-fonts .equipment-drawer__title,
 .game-fonts .action-card__name, .game-fonts .crafting-panel__heading, .game-fonts .crafting-panel__item-name,
 .game-fonts .quest-card__title, .game-fonts .shop-offer__name, .game-fonts .shop-categories__heading,
-.game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name, .game-fonts .encounter-header__title,
+.game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name,
 .game-fonts .town-info__name, .game-fonts .farming-panel__title, .game-fonts .farm-plot__heading, .game-fonts .fishing-table__title,
 .game-fonts .equipment-tooltip__name, .game-fonts .skill-hover-tooltip__name, .game-fonts .raid__title, .game-fonts .goal-panel__title,
 .game-fonts .slot__name, .game-fonts .slot__label, .game-fonts .profile-screen__eyebrow, .game-fonts .station-tab__name,
@@ -617,7 +617,6 @@
 .shop-tabgroup .upgrade-group { width: 168px; padding: 2px 8px 2px 9px; } /* Leatherworking and its picture, clear of the frame */
 .shop-tabgroup, .shop-tabgroup__tabs { flex-shrink: 0; flex-wrap: nowrap; }
 .shop-tabgroup--line { width: 100%; margin-right: 0; }
-.shop-wallet { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; }
 .shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
 .shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
 

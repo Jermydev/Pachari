@@ -30,7 +30,7 @@ namespace Pachari.UI
         [Header("Town art (Pachari/Take Town Pictures)")]
         [SerializeField] private TownArt townArt = new();
 
-        [Header("Button icons (Art/Icons/build_icons.py)")]
+        [Header("Button icons (Art/Icons/nav_*.png)")]
         [SerializeField] private Texture2D campIcon;
         [SerializeField] private Texture2D townIcon;
         [SerializeField] private Texture2D bankIcon;
