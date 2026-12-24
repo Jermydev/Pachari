@@ -98,7 +98,7 @@ namespace Pachari.Tests
             long bytes = 0;
             Texture2D Look(string name, int width, int height)
             {
-                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(TownPictures.Folder + name + ".png");
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>((name.StartsWith("town_ground_") ? TownPictures.GroundFolder : TownPictures.Folder) + name + ".png");
                 Assert.IsNotNull(picture, name);
                 Assert.GreaterOrEqual(picture.width, width, name);
                 Assert.GreaterOrEqual(picture.height, height, name);

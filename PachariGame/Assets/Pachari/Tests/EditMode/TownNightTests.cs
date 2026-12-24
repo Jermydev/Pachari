@@ -79,7 +79,7 @@ namespace Pachari.Tests
             foreach (string ground in TownPictures.Grounds.Take(4)) // on the last one nobody looks out any more
             {
                 var picture = new Texture2D(2, 2);
-                picture.LoadImage(File.ReadAllBytes($"{TownPictures.Folder}town_ground_{ground}.png"));
+                picture.LoadImage(File.ReadAllBytes($"{TownPictures.GroundFolder}town_ground_{ground}.png"));
                 var pixels = picture.GetPixels32();
                 foreach (var place in TownEyes.Places)
                 {

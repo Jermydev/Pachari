@@ -155,7 +155,7 @@ namespace Pachari.UI
                 }
             }
 
-            if (art?.Ground(0) == null)
+            if (art == null || art.layout == null && art.Ground(0) == null) // with a layout no ground is loaded before it is known which one
             {
                 missingArt = new Label("Town art is missing. Run Pachari/Update Main Screen Scene.");
                 host.Add(missingArt);
