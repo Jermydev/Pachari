@@ -505,15 +505,16 @@
 .phone .bank__item--none { display: none; }
 /* The chosen item of the bank: a box at the right, over the last columns, so the items beside it can still be tapped. */
 .bank__item-close { display: none; }
-.phone .bank__item-close { display: flex; margin: 0 0 0 auto; flex-shrink: 0; }
-.phone .bank__item { position: absolute; right: 6px; top: 52px; bottom: 6px; width: 470px; margin: 0; padding: 8px 14px; overflow: hidden; }
+.phone .bank__item-close { display: flex; margin: 0; flex-shrink: 0; }
+.phone .bank__item .bank__item-close { position: absolute; right: 0; top: 0; margin: 0; }
+.phone .bank__item { position: absolute; right: 6px; top: 52px; bottom: 6px; width: 558px; margin: 0; padding: 6px 14px; overflow: hidden; }
 .phone .bank__item-head { margin-bottom: 2px; }
 .phone .bank__item-icon { width: 42px; height: 42px; margin-right: 8px; }
 .phone .bank__item-name { font-size: var(--text-20); flex-shrink: 1; white-space: normal; }
 .phone .bank__item .bank__item-info { font-size: var(--text-16); }
 .phone .bank__sell { margin-top: 4px; padding-top: 2px; }
 .phone .bank__sell-title { display: none; }
-.phone .bank__item .button { margin: 4px 6px 0 0; padding-left: 9px; padding-right: 9px; font-size: var(--text-15); }
+.phone .bank__item .button { margin: 2px 6px 0 0; padding-left: 9px; padding-right: 9px; font-size: var(--text-15); }
 /* A lucky find: small and under the top bar, so that it covers neither a story nor a button for its few seconds. */
 .phone .rare-moments { left: 200px; right: 200px; top: 82px; }
 .phone .rare-moment { min-width: 0; min-height: 0; padding: 6px 22px 6px 12px; }
@@ -588,6 +589,24 @@
 /* Every page looked at once more at 2340 x 1080 -------------------------- */
 /* The camp: the plate with the number of players stands right of the player's own sign, which would be pushed down over the face. */
 .phone .camp-name { left: 62%; }
+/* Windows: what is in them keeps clear of the wooden frame. */
+.phone .records-panel { padding-left: 16px; padding-right: 16px; }
+.phone .special-card { min-height: 0; height: 101px; margin-bottom: 5px; padding: 2px 10px; }
+.phone .special-card__picture { width: 64px; height: 64px; margin-right: 10px; }
+.phone .special-card__text { margin: 1px 0; }
+.phone .friend__side { width: 194px; }
+.phone .friend__gear { margin-right: 10px; }
+.phone .friend__group { margin-right: 5px; }
+.phone .friend__skill { padding-left: 4px; padding-right: 5px; }
+.phone .friend__skill .friend__skill-picture { width: 22px; height: 22px; margin-right: 3px; }
+.phone .friend__skill .friend__skill-name { font-size: var(--text-14); }
+.phone .notification-row__remove { width: 42px; height: 42px; }
+/* A big message (a level, an achievement) stands low at the right: at the top a third one was pushed out of the screen, over the top bar. */
+.phone .content-toast-stack, .phone .content-toast-stack.content-toast-stack--crafting { right: 10px; bottom: 84px; width: 310px; }
+/* A long name of a find makes its line wider instead of running out of it. */
+.phone .item-toast-stack { width: 330px; align-items: flex-end; }
+.phone .item-toast { width: auto; min-width: 230px; max-width: 330px; }
+.phone .item-toast__gain { overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 /* The fight: the lines about wins an hour stand above the heads, beside the special attacks, and every row of the enemy keeps its height. */
 .phone .combat-scene--narrow .combat-scene__location { visibility: hidden; }
 .phone .combat-scene--narrow .special-bar { top: 4px; }
@@ -598,6 +617,19 @@
 .phone .combat-enemy-sheet__drop-heading { margin: 0; padding: 0 2px; }
 .phone .drop-chip__text { margin: 0; padding: 0; }
 .phone .combat-loadout-panel .combat-equipment-slot__icon { margin-left: -19px; top: 3px; }
+/* The bar of the running work: the goal pin has a place of its own beside the time. */
+.phone .skill-forecast__metric { width: 146px; justify-content: center; }
+.phone .skill-forecast__metric--eta { width: 276px; }
+.phone .skill-forecast__metric-caption, .phone .skill-forecast__metric-value, .phone .skill-forecast__item-name, .phone .skill-forecast__item-rate { margin: 0; padding: 0; }
+/* The shop: names of skills and "17 of 17 bought" fit into their buttons, the ways to more bank space into their boxes. */
+.phone .shop-tabgroup__tabs > .upgrade-group { padding: 1px 5px 1px 6px; }
+.phone .shop-tabgroup .upgrade-group__icon { width: 24px; height: 24px; margin-right: -4px; }
+.phone .shop-tabgroup .upgrade-group__text { margin-left: 8px; }
+.phone .space-row__price { width: 100%; padding: 0 8px; white-space: normal; -unity-text-align: middle-center; }
+.phone .space-card { padding-left: 6px; padding-right: 6px; }
+.phone .space-card .space-state { width: 100%; }
+.phone .space-card .space-state__why { flex-shrink: 1; margin: 0; padding: 0; }
+.phone .space-card .goal-pin { flex-shrink: 0; margin-left: 4px; }
 /* The tower and a raid: everything stands in its column, and the button to leave in the corner of the enemy's picture. */
 .phone .raid__column { padding: 12px 16px; }
 .phone .raid__column > .raid__caption { margin-top: 6px; }
@@ -621,6 +653,13 @@
 .phone .tower .raid__column--last.raid__column--group { width: 29%; }
 .phone .tower .raid__column--last .raid-styles__button { height: 50px; }
 .phone .tower .raid__column--last .raid__buttons > .button { margin-right: 4px; }
+/* The card of an item: "Active" beside what a set does stays one word, and the price stands in its plate. */
+.phone .equipment-tooltip__stat--full > .equipment-tooltip__stat-name { flex-shrink: 1; }
+.phone .equipment-tooltip__stat--full > .equipment-tooltip__stat-value { min-width: 54px; }
+.phone .equipment-tooltip__stat { padding: 1px 7px; }
+.phone .equipment-tooltip__stat-name, .phone .equipment-tooltip__stat-value { margin-top: 0; margin-bottom: 0; padding-top: 2px; padding-bottom: 2px; }
+.phone .equipment-tooltip--chest .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { white-space: normal; }
+.phone .equipment-tooltip__value-label { margin: 0; padding: 0; }
 /* The gear of a new player has a hint above the slots: it is one line with its button, and the buttons under the slots stand side by side, so that the last ones do not fall out of the frame. */
 .phone .combat-loadout-panel { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; }
 .phone .combat-loadout-panel > .combat-panel-heading, .phone .combat-loadout-panel > .combat-equipment-slots { width: 100%; }
@@ -633,6 +672,18 @@
 .phone .combat-loadout-panel > .gear-sets .gear-sets__button { margin: 0 4px 3px 0; }
 .phone .combat-loadout-panel > .gear-sets .button, .phone .combat-loadout-panel > .gear-bonus-pair .button { padding: 0 7px; font-size: var(--text-14); }
 .phone .combat-loadout-panel > .gear-bonus-pair { flex-wrap: nowrap; }
+/* For a finger: nothing to press is lower than this. */
+.phone .fold-panel__head { height: 42px; }
+.phone .actions-browser .shop-category, .phone .scene-hunting .shop-category { min-height: 42px; }
+.phone .archives-link { min-height: 42px; }
+.phone .archives-link > .unity-image { top: 4px; }
+.phone #low-cards-button { min-height: 42px; }
+/* The library ends before the question mark of the town, and an empty bed is one row of earth. */
+.phone #library-panel { right: 62px; }
+.phone .farm-plot--empty .farm-plot__soil-tile { width: 29px; }
+/* A name of three lines ends after the second instead of showing the tops of the third. */
+.phone .bank-slot__name { max-height: 37px; overflow: hidden; }
+.phone .bank__item > * { flex-shrink: 0; }
 /* The party page: lower seats, and the way to a friend beside its line, so that the boxes about a raid show five lines instead of three. */
 .phone .screen--low .party .party-seat { height: 54px; padding: 2px 10px; }
 .phone .screen--low .party .party-seat > .party-seat__icon { width: 44px; height: 46px; }
