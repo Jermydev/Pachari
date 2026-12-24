@@ -79,7 +79,7 @@ namespace Pachari.Game
             {
                 int level = Mathf.Clamp(value, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
                 PlayerPrefs.SetInt(QualityKey, level);
-                QualitySettings.SetQualityLevel(level, true);
+                SetQuality(level);
                 ApplyFrameRate(); // each quality level brings its own vsync setting
             }
         }
@@ -284,8 +284,15 @@ namespace Pachari.Game
         /// <summary>At the start of the game: how well and how often to draw, as chosen last time. Unity remembers only the window by itself.</summary>
         public static void ApplyDrawing()
         {
-            if (!Application.isEditor) QualitySettings.SetQualityLevel(QualityIndex, true); // in the editor it would change the project
+            if (!Application.isEditor) SetQuality(QualityIndex); // in the editor it would change the project
             ApplyFrameRate();
+        }
+
+        private static void SetQuality(int level)
+        {
+            QualitySettings.SetQualityLevel(level, true);
+            // A phone starts at Medium. Without this the middle of a small button, where its picture is squeezed most, is drawn from a tiny blurred copy.
+            if (Application.isMobilePlatform) QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
         }
 
         private static double screenRate;

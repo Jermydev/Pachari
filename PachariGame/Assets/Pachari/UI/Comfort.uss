@@ -64,6 +64,7 @@
 .bank__header, .quest-view .side-view__header, .shop-view .side-view__header { margin: -12px -14px 12px -14px; padding: 10px 68px 10px 20px; min-height: 58px; }
 .phone .bank__header, .phone .quest-view .side-view__header, .phone .shop-view .side-view__header { margin: 0 0 8px 0; padding: 4px 50px 4px 8px; min-height: 40px; }
 .phone .button.help-mark--page { right: 12px; top: 12px; }
+.phone .button.help-mark--page.help-mark--work { right: 30px; }
 .phone .combat-stage__health-row { margin-right: 50px; }
 .button.help-mark--new { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: var(--text-22); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(30, 9, 2); } /* its help was not read yet */
 .records-panel.help-panel { width: 720px; height: auto; max-height: 92%; padding: 20px 24px; }

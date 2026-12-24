@@ -52,6 +52,7 @@ namespace Pachari.UI
             {
                 bar.EnableInClassList("header--compact", e.newRect.width < 1700);
                 bar.EnableInClassList("header--stack", e.newRect.width < 1500); // eight buttons and all the badges need this much side by side
+                bar.EnableInClassList("header--tight", e.newRect.width < 1060); // only the phone's bar cares (MainScreen.Phone.uss)
                 eventCard?.EnableInClassList("event-card--low", bar.ClassListContains("header--stack")); // the bar is two rows high
                 if (IsMoreMenuOpen) PlaceUnder(headerMoreMenu, headerMoreButton);
                 if (IsGoalsOpen) PlaceUnder(goalPanel, goalFold);

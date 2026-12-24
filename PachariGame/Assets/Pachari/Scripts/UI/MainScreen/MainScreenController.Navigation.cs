@@ -20,6 +20,7 @@ namespace Pachari.UI
         private VisualElement CreateBankRow()
         {
             bankRow = CreateNavRow("B", "badge--bank", "Bank", bankIcon, out bankRowCount);
+            bankRow.AddToClassList("nav-bank");
             bankRow.AddToClassList("nav-half");
             bankRow.RegisterCallback<ClickEvent>(_ => ShowBank());
             RefreshBankRow();

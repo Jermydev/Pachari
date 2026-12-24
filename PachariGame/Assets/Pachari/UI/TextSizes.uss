@@ -1,6 +1,7 @@
 /* Written by Tools/text_sizes.py: do not edit by hand. Every font size of the game, and how large it is at each step of the setting "Larger text". */
 :root {
     --text-11: 11px;
+    --text-12: 12px;
     --text-13: 13px;
     --text-14: 14px;
     --text-15: 15px;
@@ -28,6 +29,7 @@
 }
 .text-110 {
     --text-11: 12.1px;
+    --text-12: 13.2px;
     --text-13: 14.3px;
     --text-14: 15.4px;
     --text-15: 16.5px;
@@ -55,6 +57,7 @@
 }
 .text-125 {
     --text-11: 13.8px;
+    --text-12: 15px;
     --text-13: 16.2px;
     --text-14: 17.5px;
     --text-15: 18.8px;
@@ -82,6 +85,7 @@
 }
 .text-140 {
     --text-11: 15.4px;
+    --text-12: 16.8px;
     --text-13: 18.2px;
     --text-14: 19.6px;
     --text-15: 21px;

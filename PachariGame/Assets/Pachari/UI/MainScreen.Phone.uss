@@ -28,10 +28,6 @@
 .phone .screen {
     padding: 6px 10px 8px 10px;
 }
-.phone .header {
-    padding-bottom: 6px;
-    margin-bottom: 6px;
-}
 .phone .header__left,
 .phone .header__right {
     width: auto;
@@ -46,12 +42,8 @@
 .phone .completion-panel {
     display: none;
 }
-.phone .header-nav .nav-half {
-    margin-right: 8px;
-    width: 50px;
-}
 .phone .status-notice {
-    top: 62px;
+    top: 74px;
     max-width: 80%;
 }
 .phone .gold-wallet {
@@ -97,23 +89,6 @@
 }
 .phone .equipment-drawer {
     width: 230px;
-}
-
-/* Header tiles: name over a smaller icon; the counts ("1 / 4") are left to the screens themselves. */
-.phone .header-nav .nav-tile .nav-tile__name {
-    font-size: var(--text-13);
-    margin-bottom: 0;
-}
-.phone .header-nav .nav-tile .badge.nav-tile__badge {
-    width: 42px;
-    height: 42px;
-}
-.phone .header-nav .nav-tile .nav-tile__icon {
-    width: 38px;
-    height: 38px;
-}
-.phone .header-nav .nav-tile .nav-tile__count {
-    display: none;
 }
 
 /* Skill title block: smaller badge and title, so the actions get the room. */
@@ -400,10 +375,27 @@
    about 1170 x 540 units of room here, not 1920 x 1080. */
 
 /* The top bar stays one row, whatever the bar on a computer does when it is this narrow. */
-.phone .header.header--stack { flex-direction: row; align-items: center; height: 62px; }
-.phone .header.header--stack .header__left { height: auto; flex-shrink: 0; justify-content: flex-start; }
-.phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 1; }
-.phone .header--compact .header-nav .nav-half { width: 56px; margin: 0 2px 0 0; }
+/* On a computer the bar is 96 high and its buttons 84. Here the wood between the two gold edges is 48 units high (the edges are drawn
+   thinner), and everything in the bar has to fit into that: the buttons are as high as the bar, so a finger hits them easily, and
+   their padding is the gold edge. Picture (30) and name (15) stand together in the middle. */
+.phone .header, .phone .header.header--stack { flex-direction: row; align-items: center; height: 66px; margin-bottom: 4px; padding: 0 16px 0 14px; -unity-slice-scale: 0.3px; }
+.phone .header .header__left, .phone .header.header--stack .header__left { height: 66px; flex-shrink: 1; justify-content: flex-start; align-items: center; }
+.phone .header-nav { height: 66px; flex-shrink: 1; }
+.phone .phone-menu-button { flex-shrink: 0; }
+.phone .header-nav .skill-row.nav-tile, .phone .header-nav .skill-row.nav-tile:hover, .phone .header-nav .skill-row.nav-tile.skill-row--selected { height: 66px; padding: 7px 0 9px 0; justify-content: center; }
+.phone .header-nav .nav-tile .badge.nav-tile__badge, .phone .header-nav .nav-tile .badge.nav-tile__badge:hover, .phone .header-nav .nav-tile.skill-row--selected .badge.nav-tile__badge { width: 34px; height: 31px; flex-shrink: 0; }
+.phone .header-nav .nav-tile .nav-tile__icon { width: 30px; height: 30px; }
+.phone .header-nav .nav-tile .nav-tile__name { font-size: var(--text-13); height: 15px; margin: 1px 0 0 0; }
+/* The numbers sit on the upper corner of the picture. The Peddler's clock and the full bank ("118/120") are long and stand on its lower
+   edge: above they would cover his face and nearly the whole chest. */
+.phone .header-nav .nav-tile .nav-tile__count { top: 8px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 8px; font-size: var(--text-13); }
+.phone .header-nav .nav-tile .nav-tile__count--dot { min-width: 12px; width: 12px; height: 12px; padding: 0; border-radius: 6px; }
+.phone .header-nav .nav-peddler .nav-tile__count { top: 23px; right: 0; }
+.phone .header-nav .nav-bank .nav-tile__count { top: 25px; left: 50%; right: auto; translate: -50% 0; height: 15px; padding: 0 3px; font-size: var(--text-12); }
+.phone .header-nav .nav-tile__badge > .quest-badge { right: -4px; bottom: 0; width: 17px; height: 17px; }
+.phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 0; }
+/* The buttons give way when the numbers at the right get long, down to the width of their names. */
+.phone .header-nav .nav-half, .phone .header--compact .header-nav .nav-half { width: 58px; min-width: 47px; margin: 0; flex-shrink: 1; }
 .phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: var(--text-16); }
 .phone .header .gold-wallet__amount { min-width: 0; font-size: var(--text-18); }
 .phone .header .total-badge__percent { font-size: var(--text-17); }
@@ -411,6 +403,11 @@
 .phone .header .header__right .header-picture-button { width: 52px; padding: 0; }
 .phone .header__clock { margin: 0 2px 0 8px; }
 .phone .header__clock .header__profile, .phone .header__clock-date { display: none; }
+/* "Text and button size" over 100%: less fits side by side, so the clock and the words beside the book go, and nothing covers a button. */
+.phone .header--tight .header__clock, .phone .header--tight .total-badge__percent { display: none; }
+.phone .header.header--tight .total-badge { width: 52px; padding: 0; justify-content: center; }
+.phone .header.header--tight .total-badge__icon { margin: 0; }
+.phone .header.header--tight .header__right .header-new-button, .phone .header.header--tight .total-badge, .phone .header.header--tight .gold-wallet, .phone .header.header--tight .header__right #header-pachari { margin-left: 2px; }
 
 
 /* Windows: never larger than the screen, and clear of the camera and the round corners at the sides. */

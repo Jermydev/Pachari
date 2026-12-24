@@ -96,7 +96,9 @@ namespace Pachari.UI
         private void MoveHelpAlong(float _ = 0f)
         {
             if (pageHelp == null) return;
-            float up = !IsSceneBare && LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
+            bool onWork = LivelyTouches.IsShown(helpScroll);
+            pageHelp.EnableInClassList("help-mark--work", onWork); // on a phone the scroll bar of that page runs through the corner
+            float up = !IsSceneBare && onWork ? helpScroll.scrollOffset.y : 0f;
             if (up != -pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
             if (eyeMark == null) return;
             eyeMark.style.translate = pageHelp.style.translate;
