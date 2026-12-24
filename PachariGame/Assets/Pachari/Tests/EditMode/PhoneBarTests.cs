@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Game;
 using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -72,6 +73,42 @@ namespace Pachari.Tests
             }
             foreach (var part in right)
                 if (Mathf.Abs(part.worldBound.center.y - bar.center.y) > 1.5f || part.worldBound.xMax > bar.xMax) wrong.Add($"{part.name} at {part.worldBound} is off the middle line of {bar}");
+            CollectionAssert.IsEmpty(wrong);
+        }
+
+        /// <summary>The longest lines of "Where it comes from" and "What it is for" there are, for a new player ("not yet") and an old one.</summary>
+        [Test]
+        public void NoWordOfAnItemsWayLeavesItsRow([Values(1, 99)] int level, [Values] bool larger)
+        {
+            float units = MainScreenController.PhonePanelScale(2340, 1080) * Mathf.Sqrt(2340 / 1920f);
+            root.style.position = Position.Absolute;
+            (root.style.width, root.style.height) = ((2340 - CameraHole) / units, 1080 / units);
+            var session = Play(level, true);
+            LayOut();
+            Set("phoneLayout", true);
+            root.AddToClassList("phone");
+            root.EnableInClassList("larger-text", larger);
+            Call("ShowItemInfo", database.FindItem("barnacled_chest"), false);
+            var routes = database.AllItems.SelectMany(i => ItemRoutes.Sources(session, database, i).Concat(ItemRoutes.Uses(session, database, i)))
+                .GroupBy(r => (r.Text, r.Note, r.Open)).Select(g => g.First()).ToList();
+            var list = root.Q(className: "item-window__list") as ScrollView;
+            list.Clear();
+            foreach (var route in routes.OrderByDescending(r => (r.Note ?? "").Length).Take(60).Concat(routes.OrderByDescending(r => (r.Text ?? "").Length).Take(60))
+                         .Concat(routes.OrderByDescending(r => (r.Text ?? "").Length + (r.Note ?? "").Length).Take(60)).Distinct()) list.Add((VisualElement)Call("RouteRow", route));
+            LayOut();
+            var wrong = new List<string>();
+            foreach (var row in list.Children())
+                foreach (var word in row.Query<Label>().ToList())
+                {
+                    var at = word.contentRect;
+                    float high = word.MeasureTextSize(word.text, at.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y;
+                    float one = word.MeasureTextSize("X", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).y;
+                    float middle = word.worldBound.center.y;
+                    if (middle - high / 2f < row.worldBound.yMin - 0.6f || middle + high / 2f > row.worldBound.yMax + 0.6f || word.worldBound.xMax > row.worldBound.xMax + 0.6f) wrong.Add($"\"{word.text}\" is {high:0} high in a row of {row.worldBound.height:0}");
+                    if (high > one * 2.5f) wrong.Add($"\"{word.text}\" has {high / one:0} lines");
+                }
+            Assert.Greater(list.childCount, 60);
+            root.RemoveFromClassList("larger-text");
             CollectionAssert.IsEmpty(wrong);
         }
 

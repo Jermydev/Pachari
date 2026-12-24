@@ -695,3 +695,12 @@
 .phone .dungeon-card > .dungeon-card__header { height: 42px; min-height: 0; margin-bottom: 4px; padding: 0; }
 .phone .dungeon-card > .dungeon-start { position: absolute; right: 14px; top: 10px; margin: 0; }
 .phone .tower .raid__scroll { flex-grow: 1; flex-basis: 0; min-height: 0; }
+/* The party page: the tile in the bar says "Party" already, so its two buttons get the room of the title. */
+.phone .party .party-header__title--page { display: none; }
+.phone .party .party-tabs { justify-content: flex-start; }
+.phone .party .party-tab { width: 330px; }
+.phone .party .party-header__side { width: 240px; }
+/* Where an item comes from and what it is for: the names are short and the notes long, so the note gets the larger part. Both have a fixed part, so that a row knows how high its text is. */
+.phone .item-route__text { flex-grow: 2; flex-shrink: 1; flex-basis: 0; }
+.phone .item-route__note { flex-grow: 3; flex-shrink: 1; flex-basis: 0; max-width: none; margin: 0 10px 0 10px; }
+.phone .records-row.item-route { flex-shrink: 0; }

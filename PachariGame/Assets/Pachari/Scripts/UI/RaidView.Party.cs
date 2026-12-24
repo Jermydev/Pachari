@@ -120,6 +120,7 @@ namespace Pachari.UI
             SetDisplay(dungeonPage, waiting && showDungeons);
             bool dungeon = waiting ? showDungeons : (raids.Result?.Boss ?? raids.FindBoss(raids.Board.fight.boss))?.IsDungeon == true;
             SetDisplay(countdown, !dungeon);
+            pageTitle.EnableInClassList("party-header__title--page", waiting);
             pageTitle.text = waiting ? "Party" : dungeon ? "Group dungeon" : "Weekend raid";
             raidsTab.EnableInClassList("party-tab--on", !showDungeons);
             dungeonsTab.EnableInClassList("party-tab--on", showDungeons);
