@@ -17,7 +17,7 @@ namespace Pachari.Game
             public Page(string id, string name, string note, string words) { Id = id; Name = name; Note = note; Words = words; }
         }
 
-        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level";
+        public const string Setting = "setting.", People = "journal.people", TaskbarLevel = Setting + "settings-taskbar-level", MuteBehind = Setting + "settings-mute-behind";
 
         public static readonly IReadOnlyList<Page> All = new[]
         {
@@ -66,7 +66,7 @@ namespace Pachari.Game
             new Page(Setting + "master-volume", "Volume", "Setting", "sound loud audio mute master"),
             new Page(Setting + "music-volume", "Music volume", "Setting", "sound loud audio mute"),
             new Page(Setting + "sfx-volume", "Sound effects", "Setting", "volume loud audio mute"),
-            new Page(Setting + "settings-mute-behind", "Mute when the game isn't in front", "Setting", "sound music audio quiet silent background focus minimize alt tab"),
+            new Page(MuteBehind, "Mute when the game isn't in front", "Setting", "sound music audio quiet silent background focus minimize alt tab"),
             new Page(Setting + "settings-resolution", "Resolution", "Setting", "screen size display"),
             new Page(Setting + "settings-display-mode", "Full screen or window", "Setting", "fullscreen borderless display mode"),
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
@@ -80,6 +80,12 @@ namespace Pachari.Game
             new Page(TaskbarLevel, "Level on the taskbar icon", "Setting", "windows ring xp skill number"),
             new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
+        };
+
+        /// <summary>False for a page of the story while it is off, and for a setting this computer or phone does not have.</summary>
+        public static bool IsHere(Page page) => page.Id switch
+        {
+            People => StorySwitch.IsOn, TaskbarLevel => Desk.WindowsDesk.Available, MuteBehind => !UnityEngine.Application.isMobilePlatform, _ => true,
         };
 
         public static Page Find(string id) => All.FirstOrDefault(p => p.Id == id);
