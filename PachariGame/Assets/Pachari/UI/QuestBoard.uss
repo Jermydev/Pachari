@@ -171,8 +171,8 @@
 .town-people__quests .quest-card__side > .goal-pin { align-self: center; min-width: 0; }
 
 /* On the board the name of somebody in the town leads there. */
-.quest-card__body > .quest-card__giver--town { align-self: flex-start; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0 0 1px 0; border-color: rgb(150, 110, 60); -unity-text-align: middle-left; }
-.quest-card__body > .quest-card__giver--town:hover, .quest-card__body > .quest-card__giver--town:focus { color: rgb(255, 232, 170); border-color: rgb(255, 208, 96); }
+.quest-card__body > .quest-card__giver--town, .quest-card__told > .quest-card__giver--town { align-self: flex-start; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0 0 1px 0; border-color: rgb(150, 110, 60); -unity-text-align: middle-left; }
+.quest-card__body > .quest-card__giver--town:hover, .quest-card__body > .quest-card__giver--town:focus, .quest-card__told > .quest-card__giver--town:hover, .quest-card__told > .quest-card__giver--town:focus { color: rgb(255, 232, 170); border-color: rgb(255, 208, 96); }
 
 .town-rebuild__level-row { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .town-rebuild__level-row > .town-rebuild__level { flex-shrink: 1; white-space: normal; }
@@ -212,3 +212,36 @@
 .act-progress__quest { margin: 0 0 2px 0; padding: 0; font-size: 25px; white-space: normal; color: rgb(70, 34, 12); }
 .act-progress__count { margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(112, 70, 34); }
 .act-progress > .act-bar { height: 10px; }
+
+/* ===== The quest of now on the board: a large page with quiet margins (MainScreenController.QuestCards). On a wide board the text stands beside the work. ===== */
+.quest-board-list .quest-card--now { padding: 24px 28px 26px 28px; margin-bottom: 10px; }
+.quest-board-list .quest-card--now .story-face { width: 124px; margin: 4px 24px 0 0; }
+.quest-board-list .quest-card--now .story-face__picture { width: 120px; height: 120px; }
+.quest-board-list .quest-card--now .quest-card__head > .quest-card__title { font-size: 30px; }
+.quest-board-list .quest-card--now .quest-card__giver { margin: 3px 0 0 0; font-size: 17px; }
+.quest-board-list .quest-card--now .quest-card__told { flex-shrink: 0; max-width: 860px; }
+.quest-board-list .quest-card--now .book { margin: 12px 0 0 0; }
+.quest-board-list .quest-card--now .book > .quest-card__description { margin: 16px 0 0 0; font-size: 20px; }
+.quest-board-list .quest-card--now .book > .book__paragraph--talk { margin-top: 9px; }
+.quest-board-list .quest-card--now .book > .book__paragraph--first { margin-top: 0; }
+.quest-board-list .quest-card--now .quest-card__work { flex-shrink: 0; margin: 20px 0 0 0; padding: 14px 0 0 0; border-top-width: 1px; border-top-color: rgba(188, 126, 64, 0.45); }
+.quest-board-list .quest-card--now .quest-card__progress { font-size: 18px; white-space: normal; }
+.quest-board-list .quest-card--now .quest-part { padding: 6px 10px; margin: 0 6px 7px 0; }
+.quest-board-list .quest-card--now .quest-part__name { font-size: 18px; }
+.quest-board-list .quest-card--now .quest-part__skill, .quest-board-list .quest-card--now .quest-part__count { font-size: 16px; }
+.quest-board-list .quest-card--now .quest-card__rewards { font-size: 17px; }
+.quest-board-list .quest-card--now .quest-card__pay { margin-top: 12px; }
+.quest-board-list .quest-card--now .quest-card__pay .quest-reward-chip { margin: 6px 8px 0 0; }
+.quest-board-list .quest-card--now .quest-card__side { width: auto; margin: 0 0 6px 0; flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.quest-board-list .quest-card--now .quest-card__side > .button { margin: 0 0 8px 8px; }
+.quest-board-list .quest-card--now .quest-card__side > .goal-pin { align-self: center; }
+.quest-board-list .quest-card--now .quest-card__action { min-width: 150px; font-size: 18px; }
+.quest-board-list--wide .quest-card--now .quest-card__body { flex-direction: row; align-items: flex-start; }
+.quest-board-list--wide .quest-card--now .quest-card__told { flex-grow: 10; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.quest-board-list--wide .quest-card--now .quest-card__work { flex-grow: 7; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 0 0 24px; padding: 0 0 0 22px; border-top-width: 0; border-left-width: 1px; border-left-color: rgba(188, 126, 64, 0.45); }
+.quest-board-list--wide .quest-card--now .quest-part { flex-basis: 100%; margin-right: 0; flex-wrap: wrap; justify-content: flex-end; }
+.quest-board-list--wide .quest-card--now .quest-part__words { flex-basis: 70%; }
+.quest-board-list--wide .quest-card--now .quest-part__count { flex-grow: 1; margin: 2px 10px 0 44px; -unity-text-align: middle-left; }
+.quest-board-list--wide .quest-card--now .quest-card__side { justify-content: flex-start; }
+.quest-board-list--wide .quest-card--now .quest-card__bar { min-width: 100%; margin: 8px 0 0 0; }
+.quest-board-list--wide .quest-card--now .quest-card__progress-row { flex-wrap: wrap; }

@@ -57,6 +57,19 @@ namespace Pachari.UI
         internal static string Marked(string paragraph) =>
             Leaning.Replace(Name.Replace(paragraph.Replace("<", "<noparse><</noparse>"), "<b>$1</b>"), "<i>$1</i>");
 
+        /// <summary>More room between the lines of a page that is read in peace. Whatever looks like a tag in it stays as it is, also in the name of a player.</summary>
+        internal static VisualElement Airy(VisualElement page)
+        {
+            foreach (var label in page.Query<Label>(className: "book__paragraph").ToList())
+            {
+                if (!label.enableRichText) label.text = label.text.Replace("<", "<noparse><</noparse>");
+                label.enableRichText = true;
+                label.text = LineRoom + label.text;
+            }
+            return page;
+        }
+        internal const string LineRoom = "<line-height=130%>";
+
         /// <summary>In front of a small heading inside a text.</summary>
         private const string Heading = "### ";
 

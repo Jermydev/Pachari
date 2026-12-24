@@ -328,6 +328,7 @@ namespace Pachari.UI
             actionTabs = root.Q("action-tabs");
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
+            questList?.RegisterCallback<GeometryChangedEvent>(e => questList.EnableInClassList("quest-board-list--wide", e.newRect.width >= 1080)); // the text of the quest beside its work, or above it
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
             questCountLabel = root.Q<Label>("quest-count");
