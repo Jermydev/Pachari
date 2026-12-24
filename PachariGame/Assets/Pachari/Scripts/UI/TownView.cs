@@ -433,10 +433,12 @@ namespace Pachari.UI
             bool first = groundState < 0;
             SettleGround();
             groundState = now;
+            var before = stage.style.backgroundImage.value.texture;
             var picture = art.Ground(now) ?? art.Ground(0);
             if (first || !softly)
             {
                 stage.style.backgroundImage = picture;
+                LetGo(before);
                 return;
             }
             nextGround.style.backgroundImage = picture;
@@ -457,9 +459,21 @@ namespace Pachari.UI
             if (groundTimer == null) return;
             groundTimer.Pause();
             groundTimer = null;
+            var before = stage.style.backgroundImage.value.texture;
             stage.style.backgroundImage = art.Ground(groundState) ?? art.Ground(0);
             nextGround.style.display = DisplayStyle.None;
             nextGround.style.backgroundImage = StyleKeyword.Null;
+            LetGo(before);
+        }
+
+        // The ground that was there gives its memory back, a moment later: until then the last frame may still draw it.
+        private void LetGo(Texture2D before)
+        {
+            if (before == null || !Application.isPlaying) return;
+            stage.schedule.Execute(() =>
+            {
+                if (stage.style.backgroundImage.value.texture != before && nextGround.style.backgroundImage.value.texture != before) Resources.UnloadAsset(before);
+            }).StartingIn(500);
         }
 
         private void OnStageClicked(ClickEvent evt)
