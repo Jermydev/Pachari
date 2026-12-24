@@ -34,6 +34,9 @@ namespace Pachari.Game
         /// <summary>Writes a picture and gives back its path, or null when the folder can't be written to. Never replaces an older one.</summary>
         public static string Save(string name, byte[] png)
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            return PhonePictures.Save(SafeName(name), png);
+#else
             try
             {
                 Directory.CreateDirectory(Path);
@@ -47,12 +50,13 @@ namespace Pachari.Game
                 Debug.LogWarning($"The picture could not be saved: {e.Message}");
                 return null;
             }
+#endif
         }
 
-        /// <summary>Shows the folder in the file window of the computer. Not in the editor: nobody sits there.</summary>
+        /// <summary>Shows the folder in the file window of the computer. Not in the editor: nobody sits there. A phone has no such window: the picture is in its gallery.</summary>
         public static void Open()
         {
-            if (!Application.isEditor) Application.OpenURL(new Uri(Path + System.IO.Path.DirectorySeparatorChar).AbsoluteUri);
+            if (!Application.isEditor && !Application.isMobilePlatform) Application.OpenURL(new Uri(Path + System.IO.Path.DirectorySeparatorChar).AbsoluteUri);
         }
     }
 }

@@ -34,6 +34,9 @@ namespace Pachari.Game
     /// </summary>
     public static class HelpBook
     {
+        /// <summary>Only on a computer.</summary>
+        public const string ClockIcon = "Icon by the clock";
+
         public static readonly IReadOnlyList<HelpPage> Pages = new[]
         {
             new HelpPage("next", "What to do next",
@@ -146,7 +149,7 @@ namespace Pachari.Game
                 new HelpCard("Big moments", "A golden message tells you when a friend reaches level 50 or 99, finds something legendary or a companion, or wins a big fight. You can turn it off in the settings.", "friend:big_moment")),
             new HelpPage("desk", "While you do something else",
                 new HelpCard("Windows messages", "When another window is in front, a small message tells you when your work stopped or something big was found. The switches are in the settings.", "nav:quests"),
-                new HelpCard("Icon by the clock", "Switch it on in the settings, and closing the window hides the game next to the Windows clock. Click the icon to come back.", "nav:camp"),
+                new HelpCard(ClockIcon, "Switch it on in the settings, and closing the window hides the game next to the Windows clock. Click the icon to come back.", "nav:camp"),
                 new HelpCard("Easy on your computer", "Behind other windows the game draws less, hidden it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
             new HelpPage("town", "The town",
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")

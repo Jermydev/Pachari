@@ -59,6 +59,7 @@ namespace Pachari.UI
 
         private void OnShortcutKeyDown(KeyDownEvent e)
         {
+            if (e.keyCode == KeyCode.Escape && phoneLayout) { Swallow(e); return; } // the phone's back button, which PhoneBack hears
             if (currentSession == null) return;
             // A press comes as the key and then as its letter, and repeats while held.
             if (shortcutHeld != KeyCode.None)

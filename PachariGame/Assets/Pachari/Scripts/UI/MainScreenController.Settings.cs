@@ -212,8 +212,7 @@ namespace Pachari.UI
             uiScaleSlider?.SetValueWithoutNotify(scale);
             NameUiScale(scale);
             GameSettings.UiScale = scale;
-            var document = GetComponent<UIDocument>();
-            if (document?.panelSettings != null) document.panelSettings.scale = GameSettings.UiScale;
+            ApplyPanelScale();
         }
 
         private void RefreshMasterMuteUi()

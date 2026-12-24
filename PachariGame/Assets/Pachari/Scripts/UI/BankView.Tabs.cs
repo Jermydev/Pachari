@@ -151,6 +151,7 @@ namespace Pachari.UI
         private void OnSlotDown(PointerDownEvent e)
         {
             EndDrag();
+            if (e.pointerType == UnityEngine.UIElements.PointerType.touch) return; // a finger that moves scrolls the bank; "Move to a tab" does the rest
             if (e.button != 0 || inventory == null || tabsNow == null || ItemAt(e.target as VisualElement) is not { } id) return;
             dragId = id;
             dragPointer = e.pointerId;

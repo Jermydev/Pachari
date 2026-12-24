@@ -326,7 +326,7 @@ namespace Pachari.Game
 
         private void Update()
         {
-            var asleep = sleepWatch.Look(Environment.TickCount);
+            var asleep = sleepWatch.Look(UpTime.Milliseconds);
             if (asleep > TimeSpan.Zero && Current != null && !Application.isEditor) { PlayTimeAsleep(); return; }
 
             // In a raid the player's own action and fight wait, and go on where they were afterwards.

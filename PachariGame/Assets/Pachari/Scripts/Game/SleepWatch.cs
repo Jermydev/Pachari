@@ -14,7 +14,7 @@ namespace Pachari.Game
         private int last;
         private bool started;
 
-        /// <param name="milliseconds">How long the computer has been on (Environment.TickCount, which starts over after 49 days).</param>
+        /// <param name="milliseconds">How long the computer has been on (UpTime.Milliseconds, which starts over after 49 days).</param>
         /// <returns>How long it slept since the last frame; zero when it did not.</returns>
         public TimeSpan Look(int milliseconds)
         {

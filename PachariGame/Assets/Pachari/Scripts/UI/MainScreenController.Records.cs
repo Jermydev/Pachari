@@ -27,10 +27,10 @@ namespace Pachari.UI
         }
 
         private static Button RecordButton(VisualElement parent, string title, Action action) =>
-            RecordElement(parent, new Button(action) { text = title }, "button");
+            RecordElement(parent, new Button(action) { text = PhoneWords.For(title) }, "button");
 
         private static Label RecordLabel(VisualElement parent, string text, string style) =>
-            RecordElement(parent, new Label(text) { enableRichText = false }, style);
+            RecordElement(parent, new Label(PhoneWords.For(text)) { enableRichText = false }, style);
 
         private static string RecordTime(double seconds)
         {

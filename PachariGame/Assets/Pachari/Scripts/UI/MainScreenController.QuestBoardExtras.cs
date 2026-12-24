@@ -156,7 +156,7 @@ namespace Pachari.UI
 
         private static Label Words(string text, params string[] classes)
         {
-            var label = new Label(text);
+            var label = new Label(PhoneWords.For(text));
             foreach (string name in classes) label.AddToClassList(name);
             return label;
         }

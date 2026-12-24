@@ -161,6 +161,7 @@ namespace Pachari.UI
             helpCards.Clear();
             foreach (var card in help.Cards)
             {
+                if (card.Title == HelpBook.ClockIcon && !HasDesk) continue;
                 var row = Div("help-card");
                 var pictures = Div("help-card__pictures");
                 foreach (string picture in card.Pictures)

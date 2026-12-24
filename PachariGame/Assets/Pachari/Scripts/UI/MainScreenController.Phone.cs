@@ -1,3 +1,4 @@
+using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -5,15 +6,15 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The phone layout. The screen is laid out for a 1920x1080 monitor; on a phone that would
-    /// leave text and buttons a third of a readable size. On a phone the whole interface is laid
-    /// out at <see cref="PhoneLayoutHeight"/> units tall and drawn scaled up to fill the screen,
+    /// leave text and buttons a third of a readable size. On a phone the whole panel, with every window
+    /// and hover card in it, is laid out <see cref="PhoneLayoutHeight"/> units tall (PhonePanelScale),
     /// the root gets the "phone" class (MainScreen.Phone.uss and MainScreen.PhoneFonts.uss restyle
     /// under it), the skill list becomes a slide-out menu, and the content keeps clear of notches.
     /// </summary>
     public partial class MainScreenController
     {
         /// <summary>How tall the phone layout is, in layout units, before it is scaled to the screen.</summary>
-        private const float PhoneLayoutHeight = 540f;
+        internal const float PhoneLayoutHeight = 540f;
         /// <summary>A phone is a mobile screen whose short side is under this many inches; tablets keep the desktop layout.</summary>
         private const float PhoneMaxShortSideInches = 4.2f;
         private const string PhoneClass = "phone";
@@ -43,6 +44,24 @@ namespace Pachari.UI
             if (!Application.isMobilePlatform) return false;
             float dpi = Screen.dpi > 0 ? Screen.dpi : 160f;
             return Mathf.Min(Screen.width, Screen.height) / dpi < PhoneMaxShortSideInches;
+        }
+
+        /// <summary>
+        /// How much larger than on a computer the panel is drawn, so that the phone's height is PhoneLayoutHeight units. The panel
+        /// itself already follows the screen's size, half by its width and half by its height, from 1920x1080 (PachariPanelSettings).
+        /// </summary>
+        internal static float PhonePanelScale(float width, float height)
+        {
+            if (width <= 0f || height <= 0f) return 1f;
+            float already = Mathf.Sqrt(width / 1920f * (height / 1080f));
+            return Mathf.Max(1f, height / PhoneLayoutHeight / already);
+        }
+
+        private void ApplyPanelScale()
+        {
+            var settings = GetComponent<UIDocument>()?.panelSettings;
+            float scale = GameSettings.UiScale * (phoneLayout ? PhonePanelScale(Screen.width, Screen.height) : 1f);
+            if (settings != null && !Mathf.Approximately(settings.scale, scale)) settings.scale = scale;
         }
 
         /// <summary>Called from OnEnable: finds the roots, adds the menu button, applies the current mode.</summary>
@@ -84,6 +103,7 @@ namespace Pachari.UI
                 phoneMenuClosedAt = Time.unscaledTime;
             }, TrickleDown.TrickleDown);
 
+            SetUpPhoneTouch(root);
             phoneLayout = !WantsPhoneLayout(); // force the first apply to run in full
             ApplyPhoneLayout();
         }
@@ -107,6 +127,7 @@ namespace Pachari.UI
         private void UpdatePhoneLayout()
         {
             if (documentRoot == null) return;
+            TickPhoneTouch();
             // Twice a second is plenty, and keeps the editor preview check off the registry every frame.
             safeAreaTimer += Time.unscaledDeltaTime;
             if (safeAreaTimer < 0.5f) return;
@@ -128,6 +149,8 @@ namespace Pachari.UI
             appliedSafeArea = Screen.safeArea;
 
             documentRoot.EnableInClassList(PhoneClass, phone);
+            PhoneWords.On = phone;
+            if (phone && modeChanged) documentRoot.Query<TextElement>().ForEach(SayForPhone);
             if (modeChanged)
             {
                 SetPhoneMenuOpen(false);
@@ -138,14 +161,9 @@ namespace Pachari.UI
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
             }
 
-            var style = layoutRoot.style;
+            ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here
             if (!phone || float.IsNaN(panelSize.x) || panelSize.y <= 0)
             {
-                style.position = StyleKeyword.Null;
-                style.left = style.top = StyleKeyword.Null;
-                style.width = style.height = StyleKeyword.Null;
-                style.scale = StyleKeyword.Null;
-                style.transformOrigin = StyleKeyword.Null;
                 foreach (var screen in layoutRoot.Children())
                 {
                     if (!screen.ClassListContains("screen")) continue;
@@ -154,20 +172,10 @@ namespace Pachari.UI
                 return;
             }
 
-            // Lay out at PhoneLayoutHeight units tall, as wide as the screen's shape allows, and scale up to fill.
-            float scale = Mathf.Max(1f, panelSize.y / PhoneLayoutHeight);
-            style.position = Position.Absolute;
-            style.left = 0;
-            style.top = 0;
-            style.width = panelSize.x / scale;
-            style.height = panelSize.y / scale;
-            style.transformOrigin = new TransformOrigin(0, 0);
-            style.scale = new Scale(new Vector2(scale, scale));
-
             // Keep the screens clear of the notch and rounded corners. Screen.safeArea is in pixels, measured
             // from the bottom; the screens are absolutely placed, so the gap goes on their edges, not padding.
             var safe = Screen.safeArea;
-            float toLayout = Screen.width > 0 ? panelSize.x / Screen.width / scale : 0f;
+            float toLayout = Screen.width > 0 ? panelSize.x / Screen.width : 0f;
             float left = Mathf.Max(0f, safe.xMin) * toLayout;
             float right = Mathf.Max(0f, Screen.width - safe.xMax) * toLayout;
             float top = Mathf.Max(0f, Screen.height - safe.yMax) * toLayout;

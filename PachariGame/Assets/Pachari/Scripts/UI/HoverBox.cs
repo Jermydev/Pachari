@@ -91,6 +91,16 @@ namespace Pachari.UI
             WaitFor(OwnerOf(target), false);
         }
 
+        /// <summary>A finger was held still here (the phone layout): shows the text at once. False when there is none.</summary>
+        public bool ShowAt(Vector2 position)
+        {
+            Hide();
+            pointer = position;
+            anchor = OwnerOf(root.panel?.Pick(position));
+            if (anchor != null) Show();
+            return shown;
+        }
+
         private void OnFocusIn(FocusInEvent evt)
         {
             if (lastInputWasKeys) WaitFor(OwnerOf(evt.target as VisualElement), true);
