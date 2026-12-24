@@ -386,12 +386,12 @@
 .phone .header-nav .nav-tile .badge.nav-tile__badge, .phone .header-nav .nav-tile .badge.nav-tile__badge:hover, .phone .header-nav .nav-tile.skill-row--selected .badge.nav-tile__badge { width: 34px; height: 31px; flex-shrink: 0; }
 .phone .header-nav .nav-tile .nav-tile__icon { width: 30px; height: 30px; }
 .phone .header-nav .nav-tile .nav-tile__name { font-size: var(--text-13); height: 15px; margin: 1px 0 0 0; }
-/* The numbers sit on the upper corner of the picture. The Peddler's clock and the full bank ("118/120") are long and stand on its lower
-   edge: above they would cover his face and nearly the whole chest. */
+/* The numbers sit on the upper corner of the picture. The Peddler's clock and the full bank ("118/120") are long and stand in the
+   place of the name: on the picture they would cover his face and nearly the whole chest. */
 .phone .header-nav .nav-tile .nav-tile__count { top: 8px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 8px; font-size: var(--text-13); }
 .phone .header-nav .nav-tile .nav-tile__count--dot { min-width: 12px; width: 12px; height: 12px; padding: 0; border-radius: 6px; }
-.phone .header-nav .nav-peddler .nav-tile__count { top: 23px; right: 0; }
-.phone .header-nav .nav-bank .nav-tile__count { top: 25px; left: 50%; right: auto; translate: -50% 0; height: 15px; padding: 0 3px; font-size: var(--text-12); }
+.phone .header-nav .nav-peddler .nav-tile__count { top: 38px; left: 50%; right: auto; translate: -50% 0; min-width: 52px; height: 18px; }
+.phone .header-nav .nav-bank .nav-tile__count { top: 38px; left: 50%; right: auto; translate: -50% 0; min-width: 40px; height: 18px; padding: 0 3px; font-size: var(--text-12); }
 .phone .header-nav .nav-tile__badge > .quest-badge { right: -4px; bottom: 0; width: 17px; height: 17px; }
 .phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 0; }
 /* The buttons give way when the numbers at the right get long, down to the width of their names. */

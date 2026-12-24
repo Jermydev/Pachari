@@ -61,11 +61,15 @@ namespace Pachari.Tests
                     var at = part.worldBound;
                     if (at.yMin < wood.yMin - 0.6f || at.yMax > wood.yMax + 0.6f || at.xMin < wood.xMin || at.xMax > wood.xMax) wrong.Add($"{name.text}: {part.GetClasses().Last()} at {at} is not inside {wood}");
                 }
-                if (IsThere(tile.Q(className: "nav-tile__count")) && tile.Q(className: "nav-tile__count").worldBound.yMax > name.worldBound.yMin + 0.6f) wrong.Add($"{name.text}: its number covers the name");
+                // A number stands on the upper corner of the picture; the long ones of the bank and the Peddler stand in the place of the name, which they hide whole.
+                if (tile.Q(className: "nav-tile__count") is { } count && IsThere(count) && count.worldBound.yMax > name.worldBound.yMin + 0.6f)
+                {
+                    float wide = name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                    if (count.worldBound.width < wide + 1f || count.worldBound.yMin > name.worldBound.yMin + 1f || count.worldBound.yMax < name.worldBound.yMax - 1f) wrong.Add($"{name.text}: its number {count.worldBound} covers a part of the name {name.worldBound}");
+                    if (count.worldBound.yMin < picture.worldBound.yMax - 2f) wrong.Add($"{name.text}: its number covers the picture");
+                }
                 foreach (var other in right) if (other.worldBound.xMin < tile.worldBound.xMax - 1f) wrong.Add($"{name.text} lies under {other.name}");
             }
-            var chest = tiles[2].Q(className: "nav-tile__icon").worldBound;
-            if (numbers && tiles[2].Q(className: "nav-tile__count").worldBound.yMin < chest.yMin + chest.height * 0.45f) wrong.Add("the number of the bank covers the chest");
             foreach (var part in right)
                 if (Mathf.Abs(part.worldBound.center.y - bar.center.y) > 1.5f || part.worldBound.xMax > bar.xMax) wrong.Add($"{part.name} at {part.worldBound} is off the middle line of {bar}");
             CollectionAssert.IsEmpty(wrong);
