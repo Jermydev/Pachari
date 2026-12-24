@@ -31,7 +31,6 @@ namespace Pachari.Desk
 
         private void Awake()
         {
-            if (SecondStart.ShouldGo(Application.productName)) { Application.Quit(); return; } // the first one opens instead
             Application.quitting += WindowsDesk.Close;
             WindowsDesk.Prepare(Application.productName, Path.Combine(Application.persistentDataPath, "clock_icon.txt"));
         }
