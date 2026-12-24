@@ -78,6 +78,17 @@ namespace Pachari.Skills
                 ? own : own.Concat(EquipmentFor(Items.ItemDefinition.AnySkill));
         }
 
+        /// <summary>Everything that fits this slot for this skill, in the order of AllItems. Kept, for the gear advice asks for it all the time.</summary>
+        public IReadOnlyList<Items.ItemDefinition> GearFor(string skillId, Items.EquipmentSlot slot)
+        {
+            BuildIndex();
+            gearBySlot ??= new Dictionary<(string, Items.EquipmentSlot), List<Items.ItemDefinition>>();
+            if (!gearBySlot.TryGetValue((skillId ?? "", slot), out var gear))
+                gearBySlot[(skillId ?? "", slot)] = gear = itemsById.Values.Where(item => item != null && item.Fits(skillId, slot)).ToList();
+            return gear;
+        }
+        private Dictionary<(string skillId, Items.EquipmentSlot slot), List<Items.ItemDefinition>> gearBySlot;
+
         /// <summary>The lowest-tier tool of this skill that is good enough for the tier (for "needs a Willow Rod").</summary>
         public Items.ItemDefinition ToolForTier(string skillId, int tier) =>
             tier <= 0 ? null : EquipmentFor(skillId)
@@ -253,7 +264,7 @@ namespace Pachari.Skills
             return amount == 0;
         }
 
-        public void ClearIndex() { fishByTier = null; skillsById = null; actionsById = null; sourceActionsByItemId = null; itemsById = null; equipmentBySkill = null; }
+        public void ClearIndex() { fishByTier = null; gearBySlot = null; skillsById = null; actionsById = null; sourceActionsByItemId = null; itemsById = null; equipmentBySkill = null; }
         private void OnEnable() => ClearIndex();
 #if UNITY_EDITOR
         private void OnValidate() => ClearIndex();

@@ -57,9 +57,9 @@ namespace Pachari.Game
         private static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, string style)
         {
             var worn = WornArmour(session, database, style);
-            bool CanWear(ItemDefinition item, EquipmentSlot slot) => item != null && item.Fits(style, slot) && session.Combat.EquipLevel(style, item) >= item.RequiredSkillLevel;
-            var owned = ArmourSlots.Select((slot, i) => database.AllItems.Where(item => item != null && item.IsEquipment && item.EquipmentSlot == slot && item != worn[i]
-                && session.Inventory.Count(item.Id) > 0 && CanWear(item, slot)).ToList()).ToArray();
+            bool CanWear(ItemDefinition item) => session.Combat.EquipLevel(style, item) >= item.RequiredSkillLevel;
+            var owned = ArmourSlots.Select((slot, i) => database.GearFor(style, slot).Where(item => item != worn[i]
+                && session.Inventory.Count(item.Id) > 0 && CanWear(item)).ToList()).ToArray();
             if (owned.All(o => o.Count == 0)) return worn;
 
             var choices = new List<ItemDefinition[]> { owned.Select((o, i) => o.Append(worn[i]).OrderByDescending(Worth).First()).ToArray() };
@@ -121,7 +121,7 @@ namespace Pachari.Game
             int place = Array.IndexOf(ArmourSlots, slot);
             var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
             double worn = Worth(piece.Worn);
-            var better = database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot) && Worth(i) > worn &&
+            var better = database.GearFor(style, slot).Where(i => Worth(i) > worn &&
                 (slot != EquipmentSlot.Tool || SuitsTheHands(session, style, piece.Worn, i)) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 

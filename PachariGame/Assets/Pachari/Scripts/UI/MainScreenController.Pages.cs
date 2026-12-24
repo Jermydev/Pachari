@@ -80,9 +80,11 @@ namespace Pachari.UI
         private void RefreshWhatNext()
         {
             if (currentSession == null || whatNextBox == null) return;
+            bool hasRoom = !phoneLayout && !skillList.ClassListContains("skill-list--collapsed"); // none beside the small pictures
+            if (!hasRoom && !IsGoalsOpen) { SetDisplay(whatNextBox, false); return; } // nobody sees it: no search
             whatNext = NextSteps.For(currentSession, database);
             var first = whatNext.FirstOrDefault();
-            SetDisplay(whatNextBox, first != null && !phoneLayout && !skillList.ClassListContains("skill-list--collapsed")); // no room beside the small pictures
+            SetDisplay(whatNextBox, first != null && hasRoom);
             if (first == null) return;
             whatNextTitle.text = first.Title;
             whatNextBox.tooltip = $"{first.Title}\n{first.Detail}\nClick to go there.";
