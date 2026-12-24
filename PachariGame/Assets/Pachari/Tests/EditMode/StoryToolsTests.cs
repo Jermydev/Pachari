@@ -64,6 +64,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheTownHallStandsWhenItsQuestIsFinishedByTheTool()
+        {
+            session.GoToAct(1);
+            for (int i = 0; Quests.Current.Id != TownHallEndsActOne.QuestId; i++) { Assert.Less(i, 40); Assert.IsTrue(session.FinishQuestNow()); }
+            Assert.AreEqual(0, session.Town.GetLevel(TownConditions.Hall), "not before its quest");
+            Assert.IsTrue(session.FinishQuestNow());
+            Assert.AreEqual(1, session.Town.GetLevel(TownConditions.Hall));
+            Assert.IsTrue(Quests.IsActFinished(1));
+            session.GoToAct(1);
+            session.Town.SetLevel(TownConditions.Hall, 3);
+            for (int i = 0; !Quests.IsActFinished(1); i++) { Assert.Less(i, 40); Assert.IsTrue(session.FinishQuestNow()); }
+            Assert.AreEqual(3, session.Town.GetLevel(TownConditions.Hall), "a higher hall stays");
+        }
+
+        [Test]
         public void EveryActCanBeReachedForwardAndBack([Values(true, false)] bool story)
         {
             StorySwitch.IsOn = story;
@@ -121,9 +136,10 @@ namespace Pachari.Tests
                 Assert.Less(i, 200);
                 if (Quests.LastActWaits) { Assert.IsFalse(session.FinishQuestNow()); Quests.BeginLastAct(); }
                 var quest = Quests.Current;
+                int more = TownBonuses.QuestGoldPercent(session.Town); // the Town Hall stands from the end of act 1 on
                 Assert.IsTrue(session.FinishQuestNow(), $"{quest.Id}: {Quests.LastMessage}");
                 Assert.IsTrue(Quests.GetProgress(quest.Id).claimed);
-                pay += quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0);
+                foreach (long gift in new[] { quest.GoldReward, quest.IsActFinal ? quest.ActGoldReward : 0 }) pay += gift + gift * more / 100;
                 if (Quests.ActNews > 0) { ended.Add(Quests.ActNews); Quests.ActSeen(); }
                 if (i % 9 == 0) { Reload(); Quests.TakeNext(); }
                 foreach (string item in session.Inventory.Slots.ToList()) session.Inventory.Set(item, 0);
