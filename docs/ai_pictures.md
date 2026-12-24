@@ -173,6 +173,7 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 
 ## Added with the friends features
 - Friends (4), Assets/Pachari/Resources/Pachari/Friends: together, request_board, gift, big_moment
+- request_board also stands in the town as its notice board (TownBoard), for as long as the town has no picture of its own for it. Wanted: a notice board in the painted style of the houses, seen from the front, with two posts, papers pinned to it and no text, transparent, at least 512 px; then Contracts/notice_board_outline.png (a plain white line around the board, drawn by filter from its shape) has to be made again.
 - Reactions (6), Assets/Pachari/Resources/Pachari/Reactions: wave, cheer, laugh, thanks, sorry, brb
 
 ## Added with the fighting features and the three new dungeons

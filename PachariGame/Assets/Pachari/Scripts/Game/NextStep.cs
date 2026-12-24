@@ -61,7 +61,7 @@ namespace Pachari.Game
                 Add("treasure", "Dig up a treasure", "Your map is whole. Read the riddle and find the place.", PageLink("journal.map"));
 
             if (session.Contracts is { IsOpen: true, Current: null })
-                Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you'd fight anyway.", PageLink("contracts"));
+                Add("contract", "Take a contract", $"On the notice board in the town. {Contracts.HunterName} pays extra for monsters you'd fight anyway.", PageLink("contracts"));
 
             // What moves the story on, and what gold can do.
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)

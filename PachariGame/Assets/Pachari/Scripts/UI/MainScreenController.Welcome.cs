@@ -112,7 +112,7 @@ namespace Pachari.UI
             {
                 details.Add(WelcomeLine("CONTRACT", "welcome__heading"));
                 foreach (string done in report.ContractsFinished) details.Add(WelcomeLine(done, "welcome__xp"));
-                details.Add(WelcomeLine("Garrick Thorn has new ones for you in the town.", "welcome__note"));
+                details.Add(WelcomeLine("New ones are on the notice board in the town.", "welcome__note"));
             }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));

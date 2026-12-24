@@ -141,7 +141,7 @@
 /* A building's window: on the right below the "?", on the left as high as it goes, or its last buttons would lie below the screen. */
 .town-rebuild { top: 56px; }
 .town-rebuild--left { top: 12px; }
-.town--window-left .town__header, .town--window-left .garrick-card { display: none; }
+.town--window-left .town__header { display: none; }
 
 /* ===== Welcome back ===== */
 /* Everything between the title and the two buttons is one list that scrolls, so nothing is pressed together or runs out of the window. */

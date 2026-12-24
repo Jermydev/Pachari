@@ -400,6 +400,7 @@ namespace Pachari.UI
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
+            town.BoardOpened += ShowContracts;
             AddLibrary(root.Q("town-view"));
             SetupTownRebuild(root.Q("town-view"));
 
@@ -1119,6 +1120,7 @@ namespace Pachari.UI
             payableClock -= deltaSeconds;
             if (payableClock > 0 || currentSession == null || townRow == null) return;
             payableClock = 1f;
+            RefreshNoticeBoard(); // a new fighting level may open it
             RefreshTownConditions(true);
             var now = TownCatalog.Buildings.Where(b => currentSession.CanPayBuilding(b.Id)).Select(b => b.Id).ToList();
             town?.MarkPayable(now);
@@ -1277,7 +1279,7 @@ namespace Pachari.UI
             RefreshTownConditions(true);
             TownNewsIsOld(); // the window of a building may still be open from the last visit
             RefreshTownMarks();
-            RefreshGarrick(); // your fighting level may have opened his work since
+            RefreshNoticeBoard();
             MessagesOffThePage(); // the town's buildings fill the map, and the quests of whoever lives there have their buttons at the right
             RefreshDebugTools();
         }
