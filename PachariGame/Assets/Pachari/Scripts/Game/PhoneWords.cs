@@ -20,7 +20,8 @@ namespace Pachari.Game
             (" You can also drag it there.", ""),
             ("Hover for odds.", "Hold your finger on it for the odds."),
             ("Right click a piece to see its places.", "Tap a piece in your bank and then \"Where from, what for\" to see its places."),
-            ("Point at a piece to see what it does. Click it", "Hold your finger on a piece to see what it does. Tap it"),
+            ("Point at ", "Hold your finger on "),
+            ("or right click an item, to", "or tap an item in the bank, to"),
             ("Soft tick when pointing at a button", "Soft tick at a button"),
         };
         private static readonly Regex Click = new(@"\b([Cc])lick(s|ed)?\b", RegexOptions.CultureInvariant);
