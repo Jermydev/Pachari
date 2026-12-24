@@ -190,11 +190,11 @@ namespace Pachari.UI
             foreach (var choice in BankListing.SellChoices(owned))
             {
                 long amount = choice.Amount;
-                bool armed = sellArmedFor == $"{selectedItemId}:{amount}";
+                bool all = amount == owned, armed = sellArmedFor == SellKey(amount, all);
                 string gold = SoldFor(amount, item.BaseValue).ToString("N0");
                 // Half, All but 1 and All name the number they stand for.
                 string label = !char.IsDigit(choice.Label[0]) ? $"{choice.Label} ({amount:N0})" : choice.Label;
-                var button = new Button(() => Sell(amount))
+                var button = new Button(() => Sell(amount, all))
                 {
                     text = armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold",
                 };
@@ -238,12 +238,15 @@ namespace Pachari.UI
         private string sellArmedFor;
         private const long SellConfirmMilliseconds = 4000;
 
-        private void Sell(long amount)
+        // What the first click asked for. "All" is all there is at the second click: while the work goes on, the number grows in between.
+        private string SellKey(long amount, bool all) => $"{selectedItemId}:{(all ? "all" : amount.ToString())}";
+
+        private void Sell(long amount, bool all = false)
         {
             if (inventory == null || selectedItemId == null || sellItem == null || amount < 1 || inventory.IsLocked(selectedItemId)) return;
             long owned = inventory.Count(selectedItemId);
-            if (amount > owned) amount = owned;
-            string key = $"{selectedItemId}:{amount}";
+            if (all || amount > owned) amount = owned;
+            string key = SellKey(amount, all);
             if (amount == owned && sellArmedFor != key)
             {
                 sellArmedFor = key;

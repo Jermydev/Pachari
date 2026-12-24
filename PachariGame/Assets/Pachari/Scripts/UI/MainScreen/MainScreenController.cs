@@ -698,6 +698,9 @@ namespace Pachari.UI
             CloseRequests();
             CloseFriend();
             ClosePachari();
+            CloseSoldLately();
+            CloseBankTabWindow();
+            recentGains.Clear(); // the next profile did not find them
             SetMoreMenuOpen(false);
             shownRelicLevel = 0;
             MusicPlayer.InSession = false;
@@ -769,6 +772,7 @@ namespace Pachari.UI
             equipmentToggle.text = "Equipment";
             selected = skill;
             if (openedCard?.Skill != skill) openedCard = null;
+            selectedCraftingRecipe = null; // a page that is opened begins with the running recipe again
             RefreshHeader();
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
             RefreshSkillSurge();

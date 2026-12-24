@@ -131,6 +131,7 @@ namespace Pachari.UI
                 Put(weapon, held);
                 grip = held == null ? null : WeaponGrips.Of(held);
                 if (grip != null) Hold();
+                else { SetDisplay(bow, false); SetDisplay(arrow, false); } // taken off with the string drawn: only a held weapon moves them
                 pose = -1;
             }
             SetDisplay(front, shieldWorn != null || grip != null);

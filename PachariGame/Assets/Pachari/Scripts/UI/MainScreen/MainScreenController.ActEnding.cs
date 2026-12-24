@@ -365,6 +365,7 @@ namespace Pachari.UI
         {
             actEnding?.RemoveFromHierarchy();
             actEnding = null;
+            actSpaceHeld = false; // Space comes up again when this window no longer hears it
             ForgetFlint();
             leaf = null;
             leaves.Clear();

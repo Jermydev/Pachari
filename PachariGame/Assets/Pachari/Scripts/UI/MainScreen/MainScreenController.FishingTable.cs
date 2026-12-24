@@ -73,7 +73,9 @@ namespace Pachari.UI
 
             if (tooWeak != null)
             {
-                var weak = new Label($"Your {tooWeak.DisplayName} can't reach {SpotName(fishingCast)}: it needs {SuitedRodName(fishingCast)} or better. This is what {(RodKnown(rod) ? WithArticle(rod.DisplayName) : "that rod")} would catch here.");
+                // The rod on show may be one the player only looks at.
+                string whose = tooWeak == EquippedFishingRod() || inventory.Count(tooWeak.Id) > 0 ? $"Your {tooWeak.DisplayName}" : "A" + WithArticle(tooWeak.DisplayName).Substring(1);
+                var weak = new Label($"{whose} can't reach {SpotName(fishingCast)}: it needs {SuitedRodName(fishingCast)} or better. This is what {(RodKnown(rod) ? WithArticle(rod.DisplayName) : "that rod")} would catch here.");
                 weak.AddToClassList("fishing-table__weak");
                 fishingTable.Add(weak);
             }

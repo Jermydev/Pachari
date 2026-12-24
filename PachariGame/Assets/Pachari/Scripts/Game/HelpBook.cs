@@ -43,7 +43,7 @@ namespace Pachari.Game
                 new HelpCard("Follow the arrow", "The box \"What next\" under the skill list always has one good idea for you. Click it and you are there.", "nav:quests"),
                 new HelpCard("Quests show the way", "The Quest Board leads you through the whole game and pays gold, XP and items. The next quest begins by itself.", "nav:quests", "nav:shop"),
                 new HelpCard("Grow in turns", "Gather materials, craft better gear from them, then fight stronger enemies. They drop what the next gear needs.", "item:iron_ore", "item:iron_bar", "item:iron_sword"),
-                new HelpCard("See how far you came", "Press the button with the quill at the top, then Progress. Every day you play has its own bar.", "skill:mining")),
+                new HelpCard("See how far you came", "Click the book with the percent at the top, then Progress. Every day you play has its own bar.", "skill:mining")),
             new HelpPage("gathering", "Gathering",
                 new HelpCard("One click, then it runs", "Click a card to start: it goes on by itself, also up to 48 hours with the game closed. The card marked Best XP pays the most XP, and Stop after ends the work at an amount or a level.", "item:pine_logs", "item:copper_ore", "item:chamomile"),
                 new HelpCard("Geodes and hollow logs", "Mining sometimes turns up a geode, woodcutting a hollow log. Open them from your bank: there is gold inside, and now and then a special piece of gear.", "item:crystal_geode", "item:mossy_hollow_log"),

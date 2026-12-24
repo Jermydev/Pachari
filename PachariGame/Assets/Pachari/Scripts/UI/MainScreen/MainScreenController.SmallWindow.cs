@@ -190,15 +190,28 @@ namespace Pachari.UI
             if (session == null) { stripTitle.text = "No profile open"; return; }
             stripGold.text = goldBalance != null ? goldBalance.text : session.Gold.ToString("N0");
 
-            bool fighting = combat != null && combat.IsActive;
+            bool fighting = combat != null && combat.IsActive && !combat.IsDead && !session.Raids.IsFighting && !session.Tower.IsRunning;
             stripFightBars.style.display = fighting ? DisplayStyle.Flex : DisplayStyle.None;
             stripActionTrack.style.display = fighting ? DisplayStyle.None : DisplayStyle.Flex;
             string skillId;
-            if (fighting)
+            // The same order as in the bar at the bottom (RefreshNowBar): the own work waits while one of the first two goes on.
+            if (session.Raids.IsFighting || session.Tower.IsRunning)
+            {
+                skillId = null;
+                stripTitle.text = session.Raids.IsFighting ? "Fighting with your party" : "Climbing the Endless Tower";
+                SetStripFill(stripActionFill, 0);
+            }
+            else if (combat != null && combat.IsDead)
+            {
+                skillId = combat.ActiveSkillId;
+                stripTitle.text = "You fell";
+                SetStripFill(stripActionFill, 0);
+            }
+            else if (fighting)
             {
                 skillId = combat.ActiveSkillId;
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
-                stripTitle.text = combat.IsDead ? "You fell" : $"Fighting {combat.EnemyName}{place}";
+                stripTitle.text = $"Fighting {combat.EnemyName}{place}";
                 SetStripFill(stripPlayerFill, combat.PlayerMaximumHealth > 0 ? (float)combat.PlayerHealth / combat.PlayerMaximumHealth : 0);
                 stripPlayerText.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0}";
                 SetStripFill(stripEnemyFill, combat.EnemyMaximumHealth > 0 ? (float)combat.EnemyHealth / combat.EnemyMaximumHealth : 0);

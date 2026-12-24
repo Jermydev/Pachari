@@ -99,6 +99,7 @@ namespace Pachari.Tests
                     if (house.worldBound.yMax > host.yMax + 1f) bad.Add($"{levels}: {house.name} is cut off below");
                 var tags = root.Q("town-tags").Children().Select(t => (name: t.Q<Label>().text, at: t.worldBound)).ToList();
                 Assert.AreEqual(11, tags.Count, "ten buildings and the notice board");
+                if (text == 100) foreach (var tag in root.Q("town-tags").Children()) Assert.AreEqual(StyleKeyword.Null, tag.style.marginTop.keyword, $"{levels}: {tag.name} has moved for the box");
                 var board = root.Q("town-board").worldBound;
                 Assert.IsTrue(host.Contains(board.min) && host.Contains(board.max), $"{levels}: the notice board is cut off");
                 if (height > 600) foreach (var tag in tags.Where(t => !t.name.StartsWith(TownBoard.Title))) Assert.IsFalse(tag.at.Overlaps(board), $"{levels}: {tag.name} at {tag.at} lies on the notice board at {board}");

@@ -130,6 +130,7 @@ namespace Pachari.UI
             session = newSession;
             raids = newSession?.Raids;
             viewed = hostChoice = null;
+            trophyShelf.Clear(); // it is only filled again when their number changes, and another profile may have as many
             BindDungeons();
             Refresh();
         }

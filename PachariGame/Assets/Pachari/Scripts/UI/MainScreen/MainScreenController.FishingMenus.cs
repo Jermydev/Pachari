@@ -184,7 +184,7 @@ namespace Pachari.UI
                     foreach (var image in menu[menu.childCount - 1].Query<Image>().ToList()) image.tintColor = UnknownRodTint;
             }
             int more = allOthers.Count - others.Count;
-            if (more > 0) AddFishingMenuSection(menu, $"+ {more} more rods to carve in Woodworking");
+            if (more > 0) AddFishingMenuSection(menu, $"+ {more} more {(more == 1 ? "rod" : "rods")} to carve in Woodworking");
         }
 
         // The bait menu: no bait, then every bait with its effect and how many are ready.

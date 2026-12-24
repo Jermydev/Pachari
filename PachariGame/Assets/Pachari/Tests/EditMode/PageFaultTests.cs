@@ -1,0 +1,294 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Audio;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.Tests
+{
+    /// <summary>Small faults a reader found on the pages: a click that did something else than it said, and things of the profile before.</summary>
+    public class PageFaultTests : PageTests
+    {
+        private static void Click(VisualElement element)
+        {
+            using var click = NavigationSubmitEvent.GetPooled();
+            click.target = element;
+            element.SendEvent(click);
+        }
+
+        private SkillAction Looked => (SkillAction)Get("selectedCraftingRecipe");
+        private void Look(SkillAction recipe) =>
+            Call("OpenRecipe", new SearchEntry { Group = SearchGroup.Recipes, Id = recipe.Id, Name = recipe.DisplayName, Extra = recipe.Skill.Id });
+
+        [Test]
+        public void ALinkOpensItsRecipeWhileAnotherOneIsMade()
+        {
+            var session = Play(99, true);
+            foreach (var skill in database.Skills.Where(s => s.Group == SkillGroup.Crafting))
+            {
+                var recipes = skill.Actions.Where(a => a != null).ToList();
+                Assert.IsTrue(session.Runner.TryStart(recipes[0]), recipes[0].Id);
+                foreach (var recipe in new[] { recipes[1], recipes[recipes.Count / 2], recipes[^1] })
+                {
+                    Look(recipe);
+                    Assert.AreEqual(recipe.Id, Looked.Id);
+                }
+                Call("Select", skill);
+                Assert.AreEqual(recipes[0].Id, Looked.Id, "opened in the usual way the page shows what is made");
+            }
+        }
+
+        [Test]
+        public void ANewLevelLeavesThePlayerAtTheRecipeTheyLookAt()
+        {
+            var session = Play(10, true);
+            var skill = database.Get("smithing");
+            var open = skill.Actions.Where(a => a != null && a.IsUnlocked(session.Skills)).ToList();
+            Call("Select", skill);
+            Assert.IsTrue(session.Runner.TryStart(open[0]));
+            Call("SelectCraftingRecipe", open[^1]);
+            int next = skill.Actions.Where(a => a != null && a.RequiredLevel > 10).Min(a => a.RequiredLevel);
+            session.Skills.AddXp("smithing", XpTable.XpForLevel(next) - session.Skills.GetXp("smithing"));
+            Assert.AreEqual(next, session.Skills.GetLevel("smithing"));
+            Assert.AreEqual(open[^1].Id, Looked.Id);
+        }
+
+        [Test]
+        public void TheSwitchForButtonSoundsSaysWhatItIs()
+        {
+            bool before = SoundEffects.UiMuted;
+            try
+            {
+                SoundEffects.UiMuted = false;
+                Call("OnPachariLocaleChanged"); // writes every word of the settings again
+                var button = root.Q<Button>("ui-button");
+                string on = button.text;
+                void Press() { using var click = ClickEvent.GetPooled(); click.target = button; button.SendEvent(click); }
+                Press();
+                Assert.IsTrue(SoundEffects.UiMuted);
+                Assert.AreNotEqual(on, button.text);
+                Assert.IsTrue(button.ClassListContains("sound-panel__toggle--off"));
+                Press();
+                Assert.AreEqual(on, button.text);
+                Assert.IsFalse(button.ClassListContains("sound-panel__toggle--off"));
+            }
+            finally { SoundEffects.UiMuted = before; }
+        }
+
+        [Test]
+        public void TheCrossOfAGoalTakesItOffTheProfileThatIsOpen()
+        {
+            GameSession Open()
+            {
+                var session = GameSession.CreateNew(0, "Goals", DateTime.UtcNow, database);
+                session.Pins.Pin(GoalKind.Level, "mining", 20);
+                Call("Bind", session);
+                Call("SetGoalsOpen", true);
+                Call("RefreshGoalBox");
+                return session;
+            }
+            var first = Open();
+            Call("Unbind");
+            var second = Open();
+            Click(root.Query<Button>(className: "goal-box__drop").First());
+            Assert.AreEqual((1, 0), (first.Pins.Goals.Count, second.Pins.Goals.Count));
+        }
+
+        [Test]
+        public void TheSmallWindowSaysWhatReallyGoesOn()
+        {
+            var session = Play(60, true);
+            string Title() { Call("RefreshStrip"); return ((Label)Get("stripTitle")).text; }
+            Assert.IsTrue(session.Runner.TryStart(database.FindAction("woodcutting.pine")));
+            StringAssert.Contains("Woodcutting", Title());
+            Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
+            Assert.AreEqual("Climbing the Endless Tower", Title());
+            Assert.AreEqual("", ((Label)Get("stripLevel")).text);
+        }
+
+        [Test]
+        public void TheSmallWindowTellsOfAFall()
+        {
+            var session = Play(1, true);
+            var area = database.CombatAreas[0];
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            typeof(CombatManager).GetMethod("Die", Hidden).Invoke(session.Combat, new object[] { area.Enemies[0].DisplayName });
+            Assert.IsTrue(session.Combat.IsDead);
+            Call("RefreshStrip");
+            Assert.AreEqual("You fell", ((Label)Get("stripTitle")).text);
+        }
+
+        [Test]
+        public void NoWindowOfTheBankOutlivesItsProfile()
+        {
+            Play(10, true);
+            Call("ShowSoldLately");
+            Assert.IsNotNull(root.Q("sold-lately-window"));
+            Call("BankTabPanel", "New tab");
+            Assert.IsNotNull(root.Q("bank-tab-window"));
+            ((RecentGains)Get("recentGains")).Add("Pine Logs", 5);
+            Call("Unbind");
+            Assert.IsNull(root.Q("sold-lately-window"));
+            Assert.IsNull(root.Q("bank-tab-window"));
+            Assert.IsEmpty(((RecentGains)Get("recentGains")).Entries);
+        }
+
+        [Test]
+        public void ABowTakenOffWithItsStringDrawnIsGone()
+        {
+            var bow = database.AllItems.First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.EquipmentSkillId == "ranged" && !i.IsCrossbow && i.Icon != null);
+            var figure = new FighterFigure(new Image());
+            bool Shown(string part) => ((VisualElement)typeof(FighterFigure).GetField(part, Hidden).GetValue(figure)).style.display == DisplayStyle.Flex;
+            var frame = new FighterFrame { Draw = .8f, Flight = -1 };
+            figure.Dress("plain", true, "ranged", slot => slot == EquipmentSlot.Tool ? bow : null, null);
+            figure.Show(frame, 0, 0, Vector2.zero, Color.white, new Scale(Vector3.one));
+            Assert.IsTrue(Shown("bow") && Shown("arrow"));
+            figure.Dress("plain", true, "ranged", _ => null, null);
+            figure.Show(frame, 0, 0, Vector2.zero, Color.white, new Scale(Vector3.one));
+            Assert.IsFalse(Shown("bow") || Shown("arrow"));
+        }
+
+        [Test]
+        public void AllSellsAllThereIsAtTheSecondClick()
+        {
+            var session = Play(10, false);
+            string item = "pine_logs", other = "copper_ore";
+            session.Inventory.Set(item, 30);
+            session.Inventory.Set(other, 30);
+            var bank = (BankView)Get("bank");
+            var choices = root.Q("bank-sell-choices");
+            void Pick(string id) => bank.Select(id);
+            void All() => Click(choices.Children().Last());
+            Call("ShowBank");
+            Pick(item);
+            All();
+            Assert.AreEqual(30, session.Inventory.Count(item), "asked first");
+            session.Inventory.Add(item, 7);
+            bank.Refresh();
+            StringAssert.Contains("37", ((Button)choices.Children().Last()).text);
+            All();
+            Assert.AreEqual(0, session.Inventory.Count(item), "and what came in between goes, too");
+
+            session.Inventory.Set(item, 30);
+            Pick(item);
+            All();
+            Pick(other);
+            All();
+            Assert.AreEqual((30L, 30L), (session.Inventory.Count(item), session.Inventory.Count(other)), "another item asks anew");
+            Pick(item);
+            All();
+            session.Inventory.Marks.SetLocked(item, true);
+            typeof(BankView).GetMethod("Sell", Hidden).Invoke(bank, new object[] { 30L, true });
+            Assert.AreEqual(30, session.Inventory.Count(item), "locked stays");
+        }
+
+        [Test]
+        public void ThePotionShopIsDrawnAgainOnlyWhenItLooksDifferent()
+        {
+            var session = Play(50, false);
+            Call("ShowShop");
+            Set("shopSelectedCategory", ShopTabs.PotionsKey);
+            Call("RefreshShopView");
+            bool Same() => (bool)Call("GoldShopUnchanged");
+            Assert.IsTrue(Same());
+            session.Inventory.Add("pine_logs", 5);
+            Assert.IsTrue(Same(), "logs are not on this page");
+            var list = (VisualElement)Get("shopList");
+            var row = list[0];
+            session.GiveGold(1_000_000);
+            Assert.AreNotSame(row, list[0], "now the packs can be paid");
+            Assert.IsTrue(Same());
+            while (!session.Inventory.IsFull) session.Inventory.Set("filler" + session.Inventory.UsedSlots, 1);
+            Assert.IsFalse(Same(), "the bank is full");
+        }
+
+        [Test]
+        public void ALinkToAnAnimalOfAnotherTrailShowsItsCard()
+        {
+            var session = Play(99, true);
+            var hunting = database.Get("hunting");
+            Call("Select", hunting);
+            Set("huntingRegion", "A trail without animals");
+            Call("BuildActionCards");
+            var animal = hunting.Actions.First(a => a != null);
+            bool HasCard() => ((System.Collections.IDictionary)Get("cards")).Contains(animal);
+            Assert.IsFalse(HasCard());
+            Look(animal);
+            Assert.IsTrue(HasCard());
+            Set("huntingRegion", "A trail without animals");
+            Call("Unbind");
+            Call("Bind", session);
+            Call("Select", hunting);
+            Assert.IsTrue(HasCard(), "and another profile begins with all trails");
+        }
+
+        [Test]
+        public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
+        {
+            Texture ShelfOf(string boss)
+            {
+                var data = GameSession.CreateNew(0, "Trophies", DateTime.UtcNow, database).ToSaveData(DateTime.UtcNow);
+                data.raidTrophies.Add(boss);
+                var view = (RaidView)Get("raidView");
+                view.Bind(GameSession.FromSave(0, data, database));
+                typeof(RaidView).GetMethod("RefreshTrophies", Hidden).Invoke(view, new object[] { true });
+                var shelf = (VisualElement)typeof(RaidView).GetField("trophyShelf", Hidden).GetValue(view);
+                return shelf.Query<Image>().First().image;
+            }
+            Assert.AreNotSame(ShelfOf(RaidCatalog.Bosses[0].Id), ShelfOf(RaidCatalog.Bosses[1].Id));
+        }
+
+        [Test]
+        public void TheSpaceKeyIsFreeAgainAfterAStoryWindow()
+        {
+            Play(10, false);
+            Set("actSpaceHeld", true); // it closed the last page, and comes up when the window is gone
+            Call("RemoveActEnding");
+            Assert.IsFalse((bool)Get("actSpaceHeld"));
+        }
+
+        [Test]
+        public void ARodThatIsTooWeakIsOnlyYoursWhenYouHaveIt([Values(false, true)] bool owned)
+        {
+            var session = Play(99, false);
+            var deep = database.Get("fishing").Actions.Where(a => a != null && a.CatchesFromTool).OrderByDescending(a => a.RequiredToolTier).First();
+            var rod = database.ToolForTier("fishing", 1);
+            Assert.Less(rod.ToolTier, deep.RequiredToolTier);
+            if (owned) session.Inventory.Set(rod.Id, 1);
+            Look(deep);
+            Set("fishingPreviewRodId", rod.Id);
+            Call("RefreshFishingPanel", true);
+            StringAssert.StartsWith((owned ? "Your " : "A ") + rod.DisplayName + " can't reach", root.Q<Label>(className: "fishing-table__weak").text);
+        }
+
+        [Test]
+        public void OnePotionIsBrewing()
+        {
+            var session = Play(99, true);
+            session.Tools.Grant(ToolUpgrades.Find(database, "up.alchemy.cauldron.1"), database);
+            Look(database.Get(Cauldrons.SkillId).Actions.First(a => a != null && a.Quantity == 1 && Cauldrons.CanBrew(a)));
+            Call("FillCauldron", 0, 1);
+            Assert.AreEqual(1, session.Cauldrons.All[0].Potions);
+            var told = ((System.Collections.Generic.List<string>)Get("heldNotices")).Append(((Label)Get("statusText")).text); // said at once, or as soon as there is room
+            StringAssert.EndsWith(" is brewing", told.First(t => t.Contains("brewing")));
+        }
+
+        [Test]
+        public void TheProgressIsWhereTheHelpSaysItIs()
+        {
+            Play(10, false);
+            using (var click = ClickEvent.GetPooled())
+            {
+                var badge = root.Q("total-level-badge");
+                click.target = badge;
+                badge.SendEvent(click);
+            }
+            Assert.IsNotNull(root.Query<Button>().Where(b => b.text == "Progress").First(), "a tab beside the skills");
+        }
+    }
+}

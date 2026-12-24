@@ -10,10 +10,13 @@ namespace Pachari.Game
     /// </summary>
     internal static class WeaponPlaces
     {
+        /// <summary>How <see cref="Needed"/> begins. A friend's game sends it as words, and the party page knows it by this.</summary>
+        public const string NeededStart = "To fight with ";
+
         /// <summary>"To fight with Ranged you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1, from 5 × Pine Logs), then start the fight again."</summary>
         public static string Needed(SkillDatabase database, string style)
         {
-            string need = $"To fight with {CombatManager.StyleName(style)} you need {(style == "ranged" ? "a bow or a crossbow" : style == "magic" ? "a staff or a wand" : "a sword or a spear")}.";
+            string need = $"{NeededStart}{CombatManager.StyleName(style)} you need {(style == "ranged" ? "a bow or a crossbow" : style == "magic" ? "a staff or a wand" : "a sword or a spear")}.";
             return First(database, style) is { } first ? $"{need} Make {first}, then start the fight again." : need;
         }
 
