@@ -17,7 +17,7 @@ namespace Pachari.Editor
     /// </summary>
     public static class AndroidBuild
     {
-        private const string AppId = "com.pachari.game";
+        private const string AppId = "com.pachari.game", AppName = "Pachari";
         /// <summary>The version code of the APK of December 16, 2026.</summary>
         private const int CodeOnThePhone = 1;
 
@@ -34,6 +34,7 @@ namespace Pachari.Editor
         {
             var android = NamedBuildTarget.Android;
             if (PlayerSettings.GetApplicationIdentifier(android) != AppId) return $"The app id is not {AppId}.";
+            if (PlayerSettings.productName != AppName) return $"The name is {PlayerSettings.productName}, not {AppName}: this copy is set up for trying things out.";
             if (PlayerSettings.Android.bundleVersionCode <= CodeOnThePhone) return $"The version code must be above {CodeOnThePhone}.";
             if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64) return "Only ARM64 is wanted.";
             if (PlayerSettings.GetScriptingBackend(android) != ScriptingImplementation.IL2CPP) return "ARM64 needs IL2CPP.";
