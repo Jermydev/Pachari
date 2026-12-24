@@ -75,6 +75,7 @@ namespace Pachari.UI
         {
             currentSession.Pins.Changed -= RefreshGoalBox;
             currentSession.Pins.Changed -= RefreshGoldShopIfNeeded;
+            goalRowsKey = null; // the × of each row takes a goal off this profile, also when the next one has the same goals
         }
 
         private void SetGoalsOpen(bool open)

@@ -79,5 +79,55 @@ namespace Pachari.Tests
             }
             finally { SoundEffects.UiMuted = before; }
         }
+
+        [Test]
+        public void TheCrossOfAGoalTakesItOffTheProfileThatIsOpen()
+        {
+            GameSession Open()
+            {
+                var session = GameSession.CreateNew(0, "Goals", DateTime.UtcNow, database);
+                session.Pins.Pin(GoalKind.Level, "mining", 20);
+                Call("Bind", session);
+                Call("SetGoalsOpen", true);
+                Call("RefreshGoalBox");
+                return session;
+            }
+            var first = Open();
+            Call("Unbind");
+            var second = Open();
+            Click(root.Query<Button>(className: "goal-box__drop").First());
+            Assert.AreEqual((1, 0), (first.Pins.Goals.Count, second.Pins.Goals.Count));
+        }
+
+        [Test]
+        public void NoWindowOfTheBankOutlivesItsProfile()
+        {
+            Play(10, true);
+            Call("ShowSoldLately");
+            Assert.IsNotNull(root.Q("sold-lately-window"));
+            Call("BankTabPanel", "New tab");
+            Assert.IsNotNull(root.Q("bank-tab-window"));
+            ((RecentGains)Get("recentGains")).Add("Pine Logs", 5);
+            Call("Unbind");
+            Assert.IsNull(root.Q("sold-lately-window"));
+            Assert.IsNull(root.Q("bank-tab-window"));
+            Assert.IsEmpty(((RecentGains)Get("recentGains")).Entries);
+        }
+
+        [Test]
+        public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
+        {
+            Texture ShelfOf(string boss)
+            {
+                var data = GameSession.CreateNew(0, "Trophies", DateTime.UtcNow, database).ToSaveData(DateTime.UtcNow);
+                data.raidTrophies.Add(boss);
+                var view = (RaidView)Get("raidView");
+                view.Bind(GameSession.FromSave(0, data, database));
+                typeof(RaidView).GetMethod("RefreshTrophies", Hidden).Invoke(view, new object[] { true });
+                var shelf = (VisualElement)typeof(RaidView).GetField("trophyShelf", Hidden).GetValue(view);
+                return shelf.Query<Image>().First().image;
+            }
+            Assert.AreNotSame(ShelfOf(RaidCatalog.Bosses[0].Id), ShelfOf(RaidCatalog.Bosses[1].Id));
+        }
     }
 }
