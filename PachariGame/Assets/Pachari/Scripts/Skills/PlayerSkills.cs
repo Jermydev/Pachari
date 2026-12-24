@@ -17,6 +17,8 @@ namespace Pachari.Skills
         public bool KnowsRecipe(string actionId) => actionId != null && knownRecipes.Contains(actionId);
         internal bool LearnRecipe(string actionId) => !string.IsNullOrEmpty(actionId) && knownRecipes.Add(actionId);
 
+        internal void ForgetRecipe(string actionId) => knownRecipes.Remove(actionId);
+
         /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>
         internal int LevelsVersion { get; private set; }
 

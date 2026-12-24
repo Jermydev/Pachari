@@ -108,6 +108,14 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>The picks of a skill that was reset are gone: earning a step again opens its choice anew.</summary>
+        internal void Forget(string skillId)
+        {
+            foreach (var choice in MasteryChoiceCatalog.ForSkill(skillId)) picks.Remove(choice.Id);
+            foreach (var key in sums.Keys.Where(k => k.skillId == skillId).ToList()) sums.Remove(key);
+            Changed?.Invoke();
+        }
+
         private void Put(MasteryChoice choice, int pick)
         {
             if (choice.Option(PickOf(choice)) is { } old) sums[(choice.SkillId, old.Perk)] -= old.Amount;

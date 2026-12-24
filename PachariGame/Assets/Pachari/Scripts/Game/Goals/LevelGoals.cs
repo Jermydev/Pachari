@@ -145,6 +145,14 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>The goals of a skill that was reset are gone, with their bonuses and dye: reaching them again gives them again.</summary>
+        internal void Forget(string skillId)
+        {
+            foreach (var goal in LevelGoalCatalog.ForSkill(skillId))
+                if (reached.Remove(goal.Id) && goal.LookId != null) session.Wardrobe.Remove(goal.LookId);
+            foreach (var key in sums.Keys.Where(k => k.skillId == skillId).ToList()) sums.Remove(key);
+        }
+
         internal void Save(SaveData data) => data.levelGoals.AddRange(reached);
 
         /// <summary>Returns how many goals the profile had the level for but not got yet.</summary>
