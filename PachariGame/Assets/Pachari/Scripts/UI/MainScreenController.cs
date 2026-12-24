@@ -1874,7 +1874,7 @@ namespace Pachari.UI
                 foreach (var need in card.Needs)
                 {
                     long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
-                    need.Have.text = $"{have:N0} in bank";
+                    need.Have.text = phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
                     need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
