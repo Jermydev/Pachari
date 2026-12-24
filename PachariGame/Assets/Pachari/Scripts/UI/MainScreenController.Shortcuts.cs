@@ -213,6 +213,7 @@ namespace Pachari.UI
             else if (combatPanel?.CloseTopWindow() == true) { }
             else if (eventCardOpen && eventResultHide == null && IsShown(eventCard)) OpenEventCard(false); // the open event card hangs over every page
             else if (IsShown(uiRoot?.Q("library-panel")) && IsShown(uiRoot.Q("town-view"))) uiRoot.Q("library-panel").style.display = DisplayStyle.None;
+            else if (IsSceneBare) SetSceneBare(false);
             // The rest has a Close button of its own: a raid or tower result, an item's pop-up, a panel on a page.
             else if (pad != null && pad.PressTop(UiFeel.IsWindowClose)) { }
             else return false;
