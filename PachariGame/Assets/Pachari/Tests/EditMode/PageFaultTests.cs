@@ -139,6 +139,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ABowTakenOffWithItsStringDrawnIsGone()
+        {
+            var bow = database.AllItems.First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.EquipmentSkillId == "ranged" && !i.IsCrossbow && i.Icon != null);
+            var figure = new FighterFigure(new Image());
+            bool Shown(string part) => ((VisualElement)typeof(FighterFigure).GetField(part, Hidden).GetValue(figure)).style.display == DisplayStyle.Flex;
+            var frame = new FighterFrame { Draw = .8f, Flight = -1 };
+            figure.Dress("plain", true, "ranged", slot => slot == EquipmentSlot.Tool ? bow : null, null);
+            figure.Show(frame, 0, 0, Vector2.zero, Color.white, new Scale(Vector3.one));
+            Assert.IsTrue(Shown("bow") && Shown("arrow"));
+            figure.Dress("plain", true, "ranged", _ => null, null);
+            figure.Show(frame, 0, 0, Vector2.zero, Color.white, new Scale(Vector3.one));
+            Assert.IsFalse(Shown("bow") || Shown("arrow"));
+        }
+
+        [Test]
         public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
         {
             Texture ShelfOf(string boss)
