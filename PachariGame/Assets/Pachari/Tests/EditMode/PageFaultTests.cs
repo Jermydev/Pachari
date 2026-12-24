@@ -100,6 +100,30 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheSmallWindowSaysWhatReallyGoesOn()
+        {
+            var session = Play(60, true);
+            string Title() { Call("RefreshStrip"); return ((Label)Get("stripTitle")).text; }
+            Assert.IsTrue(session.Runner.TryStart(database.FindAction("woodcutting.pine")));
+            StringAssert.Contains("Woodcutting", Title());
+            Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
+            Assert.AreEqual("Climbing the Endless Tower", Title());
+            Assert.AreEqual("", ((Label)Get("stripLevel")).text);
+        }
+
+        [Test]
+        public void TheSmallWindowTellsOfAFall()
+        {
+            var session = Play(1, true);
+            var area = database.CombatAreas[0];
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            typeof(CombatManager).GetMethod("Die", Hidden).Invoke(session.Combat, new object[] { area.Enemies[0].DisplayName });
+            Assert.IsTrue(session.Combat.IsDead);
+            Call("RefreshStrip");
+            Assert.AreEqual("You fell", ((Label)Get("stripTitle")).text);
+        }
+
+        [Test]
         public void NoWindowOfTheBankOutlivesItsProfile()
         {
             Play(10, true);
