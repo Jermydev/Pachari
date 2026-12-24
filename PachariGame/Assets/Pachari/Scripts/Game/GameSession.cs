@@ -459,7 +459,7 @@ namespace Pachari.Game
         // Automatic selling is off while the player is buying, so a purchase always reaches the bank.
         private bool buying;
 
-        private bool AddBought(string itemId, long quantity)
+        internal bool AddBought(string itemId, long quantity)
         {
             buying = true;
             try { return Inventory.CanAdd(itemId) && Inventory.Add(itemId, quantity); }

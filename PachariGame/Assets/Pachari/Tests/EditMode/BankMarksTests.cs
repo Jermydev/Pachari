@@ -101,6 +101,46 @@ namespace Pachari.Tests
             Assert.AreEqual(offer.UnitsPerPurchase, session.Inventory.Count(offer.Item.Id));
         }
 
+        /// <summary>Shards and Garrick's marks are a price, too: what they pay for is not sold at once.</summary>
+        [Test]
+        public void WhatShardsAndMarksPayForIsNotSoldAtOnce()
+        {
+            var boss = RaidCatalog.Bosses[0];
+            string gear = boss.GearIds[0];
+            session.Inventory.Marks.SetAutoSell(gear, true);
+            session.Inventory.Set(boss.ShardId, RaidCatalog.ShardsForGear);
+            Assert.IsTrue(session.Raids.Make(gear));
+            Assert.AreEqual((1L, 0L), (session.Inventory.Count(gear), session.Gold));
+
+            var contracts = session.Contracts;
+            contracts.Restore(new SaveData { contractMarks = 5000, contractGoods = new(), contractJobs = new() });
+            foreach (var good in Contracts.Goods.Where(g => g.After.Length == 0 && contracts.ItemOf(g) != null))
+            {
+                string id = contracts.ItemOf(good).Id;
+                long had = session.Inventory.Count(id);
+                session.Inventory.Marks.SetAutoSell(id, true);
+                Assert.IsTrue(contracts.Buy(good), good.Id);
+                Assert.Greater(session.Inventory.Count(id), had, good.Id);
+            }
+            Assert.AreEqual(0, session.Gold);
+            Assert.IsTrue(session.Inventory.Marks.IsAutoSell(gear), "the mark stays, for pieces that are found");
+        }
+
+        /// <summary>A marked item finds a place in a full bank when it is found, but not when it is bought: the marks stay with the player.</summary>
+        [Test]
+        public void AFullBankSaysSoBeforeMarksAreSpent()
+        {
+            var contracts = session.Contracts;
+            contracts.Restore(new SaveData { contractMarks = 5000, contractGoods = new(), contractJobs = new() });
+            var charm = Contracts.Find("hunters_compass");
+            session.Inventory.Marks.SetAutoSell(charm.ItemId, true);
+            FillBank();
+            Assert.AreEqual(0, session.Inventory.Count(charm.ItemId));
+            Assert.AreEqual("Your bank is full", contracts.WhyNot(charm));
+            Assert.IsFalse(contracts.Buy(charm));
+            Assert.AreEqual(5000, contracts.Marks);
+        }
+
         [Test]
         public void MarksSurviveASaveAndAnOldSaveHasNone()
         {

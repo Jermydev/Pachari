@@ -274,7 +274,7 @@ namespace Pachari.Game
             if (good.After.Length > 0 && !bought.Contains(good.After)) return $"Needs {Find(good.After).Name}";
             if (Marks < good.Price) return $"{good.Price - Marks:N0} marks short";
             var item = ItemOf(good);
-            if ((good.ItemId.Length > 0 || good.Id == Potions) && (item == null || !session.Inventory.CanAdd(item.Id))) return "Your bank is full";
+            if ((good.ItemId.Length > 0 || good.Id == Potions) && (item == null || !session.HasRoomFor(item.Id))) return "Your bank is full";
             return "";
         }
 
@@ -284,7 +284,7 @@ namespace Pachari.Game
             var item = ItemOf(good);
             if (item != null)
             {
-                if (!session.Inventory.Add(item.Id, good.Id == Potions ? PotionPack : 1)) return false;
+                if (!session.AddBought(item.Id, good.Id == Potions ? PotionPack : 1)) return false;
                 session.Statistics.RecordFound(item.Id);
             }
             else if (Wardrobe.Find(good.Id) != null) { session.Wardrobe.Add(good.Id); session.Wardrobe.Wear(good.Id); }
