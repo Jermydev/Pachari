@@ -394,3 +394,66 @@
 .phone .header-more-menu .header__debug-skills { display: flex; }
 .phone .header-more-menu { top: 56px; right: 8px; }
 .phone .header-new-button { padding-left: 6px; padding-right: 6px; }
+
+/* December 24: today's game --------------------------------------------- */
+/* The whole panel is drawn larger on a phone (MainScreenController.Phone), so every window, menu and card is
+   about 1170 x 540 units of room here, not 1920 x 1080. */
+
+/* The top bar stays one row, whatever the bar on a computer does when it is this narrow. */
+.phone .header.header--stack { flex-direction: row; align-items: center; height: 62px; }
+.phone .header.header--stack .header__left { height: auto; flex-shrink: 0; justify-content: flex-start; }
+.phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 1; }
+.phone .header--compact .header-nav .nav-half { width: 62px; margin: 0 2px 0 0; }
+.phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: 16px; }
+.phone .header .gold-wallet__amount { min-width: 0; font-size: 18px; }
+.phone .header .total-badge__percent { font-size: 17px; }
+.phone .header .header__right #header-pachari { min-width: 104px; padding-left: 54px; }
+.phone .header .header__right .header-picture-button { width: 52px; padding: 0; }
+.phone .header__clock { margin: 0 2px 0 8px; }
+.phone .header__clock .header__profile, .phone .header__clock-date { display: none; }
+
+.phone .header-search { display: flex; }
+
+/* Windows: never larger than the screen, and clear of the camera and the round corners at the sides. */
+.phone .records-panel, .phone .modal__panel, .phone .encounter-modal__panel, .phone .combat-equipment-modal__panel, .phone .skill-equipment-modal__panel,
+.phone .merchant-modal__panel, .phone .skill-mastery-modal__panel, .phone .catalog-popup__card, .phone .camp-trade__card, .phone .raid-result, .phone .two-saves,
+.phone .language-first-run-modal__panel {
+    max-width: 90%;
+    max-height: 96%;
+}
+.phone .records-panel { padding: 8px 10px; }
+.phone .camp-trade__card > .camp-trade__columns { height: auto; flex-shrink: 1; flex-grow: 1; min-height: 0; }
+.phone .merchant-modal__goods, .phone .skill-equipment-modal__items, .phone .combat-equipment-picker__items, .phone .contract-goods { max-height: 340px; }
+.phone .journal { height: auto; flex-grow: 1; }
+.phone .treasure__map { width: 440px; height: 294px; }
+.phone .chest-window__row { min-height: 0; }
+.phone .chest-window__stage { width: 300px; height: 280px; }
+.phone .chest-window__open { height: 210px; }
+.phone .chest-window__cards { max-height: 280px; }
+.phone .pet-gift__picture { height: 180px; }
+.phone .stories__picture { height: 220px; }
+.phone .skill-party__figure { height: 200px; }
+.phone .fire-night__glow { height: 300px; }
+.phone .person__top > .person__picture { height: 190px; }
+.phone .outfits__stage { height: 200px; }
+.phone .outfits__figure { height: 170px; }
+.phone .farm-plot { min-height: 0; }
+.phone .raid-fight__picture { max-height: 240px; }
+.phone .sound-panel, .phone .notifications-panel, .phone .completion-panel, .phone .goal-panel, .phone .header-more-menu { max-height: 86%; }
+
+/* Fingers: a finger needs 7 mm, which is about 50 units. */
+.phone .button, .phone .records-button { min-height: 42px; }
+.phone .header-more-menu .button { min-height: 44px; font-size: 16px; }
+.phone .goal-pin, .phone .next-gear__button, .phone .sound-panel__toggle, .phone .archives-chip, .phone .camp-chat .button, .phone .camp-mate__button,
+.phone .notifications-panel__clear, .phone .bank__mark-button, .phone .quest-tab, .phone .achievement-filters .button { min-height: 40px; }
+.phone .encounter-modal__close, .phone .skill-mastery-modal__close, .phone .equipment-drawer__close, .phone .merchant-toast__close, .phone .event-card__close { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
+.phone .skill-list .skill-row { height: 54px; }
+.phone .settings-panel__toggle { min-height: 40px; }
+
+/* What the mouse shows by resting on something, a finger shows by being held on it (MainScreenController.PhoneTouch).
+   The card opens as soon as the finger comes down, so it stays unseen until the finger has been held. */
+.phone .equipment-tooltip, .phone .skill-hover-tooltip { opacity: 0; max-height: 500px; }
+.phone--hold .equipment-tooltip, .phone--hold .skill-hover-tooltip { opacity: 1; }
+
+/* Settings a phone does not have: the window, the refresh of a monitor, the mouse and the keyboard. */
+.phone #settings-resolution, .phone #settings-display-mode, .phone #settings-vsync, .phone #settings-hover-sounds, .phone .settings-shortcuts { display: none; }

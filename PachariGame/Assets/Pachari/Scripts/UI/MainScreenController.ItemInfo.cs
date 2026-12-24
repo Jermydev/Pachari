@@ -32,11 +32,11 @@ namespace Pachari.UI
 
         private Label tooltipMore;
 
-        /// <summary>What a right click does where the mouse is: in the bank it opens the item's menu. A controller has none.</summary>
+        /// <summary>What a right click does where the mouse is: in the bank it opens the item's menu. A controller has none, and neither has a finger.</summary>
         private void RefreshTooltipMore(VisualElement over)
         {
             if (tooltipMore == null) return;
-            SetDisplay(tooltipMore, pad?.Active != true);
+            SetDisplay(tooltipMore, pad?.Active != true && !phoneLayout);
             tooltipMore.text = bank != null && bank.Visible && bank.ItemAt(over) != null ? "Right click: move it to a tab, where it comes from" : "Right click: where it comes from and what it is for";
         }
 
