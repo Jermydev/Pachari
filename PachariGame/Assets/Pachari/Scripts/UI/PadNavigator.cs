@@ -477,8 +477,8 @@ namespace Pachari.UI
 
         private static bool IsField(VisualElement element) => element is TextField or Toggle or Slider or SliderInt or DropdownField;
 
-        /// <summary>Whether the controller can stand on exactly this.</summary>
-        public static bool IsSpot(VisualElement element) => IsField(element) || UiFeel.IsClickable(element) || UiFeel.IsItemLink(element);
+        /// <summary>Whether the controller can stand on exactly this. The name of a building is for the mouse: the building itself does the same.</summary>
+        public static bool IsSpot(VisualElement element) => !element.ClassListContains("town-tag") && (IsField(element) || UiFeel.IsClickable(element) || UiFeel.IsItemLink(element));
 
         /// <summary>The thing the controller can be on that this belongs to.</summary>
         private static VisualElement Spot(VisualElement element)

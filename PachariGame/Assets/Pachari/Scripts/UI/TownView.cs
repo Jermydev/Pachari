@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// The town screen: a painted clearing with its roads (muddy, tidy or paved, by how much of the
     /// town is rebuilt), and every building as its own picture on top, one per upgrade level (0
     /// destroyed to 5 grand), so the town shows each building at the level the profile has rebuilt
-    /// it to. Hovering a building outlines it and
+    /// it to. Hovering a building or its name outlines it and
     /// shows its card beside it; clicking (or tapping, on a phone) selects it, and the card stays on
     /// the selected building while nothing is hovered. Only the building's own texels take the
     /// pointer (the layout's mask), not its shadow or the ground around it.
@@ -42,19 +42,22 @@ namespace Pachari.UI
         private readonly Dictionary<string, BuildingElement> buildings = new();
         private readonly Dictionary<string, Tag> tags = new();
 
-        /// <summary>A building's name, with a small mark on its corner when the next level can be paid for.</summary>
+        /// <summary>A building's name, with a small mark on its corner when the next level can be paid for. The mouse on it does the same as on the building.</summary>
         private sealed class Tag : VisualElement
         {
             private readonly Label words;
             private readonly QuestBadge quest = new();
             private readonly VisualElement mark = new() { pickingMode = PickingMode.Ignore };
 
-            public Tag(string name)
+            public readonly string Id;
+
+            public Tag(string id, string text)
             {
-                pickingMode = PickingMode.Ignore;
+                Id = id;
+                name = "town-tag-" + id;
                 AddToClassList("town-tag");
                 Add(quest);
-                Add(words = new Label(name) { pickingMode = PickingMode.Ignore });
+                Add(words = new Label(text) { pickingMode = PickingMode.Ignore });
                 words.AddToClassList("town-tag__name");
                 mark.AddToClassList("better-mark");
                 Marked = false;
@@ -190,8 +193,7 @@ namespace Pachari.UI
                 {
                     var element = new BuildingElement(entry, cell);
                     element.AddToClassList("town-building");
-                    element.RegisterCallback<PointerEnterEvent>(_ => SetHovered(element.Id));
-                    element.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredId == element.Id) SetHovered(null); });
+                    WatchPointer(element, entry.id);
                     buildings[entry.id] = element;
                     stage.Add(element);
                 }
@@ -220,7 +222,8 @@ namespace Pachari.UI
             tagLayer.AddToClassList("town-outlines");
             foreach (var id in buildings.Keys)
             {
-                var tag = new Tag(TownCatalog.Find(id)?.Name ?? id);
+                var tag = new Tag(id, TownCatalog.Find(id)?.Name ?? id);
+                WatchPointer(tag, id);
                 tag.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepApart(); });
                 tags[id] = tag;
                 tagLayer.Add(tag);
@@ -404,7 +407,13 @@ namespace Pachari.UI
 
         private void OnStageClicked(ClickEvent evt)
         {
-            Select(evt.target is BuildingElement building ? building.Id : null);
+            Select(evt.target switch { BuildingElement building => building.Id, Tag tag => tag.Id, _ => null });
+        }
+
+        private void WatchPointer(VisualElement over, string id)
+        {
+            over.RegisterCallback<PointerEnterEvent>(_ => SetHovered(id));
+            over.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredId == id) SetHovered(null); });
         }
 
         private void SetHovered(string id)

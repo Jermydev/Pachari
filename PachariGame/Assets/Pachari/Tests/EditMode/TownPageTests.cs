@@ -149,6 +149,49 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheNameDoesWhatTheBuildingDoes()
+        {
+            Begin(1920, 1080);
+            LayOut();
+            var outline = root.Q("town-outlines")[1];
+            var card = root.Q("town-info");
+            void Mouse<T>(VisualElement at) where T : PointerEventBase<T>, new()
+            {
+                using var evt = PointerEventBase<T>.GetPooled(new Event { type = EventType.MouseMove, mousePosition = at.worldBound.center });
+                evt.target = at;
+                at.SendEvent(evt);
+            }
+            foreach (var building in TownCatalog.Buildings)
+            {
+                var (house, tag) = (root.Q("town-building-" + building.Id), root.Q("town-tag-" + building.Id));
+                Assert.AreEqual(tag, root.panel.Pick(tag.worldBound.center), building.Id + ": the mouse finds the name");
+                Mouse<PointerEnterEvent>(house);
+                var (lit, at, words) = (outline.style.backgroundImage.value.texture, outline.style.left.value, root.Q<Label>("town-info-name").text);
+                Assert.IsNotNull(lit, building.Id);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value);
+                Mouse<PointerLeaveEvent>(house);
+                Assert.AreEqual(DisplayStyle.None, outline.style.display.value);
+                Mouse<PointerEnterEvent>(tag);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value, building.Id + ": its name lights it up");
+                Assert.AreEqual((lit, at, words), (outline.style.backgroundImage.value.texture, outline.style.left.value, root.Q<Label>("town-info-name").text));
+                Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
+                Assert.IsTrue(tag.ClassListContains("town-tag--active"));
+                // From the name down to the house: the name is left last or first, the house stays lit.
+                Mouse<PointerLeaveEvent>(tag);
+                Mouse<PointerEnterEvent>(house);
+                Assert.AreEqual(DisplayStyle.Flex, outline.style.display.value);
+                Mouse<PointerLeaveEvent>(house);
+                using (var click = ClickEvent.GetPooled())
+                {
+                    click.target = tag;
+                    tag.SendEvent(click);
+                }
+                Assert.AreEqual(building.Id, Town.SelectedId, "a click on the name chooses the building");
+                Town.Select(null);
+            }
+        }
+
+        [Test]
         public void TheTitleSaysTheTownLevel()
         {
             Begin();
