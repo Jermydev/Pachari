@@ -1,0 +1,135 @@
+/* What needs more room when "Larger text" is on (GameSettings.TextPercent). Nothing here counts at the normal size: every rule stands under .larger-text,
+   which the screen has only then. */
+.text-110 {
+    --lt-list: 276px; --lt-row: 50px; --lt-percent: 20px; --lt-percent-top: -6px; --lt-percent-width: 42px; --lt-level: 38px;
+    --lt-bar: 60px; --lt-bar-box: 54px;
+    --lt-slot: 116px; --lt-slot-high: 126px; --lt-slot-name: 60px; --lt-slot-icon: 50px; --lt-slot-icon-left: 24px; --lt-slot-icon-long: 64px; --lt-slot-icon-long-left: 29px;
+    --lt-card: 380px; --lt-found: 76px; --lt-card-chest: 560px;
+    --lt-tab: 178px; --lt-tab-high: 48px; --lt-outfit: 150px; --lt-outfit-high: 122px;
+    --lt-water: 168px; --lt-water-high: 114px; --lt-spot-name: 62px;
+    --lt-panel: 372px; --lt-search: 66px; --lt-go: 48px; --lt-sheet: 270px; --lt-gear: 290px; --lt-need: 90px; --lt-mastery: 102px; --lt-town: 320px; --lt-sign: 15px;
+}
+.text-125 {
+    --lt-list: 290px; --lt-row: 54px; --lt-percent: 23px; --lt-percent-top: -8px; --lt-percent-width: 46px; --lt-level: 40px;
+    --lt-bar: 64px; --lt-bar-box: 58px;
+    --lt-slot: 124px; --lt-slot-high: 134px; --lt-slot-name: 68px; --lt-slot-icon: 54px; --lt-slot-icon-left: 28px; --lt-slot-icon-long: 72px; --lt-slot-icon-long-left: 33px;
+    --lt-card: 410px; --lt-found: 86px; --lt-card-chest: 620px;
+    --lt-tab: 194px; --lt-tab-high: 52px; --lt-outfit: 166px; --lt-outfit-high: 136px;
+    --lt-water: 186px; --lt-water-high: 124px; --lt-spot-name: 70px;
+    --lt-panel: 396px; --lt-search: 74px; --lt-go: 54px; --lt-sheet: 288px; --lt-gear: 312px; --lt-need: 110px; --lt-mastery: 116px; --lt-town: 350px; --lt-sign: 16px;
+}
+.text-140 {
+    --lt-list: 306px; --lt-row: 60px; --lt-percent: 25px; --lt-percent-top: -8px; --lt-percent-width: 50px; --lt-level: 44px;
+    --lt-bar: 68px; --lt-bar-box: 62px;
+    --lt-slot: 134px; --lt-slot-high: 146px; --lt-slot-name: 76px; --lt-slot-icon: 60px; --lt-slot-icon-left: 33px; --lt-slot-icon-long: 82px; --lt-slot-icon-long-left: 38px;
+    --lt-card: 440px; --lt-found: 96px; --lt-card-chest: 680px;
+    --lt-tab: 212px; --lt-tab-high: 58px; --lt-outfit: 184px; --lt-outfit-high: 152px;
+    --lt-water: 206px; --lt-water-high: 136px; --lt-spot-name: 80px;
+    --lt-panel: 420px; --lt-search: 82px; --lt-go: 60px; --lt-sheet: 310px; --lt-gear: 324px; --lt-need: 140px; --lt-mastery: 128px; --lt-town: 384px; --lt-sign: 17px;
+}
+
+/* Letters without a size of their own, such as in search fields */
+.larger-text { font-size: var(--text-14); }
+
+/* The list of skills */
+.larger-text .skill-list { width: var(--lt-list); }
+.larger-text .skill-list .skill-row { height: var(--lt-row); }
+.larger-text .skill-list .skill-row__top { margin-bottom: 6px; }
+.larger-text .skill-list .skill-row__top .skill-row__level { width: var(--lt-level); }
+.larger-text .skill-list .skill-row .skill-row__bar-row { padding-right: var(--lt-percent-width); }
+.larger-text .skill-list .skill-row .skill-row__percent { top: var(--lt-percent-top); width: var(--lt-percent-width); height: var(--lt-percent); }
+.larger-text .skill-list.skill-list--collapsed { width: 96px; }
+.larger-text .skill-list.skill-list--collapsed .skill-row { width: 64px; height: 60px; }
+.larger-text .skill-list.skill-list--collapsed .skill-row .badge--icon { width: 60px; height: 58px; }
+.larger-text .skill-list.skill-list--collapsed .skill-row__top { margin-bottom: 0; }
+.larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { width: auto; height: 24px; }
+.larger-text .skill-list.skill-list--collapsed .skill-row .skill-row__bar-row { padding-right: 0; }
+.larger-text .skill-list.skill-list--collapsed .skill-row .skill-row__percent { top: -14px; width: auto; height: 23px; }
+.larger-text .what-next { height: auto; min-height: 48px; }
+.larger-text .what-next__title { white-space: normal; }
+
+/* The bar at the bottom */
+.larger-text .resource-change-bar .skill-forecast { height: var(--lt-bar); }
+.larger-text .resource-change-bar .skill-forecast__picker, .larger-text .resource-change-bar .skill-forecast__metric,
+.larger-text .resource-change-bar .skill-forecast__item, .larger-text .resource-change-bar .skill-forecast__items { height: var(--lt-bar-box); }
+.larger-text .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 28px; }
+.larger-text .item-toast-stack--bar, .larger-text .content-toast-stack--bar { bottom: 13px; }
+.larger-text .item-toast-stack--bar .item-toast, .larger-text .content-toast-stack--bar .content-toast { height: 66px; padding-top: 2px; padding-bottom: 4px; }
+
+/* The bank */
+.larger-text .bank-slot { width: var(--lt-slot); height: var(--lt-slot-high); }
+.larger-text .bank-slot .bank-slot__name { max-height: var(--lt-slot-name); }
+.larger-text .bank-slot__icon { left: var(--lt-slot-icon-left); top: var(--lt-slot-icon); }
+.larger-text .bank-slot--long .bank-slot__icon { left: var(--lt-slot-icon-long-left); top: var(--lt-slot-icon-long); }
+.larger-text .bank__sort > .unity-base-field__label { width: 64px; }
+
+/* Hover cards and the item window */
+.larger-text .equipment-tooltip { width: var(--lt-card); max-width: var(--lt-card); max-height: 1000px; }
+.larger-text .equipment-tooltip.equipment-tooltip--chest { width: var(--lt-card-chest); max-width: var(--lt-card-chest); }
+.larger-text .equipment-tooltip .equipment-tooltip__stat--full > .equipment-tooltip__stat-name { flex-shrink: 1; white-space: normal; }
+.larger-text .equipment-tooltip .equipment-tooltip__section-title { width: var(--lt-found); }
+.larger-text .equipment-tooltip .equipment-tooltip__value { height: 32px; }
+.larger-text .equipment-tooltip--chest .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { white-space: normal; }
+.larger-text .item-route__go { width: var(--lt-go); }
+.larger-text .item-route__note { max-width: 280px; }
+.larger-text .item-facts--two > .item-fact { width: 100%; }
+.larger-text .item-facts--two > .item-fact > .item-fact__name { flex-shrink: 1; }
+
+/* The shop */
+.larger-text .shop-categories .shop-tabgroup .upgrade-group { width: var(--lt-tab); height: var(--lt-tab-high); }
+.larger-text .upgrade-row__mark { height: 40px; }
+.larger-text .outfits__tile { width: var(--lt-outfit); height: var(--lt-outfit-high); }
+.larger-text .outfits__tile .upgrade-group__name { width: 100%; max-width: none; }
+.larger-text .outfits__tile .upgrade-group__count { width: 100%; white-space: normal; -unity-text-align: middle-center; }
+.larger-text .space-row__price { width: 100%; padding: 0 6px; white-space: normal; -unity-text-align: middle-center; }
+.larger-text #skill-mastery-button { min-width: var(--lt-mastery); }
+
+/* Pages of skills and fights */
+.larger-text .fishing__areas--header .fishing-area { width: var(--lt-water); height: var(--lt-water-high); }
+.larger-text .fishing-spot__name { width: var(--lt-spot-name); }
+/* The three buttons stand one under another, so that the waters beside them keep their places in a row. */
+.larger-text .detail__heading--fishing > .equipment-toggle, .larger-text .detail__heading--fishing > .skill-mastery-button, .larger-text .detail__heading--fishing > #skill-bonus-button { position: absolute; right: 104px; top: 0; width: 160px; margin: 0; }
+.larger-text .detail__heading--fishing > .skill-mastery-button { top: 42px; }
+.larger-text .detail__heading--fishing > #skill-bonus-button { top: 84px; }
+.larger-text .detail__heading--fishing > .fishing-header { margin-right: 170px; }
+.larger-text .fishing-corner--left { width: 256px; }
+.larger-text .next-goal__text { white-space: normal; }
+.larger-text #combat-potion-caption { white-space: normal; }
+.larger-text .camp--narrow .fold-panel__title { font-size: var(--text-14); }
+/* The signs of the town stand close together, so they grow less, and the box beside them keeps only its name and its button. */
+.larger-text .town-tag { font-size: var(--lt-sign); }
+.larger-text .town .town__header { width: var(--lt-town); padding-top: 7px; padding-bottom: 6px; }
+.larger-text .town .town__note { display: none; }
+.larger-text .town .town__header .detail__name { font-size: var(--text-20); margin-bottom: 2px; padding-top: 0; }
+.larger-text .action-card__needs-caption { white-space: normal; }
+.larger-text .action-card__needs { align-self: stretch; max-width: 100%; }
+.larger-text .action-card__need { flex-wrap: wrap; justify-content: flex-end; }
+.larger-text .action-card__need > .action-card__need-name { min-width: var(--lt-need); white-space: normal; }
+.text-140 #tower-view .raid__copy { font-size: var(--text-15); margin-top: 6px; }
+.larger-text .action-card--mystery > .action-card__mystery-level { white-space: normal; -unity-text-align: middle-center; }
+.larger-text .combat-enemy-sheet { width: var(--lt-sheet); }
+.larger-text .combat-loadout-panel { width: var(--lt-gear); }
+.larger-text .combat-stat-row { flex-wrap: wrap; }
+.larger-text .party .raid-cards .raid-card, .larger-text .party .raid-cards .raid-card:hover { padding-left: 8px; padding-right: 4px; margin-right: 8px; }
+.larger-text .party .raid-cards .raid-card__picture { width: 46px; margin-right: 6px; }
+.larger-text .party .raid-cards--narrow .raid-card__picture { width: 34px; margin-right: 4px; }
+.text-140 .party .raid-card__name { font-size: var(--text-14); }
+.text-140 .party .raid-cards--narrow .raid-card__name { font-size: var(--text-13); }
+.text-140 .party .raid-cards--narrow .raid-card__picture { width: 26px; }
+.larger-text .music-volume__name { width: 92px; }
+.larger-text .raid-card__level, .larger-text .raid-supply__name { white-space: normal; }
+.larger-text .action-card__bank-pill > .action-card__need-have { overflow: visible; }
+.text-140 .header--compact .header-nav .nav-tile .nav-tile__name { font-size: var(--text-14); }
+
+/* Windows */
+.larger-text .sound-panel { width: var(--lt-panel); }
+.larger-text .settings-panel__toggle > .unity-base-field__label { white-space: normal; }
+.larger-text .records-search .unity-base-field__label { width: var(--lt-search); }
+.larger-text .completion-panel { width: 500px; }
+.larger-text .completion-panel__head { flex-shrink: 0; }
+.larger-text .level-goal__special, .larger-text .level-goal__bonus, .larger-text .contract-card__name, .larger-text .contract-card__text, .larger-text .secrets__text { width: 100%; }
+.larger-text .friend__skills { flex-basis: 640px; }
+.text-125 .merchant-toast__message, .text-140 .merchant-toast__message { display: none; } /* the top bar has two lines */
+.larger-text .merchant-toast__title { font-size: var(--text-14); }
+.larger-text .records-panel.friend-panel { width: 1420px; }
+.larger-text .town .town__header .button { margin-top: -5px; }

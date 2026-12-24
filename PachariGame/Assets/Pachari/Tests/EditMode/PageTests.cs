@@ -19,10 +19,13 @@ namespace Pachari.Tests
         protected MainScreenController screen;
         protected VisualElement root;
         protected SkillDatabase database;
+        private int textPercent;
 
         [SetUp]
         public void SetUp()
         {
+            textPercent = GameSettings.TextPercent;
+            GameSettings.TextPercent = 100; // whatever this editor was left at
             scene = EditorSceneManager.OpenScene("Assets/Scenes/MainScreen.unity", OpenSceneMode.Additive);
             screen = scene.GetRootGameObjects().Select(o => o.GetComponentInChildren<MainScreenController>(true)).First(s => s != null);
             root = screen.GetComponent<UIDocument>().rootVisualElement;
@@ -38,6 +41,14 @@ namespace Pachari.Tests
             Call("OnDestroy");
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // pictures drawn at run time are thrown away as in the open game, which the editor does not like
             EditorSceneManager.CloseScene(scene, true);
+            GameSettings.TextPercent = textPercent;
+        }
+
+        /// <summary>The setting "Larger text", as one picks it.</summary>
+        protected void TextAt(int percent)
+        {
+            GameSettings.TextPercent = percent;
+            Call("ApplyLargerText");
         }
 
         protected object Call(string name, params object[] with)

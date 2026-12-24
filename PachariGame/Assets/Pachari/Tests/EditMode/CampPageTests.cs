@@ -175,9 +175,11 @@ namespace Pachari.Tests
         // ---- the parts of the camp ----------------------------------------------------------------
 
         [Test]
-        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together)
+        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together, [Values(100, 110, 125, 140)] int text)
         {
+            if (text > 100 && size.x < 1600) return; // narrower only with the largest buttons on an odd screen
             Begin(size);
+            TextAt(text);
             if (together) TestParty.Fill(session, database);
             Call("ShowCamp");
             string[] names = together ? new[] { "Wayfarer", "Juniper", "Clover", "Marlow" } : new[] { "Wayfarer" };

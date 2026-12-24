@@ -300,7 +300,7 @@ namespace Pachari.UI
             if (equipmentTooltip == null) return;
             float host = equipmentTooltipHost.contentRect.height;
             if (!float.IsFinite(host) || host <= 0) return;
-            bool large = equipmentTooltip.ClassListContains("equipment-tooltip--large");
+            bool large = equipmentTooltip.ClassListContains("equipment-tooltip--large") || GameSettings.TextPercent > 100;
             var most = new StyleLength(Mathf.Max(120f, large ? host - 16f : Mathf.Min(680f, host - 16f)));
             if (equipmentTooltip.style.maxHeight != most) equipmentTooltip.style.maxHeight = most;
         }
