@@ -248,6 +248,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void OnTheirOwnPageTheTitleLeadsToWhereTitlesArePutOn()
+        {
+            Begin(new Vector2Int(1920, 1080));
+            Call("ShowFriend", 0UL);
+            LayOut();
+            var title = ((VisualElement)Get("friendWindow")).Q<Button>("friend-title");
+            Assert.AreEqual("Choose a title", title.text);
+            using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = title; title.SendEvent(submit); }
+            Assert.IsNull(Get("friendWindow"));
+            Assert.IsNotNull(root.Q("records-overlay"), "the page with the titles is open");
+            Call("CloseRecords");
+        }
+
+        [Test]
         public void OnThePageOfAFriendNothingCanBePicked()
         {
             Begin(new Vector2Int(1280, 720));
@@ -260,6 +274,7 @@ namespace Pachari.Tests
             Assert.AreEqual("friend-skill-defence", window.Query(className: "friend__skill--shown").ToList().Single().name);
             Assert.IsEmpty(window.Query<Button>(className: "friend__skill").ToList());
             Assert.IsNull(window.Q(className: "friend__hint"));
+            Assert.IsNull(window.Q("friend-title"));
             Call("CloseFriend");
         }
     }

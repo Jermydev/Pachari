@@ -161,14 +161,15 @@ namespace Pachari.UI
                 RecordLabel(friendBody, shown.name == null ? "This friend is not in the camp any more." : $"Waiting for news from {shown.name}. This can take a minute, and needs the newest version of the game on both sides.", "empty");
             else
             {
-                DrawFriendFigure(shown.id, shown.name, shown.card, shown.seen);
-                DrawFriendFacts(shown.card, shown.id == 0 && shown.seen == null);
+                bool own = shown.id == 0 && shown.seen == null;
+                DrawFriendFigure(shown.id, shown.name, shown.card, shown.seen, own);
+                DrawFriendFacts(shown.card, own);
                 if (friendBody.Q<ScrollView>("friend-list") is { } list) { list.userData = looked; list.schedule.Execute(() => list.scrollOffset = scrolled).StartingIn(30); }
             }
             if (!string.IsNullOrEmpty(focused) && friendWindow.Q(focused) is { } again) again.Focus();
         }
 
-        private void DrawFriendFigure(ulong id, string name, FriendCard card, DateTime? seen)
+        private void DrawFriendFigure(ulong id, string name, FriendCard card, DateTime? seen, bool own)
         {
             var side = Div("friend__side");
             friendBody.Add(side);
@@ -184,8 +185,16 @@ namespace Pachari.UI
             friendFigure.ApplyLight(.5f);
             side.Add(friendFigure);
             var (title, badges) = TitleCatalog.For(database).Read(card.Title);
-            RecordLabel(side, name == "You" && id == 0 ? card.Name : name, "title").AddToClassList("friend__name");
-            if (title != null) side.Add(Words(title.Name, "friend__title"));
+            RecordLabel(side, own ? card.Name : name, "title").AddToClassList("friend__name");
+            if (own)
+            {
+                // On their own page the title is the way to where titles are put on.
+                var choose = RecordButton(side, title?.Name ?? "Choose a title", () => { CloseFriend(); ShowRecords("titles"); });
+                choose.name = "friend-title";
+                choose.tooltip = "Choose the title that stands behind your name";
+                choose.AddToClassList("friend__title-pick");
+            }
+            else if (title != null) side.Add(Words(title.Name, "friend__title"));
             if (badges.Count > 0)
             {
                 var row = Div("friend__badges");
