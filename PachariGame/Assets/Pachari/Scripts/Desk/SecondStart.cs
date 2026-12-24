@@ -44,7 +44,6 @@ namespace Pachari.Desk
 
         private static bool Wake(string productName)
         {
-            if (ClockIcon.WakeHiddenGame()) return true;
             for (var window = IntPtr.Zero; (window = FindWindowEx(IntPtr.Zero, window, "UnityWndClass", productName)) != IntPtr.Zero;)
             {
                 GetWindowThreadProcessId(window, out uint owner);

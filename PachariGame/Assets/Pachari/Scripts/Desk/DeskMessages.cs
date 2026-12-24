@@ -11,7 +11,7 @@ namespace Pachari.Desk
     /// <summary>The switches of the Windows messages, kept on this computer.</summary>
     public static class DeskSettings
     {
-        private const string MessagesKey = "pachari.settings.windows-messages", IconKey = "pachari.settings.clock-icon", ExplainedKey = "pachari.settings.clock-icon-explained";
+        private const string MessagesKey = "pachari.settings.windows-messages";
 
         /// <summary>The one switch over all of them.</summary>
         public static bool Messages
@@ -22,20 +22,6 @@ namespace Pachari.Desk
 
         public static bool Wants(DeskNews kind) => PlayerPrefs.GetInt(MessagesKey + "." + kind, 1) == 1;
         public static void SetWants(DeskNews kind, bool on) => PlayerPrefs.SetInt(MessagesKey + "." + kind, on ? 1 : 0);
-
-        /// <summary>Closing the window hides the game to an icon next to the Windows clock. Off until the player wants it.</summary>
-        public static bool ClockIcon
-        {
-            get => PlayerPrefs.GetInt(IconKey, 0) == 1;
-            set => PlayerPrefs.SetInt(IconKey, value ? 1 : 0);
-        }
-
-        /// <summary>The player was told once where the game goes when the window closes.</summary>
-        public static bool ClockIconExplained
-        {
-            get => PlayerPrefs.GetInt(ExplainedKey, 0) == 1;
-            set => PlayerPrefs.SetInt(ExplainedKey, value ? 1 : 0);
-        }
     }
 
     /// <summary>

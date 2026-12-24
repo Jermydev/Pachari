@@ -76,7 +76,6 @@ namespace Pachari.Game
             new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
             new Page(Setting + "settings-friend-moments", "Friends' big moments", "Setting", "golden messages camp level legendary off"),
             new Page(Setting + "settings-windows-messages", "Windows messages", "Setting", "notification toast popup background alert tell"),
-            new Page(Setting + "settings-clock-icon", "Icon by the Windows clock", "Setting", "tray hide close quit exit background minimize"),
             new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
         };

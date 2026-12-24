@@ -9,8 +9,8 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The screen's side of the Windows messages and the icon by the clock: what is worth a message, the switches in the
-    /// settings, and the window that explains the icon the first time. DeskHost and ClockIcon do the rest.
+    /// The screen's side of the Windows messages: what is worth a message, and the switches in the settings. DeskHost and
+    /// WindowsDesk do the rest.
     /// </summary>
     public partial class MainScreenController
     {
@@ -23,17 +23,13 @@ namespace Pachari.UI
         };
 
         private GameSession deskSession;
-        private VisualElement clockIconWindow;
-        private string deskPartyBoss, deskTip;
-        private float deskNextTip;
-        private bool IsClockIconOpen => clockIconWindow != null;
+        private string deskPartyBoss;
 
         private static bool HasDesk => Application.platform is RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor;
 
         private void SetupDesk()
         {
-            CloseClockIcon();
-            foreach (string old in new[] { "settings-desk-messages", "settings-desk-icon" }) soundPanel?.Q(old)?.RemoveFromHierarchy();
+            soundPanel?.Q("settings-desk-messages")?.RemoveFromHierarchy();
             if (!HasDesk || soundPanel?.Q("settings-language-heading") is not { } before) return;
 
             var messages = new VisualElement { name = "settings-desk-messages" };
@@ -54,24 +50,6 @@ namespace Pachari.UI
                 messages.Add(one);
             }
             before.parent.Insert(before.parent.IndexOf(before), messages);
-
-            var icon = new VisualElement { name = "settings-desk-icon" };
-            icon.Add(Heading("ICON BY THE CLOCK"));
-            var quit = new Button(() => DeskHost.Instance?.QuitReally()) { text = "Quit the game now", name = "settings-quit" };
-            icon.Add(Switch("settings-clock-icon", "Closing the window hides the game", "The game goes on as a small icon next to the Windows clock. Click the icon to come back.", DeskSettings.ClockIcon, on =>
-            {
-                DeskSettings.ClockIcon = on;
-                DeskHost.RefreshIcon();
-                SetDisplay(quit, on);
-            }));
-            quit.AddToClassList("button");
-            quit.AddToClassList("settings-desk__quit");
-            SetDisplay(quit, DeskSettings.ClockIcon);
-            icon.Add(quit);
-            before.parent.Insert(before.parent.IndexOf(before), icon);
-
-            if (DeskHost.Instance == null) return;
-            DeskHost.Instance.Explain = ShowClockIcon;
 
             static Label Heading(string text)
             {
@@ -135,52 +113,6 @@ namespace Pachari.UI
             if (boss == deskPartyBoss) return;
             deskPartyBoss = boss;
             if (call != null) DeskSay(DeskNews.FriendsFight, $"{PlainNames(call.Title)}.");
-        }
-
-        /// <summary>What the icon says when the mouse is on it.</summary>
-        private void TickDesk()
-        {
-            if (!ClockIcon.IsShown || Time.unscaledTime < deskNextTip) return;
-            deskNextTip = Time.unscaledTime + 5f;
-            var work = currentSession != null ? RunningWork() : null;
-            var goal = work != null ? currentSession.WorkGoals.For(work.Id) : null;
-            string tip = "Pachari: " + (work == null ? "nothing is running" : goal == null ? work.Name : $"{work.Name}, {GoalText(goal)}");
-            if (tip == deskTip) return;
-            deskTip = tip;
-            ClockIcon.SetTip(tip);
-        }
-
-        // ---- The first time the window closes ----
-
-        private void CloseClockIcon()
-        {
-            clockIconWindow?.RemoveFromHierarchy();
-            clockIconWindow = null;
-        }
-
-        private void ShowClockIcon()
-        {
-            CloseClockIcon();
-            HideEquipmentTooltip();
-            var shade = clockIconWindow = RecordElement(uiRoot, new VisualElement { name = "clock-icon-window" }, "shade");
-            var panel = RecordElement(shade, new VisualElement(), "panel");
-            panel.AddToClassList("clock-icon-panel");
-            var header = RecordElement(panel, new VisualElement(), "header");
-            RecordLabel(header, "The game goes on", "title");
-            RecordButton(header, "Close", CloseClockIcon).name = "clock-icon-close";
-            var row = Div("clock-icon-panel__row");
-            var picture = new Image { image = Resources.Load<Texture2D>("UI/game_icon"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            picture.AddToClassList("clock-icon-panel__picture");
-            row.Add(picture);
-            row.Add(Words("Closing the window hides the game as this small icon next to the Windows clock. Your work goes on. Click the icon to come back.\n\nYou do not see it? Click the small arrow next to the clock.", "clock-icon-panel__text"));
-            panel.Add(row);
-            var buttons = Div("clock-icon-panel__buttons");
-            var hide = PanelButton("Hide the game", () => { CloseClockIcon(); DeskHost.Instance?.Hide(); }, "clock-icon-hide");
-            hide.AddToClassList("button--primary");
-            buttons.Add(hide);
-            buttons.Add(PanelButton("Quit really", () => DeskHost.Instance?.QuitReally(), "clock-icon-quit"));
-            panel.Add(buttons);
-            hide.schedule.Execute(() => hide.Focus()).StartingIn(50);
         }
     }
 }

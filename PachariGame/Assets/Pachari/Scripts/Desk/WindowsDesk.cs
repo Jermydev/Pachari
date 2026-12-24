@@ -8,19 +8,18 @@ using System.Threading;
 
 namespace Pachari.Desk
 {
-    /// <summary>What the player (or Windows) did with the icon.</summary>
-    public enum IconClick { Open, MuteMusic, Quit, WindowsCloses }
+    /// <summary>What Windows asks of the game.</summary>
+    public enum DeskCall { Open, Quit, WindowsCloses }
 
     /// <summary>
-    /// The icon next to the Windows clock and the Windows messages, with nothing but what Windows itself offers
-    /// (Shell_NotifyIcon). It has a thread and an invisible window of its own, so the game goes on while its menu is open.
-    /// What is clicked waits in <see cref="Clicks"/> until the game asks. Only in a Windows build; elsewhere it does nothing.
+    /// The Windows messages, the game's window, and Windows shutting down, with nothing but what Windows itself offers. It has
+    /// a thread and an invisible window of its own. What Windows asks waits in <see cref="Calls"/> until the game looks.
+    /// Windows shows a message only for an icon next to the clock, so there is one while a message shows, and never otherwise.
+    /// Only in a Windows build; elsewhere it does nothing.
     /// </summary>
-    public static class ClockIcon
+    public static class WindowsDesk
     {
-        public static readonly ConcurrentQueue<IconClick> Clicks = new();
-        /// <summary>For the tick in the icon's menu. Set by the game.</summary>
-        public static volatile bool MusicMuted;
+        public static readonly ConcurrentQueue<DeskCall> Calls = new();
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         public static bool Available => true;
@@ -29,8 +28,8 @@ namespace Pachari.Desk
 #endif
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        private const uint IconId = 1, FromIcon = 0x8001, Work = 0x8002, OpenPlease = 0x8003;
-        private const int AloneMilliseconds = 12000; // an icon that only came for a message leaves after this
+        private const uint IconId = 1, FromIcon = 0x8001, Work = 0x8002;
+        private const int MessageMilliseconds = 12000; // the icon of a message leaves after this at the latest
         private static readonly ConcurrentQueue<Action> orders = new();
         private static readonly ManualResetEventSlim saved = new(false);
         private static WindowProc proc; // kept, or the garbage collector takes it while Windows still calls it
@@ -38,41 +37,18 @@ namespace Pachari.Desk
         private static IntPtr window;
         private static uint taskbarCreated;
         private static volatile bool shown; // the icon is there
-        private static bool wanted; // the player wants it there
-        private static string tip = "", notePath;
-        private static volatile bool ready, gameHidden;
-
-        private static string ClassName => "PachariClockIcon_" + product;
-        private static string product = "Pachari";
+        private static string notePath, product = "Pachari";
+        private static volatile bool ready;
 
         /// <summary>Once, when the game starts.</summary>
-        /// <param name="productName">Copies with another name never answer for each other.</param>
         /// <param name="noteFile">Where the icon is written down, so one left behind by a crash can be taken away.</param>
         public static void Prepare(string productName, string noteFile)
         {
             (product, notePath) = (productName, noteFile);
-            RemoveLeftover();
+            Order(RemoveLeftover); // starts the thread too, so the game hears when Windows shuts down
         }
 
-        /// <summary>The player started the game while it was hidden in the icon: that one opens. True if this one should go.</summary>
-        public static bool WakeHiddenGame()
-        {
-            for (var other = IntPtr.Zero; (other = FindWindowEx(IntPtr.Zero, other, ClassName, null)) != IntPtr.Zero;)
-            {
-                GetWindowThreadProcessId(other, out uint owner);
-                if (owner == GetCurrentProcessId()) continue;
-                AllowSetForegroundWindow(owner);
-                if (SendMessageTimeout(other, OpenPlease, IntPtr.Zero, IntPtr.Zero, 2, 3000, out var answer) != IntPtr.Zero && answer == (IntPtr)1) return true;
-            }
-            return false;
-        }
-
-        /// <summary>The icon stays next to the clock, or goes.</summary>
-        public static void Show(bool on) => Order(() => { wanted = on; if (on) Add(); else Remove(); });
-
-        public static void SetTip(string text) => Order(() => { tip = text ?? ""; if (shown) Tell(1, Note(0x4 | 0x80)); });
-
-        /// <summary>A Windows message. Without the icon, one comes along for as long as the message is there.</summary>
+        /// <summary>A Windows message. Its icon goes with it.</summary>
         public static void Say(string title, string text) => Order(() =>
         {
             Add();
@@ -82,10 +58,8 @@ namespace Pachari.Desk
             note.dwInfoFlags = 0x4 | 0x20 | 0x10 | 0x80; // the game's picture, large, no Windows sound (the game has its own), not in quiet hours
             note.hBalloonIcon = OwnIcon(small: false);
             Tell(1, note);
-            if (!wanted) SetTimer(window, (IntPtr)1, AloneMilliseconds, IntPtr.Zero);
+            SetTimer(window, (IntPtr)1, MessageMilliseconds, IntPtr.Zero);
         });
-
-        public static bool IsShown => shown;
 
         /// <summary>The game is saved: Windows may close it now.</summary>
         public static void Saved() => saved.Set();
@@ -94,7 +68,7 @@ namespace Pachari.Desk
         public static void Close()
         {
             if (thread == null) return;
-            Order(() => { wanted = false; Remove(); DestroyWindow(window); });
+            Order(() => { Remove(); DestroyWindow(window); });
             thread.Join(1500);
             thread = null;
         }
@@ -114,30 +88,18 @@ namespace Pachari.Desk
             return IntPtr.Zero;
         }
 
-        /// <summary>Nothing of the window can be seen: it is hidden or minimized.</summary>
+        /// <summary>Nothing of the window can be seen: it is minimized or hidden.</summary>
         public static bool IsWindowGone() => GameWindow() is var w && w != IntPtr.Zero && (!IsWindowVisible(w) || IsIconic(w));
-
-        public static void HideWindow()
-        {
-            if (GameWindow() == IntPtr.Zero) return;
-            gameHidden = true;
-            ShowWindow(gameWindow, 0);
-        }
 
         /// <summary>Brings the window back and to the front, from wherever it is.</summary>
         public static void OpenWindow()
         {
-            gameHidden = false;
             if (GameWindow() == IntPtr.Zero) return;
             ShowWindowAsync(gameWindow, IsIconic(gameWindow) ? 9 : 5);
             SetForegroundWindow(gameWindow);
         }
 
-        /// <summary>Windows is being shut down or the user signs out.</summary>
-        public static bool WindowsIsClosing => windowsCloses || GetSystemMetrics(0x2000) != 0;
-        private static volatile bool windowsCloses;
-
-        // ---- The icon's thread ----
+        // ---- The thread ----
 
         private static void Order(Action what)
         {
@@ -145,7 +107,7 @@ namespace Pachari.Desk
             if (thread == null)
             {
                 ready = false;
-                thread = new Thread(Run) { IsBackground = true, Name = "Clock icon" };
+                thread = new Thread(Run) { IsBackground = true, Name = "Windows desk" };
                 thread.Start();
             }
             if (ready) PostMessage(window, Work, IntPtr.Zero, IntPtr.Zero);
@@ -156,10 +118,10 @@ namespace Pachari.Desk
             try
             {
                 proc = OnMessage;
-                var kind = new WndClassEx { cbSize = (uint)Marshal.SizeOf<WndClassEx>(), lpfnWndProc = proc, hInstance = GetModuleHandle(null), lpszClassName = ClassName };
+                var kind = new WndClassEx { cbSize = (uint)Marshal.SizeOf<WndClassEx>(), lpfnWndProc = proc, hInstance = GetModuleHandle(null), lpszClassName = "PachariDesk_" + product };
                 RegisterClassEx(ref kind);
                 // An ordinary window that is never shown: Windows tells only those that it shuts down or that the taskbar is new.
-                window = CreateWindowEx(0x80, ClassName, product, 0x80000000, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, kind.hInstance, IntPtr.Zero);
+                window = CreateWindowEx(0x80, kind.lpszClassName, product, 0x80000000, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, kind.hInstance, IntPtr.Zero);
                 if (window == IntPtr.Zero) return;
                 taskbarCreated = RegisterWindowMessage("TaskbarCreated");
                 ready = true;
@@ -186,24 +148,19 @@ namespace Pachari.Desk
             {
                 case Work: DoOrders(); return IntPtr.Zero;
                 case FromIcon: OnIcon((uint)(l.ToInt64() & 0xFFFF)); return IntPtr.Zero;
-                case OpenPlease:
-                    if (!gameHidden) return IntPtr.Zero;
-                    OpenNow();
-                    return (IntPtr)1;
                 case 0x0113: // timer: the message had its time
                     KillTimer(hWnd, (IntPtr)1);
-                    if (!wanted) Remove();
+                    Remove();
                     return IntPtr.Zero;
                 case 0x0011: // Windows asks whether it may close: yes, and the game saves
                     saved.Reset();
-                    windowsCloses = true;
-                    Clicks.Enqueue(IconClick.WindowsCloses);
+                    Calls.Enqueue(DeskCall.WindowsCloses);
                     return (IntPtr)1;
                 case 0x0016:
-                    if (w == IntPtr.Zero) { windowsCloses = false; return IntPtr.Zero; } // another program said no
+                    if (w == IntPtr.Zero) return IntPtr.Zero; // another program said no
                     Remove();
                     saved.Wait(4000);
-                    Clicks.Enqueue(IconClick.Quit);
+                    Calls.Enqueue(DeskCall.Quit);
                     return IntPtr.Zero;
                 case 0x0002: PostQuitMessage(0); return IntPtr.Zero;
             }
@@ -216,35 +173,15 @@ namespace Pachari.Desk
             switch (what)
             {
                 case 0x400: case 0x401: OpenNow(); break; // a click, or Enter
-                case 0x405: OpenNow(); Leave(); break; // the message was clicked
-                case 0x403: case 0x404: Leave(); break; // the message is gone
-                case 0x7B: Menu(); break;
+                case 0x405: OpenNow(); Remove(); break; // the message was clicked
+                case 0x403: case 0x404: Remove(); break; // the message is gone
             }
-            static void Leave() { if (!wanted) Remove(); }
         }
 
         private static void OpenNow()
         {
             OpenWindow(); // from here, because Windows lets only the program that was clicked come to the front
-            Clicks.Enqueue(IconClick.Open);
-        }
-
-        private static void Menu()
-        {
-            var menu = CreatePopupMenu();
-            AppendMenu(menu, 0, (IntPtr)1, "Open");
-            AppendMenu(menu, MusicMuted ? 0x8u : 0, (IntPtr)2, "Mute music");
-            AppendMenu(menu, 0x800, IntPtr.Zero, null);
-            AppendMenu(menu, 0, (IntPtr)3, "Quit");
-            SetMenuDefaultItem(menu, 1, 0);
-            GetCursorPos(out var at);
-            SetForegroundWindow(window); // or the menu would stay open when the player clicks elsewhere
-            int picked = TrackPopupMenu(menu, 0x0100 | 0x0002, at.x, at.y, 0, window, IntPtr.Zero);
-            PostMessage(window, 0, IntPtr.Zero, IntPtr.Zero);
-            DestroyMenu(menu);
-            if (picked == 1) OpenNow();
-            else if (picked == 2) Clicks.Enqueue(IconClick.MuteMusic);
-            else if (picked == 3) Clicks.Enqueue(IconClick.Quit);
+            Calls.Enqueue(DeskCall.Open);
         }
 
         private static void Add()
@@ -266,7 +203,7 @@ namespace Pachari.Desk
             Try(() => File.Delete(notePath));
         }
 
-        /// <summary>A crash can leave the icon next to the clock until the mouse passes over it. The next start takes it away.</summary>
+        /// <summary>A crash during a message can leave its icon next to the clock until the mouse passes over it. The next start takes it away.</summary>
         private static void RemoveLeftover() => Try(() =>
         {
             if (!File.Exists(notePath)) return;
@@ -287,7 +224,7 @@ namespace Pachari.Desk
         private static NotifyIconData Note(uint parts) => new()
         {
             cbSize = (uint)Marshal.SizeOf<NotifyIconData>(), hWnd = window, uID = IconId, uFlags = parts, uCallbackMessage = FromIcon,
-            hIcon = OwnIcon(small: true), szTip = Cut(tip.Length > 0 ? tip : product, 127), szInfo = "", szInfoTitle = "",
+            hIcon = OwnIcon(small: true), szTip = Cut(product, 127), szInfo = "", szInfoTitle = "",
         };
 
         private static IntPtr largeIcon, smallIcon;
@@ -304,8 +241,7 @@ namespace Pachari.Desk
         // ---- Windows ----
 
         private delegate IntPtr WindowProc(IntPtr hWnd, uint message, IntPtr w, IntPtr l);
-        [StructLayout(LayoutKind.Sequential)] private struct Point { public int x, y; }
-        [StructLayout(LayoutKind.Sequential)] private struct Message { public IntPtr hWnd; public uint message; public IntPtr w, l; public uint time; public Point at; public uint extra; }
+        [StructLayout(LayoutKind.Sequential)] private struct Message { public IntPtr hWnd; public uint message; public IntPtr w, l; public uint time; public int x, y; public uint extra; }
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct WndClassEx
         {
@@ -337,39 +273,23 @@ namespace Pachari.Desk
         [DllImport("user32.dll", EntryPoint = "DispatchMessageW")] private static extern IntPtr DispatchMessage(ref Message message);
         [DllImport("user32.dll")] private static extern void PostQuitMessage(int code);
         [DllImport("user32.dll", EntryPoint = "PostMessageW")] private static extern bool PostMessage(IntPtr hWnd, uint message, IntPtr w, IntPtr l);
-        [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint message, IntPtr w, IntPtr l, uint flags, uint milliseconds, out IntPtr answer);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern uint RegisterWindowMessage(string name);
         [DllImport("user32.dll")] private static extern IntPtr SetTimer(IntPtr hWnd, IntPtr id, uint milliseconds, IntPtr function);
         [DllImport("user32.dll")] private static extern bool KillTimer(IntPtr hWnd, IntPtr id);
         [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowExW")] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint process);
-        [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(uint process);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
-        [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int how);
         [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hWnd, int how);
         [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
-        [DllImport("user32.dll")] private static extern int GetSystemMetrics(int what);
-        [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point at);
-        [DllImport("user32.dll")] private static extern IntPtr CreatePopupMenu();
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "AppendMenuW")] private static extern bool AppendMenu(IntPtr menu, uint flags, IntPtr id, string text);
-        [DllImport("user32.dll")] private static extern bool SetMenuDefaultItem(IntPtr menu, uint item, uint byPosition);
-        [DllImport("user32.dll")] private static extern int TrackPopupMenu(IntPtr menu, uint flags, int x, int y, int reserved, IntPtr hWnd, IntPtr area);
-        [DllImport("user32.dll")] private static extern bool DestroyMenu(IntPtr menu);
 #else
         public static void Prepare(string productName, string noteFile) { }
-        public static bool WakeHiddenGame() => false;
-        public static void Show(bool on) { }
-        public static void SetTip(string text) { }
         public static void Say(string title, string text) { }
         public static void Saved() { }
         public static void Close() { }
-        public static bool IsShown => false;
         public static bool IsWindowGone() => false;
-        public static void HideWindow() { }
         public static void OpenWindow() { }
-        public static bool WindowsIsClosing => false;
 #endif
     }
 }
