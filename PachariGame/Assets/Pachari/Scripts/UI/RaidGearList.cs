@@ -16,9 +16,6 @@ namespace Pachari.UI
         private readonly List<Row> rows = new();
         private readonly Action made;
 
-        public Action<ItemDefinition, VisualElement> ItemHovered;
-        public Action ItemHoverEnded;
-
         /// <param name="made">Called after a piece was made, so the page can show the new numbers.</param>
         public RaidGearList(Action made)
         {
@@ -33,8 +30,7 @@ namespace Pachari.UI
             var row = new Row { Root = RaidView.Box("raid-gear"), Icon = RaidView.Picture("raid-gear__icon"), Name = RaidView.Text("raid-gear__name") };
             row.Make = RaidView.MakeButton("Make", () => { if (raids.Make(row.Item.Id)) made(); }, null, "raid__small-button");
             foreach (var part in new VisualElement[] { row.Icon, row.Name, row.Make }) row.Root.Add(part);
-            row.Icon.RegisterCallback<PointerEnterEvent>(_ => { if (row.Item != null) ItemHovered?.Invoke(row.Item, row.Icon); });
-            row.Icon.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+            ItemHover.Mark(row.Icon, () => row.Item);
             rows.Add(row);
             return row.Root;
         }

@@ -487,6 +487,17 @@
 .camp-panels__column { height: 100%; align-items: flex-start; }
 .camp-panels__column--right { align-items: flex-end; }
 .camp-panels__column--right .fold-panel--folded { align-self: flex-end; }
+/* The name of the page and how many sit at the fire: above the flame, between the signs of the players at the back. */
+.camp-name { position: absolute; left: 49.8%; top: 8px; translate: -50% 0; flex-direction: row; align-items: center; padding: 3px 16px 4px 16px; background-color: rgba(14, 6, 3, 0.82); border-width: 1px; border-color: rgb(150, 104, 48); border-radius: 4px; }
+.camp-name__title { margin: 0 12px 0 0; padding: 0; font-size: 18px; color: rgb(250, 204, 112); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.game-fonts .camp-name__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+/* Friends and the question mark of the page, which has its place over the end of this strip. */
+.camp-top { flex-direction: row; align-items: center; flex-shrink: 0; height: 64px; margin-bottom: 8px; padding: 0 70px 0 18px; background-image: url("../Art/UI/panel.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.36px; -unity-slice-type: tiled; }
+/* A small window: narrower panels, so they end before the players begin. */
+.camp--narrow .fold-panel { width: 240px; padding: 4px 10px 10px 10px; }
+.camp--narrow .fold-panel--folded { width: auto; }
+.camp--narrow .camp-party { min-width: 232px; height: 50px; padding: 0 12px 0 8px; }
+.camp--narrow .camp-party__picture, .camp--narrow .camp-requests__picture { width: 36px; height: 36px; margin-right: 8px; }
 .fold-panel--bottom { margin-top: auto; margin-bottom: 0; }
 
 .camp-panels .camp-goals { margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
@@ -511,8 +522,9 @@
 .camp .camp__note { font-size: 15px; color: rgb(224, 206, 172); margin: 0; padding: 0; }
 .camp .camp__online { font-size: 15px; color: rgb(250, 204, 112); margin: 5px 0 0 0; padding: 0; }
 .camp .camp__actions { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.camp .camp__count { width: 100%; margin: 0 0 8px 0; padding: 0; font-size: 16px; -unity-text-align: middle-left; background-color: rgba(0, 0, 0, 0); border-width: 0; color: rgb(246, 232, 204); }
+.camp .camp__count { margin: 0; padding: 0; font-size: 16px; background-color: rgba(0, 0, 0, 0); border-width: 0; color: rgb(246, 232, 204); }
 .camp .camp__button { margin: 0 8px 4px 0; opacity: 1; }
+.camp .camp-top > .camp__button { margin: 0; }
 .camp-party {
     flex-direction: row;
     align-items: center;

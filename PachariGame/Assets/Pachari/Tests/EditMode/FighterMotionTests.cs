@@ -1,0 +1,121 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.UI;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>The movement of a blow: in time with the fight at every speed, without a jump, and nothing but rest in between.</summary>
+    public class FighterMotionTests
+    {
+        private static readonly WeaponKind[] Kinds = { WeaponKind.Sword, WeaponKind.Greatsword, WeaponKind.Spear, WeaponKind.Staff, WeaponKind.Wand, WeaponKind.Bow, WeaponKind.Crossbow };
+        // From the fastest there can be (a wand with every bonus) to a slow greatsword.
+        private static readonly float[] Speeds = { .3f, .45f, 1f, 2.1f, 3.4f };
+        private const float Frame = 1 / 60f;
+
+        // Plays blows of a steady fight and hands every frame to a check, with the time since the last hit.
+        private static void Play(WeaponKind kind, float every, float seconds, Action<FighterFrame, float> check, bool painted = false, float frame = Frame)
+        {
+            var motion = new FighterMotion();
+            float timer = 0;
+            for (float t = 0; t < seconds; t += frame)
+            {
+                timer += frame;
+                bool hit = timer >= every;
+                if (hit) timer -= every;
+                motion.Tick(frame, every, every - timer);
+                if (hit) motion.Hit();
+                check(motion.Now(kind, painted), timer);
+            }
+        }
+
+        [Test]
+        public void TheBlowLandsWithTheHit([ValueSource(nameof(Kinds))] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
+        {
+            float farthest = float.MinValue, atHit = float.MinValue, last = float.MaxValue;
+            Play(kind, every, every * 3.5f, (frame, since) =>
+            {
+                if (last > since || since < Frame) atHit = Mathf.Max(atHit, frame.Step);
+                last = since;
+                farthest = Mathf.Max(farthest, frame.Step);
+            });
+            if (kind is WeaponKind.Bow or WeaponKind.Crossbow) return; // these stand still when the arrow arrives
+            Assert.Greater(atHit, farthest * .75f, "the body is nearly all the way forward when the hit counts");
+        }
+
+        [Test]
+        public void AnArrowArrivesWithTheHit([Values(WeaponKind.Bow, WeaponKind.Crossbow)] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
+        {
+            float flight = -1, before = -1;
+            int hits = 0, last = 0;
+            Play(kind, every, every * 4.5f, (frame, since) =>
+            {
+                bool hit = since < before;
+                if (hit && ++hits > 0) { Assert.Greater(flight, .35f, "it was on its way"); last++; }
+                if (hit) Assert.Less(frame.Flight, 0, "and is gone now");
+                flight = frame.Flight;
+                before = since;
+            });
+            Assert.AreEqual(4, last);
+        }
+
+        [Test]
+        public void TheWeaponNeverJumps([ValueSource(nameof(Kinds))] WeaponKind kind, [Values(.45f, 1f, 2.1f, 3.4f)] float every)
+        {
+            // In very small steps, no step may be large: what is fast is only fast.
+            FighterFrame? before = null;
+            Play(kind, every, every * 3, (frame, _) =>
+            {
+                if (before is { } b)
+                {
+                    Assert.Less(Mathf.Abs(frame.Angle - b.Angle), 14, "angle");
+                    Assert.Less(Mathf.Abs(frame.Step - b.Step), 1, "step");
+                    Assert.Less(Mathf.Abs(frame.Lean - b.Lean), 1, "lean");
+                    Assert.Less(Mathf.Abs(frame.Slide - b.Slide), 1.5f, "slide");
+                }
+                before = frame;
+            }, frame: 1 / 1000f);
+        }
+
+        [Test]
+        public void BetweenTwoSlowBlowsTheFighterRests([ValueSource(nameof(Kinds))] WeaponKind kind)
+        {
+            int resting = 0, all = 0;
+            Play(kind, 2.1f, 6.3f, (frame, _) => { all++; if (frame.Pose == 0 && frame.Calm > .99f && Mathf.Abs(frame.Step) < .01f) resting++; });
+            Assert.Greater(resting / (float)all, .25f);
+        }
+
+        [Test]
+        public void EveryPictureIsSeenEvenInTheFastestFight([Values(true, false)] bool painted)
+        {
+            var seen = new int[4];
+            Play(WeaponKind.Sword, .3f, 6, (frame, _) => seen[frame.Pose]++, painted);
+            Assert.IsTrue(seen.All(n => n > 0), string.Join(" ", seen));
+        }
+
+        [Test]
+        public void ADazedFighterLowersTheWeaponSlowly()
+        {
+            var motion = new FighterMotion();
+            for (float left = 2; left > .2f; left -= Frame) motion.Tick(Frame, 2.1f, left);
+            float raised = motion.Now(WeaponKind.Sword, false).Angle;
+            motion.Tick(Frame, 2.1f, 2.1f);
+            Assert.Less(Mathf.Abs(motion.Now(WeaponKind.Sword, false).Angle - raised), 12);
+            for (int i = 0; i < 60; i++) motion.Tick(Frame, 2.1f, -1);
+            Assert.AreEqual(FighterMotion.Still(WeaponKind.Sword).Angle, motion.Now(WeaponKind.Sword, false).Angle, .01f);
+        }
+
+        [Test]
+        public void TheBowIsDrawnBeforeTheShotAndEmptyAfterIt()
+        {
+            float most = 0;
+            Play(WeaponKind.Bow, 2.1f, 6.3f, (frame, since) =>
+            {
+                most = Mathf.Max(most, frame.Draw);
+                if (frame.Flight >= 0 || since < .5f) Assert.AreEqual(0, frame.Draw, 1e-4f);
+            });
+            Assert.AreEqual(1, most, .01f);
+        }
+    }
+}

@@ -97,36 +97,6 @@ namespace Pachari.UI
             SetDisplay(bonusModal, false);
         }
 
-        // ---- The item tooltip ----
-
-        private void AddGearTooltip(ItemDefinition item)
-        {
-            foreach (var part in item.GearPerks)
-            {
-                AddEquipmentTooltipStat(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId), "");
-                MarkLastTooltipStatFullWidth();
-                equipmentTooltipStats[equipmentTooltipStats.childCount - 1].AddToClassList("equipment-tooltip__stat--perk");
-            }
-            if (SkillSets.Of(item) is not { } set) return;
-            int worn = set.CountWorn(equipment, database);
-            AddEquipmentTooltipStat($"{set.Name} set", set.Progress(worn));
-            MarkLastTooltipStatFullWidth();
-            foreach (var (pieces, bonus) in set.Steps)
-            {
-                AddEquipmentTooltipStat($"With {pieces} pieces: {SkillSet.BonusText(bonus, set.SkillId)}", worn >= pieces ? "Active" : "");
-                MarkLastTooltipStatFullWidth();
-                equipmentTooltipStats[equipmentTooltipStats.childCount - 1].EnableInClassList("equipment-tooltip__stat--off", worn < pieces);
-            }
-        }
-
-        /// <summary>The chances of gear in a chest, geode or hollow log, under its other finds.</summary>
-        private void AddGearChances(GearOdds odds, GearFinds.WorkFind find)
-        {
-            if (find != null) AddEquipmentTooltipStat("Gold", $"{find.LeastGold:N0}–{find.MostGold:N0}");
-            foreach (var rarity in new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Legendary })
-                if (odds.Of(rarity) > 0) AddEquipmentTooltipStat($"{GearPerks.RarityName(rarity)} gear", $"{odds.Of(rarity):0.##}%");
-        }
-
         // ---- The equipment window ----
 
         private void RefreshWornSets()

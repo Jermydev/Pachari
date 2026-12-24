@@ -206,7 +206,7 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 
 ## The plain fighter (4, 512 px), Assets/Pachari/Resources/Pachari/Frontier, 20 December 2026
 
-- plain_0.png to plain_3.png (standing, arm back, punch, arm half down): the unarmoured fighter every new player sees, in a linen shirt and brown trousers. Made from a text description with the finished class fighters as style examples. Head, chest, legs, feet and front hand sit where the old placeholder had them, because the worn gear is drawn on top (places in Scripts/UI/CombatPanel.Figure.cs).
+- plain_0.png to plain_3.png (standing, arm back, punch, arm half down): the unarmoured fighter every new player sees, in a linen shirt and brown trousers. Made from a text description with the finished class fighters as style examples. Head, chest, legs, feet and front hand sit where the old placeholder had them, because the worn gear is drawn on top (places in Scripts/UI/FighterFigure.cs).
 
 ## Empty equipment slot markers (15, 256 px), Assets/Pachari/Resources/Pachari/EquipmentSlots, 20 December 2026
 
@@ -283,3 +283,15 @@ The originals are by Charlie. They were small pixel pictures (icons 32 px, monst
 
 ## Veyra's last fight (2, 1024 px, 22 December 2026, Assets/Pachari/Resources/Pachari/Frontier)
 - veyra_queen: the queen as the fight begins. veyra_monster: what she becomes at half of her health, with one claw and one wing of black crystal. Both chosen by the owner.
+
+## Still to paint: more poses for the fighters (12, 512 px, not before December 26)
+The fight page moves the four pictures of each figure and turns the weapon in the hand (Scripts/UI/FighterMotion.cs). These poses would make it better. They are NEW files beside the finished ones: nothing here is painted over. The same man, light, colors and outline as plain_0.png to plain_3.png and melee_0.png to magic_3.png, transparent ground, feet on the same spots as in the first picture of the figure, the whole figure 60 of 64 parts high. The hands of the plain fighter are always EMPTY fists with room for a handle: the game puts the weapon in.
+- plain_two_0 (Resources/Pachari/Frontier, 512 px): standing, facing right. Both fists one above the other in front of the belly, the near one on top, as around an upright pole. For the greatsword, the staff and the spear. Today the second hand is a copy of the first arm behind the body.
+- plain_two_1: both fists together above the rear shoulder, elbows up, weight on the rear foot: a greatsword is about to come down. Today only the near hand goes back and the other stays in front.
+- plain_two_2: both arms stretched forward at the height of the chest, fists together, weight on the front foot: the blow has landed.
+- plain_swing: between plain_1 and plain_2: the near arm high beside the head, elbow bent, fist above and a little before the face. Today the arm goes from the back to the front in one step.
+- plain_draw: the front arm straight out at the height of the shoulder, fist upright as around a bow; the near hand at the cheek with two bent fingers, elbow back. Today the hand on the string is far behind the shoulder, so the arrow points a little down.
+- plain_guard: the near arm as in plain_0, the other forearm held up across the chest, as behind a shield. Today the shield is moved up by itself.
+- melee_swing, magic_swing (512 px): between the second and the third picture: sword or staff straight up, arms half stretched.
+- melee_hit, ranged_hit, magic_hit (512 px): the third picture once more WITHOUT the painted flash, the flying arrow and the star, and with the feet where they are in the first picture. The third pictures stand up to 7.6 parts of 64 further to the left to make room for the effect; the game moves them back.
+- melee_two_0 (512 px): the knight at rest with a greatsword in both hands, the blade up and forward. Today a knight with a greatsword or a spear is shown with the painted one-handed sword.

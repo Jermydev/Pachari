@@ -333,16 +333,19 @@ namespace Pachari.UI
         public static float CoverScale(float areaWidth, float areaHeight, float pictureWidth, float pictureHeight) =>
             Mathf.Max(areaWidth / pictureWidth, areaHeight / pictureHeight);
 
-        // How much of the left side a panel covers, and of the right side at the top.
+        // How much of the left and the right side the panels cover, and the name of the page at the top.
         private float clearLeft, clearRight;
+        private Rect clearTop;
         private const float SignRounding = 3f; // a pixel of the screen on each side, also when everything is drawn small
 
-        /// <summary>The signs of the players keep out of this much of the left side; those at the back also out of this much of the right side.</summary>
-        public void KeepClear(float left, float right)
+        /// <summary>The signs of the players keep out of this much of the left and the right side; those at the back also from under what stands at the top.</summary>
+        public void KeepClear(float left, float right, Rect top = default)
         {
-            if (float.IsNaN(left) || float.IsNaN(right) || Mathf.Abs(left - clearLeft) < .5f && Mathf.Abs(right - clearRight) < .5f) return;
+            if (float.IsNaN(left) || float.IsNaN(right) || float.IsNaN(top.width)) return;
+            if (Mathf.Abs(left - clearLeft) < .5f && Mathf.Abs(right - clearRight) < .5f && (top.position - clearTop.position).magnitude + (top.size - clearTop.size).magnitude < 1f) return;
             clearLeft = left;
             clearRight = right;
+            clearTop = top;
             if (stage != null) Arrange();
         }
 
@@ -378,9 +381,11 @@ namespace Pachari.UI
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.PlacedWidth = float.IsNaN(seat.Tag.layout.width) ? 0f : seat.Tag.layout.width;
-                seat.Tag.style.left = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + beside : 0f,
-                    clearRight > 0f && !seat.Data.front ? beside + w - clearRight : float.MaxValue);
-                seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);
+                float middle = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + beside : 0f,
+                    clearRight > 0f ? beside + w - clearRight : float.MaxValue);
+                seat.Tag.style.left = middle;
+                seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale
+                    : SignEnd(top - (seat.Dressed ? .14f * size : scale), middle, seat.Tag.layout.size, new Rect(clearTop.x + beside, clearTop.y + (stageH - h) / 2f, clearTop.width, clearTop.height));
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
                 seat.Empty.style.left = sx;
@@ -394,6 +399,13 @@ namespace Pachari.UI
             if (float.IsNaN(signWidth)) return player;
             float middle = Mathf.Min(player, end - signWidth / 2f);
             return covered <= 0f ? middle : Mathf.Max(middle, covered + signWidth / 2f);
+        }
+
+        /// <summary>Where the lower edge of a sign at the back goes: just above its player, or lower when it would reach into what stands at the top.</summary>
+        public static float SignEnd(float player, float middle, Vector2 sign, Rect above)
+        {
+            if (float.IsNaN(sign.x) || above.width <= 0f || middle + sign.x / 2f < above.xMin || middle - sign.x / 2f > above.xMax) return player;
+            return Mathf.Max(player, above.yMax + sign.y + 4f);
         }
 
         private void Tick(float deltaTime)

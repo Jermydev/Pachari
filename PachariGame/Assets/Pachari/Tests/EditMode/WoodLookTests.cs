@@ -104,6 +104,17 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ASignAtTheBackStaysBelowTheNameOfThePage()
+        {
+            var name = new UnityEngine.Rect(400f, 8f, 200f, 30f);
+            var sign = new UnityEngine.Vector2(150f, 60f);
+            Assert.AreEqual(90f, CampView.SignEnd(90f, 200f, sign, name), "beside it");
+            Assert.AreEqual(102f, CampView.SignEnd(90f, 380f, sign, name), "under it");
+            Assert.AreEqual(130f, CampView.SignEnd(130f, 380f, sign, name), "low enough already");
+            Assert.AreEqual(90f, CampView.SignEnd(90f, 380f, sign, default), "nothing there");
+        }
+
+        [Test]
         public void OnASmallScreenTheChatLogGivesWayAndWhatToSayStays()
         {
             string theme = File.ReadAllText(Ui + "WoodTheme.uss");

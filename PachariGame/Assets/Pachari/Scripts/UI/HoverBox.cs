@@ -38,6 +38,7 @@ namespace Pachari.UI
             box.Add(label);
             box.style.display = DisplayStyle.None;
             root.Add(box);
+            box.RegisterCallback<GeometryChangedEvent>(_ => Place()); // another text, another size: right away, not a frame later
 
             showTimer = box.schedule.Execute(Show);
             placeTimer = box.schedule.Execute(Place);
@@ -140,7 +141,7 @@ namespace Pachari.UI
 
         private void Place()
         {
-            if (!shown || anchor == null) return;
+            if (!shown || anchor == null || !(box.layout.width > 0f)) return;
             var target = root.WorldToLocal(anchor.worldBound);
             var point = byFocus ? new Vector2(target.xMin + 12f, target.yMax) : root.WorldToLocal(pointer);
             var at = PlaceFor(point, target, box.layout.size, root.layout.size);

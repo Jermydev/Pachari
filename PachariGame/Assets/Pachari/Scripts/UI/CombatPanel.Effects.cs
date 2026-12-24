@@ -36,6 +36,7 @@ namespace Pachari.UI
 
         private void OnHitShown(bool byPlayer)
         {
+            if (byPlayer) motion.Hit();
             var enemy = effectsCombat.CurrentEnemy;
             if (enemy == null) return;
             if (byPlayer) { int hit = effectsCombat.PlayerDamage(); effects.Say(FightNumber.Hit, hit, FightEffects.SizeOf(hit, enemy.MaximumHealth)); }
@@ -54,15 +55,14 @@ namespace Pachari.UI
             if (GameSettings.ScreenEffects && combatStage.style.display == DisplayStyle.Flex) dodgeRemaining = DodgeDuration;
         }
 
-        /// <summary>The archer steps back and to the side, and returns. Nothing is touched while nobody dodges.</summary>
-        private void MoveDodge(float deltaTime)
+        /// <summary>How far the archer is out of the way now, 0 to 1: a step back and to the side, and back again.</summary>
+        private float DodgePart(float deltaTime)
         {
-            if (dodgeRemaining <= 0) return;
+            if (dodgeRemaining <= 0) return 0;
             dodgeRemaining = Mathf.Max(0, dodgeRemaining - deltaTime);
-            float step = Mathf.Sin(dodgeRemaining / DodgeDuration * Mathf.PI);
-            if (dodgeRemaining <= 0) playerPortrait.style.translate = StyleKeyword.Null;
-            else playerPortrait.style.translate = new Translate(Length.Percent(-9f * step), Length.Percent(2f * step));
+            return Mathf.Sin(dodgeRemaining / DodgeDuration * Mathf.PI);
         }
+
         private void OnHealShown(int amount) => effects.Say(FightNumber.Heal, amount);
         private void OnEnemyHealShown(int amount) => effects.Say(FightNumber.FoeHeal, amount, FightEffects.SizeOf(amount, effectsCombat.EnemyMaximumHealth));
     }

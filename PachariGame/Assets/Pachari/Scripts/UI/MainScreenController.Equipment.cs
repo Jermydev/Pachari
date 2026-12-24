@@ -21,7 +21,7 @@ namespace Pachari.UI
         private Image equipmentTooltipIcon;
         private Label equipmentTooltipName, equipmentTooltipRarity;
         private Label equipmentTooltipValue;
-        private VisualElement equipmentTooltipAnchor;
+        private ItemHover itemHover;
 
         private void BuildEquipmentTooltip(VisualElement root)
         {
@@ -65,56 +65,27 @@ namespace Pachari.UI
             equipmentTooltip.Add(equipmentTooltipDetails);
             equipmentTooltip.style.position = Position.Absolute;
             equipmentTooltip.style.display = DisplayStyle.None;
-            // Re-place after a resize on the NEXT frame, never inside the layout pass: placing it during
-            // layout could nudge it by a fraction of a pixel, change its rounded size and resize it again,
-            // an endless loop that froze the game. The mouse-side tooltip doesn't need its size at all.
-            equipmentTooltip.RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                if (evt.newRect.size != evt.oldRect.size && !IsCursorTooltip) SchedulePositionEquipmentTooltip();
-            });
+            // It always stands in the corner and is moved with translate, which never asks for a new layout. Moving it by its left
+            // and top edge during the layout pass once made an endless loop that froze the game; waiting for the next frame
+            // instead showed it for one frame in the wrong place.
+            equipmentTooltip.style.left = equipmentTooltip.style.top = 0f;
+            equipmentTooltip.RegisterCallback<GeometryChangedEvent>(evt => { if (evt.newRect.size != evt.oldRect.size) PositionEquipmentTooltip(); });
             root.Add(equipmentTooltip);
-            root.RegisterCallback<GeometryChangedEvent>(_ => SchedulePositionEquipmentTooltip());
+            root.RegisterCallback<GeometryChangedEvent>(_ => { LimitTooltipHeight(); PositionEquipmentTooltip(); });
+            itemHover = new ItemHover(root, ShowEquipmentTooltip, CloseEquipmentTooltip, PositionEquipmentTooltip, () => pad?.Active == true);
         }
 
         // Anchors with this class get the large tooltip, placed beside the mouse and following it.
         private const string CursorTooltipAnchor = "item-tooltip-anchor--cursor";
-        private Vector2 tooltipPointer;
         private Label equipmentTooltipUse;
-        private IVisualElementScheduledItem tooltipPositionSchedule;
-
-        private bool IsCursorTooltip => equipmentTooltipAnchor != null && equipmentTooltipAnchor.ClassListContains(CursorTooltipAnchor);
-
-        private void SchedulePositionEquipmentTooltip()
-        {
-            if (equipmentTooltip == null) return;
-            tooltipPositionSchedule?.Pause();
-            tooltipPositionSchedule = equipmentTooltip.schedule.Execute(PositionEquipmentTooltip);
-        }
-
-        // Only moves the tooltip when the place really changes (by a pixel or more).
-        private static void SetIfMoved(ref StyleLength current, float value, System.Action<StyleLength> set)
-        {
-            if (current.keyword == StyleKeyword.Undefined && Mathf.Abs(current.value.value - value) < 1f) return;
-            set(value);
-        }
+        private bool tooltipLeftOfMouse;
 
         /// <summary>The large item tooltip that sits by the mouse (used by the fishing catch table).</summary>
         private void RegisterCursorItemTooltip(VisualElement element, ItemDefinition item)
         {
             if (element == null || item == null) return;
             element.AddToClassList(CursorTooltipAnchor);
-            // Registered before the shared tooltip's callbacks, so the pointer is known when it opens.
-            element.RegisterCallback<PointerEnterEvent>(e => tooltipPointer = e.position, TrickleDown.TrickleDown);
-            element.RegisterCallback<MouseEnterEvent>(e => tooltipPointer = e.mousePosition, TrickleDown.TrickleDown);
-            element.RegisterCallback<PointerMoveEvent>(e => FollowPointer(element, e.position), TrickleDown.TrickleDown);
-            element.RegisterCallback<MouseMoveEvent>(e => FollowPointer(element, e.mousePosition), TrickleDown.TrickleDown);
             RegisterItemTooltip(element, item);
-        }
-
-        private void FollowPointer(VisualElement anchor, Vector2 position)
-        {
-            tooltipPointer = position;
-            if (equipmentTooltipAnchor == anchor) PositionEquipmentTooltip();
         }
 
         private void RegisterItemTooltip(VisualElement element, ItemDefinition item)
@@ -123,24 +94,11 @@ namespace Pachari.UI
             RegisterItemTooltip(element, () => item);
         }
 
-        /// <summary>For a spot whose item changes (a picker, a selected recipe): asked on each hover;
+        /// <summary>For a spot whose item changes (a picker, a selected recipe): asked while the mouse is on it;
         /// null shows nothing.</summary>
         private void RegisterItemTooltip(VisualElement element, System.Func<ItemDefinition> itemNow)
         {
-            if (element == null || itemNow == null) return;
-            if (element.pickingMode == PickingMode.Ignore) element.pickingMode = PickingMode.Position;
-            void Show() { var item = itemNow(); if (item != null) ShowEquipmentTooltip(item, element); else HideTooltipFor(element); }
-            element.RegisterCallback<PointerEnterEvent>(_ => Show(), TrickleDown.TrickleDown);
-            // Trickle-down also hears a child (icon, name, percentage) being left as the mouse moves
-            // inside the row; only leaving the row itself should start the hide.
-            // Leaving the item closes its tooltip at once (no delay).
-            element.RegisterCallback<PointerLeaveEvent>(evt => { if (evt.target == element) HideTooltipFor(element); }, TrickleDown.TrickleDown);
-            // Game-view input can arrive through the mouse event path on some platforms,
-            // while bank and editor-hosted UI use pointer events. Support both paths.
-            element.RegisterCallback<MouseEnterEvent>(_ => Show(), TrickleDown.TrickleDown);
-            element.RegisterCallback<MouseLeaveEvent>(evt => { if (evt.target == element) HideTooltipFor(element); }, TrickleDown.TrickleDown);
-            element.RegisterCallback<PointerMoveEvent>(_ => Show());
-            element.RegisterCallback<MouseMoveEvent>(_ => Show());
+            ItemHover.Mark(element, itemNow);
         }
 
         // Extra lines the item tooltip shows for one anchor, such as where a recipe's XP boost comes from.
@@ -165,16 +123,18 @@ namespace Pachari.UI
             return null;
         }
 
+        private IEnumerable<(string name, string value)> WorkNotesFor(VisualElement anchor)
+        {
+            if (tooltipNotes.TryGetValue(anchor, out var note)) yield return ("XP boost", note);
+            if (SpeedNoteFor(anchor) is { } faster) yield return ("Faster", faster);
+            if (bestXpMark?.parent == anchor) yield return (bestXpMark.text, bestXpMark.tooltip);
+        }
+
+        // Called by ItemHover, when the mouse comes to another item.
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
         {
-            if (item == null || anchor == null || equipmentTooltip == null)
-            {
-                HideEquipmentTooltip();
-                return;
-            }
-            if (equipmentTooltipAnchor == anchor && equipmentTooltip.style.display == DisplayStyle.Flex) return;
-            equipmentTooltipAnchor = anchor;
-            tooltipItem = item;
+            hoverBox?.Hide(); // the small box of help says less, and the two would lie over each other
+            tooltipLeftOfMouse = false;
             RefreshTooltipMore(anchor);
             equipmentTooltip.EnableInClassList("equipment-tooltip--large", anchor.ClassListContains(CursorTooltipAnchor));
             equipmentTooltipIcon.image = ItemImage(item);
@@ -188,82 +148,10 @@ namespace Pachari.UI
             equipmentTooltipUse.text = ItemUseText(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
             equipmentTooltipStats.Clear();
-            if (item.ArmourStyle != null || item.IsShield) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
-            if (item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0))
-                AddEquipmentTooltipStat(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : "Level", item.RequiredSkillLevel.ToString());
-            if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
-            if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
-            if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }
-            if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Faster by", $"{item.ActionSpeedBonusPercent}%");
-            if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Items", $"+{item.YieldBonusPercent}%");
-            if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
-            if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
-            if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
-            if (item.IsAmmo) AddEquipmentTooltipStat("Ammo damage", $"+{item.AmmoDamagePercent}%");
-            if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
-            if (item.IsCrossbow)
-            {
-                AddEquipmentTooltipStat("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
-                AddEquipmentTooltipStat("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
-            }
-            if (item.IsGreatsword())
-            {
-                AddEquipmentTooltipStat("Damage per blow", $"+{(ClassBalance.GreatswordDamage - 1f) * 100f:0}%");
-                AddEquipmentTooltipStat("Time between blows", $"+{(ClassBalance.GreatswordInterval - 1f) * 100f:0}%");
-            }
-            if (item.IsTwoHanded()) AddEquipmentTooltipStat("Hands", "Both");
-            if (item.IsWand())
-            {
-                AddEquipmentTooltipStat("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
-                AddEquipmentTooltipStat("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
-            }
-            if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
-            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Defense", $"+{item.CombatGuard}");
-            if (ClassDefence.BlockOf(item) is > 0 and var block) AddEquipmentTooltipStat("Chance to block a hit", $"+{block}%");
-            if (ClassDefence.EvasionOf(item) is > 0 and var evasion) AddEquipmentTooltipStat("Chance to dodge a hit", $"+{evasion}%");
-            if (ClassDefence.BarrierOf(item) is > 0 and var barrier) AddEquipmentTooltipStat("Magic barrier", $"+{barrier}% of health");
-            AddGearTooltip(item);
-            var armourSet = SmithingArmourSet.ForPiece(item.Id);
-            if (armourSet != null)
-            {
-                int worn = armourSet.CountWorn(equipment);
-                AddEquipmentTooltipStat($"{armourSet.Name} set", $"{worn}/4 equipped");
-                AddEquipmentTooltipStat(worn == 4 ? "Active bonus" : "Full set bonus", armourSet.Effect);
-            }
-            if (item.HealingAmount > 0) AddEquipmentTooltipStat("Healing", $"{item.HealingAmount} HP");
-            if (item.HasSkillBuff)
-            {
-                string buffSkill = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
-                if (item.SkillBuffActionSpeedPercent > 0)
-                    parts += (parts.Length > 0 ? " · " : "") + $"{item.SkillBuffActionSpeedPercent}% faster";
-                AddEquipmentTooltipStat($"{buffSkill} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
-            }
+            foreach (var fact in FactsOf(item)) AddEquipmentTooltipStat(fact);
+            // What only this card can say: about the work, not about the item.
+            foreach (var (name, value) in WorkNotesFor(anchor)) AddEquipmentTooltipStat(new ItemFact { Name = name, Value = value, Full = true });
             var dungeon = database?.DungeonForChest(item.Id);
-            if (dungeon != null)
-            {
-                AddEquipmentTooltipStat("From", dungeon.DisplayName);
-                AddEquipmentTooltipStat("Open in bank", "One reward");
-                MarkLastTooltipStatFullWidth();
-                foreach (var drop in dungeon.ChestDrops)
-                {
-                    string amount = drop.MinimumQuantity == drop.MaximumQuantity
-                        ? $"×{drop.MinimumQuantity}" : $"×{drop.MinimumQuantity}–{drop.MaximumQuantity}";
-                    AddEquipmentTooltipStat($"{drop.Item.DisplayName}  {amount}", $"{drop.ChancePercent}%", drop.Item.Icon);
-                }
-                AddGearChances(GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), null);
-            }
-            else if (item.IsChest)
-            {
-                AddEquipmentTooltipStat("Open in bank", item.ChestRolls > 1 ? $"{item.ChestRolls} finds, each rolled" : "One find");
-                MarkLastTooltipStatFullWidth();
-                foreach (var drop in item.ChestLoot.Where(d => d.item != null).OrderByDescending(d => d.chancePercent))
-                {
-                    string amount = drop.minimum == drop.maximum ? $"×{drop.minimum}" : $"×{drop.minimum}–{drop.maximum}";
-                    AddEquipmentTooltipStat($"{drop.item.DisplayName}  {amount}", $"{drop.chancePercent:0.#}%", drop.item.Icon);
-                }
-                if (GearFinds.WorkFindOf(item.Id) is { } workFind) AddGearChances(GearFinds.Opening, workFind);
-            }
 
             // A chest's list of finds is laid out wider, in two columns.
             equipmentTooltip.EnableInClassList("equipment-tooltip--chest", dungeon != null || item.IsChest);
@@ -301,9 +189,10 @@ namespace Pachari.UI
                 }
             }
             IgnoreTooltipPicking(equipmentTooltip);
+            LimitTooltipHeight();
             equipmentTooltip.style.display = DisplayStyle.Flex;
             equipmentTooltip.BringToFront();
-            equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
+            PositionEquipmentTooltip(); // once more when the layout knows how large it is, still before it is drawn
         }
 
         /// <summary>The item's own words, as they read at this point of the story.</summary>
@@ -331,7 +220,7 @@ namespace Pachari.UI
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
                 lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {skill}.");
-            if (item.HealingAmount > 0) lines.Add($"Food: eaten in combat, heals {item.HealingAmount} HP.");
+            if (item.HealingAmount > 0) lines.Add($"{(item.Id.Contains("potion") ? "Potion: drunk" : "Food: eaten")} in combat, heals {item.HealingAmount} HP.");
             if (BrewCatalog.Of(item.Id) is { } brew) lines.Add($"Drink it from the bank: {brew.Line}");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for {WithArticle(database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId)} boost.");
@@ -351,30 +240,21 @@ namespace Pachari.UI
             ItemDefinition.IsRingSlot(item.EquipmentSlot) ? "Ring"
             : item.EquipmentSlot == EquipmentSlot.Tool && RaidFighter.Styles.Contains(item.EquipmentSkillId) ? "Weapon" : PickerSlotName(item.EquipmentSlot);
 
-        // "Open in bank" sits on its own line above a chest's finds.
-        private void MarkLastTooltipStatFullWidth()
+        private void AddEquipmentTooltipStat(ItemFact fact)
         {
-            if (equipmentTooltipStats.childCount > 0)
-                equipmentTooltipStats[equipmentTooltipStats.childCount - 1].AddToClassList("equipment-tooltip__stat--full");
-        }
-
-        private void AddEquipmentTooltipStat(string label, string value, Texture2D rewardIcon = null)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("equipment-tooltip__stat");
-            if (rewardIcon != null)
+            var row = Div("equipment-tooltip__stat");
+            row.EnableInClassList("equipment-tooltip__stat--full", fact.Full);
+            row.EnableInClassList("equipment-tooltip__stat--perk", fact.Perk);
+            row.EnableInClassList("equipment-tooltip__stat--off", fact.Off);
+            if (fact.Icon != null)
             {
                 row.AddToClassList("equipment-tooltip__stat--drop");
-                var icon = new Image { image = rewardIcon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = fact.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("equipment-tooltip__drop-icon");
                 row.Add(icon);
             }
-            var name = new Label(label);
-            name.AddToClassList("equipment-tooltip__stat-name");
-            var amount = new Label(value);
-            amount.AddToClassList("equipment-tooltip__stat-value");
-            row.Add(name);
-            row.Add(amount);
+            row.Add(Words(fact.Name, "equipment-tooltip__stat-name"));
+            row.Add(Words(fact.Value, "equipment-tooltip__stat-value"));
             equipmentTooltipStats.Add(row);
         }
 
@@ -414,71 +294,27 @@ namespace Pachari.UI
             return string.IsNullOrWhiteSpace(joined) ? entry.Name : $"{entry.Name}\n{joined}";
         }
 
-        private void PositionEquipmentTooltip()
+        // Never taller than the screen. It only depends on the screen, so it can start no loop.
+        private void LimitTooltipHeight()
         {
-            if (equipmentTooltip?.style.display != DisplayStyle.Flex || equipmentTooltipAnchor == null) return;
-            var anchorPosition = equipmentTooltipHost.WorldToLocal(equipmentTooltipAnchor.worldBound.position);
-            float width = Mathf.Max(280, equipmentTooltip.resolvedStyle.width);
-            float height = Mathf.Max(100, equipmentTooltip.resolvedStyle.height);
-            float hostWidth = equipmentTooltipHost.contentRect.width;
-            float hostHeight = equipmentTooltipHost.contentRect.height;
-            if (!float.IsFinite(width) || !float.IsFinite(height)) return;
-            if (equipmentTooltipAnchor.ClassListContains(CursorTooltipAnchor))
-            {
-                // Beside the mouse. Which side it opens on comes from where the mouse is, never from the
-                // tooltip's own height: placing it by its height let a resize move it, and the move resize
-                // it, in an endless layout loop that froze the game.
-                var pointer = equipmentTooltipHost.WorldToLocal(tooltipPointer);
-                float x = pointer.x + 18;
-                if (x + width > hostWidth - 8) x = pointer.x - width - 18;
-                var st = equipmentTooltip.style;
-                var leftCursor = st.left;
-                SetIfMoved(ref leftCursor, Mathf.Round(Mathf.Clamp(x, 8, Mathf.Max(8, hostWidth - width - 8))), v => st.left = v);
-                if (pointer.y > hostHeight * 0.5f)
-                {
-                    // Lower half: grows upward from just above the mouse.
-                    if (st.top.keyword != StyleKeyword.Auto) st.top = StyleKeyword.Auto;
-                    var bottom = st.bottom;
-                    SetIfMoved(ref bottom, Mathf.Round(hostHeight - pointer.y + 10), v => st.bottom = v);
-                    var maxHeight = st.maxHeight;
-                    SetIfMoved(ref maxHeight, Mathf.Round(Mathf.Max(120, pointer.y - 18)), v => st.maxHeight = v);
-                }
-                else
-                {
-                    if (st.bottom.keyword != StyleKeyword.Auto) st.bottom = StyleKeyword.Auto;
-                    var topNow = st.top;
-                    SetIfMoved(ref topNow, Mathf.Round(pointer.y + 16), v => st.top = v);
-                    var maxHeight = st.maxHeight;
-                    SetIfMoved(ref maxHeight, Mathf.Round(Mathf.Max(120, hostHeight - pointer.y - 24)), v => st.maxHeight = v);
-                }
-                return;
-            }
-            // Other tooltips are placed by their top edge, with the stylesheet's height limit.
-            if (equipmentTooltip.style.bottom.keyword != StyleKeyword.Auto) equipmentTooltip.style.bottom = StyleKeyword.Auto;
-            if (equipmentTooltip.style.maxHeight.keyword != StyleKeyword.Null) equipmentTooltip.style.maxHeight = StyleKeyword.Null;
-            float left = anchorPosition.x + equipmentTooltipAnchor.worldBound.width + 10;
-            if (left + width > hostWidth - 8) left = anchorPosition.x - width - 10;
-            float top = anchorPosition.y;
-            if (left < 8)
-            {
-                // A wide action or bank footer leaves room above or below instead.
-                left = anchorPosition.x;
-                top = anchorPosition.y >= height + 12 ? anchorPosition.y - height - 5
-                    : anchorPosition.y + equipmentTooltipAnchor.worldBound.height + 5;
-            }
-            if (top + height > hostHeight - 8) top = hostHeight - height - 8;
-            var style = equipmentTooltip.style;
-            var leftNow = style.left;
-            SetIfMoved(ref leftNow, Mathf.Round(Mathf.Clamp(left, 8, Mathf.Max(8, hostWidth - width - 8))), v => style.left = v);
-            var topNow2 = style.top;
-            SetIfMoved(ref topNow2, Mathf.Round(Mathf.Clamp(top, 8, Mathf.Max(8, hostHeight - height - 8))), v => style.top = v);
+            if (equipmentTooltip == null) return;
+            float host = equipmentTooltipHost.contentRect.height;
+            if (!float.IsFinite(host) || host <= 0) return;
+            bool large = equipmentTooltip.ClassListContains("equipment-tooltip--large");
+            var most = new StyleLength(Mathf.Max(120f, large ? host - 16f : Mathf.Min(680f, host - 16f)));
+            if (equipmentTooltip.style.maxHeight != most) equipmentTooltip.style.maxHeight = most;
         }
 
-        // Closes the tooltip if it belongs to this item (moving straight onto another item has already
-        // switched it to that one, which stays up).
-        private void HideTooltipFor(VisualElement anchor)
+        private void PositionEquipmentTooltip()
         {
-            if (equipmentTooltipAnchor == anchor) HideEquipmentTooltip();
+            if (equipmentTooltip?.style.display != DisplayStyle.Flex || itemHover?.Anchor == null) return;
+            Vector2 size = equipmentTooltip.layout.size, host = equipmentTooltipHost.contentRect.size;
+            if (!float.IsFinite(host.x) || !float.IsFinite(size.x) || size.x < 1f) return; // its size comes in a moment, with the layout
+            var at = itemHover.Anchor.ClassListContains(CursorTooltipAnchor)
+                ? ItemCardPlace.BesideMouse(equipmentTooltipHost.WorldToLocal(itemHover.Point), size, host, ref tooltipLeftOfMouse)
+                : ItemCardPlace.Beside(equipmentTooltipHost.WorldToLocal(itemHover.Place), size, host);
+            var now = equipmentTooltip.style.translate.value;
+            if (now.x.value != at.x || now.y.value != at.y) equipmentTooltip.style.translate = new Translate(at.x, at.y);
         }
 
         // Newly generated stat rows and source chips can intercept hits independently of their parent.
@@ -488,21 +324,20 @@ namespace Pachari.UI
             for (int i = 0; i < node.hierarchy.childCount; i++) IgnoreTooltipPicking(node.hierarchy[i]);
         }
 
+        /// <summary>For whatever opens over the page: the card is gone until the mouse moves again.</summary>
         private void HideEquipmentTooltip()
         {
-            if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
-            equipmentTooltipAnchor = null;
+            if (itemHover != null) itemHover.Close();
+            else CloseEquipmentTooltip();
         }
 
-        private void ShowSkillEquipmentTooltip(EquipmentSlot slot, VisualElement anchor)
+        private void CloseEquipmentTooltip()
         {
-            if (selected == null || equipment == null || database == null)
-            {
-                HideEquipmentTooltip();
-                return;
-            }
-            ShowEquipmentTooltip(database.FindItem(equipment.GetItemId(selected.Id, slot)), anchor);
+            if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
         }
+
+        private ItemDefinition WornIn(EquipmentSlot slot) =>
+            selected == null || equipment == null ? null : database?.FindItem(equipment.GetItemId(selected.Id, slot));
 
         private void ToggleEquipmentDrawer()
         {
@@ -552,14 +387,13 @@ namespace Pachari.UI
                     {
                         hoveredSlot = slot;
                         equipmentInfo.text = card.Info;
-                        ShowSkillEquipmentTooltip(slot, button);
                     });
                     button.RegisterCallback<PointerLeaveEvent>(_ =>
                     {
                         hoveredSlot = null;
                         equipmentInfo.text = EquipmentHint;
-                        HideTooltipFor(button);
                     });
+                    RegisterItemTooltip(button, () => WornIn(slot));
                     line.Add(button);
                     equipmentCards[slot] = card;
                 }
@@ -739,11 +573,6 @@ namespace Pachari.UI
             }
             if (equipmentInfo != null)
                 equipmentInfo.text = hoveredSlot is { } shown && equipmentCards.TryGetValue(shown, out var hovered) ? hovered.Info : EquipmentHint;
-            if (hoveredSlot is { } tooltipSlot && equipmentCards.TryGetValue(tooltipSlot, out var tooltipCard))
-            {
-                if (skillEquipmentModal?.style.display == DisplayStyle.Flex) HideEquipmentTooltip();
-                else ShowSkillEquipmentTooltip(tooltipSlot, tooltipCard.Button);
-            }
             int xp = equipment.SkillXpBonusPercent(selected.Id, database);
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
             int yield = equipment.YieldBonusPercent(selected.Id, database);

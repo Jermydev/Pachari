@@ -57,7 +57,7 @@ namespace Pachari.UI
         private VisualElement softenWanted;
         private readonly List<(VisualElement element, Action hide)> leaving = new();
         private readonly IVisualElementScheduledItem leaveTimer;
-        private bool showQueued;
+        private bool showQueued, scanQueued;
 
         /// <summary>A click landed on something clickable. Raised after the click has done its work.</summary>
         public event Action<ClickKind, VisualElement> Clicked;
@@ -100,6 +100,7 @@ namespace Pachari.UI
             root.RegisterCallback<KeyDownEvent>(e =>
             {
                 LastInput = Time.unscaledTime;
+                NoteOpen();
                 if (e.keyCode == KeyCode.Tab) SetKeys(true);
                 ScanSoon(); // Escape and shortcuts open and close things too
             }, TrickleDown.TrickleDown);
@@ -126,6 +127,22 @@ namespace Pachari.UI
                 visible.Add(child);
                 if (windows) windowsOpen++;
             }
+        }
+
+        // Before an input does its work: what the game opened by itself meanwhile (a find, the merchant) stands there already. Taken for
+        // something this input opened, it would vanish and fade in.
+        private void NoteOpen()
+        {
+            if (scanQueued) return;
+            visible.Clear();
+            windowsOpen = 0;
+            for (int i = 0; i < stages.Count; i++)
+                foreach (var child in stages[i].Children())
+                {
+                    if (child.pickingMode == PickingMode.Ignore || !IsOpen(child)) continue;
+                    visible.Add(child);
+                    if (stageHoldsWindows[i]) windowsOpen++;
+                }
         }
 
         /// <summary>Looks at what changed before the next frame is drawn, as after a click.</summary>
@@ -221,10 +238,14 @@ namespace Pachari.UI
         private void OnDown(PointerDownEvent evt)
         {
             LastInput = Time.unscaledTime;
+            NoteOpen();
             SetKeys(false);
             Release();
             clickedTab = null;
             Hold(null);
+            // Any other button works when it goes down and presses nothing. What it opens has to fade in now: found only when the
+            // button came up again, a window stood there in full, vanished and faded in.
+            if (evt.button != 0) { ScanSoon(); return; }
             var target = ClickTarget(evt.target as VisualElement);
             if (target == null) return;
             if (!target.enabledInHierarchy) { Refused?.Invoke(target); return; }
@@ -281,6 +302,7 @@ namespace Pachari.UI
         private void OnSubmit(NavigationSubmitEvent evt)
         {
             LastInput = Time.unscaledTime;
+            NoteOpen();
             SetKeys(true);
             AfterClick(ClickTarget(evt.target as VisualElement));
         }
@@ -371,12 +393,21 @@ namespace Pachari.UI
                 : element.resolvedStyle.display != DisplayStyle.None;
         }
 
+        // A window that is made anew to show something else (another tab, another page of it) is still the same window: it does not blink.
+        private static bool TakesOver(VisualElement opened, HashSet<VisualElement> shownBefore)
+        {
+            if (string.IsNullOrEmpty(opened.name)) return false;
+            foreach (var before in shownBefore) if (before.panel == null && before.name == opened.name) return true;
+            return false;
+        }
+
         // The click's own work is done by now but nothing of it has been drawn, so what it opened starts out unseen.
         // (The timers alone can be a frame late: then a window stood there in full, vanished and faded in.)
         private sealed class ShowEvent : EventBase<ShowEvent> { }
 
         private void ScanSoon()
         {
+            scanQueued = true;
             scanTimer.ExecuteLater(0);
             ShowSoon();
         }
@@ -396,7 +427,7 @@ namespace Pachari.UI
             if (!Moving) return;
             foreach (var stage in stages)
                 foreach (var child in stage.Children())
-                    if (child.pickingMode != PickingMode.Ignore && !visible.Contains(child) && IsOpen(child)) Enter(child, EnterClass);
+                    if (child.pickingMode != PickingMode.Ignore && !visible.Contains(child) && IsOpen(child) && !TakesOver(child, visible)) Enter(child, EnterClass);
             if (softenWanted != null && IsOpen(softenWanted)) Enter(softenWanted, EnterSoftClass);
             softenWanted = null;
         }
@@ -431,6 +462,7 @@ namespace Pachari.UI
 
         private void Scan()
         {
+            scanQueued = false;
             (visible, visibleBefore) = (visibleBefore, visible);
             visible.Clear();
             opensByClass.RemoveWhere(element => element.panel == null); // gone from the screen for good
@@ -442,7 +474,7 @@ namespace Pachari.UI
                     if (child.pickingMode == PickingMode.Ignore || !IsOpen(child)) continue;
                     visible.Add(child);
                     if (stageHoldsWindows[i]) { windows++; opened |= !visibleBefore.Contains(child); }
-                    if (Moving && !visibleBefore.Contains(child)) Enter(child, EnterClass);
+                    if (Moving && !visibleBefore.Contains(child) && !TakesOver(child, visibleBefore)) Enter(child, EnterClass);
                 }
             if (slideWanted) SlideLine();
             if (Moving && softenWanted != null && IsOpen(softenWanted)) Enter(softenWanted, EnterSoftClass);

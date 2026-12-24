@@ -144,7 +144,7 @@ namespace Pachari.Game
                 new HelpCard("Nothing gets lost", "If a friend leaves before your gift arrives, they get it the next time you play together.", "nav:bank")),
             new HelpPage("friends", "Looking at a friend",
                 new HelpCard("Click a friend", "Click a player at the fire, a name under Trade and chat or a seat of the party. You see their levels, gear, companions and achievements.", "nav:camp", "nav:party"),
-                new HelpCard("Their gear", "Point at a piece to see what it does. Click it to see where it comes from.", "item:iron_sword", "slot:Chest"),
+                new HelpCard("The skill on show", "Everybody shows one skill and the gear for it: pick yours on your own page. Point at a piece to see what it does.", "item:iron_sword", "slot:Chest"),
                 new HelpCard("Friends who are away", "You see them as they were the last time you sat at the fire together.", "nav:quests"),
                 new HelpCard("Big moments", "A golden message tells you when a friend reaches level 50 or 99, finds something legendary or a companion, or wins a big fight. You can turn it off in the settings.", "friend:big_moment")),
             new HelpPage("desk", "While you do something else",
@@ -175,20 +175,13 @@ namespace Pachari.Game
         public static HelpPage Find(string id) => Pages.FirstOrDefault(p => p.Id == id);
     }
 
-    /// <summary>Which help was read already, and the switch that stops it from opening by itself. Kept on the computer, not in a profile.</summary>
+    /// <summary>Which help was read already. Kept on the computer, not in a profile. The switch that stops tutorials is GameSettings.Tutorials.</summary>
     public static class HelpSeen
     {
-        private const string SeenKey = "pachari.help.seen", OpensKey = "pachari.settings.help-opens";
+        private const string SeenKey = "pachari.help.seen";
         private static HashSet<string> seen;
 
         private static HashSet<string> Seen => seen ??= new HashSet<string>(PlayerPrefs.GetString(SeenKey, "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
-
-        /// <summary>Help opens by itself the first time a page is seen.</summary>
-        public static bool OpensByItself
-        {
-            get => PlayerPrefs.GetInt(OpensKey, 1) == 1;
-            set => PlayerPrefs.SetInt(OpensKey, value ? 1 : 0);
-        }
 
         public static bool Has(string page) => Seen.Contains(page);
 

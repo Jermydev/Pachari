@@ -9,9 +9,10 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The question marks: one on every page, each opens a short window with a few cards. The words are in HelpBook. The first
+    /// The question marks: one for all pages, always at the same place at the top right, and one in the head of a window, left of
+    /// what closes it. Each opens a short window with a few cards. The words are in HelpBook. The first
     /// time a page is seen its help opens by itself, never while the beginner tips run, never during a fight and never over
-    /// another window, and a switch in the settings stops that. Until it is read, its question mark glows.
+    /// another window, and "Tutorials" in the settings stops that and the tips. Until it is read, its question mark glows.
     /// </summary>
     public partial class MainScreenController
     {
@@ -24,6 +25,8 @@ namespace Pachari.UI
         private string helpPageNow;
         private float helpNextLook, helpPageSince;
         private readonly List<(Button button, string page)> helpMarks = new();
+        private Button pageHelp;        // the one of the page that is open; the others belong to windows
+        private ScrollView helpScroll;  // the page of a skill
         private VisualElement helpDungeons, helpFightGear, helpTown; // asked for four times a second: searching the whole screen each time took 2 ms
         private bool IsHelpOpen => helpWindow != null;
 
@@ -33,41 +36,68 @@ namespace Pachari.UI
             helpMarks.Clear();
             (helpDungeons, helpFightGear, helpTown) = (root.Q("encounter-modal"), root.Q("combat-equipment-modal"), root.Q("town-view"));
 
-            // Where every page has its other buttons; pages without a row of buttons get it in their corner.
-            Mark(root.Q("skill-detail")?.Q(className: "detail__heading"));
-            Mark(root.Q("combat-stage")?.Q(className: "combat-stage__footer"));
+            // One layer over whatever page is open, so its question mark cannot stand anywhere else. The heads of the pages leave
+            // that corner free (Comfort.uss).
+            root.Q("page-help")?.RemoveFromHierarchy();
+            var layer = Div("page-help");
+            layer.name = "page-help";
+            layer.pickingMode = PickingMode.Ignore;
+            root.Q("bank-view")?.parent.Add(layer);
+            pageHelp = Mark(layer);
+            pageHelp.AddToClassList("help-mark--page");
+            if (helpScroll != null) helpScroll.verticalScroller.valueChanged -= MoveHelpAlong;
+            helpScroll = root.Q<ScrollView>("skill-detail");
+            if (helpScroll != null) helpScroll.verticalScroller.valueChanged += MoveHelpAlong;
+
             Mark(root.Q("encounter-modal")?.Q(className: "encounter-modal__header"), before: "encounter-modal-close", page: "dungeons");
-            Mark(root.Q("raid-view")?.Q(className: "party-header__side"));
-            Mark(root.Q("tower-view")?.Q(className: "raid__header"));
-            Mark(root.Q("bank-view")?.Q(className: "bank__stats"));
-            Mark(root.Q("camp-view")?.Q(className: "camp__actions"));
-            Mark(root.Q("quest-view")?.Q(className: "side-view__header"));
-            Mark(root.Q("shop-view")?.Q(className: "side-view__header"));
-            Mark(root.Q("town-view"), corner: true);
             Mark(root.Q("camp-trade-card"), corner: true, page: "trade");
             Mark(root.Q("equipment-drawer")?.Q(className: "equipment-drawer__header"), before: "equipment-close", page: "gear");
             Mark(root.Q("skill-equipment-modal")?.Q(className: "encounter-modal__header"), before: "skill-equipment-close", page: "gear");
             Mark(root.Q("combat-equipment-modal")?.Q(className: "encounter-modal__header"), before: "combat-equipment-close", page: "fightgear");
-            Mark(root.Q("combat-equipment-heading")?.parent, corner: true, page: "fightgear");
             Mark(goalPanel, corner: true, page: "next");
 
             settingsHelpToggle?.RemoveFromHierarchy();
-            settingsHelpToggle = new Toggle("Open help the first time I see a page") { name = "settings-help-opens", value = HelpSeen.OpensByItself };
+            settingsHelpToggle = new Toggle("Tutorials") { name = "settings-tutorials", value = GameSettings.Tutorials,
+                tooltip = "Help that opens on a new page, and the beginner tips. The ? button always works." };
             settingsHelpToggle.AddToClassList("settings-panel__toggle");
-            settingsHelpToggle.RegisterValueChangedCallback(e => HelpSeen.OpensByItself = e.newValue);
+            settingsHelpToggle.RegisterValueChangedCallback(e => SetTutorials(e.newValue));
             if (settingsGuideButton?.parent is { } settings) settings.Insert(settings.IndexOf(settingsGuideButton), settingsHelpToggle);
 
-            void Mark(VisualElement host, string before = null, bool corner = false, string page = null)
+            Button Mark(VisualElement host, string before = null, bool corner = false, string page = null)
             {
-                if (host == null) return;
-                var mark = new Button(() => ShowHelp(page ?? HelpPageNow() ?? "next")) { text = "?", tooltip = "What can I do here?" };
-                mark.AddToClassList("button");
-                mark.AddToClassList("help-mark");
+                if (host == null) return null;
+                var mark = HelpMark(page);
                 if (corner) mark.AddToClassList("help-mark--corner");
                 helpMarks.Add((mark, page));
                 int at = before == null ? -1 : host.IndexOf(host.Q(before));
                 if (at >= 0) host.Insert(at, mark); else host.Add(mark);
+                return mark;
             }
+        }
+
+        private void SetTutorials(bool on)
+        {
+            GameSettings.Tutorials = on;
+            if (on) return;
+            CloseHelp();
+            HideGuide();
+        }
+
+        /// <summary>A question mark; without a page it opens the help for what is on the screen.</summary>
+        private Button HelpMark(string page, Action before = null)
+        {
+            var mark = new Button(() => { before?.Invoke(); ShowHelp(page ?? HelpPageNow() ?? "next"); }) { text = "?", tooltip = "What can I do here?" };
+            mark.AddToClassList("button");
+            mark.AddToClassList("help-mark");
+            return mark;
+        }
+
+        // The page of a skill scrolls, and its question mark goes with the head of the page instead of lying over the cards.
+        private void MoveHelpAlong(float _ = 0f)
+        {
+            if (pageHelp == null) return;
+            float up = LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
+            if (up != pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
         }
 
         /// <summary>The help that fits what is on the screen now; null when there is none.</summary>
@@ -95,21 +125,26 @@ namespace Pachari.UI
         // Called from Update. Waits until the page has been looked at for a moment, so paging through does not set it off.
         private void TickHelp()
         {
+            MoveHelpAlong(); // another page may have opened
             if (Time.unscaledTime < helpNextLook) return;
             helpNextLook = Time.unscaledTime + HelpLookSeconds;
             string page = HelpPageNow();
+            if (pageHelp != null) SetDisplay(pageHelp, page != null && catalog is not { Visible: true });
             GlowHelpMarks(page);
-            if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
+            if (IsHelpOpen || currentSession == null || phoneLayout) return;
             if (page != helpPageNow) { helpPageNow = page; helpPageSince = Time.unscaledTime; return; }
-            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
+            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds) return;
+            // A page looked at while tutorials are off counts as seen: turning them on again brings no pile of old windows.
+            if (!GameSettings.Tutorials) { HelpSeen.Add(page); return; }
+            if (currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
             ShowHelp(page, byItself: true);
         }
 
-        // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself.
+        // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself. Not with tutorials off.
         private void GlowHelpMarks(string now)
         {
             foreach (var (button, page) in helpMarks)
-                button.EnableInClassList("help-mark--new", HelpSeen.OpensByItself && (page ?? now) is { } about && !HelpSeen.Has(about));
+                button.EnableInClassList("help-mark--new", GameSettings.Tutorials && (page ?? now) is { } about && !HelpSeen.Has(about));
         }
 
         private bool IsHelpUnwelcome(string page) =>

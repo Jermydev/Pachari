@@ -388,7 +388,6 @@ namespace Pachari.UI
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
-            catalog.ItemHovered += ShowEquipmentTooltip;
             catalog.ItemHoverEnded += HideEquipmentTooltip;
             debugButton = root.Q<Button>("debug-button");
             // A developer tool: shown in the editor and development builds only.
@@ -407,7 +406,6 @@ namespace Pachari.UI
             {
                 wiredRoot = root;
                 combatPanel = new CombatPanel(root);
-                combatPanel.ItemHovered += ShowEquipmentTooltip;
                 combatPanel.ItemClicked += item => ShowItemInfo(item);
                 combatPanel.ItemHoverEnded += HideEquipmentTooltip;
                 root.Q<Button>("profiles-button").clicked += LeaveProfile;
@@ -775,7 +773,7 @@ namespace Pachari.UI
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
                 itemId => BrewCatalog.Of(itemId) is { } brew ? Drink(session, brew) : session.ConsumeFood(itemId, database), () => BuffSummary(session),
-                ShowEquipmentTooltip, HideEquipmentTooltip);
+                HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
             goldCounter?.Reset();
             RefreshGold();
@@ -965,7 +963,7 @@ namespace Pachari.UI
             var row = new VisualElement();
             row.AddToClassList("skill-row");
             row.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, row));
-            row.RegisterCallback<PointerLeaveEvent>(_ => HideSkillHoverTooltip(skill));
+            row.RegisterCallback<PointerLeaveEvent>(_ => LeaveSkillRow(skill));
 
             row.AddToClassList("skill-row--" + skill.Group.ToString().ToLowerInvariant());
             row.Add(CreateBadge(skill));
@@ -2065,10 +2063,20 @@ namespace Pachari.UI
         private void ShowSkillHoverTooltip(SkillDefinition skill, VisualElement rowRoot)
         {
             if (skill == null || rowRoot == null || skillHoverTooltip == null || playerSkills == null) return;
+            skillLeaveTimer?.Pause();
             hoveredSkill = skill;
             UpdateSkillHoverTooltip(skill, rowRoot);
             SetDisplay(skillHoverTooltip, true);
             skillHoverTooltip.BringToFront();
+        }
+
+        // The small gap to the next row does not close the box: it would blink on the way down the list.
+        private IVisualElementScheduledItem skillLeaveTimer;
+        private void LeaveSkillRow(SkillDefinition skill)
+        {
+            skillLeaveTimer?.Pause();
+            skillLeaveTimer = skillHoverTooltip?.schedule.Execute(() => HideSkillHoverTooltip(skill));
+            skillLeaveTimer?.ExecuteLater(ItemHover.GraceMs);
         }
 
         private void HideSkillHoverTooltip(SkillDefinition skill)

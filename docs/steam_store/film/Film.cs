@@ -258,7 +258,7 @@ public static partial class Film
             case "style": S.Raids.UseStyle(a[0]); return "ok";
             case "myhp": Set("s.Combat.playerHealth", ((int)(S.Combat.PlayerMaximumHealth * F(a[0]) / 100)).ToString()); return "ok";
             case "quiet": // how the game is set for the pictures: every effect on, its own music off (the trailer has its own), no surprise cards
-                Pachari.Audio.MusicPlayer.Volume = 0; GameSettings.RandomEvents = false; GameSettings.ScreenEffects = GameSettings.FightEffects = GameSettings.BackgroundMotion = GameSettings.ActionAnimations = GameSettings.ItemNotifications = true; GameSettings.FriendMoments = false; GameSettings.SkillListCollapsed = false; HelpSeen.OpensByItself = false; return "ok";
+                Pachari.Audio.MusicPlayer.Volume = 0; GameSettings.RandomEvents = false; GameSettings.ScreenEffects = GameSettings.FightEffects = GameSettings.BackgroundMotion = GameSettings.ActionAnimations = GameSettings.ItemNotifications = true; GameSettings.FriendMoments = false; GameSettings.SkillListCollapsed = false; GameSettings.Tutorials = false; return "ok";
             case "away": Leave(); return "ok";
             case "size": PlayModeWindow.SetCustomRenderingResolution(uint.Parse(a[0]), uint.Parse(a[1]), "film" + a[0]); return "ok";
             case "sets": return TakeSets();

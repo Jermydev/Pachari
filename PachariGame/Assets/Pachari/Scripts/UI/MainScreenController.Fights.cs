@@ -26,9 +26,7 @@ namespace Pachari.UI
             panel.AddToClassList("fights-window");
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordLabel(header, title, "title");
-            var help = RecordButton(header, "?", () => { CloseFightWindow(); ShowHelp(helpPage); });
-            help.AddToClassList("help-mark");
-            help.tooltip = "What can I do here?";
+            header.Add(HelpMark(helpPage, CloseFightWindow));
             RecordButton(header, "Close", CloseFightWindow).name = name + "-close";
             shade.Focus();
             return panel;

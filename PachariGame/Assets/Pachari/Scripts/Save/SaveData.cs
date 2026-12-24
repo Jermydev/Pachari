@@ -194,6 +194,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
         // Friends as they were when last seen at the fire (see FriendBook). Empty in older saves.
         public System.Collections.Generic.List<Pachari.Game.FriendCardEntry> friendCards = new();
+        // The one skill whose gear the player shows on their page (see GameSession.CardSkill). Empty in older saves: the highest one.
+        public string cardSkill = "";
         // "Stop after" goals for the work that runs (see WorkGoals). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Skills.WorkGoal> workGoals = new();
         // The player's own bank tabs (see BankTabs). Missing in older saves: none.

@@ -71,13 +71,14 @@ namespace Pachari.Game
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
             new Page(Setting + "settings-ui-scale", "Text and button size", "Setting", "ui scale bigger smaller font"),
             new Page(Setting + "settings-screen-effects", "Screen effects", "Setting", "animations shake motion"),
+            new Page(Setting + "settings-action-animation", "Combat animations", "Setting", "fighter swing motion movement"),
             new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
             new Page(Setting + "settings-random-events", "Random events", "Setting", "events off"),
             new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
             new Page(Setting + "settings-friend-moments", "Friends' big moments", "Setting", "golden messages camp level legendary off"),
             new Page(Setting + "settings-windows-messages", "Windows messages", "Setting", "notification toast popup background alert tell"),
             new Page(Setting + "settings-clock-icon", "Icon by the Windows clock", "Setting", "tray hide close quit exit background minimize"),
-            new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
+            new Page(Setting + "settings-tutorials", "Tutorials", "Setting", "help tips popups first visit off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
         };
 

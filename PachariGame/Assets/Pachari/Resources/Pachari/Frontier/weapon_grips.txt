@@ -1,0 +1,145 @@
+# One line for each weapon and shield picture: how it is painted, and where the hand belongs (see WeaponGrips).
+# picture, kind, size on the figure (which is 64 squares high), then points on the picture as if it were 256 wide, from its top left corner:
+# the hand (x y), and a point the weapon points to (x y): the tip of a blade, the head of a staff, the way an arrow flies.
+# then how much of the painted picture lies in the half the weapon points to, in percent: the tests notice by it when a picture was painted anew.
+# A bow also has its string: from (x y), to (x y), half its thickness, colour.
+# A new weapon picture needs a line here. WeaponGripTests names the ones that are missing or wrong.
+item_defence_tool_kit shield 20 128 128 128 19
+item_copper_shield shield 20 128 128 128 19
+item_steel_shield shield 20 128 128 128 19
+item_mirejaw_shield shield 20 128 128 128 6
+item_silver_shield shield 20 128 127 128 19
+item_obsidian_shield shield 20 128 128 128 19
+item_elite_rootwall shield 20 126 128 126 6
+item_rootwall shield 20 128 128 128 6
+item_bloodstone_shield shield 20 128 128 128 19
+item_galeshriek_shield shield 20 128 128 128 4
+item_cobalt_shield shield 20 128 128 128 19
+item_cinderhorn_shield shield 20 128 128 128 2
+item_starmetal_shield shield 20 128 128 128 19
+item_aetherite_shield shield 20 128 128 128 19
+item_worldheart_shield shield 20 128 128 128 19
+item_duskwyrm_shield shield 20 127 128 127 4
+item_elite_wyrmshield shield 20 126 128 126 6
+item_wyrmshield shield 20 126 128 126 6
+item_pine_staff staff 36 109 148 221 31 69.4
+item_pine_wand wand 19 61 197 221 24 44.9
+item_birch_staff staff 36 110 149 231 20 57.5
+item_birch_wand wand 19 68 204 226 30 47.2
+item_boglight_wand wand 19 48 209 232 12 60.3
+item_elite_boglight_wand wand 19 46 209 230 11 60.8
+item_oak_staff staff 36 108 147 219 30 69.7
+item_oak_wand wand 19 61 198 230 22 37.3
+item_mirejaw_staff staff 36 103 148 230 30 62.5
+item_pyre_staff staff 36 111 145 220 25 68.5
+item_yew_staff staff 36 108 147 219 31 65.6
+item_yew_wand wand 19 58 200 222 27 56.0
+item_maple_staff staff 36 109 150 217 35 73.2
+item_maple_wand wand 19 62 199 229 22 36.6
+item_pendulum_staff staff 36 111 152 232 15 73.0
+item_ash_staff staff 36 111 150 220 31 65.9
+item_ash_wand wand 19 65 199 228 36 55.1
+item_tidemother_staff staff 36 105 142 244 15 64.0
+item_elite_rimecaller staff 36 109 148 235 8 64.9
+item_rimecaller staff 36 110 149 232 10 65.3
+item_galeshriek_staff staff 36 107 146 231 23 66.8
+item_redwood_staff staff 36 105 144 220 30 66.4
+item_redwood_wand wand 19 61 199 230 22 36.7
+item_rime_crosier staff 36 102 148 221 23 70.3
+item_cedar_staff staff 36 110 149 220 30 68.7
+item_cedar_wand wand 19 62 198 229 26 52.1
+item_cinderhorn_staff staff 36 107 147 239 14 64.9
+item_ironwood_staff staff 36 106 146 218 32 65.5
+item_ironwood_wand wand 19 63 199 229 22 35.4
+item_sun_scepter staff 36 91 170 224 27 70.1
+item_elderwood_staff staff 36 109 151 213 35 65.0
+item_elderwood_wand wand 19 59 203 219 20 66.4
+item_nightmaw_staff staff 36 101 144 226 26 66.7
+item_starwood_staff staff 36 103 148 207 39 74.2
+item_starwood_wand wand 19 57 200 234 21 34.2
+item_duskwyrm_staff staff 36 105 146 224 20 65.9
+item_moonfang_blade sword 26 65 200 220 24 43.0
+item_pine_spear spear 40 108 148 229 21 54.5
+item_stone_sword sword 23 62 198 225 22 50.7
+item_birch_spear spear 40 109 148 229 21 60.3
+item_copper_greatsword greatsword 34 66 191 231 21 53.0
+item_copper_sword sword 26 56 204 228 22 43.0
+item_deepstrike sword 20 179 68 31 234 37.7
+item_iron_greatsword greatsword 34 66 190 231 22 52.9
+item_iron_sword sword 26 56 203 227 22 43.2
+item_oak_spear spear 40 108 148 228 21 54.7
+item_kilnblade sword 26 57 200 229 21 44.3
+item_mirejaw_cleaver sword 22 61 185 227 28 61.6
+item_steel_greatsword greatsword 34 64 193 231 22 53.0
+item_steel_sword sword 26 55 204 227 21 43.3
+item_yew_spear spear 40 108 148 228 21 62.9
+item_cinderknife sword 21 53 200 249 8 51.1
+item_elite_cinderknife sword 21 57 199 251 9 50.5
+item_maple_spear spear 40 109 148 229 21 62.9
+item_silver_greatsword greatsword 34 64 193 231 22 53.0
+item_silver_sword sword 26 58 202 223 22 44.4
+item_mainspring_sabre sword 26 76 189 242 15 41.6
+item_ash_spear spear 40 108 147 228 21 53.7
+item_obsidian_greatsword greatsword 34 66 190 230 21 54.5
+item_obsidian_sword sword 26 58 202 223 22 44.4
+item_tidemother_sabre sword 26 58 196 243 14 47.6
+item_bloodstone_greatsword greatsword 34 66 190 230 21 54.4
+item_bloodstone_sword sword 26 58 203 223 22 44.6
+item_galeshriek_spear spear 40 103 152 249 8 61.0
+item_redwood_spear spear 40 108 148 228 21 54.5
+item_thorn_lance spear 40 108 148 228 21 51.5
+item_winterbite sword 28 65 157 226 30 71.3
+item_cedar_spear spear 40 108 147 228 21 53.5
+item_cinderhorn_greatsword greatsword 34 44 211 247 11 49.6
+item_cobalt_greatsword greatsword 34 65 190 230 21 54.2
+item_cobalt_sword sword 26 58 202 223 22 44.4
+item_eclipse_fang sword 26 39 215 239 18 44.0
+item_ironwood_spear spear 40 108 147 228 21 53.5
+item_starmetal_greatsword greatsword 34 66 190 232 21 52.3
+item_starmetal_sword sword 26 58 201 226 21 43.7
+item_sunfang_khopesh sword 26 52 203 238 19 48.3
+item_aetherite_greatsword greatsword 34 68 187 230 21 54.2
+item_aetherite_sword sword 26 58 201 226 21 43.7
+item_elderwood_spear spear 40 111 151 228 21 52.1
+item_nightmaw_blade sword 26 43 209 249 7 51.2
+item_solstice sword 17 127 205 127 25 54.5
+item_starwood_spear spear 40 106 149 233 21 57.1
+item_worldheart_greatsword greatsword 34 58 193 242 13 59.3
+item_worldheart_sword sword 26 51 207 236 13 46.8
+item_duskwyrm_greatsword greatsword 34 44 206 249 8 47.4
+item_pine_crossbow crossbow 25 156 78 16 218 54.0
+item_rough_bow bow 34 93 110 51 68 49.8 198 65 91 188 3 d2a147
+item_briarstring bow 34 86 105 44 62 53.1 196 82 52 219 10 747004
+item_elite_briarstring bow 34 86 107 43 65 52.3 174 102 73 201 10 6e8801
+item_birch_bow bow 34 94 111 51 68 54.7 197 67 90 189 3 d1a345
+item_birch_crossbow crossbow 25 155 77 16 216 54.0
+item_oak_bow bow 34 92 112 50 70 52.1 201 62 86 194 3 d09e42
+item_oak_crossbow crossbow 25 155 78 16 217 54.1
+item_mirejaw_bow bow 34 101 113 58 70 49.5 224 56 51 229 3 d38e4e
+item_yew_bow bow 34 95 115 52 72 53.7 198 55 75 208 3 f1bd5e
+item_yew_crossbow crossbow 25 156 79 18 217 53.7
+item_maple_bow bow 34 90 107 48 65 53.6 200 64 85 195 3 d09c44
+item_maple_crossbow crossbow 25 155 77 16 216 54.2
+item_coilspring_bow bow 34 116 115 74 73 55.4 234 36 43 229 2 906329
+item_coral_bow bow 34 98 111 56 68 48.4 206 54 79 200 3 c88e33
+item_ash_bow bow 34 93 116 51 74 52.9 198 55 75 208 3 eeb95c
+item_ash_crossbow crossbow 25 154 79 17 216 53.6
+item_tidemother_bow bow 34 98 115 56 72 45.2 225 50 54 221 5 d79c4d
+item_galeshriek_bow bow 34 80 104 37 62 49.1 205 60 49 216 3 d7effb
+item_redwood_bow bow 34 93 113 51 71 50.9 202 58 72 207 3 ca8d34
+item_redwood_crossbow crossbow 25 160 82 19 223 54.0
+item_whitewind_bow bow 34 108 108 66 66 60.1 223 40 48 226 2 b7d6e6
+item_cedar_bow bow 34 95 115 52 72 53.3 193 62 75 210 3 ebb25b
+item_cedar_crossbow crossbow 25 154 79 17 216 53.6
+item_cinderhorn_bow bow 34 97 112 55 70 49.6 220 58 54 224 4 e4961a
+item_elite_nightthread bow 34 109 109 66 66 51.1 211 71 70 216 6 f17cff
+item_nightthread bow 34 116 116 73 73 51.9 223 62 67 217 4 d782fb
+item_ironwood_bow bow 34 94 114 52 72 53.7 198 55 75 209 3 ecb65e
+item_ironwood_crossbow crossbow 25 155 79 18 216 53.9
+item_dunewind_bow bow 34 119 120 77 77 44.7 227 47 52 224 2 8e6a39
+item_elderwood_bow bow 34 96 112 54 70 49.2 206 54 73 208 3 c58b30
+item_elderwood_crossbow crossbow 25 162 82 22 222 53.2
+item_nightmaw_bow bow 34 83 105 41 63 49.1 207 60 53 214 5 f3d6fd
+item_starwood_bow bow 34 94 111 51 68 57.1 204 61 89 193 2 d1ae6c
+item_starwood_crossbow crossbow 25 157 75 16 216 54.9
+item_duskwyrm_bow bow 34 83 104 41 62 48.7 201 64 55 210 4 dc68f5

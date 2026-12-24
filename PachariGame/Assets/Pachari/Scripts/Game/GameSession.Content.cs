@@ -39,6 +39,8 @@ namespace Pachari.Game
         public CampRequests Requests { get; private set; }
         /// <summary>The friends met at the fire, as they were last seen.</summary>
         public FriendBook Friends { get; private set; }
+        /// <summary>The skill the player chose to show on their page (see FriendCard); empty until they choose one.</summary>
+        public string CardSkill { get; set; } = "";
         public Contracts Contracts { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
@@ -243,6 +245,7 @@ namespace Pachari.Game
             Trophies.Restore(data);
             Requests.Restore(data);
             Friends.Restore(data);
+            CardSkill = data?.cardSkill ?? "";
             RestoreGear(data);
             Maxed.Restore(data);
             Combat.Specials.Restore(data);
@@ -267,6 +270,7 @@ namespace Pachari.Game
             Trophies.Save(data);
             Requests.Save(data);
             Friends.Save(data);
+            data.cardSkill = CardSkill;
             SaveGear(data);
             Maxed.Save(data);
             Combat.Specials.Save(data);

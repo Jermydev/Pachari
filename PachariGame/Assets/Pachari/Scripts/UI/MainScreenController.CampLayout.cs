@@ -1,15 +1,20 @@
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
     /// <summary>
-    /// Where the parts of the camp screen sit. The picture fills the whole screen part, and three wooden panels lie over its
-    /// dark corners: today's goals (top left), the camp itself with inviting (top right), trading and chat (bottom left).
-    /// Each folds away. The middle stays free for the players at the fire, and so does the bottom right, where messages pop up.
+    /// Where the parts of the camp screen sit. The picture fills the whole screen part. The name of the page and how many sit at
+    /// the fire stand at the top, above the flame. Wooden panels lie over the dark corners: today's goals (top left), trading and
+    /// chat (bottom left), and at the top right one under the other the friends beside the question mark, hosting and inviting,
+    /// and the ways to raids, requests and trophies. The middle stays free for the players at the fire, and so does the bottom
+    /// right, where messages pop up.
     /// </summary>
     public partial class MainScreenController
     {
+        private const float NarrowCamp = 1310f; // below this the wide panels would reach the players in front
         private FoldPanel campTalkPanel, campHostPanel;
+        private VisualElement campName;
         private ScrollView campTalk;
 
         private void ArrangeCamp(VisualElement root)
@@ -38,13 +43,28 @@ namespace Pachari.UI
                 campTalkPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 left.Add(campTalkPanel);
 
-                var campPanel = new FoldPanel("camp-host", "Your camp");
+                var name = new VisualElement { name = "camp-name", pickingMode = PickingMode.Ignore };
+                name.AddToClassList("camp-name");
+                var words = new Label("Your camp") { pickingMode = PickingMode.Ignore };
+                words.AddToClassList("camp-name__title");
+                name.Add(words);
+                name.Add(campView.Q("camp-count"));
+                name.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
+                campView.Add(name);
+
+                var top = new VisualElement { name = "camp-top" }; // the button Friends comes in here, and the question mark of the page lies over its end
+                top.AddToClassList("camp-top");
+                right.Add(top);
+                var campPanel = new FoldPanel("camp-host", "Play with friends");
                 campPanel.Body.Add(campView.Q(className: "camp__header"));
                 campPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 right.Add(campPanel);
                 right.Add(CampAskPart());
                 right.Add(PartyBanner());
+                // With little room the panels get narrower before they lie over a player.
+                campView.RegisterCallback<GeometryChangedEvent>(e => campView.EnableInClassList("camp--narrow", e.newRect.width < NarrowCamp));
             }
+            campName = campView.Q("camp-name");
             campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");
             campHostPanel = campView.Q<FoldPanel>("camp-host-panel");
             campTalkPanel.Body.Clear();
@@ -78,7 +98,15 @@ namespace Pachari.UI
         // On a small screen the panels reach as far as the signs of the players beside them, so the signs move aside.
         private void KeepSignsClear() =>
             camp?.KeepClear(IsShown(campTalkPanel) && !campTalkPanel.Folded ? campTalkPanel.layout.xMax + 18f : 0f,
-                campHostPanel != null && !campHostPanel.Folded ? campHostPanel.layout.width + 18f : 0f);
+                campHostPanel?.parent is { } right ? right.layout.width + 18f : 0f, NamePlace());
+
+        // It is held by its middle, which its layout does not say.
+        private Rect NamePlace()
+        {
+            if (campName == null) return Rect.zero;
+            var at = campName.layout;
+            return new Rect(at.x - at.width / 2f, at.y, at.width, at.height);
+        }
 
         // The short way from the fire to raids and dungeons together.
         private VisualElement PartyBanner()

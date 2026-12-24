@@ -67,7 +67,7 @@ namespace Pachari.Tests
                 var card = FriendCard.Of(session, database);
                 card.Achievements.Clear();
                 card.Achievements.AddRange(new[] { "act_1", "act_3", "level_30" });
-                typeof(MainScreenController).GetMethod("DrawFriendFacts", hidden).Invoke(screen, new object[] { card });
+                typeof(MainScreenController).GetMethod("DrawFriendFacts", hidden).Invoke(screen, new object[] { card, false });
                 CollectionAssert.AreEquivalent(new[] { "One Fire", "Act 8", "Skilled Hands" }, body.Query<Label>(className: "friend__achievement").ToList().Select(l => l.text));
             }
             finally { UnityEngine.Object.DestroyImmediate(holder); }

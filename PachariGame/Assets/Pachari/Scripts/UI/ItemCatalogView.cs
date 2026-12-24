@@ -32,7 +32,6 @@ namespace Pachari.UI
         private List<CatalogCategory> categories;
         private CatalogCategory open;
 
-        public event Action<ItemDefinition, VisualElement> ItemHovered;
         public event Action ItemHoverEnded;
 
         public ItemCatalogView(VisualElement root)
@@ -238,8 +237,7 @@ namespace Pachari.UI
             tile.Add(note);
             tile.tooltip = item.DisplayName;
             tile.RegisterCallback<ClickEvent>(_ => OpenPopup(entry));
-            tile.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, tile), TrickleDown.TrickleDown);
-            tile.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+            ItemHover.Mark(tile, () => item);
             return tile;
         }
 

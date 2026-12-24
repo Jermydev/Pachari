@@ -40,13 +40,12 @@ namespace Pachari.UI
             craftingInputs = root.Q("crafting-inputs");
             craftingOutputs = root.Q("crafting-outputs");
             craftingSelectedIcon = root.Q<Image>("crafting-selected-icon");
-            RegisterItemTooltip(craftingSelectedIcon, () => craftingSelectedItem);
-            RegisterItemTooltip(craftingSelectedSummary, () => craftingSelectedItem);
+            RegisterItemTooltip(craftingSelectedIcon?.parent, () => craftingSelectedItem); // the picture and the words beside it
             craftingSelectedName = root.Q<Label>("crafting-selected-name");
             craftingSelectedSummary = root.Q<Label>("crafting-selected-summary");
             craftingSelectedStatus = root.Q<Label>("crafting-selected-status");
             craftingActiveIcon = root.Q<Image>("crafting-active-icon");
-            RegisterItemTooltip(craftingActiveIcon, () => craftingActiveItem);
+            RegisterItemTooltip(craftingActiveIcon?.parent, () => craftingActiveItem);
             craftingActiveName = root.Q<Label>("crafting-active-name");
             craftingActiveSkill = root.Q<Label>("crafting-active-skill");
             craftingActiveStatus = root.Q<Label>("crafting-active-status");

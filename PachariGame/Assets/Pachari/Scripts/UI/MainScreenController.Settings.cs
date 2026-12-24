@@ -254,7 +254,7 @@ namespace Pachari.UI
             if (vsyncToggle != null) vsyncToggle.label = PachariLocalization.Get("settings.vsync", "Vertical sync");
             if (compactNumbersToggle != null) compactNumbersToggle.label = PachariLocalization.Get("settings.compact_numbers", "Compact large numbers");
             if (backgroundMotionToggle != null) backgroundMotionToggle.label = PachariLocalization.Get("settings.background_motion", "Background motion");
-            if (actionAnimationsToggle != null) actionAnimationsToggle.label = PachariLocalization.Get("settings.action_animations", "Action animations");
+            if (actionAnimationsToggle != null) actionAnimationsToggle.label = PachariLocalization.Get("settings.action_animations", "Combat animations");
             if (screenEffectsToggle != null) screenEffectsToggle.label = PachariLocalization.Get("settings.screen_effects", "Screen effects");
             if (hoverSoundsToggle != null) hoverSoundsToggle.label = PachariLocalization.Get("settings.hover_sounds", "Soft tick when pointing at a button");
             if (fightEffectsToggle != null) fightEffectsToggle.label = PachariLocalization.Get("settings.fight_effects", "Fight effects");

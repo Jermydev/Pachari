@@ -113,13 +113,14 @@ namespace Pachari.UI
         {
             if (database?.Get(goal.SkillId) is not { } skill) return;
             string reward = goal.RewardText(currentSession.Titles.Catalog, database);
-            notifications.AddEvent($"Level goal, {skill.DisplayName} {goal.Level}: {reward}", DateTime.Now);
+            string wear = goal.TitleId != null ? " " + WearTitleHint : "";
+            notifications.AddEvent($"Level goal, {skill.DisplayName} {goal.Level}: {reward}.{wear}", DateTime.Now);
             RefreshNextGoal(true);
             RefreshSkillMasteryIfOpen();
             speedBonusesDirty = true;
             if (goal.Level >= XpTable.MaxLevel) return; // the party tells it
             SoundEffects.PlayCue(Cue.Goal);
-            ShowContentToast(skill.Icon, $"Level goal: {skill.DisplayName} {goal.Level}", reward, () => OpenMasteryOf(skill));
+            ShowContentToast(skill.Icon, $"Level goal: {skill.DisplayName} {goal.Level}", goal.TitleId != null ? $"{reward}.\n{WearTitleHint}" : reward, () => OpenMasteryOf(skill));
         }
 
         /// <summary>Called when a step of Mastery was earned: some of them come with a choice.</summary>
@@ -170,7 +171,7 @@ namespace Pachari.UI
                 {
                     tile.Add(Badge(title, database));
                     tile.Add(Words($"Title: {title.Name}", "level-goal__special"));
-                    tile.tooltip = goal.Level == XpTable.MaxLevel ? "Also a party for you. You choose your title on your own page, under Titles." : "You choose your title on your own page, under Titles.";
+                    tile.tooltip = goal.Level == XpTable.MaxLevel ? $"Also a party for you. {WearTitleHint}" : WearTitleHint;
                 }
                 else if (Wardrobe.Find(goal.LookId) is { } dye)
                 {

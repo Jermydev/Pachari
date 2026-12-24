@@ -65,8 +65,8 @@ namespace Pachari.UI
             return numbers == "No change" ? effects : $"{numbers}. {effects}";
         }
 
-        // Both kinds of sword have the same power in one metal: what they do with it is said in words.
-        private static string HandsChange(ItemDefinition worn, ItemDefinition candidate)
+        /// <summary>Both kinds of sword have the same power in one metal: what they do with it is said in words.</summary>
+        public static string HandsChange(ItemDefinition worn, ItemDefinition candidate)
         {
             float more = ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
             return candidate.IsGreatsword() == worn.IsGreatsword() || worn == null && !candidate.IsGreatsword() ? ""

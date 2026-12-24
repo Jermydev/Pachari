@@ -44,11 +44,21 @@
 /* ===== Help: the question marks and their window (MainScreenController.Help) ===== */
 .button.help-mark { width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0 0 0 8px; padding: 0; font-size: 19px; -unity-text-align: middle-center; color: rgb(255, 214, 122); flex-shrink: 0; flex-grow: 0; align-self: center; }
 .side-view__header > .bank__stat, .side-view__header > .shop-wallet { margin-left: auto; }
-.raid__header > .help-mark { margin-left: 10px; }
 #tower-back { margin-left: auto; }
 .equipment-drawer__header > .help-mark, .encounter-modal__header > .help-mark { margin-left: auto; margin-right: 8px; }
+.records-header > .help-mark { margin: 0 6px 0 8px; }
 .button.help-mark--corner { position: absolute; right: 12px; top: 12px; margin: 0; }
-.detail__heading > .help-mark { align-self: flex-start; }
+/* The question mark of the page: one place for all of them, in the corner of the page. What the head of a page has there makes room. */
+.page-help { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.button.help-mark--page { position: absolute; right: 32px; top: 28px; margin: 0; }
+.detail__heading { padding-right: 58px; }
+.raid__header { padding-right: 50px; }
+.combat-stage__health-row { margin-right: 62px; }
+/* A head in a box of its own reaches a little further, so the question mark stands in it. */
+.bank__header, .quest-view .side-view__header, .shop-view .side-view__header { margin: -12px -14px 12px -14px; padding: 10px 68px 10px 20px; min-height: 58px; }
+.phone .bank__header, .phone .quest-view .side-view__header, .phone .shop-view .side-view__header { margin: 0 0 8px 0; padding: 4px 50px 4px 8px; min-height: 40px; }
+.phone .button.help-mark--page { right: 12px; top: 12px; }
+.phone .combat-stage__health-row { margin-right: 50px; }
 .button.help-mark--new { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: 22px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(30, 9, 2); } /* its help was not read yet */
 .records-panel.help-panel { width: 720px; height: auto; max-height: 92%; padding: 20px 24px; }
 .help-cards { margin: 10px 0 0 0; flex-shrink: 1; }
@@ -139,7 +149,6 @@
 .welcome-rest { max-height: 300px; margin-top: 6px; padding-right: 8px; }
 .welcome-buttons { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .welcome-buttons .button { margin: 0 0 0 10px; min-width: 130px; }
-.party-header__side > .help-mark { position: absolute; right: 100%; top: 50%; translate: 0 -50%; margin: 0 10px 0 0; } /* beside the two lines, not under them: the boss cards start there */
 /* A long list of reasons (XP boost) takes a second line instead of running out of the tooltip. */
 .equipment-tooltip__stat > .equipment-tooltip__stat-value { flex-shrink: 1; white-space: normal; }
 .equipment-tooltip__stat > .equipment-tooltip__stat-name { flex-shrink: 0; }
@@ -160,3 +169,22 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 
 /* A search or a tab of the bank without items: it has to be readable, or the bank looks empty. */
 #bank-tab-empty { color: rgb(240, 222, 184); font-size: 20px; margin: 8px 4px 12px 4px; }
+
+/* ===== The item window: the numbers of an item, one line each (MainScreenController.ItemInfo) ===== */
+.item-facts__heading { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.item-facts__heading > .records-section { margin-top: 4px; }
+.item-facts__worn { font-size: 15px; color: rgb(206, 188, 154); margin: 0 6px 6px 12px; padding: 0; flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; }
+.item-facts { background-color: rgba(20, 11, 7, 0.55); border-width: 1px; border-color: rgb(112, 84, 52); border-radius: 3px; padding: 4px 12px; margin: 0 4px 10px 4px; flex-shrink: 0; }
+.item-fact { flex-direction: row; align-items: center; min-height: 28px; padding: 3px 0; border-bottom-width: 1px; border-bottom-color: rgba(112, 84, 52, 0.35); }
+.item-fact--last { border-bottom-width: 0; }
+.item-fact__name { font-size: 16px; color: rgb(206, 188, 154); margin: 0 12px 0 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
+.item-fact__value { font-size: 17px; color: rgb(250, 220, 150); margin: 0; padding: 0; flex-shrink: 1; max-width: 72%; white-space: normal; -unity-font-style: bold; -unity-text-align: middle-right; }
+.item-fact__change { font-size: 16px; color: rgb(176, 160, 134); margin: 0 0 0 14px; padding: 0; width: 112px; flex-shrink: 0; -unity-text-align: middle-right; }
+.item-fact__change--up { color: rgb(150, 214, 138); -unity-font-style: bold; }
+.item-fact__change--down { color: rgb(240, 138, 116); -unity-font-style: bold; }
+.item-fact--perk > .item-fact__name { font-size: 17px; color: rgb(246, 238, 220); -unity-font-style: bold; }
+.item-fact--off > .item-fact__name { color: rgb(176, 160, 134); }
+.item-facts__change-line { font-size: 15px; color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
+.item-facts--two { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.item-facts--two > .item-fact { width: 48%; border-bottom-width: 0; }
+.item-facts--two > .item-fact > .item-fact__name { flex-shrink: 0; flex-basis: auto; }

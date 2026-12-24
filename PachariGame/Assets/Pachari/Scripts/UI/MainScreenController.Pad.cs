@@ -82,7 +82,7 @@ namespace Pachari.UI
                 if (pad.Active) uiRoot.schedule.Execute(() => { if (!pad.Active) return; if (currentSession == null || IsWindowOpen()) pad.GoToStart(SkillRowNow()); else GoToSkill(); }).StartingIn(60);
             }
             // The card was drawn anew or taken away: nobody can leave it any more, so its box would stay.
-            if (pad.Active && equipmentTooltipAnchor != null && equipmentTooltipAnchor.panel == null) HideEquipmentTooltip();
+            if (pad.Active && itemHover?.Anchor is { panel: null }) HideEquipmentTooltip();
             pad.Tick(deltaSeconds);
         }
 
@@ -250,7 +250,7 @@ namespace Pachari.UI
         {
             UnityEngine.Cursor.visible = !pad.Active;
             ShowPadHints();
-            RefreshTooltipMore(equipmentTooltipAnchor);
+            RefreshTooltipMore(itemHover?.Anchor);
             padRoot.EnableInClassList("pad-on", pad.Active); // the main screen leaves room for the bar
             if (!pad.Active) return;
             FillPadHints();

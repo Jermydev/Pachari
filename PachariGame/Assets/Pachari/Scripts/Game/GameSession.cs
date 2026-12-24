@@ -631,6 +631,24 @@ namespace Pachari.Game
             if (earnedNewMilestone) SkillMasteryChanged?.Invoke();
         }
 
+        /// <summary>
+        /// The debug tools' reset: the skill goes back to level 1, and everything its level alone gave goes with it (Mastery, the
+        /// bonuses chosen in it, the level goals with their dye and secret recipe, the card of level 99). Titles and achievements
+        /// stay. Only the reset comes here: a level lost by falling takes nothing away.
+        /// </summary>
+        public void ResetSkill(string skillId)
+        {
+            Skills.SetXp(skillId, 0);
+            foreach (var milestone in SkillMasteryCatalog.ForSkill(skillDatabase, skillId)) earnedSkillMasteryIds.Remove(milestone.Id);
+            skillMasteryBonuses.Remove(skillId);
+            Choices.Forget(skillId);
+            LevelGoals.Forget(skillId);
+            foreach (var recipe in SecretRecipes.All)
+                if (recipe.Source == SecretSource.Level && recipe.Target == skillId) Skills.ForgetRecipe(recipe.Id);
+            Maxed.Forget(skillId);
+            SkillMasteryChanged?.Invoke();
+        }
+
         private void RestoreEarnedSkillMastery(IEnumerable<string> legacyEarnedIds)
         {
             if (legacyEarnedIds == null || skillDatabase == null) return;

@@ -1,0 +1,281 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Pachari.Camp;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Online;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.Tests
+{
+    /// <summary>
+    /// On the real screen, as large as it is drawn: the question mark stands at one place on every page, a click on a player at
+    /// the fire always opens their page, nothing at the camp lies over the players, and the page shows the one skill they chose.
+    /// </summary>
+    public class CampPageTests : PageTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly Vector2Int[] Sizes = { new(1920, 1080), new(1600, 900), new(1366, 768), new(1280, 720) };
+        private GameSession session;
+
+        private void Begin(Vector2Int size, int level = 60)
+        {
+            session = Play(level, false);
+            session.Fire.SawPrologue();
+            typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { (Vector2)size });
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            LayOut();
+        }
+
+        [TearDown]
+        public void SendTheFriendsAway()
+        {
+            if (!TestParty.IsOn) return;
+            TestParty.Empty();
+            OnlineServices.Register(new OfflineLobby());
+        }
+
+        private void LayOut()
+        {
+            for (int i = 0; i < 3; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
+        }
+
+        private VisualElement Mark => root.Q(className: "help-mark--page");
+        private static string Name(VisualElement e) => $"{e.GetType().Name} {e.name} .{string.Join(".", e.GetClasses())}";
+
+        // ---- the question mark ------------------------------------------------------------------
+
+        [Test]
+        public void TheQuestionMarkStandsAtOnePlaceOnEveryPage([ValueSource(nameof(Sizes))] Vector2Int size)
+        {
+            Begin(size, 99);
+            var pages = database.Skills.Select(s => (s.Id, open: (Action)(() => Call("Select", s)))).ToList();
+            foreach (string page in new[] { "ShowCamp", "ShowTown", "ShowBank", "ShowQuests", "ShowShop", "ShowTower" }) pages.Add((page, () => Call(page)));
+            pages.Add(("raids", () => Call("OpenParty")));
+            pages.Add(("dungeons", () => Call("OpenParty", true, null)));
+            Rect? place = null;
+            var wrong = new List<string>();
+            foreach (var (page, open) in pages)
+            {
+                open();
+                LayOut();
+                Call("TickHelp");
+                LayOut();
+                var at = Mark.worldBound;
+                place ??= at;
+                if (at != place.Value) wrong.Add($"{page}: at {at}, not {place}");
+                var picked = root.panel.Pick(at.center);
+                if (picked != Mark) wrong.Add($"{page}: a click there lands on {(picked == null ? "nothing" : Name(picked))}");
+                foreach (var other in root.Query<Button>(className: "help-mark").ToList())
+                    if (other != Mark && other.worldBound.width > 1f && LivelyTouches.IsShown(other)) wrong.Add($"{page}: a second one at {other.worldBound}");
+                foreach (var other in root.Query<VisualElement>().Where(e => e is Button or TextElement { text: { Length: > 0 } } or Image { image: not null }).ToList())
+                    if (other != Mark && !Mark.Contains(other) && other.worldBound.width > 1f && other.worldBound.Overlaps(at) && LivelyTouches.IsShown(other) && other.parent.name != "camp-stage" && other.GetFirstAncestorOfType<ScrollView>()?.worldBound.Overlaps(at) != false && other.name is not ("skill-backdrop" or "town-stage"))
+                        wrong.Add($"{page}: over {Name(other)} '{(other as TextElement)?.text}' {other.worldBound}");
+            }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+            var body = root.Q("bank-view").parent.worldBound;
+            Assert.That(body.xMax - place.Value.xMax, Is.InRange(8f, 40f), "at the right");
+            Assert.That(place.Value.yMin - body.yMin, Is.InRange(8f, 40f), "at the top");
+        }
+
+        [Test]
+        public void OnTheLongPageOfASkillItGoesAlongWithTheHead()
+        {
+            Begin(new Vector2Int(1280, 720), 99);
+            Call("Select", database.Get("mining"));
+            LayOut();
+            Call("TickHelp");
+            LayOut();
+            float before = Mark.worldBound.y;
+            var page = root.Q<ScrollView>("skill-detail");
+            page.verticalScroller.value = 30f;
+            LayOut();
+            Assert.AreEqual(30f, page.scrollOffset.y, .6f);
+            Assert.AreEqual(before - 30f, Mark.worldBound.y, 1.1f);
+            Call("ShowBank");
+            Call("TickHelp");
+            LayOut();
+            Assert.AreEqual(before, Mark.worldBound.y, .1f, "and is back on the next page");
+        }
+
+        // ---- a click on a player ----------------------------------------------------------------
+
+        // As the mouse does it: whatever lies under the point when the button goes down hears that, and whatever lies there when it is let go hears that.
+        private void Click(Vector2 from, Vector2 to)
+        {
+            void Send(EventBase evt, Vector2 at) { using (evt) { evt.target = root.panel.Pick(at) ?? root; root.panel.visualTree.SendEvent(evt); } }
+            Event With(EventType type, Vector2 at) => new() { type = type, mousePosition = at, button = 0, clickCount = 1 };
+            Send(PointerMoveEvent.GetPooled(With(EventType.MouseMove, from)), from);
+            Send(PointerDownEvent.GetPooled(With(EventType.MouseDown, from)), from);
+            LayOut(); // the picture in between, with what being pressed does to the sign
+            if (to != from) Send(PointerMoveEvent.GetPooled(With(EventType.MouseDrag, to)), to); // a hand that holds still sends nothing: that is when the click was lost
+            Send(PointerUpEvent.GetPooled(With(EventType.MouseUp, to)), to);
+            LayOut();
+        }
+
+        [Test]
+        public void AClickAnywhereOnTheSignOfAPlayerOpensTheirPage([Values(false, true)] bool together)
+        {
+            Begin(new Vector2Int(1920, 1080));
+            if (together) TestParty.Fill(session, database);
+            Call("ShowCamp");
+            var players = together ? OnlineServices.Lobby.Members.Select((m, i) => new CampMember(m.Name, m.IsLocal, i, "Mining 42", "melee", 60, "", "", 0, m.Id)).ToList()
+                : new List<CampMember> { new("Tour", true, 0, "", "melee", 60) };
+            ((CampView)Get("camp")).SetMembers(players);
+            LayOut();
+            var signs = root.Query(className: "camp-tag").ToList().Where(LivelyTouches.IsShown).ToList();
+            Assert.AreEqual(together ? 4 : 1, signs.Count);
+            var opened = 0;
+            foreach (bool effects in new[] { true, false })
+            {
+                ((UiFeel)Get("feel")).Moving = effects;
+                foreach (var sign in signs)
+                    foreach (float x in new[] { .04f, .3f, .5f, .7f, .96f })
+                        foreach (float y in new[] { .06f, .5f, .94f })
+                            foreach (var slip in new[] { Vector2.zero, new Vector2(x < .5f ? 3f : -3f, y < .5f ? 2f : -2f) })
+                            {
+                                var place = sign.worldBound;
+                                var at = new Vector2(Mathf.Lerp(place.xMin, place.xMax, x), Mathf.Lerp(place.yMin, place.yMax, y));
+                                Click(at, at + slip);
+                                Assert.IsNotNull(Get("friendWindow"), $"{sign.Q<Label>().text} at {x}, {y}, effects {effects}");
+                                Assert.AreEqual(place, sign.worldBound, "and the sign stays where it is");
+                                Call("CloseFriend");
+                                LayOut();
+                                opened++;
+                            }
+            }
+            Assert.AreEqual(signs.Count * 60, opened);
+        }
+
+        [Test]
+        public void ASignIsHeldAtItsPlaceAlsoWhilePressed()
+        {
+            Begin(new Vector2Int(1920, 1080));
+            Call("ShowCamp");
+            LayOut();
+            ((UiFeel)Get("feel")).Moving = true;
+            foreach (var sign in root.Query(className: "camp-tag").ToList())
+            {
+                sign.style.display = DisplayStyle.Flex;
+                LayOut();
+                var before = sign.worldBound;
+                sign.AddToClassList("is-pressed");
+                sign.AddToClassList("is-wide");
+                LayOut();
+                Assert.AreEqual(before, sign.worldBound, "seat at the back or at the front");
+            }
+        }
+
+        // ---- the parts of the camp ----------------------------------------------------------------
+
+        [Test]
+        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together)
+        {
+            Begin(size);
+            if (together) TestParty.Fill(session, database);
+            Call("ShowCamp");
+            string[] names = together ? new[] { "Wayfarer", "Juniper", "Clover", "Marlow" } : new[] { "Wayfarer" };
+            ((CampView)Get("camp")).SetMembers(names.Select((n, i) => new CampMember(n, i == 0, i, "Leatherworking 42", "melee", 60, "", "", 0, (ulong)i)).ToList());
+            Call("RefreshCampTalk");
+            LayOut();
+            Call("TickHelp");
+            LayOut();
+            Assert.IsNull(root.Q("camp-debug-fill"));
+            Assert.AreEqual($"{names.Length} / 4 at the fire", root.Q<Label>("camp-count").text);
+            var parts = new[] { "camp-name", "camp-top", "camp-host-panel", "camp-goals-panel", "camp-talk-panel", "camp-party", "camp-requests", "camp-trophies" }
+                .Select(n => root.Q(n)).Where(e => e != null && LivelyTouches.IsShown(e) && e.worldBound.width > 1f).ToList();
+            Assert.GreaterOrEqual(parts.Count, 7);
+            var page = root.Q("camp-view").worldBound;
+            var wrong = new List<string>();
+            foreach (var part in parts)
+            {
+                if (part.worldBound.xMin < page.xMin || part.worldBound.xMax > page.xMax || part.worldBound.yMax > page.yMax + 1f) wrong.Add($"{part.name} does not fit");
+                foreach (var other in parts) if (other != part && other.worldBound.Overlaps(part.worldBound)) wrong.Add($"{part.name} and {other.name}");
+                foreach (var sign in root.Query(className: "camp-tag").ToList())
+                    if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(part.worldBound)) wrong.Add($"{part.name} lies over a sign: {part.worldBound}, {sign.worldBound}");
+                foreach (var figure in root.Q("camp-stage").Query<FireLitFigure>().ToList())
+                    if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"{part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
+            }
+            Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
+            Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
+        // The picture of a figure has an empty edge around the player.
+        private static Rect Seen(VisualElement figure)
+        {
+            var at = figure.worldBound;
+            return Rect.MinMaxRect(at.xMin + at.width * .2f, at.yMin + at.height * .1f, at.xMax - at.width * .2f, at.yMax - at.height * .1f);
+        }
+
+        // ---- the page of a player ----------------------------------------------------------------
+
+        [Test]
+        public void ThePlayerPicksOneSkillAndItsGearStandsInItsSlots()
+        {
+            Begin(new Vector2Int(1920, 1080));
+            foreach (string id in new[] { "iron_pickaxe", "oak_staff" })
+            {
+                var item = database.FindItem(id);
+                session.Inventory.Set(id, 1);
+                Assert.IsTrue(session.Equipment.TryEquip(item.EquipmentSkillId, item.EquipmentSlot, item, session.Inventory, 99), id);
+            }
+            Call("ShowFriend", 0UL);
+            LayOut();
+            VisualElement Window() => (VisualElement)Get("friendWindow");
+            var columns = Window().Query(className: "friend__group").ToList();
+            CollectionAssert.AreEqual(new[] { "Gathering", "Crafting", "Combat" }, columns.Select(c => c.Q<Label>().text));
+            for (int i = 0; i < 3; i++)
+                CollectionAssert.AreEqual(database.Skills.Where(s => (int)s.Group == i).Select(s => "friend-skill-" + s.Id), columns[i].Children().Skip(1).Select(c => c.name));
+
+            void Pick(string skill) { using var submit = NavigationSubmitEvent.GetPooled(); var cell = Window().Q("friend-skill-" + skill); submit.target = cell; cell.SendEvent(submit); LayOut(); }
+            string Shown() => Window().Query(className: "friend__skill--shown").ToList().Single().name;
+            Pick("mining");
+            Assert.AreEqual(("mining", "friend-skill-mining"), (session.CardSkill, Shown()));
+            Assert.IsNotNull(Window().Q("friend-gear-Tool"));
+            Assert.AreEqual(7, Window().Query(className: "friend__slot--empty").ToList().Count, "eight slots, and only the tool is worn");
+            Pick("magic");
+            Assert.AreEqual(("magic", "friend-skill-magic"), (session.CardSkill, Shown()), "one at a time");
+            Assert.AreEqual("The weapon needs both hands", Window().Q(className: "friend__slot-taken").parent.tooltip);
+            Assert.IsNull(Window().Q("friend-gear-Shield"));
+            Call("CloseFriend");
+        }
+
+        [Test]
+        public void OnTheirOwnPageTheTitleLeadsToWhereTitlesArePutOn()
+        {
+            Begin(new Vector2Int(1920, 1080));
+            Call("ShowFriend", 0UL);
+            LayOut();
+            var title = ((VisualElement)Get("friendWindow")).Q<Button>("friend-title");
+            Assert.AreEqual("Choose a title", title.text);
+            using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = title; title.SendEvent(submit); }
+            Assert.IsNull(Get("friendWindow"));
+            Assert.IsNotNull(root.Q("records-overlay"), "the page with the titles is open");
+            Call("CloseRecords");
+        }
+
+        [Test]
+        public void OnThePageOfAFriendNothingCanBePicked()
+        {
+            Begin(new Vector2Int(1280, 720));
+            var friend = TestParty.MakePlayer("Robin", 50, database);
+            friend.CardSkill = "defence";
+            session.Friends.Remember(FriendCard.Of(friend, database), DateTime.UtcNow);
+            Call("OpenFriendWindow", friend.ProfileId);
+            LayOut();
+            var window = (VisualElement)Get("friendWindow");
+            Assert.AreEqual("friend-skill-defence", window.Query(className: "friend__skill--shown").ToList().Single().name);
+            Assert.IsEmpty(window.Query<Button>(className: "friend__skill").ToList());
+            Assert.IsNull(window.Q(className: "friend__hint"));
+            Assert.IsNull(window.Q("friend-title"));
+            Call("CloseFriend");
+        }
+    }
+}

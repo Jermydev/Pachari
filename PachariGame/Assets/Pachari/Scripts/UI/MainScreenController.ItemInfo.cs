@@ -19,7 +19,7 @@ namespace Pachari.UI
 
         private VisualElement itemInfoWindow;
         private readonly Stack<ItemDefinition> itemInfoBack = new();
-        private ItemDefinition itemInfoNow, tooltipItem;
+        private ItemDefinition itemInfoNow;
         private bool IsItemInfoOpen => itemInfoWindow != null;
 
         private void SetupItemInfo(VisualElement root)
@@ -42,8 +42,10 @@ namespace Pachari.UI
 
         private void OnItemRightClick(PointerDownEvent e)
         {
-            if (e.button != 1 || tooltipItem == null || !IsShown(equipmentTooltip) || currentSession == null) return;
-            var item = tooltipItem;
+            if (e.button != 1 || currentSession == null) return;
+            var item = itemHover?.Item; // what the card shows; without a card (a page came up under a resting mouse) what the mouse is on
+            if (item == null) ItemHover.MarkedAt(e.target as VisualElement, out item);
+            if (item == null) return;
             e.StopPropagation();
             if (bank != null && bank.Visible && bank.ItemAt(e.target as VisualElement) is { } inBank) { bank.AskMove(inBank); return; }
             ShowItemInfo(item);
@@ -71,11 +73,16 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             if (itemInfoNow != null && itemInfoNow != item && !goingBack) itemInfoBack.Push(itemInfoNow);
             itemInfoNow = item;
-            itemInfoWindow?.RemoveFromHierarchy();
-            var shade = itemInfoWindow = RecordElement(uiRoot, new VisualElement { name = "item-window" }, "shade");
-            shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseItemInfo(); });
-            var panel = RecordElement(shade, new VisualElement(), "panel");
-            panel.AddToClassList("item-window");
+            if (itemInfoWindow == null)
+            {
+                var shade = itemInfoWindow = RecordElement(uiRoot, new VisualElement { name = "item-window" }, "shade");
+                shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseItemInfo(); });
+                RecordElement(shade, new VisualElement(), "panel").AddToClassList("item-window");
+            }
+            // From one item to the next the window stays and only its words change: a new one would blink.
+            itemInfoWindow.BringToFront();
+            var panel = itemInfoWindow[0];
+            panel.Clear();
 
             var header = RecordElement(panel, new VisualElement(), "header");
             var picture = new Image { image = ItemImage(item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -86,21 +93,21 @@ namespace Pachari.UI
             GearLook.MarkName(title, item);
             GearLook.Mark(panel, item);
             names.Add(title);
-            long have = currentSession.Inventory.Count(item.Id);
-            var facts = new[] { item.Rarity, $"{have:N0} in your bank", item.BaseValue > 0 ? $"worth {item.BaseValue:N0} gold" : "" };
-            names.Add(Words(string.Join("   ·   ", facts.Where(f => !string.IsNullOrWhiteSpace(f))), "item-window__facts"));
+            names.Add(Words(string.Join("   ·   ", new[] { item.Rarity, KindOf(item) }.Where(f => !string.IsNullOrWhiteSpace(f))), "item-window__facts"));
             header.Add(names);
             if (itemInfoBack.Count > 0) RecordButton(header, "Back", () => ShowItemInfo(itemInfoBack.Pop(), true)).name = "item-window-back";
             RecordButton(header, "Close", CloseItemInfo).name = "item-window-close";
 
             var list = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
             list.AddToClassList("item-window__list");
-            if (item.GearRarity != GearRarity.None) AddGearLines(list, item);
-            else
-            {
-                if (ItemUseText(item) is { Length: > 0 } about && !about.StartsWith("Material:")) list.Add(Words(about, "item-window__text"));
-                if (ItemCatalog.Stats(item) is { Length: > 0 } stats && stats != "None") list.Add(Words(stats, "item-window__text"));
-            }
+            AddItemStats(list, item);
+            var more = Div("item-facts", "item-facts--two");
+            foreach (var fact in MoreFactsOf(item)) more.Add(FactRow(fact, false));
+            list.Add(more);
+            // What stands under the name already is not said twice.
+            string kind = KindOf(item) + ".", owner = $"{WornAs(item)} for {SkillNameOf(item.EquipmentSkillId)}.";
+            string about = string.Join("\n", (item.GearRarity != GearRarity.None ? StoryText(item) : ItemUseText(item)).Split('\n').Where(line => line != kind && line != owner));
+            if (!string.IsNullOrWhiteSpace(about) && !about.StartsWith("Material:")) list.Add(Words(about, "item-window__text"));
             AddRoutes(list, "Where it comes from", ItemRoutes.Sources(currentSession, database, item), "Nothing gives this now. It may come from an event or an old version.");
             AddRoutes(list, "What it is for", ItemRoutes.Uses(currentSession, database, item), "Nothing needs it. Sell it for gold.");
             var inside = database.DungeonForChest(item.Id) is { } dungeon
@@ -111,21 +118,43 @@ namespace Pachari.UI
             if (finds.Count > 0) AddRoutes(list, "What is in it", finds, "");
         }
 
-        // A special piece: who wears it, what it does, and how far its set is.
-        private void AddGearLines(VisualElement list, ItemDefinition item)
+        // One line for each thing the item does; for something to wear, also how that differs from what is worn now.
+        private void AddItemStats(VisualElement list, ItemDefinition item)
         {
-            if (StoryText(item) is { Length: > 0 } words) list.Add(Words(words, "item-window__text"));
-            list.Add(Words($"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : ", any level"), "item-window__text"));
-            foreach (var part in GearPerks.Of(item)) list.Add(Words(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId), "item-window__perk"));
-            if (SkillSets.Of(item) is not { } set) return;
-            int worn = set.CountWorn(equipment, database);
-            list.Add(Words($"{set.Name} set: {set.Progress(worn)}", "item-window__set"));
-            foreach (var (pieces, bonus) in set.Steps)
-            {
-                var step = Words($"{pieces} pieces: {SkillSet.BonusText(bonus, set.SkillId)}", "item-window__step");
-                step.EnableInClassList("item-window__step--active", worn >= pieces);
-                list.Add(step);
-            }
+            var worn = WornInsteadOf(item, out bool known);
+            bool compare = known && worn != null && worn != item;
+            var facts = FactsOf(item, compare, worn).Where(f => !f.Inside).ToList(); // what is in a chest has its own part below
+            if (facts.Count == 0) return;
+            var heading = Div("item-facts__heading");
+            RecordLabel(heading, "Stats", "section");
+            if (known) heading.Add(Words(worn == item ? "You wear this now" : worn == null ? "You wear nothing here now" : $"Compared with your {worn.DisplayName}", "item-facts__worn"));
+            list.Add(heading);
+            var box = Div("item-facts");
+            foreach (var fact in facts) box.Add(FactRow(fact, compare));
+            box[box.childCount - 1].AddToClassList("item-fact--last");
+            if (compare)
+                foreach (string change in new[] { GearLook.EffectChange(item, worn, false).Replace("You gain:", "You lose:"), GearLook.HandsChange(worn, item), SetLostFor(item) })
+                    if (!string.IsNullOrEmpty(change)) box.Add(Words(char.ToUpperInvariant(change[0]) + change.Substring(1), "item-facts__change-line"));
+            list.Add(box);
+        }
+
+        // One piece of another kind breaks a whole set of armor that is worn.
+        private string SetLostFor(ItemDefinition item) => item.ArmourStyle is { } style && equipment.ArmourSetFor(style) is { } set && SmithingArmourSet.ForPiece(item.Id) != set
+            ? $"You lose your {set.Name} set: {set.Effect}" : "";
+
+        private static VisualElement FactRow(ItemFact fact, bool compare)
+        {
+            var row = Div("item-fact");
+            row.EnableInClassList("item-fact--full", fact.Full);
+            row.EnableInClassList("item-fact--perk", fact.Perk);
+            row.EnableInClassList("item-fact--off", fact.Off);
+            row.Add(Words(fact.Name, "item-fact__name"));
+            if (fact.Value.Length > 0) row.Add(Words(fact.Value, "item-fact__value"));
+            if (!compare || fact.Full) return row;
+            var change = Words(fact.Change ?? "", "item-fact__change");
+            if (fact.Better != 0) change.AddToClassList(fact.Better > 0 ? "item-fact__change--up" : "item-fact__change--down");
+            row.Add(change);
+            return row;
         }
 
         private void AddRoutes(VisualElement list, string title, List<ItemRoute> routes, string none)

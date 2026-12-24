@@ -296,7 +296,7 @@ namespace Pachari.UI
             foreach (var tag in tags.Values) Over(tag);
             Over(title?.parent);
             Over(root.Q("town-garrick"));
-            Over(root.Q(className: "help-mark"));
+            Over(root.parent?.Q(className: "help-mark--page"));
             foreach (var element in buildings.Values)
                 if (element.Shown) overPicture.Add(new Rect(element.BodyAt.x * size.x, element.BodyAt.y * size.y, element.BodyAt.width * size.x, element.BodyAt.height * size.y));
             // Nor from beyond the part of the picture that is cropped off.
