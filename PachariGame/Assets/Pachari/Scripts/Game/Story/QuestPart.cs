@@ -2,13 +2,13 @@ using System;
 
 namespace Pachari.Game
 {
-    public enum QuestPartKind { Bring, Defeat, Level, TowerFloor, Cauldron }
+    public enum QuestPartKind { Bring, Defeat, Level, TowerFloor, Cauldron, Building }
 
-    /// <summary>One of up to four things a quest asks for: goods that are handed over, wins, a level, a floor of the Endless Tower, or a cauldron that brews.</summary>
+    /// <summary>One of up to four things a quest asks for: goods that are handed over, wins, a level, a floor of the Endless Tower, a cauldron that brews, or a building of the town.</summary>
     public sealed class QuestPart
     {
         public QuestPartKind Kind { get; private set; }
-        /// <summary>The item, the enemy (empty: any) or the skill.</summary>
+        /// <summary>The item, the enemy (empty: any), the skill or the building.</summary>
         public string TargetId { get; private set; } = "";
         public int Count { get; private set; }
         /// <summary>The fighting style the wins need; empty for any.</summary>
@@ -25,6 +25,7 @@ namespace Pachari.Game
             QuestPartKind.Defeat => $"defeat:{TargetId}:{Style}",
             QuestPartKind.Level => "level:" + TargetId,
             QuestPartKind.Cauldron => "cauldron",
+            QuestPartKind.Building => "building:" + TargetId,
             _ => "tower",
         };
 
@@ -36,6 +37,8 @@ namespace Pachari.Game
         public static QuestPart Level(string skillId, int level) => new() { Kind = QuestPartKind.Level, TargetId = skillId, Count = level };
         /// <summary>One cauldron is filled and brews, or is ready.</summary>
         public static QuestPart FillCauldron() => new() { Kind = QuestPartKind.Cauldron, TargetId = Cauldrons.SkillId, Count = 1 };
+        /// <summary>A building of the town stands at this level, or higher.</summary>
+        public static QuestPart Rebuild(string buildingId, int level) => new() { Kind = QuestPartKind.Building, TargetId = buildingId, Count = level };
         public static QuestPart Floor(int floor) => new() { Kind = QuestPartKind.TowerFloor, Count = floor };
 
         /// <summary>It came to a quest that players had begun already: whoever had, has done it.</summary>

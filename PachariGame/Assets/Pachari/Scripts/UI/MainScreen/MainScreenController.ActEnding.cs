@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Audio;
 using Pachari.Game;
+using Pachari.Town;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -145,8 +146,25 @@ namespace Pachari.UI
             {
                 var texts = OpenActWindow($"ACT {quest.ActNumber} FINISHED", quest.ActTitle, PictureOfActEnd(quest), button);
                 texts.Add(EndingWords(quest, "act-ending__text"));
+                AddTownHallLine(texts, quest.ActNumber);
             },
         };
+
+        // With some acts the next level of the Town Hall opens, and somebody has a word about it. Not for a hall that is higher already.
+        private void AddTownHallLine(VisualElement texts, int act)
+        {
+            int level = StoryTownHall.LevelAfter(act);
+            if (!StorySwitch.IsOn || level == 0 || currentSession.Town.GetLevel(TownConditions.Hall) >= level || !StoryTownHall.WhenALevelOpens.TryGetValue(act, out string words)) return;
+            var page = BookText.Page(words, "act-ending__text");
+            page.style.marginTop = 24f; // another evening
+            texts.Add(page);
+            var line = Div("act-ending__gift");
+            line.Add(ContractImage(TownPicture(TownConditions.Hall, level), "act-ending__lantern"));
+            line.Add(Words($"The Town Hall can go up to level {level} now.", "act-ending__gift-text"));
+            texts.Add(line);
+        }
+
+        private Texture2D TownPicture(string building, int level) => townArt == null ? null : townArt.Find(TownLayout.SpriteName(building, level));
 
         private ActLeaf BeginningLeaf(int act, string close) => new()
         {
@@ -309,9 +327,10 @@ namespace Pachari.UI
             Swallow(e);
         }, TrickleDown.TrickleDown);
 
-        // The boss of the last quest. Act 9 ends on a floor of the tower instead.
+        // The boss of the last quest, or the building it was for. Act 9 ends on a floor of the tower instead.
         private Texture2D PictureOfActEnd(QuestDefinition quest)
         {
+            if (quest.Parts.FirstOrDefault(p => p.Kind == QuestPartKind.Building) is { } built && TownPicture(built.TargetId, built.Count) is { } house) return house;
             string boss = quest.TargetEnemyId;
             return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Icon ?? JournalPicture("journal");
         }

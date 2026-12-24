@@ -125,7 +125,7 @@ namespace Pachari.UI
             {
                 var toast = itemToastOrder[i];
                 if (toast.Timer != null)
-                    toast.Timer.style.width = Length.Percent(Mathf.Clamp01((toast.ExpiresAt - now) / ItemToastLifetime) * 100f);
+                    SetMovingFill(toast.Timer, (toast.ExpiresAt - now) / ItemToastLifetime); // a scale: a width would lay the panel out again every frame
                 if (toast.RemoveAt > 0f)
                 {
                     if (now >= toast.RemoveAt) DismissItemToast(toast);

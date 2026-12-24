@@ -76,7 +76,7 @@ namespace Pachari.Game
                 new HelpCard("Every dungeon boss has a rule", "The dungeon's page says what it is and what helps. Get that ready before you go in, or the fight takes longer and costs more potions.", "slot:Helmet", "skill:defence", "item:medium_health_potion")),
             new HelpPage("hunting", "Golden enemies and contracts",
                 new HelpCard("Golden enemies", "Now and then an enemy in a combat area is golden. It is no stronger, but it carries 10 times the gold and often something rare.", "skill:melee"),
-                new HelpCard("Contracts", "Garrick Thorn in the town gives one job at a time: beat this many of one monster. It counts while the game is closed too, and pays by itself.", "item:hunters_compass"),
+                new HelpCard("Contracts", "The notice board in the town has one job at a time for you, from Garrick Thorn: beat this many of one monster. It counts while the game is closed too, and pays by itself.", "item:hunters_compass"),
                 new HelpCard("Contract marks", "Every contract also pays marks. They buy things gold can't: more golden enemies, a second pair of special attacks, charms and looks.", "item:trophy_necklace")),
             new HelpPage("journal", "Your journal",
                 new HelpCard("Find anything", "Type a name in the box at the top to find items, recipes, monsters, quests, pages and settings. Three question marks stand for what you have not found yet.", "journal:journal"),
@@ -155,8 +155,10 @@ namespace Pachari.Game
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden tick: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")
                     .WithoutStory("The buildings", "Click a building to see what it does for you and what its next level needs. Your quests are all on the Quest Board."),
                 new HelpCard("Build it up", "Click a building to give gold and materials: every level has a bonus that stays. All levels together are the town level, which brings better roads, more light and fewer eyes in the forest.", "nav:town"),
+                new HelpCard("The Town Hall leads", "No building can be higher than the Town Hall, and the Town Hall grows with the story. A ruin with red question marks waits for something: point at it to see for what. You can visit the people there anyway.", "nav:town")
+                    .WithoutStory("The Town Hall leads", "No building can be higher than the Town Hall. A ruin with red question marks waits for something: point at it to see for what."),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),
-                new HelpCard("Garrick Thorn", "The monster hunter gives you jobs: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),
+                new HelpCard("The notice board", "It stands on the square by the fire. Garrick Thorn, the monster hunter, puts up his jobs there: beat this many of one monster for gold, XP and marks.", "item:hunters_compass")),
             new HelpPage("trade", "Trading",
                 new HelpCard("How it goes", "Ask a friend from the camp, they see it on whatever page they are. When both of you press Accept, you swap.", "nav:camp"),
                 new HelpCard("The fee", "Who gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),

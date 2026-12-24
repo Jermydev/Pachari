@@ -225,6 +225,56 @@ namespace Pachari.Tests
             Assert.AreEqual(CampGoals.BonusSecondsAlone, session.Goals.BonusSecondsLeft, 1);
         }
 
+        /// <summary>
+        /// Away over two of the camp's midnights: a task of the first day, or of the day in between, is finished on its own day. Its bonus
+        /// begins on return.
+        /// </summary>
+        [Test]
+        public void ATaskFinishedAwayBeforeMidnightStillGivesItsBonusOnReturn([Values(0, 1)] int daysLater)
+        {
+            var db = Database();
+            // Gathering task 1 of a day, and 0 of the day after, do not come back within these days.
+            CampGoal TaskFrom(DateTime from) => CampGoalCalendar.For(CampGoalCalendar.DayOf(from) + daysLater)[1 - daysLater];
+            var evening = DateTime.UtcNow.Date.AddDays(-1).AddHours(-2);
+            while (TaskFrom(evening).SkillId == "fishing") evening = evening.AddDays(-1); // it needs a rod
+            var session = GameSession.CreateNew(0, "Alone", evening, db).WithoutPetLuck();
+            Assert.IsTrue(session.Runner.TryStart(db.Get(TaskFrom(evening).SkillId).Actions.First(a => a.RequiredLevel <= 1)));
+            var data = session.ToSaveData(evening);
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = evening.Ticks; // written then, not now
+            data.campGoalDay = CampGoalCalendar.DayOf(evening);
+            var back = GameSession.FromSave(0, data, db).WithoutPetLuck();
+            var paid = new List<string>();
+            back.Goals.Rewarded += goal => paid.Add(goal.SkillId);
+            var now = back.TimeMark.Observe(DateTime.UtcNow);
+            back.ApplyOfflineProgress(evening, now);
+            Assert.AreEqual(CampGoalCalendar.DayOf(now), back.Goals.Day);
+            Assert.AreEqual((0f, 0), (back.Goals.BonusSecondsLeft, paid.Count), "nothing over the hours away");
+            Assert.AreEqual(CampGoals.BonusSecondsAlone, back.ToSaveData(now).campGoalBonusSeconds, "not lost when the game closes at once");
+            back.Goals.Tick(.1f, now);
+            CollectionAssert.AreEqual(new[] { TaskFrom(evening).SkillId }, paid);
+            Assert.AreEqual(CampGoals.BonusSecondsAlone, back.Goals.BonusSecondsLeft, 1);
+            Assert.AreEqual(1, back.Stats.Get(GameStats.CampGoalsDone));
+            back.Goals.Tick(.1f, now);
+            Assert.AreEqual(1, paid.Count, "once");
+        }
+
+        /// <summary>The camp's day begins at the same moment for everybody, so work after it counts for the new day and work before it does not.</summary>
+        [Test]
+        public void WorkAwayAfterTheCampsMidnightCountsForTheNewDay()
+        {
+            var db = Database();
+            var midnight = DateTime.UtcNow.Date.AddDays(1);
+            CampGoal Task() => CampGoalCalendar.For(CampGoalCalendar.DayOf(midnight))[0];
+            while (Task().SkillId == "fishing") midnight = midnight.AddDays(1);
+            var session = GameSession.CreateNew(0, "Alone", DateTime.UtcNow, db).WithoutPetLuck();
+            var action = db.Get(Task().SkillId).Actions.First(a => a.RequiredLevel <= 1);
+            Assert.IsTrue(session.Runner.TryStart(action));
+            double before = action.Duration * 30, after = action.Duration * 20.5;
+            session.ApplyOfflineProgress(midnight.AddSeconds(-before), midnight.AddSeconds(after));
+            Assert.AreEqual(CampGoalCalendar.DayOf(midnight), session.Goals.Day);
+            Assert.AreEqual(20, session.Goals.DoneAlone(0), 1);
+        }
+
         [Test]
         public void WorkAloneIsSavedAndAnOlderSaveHasNone()
         {

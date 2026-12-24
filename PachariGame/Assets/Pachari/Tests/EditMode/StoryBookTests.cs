@@ -30,7 +30,7 @@ namespace Pachari.Tests
         {
             Assert.AreEqual(12, StoryTexts.Acts.Count);
             foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, name == "opening 1" ? 850 : 700), name); // the first evening has two scenes and the flint between them
-            foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, quest.Key == "quest.act4.deep-ore" ? 200 : 145), quest.Key);
+            foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, quest.Key == "quest.act4.deep-ore" ? 200 : quest.Key == TownHallEndsActOne.QuestId ? 260 : 145), quest.Key); // that one also tells how the fight before it ended
         }
 
         [Test]

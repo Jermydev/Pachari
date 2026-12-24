@@ -151,6 +151,8 @@ namespace Pachari.Tests
         public void ABuildingWithoutAnybodyIsAsItWas()
         {
             Visit("quest.mining.first-vein", "chapel");
+            TownConditionTests.Opened(session);
+            Call("RefreshTownRebuild");
             Assert.IsEmpty(Faces);
             Assert.AreEqual(DisplayStyle.None, Window.Q(className: "town-people").style.display.value);
             Assert.Greater(Window.Query(className: "town-need").ToList().Count, 0);
@@ -187,7 +189,7 @@ namespace Pachari.Tests
         {
             Visit("quest.woodcutting.first-chips", null);
             QuestMark On(VisualElement place) => place.Q<QuestBadge>()?.Mark ?? QuestMark.None;
-            VisualElement Tag(string building) => root.Q("town-tags").Children().Single(t => t.Q<Label>().text.StartsWith(TownCatalog.Find(building).Name));
+            VisualElement Tag(string building) => root.Q("town-tag-" + building);
             var camp = (VisualElement)Get("campRow");
             Call("RefreshTownMarks");
             Assert.AreEqual(QuestMark.None, On(Tag("blacksmith")));

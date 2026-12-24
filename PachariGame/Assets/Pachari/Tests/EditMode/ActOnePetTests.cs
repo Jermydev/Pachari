@@ -13,7 +13,7 @@ namespace Pachari.Tests
     /// <summary>The one companion that is given: for finishing Act 1, once, at random among those the player does not have.</summary>
     public class ActOnePetTests
     {
-        private const string Finale = "quest.act1.last-stand";
+        private const string Finale = TownHallEndsActOne.QuestId;
         private SkillDatabase database;
         [SetUp] public void SetUp() { database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"); database.ClearIndex(); }
 

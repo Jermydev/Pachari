@@ -246,7 +246,7 @@ namespace Pachari.Game
             return new GoalStatus
             {
                 Title = $"{building.Name}: level {goal.Target}",
-                Detail = $"Level {level}, next level {sum / Math.Max(1, needs.Count):P0} gathered",
+                Detail = TownConditions.Holding(session, building.Id) is { } waits ? $"First: {waits.Short(session)}" : $"Level {level}, next level {sum / Math.Max(1, needs.Count):P0} gathered",
                 Fraction = (float)(sum / Math.Max(1, needs.Count)),
             };
         }

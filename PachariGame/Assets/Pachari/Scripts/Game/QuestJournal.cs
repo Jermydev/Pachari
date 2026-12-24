@@ -10,7 +10,9 @@ namespace Pachari.Game
     /// <summary>Persistent act-based quest chain, progressed by gathering/crafting, farming and combat.</summary>
     public sealed partial class QuestJournal
     {
-        private static readonly IReadOnlyList<QuestDefinition> QuestDefinitions = StoryQuests.Build();
+        private static IReadOnlyList<QuestDefinition> QuestDefinitions = StoryQuests.Build();
+        /// <summary>For the tests that switch TownHallEndsActOne: no journal from before may be used after it.</summary>
+        internal static void BuildStory() => QuestDefinitions = StoryQuests.Build();
         private readonly Dictionary<string, QuestProgressEntry> progress = new();
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;

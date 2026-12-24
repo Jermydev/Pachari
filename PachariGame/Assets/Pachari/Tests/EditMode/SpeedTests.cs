@@ -92,6 +92,17 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheKeptListsOfGearHoldEverythingThatFitsInTheSameOrder()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            foreach (string style in new[] { "melee", "ranged", "magic", "defence", "combat", "mining" })
+                foreach (EquipmentSlot slot in System.Enum.GetValues(typeof(EquipmentSlot)))
+                    CollectionAssert.AreEqual(database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot)).ToList(), database.GearFor(style, slot), $"{style} {slot}");
+            Assert.Greater(database.GearFor("melee", EquipmentSlot.Helmet).Count, 5);
+            Assert.IsEmpty(database.GearFor(null, EquipmentSlot.Helmet));
+        }
+
+        [Test]
         public void ALargeBankShowsEveryChangeOfWhatIsOnScreen()
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
@@ -128,6 +139,78 @@ namespace Pachari.Tests
             // Far down the list nothing is drawn, though every slot keeps its place.
             Assert.AreEqual(Visibility.Hidden, slots[190].style.visibility.value);
             Assert.AreNotEqual(Visibility.Hidden, slots[0].style.visibility.value);
+        }
+    }
+
+    /// <summary>The same on the real screen: what changes all the time is only written anew, not built anew.</summary>
+    public class SpeedPageTests : PageTests
+    {
+        [Test]
+        public void AnArrowOrAPotionLessKeepsTheGearSlotsAndChangesOnlyTheirNumbers()
+        {
+            var session = Play(60, true);
+            Call("Select", database.Get("ranged"));
+            var arrows = database.GearFor("ranged", EquipmentSlot.Ammo).First(i => i.IsAmmo && i.RequiredSkillLevel <= 60 && session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, i));
+            var potion = database.HealingItems.First(i => session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, i));
+            void Redraw() => typeof(CombatPanel).GetMethod("RefreshState", Hidden).Invoke(Get("combatPanel"), null); // the panel itself waits for the next frame
+            Redraw();
+            var slots = root.Q("combat-equipment-slots");
+            Button Slot(ItemDefinition item) => slots.Query<Button>().ToList().Single(b => ItemHover.MarkedAt(b, out var its) == b && its == item);
+            string Number(ItemDefinition item) => Slot(item).Q<Label>(className: "combat-equipment-slot__item--short").text;
+            var (arrowSlot, potionSlot) = (Slot(arrows), Slot(potion));
+
+            session.Inventory.Set(arrows.Id, 41);
+            session.Inventory.Set(potion.Id, 17);
+            Redraw();
+            Assert.AreSame(arrowSlot, Slot(arrows));
+            Assert.AreSame(potionSlot, Slot(potion));
+            Assert.AreEqual("41", Number(arrows));
+            Assert.AreEqual("17", Number(potion));
+            StringAssert.Contains("41 left", arrowSlot.tooltip);
+            StringAssert.Contains("17 in bank", potionSlot.tooltip);
+            Assert.AreEqual("17\nin bank", potionSlot.Query<Label>(className: "combat-equipment-slot__item").First().text);
+
+            // The kind is used up: another one is drunk now, and that is another slot.
+            session.Inventory.Set(potion.Id, 0);
+            Redraw();
+            Assert.IsNull(potionSlot.panel);
+            Assert.AreEqual(session.Combat.NextPotion == null ? "0" : "500", Number(session.Combat.NextPotion ?? potion));
+        }
+
+        [Test]
+        public void ExperienceDrawsTheRecipeOnceAndNotAtOnce()
+        {
+            var session = Play(60, true);
+            var smithing = database.Get("smithing");
+            Call("Select", smithing);
+            Set("selectedCraftingRecipe", smithing.Actions.First(a => a != null && a.IsUnlocked(session.Skills)));
+            Call("RefreshCraftingPanels");
+            var row = root.Q(className: "crafting-item-row");
+            session.Skills.AddXp("smithing", 1);
+            Assert.IsNotNull(row.panel, "it waits for the next frame, when the bank has changed as well");
+            Assert.IsTrue((bool)Get("craftingDirty"));
+        }
+
+        [Test]
+        public void WhatNextIsSearchedForWhenThereIsRoomForItOrTheGoalsAreOpen()
+        {
+            Play(60, true);
+            bool before = GameSettings.SkillListCollapsed;
+            try
+            {
+                GameSettings.SkillListCollapsed = false;
+                Call("ApplySkillListCollapsed");
+                Assert.Greater(((System.Collections.ICollection)Get("whatNext")).Count, 0);
+                GameSettings.SkillListCollapsed = true;
+                Call("ApplySkillListCollapsed");
+                var old = Get("whatNext");
+                Call("RefreshWhatNext");
+                Assert.AreSame(old, Get("whatNext"), "nobody sees it");
+                Assert.AreEqual(DisplayStyle.None, ((VisualElement)Get("whatNextBox")).style.display.value);
+                Call("SetGoalsOpen", true);
+                Assert.AreNotSame(old, Get("whatNext"));
+            }
+            finally { GameSettings.SkillListCollapsed = before; }
         }
     }
 }

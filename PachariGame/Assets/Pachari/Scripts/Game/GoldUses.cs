@@ -178,7 +178,7 @@ namespace Pachari.Game
             foreach (var building in TownCatalog.Buildings)
             {
                 var needs = session.Town.NextNeeds(building.Id);
-                if (needs.Count == 0 || session.Gold < session.Town.Remaining(building.Id, 0)) continue;
+                if (needs.Count == 0 || !TownConditions.MayRise(session, building.Id) || session.Gold < session.Town.Remaining(building.Id, 0)) continue;
                 double share = 0;
                 for (int i = 1; i < needs.Count; i++)
                     share += System.Math.Min(1.0, (session.Town.Given(building.Id, i) + session.CountToGive(needs[i].ItemId)) / (double)needs[i].Count);

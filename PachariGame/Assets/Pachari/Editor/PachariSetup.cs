@@ -515,16 +515,12 @@ namespace Pachari.Editor
         }
 
         /// <summary>
-        /// Points the main screen at the painted town (<see cref="TownPictures"/>): its three grounds,
-        /// the layout, and every house and outline, which the town view looks up by texture name.
+        /// Points the main screen at the painted town (<see cref="TownPictures"/>): its
+        /// layout, and every house and outline, which the town view looks up by texture name.
         /// </summary>
         internal static void SetTownArt(MainScreenController mainScreen)
         {
             var so = new SerializedObject(mainScreen);
-            var grounds = so.FindProperty("townArt.grounds");
-            grounds.arraySize = TownPictures.Grounds.Length;
-            for (int i = 0; i < grounds.arraySize; i++)
-                grounds.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TownPictures.Folder}town_ground_{TownPictures.Grounds[i]}.png");
             so.FindProperty("townArt.layout").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(TownPictures.LayoutPath);
             var textures = new List<Texture2D>();
             const string buildingsFolder = TownPictures.Folder + "Houses";

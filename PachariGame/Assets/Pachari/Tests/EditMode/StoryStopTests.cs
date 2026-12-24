@@ -141,7 +141,8 @@ namespace Pachari.Tests
         {
             var finales = Quests.Definitions.Where(q => q.IsActFinal).ToList();
             CollectionAssert.AreEqual(Enumerable.Range(1, 12), finales.Select(q => q.ActNumber));
-            CollectionAssert.AreEqual(new[] { "hobgoblin_chief", "geode_warden", "kiln_king", "drowned_crown", "clock_king", "antler_saint", "winter_king", "eclipse_queen", null, "sun_queen", "astral_hydra", "hollow_sovereign" }, finales.Select(q => q.TargetEnemyId));
+            Assert.AreEqual("hobgoblin_chief", Quests.Definitions[Quests.Definitions.ToList().IndexOf(finales[0]) - 1].TargetEnemyId, "act 1 ends with the Town Hall, right after its boss");
+            CollectionAssert.AreEqual(new[] { null, "geode_warden", "kiln_king", "drowned_crown", "clock_king", "antler_saint", "winter_king", "eclipse_queen", null, "sun_queen", "astral_hydra", "hollow_sovereign" }, finales.Select(q => q.TargetEnemyId));
             Assert.That(finales.Select(q => q.RequiredSkillLevel), Is.Ordered);
         }
 
@@ -409,7 +410,8 @@ namespace Pachari.Tests
             OldSaveAt(index, OldGoal(OldStory[index]) / 2, true);
             int boss = Boss(OldStory.Take(index));
             Assert.Greater(Quests.CurrentStop, boss, "nobody is thrown back");
-            Assert.AreEqual(index, Quests.GetCompleted().Count(), "what is done stays done");
+            int hall = OldStory.Take(index).Contains(TownHallEndsActOne.After) ? 1 : 0; // who had finished act 1 has done the Town Hall as well
+            Assert.AreEqual(index + hall, Quests.GetCompleted().Count(), "what is done stays done");
             Assert.IsNotNull(Quests.GetProgress(OldStory[index]), "what runs still runs");
             Quests.TakeNext();
             foreach (var other in Quests.Definitions.Where(q => q.Stop <= boss && Quests.GetProgress(q.Id)?.claimed != true))
@@ -430,7 +432,7 @@ namespace Pachari.Tests
                 (data.version, data.storyFrom, data.storyPlan) = (16, 0, 0);
                 data.quests = done.Select(id => new QuestProgressEntry { id = id, accepted = true, claimed = true, progress = 1 }).Concat(FourActs[index].Select(Half)).ToList();
             });
-            CollectionAssert.AreEquivalent(done, Quests.GetCompleted().Select(q => q.Id));
+            CollectionAssert.AreEquivalent(done.Contains(TownHallEndsActOne.After) ? done.Append(TownHallEndsActOne.QuestId) : done, Quests.GetCompleted().Select(q => q.Id));
             Assert.Greater(Quests.CurrentStop, Boss(done));
             int stop = Quests.CurrentStop;
             Quests.TakeNext();
@@ -570,7 +572,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Quests.IsAllDone);
             Assert.IsNull(Quests.GetNextLocked());
             Quests.TakeNext();
-            Assert.AreEqual(Quests.Definitions.Count - OldStory.Length, Quests.ActiveCount);
+            Assert.AreEqual(Quests.Definitions.Count - OldStory.Length - 1, Quests.ActiveCount, "all but the Town Hall, which counts as done");
             Assert.IsTrue(Quests.GetActiveOrAvailable().All(Quests.IsLeftBehind));
             StringAssert.EndsWith("optional quests from earlier wait below.", Quests.LastMessage, "a dozen names would fill the board");
         }

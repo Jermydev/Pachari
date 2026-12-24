@@ -61,7 +61,7 @@ namespace Pachari.Game
                 Add("treasure", "Dig up a treasure", "Your map is whole. Read the riddle and find the place.", PageLink("journal.map"));
 
             if (session.Contracts is { IsOpen: true, Current: null })
-                Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you'd fight anyway.", PageLink("contracts"));
+                Add("contract", "Take a contract", $"On the notice board in the town. {Contracts.HunterName} pays extra for monsters you'd fight anyway.", PageLink("contracts"));
 
             // What moves the story on, and what gold can do.
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
@@ -174,8 +174,16 @@ namespace Pachari.Game
                 QuestPartKind.Defeat => $"Wins with {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
                 QuestPartKind.Level => $"{skill} level",
                 QuestPartKind.Cauldron => "Fill a cauldron",
+                QuestPartKind.Building => $"{(part.Count == 1 ? "Rebuild" : "Raise")} the {TownCatalog.Find(part.TargetId)?.Name} to level {part.Count}",
                 _ => "Floor of the Endless Tower",
             };
+        }
+
+        /// <summary>What the level that a quest asks for costs: "Bring 400 gold, 40 Pine Logs and 30 Hazel Sticks".</summary>
+        public static string BuildingGoods(SkillDatabase database, QuestPart part)
+        {
+            var needs = TownNeeds.For(part.TargetId, part.Count).Select(n => $"{n.Count:N0} {(n.IsGold ? "gold" : database.FindItem(n.ItemId)?.DisplayName ?? n.ItemId)}").ToList();
+            return needs.Count < 2 ? "Bring " + string.Concat(needs) : $"Bring {string.Join(", ", needs.Take(needs.Count - 1))} and {needs[^1]}";
         }
 
         /// <summary>Where one part of a quest is done. Null when there is no such place.</summary>
@@ -192,6 +200,8 @@ namespace Pachari.Game
                     return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
                 case QuestPartKind.Level:
                     return part.TargetId == "defence" ? ("Every fight trains Defense, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
+                case QuestPartKind.Building:
+                    return TownCatalog.Find(part.TargetId) is { } building ? ($"{BuildingGoods(database, part)} to the {building.Name} in the town.", new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name }) : null;
                 case QuestPartKind.Cauldron:
                     return ("Fill a cauldron on the Alchemy page.", SkillLink(database, part.TargetId));
                 default:

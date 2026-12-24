@@ -223,6 +223,7 @@ namespace Pachari.Tests
         [Test]
         public void ABuildingIsMarkedOnlyWhenEverythingIsThere()
         {
+            TownConditionTests.Opened(session);
             var needs = session.Town.NextNeeds("blacksmith");
             Assert.IsFalse(session.CanPayBuilding("blacksmith"));
             session.AddTestGold(needs[0].Count);

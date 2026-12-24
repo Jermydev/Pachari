@@ -115,8 +115,9 @@ namespace Pachari.Game
             WireAlchemy();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
-                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, FullCauldrons = () => Cauldrons.All.Count(c => c.State != CauldronState.Empty), IsInUse = IsInUse };
+                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, FullCauldrons = () => Cauldrons.All.Count(c => c.State != CauldronState.Empty), IsInUse = IsInUse, TownLevel = Town.GetLevel };
             Cauldrons.Filled += Quests.CheckStanding;
+            Town.LevelChanged += (_, _) => Quests.CheckStanding();
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
@@ -388,7 +389,7 @@ namespace Pachari.Game
 
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
-            // At each midnight on the way the day's bounties change, so work counts for the day it was done.
+            // At each midnight on the way the day's bounties and camp tasks change, so work counts for the day it was done.
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
             var closest = WatchClosestFight();
             Brews.Asleep = true; // they wait while the game is closed
@@ -399,6 +400,7 @@ namespace Pachari.Game
             report.StoppedFight = StoppedFight;
             StoppedFight = null; // told once
             Bounties.Tick(nowUtc.ToLocalTime());
+            Goals.NewDayAway(nowUtc);
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
             if (report.Fight is { } fight)
@@ -524,10 +526,11 @@ namespace Pachari.Game
             return percent <= 0 ? baseCost : Math.Max(1, (int)(((long)baseCost * (100 - percent) + 50) / 100));
         }
 
-        /// <summary>Everything the next level of a building still asks for lies in the bank and in the purse. What the player uses in a slot does not count: it is only given after a question.</summary>
+        /// <summary>The next level of a building waits for nothing, and everything it still asks for lies in the bank and in the purse. What the player uses in a slot does not count: it is only given after a question.</summary>
         public bool CanPayBuilding(string buildingId)
         {
             var needs = Town.NextNeeds(buildingId);
+            if (!TownConditions.MayRise(this, buildingId)) return false;
             for (int i = 0; i < needs.Count; i++)
             {
                 long left = Town.Remaining(buildingId, i);
@@ -558,7 +561,7 @@ namespace Pachari.Game
         public long DonateToTown(string buildingId, int need, long amount, bool alsoInUse = false)
         {
             var needs = Town.NextNeeds(buildingId);
-            if (need < 0 || need >= needs.Count || amount <= 0) return 0;
+            if (need < 0 || need >= needs.Count || amount <= 0 || !TownConditions.MayRise(this, buildingId)) return 0;
             if (!needs[need].IsGold && TradeRules.IsItemLocked(this, needs[need].ItemId)) return 0; // a locked item is never given away
             if (!needs[need].IsGold && !alsoInUse && IsInUse(needs[need].ItemId)) return 0;
             long give = Math.Min(amount, Town.Remaining(buildingId, need));

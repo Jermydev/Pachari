@@ -59,9 +59,10 @@ namespace Pachari.Game
             Progress.Look(DateTime.Now);
         }
 
-        /// <summary>A midnight passes while away: the bounties change, and the charts begin a new day.</summary>
+        /// <summary>A midnight passes while away: the bounties change, and the charts begin a new day. The camp's tasks have their own midnight.</summary>
         private void NewDayAway(DateTime day)
         {
+            if (day.Kind == DateTimeKind.Utc) { Goals.NewDayAway(day); return; }
             Progress.Look(day);
             Bounties.NewDayAway(day);
         }

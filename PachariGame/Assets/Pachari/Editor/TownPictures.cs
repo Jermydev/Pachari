@@ -19,7 +19,9 @@ namespace Pachari.Editor
     {
         // Beside Art, not in it: PixelArtImporter gives everything in Art hard pixels, and these are paintings. Their settings are made here and stay in the .meta files.
         public const string Folder = "Assets/Pachari/TownArt/", LayoutPath = Folder + "town_layout.json";
-        public static readonly string[] Grounds = { "poor", "1", "mid", "3", "rich" };
+        // Loaded one at a time by TownArt, so they lie in Resources.
+        public const string GroundFolder = "Assets/Pachari/Resources/Pachari/Town/";
+        public static string[] Grounds => TownArt.GroundNames;
 
         /// <summary>Pixels of a house's picture for one pixel of the ground. On a screen 2560 wide the ground is drawn at 0.86 of its size, so 1 is sharp there; more would only shimmer in small windows.</summary>
         public const float Detail = 1f;
@@ -148,7 +150,7 @@ namespace Pachari.Editor
 
         private static string Write(string name, Painting painting, bool opaque = false)
         {
-            string path = Folder + name + ".png";
+            string path = (opaque ? GroundFolder : Folder) + name + ".png";
             File.WriteAllBytes(path, painting.ToPng(opaque));
             return path;
         }

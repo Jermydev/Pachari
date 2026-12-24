@@ -170,19 +170,29 @@ namespace Pachari.Save
         public const double MaxOfflineHours = 48;
         public static readonly TimeSpan MaxOfflineTime = TimeSpan.FromHours(MaxOfflineHours);
 
-        /// <summary>The player's midnights within this time: how many seconds in, and the day that begins.</summary>
+        /// <summary>
+        /// The midnights within this time: how many seconds in, and the day that begins. First to last, the player's own
+        /// (<see cref="DateTimeKind.Local"/>) and those of the camp, whose day is the same for everybody (<see cref="DateTimeKind.Utc"/>).
+        /// </summary>
         private static List<(double at, DateTime day)> Midnights(DateTime fromUtc, double seconds)
         {
-            var found = new List<(double, DateTime)>();
-            for (var day = fromUtc.ToLocalTime().Date.AddDays(1); ; day = day.AddDays(1))
+            var found = new List<(double at, DateTime day)>();
+            void Add(DateTime firstDay)
             {
-                double at = (DateTime.SpecifyKind(day, DateTimeKind.Local).ToUniversalTime() - fromUtc).TotalSeconds;
-                if (at >= seconds) return found;
-                if (at > 0) found.Add((at, day));
+                for (var day = firstDay; ; day = day.AddDays(1))
+                {
+                    double at = (day.ToUniversalTime() - fromUtc).TotalSeconds;
+                    if (at >= seconds) return;
+                    if (at > 0) found.Add((at, day));
+                }
             }
+            Add(DateTime.SpecifyKind(fromUtc.ToLocalTime().Date.AddDays(1), DateTimeKind.Local));
+            Add(DateTime.SpecifyKind(fromUtc.ToUniversalTime().Date.AddDays(1), DateTimeKind.Utc));
+            found.Sort((a, b) => a.at.CompareTo(b.at));
+            return found;
         }
 
-        /// <param name="newDay">Called at each local midnight on the way, for what goes by the day.</param>
+        /// <param name="newDay">Called at each midnight on the way, for what goes by the day: with a local time for the player's own, with a UTC time for the camp's.</param>
         public static OfflineReport Apply(ActionRunner runner, PlayerSkills skills, Inventory inventory,
             DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat = null, Action<DateTime> newDay = null)
         {

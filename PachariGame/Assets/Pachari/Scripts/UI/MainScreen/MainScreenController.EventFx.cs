@@ -55,6 +55,7 @@ namespace Pachari.UI
                 float size = 4f + (i * 7 % 5);
                 spark.style.width = size;
                 spark.style.height = size;
+                spark.style.left = spark.style.bottom = 0f; // moved by translate: a left or a bottom would lay the page out again every frame
                 eventSparks[i] = spark;
                 eventSparkState[i] = new Vector4(Random.value, Random.value, 0.07f + Random.value * 0.1f, Random.value * 6.28f);
                 eventFx.Add(spark);
@@ -64,6 +65,7 @@ namespace Pachari.UI
                 var star = new Label("✦") { pickingMode = PickingMode.Ignore };
                 star.AddToClassList("event-fx__twinkle");
                 star.style.fontSize = 14 + (i * 5 % 4) * 4;
+                star.style.left = star.style.top = 0f;
                 eventTwinkles[i] = star;
                 eventTwinkleCycleSeen[i] = -1;
                 eventFx.Add(star);
@@ -75,6 +77,7 @@ namespace Pachari.UI
             eventRunnerBottom = new VisualElement { pickingMode = PickingMode.Ignore };
             eventRunnerBottom.AddToClassList("event-fx__runner");
             eventRunnerBottom.AddToClassList("event-fx__runner--bottom");
+            eventRunnerTop.style.left = eventRunnerBottom.style.left = 0f;
             eventFx.Add(eventRunnerTop);
             eventFx.Add(eventRunnerBottom);
             string[] corners = { "tl", "tr", "bl", "br" };
@@ -98,6 +101,7 @@ namespace Pachari.UI
                 eventBanner.AddToClassList("event-banner");
                 eventBannerShine = new VisualElement { pickingMode = PickingMode.Ignore };
                 eventBannerShine.AddToClassList("event-banner__shine");
+                eventBannerShine.style.left = 0f;
                 var title = new Label("✦  SKILL SURGE  ✦") { pickingMode = PickingMode.Ignore };
                 title.AddToClassList("event-banner__title");
                 eventBannerBonus = new Label { pickingMode = PickingMode.Ignore };
@@ -207,7 +211,8 @@ namespace Pachari.UI
             {
                 // A light sweep crosses the banner every 2.4 seconds.
                 float sweep = Mathf.Repeat(eventFxTime / 2.4f, 1f);
-                eventBannerShine.style.left = Length.Percent(Mathf.Lerp(-25f, 125f, sweep));
+                float wide = eventBanner.layout.width - eventBanner.resolvedStyle.borderLeftWidth - eventBanner.resolvedStyle.borderRightWidth;
+                if (wide > 0f) eventBannerShine.style.translate = new Translate(Mathf.Lerp(-.25f, 1.25f, sweep) * wide, 0f);
             }
 
             var size = eventFx.contentRect;
@@ -218,8 +223,8 @@ namespace Pachari.UI
 
             // The edge lights: one along the top left to right, one along the bottom right to left.
             float run = Mathf.Repeat(eventFxTime / 3.2f, 1f);
-            eventRunnerTop.style.left = Mathf.Lerp(-140f, size.width + 20f, run);
-            eventRunnerBottom.style.left = Mathf.Lerp(size.width + 20f, -140f, run);
+            eventRunnerTop.style.translate = new Translate(Mathf.Lerp(-140f, size.width + 20f, run), 0f);
+            eventRunnerBottom.style.translate = new Translate(Mathf.Lerp(size.width + 20f, -140f, run), 0f);
 
             for (int i = 0; i < EventTwinkleCount; i++)
             {
@@ -235,8 +240,7 @@ namespace Pachari.UI
                 float phase = local - cycle;
                 float life = Mathf.Sin(phase * Mathf.PI);
                 var star = eventTwinkles[i];
-                star.style.left = eventTwinklePos[i].x * size.width;
-                star.style.top = eventTwinklePos[i].y * size.height;
+                star.style.translate = new Translate(eventTwinklePos[i].x * size.width, eventTwinklePos[i].y * size.height);
                 star.style.opacity = life;
                 star.style.scale = new Scale(new Vector3(0.4f + life, 0.4f + life, 1f));
                 star.style.rotate = new Rotate(phase * 90f);
@@ -248,8 +252,7 @@ namespace Pachari.UI
                 if (s.y > 1f) s = new Vector4(Random.value, 0f, 0.07f + Random.value * 0.1f, Random.value * 6.28f);
                 eventSparkState[i] = s;
                 var spark = eventSparks[i];
-                spark.style.left = s.x * size.width + Mathf.Sin(eventFxTime * 1.6f + s.w) * 14f;
-                spark.style.bottom = s.y * size.height;
+                spark.style.translate = new Translate(s.x * size.width + Mathf.Sin(eventFxTime * 1.6f + s.w) * 14f, -s.y * size.height);
                 spark.style.opacity = Mathf.Sin(s.y * Mathf.PI) * (0.55f + 0.45f * Mathf.Sin(eventFxTime * 7f + s.w));
             }
         }

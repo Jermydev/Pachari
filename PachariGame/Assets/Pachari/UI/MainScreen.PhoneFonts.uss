@@ -515,7 +515,6 @@
 .phone .special-card__charge { font-size: 15px; }
 .phone .special-card__level { font-size: 15px; }
 .phone .specials__hint { font-size: 16px; }
-.phone .garrick-card__note { font-size: 16px; }
 .phone .contract-card__text { font-size: 16px; }
 .phone .contract-good__text { font-size: 16px; }
 .phone .boss-rule__title { font-size: 16px; }

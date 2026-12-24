@@ -47,6 +47,7 @@ namespace Pachari.Tests
         {
             Quests.TowerFloor = () => 99;
             Quests.FullCauldrons = () => 1;
+            Quests.TownLevel = _ => TownCatalog.MaxLevel;
         }
 
         private void Reload(Action<SaveData> change = null)
