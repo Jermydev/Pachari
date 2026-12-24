@@ -30,7 +30,13 @@ namespace Pachari.Game
             Quests.GoOnFromHere();
         }
 
-        /// <summary>Finishes the quest of now with its rewards, and the story goes on as in the game.</summary>
-        public bool FinishQuestNow() => Quests.FinishNow();
+        /// <summary>Finishes the quest of now with its rewards, and the story goes on as in the game. The Town Hall of the last quest of act 1 stands then, as the story tells.</summary>
+        public bool FinishQuestNow()
+        {
+            bool isTownHall = Quests.Current?.Id == TownHallEndsActOne.QuestId;
+            if (!Quests.FinishNow()) return false;
+            if (isTownHall && Town.GetLevel(TownConditions.Hall) < 1) Town.SetLevel(TownConditions.Hall, 1);
+            return true;
+        }
     }
 }
