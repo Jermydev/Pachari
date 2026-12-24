@@ -61,7 +61,7 @@ namespace Pachari.UI
 
         private void TickPad(float deltaSeconds)
         {
-            if (pad == null) return;
+            if (pad == null || game.IsCounting) return;
             if (Gamepad.current is { } device)
             {
                 if (!pad.Active && PadButtons.IsMoving(device)) pad.SetActive(true); // with nothing chosen, the first press comes to nobody

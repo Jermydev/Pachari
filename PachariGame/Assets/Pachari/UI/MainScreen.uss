@@ -485,6 +485,40 @@
     align-items: center;
     flex-shrink: 0;
 }
+/* The loading picture while a long time away is counted up. */
+.counting {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+.counting__box {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12%;
+    align-items: center;
+}
+.counting__line {
+    padding: 8px 22px 10px 22px;
+    border-radius: 8px;
+    background-color: rgba(22, 13, 9, 0.78);
+    color: rgb(244, 230, 200);
+    font-size: 20px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.counting .counting__bar {
+    width: 420px;
+    max-width: 80%;
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 7px;
+    border-width: 2px;
+    border-color: rgba(205, 165, 87, 0.64);
+    background-color: rgba(22, 13, 9, 0.85);
+}
 /* Rotating splash line under the title: typed out, tilted, throbbing (TitleScreenFx). */
 .splash {
     position: absolute;

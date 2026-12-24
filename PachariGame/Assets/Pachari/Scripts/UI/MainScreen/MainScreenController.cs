@@ -432,6 +432,7 @@ namespace Pachari.UI
             sfxVolume?.SetValueWithoutNotify(SoundEffects.Volume);
             game.SessionStarted += OnSessionStarted;
             game.SessionEnded += OnSessionEnded;
+            game.CountingStarted += CloseSession;
 
             if (game.Current != null) Bind(game.Current);
             else mainScreen.style.display = DisplayStyle.None;
@@ -458,6 +459,7 @@ namespace Pachari.UI
             if (game == null) return;
             game.SessionStarted -= OnSessionStarted;
             game.SessionEnded -= OnSessionEnded;
+            game.CountingStarted -= CloseSession;
         }
 
         private void OnDestroy()
@@ -608,6 +610,12 @@ namespace Pachari.UI
         private void OnSessionEnded()
         {
             OnOnlineSessionEnded();
+            CloseSession();
+        }
+
+        // Also when the time asleep is counted for a while: the camp stays, and the profile comes back.
+        private void CloseSession()
+        {
             Unbind();
             MusicPlayer.AtCamp = false;
             SetSoundPanelOpen(false);

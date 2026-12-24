@@ -87,7 +87,7 @@ namespace Pachari.Game
         }
 
         /// <summary>The XP and time of every skill before time away is worked out; call the result when that is done.</summary>
-        private Action<OfflineReport> WatchMaxedWhileAway(DateTime fromUtc, DateTime nowUtc)
+        private Action<OfflineReport, DateTime> WatchMaxedWhileAway(DateTime fromUtc)
         {
             int known = Maxed.All.Count;
             var before = new Dictionary<string, (long xp, double seconds)>();
@@ -95,7 +95,7 @@ namespace Pachari.Game
             var earned = new Dictionary<string, long>();
             void Earn(string skill, long xp) => earned[skill] = earned.TryGetValue(skill, out long sum) ? sum + xp : xp;
             Skills.XpOffered += Earn;
-            return report =>
+            return (report, nowUtc) =>
             {
                 Skills.XpOffered -= Earn;
                 for (int i = known; i < Maxed.All.Count; i++)

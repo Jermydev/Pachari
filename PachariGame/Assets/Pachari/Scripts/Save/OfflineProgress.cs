@@ -196,101 +196,153 @@ namespace Pachari.Save
         public static OfflineReport Apply(ActionRunner runner, PlayerSkills skills, Inventory inventory,
             DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat = null, Action<DateTime> newDay = null)
         {
-            var away = nowUtc - lastSavedUtc;
+            var count = new OfflineCount(runner, skills, inventory, lastSavedUtc, nowUtc, combat, newDay);
+            count.Count(nowUtc, null);
+            return count.Report;
+        }
+
+        /// <summary>
+        /// The same a piece at a time. Only a fight takes long enough to be cut in pieces; everything else is counted at the end in one go.
+        /// </summary>
+        internal sealed class OfflineCount
+        {
+            private readonly ActionRunner runner;
+            private readonly PlayerSkills skills;
+            private readonly Inventory inventory;
+            private readonly DateTime lastSavedUtc, beganUtc;
+            private readonly Action<DateTime> newDay;
+            private readonly Pachari.Game.CombatManager.AwayFight fight;
+            private readonly TimeSpan paid;
+            private List<(double at, DateTime day)> midnights = new();
+            private double midnightsUntil;
+
+            public OfflineReport Report { get; }
+            /// <summary>How much of it is counted, from 0 to 1.</summary>
+            public float Part => fight == null || Report.TimeApplied <= TimeSpan.Zero ? 0 : (float)Math.Min(1, fight.Fought / Report.TimeApplied.TotalSeconds);
+
+            public OfflineCount(ActionRunner runner, PlayerSkills skills, Inventory inventory,
+                DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat, Action<DateTime> newDay)
+            {
+                (this.runner, this.skills, this.inventory, this.lastSavedUtc, this.newDay) = (runner, skills, inventory, lastSavedUtc, newDay);
+                beganUtc = nowUtc;
+                var away = Away(nowUtc);
+                paid = away > MaxOfflineTime ? MaxOfflineTime : away;
+                Report = new OfflineReport { TimeAway = away, TimeApplied = paid, WasCapped = away > MaxOfflineTime, Action = runner.Current };
+                if (paid > TimeSpan.Zero) fight = combat?.BeginAway(newDay);
+            }
+
             // A clock moved backwards gives nothing rather than a negative time.
-            if (away < TimeSpan.Zero) away = TimeSpan.Zero;
-            var applied = away > MaxOfflineTime ? MaxOfflineTime : away;
+            private TimeSpan Away(DateTime nowUtc) => nowUtc > lastSavedUtc ? nowUtc - lastSavedUtc : TimeSpan.Zero;
 
-            var report = new OfflineReport
+            /// <summary>Counts on. False when the time for this piece was up first.</summary>
+            /// <param name="nowUtc">The time now: what went by since the count began is counted as well, also above the most that is paid.</param>
+            /// <param name="isTimeUp">Null counts everything in one go.</param>
+            public bool Count(DateTime nowUtc, Func<bool> isTimeUp)
             {
-                TimeAway = away,
-                TimeApplied = applied,
-                WasCapped = away > MaxOfflineTime,
-                Action = runner.Current,
-            };
-            // A running fight is played out by the real combat rules; an action and a fight never run together.
-            var midnights = newDay != null ? Midnights(lastSavedUtc, applied.TotalSeconds) : new List<(double at, DateTime day)>();
-            if (combat != null && combat.IsActive) report.Fight = combat.SimulateAway(applied.TotalSeconds, midnights, newDay);
-            if (runner.Current == null) return report;
-
-            var action = runner.Current;
-            string skillId = action.Skill.Id;
-            string secondaryId = action.SecondaryXpSkill != null ? action.SecondaryXpSkill.Id : null;
-            long xpBefore = skills.GetXp(skillId);
-            long secondaryBefore = secondaryId != null ? skills.GetXp(secondaryId) : 0;
-            report.LevelBefore = XpTable.LevelForXp(xpBefore);
-
-            // Bank counts before, for what was made and used.
-            // Its item, byproducts and, for a fishing cast, everything the rod can catch.
-            var outputs = new List<ItemDefinition>(runner.OutputsOf(action));
-            var inputs = new List<ItemDefinition>();
-            foreach (var ingredient in action.Ingredients)
-                if (ingredient.item != null && !inputs.Contains(ingredient.item)) inputs.Add(ingredient.item);
-            var before = new Dictionary<ItemDefinition, long>();
-            foreach (var item in outputs) before[item] = inventory.Count(item.Id);
-            foreach (var item in inputs) before[item] = inventory.Count(item.Id);
-
-            double duration = runner.CurrentDuration;
-            double elapsedBefore = runner.Elapsed;
-            var reason = OfflineStopReason.StillRunning;
-            void OnMaterials(SkillAction _) => reason = OfflineStopReason.OutOfMaterials;
-            void OnBank(SkillAction _) => reason = OfflineStopReason.BankFull;
-            void OnTool(SkillAction _) => reason = OfflineStopReason.ToolMissing;
-            void OnGoal(WorkGoal goal) { reason = OfflineStopReason.GoalReached; report.Goal = goal; }
-            if (runner.Goals != null) runner.Goals.Reached += OnGoal;
-            runner.MaterialsMissing += OnMaterials;
-            runner.BankFull += OnBank;
-            runner.ToolMissing += OnTool;
-            try
-            {
-                double worked = 0;
-                foreach (var (at, day) in midnights)
+                if (nowUtc > beganUtc)
                 {
-                    report.Completions += runner.Tick(at - worked);
-                    worked = at;
-                    // What a new day hands out is not something the action made or saved.
-                    var had = new Dictionary<ItemDefinition, long>();
-                    foreach (var item in before.Keys) had[item] = inventory.Count(item.Id);
-                    newDay(day);
-                    foreach (var item in had.Keys) before[item] += inventory.Count(item.Id) - had[item];
+                    Report.TimeAway = Away(nowUtc);
+                    Report.TimeApplied = paid + (nowUtc - beganUtc);
                 }
-                report.Completions += runner.Tick(applied.TotalSeconds - worked);
+                double seconds = Report.TimeApplied.TotalSeconds;
+                if (newDay != null && (seconds > midnightsUntil || midnightsUntil == 0))
+                {
+                    // Those that are found already keep their places.
+                    foreach (var midnight in Midnights(lastSavedUtc, seconds))
+                        if (midnight.at >= midnightsUntil) midnights.Add(midnight);
+                    midnightsUntil = seconds;
+                }
+                if (fight != null && !fight.Count(seconds, midnights, isTimeUp)) return false;
+                Report.Fight = fight?.Report;
+                Work();
+                return true;
             }
-            finally
+
+            private void Work()
             {
-                runner.MaterialsMissing -= OnMaterials;
-                runner.BankFull -= OnBank;
-                runner.ToolMissing -= OnTool;
-                if (runner.Goals != null) runner.Goals.Reached -= OnGoal;
-            }
-            report.StopReason = reason;
+                var report = Report;
+                var applied = report.TimeApplied;
+                // A running fight is played out by the real combat rules; an action and a fight never run together.
+                if (runner.Current == null) return;
 
-            // A stopped action ran only for the completions it made (less the progress it already had).
-            report.TimeActive = reason == OfflineStopReason.StillRunning
-                ? applied
-                : TimeSpan.FromSeconds(Math.Min(applied.TotalSeconds, Math.Max(0, report.Completions * duration - elapsedBefore)));
+                var action = runner.Current;
+                string skillId = action.Skill.Id;
+                string secondaryId = action.SecondaryXpSkill != null ? action.SecondaryXpSkill.Id : null;
+                long xpBefore = skills.GetXp(skillId);
+                long secondaryBefore = secondaryId != null ? skills.GetXp(secondaryId) : 0;
+                report.LevelBefore = XpTable.LevelForXp(xpBefore);
 
-            if (reason == OfflineStopReason.OutOfMaterials)
+                // Bank counts before, for what was made and used.
+                // Its item, byproducts and, for a fishing cast, everything the rod can catch.
+                var outputs = new List<ItemDefinition>(runner.OutputsOf(action));
+                var inputs = new List<ItemDefinition>();
                 foreach (var ingredient in action.Ingredients)
-                    if (ingredient.item != null && inventory.Count(ingredient.item.Id) < Math.Max(1, ingredient.quantity))
-                    { report.MissingItem = ingredient.item; break; }
+                    if (ingredient.item != null && !inputs.Contains(ingredient.item)) inputs.Add(ingredient.item);
+                var before = new Dictionary<ItemDefinition, long>();
+                foreach (var item in outputs) before[item] = inventory.Count(item.Id);
+                foreach (var item in inputs) before[item] = inventory.Count(item.Id);
 
-            foreach (var item in outputs)
-            {
-                long gained = inventory.Count(item.Id) - before[item];
-                if (gained > 0) report.Produced.Add((item, gained));
-            }
-            foreach (var item in inputs)
-            {
-                long used = before[item] - inventory.Count(item.Id);
-                if (used > 0) report.Used.Add((item, used));
-            }
+                double duration = runner.CurrentDuration;
+                double elapsedBefore = runner.Elapsed;
+                var reason = OfflineStopReason.StillRunning;
+                void OnMaterials(SkillAction _) => reason = OfflineStopReason.OutOfMaterials;
+                void OnBank(SkillAction _) => reason = OfflineStopReason.BankFull;
+                void OnTool(SkillAction _) => reason = OfflineStopReason.ToolMissing;
+                void OnGoal(WorkGoal goal) { reason = OfflineStopReason.GoalReached; report.Goal = goal; }
+                if (runner.Goals != null) runner.Goals.Reached += OnGoal;
+                runner.MaterialsMissing += OnMaterials;
+                runner.BankFull += OnBank;
+                runner.ToolMissing += OnTool;
+                try
+                {
+                    double worked = 0;
+                    foreach (var (at, day) in midnights)
+                    {
+                        report.Completions += runner.Tick(at - worked);
+                        worked = at;
+                        // What a new day hands out is not something the action made or saved.
+                        var had = new Dictionary<ItemDefinition, long>();
+                        foreach (var item in before.Keys) had[item] = inventory.Count(item.Id);
+                        newDay(day);
+                        foreach (var item in had.Keys) before[item] += inventory.Count(item.Id) - had[item];
+                    }
+                    report.Completions += runner.Tick(applied.TotalSeconds - worked);
+                }
+                finally
+                {
+                    runner.MaterialsMissing -= OnMaterials;
+                    runner.BankFull -= OnBank;
+                    runner.ToolMissing -= OnTool;
+                    if (runner.Goals != null) runner.Goals.Reached -= OnGoal;
+                }
+                report.StopReason = reason;
 
-            report.XpGained = skills.GetXp(skillId) - xpBefore;
-            report.SecondaryXpGained = secondaryId != null ? skills.GetXp(secondaryId) - secondaryBefore : 0;
-            report.ItemsGained = action.Item != null ? inventory.Count(action.Item.Id) - before[action.Item] : 0;
-            report.LevelAfter = skills.GetLevel(skillId);
-            return report;
+                // A stopped action ran only for the completions it made (less the progress it already had).
+                report.TimeActive = reason == OfflineStopReason.StillRunning
+                    ? applied
+                    : TimeSpan.FromSeconds(Math.Min(applied.TotalSeconds, Math.Max(0, report.Completions * duration - elapsedBefore)));
+
+                if (reason == OfflineStopReason.OutOfMaterials)
+                    foreach (var ingredient in action.Ingredients)
+                        if (ingredient.item != null && inventory.Count(ingredient.item.Id) < Math.Max(1, ingredient.quantity))
+                        { report.MissingItem = ingredient.item; break; }
+
+                foreach (var item in outputs)
+                {
+                    long gained = inventory.Count(item.Id) - before[item];
+                    if (gained > 0) report.Produced.Add((item, gained));
+                }
+                foreach (var item in inputs)
+                {
+                    long used = before[item] - inventory.Count(item.Id);
+                    if (used > 0) report.Used.Add((item, used));
+                }
+
+                report.XpGained = skills.GetXp(skillId) - xpBefore;
+                report.SecondaryXpGained = secondaryId != null ? skills.GetXp(secondaryId) - secondaryBefore : 0;
+                report.ItemsGained = action.Item != null ? inventory.Count(action.Item.Id) - before[action.Item] : 0;
+                report.LevelAfter = skills.GetLevel(skillId);
+            }
         }
     }
 }
