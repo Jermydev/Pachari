@@ -35,6 +35,7 @@ namespace Pachari.UI
             masterVolume = root.Q<Slider>("master-volume");
             uiVolume = root.Q<Slider>("ui-volume");
             uiScaleSlider = root.Q<Slider>("settings-ui-scale");
+            SetUpLargerText(root);
             masterButton = root.Q<Button>("master-button");
             uiSoundButton = root.Q<Button>("ui-button");
             vsyncToggle = root.Q<Toggle>("settings-vsync");
@@ -151,6 +152,7 @@ namespace Pachari.UI
             uiVolume?.SetValueWithoutNotify(SoundEffects.UiVolume);
             vsyncToggle?.SetValueWithoutNotify(GameSettings.VSync);
             uiScaleSlider?.SetValueWithoutNotify(GameSettings.UiScale);
+            LoadLargerText();
             compactNumbersToggle?.SetValueWithoutNotify(GameSettings.CompactNumbers);
             backgroundMotionToggle?.SetValueWithoutNotify(GameSettings.BackgroundMotion);
             actionAnimationsToggle?.SetValueWithoutNotify(GameSettings.ActionAnimations);
@@ -182,6 +184,7 @@ namespace Pachari.UI
             SetDropdownText(displayModePicker);
             SetDropdownText(qualityPicker);
             SetDropdownText(frameRatePicker);
+            SetDropdownText(largerTextPicker);
             SetDropdownText(languagePicker);
             SetDropdownText(firstLanguagePicker);
         }

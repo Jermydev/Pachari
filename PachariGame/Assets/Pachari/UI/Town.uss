@@ -5,15 +5,15 @@
 .town-tag--below > .town-tag__name { -unity-text-align: middle-center; white-space: nowrap; }
 
 /* ===== The town: ruins that wait for something (TownConditions) ===== */
-.town-tag.town-tag--unknown > .town-tag__name { color: rgb(255, 92, 72); font-size: 18px; letter-spacing: 3px; margin: -2px -3px -2px 0; }
+.town-tag.town-tag--unknown > .town-tag__name { color: rgb(255, 92, 72); font-size: var(--text-18); letter-spacing: 3px; margin: -2px -3px -2px 0; }
 .town-tag.town-tag--unknown.town-tag--active > .town-tag__name { color: rgb(158, 16, 8); }
 .town-info .town-info__name.town-unknown, .town-rebuild .town-rebuild__title.town-unknown { color: rgb(255, 92, 72); letter-spacing: 3px; }
-.town-info__waits { margin: 6px 0 0 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(255, 190, 150); }
+.town-info__waits { margin: 6px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(255, 190, 150); }
 .town-rebuild__condition { flex-shrink: 0; align-items: flex-start; margin: 8px 0 4px 0; padding: 10px 12px; border-left-width: 3px; border-left-color: rgb(214, 66, 48); background-color: rgb(48, 22, 16); }
-.town-rebuild__condition-text { margin: 0 0 8px 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(250, 226, 196); }
+.town-rebuild__condition-text { margin: 0 0 8px 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(250, 226, 196); }
 .town-rebuild__condition > .button { margin: 0; }
 .town .town__header .button.town__switch { position: relative; right: auto; top: auto; margin: 10px 0 2px 0; align-self: flex-start; }
 .town-need__guests { color: rgb(224, 190, 120); }
 /* A friend's name makes the title long: it stays beside the library button, on two lines if need be. */
 .town .town__header--guest .detail__name { margin-right: 128px; white-space: normal; }
-.town__gifts { margin: 8px 0 4px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(224, 190, 120); }
+.town__gifts { margin: 8px 0 4px 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(224, 190, 120); }

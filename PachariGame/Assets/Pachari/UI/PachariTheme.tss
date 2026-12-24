@@ -1,4 +1,5 @@
 ﻿@import url("unity-theme://default");
+@import url("TextSizes.uss");
 VisualElement {}
 
 /* Dropdown option lists open outside the screen's layout, so MainScreen.uss does not
@@ -17,7 +18,7 @@ VisualElement {}
     padding: 0 10px 0 4px;
 }
 .unity-base-dropdown__label {
-    font-size: 18px;
+    font-size: var(--text-18);
     color: rgb(224, 219, 202);
     -unity-text-align: middle-left;
 }

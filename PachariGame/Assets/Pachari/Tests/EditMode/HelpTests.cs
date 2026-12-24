@@ -122,7 +122,8 @@ namespace Pachari.Tests
             Assert.AreEqual("you.titles", First("titles").Id);
             Assert.AreEqual("you.achievements", First("achievements").Id);
             Assert.AreEqual("setting.settings-display-mode", First("fullscreen").Id, "by another word for it");
-            Assert.AreEqual("setting.settings-ui-scale", First("font").Id);
+            Assert.AreEqual("setting.settings-larger-text", First("font").Id);
+            Assert.AreEqual("setting.settings-ui-scale", First("ui scale").Id);
             Assert.AreEqual("help", First("help").Id);
             CollectionAssert.AllItemsAreUnique(GamePages.All.Select(p => p.Id));
             Assert.AreEqual(SearchGroup.Skills, search.Find("mining").Groups[0].group, "names still come before other words");

@@ -15,6 +15,7 @@ namespace Pachari.Game
         private const string FrameRateKey = "pachari.settings.frame-rate";
         private const string VSyncKey = "pachari.settings.vsync";
         private const string UiScaleKey = "pachari.settings.ui-scale";
+        private const string TextPercentKey = "pachari.settings.text-percent";
         private const string HandheldKey = "pachari.settings.handheld-defaults";
         private const string CompactNumbersKey = "pachari.settings.compact-numbers";
         private const string SkillListCollapsedKey = "pachari.settings.skill-list-collapsed";
@@ -105,6 +106,16 @@ namespace Pachari.Game
             get => Mathf.Clamp(PlayerPrefs.GetFloat(UiScaleKey, 1f), 0.8f, 1.2f);
             set => PlayerPrefs.SetFloat(UiScaleKey, Mathf.Clamp(value, 0.8f, 1.2f));
         }
+        /// <summary>The steps of "Larger text" in Settings. Tools/text_sizes.py has the same.</summary>
+        public static readonly int[] TextPercents = { 100, 110, 125, 140 };
+        /// <summary>"Larger text" in Settings: how large the letters are, always one of <see cref="TextPercents"/>. UiScale is another thing: it makes the whole screen larger, buttons and pictures too.</summary>
+        public static int TextPercent
+        {
+            get { int saved = PlayerPrefs.GetInt(TextPercentKey, 100); return System.Array.IndexOf(TextPercents, saved) < 0 ? 100 : saved; }
+            set => PlayerPrefs.SetInt(TextPercentKey, System.Array.IndexOf(TextPercents, value) < 0 ? 100 : value);
+        }
+        /// <summary>A font size as "Larger text" makes it, for the few that are set in code. The styles have it from UI/TextSizes.uss: text up to 16 grows by the whole step, larger text by as many pixels as that.</summary>
+        public static float TextSize(float size) => size + Mathf.Min(size, 16f) * (TextPercent - 100) / 100f;
         public static bool CompactNumbers
         {
             get => PlayerPrefs.GetInt(CompactNumbersKey, 0) == 1;

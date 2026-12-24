@@ -9,21 +9,21 @@
 .skill-party__column { align-items: center; flex-shrink: 1; max-height: 96%; }
 .modal__panel.skill-party__card { width: 600px; align-items: center; flex-shrink: 1; padding: 26px 40px 28px 40px; border-width: 3px; scale: 0.8 0.8; opacity: 0; transition-property: scale, opacity; transition-duration: 0.45s, 0.25s; transition-timing-function: ease-out-back, ease-out; }
 .modal__panel.skill-party__card--in { scale: 1 1; opacity: 1; }
-.skill-party__level { margin: 0; font-size: 46px; letter-spacing: 6px; -unity-font-style: bold; color: rgb(255, 214, 110); }
+.skill-party__level { margin: 0; font-size: var(--text-46); letter-spacing: 6px; -unity-font-style: bold; color: rgb(255, 214, 110); }
 .skill-party__pictures { flex-direction: row; align-items: flex-end; justify-content: center; margin: 4px 0 8px 0; }
 .skill-party__figure { width: 240px; height: 280px; }
 .skill-party__icon { width: 130px; height: 130px; margin: 0 0 20px 10px; }
-.skill-party__skill { margin: 0; font-size: 34px; -unity-text-align: middle-center; }
-.skill-party__title { margin: 0 0 8px 0; font-size: 20px; color: rgb(246, 228, 184); -unity-text-align: middle-center; }
-.skill-party__name { margin: 0; font-size: 26px; white-space: normal; color: rgb(246, 238, 220); -unity-font-style: bold; -unity-text-align: middle-center; }
-.skill-party__when { margin: 6px 0 0 0; font-size: 18px; white-space: normal; color: rgb(212, 196, 168); -unity-text-align: middle-center; }
+.skill-party__skill { margin: 0; font-size: var(--text-34); -unity-text-align: middle-center; }
+.skill-party__title { margin: 0 0 8px 0; font-size: var(--text-20); color: rgb(246, 228, 184); -unity-text-align: middle-center; }
+.skill-party__name { margin: 0; font-size: var(--text-26); white-space: normal; color: rgb(246, 238, 220); -unity-font-style: bold; -unity-text-align: middle-center; }
+.skill-party__when { margin: 6px 0 0 0; font-size: var(--text-18); white-space: normal; color: rgb(212, 196, 168); -unity-text-align: middle-center; }
 .skill-party__buttons { flex-direction: row; justify-content: center; margin: 16px 0 0 0; flex-shrink: 0; }
 .skill-party__button { min-width: 190px; margin: 0 8px; }
-.skill-party__note { height: 26px; margin: 6px 0 0 0; font-size: 17px; color: rgb(246, 228, 184); -unity-text-align: middle-center; flex-shrink: 0; }
+.skill-party__note { height: 26px; margin: 6px 0 0 0; font-size: var(--text-17); color: rgb(246, 228, 184); -unity-text-align: middle-center; flex-shrink: 0; }
 .welcome-maxed { flex-direction: row; align-items: center; flex-shrink: 0; margin: 4px 0 8px 0; padding: 8px 14px; border-width: 2px; border-radius: 4px; border-color: rgb(255, 196, 72); background-color: rgba(96, 64, 20, 0.5); }
 .welcome-maxed__icon { width: 44px; height: 44px; margin: 0 12px 0 0; flex-shrink: 0; }
-.welcome-maxed__text { margin: 0; font-size: 19px; white-space: normal; flex-shrink: 1; -unity-font-style: bold; color: rgb(255, 224, 150); }
-.skill-party__game { margin: 14px 0 0 0; font-size: 14px; letter-spacing: 5px; color: rgb(176, 140, 92); -unity-text-align: middle-center; }
+.welcome-maxed__text { margin: 0; font-size: var(--text-19); white-space: normal; flex-shrink: 1; -unity-font-style: bold; color: rgb(255, 224, 150); }
+.skill-party__game { margin: 14px 0 0 0; font-size: var(--text-14); letter-spacing: 5px; color: rgb(176, 140, 92); -unity-text-align: middle-center; }
 
 /* ===== The eye: takes the page away to look at its picture (MainScreenController.BareScene) ===== */
 .button.eye-mark { position: absolute; right: 78px; top: 28px; width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0; padding: 0; align-items: center; justify-content: center; }

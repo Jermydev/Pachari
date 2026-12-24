@@ -36,7 +36,7 @@ namespace Pachari.UI
             void Line(string text, int size, Color color)
             {
                 var line = new Label(text);
-                line.style.fontSize = size;
+                line.style.fontSize = GameSettings.TextSize(size);
                 line.style.color = color;
                 line.style.whiteSpace = WhiteSpace.Normal;
                 line.style.unityTextAlign = TextAnchor.MiddleCenter;
