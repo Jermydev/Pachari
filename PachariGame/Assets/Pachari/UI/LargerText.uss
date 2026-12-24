@@ -71,8 +71,7 @@
 .larger-text .equipment-tooltip .equipment-tooltip__value { height: 32px; }
 .larger-text .equipment-tooltip--chest .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { white-space: normal; }
 .larger-text .item-route__go { width: var(--lt-go); }
-.larger-text .item-route__note { max-width: 280px; }
-.larger-text .item-route__text { flex-basis: auto; }
+.text-140 .item-route--long .item-route__text { flex-grow: 1; flex-shrink: 1; }
 .larger-text .item-facts--two > .item-fact { width: 100%; }
 .larger-text .item-facts--two > .item-fact > .item-fact__name { flex-shrink: 1; }
 
