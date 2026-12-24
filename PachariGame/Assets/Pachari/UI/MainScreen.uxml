@@ -263,6 +263,7 @@
                         <ui:VisualElement class="bank__item-head">
                             <ui:Image name="bank-item-icon" class="bank__item-icon" picking-mode="Ignore" />
                             <ui:Label name="bank-item-name" text="" class="bank__item-name" />
+                            <ui:Button name="bank-item-close" text="Close" class="button bank__item-close" />
                         </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
                         <ui:Label name="bank-food-buff" text="No active meal buff" class="bank__food-buff" />

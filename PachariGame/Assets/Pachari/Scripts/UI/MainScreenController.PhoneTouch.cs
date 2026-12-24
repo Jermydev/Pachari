@@ -121,6 +121,7 @@ namespace Pachari.UI
             if (IsFishingMenuOpen) { CloseFishingMenu(); return true; }
             bool closesTop = IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsActEndingOpen || IsShown(welcomeModal);
             if ((!IsShortcutBlocked() || closesTop) && CloseTopWindow()) return true;
+            if (!IsWindowOpen() && bank?.CloseItem() == true) return true;
             return pad.PressTop(UiFeel.IsWindowClose) || IsWindowOpen(); // a window that wants an answer stays
         }
     }

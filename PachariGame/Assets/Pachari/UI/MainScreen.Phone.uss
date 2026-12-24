@@ -403,7 +403,7 @@
 .phone .header.header--stack { flex-direction: row; align-items: center; height: 62px; }
 .phone .header.header--stack .header__left { height: auto; flex-shrink: 0; justify-content: flex-start; }
 .phone .header--stack .header__right { flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 1; }
-.phone .header--compact .header-nav .nav-half { width: 62px; margin: 0 2px 0 0; }
+.phone .header--compact .header-nav .nav-half { width: 56px; margin: 0 2px 0 0; }
 .phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: 16px; }
 .phone .header .gold-wallet__amount { min-width: 0; font-size: 18px; }
 .phone .header .total-badge__percent { font-size: 17px; }
@@ -485,3 +485,35 @@
 .phone .debug--panel .debug__button, .phone .debug__act { min-height: 42px; }
 /* The eye is not on phones, so the head of a skill page and the row of a fight only leave room for the question mark. */
 .phone .skill-detail-host .detail__heading { padding-right: 50px; }
+
+/* Seen in the preview at 3120 x 1440 --------------------------------------- */
+/* Playing together goes through Steam, which a phone does not have: the line that says so stays, the buttons that can never work go. */
+.phone #camp-host, .phone #camp-invite, .phone #camp-note { display: none; }
+/* What was found is one slim line, so it hides neither the story nor the buttons in the corner. The bank has the full count. */
+.phone .item-toast { min-height: 0; height: 32px; padding: 0 8px; margin: 2px 0 0 0; }
+.phone .item-toast__bank-count { display: none; }
+.phone .item-toast__icon-frame { width: 24px; height: 24px; margin-right: 6px; }
+.phone .item-toast__icon { width: 22px; height: 22px; }
+.phone .item-toast__gain { margin: 0; padding: 0; font-size: 15px; white-space: nowrap; }
+/* A find on a card is a name on one line; how many the bank has shows when a finger is held on it. */
+.phone .action-card__need--drop > .action-card__bank-pill { display: none; }
+.phone .item-toast-stack { bottom: 8px; }
+.phone .item-toast-stack--combat { bottom: 74px; }
+.phone .quest-board-list--wide .quest-card--now .quest-card__work > .quest-card__side { width: auto; margin: 0 0 8px 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+.phone .quest-board-list--wide .quest-card--now .quest-card__side > .button { margin: 0 6px 6px 0; }
+/* The bank: the tabs are one row to push sideways, and the box under the items comes when one is chosen, so more items show. */
+.phone .bank__tabs { flex-wrap: nowrap; width: auto; }
+.phone .bank__tabs > * { flex-shrink: 0; }
+.phone .bank__tabs-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-shrink: 0; width: auto; }
+.phone .bank__item--none { display: none; }
+/* The chosen item of the bank: a box at the right, over the last columns, so the items beside it can still be tapped. */
+.bank__item-close { display: none; }
+.phone .bank__item-close { display: flex; margin: 0 0 0 auto; flex-shrink: 0; }
+.phone .bank__item { position: absolute; right: 6px; top: 52px; bottom: 6px; width: 470px; margin: 0; padding: 8px 14px; overflow: hidden; }
+.phone .bank__item-head { margin-bottom: 2px; }
+.phone .bank__item-icon { width: 42px; height: 42px; margin-right: 8px; }
+.phone .bank__item-name { font-size: 20px; flex-shrink: 1; white-space: normal; }
+.phone .bank__item .bank__item-info { font-size: 16px; }
+.phone .bank__sell { margin-top: 4px; padding-top: 2px; }
+.phone .bank__sell-title { display: none; }
+.phone .bank__item .button { margin: 4px 6px 0 0; padding-left: 9px; padding-right: 9px; font-size: 15px; }

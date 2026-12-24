@@ -71,6 +71,7 @@ namespace Pachari.UI
             this.root = root;
             grid = root.Q("bank-grid");
             tabs = root.Q("bank-tabs");
+            if (root.Q<Button>("bank-item-close") is { } close) close.clicked += () => CloseItem();
             emptyTab = root.Q("bank-tab-empty");
             slotsLabel = root.Q<Label>("bank-slots");
             valueLabel = root.Q<Label>("bank-value");
@@ -303,6 +304,15 @@ namespace Pachari.UI
         private readonly Dictionary<string, int> skillOrder = new();
         private readonly HashSet<string> filled = new();
 
+        /// <summary>On a phone the chosen item lies over the others (MainScreen.Phone.uss) and can be put away. False when none was chosen.</summary>
+        public bool CloseItem()
+        {
+            if (!Visible || selectedItemId == null) return false;
+            selectedItemId = lastChestFinds = lastChestId = null;
+            Refresh();
+            return true;
+        }
+
         public void Refresh()
         {
             if (inventory == null) return;
@@ -474,8 +484,10 @@ namespace Pachari.UI
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
                     ? "Items you gather are stored here. Each different item uses one slot." : "");
                 itemInfo.style.display = itemInfo.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                itemPanel.EnableInClassList("bank__item--none", inventory.UsedSlots > 0 && itemInfo.text.Length == 0); // a phone needs its room
                 return;
             }
+            itemPanel.RemoveFromClassList("bank__item--none");
 
             var found = GearFinds.WorkFindOf(selectedItemId);
             var source = database != null && found == null ? database.FindSourceAction(selectedItemId) : null;

@@ -328,7 +328,7 @@ namespace Pachari.UI
             actionTabs = root.Q("action-tabs");
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
-            questList?.RegisterCallback<GeometryChangedEvent>(e => questList.EnableInClassList("quest-board-list--wide", e.newRect.width >= 1080)); // the text of the quest beside its work, or above it
+            questList?.RegisterCallback<GeometryChangedEvent>(e => questList.EnableInClassList("quest-board-list--wide", e.newRect.width >= (phoneLayout ? 900 : 1080))); // the text of the quest beside its work, or above it
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
             questCountLabel = root.Q<Label>("quest-count");
@@ -1672,6 +1672,7 @@ namespace Pachari.UI
                 if (drop.item == null) continue;
                 var row = new VisualElement();
                 row.AddToClassList("action-card__need");
+                row.AddToClassList("action-card__need--drop");
                 var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
                 string quantity = drop.Minimum == drop.Maximum
