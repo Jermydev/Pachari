@@ -33,7 +33,7 @@ namespace Pachari.Game
         private static Dictionary<string, int> Bosses()
         {
             var story = StoryQuests.Build();
-            return story.Where(q => q.IsActFinal && !string.IsNullOrEmpty(q.TargetEnemyId)).ToDictionary(q => q.TargetEnemyId,
+            return story.Where(q => (q.IsActFinal || q.Id == TownHallEndsActOne.After) && !string.IsNullOrEmpty(q.TargetEnemyId)).ToDictionary(q => q.TargetEnemyId,
                 q => q.TargetEnemyId == ToldWithTheFight ? q.Stop : story.First(first => first.ActNumber == q.ActNumber).Stop, StringComparer.Ordinal);
         }
 

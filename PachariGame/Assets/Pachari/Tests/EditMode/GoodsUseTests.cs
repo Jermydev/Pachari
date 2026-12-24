@@ -146,6 +146,7 @@ namespace Pachari.Tests
             var bar = database.FindItem("worldheart_bar");
             Assert.IsFalse(ItemRoutes.Uses(session, database, bar).Single(r => r.Text == "Build the Blacksmith").Open);
             session.Town.SetLevel("blacksmith", 4);
+            TownConditionTests.Opened(session);
             Assert.IsTrue(ItemRoutes.Uses(session, database, bar).Single(r => r.Text == "Build the Blacksmith").Open);
             session.Town.SetLevel("blacksmith", 5);
             Assert.IsFalse(ItemRoutes.Uses(session, database, bar).Any(r => r.Text == "Build the Blacksmith"));
@@ -190,6 +191,7 @@ namespace Pachari.Tests
                     for (int i = 1; i < needs.Count; i++) Assert.AreEqual(0, loaded.Town.Remaining(building.Id, i), $"{building.Id} {level}: {needs[i].ItemId}");
                     Assert.AreEqual(needs[0].Count, loaded.Town.Remaining(building.Id, 0));
                     loaded.AddTestGold(needs[0].Count);
+                    TownConditionTests.Opened(loaded, wholeStory: true, hall: building.Id == TownConditions.Hall ? level - 1 : level);
                     loaded.DonateToTown(building.Id, 0, long.MaxValue);
                     Assert.AreEqual(level, loaded.Town.GetLevel(building.Id));
                 }
@@ -238,6 +240,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, database.FindItem("ironwood_bow")), session.Combat.LastMessage);
             Assert.IsNotNull(session.GearSets.SaveNew("ranged"));
             session.Town.SetLevel("watchtower", 3);
+            TownConditionTests.Opened(session);
             session.Inventory.Add("ironwood_bow", 5);
             Assert.AreEqual(5, session.CountToGive("ironwood_bow"), "one is worn, so all in the bank are free");
             session.Equipment.Unequip("ranged", EquipmentSlot.Tool, session.Inventory);

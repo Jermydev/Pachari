@@ -73,11 +73,6 @@
 .records-value.records-value--golden, .golden-count { color: rgb(255, 214, 92); }
 
 /* ===== Contracts of the monster hunter ===== */
-.garrick-card { position: absolute; left: 14px; bottom: 12px; height: 74px; flex-direction: row; align-items: center; padding: 4px 18px 4px 10px; }
-.garrick-card__picture { width: 58px; height: 58px; margin-right: 10px; flex-shrink: 0; }
-.garrick-card__words { flex-shrink: 1; align-items: flex-start; }
-.garrick-card__name { margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; color: rgb(246, 226, 178); }
-.garrick-card__note { margin: 2px 0 0 0; padding: 0; font-size: 15px; color: rgb(232, 228, 216); }
 .contracts { flex-shrink: 1; }
 .contracts__top { flex-direction: row; align-items: center; margin: 4px 4px 10px 4px; }
 .contracts__garrick { width: 96px; height: 96px; margin-right: 14px; flex-shrink: 0; }

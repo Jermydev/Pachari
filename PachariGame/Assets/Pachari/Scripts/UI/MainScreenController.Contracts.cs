@@ -14,28 +14,9 @@ namespace Pachari.UI
         private const string GarrickPicture = "Pachari/Contracts/garrick_thorn", MarkPicture = "Pachari/Contracts/contract_mark";
         private VisualElement contractsBody;
         private bool contractsShop, contractsGiveBackAsked;
-        private Button garrickButton;
-        private Label garrickNote, contractCount;
+        private Label contractCount;
         private VisualElement contractFill;
         private GameSession contractsSession;
-
-        private void SetupContracts(VisualElement root)
-        {
-            var town = root.Q("town-view");
-            if (town == null) return;
-            town.Q("town-garrick")?.RemoveFromHierarchy();
-            garrickButton = new Button(() => ShowContracts()) { name = "town-garrick", tooltip = "The monster hunter gives jobs and rewards" };
-            garrickButton.AddToClassList("button");
-            garrickButton.AddToClassList("garrick-card");
-            garrickButton.Add(ContractImage(GarrickPicture, "garrick-card__picture"));
-            var words = Div("garrick-card__words");
-            words.pickingMode = PickingMode.Ignore;
-            words.Add(Words($"{Contracts.HunterName}, monster hunter", "garrick-card__name"));
-            words.Add(garrickNote = Words("", "garrick-card__note"));
-            garrickButton.Add(words);
-            garrickButton.RegisterCallback<GeometryChangedEvent>(_ => this.town?.PlaceHunter()); // it is wider when he says more
-            town.Add(garrickButton);
-        }
 
         private void BindContracts(GameSession session)
         {
@@ -44,7 +25,7 @@ namespace Pachari.UI
             session.Contracts.Counted += OnContractCounted;
             session.Contracts.Finished += OnContractFinished;
             if (combatPanel != null) combatPanel.ContractLine = ContractLine;
-            RefreshGarrick();
+            RefreshNoticeBoard();
         }
 
         private void UnbindContracts()
@@ -58,14 +39,14 @@ namespace Pachari.UI
 
         private void OnContractsChanged()
         {
-            RefreshGarrick();
+            RefreshNoticeBoard();
             if (IsContractsOpen) DrawContracts();
         }
 
         // Only the numbers: drawing the window again could swallow a click.
         private void OnContractCounted()
         {
-            RefreshGarrick();
+            RefreshNoticeBoard();
             if (IsContractsOpen && contractCount?.panel != null && currentSession.Contracts.Current is { } job) ShowContractCount(job);
         }
 
@@ -83,12 +64,15 @@ namespace Pachari.UI
 
         private bool IsContractsOpen => IsFightWindowOpen && contractsBody?.panel != null;
 
-        private void RefreshGarrick()
+        private void RefreshNoticeBoard()
         {
-            if (garrickNote == null || currentSession == null) return;
+            if (town == null || currentSession == null) return;
             var contracts = currentSession.Contracts;
-            garrickNote.text = !contracts.IsOpen ? $"Has work from fighting level {Contracts.MinimumLevel}"
-                : contracts.Current is { } job ? $"{job.Progress:N0} of {job.Goal:N0} × {contracts.EnemyOf(job)?.DisplayName}" : "Has new contracts for you";
+            var (few, whole) = !contracts.IsOpen ? ($"From fighting level {Contracts.MinimumLevel}", $"Reach level {Contracts.MinimumLevel} in Melee, Ranged or Magic, then there is work for you.")
+                : contracts.Current is { } job ? ($"{job.Progress:N0} of {job.Goal:N0}", $"Your contract: {job.Progress:N0} of {job.Goal:N0} × {contracts.EnemyOf(job)?.DisplayName}.")
+                : contracts.LastMessage.Length > 0 ? ("Contract done!", contracts.LastMessage + " New contracts are up.")
+                : ("New contracts", "New contracts are up. Pick one.");
+            town.ShowBoard(few, whole);
         }
 
         /// <summary>The line under a fight that counts for the contract, or empty.</summary>

@@ -65,7 +65,7 @@ namespace Pachari.Tests
         private void Want(string skill, int level) => Asked[skill] = Math.Max(Asked.GetValueOrDefault(skill, 1), level);
 
         /// <summary>The quests of the story that end with the boss of a dungeon.</summary>
-        public static IEnumerable<QuestDefinition> Bosses(SkillDatabase database, IEnumerable<QuestDefinition> story) => story.Where(q => q.IsActFinal && DungeonOf(database, q) != null);
+        public static IEnumerable<QuestDefinition> Bosses(SkillDatabase database, IEnumerable<QuestDefinition> story) => story.Where(q => (q.IsActFinal || q.Id == TownHallEndsActOne.After) && DungeonOf(database, q) != null);
         private static DungeonDefinition DungeonOf(SkillDatabase database, QuestDefinition quest) =>
             quest.TargetEnemyId == null ? null : database.Dungeons.FirstOrDefault(d => d != null && d.Waves.Last().Enemy.Id == quest.TargetEnemyId);
 

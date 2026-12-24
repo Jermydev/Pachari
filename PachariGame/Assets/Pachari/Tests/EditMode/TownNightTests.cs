@@ -62,6 +62,84 @@ namespace Pachari.Tests
             for (int i = 1; i < count.Length; i++) Assert.Greater(layout.grounds[i].brightness, layout.grounds[i - 1].brightness, layout.grounds[i].name + " is brighter");
         }
 
+        /// <summary>The lamps of the houses are measured on the pictures: each really is in a bright place of its picture.</summary>
+        [Test]
+        public void EveryMeasuredLampShinesInItsPicture()
+        {
+            foreach (var house in layout.buildings)
+                foreach (var level in house.levels)
+                {
+                    var lamps = TownLamps.In(house.id, level.level);
+                    if (level.level == 0) { Assert.IsEmpty(lamps, house.id); continue; }
+                    Assert.IsNotEmpty(lamps, $"{house.id} {level.level}");
+                    var picture = new Texture2D(2, 2);
+                    try
+                    {
+                        picture.LoadImage(File.ReadAllBytes($"Assets/Pachari/TownArt/Houses/{TownLayout.SpriteName(house.id, level.level)}.png"));
+                        foreach (var lamp in lamps)
+                        {
+                            Assert.That(lamp.X, Is.InRange(0, 1000));
+                            Assert.That(lamp.Y, Is.InRange(0, 1000));
+                            if (lamp.Kind == TownLampKind.Chimney) continue;
+                            int px = lamp.X * picture.width / 1000, py = lamp.Y * picture.height / 1000;
+                            float best = 0f;
+                            for (int y = -7; y <= 7; y++)
+                                for (int x = -7; x <= 7; x++)
+                                {
+                                    var c = picture.GetPixel(Mathf.Clamp(px + x, 0, picture.width - 1), Mathf.Clamp(picture.height - 1 - py + y, 0, picture.height - 1));
+                                    if (c.a > .8f) best = Mathf.Max(best, c.maxColorComponent);
+                                }
+                            Assert.Greater(best, .8f, $"{house.id} {level.level}: {lamp.Kind} at {lamp.X}, {lamp.Y}");
+                        }
+                    }
+                    finally { Object.DestroyImmediate(picture); }
+                }
+        }
+
+        [Test]
+        public void MoreShinesInAGranderTown()
+        {
+            var life = new TownLife();
+            int glows = 0, moving = 0;
+            foreach (int level in new[] { 0, 10, 20, 30, 40, 50 })
+            {
+                life.Show(layout, TownArt.GroundFor(level), id => LevelIn(level, id), level, null);
+                Assert.Greater(life.Glows.Count, glows, "lights at " + level);
+                int now = life.Moving.Sum(m => m.Count);
+                Assert.GreaterOrEqual(now, moving, "at " + level);
+                Assert.LessOrEqual(now, SceneLife.Most, "nothing may be left out");
+                (glows, moving) = (life.Glows.Count, now);
+                foreach (var glow in life.Glows) Assert.IsTrue(new Rect(0, 0, layout.Width, layout.Height).Contains(glow.At), $"{glow.House} {glow.At}");
+            }
+            life.Show(layout, 0, _ => 0, 0, null);
+            Assert.AreEqual((3, 0), (life.Glows.Count, life.Chimneys), "the fire, close and wide, and one lantern; nobody heats a ruin");
+        }
+
+        [Test]
+        public void TheLightBreathesSoftly()
+        {
+            for (int seed = 0; seed < 40; seed++)
+                foreach (bool fire in new[] { true, false })
+                {
+                    float low = 1f, high = 0f, before = TownLife.Breath(fire, seed, 0f);
+                    for (float t = .05f; t < 20f; t += .05f)
+                    {
+                        float now = TownLife.Breath(fire, seed, t);
+                        Assert.Less(Mathf.Abs(now - before), .1f, "it never jumps");
+                        (low, high, before) = (Mathf.Min(low, now), Mathf.Max(high, now), now);
+                    }
+                    Assert.That(low, Is.InRange(.4f, .7f));
+                    Assert.That(high, Is.InRange(.85f, 1.01f));
+                }
+            for (int i = 0; i < TownLife.MostWanderers; i++)
+                for (float t = 0f; t < 400f; t += .5f)
+                {
+                    var at = TownLife.Wanderer(i, t, new Vector2(1f, 1f));
+                    Assert.That(at.x, Is.InRange(.04f, .96f));
+                    Assert.That(at.y, Is.InRange(.2f, .88f));
+                }
+        }
+
         [Test]
         public void FewerEyesWatchABrighterTown()
         {

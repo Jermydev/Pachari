@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// The town screen: a painted clearing with its roads (muddy, tidy or paved, by how much of the
     /// town is rebuilt), and every building as its own picture on top, one per upgrade level (0
     /// destroyed to 5 grand), so the town shows each building at the level the profile has rebuilt
-    /// it to. Hovering a building outlines it and
+    /// it to. Hovering a building or its name outlines it and
     /// shows its card beside it; clicking (or tapping, on a phone) selects it, and the card stays on
     /// the selected building while nothing is hovered. Only the building's own texels take the
     /// pointer (the layout's mask), not its shadow or the ground around it.
@@ -29,10 +29,14 @@ namespace Pachari.UI
         private readonly TownRepairFx repair = new();
         private readonly TownVeil veil = new();
         private readonly TownEyes eyes = new();
+        private readonly TownLife life = new();
         private readonly TownLayout plan;
         private readonly Label title, note;
         private IReadOnlyList<TownLight> lights = Array.Empty<TownLight>();
         private readonly List<Rect> overPicture = new();
+        /// <summary>What stands on a ruin that still waits for something, instead of its name.</summary>
+        public const string Unknown = "???";
+        private IReadOnlyDictionary<string, string> waiting = new Dictionary<string, string>();
         private readonly VisualElement hoverOutline;
         private readonly VisualElement selectedOutline;
         private readonly Label missingArt;
@@ -42,23 +46,34 @@ namespace Pachari.UI
         private readonly Dictionary<string, BuildingElement> buildings = new();
         private readonly Dictionary<string, Tag> tags = new();
 
-        /// <summary>A building's name, with a small mark on its corner when the next level can be paid for.</summary>
+        /// <summary>A building's name, with a small mark on its corner when the next level can be paid for. The mouse on it does the same as on the building.</summary>
         private sealed class Tag : VisualElement
         {
             private readonly Label words;
+            /// <summary>It stands under the thing, not over it: the notice board has the fire behind it.</summary>
+            public bool IsBelow { get; private set; }
             private readonly QuestBadge quest = new();
             private readonly VisualElement mark = new() { pickingMode = PickingMode.Ignore };
 
-            public Tag(string name)
+            public readonly string Id;
+
+            public Tag(string id, string text)
             {
-                pickingMode = PickingMode.Ignore;
+                Id = id;
+                name = "town-tag-" + id;
                 AddToClassList("town-tag");
                 Add(quest);
-                Add(words = new Label(name) { pickingMode = PickingMode.Ignore });
+                Add(words = new Label(text) { pickingMode = PickingMode.Ignore });
                 words.AddToClassList("town-tag__name");
                 mark.AddToClassList("better-mark");
                 Marked = false;
                 Add(mark);
+            }
+
+            public void PutBelow()
+            {
+                IsBelow = true;
+                AddToClassList("town-tag--below");
             }
 
             public string Text { set => words.text = value; }
@@ -80,7 +95,7 @@ namespace Pachari.UI
         private readonly VisualElement info;
         private readonly Label infoHint;
         private readonly VisualElement infoBody;
-        private readonly Label infoQuest = new() { pickingMode = PickingMode.Ignore };
+        private readonly Label infoQuest = new() { pickingMode = PickingMode.Ignore }, infoWaits = new() { name = "town-info-waits", pickingMode = PickingMode.Ignore };
         private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext, infoBonus;
         private readonly VisualElement infoPips;
 
@@ -93,6 +108,8 @@ namespace Pachari.UI
         private IVisualElementScheduledItem clearing;
         /// <summary>A name tag's height with its gap as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
         private float tagRoom;
+        private readonly TownBoard board = new();
+        private string boardTag = "", boardNote = "";
         /// <summary>Width the rebuild panel covers on one side, so the card stays clear of it.</summary>
         private float reserved;
         private bool reservedLeft;
@@ -102,7 +119,6 @@ namespace Pachari.UI
         {
             reserved = Mathf.Max(0f, width);
             reservedLeft = onLeft;
-            PlaceHunter();
             RefreshInfo();
         }
 
@@ -112,6 +128,9 @@ namespace Pachari.UI
 
         /// <summary>The selected building's id, or null.</summary>
         public string SelectedId { get; private set; }
+
+        /// <summary>The player clicked the notice board or its name.</summary>
+        public event Action BoardOpened;
 
         /// <summary>Raised when a building is selected or the selection is cleared.</summary>
         public event Action SelectionChanged;
@@ -136,6 +155,8 @@ namespace Pachari.UI
             note = root.Q<Label>("town-note");
             infoQuest.AddToClassList("town-info__quest");
             infoBody?.Insert(1, infoQuest);
+            infoWaits.AddToClassList("town-info__waits");
+            infoBody?.Add(infoWaits);
             // The card floats over the picture; it must not take the pointer, or moving onto it
             // would count as leaving the building under it.
             if (info != null)
@@ -190,8 +211,7 @@ namespace Pachari.UI
                 {
                     var element = new BuildingElement(entry, cell);
                     element.AddToClassList("town-building");
-                    element.RegisterCallback<PointerEnterEvent>(_ => SetHovered(element.Id));
-                    element.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredId == element.Id) SetHovered(null); });
+                    WatchPointer(element, entry.id);
                     buildings[entry.id] = element;
                     stage.Add(element);
                 }
@@ -201,9 +221,15 @@ namespace Pachari.UI
                 Debug.LogWarning("town_layout.json has no building levels, so the town shows only its backdrop. Run Pachari/Take Town Pictures, then Pachari/Update Main Screen Scene.");
             }
 
+            board.PutOn(size);
+            board.clicked += () => BoardOpened?.Invoke();
+            WatchPointer(board, TownBoard.Id);
+
             stage.Add(repair);
             // The night lies over houses and ground alike. Eyes, outlines and names are above it.
             stage.Add(veil);
+            stage.Add(board); // in the light of the fire, whatever the night is like
+            stage.Add(life);
             stage.Add(eyes);
 
             // Outlines draw above every building, so a building behind another still shows its whole shape.
@@ -220,11 +246,22 @@ namespace Pachari.UI
             tagLayer.AddToClassList("town-outlines");
             foreach (var id in buildings.Keys)
             {
-                var tag = new Tag(TownCatalog.Find(id)?.Name ?? id);
+                var tag = new Tag(id, TownCatalog.Find(id)?.Name ?? id);
+                WatchPointer(tag, id);
                 tag.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepApart(); });
                 tags[id] = tag;
                 tagLayer.Add(tag);
             }
+            var boardName = new Tag(TownBoard.Id, TownBoard.Title);
+            boardName.PutBelow();
+            boardName.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 0.5f) KeepApart(); });
+            var at = TownBoard.BodyOn(size);
+            boardName.At = new Vector2(at.center.x, at.yMax);
+            boardName.style.left = Length.Percent(boardName.At.x * 100f);
+            boardName.style.top = Length.Percent(boardName.At.y * 100f);
+            WatchPointer(boardName, TownBoard.Id);
+            tags[TownBoard.Id] = boardName;
+            tagLayer.Add(boardName);
             stage.Add(tagLayer);
 
             ShowTown();
@@ -240,6 +277,7 @@ namespace Pachari.UI
             {
                 root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
                 eyes.Run(value);
+                life.Look();
                 if (value) return;
                 SetHovered(null);
                 repair.End();
@@ -277,11 +315,21 @@ namespace Pachari.UI
             if (plan == null || !plan.HasLevels) return;
             lights = TownNight.Lights(plan, groundState, LevelOf);
             veil.Show(size, lights, TownNight.Darkness(plan, groundState, TownLevel), rebuilt != null);
+            life.Show(plan, groundState, LevelOf, TownLevel, rebuilt);
             Vector2? house = rebuilt != null && plan.Find(rebuilt) is { } at ? new Vector2(at.door[0], at.door[1]) : null;
             eyes.Show(size, TownLevel, place => TownNight.LightOn(lights, place.x, place.y), house);
         }
 
-        /// <summary>Nobody looks out from under a name, the box at the top or the hunter's card.</summary>
+        /// <summary>What hangs on the notice board: a few words under its name, and the whole of it for its card.</summary>
+        public void ShowBoard(string few, string whole)
+        {
+            if (few == boardTag && whole == boardNote) return;
+            (boardTag, boardNote) = (few, whole);
+            NameTag(TownBoard.Id);
+            if (hoveredId == TownBoard.Id) RefreshInfo();
+        }
+
+        /// <summary>Nobody looks out from under a name, the box at the top or the notice board.</summary>
         private void KeepEyesClear()
         {
             float scale = stage.layout.width / size.x;
@@ -295,8 +343,8 @@ namespace Pachari.UI
             }
             foreach (var tag in tags.Values) Over(tag);
             Over(title?.parent);
-            Over(root.Q("town-garrick"));
             Over(root.parent?.Q(className: "help-mark--page"));
+            Over(board);
             foreach (var element in buildings.Values)
                 if (element.Shown) overPicture.Add(new Rect(element.BodyAt.x * size.x, element.BodyAt.y * size.y, element.BodyAt.width * size.x, element.BodyAt.height * size.y));
             // Nor from beyond the part of the picture that is cropped off.
@@ -328,6 +376,18 @@ namespace Pachari.UI
             if (CardId != null) RefreshInfo();
         }
         private IReadOnlyDictionary<string, (QuestMark mark, string words)> questMarks = new Dictionary<string, (QuestMark, string)>();
+
+        /// <summary>What the next level of a building waits for, in words. A ruin that waits hides its name behind question marks.</summary>
+        public void ShowWaiting(IReadOnlyDictionary<string, string> words)
+        {
+            bool same = words.Count == waiting.Count && words.All(w => waiting.TryGetValue(w.Key, out string old) && old == w.Value);
+            if (same) return;
+            waiting = words;
+            foreach (string id in tags.Keys) NameTag(id);
+            if (CardId != null) RefreshInfo();
+        }
+
+        private bool IsUnknown(string id) => waiting.ContainsKey(id) && LevelOf(id) == 0;
 
         /// <summary>Selects a building by id (null clears the selection).</summary>
         public void Select(string id)
@@ -404,7 +464,18 @@ namespace Pachari.UI
 
         private void OnStageClicked(ClickEvent evt)
         {
-            Select(evt.target is BuildingElement building ? building.Id : null);
+            if (evt.target is Tag { Id: TownBoard.Id })
+            {
+                BoardOpened?.Invoke();
+                return;
+            }
+            Select(evt.target switch { BuildingElement building => building.Id, Tag tag => tag.Id, _ => null });
+        }
+
+        private void WatchPointer(VisualElement over, string id)
+        {
+            over.RegisterCallback<PointerEnterEvent>(_ => SetHovered(id));
+            over.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredId == id) SetHovered(null); });
         }
 
         private void SetHovered(string id)
@@ -433,8 +504,15 @@ namespace Pachari.UI
         private void NameTag(string id)
         {
             if (!tags.TryGetValue(id, out var tag)) return;
+            if (id == TownBoard.Id)
+            {
+                tag.Text = isSmallPicture ? "Board" : boardTag.Length == 0 ? TownBoard.Title : $"{TownBoard.Title}\n<size=82%>{boardTag}</size>"; // on a phone there is no room for more
+                return;
+            }
             int level = LevelOf(id);
-            tag.Text = (TownCatalog.Find(id)?.Name ?? id) + (level == 0 ? "" : isSmallPicture ? $" · {level}" : $" · level {level}");
+            bool unknown = IsUnknown(id);
+            tag.EnableInClassList("town-tag--unknown", unknown);
+            tag.Text = unknown ? Unknown : (TownCatalog.Find(id)?.Name ?? id) + (level == 0 ? "" : isSmallPicture ? $" · {level}" : $" · level {level}");
         }
 
         /// <summary>Puts a building's name tag over its roof, in the middle of the building itself (its mask), not of its picture's box.</summary>
@@ -469,7 +547,7 @@ namespace Pachari.UI
             var placed = new List<(Tag tag, Rect at)>();
             foreach (var tag in tags.Values)
                 if (tag.layout.width > 0f && tag.style.display != DisplayStyle.None)
-                    placed.Add((tag, new Rect(tag.At.x * picture - tag.layout.width / 2f, tag.At.y * high, tag.layout.width, tag.layout.height)));
+                    placed.Add((tag, new Rect(tag.At.x * picture - tag.layout.width / 2f, tag.At.y * high + (tag.IsBelow ? 4f : -4f - tag.layout.height), tag.layout.width, tag.layout.height)));
             // A few rounds: what makes room for one may come too near to the next, and at the edge only one of two can move.
             for (int round = 0; round < 8; round++)
             {
@@ -514,6 +592,7 @@ namespace Pachari.UI
             if (selectedOutline == null) return;
             // The pointed-at or selected building's tag lights up gold, like its outline.
             foreach (var pair in tags) pair.Value.EnableInClassList("town-tag--active", pair.Key == SelectedId || pair.Key == hoveredId);
+            board.Tint = hoveredId == TownBoard.Id ? HoverTint : null;
             PlaceOutline(selectedOutline, SelectedId);
             // A selected building keeps its selected outline while hovered.
             PlaceOutline(hoverOutline, hoveredId != SelectedId ? hoveredId : null);
@@ -544,6 +623,11 @@ namespace Pachari.UI
 
         private void RefreshInfo()
         {
+            if (CardId == TownBoard.Id)
+            {
+                ShowBoardInfo();
+                return;
+            }
             var building = TownCatalog.Find(CardId);
             // With no building drawn at all the card explains why; otherwise it shows only for a building.
             bool noArt = buildings.Count == 0;
@@ -557,7 +641,20 @@ namespace Pachari.UI
             }
 
             int level = LevelOf(building.Id);
-            if (infoName != null) infoName.text = building.Name;
+            bool unknown = IsUnknown(building.Id);
+            string waits = waiting.TryGetValue(building.Id, out string words) ? words : "";
+            if (infoName != null)
+            {
+                infoName.text = unknown ? Unknown : building.Name;
+                infoName.EnableInClassList("town-unknown", unknown);
+            }
+            SetDisplay(infoDescription, !unknown);
+            SetDisplay(infoLevel?.parent, !unknown);
+            SetDisplay(infoNext, !unknown);
+            SetDisplay(infoState, true);
+            SetDisplay(infoBonus, !unknown);
+            infoWaits.text = waits;
+            SetDisplay(infoWaits, waits.Length > 0);
             if (infoDescription != null) infoDescription.text = building.Description;
             infoQuest.text = questMarks.TryGetValue(building.Id, out var quest) ? quest.words : "";
             SetDisplay(infoQuest, infoQuest.text.Length > 0);
@@ -567,7 +664,7 @@ namespace Pachari.UI
                     infoPips[i].EnableInClassList("town-info__pip--filled", i < level);
             if (infoState != null)
             {
-                infoState.text = TownCatalog.StateText(building, level);
+                infoState.text = TownCatalog.StateText(unknown ? null : building, level);
                 infoState.EnableInClassList("town-info__state--destroyed", level == 0);
             }
             if (infoNext != null)
@@ -580,6 +677,21 @@ namespace Pachari.UI
             PlaceCard();
         }
 
+        private void ShowBoardInfo()
+        {
+            SetDisplay(info, true);
+            SetDisplay(infoHint, false);
+            SetDisplay(infoBody, true);
+            foreach (var part in new[] { infoQuest, infoLevel?.parent, infoState, infoBonus, infoWaits }) SetDisplay(part, false);
+            SetDisplay(infoDescription, true);
+            SetDisplay(infoNext, true);
+            infoName?.RemoveFromClassList("town-unknown");
+            if (infoName != null) infoName.text = TownBoard.Title;
+            if (infoDescription != null) infoDescription.text = $"{Contracts.HunterName}, the monster hunter, puts up his jobs here.";
+            if (infoNext != null) infoNext.text = boardNote;
+            PlaceCard();
+        }
+
         /// <summary>
         /// Puts the card beside its building: to the right if it fits, else to the left, level with the
         /// building's middle, and always inside the town area.
@@ -588,11 +700,18 @@ namespace Pachari.UI
         {
             if (info == null || body == null || info.style.display == DisplayStyle.None) return;
             string id = CardId;
-            if (id == null || !buildings.TryGetValue(id, out var element) || !element.Shown) return;
+            var over = id == TownBoard.Id ? board : id != null && buildings.TryGetValue(id, out var element) && element.Shown ? element : (VisualElement)null;
+            if (over == null) return;
 
             Rect area = body.layout;
             float from = CardGap + (reservedLeft ? reserved : 0f), to = area.width - CardGap - (reservedLeft ? 0f : reserved);
-            Rect building = body.WorldToLocal(element.worldBound);
+            Rect building = body.WorldToLocal(over.worldBound);
+            if (over == board)
+            {
+                // Its name lies under it, and the card must not lie on that.
+                var name = body.WorldToLocal(tags[TownBoard.Id].worldBound);
+                building = Rect.MinMaxRect(Mathf.Min(building.xMin, name.xMin), building.yMin, Mathf.Max(building.xMax, name.xMax), Mathf.Max(building.yMax, name.yMax));
+            }
             float w = info.layout.width, h = info.layout.height;
             if (float.IsNaN(w) || w <= 0) w = info.resolvedStyle.width;
             if (float.IsNaN(h) || h < 0) h = 0;
@@ -644,36 +763,6 @@ namespace Pachari.UI
             }
             KeepApart();
             PlaceCard();
-            host.schedule.Execute(PlaceHunter); // the buildings get their new places first
-        }
-
-        /// <summary>The monster hunter's card lies along the bottom, on the left, and moves aside for a building that stands there.</summary>
-        public void PlaceHunter()
-        {
-            var card = root.Q("town-garrick");
-            if (card == null || !(card.layout.width > 0) || !(root.layout.width > 0)) return;
-            var taken = new List<Rect>();
-            foreach (var element in buildings.Values)
-                if (element.Shown) taken.Add(root.WorldToLocal(element.worldBound));
-            float left = HunterLeft(card.layout, root.layout.width - (reservedLeft ? 0f : reserved), taken);
-            if (Mathf.Abs(card.layout.x - left) > 0.5f) card.style.left = left;
-        }
-
-        /// <summary>The first place from the left where the card covers nothing; the corner when there is none.</summary>
-        internal static float HunterLeft(Rect card, float width, IReadOnlyList<Rect> taken)
-        {
-            const float corner = 14f, gap = 10f;
-            var at = new Rect(corner, card.y, card.width, card.height);
-            for (int tries = 0; tries <= taken.Count; tries++)
-            {
-                float next = at.x;
-                foreach (var building in taken)
-                    if (building.Overlaps(at)) next = Mathf.Max(next, building.xMax + gap);
-                if (next <= at.x) return at.x;
-                at.x = next;
-                if (at.xMax > width - corner) break;
-            }
-            return corner;
         }
 
         /// <summary>Places an element over a rect of the backdrop, in percentages of the stage.</summary>
@@ -704,9 +793,11 @@ namespace Pachari.UI
             missingArt?.RemoveFromHierarchy();
             infoPips?.Clear();
             infoQuest.RemoveFromHierarchy();
+            infoWaits.RemoveFromHierarchy();
             buildings.Clear();
             tags.Clear();
             SelectionChanged = null;
+            BoardOpened = null;
         }
 
         /// <summary>

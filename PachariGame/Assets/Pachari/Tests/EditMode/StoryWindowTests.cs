@@ -67,6 +67,7 @@ namespace Pachari.Tests
                 int left = q.LeftOf(quest, part);
                 if (left <= 0) continue;
                 if (part.Kind == QuestPartKind.Defeat) Win(part.TargetId.Length > 0 ? part.TargetId : "stellar_colossus", part.Style.Length > 0 ? part.Style : "magic", left);
+                if (part.Kind == QuestPartKind.Building) session.Town.SetLevel(part.TargetId, part.Count);
                 if (part.Kind != QuestPartKind.Bring) continue;
                 session.Inventory.Add(part.TargetId, left);
                 q.HandOver(quest.Id);

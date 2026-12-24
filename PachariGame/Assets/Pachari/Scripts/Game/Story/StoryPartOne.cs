@@ -66,7 +66,12 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act1.last-stand", TargetEnemyId = "hobgoblin_chief", Goal = 1,
                     GoldReward = 750, XpSkillId = "melee", XpReward = 3200,
-                    RequiredSkillId = "combat", RequiredSkillLevel = 8, OldGoal = 45, IsActFinal = true, ActGoldReward = 900, ActXpSkillId = "defence", ActXpReward = 2200, ActItemRewards = new[] { R(2, "crystal_shard") }, ItemRewards = new[] { R(12, "copper_bar"), R(10, "minor_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 8, OldGoal = 45, IsActFinal = !TownHallEndsActOne.IsOn, ActGoldReward = 900, ActXpSkillId = "defence", ActXpReward = 2200, ActItemRewards = new[] { R(2, "crystal_shard") }, ItemRewards = new[] { R(12, "copper_bar"), R(10, "minor_health_potion") } });
+            // The reward for the act moves with its end.
+            if (TownHallEndsActOne.IsOn)
+                book.Stop(new QuestDefinition { Id = TownHallEndsActOne.QuestId, Parts = new[] { QuestPart.Rebuild(TownConditions.Hall, 1) },
+                    GoldReward = 300, XpSkillId = QuestDefinition.AnyStyle, XpReward = 1000,
+                    IsActFinal = true, ActGoldReward = 900, ActXpSkillId = "defence", ActXpReward = 2200, ActItemRewards = new[] { R(2, "crystal_shard") } });
         }
 
         private static void Act2(StoryBook book)

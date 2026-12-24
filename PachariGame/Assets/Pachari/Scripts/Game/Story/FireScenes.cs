@@ -73,7 +73,7 @@ namespace Pachari.Game
                 + "“Nobody asks,” she says. “That was my own rule. And you’re the only one who sticks to it. It’s unbearable.”\n\n"
                 + "And then she tells you.\n\n"
                 + "*Three winters ago.*\n\n"
-                + "The hall is warm. After eleven days in the cellar, that’s the first thing Wren notices. Somebody has brought a chair for her.\n\n"
+                + "The queen’s hall is warm. After eleven days in the cellar, that’s the first thing Wren notices. Somebody has brought a chair for her.\n\n"
                 + "“You look terrible,” says the queen. “Do sit down.”\n\n"
                 + "Wren can only see out of one eye. She makes this woman’s bed. She knows how much honey goes in the tea.\n\n"
                 + "“You took something from my room, Wren. It was in the small chest.”\n\n"

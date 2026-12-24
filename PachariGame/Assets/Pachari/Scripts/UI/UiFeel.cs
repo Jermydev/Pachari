@@ -32,7 +32,7 @@ namespace Pachari.UI
         // Things that are clicked but are not Buttons, besides "clickable".
         private static readonly string[] ClickableClasses =
         {
-            "friend-link", "clickable", "skill-row", "action-card", "bank-slot", "total-badge", "completion-row", "town-building",
+            "friend-link", "clickable", "skill-row", "action-card", "bank-slot", "total-badge", "completion-row", "town-building", "town-tag",
             "catalog-category", "catalog-slot", "fishing-area", "fishing-spot", "fishing-picker", "fishing-menu__row", "raid-card",
             "raid-dungeon", "goal-box__row--quest",
         };
