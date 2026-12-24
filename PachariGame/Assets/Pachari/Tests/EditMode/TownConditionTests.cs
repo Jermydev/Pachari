@@ -399,6 +399,31 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheFirstHallSaysWhatElseTheRuinsNeed()
+        {
+            const string some = "Now other ruins can be rebuilt. Some of them also need a skill at level 10", all = "Now the other ruins can be rebuilt";
+            string Said() => ((Label)Get("statusText")).text;
+            Begin();
+            session.Town.SetLevel("town_hall", 1);
+            StringAssert.EndsWith(some, Said());
+            // Five of the six skills are there: one ruin still waits.
+            Begin();
+            Opened(session, hall: 0);
+            session.Skills.SetXp("mining", 0);
+            session.Town.SetLevel("town_hall", 1);
+            StringAssert.EndsWith(some, Said());
+            Begin();
+            Opened(session, hall: 0);
+            session.Town.SetLevel("town_hall", 1);
+            StringAssert.EndsWith(all, Said());
+            // Somebody from before the hall led the others has no ruins any more.
+            Begin();
+            foreach (var building in TownCatalog.Buildings.Where(b => b.Id != "town_hall")) session.Town.SetLevel(building.Id, 1);
+            session.Town.SetLevel("town_hall", 1);
+            StringAssert.DoesNotContain("ruins", Said());
+        }
+
+        [Test]
         public void TheTownHallShowsWhatItsNextLevelAsksForButTakesNothingYet()
         {
             Begin();
