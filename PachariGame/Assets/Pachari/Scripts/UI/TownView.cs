@@ -508,11 +508,6 @@ namespace Pachari.UI
             element.style.height = Length.Percent(entry.Height / backdropSize.y * 100f);
         }
 
-        private static void SetDisplay(VisualElement element, bool shown)
-        {
-            if (element != null) element.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
         /// <summary>Takes the picture out of the panel, so a new TownView can be built in the same place.</summary>
         public void Dispose()
         {

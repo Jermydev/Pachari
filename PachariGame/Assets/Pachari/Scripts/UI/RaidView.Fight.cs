@@ -4,6 +4,7 @@ using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -65,7 +66,7 @@ namespace Pachari.UI
             for (int i = 0; i < partyFigures.Length; i++)
             {
                 partyFigures[i] = Add(scene, Picture("raid-fight__friend raid-fight__friend--" + (i + 1)));
-                Show(partyFigures[i], false);
+                SetDisplay(partyFigures[i], false);
             }
             scene.Add(fightWarning);
             effects = new FightEffects(scene, fightPicture)
@@ -132,18 +133,18 @@ namespace Pachari.UI
             string warning = fight.recovering ? "It is recovering. At least 2 players have to keep hitting it."
                 : boss.IsGiant && !fight.counting && elapsed >= 0 ? "Your hits only count while 2 or more players are hitting it." : "";
             fightWarning.text = warning;
-            Show(fightWarning, warning.Length > 0);
+            SetDisplay(fightWarning, warning.Length > 0);
 
             RefreshOwn(boss, weak);
 
             var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
             var roles = Raids.GroupOf(fight);
-            Show(fightRoles, !roles.IsNone);
+            SetDisplay(fightRoles, !roles.IsNone);
             fightRoles.text = $"Everyone gets: {roles.Text}";
             for (int i = 0; i < group.Count; i++)
             {
                 ShowFigure(partyFigures[i], i < fighters.Count ? fighters[i] : null);
-                Show(group[i].Root, i < fighters.Count);
+                SetDisplay(group[i].Root, i < fighters.Count);
                 if (i >= fighters.Count) continue;
                 var fighter = fighters[i];
                 bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
@@ -158,7 +159,7 @@ namespace Pachari.UI
         // Class and level give the figure, as at the fire. Who has fallen turns dark and stays where they are.
         private void ShowFigure(Image figure, RaidFighterLine fighter)
         {
-            Show(figure, fighter != null);
+            SetDisplay(figure, fighter != null);
             if (fighter == null) return;
             int level = fighter.player == raids.LocalKey ? session.Skills.GetLevel(fighter.style)
                 : ulong.TryParse(fighter.player, out ulong key) && raids.Members.ContainsKey(key) ? ClassOf(key).level : 1;
@@ -179,13 +180,13 @@ namespace Pachari.UI
         {
             var me = raids.Fighter;
             ownName.text = me == null ? "You are watching" : session.ProfileName;
-            foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) Show(part, me != null);
+            foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) SetDisplay(part, me != null);
             ownBrews.text = session.BrewNote;
-            Show(ownBrews, ownBrews.text.Length > 0);
+            SetDisplay(ownBrews, ownBrews.text.Length > 0);
             if (me == null)
             {
-                Show(leaveButton, false);
-                Show(ownNote, true);
+                SetDisplay(leaveButton, false);
+                SetDisplay(ownNote, true);
                 ownNote.text = "Your friends are fighting. You can join the next fight.";
                 return;
             }
@@ -214,9 +215,9 @@ namespace Pachari.UI
             string crushing = me.IsDown ? "" : risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(boss, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
-            Show(ownNote, note.Length > 0);
+            SetDisplay(ownNote, note.Length > 0);
             leaveButton.text = boss.IsGiant ? "Stop fighting" : Time.realtimeSinceStartup < leaveUntil ? "Click again to give up" : "Give up";
-            Show(leaveButton, boss.IsGiant || !me.IsDown);
+            SetDisplay(leaveButton, boss.IsGiant || !me.IsDown);
         }
 
         private static string Clock(double seconds)
@@ -238,7 +239,7 @@ namespace Pachari.UI
             // Also for a result that is shown already: the things come as soon as a slot is free.
             string waits = WaitingGoods.Text(session, database, item => result.Loot.Any(l => l.item == item));
             if (resultWaits.text != waits) resultWaits.text = waits;
-            Show(resultWaits, waits.Length > 0);
+            SetDisplay(resultWaits, waits.Length > 0);
             if (result == shownResult) return;
             shownResult = result;
             resultPicture.image = PictureOf(result.Boss);
@@ -249,7 +250,7 @@ namespace Pachari.UI
             else if (result.Boss.IsDungeon && !result.Won && !result.CutShort) reason = $"{reason} You lose nothing, and the waves you beat are paid.";
             else if (!result.Won && !result.CutShort) reason = (reason + " You lose nothing, and the damage you did still pays a part of the reward.").Trim();
             resultReason.text = reason;
-            Show(resultReason, reason.Length > 0);
+            SetDisplay(resultReason, reason.Length > 0);
             var pay = new List<string>();
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.xp:N0} {StyleName(x.skillId)} XP"));
@@ -261,7 +262,7 @@ namespace Pachari.UI
                 Hover(ResultItem(item.Icon, $"{count} × {item.DisplayName}"), () => item.Id);
             if (result.NewTrophy) ResultItem(TrophyPicture(result.Boss.Id), $"{result.Boss.Name} trophy");
             resultGroup.text = string.Join("\n", result.Group.OrderByDescending(f => f.damage).Select(f => $"{f.name}: {f.damage:N0} damage{(result.Left && f.player == raids.LocalKey ? ", gave up" : f.gone || f.health <= 0 ? ", fallen" : "")}"));
-            Show(resultGroup, result.Group.Count > 0);
+            SetDisplay(resultGroup, result.Group.Count > 0);
         }
 
         private VisualElement ResultItem(Texture2D picture, string text)

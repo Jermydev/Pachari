@@ -4,6 +4,7 @@ using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -101,7 +102,7 @@ namespace Pachari.UI
             RefreshWaves(dungeon);
             dungeonRule.Show(BossRules.ToShow(dungeon.Dungeon, session.Combat), raids.Style, session.Combat, database, together: true);
             var chest = dungeon.Dungeon.Chest;
-            Show(chestLine, chest != null);
+            SetDisplay(chestLine, chest != null);
             chestIcon.image = chest?.Icon;
             chestName.text = chest == null ? "" : $"{chest.DisplayName} for everyone who does a fair part";
             dungeonPay.text = "Each of you gets the same gold, XP and drops as when you go alone.\n\nDungeons are open every day and need no supplies.";
@@ -122,7 +123,7 @@ namespace Pachari.UI
             }
             for (int i = 0; i < waveRows.Count; i++)
             {
-                Show(waveRows[i].Root, i < dungeon.Phases);
+                SetDisplay(waveRows[i].Root, i < dungeon.Phases);
                 if (i >= dungeon.Phases) continue;
                 var wave = dungeon.Wave(i);
                 waveRows[i].Icon.image = wave.Enemy.Icon;
@@ -153,12 +154,12 @@ namespace Pachari.UI
             bool free = reason.Length == 0;
             if (free) reason = raids.IsHost ? raids.WhyNotStartDungeon() : raids.IsReadyForDungeon ? $"Waiting for {raids.HostName} to start." : "";
             why.text = reason;
-            Show(why, reason.Length > 0);
-            Show(dungeonReady, true);
+            SetDisplay(why, reason.Length > 0);
+            SetDisplay(dungeonReady, true);
             dungeonReady.text = raids.IsReadyForDungeon ? "I am not ready" : "I am ready";
             dungeonReady.SetEnabled(free);
             dungeonReady.EnableInClassList("button--primary", !raids.IsReadyForDungeon);
-            Show(dungeonStart, raids.IsHost);
+            SetDisplay(dungeonStart, raids.IsHost);
             dungeonStart.SetEnabled(raids.IsHost && raids.WhyNotStartDungeon().Length == 0);
         }
 

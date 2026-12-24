@@ -5,6 +5,7 @@ using Pachari.Game;
 using Pachari.Town;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {

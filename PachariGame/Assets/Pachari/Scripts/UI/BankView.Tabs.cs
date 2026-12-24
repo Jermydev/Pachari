@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pachari.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -127,10 +128,10 @@ namespace Pachari.UI
 
         private void RefreshTabTools()
         {
-            SetShown(editTabButton, OpenTab != null);
+            SetDisplay(editTabButton, OpenTab != null);
             MainScreenController.Allow(newTabButton, tabsNow != null && tabsNow.IsFull ? $"You have {BankTabs.Most} tabs already. Delete one first." : null,
                 "Make a tab of your own, with your own name and picture");
-            SetShown(moveButton, selectedItemId != null && tabsNow != null);
+            SetDisplay(moveButton, selectedItemId != null && tabsNow != null);
         }
 
         // ---- Dragging an item onto a tab ----

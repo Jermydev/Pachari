@@ -5,6 +5,7 @@ using Pachari.Game;
 using Pachari.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -100,12 +101,12 @@ namespace Pachari.UI
         /// <summary>With nobody at the fire the only button leads to the camp, and beside it stands why. True when that is so.</summary>
         private bool ShowOnlyLooks(Button ready, string reason)
         {
-            Show(ownChoices, !OnlyLooks);
+            SetDisplay(ownChoices, !OnlyLooks);
             if (!OnlyLooks) return false;
             why.text = reason;
-            Show(why, true);
-            foreach (var button in new[] { startButton, joinButton, dungeonStart }) Show(button, false);
-            Show(ready, true);
+            SetDisplay(why, true);
+            foreach (var button in new[] { startButton, joinButton, dungeonStart }) SetDisplay(button, false);
+            SetDisplay(ready, true);
             ready.text = "Bring a friend";
             ready.SetEnabled(true);
             ready.AddToClassList("button--primary");
@@ -114,25 +115,25 @@ namespace Pachari.UI
 
         private void RefreshFrame(bool waiting)
         {
-            Show(tabs, waiting);
-            Show(partyBar, waiting);
-            Show(dungeonPage, waiting && showDungeons);
+            SetDisplay(tabs, waiting);
+            SetDisplay(partyBar, waiting);
+            SetDisplay(dungeonPage, waiting && showDungeons);
             bool dungeon = waiting ? showDungeons : (raids.Result?.Boss ?? raids.FindBoss(raids.Board.fight.boss))?.IsDungeon == true;
-            Show(countdown, !dungeon);
+            SetDisplay(countdown, !dungeon);
             pageTitle.text = waiting ? "Party" : dungeon ? "Group dungeon" : "Weekend raid";
             raidsTab.EnableInClassList("party-tab--on", !showDungeons);
             dungeonsTab.EnableInClassList("party-tab--on", showDungeons);
             if (waiting && showDungeons)
-                foreach (var button in new[] { readyButton, startButton, joinButton }) Show(button, false);
+                foreach (var button in new[] { readyButton, startButton, joinButton }) SetDisplay(button, false);
             else if (waiting)
-                foreach (var button in new[] { dungeonReady, dungeonStart }) Show(button, false);
+                foreach (var button in new[] { dungeonReady, dungeonStart }) SetDisplay(button, false);
             RefreshTrophies(waiting && !showDungeons);
         }
 
         private void RefreshTrophies(bool shown)
         {
             int count = raids.TrophyCount;
-            Show(trophyShelf, shown && count > 0);
+            SetDisplay(trophyShelf, shown && count > 0);
             if (trophyShelf.childCount == count + 1) return;
             trophyShelf.Clear();
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Where(b => raids.HasTrophy(b.Id)))
@@ -156,8 +157,8 @@ namespace Pachari.UI
                 seat.Root.focusable = taken;
                 seat.Root.EnableInClassList("friend-link", taken);
                 seat.Root.tooltip = taken ? "Click to look at this player" : "";
-                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.Role, seat.State }) Show(part, taken);
-                Show(seat.Invite, !taken && !alone && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
+                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.Role, seat.State }) SetDisplay(part, taken);
+                SetDisplay(seat.Invite, !taken && !alone && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
                 if (!taken)
                 {
                     seat.Name.text = "Free seat";
@@ -166,7 +167,7 @@ namespace Pachari.UI
                     continue;
                 }
                 string id = alone ? raids.LocalKey : members[i].Key.ToString();
-                if (OnlyLooks) Show(seat.State, false); // ready for what?
+                if (OnlyLooks) SetDisplay(seat.State, false); // ready for what?
                 bool own = id == raids.LocalKey;
                 var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
                 // The same figure that sits at the camp fire for this class and level.
@@ -175,7 +176,7 @@ namespace Pachari.UI
                 seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
                 string role = roleBox.style.display == DisplayStyle.None ? "" : RoleName(raids.PickedRole(id));
                 seat.Role.text = role;
-                Show(seat.Role, role.Length > 0 && !OnlyLooks);
+                SetDisplay(seat.Role, role.Length > 0 && !OnlyLooks);
                 var (text, good) = stateOf(id);
                 seat.State.text = text;
                 seat.State.EnableInClassList("party-seat__state--good", good);

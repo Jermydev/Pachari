@@ -7,6 +7,7 @@ using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static Pachari.UI.RaidView;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -146,7 +147,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { Show(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); }
         }
 
         public void Bind(GameSession newSession)
@@ -164,9 +165,9 @@ namespace Pachari.UI
             best.text = tower.BestFloor > 0 ? $"Best floor: {tower.BestFloor}" : "";
             best.style.display = tower.BestFloor > 0 ? DisplayStyle.Flex : DisplayStyle.None; // no empty badge before the first climb
             bool climbing = tower.IsRunning, result = !climbing && tower.Result != null;
-            Show(climbPage, climbing);
-            Show(resultPage, result);
-            Show(gatePage, !climbing && !result);
+            SetDisplay(climbPage, climbing);
+            SetDisplay(resultPage, result);
+            SetDisplay(gatePage, !climbing && !result);
             if (climbing) RefreshClimb();
             else if (result) RefreshResult();
             else RefreshGate();
@@ -192,7 +193,7 @@ namespace Pachari.UI
             RefreshStyles(gateStyles, null, style => session.Combat.FirstCrushingFloor(style) is > 0 and <= FloorsShown);
             string reason = tower.WhyNot();
             why.text = reason.Length > 0 ? reason : session.Combat.TowerWarning(tower.Style);
-            Show(why, why.text.Length > 0);
+            SetDisplay(why, why.text.Length > 0);
             enterButton.SetEnabled(reason.Length == 0);
         }
 
@@ -222,14 +223,14 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
             ownBrews.text = session.BrewNote;
-            Show(ownBrews, ownBrews.text.Length > 0);
+            SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor.WeakStyle, style => session.Combat.CanBeCrushed(floor.Foe, style));
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : tower.AdvisedStyle(floor) != null ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
             string crushing = risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(floor.Foe, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
-            Show(ownNote, note.Length > 0);
+            SetDisplay(ownNote, note.Length > 0);
 
             Fill(nextFloor, tower.Next);
             nextNote.text = tower.NextAdvice;
@@ -248,7 +249,7 @@ namespace Pachari.UI
             pay.AddRange(result.Xp.Select(x => $"{x.Value:N0} {StyleName(x.Key)} XP"));
             resultPay.text = string.Join("\n", pay);
             resultFirst.text = string.Join("\n", result.FirstTime);
-            Show(resultFirst, result.FirstTime.Count > 0);
+            SetDisplay(resultFirst, result.FirstTime.Count > 0);
             string reason = tower.WhyNot();
             againButton.SetEnabled(reason.Length == 0);
             againButton.tooltip = reason;

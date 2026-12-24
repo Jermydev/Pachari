@@ -402,13 +402,6 @@ namespace Pachari.UI
             return null;
         }
 
-        private static void SetShown(VisualElement element, bool shown)
-        {
-            if (element == null) return;
-            var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            if (element.style.display != display) element.style.display = display;
-        }
-
         /// <summary>Shows the icon, or hides the element for items that have none yet.</summary>
         private static void SetIcon(Image image, UnityEngine.Texture2D icon)
         {

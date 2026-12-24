@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pachari.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -129,16 +130,14 @@ namespace Pachari.UI
                 if (grip != null) Hold();
                 pose = -1;
             }
-            Show(front, shieldWorn != null || grip != null);
+            SetDisplay(front, shieldWorn != null || grip != null);
         }
 
         private static void Put(Image picture, Texture shown)
         {
             if (picture.image != shown) picture.image = shown;
-            Show(picture, shown != null);
+            SetDisplay(picture, shown != null);
         }
-
-        private static void Show(VisualElement element, bool shown) => element.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
 
         // The weapon turns around the hand, so that point of its picture is where it is moved from.
         private void Hold()
@@ -205,8 +204,8 @@ namespace Pachari.UI
             Vector2 hand = rear ? RearFist : Fist[pose], at = hand + ahead * frame.Slide;
             float turned = grip.PaintedAngle - angle;
             bool drawn = grip.HasString && frame.Draw > .001f;
-            Show(weapon, !drawn);
-            Show(bow, drawn);
+            SetDisplay(weapon, !drawn);
+            SetDisplay(bow, drawn);
             MoveHeld(weapon, at, grip.Size, turned);
             if (grip.ForTwoHands && pose != 1)
             {
@@ -224,7 +223,7 @@ namespace Pachari.UI
                 MoveHeld(bow, at, grip.Size, turned);
             }
             bool flies = frame.Flight >= 0;
-            Show(arrow, drawn || flies);
+            SetDisplay(arrow, drawn || flies);
             if (drawn) arrow.Put(tail, hand - tail);
             else if (flies)
             {
@@ -256,10 +255,10 @@ namespace Pachari.UI
             }
             Cut(front, Front);
             bool holds = grip != null;
-            Show(otherArm, holds && grip.ForTwoHands && pose != 1);
-            Show(arm, holds && !rear);
+            SetDisplay(otherArm, holds && grip.ForTwoHands && pose != 1);
+            SetDisplay(arm, holds && !rear);
             // The arm that is drawn back lies over the weapon it holds, or over the end of an arrow.
-            Show(rearArm, holds && (rear || pose == 1 && (grip.Kind is WeaponKind.Bow or WeaponKind.Spear)));
+            SetDisplay(rearArm, holds && (rear || pose == 1 && (grip.Kind is WeaponKind.Bow or WeaponKind.Spear)));
             if (!holds) return;
             Cut(otherArm, Arm[pose]);
             Cut(arm, Arm[pose]);

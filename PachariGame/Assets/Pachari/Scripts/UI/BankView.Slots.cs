@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pachari.Game;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -53,9 +54,9 @@ namespace Pachari.UI
             if (view.HasContent == shown) return;
             view.HasContent = shown;
             view.Root.style.visibility = shown ? StyleKeyword.Null : Visibility.Hidden;
-            SetShown(view.Icon, shown);
-            SetShown(view.Name, shown);
-            SetShown(view.Count, shown);
+            SetDisplay(view.Icon, shown);
+            SetDisplay(view.Name, shown);
+            SetDisplay(view.Count, shown);
         }
 
         private ScrollView watched;
@@ -131,7 +132,7 @@ namespace Pachari.UI
                 if (!shown) return;
                 view.Root.Add(mark = NewMark(className, name));
             }
-            SetShown(mark, shown);
+            SetDisplay(mark, shown);
         }
 
         // While another page is open the slots are made a few per frame, so neither loading a profile nor opening the bank waits for all of them.
