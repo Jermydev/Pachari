@@ -4,6 +4,7 @@ using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -75,7 +76,7 @@ namespace Pachari.UI
             if (!shown) return;
             // The lists open below the button, maybe out of view: bring the button up to the top.
             var (list, button) = (welcomeMore.GetFirstAncestorOfType<ScrollView>(), welcomeMore);
-            list?.schedule.Execute(() => list.scrollOffset = new Vector2(0, button.layout.y - 6)).StartingIn(40);
+            OnceLaidOut(list, () => list.scrollOffset = new Vector2(0, button.layout.y - 6), 40);
         }
 
         private VisualElement WelcomeFind(ItemDefinition item, string name, string count, bool golden, Texture2D picture = null)

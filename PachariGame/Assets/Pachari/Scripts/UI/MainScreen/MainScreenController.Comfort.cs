@@ -6,6 +6,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -40,7 +41,7 @@ namespace Pachari.UI
             skillListTightChecking = true;
             skillList.RemoveFromClassList("skill-list--tight");
             skillList.RemoveFromClassList("skill-list--tighter");
-            skillList.schedule.Execute(() => TightenSkillList(0)).StartingIn(30);
+            OnceLaidOut(skillList, () => TightenSkillList(0));
         }
 
         // Roomy, then a little tighter, then tighter still, until the rows fit or there is nothing left to squeeze.
@@ -49,7 +50,7 @@ namespace Pachari.UI
             bool overflows = skillList.contentContainer.layout.height > skillList.contentViewport.layout.height + 1f;
             if (!overflows || step >= 2) { skillListTightChecking = false; return; }
             skillList.AddToClassList(step == 0 ? "skill-list--tight" : "skill-list--tighter");
-            skillList.schedule.Execute(() => TightenSkillList(step + 1)).StartingIn(30);
+            OnceLaidOut(skillList, () => TightenSkillList(step + 1));
         }
 
 

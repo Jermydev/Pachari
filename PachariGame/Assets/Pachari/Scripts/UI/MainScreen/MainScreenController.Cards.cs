@@ -3,6 +3,7 @@ using System.Linq;
 using Pachari.Game;
 using Pachari.Skills;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
@@ -67,7 +68,7 @@ namespace Pachari.UI
                 var again = actionList.Q<Button>("low-cards-button");
                 again?.Focus();
                 if (again != null && pad?.Active == true) pad.Go(again);
-                if (!hidden) again?.schedule.Execute(() => again.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(again)).StartingIn(60);
+                if (!hidden) OnceLaidOut(again, () => again.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(again), 60);
             })
             {
                 name = "low-cards-button",
