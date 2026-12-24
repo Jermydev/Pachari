@@ -588,3 +588,25 @@
 /* Every page looked at once more at 2340 x 1080 -------------------------- */
 /* The camp: the plate with the number of players stands right of the player's own sign, which would be pushed down over the face. */
 .phone .camp-name { left: 62%; }
+/* The fight: the lines about wins an hour stand above the heads, beside the special attacks, and every row of the enemy keeps its height. */
+.phone .combat-scene--narrow .combat-scene__location { visibility: hidden; }
+.phone .combat-scene--narrow .special-bar { top: 4px; }
+.phone .combat-scene--narrow .combat-scene__pace { margin-top: -26px; padding: 2px 8px; font-size: var(--text-15); }
+.phone .combat-scene--narrow .combat-scene__fighter, .phone .combat-scene--narrow .combat-scene__enemy { max-height: 206px; }
+.phone .combat-stat-row { flex-shrink: 0; height: 21px; padding: 0 2px; align-items: center; }
+.phone .combat-enemy-sheet__stats { flex-shrink: 0; margin-bottom: 4px; }
+.phone .combat-enemy-sheet__drop-heading { margin: 0; padding: 0 2px; }
+.phone .drop-chip__text { margin: 0; padding: 0; }
+.phone .combat-loadout-panel .combat-equipment-slot__icon { margin-left: -19px; top: 3px; }
+/* The gear of a new player has a hint above the slots: it is one line with its button, and the buttons under the slots stand side by side, so that the last ones do not fall out of the frame. */
+.phone .combat-loadout-panel { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; }
+.phone .combat-loadout-panel > .combat-panel-heading, .phone .combat-loadout-panel > .combat-equipment-slots { width: 100%; }
+.phone .combat-loadout-panel > .next-gear { width: 100%; flex-direction: row; align-items: center; margin: 0 0 4px 0; padding: 2px 4px 2px 8px; }
+.phone .combat-loadout-panel > .next-gear > .next-gear__title { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.phone .combat-loadout-panel > .next-gear > .next-gear__text { display: none; }
+.phone .combat-loadout-panel > .next-gear > .next-gear__buttons { flex-shrink: 0; flex-wrap: nowrap; }
+.phone .combat-loadout-panel > .next-gear .next-gear__button { margin: 0 0 0 4px; }
+.phone .combat-loadout-panel > .gear-sets { max-width: 100%; }
+.phone .combat-loadout-panel > .gear-sets .gear-sets__button { margin: 0 4px 3px 0; }
+.phone .combat-loadout-panel > .gear-sets .button, .phone .combat-loadout-panel > .gear-bonus-pair .button { padding: 0 7px; font-size: var(--text-14); }
+.phone .combat-loadout-panel > .gear-bonus-pair { flex-wrap: nowrap; }
