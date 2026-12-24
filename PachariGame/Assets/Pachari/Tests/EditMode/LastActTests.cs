@@ -84,7 +84,7 @@ namespace Pachari.Tests
             Assert.AreEqual(DisplayStyle.Flex, Sign.style.display.value);
             Assert.AreEqual("Act 12: The Top Button", Sign.Q<Label>(className: "fire-sign__title").text);
             Assert.AreEqual("Begin the last act", Sign.Q<Label>(className: "fire-sign__hint").text);
-            StringAssert.Contains("ACT 11 CLEARED", root.Q<Label>("quest-act-banner").text);
+            Assert.AreEqual("The last act waits for you", root.Q("quest-tab-story").Q<Label>(className: "quest-story-tab__quest").text);
 
             Call("OpenFireSign");
             Assert.AreEqual("The Top Button", Title);

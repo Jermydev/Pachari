@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
@@ -62,13 +63,54 @@ namespace Pachari.UI
         public static string Count(QuestJournal journal, QuestJournalView view)
         {
             int open = journal.GetActiveOrAvailable().Count(), done = journal.GetCompleted().Count();
-            return view == QuestJournalView.All ? $"{done} done, {open} open"
-                : view == QuestJournalView.Completed ? $"{done} done"
+            return view == QuestJournalView.All ? $"{done} done in the whole story, {open} open"
+                : view == QuestJournalView.Completed ? $"{done} done in the whole story"
                 : $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
         }
 
-        /// <summary>Where in the story a quest stands.</summary>
-        public static string Place(QuestJournal journal, QuestDefinition quest) => $"ACT {quest.ActNumber}  ·  QUEST {quest.Step}" +
+        // ---- Where the story stands: for the main story button of the board, and for the journal ----
+
+        /// <summary>"Act 1: One Fire".</summary>
+        public static string ActName(QuestJournal journal, int act) => $"Act {act}: {journal.Definitions.First(q => q.ActNumber == act).ActTitle}";
+
+        /// <summary>How many quests an act has, and how many of them are done: every quest is one card on the board.</summary>
+        public static (int done, int all) ActCount(QuestJournal journal, int act)
+        {
+            var quests = journal.Definitions.Where(q => q.ActNumber == act).ToList();
+            return (quests.Count(q => journal.GetProgress(q.Id)?.claimed == true), quests.Count);
+        }
+
+        /// <summary>"7 of 27 quests done".</summary>
+        public static string CountText(QuestJournal journal, int act) => ActCount(journal, act) is var (done, all) ? $"{done} of {all} quests done" : "";
+
+        /// <summary>The quests of now, the one to name first in front: a finished one that waits to be claimed, and one that may take its time last.</summary>
+        public static IReadOnlyList<QuestDefinition> Now(QuestJournal journal) =>
+            journal.GetActiveOrAvailable().Where(q => !journal.IsLeftBehind(q)).OrderBy(q => IsClaimable(journal, q) ? 0 : 1).ThenBy(q => q.Stop).ToList();
+
+        private static bool IsClaimable(QuestJournal journal, QuestDefinition quest) => journal.GetProgress(quest.Id) is { claimed: false } state && state.progress >= quest.Goal;
+
+        /// <summary>The name of the quest of now, or what there is when no quest is open. A later quest is never named.</summary>
+        public static string QuestName(QuestJournal journal) => Now(journal).FirstOrDefault()?.Title
+            ?? (journal.LastActWaits ? "The last act waits for you" : StorySwitch.IsOn ? "The story is finished" : "Every quest is done");
+
+        /// <summary>Beside the name: what the quest waits for, and how many others are open.</summary>
+        public static string Beside(QuestJournal journal)
+        {
+            var now = Now(journal);
+            if (now.Count == 0)
+            {
+                int left = journal.GetActiveOrAvailable().Count();
+                return left == 0 ? "" : left == 1 ? "1 quest from earlier is open" : $"{left} quests from earlier are open";
+            }
+            string waits = IsClaimable(journal, now[0]) ? "Done! Claim your reward"
+                : journal.MarkOf(now[0]) == QuestMark.Ready ? "You can hand something over"
+                : journal.WaitingFor(now[0]) != null ? journal.UnlockReason(now[0]) : "";
+            string others = now.Count == 1 ? "" : $"and {now.Count - 1} more";
+            return waits.Length > 0 && others.Length > 0 ? $"{others}  ·  {waits}" : others + waits;
+        }
+
+        /// <summary>The act of a quest, on its card.</summary>
+        public static string Place(QuestJournal journal, QuestDefinition quest) => $"ACT {quest.ActNumber}" +
             (!journal.IsLeftBehind(quest) ? "" : quest.ActNumber < journal.CurrentActNumber ? "  ·  FROM AN EARLIER ACT" : "  ·  FROM EARLIER");
 
         /// <summary>How far a running quest is and where its work lies. Empty when it asks for goods: each has its own line with its numbers.</summary>

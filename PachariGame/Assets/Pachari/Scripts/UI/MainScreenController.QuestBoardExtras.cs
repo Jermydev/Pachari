@@ -27,6 +27,7 @@ namespace Pachari.UI
             companionsTabButton = root.Q<Button>("quest-tab-companions");
             achievementsTabButton = root.Q<Button>("quest-tab-achievements");
             questActRead = root.Q<Button>("quest-act-read");
+            SetUpMainStory(root);
             SetUpFireSign(root);
             if (boardTabsRoot == root) return;
             boardTabsRoot = root;
@@ -114,6 +115,8 @@ namespace Pachari.UI
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
             if (questActRead != null) SetDisplay(questActRead, StorySwitch.IsOn && boardTab == BoardTab.Story);
+            SetDisplay(questActBanner, boardTab != BoardTab.Story); // the main story has its own button above
+            foreach (var view in new[] { questActiveButton, questAllButton, questCompletedButton }) SetDisplay(view, boardTab == BoardTab.Story);
             RefreshFireSign();
             if (boardTab == BoardTab.Story) return false;
             if (boardTab != BoardTab.Bounties) questList.Clear();

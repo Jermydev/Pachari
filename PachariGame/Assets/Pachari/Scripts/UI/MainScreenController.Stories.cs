@@ -54,7 +54,7 @@ namespace Pachari.UI
 
             var list = Div("stories__list");
             row.Add(list);
-            if (StorySwitch.IsOn) list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}", false));
+            if (StorySwitch.IsOn) list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}, {QuestBoardWords.CountText(currentSession.Quests, currentSession.Quests.CurrentActNumber)}", false));
             foreach (var entry in Stories.All)
             {
                 var story = entry;
@@ -139,7 +139,8 @@ namespace Pachari.UI
             void Add(IEnumerable<FireScene> some) { foreach (var page in some.ToList()) { AddFire(sheet, page); pages.Remove(page); } }
 
             if (act == 1) AddPrologue(sheet);
-            sheet.Add(Words($"Act {act}: {all[0].ActTitle}", "stories__act"));
+            sheet.Add(Words(QuestBoardWords.ActName(quests, act), "stories__act"));
+            sheet.Add(ActProgress(act));
             sheet.Add(StoryWords(all[0].ActOpening, StoryFace(StoryFaces.OfOpening(act), true, StoryFaces.LookAtOpening(act)), "stories__text"));
             Add(pages.Where(p => p.IsAtBeginning));
             foreach (var quest in all.Where(q => quests.GetProgress(q.Id)?.claimed == true))

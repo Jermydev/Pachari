@@ -96,8 +96,8 @@ namespace Pachari.Tests
             ComeTo(11);
             int open = Quests.Definitions.Count(q => q.Stop == 11), done = Quests.Definitions.Count(q => q.Stop < 11);
             Assert.AreEqual($"{open} active", QuestBoardWords.Count(Quests, QuestJournalView.Active));
-            Assert.AreEqual($"{done} done, {open} open", QuestBoardWords.Count(Quests, QuestJournalView.All));
-            Assert.AreEqual($"{done} done", QuestBoardWords.Count(Quests, QuestJournalView.Completed));
+            Assert.AreEqual($"{done} done in the whole story, {open} open", QuestBoardWords.Count(Quests, QuestJournalView.All));
+            Assert.AreEqual($"{done} done in the whole story", QuestBoardWords.Count(Quests, QuestJournalView.Completed));
             Assert.AreEqual(done + open, Quests.Shown.Count(), "the numbers are the cards that are there");
         }
 

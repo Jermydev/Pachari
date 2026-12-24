@@ -2,10 +2,9 @@
 /* The title and the tabs in one row, and one line under it, so that the list gets the room. */
 .quest-view .quest-header { padding: 6px 20px; margin-bottom: 6px; }
 .quest-header > .detail__name { margin: 0; padding: 0; font-size: 28px; flex-shrink: 0; }
-.quest-header > .quest-tabs { margin-left: 22px; flex-shrink: 0; }
-.quest-header > .bank__stat { flex-shrink: 1; }
+.quest-header > .quest-tabs { flex-shrink: 0; }
 .quest-view .quest-board-frame { padding: 6px 10px; }
-.quest-board-line { flex-direction: row; align-items: flex-start; flex-shrink: 0; margin-bottom: 6px; padding: 3px 10px; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
+.quest-board-line { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 6px; padding: 3px 10px; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
 .quest-board-line > .quest-act-banner { margin: 0 18px 0 0; padding: 1px 0 0 0; font-size: 15px; flex-shrink: 0; }
 .quest-board-line > .quest-board-status { flex-grow: 1; flex-shrink: 1; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); align-self: auto; }
 
@@ -193,3 +192,23 @@
 .flint__drawing { width: 190px; height: 122px; }
 .flint__words { margin: 4px 0 0 0; padding: 0; font-size: 16px; -unity-font-style: italic; color: rgb(224, 176, 110); }
 .flint-after { transition-property: opacity; transition-duration: 0.9s; }
+
+/* ===== The main story button (MainScreenController.MainStory): the act, the quest of now in large letters, and how far the act is ===== */
+.quest-story-tab { flex-direction: column; align-items: stretch; justify-content: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 14px 0 22px; padding: 7px 16px 9px 16px; border-width: 2px; border-radius: 5px; border-color: rgb(120, 82, 42); background-image: none; background-color: rgb(36, 20, 12); }
+.quest-story-tab:hover, .quest-story-tab:focus { border-color: rgb(222, 164, 78); background-color: rgb(58, 32, 18); }
+.quest-story-tab--selected, .quest-story-tab--selected:hover { border-color: rgb(255, 208, 96); background-color: rgb(74, 42, 22); }
+.quest-story-tab__line { flex-direction: row; align-items: center; justify-content: space-between; }
+.quest-story-tab__act { margin: 0 14px 0 0; padding: 0; flex-shrink: 1; font-size: 15px; letter-spacing: 1px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: normal; color: rgb(232, 190, 104); }
+.quest-story-tab__count { margin: 0; padding: 0; flex-shrink: 0; font-size: 16px; -unity-font-style: bold; color: rgb(250, 232, 190); }
+.quest-story-tab__quest { margin: 1px 14px 1px 0; padding: 0; flex-shrink: 1; font-size: 27px; -unity-text-align: middle-left; white-space: normal; color: rgb(255, 240, 206); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.game-fonts .quest-story-tab__quest, .game-fonts .act-progress__quest { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); }
+.quest-story-tab__beside { margin: 0; padding: 0; flex-shrink: 1; font-size: 15px; white-space: normal; -unity-text-align: middle-right; color: rgb(232, 206, 150); }
+.act-bar { height: 8px; margin: 4px 0 0 0; flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(140, 98, 48); background-color: rgb(20, 10, 6); overflow: hidden; }
+.act-bar__fill { height: 100%; width: 0; background-color: rgb(232, 176, 76); }
+.quest-board-line > .quest-views { flex-direction: row; flex-shrink: 0; margin: 0 16px 0 -6px; }
+.quest-board-line > .bank__stat { flex-shrink: 0; margin: 0 0 0 16px; }
+.quest-card--story .quest-card__head > .quest-card__title { font-size: 23px; }
+.act-progress { flex-shrink: 0; margin: 0 0 12px 0; }
+.act-progress__quest { margin: 0 0 2px 0; padding: 0; font-size: 25px; white-space: normal; color: rgb(70, 34, 12); }
+.act-progress__count { margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(112, 70, 34); }
+.act-progress > .act-bar { height: 10px; }
