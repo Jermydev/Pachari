@@ -729,67 +729,6 @@ namespace Pachari.Game
             return true;
         }
 
-        /// <summary>
-        /// Runs the running fight for the time the player was away, by the same rules as live play, just in coarse steps.
-        /// It stops when the player falls, the bank is full or a dungeon is finished and not run again. Falling while away costs no XP and no
-        /// gear: the fight just ends. Returns null when no fight was running.
-        /// </summary>
-        public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, System.DateTime day)> midnights = null, System.Action<System.DateTime> newDay = null)
-        {
-            if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
-            var report = new CombatAwayReport
-            {
-                Style = ActiveSkillId, Location = ActiveLocationName, EnemyName = CurrentEnemy.DisplayName,
-                IsDungeon = activeDungeon != null, Chest = activeDungeon?.Chest,
-            };
-            string ammoId = ActiveSkillId == "ranged" ? equipment?.GetItemId("ranged", EquipmentSlot.Ammo) : null;
-            report.WornPotion = RunPotion;
-            long ammoBefore = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
-            long styleXpBefore = skills.GetXp(ActiveSkillId), defenceXpBefore = skills.GetXp("defence");
-            report.StyleLevelBefore = skills.GetLevel(ActiveSkillId);
-            void Kill(string _) => report.Kills++;
-            void AtGoal(WorkGoal goal) => report.Goal = goal;
-            EnemyDefeated += Kill;
-            if (Goals != null) Goals.Reached += AtGoal;
-            away = report;
-            stillFor = 0; // nobody sees the rest of a pause
-            awayDied = false;
-            double fought = 0;
-            int nextDay = 0;
-            try
-            {
-                // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
-                while (fought < seconds && IsActive)
-                {
-                    if (midnights != null && nextDay < midnights.Count && fought >= midnights[nextDay].at)
-                    {
-                        // A new day may hand out ammunition: it was not saved by fighting less.
-                        long ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
-                        newDay?.Invoke(midnights[nextDay++].day);
-                        if (!string.IsNullOrEmpty(ammoId)) ammoBefore += inventory.Count(ammoId) - ammo;
-                    }
-                    float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
-                    Tick(step);
-                    fought += step;
-                }
-            }
-            finally { EnemyDefeated -= Kill; away = null; if (Goals != null) Goals.Reached -= AtGoal; }
-            report.SecondsFought = fought;
-            report.Stop = awayDied ? CombatAwayStop.Defeated
-                : IsActive ? CombatAwayStop.StillFighting
-                : pendingLoot.Count > 0 ? CombatAwayStop.BankFull
-                : report.Goal != null ? report.Goal.why != null ? CombatAwayStop.PotionsLow : CombatAwayStop.GoalReached
-                : CurrentEnemy == null && report.IsDungeon ? CombatAwayStop.DungeonCleared
-                : CombatAwayStop.Stopped;
-            report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
-            report.DefenceXp = skills.GetXp("defence") - defenceXpBefore;
-            report.StyleLevelAfter = skills.GetLevel(report.Style);
-
-            if (!string.IsNullOrEmpty(ammoId)) report.AmmoUsed = (database.FindItem(ammoId), ammoBefore - inventory.Count(ammoId));
-            if (report.Stop != CombatAwayStop.StillFighting) report.EnemyName = CurrentEnemy?.DisplayName ?? report.EnemyName;
-            return report;
-        }
-
         public const float AwayStepSeconds = 2f;
 
         internal void RestoreLoot(ItemDefinition item, int quantity)

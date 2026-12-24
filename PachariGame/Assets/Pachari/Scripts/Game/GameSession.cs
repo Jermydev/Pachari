@@ -387,38 +387,6 @@ namespace Pachari.Game
             if (active != "farming" && Farming.HasPlantedPlots) Statistics.RecordTime("farming", seconds, offline: false);
         }
 
-        public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
-        {
-            // At each midnight on the way the day's bounties and camp tasks change, so work counts for the day it was done.
-            var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
-            var closest = WatchClosestFight();
-            Brews.Asleep = true; // they wait while the game is closed
-            OfflineReport report;
-            try { report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway); }
-            finally { Brews.Asleep = false; }
-            BrewWhileAway(report);
-            report.StoppedFight = StoppedFight;
-            StoppedFight = null; // told once
-            Bounties.Tick(nowUtc.ToLocalTime());
-            Goals.NewDayAway(nowUtc);
-            string actionSkill = report.Action?.Skill?.Id;
-            Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
-            if (report.Fight is { } fight)
-            {
-                Statistics.RecordTime(fight.Style, fight.SecondsFought, offline: true);
-                Statistics.RecordTime("defence", fight.SecondsFought, offline: true);
-            }
-            if (Farming.HasPlantedPlots && actionSkill != "farming")
-                Statistics.RecordTime("farming", report.TimeAway.TotalSeconds, offline: true);
-            void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
-            Farming.Harvested += OnHarvest;
-            try { Farming.Tick(nowUtc); }
-            finally { Farming.Harvested -= OnHarvest; }
-            maxed(report);
-            closest(report);
-            return report;
-        }
-
         /// <summary>
         /// An action a save was running that no longer exists: fishing used to be one action per fish
         /// ("fishing.trout"), and those saves carry on casting with whatever rod is equipped.
