@@ -181,6 +181,9 @@ namespace Pachari.Online
         public bool IsGiving(string building, string item) =>
             offers.Exists(o => o.Building == building && o.Item == item) || host != null && session != null && session.TownGifts.Held.Any(g => g.host == host.Profile && g.building == building && g.item == item);
 
+        /// <summary>Whether this held gift waits for a host who is not in the camp now.</summary>
+        public bool IsWaiting(TownHeldGift gift) => !InCamp || Here(gift.host) == 0;
+
         /// <summary>The most this player can give toward a need now.</summary>
         public long CanGive(HostNeed need) => need == null || need.IsGold || session == null ? 0 : Math.Min(Math.Min(need.Room, session.TownGifts.CanGive(need.Item)), TownGifts.MostPieces);
 

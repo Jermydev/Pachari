@@ -16,3 +16,4 @@
 .town-need__guests { color: rgb(224, 190, 120); }
 /* A friend's name makes the title long: it stays beside the library button, on two lines if need be. */
 .town .town__header--guest .detail__name { margin-right: 128px; white-space: normal; }
+.town__gifts { margin: 8px 0 4px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(224, 190, 120); }

@@ -21,6 +21,7 @@ namespace Pachari.UI
         private HostTown shownHost;        // whose town is on the page; null for the player's own
         private bool prefersOwnTown;
         private Button hostTownSwitch;
+        private Label giftsOnTheWay;
 
         private void SetupHostTown(VisualElement townRoot)
         {
@@ -30,6 +31,11 @@ namespace Pachari.UI
             hostTownSwitch.AddToClassList("town__switch");
             SetDisplay(hostTownSwitch, false);
             townRoot.Q(className: "town__header").Add(hostTownSwitch);
+            townRoot.Q("town-gifts")?.RemoveFromHierarchy();
+            giftsOnTheWay = new Label { name = "town-gifts", enableRichText = false };
+            giftsOnTheWay.AddToClassList("town__gifts");
+            SetDisplay(giftsOnTheWay, false);
+            townRoot.Q(className: "town__header").Add(giftsOnTheWay);
             ListenToHostTown(game != null ? game.TownGifts : null);
         }
 
@@ -68,6 +74,7 @@ namespace Pachari.UI
             var host = currentSession != null ? townLink?.Host : null;
             if (host == null) prefersOwnTown = false; // the next camp starts with the host's town
             var show = prefersOwnTown ? null : host;
+            RefreshGiftsOnTheWay();
             if (hostTownSwitch != null)
             {
                 SetDisplay(hostTownSwitch, host != null);
@@ -191,11 +198,22 @@ namespace Pachari.UI
             return guests <= 0 ? "" : $"From guests: {guests:N0} of up to {TownState.MostFromGuests(asked):N0}";
         }
 
-        private string GiftsOnTheWay(string buildingId)
+        /// <summary>
+        /// A line in the town's box as long as a gift waits for a host who went away before their game had it. Not while it is only
+        /// on its way for a moment.
+        /// </summary>
+        private void RefreshGiftsOnTheWay()
         {
-            var lines = rebuildSession.TownGifts.Held.Where(g => g.building == buildingId).Take(3)
-                .Select(g => PlainNames($"Your {g.count:N0} {database?.FindItem(g.item)?.DisplayName ?? g.item} for {g.name}'s town get there when you meet again."));
-            return string.Join("\n", lines);
+            if (giftsOnTheWay == null) return;
+            var waiting = currentSession?.TownGifts.Held.Where(g => townLink?.IsWaiting(g) != false).ToList();
+            bool any = waiting is { Count: > 0 };
+            SetDisplay(giftsOnTheWay, any);
+            if (!any) return;
+            var goods = waiting.Where(g => g.host == waiting[0].host).GroupBy(g => g.item).Select(g => $"{g.Sum(x => x.count):N0} {database?.FindItem(g.Key)?.DisplayName ?? g.Key}").ToList();
+            int others = waiting.Select(g => g.host).Distinct().Count() - 1;
+            string text = $"On the way to {ShortName(waiting[0].name)}'s town: {string.Join(", ", goods.Take(3))}{(goods.Count > 3 ? " and more" : "")}. It gets there when you meet again."
+                + (others > 0 ? $" Gifts for {(others == 1 ? "another town wait" : $"{others} other towns wait")}, too." : "");
+            if (giftsOnTheWay.text != text) giftsOnTheWay.text = text;
         }
     }
 }

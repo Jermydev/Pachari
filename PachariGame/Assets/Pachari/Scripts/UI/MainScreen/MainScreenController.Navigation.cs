@@ -111,6 +111,7 @@ namespace Pachari.UI
             var now = TownCatalog.Buildings.Where(b => currentSession.CanPayBuilding(b.Id)).Select(b => b.Id).ToList();
             if (shownHost == null) town?.MarkPayable(now);
             else RefreshHostTown();
+            RefreshGiftsOnTheWay();
             if (townDot?.panel != null && now.SequenceEqual(payable)) return;
             payable.Clear();
             payable.AddRange(now);

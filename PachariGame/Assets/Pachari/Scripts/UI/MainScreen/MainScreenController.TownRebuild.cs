@@ -197,7 +197,6 @@ namespace Pachari.UI
                 : TownBonuses.IsShared(building.Id) ? "Campmates use your level for this while they are in your camp." : "";
             var needs = unknown ? Array.Empty<TownNeed>() : state.NextNeeds(building.Id);
             if (unknown) rebuildNote.text = state.NextNeeds(building.Id).Select((_, i) => state.Given(building.Id, i)).Any(given => given > 0) ? "What you gave here stays given." : "";
-            if (GiftsOnTheWay(building.Id) is { Length: > 0 } away) rebuildNote.text = rebuildNote.text.Length > 0 ? rebuildNote.text + "\n" + away : away;
             SetDisplay(rebuildNote, rebuildNote.text.Length > 0);
 
             SetDisplay(rebuildScroll.Q<Label>(className: "town-rebuild__section"), needs.Count > 0);

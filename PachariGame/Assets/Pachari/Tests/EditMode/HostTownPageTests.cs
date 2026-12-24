@@ -116,6 +116,41 @@ namespace Pachari.Tests
             Assert.AreEqual($"From guests: 7 of up to {TownState.MostFromGuests(need):N0}", row.Q<Label>(className: "town-need__guests").text);
         }
 
+        /// <summary>The host closes the camp while a gift is on its way: the page says so calmly until the two meet again.</summary>
+        [Test]
+        public void AGiftThatWaitsIsNamedInTheTown()
+        {
+            Begin();
+            var line = root.Q<Label>("town-gifts");
+            Assert.IsFalse(Shown(line));
+            guest.Session.Inventory.Add(item, 5);
+            camp.Lost = text => text.StartsWith("build:yours");
+            guest.Sync.Give(guest.Need(item), 5);
+            camp.Play(2);
+            Assert.AreEqual(5, guest.Held(item));
+            Call("RefreshGiftsOnTheWay");
+            Assert.IsFalse(Shown(line), "the host is here, so it is a matter of seconds");
+            camp.Leave(host);
+            Call("RefreshGiftsOnTheWay");
+            Assert.IsTrue(Shown(line));
+            Assert.AreEqual($"On the way to P1's town: 5 {database.FindItem(item).DisplayName}. It gets there when you meet again.", line.text);
+            StringAssert.StartsWith("Town ·", Title);
+            // Also after the game was closed, and without any camp.
+            guest.Save();
+            var later = GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<Pachari.Save.SaveData>(guest.Disk), database);
+            Call("Bind", later);
+            Call("RefreshGiftsOnTheWay");
+            Assert.IsTrue(Shown(line));
+            Call("Bind", guest.Session);
+            camp.Lost = _ => false;
+            camp.Here.Insert(0, host);
+            camp.Update();
+            camp.Play(15);
+            Call("RefreshGiftsOnTheWay");
+            Assert.AreEqual((0L, 5L), (guest.Held(item), host.Session.Town.Given(House, 1)));
+            Assert.IsFalse(Shown(line));
+        }
+
         /// <summary>The name comes from another player: no styles, and never too long for the title.</summary>
         [Test]
         public void NamesFromOthersStayPlainAndShort()
