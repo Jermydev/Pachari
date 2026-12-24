@@ -39,6 +39,8 @@ namespace Pachari.Game
         public Trophies Trophies { get; private set; }
         /// <summary>What the player asks their camp for, and gifts on their way to friends.</summary>
         public CampRequests Requests { get; private set; }
+        /// <summary>What guests give to a host's town.</summary>
+        public TownGifts TownGifts { get; private set; }
         /// <summary>The friends met at the fire, as they were last seen.</summary>
         public FriendBook Friends { get; private set; }
         /// <summary>The skill the player chose to show on their page (see FriendCard); empty until they choose one.</summary>
@@ -87,6 +89,7 @@ namespace Pachari.Game
             Titles = new Titles(this, database);
             Trophies = new Trophies(this, database);
             Requests = new CampRequests(this, database);
+            TownGifts = new TownGifts(this, database);
             Friends = new FriendBook(database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
@@ -247,6 +250,7 @@ namespace Pachari.Game
             Titles.Restore(data);
             Trophies.Restore(data);
             Requests.Restore(data);
+            TownGifts.Restore(data);
             Friends.Restore(data);
             CardSkill = data?.cardSkill ?? "";
             RestoreGear(data);
@@ -272,6 +276,7 @@ namespace Pachari.Game
             Titles.Save(data);
             Trophies.Save(data);
             Requests.Save(data);
+            TownGifts.Save(data);
             Friends.Save(data);
             data.cardSkill = CardSkill;
             SaveGear(data);

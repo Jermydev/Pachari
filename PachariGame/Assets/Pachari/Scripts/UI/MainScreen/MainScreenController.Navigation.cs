@@ -82,7 +82,7 @@ namespace Pachari.UI
             townRow = CreateNavRow("T", "badge--town", "Town", townIcon, out townRowCount);
             townRow.AddToClassList("nav-half");
             townRow.AddToClassList("nav-half--left");
-            townRow.RegisterCallback<ClickEvent>(_ => ShowTown());
+            townRow.RegisterCallback<ClickEvent>(_ => OpenTown());
             RefreshTownCount();
             return townRow;
         }
@@ -109,7 +109,8 @@ namespace Pachari.UI
             RefreshNoticeBoard(); // a new fighting level may open it
             RefreshTownConditions(true);
             var now = TownCatalog.Buildings.Where(b => currentSession.CanPayBuilding(b.Id)).Select(b => b.Id).ToList();
-            town?.MarkPayable(now);
+            if (shownHost == null) town?.MarkPayable(now);
+            else RefreshHostTown();
             if (townDot?.panel != null && now.SequenceEqual(payable)) return;
             payable.Clear();
             payable.AddRange(now);

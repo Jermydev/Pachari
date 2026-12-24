@@ -217,6 +217,7 @@ namespace Pachari.UI
                     PointOut(questView, entry.Name);
                     break;
                 case SearchGroup.Town:
+                    PreferOwnTown();
                     ShowTown();
                     town?.Select(entry.Id);
                     break;

@@ -192,6 +192,9 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Game.CampRequest> campRequests = new();
         public System.Collections.Generic.List<Pachari.Game.CampHeldGift> campHeldGifts = new();
         public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
+        // Goods this player gave to a host's town whose game has not said yet that they are there, and, as host, the gifts that were counted.
+        public System.Collections.Generic.List<Pachari.Game.TownHeldGift> townHeldGifts = new();
+        public System.Collections.Generic.List<Pachari.Game.CampTakenGift> townTakenGifts = new();
         // Friends as they were when last seen at the fire (see FriendBook). Empty in older saves.
         public System.Collections.Generic.List<Pachari.Game.FriendCardEntry> friendCards = new();
         // The one skill whose gear the player shows on their page (see GameSession.CardSkill). Empty in older saves: the highest one.
@@ -286,7 +289,7 @@ namespace Pachari.Save
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
-    [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; }
+    [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; /* how many goods the level asked for then, and how much of the amount came from guests; 0 in older saves */ public int goods; public long guests; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; /* when that was asked for; 0 in older saves */ public long nextAskedUtcTicks; }
     /// <summary>What the runs of one dungeon brought since the player went in.</summary>
     [Serializable] public class RunHaul
