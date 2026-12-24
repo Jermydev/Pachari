@@ -154,6 +154,40 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AllSellsAllThereIsAtTheSecondClick()
+        {
+            var session = Play(10, false);
+            string item = "pine_logs", other = "copper_ore";
+            session.Inventory.Set(item, 30);
+            session.Inventory.Set(other, 30);
+            var bank = (BankView)Get("bank");
+            var choices = root.Q("bank-sell-choices");
+            void Pick(string id) => bank.Select(id);
+            void All() => Click(choices.Children().Last());
+            Call("ShowBank");
+            Pick(item);
+            All();
+            Assert.AreEqual(30, session.Inventory.Count(item), "asked first");
+            session.Inventory.Add(item, 7);
+            bank.Refresh();
+            StringAssert.Contains("37", ((Button)choices.Children().Last()).text);
+            All();
+            Assert.AreEqual(0, session.Inventory.Count(item), "and what came in between goes, too");
+
+            session.Inventory.Set(item, 30);
+            Pick(item);
+            All();
+            Pick(other);
+            All();
+            Assert.AreEqual((30L, 30L), (session.Inventory.Count(item), session.Inventory.Count(other)), "another item asks anew");
+            Pick(item);
+            All();
+            session.Inventory.Marks.SetLocked(item, true);
+            typeof(BankView).GetMethod("Sell", Hidden).Invoke(bank, new object[] { 30L, true });
+            Assert.AreEqual(30, session.Inventory.Count(item), "locked stays");
+        }
+
+        [Test]
         public void TheTrophyShelfShowsTheTrophiesOfThisProfile()
         {
             Texture ShelfOf(string boss)
