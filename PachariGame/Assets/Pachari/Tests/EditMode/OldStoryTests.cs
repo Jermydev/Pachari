@@ -98,7 +98,7 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((28, 10, 178), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((29, 10, 180), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
         [Test]
@@ -111,7 +111,7 @@ namespace Pachari.Tests
             Quests.TakeNext();
             session.CardSkill = "cooking";
             string now = JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow));
-            StringAssert.Contains("\"version\":28,", now);
+            StringAssert.Contains($"\"version\":{SaveData.CurrentVersion},", now);
             var old = JsonUtility.FromJson<SaveData>(now);
             (old.version, old.storyPlan) = (27, 9);
             old.quests.RemoveAll(q => q.id == TownHallEndsActOne.QuestId);
@@ -127,7 +127,46 @@ namespace Pachari.Tests
             Assert.AreEqual((true, 2, 0, open), (Quests.IsActFinished(1), Quests.CurrentActNumber, Quests.ActNews, Quests.Current.Id));
             Assert.AreEqual(("", "mining"), (session.CardSkill, FriendCard.Of(session, database).ShownSkill), "the highest skill");
             var saved = session.ToSaveData(DateTime.UtcNow);
-            Assert.AreEqual((28, 10), (saved.version, saved.storyPlan));
+            Assert.AreEqual((SaveData.CurrentVersion, 10), (saved.version, saved.storyPlan));
+        }
+
+        /// <summary>Version 28 had other costs in the town, and nobody gave anything to a friend's town.</summary>
+        [Test]
+        public void ASaveOfVersion28KeepsWhatWasGivenToTheTown()
+        {
+            session.Town.SetLevel("blacksmith", 2);
+            session.Town.SetLevel(TownConditions.Hall, 3);
+            session.AddTestGold(777);
+            session.Inventory.AddSilently("steel_bar", 55);
+            var old = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            old.version = 28;
+            TownDonationEntry Gave(string building, int need, long amount, long of) => new() { building = building, need = need, amount = amount, of = of };
+            // Half of the gold and of the 60 steel bars, all 120 silver bars; for the hall a quarter of the ironwood and 45 of 60 crests.
+            old.townDonations = new List<TownDonationEntry>
+            {
+                Gave("blacksmith", 0, 15_000, 30_000), Gave("blacksmith", 1, 30, 60), Gave("blacksmith", 2, 120, 120),
+                Gave(TownConditions.Hall, 1, 375, 1500), Gave(TownConditions.Hall, 2, 45, 60),
+            };
+            string text = JsonUtility.ToJson(old).Replace(",\"goods\":0,\"guests\":0", "").Replace(",\"townHeldGifts\":[]", "").Replace(",\"townTakenGifts\":[]", "");
+            foreach (string later in new[] { "\"goods\"", "\"guests\"", "townHeldGifts", "townTakenGifts" }) StringAssert.DoesNotContain(later, text);
+
+            var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(text), database);
+            var town = loaded.Town;
+            Assert.AreEqual((2, 3), (town.GetLevel("blacksmith"), town.GetLevel(TownConditions.Hall)));
+            Assert.AreEqual((session.Gold, session.Inventory.Count("steel_bar")), (loaded.Gold, loaded.Inventory.Count("steel_bar")));
+            var needs = town.NextNeeds("blacksmith");
+            Assert.AreEqual((needs[0].Count / 2, needs[1].Count / 2, needs[2].Count), (town.Given("blacksmith", 0), town.Given("blacksmith", 1), town.Given("blacksmith", 2)));
+            var hall = town.NextNeeds(TownConditions.Hall);
+            Assert.AreEqual((hall[1].Count / 4, 45L), (town.Given(TownConditions.Hall, 1), town.Given(TownConditions.Hall, 2)));
+            for (int i = 3; i < hall.Count; i++) Assert.AreEqual(hall[i].Count / 2, town.Given(TownConditions.Hall, i), $"{hall[i].ItemId} is new here: as far as the others were");
+            for (int i = 0; i < needs.Count; i++) Assert.AreEqual(0, town.GivenByGuests("blacksmith", i));
+
+            var saved = loaded.ToSaveData(DateTime.UtcNow);
+            Assert.AreEqual(29, saved.version);
+            Assert.AreEqual((0, 0), (saved.townHeldGifts.Count, saved.townTakenGifts.Count));
+            var again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(saved)), database).Town;
+            for (int i = 0; i < needs.Count; i++) Assert.AreEqual(town.Given("blacksmith", i), again.Given("blacksmith", i));
+            for (int i = 0; i < hall.Count; i++) Assert.AreEqual(town.Given(TownConditions.Hall, i), again.Given(TownConditions.Hall, i));
         }
     }
 }
