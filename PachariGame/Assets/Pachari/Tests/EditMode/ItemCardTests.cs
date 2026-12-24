@@ -1,0 +1,407 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.Tests
+{
+    /// <summary>Where the item card stands: beside the item, on the screen, and never jumping to and fro.</summary>
+    public class ItemCardPlaceTests
+    {
+        private static readonly Vector2 Screen = new(1516f, 947f), Card = new(360f, 300f);
+
+        [Test]
+        public void ItStandsBesideTheItemAndLeavesItFree()
+        {
+            var row = new Rect(300f, 200f, 280f, 120f);
+            var at = ItemCardPlace.Beside(row, Card, Screen);
+            Assert.Greater(at.x, row.xMax);
+            Assert.AreEqual(row.yMin, at.y);
+            row.x = 1100f;
+            Assert.Less(ItemCardPlace.Beside(row, Card, Screen).x + Card.x, row.xMin, "no room on the right: to the left");
+        }
+
+        [Test]
+        public void BesideSomethingAsWideAsThePageItGoesAboveOrBelow()
+        {
+            Assert.GreaterOrEqual(ItemCardPlace.Beside(new Rect(10f, 60f, 1490f, 80f), Card, Screen).y, 140f);
+            Assert.LessOrEqual(ItemCardPlace.Beside(new Rect(10f, 800f, 1490f, 80f), Card, Screen).y + Card.y, 800f);
+        }
+
+        [Test]
+        public void ItIsAlwaysWhollyOnTheScreen()
+        {
+            for (float x = 0f; x <= Screen.x; x += 80f)
+                for (float y = 0f; y <= Screen.y; y += 60f)
+                {
+                    bool left = false;
+                    foreach (var at in new[] { ItemCardPlace.Beside(new Rect(x - 20f, y - 20f, 40f, 40f), Card, Screen), ItemCardPlace.BesideMouse(new Vector2(x, y), Card, Screen, ref left) })
+                    {
+                        Assert.GreaterOrEqual(at.x, 0f); Assert.GreaterOrEqual(at.y, 0f);
+                        Assert.LessOrEqual(at.x + Card.x, Screen.x); Assert.LessOrEqual(at.y + Card.y, Screen.y);
+                    }
+                }
+        }
+
+        [Test]
+        public void FollowingTheMouseDownTheScreenItNeverJumps()
+        {
+            bool left = false;
+            var before = ItemCardPlace.BesideMouse(new Vector2(700f, 0f), Card, Screen, ref left);
+            for (float y = 1f; y <= Screen.y; y++)
+            {
+                var at = ItemCardPlace.BesideMouse(new Vector2(700f, y), Card, Screen, ref left);
+                Assert.AreEqual(before.x, at.x, "the same side all the way");
+                Assert.LessOrEqual(Mathf.Abs(at.y - before.y), 1.5f, $"at {y}");
+                before = at;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The item card on the real screens, looked at frame by frame while a mouse goes over them: it opens once for each item and is
+    /// never gone, empty or in a wrong place in between. And the item window: it opens once, stays, and says the same as the card.
+    /// </summary>
+    public class ItemCardTests : PageTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private GameSession session;
+        private VisualElement box;
+        private ItemHover hover;
+
+        private void Begin(int level = 60)
+        {
+            session = Play(level, true);
+            session.Fire.SawPrologue();
+            typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { new Vector2(1516f, 947f) });
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            box = (VisualElement)Get("equipmentTooltip");
+            hover = (ItemHover)Get("itemHover");
+        }
+
+        private void LayOut()
+        {
+            var validate = root.panel.GetType().GetMethod("ValidateLayout");
+            validate.Invoke(root.panel, null);
+        }
+
+        // As the game does it: what the timers do, then the layout. After this the frame would be drawn.
+        private void Frame()
+        {
+            Thread.Sleep(2);
+            root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
+            LayOut();
+        }
+
+        private void Rest(int milliseconds) { for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;) Frame(); }
+
+        private void Point(EventBase e, Vector2 at)
+        {
+            using (e)
+            {
+                var over = root.panel.Pick(at) ?? root;
+                e.target = over;
+                over.SendEvent(e);
+            }
+        }
+
+        private static Event Mouse(EventType type, Vector2 at, int button = 0) => new() { type = type, mousePosition = at, button = button, clickCount = 1 };
+        private void Move(Vector2 at) { Point(PointerMoveEvent.GetPooled(Mouse(EventType.MouseMove, at)), at); Frame(); }
+
+        private bool IsUp => box.style.display == DisplayStyle.Flex;
+        private string Title => ((Label)Get("equipmentTooltipName")).text;
+
+        private void CheckTheCard(string where)
+        {
+            Assert.IsTrue(IsUp, $"{where}: the card is gone");
+            Assert.AreEqual(hover.Item.DisplayName, Title, where);
+            Assert.Greater(box.layout.width, 100f, $"{where}: it has no size yet");
+            Assert.Greater(box.layout.height, 40f, $"{where}: it is empty");
+            var move = box.resolvedStyle.translate;
+            bool left = move.x < hover.Point.x;
+            var wanted = hover.Anchor.ClassListContains("item-tooltip-anchor--cursor") ? ItemCardPlace.BesideMouse(root.WorldToLocal(hover.Point), box.layout.size, root.contentRect.size, ref left)
+                : ItemCardPlace.Beside(root.WorldToLocal(hover.Place), box.layout.size, root.contentRect.size);
+            Assert.AreEqual(wanted.x, move.x, 1f, $"{where}: it stands somewhere else ({hover.Item.Id})");
+            Assert.AreEqual(wanted.y, move.y, 1f, $"{where}: it stands somewhere else ({hover.Item.Id})");
+        }
+
+        /// <summary>The first cards, slots or rows of a page that stand for an item and that the mouse can reach.</summary>
+        private List<VisualElement> ItemsOnThePage(int most)
+        {
+            var found = new List<VisualElement>();
+            foreach (var e in root.Query<VisualElement>().ToList())
+            {
+                if (found.Count == most) break;
+                if (e.worldBound.width < 10f || e.worldBound.height < 10f || ItemHover.MarkedAt(e, out _) != e || ItemHover.WholeOf(e) != e) continue;
+                if (ItemHover.WholeOf(ItemHover.MarkedAt(root.panel.Pick(e.worldBound.center), out _)) != e) continue;
+                found.Add(e);
+            }
+            return found;
+        }
+
+        // Some pages scroll a little by themselves when they open.
+        private void Bring(VisualElement item)
+        {
+            item.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(item);
+            for (var before = Vector2.negativeInfinity; before != item.worldBound.position; Rest(60)) before = item.worldBound.position;
+        }
+
+        private void GoOver(string page, float step, Action meanwhile = null)
+        {
+            Rest(150); LayOut();
+            var items = ItemsOnThePage(4);
+            Assert.Greater(items.Count, 0, $"{page}: nothing to point at. " + string.Join(", ", root.Query<VisualElement>().ToList().Where(e => ItemHover.MarkedAt(e, out _) == e).Take(5).Select(e => $"{e.GetClasses().FirstOrDefault()} {e.worldBound}, on top {root.panel.Pick(e.worldBound.center)}")));
+            foreach (var item in items)
+            {
+                Bring(item);
+                var place = item.worldBound;
+                int opened = 0, changed = 0, frames = 0;
+                string title = null;
+                bool was = false;
+                hover.Close();
+                IEnumerable<Vector2> Way()
+                {
+                    for (float y = place.yMin + 2f; y < place.yMax - 2f; y += step) yield return new Vector2(place.center.x, y);
+                    for (float y = place.yMax - 3f; y > place.yMin + 2f; y -= step) yield return new Vector2(place.center.x, y);
+                    for (float x = place.xMin + 2f; x < place.xMax - 2f; x += step) yield return new Vector2(x, place.center.y);
+                }
+                foreach (var at in Way())
+                {
+                    if (++frames % 7 == 0) meanwhile?.Invoke();
+                    if (ItemHover.WholeOf(ItemHover.MarkedAt(root.panel.Pick(at), out _)) is not { } under || under != item && item.panel != null) continue; // something lies over this spot
+                    Move(at);
+                    CheckTheCard($"{page}, {place}, mouse {at}");
+                    if (!was) opened++;
+                    was = IsUp;
+                    if (title != null && title != Title) changed++;
+                    title = Title;
+                }
+                Assert.AreEqual(1, opened, $"{page}, {place}");
+                Assert.LessOrEqual(changed, 12, $"{page}: the item changed too often");
+            }
+        }
+
+        [Test]
+        public void OnTheSkillPages([Values("smithing", "cooking", "alchemy", "mining", "woodcutting", "hunting", "fishing")] string skill, [Values(2f, 17f)] float step)
+        {
+            Begin();
+            Call("Select", database.Get(skill));
+            GoOver(skill, step);
+        }
+
+        [Test]
+        public void OnTheOtherPages([Values("ShowBank", "ShowShop")] string page, [Values(2f, 17f)] float step)
+        {
+            Begin();
+            Call(page);
+            if (page == "ShowShop") { Set("shopSelectedCategory", "mining"); Call("RefreshShopView"); Rest(100); Bring(root.Q(className: "shop-card")); }
+            GoOver(page, step);
+        }
+
+        [Test]
+        public void InTheJournalAndTheGear()
+        {
+            Begin();
+            Call("ShowRecords", "items", null);
+            LayOut();
+            if (ItemsOnThePage(1).Count > 0) GoOver("journal", 5f);
+            Call("CloseRecords");
+            Call("Select", database.Get("melee"));
+            GoOver("fighting gear", 5f);
+            Call("Select", database.Get("mining"));
+            Assert.IsTrue(session.Equipment.TryEquip("mining", EquipmentSlot.Tool, database.EquipmentFor("mining").First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.RequiredSkillLevel <= 60), session.Inventory, 60));
+            Call("ToggleEquipmentDrawer");
+            GoOver("work gear", 5f);
+        }
+
+        [Test]
+        public void WhileWorkIsRunningAndNumbersChange()
+        {
+            Begin();
+            var smithing = database.Get("smithing");
+            Call("Select", smithing);
+            Assert.IsTrue(session.Runner.TryStart(smithing.Actions.First(a => a.IsUnlocked(session.Skills) && session.Runner.HasMaterials(a))));
+            GoOver("smithing at work", 3f, () => { session.Runner.Tick(3f); Call("RefreshCards"); Call("RefreshCraftingPanels"); });
+        }
+
+        [Test]
+        public void ACardDrawnAnewUnderARestingMouseKeepsItsBox()
+        {
+            Begin();
+            Call("Select", database.Get("mining"));
+            Rest(150);
+            Move(ItemsOnThePage(1)[0].worldBound.center);
+            Rest(200);
+            var (title, card) = (Title, hover.Anchor);
+            for (int i = 0; i < 5; i++)
+            {
+                Call("BuildActionCards");
+                for (int frame = 0; frame < 20; frame++) { Frame(); Assert.IsTrue(IsUp); Assert.AreEqual(title, Title); }
+            }
+            Assert.IsNull(card.panel);
+            Assert.IsNotNull(hover.Anchor.panel, "the new card took over");
+        }
+
+        [Test]
+        public void ARowInsideACardShowsItsOwnItemOnceTheMouseRestsOnIt()
+        {
+            Begin();
+            Call("Select", database.Get("cooking"));
+            Rest(700); // the page still goes to its running work
+            var row = root.Query(className: "action-card__need").ToList().First(r => r.worldBound.height > 5f && ItemHover.MarkedAt(root.panel.Pick(r.worldBound.center), out _) == r);
+            var card = ItemHover.WholeOf(row);
+            Assert.AreNotSame(row, card);
+            Bring(card);
+            Move(card.worldBound.min + new Vector2(6f, 6f));
+            CheckTheCard("the card");
+            string made = Title;
+            Move(row.worldBound.center);
+            Assert.AreEqual(made, Title, "only passing over it changes nothing");
+            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
+            Assert.AreEqual(made, Title, "also slowly along it");
+            Rest(200);
+            ItemHover.MarkedAt(row, out var needed);
+            Assert.AreEqual(needed.DisplayName, Title);
+            CheckTheCard("the row");
+        }
+
+        [Test]
+        public void TheCardClosesAwayFromTheItemsAndUnderAWindow()
+        {
+            Begin();
+            Call("ShowBank");
+            Rest(150);
+            Move(ItemsOnThePage(1)[0].worldBound.center);
+            Assert.IsTrue(IsUp);
+            Move(new Vector2(3f, 940f));
+            Assert.IsFalse(IsUp);
+            Move(ItemsOnThePage(1)[0].worldBound.center);
+            Call("ShowItemInfo", database.FindItem("pine_logs"), false);
+            for (int i = 0; i < 20; i++) { Frame(); Assert.IsFalse(IsUp); }
+        }
+
+        // ---- the window -------------------------------------------------------------------------------
+
+        [Test]
+        public void ARightClickOpensTheWindowOnceAndItStays()
+        {
+            Begin();
+            Call("Select", database.Get("smithing"));
+            ((UiFeel)Get("feel")).Moving = true;
+            Rest(150);
+            var at = ItemsOnThePage(1)[0].worldBound.center;
+            Move(at);
+            var item = hover.Item;
+            Point(PointerDownEvent.GetPooled(Mouse(EventType.MouseDown, at, 1)), at);
+            var window = root.Q("item-window");
+            Assert.IsNotNull(window);
+            Assert.AreEqual(item.DisplayName, window.Q<Label>(className: "item-window__name").text);
+            Assert.IsTrue(window.ClassListContains("feel-in"), "it starts out unseen, before its first frame is drawn");
+            int fades = 1;
+            bool fading = true;
+            void Watch(int milliseconds)
+            {
+                for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;)
+                {
+                    Frame();
+                    bool now = window.ClassListContains("feel-in");
+                    if (now && !fading) fades++;
+                    fading = now;
+                    Assert.AreSame(window, root.Q("item-window"));
+                }
+            }
+            Watch(120);
+            Point(PointerUpEvent.GetPooled(Mouse(EventType.MouseUp, at, 1)), at);
+            Watch(500);
+            Assert.AreEqual(1, fades);
+            Assert.IsFalse(IsUp, "the hover card made way");
+            // From here to another item: the same window with other words.
+            Call("ShowItemInfo", database.FindItem("copper_ore"), false);
+            ((UiFeel)Get("feel")).Settle();
+            Watch(300);
+            Assert.AreEqual(1, fades);
+            Assert.AreEqual(1, root.Query("item-window").ToList().Count);
+        }
+
+        [Test]
+        public void AWindowTheGameOpenedByItselfDoesNotBlinkAtTheNextClick()
+        {
+            Begin();
+            ((UiFeel)Get("feel")).Moving = true;
+            Call("ShowRecords", "you", null);
+            Rest(200);
+            var at = root.Q("records-overlay").worldBound.min + Vector2.one * 3f;
+            Point(PointerDownEvent.GetPooled(Mouse(EventType.MouseDown, at, 1)), at);
+            for (int i = 0; i < 20; i++) { Assert.IsFalse(root.Q("records-overlay").ClassListContains("feel-in")); Frame(); }
+            Point(PointerUpEvent.GetPooled(Mouse(EventType.MouseUp, at, 1)), at); // or the button counts as held in every test after this one
+        }
+
+        [Test]
+        public void AnotherTabOfAWindowDoesNotBlink()
+        {
+            Begin();
+            var feel = (UiFeel)Get("feel");
+            feel.Moving = true;
+            Call("ShowRecords", "you", null);
+            feel.Settle();
+            Assert.IsTrue(root.Q("records-overlay").ClassListContains("feel-in"));
+            Rest(400);
+            Call("ShowRecords", "skills", null);
+            feel.Settle();
+            for (int i = 0; i < 40; i++) { Assert.IsFalse(root.Q("records-overlay").ClassListContains("feel-in")); Frame(); }
+        }
+
+        [Test]
+        public void EveryItemHasAWindowThatSaysTheSameAsItsCard()
+        {
+            Begin();
+            Assert.IsTrue(session.Equipment.Restore("melee", EquipmentSlot.Tool, "copper_sword", database, 60));
+            foreach (var item in database.AllItems.Where(i => i != null))
+            {
+                Call("ShowItemInfo", item, false);
+                var window = root.Q("item-window");
+                var said = window.Query(className: "item-fact").ToList().Select(r => r.Q<Label>(className: "item-fact__name").text + "=" + r.Q<Label>(className: "item-fact__value")?.text).ToList();
+                Call("ShowEquipmentTooltip", item, window);
+                foreach (var row in box.Query(className: "equipment-tooltip__stat").ToList())
+                {
+                    if (row.ClassListContains("equipment-tooltip__stat--drop")) continue;
+                    string value = row.Q<Label>(className: "equipment-tooltip__stat-value").text, name = row.Q<Label>(className: "equipment-tooltip__stat-name").text;
+                    if (name == "Gold" || name.EndsWith(" gear")) continue; // what is in a chest: the window has its own part for that
+                    Assert.Contains(name + "=" + (value.Length > 0 ? value : null), said, item.Id);
+                }
+                foreach (var label in window.Query<Label>(className: "item-fact__name").ToList().Concat(window.Query<Label>(className: "item-fact__value").ToList()))
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(label.text), $"{item.Id}: an empty line");
+                Call("HideEquipmentTooltip");
+            }
+        }
+
+        [Test]
+        public void TheWindowComparesWithWhatIsWorn()
+        {
+            Begin();
+            var worn = database.FindItem("copper_sword");
+            Assert.IsTrue(session.Equipment.Restore("melee", EquipmentSlot.Tool, worn.Id, database, 60));
+            string Text() => string.Join("\n", root.Q("item-window").Query<Label>().ToList().Select(l => l.text));
+            Call("ShowItemInfo", worn, false);
+            StringAssert.Contains("You wear this now", Text());
+            Assert.IsEmpty(root.Query(className: "item-fact__change").ToList());
+            var better = database.EquipmentFor("melee").First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.CombatPower > worn.CombatPower && !i.IsGreatsword());
+            Call("ShowItemInfo", better, false);
+            StringAssert.Contains("Compared with your " + worn.DisplayName, Text());
+            var power = root.Query(className: "item-fact").ToList().First(r => r.Q<Label>(className: "item-fact__name").text == "Combat power").Q<Label>(className: "item-fact__change");
+            Assert.AreEqual($"+{better.CombatPower - worn.CombatPower}", power.text);
+            Assert.IsTrue(power.ClassListContains("item-fact__change--up"));
+            var helmet = database.AllItems.First(i => i.ArmourStyle == "melee" && i.EquipmentSlot == EquipmentSlot.Helmet);
+            Call("ShowItemInfo", helmet, false);
+            StringAssert.Contains("You wear nothing here now", Text());
+        }
+    }
+}

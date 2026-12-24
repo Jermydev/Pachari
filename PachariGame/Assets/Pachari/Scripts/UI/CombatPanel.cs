@@ -117,7 +117,6 @@ namespace Pachari.UI
 
         private static (EquipmentSlot? slot, bool shield) CellAt(int i, string style) =>
             (i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i], i == OffHandCell && style == "melee");
-        public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
 
@@ -616,8 +615,7 @@ namespace Pachari.UI
             text.AddToClassList("drop-chip__text");
             chip.Add(icon);
             chip.Add(text);
-            chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
-            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+            ItemHover.Mark(chip, () => drop.Item);
             chip.AddToClassList(UiFeel.ItemLinkClass);
             chip.RegisterCallback<ClickEvent>(_ => ItemClicked?.Invoke(drop.Item));
             return chip;
@@ -781,8 +779,7 @@ namespace Pachari.UI
                 : $"{set.Name.ToUpperInvariant()}  4/4";
             combatEquipmentHeading.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
 
-            ItemHoverEnded?.Invoke();
-            combatEquipmentSlots.Clear();
+            combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
                 if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
@@ -830,11 +827,7 @@ namespace Pachari.UI
                 shortName.AddToClassList("combat-equipment-slot__item");
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
-                button.RegisterCallback<PointerEnterEvent>(_ =>
-                {
-                    if (item != null) ItemHovered?.Invoke(item, button);
-                }, TrickleDown.TrickleDown);
-                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+                ItemHover.Mark(button, () => item);
                 combatEquipmentSlots.Add(button);
             }
         }
@@ -1023,8 +1016,7 @@ namespace Pachari.UI
                 choice.Add(icon);
                 choice.Add(details);
                 choice.Add(count);
-                choice.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, choice), TrickleDown.TrickleDown);
-                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+                ItemHover.Mark(choice, () => item);
                 choice.SetEnabled(slot == EquipmentSlot.Potion || combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }

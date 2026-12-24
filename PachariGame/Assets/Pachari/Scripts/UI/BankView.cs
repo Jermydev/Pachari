@@ -58,12 +58,10 @@ namespace Pachari.UI
         private Func<string, long, bool> sellItem;
         private Func<string, bool> useFood;
         private Func<string> getFoodBuffSummary;
-        private Action<ItemDefinition, VisualElement> itemHovered;
         private Action itemHoverEnded;
         private string selectedItemId;
         /// <summary>The item whose buttons are on show below; null for none.</summary>
         public string PickedId => selectedItemId;
-        private int? hoveredIndex;
 
         /// <summary>Picture shown for an item (the controller matches gathered items to their card art).</summary>
         public Func<ItemDefinition, UnityEngine.Texture2D> ImageFor { get; set; } = item => item?.Icon;
@@ -106,7 +104,7 @@ namespace Pachari.UI
             // Raids need a party, but shards already won are the player's own: they turn into gear here, also alone.
             raidGearButton = MarkButton(root, "Make raid gear", $"Turn {RaidCatalog.ShardsForGear} of these shards into a piece of your choice.", () => { raidGearOpen = !raidGearOpen; Refresh(); });
             raidGearButton.name = "bank-raid-gear";
-            raidGear = new RaidGearList(Refresh) { ItemHovered = (item, over) => itemHovered?.Invoke(item, over), ItemHoverEnded = () => itemHoverEnded?.Invoke() };
+            raidGear = new RaidGearList(Refresh);
             raidGear.AddToClassList("bank__raid-gear");
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
             SetUpTabs();
@@ -159,7 +157,7 @@ namespace Pachari.UI
 
         public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null,
             Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null,
-            Action<ItemDefinition, VisualElement> onItemHovered = null, Action onItemHoverEnded = null)
+            Action onItemHoverEnded = null)
         {
             Unbind();
             inventory = newInventory;
@@ -174,10 +172,8 @@ namespace Pachari.UI
             sellItem = onSellItem;
             useFood = onUseFood;
             getFoodBuffSummary = foodBuffSummary;
-            itemHovered = onItemHovered;
             itemHoverEnded = onItemHoverEnded;
             selectedItemId = null;
-            hoveredIndex = null;
             inventory.Changed += OnChanged;
             inventory.CapacityChanged += OnCapacityChanged;
             activeTab = null;
@@ -218,13 +214,7 @@ namespace Pachari.UI
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);
                 view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
-                view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index));
-                view.Root.RegisterCallback<PointerLeaveEvent>(_ =>
-                {
-                    if (hoveredIndex != index) return;
-                    hoveredIndex = null;
-                    itemHoverEnded?.Invoke();
-                });
+                ItemHover.Mark(view.Root, () => database?.FindItem(view.ItemId));
                 grid.Add(view.Root);
                 slotViews.Add(view);
             }
@@ -238,9 +228,7 @@ namespace Pachari.UI
             sellItem = null;
             useFood = null;
             getFoodBuffSummary = null;
-            itemHovered = null;
             itemHoverEnded = null;
-            hoveredIndex = null;
         }
 
         private void AddTab(string id, string title)
@@ -249,7 +237,6 @@ namespace Pachari.UI
             {
                 activeTab = id;
                 selectedItemId = sellArmedFor = lastChestFinds = lastChestId = null;
-                hoveredIndex = null;
                 itemHoverEnded?.Invoke();
                 root.Q<ScrollView>("bank-scroll").scrollOffset = UnityEngine.Vector2.zero;
                 foreach (var tab in tabs.Children())
@@ -368,7 +355,6 @@ namespace Pachari.UI
             slotsLabel.EnableInClassList("bank__stat--full", inventory.IsFull);
             valueLabel.text = $"Value {totalValue:N0} gold";
             RefreshSelectedItem();
-            if (hoveredIndex.HasValue) HoverSlot(hoveredIndex.Value);
         }
 
 
@@ -450,20 +436,6 @@ namespace Pachari.UI
         {
             foreach (var view in slotViews) if (view.ItemId == itemId) return view.Icon;
             return null;
-        }
-
-        private void HoverSlot(int index)
-        {
-            if (inventory == null || index < 0 || index >= slotViews.Count || slotViews[index].ItemId == null)
-            {
-                hoveredIndex = null;
-                itemHoverEnded?.Invoke();
-                return;
-            }
-            hoveredIndex = index;
-            var item = database?.FindItem(slotViews[index].ItemId);
-            if (item != null) itemHovered?.Invoke(item, slotViews[index].Root);
-            else itemHoverEnded?.Invoke();
         }
 
         private void RefreshSelectedItem()

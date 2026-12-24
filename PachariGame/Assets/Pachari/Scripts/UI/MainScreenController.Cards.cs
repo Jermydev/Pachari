@@ -17,13 +17,7 @@ namespace Pachari.UI
         {
             bestXpMark?.RemoveFromHierarchy();
             bestXpMark = Words("★ Best XP", "best-xp");
-            bestXpMark.pickingMode = PickingMode.Position; // for its own line of help; a click still reaches the card
-            // While the mouse is on the mark its own help shows, not the big box of the card's item.
-            void Own() { if (bestXpMark.parent != null) HideTooltipFor(bestXpMark.parent); }
-            bestXpMark.RegisterCallback<PointerEnterEvent>(_ => Own());
-            bestXpMark.RegisterCallback<MouseEnterEvent>(_ => Own());
-            bestXpMark.RegisterCallback<PointerMoveEvent>(evt => evt.StopPropagation());
-            bestXpMark.RegisterCallback<MouseMoveEvent>(evt => evt.StopPropagation());
+            bestXpMark.pickingMode = PickingMode.Position; // for its own line of help where the card has no item; a click still reaches the card
             root.schedule.Execute(PlaceBestXp).Every(1000);
         }
 

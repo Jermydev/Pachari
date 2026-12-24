@@ -25,8 +25,6 @@ namespace Pachari.UI
         private sealed class PlayerRow { public VisualElement Root, Fill; public Label Name, State; }
 
         public VisualElement Element { get; } = Box("detail raid party");
-        public event Action<ItemDefinition, VisualElement> ItemHovered;
-        public event Action ItemHoverEnded;
 
         private readonly SkillDatabase database;
         private VisualElement lobbyRewards, dungeonRewards; // where a call from friends lies, over nothing to be pressed
@@ -92,7 +90,7 @@ namespace Pachari.UI
             shardLine.Add(shardCount);
             Hover(shardIcon, () => Viewed.ShardId);
             foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
-            right.Add(gear = new RaidGearList(Refresh) { ItemHovered = (item, over) => ItemHovered?.Invoke(item, over), ItemHoverEnded = () => ItemHoverEnded?.Invoke() });
+            right.Add(gear = new RaidGearList(Refresh));
 
             readyButton = MakeButton("", () => { if (OnlyLooks) BringFriend?.Invoke(); else raids.SetReady(!raids.IsReady); }, "raid-ready");
             startButton = MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary");
@@ -460,11 +458,7 @@ namespace Pachari.UI
         private string StyleName(string style) => database.Get(style)?.DisplayName ?? style;
         private static string Short(double number) => number >= 1e6 ? $"{number / 1e6:0.##} million" : $"{number:N0}";
 
-        private void Hover(VisualElement element, Func<string> itemId)
-        {
-            element.RegisterCallback<PointerEnterEvent>(_ => { if (database.FindItem(itemId()) is { } item) ItemHovered?.Invoke(item, element); }, TrickleDown.TrickleDown);
-            element.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
-        }
+        private void Hover(VisualElement element, Func<string> itemId) => ItemHover.Mark(element, () => database.FindItem(itemId()));
 
         internal static T Add<T>(VisualElement parent, T child) where T : VisualElement { parent.Add(child); return child; }
 
