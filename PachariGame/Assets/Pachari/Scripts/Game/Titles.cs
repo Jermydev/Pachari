@@ -200,6 +200,18 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>Developer tool, after the achievements: the titles of the story are earned or gone with them.</summary>
+        internal void FollowTheStory()
+        {
+            foreach (var achievement in AchievementCatalog.All.Where(AchievementCatalog.IsOfTheStory))
+                if (catalog.Find("feat." + achievement.Id) is { } title)
+                    if (title.IsEarned(session)) earned.Add(title.Id);
+                    else earned.Remove(title.Id);
+            if (Chosen != null && !IsEarned(Chosen.Id)) Chosen = null;
+            badges.RemoveAll(id => !IsEarned(id));
+            Refresh();
+        }
+
         private void Refresh()
         {
             Shown = TitleCatalog.Write(Chosen?.Id, badges);

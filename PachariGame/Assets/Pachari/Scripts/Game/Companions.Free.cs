@@ -36,6 +36,14 @@ namespace Pachari.Game
             return pet;
         }
 
+        /// <summary>
+        /// Developer tool: act 1 lies ahead again, so its present comes once more at its end, or it was passed over and brings none. Nobody who is here leaves.
+        /// </summary>
+        internal void FollowActOne(bool finished)
+        {
+            if (finished != FreeGiven) (FreeGiven, FreeId, FreeNews) = (finished, "", false);
+        }
+
         private void SaveFree(SaveData data)
         {
             data.companionFree = !FreeGiven ? "" : FreeId == "" ? NobodyLeft : FreeId;

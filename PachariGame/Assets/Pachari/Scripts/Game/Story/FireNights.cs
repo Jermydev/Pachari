@@ -161,6 +161,18 @@ namespace Pachari.Game
                 }
         }
 
+        /// <summary>Developer tool, after the quests: the pages from before this act are in the journal and do not wait, those from here on were never read.</summary>
+        internal void PutAtAct(int act)
+        {
+            if (act <= 1) { seen.Clear(); passed.Clear(); }
+            else { SawPrologue(); SawBeginning(); }
+            foreach (var scene in All)
+                if (scene.Act >= act) { seen.Remove(scene.Id); passed.Remove(scene.Id); }
+                else if (!seen.Contains(scene.Id)) passed.Add(scene.Id);
+            Remember();
+            CountNights();
+        }
+
         // ---- Saving ----
 
         public void Save(SaveData data)

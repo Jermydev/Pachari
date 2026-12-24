@@ -59,6 +59,7 @@ namespace Pachari.UI
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
             SetUpTestParty(campFill);
+            SetUpStoryTools(tools);
             RefreshDebugTools();
         }
 

@@ -96,6 +96,15 @@ namespace Pachari.Game
         public int FullyReadCount { get; private set; }
         private void CountRead() => FullyReadCount = pieces.Count(p => p.All(read.Contains));
 
+        /// <summary>Developer tool, after the quests: whoever the story has not come to is a stranger again, and what is closed now was never read.</summary>
+        internal void PutAtAct(int act)
+        {
+            met.Clear();
+            if (act <= 1) read.Clear();
+            read.IntersectWith(Met.SelectMany(p => p.ReadIds).ToList());
+            CountRead();
+        }
+
         // ---- Saving ----
 
         public void Save(SaveData data)

@@ -245,3 +245,7 @@
 .quest-board-list--wide .quest-card--now .quest-card__side { justify-content: flex-start; }
 .quest-board-list--wide .quest-card--now .quest-card__bar { min-width: 100%; margin: 8px 0 0 0; }
 .quest-board-list--wide .quest-card--now .quest-card__progress-row { flex-wrap: wrap; }
+
+/* The debug tools of the story (MainScreenController.DebugStory) */
+#debug-story { margin: 12px 0 0 0; }
+.debug__act { min-width: 130px; margin: 0 6px 6px 0; }
