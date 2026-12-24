@@ -76,7 +76,7 @@ namespace Pachari.UI
             masterVolume?.RegisterValueChangedCallback(change => GameSettings.MasterVolume = change.newValue);
             uiVolume?.RegisterValueChangedCallback(change => SoundEffects.UiVolume = change.newValue);
             masterButton?.RegisterCallback<ClickEvent>(_ => GameSettings.MasterMuted = !GameSettings.MasterMuted);
-            uiSoundButton?.RegisterCallback<ClickEvent>(_ => SoundEffects.UiMuted = !SoundEffects.UiMuted);
+            uiSoundButton?.RegisterCallback<ClickEvent>(_ => { SoundEffects.UiMuted = !SoundEffects.UiMuted; RefreshUiSoundButton(); });
             resolutionPicker?.RegisterValueChangedCallback(change => ApplyResolutionChoice(change.newValue));
             displayModePicker?.RegisterValueChangedCallback(change =>
             {
@@ -265,14 +265,17 @@ namespace Pachari.UI
             if (fightEffectsToggle != null) fightEffectsToggle.label = PachariLocalization.Get("settings.fight_effects", "Fight effects");
             if (randomEventsToggle != null) randomEventsToggle.label = PachariLocalization.Get("settings.random_events", "Random events");
             if (itemNotificationsToggle != null) itemNotificationsToggle.label = PachariLocalization.Get("settings.item_notifications", "Item notifications");
-            if (uiSoundButton != null)
-            {
-                uiSoundButton.text = PachariLocalization.Get(SoundEffects.UiMuted ? "settings.off" : "settings.on", SoundEffects.UiMuted ? "Off" : "On");
-                uiSoundButton.EnableInClassList("sound-panel__toggle--off", SoundEffects.UiMuted);
-            }
+            RefreshUiSoundButton();
             ShowMuted(musicButton, musicVolume, MusicPlayer.Muted);
             ShowMuted(sfxButton, sfxVolume, SoundEffects.Muted);
             RefreshMasterMuteUi();
+        }
+
+        private void RefreshUiSoundButton()
+        {
+            if (uiSoundButton == null) return;
+            uiSoundButton.text = PachariLocalization.Get(SoundEffects.UiMuted ? "settings.off" : "settings.on", SoundEffects.UiMuted ? "Off" : "On");
+            uiSoundButton.EnableInClassList("sound-panel__toggle--off", SoundEffects.UiMuted);
         }
 
         private void OnPachariLocaleChanged()

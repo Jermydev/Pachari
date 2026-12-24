@@ -57,5 +57,27 @@ namespace Pachari.Tests
             Assert.AreEqual(next, session.Skills.GetLevel("smithing"));
             Assert.AreEqual(open[^1].Id, Looked.Id);
         }
+
+        [Test]
+        public void TheSwitchForButtonSoundsSaysWhatItIs()
+        {
+            bool before = SoundEffects.UiMuted;
+            try
+            {
+                SoundEffects.UiMuted = false;
+                Call("OnPachariLocaleChanged"); // writes every word of the settings again
+                var button = root.Q<Button>("ui-button");
+                string on = button.text;
+                void Press() { using var click = ClickEvent.GetPooled(); click.target = button; button.SendEvent(click); }
+                Press();
+                Assert.IsTrue(SoundEffects.UiMuted);
+                Assert.AreNotEqual(on, button.text);
+                Assert.IsTrue(button.ClassListContains("sound-panel__toggle--off"));
+                Press();
+                Assert.AreEqual(on, button.text);
+                Assert.IsFalse(button.ClassListContains("sound-panel__toggle--off"));
+            }
+            finally { SoundEffects.UiMuted = before; }
+        }
     }
 }
