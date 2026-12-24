@@ -176,57 +176,6 @@ namespace Pachari.Game
         /// <summary>What a potion heals, with the Bakery's bonus: the one number for drinking and for the "you'd last" estimate.</summary>
         private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearSum(GearPerk.PotionHeal)) / 100;
 
-        public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
-        {
-            if (area == null || enemy == null) return false;
-            if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
-            string style = ValidStyle(skillId);
-            if (!CanEnter(area.RequiredLevel, style)) { LastMessage = $"This area needs {StyleName(style)} level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
-            if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
-            if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
-            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
-            if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = WeaponPlaces.Needed(database, style); Changed?.Invoke(); return false; }
-            runner?.Stop();
-            activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
-            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
-            SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
-            LastFight = (ActiveSkillId, enemy, null);
-            Goals?.Started(WorkGoals.FightId(enemy.Id));
-            Changed?.Invoke(); return true;
-        }
-
-        public bool StartDungeon(DungeonDefinition dungeon, string skillId)
-        {
-            if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
-            if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
-            FlushPendingLoot(); // there is room for all of it
-            runner?.Stop();
-            EnterDungeon(dungeon, skillId);
-            Haul = NewHaul(dungeon);
-            Goals?.Started(WorkGoals.DungeonId(dungeon.Id));
-            LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
-            Changed?.Invoke(); return true;
-        }
-
-        public void Stop()
-        {
-            if (!IsActive) return;
-            IsActive = false;
-            LastMessage = "Combat paused.";
-            Changed?.Invoke();
-        }
-
-        public void Resume()
-        {
-            if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
-            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
-            runner?.Stop();
-            IsActive = true;
-            LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
-            Changed?.Invoke();
-        }
-
         public void Tick(float deltaSeconds)
         {
             bool waitingForSpace = pendingLoot.Count > 0;
@@ -358,91 +307,7 @@ namespace Pachari.Game
         private CombatAwayReport away;
         private bool awayDied;
 
-        /// <summary>Writes the stances and the fight that is running, so it can carry on after a restart.</summary>
-        public void SaveFight(SaveData data)
-        {
-            SaveStances(data);
-            data.onlyWornPotion = !OtherPotions;
-            data.lastFightStyle = LastFight.style;
-            data.lastFightEnemyId = LastFight.enemy?.Id;
-            data.lastFightDungeonId = LastFight.dungeon?.Id;
-            if (!IsActive || CurrentEnemy == null) return;
-            data.fightStyle = ActiveSkillId;
-            data.fightAreaId = activeArea?.Id;
-            data.fightDungeonId = activeDungeon?.Id;
-            data.runHaul = activeDungeon != null && Haul != null ? Haul : new Save.RunHaul();
-            data.fightEnemyId = CurrentEnemy.Id;
-            data.fightWave = waveIndex;
-            data.fightEnemiesLeft = enemiesLeftInWave;
-            data.fightHealth = playerHealth;
-            data.fightAwaitingRespawn = IsEnemyRespawning;
-            data.fightGolden = IsGolden || goldenNext != null;
-        }
-
-        /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
-        /// or it can no longer be fought (a changed level, a missing weapon).</summary>
-        public bool RestoreFight(SaveData data)
-        {
-            RestoreStances(data);
-            OtherPotions = !data.onlyWornPotion;
-            RestoreLastFight(data);
-            if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
-            string style2 = ValidStyle(data.fightStyle);
-            CombatEnemyDefinition enemy;
-            CombatAreaDefinition area = null;
-            DungeonDefinition dungeon = null;
-            if (!string.IsNullOrEmpty(data.fightDungeonId))
-            {
-                dungeon = database.Dungeons.FirstOrDefault(d => d != null && d.Id == data.fightDungeonId);
-                if (dungeon == null || data.fightWave < 0 || data.fightWave >= dungeon.Waves.Count) return false;
-                enemy = dungeon.Waves[data.fightWave].Enemy;
-                if (!CanEnter(dungeon.RecommendedLevel, style2)) return false;
-            }
-            else
-            {
-                area = database.CombatAreas.FirstOrDefault(a => a != null && a.Id == data.fightAreaId);
-                enemy = area?.Enemies.FirstOrDefault(e => e != null && e.Id == data.fightEnemyId);
-                if (enemy == null || !CanEnter(area.RequiredLevel, style2) || !CanEnter(enemy.Level, style2)) return false;
-            }
-            if (!HasRequiredWeapon(style2)) return false;
-            activeArea = area; activeDungeon = dungeon; ActiveSkillId = style2;
-            LastFight = (style2, dungeon != null ? null : enemy, dungeon);
-            if (dungeon != null) Haul = data.runHaul?.dungeonId == dungeon.Id ? data.runHaul : NewHaul(dungeon);
-            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
-            if (dungeon != null)
-            {
-                waveIndex = data.fightWave;
-                enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
-            }
-            playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
-            goldenNext = data.fightGolden ? enemy.Id : null;
-            SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
-            IsActive = true;
-            LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
-            return true;
-        }
-
         public const float AwayStepSeconds = 2f;
-
-        private string ValidStyle(string id) => id == "ranged" || id == "magic" ? id : "melee";
-
-        // Bows and staffs have no fight without one, so the best weapon in the bank goes on by itself.
-        private bool PutOnWeapon(string style)
-        {
-            var best = inventory?.Slots.Select(id => database?.FindItem(id))
-                .Where(i => i != null && i.CombatPower > 0 && i.EquipmentSkillId == style && i.Fits(style, EquipmentSlot.Tool) && i.RequiredSkillLevel <= EquipLevel(style, i))
-                .OrderByDescending(i => i.CombatPower).FirstOrDefault();
-            return best != null && TryEquipItem(style, EquipmentSlot.Tool, best) && HasRequiredWeapon(style);
-        }
-
-        private bool HasRequiredWeapon(string style)
-        {
-            if (style == "melee") return true; // unarmed melee is the entry-level fallback
-            var weapon = WornNow(style, EquipmentSlot.Tool);
-            return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0
-                && (style != "magic" || weapon.EquipmentSkillId == "magic");
-        }
 
         private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
         {
