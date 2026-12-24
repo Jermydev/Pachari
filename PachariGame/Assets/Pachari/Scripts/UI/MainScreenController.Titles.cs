@@ -27,9 +27,13 @@ namespace Pachari.UI
         private void OnTitlesUnlocked(IReadOnlyList<Title> titles)
         {
             string names = string.Join(", ", titles.Select(t => t.Name));
-            notifications.AddEvent($"New title: {names}", DateTime.Now);
-            ShowContentToast(TitlePicture(titles[0], database), titles.Count == 1 ? "New title" : $"{titles.Count} new titles", names, () => ShowRecords("titles"));
+            notifications.AddEvent($"New title: {names}. {WearTitleHint}", DateTime.Now);
+            ShowContentToast(TitlePicture(titles[0], database), titles.Count == 1 ? "New title" : $"{titles.Count} new titles",
+                $"{names}\nClick to wear {(titles.Count == 1 ? "it" : "one")}.", () => ShowRecords("titles"));
         }
+
+        /// <summary>Where titles are put on, for every message that gives one.</summary>
+        private const string WearTitleHint = "Wear it under Titles in the More menu.";
 
         /// <summary>The picture of a title as a badge: an icon the game has already, in a frame.</summary>
         internal static Texture2D TitlePicture(Title title, Pachari.Skills.SkillDatabase database) => PictureOf(title?.Picture, database);
@@ -84,7 +88,7 @@ namespace Pachari.UI
                 shown.Clear();
                 var body = RecordElement(shown, new VisualElement(), "body");
                 RecordLabel(body, currentSession.ProfileName + (titles.Chosen != null ? ", " + titles.Chosen.Name : ""), "name");
-                RecordLabel(body, "Campmates see this in the camp, in chat and in raids. Looks only.", "note");
+                RecordLabel(body, titles.EarnedCount > 0 ? "Press Wear title to put one behind your name. Campmates see it too." : "Earn a title, then press Wear title to put it behind your name.", "note");
                 foreach (string id in titles.BadgeIds) shown.Add(Badge(titles.Catalog.Find(id), database));
                 if (titles.BadgeIds.Count == 0) RecordLabel(shown, "No badges on", "note");
             }
@@ -110,7 +114,8 @@ namespace Pachari.UI
                 void Update()
                 {
                     bool chosen = titles.Chosen == title, worn = titles.HasBadge(title.Id);
-                    show.text = chosen ? "Title shown" : "Show title";
+                    show.text = chosen ? "Wearing" : "Wear title";
+                    show.tooltip = chosen ? "Press to take it off" : "Put this title behind your name";
                     show.EnableInClassList("records-selected", chosen);
                     badge.text = worn ? "Badge on" : "Wear badge";
                     badge.EnableInClassList("records-selected", worn);
