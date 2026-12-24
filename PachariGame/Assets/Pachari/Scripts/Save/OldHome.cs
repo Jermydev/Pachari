@@ -39,7 +39,11 @@ namespace Pachari.Save
 
         // The first thing that runs, before anything asks for a save or a setting.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void AtStart() => Move();
+        private static void AtStart()
+        {
+            Desk.SecondStart.EndIfRunning(); // first of all: this is the earliest that a file of the player is touched
+            Move();
+        }
 
         /// <summary>Brings over what is not here yet. Safe to call again.</summary>
         public static void Move()

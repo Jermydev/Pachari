@@ -483,3 +483,5 @@
 /* The debug menu of the APK to try out (TestTools): wide, so that the tools of the story fit under those of the skills. */
 .phone .debug-skills-panel { width: 640px; max-height: 86%; }
 .phone .debug--panel .debug__button, .phone .debug__act { min-height: 42px; }
+/* The eye is not on phones, so the head of a skill page and the row of a fight only leave room for the question mark. */
+.phone .skill-detail-host .detail__heading { padding-right: 50px; }

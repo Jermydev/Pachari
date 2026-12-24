@@ -92,12 +92,15 @@ namespace Pachari.UI
             return mark;
         }
 
-        // The page of a skill scrolls, and its question mark goes with the head of the page instead of lying over the cards.
+        // The page of a skill scrolls, and its question mark and its eye go with the head of the page instead of lying over the cards.
         private void MoveHelpAlong(float _ = 0f)
         {
             if (pageHelp == null) return;
-            float up = LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
-            if (up != pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
+            float up = !IsSceneBare && LivelyTouches.IsShown(helpScroll) ? helpScroll.scrollOffset.y : 0f;
+            if (up != -pageHelp.style.translate.value.y.value) pageHelp.style.translate = up == 0f ? StyleKeyword.Null : new Translate(0f, -up);
+            if (eyeMark == null) return;
+            eyeMark.style.translate = pageHelp.style.translate;
+            SetDisplay(eyeMark, selected != null && LivelyTouches.IsShown(skillDetailHost) && catalog is not { Visible: true } && !phoneLayout);
         }
 
         /// <summary>The help that fits what is on the screen now; null when there is none.</summary>
@@ -150,7 +153,7 @@ namespace Pachari.UI
         private bool IsHelpUnwelcome(string page) =>
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
             || page != "trade" && IsShortcutBlocked()
-            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsRequestsOpen || IsFriendOpen || IsStopAfterOpen || IsBankTabWindowOpen || IsSoldLatelyOpen || IsClockIconOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsTradeCallOpen || IsPeddlerCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsRequestsOpen || IsFriendOpen || IsStopAfterOpen || IsBankTabWindowOpen || IsSoldLatelyOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsTradeCallOpen || IsPeddlerCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
 
         private void CloseHelp()
@@ -196,7 +199,6 @@ namespace Pachari.UI
             helpCards.Clear();
             foreach (var card in help.Cards)
             {
-                if (card.Title == HelpBook.ClockIcon && !HasDesk) continue;
                 var row = Div("help-card");
                 var pictures = Div("help-card__pictures");
                 foreach (string picture in card.Pictures)
@@ -224,7 +226,7 @@ namespace Pachari.UI
             SetDisplay(helpTopics, false);
             helpCards.Clear();
             var list = Div("help-topics");
-            foreach (var page in HelpBook.Pages)
+            foreach (var page in HelpBook.Pages.Where(p => HasDesk || p.Id != HelpBook.BesideWork))
             {
                 string id = page.Id;
                 var button = new Button(() => DrawHelp(id)) { name = "help-topic-" + id };

@@ -459,6 +459,7 @@ namespace Pachari.UI
                 SetupItemInfo(root);
                 SetupHelp(root);
                 SetupSceneLife();
+                SetupEye(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
@@ -531,7 +532,6 @@ namespace Pachari.UI
             TickHelp();
             TickSmallWindow();
             TickNowBar();
-            TickDesk();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
@@ -1219,6 +1219,7 @@ namespace Pachari.UI
         private void ClearNavSelection()
         {
             hoverBox?.Hide(); // it explained something on the page that closes now
+            SetSceneBare(false);
             var archive = skillDetailHost.panel?.visualTree.Q("library-panel");
             if (archive != null) archive.style.display = DisplayStyle.None;
             CloseSkillEquipmentPicker();

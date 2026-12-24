@@ -49,7 +49,7 @@ namespace Pachari.Tests
         public void NoHelpOnThePhoneSpeaksOfAMouse()
         {
             PhoneWords.On = true;
-            foreach (var card in HelpBook.Pages.SelectMany(p => p.Cards).Where(c => c.Title != HelpBook.ClockIcon))
+            foreach (var card in HelpBook.Pages.Where(p => p.Id != HelpBook.BesideWork).SelectMany(p => p.Cards))
                 foreach (string word in new[] { "right click", "right tap", "Right tap", "drag", "mouse", "Point at", "Hover" })
                     StringAssert.DoesNotContain(word, PhoneWords.For(card.Text), card.Title);
         }

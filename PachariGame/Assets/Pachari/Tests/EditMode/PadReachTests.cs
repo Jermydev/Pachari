@@ -120,7 +120,6 @@ namespace Pachari.Tests
             Look("the rewards of contracts", () => Call("ShowContracts", true));
             Look("special attacks", () => Call("ShowSpecials", "melee", true));
             Look("a tab for an item", () => Call("ShowMoveItem", "pine_logs", new[] { "pine_logs", "bronze_sword" }));
-            Look("the clock icon", () => Call("ShowClockIcon"));
             Look("a night at the fire", () => Call("ReadFire", ((GameSession)Get("currentSession")).Fire.All[0]));
             Call("CloseActEnding");
             Look("a legendary find", () => Call("ShowLegendary", database.AllItems.First(i => i.GearRarity == GearRarity.Legendary)));

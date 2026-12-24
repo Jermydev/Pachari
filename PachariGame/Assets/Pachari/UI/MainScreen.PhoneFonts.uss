@@ -509,7 +509,6 @@
 .phone .quest-board-list .quest-card--now .quest-part__skill { font-size: 16px; }
 .phone .quest-board-list .quest-card--now .quest-part__count { font-size: 16px; }
 .phone .quest-board-list .quest-card--now .quest-card__rewards { font-size: 17px; }
-.phone .button.settings-desk__quit { font-size: 16px; }
 .phone .day-bars__date { font-size: 16px; }
 .phone .records-note.fights-window__note { font-size: 16px; }
 .phone .special-card__text { font-size: 16px; }

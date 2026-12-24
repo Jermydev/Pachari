@@ -64,6 +64,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void OnlyAMarkThatIsThereOrRefusedMeansThatTheGameRuns()
+        {
+            Assert.IsFalse(SecondStart.IsTaken(true, 0), "the first start");
+            Assert.IsTrue(SecondStart.IsTaken(true, 183), "a game runs");
+            Assert.IsTrue(SecondStart.IsTaken(false, 5), "a game runs as administrator");
+            foreach (int other in new[] { 0, 6, 8, 87, 1450 }) Assert.IsFalse(SecondStart.IsTaken(false, other), $"error {other} keeps nobody out");
+        }
+
+        [Test]
         public void LittleIsDrawnWhenNobodyLooks()
         {
             Assert.AreEqual(144, QuietDrawing.FramesFor(WindowPlace.Front, 144));

@@ -12,7 +12,7 @@ namespace Pachari.Desk
         Strip,
         /// <summary>Another window is in front. This one often stands open beside it, or on a second screen, so it stays smooth as well.</summary>
         Behind,
-        /// <summary>Minimized, or in the icon by the clock: nobody can see it.</summary>
+        /// <summary>Minimized: nobody can see it.</summary>
         Hidden
     }
 
