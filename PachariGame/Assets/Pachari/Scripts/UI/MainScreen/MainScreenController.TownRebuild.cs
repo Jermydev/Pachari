@@ -144,8 +144,17 @@ namespace Pachari.UI
             var building = TownCatalog.Find(id);
             if (building == null) return;
             string message = $"{building.Name} rebuilt: level {level}. {TownBonuses.Describe(id, level)}";
-            if (id == TownConditions.Hall && level > 0) message += level == 1 ? ". Now the other ruins can be rebuilt" : $". Now the other buildings can go up to level {level}";
+            if (id == TownConditions.Hall && level > 0) message += level == 1 ? WhatTheHallOpens() : $". Now the other buildings can go up to level {level}";
             ShowNotice(message);
+        }
+
+        // The first level of the hall opens the ruins, but some of them wait for a skill as well: said only while that is so for this player.
+        private string WhatTheHallOpens()
+        {
+            var ruins = TownCatalog.Buildings.Where(b => rebuildSession.Town.GetLevel(b.Id) == 0).ToList();
+            if (ruins.Count == 0) return "";
+            var skill = ruins.SelectMany(b => TownConditions.Holding(rebuildSession, b.Id)?.Missing ?? Array.Empty<TownCondition>()).FirstOrDefault(c => c.Kind == TownConditionKind.Skill);
+            return skill == null ? ". Now the other ruins can be rebuilt" : $". Now other ruins can be rebuilt. Some of them also need a skill at level {skill.Count}";
         }
 
         private void RefreshTownRebuild()
