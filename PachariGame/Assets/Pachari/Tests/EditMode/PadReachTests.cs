@@ -908,7 +908,7 @@ namespace Pachari.Tests
         private static readonly PropertyInfo EventType = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.EventCallbackInternal").GetProperty("eventType", Any);
 
         /// <summary>Whether a click on exactly this is listened to. UI Toolkit has no question for it, so this looks into its list.</summary>
-        private static bool HearsClicks(VisualElement element)
+        internal static bool HearsClicks(VisualElement element)
         {
             var all = typeof(CallbackEventHandler).GetField("m_CallbackRegistry", Any).GetValue(element);
             foreach (string phase in new[] { "m_TrickleDownCallbacks", "m_BubbleUpCallbacks" })

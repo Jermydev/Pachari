@@ -156,6 +156,58 @@ namespace Pachari.Tests
             Assert.AreEqual(signs.Count * 60, opened);
         }
 
+        /// <summary>Looks for the clickable things itself, so that one that comes later cannot be forgotten.</summary>
+        [Test]
+        public void EverythingThatCanBeClickedAtTheFireLightsUpUnderTheMouse()
+        {
+            Begin(new Vector2Int(1920, 1080));
+            Call("ShowCamp");
+            var view = (CampView)Get("camp");
+            view.SetMembers(Enumerable.Range(0, 4).Select(i => new CampMember("Player " + i, i == 0, i, "Mining 42", "melee", 60, "", "", 0, (ulong)i, "hunting:3")).ToList());
+            view.Props.SetTrophies("skill.mining|skill.fishing|skill.cooking", database);
+            LayOut();
+            var stage = root.Q("camp-stage");
+            var things = stage.Query<VisualElement>().ToList().Where(e => LivelyTouches.IsShown(e) && e.worldBound.width > 1f && PadReachTests.HearsClicks(e)).ToList();
+            Assert.AreEqual(15, things.Count, "four players, their signs and companions, and three trophies: " + string.Join(", ", things.Select(Name)));
+            List<CampGlow> Lit() => stage.Query<CampGlow>().ToList().Where(g => g.IsLit).ToList();
+            Assert.IsEmpty(Lit());
+            int firstSign = things.Where(t => t.ClassListContains("camp-tag")).Min(t => stage.IndexOf(t));
+            void Send(EventBase evt, VisualElement to) { using (evt) { evt.target = to; to.SendEvent(evt); } LayOut(); }
+
+            foreach (var thing in things)
+            {
+                var before = things.Select(t => t.worldBound).ToList();
+                Send(PointerEnterEvent.GetPooled(), thing);
+                var lit = Lit();
+                Assert.IsNotEmpty(lit, Name(thing));
+                foreach (var glow in lit)
+                {
+                    Assert.IsNotNull(glow.style.backgroundImage.value.texture, Name(thing));
+                    Assert.AreEqual(PickingMode.Ignore, glow.pickingMode);
+                    VisualElement part = glow;
+                    while (part.parent != stage) part = part.parent;
+                    Assert.Less(stage.IndexOf(part), firstSign, Name(thing) + ": the light covers no sign");
+                }
+                Assert.AreEqual(thing is FireLitFigure || thing.ClassListContains("camp-tag") ? 1 : 0, stage.Query(className: "camp-tag--lit").ToList().Count, Name(thing) + ": player and sign light up together");
+                CollectionAssert.AreEqual(before, things.Select(t => t.worldBound), Name(thing) + ": nothing shifts under the mouse");
+                Send(PointerLeaveEvent.GetPooled(), thing);
+                Assert.IsEmpty(Lit(), Name(thing));
+
+                // With the keyboard or controller only where they lead, and not for a mere click.
+                Send(FocusInEvent.GetPooled(), thing);
+                Assert.IsEmpty(Lit(), Name(thing));
+                root.AddToClassList("feel-keys");
+                Send(FocusInEvent.GetPooled(), thing);
+                Assert.IsNotEmpty(Lit(), Name(thing));
+                root.RemoveFromClassList("feel-keys");
+                Send(FocusOutEvent.GetPooled(), thing);
+                Assert.IsEmpty(Lit(), Name(thing));
+            }
+            // What is lit is also what a click there reaches.
+            foreach (var thing in things.Where(t => (t.name ?? "").StartsWith("camp-pet") || t is FireLitFigure))
+                Assert.AreSame(thing, root.panel.Pick(thing.worldBound.center), Name(thing));
+        }
+
         [Test]
         public void ASignIsHeldAtItsPlaceAlsoWhilePressed()
         {

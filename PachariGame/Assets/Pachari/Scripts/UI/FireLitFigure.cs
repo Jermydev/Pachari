@@ -36,6 +36,30 @@ namespace Pachari.UI
             ApplyLight(0.8f);
         }
 
+        /// <summary>The size a figure is drawn at the camp, in texels.</summary>
+        public const float CampTexels = 76.8f;
+        private CampGlow glow;
+
+        /// <summary>The golden light around it that says it can be clicked.</summary>
+        public bool Glows
+        {
+            get => glow is { IsLit: true };
+            set
+            {
+                if (value == Glows) return;
+                if (glow == null) Add(glow = new CampGlow(new Vector2(CampTexels, CampTexels)));
+                glow.SendToBack(); // behind an outfit, too
+                glow.Light(value, plain);
+            }
+        }
+
+        /// <summary>The picture has an empty edge around the player: that is not the player, and at the camp a companion can sit there.</summary>
+        public override bool ContainsPoint(Vector2 point)
+        {
+            var box = contentRect;
+            return point.x >= box.width * .2f && point.x <= box.width * .8f && point.y >= box.height * .06f && point.y <= box.height * .94f;
+        }
+
         private readonly System.Collections.Generic.List<Image> outfitLayers = new();
         private string lookShown = "";
         private Texture2D plain, dyed;
@@ -145,6 +169,7 @@ namespace Pachari.UI
             lit?.Dispose();
             lit = FireLighting.Build(sprite, fireDirection, facesFire);
             plain = sprite;
+            if (Glows) glow.Light(true, plain);
             ShowDye();
             shadow.image = lit.Shadow;
             light.image = lit.Light;

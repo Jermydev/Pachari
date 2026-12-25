@@ -54,6 +54,46 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ItHopsOnceWhenSomebodyComesAndWakesUpSlowly()
+        {
+            var life = new CampPetLife(4);
+            life.Greet();
+            Assert.AreEqual(CampPetLife.Doing.Hop, life.Now);
+            float highest = 0f;
+            for (int i = 0; i < 15; i++) highest = Mathf.Max(highest, life.Update(Frame).Lift);
+            Assert.Greater(highest, .05f);
+            life.Greet();
+            for (int i = 0; i < 10; i++) life.Update(Frame);
+            Assert.AreEqual(CampPetLife.Doing.Sit, life.Now, "once, however often the mouse goes to and fro");
+
+            life.Begin(CampPetLife.Doing.Doze);
+            var last = life.Update(4f);
+            life.Greet();
+            for (int i = 0; i < 60; i++)
+            {
+                var now = life.Update(Frame);
+                Assert.LessOrEqual(Mathf.Abs(now.High - last.High), .02f, "it does not start up");
+                last = now;
+            }
+            Assert.AreEqual(CampPetLife.Doing.Stretch, life.Now);
+        }
+
+        [Test]
+        public void TheLightAroundAShapeIsStrongestAtItsEdgeAndEndsSoftly()
+        {
+            const int size = 41;
+            var shape = new byte[size * size];
+            for (int y = 15; y <= 25; y++) for (int x = 15; x <= 25; x++) shape[y * size + x] = 255;
+            var light = GlowShape.Around(shape, size, size);
+            var outward = Enumerable.Range(26, 15).Select(x => (int)light[20 * size + x]).ToList();
+            Assert.Greater(outward[0], 150);
+            CollectionAssert.AreEqual(outward.OrderByDescending(v => v), outward, "weaker with every step");
+            Assert.That(outward[4], Is.InRange(10, 110));
+            Assert.AreEqual(0, outward[12], "nothing far away");
+            for (int i = 0; i < light.Length; i++) Assert.AreEqual(light[i], light[light.Length - 1 - i], "the same on all sides");
+        }
+
+        [Test]
         public void ItMovesSoftlyAndStaysWhereItSits()
         {
             for (int seed = 1; seed <= 15; seed++)

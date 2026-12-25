@@ -42,6 +42,8 @@ namespace Pachari.UI
             public IVisualElementScheduledItem BubbleHide;
             public ulong Id;
             public bool Occupied;
+            /// <summary>The mouse is on the player or on their sign: a click on either opens the same page, so both light up.</summary>
+            public CampGlow.Watch Watch;
             /// <summary>How wide the sign was when it got its place.</summary>
             public float PlacedWidth;
             /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
@@ -174,6 +176,13 @@ namespace Pachari.UI
                 MainScreenController.MakeFriendLink(seat.Tag, () => MemberClicked?.Invoke(seat.Id));
                 seat.Figure.focusable = false; // the sign is enough for the keyboard and controller
                 seat.Figure.RemoveFromClassList("friend-link");
+                seat.Watch = new CampGlow.Watch(on =>
+                {
+                    seat.Figure.Glows = on;
+                    seat.Tag.EnableInClassList("camp-tag--lit", on);
+                });
+                seat.Watch.Over(seat.Figure);
+                seat.Watch.Over(seat.Tag);
                 seats[data.index] = seat;
             }
 
@@ -261,7 +270,7 @@ namespace Pachari.UI
                 SetDisplay(seat.Contact, seat.Occupied);
                 SetDisplay(seat.Tag, seat.Occupied);
                 SetDisplay(seat.Empty, !seat.Occupied);
-                if (!seat.Occupied) continue;
+                if (!seat.Occupied) { seat.Watch.Clear(); continue; }
                 seat.Id = member.Id;
                 int character = CharacterFor(member.Style, member.Level);
                 if (character != seat.Character)

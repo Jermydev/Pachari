@@ -142,7 +142,7 @@ namespace Pachari.Tests
         {
             var props = new CampProps();
             props.SetPets(new[] { At(0, "farming:1") });
-            var picture = Seen(props).Single().Query<Image>().Last();
+            var picture = Seen(props).Single().Query<Image>().Last().parent; // with its light
             (Vector3, float) Drawn() => (picture.style.scale.value.value, picture.style.translate.value.y.value);
             var still = Drawn();
             Assert.Less(still.Item1.x, 0f, "on the left it looks to the right");

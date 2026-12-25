@@ -27,7 +27,7 @@ namespace Pachari.Camp
 
         public static readonly Pose Still = new(1f, 1f, 0f, 0f, false);
 
-        private const float TurnSeconds = .26f, HopSeconds = .7f, StretchSeconds = 1.9f, NodSeconds = 1.6f;
+        private const float TurnSeconds = .26f, HopSeconds = .7f, StretchSeconds = 1.9f, NodSeconds = 1.6f, WakeSeconds = 1.6f;
         private readonly System.Random dice;
         private float breath, since, length, until, awake, side;
         private int hops;
@@ -69,6 +69,13 @@ namespace Pachari.Camp
         {
             double roll = dice.NextDouble();
             return roll < .38 ? Doing.LookAround : roll < .62 ? Doing.Tilt : roll < .86 ? Doing.Hop : Doing.Stretch;
+        }
+
+        /// <summary>Somebody comes to it: a little hop, or it wakes up. In the middle of something it goes on with that.</summary>
+        public void Greet()
+        {
+            if (Now == Doing.Sit) { Begin(Doing.Hop); (hops, length) = (1, HopSeconds); }
+            else if (Now == Doing.Doze && since > WakeSeconds) length = Mathf.Min(length, since + WakeSeconds);
         }
 
         internal void Begin(Doing what)
@@ -119,7 +126,7 @@ namespace Pachari.Camp
                     lean = 4f * low - 2f * tall;
                     break;
                 case Doing.Doze:
-                    float sunk = Hold(1.6f);
+                    float sunk = Hold(WakeSeconds);
                     high *= 1f - .075f * sunk;
                     wide *= 1f + .03f * sunk;
                     // The head sinks, and now and then it starts up a little.

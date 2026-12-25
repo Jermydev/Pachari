@@ -173,6 +173,13 @@ namespace Pachari.UI
             return null;
         }
 
+        /// <summary>The player steers with the keyboard or controller now, and not with the mouse.</summary>
+        internal static bool ByKeys(VisualElement element)
+        {
+            for (var e = element; e != null; e = e.parent) if (e.ClassListContains(KeysClass)) return true;
+            return false;
+        }
+
         /// <summary>Whether a click on exactly this does something: a Button, or something with a clickable class.</summary>
         public static bool IsClickable(VisualElement element)
         {

@@ -64,7 +64,7 @@ namespace Pachari.UI
             /// <summary>The player it belongs to; 0 for the player's own.</summary>
             public ulong Owner;
             public Prop Prop;
-            public Image Picture;
+            public VisualElement Body;
             public bool Mirrored;
             public Pachari.Camp.CampPetLife Life;
             public (Vector2 scale, float lift, float lean) Drawn = (Vector2.zero, 0f, 0f);
@@ -117,9 +117,20 @@ namespace Pachari.UI
             var element = new VisualElement { name = "camp-" + stand.Picture, tooltip = $"{trophy.Name}\n{(trophy.Told.Length > 0 ? trophy.Told : trophy.How)}", userData = stand.Foot.y };
             element.style.position = Position.Absolute;
             element.RegisterCallback<ClickEvent>(_ => TrophyClicked?.Invoke());
-            element.Add(Drawn(Resources.Load<Texture2D>(Folder + stand.Picture), 0, 0, 100, 100));
+            var wood = Resources.Load<Texture2D>(Folder + stand.Picture);
+            var woodGlow = new CampGlow(stand.Size);
+            element.Add(woodGlow);
+            element.Add(Drawn(wood, 0, 0, 100, 100));
             float height = stand.Width * stand.Size.x / stand.Size.y * 100f;
-            element.Add(Drawn(picture, 50f - stand.Width * 50f, stand.Middle * stand.Size.x / stand.Size.y * 100f - height / 2f, stand.Width * 100f, height));
+            var shown = Drawn(picture, 50f - stand.Width * 50f, stand.Middle * stand.Size.x / stand.Size.y * 100f - height / 2f, stand.Width * 100f, height);
+            // Its light goes behind the stand, so that it is seen only where the trophy reaches over the edge.
+            var place = new VisualElement { pickingMode = PickingMode.Ignore };
+            (place.style.position, place.style.left, place.style.top, place.style.width, place.style.height) = (Position.Absolute, shown.style.left, shown.style.top, shown.style.width, shown.style.height);
+            var glow = new CampGlow(Vector2.one * stand.Width * stand.Size.x);
+            place.Add(glow);
+            element.Insert(0, place);
+            element.Add(shown);
+            new CampGlow.Watch(on => { woodGlow.Light(on, wood); glow.Light(on, picture); }).Over(element);
             (stand.Front ? Front : Behind).Add(element);
             trophies.Add(new Prop(element, new Rect(stand.Foot, stand.Size)));
         }
@@ -158,19 +169,30 @@ namespace Pachari.UI
             var shadow = Drawn(Shadow, 8, 80, 84, 24);
             shadow.scaleMode = ScaleMode.StretchToFill;
             element.Add(shadow);
-            var picture = Drawn(CompanionArt.Icon(pet, stage), 0, 0, 100, 100);
-            picture.usageHints = UsageHints.DynamicTransform;
-            picture.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(PetFeet * 100f));
-            element.Add(picture);
+            // The picture and the light behind it move together.
+            var body = new VisualElement { pickingMode = PickingMode.Ignore, usageHints = UsageHints.DynamicTransform };
+            body.style.position = Position.Absolute;
+            body.style.left = body.style.top = body.style.right = body.style.bottom = 0;
+            body.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(PetFeet * 100f));
+            element.Add(body);
             float texels = (IsFrontSeat(seat) ? FrontPetSize : BackPetSize) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
             (IsFrontSeat(seat) ? Front : Behind).Add(element);
+            var icon = CompanionArt.Icon(pet, stage);
+            var glow = new CampGlow(new Vector2(texels, texels));
+            body.Add(glow);
+            body.Add(Drawn(icon, 0, 0, 100, 100));
             var living = new Living
             {
-                Shown = shown, Owner = owner, Picture = picture, Prop = new Prop(element, new Rect(foot, new Vector2(texels, texels))),
+                Shown = shown, Owner = owner, Body = body, Prop = new Prop(element, new Rect(foot, new Vector2(texels, texels))),
                 Mirrored = foot.x < FireX, // they look to the left in their pictures: now to the fire
                 Life = new Pachari.Camp.CampPetLife(pet.Id.GetHashCode() + seat),
             };
             Show(living, Pachari.Camp.CampPetLife.Still);
+            new CampGlow.Watch(on =>
+            {
+                glow.Light(on, icon);
+                if (on && GameSettings.ScreenEffects) living.Life.Greet(); // it is glad of the visit
+            }).Over(element);
             return living;
         }
 
@@ -186,7 +208,7 @@ namespace Pachari.UI
             bool mirrored = pet.Mirrored != pose.Turned;
             var next = (scale: new Vector2(Fine(pose.Wide) * (mirrored ? -1f : 1f), Fine(pose.High)), lift: Fine(pose.Lift), lean: Mathf.Round(pose.Lean * 20f) / 20f * (mirrored ? 1f : -1f));
             if (next == pet.Drawn) return;
-            var style = pet.Picture.style;
+            var style = pet.Body.style;
             if (next.scale != pet.Drawn.scale) style.scale = new Scale(new Vector3(next.scale.x, next.scale.y, 1f));
             if (next.lift != pet.Drawn.lift) style.translate = new Translate(0f, Length.Percent(-next.lift * 100f));
             if (next.lean != pet.Drawn.lean) style.rotate = new Rotate(next.lean);

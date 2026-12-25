@@ -43,7 +43,7 @@
 .feel .camp-tag.camp-tag--below.friend-link.is-pressed, .feel .camp-tag.camp-tag--below.friend-link.is-pressed.is-wide { translate: -50% 0; }
 .feel .friend-link .camp-sign { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
 .feel .friend-link.is-pressed .camp-sign { scale: 0.95; transition-duration: 0.04s; }
-.friend-link:focus .camp-sign, .camp-tag.friend-link:hover .camp-sign { -unity-background-image-tint-color: rgb(255, 226, 160); }
+.friend-link:focus .camp-sign, .camp-tag.friend-link:hover .camp-sign, .camp-tag.camp-tag--lit .camp-sign { -unity-background-image-tint-color: rgb(255, 226, 160); }
 .camp-chat__name.friend-link:hover { -unity-font-style: bold; }
 .party-seat.friend-link:hover, .party-seat.friend-link:focus { border-color: rgb(255, 208, 104); }
 .records-panel.friend-panel { width: 1240px; max-width: 94%; height: 820px; max-height: 94%; padding: 18px 22px; }
