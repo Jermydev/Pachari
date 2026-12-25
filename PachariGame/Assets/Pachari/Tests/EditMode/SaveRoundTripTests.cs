@@ -45,8 +45,8 @@ namespace Pachari.Tests
 
         private static string One(object value) => value == null ? "" : value is string || value.GetType().IsPrimitive ? value.ToString() : JsonUtility.ToJson(value);
 
-        [Test]
-        public void AProfileIsTheSameAfterEverySaveInTheMiddleOfPlaying([NUnit.Framework.Range(1, 12)] int seed)
+        [Test] public void AProfileIsTheSameAfterEverySaveInTheMiddleOfPlaying() => Cases.Run(this);
+        private void AProfileIsTheSameAfterEverySaveInTheMiddleOfPlaying([NUnit.Framework.Range(1, 12)] int seed)
         {
             var database = Database();
             var dice = new System.Random(seed);
@@ -116,8 +116,8 @@ namespace Pachari.Tests
             for (int i = 0; i < rounds && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
         }
 
-        [Test]
-        public void ASaveOfAnOlderVersionIsTheSameFromTheSecondTimeOn([Values("version10", "version11", "version12", "version13", "version14")] string file)
+        [Test] public void ASaveOfAnOlderVersionIsTheSameFromTheSecondTimeOn() => Cases.Run(this);
+        private void ASaveOfAnOlderVersionIsTheSameFromTheSecondTimeOn([Values("version10", "version11", "version12", "version13", "version14")] string file)
         {
             var database = Database();
             var old = JsonUtility.FromJson<SaveData>(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text);

@@ -34,23 +34,24 @@ namespace Pachari.Tests
 
         // ---- What is laid down is paid ----
 
-        [TestCase("matchbox", 1, 4, 8, 9)]
-        [TestCase("\\bcup\\b", 1, 2, 5, 7, 10)]
-        [TestCase("lamp", 1, 2, 3, 5, 6, 8, 9)]
-        [TestCase("top button", 2, 12)]
-        [TestCase("\\bwash", 1, 5, 8, 12)]
-        [TestCase("\\bknots?\\b", 5, 11)]
-        [TestCase("[Ss]top", 5, 12)]
-        [TestCase("whistle", 5, 6)]
-        [TestCase("gray socks", 3, 12)]
-        [TestCase("[Ff]orty-one", 3, 10, 12)]
-        [TestCase("Hold still", 2, 10, 12)]
-        [TestCase("at that hour|at the hour", 10, 12)]
-        [TestCase("Lise", 8, 10)]
-        [TestCase("It was not you", 10, 11, 12)] // she says it in the end. The names of Oswin and Marten went with the old last scene
-        [TestCase("short", 2, 9)]
-        [TestCase("horse", 2, 5, 10)]
-        public void WhatIsLaidDownComesBack(string thing, params int[] acts)
+        [Test] public void WhatIsLaidDownComesBack() => Cases.Run(this);
+        [Case("matchbox", 1, 4, 8, 9)]
+        [Case("\\bcup\\b", 1, 2, 5, 7, 10)]
+        [Case("lamp", 1, 2, 3, 5, 6, 8, 9)]
+        [Case("top button", 2, 12)]
+        [Case("\\bwash", 1, 5, 8, 12)]
+        [Case("\\bknots?\\b", 5, 11)]
+        [Case("[Ss]top", 5, 12)]
+        [Case("whistle", 5, 6)]
+        [Case("gray socks", 3, 12)]
+        [Case("[Ff]orty-one", 3, 10, 12)]
+        [Case("Hold still", 2, 10, 12)]
+        [Case("at that hour|at the hour", 10, 12)]
+        [Case("Lise", 8, 10)]
+        [Case("It was not you", 10, 11, 12)] // she says it in the end. The names of Oswin and Marten went with the old last scene
+        [Case("short", 2, 9)]
+        [Case("horse", 2, 5, 10)]
+        private void WhatIsLaidDownComesBack(string thing, params int[] acts)
         {
             foreach (int act in acts) StringAssert.IsMatch(thing, StoryPlaces.Act(act), $"{thing} in act {act}");
         }
