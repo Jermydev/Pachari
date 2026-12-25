@@ -180,23 +180,25 @@ namespace Pachari.Tests
             Assert.IsTrue(UiFeel.IsClickable(new Button()));
         }
 
-        [TestCase("raid-dungeon")]
-        [TestCase("raid-card")]
-        [TestCase("goal-box__row--quest")]
-        public void RowsWithAClickOfTheirOwnCountAsClickable(string className)
+        [Test] public void RowsWithAClickOfTheirOwnCountAsClickable() => Cases.Run(this);
+        [Case("raid-dungeon")]
+        [Case("raid-card")]
+        [Case("goal-box__row--quest")]
+        private void RowsWithAClickOfTheirOwnCountAsClickable(string className)
         {
             var row = new VisualElement();
             row.AddToClassList(className);
             Assert.IsTrue(UiFeel.IsClickable(row));
         }
 
-        [TestCase(720, true)]
-        [TestCase(768, true)]
-        [TestCase(800, true)]
-        [TestCase(900, false)]
-        [TestCase(1080, false)]
-        [TestCase(0, false)]
-        public void SmallLaptopScreensGetLargerText(int height, bool small) => Assert.AreEqual(small, GameSettings.IsSmallScreen(height));
+        [Test] public void SmallLaptopScreensGetLargerText() => Cases.Run(this);
+        [Case(720, true)]
+        [Case(768, true)]
+        [Case(800, true)]
+        [Case(900, false)]
+        [Case(1080, false)]
+        [Case(0, false)]
+        private void SmallLaptopScreensGetLargerText(int height, bool small) => Assert.AreEqual(small, GameSettings.IsSmallScreen(height));
 
         [Test]
         public void ADeckStartsWithLargerTextOnlyOnce()

@@ -115,8 +115,8 @@ namespace Pachari.Tests
             return touched;
         }
 
-        [Test]
-        public void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost([Values(1, 5, 9)] int first)
+        [Test] public void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost() => Cases.Run(this);
+        private void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost([Values(1, 5, 9)] int first)
         {
             Assert.AreEqual(16, database.Skills.Count(s => s != null));
             CollectionAssert.IsSubsetOf(database.Skills.Select(s => s.Id), Touched(first, first + 3).Keys);
@@ -404,8 +404,8 @@ namespace Pachari.Tests
 
         private int Boss(IEnumerable<string> done) => done.Select(Quest).Where(q => q.IsActFinal).Select(q => q.Stop).DefaultIfEmpty(0).Max();
 
-        [Test]
-        public void AnOldSaveGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 25)] int index)
+        [Test] public void AnOldSaveGoesOnAfterItsLastBoss() => Cases.Run(this);
+        private void AnOldSaveGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 25)] int index)
         {
             OldSaveAt(index, OldGoal(OldStory[index]) / 2, true);
             int boss = Boss(OldStory.Take(index));
@@ -422,8 +422,8 @@ namespace Pachari.Tests
             NothingHoldsTheStoryUp();
         }
 
-        [Test]
-        public void ASaveOfTheFourActsGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 26)] int index)
+        [Test] public void ASaveOfTheFourActsGoesOnAfterItsLastBoss() => Cases.Run(this);
+        private void ASaveOfTheFourActsGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 26)] int index)
         {
             foreach (var skill in database.Skills) Level(skill.Id, 95);
             var done = FourActs.Take(index).SelectMany(s => s).ToList();
@@ -494,8 +494,8 @@ namespace Pachari.Tests
             Assert.AreEqual(150, Quests.DoneOf(Quest(supper), Part(supper, "raw_swordfish")), "200 were given and 150 are asked for");
         }
 
-        [Test]
-        public void AQuestThatWasDoneInAnOldSaveIsStillDone([NUnit.Framework.Range(0, 25)] int index)
+        [Test] public void AQuestThatWasDoneInAnOldSaveIsStillDone() => Cases.Run(this);
+        private void AQuestThatWasDoneInAnOldSaveIsStillDone([NUnit.Framework.Range(0, 25)] int index)
         {
             OldSaveAt(index, OldGoal(OldStory[index]), true);
             var quest = Quest(OldStory[index]);

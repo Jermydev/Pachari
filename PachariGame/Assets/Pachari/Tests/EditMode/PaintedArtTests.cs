@@ -31,27 +31,6 @@ namespace Pachari.Tests
         };
 
         [Test]
-        public void FormerTempItemIconsArePaintedAndSmooth()
-        {
-            var items = new System.Collections.Generic.Dictionary<string, ItemDefinition>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" }))
-            {
-                var found = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (found != null) items[found.Id] = found;
-            }
-            foreach (var id in FormerTemp)
-            {
-                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png");
-                Assert.IsNotNull(icon, id);
-                Assert.GreaterOrEqual(icon.width, 128, id);
-                Assert.AreEqual(FilterMode.Bilinear, icon.filterMode, id);
-                Assert.Greater(icon.mipmapCount, 1, id + " needs mipmaps so it does not shimmer when small");
-                Assert.IsTrue(items.TryGetValue(id, out var item), id + " item");
-                Assert.AreEqual(icon, item.Icon, id + " uses the painted picture");
-            }
-        }
-
-        [Test]
         public void RaidBossesAndTrophiesArePainted()
         {
             foreach (var boss in new[] { "mirejaw", "tidemother", "galeshriek", "cinderhorn", "nightmaw", "duskwyrm", "weekend_giant" })

@@ -7,29 +7,31 @@ namespace Pachari.Tests
     public class GameSettingsTests
     {
         // (frame cap, screen refresh rate) -> refreshes to wait for; 0 is no vsync, the cap alone.
-        [TestCase(60, 60, 1)]
-        [TestCase(60, 59.94, 1)]
-        [TestCase(60, 144, 2)]
-        [TestCase(60, 239.972, 4)]
-        [TestCase(30, 60, 2)]
-        [TestCase(120, 240, 2)]
-        [TestCase(144, 60, 1)]
-        [TestCase(30, 240, 0)]
-        [TestCase(-1, 240, 1)]
-        [TestCase(60, 0, 1)]
-        public void VSyncKeepsToTheFrameCap(int cap, double refreshRate, int expected) =>
+        [Test] public void VSyncKeepsToTheFrameCap() => Cases.Run(this);
+        [Case(60, 60, 1)]
+        [Case(60, 59.94, 1)]
+        [Case(60, 144, 2)]
+        [Case(60, 239.972, 4)]
+        [Case(30, 60, 2)]
+        [Case(120, 240, 2)]
+        [Case(144, 60, 1)]
+        [Case(30, 240, 0)]
+        [Case(-1, 240, 1)]
+        [Case(60, 0, 1)]
+        private void VSyncKeepsToTheFrameCap(int cap, double refreshRate, int expected) =>
             Assert.AreEqual(expected, GameSettings.VSyncCountFor(cap, refreshRate));
 
         // The numbers are those of a real computer with screens of 240, 60 and 144 refreshes.
-        [TestCase(240, 1, 60, 60, true, TestName = "A window on the slow screen is shown at the pace of the fast one")]
-        [TestCase(120, 2, 60, 144, true, TestName = "The same on the middle screen")]
-        [TestCase(72, 2, 60, 144, false, TestName = "72 of 144 is as near as it gets to 60")]
-        [TestCase(75, 1, 60, 75, false, TestName = "A screen with 75 shows 75")]
-        [TestCase(60, 4, 60, 240, false, TestName = "Just right")]
-        [TestCase(6, 4, 60, 240, false, TestName = "A screen that sleeps")]
-        [TestCase(240, 1, -1, 60, false, TestName = "Without a cap there is no too much")]
-        [TestCase(90, 0, 60, 60, false, TestName = "Without vsync there is nothing to repair")]
-        public void VSyncIsGivenUpOnlyWhenItLetsFarTooManyPicturesThrough(double frames, int waits, int cap, double screenSays, bool expected) =>
+        [Test] public void VSyncIsGivenUpOnlyWhenItLetsFarTooManyPicturesThrough() => Cases.Run(this);
+        [Case(240, 1, 60, 60, true, Name = "A window on the slow screen is shown at the pace of the fast one")]
+        [Case(120, 2, 60, 144, true, Name = "The same on the middle screen")]
+        [Case(72, 2, 60, 144, false, Name = "72 of 144 is as near as it gets to 60")]
+        [Case(75, 1, 60, 75, false, Name = "A screen with 75 shows 75")]
+        [Case(60, 4, 60, 240, false, Name = "Just right")]
+        [Case(6, 4, 60, 240, false, Name = "A screen that sleeps")]
+        [Case(240, 1, -1, 60, false, Name = "Without a cap there is no too much")]
+        [Case(90, 0, 60, 60, false, Name = "Without vsync there is nothing to repair")]
+        private void VSyncIsGivenUpOnlyWhenItLetsFarTooManyPicturesThrough(double frames, int waits, int cap, double screenSays, bool expected) =>
             Assert.AreEqual(expected, ScreenPace.IsTooFast(frames, waits, cap, screenSays));
 
         [Test]
@@ -54,12 +56,13 @@ namespace Pachari.Tests
             Assert.IsFalse(pace.TooFast, "another screen");
         }
 
-        [TestCase(1280, 720, 1904, 992, 1280, 720)]
-        [TestCase(1920, 1080, 1904, 992, 1764, 992)]
-        [TestCase(1366, 768, 1350, 680, 1209, 680)]
-        [TestCase(2560, 1080, 1904, 992, 1904, 803)]
-        [TestCase(1920, 1080, 0, 0, 1920, 1080)]
-        public void AWindowNeverHangsOverTheScreen(int width, int height, int roomWidth, int roomHeight, int wide, int high) =>
+        [Test] public void AWindowNeverHangsOverTheScreen() => Cases.Run(this);
+        [Case(1280, 720, 1904, 992, 1280, 720)]
+        [Case(1920, 1080, 1904, 992, 1764, 992)]
+        [Case(1366, 768, 1350, 680, 1209, 680)]
+        [Case(2560, 1080, 1904, 992, 1904, 803)]
+        [Case(1920, 1080, 0, 0, 1920, 1080)]
+        private void AWindowNeverHangsOverTheScreen(int width, int height, int roomWidth, int roomHeight, int wide, int high) =>
             Assert.AreEqual((wide, high), GameSettings.FitWindow(width, height, roomWidth, roomHeight));
 
         [Test]

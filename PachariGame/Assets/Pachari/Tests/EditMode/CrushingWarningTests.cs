@@ -112,8 +112,8 @@ namespace Pachari.Tests
             Assert.IsFalse(combat.IsStrongEnoughInGroup(database.FindItem("divine_health_potion"), RaidCatalog.Giant, "ranged", 2));
         }
 
-        [Test]
-        public void TheTowerSaysItAtTheGateOnTheFloorAndForTheFloorAbove([ValueSource(nameof(Styles))] string now)
+        [Test] public void TheTowerSaysItAtTheGateOnTheFloorAndForTheFloorAbove() => Cases.Run(this);
+        private void TheTowerSaysItAtTheGateOnTheFloorAndForTheFloorAbove([ValueSource(nameof(Styles))] string now)
         {
             foreach (var bare in SomeBare())
             {

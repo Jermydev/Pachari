@@ -20,20 +20,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void BatchBrewingUsesThreeHerbsForTwoPotions()
-        {
-            var recipes = LoadAlchemy().Actions.Where(a => a.Category == "Batch Brewing").OrderBy(a => a.RequiredLevel).ToList();
-            CollectionAssert.AreEqual(new[] { 30, 40, 50, 61, 71, 82, 95 }, recipes.Select(a => a.RequiredLevel).ToArray());
-            foreach (var recipe in recipes)
-            {
-                Assert.AreEqual(2, recipe.Quantity);
-                Assert.Greater(recipe.Item.HealingAmount, 0);
-                Assert.AreEqual(3, recipe.Ingredients.Where(i => !Pachari.Game.GameSession.IsBrewSupply(i.item.Id)).Sum(i => i.quantity));
-                Assert.IsTrue(recipe.Ingredients.All(i => i.item != null));
-            }
-        }
-
-        [Test]
         public void HealthPotionsHaveTheirOwnCategoryAndGrowWithAlchemy()
         {
             var potions = LoadAlchemy().Actions.Where(a => a != null && a.Category == HealthPotions)

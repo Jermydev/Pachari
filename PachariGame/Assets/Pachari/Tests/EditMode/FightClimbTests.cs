@@ -19,8 +19,8 @@ namespace Pachari.Tests
             return database;
         }
 
-        [Test]
-        public void FightingTo99TakesAboutThirtyDaysWithoutAnyBonus([ValueSource(nameof(Styles))] string style)
+        [Test] public void FightingTo99TakesAboutThirtyDaysWithoutAnyBonus() => Cases.Run(this);
+        private void FightingTo99TakesAboutThirtyDaysWithoutAnyBonus([ValueSource(nameof(Styles))] string style)
         {
             var db = Database();
             var (best, hours, defence) = FightClimb.Climb(db, style);
@@ -40,8 +40,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Drops counted by what they sell for, potions paid for.</summary>
-        [Test]
-        public void FightsEarnAboutAsMuchGoldAsGoodGathering([ValueSource(nameof(Styles))] string style, [Values(true, false)] bool brews)
+        [Test] public void FightsEarnAboutAsMuchGoldAsGoodGathering() => Cases.Run(this);
+        private void FightsEarnAboutAsMuchGoldAsGoodGathering([ValueSource(nameof(Styles))] string style, [Values(true, false)] bool brews)
         {
             var db = Database();
             var best = FightClimb.Climb(db, style, brews).best;
@@ -58,8 +58,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Armour one tier too low and only potions from the shop: there is always a fight near the level that leaves half of the gold.</summary>
-        [Test]
-        public void WhoBuysEveryPotionAlwaysFindsAFightThatPays([ValueSource(nameof(Styles))] string style)
+        [Test] public void WhoBuysEveryPotionAlwaysFindsAFightThatPays() => Cases.Run(this);
+        private void WhoBuysEveryPotionAlwaysFindsAFightThatPays([ValueSource(nameof(Styles))] string style)
         {
             var db = Database();
             var best = FightClimb.Climb(db, style, false, 1).best;
@@ -75,8 +75,8 @@ namespace Pachari.Tests
         private static double Good(SkillDatabase db, int level) => new[] { "mining", "woodcutting", "fishing", "herbalism", "hunting" }
             .Select(id => 3600 * UpgradeBuyer.Gathering(db.Get(id), level).Max(w => w.Gold / w.OwnSeconds)).OrderByDescending(g => g).Take(2).Average();
 
-        [Test]
-        public void NoDungeonIsClearlyBetterThanTheBestArea([ValueSource(nameof(Styles))] string style, [Values(15, 30, 45, 60, 75, 90, 98)] int level)
+        [Test] public void NoDungeonIsClearlyBetterThanTheBestArea() => Cases.Run(this);
+        private void NoDungeonIsClearlyBetterThanTheBestArea([ValueSource(nameof(Styles))] string style, [Values(15, 30, 45, 60, 75, 90, 98)] int level)
         {
             var db = Database();
             var session = FightClimb.Fighter(db, level, level);
@@ -86,8 +86,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>At the best enemies near the level: the whole kit of the tier against the one before.</summary>
-        [Test]
-        public void EveryTierIsAStepThatIsFelt([ValueSource(nameof(Styles))] string style, [Values(30, 40, 50, 60, 70, 80, 90, 95)] int tier)
+        [Test] public void EveryTierIsAStepThatIsFelt() => Cases.Run(this);
+        private void EveryTierIsAStepThatIsFelt([ValueSource(nameof(Styles))] string style, [Values(30, 40, 50, 60, 70, 80, 90, 95)] int tier)
         {
             var db = Database();
             double xp = 0, lost = 0, oldXp = 0, oldLost = 0, armourLost = 0;
@@ -107,8 +107,8 @@ namespace Pachari.Tests
             Assert.Less(lost, oldLost * .9, "health lost");
         }
 
-        [Test]
-        public void OldArmourFallsBehind([ValueSource(nameof(Styles))] string style, [Values(45, 55, 65, 75, 85)] int level)
+        [Test] public void OldArmourFallsBehind() => Cases.Run(this);
+        private void OldArmourFallsBehind([ValueSource(nameof(Styles))] string style, [Values(45, 55, 65, 75, 85)] int level)
         {
             var db = Database();
             foreach (string foe in Near(db, style, level).Take(1))
@@ -155,8 +155,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>High levels take a day and more. A quarter of one would be most of a night.</summary>
-        [Test]
-        public void AFallNeverTakesMoreThanTwoHoursOfTheFight([ValueSource(nameof(Styles))] string style, [Values(false, true)] bool chapel)
+        [Test] public void AFallNeverTakesMoreThanTwoHoursOfTheFight() => Cases.Run(this);
+        private void AFallNeverTakesMoreThanTwoHoursOfTheFight([ValueSource(nameof(Styles))] string style, [Values(false, true)] bool chapel)
         {
             var db = Database();
             var session = FightClimb.Fighter(db, 90, 60);

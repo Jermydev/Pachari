@@ -307,10 +307,11 @@ namespace Pachari.Tests
             Assert.IsTrue(IsOn(elsewhere, 0) && IsOn(elsewhere, 1), "both are worn");
         }
 
-        [TestCase("Silver Sword", "Silver\nSword", "Silver")]
-        [TestCase("Thunderbird Leather Helmet", "Thunderbird\nHelmet", "Thunderbird")]
-        [TestCase("Moonfang", "Moonfang", "Moonfang")]
-        public void GearNamesFitTheirSlot(string name, string twoLines, string oneLine)
+        [Test] public void GearNamesFitTheirSlot() => Cases.Run(this);
+        [Case("Silver Sword", "Silver\nSword", "Silver")]
+        [Case("Thunderbird Leather Helmet", "Thunderbird\nHelmet", "Thunderbird")]
+        [Case("Moonfang", "Moonfang", "Moonfang")]
+        private void GearNamesFitTheirSlot(string name, string twoLines, string oneLine)
         {
             Assert.AreEqual(twoLines, Pachari.UI.CombatPanel.SlotItemName(name, false));
             Assert.AreEqual(oneLine, Pachari.UI.CombatPanel.SlotItemName(name, true));

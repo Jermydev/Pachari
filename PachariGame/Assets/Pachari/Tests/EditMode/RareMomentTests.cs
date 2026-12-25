@@ -40,20 +40,22 @@ namespace Pachari.Tests
             Assert.IsFalse(RareMomentWords.IsFromWork(session.Runner, "dusty_geode"), "A geode in the bank came from somewhere else");
         }
 
-        [TestCase(true, false, true, ClearTelling.Moment)]
-        [TestCase(true, true, true, ClearTelling.Card)]
-        [TestCase(false, true, true, ClearTelling.Card)]
-        [TestCase(false, false, true, ClearTelling.Quiet)]
-        [TestCase(false, false, false, ClearTelling.Quiet)]
-        [TestCase(true, false, false, ClearTelling.Note)]
-        [TestCase(false, true, false, ClearTelling.Note)]
-        public void OnlyTheFirstAndTheLastRunAreShownLargeAndNeverOverAnotherPage(bool first, bool last, bool here, ClearTelling told) =>
+        [Test] public void OnlyTheFirstAndTheLastRunAreShownLargeAndNeverOverAnotherPage() => Cases.Run(this);
+        [Case(true, false, true, ClearTelling.Moment)]
+        [Case(true, true, true, ClearTelling.Card)]
+        [Case(false, true, true, ClearTelling.Card)]
+        [Case(false, false, true, ClearTelling.Quiet)]
+        [Case(false, false, false, ClearTelling.Quiet)]
+        [Case(true, false, false, ClearTelling.Note)]
+        [Case(false, true, false, ClearTelling.Note)]
+        private void OnlyTheFirstAndTheLastRunAreShownLargeAndNeverOverAnotherPage(bool first, bool last, bool here, ClearTelling told) =>
             Assert.AreEqual(told, RareMomentWords.TellClear(first, last, here));
 
-        [TestCase(true, false, true)]
-        [TestCase(false, true, true)]
-        [TestCase(false, false, false)]
-        public void AStoryPageOrAGoldenEnemyIsLargeOnlyAtTheFightsOrTheFirstTime(bool first, bool here, bool large) =>
+        [Test] public void AStoryPageOrAGoldenEnemyIsLargeOnlyAtTheFightsOrTheFirstTime() => Cases.Run(this);
+        [Case(true, false, true)]
+        [Case(false, true, true)]
+        [Case(false, false, false)]
+        private void AStoryPageOrAGoldenEnemyIsLargeOnlyAtTheFightsOrTheFirstTime(bool first, bool here, bool large) =>
             Assert.AreEqual(large, RareMomentWords.IsLarge(first, here));
 
         [Test]

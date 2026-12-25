@@ -89,16 +89,17 @@ namespace Pachari.Tests
         }
 
         // The tips changed their order: an older save has only the number of the old list.
-        [TestCase(0, "tree")]
-        [TestCase(1, "tree")]
-        [TestCase(2, "bank")]
-        [TestCase(3, "quest")]
-        [TestCase(4, "quest")]
-        [TestCase(5, "weapon")]
-        [TestCase(6, "weapon")]
-        [TestCase(7, "gear")]
-        [TestCase(9, "away")]
-        public void ASaveWithTheOldTipsGoesOnAtTheRightOne(int oldStep, string tip)
+        [Test] public void ASaveWithTheOldTipsGoesOnAtTheRightOne() => Cases.Run(this);
+        [Case(0, "tree")]
+        [Case(1, "tree")]
+        [Case(2, "bank")]
+        [Case(3, "quest")]
+        [Case(4, "quest")]
+        [Case(5, "weapon")]
+        [Case(6, "weapon")]
+        [Case(7, "gear")]
+        [Case(9, "away")]
+        private void ASaveWithTheOldTipsGoesOnAtTheRightOne(int oldStep, string tip)
         {
             var save = GameSession.CreateNew(0, "Old tips", T0, Database).ToSaveData(T0);
             save.guideStep = oldStep;

@@ -52,8 +52,8 @@ namespace Pachari.Tests
             return session.Combat.StartAreaCombat(area, area.Enemies[0], style);
         }
 
-        [Test]
-        public void WithoutAFightTheListsAreThePageAndDuringOneTheyAreInTheWindow([ValueSource(nameof(Styles))] string style)
+        [Test] public void WithoutAFightTheListsAreThePageAndDuringOneTheyAreInTheWindow() => Cases.Run(this);
+        private void WithoutAFightTheListsAreThePageAndDuringOneTheyAreInTheWindow([ValueSource(nameof(Styles))] string style)
         {
             panel.ShowForSkill(style);
             Assert.IsTrue(Choosing);
@@ -119,8 +119,8 @@ namespace Pachari.Tests
             Assert.AreEqual(session.Combat.LastMessage, Choice.Q<Label>("combat-choice-note").text);
         }
 
-        [Test]
-        public void TheFigureWearsOnlyWhatThePlayerWears([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheFigureWearsOnlyWhatThePlayerWears() => Cases.Run(this);
+        private void TheFigureWearsOnlyWhatThePlayerWears([ValueSource(nameof(Styles))] string style)
         {
             session.Equipment.Unequip(style, EquipmentSlot.Tool, session.Inventory);
             session.Equipment.Unequip(style, EquipmentSlot.Chest, session.Inventory);
@@ -131,8 +131,8 @@ namespace Pachari.Tests
             Assert.AreEqual(style, CombatPanel.FigureFor(session.Combat, style), "armour and a weapon");
         }
 
-        [Test]
-        public void EveryFigureHasItsFourPictures([Values("plain", "melee", "ranged", "magic", "defence")] string figure)
+        [Test] public void EveryFigureHasItsFourPictures() => Cases.Run(this);
+        private void EveryFigureHasItsFourPictures([Values("plain", "melee", "ranged", "magic", "defence")] string figure)
         {
             for (int i = 0; i < 4; i++) Assert.IsNotNull(Resources.Load<Texture2D>($"Pachari/Frontier/{figure}_{i}"), figure + "_" + i);
         }
@@ -153,8 +153,8 @@ namespace Pachari.Tests
         }
 
         // The arm is drawn once more over the handle, so the weapon lies in the fist and not on top of it.
-        [Test]
-        public void TheArmLiesOverTheWeapon([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheArmLiesOverTheWeapon() => Cases.Run(this);
+        private void TheArmLiesOverTheWeapon([ValueSource(nameof(Styles))] string style)
         {
             Assert.IsTrue(Fight(style), session.Combat.LastMessage);
             session.Equipment.Unequip(style, EquipmentSlot.Chest, session.Inventory);

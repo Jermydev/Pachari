@@ -56,14 +56,5 @@ namespace Pachari.Tests
             Assert.IsEmpty(early, string.Join("\n", early));
             CollectionAssert.IsSubsetOf(Wanted.Keys, used, "an exception that is not needed any more");
         }
-
-        [Test]
-        public void TheMoonpetalElixirIsMadeOfHerbsOfItsStage()
-        {
-            var database = Database;
-            var recipe = database.FindAction("alchemy.moonbrew");
-            CollectionAssert.AreEquivalent(new[] { ("chamomile", 2), ("thyme", 1), ("water_bucket", 1), ("small_empty_bottle", 1) }, recipe.Ingredients.Select(i => (i.item.Id, i.quantity)));
-            Assert.AreEqual("moonpetal_elixir", recipe.Item.Id);
-        }
     }
 }

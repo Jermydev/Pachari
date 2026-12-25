@@ -20,8 +20,8 @@ namespace Pachari.Tests
             return session;
         }
 
-        [Test]
-        public void ItIsTheOpenCardWithTheMostXpAndMovesUpWithTheLevel([Values("woodcutting", "mining", "herbalism", "hunting")] string skillId)
+        [Test] public void ItIsTheOpenCardWithTheMostXpAndMovesUpWithTheLevel() => Cases.Run(this);
+        private void ItIsTheOpenCardWithTheMostXpAndMovesUpWithTheLevel([Values("woodcutting", "mining", "herbalism", "hunting")] string skillId)
         {
             var skill = database.Get(skillId);
             string before = null;

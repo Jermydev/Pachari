@@ -40,8 +40,8 @@ namespace Pachari.Tests
 
         private List<GearSwap> Better(GameSession session, string style) => BetterGear.For(session, database, database.Get(style));
 
-        [Test]
-        public void ANewSetWaitsUntilItIsWorthMoreThanTheWholeOldOne([ValueSource(nameof(Styles))] string style)
+        [Test] public void ANewSetWaitsUntilItIsWorthMoreThanTheWholeOldOne() => Cases.Run(this);
+        private void ANewSetWaitsUntilItIsWorthMoreThanTheWholeOldOne([ValueSource(nameof(Styles))] string style)
         {
             var session = Fighter(99, 95, 1); // all of the set of level 90
             var old = session.Combat.SetFor(style);
@@ -79,8 +79,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Whatever lies in the bank: what is put on never makes the fighter worse, and then nothing is better any more.</summary>
-        [Test]
-        public void PuttingOnAllBetterGearNeverMakesAFighterWorse([ValueSource(nameof(Styles))] string style)
+        [Test] public void PuttingOnAllBetterGearNeverMakesAFighterWorse() => Cases.Run(this);
+        private void PuttingOnAllBetterGearNeverMakesAFighterWorse([ValueSource(nameof(Styles))] string style)
         {
             var dice = new System.Random(7);
             for (int round = 0; round < 60; round++)
@@ -99,8 +99,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void EveryWholeSetIsWorthMoreThanTheOneBefore([ValueSource(nameof(Styles))] string style)
+        [Test] public void EveryWholeSetIsWorthMoreThanTheOneBefore() => Cases.Run(this);
+        private void EveryWholeSetIsWorthMoreThanTheOneBefore([ValueSource(nameof(Styles))] string style)
         {
             var combat = FightClimb.Fighter(database, 99, 99).Combat;
             double before = 0;
@@ -112,8 +112,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void ArmourThatIsFarTooOldIsLeftAlsoWhenItIsASet([ValueSource(nameof(Styles))] string style)
+        [Test] public void ArmourThatIsFarTooOldIsLeftAlsoWhenItIsASet() => Cases.Run(this);
+        private void ArmourThatIsFarTooOldIsLeftAlsoWhenItIsASet([ValueSource(nameof(Styles))] string style)
         {
             var session = Fighter(90, 90, 4); // the set of level 50
             Assert.IsNotNull(session.Combat.SetFor(style));
@@ -121,8 +121,8 @@ namespace Pachari.Tests
             Assert.AreEqual(1, Better(session, style).Count, "one new piece keeps more blows off than the old set is worth");
         }
 
-        [Test]
-        public void NothingInTheShopBreaksASet([ValueSource(nameof(Styles))] string style)
+        [Test] public void NothingInTheShopBreaksASet() => Cases.Run(this);
+        private void NothingInTheShopBreaksASet([ValueSource(nameof(Styles))] string style)
         {
             foreach (int tier in new[] { 40, 60, 95 })
             {

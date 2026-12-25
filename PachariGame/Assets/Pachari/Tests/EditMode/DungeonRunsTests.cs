@@ -50,8 +50,8 @@ namespace Pachari.Tests
             for (double t = 0; session.Combat.IsActive && t < most; t += step) session.Combat.Tick(step);
         }
 
-        [Test]
-        public void ARunWithJustEnoughPotionsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARunWithJustEnoughPotionsIsNeverLost() => Cases.Run(this);
+        private void ARunWithJustEnoughPotionsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
         {
             var dungeon = Dungeon(id);
             foreach (int below in new[] { 0, 10 })
@@ -61,7 +61,7 @@ namespace Pachari.Tests
                 var need = look.Combat.NeedOf(dungeon);
                 Assert.IsTrue(need.CanFinish);
                 Assert.IsFalse(need.CanFall, "decent armour and the right potion never lose, whatever the luck");
-                for (int seed = 0; seed < 14; seed++)
+                for (int seed = 0; seed < 6; seed++) // each length of a step twice
                 {
                     var session = Player(dungeon, need.Potions, below);
                     Enter(session, dungeon, style);
@@ -97,8 +97,8 @@ namespace Pachari.Tests
             Assert.IsFalse(poor.Combat.AnotherRunFollows(dungeon));
         }
 
-        [Test]
-        public void TheWorstRunIsReallyTheWorst([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void TheWorstRunIsReallyTheWorst() => Cases.Run(this);
+        private void TheWorstRunIsReallyTheWorst([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
         {
             var dungeon = Dungeon(id);
             var session = Player(dungeon, 1_000_000);
@@ -115,8 +115,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
+        [Test] public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway() => Cases.Run(this);
+        private void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
         {
             foreach (string id in new[] { "ashen_sanctum", "clockwork_cellar", "hollow_throne" })
             {

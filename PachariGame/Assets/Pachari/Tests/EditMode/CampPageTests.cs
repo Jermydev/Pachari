@@ -28,10 +28,12 @@ namespace Pachari.Tests
         {
             session = Play(level, false);
             session.Fire.SawPrologue();
-            typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { (Vector2)size });
+            Resize(size);
             root.Q("profile-screen").style.display = DisplayStyle.None;
             LayOut();
         }
+
+        private void Resize(Vector2Int size) => typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { (Vector2)size });
 
         [TearDown]
         public void SendTheFriendsAway()
@@ -51,8 +53,8 @@ namespace Pachari.Tests
 
         // ---- the question mark ------------------------------------------------------------------
 
-        [Test]
-        public void TheQuestionMarkStandsAtOnePlaceOnEveryPage([ValueSource(nameof(Sizes))] Vector2Int size)
+        [Test] public void TheQuestionMarkStandsAtOnePlaceOnEveryPage() => Cases.Run(this);
+        private void TheQuestionMarkStandsAtOnePlaceOnEveryPage([ValueSource(nameof(Sizes))] Vector2Int size)
         {
             Begin(size, 99);
             var pages = database.Skills.Select(s => (s.Id, open: (Action)(() => Call("Select", s)))).ToList();
@@ -67,15 +69,16 @@ namespace Pachari.Tests
                 LayOut();
                 Call("TickHelp");
                 LayOut();
-                var at = Mark.worldBound;
+                var mark = Mark;
+                var at = mark.worldBound;
                 place ??= at;
                 if (at != place.Value) wrong.Add($"{page}: at {at}, not {place}");
                 var picked = root.panel.Pick(at.center);
-                if (picked != Mark) wrong.Add($"{page}: a click there lands on {(picked == null ? "nothing" : Name(picked))}");
+                if (picked != mark) wrong.Add($"{page}: a click there lands on {(picked == null ? "nothing" : Name(picked))}");
                 foreach (var other in root.Query<Button>(className: "help-mark").ToList())
-                    if (other != Mark && other.worldBound.width > 1f && LivelyTouches.IsShown(other)) wrong.Add($"{page}: a second one at {other.worldBound}");
+                    if (other != mark && other.worldBound.width > 1f && LivelyTouches.IsShown(other)) wrong.Add($"{page}: a second one at {other.worldBound}");
                 foreach (var other in root.Query<VisualElement>().Where(e => e is Button or TextElement { text: { Length: > 0 } } or Image { image: not null }).ToList())
-                    if (other != Mark && !Mark.Contains(other) && other.worldBound.width > 1f && other.worldBound.Overlaps(at) && LivelyTouches.IsShown(other) && other.parent.name != "camp-stage" && other.GetFirstAncestorOfType<ScrollView>()?.worldBound.Overlaps(at) != false && other.name is not ("skill-backdrop" or "town-stage"))
+                    if (other != mark && !mark.Contains(other) && other.worldBound.width > 1f && other.worldBound.Overlaps(at) && LivelyTouches.IsShown(other) && other.parent.name != "camp-stage" && other.GetFirstAncestorOfType<ScrollView>()?.worldBound.Overlaps(at) != false && other.name is not ("skill-backdrop" or "town-stage"))
                         wrong.Add($"{page}: over {Name(other)} '{(other as TextElement)?.text}' {other.worldBound}");
             }
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
@@ -174,32 +177,42 @@ namespace Pachari.Tests
 
         // ---- the parts of the camp ----------------------------------------------------------------
 
-        [Test]
-        public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([ValueSource(nameof(Sizes))] Vector2Int size, [Values(false, true)] bool together, [Values(1f, 1.2f)] float uiScale, [Values(100, 110, 125, 140)] int text)
+        [Test] public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther() => Cases.Run(this);
+        private void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther([Values(false, true)] bool together)
         {
-            if (text > 100 && size.x < 1600) return; // narrower only with the largest buttons on an odd screen
-            Call("ApplyUiScale", uiScale);
-            Begin(size);
-            TextAt(text);
+            Begin(Sizes[0]);
             if (together) TestParty.Fill(session, database);
-            Call("ShowCamp");
             string[] names = together ? new[] { "Wayfarer", "Juniper", "Clover", "Marlow" } : new[] { "Wayfarer" };
-            ((CampView)Get("camp")).SetMembers(names.Select((n, i) => new CampMember(n, i == 0, i, "Leatherworking 42", "melee", 60, "", "", 0, (ulong)i)).ToList());
-            Call("RefreshCampTalk");
-            LayOut();
-            Call("TickHelp");
-            LayOut();
-            Assert.IsNull(root.Q("camp-debug-fill"));
-            Assert.AreEqual($"{names.Length} / 4 at the fire", root.Q<Label>("camp-count").text);
             var folding = new[] { "camp-goals-panel", "camp-talk-panel", "camp-host-panel" }.Select(n => root.Q<FoldPanel>(n)).ToList();
-            var page = root.Q("camp-view").worldBound;
             var wrong = new List<string>();
-            for (int folds = 0; folds < 8; folds++) // every way to have the three panels open or folded away
-            {
-                for (int i = 0; i < 3; i++) folding[i].Folded = (folds >> i & 1) == 1;
-                LayOut();
-                LookOver(string.Join(", ", folding.Where(p => p.Folded).Select(p => p.name)));
-            }
+            int looked = 0;
+            Rect page = default;
+            foreach (float uiScale in new[] { 1f, 1.2f })
+                foreach (var size in Sizes)
+                    foreach (int text in new[] { 100, 110, 125, 140 })
+                    {
+                        if (text > 100 && size.x < 1600) continue; // narrower only with the largest buttons on an odd screen
+                        Call("ApplyUiScale", uiScale);
+                        Resize(size);
+                        TextAt(text);
+                        Call("ShowCamp");
+                        ((CampView)Get("camp")).SetMembers(names.Select((n, i) => new CampMember(n, i == 0, i, "Leatherworking 42", "melee", 60, "", "", 0, (ulong)i)).ToList());
+                        Call("RefreshCampTalk");
+                        LayOut();
+                        Call("TickHelp");
+                        LayOut();
+                        Assert.IsNull(root.Q("camp-debug-fill"));
+                        Assert.AreEqual($"{names.Length} / 4 at the fire", root.Q<Label>("camp-count").text);
+                        page = root.Q("camp-view").worldBound;
+                        for (int folds = 0; folds < 8; folds++) // every way to have the three panels open or folded away
+                        {
+                            for (int i = 0; i < 3; i++) folding[i].Folded = (folds >> i & 1) == 1;
+                            LayOut();
+                            LookOver($"{size.x}x{size.y}, buttons {uiScale}, text {text}, folded: {string.Join(", ", folding.Where(p => p.Folded).Select(p => p.name))}");
+                            looked++;
+                        }
+                    }
+            Assert.AreEqual(2 * 10 * 8, looked);
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
 
             void LookOver(string folded)
@@ -209,12 +222,12 @@ namespace Pachari.Tests
                 Assert.GreaterOrEqual(parts.Count, 7);
                 foreach (var part in parts)
                 {
-                    if (part.worldBound.xMin < page.xMin || part.worldBound.xMax > page.xMax || part.worldBound.yMax > page.yMax + 1f) wrong.Add($"folded: {folded}. {part.name} does not fit");
-                    foreach (var other in parts) if (other != part && other.worldBound.Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} and {other.name}");
+                    if (part.worldBound.xMin < page.xMin || part.worldBound.xMax > page.xMax || part.worldBound.yMax > page.yMax + 1f) wrong.Add($"{folded}. {part.name} does not fit");
+                    foreach (var other in parts) if (other != part && other.worldBound.Overlaps(part.worldBound)) wrong.Add($"{folded}. {part.name} and {other.name}");
                     foreach (var sign in root.Query(className: "camp-tag").ToList())
-                        if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} lies over a sign: {part.worldBound}, {sign.worldBound}");
+                        if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(part.worldBound)) wrong.Add($"{folded}. {part.name} lies over a sign: {part.worldBound}, {sign.worldBound}");
                     foreach (var figure in root.Q("camp-stage").Query<FireLitFigure>().ToList())
-                        if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"folded: {folded}. {part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
+                        if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"{folded}. {part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
                 }
                 Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
                 Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));

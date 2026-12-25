@@ -51,16 +51,16 @@ namespace Pachari.Tests
                    $"arrows {report.AmmoUsed.quantity}, potions {potions}, loot {loot}, health {combat.PlayerHealth}, damage {combat.DamageTaken}, dice {UnityEngine.Random.Range(0, 1000000)}";
         }
 
-        [Test]
-        public void WhatIsKeptBetweenBlowsChangesNothing(
+        [Test] public void WhatIsKeptBetweenBlowsChangesNothing() => Cases.Run(this);
+        private void WhatIsKeptBetweenBlowsChangesNothing(
             [Values("melee", "ranged", "magic")] string style, [Values] bool strong, [Values(1 / 6.0, 8)] double hours)
         {
             for (int seed = 1; seed <= 3; seed++)
                 Assert.AreEqual(Away(style, strong, hours, seed, true), Away(style, strong, hours, seed, false), $"dice {seed}");
         }
 
-        [Test]
-        public void TwoDaysAwayToo([Values("melee", "ranged", "magic")] string style) =>
+        [Test] public void TwoDaysAwayToo() => Cases.Run(this);
+        private void TwoDaysAwayToo([Values("melee", "ranged", "magic")] string style) =>
             Assert.AreEqual(Away(style, true, 48, 7, true), Away(style, true, 48, 7, false));
 
         /// <summary>Gear that is changed in the middle of a fight counts from the next blow.</summary>

@@ -7,20 +7,22 @@ namespace Pachari.Tests
     /// <summary>Small window mode: the strip's size and place, the remembered window and the recent items.</summary>
     public class SmallWindowTests
     {
-        [TestCase(2560, 1920)]
-        [TestCase(1920, 1920)]
-        [TestCase(1366, 1366)]
-        [TestCase(1024, 1280)]
-        public void TheStripIsAsWideAsTheScreenWithinLimits(int screen, int expected) =>
+        [Test] public void TheStripIsAsWideAsTheScreenWithinLimits() => Cases.Run(this);
+        [Case(2560, 1920)]
+        [Case(1920, 1920)]
+        [Case(1366, 1366)]
+        [Case(1024, 1280)]
+        private void TheStripIsAsWideAsTheScreenWithinLimits(int screen, int expected) =>
             Assert.AreEqual(expected, SmallWindow.StripWidth(screen));
 
         // Window and screen at 100, 125 and 150 % scaling: the title bar, the invisible edge and the taskbar grow, the picture does not.
-        [TestCase(31, 8, 48, 0, 0, 2560, 1440)]
-        [TestCase(38, 9, 60, 0, 0, 1920, 1080)]
-        [TestCase(45, 11, 72, 0, 0, 3840, 2160)]
-        [TestCase(31, 8, 48, -1920, -140, 1920, 1080)] // a second screen left of the main one and a bit higher
-        [TestCase(31, 8, 0, 2560, -1080, 1920, 1080)] // and one without a taskbar
-        public void AllOfTheStripIsOnTheScreenAndNotUnderTheTaskbar(int title, int edge, int taskbar, int left, int top, int width, int height)
+        [Test] public void AllOfTheStripIsOnTheScreenAndNotUnderTheTaskbar() => Cases.Run(this);
+        [Case(31, 8, 48, 0, 0, 2560, 1440)]
+        [Case(38, 9, 60, 0, 0, 1920, 1080)]
+        [Case(45, 11, 72, 0, 0, 3840, 2160)]
+        [Case(31, 8, 48, -1920, -140, 1920, 1080)] // a second screen left of the main one and a bit higher
+        [Case(31, 8, 0, 2560, -1080, 1920, 1080)] // and one without a taskbar
+        private void AllOfTheStripIsOnTheScreenAndNotUnderTheTaskbar(int title, int edge, int taskbar, int left, int top, int width, int height)
         {
             var room = new RectInt(left, top, width, height - taskbar);
             var window = new RectInt(300, 200, SmallWindow.StripWidth(width) + 2 * edge, title + SmallWindow.StripHeight + edge);
@@ -46,13 +48,14 @@ namespace Pachari.Tests
             Assert.AreEqual((1600, 900, FullScreenMode.Windowed), (w, h, mode));
         }
 
-        [TestCase("")]
-        [TestCase(null)]
-        [TestCase("1,2")]
-        [TestCase("abc,900,3")]
-        [TestCase("100,100,3")]
-        [TestCase("1600,900,99")]
-        public void ASavedWindowThatMakesNoSenseIsIgnored(string saved) =>
+        [Test] public void ASavedWindowThatMakesNoSenseIsIgnored() => Cases.Run(this);
+        [Case("")]
+        [Case(null)]
+        [Case("1,2")]
+        [Case("abc,900,3")]
+        [Case("100,100,3")]
+        [Case("1600,900,99")]
+        private void ASavedWindowThatMakesNoSenseIsIgnored(string saved) =>
             Assert.IsFalse(SmallWindow.TryRecall(saved, out _, out _, out _));
 
         [Test]

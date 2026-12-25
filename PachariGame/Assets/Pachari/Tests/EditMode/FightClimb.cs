@@ -155,6 +155,15 @@ namespace Pachari.Tests
         /// <summary>The whole way: the best hour at every level from 1 to 98, and the hours it takes to come there.</summary>
         public static (Hour[] best, double[] hours, int[] defence) Climb(SkillDatabase database, string style, bool brews = true, int olderArmour = 0, Stance stance = Stance.Attack)
         {
+            var key = (style, brews, olderArmour, stance);
+            return climbs.TryGetValue(key, out var climb) ? climb : climbs[key] = Walk(database, style, brews, olderArmour, stance);
+        }
+
+        // Several tests look at the same way to 99. It hangs on the data of the game only, and a change of that starts the editor's code anew or is a new run.
+        private static readonly Dictionary<(string, bool, int, Stance), (Hour[] best, double[] hours, int[] defence)> climbs = new();
+
+        private static (Hour[] best, double[] hours, int[] defence) Walk(SkillDatabase database, string style, bool brews, int olderArmour, Stance stance)
+        {
             var best = new Hour[99];
             var hours = new double[100];
             var defence = new int[100];

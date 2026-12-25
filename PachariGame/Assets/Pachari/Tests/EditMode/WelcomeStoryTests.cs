@@ -101,10 +101,11 @@ namespace Pachari.Tests
             Assert.AreEqual(("A new level", "woodcutting"), (story.Above, story.SkillId));
         }
 
-        [TestCase(OfflineStopReason.OutOfMaterials, "It stopped when you ran out of Iron Bar.")]
-        [TestCase(OfflineStopReason.BankFull, "It stopped when your bank was full.")]
-        [TestCase(OfflineStopReason.GoalReached, "It stopped at your goal: 50 × Goblin Scout beaten.")]
-        public void WorkThatStoppedSaysWhy(OfflineStopReason stop, string why)
+        [Test] public void WorkThatStoppedSaysWhy() => Cases.Run(this);
+        [Case(OfflineStopReason.OutOfMaterials, "It stopped when you ran out of Iron Bar.")]
+        [Case(OfflineStopReason.BankFull, "It stopped when your bank was full.")]
+        [Case(OfflineStopReason.GoalReached, "It stopped at your goal: 50 × Goblin Scout beaten.")]
+        private void WorkThatStoppedSaysWhy(OfflineStopReason stop, string why)
         {
             var report = Work(8, stop, ran: 3);
             report.MissingItem = Item("Iron Bar");
@@ -115,10 +116,11 @@ namespace Pachari.Tests
             Assert.AreEqual(2, story.Sentences.Count);
         }
 
-        [TestCase(OfflineStopReason.OutOfMaterials, "You had no Iron Bar for it.")]
-        [TestCase(OfflineStopReason.BankFull, "Your bank was full.")]
-        [TestCase(OfflineStopReason.ToolMissing, "It needs a fishing rod.")]
-        public void WorkThatNeverStarted(OfflineStopReason stop, string why)
+        [Test] public void WorkThatNeverStarted() => Cases.Run(this);
+        [Case(OfflineStopReason.OutOfMaterials, "You had no Iron Bar for it.")]
+        [Case(OfflineStopReason.BankFull, "Your bank was full.")]
+        [Case(OfflineStopReason.ToolMissing, "It needs a fishing rod.")]
+        private void WorkThatNeverStarted(OfflineStopReason stop, string why)
         {
             var report = Work(8, stop, done: 0);
             report.MissingItem = Item("Iron Bar");
@@ -148,11 +150,12 @@ namespace Pachari.Tests
             Assert.AreEqual("Then Goblin Chief beat you. You lost nothing.", Tell(report).Sentences.Last());
         }
 
-        [TestCase(CombatAwayStop.BankFull, "Then your bank was full, so the fight stopped.")]
-        [TestCase(CombatAwayStop.DungeonCleared, "Then Goblin Forest was cleared. Turn on Run again in the fight, and it goes on by itself.")]
-        [TestCase(CombatAwayStop.GoalReached, "The fight stopped at your goal: 50 × Goblin Scout beaten.")]
-        [TestCase(CombatAwayStop.Stopped, "Then the fight stopped. Look at your weapon in Combat.")]
-        public void AFightThatStoppedSaysWhy(CombatAwayStop stop, string why)
+        [Test] public void AFightThatStoppedSaysWhy() => Cases.Run(this);
+        [Case(CombatAwayStop.BankFull, "Then your bank was full, so the fight stopped.")]
+        [Case(CombatAwayStop.DungeonCleared, "Then Goblin Forest was cleared. Turn on Run again in the fight, and it goes on by itself.")]
+        [Case(CombatAwayStop.GoalReached, "The fight stopped at your goal: 50 × Goblin Scout beaten.")]
+        [Case(CombatAwayStop.Stopped, "Then the fight stopped. Look at your weapon in Combat.")]
+        private void AFightThatStoppedSaysWhy(CombatAwayStop stop, string why)
         {
             var report = Fight(8, stop, 5, fought: 1);
             if (stop == CombatAwayStop.GoalReached) report.Fight.Goal = new WorkGoal { skill = "melee" };

@@ -104,8 +104,8 @@ namespace Pachari.Tests
             return counts.Select(c => c / hours).ToArray();
         }
 
-        [Test]
-        public void FindRatesStayNearTheTargets([Values("mining", "woodcutting", "fishing", "herbalism", "smithing", "cooking")] string skill)
+        [Test] public void FindRatesStayNearTheTargets() => Cases.Run(this);
+        private void FindRatesStayNearTheTargets([Values("mining", "woodcutting", "fishing", "herbalism", "smithing", "cooking")] string skill)
         {
             var actions = Database().Get(skill).Actions.Where(a => a != null && a.Category != "Relics" && !a.MakesSpecialGear && a.RequiredLevel <= 90 && a.Ingredients.All(i => i.fishTier <= 0));
             var action = (skill == "fishing" ? actions.Where(a => a.CatchesFromTool && a.IsDeepSpot) : actions.Where(a => !a.IsOneOff)).OrderByDescending(a => a.RequiredLevel).First();
@@ -202,8 +202,9 @@ namespace Pachari.Tests
         }
 
         /// <summary>Dungeons run again by themselves, so their chests keep the pace of all other work: a rare piece in some 10 hours, a legendary one in 60 to 100.</summary>
-        [TestCase(20, 40, 40)] [TestCase(95, 99, 40)] [TestCase(8, 99, 150)]
-        public void RunningADungeonAllDayFindsNoMoreThanOtherWork(int dungeonLevel, int fightLevel, int runsAnHour)
+        [Test] public void RunningADungeonAllDayFindsNoMoreThanOtherWork() => Cases.Run(this);
+        [Case(20, 40, 40)] [Case(95, 99, 40)] [Case(8, 99, 150)]
+        private void RunningADungeonAllDayFindsNoMoreThanOtherWork(int dungeonLevel, int fightLevel, int runsAnHour)
         {
             var dungeon = Database().Dungeons.OrderBy(d => Math.Abs(d.RecommendedLevel - dungeonLevel)).First();
             var hour = GearFinds.ChestOf(dungeon, fightLevel).Times(runsAnHour / 100.0);

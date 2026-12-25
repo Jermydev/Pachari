@@ -53,8 +53,8 @@ namespace Pachari.Tests
         private static OfflineReport NineHours(GameSession session) => session.ApplyOfflineProgress(DateTime.UtcNow.AddHours(-9), DateTime.UtcNow);
         private static bool IsTold(GameSession session) => session.LoadNotes.Any(n => n.StartsWith("Fighting takes about as long as gathering now"));
 
-        [Test]
-        public void AFightInArmourThatIsTooOldIsStoppedBeforeTheTimeAwayIsPaid([ValueSource(nameof(Styles))] string style)
+        [Test] public void AFightInArmourThatIsTooOldIsStoppedBeforeTheTimeAwayIsPaid() => Cases.Run(this);
+        private void AFightInArmourThatIsTooOldIsStoppedBeforeTheTimeAwayIsPaid([ValueSource(nameof(Styles))] string style)
         {
             var before = Fighting(style, 5);
             long xp = before.Skills.GetXp(style), gold = before.Gold;
@@ -73,8 +73,8 @@ namespace Pachari.Tests
                 "You lost nothing there, but you earned nothing either." }, story.Sentences);
         }
 
-        [Test]
-        public void TheFightInsteadCanBeHeldAllNight([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheFightInsteadCanBeHeldAllNight() => Cases.Run(this);
+        private void TheFightInsteadCanBeHeldAllNight([ValueSource(nameof(Styles))] string style)
         {
             var loaded = Load(Fighting(style, 5), old: true);
             NineHours(loaded);
@@ -86,8 +86,8 @@ namespace Pachari.Tests
             Assert.Less(enemy.Level, 75);
         }
 
-        [Test]
-        public void AFightThatCanBeHeldGoesOnAndTheNoteComesOnce([ValueSource(nameof(Styles))] string style)
+        [Test] public void AFightThatCanBeHeldGoesOnAndTheNoteComesOnce() => Cases.Run(this);
+        private void AFightThatCanBeHeldGoesOnAndTheNoteComesOnce([ValueSource(nameof(Styles))] string style)
         {
             var loaded = Load(Fighting(style, 0), old: true);
             Assert.IsTrue(IsTold(loaded));
@@ -98,8 +98,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>A fall away from the game costs nothing, so a fight that only now and then ends in one goes on.</summary>
-        [Test]
-        public void AFightThatLastsAnHourOrMoreIsNotStopped([ValueSource(nameof(Styles))] string style)
+        [Test] public void AFightThatLastsAnHourOrMoreIsNotStopped() => Cases.Run(this);
+        private void AFightThatLastsAnHourOrMoreIsNotStopped([ValueSource(nameof(Styles))] string style)
         {
             int risky = 0;
             foreach (int older in new[] { 0, 1, 2 })

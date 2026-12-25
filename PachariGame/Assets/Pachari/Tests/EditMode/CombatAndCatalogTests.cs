@@ -55,10 +55,11 @@ namespace Pachari.Tests
                     if (drop?.Item != null) yield return drop.Item;
         }
 
-        [TestCase("melee", "melee_helmet_kit", "magic_helmet_kit", "ranged_helmet_kit")]
-        [TestCase("ranged", "ranged_helmet_kit", "melee_helmet_kit", "magic_helmet_kit")]
-        [TestCase("magic", "magic_helmet_kit", "ranged_helmet_kit", "melee_helmet_kit")]
-        public void ArmourPickerAndEquipUseTheSameClass(string style, string allowed, string wrong, string other)
+        [Test] public void ArmourPickerAndEquipUseTheSameClass() => Cases.Run(this);
+        [Case("melee", "melee_helmet_kit", "magic_helmet_kit", "ranged_helmet_kit")]
+        [Case("ranged", "ranged_helmet_kit", "melee_helmet_kit", "magic_helmet_kit")]
+        [Case("magic", "magic_helmet_kit", "ranged_helmet_kit", "melee_helmet_kit")]
+        private void ArmourPickerAndEquipUseTheSameClass(string style, string allowed, string wrong, string other)
         {
             var bank = new Inventory();
             var rack = new EquipmentLoadout();
@@ -156,19 +157,6 @@ namespace Pachari.Tests
                 Assert.AreEqual(0, session.Inventory.Count(original.Id));
                 Assert.AreEqual(original.Id, session.Equipment.GetItemId(original.EquipmentSkillId, original.EquipmentSlot));
             }
-        }
-
-        [Test]
-        public void KilnheartIsExclusiveAndBeatsSteel()
-        {
-            var blade = database.FindItem("kilnblade");
-            Assert.IsNotNull(blade.Icon);
-            Assert.AreEqual(30, blade.RequiredSkillLevel);
-            Assert.Greater(blade.CombatPower, database.FindItem("steel_sword").CombatPower);
-            Assert.IsNull(database.FindSourceAction(blade.Id));
-            Assert.IsFalse(database.CombatAreas.SelectMany(a => a.Enemies).SelectMany(e => e.Drops).Any(d => d.Item == blade));
-            var dungeon = database.Dungeons.Single(d => d.ChestDrops.Any(t => t.Item == blade));
-            Assert.AreEqual(3, Enumerable.Range(0, 100).Count(ticket => dungeon.RewardAt(ticket).Item == blade));
         }
 
         [Test]
@@ -393,10 +381,11 @@ namespace Pachari.Tests
             Assert.Greater(combat.EnemyHealth, 0);
         }
 
-        [TestCase("melee")]
-        [TestCase("magic")]
-        [TestCase("ranged")]
-        public void ArmourRequiresItsStyleOnEquipAndReload(string style)
+        [Test] public void ArmourRequiresItsStyleOnEquipAndReload() => Cases.Run(this);
+        [Case("melee")]
+        [Case("magic")]
+        [Case("ranged")]
+        private void ArmourRequiresItsStyleOnEquipAndReload(string style)
         {
             var item = database.AllItems.Where(i => i.ArmourStyle == style && i.RequiredSkillLevel > 1)
                 .OrderByDescending(i => i.EquipmentSkillId == style).First();

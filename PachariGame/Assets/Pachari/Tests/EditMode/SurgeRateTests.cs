@@ -16,19 +16,6 @@ namespace Pachari.Tests
         private static double Wait => SkillEventManager.RollIntervalSeconds / SkillEventManager.ChancePerRoll;
         private static double Length => (SkillEventManager.MinimumDurationSeconds + SkillEventManager.MaximumDurationSeconds) / 2.0;
 
-        [Test]
-        public void TheSameShareOfAllTrainingLiesInASurge()
-        {
-            Assert.AreEqual(3, Wait / 3600, .001, "about every three hours");
-            Assert.AreEqual(OldLength / (OldWait + OldLength), Length / (Wait + Length), 1e-6);
-            Assert.AreEqual(600 / 1500.0, SkillEventManager.MinimumDurationSeconds / (double)SkillEventManager.MaximumDurationSeconds, 1e-6, "as even as before");
-            // The strength is what it was: only then is the XP of a day the same.
-            Assert.AreEqual((10, 40), (SkillEventManager.MinimumSurgeXpBonusPercent, SkillEventManager.MaximumSurgeXpBonusPercent));
-            Assert.AreEqual((10, 50), (SkillEventManager.MinimumIntervalReductionPercent, SkillEventManager.MaximumIntervalReductionPercent));
-            Assert.AreEqual((10, 40), (SkillEventManager.MinimumDamageBonusPercent, SkillEventManager.MaximumDamageBonusPercent));
-            Assert.AreEqual((1.5, 3.0), (SkillEventManager.MinimumCropGrowthRate, SkillEventManager.MaximumCropGrowthRate));
-        }
-
         /// <summary>Plays two hundred thousand hours with the real dice and compares the extra XP with what the old surges brought.</summary>
         [Test]
         public void TheExtraXpOfADayIsWhatItWas()

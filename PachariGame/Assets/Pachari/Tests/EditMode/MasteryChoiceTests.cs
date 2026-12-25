@@ -170,8 +170,8 @@ namespace Pachari.Tests
         }
         private Dictionary<string, double> cost;
 
-        [Test]
-        public void BothBonusesOfAChoiceAreWorthTheSame([ValueSource(nameof(Skills))] string skillId)
+        [Test] public void BothBonusesOfAChoiceAreWorthTheSame() => Cases.Run(this);
+        private void BothBonusesOfAChoiceAreWorthTheSame([ValueSource(nameof(Skills))] string skillId)
         {
             foreach (var choice in MasteryChoiceCatalog.ForSkill(skillId))
             {
@@ -196,8 +196,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The owner's limit: everything new here together stays under 8% more XP an hour for a normal level 60 player.</summary>
-        [Test]
-        public void GoalsAndChoicesTogetherStayUnderEightPercentXpAtLevelSixty([ValueSource(nameof(Skills))] string skillId)
+        [Test] public void GoalsAndChoicesTogetherStayUnderEightPercentXpAtLevelSixty() => Cases.Run(this);
+        private void GoalsAndChoicesTogetherStayUnderEightPercentXpAtLevelSixty([ValueSource(nameof(Skills))] string skillId)
         {
             foreach (bool bought in new[] { true, false })
             {

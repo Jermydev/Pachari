@@ -232,8 +232,8 @@ namespace Pachari.Tests
             return all;
         }
 
-        [Test]
-        public void AWeakWeaponWinsTheLastDungeonTooButDrinksFarMore([Values("melee", "ranged", "magic")] string style)
+        [Test] public void AWeakWeaponWinsTheLastDungeonTooButDrinksFarMore() => Cases.Run(this);
+        private void AWeakWeaponWinsTheLastDungeonTooButDrinksFarMore([Values("melee", "ranged", "magic")] string style)
         {
             var good = Throne(style, 12);
             var weak = Throne(style, 12, weaponLevel: 30);

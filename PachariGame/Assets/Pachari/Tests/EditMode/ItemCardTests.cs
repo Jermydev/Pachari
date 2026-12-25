@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
@@ -85,6 +84,7 @@ namespace Pachari.Tests
             root.Q("profile-screen").style.display = DisplayStyle.None;
             box = (VisualElement)Get("equipmentTooltip");
             hover = (ItemHover)Get("itemHover");
+            hover.Clock = () => (long)(PageTime * 1000);
         }
 
         private void LayOut()
@@ -93,16 +93,9 @@ namespace Pachari.Tests
             validate.Invoke(root.panel, null);
         }
 
-        // As the game does it: what the timers do, then the layout. After this the frame would be drawn.
-        private void Frame()
-        {
-            Thread.Sleep(2);
-            root.panel.GetType().GetMethod("TickSchedulingUpdaters", Any).Invoke(root.panel, null);
-            LayOut();
-        }
-
-        // The last frame does what came due while a slow one was made.
-        private void Rest(int milliseconds) { for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;) Frame(); Frame(); }
+        // As the game does it 60 times a second: what the timers do, then the layout. After this the frame would be drawn.
+        private void Frame() => Picture(16);
+        private void Rest(int milliseconds) { for (int t = 0; t < milliseconds; t += 16) Frame(); Frame(); }
 
         // As a page that was open before: it stays where it was left. The first time it goes to its best card a moment later, in the middle of the test.
         private void Open(SkillDefinition skill)
@@ -197,16 +190,16 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void OnTheSkillPages([Values("smithing", "cooking", "alchemy", "mining", "woodcutting", "hunting", "fishing")] string skill, [Values(2f, 17f)] float step)
+        [Test] public void OnTheSkillPages() => Cases.Run(this);
+        private void OnTheSkillPages([Values("smithing", "cooking", "alchemy", "mining", "woodcutting", "hunting", "fishing")] string skill, [Values(2f, 17f)] float step)
         {
             Begin();
             Open(database.Get(skill));
             GoOver(skill, step);
         }
 
-        [Test]
-        public void OnTheOtherPages([Values("ShowBank", "ShowShop")] string page, [Values(2f, 17f)] float step)
+        [Test] public void OnTheOtherPages() => Cases.Run(this);
+        private void OnTheOtherPages([Values("ShowBank", "ShowShop")] string page, [Values(2f, 17f)] float step)
         {
             Begin();
             Call(page);
@@ -268,17 +261,14 @@ namespace Pachari.Tests
             var card = ItemHover.WholeOf(row);
             Assert.AreNotSame(row, card);
             Bring(card);
-            long time = 0; // of its own: a slow frame is no mouse that rests
-            hover.Clock = () => time;
-            void Wait(int milliseconds) { time += milliseconds; Rest(milliseconds); }
             Move(card.worldBound.min + new Vector2(6f, 6f));
             CheckTheCard("the card");
             string made = Title;
             Move(row.worldBound.center);
             Assert.AreEqual(made, Title, "only passing over it changes nothing");
-            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Wait(20); }
+            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
             Assert.AreEqual(made, Title, "also slowly along it");
-            Wait(200);
+            Rest(200);
             ItemHover.MarkedAt(row, out var needed);
             Assert.AreEqual(needed.DisplayName, Title);
             CheckTheCard("the row");
@@ -320,7 +310,7 @@ namespace Pachari.Tests
             bool fading = true;
             void Watch(int milliseconds)
             {
-                for (var until = DateTime.UtcNow.AddMilliseconds(milliseconds); DateTime.UtcNow < until;)
+                for (int t = 0; t < milliseconds; t += 16)
                 {
                     Frame();
                     bool now = window.ClassListContains("feel-in");

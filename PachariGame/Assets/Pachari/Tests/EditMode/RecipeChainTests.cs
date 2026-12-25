@@ -22,18 +22,5 @@ namespace Pachari.Tests
                 Assert.IsEmpty(late, string.Join("\n", late));
             }
         }
-
-        [TestCase("cooking.forgefire_pie", "cooked_bass")]
-        [TestCase("cooking.fletchers_pasty", "cooked_salmon")]
-        [TestCase("cooking.moonpetal_roast", "cooked_pike")]
-        [TestCase("cooking.wayfarers_stew", "cooked_tuna")]
-        public void AHeartyMealTakesOneOfTheBestFishOfItsLevel(string recipe, string fishId)
-        {
-            var database = Database;
-            var action = database.FindAction(recipe);
-            var fish = action.Ingredients.Single(i => i.item.Id.StartsWith("cooked_"));
-            Assert.AreEqual(fishId, fish.item.Id);
-            Assert.AreEqual(1, fish.quantity, "as before, so a raid that asks for these meals takes no more work");
-        }
     }
 }

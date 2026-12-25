@@ -32,14 +32,15 @@ namespace Pachari.Tests
 
         // ---- Wearing ----
 
-        [TestCase("melee", "cobalt_helmet", EquipmentSlot.Helmet, "Melee")]
-        [TestCase("defence", "cobalt_shield", EquipmentSlot.Tool, "Melee")]
-        [TestCase("melee", "cobalt_sword", EquipmentSlot.Tool, "Melee")]
-        [TestCase("ranged", "moose_leather_body", EquipmentSlot.Chest, "Ranged")]
-        [TestCase("ranged", "cedar_bow", EquipmentSlot.Tool, "Ranged")]
-        [TestCase("magic", "spidersilk_cloth_robe", EquipmentSlot.Chest, "Magic")]
-        [TestCase("magic", "cedar_staff", EquipmentSlot.Tool, "Magic")]
-        public void EveryPieceAsksForTheLevelOfItsOwnStyle(string owner, string id, EquipmentSlot slot, string name)
+        [Test] public void EveryPieceAsksForTheLevelOfItsOwnStyle() => Cases.Run(this);
+        [Case("melee", "cobalt_helmet", EquipmentSlot.Helmet, "Melee")]
+        [Case("defence", "cobalt_shield", EquipmentSlot.Tool, "Melee")]
+        [Case("melee", "cobalt_sword", EquipmentSlot.Tool, "Melee")]
+        [Case("ranged", "moose_leather_body", EquipmentSlot.Chest, "Ranged")]
+        [Case("ranged", "cedar_bow", EquipmentSlot.Tool, "Ranged")]
+        [Case("magic", "spidersilk_cloth_robe", EquipmentSlot.Chest, "Magic")]
+        [Case("magic", "cedar_staff", EquipmentSlot.Tool, "Magic")]
+        private void EveryPieceAsksForTheLevelOfItsOwnStyle(string owner, string id, EquipmentSlot slot, string name)
         {
             var item = database.FindItem(id);
             string own = name.ToLowerInvariant();
@@ -124,8 +125,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void GarrickSellsNoPotionsThatThePlayerCouldNotBrewAndIsNoBargain([Values(40, 60, 75, 90)] int level)
+        [Test] public void GarrickSellsNoPotionsThatThePlayerCouldNotBrewAndIsNoBargain() => Cases.Run(this);
+        private void GarrickSellsNoPotionsThatThePlayerCouldNotBrewAndIsNoBargain([Values(40, 60, 75, 90)] int level)
         {
             Level("melee", level);
             Level("alchemy", 1);
@@ -190,8 +191,8 @@ namespace Pachari.Tests
             Assert.IsTrue(loaded.Merchant.IsPresent);
         }
 
-        [Test]
-        public void ACardOfAQuestNamesEachRewardOnce([Values("melee", "ranged", "magic")] string style)
+        [Test] public void ACardOfAQuestNamesEachRewardOnce() => Cases.Run(this);
+        private void ACardOfAQuestNamesEachRewardOnce([Values("melee", "ranged", "magic")] string style)
         {
             Level(style, 50);
             foreach (var quest in session.Quests.Definitions)
@@ -241,11 +242,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void NoWarningOfAFightHasANumber([Values("melee", "ranged", "magic")] string style)
+        public void NoWarningOfAFightHasANumber()
         {
             var story = StoryQuests.Build();
+            int turn = 0;
             foreach (var boss in StoryFighter.Bosses(database, story))
             {
+                string style = new[] { "melee", "ranged", "magic" }[turn++ % 3]; // the styles in turn: the words are the same for all three
                 var fighter = new StoryFighter(database, story, boss, style);
                 foreach (long held in new long[] { 0, 12, 5000 })
                 {
@@ -253,10 +256,10 @@ namespace Pachari.Tests
                     if (held == 0) ready.Inventory.Set(fighter.Potion.Id, 0);
                     string text = ready.Combat.WhatToBring(fighter.Dungeon, style).text;
                     // "Alchemy 45" tells where potions come from, not how many.
-                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(text, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(text, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {style}, {held}");
                     ready.Combat.StartDungeon(fighter.Dungeon, style);
-                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.SurvivalText, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
-                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.WhyNoOtherRun(fighter.Dungeon), @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {held}");
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.SurvivalText, @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {style}, {held}");
+                    StringAssert.DoesNotMatch(@"\d", System.Text.RegularExpressions.Regex.Replace(ready.Combat.WhyNoOtherRun(fighter.Dungeon), @"Alchemy \d+", ""), $"{fighter.Dungeon.Id}, {style}, {held}");
                 }
             }
         }

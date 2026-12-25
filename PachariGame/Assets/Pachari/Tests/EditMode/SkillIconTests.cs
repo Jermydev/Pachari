@@ -26,14 +26,15 @@ namespace Pachari.Tests
             }
         }
 
-        [TestCase("nav_camp.png")]
-        [TestCase("nav_town.png")]
-        [TestCase("nav_bank.png")]
-        [TestCase("nav_quests.png")]
-        [TestCase("nav_journal.png")]
-        [TestCase("nav_shop.png")]
-        [TestCase("nav_gold.png")]
-        public void TheButtonsOfTheTopBarHavePaintedIcons(string file)
+        [Test] public void TheButtonsOfTheTopBarHavePaintedIcons() => Cases.Run(this);
+        [Case("nav_camp.png")]
+        [Case("nav_town.png")]
+        [Case("nav_bank.png")]
+        [Case("nav_quests.png")]
+        [Case("nav_journal.png")]
+        [Case("nav_shop.png")]
+        [Case("nav_gold.png")]
+        private void TheButtonsOfTheTopBarHavePaintedIcons(string file)
         {
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + file);
             Assert.IsNotNull(icon, file + " is missing");

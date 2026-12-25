@@ -108,8 +108,8 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { 2, 5, 6, 7, 8 }, fights);
         }
 
-        [Test]
-        public void TheTwoShortFightsAreWonWithThePotionsOfTheStoryAndNoArmourAtAll([Values("melee", "ranged", "magic")] string style)
+        [Test] public void TheTwoShortFightsAreWonWithThePotionsOfTheStoryAndNoArmourAtAll() => Cases.Run(this);
+        private void TheTwoShortFightsAreWonWithThePotionsOfTheStoryAndNoArmourAtAll([Values("melee", "ranged", "magic")] string style)
         {
             UnityEngine.Random.InitState(5);
             if (style != "melee") Assert.IsTrue(session.Inventory.Add(style == "ranged" ? "rough_bow" : "pine_staff", 1) && session.Combat.TryEquipItem(style, EquipmentSlot.Tool, database.FindItem(style == "ranged" ? "rough_bow" : "pine_staff")), session.Combat.LastMessage);
