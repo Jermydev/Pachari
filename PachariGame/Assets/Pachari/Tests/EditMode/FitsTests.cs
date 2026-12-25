@@ -361,5 +361,29 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void TheChosenRecipeKeepsItsRoomWhileOtherWorkGoesOn()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            var skill = database.Get("smithing");
+            var recipes = skill.Actions.Where(a => a != null && a.Item != null && a.IsUnlocked(session.Skills)).OrderByDescending(a => a.Ingredients.Count).ToList();
+            Call("Select", skill);
+            Assert.IsTrue(session.Runner.TryStart(recipes[1]));
+            foreach (string where in EverySize())
+            {
+                Call("SelectCraftingRecipe", recipes[0]);
+                Frames();
+                VisualElement active = root.Q("crafting-active-panel"), page = root.Q<ScrollView>("skill-detail").contentViewport;
+                Assert.IsTrue(IsSeen(active), where);
+                LookOver(where, active);
+                if (active.worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: the running work ends below the page");
+                float words = root.Q<ScrollView>("crafting-words").contentViewport.layout.height;
+                if (words < 200f) wrong.Add($"{where}: only {words} left for the words of the recipe");
+            }
+            AllFits();
+        }
     }
 }

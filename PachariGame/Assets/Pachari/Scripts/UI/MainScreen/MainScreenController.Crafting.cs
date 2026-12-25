@@ -517,6 +517,8 @@ namespace Pachari.UI
             craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
             craftingActiveSkill.text = current.Skill.DisplayName;
             craftingActiveStatus.text = "Making one after another." + (WillLastLine(current) is { } last ? "\n" + last : "");
+            // A low page has no room for it.
+            craftingActivePanel.tooltip = craftingActiveStatus.resolvedStyle.display == DisplayStyle.None ? craftingActiveStatus.text : "";
             craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(duration)} · {progress:P0} complete";
             craftingStopButton?.SetEnabled(true);
         }
