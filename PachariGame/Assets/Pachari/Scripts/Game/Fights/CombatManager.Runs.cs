@@ -91,7 +91,8 @@ namespace Pachari.Game
 
         // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
         /// <param name="luckNumber">Null: with the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall: another number, another run.</param>
-        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed)
+        /// <param name="carried">The special attacks the run begins with, and afterwards what it left of them for the next one; empty ones when left out.</param>
+        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed, SpecialFight carried = null)
         {
             const long plenty = 1_000_000;
             bool worstLuck = luckNumber == null;
@@ -105,6 +106,7 @@ namespace Pachari.Game
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
+            if (carried != null) (run.special, carried.IsBig) = (carried, () => run.activeDungeon != null);
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {

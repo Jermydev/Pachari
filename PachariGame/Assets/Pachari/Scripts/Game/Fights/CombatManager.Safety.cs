@@ -18,6 +18,9 @@ namespace Pachari.Game
         /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
         /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
         private const int TriedRuns = 300;
+        /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
+        /// run would be the same one. The first row begins as full as they are now, each other one with another charge.</summary>
+        private const int RunsInARow = 10;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
         private const int KeptRisks = 400;
@@ -26,6 +29,7 @@ namespace Pachari.Game
         {
             public int gear, styleLevel, defenceLevel, runs;
             public bool isOver, holds;
+            public SpecialFight carried;
             /// <summary>The answer before the last change of gear or level.</summary>
             public bool? before;
         }
@@ -132,12 +136,43 @@ namespace Pachari.Game
             do
             {
                 // First the worst luck there is. Then every run has a luck of its own, and the same question gets the same answer.
-                var run = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _);
+                if (trial.runs % RunsInARow == 1) trial.carried = ChargedFor(style, trial.runs / RunsInARow);
+                var run = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _, trial.runs == 0 ? null : trial.carried);
                 trial.isOver = trial.runs == 0 ? run.IsHarmless : run.CanFall || trial.runs == TriedRuns;
                 trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
+        }
+
+        // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.
+        private SpecialFight ChargedFor(string style, int row)
+        {
+            var fight = new SpecialFight(Specials, true);
+            if (row == 0) fight.ChargeLike(Special);
+            else fight.ChargeTo(style, skills.GetLevel(style), row * .754877666 % 1, row * .569840291 % 1);
+            return fight;
+        }
+
+        private sealed class BareRuns
+        {
+            public int kit, runs, falls;
+            public SpecialFight carried;
+        }
+
+        private readonly Dictionary<(DungeonDefinition dungeon, string style), BareRuns> bareRuns = new();
+        private const int TriedBareRuns = 100;
+
+        /// <summary>In a dungeon without a potion: the time until a run is lost on average, by runs that are tried out a few with every picture.</summary>
+        private double SecondsByBareRuns()
+        {
+            int kit = KitOf(ActiveSkillId, null);
+            if (!bareRuns.TryGetValue((activeDungeon, ActiveSkillId), out var tried) || tried.kit != kit)
+                bareRuns[(activeDungeon, ActiveSkillId)] = tried = new BareRuns { kit = kit, carried = ChargedFor(ActiveSkillId, 0) };
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (tried.runs < TriedBareRuns && (tried.runs == 0 || watch.Elapsed.TotalMilliseconds < PatienceMilliseconds))
+                if (PlayOut(activeDungeon, ActiveSkillId, null, ++tried.runs, out _, tried.carried).CanFall) tried.falls++;
+            return tried.falls == 0 ? double.PositiveInfinity : Pace.seconds * tried.runs / tried.falls;
         }
 
         // What changes how a dungeon goes.

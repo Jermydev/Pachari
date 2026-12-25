@@ -32,7 +32,8 @@ namespace Pachari.Game
             var potion = NextPotion;
             if (PlayOut(activeDungeon, ActiveSkillId, potion, null, out _).IsHarmless) return false;
             int falls = 0;
-            for (int run = 0; run < RunsToJudge; run++) if (PlayOut(activeDungeon, ActiveSkillId, potion, run, out _).CanFall) falls++;
+            var carried = ChargedFor(ActiveSkillId, 0);
+            for (int run = 0; run < RunsToJudge; run++) if (PlayOut(activeDungeon, ActiveSkillId, potion, run, out _, carried).CanFall) falls++;
             return falls * 2 > RunsToJudge;
         }
 
