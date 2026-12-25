@@ -54,6 +54,13 @@
 .equipment-drawer__header > .help-mark, .encounter-modal__header > .help-mark { margin-left: auto; margin-right: 8px; }
 .records-header > .help-mark { margin: 0 6px 0 8px; }
 .button.help-mark--corner { position: absolute; right: 12px; top: 12px; margin: 0; }
+/* It and the eye go with the page when it scrolls, by "translate": at once like the buttons beside them, not behind them with a bounce. */
+.feel .button.help-mark--page, .feel .button.eye-mark {
+    transition-property: scale, background-color, border-color;
+    transition-duration: 0.17s, 0.1s, 0.1s;
+    transition-timing-function: ease-out-back, ease-out, ease-out;
+}
+.feel .button.help-mark--page:active:enabled, .feel .button.eye-mark:active:enabled { transition-duration: 0.04s; transition-timing-function: ease-out; }
 /* The question mark of the page: one place for all of them, in the corner of the page. What the head of a page has there makes room. */
 .page-help { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
 .button.help-mark--page { position: absolute; right: 32px; top: 28px; margin: 0; }

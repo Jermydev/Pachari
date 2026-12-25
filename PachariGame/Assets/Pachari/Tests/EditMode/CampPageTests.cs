@@ -185,14 +185,10 @@ namespace Pachari.Tests
         {
             Begin(new Vector2Int(1920, 1080), 99);
             ((UiFeel)Get("feel")).Moving = true;
-            var state = typeof(VisualElement).GetProperty("pseudoStates", Any); // a Button that is pressed is :active
-            var active = Convert.ToInt32(Enum.Parse(state.PropertyType, "Active"));
-            void Press(VisualElement e, bool down, bool wide)
+            static void Press(VisualElement e, bool down, bool wide)
             {
                 e.EnableInClassList("is-wide", down && wide);
-                if (e is not Button) { e.EnableInClassList("is-pressed", down); return; }
-                int now = Convert.ToInt32(state.GetValue(e));
-                state.SetValue(e, Enum.ToObject(state.PropertyType, down ? now | active : now & ~active));
+                if (e is Button) Hold(e, down); else e.EnableInClassList("is-pressed", down);
             }
             static Vector2 Middle(VisualElement e) => e.ChangeCoordinatesTo(e.parent, new Vector2(e.layout.width, e.layout.height) / 2f);
 
@@ -234,6 +230,44 @@ namespace Pachari.Tests
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
             Assert.Greater(most, 1f, "a press is seen at all");
             foreach (string held in new[] { "camp-tag", "camp-tag--below", "town-tag", "town-tag--below" }) CollectionAssert.Contains(seen, held);
+        }
+
+        // A Button that is pressed is :active.
+        private static void Hold(VisualElement button, bool down)
+        {
+            var state = typeof(VisualElement).GetProperty("pseudoStates", Any);
+            int active = Convert.ToInt32(Enum.Parse(state.PropertyType, "Active")), now = Convert.ToInt32(state.GetValue(button));
+            state.SetValue(button, Enum.ToObject(state.PropertyType, down ? now | active : now & ~active));
+        }
+
+        [Test]
+        public void TheButtonsAtTheTopOfASkillPageScrollTogether()
+        {
+            Begin(new Vector2Int(1600, 900), 99);
+            ((UiFeel)Get("feel")).Moving = true;
+            Call("Select", database.Get("mining"));
+            for (int i = 0; i < 40; i++) Picture(16);
+            var page = root.Q<ScrollView>("skill-detail");
+            var marks = new[] { Mark, root.Q("eye-mark") };
+            float[] Heights() => marks.Select(m => m.worldBound.center.y - root.Q("skill-bonus-button").worldBound.center.y).ToArray();
+            void Scroll(float to) { page.scrollOffset = new Vector2(0f, to); LayOut(); } // no time goes by: what moves slowly has not begun
+            Scroll(0f);
+            var before = Heights();
+            float top = Mark.worldBound.center.y;
+            foreach (float to in new[] { 40f, 200f, 20f, 0f })
+            {
+                Scroll(to);
+                Assert.AreEqual(top - to, Mark.worldBound.center.y, 1f, "it goes with the page");
+                for (int i = 0; i < marks.Length; i++)
+                {
+                    Assert.AreEqual(before[i], Heights()[i], 1f, $"{Name(marks[i])} at {to}");
+                    Hold(marks[i], true);
+                    LayOut();
+                    Assert.AreEqual(before[i], Heights()[i], 3f, $"{Name(marks[i])} pressed at {to}");
+                    Hold(marks[i], false);
+                    LayOut();
+                }
+            }
         }
 
         // ---- the parts of the camp ----------------------------------------------------------------
