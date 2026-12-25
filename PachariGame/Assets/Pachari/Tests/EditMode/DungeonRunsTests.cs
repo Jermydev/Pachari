@@ -288,7 +288,7 @@ namespace Pachari.Tests
             Assert.AreEqual((CombatAwayStop.BankFull, 1), (report.Stop, report.Runs));
             for (int i = 0; session.Inventory.IsFull; i++) session.Inventory.Set("filler" + i, 0);
             session.Combat.Tick(.1f);
-            session.Combat.Resume();
+            Assert.IsTrue(session.Combat.FightAgain(), session.Combat.LastMessage);
             Live(session);
             Assert.AreEqual(4, session.Inventory.Count(camp.Chest.Id), "every chest, the one that waited too");
         }

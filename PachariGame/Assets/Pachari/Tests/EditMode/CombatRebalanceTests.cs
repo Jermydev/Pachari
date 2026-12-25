@@ -447,7 +447,8 @@ namespace Pachari.Tests
             Assert.IsFalse(back.Combat.IsDead);
             Assert.GreaterOrEqual(back.Skills.GetXp("melee"), xpBefore, "no XP is lost");
             Assert.AreEqual(tool, back.Equipment.GetItemId("melee", EquipmentSlot.Tool), "no gear is lost");
-            back.Combat.Resume();
+            Assert.Less(back.Combat.PlayerHealth, back.Combat.PlayerMaximumHealth + 1);
+            back.Combat.FightAgain();
             Assert.IsTrue(back.Combat.IsActive, "the same fight can be started again");
         }
 

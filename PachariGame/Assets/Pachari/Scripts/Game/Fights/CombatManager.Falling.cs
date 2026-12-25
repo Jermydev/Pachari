@@ -18,13 +18,8 @@ namespace Pachari.Game
         {
             if (!IsDead) return;
             IsDead = false;
-            Heal();
-            CurrentEnemy = queuedRespawnEnemy = null;
-            EndForm();
-            activeDungeon = null;
-            activeArea = null;
-            playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
-            LastMessage = "You are back on your feet. Choose a fight when you are ready.";
+            LeavePlace();
+            LastMessage = "You are back on your feet. Your health comes back while you do not fight.";
             Changed?.Invoke();
         }
 
@@ -45,21 +40,18 @@ namespace Pachari.Game
             if (activeDungeon != null) Goals?.Clear(WorkGoals.DungeonId(activeDungeon.Id)); // a fall ends the runs
             if (away != null)
             {
-                // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
+                // Falling while away only ends the fight: no XP and no gear is lost. The health is that of after a fall.
                 awayDied = true;
-                IsActive = false;
-                Heal();
-                enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
-                playerAttackTimer = enemyAttackTimer = 0;
-                StartOver();
                 away.Crushed = WasCrushed;
+                if (CurrentEnemy != null) away.EnemyName = CurrentEnemy.DisplayName;
                 LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
+                LieDown();
+                LeavePlace();
                 Changed?.Invoke();
                 return;
             }
             long mostLost = MostXpLostInAFall; // worked out while the fight still counts as running
-            playerHealth = 0;
-            IsActive = false;
+            LieDown();
             IsDead = true;
             LastDeathSkillId = ActiveSkillId;
             long currentXp = skills.GetXp(ActiveSkillId);

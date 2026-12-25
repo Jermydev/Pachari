@@ -155,7 +155,7 @@
                         <ui:VisualElement class="combat-stage__footer">
                             <ui:Label name="combat-stage-block" text="BLOCK CHANCE 5%" class="combat-stage__block" />
                             <ui:Button name="combat-stage-open-encounters" text="Choose a fight" class="button button--primary combat-stage__encounters" />
-                            <ui:Button name="combat-stage-pause" text="Pause Fight" class="button combat-stage__pause" />
+                            <ui:Button name="combat-stage-run" text="Run Away" class="button combat-stage__run" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:ScrollView name="skill-detail" class="detail skill-detail-scroll">

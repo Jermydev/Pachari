@@ -374,6 +374,29 @@ namespace Pachari.Tests
             StringAssert.DoesNotContain(CombatManager.HurtText, Said());
         }
 
+        [Test]
+        public void TheButtonRunsAwayAndTheListOpensAtTheSameEnemy()
+        {
+            var session = Play(40, true);
+            Call("ShowCombatPage");
+            var (area, enemy) = database.CombatAreas.Where(a => session.Combat.CanEnter(a.RequiredLevel, "melee") && session.Combat.Gate(a.Id).Length == 0)
+                .SelectMany(a => a.Enemies.Where(e => session.Combat.CanEnter(e.Level, "melee")).Select(e => (a, e))).Last();
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"), session.Combat.LastMessage);
+            void Pictures() { for (int i = 0; i < 4; i++) { Picture(1000); Panel.UpdateAnimation(0f, 0f, false); } }
+            Pictures();
+            var run = root.Q<Button>("combat-stage-run");
+            Assert.AreEqual(("Run Away", true, DisplayStyle.Flex), (run.text, run.enabledSelf, run.resolvedStyle.display));
+            StringAssert.Contains("whole again", run.tooltip);
+            Click(run);
+            Pictures();
+            Assert.AreEqual((false, true), (session.Combat.IsActive, session.Combat.CurrentEnemy == null));
+            Assert.AreEqual(0f, run.worldBound.width, "nothing to run from");
+            Assert.AreEqual($"You ran away from {enemy.DisplayName}.", root.Q<Label>("combat-choice-note").text);
+            Assert.AreEqual("Fight", root.Q<Button>("enemy-fight").text);
+            Click(root.Q("enemy-fight"));
+            Assert.AreEqual((true, enemy), (session.Combat.IsActive, session.Combat.CurrentEnemy), "one click, and it begins again");
+        }
+
         // The enemies whose card says that the player is hurt. The line of the fight itself has to agree.
         private int HurtEnemies(GameSession session)
         {

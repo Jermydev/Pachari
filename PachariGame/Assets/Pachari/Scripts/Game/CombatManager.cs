@@ -55,7 +55,7 @@ namespace Pachari.Game
         public WorkGoals Goals;
         private void StopAtGoal(string enemyId)
         {
-            StopFighting();
+            EndFight();
             LastMessage = "Your goal is reached. The fight is over.";
             Goals.Finish(WorkGoals.FightId(enemyId));
         }
@@ -152,7 +152,6 @@ namespace Pachari.Game
                 : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
-            if (equippedItem) LastMessage += AnewText;
             Changed?.Invoke();
             return equippedItem;
         }
@@ -164,7 +163,7 @@ namespace Pachari.Game
             string owner = EquipmentOwner(slot, skillId);
             if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
-            LastMessage = (slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.") + AnewText;
+            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
             Changed?.Invoke();
             return true;
         }
@@ -189,12 +188,12 @@ namespace Pachari.Game
             bool waitingForSpace = pendingLoot.Count > 0;
             if (waitingForSpace && !FlushPendingLoot())
             {
-                if (IsActive) { StopFighting(); LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
+                if (IsActive) { EndFight(); LastMessage = "Your bank is full, so the fight is over. Free a slot for what you found, then fight again."; Changed?.Invoke(); }
                 return;
             }
             if (waitingForSpace)
             {
-                LastMessage = CurrentEnemy == null ? "Combat loot delivered to your bank." : "Combat loot delivered. Ready to resume.";
+                LastMessage = "What you found in the fight is in your bank now.";
                 Changed?.Invoke();
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
@@ -218,7 +217,7 @@ namespace Pachari.Game
                 if (deltaSeconds <= 0) return;
                 potionCooldown = System.Math.Max(potionCooldown, -deltaSeconds); // nothing was drunk while nobody was there
             }
-            if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
+            if (!HasRequiredWeapon(ActiveSkillId)) { EndFight(); LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             barrier.Recover(deltaSeconds);

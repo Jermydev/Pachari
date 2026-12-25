@@ -303,9 +303,8 @@ namespace Pachari.UI
             }
             else if (goal.id.StartsWith("fight:", StringComparison.Ordinal))
             {
-                if (combat.CurrentEnemy == null || WorkGoals.FightId(combat.CurrentEnemy.Id) != goal.id) return;
-                combat.Resume();
-                if (!combat.IsActive) { ShowNotice(combat.LastMessage); return; }
+                if (WorkGoals.FightId(combat.LastFight.enemy?.Id) != goal.id) return;
+                if (!combat.FightAgain()) { ShowNotice(combat.LastMessage); return; }
             }
             else
             {

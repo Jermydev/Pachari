@@ -99,12 +99,9 @@ namespace Pachari.Game
                     if (again) QueueNextRun(activeDungeon);
                     else
                     {
-                        StopFighting();
+                        EndFight();
                         waitAfterWin = RespawnDelaySeconds;
-                        queuedRespawnEnemy = null;
-                        enemyRespawnRemaining = 0;
-                        activeDungeon = null;
-                        CurrentEnemy = null;
+                        isCleared = true;
                     }
                     QueueLoot(chest, 1);
                     if (Haul != null) { Haul.runs++; Haul.chests++; if (foundMap) Haul.map = SummitName; }
@@ -123,25 +120,22 @@ namespace Pachari.Game
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
             goldenLoot = IsGolden;
-            RollEnemyDrops(defeatedEnemy);
+            foreach (var (item, count) in RollDrops(defeatedEnemy)) QueueLoot(item, count);
+            bool isFull = !FlushPendingLoot() && IsActive;
+            if (isFull) LastMessage = "Your bank is full, so the fight is over. Free a slot for what you found, then fight again.";
             if (goldenLoot) BeatGolden(defeatedEnemy, gold);
             goldenLoot = false;
             if (activeArea != null) RollGolden(defeatedEnemy);
             if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
-            if (activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true) StopAtGoal(defeatedEnemyId);
+            bool isGoal = activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true;
+            if (isFull) EndFight(); // last: the map and the goal still ask where the fight was
+            if (isGoal) StopAtGoal(defeatedEnemyId);
             if (runsOver != null) Goals.Finish(runsOver.id);
             Changed?.Invoke();
         }
 
-        private void RollEnemyDrops(CombatEnemyDefinition enemy)
-        {
-            foreach (var (item, count) in RollDrops(enemy)) QueueLoot(item, count);
-            if (!FlushPendingLoot() && IsActive)
-            {
-                StopFighting();
-                LastMessage = "Bank full · combat loot is waiting. Free a slot, then resume.";
-            }
-        }
+        // The last fight ended because its dungeon was cleared.
+        private bool isCleared;
 
         private void QueueLoot(ItemDefinition item, int count)
         {

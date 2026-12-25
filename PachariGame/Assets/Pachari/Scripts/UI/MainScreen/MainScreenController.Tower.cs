@@ -87,7 +87,7 @@ namespace Pachari.UI
             towerDirty = false;
             string doing = boundTower.IsRunning ? currentSession?.ActiveSkillId ?? "" : "";
             // Also when they start something new while they are up there: it would look stuck otherwise.
-            if (doing != waitingForTower && doing.Length > 0 && doing != "farming") ShowNotice("Your other work waits until you leave the Endless Tower", listed: false);
+            if (doing != waitingForTower && doing.Length > 0 && doing != "farming") ShowNotice(currentSession.Combat.IsActive ? "Your own fight begins again from the start when you leave the Endless Tower" : "Your other work waits until you leave the Endless Tower", listed: false);
             waitingForTower = doing;
             if (towerView != null && towerView.Visible) FollowGearStyle(ref towerGearStyle, boundTower.Style);
             towerView?.Refresh();

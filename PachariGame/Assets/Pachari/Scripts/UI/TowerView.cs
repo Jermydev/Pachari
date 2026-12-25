@@ -70,7 +70,7 @@ namespace Pachari.UI
             Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
             Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your class when the next enemy is weak to another.";
             Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
-            Add(left, Text("raid__copy")).text = "Your other work and your brews wait while you climb. Closing the game ends the climb.";
+            Add(left, Text("raid__copy")).text = "Your other work and your brews wait while you climb. A fight of your own begins again from the start afterwards. Closing the game ends the climb.";
             Add(left, Text("raid__caption")).text = "REWARDS";
             left.Add(rewards);
             var middle = Add(columns, Box("raid__column raid__column--supplies"));

@@ -21,7 +21,7 @@ namespace Pachari.Game
         private bool isResting = true;
         private double restShare = 1;
         private long restFrom;
-        // A dungeon was just left as its winner: the next fight begins no sooner than the next enemy would have come.
+        // A fight ended after a win: the next one begins no sooner than the next enemy would have come.
         private float waitAfterWin;
 
         private bool isClimbing; // in the tower nobody rests
@@ -45,12 +45,40 @@ namespace Pachari.Game
             restFrom = Clock().Ticks - (long)(secondsAgo * TimeSpan.TicksPerSecond);
         }
 
-        // The fight ends, and what is left of the health stays.
-        private void StopFighting()
+        /// <summary>
+        /// The fight is over for good, whoever ended it. What is left of the health stays with the player, and nobody waits for them to come back: the enemy is whole
+        /// again the next time, and a dungeon begins at its first wave.
+        /// </summary>
+        private void EndFight()
         {
-            if (IsActive) heldAtStop = Held;
+            if (queuedRespawnEnemy != null) waitAfterWin = enemyRespawnRemaining;
+            if (IsGolden) goldenNext = CurrentEnemy?.Id; // it stays a golden one
             IsActive = false;
             Rest();
+            LeavePlace();
+        }
+
+        private void LeavePlace()
+        {
+            CurrentEnemy = queuedRespawnEnemy = null;
+            EndForm();
+            IsGolden = false;
+            activeDungeon = null;
+            activeArea = null;
+            enemyHealth = 0;
+            playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
+        }
+
+        /// <summary>The part of the full health a player stands up with after a fall. From then on it comes back as ever.</summary>
+        public const double ShareAfterFall = .25;
+        public const string AfterFallText = "You stand up with a quarter of your health. It is full again in about 45 minutes.";
+
+        // The health comes back from the moment of the fall on, however long the window about it stays open.
+        private void LieDown()
+        {
+            IsActive = false;
+            (restShare, isResting, playerHealth) = (ShareAfterFall, true, 0);
+            restFrom = Clock().Ticks;
         }
 
         /// <summary>The fight was over so long before the end of the time away: the rest since then counts.</summary>
@@ -68,7 +96,7 @@ namespace Pachari.Game
         private float TakeHealthAlong()
         {
             double rested = SecondsRested, wait = queuedRespawnEnemy != null ? enemyRespawnRemaining : waitAfterWin;
-            if (IsDead) { IsDead = false; Heal(); wait = 0; }
+            if (IsDead) (IsDead, wait) = (false, 0);
             playerHealth = PlayerHealth;
             isResting = false;
             LastDeathXpLoss = 0; LastDeathSkillId = null;
@@ -99,7 +127,7 @@ namespace Pachari.Game
         /// <summary>The health to go into the tower with, also out of an own fight, which waits meanwhile; whoever is hurt drinks first.</summary>
         internal int HealthToGoIn()
         {
-            if (IsDead) return PlayerMaximumHealth;
+            if (IsDead) Respawn();
             bool resting = !IsActive;
             if (resting) TakeHealthFromRest();
             DrinkFirst(AutoPotionHealth); // the enemy here is that of the own fight, or an old one
@@ -133,7 +161,7 @@ namespace Pachari.Game
 
         private void SaveHealth(SaveData data)
         {
-            if (IsDead || !isResting || ShareNow >= 1) return; // a fight that runs saves its own health
+            if (!isResting || ShareNow >= 1) return; // a fight that runs saves its own health
             data.healthLost = Math.Round(1 - restShare, 6);
             data.healthUtcTicks = isClimbing ? Clock().Ticks : restFrom;
         }

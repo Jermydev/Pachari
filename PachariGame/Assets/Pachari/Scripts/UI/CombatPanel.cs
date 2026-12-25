@@ -37,7 +37,7 @@ namespace Pachari.UI
         private readonly Button stanceButton;
         private readonly Label stageRespawn;
         private readonly Label enemyEmptyHint;
-        private readonly Button stagePause;
+        private readonly Button stageRun;
         private readonly VisualElement encounterModal;
         private readonly VisualElement equipmentModal;
         private readonly ScrollView equipmentPickerItems;
@@ -158,7 +158,7 @@ namespace Pachari.UI
             stageBlock.parent.Add(stanceButton);
             stageRespawn = root.Q<Label>("combat-stage-respawn");
             enemyEmptyHint = root.Q<Label>("combat-stage-enemy-empty");
-            stagePause = root.Q<Button>("combat-stage-pause");
+            stageRun = root.Q<Button>("combat-stage-run");
             encounterModal = root.Q("encounter-modal");
             equipmentModal = root.Q("combat-equipment-modal");
             equipmentPickerItems = root.Q<ScrollView>("combat-equipment-picker-items");
@@ -187,7 +187,7 @@ namespace Pachari.UI
             {
                 if (evt.target == this.equipmentModal) HideEquipmentPicker();
             });
-            this.stagePause.clicked += ToggleCombat;
+            this.stageRun.clicked += RunAway;
             deathClose.clicked += () =>
             {
                 combat?.Respawn();
@@ -347,10 +347,9 @@ namespace Pachari.UI
 
         private void HideEncounters() => encounterModal.style.display = DisplayStyle.None;
 
-        private void ToggleCombat()
+        private void RunAway()
         {
-            if (combat == null || combat.CurrentEnemy == null || combat.IsDead) return;
-            if (combat.IsActive) combat.Stop(); else combat.Resume();
+            combat?.Stop();
         }
 
         /// <summary>Asks for a redraw on the next frame. Many bank and combat events can land in one frame.</summary>
@@ -386,13 +385,13 @@ namespace Pachari.UI
                 // Only touch the label when what it says changes (once a second while counting down):
                 // a new string every frame is garbage, and each text change re-lays out the stage.
                 bool defeated = combat.IsEnemyDefeated;
-                int respawn = !defeated ? -2 : !combat.IsActive && combat.IsEnemyRespawning ? -3 : combat.IsEnemyRespawning ? Mathf.CeilToInt(combat.EnemyRespawnSecondsRemaining) : -1;
+                int respawn = !defeated ? -2 : combat.IsEnemyRespawning ? Mathf.CeilToInt(combat.EnemyRespawnSecondsRemaining) : -1;
                 if (respawn != shownRespawn)
                 {
                     shownRespawn = respawn;
                     stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
                     if (defeated)
-                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next {(combat.IsBetweenRuns ? "run begins" : "one comes")} in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
+                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next {(combat.IsBetweenRuns ? "run begins" : "one comes")} in {respawn}s" : "Beaten! The dungeon is cleared";
                 }
             }
             bool moves = animate && GameSettings.FightEffects;
@@ -472,8 +471,7 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
-            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style)
-                : hasEnemy && !combat.IsDead && combat.CanBeCrushedHere ? CombatManager.CrushingText : string.Empty; // also before "Resume Fight" is pressed
+            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
             if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
                 stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
@@ -482,9 +480,9 @@ namespace Pachari.UI
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
             stanceButton.tooltip = StanceHelp(style);
-            stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
-            stagePause.SetEnabled(hasEnemy && !combat.IsDead);
-            stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            stageRun.tooltip = combat.RunAwayText;
+            stageRun.SetEnabled(combat.IsActive);
+            stageRun.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             stageLocation.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             stageMessage.style.display = !string.IsNullOrEmpty(combat.LastMessage) ? DisplayStyle.Flex : DisplayStyle.None;
             if (!hasEnemy && stageRespawn != null)
@@ -598,7 +596,7 @@ namespace Pachari.UI
             if (deathDescription != null)
                 deathDescription.text = $"{combat.CurrentEnemy?.DisplayName ?? "The enemy"} was too strong.\n" + (xpLost > 0 ? $"You lost {xpLost:N0} {CombatManager.StyleName(skillId)} XP" : "You lost no XP") +
                     (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.") +
-                    (combat.WasCrushed ? "\n" + CombatManager.CrushedText : combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "");
+                    (combat.WasCrushed ? "\n" + CombatManager.CrushedText : combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "") + "\n" + CombatManager.AfterFallText;
             if (combat.WasCrushed && IsStageShown) ShowCrushedLater(combat);
             else deathModal.style.display = DisplayStyle.Flex;
         }

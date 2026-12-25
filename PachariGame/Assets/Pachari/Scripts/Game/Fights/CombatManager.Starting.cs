@@ -44,23 +44,48 @@ namespace Pachari.Game
             Changed?.Invoke(); return true;
         }
 
+        /// <summary>The player runs away: by the button, or because they begin other work. There is no pause: the next fight begins from the start.</summary>
         public void Stop()
         {
             if (!IsActive) return;
-            StopFighting();
-            LastMessage = "Combat paused.";
+            LastMessage = activeDungeon != null ? $"You ran away from {activeDungeon.DisplayName}." : enemyHealth > 0 ? $"You ran away from {EnemyName}." : "The fight is over.";
+            EndFight();
             Changed?.Invoke();
         }
 
-        public void Resume()
+        /// <summary>What the button does, for its tooltip.</summary>
+        public string RunAwayText => activeDungeon != null ? "You keep your health, but the dungeon begins again at its first wave." : "You keep your health, but the enemy is whole again next time.";
+
+        /// <summary>The last fight once more, from its beginning. False when it can not be fought now; the message says why.</summary>
+        public bool FightAgain()
         {
-            if (CurrentEnemy == null || IsDead || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
-            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
-            runner?.Stop();
-            if (Held != heldAtStop) BeginAnew();
-            else TakeHealthFromRest();
-            IsActive = true;
-            LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
+            var (style, enemy, dungeon) = LastFight;
+            if (dungeon != null) return StartDungeon(dungeon, style);
+            var area = enemy == null ? null : database?.CombatAreas.FirstOrDefault(a => a != null && a.Enemies.Contains(enemy));
+            return area != null && StartAreaCombat(area, enemy, style);
+        }
+
+        /// <summary>
+        /// Into a raid, a dungeon together or the tower: out of the own fight. That one begins again by itself afterwards, but nobody stands still for it: the enemy
+        /// is whole again, and a dungeon is at its first wave.
+        /// </summary>
+        internal void LeaveForAnotherFight()
+        {
+            if (!IsActive || CurrentEnemy == null) return;
+            if (activeDungeon != null)
+            {
+                if (IsBetweenRuns) return; // the next run has not begun
+                waveIndex = 0;
+                enemiesLeftInWave = activeDungeon.Waves[0].Count;
+                if (queuedRespawnEnemy != null) queuedRespawnEnemy = activeDungeon.Waves[0].Enemy;
+                else SpawnEnemy(activeDungeon.Waves[0].Enemy, trackEncounter: false);
+            }
+            else if (enemyHealth > 0)
+            {
+                enemyHealth = CurrentEnemy.MaximumHealth;
+                playerAttackTimer = enemyAttackTimer = 0;
+                StartOver();
+            }
             Changed?.Invoke();
         }
 

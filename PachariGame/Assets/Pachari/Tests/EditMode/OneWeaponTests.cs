@@ -8,7 +8,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>What is in the hands stays there through a fight, on every way that puts gear on. A stopped fight begins anew with another weapon.</summary>
+    /// <summary>What is in the hands stays there through a fight, on every way that puts gear on. Running away is the way out, and the next fight begins from its start.</summary>
     public class OneWeaponTests
     {
         private SkillDatabase database;
@@ -43,7 +43,7 @@ namespace Pachari.Tests
             string before = combat.GetEquippedItemId(style, EquipmentSlot.Tool);
             Start(session, style);
             Assert.IsFalse(combat.TryEquipItem(style, EquipmentSlot.Tool, weapon));
-            Assert.AreEqual("Stop the fight to change your weapon.", combat.LastMessage);
+            Assert.AreEqual("Run away first to change your weapon.", combat.LastMessage);
             Assert.IsFalse(combat.TryUnequipItem(style, EquipmentSlot.Tool));
             Assert.AreEqual(0, BetterGear.Wear(session, new[] { new GearSwap { Skill = database.Get(style), Slot = EquipmentSlot.Tool, New = weapon } }));
             Assert.AreEqual(before, combat.GetEquippedItemId(style, EquipmentSlot.Tool));
@@ -100,7 +100,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AStoppedFightBeginsAnewWithAnotherWeapon()
+        public void RunningAwayIsNoWayToChangeInTheMiddle()
         {
             var session = New();
             var combat = session.Combat;
@@ -111,12 +111,9 @@ namespace Pachari.Tests
             for (int i = 0; i < 200 && combat.EnemyHealth == enemy.MaximumHealth; i++) combat.Tick(.5f);
             int left = combat.EnemyHealth;
             Assert.That(left, Is.InRange(1, enemy.MaximumHealth - 1));
-            combat.Stop(); combat.Resume();
-            Assert.AreEqual(left, combat.EnemyHealth, "the same weapon goes on where it stopped");
             combat.Stop();
             Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Tool, weapon));
-            StringAssert.Contains("will be whole again", combat.LastMessage);
-            combat.Resume();
+            Assert.IsTrue(combat.FightAgain(), combat.LastMessage);
             Assert.AreEqual((true, enemy.MaximumHealth), (combat.IsActive, combat.EnemyHealth));
 
             // A dungeon is one run: it begins at its first wave.
@@ -125,13 +122,10 @@ namespace Pachari.Tests
             Assert.IsTrue(combat.StartDungeon(dungeon, "melee"), combat.LastMessage);
             for (int i = 0; i < 4000 && combat.DungeonWave < 2; i++) combat.Tick(.5f);
             Assert.AreEqual(2, combat.DungeonWave);
-            combat.Stop(); combat.Resume();
-            Assert.AreEqual(2, combat.DungeonWave);
             combat.Stop();
             var old = Other(session, "melee", EquipmentSlot.Tool, i => !i.IsTwoHanded() && session.Inventory.Count(i.Id) > 0);
             Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Tool, old), combat.LastMessage);
-            StringAssert.Contains("begins again at the first wave", combat.LastMessage);
-            combat.Resume();
+            Assert.IsTrue(combat.FightAgain(), combat.LastMessage);
             Assert.AreEqual((true, 1), (combat.IsActive, combat.DungeonWave));
         }
 

@@ -384,7 +384,7 @@ namespace Pachari.Game
             if (asleep > TimeSpan.Zero && Current != null && !Application.isEditor) { PlayTimeAsleep(); return; }
             if (IsCounting) { CountOn(); return; }
 
-            // In a raid the player's own action and fight wait, and go on where they were afterwards.
+            // In a raid the player's own action waits and goes on where it was afterwards. An own fight begins again from its start (LeaveForAnotherFight).
             // The Endless Tower is the same: everything else goes on when the player is down again.
             bool inRaid = Current != null && (Current.Raids.IsFighting || Current.Tower.IsRunning);
             string activeSkill = inRaid ? "" : Current?.ActiveSkillId ?? "";

@@ -195,10 +195,6 @@ namespace Pachari.Tests
                 combat.Tick(.05f);
                 Assert.AreEqual(before, (combat.PlayerHealth, combat.EnemyHealth, combat.AttackProgress, combat.Warning.seconds, combat.SpecialCharge(combat.Specials.For("melee", false).first)), $"after {t:0.00} s");
             }
-            // A pause of the player in the middle of it changes nothing.
-            combat.Stop();
-            combat.Tick(5);
-            combat.Resume();
             int health = combat.EnemyHealth;
             Assert.IsTrue(Until(combat, .05f, () => combat.EnemyHealth < health), "then it goes on");
             CollectionAssert.Contains(SecondForms.Of(Veyra).Moves, combat.Moves.Coming(0).move);
@@ -275,13 +271,15 @@ namespace Pachari.Tests
             var (session, told) = OutOfPotions();
             var combat = session.Combat;
             Assert.AreEqual(CombatAwayStop.Defeated, combat.SimulateAway(3600).Stop);
-            Assert.AreEqual((Veyra, combat.EnemyMaximumHealth), (combat.CurrentEnemy.Id, combat.EnemyHealth));
+            Assert.IsNull(combat.Form);
+            Assert.IsNull(combat.CurrentEnemy);
+            var potion = session.Inventory.All.Where(i => i.Value > 100).Select(i => database.FindItem(i.Key)).First(i => i.HealingAmount > 0);
+            Assert.IsTrue(combat.TryEquipItem("combat", EquipmentSlot.Potion, potion), combat.LastMessage);
+            Assert.IsTrue(combat.FightAgain(), combat.LastMessage);
+            Assert.IsTrue(Until(combat, .1f, () => combat.CurrentEnemy?.Id == Veyra), combat.LastMessage);
             Assert.IsNull(combat.Form, "with all of her health she is the queen");
             Assert.AreEqual((combat.CurrentEnemy.DisplayName, combat.CurrentEnemy.Icon), (combat.EnemyName, combat.EnemyPicture));
             CollectionAssert.Contains(BossMoves.Of(Veyra), combat.Moves.Coming(0).move);
-            var potion = session.Inventory.All.Where(i => i.Value > 100).Select(i => database.FindItem(i.Key)).First(i => i.HealingAmount > 0);
-            Assert.IsTrue(combat.TryEquipItem("combat", EquipmentSlot.Potion, potion), combat.LastMessage);
-            combat.Resume();
             Assert.IsTrue(Until(combat, .1f, () => combat.Form != null), combat.LastMessage);
             Assert.AreEqual(1, told.Count, "and she changes again, once");
         }

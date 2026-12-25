@@ -262,6 +262,7 @@ namespace Pachari.Game
             if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp && asked.Contains(boss.Id)
                 && fight.id != settledFight && fight.id != leftFight)
             {
+                session.Combat.LeaveForAnotherFight();
                 Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null)
                 {
                     Group = GroupOf(fight)

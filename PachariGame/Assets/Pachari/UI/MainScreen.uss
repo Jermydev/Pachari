@@ -2961,7 +2961,7 @@
     padding: 10px 22px;
     font-size: var(--text-16);
 }
-.combat-stage__pause {
+.combat-stage__run {
     position: absolute;
     right: 0;
     min-width: 116px;

@@ -58,8 +58,8 @@ namespace Pachari.Game
                 combat.EnemyDefeated += Kill;
                 if (combat.Goals != null) combat.Goals.Reached += AtGoal;
                 combat.away = Report;
-                combat.stillFor = 0; // nobody sees the rest of a pause
-                combat.awayDied = false;
+                combat.stillFor = 0; // nobody watches a boss change
+                combat.awayDied = combat.isCleared = false;
             }
 
             private long Ammo => string.IsNullOrEmpty(ammoId) ? 0 : combat.inventory.Count(ammoId);
@@ -116,7 +116,7 @@ namespace Pachari.Game
                     : combat.IsActive ? CombatAwayStop.StillFighting
                     : combat.pendingLoot.Count > 0 ? CombatAwayStop.BankFull
                     : Report.Goal != null ? Report.Goal.why != null ? CombatAwayStop.PotionsLow : CombatAwayStop.GoalReached
-                    : combat.CurrentEnemy == null && Report.IsDungeon ? CombatAwayStop.DungeonCleared
+                    : combat.isCleared ? CombatAwayStop.DungeonCleared
                     : CombatAwayStop.Stopped;
                 Report.StyleXp = combat.skills.GetXp(Report.Style) - styleXpBefore;
                 Report.DefenceXp = combat.skills.GetXp("defence") - defenceXpBefore;

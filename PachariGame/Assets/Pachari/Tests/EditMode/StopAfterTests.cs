@@ -159,7 +159,7 @@ namespace Pachari.Tests
                 else for (int i = 0; i < 400_000 && session.Combat.IsActive; i++) session.Combat.Tick(.1f);
                 Assert.IsFalse(session.Combat.IsActive);
                 Assert.AreEqual(25, kills);
-                session.Combat.Resume();
+                session.Combat.FightAgain();
                 Assert.IsTrue(session.Combat.IsActive, "the same fight can go on");
             }
         }
