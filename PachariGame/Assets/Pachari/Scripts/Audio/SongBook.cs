@@ -42,11 +42,22 @@ namespace Pachari.Audio
             new Song("hearthlight", "Hearthlight", SongMood.Cozy),
             new Song("mossy_path", "Mossy Path", SongMood.Cozy),
             new Song("river_at_dusk", "River at Dusk", SongMood.Cozy),
+            new Song("shutters_open", "Shutters Open", SongMood.Cozy),
+            new Song("last_log", "Last Log on the Fire", SongMood.Cozy),
+            new Song("snow_on_the_sill", "Snow on the Sill", SongMood.Cozy),
+            new Song("the_long_table", "The Long Table", SongMood.Cozy),
+            new Song("fern_and_footpath", "Fern and Footpath", SongMood.Cozy),
+            new Song("pocketful_of_pebbles", "Pocketful of Pebbles", SongMood.Cozy),
             new Song("three_mugs", "Three Mugs Deep", SongMood.Tavern),
             new Song("market_day", "Market Day", SongMood.Tavern),
             new Song("oathbreaker", "Oathbreaker", SongMood.Epic),
             new Song("the_last_gate", "The Last Gate", SongMood.Epic),
             new Song("rain_on_canvas", "Rain on Canvas", SongMood.Lofi),
+            new Song("slow_kettle", "Slow Kettle", SongMood.Lofi),
+            new Song("coal_and_copper", "Coal and Copper", SongMood.Lofi),
+            new Song("window_seat", "Window Seat", SongMood.Lofi),
+            new Song("paper_boats", "Paper Boats", SongMood.Lofi),
+            new Song("flour_on_the_floor", "Flour on the Floor", SongMood.Lofi),
         };
 
         private static List<Song> present;

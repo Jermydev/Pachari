@@ -22,6 +22,63 @@ namespace Pachari.Tests
         private Slider Loud => root.Q("music-window").Q<Slider>("music-window-volume");
         private static string Sign(Slider slider) => slider.Q("slider-tip").Q<Label>().text;
 
+        [TearDown]
+        public void AComputerAgain() { Set("phoneLayout", false); root.RemoveFromClassList("phone"); }
+
+        /// <summary>The list is longer than the window. Every song can be reached, and nothing is cut off, on every size of screen and of letters.</summary>
+        [TestCase(1920, 1080, 100, 1f)]
+        [TestCase(1920, 1080, 140, 1f)]
+        [TestCase(1920, 1080, 100, 2f / 3f)] // a screen of 1280 x 720
+        [TestCase(1920, 1080, 140, 2f / 3f)]
+        [TestCase(1600, 900, 100, 0.8f)] // the same with the largest buttons
+        [TestCase(1600, 900, 140, 0.8f)]
+        [TestCase(1164, 537, 100, 2f)] // a phone
+        [TestCase(970, 448, 100, 2.4f)] // and with its largest size
+        public void EverySongCanBeReachedAndNothingIsCutOff(int width, int height, int text, float pixels)
+        {
+            PixelsPerPoint(pixels);
+            root.style.position = Position.Absolute;
+            (root.style.width, root.style.height) = (width, height);
+            root.Q("main-screen").style.display = DisplayStyle.Flex;
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            TextAt(text);
+            LayOut();
+            bool phone = height < 600;
+            if (phone) { Set("phoneLayout", true); root.AddToClassList("phone"); }
+            Call("ShowMusic");
+            LayOut();
+
+            var panel = root.Q("music-window").Q(className: "music-panel");
+            var list = panel.Q<ScrollView>("music-list");
+            var rows = list.Query(className: "music-row").ToList();
+            Assert.AreEqual(SongBook.All.Count, rows.Count);
+            var room = panel.worldBound;
+            Assert.IsTrue(room.xMin >= 0f && room.yMin >= 0f && room.xMax <= width && room.yMax <= height, $"the window {room}");
+            var seen = list.contentViewport.worldBound;
+            Assert.GreaterOrEqual(seen.height / rows[0].layout.height, phone ? 6f : 9f, "that many songs at once");
+            var wrong = new List<string>();
+            foreach (var part in panel.Children())
+            {
+                if (part.worldBound.xMin < room.xMin || part.worldBound.xMax > room.xMax || part.worldBound.yMax > room.yMax) wrong.Add($"{string.Join(".", part.GetClasses())} at {part.worldBound} is not inside {room}");
+                foreach (var other in panel.Children().TakeWhile(o => o != part))
+                    if (Rect.MinMaxRect(part.worldBound.xMin + 1f, part.worldBound.yMin + 1f, part.worldBound.xMax - 1f, part.worldBound.yMax - 1f).Overlaps(other.worldBound)) wrong.Add($"{part.GetClasses().Last()} and {other.GetClasses().Last()} lie on each other");
+            }
+            foreach (var row in rows)
+            {
+                list.ScrollTo(row);
+                LayOut();
+                if (row.worldBound.yMin < seen.yMin - 1f || row.worldBound.yMax > seen.yMax + 1f || row.worldBound.xMax > seen.xMax + 1f) wrong.Add($"{row.Q<Label>().text} cannot be scrolled into view");
+                foreach (var label in row.Query<TextElement>().ToList().Where(l => l.text.Length > 0))
+                {
+                    var need = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                    if (need.x > label.contentRect.width + 1f || need.y > label.contentRect.height + 1f) wrong.Add($"{label.text}: needs {need}, has {label.contentRect.size}");
+                }
+            }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
+        private void LayOut() { for (int i = 0; i < 4; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null); }
+
         [Test]
         public void EveryVolumeSliderSaysItsPercent()
         {

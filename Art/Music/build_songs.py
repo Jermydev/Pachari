@@ -4,7 +4,7 @@ instrument is synthesised here from sines, noise and plucked strings (no samples
 
 Run with any Python that has numpy (Blender's own does) and ffmpeg on the path:
     python build_songs.py [song ...] [--out folder]
-Writes <song>.ogg; without names it builds all eight.
+Writes <song>.ogg; without names it builds all eight. Later songs are in build_new_songs.py.
 """
 import os, subprocess, sys, wave
 import numpy as np
@@ -72,7 +72,28 @@ def pluck(m, dur, bright=3500, decay=0.996, body=True):
 def guitar(m, d): return pluck(m, d, 2600, 0.995)
 def harp(m, d): return pluck(m, d + 0.8, 5200, 0.998, False)
 def lute(m, d): return pluck(m, d * 0.7, 4200, 0.990)
-def upright(m, d): return band(pluck(m, d, 900, 0.994), 0, 700) * 1.6
+def plucked_bass(m, d): return band(pluck(m, d, 900, 0.994), 0, 700) * 1.6
+
+
+_notes = 0
+
+
+def soft_bass(m, d):
+    """A round bass. The plucked one growled under calm songs: its low strings flutter."""
+    global _notes
+    plucked_bass(m, d)   # still drawn, so every other note keeps its place and its strength
+    if m < 33: m += 12
+    d, f = min(d, 0.55), hz(m)
+    n = int((d + 0.35) * SR)
+    t = np.arange(n) / SR
+    _notes += 1
+    c = 1 + 0.03 * np.sin(_notes * 2.4)
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.5) + 0.24 * c * np.sin(4 * np.pi * f * t) * np.exp(-t / 0.28) + 0.07 * np.sin(6 * np.pi * f * t) * np.exp(-t / 0.13)
+    return y * shape(n, 0.007, 0.3) * 0.48
+
+
+SOFT = {"hearthlight", "mossy_path", "market_day"}   # the songs with the round bass
+upright = plucked_bass
 
 
 def vibrato(m, t, rate, cents, delay=0.25):
@@ -535,5 +556,6 @@ if __name__ == "__main__":
     for name in args or SONGS:
         rng = np.random.default_rng(11)
         _plucks.clear(); _drums.clear()
+        _notes, upright = 0, soft_bass if name in SOFT else plucked_bass
         SONGS[name]().finish(os.path.join(out, name + ".ogg"), -16)
         print(name, "done", flush=True)

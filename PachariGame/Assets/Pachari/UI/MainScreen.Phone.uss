@@ -591,6 +591,12 @@
 .phone .camp-name { left: 62%; }
 /* Windows: what is in them keeps clear of the wooden frame. */
 .phone .records-panel { padding-left: 16px; padding-right: 16px; }
+/* The music window: a phone is wide and low, so the songs stand beside the buttons and not below them. */
+.phone .records-panel.music-panel { width: 940px; height: 96%; }
+.phone .music-panel > .music-now, .phone .music-panel > .music-volume, .phone .music-panel > .music-note, .phone .music-panel > .music-announce { width: 44%; }
+.phone .music-panel > .music-now { margin-top: 26px; }
+.phone .music-panel > .music-announce { margin-top: auto; margin-bottom: 4px; }
+.phone .records-list.music-list { position: absolute; right: 16px; top: 58px; bottom: 14px; width: 51%; }
 .phone .special-card { min-height: 0; height: 101px; margin-bottom: 5px; padding: 2px 10px; }
 .phone .special-card__picture { width: 64px; height: 64px; margin-right: 10px; }
 .phone .special-card__text { margin: 1px 0; }

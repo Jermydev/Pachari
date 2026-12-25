@@ -18,10 +18,12 @@ namespace Pachari.Tests
         public void EverySongIsListedOnceAndAMissingFileIsLeftOut()
         {
             Assert.AreEqual(SongBook.All.Count, SongBook.All.Select(s => s.Id).Distinct().Count());
-            foreach (var id in new[] { "hearthlight", "mossy_path", "river_at_dusk", "three_mugs", "market_day", "oathbreaker", "the_last_gate", "rain_on_canvas" })
-                Assert.IsNotNull(SongBook.Find(id), id);
-            foreach (var song in SongBook.Present) Assert.IsNotNull(Resources.Load<AudioClip>(song.Resource), song.Title);
-            foreach (var id in new[] { "title_theme", "cave_theme", "lantern_road" }) Assert.Contains(SongBook.Find(id), SongBook.Present.ToList());
+            Assert.AreEqual(SongBook.All.Count, SongBook.All.Select(s => s.Title).Distinct().Count());
+            Assert.AreEqual(22, SongBook.All.Count, "docs/steam_store/page_text.md says how many there are");
+            CollectionAssert.AreEqual(SongBook.All.Select(s => s.Id), SongBook.Present.Select(s => s.Id), "every song has its file");
+            var files = System.IO.Directory.GetFiles("Assets/Pachari/Resources/Music", "*.ogg").Select(System.IO.Path.GetFileNameWithoutExtension);
+            CollectionAssert.AreEquivalent(SongBook.All.Select(s => s.Id), files, "and every file is a song");
+            Assert.IsNull(SongBook.Clip(new Song("not_there", "Not there", SongMood.Cozy)));
             Assert.IsNull(SongBook.Clip(null));
         }
 
@@ -30,6 +32,19 @@ namespace Pachari.Tests
         {
             foreach (var song in SongBook.Present)
                 Assert.AreEqual(AudioClipLoadType.Streaming, SongBook.Clip(song).loadType, song.Title);
+        }
+
+        [Test]
+        public void EverySongIsImportedTheSameWay()
+        {
+            foreach (var song in SongBook.All)
+            {
+                var importer = (UnityEditor.AudioImporter)UnityEditor.AssetImporter.GetAtPath($"Assets/Pachari/Resources/{song.Resource}.ogg");
+                var settings = importer.defaultSampleSettings;
+                Assert.AreEqual((AudioCompressionFormat.Vorbis, .6f, false, true, false), (settings.compressionFormat, settings.quality, settings.preloadAudioData, importer.loadInBackground, importer.forceToMono), song.Title);
+                Assert.That(SongBook.Clip(song).length, Is.InRange(45f, 240f), song.Title);
+                Assert.AreEqual(2, SongBook.Clip(song).channels, song.Title);
+            }
         }
 
         [Test]

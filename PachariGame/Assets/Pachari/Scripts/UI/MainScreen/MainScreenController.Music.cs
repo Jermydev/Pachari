@@ -118,9 +118,14 @@ namespace Pachari.UI
             SliderTip.On(slider, SliderTip.Percent);
 
             RecordLabel(panel, "Click a song to play it. Switch it off and it never comes by itself again.", "note").AddToClassList("music-note");
-            var list = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
+            var list = (ScrollView)RecordElement(panel, new ScrollView(ScrollViewMode.Vertical) { name = "music-list" }, "list");
             list.AddToClassList("music-list");
             foreach (var song in SongBook.Present) list.Add(SongRow(song));
+            // The list is longer than the window: it opens at the song that plays.
+            list.contentContainer.RegisterCallbackOnce<GeometryChangedEvent>(_ =>
+            {
+                foreach (var (song, row) in musicRows) if (song == MusicPlayer.NowPlaying) list.ScrollTo(row);
+            });
 
             var announce = new Toggle("Show the name when a song starts") { name = "music-announce", value = MusicChoices.Announce };
             announce.AddToClassList("settings-panel__toggle");
