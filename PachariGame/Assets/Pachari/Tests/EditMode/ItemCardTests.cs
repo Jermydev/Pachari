@@ -427,12 +427,12 @@ namespace Pachari.Tests
             var items = kinds.Concat(most).Distinct().ToList();
             try
             {
-                foreach (var (size, text) in new[] { (new Vector2(1920f, 1080f), 100), (new Vector2(1516f, 947f), 100), (new Vector2(1280f, 720f), 100), (new Vector2(1920f, 1080f), 140) })
+                foreach (var (size, text) in new[] { (new Vector2(1920f, 1080f), 100), (new Vector2(1516f, 947f), 100), (new Vector2(1280f, 720f), 100), (new Vector2(1920f, 1080f), 140), (new Vector2(1516f, 900f), 140) })
                 {
                     typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { size });
                     TextAt(text);
                     LayOut();
-                    foreach (var item in items)
+                    foreach (var item in text > 100 && size.y < 1000f ? database.AllItems.Where(i => i != null) : items) // the tightest page: every single one
                     {
                         string where = $"{item.Id} at {size.x}x{size.y}, text {text}";
                         Call("ShowEquipmentTooltip", item, root);

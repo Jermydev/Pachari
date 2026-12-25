@@ -68,7 +68,7 @@
 .larger-text .bank__sort > .unity-base-field__label { width: 64px; }
 
 /* Hover cards and the item window */
-.larger-text .equipment-tooltip { width: var(--lt-card); max-width: var(--lt-card); max-height: 1000px; }
+.larger-text .equipment-tooltip { width: var(--lt-card); max-width: var(--lt-card); }
 .larger-text .equipment-tooltip.equipment-tooltip--chest { width: var(--lt-card-chest); max-width: var(--lt-card-chest); }
 .larger-text .equipment-tooltip .equipment-tooltip__stat--full > .equipment-tooltip__stat-name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
 .larger-text .equipment-tooltip .equipment-tooltip__section-title { width: var(--lt-found); }
