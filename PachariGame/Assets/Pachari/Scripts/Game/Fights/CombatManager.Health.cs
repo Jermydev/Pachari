@@ -46,8 +46,8 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// The fight is over for good, whoever ended it. What is left of the health stays with the player, and nobody waits for them to come back: the enemy is whole
-        /// again the next time, and a dungeon begins at its first wave.
+        /// The fight is over for good, whoever ended it. What is left of the health stays with the player, and nobody waits for them to come back: the enemy is back at
+        /// full health the next time, and a dungeon begins at its first wave.
         /// </summary>
         private void EndFight()
         {

@@ -386,7 +386,7 @@ namespace Pachari.Tests
             Pictures();
             var run = root.Q<Button>("combat-stage-run");
             Assert.AreEqual(("Run Away", true, DisplayStyle.Flex), (run.text, run.enabledSelf, run.resolvedStyle.display));
-            StringAssert.Contains("whole again", run.tooltip);
+            StringAssert.Contains("back at full health", run.tooltip);
             Click(run);
             Pictures();
             Assert.AreEqual((false, true), (session.Combat.IsActive, session.Combat.CurrentEnemy == null));

@@ -54,7 +54,7 @@ namespace Pachari.Game
         }
 
         /// <summary>What the button does, for its tooltip.</summary>
-        public string RunAwayText => activeDungeon != null ? "You keep your health, but the dungeon begins again at its first wave." : "You keep your health, but the enemy is whole again next time.";
+        public string RunAwayText => activeDungeon != null ? "You keep your health, but the dungeon begins again at its first wave." : "You keep your health, but the enemy is back at full health next time.";
 
         /// <summary>The last fight once more, from its beginning. False when it can not be fought now; the message says why.</summary>
         public bool FightAgain()
@@ -67,7 +67,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// Into a raid, a dungeon together or the tower: out of the own fight. That one begins again by itself afterwards, but nobody stands still for it: the enemy
-        /// is whole again, and a dungeon is at its first wave.
+        /// is back at full health, and a dungeon is at its first wave.
         /// </summary>
         internal void LeaveForAnotherFight()
         {

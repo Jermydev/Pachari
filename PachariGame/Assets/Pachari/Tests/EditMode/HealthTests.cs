@@ -183,7 +183,7 @@ namespace Pachari.Tests
             for (int i = 0; i < 4000 && (combat.EnemyHealth <= 0 || combat.EnemyHealth == enemy.MaximumHealth); i++) combat.Tick(.1f);
             int left = combat.PlayerHealth;
             long xp = session.Skills.GetXp("melee"), gold = session.Gold;
-            StringAssert.Contains("whole again", combat.RunAwayText);
+            StringAssert.Contains("back at full health", combat.RunAwayText);
             combat.Stop();
             Assert.AreEqual((false, false, true, 0), (combat.IsActive, combat.IsDead, combat.CurrentEnemy == null, combat.EnemyHealth));
             Assert.AreEqual($"You ran away from {enemy.DisplayName}.", combat.LastMessage);
@@ -309,7 +309,7 @@ namespace Pachari.Tests
             }
         }
 
-        /// <summary>A climb never costs health: afterwards it is that of the door or that of the end, whichever is more. An own fight is no other case: it begins again with a whole enemy.</summary>
+        /// <summary>A climb never costs health: afterwards it is that of the door or that of the end, whichever is more. An own fight is no other case: it begins again with an enemy at full health.</summary>
         [Test] public void AClimbNeverCostsHealth() => Cases.Run(this);
         private void AClimbNeverCostsHealth([Values(true, false)] bool ownFight, [Values("left at 5 %", "left with more", "fell")] string end)
         {
