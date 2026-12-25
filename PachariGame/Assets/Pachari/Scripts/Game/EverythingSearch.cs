@@ -115,7 +115,7 @@ namespace Pachari.Game
             foreach (var look in Wardrobe.HunterItems)
                 Add(SearchGroup.Shop, look.Id, look.Name, $"{(look.IsDye ? "Dye" : "Outfit")}, {(session.Wardrobe.Owns(look.Id) ? "yours" : "for contract marks")}", null, "outfit");
             foreach (var (skillId, dye) in LevelGoalCatalog.Dyes)
-                Add(SearchGroup.Shop, dye.Id, dye.Name, session.Wardrobe.Owns(dye.Id) ? "Dye, yours" : $"Dye, for level 75 {CombatManager.InSkill(database.Get(skillId))}", null, "outfit");
+                Add(SearchGroup.Shop, dye.Id, dye.Name, session.Wardrobe.Owns(dye.Id) ? "Dye, yours" : $"Dye, for level {LevelGoalCatalog.GoalOfLook(dye.Id).Level} {CombatManager.InSkill(database.Get(skillId))}", null, "outfit");
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
             foreach (var page in GamePages.All.Where(GamePages.IsHere))

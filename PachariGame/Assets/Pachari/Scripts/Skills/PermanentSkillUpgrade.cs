@@ -42,7 +42,9 @@ namespace Pachari.Skills
     /// <summary>Shared milestone definitions for the existing skill database.</summary>
     public static class SkillMasteryCatalog
     {
-        private static readonly int[] Levels = { 10, 20, 35, 55, 75 };
+        // Together with the level goals of these skills (30, 50, 70 and 99) a reward comes about every ten levels. The saved names
+        // count the steps from 1 to 5, so a level can change here without a save losing anything.
+        private static readonly int[] Levels = { 10, 20, 40, 60, 85 };
 
         public static IReadOnlyList<SkillMasteryMilestone> ForSkill(SkillDatabase database, string skillId)
         {

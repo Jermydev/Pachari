@@ -74,7 +74,7 @@ namespace Pachari.Tests
                 foreach (int pick in new[] { 1, 2 })
                 {
                     var session = New();
-                    Level(session, id, 80);
+                    Level(session, id, 86);
                     foreach (var choice in MasteryChoiceCatalog.ForSkill(id))
                     {
                         Assert.IsTrue(session.Choices.Choose(choice, pick));
@@ -98,7 +98,7 @@ namespace Pachari.Tests
         public void GoodTraderEarnsItsShareOfWhatWasGathered()
         {
             var session = New();
-            Level(session, "mining", 56);
+            Level(session, "mining", 60);
             Assert.IsTrue(session.Choices.Choose(MasteryChoiceCatalog.Find("mining", 4), 2));
             var action = database.Get("mining").Actions.Where(a => a.RequiredLevel <= 55).OrderBy(a => a.RequiredLevel).Last();
             Assert.IsTrue(session.Runner.TryStart(action));

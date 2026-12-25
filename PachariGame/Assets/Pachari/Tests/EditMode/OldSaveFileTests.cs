@@ -49,15 +49,15 @@ namespace Pachari.Tests
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             var session = GameSession.CreateNew(0, "Old", System.DateTime.UtcNow, database);
-            session.Skills.SetXp("fishing", XpTable.XpForLevel(25));
+            session.Skills.SetXp("fishing", XpTable.XpForLevel(30));
             var old = session.ToSaveData(System.DateTime.UtcNow);
-            // Level 24 when it was saved, 25 today.
-            old.skills.Add(new SkillXpEntry { id = "mining", xp = XpTable.PlainCurve()[25] - 1 });
-            old.skills.RemoveAll(e => e.id == "mining" && e.xp < XpTable.PlainCurve()[25] - 1);
+            // Level 29 when it was saved, 30 today.
+            old.skills.Add(new SkillXpEntry { id = "mining", xp = XpTable.PlainCurve()[30] - 1 });
+            old.skills.RemoveAll(e => e.id == "mining" && e.xp < XpTable.PlainCurve()[30] - 1);
             var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(old)), database);
-            Assert.GreaterOrEqual(loaded.Skills.GetLevel("mining"), 25);
-            Assert.IsTrue(loaded.LevelGoals.IsReached("mining", 25));
-            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("Early levels need less XP now, so you reached a Mastery reward")));
+            Assert.GreaterOrEqual(loaded.Skills.GetLevel("mining"), 30);
+            Assert.IsTrue(loaded.LevelGoals.IsReached("mining", 30));
+            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("Some Mastery rewards come sooner now, so you got one at once.")));
             Assert.AreEqual(0, loaded.LoadNotes.Count(n => n.Contains("Mastery gives more now")));
         }
 

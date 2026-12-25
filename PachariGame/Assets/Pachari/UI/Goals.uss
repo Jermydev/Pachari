@@ -29,41 +29,47 @@
 .mastery-now__text--none { font-size: var(--text-18); color: rgb(206, 188, 156); }
 .mastery-now__note { margin: 0 0 0 18px; padding: 0; font-size: var(--text-16); color: rgb(206, 188, 156); }
 
-.mastery-road-place { flex-shrink: 0; margin: 14px 0 12px 0; }
-.mastery-road { flex-direction: row; flex-shrink: 0; }
+.mastery-road-place { flex-shrink: 0; margin: 12px 0 10px 0; padding: 8px 14px 8px 14px; background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(196, 180, 168); }
+.mastery-road { flex-direction: row; flex-shrink: 0; padding-left: 40px; }
 .mastery-step, .mastery-step:hover, .mastery-step:focus, .mastery-step:active { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; height: auto; margin: 0; padding: 2px 0 4px 0; border-width: 0; border-radius: 6px; background-color: rgba(0, 0, 0, 0); background-image: none; cursor: link; }
-.mastery-step:hover, .mastery-step:focus { background-color: rgba(255, 214, 110, 0.08); }
-.mastery-step__level { height: 30px; margin: 0; padding: 0; font-size: var(--text-18); color: rgb(196, 174, 138); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step:hover, .mastery-step:focus { background-color: rgba(255, 176, 84, 0.03); }
+.mastery-step--shown, .mastery-step--shown:hover, .mastery-step--shown:focus { background-color: rgba(255, 176, 84, 0.06); }
+.mastery-step__level { height: 30px; margin: 0; padding: 0; font-size: var(--text-18); color: rgb(176, 156, 126); -unity-font-style: bold; -unity-text-align: middle-center; }
 .mastery-step--reached .mastery-step__level { color: rgb(244, 230, 200); }
 .mastery-step--next .mastery-step__level { font-size: var(--text-22); color: rgb(250, 204, 112); }
-.mastery-step__spot { height: 126px; flex-shrink: 0; align-items: center; justify-content: center; }
-.mastery-step__line { position: absolute; top: 58px; height: 10px; width: 50%; background-color: rgb(92, 60, 30); }
-.mastery-step__line--before { left: 0; }
-.mastery-step__line--after { right: 0; }
-.mastery-step__line--done { background-color: rgb(240, 186, 80); }
-.mastery-step__line--end { width: 38%; }
-.mastery-step__line--before.mastery-step__line--end { left: 12%; border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
-.mastery-step__line--after.mastery-step__line--end { right: 12%; border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
-.mastery-step__disc { width: 88px; height: 88px; flex-shrink: 0; align-items: center; justify-content: center; border-width: 4px; border-radius: 44px; border-color: rgb(104, 72, 40); background-color: rgb(30, 16, 9); }
-.mastery-step--reached .mastery-step__disc { border-color: rgb(240, 186, 80); background-color: rgb(70, 40, 16); }
-.mastery-step--next .mastery-step__disc { width: 114px; height: 114px; border-radius: 57px; border-color: rgb(240, 186, 80); }
-.mastery-step--shown .mastery-step__disc { border-width: 6px; border-color: rgb(255, 232, 150); }
-.mastery-step__picture { width: 56px; height: 56px; opacity: 0.42; }
+.mastery-step--open .mastery-step__level { color: rgb(250, 204, 112); }
+.mastery-step__spot { height: 122px; flex-shrink: 0; align-items: center; justify-content: center; }
+
+/* The road itself: pieces of the game's framed bar. Each one starts under the frame of its step and ends under that of the next. */
+.mastery-road__piece { position: absolute; left: 50%; top: 48px; width: 100%; height: 26px; padding: 6px 0; background-image: url("../Art/UI/bar_track.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.6px; }
+.mastery-road__piece--start { left: -40px; width: auto; right: 50%; padding-left: 8px; }
+.mastery-road__piece--empty { -unity-background-image-tint-color: rgb(206, 192, 178); }
+.mastery-road__fill { height: 100%; width: 0; background-image: url("../Art/UI/bar_fill.png"); -unity-background-image-tint-color: rgb(250, 190, 74); }
+
+/* The steps: a frame of metal with its shadow. Far ones are dark iron, reached ones gold on lit wood, the next one is large. */
+.mastery-step__disc, .mastery-step__shadow { width: 86px; height: 86px; flex-shrink: 0; }
+.mastery-step__shadow { position: absolute; left: 50%; top: 24px; margin-left: -40px; border-radius: 10px; background-color: rgba(0, 0, 0, 0.5); }
+.mastery-step__disc { align-items: center; justify-content: center; background-image: url("../Art/UI/icon_frame.png"); -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.7px; -unity-background-image-tint-color: rgb(150, 132, 116); }
+.mastery-step--reached .mastery-step__disc { background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-background-image-tint-color: rgb(236, 220, 204); }
+.mastery-step--open .mastery-step__disc { -unity-background-image-tint-color: white; }
+.mastery-step--next .mastery-step__disc { width: 106px; height: 106px; background-image: url("../Art/UI/nav_button.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.52px; -unity-background-image-tint-color: white; }
+.mastery-step--next .mastery-step__shadow { width: 106px; height: 106px; top: 14px; margin-left: -50px; }
+.mastery-step__picture { width: 58px; height: 58px; opacity: 0.38; }
 .mastery-step--reached .mastery-step__picture, .mastery-step--next .mastery-step__picture { opacity: 1; }
-.mastery-step--next .mastery-step__picture { width: 72px; height: 72px; }
-.mastery-swatch { border-width: 3px; border-radius: 40px; border-color: rgb(206, 160, 84); }
-.mastery-question { margin: 0; padding: 0; font-size: var(--text-28); color: rgb(250, 204, 112); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step--next .mastery-step__picture { width: 74px; height: 74px; }
+.mastery-question { margin: 0; padding: 0; font-size: var(--text-32); color: rgb(255, 226, 140); -unity-font-style: bold; -unity-text-align: middle-center; }
 .mastery-tick { border-width: 2px; border-color: rgb(40, 70, 30); background-color: rgb(120, 186, 96); }
-.mastery-step__tick { position: absolute; left: 50%; top: 84px; width: 28px; height: 28px; margin-left: 18px; border-radius: 14px; }
-.mastery-step__open { position: absolute; left: 50%; top: 10px; width: 34px; height: 34px; margin: 0 0 0 18px; padding: 0; border-width: 2px; border-radius: 17px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-20); color: rgb(48, 20, 6); -unity-font-style: bold; -unity-text-align: middle-center; }
-.mastery-step__you { position: absolute; left: 0; top: 48px; margin: 0; padding: 3px 9px 4px 9px; translate: -50% 0; border-width: 1px; border-radius: 5px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-15); color: rgb(48, 20, 6); -unity-font-style: bold; }
-.mastery-step--first .mastery-step__you { translate: -45% 0; }
-.mastery-step__name { min-height: 26px; margin: 0; padding: 0 4px; font-size: var(--text-16); white-space: normal; color: rgb(196, 174, 138); -unity-text-align: upper-center; }
+.mastery-step__tick { position: absolute; left: 50%; top: 82px; width: 28px; height: 28px; margin-left: 22px; border-radius: 14px; }
+.mastery-step__open { position: absolute; left: 50%; top: 4px; width: 34px; height: 34px; margin: 0 0 0 10px; padding: 0; border-width: 2px; border-radius: 17px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-20); color: rgb(48, 20, 6); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step__you { position: absolute; left: -6px; top: 17px; margin: 0; padding: 2px 6px 3px 6px; translate: -50% 0; border-width: 1px; border-radius: 5px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-15); color: rgb(48, 20, 6); -unity-font-style: bold; }
+.mastery-step--first .mastery-step__you { left: -11px; }
+.mastery-step__name { min-height: 26px; margin: 0; padding: 0 4px; font-size: var(--text-16); white-space: normal; color: rgb(176, 156, 126); -unity-text-align: upper-center; }
 .mastery-step--reached .mastery-step__name { color: rgb(244, 230, 200); }
 .mastery-step--next .mastery-step__name, .mastery-step--open .mastery-step__name { color: rgb(250, 204, 112); }
-/* The one thing that moves: a calm light round the next step comes and goes (only with "Screen effects"). */
-.mastery-step__glow { position: absolute; left: 50%; top: -4px; width: 134px; height: 134px; margin-left: -67px; border-width: 8px; border-radius: 67px; border-color: rgb(255, 214, 110); opacity: 0; transition-property: opacity; transition-duration: 1.1s; transition-timing-function: ease-in-out; }
-.mastery-step__glow--on { opacity: 0.34; }
+/* The one thing that moves: a calm light round a waiting choice, else round the next step, comes and goes (only with "Screen effects"). */
+.mastery-step__glow { position: absolute; left: 50%; top: 10px; width: 102px; height: 102px; margin-left: -51px; border-width: 8px; border-radius: 14px; border-color: rgb(255, 214, 110); opacity: 0; transition-property: opacity; transition-duration: 1.1s; transition-timing-function: ease-in-out; }
+.mastery-step--next .mastery-step__glow { top: 0; width: 122px; height: 122px; margin-left: -61px; }
+.mastery-step__glow--on { opacity: 0.45; }
 
 .mastery-detail { flex-grow: 1; flex-shrink: 0; padding: 18px 28px 16px 28px; background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; }
 .mastery-detail__head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -73,33 +79,52 @@
 .mastery-detail__state--open { color: rgb(244, 230, 200); }
 .mastery-bar--wide { height: 14px; margin-bottom: 14px; }
 .mastery-detail__line { margin: 0 0 6px 0; padding: 0; font-size: var(--text-18); white-space: normal; color: rgb(158, 215, 136); }
-.mastery-detail__caption { margin: 8px 0 8px 0; padding: 0; font-size: var(--text-19); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; }
+.mastery-detail__choice { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; margin: 6px 4px 8px 0; }
+.mastery-detail__caption { margin: 0 24px 0 0; padding: 0; flex-shrink: 1; font-size: var(--text-19); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; }
+.mastery-price { flex-direction: row; align-items: center; flex-shrink: 1; }
+.mastery-price__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-18); white-space: normal; color: rgb(250, 204, 112); }
+.mastery-coin { width: 28px; height: 28px; margin-right: 9px; flex-shrink: 0; background-image: url("../Art/Icons/nav_gold.png"); -unity-background-scale-mode: scale-to-fit; }
 .mastery-detail__hint { margin: auto 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(196, 174, 138); }
 .mastery-rewards { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .mastery-reward { flex-direction: row; align-items: center; width: 49%; flex-grow: 1; min-height: 56px; margin: 0 4px 8px 4px; padding: 5px 14px; border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.66); }
 .mastery-reward__picture { width: 44px; height: 44px; margin-right: 14px; flex-shrink: 0; }
-.mastery-reward__picture.mastery-swatch { width: 38px; height: 38px; margin: 3px 17px 3px 3px; }
 .mastery-reward__text { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-18); white-space: normal; }
 .mastery-reward__text--thing { color: rgb(250, 226, 170); }
 .mastery-reward__text--bonus { color: rgb(158, 215, 136); }
 
 .mastery-cards { flex-direction: row; }
-.mastery-card, .mastery-card:active { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; height: auto; min-height: 150px; margin: 0 4px; padding: 16px 24px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(224, 208, 194); cursor: link; }
+.mastery-card, .mastery-card:active { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; height: auto; min-height: 172px; margin: 0 4px; padding: 16px 24px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(224, 208, 194); cursor: link; }
 .mastery-card:enabled:hover, .mastery-card:focus { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-background-image-tint-color: white; }
-.mastery-card--picked, .mastery-card--picked:enabled:hover, .mastery-card--picked:focus { background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-scale: 0.36px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+/* The one that was taken: lit wood in a thick gold frame with a large check mark. The other one steps back into the dark. */
+.mastery-card--picked, .mastery-card--picked:enabled:hover, .mastery-card--picked:focus { border-width: 4px; border-radius: 8px; border-color: rgb(255, 214, 110); background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-scale: 0.36px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+.mastery-card--other { -unity-background-image-tint-color: rgb(150, 134, 122); }
 .mastery-card:disabled { opacity: 1; cursor: arrow; }
 .mastery-card--later { min-height: 116px; }
-.mastery-card__picture { width: 92px; height: 92px; margin-right: 24px; flex-shrink: 0; }
-.mastery-card--later .mastery-card__picture, .mastery-card--other .mastery-card__picture { opacity: 0.75; }
+.mastery-card__frame { width: 124px; height: 124px; margin-right: 26px; flex-shrink: 0; align-items: center; justify-content: center; background-image: url("../Art/UI/nav_button.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.5px; }
+.mastery-card--other .mastery-card__frame, .mastery-card--later .mastery-card__frame { background-image: url("../Art/UI/icon_frame.png"); -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.8px; -unity-background-image-tint-color: rgb(140, 124, 110); }
+.mastery-card--later .mastery-card__frame { width: 96px; height: 96px; }
+.mastery-card__picture { width: 90px; height: 90px; }
+.mastery-card--later .mastery-card__picture { width: 70px; height: 70px; }
+.mastery-card--later .mastery-card__picture { opacity: 0.75; }
+.mastery-card--other .mastery-card__picture { opacity: 0.45; }
+.mastery-card__tick { position: absolute; right: -12px; bottom: -12px; width: 46px; height: 46px; border-width: 3px; border-radius: 23px; }
 .mastery-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .mastery-card__name { margin: 0; padding: 0; font-size: var(--text-24); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; -unity-text-align: middle-left; }
+.mastery-card--picked .mastery-card__name { color: rgb(255, 236, 170); }
+.mastery-card--other .mastery-card__name { color: rgb(176, 158, 132); }
 .mastery-card__text { margin: 2px 0 0 0; padding: 0; font-size: var(--text-19); white-space: normal; color: rgb(158, 215, 136); -unity-text-align: middle-left; }
-.mastery-card__take { margin: 10px 0 0 0; padding: 9px 16px 10px 16px; font-size: var(--text-17); white-space: normal; -unity-font-style: bold; -unity-text-align: middle-center; -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.35px; }
+.mastery-card--other .mastery-card__text { color: rgb(126, 158, 112); }
+.mastery-card__take { min-height: 44px; margin: 10px 0 0 0; padding: 9px 16px 10px 16px; font-size: var(--text-17); white-space: normal; -unity-font-style: bold; -unity-text-align: middle-center; -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.35px; }
 .mastery-card__take--free { color: rgb(48, 20, 6); background-image: url("../Art/UI/button_primary.png"); }
-.mastery-card__take--gold { color: rgb(244, 230, 200); background-image: url("../Art/UI/button_normal.png"); }
-.mastery-card__yours { flex-direction: row; align-items: center; margin-top: 12px; min-height: 36px; }
-.mastery-card__tick { width: 26px; height: 26px; margin-right: 10px; border-radius: 13px; flex-shrink: 0; }
-.mastery-card__yours-text { margin: 0; padding: 0; font-size: var(--text-20); color: rgb(158, 215, 136); -unity-font-style: bold; }
+.mastery-card__take--gold { flex-direction: row; align-items: center; justify-content: center; padding: 5px 14px 6px 14px; background-image: url("../Art/UI/button_normal.png"); }
+.mastery-card__take--asks { background-image: url("../Art/UI/button_primary.png"); }
+.mastery-card__take--poor { background-image: url("../Art/UI/button_disabled.png"); }
+.mastery-card__take--poor .mastery-coin { opacity: 0.5; }
+.mastery-card__price { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-18); white-space: normal; color: rgb(250, 222, 150); -unity-font-style: bold; }
+.mastery-card__take--asks .mastery-card__price { color: rgb(48, 20, 6); }
+.mastery-card__take--poor .mastery-card__price { color: rgb(168, 160, 152); }
+.mastery-card__reason { margin: 5px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(236, 152, 120); -unity-text-align: middle-center; }
+.mastery-card__yours { min-height: 44px; margin: 10px 0 0 0; padding: 8px 16px 9px 16px; border-width: 2px; border-radius: 6px; border-color: rgb(60, 96, 44); background-color: rgb(120, 186, 96); font-size: var(--text-20); white-space: normal; color: rgb(22, 40, 14); -unity-font-style: bold; -unity-text-align: middle-center; }
 #skill-mastery-button { min-width: 92px; } /* its mark is inside it, so it no longer measures its own words */
 .gear-bonus-pair { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
 

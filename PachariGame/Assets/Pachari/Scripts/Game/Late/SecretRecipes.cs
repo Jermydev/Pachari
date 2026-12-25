@@ -40,18 +40,18 @@ namespace Pachari.Game
     {
         public static readonly IReadOnlyList<SecretRecipe> All = new[]
         {
-            new SecretRecipe("secret.weavers_honey_cakes", SecretSource.Level, "weaving", 25, "Weavers bake something sweet. Reach Weaving level 25."),
+            new SecretRecipe("secret.weavers_honey_cakes", SecretSource.Level, "weaving", 30, "Weavers bake something sweet. Reach Weaving level 30."),
             new SecretRecipe("secret.night_watch_pie", SecretSource.Story, "old_road.4", 0, "Somebody baked a pie on the Old Road. Find page 4 of that story."),
             new SecretRecipe("secret.stargazer_tea", SecretSource.Chest, "", 0, "Lies in a treasure chest."),
             new SecretRecipe("secret.everbloom_tonic", SecretSource.Story, "fall_of_pachari.3", 0, "A gardener wrote it down. Find page 3 of The Fall of Pachari."),
             new SecretRecipe("secret.ashkeepers_tongs", SecretSource.Story, "five_keepers.1", 0, "Karn made a tool for the hot work. Find page 1 of What They Wanted."),
             new SecretRecipe("secret.drowned_bell", SecretSource.Chest, "", 0, "Lies in a treasure chest."),
-            new SecretRecipe("secret.wayfarers_stick", SecretSource.Level, "herbalism", 25, "Good pickers walk far. Reach Herbalism level 25."),
+            new SecretRecipe("secret.wayfarers_stick", SecretSource.Level, "herbalism", 30, "Good pickers walk far. Reach Herbalism level 30."),
             new SecretRecipe("secret.hollow_hart_flute", SecretSource.Story, "five_keepers.3", 0, "A hunter played for a white stag. Find page 3 of What They Wanted."),
             new SecretRecipe("secret.old_road_boots", SecretSource.Chest, "", 0, "Lies in a treasure chest."),
             new SecretRecipe("secret.ash_drake_gloves", SecretSource.Level, "mining", 50, "Deep rock is hot. Reach Mining level 50."),
             new SecretRecipe("secret.lantern_shawl", SecretSource.Chest, "", 0, "Lies in a treasure chest."),
-            new SecretRecipe("secret.eclipse_coat", SecretSource.Level, "alchemy", 75, "Some brews need the dark. Reach Alchemy level 75."),
+            new SecretRecipe("secret.eclipse_coat", SecretSource.Level, "alchemy", 70, "Some brews need the dark. Reach Alchemy level 70."),
         };
         /// <summary>The recipe that comes with this level goal, or null.</summary>
         internal static SecretRecipe OfGoal(string skillId, int level) => All.FirstOrDefault(r => r.Source == SecretSource.Level && r.Target == skillId && r.Level == level);
