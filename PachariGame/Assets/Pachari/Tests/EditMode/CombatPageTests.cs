@@ -129,6 +129,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ALinkToAPlaceChoosesNoClassForANewPlayer()
+        {
+            var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            Call("Bind", session);
+            var links = new Dictionary<string, Action> { ["fights"] = () => Call("ShowFightingPage", ""), ["an enemy"] = () => Call("GoToMonster", database.CombatAreas[0].Enemies[0].Id) };
+            foreach (var (name, follow) in links)
+            {
+                follow();
+                Assert.IsNotNull(PageClass, name);
+                Call("ShowBank");
+                Call("ShowCombatPage");
+                Assert.IsTrue(root.Q("combat-stage").ClassListContains("combat-stage--class"), name);
+                Assert.IsNull(root.Q(className: "class-card--mine"), name + ": nothing is chosen for the player");
+            }
+            Call("ShowFightingPage", "ranged");
+            Call("ShowCombatPage");
+            Assert.AreEqual("class-card-ranged", root.Q(className: "class-card--mine").name, "a link with a class is one");
+        }
+
+        [Test]
         public void TheClassesAreLargeUntilTheFirstFight()
         {
             var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);

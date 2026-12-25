@@ -256,7 +256,12 @@ namespace Pachari.UI
         }
 
         private void ShowFightingPage() => ShowFightingPage("");
-        private void ShowFightingPage(string style) => Select(database.Get(style.Length > 0 ? style : phoneLayout ? currentSession.CampStyle : ClassNow) ?? database.Get("melee"));
+        private void ShowFightingPage(string style)
+        {
+            string looked = lastClass;
+            Select(database.Get(style.Length > 0 ? style : phoneLayout ? currentSession.CampStyle : ClassNow) ?? database.Get("melee"));
+            if (style.Length == 0 && !phoneLayout && IsBeforeFirstFight) lastClass = looked; // a link is no choice of a class
+        }
 
         private void OpenRecipe(SearchEntry entry)
         {

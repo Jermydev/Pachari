@@ -114,6 +114,22 @@ namespace Pachari.Tests
             Assert.IsTrue(Pachari.Game.GamePages.All.Any(p => p.Id.EndsWith("settings-show-everything")), "the search finds it");
         }
 
+        [Test]
+        public void TheMessagesMoveWhenTheCardAtTheRightComesOrGoes()
+        {
+            Play(40, true);
+            Call("Select", database.Get("mining"));
+            Show();
+            bool Beside() => ((VisualElement)Get("itemToastStack")).ClassListContains("item-toast-stack--beside");
+            Assert.IsTrue(Beside(), "the large card stands at the right");
+            root.Q<Toggle>("settings-show-everything").value = true;
+            Show();
+            Assert.IsFalse(Beside(), "no card there any more");
+            root.Q<Toggle>("settings-show-everything").value = false;
+            Show();
+            Assert.IsTrue(Beside());
+        }
+
         private List<Button> Row => root.Q("station-tabs").Children().OfType<Button>().ToList();
         private List<Button> Kinds => root.Q("station-kinds").Children().OfType<Button>().ToList();
         private List<Button> Sets => root.Q("armor-set-tabs").Children().OfType<Button>().ToList();

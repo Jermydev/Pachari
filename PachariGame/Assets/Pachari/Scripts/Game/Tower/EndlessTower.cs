@@ -251,7 +251,7 @@ namespace Pachari.Game
             climb.Fell = fell;
             climb.LastFoe = Floor.Foe.DisplayName;
             climb.PotionsUsed = Fighter.PotionsUsed;
-            if (!fell) session.Combat.ComeBackWith(Fighter.Health); // a fall in the tower costs nothing, and heals nothing either
+            session.Combat.ComeBackWith(Fighter.Health);
             Fighter = null;
             running = null;
             Result = climb;

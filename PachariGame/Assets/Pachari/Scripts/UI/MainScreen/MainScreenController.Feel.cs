@@ -67,7 +67,10 @@ namespace Pachari.UI
 
         private void RedrawCards()
         {
-            if (currentSession != null && selected != null && IsShown(skillDetailHost)) { BuildActionCards(); PlaceBestXp(); }
+            if (currentSession == null || selected == null || !IsShown(skillDetailHost)) return;
+            BuildActionCards();
+            PlaceBestXp();
+            PlaceContentToasts(); // with large cards there is no card at the right to stand beside
         }
 
         /// <summary>Opens or closes a drop-down menu; a closing one fades out first. "set" does the real work.</summary>

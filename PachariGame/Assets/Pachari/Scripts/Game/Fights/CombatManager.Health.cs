@@ -24,7 +24,9 @@ namespace Pachari.Game
         // A dungeon was just left as its winner: the next fight begins no sooner than the next enemy would have come.
         private float waitAfterWin;
 
-        private double SecondsRested => isResting ? Math.Max(0, (Clock().Ticks - restFrom) / (double)TimeSpan.TicksPerSecond) : 0;
+        private bool isClimbing; // in the tower nobody rests
+
+        private double SecondsRested => isResting && !isClimbing ? Math.Max(0, (Clock().Ticks - restFrom) / (double)TimeSpan.TicksPerSecond) : 0;
         private double ShareNow => !isResting ? playerHealth / (double)PlayerMaximumHealth : restShare >= 1 ? 1 : Math.Min(1, restShare + SecondsRested / SecondsToRest);
 
         public int PlayerHealth => IsDead ? 0 : isResting ? Math.Clamp((int)(ShareNow * PlayerMaximumHealth + 1e-6), 1, PlayerMaximumHealth) : playerHealth;
@@ -102,14 +104,20 @@ namespace Pachari.Game
             if (resting) TakeHealthFromRest();
             DrinkFirst(AutoPotionHealth); // the enemy here is that of the own fight, or an old one
             if (resting) Rest();
+            isClimbing = true;
             return PlayerHealth;
         }
 
-        /// <summary>What is left after the tower, for an own fight that goes on now too.</summary>
+        /// <summary>
+        /// Back from the tower. A climb never costs health, whether the player left or fell and whether an own fight waits or not: it is as much as at the door,
+        /// or what was left at the end when that is more.
+        /// </summary>
         internal void ComeBackWith(int health)
         {
+            int best = Math.Clamp(Math.Max(PlayerHealth, health), 1, PlayerMaximumHealth);
+            isClimbing = false;
             if (IsDead) return;
-            (playerHealth, isResting) = (Math.Clamp(health, 1, PlayerMaximumHealth), false);
+            (playerHealth, isResting) = (best, false);
             if (!IsActive) Rest();
         }
 
@@ -127,7 +135,7 @@ namespace Pachari.Game
         {
             if (IsDead || !isResting || ShareNow >= 1) return; // a fight that runs saves its own health
             data.healthLost = Math.Round(1 - restShare, 6);
-            data.healthUtcTicks = restFrom;
+            data.healthUtcTicks = isClimbing ? Clock().Ticks : restFrom;
         }
 
         /// <summary>Asked once a save has its levels, which decide how much full health is. An old save says nothing, and nothing lost is full.</summary>

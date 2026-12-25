@@ -193,28 +193,33 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void AFightThatWaitsForTheTowerLendsItsHealthAndGetsItBack()
+        /// <summary>A climb never costs health: afterwards it is that of the door or that of the end, whichever is more. An own fight that waits is no other case.</summary>
+        [Test] public void AClimbNeverCostsHealth() => Cases.Run(this);
+        private void AClimbNeverCostsHealth([Values(true, false)] bool ownFight, [Values("left at 5 %", "left with more", "fell")] string end)
         {
             var session = Fighter(70); var combat = session.Combat;
             Hurt(session, 70, .6);
-            int left = combat.PlayerHealth, enemy = combat.EnemyHealth;
+            int door = combat.PlayerHealth, enemy = combat.EnemyHealth, most = combat.PlayerMaximumHealth;
             var foe = combat.CurrentEnemy;
-            Assert.Greater(left, combat.AutoPotionHealth);
+            Assert.Greater(door, combat.AutoPotionHealth);
+            if (!ownFight) combat.Stop();
             Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
-            Assert.AreEqual(left, session.Tower.Fighter.Health, 1e-6, "no healing at the door");
-            for (int i = 0; i < 600 && session.Tower.IsRunning && session.Tower.Fighter.Health == left; i++) session.Tower.Tick(.1f);
-            Assert.IsTrue(session.Tower.IsRunning);
-            int after = session.Tower.Fighter.Health;
-            Assert.AreNotEqual(left, after, "a blow, or the rest between two floors");
-            session.Tower.Leave();
-            Assert.AreEqual((true, foe, enemy, after), (combat.IsActive, combat.CurrentEnemy, combat.EnemyHealth, combat.PlayerHealth), "the own fight goes on with what is left");
-            combat.Tick(.1f);
-            Assert.IsTrue(combat.IsActive);
-            combat.Stop();
-            int stopped = combat.PlayerHealth;
-            now = now.AddMinutes(6);
-            Assert.AreEqual(Math.Min(combat.PlayerMaximumHealth, stopped + combat.PlayerMaximumHealth * .1), combat.PlayerHealth, 2, "and then it comes back as ever");
+            Assert.AreEqual(door, session.Tower.Fighter.Health, "no healing at the door");
+            session.Tower.Tick(1f);
+            now = now.AddMinutes(20);
+            Assert.AreEqual(door, combat.PlayerHealth, "nobody rests in the tower");
+            int left = end == "fell" ? 0 : end == "left with more" ? most * 9 / 10 : most / 20;
+            typeof(RaidFighter).GetProperty("Health").SetValue(session.Tower.Fighter, left);
+            if (end != "fell") session.Tower.Leave();
+            else for (int i = 0; i < 600 && session.Tower.IsRunning; i++) session.Tower.Tick(.1f);
+            Assert.AreEqual(end == "fell", session.Tower.Result.Fell);
+
+            Assert.AreEqual((ownFight, foe, enemy), (combat.IsActive, combat.CurrentEnemy, combat.EnemyHealth), "the own fight is where it was");
+            Assert.AreEqual(Math.Max(door, left), combat.PlayerHealth, 1);
+            int after = combat.PlayerHealth;
+            if (ownFight) { combat.Tick(.01f); Assert.IsTrue(combat.IsActive); combat.Stop(); after = combat.PlayerHealth; }
+            now = now.AddMinutes(3);
+            Assert.AreEqual(after + most * .05, combat.PlayerHealth, 2, "and from then on it comes back as ever");
         }
     }
 }
