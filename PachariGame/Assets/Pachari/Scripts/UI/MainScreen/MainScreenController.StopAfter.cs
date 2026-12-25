@@ -97,7 +97,9 @@ namespace Pachari.UI
             TickDungeonDone();
             if (goalDoneCard != null && goalDonePage != PageKey()) CloseGoalDone(); // seen, and the player went on
             string id = runner?.Current != null ? runner.Current.Id : combat?.GoalId;
-            SetDisplay(stopAfterButton, id != null && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning);
+            // On a gathering page the large card has this button already.
+            bool onCard = HasGatherCard && gatherCard != null && gatherCard.Action == runner?.Current && IsShown(skillDetailHost);
+            SetDisplay(stopAfterButton, id != null && !onCard && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning);
             var goal = id != null ? currentSession.WorkGoals.For(id) : null;
             bool runs = runner?.Current == null && combat?.ActiveDungeon != null;
             string caption = runs ? "RUN AGAIN" : "STOP AFTER", state = GoalText(goal) ?? "Off";
