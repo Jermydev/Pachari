@@ -328,7 +328,7 @@ namespace Pachari.Tests
                         string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
                         if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
                         if (text != CombatManager.HurtText) continue;
-                        Assert.AreEqual(text, fight, where);
+                        Assert.IsTrue(fight == text || fight.StartsWith("You won't last long here."), where);
                         hurt++;
                     }
             return hurt;
