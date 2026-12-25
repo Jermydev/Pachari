@@ -223,5 +223,41 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void TheSettingsTheGoalsAndStopAfterAreSeenWhole()
+        {
+            var session = Play(60, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            session.Pins.Pin(GoalKind.Level, "leatherworking", 99);
+            var skill = database.Get("fishing");
+            Assert.IsTrue(session.Runner.TryStart(skill.Actions.Last(a => a != null && a.RequiredLevel <= 60)));
+            Call("Select", skill);
+            foreach (string where in EverySize())
+            {
+                Frames();
+                var stop = root.Q<Button>("stop-after");
+                Assert.IsTrue(IsSeen(stop), where);
+                stop.Q<Label>(className: "stop-after__state").text = "4,280 of 10,000";
+                Frames();
+                LookOver(where, stop);
+                foreach (bool withPad in new[] { false, true })
+                {
+                    root.EnableInClassList("pad-on", withPad);
+                    Call("ShowSetting", new object[] { null });
+                    Frames();
+                    var settings = root.Q("sound-panel").worldBound;
+                    if (settings.yMax > root.worldBound.yMax) wrong.Add($"{where}: the settings end at {settings.yMax}, the screen at {root.worldBound.yMax}");
+                    Call("SetSoundPanelOpen", false);
+                }
+                root.RemoveFromClassList("pad-on");
+                Call("SetGoalsOpen", true);
+                Frames();
+                LookOver(where, root.Q("goal-box"));
+                Call("SetGoalsOpen", false);
+            }
+            AllFits();
+        }
     }
 }
