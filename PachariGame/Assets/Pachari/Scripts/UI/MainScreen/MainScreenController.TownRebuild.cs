@@ -312,7 +312,13 @@ namespace Pachari.UI
                 {
                     string itemId = needs[target.Item2].ItemId;
                     long count = Math.Min(rebuildSession.Town.Remaining(target.Item1, target.Item2), rebuildSession.CountToGive(itemId));
-                    AskToGiveInUse(itemId, count, () => { rebuildSession?.DonateToTown(target.Item1, target.Item2, count, alsoInUse: true); RefreshTownRebuild(); });
+                    AskToGiveInUse(itemId, count, () =>
+                    {
+                        // A guest's gift can have finished the level meanwhile. Then another good stands at that place.
+                        var now = rebuildSession?.Town.NextNeeds(target.Item1);
+                        if (now != null && target.Item2 < now.Count && now[target.Item2].ItemId == itemId) rebuildSession.DonateToTown(target.Item1, target.Item2, count, alsoInUse: true);
+                        RefreshTownRebuild();
+                    });
                     return;
                 }
                 rebuildSession.DonateToTown(target.Item1, target.Item2, long.MaxValue);

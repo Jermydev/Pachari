@@ -319,6 +319,40 @@ namespace Pachari.Tests
             Assert.AreEqual((0L, true), (stock.Count("oak_logs"), root.Q("leave-question") == null));
         }
 
+        /// <summary>A guest's gift finishes the level while the question about the potions of the slot stands there: a yes was about those potions and nothing else.</summary>
+        [Test]
+        public void AYesGivesTheTownOnlyWhatTheQuestionNamed()
+        {
+            const string house = "apothecary", potion = "tiny_health_potion";
+            var session = TownConditionTests.Opened(Play(10, false));
+            var needs = session.Town.NextNeeds(house);
+            int at = needs.ToList().FindIndex(n => n.ItemId == potion);
+            string next = TownNeeds.For(house, 2)[at].ItemId;
+            Assert.AreNotEqual(potion, next);
+            for (int i = 0; i < needs.Count; i++) if (i != at) session.Town.Give(house, i, needs[i].Count);
+            session.Inventory.Set(next, 500);
+            session.Inventory.Set(potion, 10);
+            session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory, 99);
+            Call("ShowTown");
+            ((TownView)Get("town")).Select(house);
+            void Ask()
+            {
+                Call("RefreshTownRebuild");
+                Click(root.Q("town-rebuild").Query<Button>(className: "town-need__give").Where(b => b.text == "Give these too").First());
+            }
+
+            Ask();
+            session.Inventory.Set(potion, 100); // brewed meanwhile
+            Click(root.Q<Button>("leave-anyway"));
+            Assert.AreEqual((10L, 90L), (session.Town.Given(house, at), session.Inventory.Count(potion)));
+
+            Ask();
+            session.Town.GiveFromGuest(house, at, session.Town.Remaining(house, at));
+            Assert.AreEqual(1, session.Town.GetLevel(house));
+            Click(root.Q<Button>("leave-anyway"));
+            Assert.AreEqual((0L, 500L, 90L), (session.Town.Given(house, at), session.Inventory.Count(next), session.Inventory.Count(potion)));
+        }
+
         [Test]
         public void TheProgressIsWhereTheHelpSaysItIs()
         {
