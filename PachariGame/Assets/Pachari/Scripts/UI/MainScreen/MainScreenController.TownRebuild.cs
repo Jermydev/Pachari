@@ -258,6 +258,7 @@ namespace Pachari.UI
         private void ShowNeededItem(RebuildRow row, ItemDefinition item, bool isGold)
         {
             row.Name.userData = item;
+            if (item != null && item == townCountItem) RefreshTownCountLine();
             row.Picture.image = item != null ? ItemImage(item) : null;
             row.Picture.EnableInClassList("town-need__picture--gold", isGold);
             row.Root.EnableInClassList("town-need--no-item", item == null);
@@ -267,8 +268,29 @@ namespace Pachari.UI
         }
 
         // The item card says more under a need of the town: the places themselves, and not only the skill.
-        private string PlacesFor(VisualElement anchor, ItemDefinition item) =>
-            ItemHover.WholeOf(anchor).ClassListContains("town-need") ? NeedSource(item.Id).places : "";
+        private string PlacesFor(VisualElement anchor, ItemDefinition item) => IsTownNeed(anchor) ? NeedSource(item.Id).places : "";
+        private static bool IsTownNeed(VisualElement anchor) => ItemHover.WholeOf(anchor).ClassListContains("town-need");
+
+        // And how many the player has: the bank says that in its slot. It counts on while the card is open.
+        private Label townCount;
+        private ItemDefinition townCountItem;
+
+        private void ShowTownCount(VisualElement anchor, ItemDefinition item)
+        {
+            townCount = null;
+            if (!IsTownNeed(anchor) || currentSession == null) return;
+            townCountItem = item;
+            var line = Div("equipment-tooltip__stat");
+            line.Add(townCount = Words("", "equipment-tooltip__stat-value"));
+            townCount.name = "town-count";
+            equipmentTooltipStats.Add(line);
+            RefreshTownCountLine();
+        }
+
+        private void RefreshTownCountLine()
+        {
+            if (townCount?.panel != null && currentSession != null) townCount.text = $"You have {currentSession.Inventory.Count(townCountItem.Id):N0}";
+        }
 
         /// <summary>Where a needed good comes from, in the item library's own words: a short line for the row, and at most four for the item card.</summary>
         private (string line, string places) NeedSource(string itemId)

@@ -151,6 +151,7 @@ namespace Pachari.UI
             foreach (var fact in FactsOf(item)) AddEquipmentTooltipStat(fact);
             // What only this card can say: about the work, not about the item.
             foreach (var (name, value) in WorkNotesFor(anchor)) AddEquipmentTooltipStat(new ItemFact { Name = name, Value = value, Full = true });
+            ShowTownCount(anchor, item);
             if (PlacesFor(anchor, item) is { Length: > 0 } places)
             {
                 var where = Div("equipment-tooltip__stat", "equipment-tooltip__stat--places");

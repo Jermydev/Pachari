@@ -348,7 +348,12 @@ namespace Pachari.Tests
                 string places = root.Q(className: "equipment-tooltip__stat--places")?.Q<Label>(className: "equipment-tooltip__stat-value").text ?? "";
                 Assert.AreEqual(rows[i].Q<Label>(className: "town-need__where").text.Length > 0, places.Length > 0, item.Id);
                 Assert.LessOrEqual(places.Split('\n').Length, 4);
+                session.Inventory.Set(item.Id, 1204);
+                Call("RefreshTownRebuild");
+                Assert.AreEqual($"You have {1204:N0}", root.Q<Label>("town-count").text, "also while the card is open");
             }
+            Call("ShowEquipmentTooltip", database.FindItem("oak_logs"), new VisualElement());
+            Assert.IsNull(root.Q("town-count"), "only in the town");
             Call("HideEquipmentTooltip");
         }
 
