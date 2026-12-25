@@ -20,7 +20,7 @@ namespace Pachari.UI
         private const float Round = 3600f;
 
         private static readonly int PieceA = Shader.PropertyToID("_PieceA"), PieceB = Shader.PropertyToID("_PieceB"), PieceC = Shader.PropertyToID("_PieceC");
-        private static readonly int Mask = Shader.PropertyToID("_Mask"), Size = Shader.PropertyToID("_Size"), LightA = Shader.PropertyToID("_LightA"), LightB = Shader.PropertyToID("_LightB");
+        private static readonly int Mask = Shader.PropertyToID("_Mask"), Size = Shader.PropertyToID("_Size"), LightA = Shader.PropertyToID("_LightA"), LightB = Shader.PropertyToID("_LightB"), GlowC = Shader.PropertyToID("_GlowC");
         private static Shader shader;
 
         private readonly Texture2D picture;
@@ -30,6 +30,8 @@ namespace Pachari.UI
         private readonly LivingScene scene;
         private readonly Vector4[] lights = new Vector4[LivingScene.MostLights];
         private readonly Vector4[] places = new Vector4[LivingScene.MostPieces];
+        private readonly Vector4[] glows = new Vector4[LivingScene.MostPainted];
+        private readonly System.Collections.Generic.List<int> painted = new(); // the lights whose painted glow swings along
         private Material material;
 
         /// <summary>The picture as it looks at this moment; null until its mask is unpacked.</summary>
@@ -137,7 +139,17 @@ namespace Pachari.UI
             material.SetVectorArray(PieceA, pieceA);
             material.SetVectorArray(PieceB, pieceB);
             if (behind != null) material.SetTexture("_Behind", behind);
-            material.SetVector("_LightCount", new Vector4(scene.Lights.Length, scene.Pieces.Length, scene.HasHoles ? 1f : 0f));
+            for (int i = 0; i < scene.Lights.Length && painted.Count < LivingScene.MostPainted; i++) if (scene.Lights[i].Reach > 0f) painted.Add(i);
+            Vector4[] glowA = new Vector4[LivingScene.MostPainted], glowB = new Vector4[LivingScene.MostPainted];
+            for (int i = 0; i < painted.Count; i++)
+            {
+                var l = scene.Lights[painted[i]];
+                glowA[i] = new Vector4(l.At.x, l.At.y, l.Reach, l.Inner);
+                glowB[i] = new Vector4(l.Painted.x, l.Painted.y, l.Painted.z, l.Curve);
+            }
+            material.SetVectorArray("_GlowA", glowA);
+            material.SetVectorArray("_GlowB", glowB);
+            material.SetVector("_LightCount", new Vector4(scene.Lights.Length, scene.Pieces.Length, scene.HasHoles ? 1f : 0f, painted.Count));
         }
 
         /// <summary>Draws the picture as it is after so many seconds. False as long as it is not ready: show the still picture then.</summary>
@@ -150,6 +162,11 @@ namespace Pachari.UI
             material.SetVectorArray(LightA, lights);
             for (int i = 0; i < scene.Pieces.Length; i++) places[i] = scene.PieceNow(i, t);
             material.SetVectorArray(PieceC, places);
+            if (painted.Count > 0)
+            {
+                for (int i = 0; i < painted.Count; i++) glows[i] = scene.PlaceNow(painted[i], t);
+                material.SetVectorArray(GlowC, glows);
+            }
             var before = RenderTexture.active;
             bool srgb = GL.sRGBWrite;
             GL.sRGBWrite = true;

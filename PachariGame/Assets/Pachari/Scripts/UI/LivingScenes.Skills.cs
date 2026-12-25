@@ -115,7 +115,7 @@ namespace Pachari.UI
                     ScenePiece.Swing(30f, 430f, 92f, 3f, 3.4f), ScenePiece.Swing(22f, 546f, 74f, 4f, 3f), ScenePiece.Swing(44f, 28f, 62f, 4f, 3.2f), ScenePiece.Swing(108f, 38f, 52f, 4f, 2.8f),
                     ScenePiece.Swing(154f, 40f, 58f, 4f, 3f), ScenePiece.Swing(60f, 100f, 80f, 3f, 3.5f), ScenePiece.Swing(22f, 156f, 54f, 5f, 2.7f),
                 },
-                Lights = new[] { new SceneLight(LightKind.Lamp, 1285f, 215f, 640f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Glow, 130f, 250f, 240f, .5f, new Color(.4f, .6f, 1f)) },
+                Lights = new[] { new SceneLight(LightKind.Lamp, 1285f, 215f, 640f, 1f, Lamp, .02f, 1).On(9f, 3.6f, 0f, 190f, 50f), new SceneLight(LightKind.Glow, 130f, 250f, 240f, .5f, new Color(.4f, .6f, 1f)) },
                 Veils = new[] { SceneVeil.Rays(1.4f, 130f, .3f, Rgb(60, 84, 130), -.55f, 6f) },
 
             },
@@ -147,7 +147,16 @@ namespace Pachari.UI
             ["alchemy"] = new LivingScene
             {
                 Cell = 5.9f,
-                Zones = new[] { MoveZone.Shine(.1f, .3f, 60f, 30f, .8f, .1f, .5f) },           // what glows in the bottles
+                Zones = new[]
+                {
+                    MoveZone.Shine(.1f, .3f, 60f, 30f, .8f, .1f, .5f),                         // what glows in the bottles
+                    MoveZone.Bubbles(352f, 422f, 5.78f, 4.8f, .9f, Rgb(130, 250, 226), 4.5f, 3f, 1.1f),   // the round flask on the left
+                    MoveZone.Bubbles(400f, 427f, 5.8f, 160f, 400f, Rgb(255, 126, 120), 2.8f, 3f, .8f), // the red and the yellow one beside it
+                    MoveZone.Bubbles(406f, 427f, 5.8f, 218f, 400f, Rgb(255, 226, 120), 2.6f, 3f, .5f),
+                    MoveZone.Bubbles(276f, 304f, 5.85f, 4.5f, 1.7f, Rgb(170, 255, 240), 3f, 4f, .9f),  // the flask on the right
+                    MoveZone.Bubbles(417f, 451f, 5.85f, 1.3f, 3.7f, Rgb(255, 126, 140), 3f, 3f, .8f), // the red one under it
+                    MoveZone.Bubbles(803f, 837f, 5.9f, 2.5f, 5.2f, Rgb(176, 255, 242), 3.2f, 4f, 1.1f),   // the big flask
+                },
                 Pieces = new[]
                 {
                     ScenePiece.Swing(1293f, 0f, 298f, 2.2f, 3.8f),                             // the lantern on its chain
@@ -157,7 +166,7 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 1296f, 176f, 380f, 1f, Teal, .02f, 1), new SceneLight(LightKind.Candle, 95f, 625f, 210f, 1f, Lamp), new SceneLight(LightKind.Candle, 147f, 700f, 150f, .8f, Lamp),
+                    new SceneLight(LightKind.Lamp, 1296f, 176f, 380f, 1f, Teal, .02f, 1).On(0f, 2.2f, .9f, 150f, 50f), new SceneLight(LightKind.Candle, 95f, 625f, 210f, 1f, Lamp), new SceneLight(LightKind.Candle, 147f, 700f, 150f, .8f, Lamp),
                     new SceneLight(LightKind.Candle, 1335f, 630f, 210f, 1f, Lamp), new SceneLight(LightKind.Candle, 1288f, 698f, 150f, .8f, Lamp), new SceneLight(LightKind.Glow, 1430f, 810f, 170f, .5f, Teal),
                     new SceneLight(LightKind.Glow, 100f, 390f, 130f, .5f, Teal), new SceneLight(LightKind.Glow, 1420f, 285f, 110f, .5f, Teal),
                 },
@@ -182,7 +191,7 @@ namespace Pachari.UI
             },
             ["weaving"] = new LivingScene
             {
-                Zones = new[] { MoveZone.Shine(.1f, .7f, 40f, 30f, .3f, .3f, .9f) },            // the flame of the lamp
+                Zones = new[] { MoveZone.Flame(556f, 622f, 1.4f, 5f, 3.4f, 2.4f, 5f, .3f).On(2.6f, 0f, 0f) },            // the flame of the lamp
                 Pieces = new[]
                 {
                     ScenePiece.Swing(669f, 43f, 86f, 2.6f, 3f), ScenePiece.Swing(743f, 41f, 112f, 2.2f, 3.3f), ScenePiece.Swing(805f, 44f, 132f, 2f, 3.6f), ScenePiece.Swing(856f, 43f, 100f, 2.2f, 3.2f), ScenePiece.Swing(882f, 62f, 108f, 2.2f, 3.4f), // herbs hung up to dry
@@ -191,7 +200,7 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 1602f, 592f, 480f, 1f, Lamp), new SceneLight(LightKind.Candle, 742f, 315f, 220f, 1f, Lamp), new SceneLight(LightKind.Candle, 1057f, 305f, 120f, 1f, Lamp),
+                    new SceneLight(LightKind.Candle, 1602f, 592f, 560f, 1.5f, Lamp), new SceneLight(LightKind.Candle, 1602f, 592f, 130f, 1f, Lamp), new SceneLight(LightKind.Candle, 742f, 315f, 220f, 1f, Lamp), new SceneLight(LightKind.Candle, 1057f, 305f, 120f, 1f, Lamp),
                     new SceneLight(LightKind.Glow, 1195f, 126f, 200f, .4f, new Color(.5f, .7f, 1f)), new SceneLight(LightKind.Glow, 1080f, 482f, 220f, .6f, new Color(.45f, .6f, 1f)),
                 },
                 Veils = new[] { SceneVeil.Rays(1.4f, 120f, .3f, Rgb(70, 96, 170), .5f, 2f) },
@@ -240,9 +249,12 @@ namespace Pachari.UI
                 Cell = 5.7f,
                 Zones = new[]
                 {
-                    MoveZone.Shine(.7f, .5f, 26f, 26f, .7f, .1f, .5f),                         // the stars behind the glass
-                    MoveZone.Shine(.25f, .2f, 40f, 40f, .9f, .1f, .5f),                        // the galaxy in the ball, and the crystals
+                    MoveZone.Shine(.7f, .5f, 26f, 26f, .7f, .1f, .5f),                         // the sky behind the glass
+                    MoveZone.Shine(.25f, .2f, 40f, 40f, .9f, .1f, .5f),                        // the glass of the ball
                     MoveZone.Shine(0f, -.55f, 300f, 70f, 1f, .1f, .5f),                        // a light runs along the runes
+                    MoveZone.Spin(147f, 752.5f, 18f, 16f, 5.75f, 3.4f, 4.3f, .14f, .5f),             // the galaxy in the ball
+                    MoveZone.Gleam(1330f, 745f, 3.4f, 150f, 15f, 1f, 1.5f, .1f, .5f),            // the crystals
+                    MoveZone.Shine(.9f, 1.3f, 7f, 7f, 1.3f, .05f, .3f),                         // the stars twinkle
                 },
                 Pieces = new[]
                 {
@@ -255,10 +267,10 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Glow, 1322f, 92f, 330f, .5f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 146f, 746f, 210f, .7f, new Color(.6f, .4f, 1f), .03f), new SceneLight(LightKind.Glow, 1392f, 820f, 210f, .7f, new Color(.6f, .4f, 1f), .03f),
+                    new SceneLight(LightKind.Glow, 1322f, 92f, 330f, .8f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 146f, 746f, 210f, .7f, new Color(.6f, .4f, 1f), .03f), new SceneLight(LightKind.Glow, 1392f, 820f, 210f, 1.1f, new Color(.6f, .4f, 1f), .03f),
                     new SceneLight(LightKind.Lamp, 613f, 92f, 320f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Candle, 28f, 750f, 190f, 1f, Lamp), new SceneLight(LightKind.Candle, 205f, 440f, 180f, 1f, Lamp), new SceneLight(LightKind.Lamp, 828f, 118f, 130f, 1f, Lamp),
                 },
-                Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104), .42f, .8f, 6f) },
+                Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104), .42f, .8f, 6f), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f, 6f) },
 
             },
             ["defence"] = new LivingScene

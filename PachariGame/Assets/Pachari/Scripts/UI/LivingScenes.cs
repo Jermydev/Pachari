@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Pachari.UI
 {
     /// <summary>What a part of a picture does. The numbers are the ones the shader knows.</summary>
-    public enum SceneMove { Still = 0, Sway = 1, Water = 2, Drift = 3, Flame = 4, Flow = 5, Shine = 6, Bend = 7 }
+    public enum SceneMove { Still = 0, Sway = 1, Water = 2, Drift = 3, Flame = 4, Flow = 5, Shine = 6, Bend = 7, Clouds = 8, Bubbles = 9, Spin = 10, Gleam = 11, Swell = 12 }
 
     /// <summary>How one part of a picture moves. Which part it is stands in the picture's mask. Lengths are pixels of the picture, times seconds.</summary>
     public readonly struct MoveZone
@@ -18,11 +18,11 @@ namespace Pachari.UI
             var kind = (SceneMove)(int)A.x;
             Vector4 a = A, b = B, d = D;
             if (kind is SceneMove.Sway or SceneMove.Water or SceneMove.Flame) (a.y, a.z) = (a.y * by, a.z * by);
-            if (kind == SceneMove.Bend) a.y *= by;
+            if (kind is SceneMove.Bend or SceneMove.Clouds) a.y *= by;
             if (kind is SceneMove.Drift or SceneMove.Flow) a.w *= by;
             if (kind == SceneMove.Drift) b.y *= by;
             if (kind == SceneMove.Water) d.w *= by;
-            b.z *= by;
+            if (kind is not SceneMove.Bubbles) b.z *= by;
             return new MoveZone(kind, new Vector3(a.y, a.z, a.w), b, C, d);
         }
 
@@ -36,6 +36,10 @@ namespace Pachari.UI
         /// <summary>Water seen from the side, from its far shore (top) to the front (bottom). "wide" and "high" is a wave in front, "current" how fast its light travels.</summary>
         public static MoveZone Water(float top, float bottom, float side, float up, float speed, float wide, float high, float current, float light, float glitter, Color shine) =>
             new(SceneMove.Water, new Vector3(side, up, speed), new Vector4(wide, high, light, 0f), new Vector4(top, bottom, current, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
+
+        /// <summary>A sea with painted waves. They stand still; light comes over them towards the eye, "wide" and "high" is one patch of it in front, and foam and glints twinkle.</summary>
+        public static MoveZone Swell(float top, float bottom, float speed, float wide, float high, float light, float glitter, float foam, Color shine) =>
+            new(SceneMove.Swell, new Vector3(0f, 0f, speed), new Vector4(wide, high, light, foam), new Vector4(top, bottom, 1.2f, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
 
         /// <summary>Clouds and mist that pass: "x" and "y" is the way they go before they begin again unseen, "speed" pixels a second, "roll" how much they curl.</summary>
         public static MoveZone Drift(float x, float y, float speed, float curl = 40f, float roll = 2f, float light = .25f) =>
@@ -55,6 +59,24 @@ namespace Pachari.UI
         /// <summary>Things with a light of their own. The light wanders with "x" and "y" (waves a second); it takes only what is brighter than "from".</summary>
         public static MoveZone Shine(float x, float y, float wide, float high, float light, float from = .05f, float full = .3f) =>
             new(SceneMove.Shine, new Vector3(x, y, .8f), new Vector4(1f / wide, 1f / high, light, 0f), new Vector4(from, full, 0f, 0f), default);
+
+        /// <summary>A painted sky: it glides as one stiff sheet, "reach" pixels to each side, once there and back in "seconds". Light passes over it with "speed" pixels a second,
+        /// "wide" and "high" is one patch of it; what is brighter than "from" (the sun behind the clouds) comes and goes by "glow".</summary>
+        public static MoveZone Clouds(float reach, float seconds, float speed, float wide, float high, float light, float glow = 0f, float from = .25f, float full = .6f) =>
+            new(SceneMove.Clouds, new Vector3(reach, seconds, speed), new Vector4(1f / wide, 1f / high, light, glow), new Vector4(from, full, 0f, 0f), default);
+
+        /// <summary>Bubbles that climb from the bottom of a bottle to the surface of what is in it and burst there. "size", "x" and "y": how large its painted pixels are and
+        /// where one begins. "speed" is painted pixels a second, one row of bubbles every "wide" of them, "many" how soon the next one comes, "glow" how much the light in it wanders.</summary>
+        public static MoveZone Bubbles(float surface, float bottom, float size, float x, float y, Color colour, float speed = 4f, float wide = 3f, float many = 1f, float glow = .2f, float clear = .85f) =>
+            new(SceneMove.Bubbles, new Vector3(speed, wide, many), new Vector4(size, x, y, glow), new Vector4(surface, bottom, clear, 0f), new Vector4(colour.r, colour.g, colour.b, 0f));
+
+        /// <summary>Turns around x, y, once in so many seconds, in painted pixels; "gridX" and "gridY" is where one of them begins. Rings of light, "ring" pixels apart, run into the middle.</summary>
+        public static MoveZone Spin(float x, float y, float seconds, float ring, float size, float gridX, float gridY, float light = .15f, float heart = .3f) =>
+            new(SceneMove.Spin, new Vector3(seconds, ring, .3f), new Vector4(size, 0f, light, heart), new Vector4(x, y, gridX, gridY), default);
+
+        /// <summary>Crystals: their light wanders, and every so many seconds a gleam "wide" pixels across runs over them from the upper left. "x", "y" is their upper left corner.</summary>
+        public static MoveZone Gleam(float x, float y, float seconds, float speed, float wide, float light, float gleam, float from = .05f, float full = .3f) =>
+            new(SceneMove.Gleam, new Vector3(seconds, speed, wide), new Vector4(1f / 40f, 1f / 40f, light, gleam), new Vector4(from, full, x * .8f + y * .6f, 0f), default);
     }
 
     /// <summary>How a light burns: a fire is restless, a candle quick and small, a lamp quiet, a glow (moon, crystals) only breathes.</summary>
@@ -67,7 +89,13 @@ namespace Pachari.UI
         /// <summary>The number of the piece this light hangs in, or 0: it swings along.</summary>
         public readonly int Piece;
         public SceneLight(LightKind kind, float x, float y, float radius, float strength, Color colour, float haze = .02f, int piece = 0)
-        { Kind = kind; Piece = piece; At = new Vector2(x, y); Radius = radius; Strength = strength; Colour = colour; Haze = haze; }
+        { Kind = kind; Piece = piece; At = new Vector2(x, y); Radius = radius; Strength = strength; Colour = colour; Haze = haze; Painted = default; Reach = Inner = 0f; Curve = 1f; }
+        private SceneLight(SceneLight of, Vector3 painted, float reach, float inner, float curve) { this = of; Painted = painted; Reach = reach; Inner = inner; Curve = curve; }
+
+        /// <summary>The light that was painted on the wall around a lantern: how much brighter it made it (red, green, blue, 0 is not at all) and how far it reaches. "inner" is
+        /// the lantern itself. It swings along with the lantern. The numbers are measured in the picture (HANDOVER: rings).</summary>
+        public readonly Vector3 Painted; public readonly float Reach, Inner, Curve;
+        public SceneLight On(float red, float green, float blue, float reach, float inner, float curve = 2f) => new(this, new Vector3(red, green, blue), reach, inner, curve);
 
         /// <summary>How bright it is at this moment, around 0: below, its surroundings get darker than they were painted. Seen by the eye, a fire of strength 1
         /// changes what lies near it by up to a fifth, a candle by an eighth and a lamp by a tenth. No two lights are in step.</summary>
@@ -155,7 +183,7 @@ namespace Pachari.UI
     /// <summary>All that moves inside one picture.</summary>
     public sealed class LivingScene
     {
-        public const int MostZones = 11, MostLights = 24, MostPieces = 30;
+        public const int MostZones = 11, MostLights = 24, MostPieces = 30, MostPainted = 8;
         /// <summary>The one number for the whole picture: 1 as below, .5 half as lively, 1.5 livelier.</summary>
         public float Strength = 1f;
         /// <summary>A painted pixel, counted in the file's pixels.</summary>
@@ -177,6 +205,8 @@ namespace Pachari.UI
             var at = light.Piece > 0 ? Pieces[light.Piece - 1].Carried(light.At, t, light.Piece - 1) : light.At;
             return new Vector4(at.x, at.y, light.Radius, light.Now(t, i) * Strength);
         }
+        /// <summary>Where the light hangs now, without its strength.</summary>
+        public Vector2 PlaceNow(int i, float t) => Lights[i].Piece > 0 ? Pieces[Lights[i].Piece - 1].Carried(Lights[i].At, t, Lights[i].Piece - 1) : Lights[i].At;
         public Vector4 PieceNow(int i, float t)
         {
             var (by, aside) = Pieces[i].Now(t, i);
