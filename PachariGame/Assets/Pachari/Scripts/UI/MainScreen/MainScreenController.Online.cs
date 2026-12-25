@@ -138,7 +138,7 @@ namespace Pachari.UI
                 string activity = player.IsLocal ? "" : WorkText(player.SkillId, player.Level > 0 ? player.Level : player.SkillId == player.Style ? player.ClassLevel : 0);
                 list.Add(player.IsLocal
                     ? LocalCampMember(player.Name, player.Seat)
-                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title, TogetherAtTheFire(player.SkillId), player.Id));
+                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title, TogetherAtTheFire(player.SkillId), player.Id, player.Pet));
             }
             return list;
         }
@@ -163,7 +163,8 @@ namespace Pachari.UI
         private CampMember LocalCampMember(string name, int seat)
         {
             string style = LocalCampStyle;
-            return new CampMember(name, true, seat, LocalWorkText(), style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown, TogetherAtTheFire(campLink == null || campLink.Players.Count < 2 ? "" : currentSession?.ActiveSkillId));
+            return new CampMember(name, true, seat, LocalWorkText(), style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown, TogetherAtTheFire(campLink == null || campLink.Players.Count < 2 ? "" : currentSession?.ActiveSkillId),
+                pet: currentSession?.Companions.CampText);
         }
 
         private string SkillName(string skillId) =>

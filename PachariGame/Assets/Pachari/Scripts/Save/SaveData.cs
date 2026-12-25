@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 29;
+        public const int CurrentVersion = 30;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -227,6 +227,8 @@ namespace Pachari.Save
         // The companion that came for finishing Act 1 ("none": all were there already), and whether the player still has to be told. Missing in older saves: not given yet.
         public string companionFree;
         public bool companionFreeNews;
+        // The companion that sits beside the player at the camp ("none": nobody). Empty in older saves: the newest one.
+        public string companionAtCamp = "";
         // Story pages found (see Stories).
         public System.Collections.Generic.List<string> storyPages = new();
         // Paragraphs about the people of the story that were read, "wren.4" (see PeopleBook). Missing in older saves: none read yet.

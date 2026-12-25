@@ -98,7 +98,7 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((29, 10, 180), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((30, 10, 181), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
         [Test]
@@ -162,11 +162,25 @@ namespace Pachari.Tests
             for (int i = 0; i < needs.Count; i++) Assert.AreEqual(0, town.GivenByGuests("blacksmith", i));
 
             var saved = loaded.ToSaveData(DateTime.UtcNow);
-            Assert.AreEqual(29, saved.version);
+            Assert.AreEqual(SaveData.CurrentVersion, saved.version);
             Assert.AreEqual((0, 0), (saved.townHeldGifts.Count, saved.townTakenGifts.Count));
             var again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(saved)), database).Town;
             for (int i = 0; i < needs.Count; i++) Assert.AreEqual(town.Given("blacksmith", i), again.Given("blacksmith", i));
             for (int i = 0; i < hall.Count; i++) Assert.AreEqual(town.Given(TownConditions.Hall, i), again.Given(TownConditions.Hall, i));
+        }
+
+        /// <summary>In version 29 all companions sat around the fire. Now one sits beside the player, and nobody has chosen it yet.</summary>
+        [Test]
+        public void ASaveOfVersion29ShowsTheNewestCompanionAtTheCamp()
+        {
+            foreach (string skill in new[] { "mining", "farming" }) session.Companions.Add(CompanionCatalog.ForSkill(skill));
+            var old = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            old.version = 29;
+            string text = JsonUtility.ToJson(old).Replace(",\"companionAtCamp\":\"\"", "");
+            StringAssert.DoesNotContain("companionAtCamp", text);
+            var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(text), database);
+            Assert.AreEqual(("pet.farming", 2), (loaded.Companions.AtCamp?.Id, loaded.Companions.FoundCount));
+            Assert.AreEqual("", loaded.ToSaveData(DateTime.UtcNow).companionAtCamp, "still not chosen, so the next one found sits there");
         }
     }
 }

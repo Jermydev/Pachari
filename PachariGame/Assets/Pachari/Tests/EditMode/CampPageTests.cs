@@ -257,7 +257,7 @@ namespace Pachari.Tests
                         Resize(size);
                         TextAt(text);
                         Call("ShowCamp");
-                        ((CampView)Get("camp")).SetMembers(names.Select((n, i) => new CampMember(n, i == 0, i, "Leatherworking 42", "melee", 60, "", "", 0, (ulong)i)).ToList());
+                        ((CampView)Get("camp")).SetMembers(names.Select((n, i) => new CampMember(n, i == 0, i, "Leatherworking 42", "melee", 60, "", "", 0, (ulong)i, "hunting:3")).ToList());
                         Call("RefreshCampTalk");
                         LayOut();
                         Call("TickHelp");
@@ -290,6 +290,11 @@ namespace Pachari.Tests
                     foreach (var figure in root.Q("camp-stage").Query<FireLitFigure>().ToList())
                         if (LivelyTouches.IsShown(figure) && Seen(figure).Overlaps(part.worldBound)) wrong.Add($"{folded}. {part.name} lies over a player: {part.worldBound}, {Seen(figure)}");
                 }
+                var pets = root.Q("camp-stage").Query<VisualElement>().Where(e => (e.name ?? "").StartsWith("camp-pet.")).ToList();
+                Assert.AreEqual(names.Length, pets.Count);
+                foreach (var pet in pets)
+                    foreach (var sign in root.Query(className: "camp-tag").ToList())
+                        if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(pet.worldBound)) wrong.Add($"{folded}. a companion lies under a sign: {pet.worldBound}, {sign.worldBound}");
                 Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
                 Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));
             }

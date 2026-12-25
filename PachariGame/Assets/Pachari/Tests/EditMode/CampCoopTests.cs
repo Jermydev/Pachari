@@ -167,6 +167,36 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void CampmatesSeeTheCompanionAlsoWhenTheyJoinLaterOrItIsTakenAway()
+        {
+            var net = new Net();
+            var host = net.Join(1);
+            host.sync.SetLocalPet("farming:1");
+            var guest = net.Join(2);
+            net.Deliver();
+            string Seen() => guest.sync.Players.First(p => p.Id == 1).Pet;
+            Assert.AreEqual("farming:1", Seen());
+            Assert.AreEqual("farming:1", host.sync.Players.First(p => p.Id == 1).Pet, "their own seat too");
+            Assert.AreEqual("", host.sync.Players.First(p => p.Id == 2).Pet, "an older game says nothing about it");
+            int changes = 0;
+            guest.sync.Changed += () => changes++;
+            host.sync.SetLocalPet("farming:2"); // it has grown
+            net.Deliver();
+            Assert.AreEqual(("farming:2", 1), (Seen(), changes));
+            host.sync.SetLocalPet(new string('x', 500)); // far longer than any real one: ignored
+            net.Deliver();
+            Assert.AreEqual("farming:2", Seen());
+            host.sync.SetLocalPet("");
+            net.Deliver();
+            Assert.AreEqual("", Seen());
+            guest.sync.SetLocalPet("mining:3");
+            net.Deliver();
+            Assert.AreEqual("mining:3", host.sync.Players.First(p => p.Id == 2).Pet);
+            net.Leave(guest.lobby);
+            Assert.IsFalse(host.sync.Players.Any(p => p.Pet == "mining:3"), "it goes with its player");
+        }
+
+        [Test]
         public void EverybodySeesTheTrophiesOfTheHost()
         {
             var net = new Net();

@@ -32,7 +32,7 @@ namespace Pachari.UI
                 foreach (var part in banner.Children()) part.pickingMode = PickingMode.Ignore;
                 above.parent.Insert(above.parent.IndexOf(above) + 1, banner);
             }
-            if (camp != null) (camp.Props.TrophyClicked, camp.Props.PetClicked) = (ShowTrophies, () => OpenBoardTab(BoardTab.Companions));
+            if (camp != null) (camp.Props.TrophyClicked, camp.Props.PetClicked) = (ShowTrophies, id => { if (id == 0) OpenBoardTab(BoardTab.Companions); else ShowFriend(id); }); // a friend's stands on the page of that friend
         }
 
         private void BindTrophies(GameSession session)
@@ -40,7 +40,7 @@ namespace Pachari.UI
             (trophyPlace, trophyScroll) = (0, Vector2.zero);
             session.Trophies.Changed += OnTrophiesChanged;
             session.Trophies.Earned += OnTrophiesEarned;
-            session.Companions.Changed += RefreshCamp; // they sit at the fire
+            session.Companions.Changed += RefreshCamp; // one of them sits at the fire
         }
 
         private void UnbindTrophies()

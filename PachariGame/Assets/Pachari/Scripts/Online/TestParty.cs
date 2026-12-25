@@ -162,6 +162,8 @@ namespace Pachari.Online
                 var outfits = Wardrobe.Items.Where(item => !item.IsDye).ToList();
                 camp = new CampSync(lobby, id => database.Get(id) != null);
                 camp.SetLocalLook(Wardrobe.LookText(outfits[Random.Range(0, outfits.Count)].Id, ""));
+                var pet = CompanionCatalog.All[Random.Range(0, CompanionCatalog.All.Count)];
+                camp.SetLocalPet(pet.SkillId + ":" + Random.Range(CompanionGrowth.Small, CompanionGrowth.Grown + 1));
                 version = new VersionSync(lobby);
                 raid = new RaidSync(lobby);
                 raid.SetRaids(session.Raids);

@@ -181,6 +181,7 @@ namespace Pachari.Game
             data.companionsFound = found.ToList();
             SaveGrowth(data);
             SaveFree(data);
+            SaveCamp(data);
         }
 
         public void Restore(SaveData data)
@@ -193,6 +194,7 @@ namespace Pachari.Game
                 if (CompanionCatalog.Find(id) != null) found.Add(id);
             RestoreGrowth(data);
             RestoreFree(data);
+            RestoreCamp(data);
         }
     }
 }

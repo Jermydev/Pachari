@@ -143,47 +143,5 @@ namespace Pachari.Tests
             props.SetTrophies(null, database);
             Assert.AreEqual(0, Drawn());
         }
-
-        [Test]
-        public void CompanionsSitAtTheFireAsLongAsThereIsRoom()
-        {
-            var session = New();
-            var props = new CampProps();
-            List<string> Seen() => props.Front.Children().Select(e => e.name).ToList();
-            props.SetPets(session.Companions, _ => false);
-            Assert.IsEmpty(Seen(), "none found yet");
-            Assert.GreaterOrEqual(CampProps.MostPets, CompanionCatalog.All.Count, "alone there is room for all of them");
-            foreach (var pet in CompanionCatalog.All) session.Companions.Add(pet);
-            props.SetPets(session.Companions, _ => false);
-            CollectionAssert.AreEquivalent(CompanionCatalog.All.Select(p => "camp-" + p.Id), Seen());
-            foreach (var element in props.Front.Children())
-            {
-                Assert.IsNotNull(element.Query<Image>().ToList().Last().image, element.name);
-                Assert.IsNotEmpty(element.tooltip);
-            }
-            // With friends in front there are fewer places: the newest ones stay.
-            props.SetPets(session.Companions, _ => true);
-            var left = Seen();
-            Assert.That(left.Count, Is.InRange(8, CompanionCatalog.All.Count - 1));
-            CollectionAssert.AreEquivalent(CompanionCatalog.All.Skip(CompanionCatalog.All.Count - left.Count).Select(p => "camp-" + p.Id), left);
-            props.SetPets(null, _ => false);
-            Assert.IsEmpty(Seen());
-        }
-
-        [Test]
-        public void ACompanionAtTheFireIsAsBigAsItHasGrown()
-        {
-            var session = New();
-            var pet = CompanionCatalog.ForSkill("hunting");
-            session.Companions.Add(pet);
-            var props = new CampProps();
-            Texture Shown() => props.Front.Q("camp-" + pet.Id).Query<Image>().ToList().Last().image;
-            props.SetPets(session.Companions, _ => false);
-            Assert.AreSame(CompanionArt.Icon(pet), Shown());
-            var data = session.ToSaveData(DateTime.UtcNow);
-            data.companionGrowth.Add(new ItemCountEntry { id = pet.Id, count = CompanionGrowth.GrownHours * 3600 });
-            props.SetPets(GameSession.FromSave(0, data, database).Companions, _ => false);
-            Assert.AreSame(CompanionArt.Icon(pet, CompanionGrowth.Grown), Shown());
-        }
     }
 }

@@ -69,9 +69,12 @@ namespace Pachari.Camp
         public readonly int Together;
         /// <summary>Their number in the camp, only to know who was clicked; 0 for the player.</summary>
         public readonly ulong Id;
+        /// <summary>The companion that sits beside them (see Companions.CampText); "" for none.</summary>
+        public readonly string Pet;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "", string title = "", int together = 0, ulong id = 0)
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "", string title = "", int together = 0, ulong id = 0, string pet = "")
         {
+            Pet = pet ?? "";
             Id = id;
             Together = together;
             Title = title ?? "";

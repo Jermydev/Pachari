@@ -69,12 +69,26 @@ namespace Pachari.UI
             return box;
         }
 
+        private string petPicked;
+
+        /// <summary>Lets this one sit beside the player at the camp, or takes it away again.</summary>
+        private Button CampButton(Companion pet)
+        {
+            bool there = currentSession.Companions.AtCamp == pet;
+            var button = new Button { name = "camp-choice-" + pet.SkillId, text = there ? "At your camp" : "Show at the camp", tooltip = there ? "Click to let nobody sit there" : "It sits beside you at the fire, and friends see it, too" };
+            button.AddToClassList("button");
+            button.AddToClassList("pet-card__camp");
+            button.EnableInClassList("button--primary", there);
+            button.clicked += () => { petPicked = button.name; currentSession.Companions.ToggleAtCamp(pet); };
+            return button;
+        }
+
         private void DrawCompanions()
         {
             var pets = currentSession.Companions;
             questActBanner.text = "COMPANIONS";
             questCountLabel.text = $"{pets.FoundCount} of {CompanionCatalog.All.Count} found";
-            questBoardStatus.text = "Now and then a companion joins you while you train. It helps by itself whenever you train its skill, and grows until it helps twice as much.";
+            questBoardStatus.text = "Now and then a companion joins you while you train. It helps by itself whenever you train its skill, and grows until it helps twice as much. One of them can sit with you at the camp. That is only for show: all of them go on helping you.";
 
             var grid = Div("pet-grid");
             foreach (var pet in CompanionCatalog.All)
@@ -91,11 +105,14 @@ namespace Pachari.UI
                 body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}, for sure after {Companions.SureHours} hours ({pets.HoursToward(pet.SkillId)} done).", "quest-card__description", "pet-card__text"));
                 body.Add(Words(HelpOf(pet), "quest-card__rewards"));
                 if (known) body.Add(GrowthBar(pets, pet));
+                if (known) body.Add(CampButton(pet));
                 if (pet.Id == pets.FreeId) body.Add(Words("Joined you for finishing Act 1. It is the only one that is ever given for free.", "pet-card__gift"));
                 card.Add(body);
                 grid.Add(card);
             }
             questList.Add(grid);
+            if (petPicked != null) questList.Q<Button>(petPicked)?.Focus(); // the page was drawn anew under whoever pressed the button
+            petPicked = null;
         }
 
         /// <summary>What a companion does, in one line: "Helps in Mining: +2% XP, 1% faster".</summary>

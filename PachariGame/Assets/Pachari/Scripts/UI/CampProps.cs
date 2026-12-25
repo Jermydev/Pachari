@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// What stands and sits around the camp fire besides the players: the trophies that were put up and the companions. Two layers of the camp picture,
+    /// What stands and sits around the camp fire besides the players: the trophies that were put up, and beside each player the companion they chose. Two layers of the camp picture,
     /// one behind the flame and one in front of it, warmed by the same firelight. The places are parts of the picture's size,
     /// like the seats in camp_large_layout.json.
     /// </summary>
@@ -40,24 +40,15 @@ namespace Pachari.UI
             new("trophy_stump", new Vector2(.4966f, .935f), new Vector2(40, 30), -.12f, .78f, true),
         };
 
-        /// <summary>A place for a companion to sit, for its feet. Some are hidden behind a player of the front row, who then takes the place.</summary>
-        private readonly struct Spot
-        {
-            public readonly Vector2 Foot;
-            public readonly int Seat;
-            public Spot(float x, float y, int seat = -1) { Foot = new Vector2(x, y); Seat = seat; }
-        }
-
-        // The best ones first: close to the fire, then around it.
-        private static readonly Spot[] Spots =
-        {
-            new(.440f, .690f), new(.552f, .695f), new(.359f, .605f, 2), new(.640f, .610f, 3), new(.428f, .880f), new(.567f, .885f),
-            new(.712f, .585f, 3), new(.290f, .585f, 2), new(.385f, .965f), new(.612f, .970f), new(.819f, .600f), new(.206f, .565f),
-            new(.867f, .690f), new(.742f, .890f), new(.140f, .645f), new(.250f, .965f),
-        };
-        /// <summary>How many companions have room when nobody else is there.</summary>
-        public static int MostPets => Spots.Length;
+        /// <summary>
+        /// Where the companion of a seat sits, for its feet: on the log close beside its player. At the back on the outer end, where neither the flame nor a
+        /// trophy is behind it, in front on the end toward the fire, clear of the sign below the player.
+        /// </summary>
+        private static readonly Vector2[] PetPlaces = { new(.2735f, .443f), new(.736f, .443f), new(.392f, .7255f), new(.5934f, .7255f) };
+        private const float BackPetSize = 22f, FrontPetSize = 26f; // texels, like the players of the row
+        private const float BackPetLight = .84f; // further from the fire
         private const float FireX = .4979f;
+        private static bool IsFrontSeat(int seat) => seat >= 2;
 
         private readonly struct Prop
         {
@@ -66,9 +57,13 @@ namespace Pachari.UI
             public Prop(VisualElement element, Rect place) { Element = element; Place = place; }
         }
 
-        /// <summary>The picture of a companion and what it does now.</summary>
+        /// <summary>A companion at its place, and what it does now.</summary>
         private sealed class Living
         {
+            public string Shown;
+            /// <summary>The player it belongs to; 0 for the player's own.</summary>
+            public ulong Owner;
+            public Prop Prop;
             public Image Picture;
             public bool Mirrored;
             public Pachari.Camp.CampPetLife Life;
@@ -76,10 +71,10 @@ namespace Pachari.UI
         }
 
         private const float PetFeet = .94f; // from the top of its picture: it breathes, ducks and leans around this
-        private readonly List<Living> living = new();
-        private readonly List<Prop> trophies = new(), pets = new();
-        private readonly List<Image> pictures = new();
-        private string shownTrophies = "", shownPets = "";
+        private readonly Living[] pets = new Living[PetPlaces.Length];
+        private readonly List<Prop> trophies = new();
+        private readonly List<(Image image, float share)> pictures = new();
+        private string shownTrophies = "";
         private (float width, float height, float scale) size;
         private float lit = -1f;
 
@@ -92,8 +87,8 @@ namespace Pachari.UI
 
         /// <summary>A trophy was clicked.</summary>
         public Action TrophyClicked { get; set; }
-        /// <summary>A companion was clicked.</summary>
-        public Action PetClicked { get; set; }
+        /// <summary>A companion was clicked: the player it belongs to, 0 for the player's own.</summary>
+        public Action<ulong> PetClicked { get; set; }
 
         private static VisualElement Layer(string name)
         {
@@ -129,50 +124,60 @@ namespace Pachari.UI
             trophies.Add(new Prop(element, new Rect(stand.Foot, stand.Size)));
         }
 
-        /// <summary>
-        /// Shows the companions the player has found, in the order they came, each as big as it has grown. All of them as long as
-        /// there is room; with more players at the fire there are fewer places, and the newest ones stay.
-        /// </summary>
-        public void SetPets(Companions companions, Func<int, bool> seatTaken)
+        /// <summary>Shows beside each player the one companion they chose (see Companions.CampText), as big as it has grown.</summary>
+        public void SetPets(IReadOnlyList<Pachari.Camp.CampMember> members)
         {
-            var found = companions == null ? new List<Companion>() : companions.FoundIds.Select(CompanionCatalog.Find).Where(p => p != null).ToList();
-            var free = Spots.Where(s => s.Seat < 0 || !seatTaken(s.Seat)).ToList();
-            string key = string.Join(",", found.Select(p => p.SkillId + companions.StageOf(p.Id))) + string.Concat(Enumerable.Range(0, Pachari.Camp.CampSeats.Count).Select(seatTaken));
-            if (key == shownPets) return;
-            shownPets = key;
-            foreach (var old in pets) old.Element.RemoveFromHierarchy();
-            pets.Clear();
-            living.Clear();
-            // Everyone keeps their place when another one comes, and one too many takes the place of the oldest.
-            for (int i = Mathf.Max(0, found.Count - free.Count); i < found.Count; i++) AddPet(found[i], companions, free[i % free.Count]);
-            Settle();
+            bool changed = false;
+            for (int seat = 0; seat < pets.Length; seat++)
+            {
+                string shown = "";
+                ulong owner = 0;
+                foreach (var member in members)
+                    if (member.Seat == seat && !string.IsNullOrEmpty(member.Pet)) (shown, owner) = (member.Pet, member.IsLocal ? 0 : member.Id);
+                if (pets[seat] is { } old)
+                {
+                    if (old.Shown == shown && old.Owner == owner) continue; // it goes on with what it does
+                    old.Prop.Element.RemoveFromHierarchy();
+                    pets[seat] = null;
+                    changed = true;
+                }
+                var (pet, stage) = Companions.ReadCampText(shown);
+                if (pet == null) continue;
+                pets[seat] = AddPet(pet, stage, seat, shown, owner);
+                changed = true;
+            }
+            if (changed) Settle();
         }
 
-        private void AddPet(Companion pet, Companions companions, Spot spot)
+        private Living AddPet(Companion pet, int stage, int seat, string shown, ulong owner)
         {
-            int stage = companions.StageOf(pet.Id);
-            var element = new VisualElement { name = "camp-" + pet.Id, tooltip = $"{pet.Name} the {companions.KindOf(pet)}", userData = spot.Foot.y };
+            var foot = PetPlaces[seat];
+            var element = new VisualElement { name = "camp-" + pet.Id, tooltip = $"{pet.Name} the {CompanionGrowth.KindAt(pet, stage)}", userData = foot.y };
             element.style.position = Position.Absolute;
-            element.RegisterCallback<ClickEvent>(_ => PetClicked?.Invoke());
+            element.RegisterCallback<ClickEvent>(_ => PetClicked?.Invoke(owner));
             var shadow = Drawn(Shadow, 8, 80, 84, 24);
             shadow.scaleMode = ScaleMode.StretchToFill;
             element.Add(shadow);
             var picture = Drawn(CompanionArt.Icon(pet, stage), 0, 0, 100, 100);
             picture.usageHints = UsageHints.DynamicTransform;
             picture.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(PetFeet * 100f));
-            var alive = new Living { Picture = picture, Mirrored = spot.Foot.x < FireX, Life = new Pachari.Camp.CampPetLife(pet.Id.GetHashCode()) }; // they look to the left in their pictures: now to the fire
-            living.Add(alive);
-            Show(alive, Pachari.Camp.CampPetLife.Still);
             element.Add(picture);
-            float texels = Mathf.Lerp(20f, 28f, Mathf.InverseLerp(.56f, .96f, spot.Foot.y)) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
-            Front.Add(element);
-            pets.Add(new Prop(element, new Rect(spot.Foot, new Vector2(texels, texels))));
+            float texels = (IsFrontSeat(seat) ? FrontPetSize : BackPetSize) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
+            (IsFrontSeat(seat) ? Front : Behind).Add(element);
+            var living = new Living
+            {
+                Shown = shown, Owner = owner, Picture = picture, Prop = new Prop(element, new Rect(foot, new Vector2(texels, texels))),
+                Mirrored = foot.x < FireX, // they look to the left in their pictures: now to the fire
+                Life = new Pachari.Camp.CampPetLife(pet.Id.GetHashCode() + seat),
+            };
+            Show(living, Pachari.Camp.CampPetLife.Still);
+            return living;
         }
 
         /// <summary>The companions live on for this long. Without <paramref name="moves"/> they sit quite still.</summary>
         public void Move(float seconds, bool moves)
         {
-            foreach (var pet in living) Show(pet, moves ? pet.Life.Update(seconds) : Pachari.Camp.CampPetLife.Still);
+            foreach (var pet in pets) if (pet != null) Show(pet, moves ? pet.Life.Update(seconds) : Pachari.Camp.CampPetLife.Still);
         }
 
         // Only the way the picture is put there changes, so nothing is laid out or drawn anew for it.
@@ -205,10 +210,15 @@ namespace Pachari.UI
         // Something new is there: it needs its place and its light, and what is closer to the player is drawn over the rest.
         private void Settle()
         {
+            Behind.Sort((a, b) => ((float)a.userData).CompareTo((float)b.userData));
             Front.Sort((a, b) => ((float)a.userData).CompareTo((float)b.userData));
             pictures.Clear();
-            Behind.Query<Image>().ForEach(pictures.Add);
-            Front.Query<Image>().ForEach(pictures.Add);
+            foreach (var trophy in trophies) trophy.Element.Query<Image>().ForEach(i => pictures.Add((i, 1f)));
+            for (int seat = 0; seat < pets.Length; seat++)
+            {
+                float share = IsFrontSeat(seat) ? 1f : BackPetLight;
+                pets[seat]?.Prop.Element.Query<Image>().ForEach(i => pictures.Add((i, share)));
+            }
             float last = lit;
             lit = -1f;
             if (last >= 0f) Light(last);
@@ -220,7 +230,7 @@ namespace Pachari.UI
         {
             size = (width, height, scale);
             if (width <= 0f) return;
-            foreach (var prop in trophies.Concat(pets))
+            foreach (var prop in trophies.Concat(pets.Where(p => p != null).Select(p => p.Prop)))
             {
                 var place = prop.Place;
                 prop.Element.style.width = place.width * scale;
@@ -237,8 +247,7 @@ namespace Pachari.UI
             if (Mathf.Approximately(level, lit)) return;
             lit = level;
             var tint = Warm * Mathf.Lerp(.68f, 1f, level);
-            tint.a = 1f;
-            foreach (var picture in pictures) picture.tintColor = tint;
+            foreach (var (image, share) in pictures) image.tintColor = new Color(tint.r * share, tint.g * share, tint.b * share);
         }
     }
 }

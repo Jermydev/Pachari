@@ -248,6 +248,7 @@ namespace Pachari.UI
                 : "Trading, raids and dungeons together need 2 or more players in your camp.";
             if (stage == null) return;
 
+            Props.SetPets(members);
             for (int i = 0; i < SeatCount; i++)
             {
                 var seat = seats[i];
@@ -294,9 +295,6 @@ namespace Pachari.UI
                 seat.Figure.ApplyLight(light.Level);
             }
         }
-
-        /// <summary>True while a player sits there.</summary>
-        public bool IsTaken(int seat) => seat >= 0 && seat < seats.Length && seats[seat]?.Occupied == true;
 
         private static VisualElement TogetherMark(SeatView seat)
         {

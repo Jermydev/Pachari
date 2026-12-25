@@ -22,10 +22,13 @@ namespace Pachari.Online
         public readonly string Look;
         /// <summary>Their title and badges as ids (see TitleCatalog.Read); "" for none.</summary>
         public readonly string Title;
+        /// <summary>The companion that sits beside them (see Companions.CampText); "" for none.</summary>
+        public readonly string Pet;
 
         public CampPlayer(ulong id, int seat, string name, bool isLocal, string skillId, int level,
-            string style = "melee", int classLevel = XpTable.MinLevel, string look = "", string title = "")
+            string style = "melee", int classLevel = XpTable.MinLevel, string look = "", string title = "", string pet = "")
         {
+            Pet = pet ?? "";
             Title = title ?? "";
             Look = look ?? "";
             Id = id;
@@ -44,6 +47,7 @@ namespace Pachari.Online
     /// Players announce their training with "train:woodcutting:42" and their avatar with "appearance:magic:35".
     /// What they wear goes out as "look:straw_hat:moss"; it changes nothing but the picture.
     /// The title and badges they show go out as "title:" with ids from the game's own list (TitleCatalog).
+    /// The companion beside them goes out as "pet:" with its skill and how far it has grown ("pet:mining:2"). An older game does not know this message and shows none.
     /// The host also tells which trophies stand at the camp: "trophies:" with ids from the game's own list (TrophyCatalog).
     /// The host assigns seats through "seats:id,id,id,id" so everyone sees the same numbers and colours.
     /// Announcements repeat periodically for new arrivals and players who missed a message.
@@ -58,6 +62,7 @@ namespace Pachari.Online
         private const string LookPrefix = "look:";
         private const int LongestLook = 60;
         private const string TitlePrefix = "title:";
+        private const string PetPrefix = "pet:";
         private const string TrophiesPrefix = "trophies:";
         private const string SeatsPrefix = "seats:";
 
@@ -69,7 +74,7 @@ namespace Pachari.Online
             public string TrainingStyle = "melee";
             public string ClassStyle;
             public int ClassLevel = XpTable.MinLevel;
-            public string Look = "", Title = "", Trophies = "";
+            public string Look = "", Title = "", Trophies = "", Pet = "";
         }
 
         private readonly Func<string, bool> isSkill;
@@ -84,6 +89,8 @@ namespace Pachari.Online
         private int localClassLevel = XpTable.MinLevel;
         private string localLook = "", localTitle = "";
         private bool titleUsed; // once a title was shown, "none" is repeated too, for whoever missed it
+        private string localPet = "";
+        private bool petUsed;
         private string localTrophies = "";
         private bool trophiesUsed;
         private float untilRepeat = RepeatSeconds;
@@ -171,6 +178,18 @@ namespace Pachari.Online
             Rebuild();
         }
 
+        /// <summary>Announces the companion that sits beside the local player.</summary>
+        public void SetLocalPet(string pet)
+        {
+            pet ??= "";
+            if (pet == localPet) return;
+            localPet = pet;
+            petUsed = true;
+            if (!InLobby) return;
+            lobby.SendToAll(PetPrefix + localPet);
+            Rebuild();
+        }
+
         /// <summary>The trophies the local player has put up. The others see them while this is their camp.</summary>
         public void SetLocalTrophies(string trophies)
         {
@@ -212,6 +231,7 @@ namespace Pachari.Online
             lobby.SendToAll(TrainMessage());
             lobby.SendToAll(AppearanceMessage());
             if (titleUsed) lobby.SendToAll(TitlePrefix + localTitle);
+            if (petUsed) lobby.SendToAll(PetPrefix + localPet);
             if (trophiesUsed && lobby.IsHost) lobby.SendToAll(TrophiesPrefix + localTrophies);
             lobby.SendToAll(LookPrefix + localLook);
         }
@@ -295,6 +315,12 @@ namespace Pachari.Online
                 HeardFrom(from).Title = text.Substring(TitlePrefix.Length);
                 Rebuild();
             }
+            else if (text.StartsWith(PetPrefix, StringComparison.Ordinal))
+            {
+                if (text.Length > PetPrefix.Length + Pachari.Game.Companions.LongestCampText) return;
+                HeardFrom(from).Pet = text.Substring(PetPrefix.Length);
+                Rebuild();
+            }
             else if (text.StartsWith(TrophiesPrefix, StringComparison.Ordinal))
             {
                 if (text.Length > TrophiesPrefix.Length + Pachari.Game.TrophyCatalog.LongestText) return;
@@ -347,7 +373,7 @@ namespace Pachari.Online
                     string style = member.IsLocal ? localStyle : said?.ClassStyle ?? said?.TrainingStyle ?? "melee";
                     int classLevel = member.IsLocal ? localClassLevel : said?.ClassLevel ?? XpTable.MinLevel;
                     next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level, style, classLevel,
-                        member.IsLocal ? localLook : said?.Look, member.IsLocal ? localTitle : said?.Title));
+                        member.IsLocal ? localLook : said?.Look, member.IsLocal ? localTitle : said?.Title, member.IsLocal ? localPet : said?.Pet));
                     break;
                 }
             bool same = next.Count == players.Count;
@@ -355,7 +381,7 @@ namespace Pachari.Online
                 same = next[i].Id == players[i].Id && next[i].Seat == players[i].Seat && next[i].Name == players[i].Name
                     && next[i].IsLocal == players[i].IsLocal && next[i].SkillId == players[i].SkillId
                     && next[i].Level == players[i].Level && next[i].Style == players[i].Style
-                    && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look && next[i].Title == players[i].Title;
+                    && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look && next[i].Title == players[i].Title && next[i].Pet == players[i].Pet;
             string trophies = TrophiesOfHost();
             if (same && trophies == HostTrophies) return;
             HostTrophies = trophies;

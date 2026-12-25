@@ -7316,6 +7316,7 @@
 .pet-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .pet-card__name { font-size: var(--text-17); }
 .pet-card__text { font-size: var(--text-14); min-height: 32px; }
+.pet-card__camp { align-self: flex-start; margin: 8px 0 0 0; padding: 4px 14px; font-size: var(--text-15); }
 /* The card that slides in when a pet is found or an achievement is done */
 .content-toast-stack { position: absolute; bottom: 90px; right: 24px; width: 330px; flex-direction: column; }
 .content-toast { flex-direction: row; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-width: 2px; border-color: rgb(195, 143, 63);
