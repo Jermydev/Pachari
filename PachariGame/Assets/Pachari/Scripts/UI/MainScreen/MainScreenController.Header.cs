@@ -77,6 +77,7 @@ namespace Pachari.UI
                 headerRelicArt.AddToClassList("relic-gem");
                 headerPachari.Add(headerRelicArt);
             }
+            SetupBarMotion(root);
             RefreshHeader();
         }
 
@@ -93,12 +94,13 @@ namespace Pachari.UI
             FadeMenu(headerMoreMenu, open, on => SetDisplay(headerMoreMenu, on));
         }
 
-        private static void AddHeaderPicture(Button button, string picture)
+        private static VisualElement AddHeaderPicture(Button button, string picture)
         {
             var image = new VisualElement { pickingMode = PickingMode.Ignore };
             image.AddToClassList("header-picture");
             image.AddToClassList(picture);
             button.Insert(0, image);
+            return image;
         }
 
         private void RefreshHeader()

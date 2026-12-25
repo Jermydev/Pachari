@@ -229,9 +229,13 @@
     font-size: var(--text-18);
     color: rgb(250, 232, 190);
 }
-.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover, .header .total-badge--open {
+/* What can be clicked gets a bright golden frame under the mouse and for the keyboard or a controller. The gold cannot, so it has none. */
+.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover, .header .total-badge--open,
+.feel-keys .header .header__right .header-new-button:focus, .feel-keys .header .total-badge:focus, .feel-keys .header .header__right #header-pachari:focus {
     background-color: rgba(0, 0, 0, 0);
-    background-image: url("../Art/UI/badge.png");
+    background-image: url("../Art/UI/nav_button_selected.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
     -unity-background-image-tint-color: rgb(255, 255, 255);
     color: rgb(255, 246, 214);
 }
@@ -289,6 +293,39 @@
 .feel .badge--quests .nav-move--b { scale: 1.1; rotate: 5deg; }
 .feel .badge--shop .nav-move--a { scale: 1.1; rotate: -3deg; transform-origin: 50% 0; }
 .feel .badge--shop .nav-move--b { scale: 1.1; rotate: 3deg; transform-origin: 50% 0; }
+/* The book swings open and shut at its spine. */
+.feel .badge--journal .nav-move--a { scale: 0.84 1.1; rotate: -3deg; transform-origin: 14% 50%; }
+.feel .badge--journal .nav-move--b { scale: 1.1; transform-origin: 14% 50%; }
+/* The banner hangs from its pole and billows. */
+.feel .badge--party .nav-move--a { scale: 1.12 1; rotate: 2deg; transform-origin: 50% 0; }
+.feel .badge--party .nav-move--b { scale: 1.02 1.14; rotate: -2deg; transform-origin: 50% 0; }
+.feel .header-picture, .feel .total-badge__icon { transition-property: scale, translate, rotate; transition-duration: 0.14s; transition-timing-function: ease-in-out; }
+.feel .relic-gem { transition-property: translate, rotate; transition-duration: 0.14s; transition-timing-function: ease-in-out; }
+/* The target hops on its legs, the relic turns a little to both sides (its size already beats by itself, RelicImage). */
+.feel .header-picture--goals.nav-move--a { scale: 0.98 1.08; translate: 0 -4px; transform-origin: 50% 100%; }
+.feel .header-picture--goals.nav-move--b { scale: 1.08 0.94; transform-origin: 50% 100%; }
+.feel .relic-gem.nav-move--a { rotate: -9deg; translate: 0 -2px; }
+.feel .relic-gem.nav-move--b { rotate: 9deg; translate: 0 -2px; }
+/* The three dots of "More" swell one after the other. Each is a piece of the same picture, lying exactly over it. */
+.more-dot { position: absolute; top: 15px; width: 9px; height: 9px; border-radius: 4.5px; background-image: url("../Art/UI/nav_more.png"); background-size: 38px 38px; background-repeat: no-repeat; opacity: 0; }
+.more-dot--a { left: 5px; background-position: left -5px top -15px; }
+.more-dot--b { left: 14.5px; background-position: left -14.5px top -15px; }
+.more-dot--c { left: 24px; background-position: left -24px top -15px; }
+.feel .more-dot { transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-in-out; }
+.feel .nav-move--a > .more-dot--a, .feel .nav-move--b > .more-dot--b, .feel .nav-move--c > .more-dot--c { opacity: 1; scale: 1.5; }
+/* A star shines up on the brass of the book of completion, and on the coins. */
+.nav-glint { position: absolute; width: 18px; height: 18px; opacity: 0; scale: 0.2; }
+.feel .nav-glint { transition-property: opacity, scale; transition-duration: 0.18s; transition-timing-function: ease-in-out; }
+.feel .nav-move--a > .nav-glint, .feel .nav-move--c > .nav-glint { opacity: 1; scale: 1; }
+.total-badge__icon > .nav-glint { left: 20px; top: 9px; }
+.total-badge__icon.nav-move--c > .nav-glint, .total-badge__icon.nav-move--d > .nav-glint { left: -4px; top: 19px; }
+.gold-wallet__coin > .nav-glint { left: 13px; top: -3px; }
+.gold-wallet__coin.nav-move--c > .nav-glint, .gold-wallet__coin.nav-move--d > .nav-glint { left: 0; top: 16px; }
+.feel .total-badge:hover .total-badge__icon { scale: 1.08; }
+.feel .gold-wallet__amount { transition-property: color; transition-duration: 0.25s; transition-timing-function: ease-out; }
+.feel .gold-wallet--lit .gold-wallet__amount { color: rgb(255, 246, 200); }
+.feel-keys .header-nav .skill-row.nav-tile:focus { background-image: url("../Art/UI/nav_button.png"); }
+.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-image: url("../Art/UI/nav_button_selected.png"); }
 
 /* ===== The skill menu ===== */
 .skill-list {

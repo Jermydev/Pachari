@@ -397,6 +397,10 @@
 /* The buttons give way when the numbers at the right get long, down to the width of their names. */
 .phone .header-nav .nav-half, .phone .header--compact .header-nav .nav-half { width: 58px; min-width: 47px; margin: 0; flex-shrink: 1; }
 .phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: var(--text-16); }
+/* The bright frame and the movements under the mouse are for the window (WoodTheme.uss). */
+.phone .header .header__right .header-new-button:hover, .phone .header .total-badge:hover, .phone .header .header__right #header-pachari:hover, .phone .header .total-badge--open {
+    background-image: url("../Art/UI/badge.png"); -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.3px; }
+.phone .badge--journal .nav-move--a, .phone .badge--journal .nav-move--b, .phone .badge--party .nav-move--a, .phone .badge--party .nav-move--b { scale: 1.08; rotate: 0deg; }
 .phone .header .gold-wallet__amount { min-width: 0; font-size: var(--text-18); }
 .phone .header .total-badge__percent { font-size: var(--text-17); }
 .phone .header .header__right #header-pachari { min-width: 104px; padding-left: 54px; }
