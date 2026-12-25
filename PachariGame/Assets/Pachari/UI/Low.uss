@@ -151,12 +151,14 @@
 
 /* The panel of a crafting page: on a low page the work that goes on is said shortly, so that the chosen recipe has the room. */
 .computer .screen--low .crafting-panel { margin-bottom: 6px; padding: 8px 10px; }
-.computer .screen--low .crafting-panel > .crafting-panel__heading, .computer .screen--low .crafting-panel__words .crafting-panel__heading { display: none; }
-.computer .screen--low .crafting-panel__item-head { min-height: 36px; margin-bottom: 4px; }
-.computer .screen--low .crafting-panel__icon { width: 38px; height: 38px; }
+.computer .screen--low .crafting-panel--active > .crafting-panel__heading { display: none; }
+.computer .screen--low .crafting-panel--active > .crafting-panel__item-head { min-height: 36px; margin-bottom: 4px; }
+.computer .screen--low .crafting-panel--active .crafting-panel__icon { width: 38px; height: 38px; }
+.computer.text-140 .screen--low .crafting-panel--active > .crafting-panel__item-head { min-height: 28px; margin-bottom: 0; }
+.computer.text-140 .screen--low .crafting-panel--active .crafting-panel__icon { width: 28px; height: 28px; }
+.computer.text-140 .screen--low .crafting-panel--active .crafting-panel__item-name { font-size: var(--text-14); }
 .computer .screen--low .crafting-panel--active { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .computer .screen--low .crafting-panel--active > .crafting-panel__item-head, .computer .screen--low .crafting-panel--active > .crafting-panel__progress { width: 100%; }
-.computer .screen--low .crafting-panel--active .crafting-panel__summary, .computer .screen--low .crafting-panel--active > .crafting-panel__status { display: none; }
 .computer .screen--low .crafting-panel--active > .crafting-panel__progress-time { width: 62%; white-space: normal; }
 .computer .screen--low .crafting-panel--active > .crafting-panel__stop { width: 34%; margin-top: 2px; }
 .computer .screen--low .crafting-panel--selected > .button { margin-top: 5px; padding-top: 5px; padding-bottom: 5px; }
