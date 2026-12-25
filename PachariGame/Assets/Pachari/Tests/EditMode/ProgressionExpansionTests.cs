@@ -122,10 +122,11 @@ namespace Pachari.Tests
             Assert.AreEqual(0, events.XpBonusFor("mining"));
         }
 
-        [TestCase(0f, 10, 10)]
-        [TestCase(0.3f, 19, 22)]
-        [TestCase(1f, 40, 50)]
-        public void SurgeRollsAreExactAndEndOnReload(float roll, int xp, int speed)
+        [Test] public void SurgeRollsAreExactAndEndOnReload() => Cases.Run(this);
+        [Case(0f, 10, 10)]
+        [Case(0.3f, 19, 22)]
+        [Case(1f, 40, 50)]
+        private void SurgeRollsAreExactAndEndOnReload(float roll, int xp, int speed)
         {
             var events = new SkillEventManager(database, () => roll);
             events.Start("mining", 1200f);
@@ -139,10 +140,11 @@ namespace Pachari.Tests
             Assert.AreEqual(0, loaded.SkillEvents.SpeedBonusFor("mining"));
         }
 
-        [TestCase(0f, 10)]
-        [TestCase(0.5f, 25)]
-        [TestCase(1f, 40)]
-        public void CombatSurgeRollsExtraDamageForTheSurgingStyleOnly(float roll, int damage)
+        [Test] public void CombatSurgeRollsExtraDamageForTheSurgingStyleOnly() => Cases.Run(this);
+        [Case(0f, 10)]
+        [Case(0.5f, 25)]
+        [Case(1f, 40)]
+        private void CombatSurgeRollsExtraDamageForTheSurgingStyleOnly(float roll, int damage)
         {
             var db = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             var events = new SkillEventManager(db, () => roll);
@@ -219,10 +221,11 @@ namespace Pachari.Tests
             Assert.AreEqual(TimeSpan.FromTicks(normal).TotalSeconds, session.TimeUntilRipe(0, ripe).TotalSeconds, 2);
         }
 
-        [TestCase(0f, 1.5)]
-        [TestCase(0.5f, 2.25)]
-        [TestCase(1f, 3)]
-        public void FarmingSurgeRollsOneAndAHalfToThreeTimesGrowth(float roll, double rate)
+        [Test] public void FarmingSurgeRollsOneAndAHalfToThreeTimesGrowth() => Cases.Run(this);
+        [Case(0f, 1.5)]
+        [Case(0.5f, 2.25)]
+        [Case(1f, 3)]
+        private void FarmingSurgeRollsOneAndAHalfToThreeTimesGrowth(float roll, double rate)
         {
             var events = new SkillEventManager(UnityEditor.AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"), () => roll);
             Assert.IsTrue(events.Start("farming"));

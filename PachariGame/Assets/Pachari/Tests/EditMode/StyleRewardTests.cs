@@ -33,8 +33,8 @@ namespace Pachari.Tests
 
         private static readonly string[] Styles = { "melee", "ranged", "magic" };
 
-        [Test]
-        public void TheStoryGivesNoGearForFighting([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheStoryGivesNoGearForFighting() => Cases.Run(this);
+        private void TheStoryGivesNoGearForFighting([ValueSource(nameof(Styles))] string style)
         {
             // "The story shouldn't give you armor. You should have to craft it." The lantern is the trophy of the last boss.
             Level(style, 40);
@@ -59,10 +59,11 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(Quests.GetResolvedRewards(quest).Where(r => r.item.HealingAmount > 0 && r.item.Id.EndsWith("_health_potion")).Sum(r => r.quantity), 20, quest.Id);
         }
 
-        [TestCase("melee", "iron_bar")]
-        [TestCase("ranged", "cow_leather")]
-        [TestCase("magic", "hemp_cloth")]
-        public void TheWardenLeavesMaterialForTheStyleThatBeatHim(string style, string material)
+        [Test] public void TheWardenLeavesMaterialForTheStyleThatBeatHim() => Cases.Run(this);
+        [Case("melee", "iron_bar")]
+        [Case("ranged", "cow_leather")]
+        [Case("magic", "hemp_cloth")]
+        private void TheWardenLeavesMaterialForTheStyleThatBeatHim(string style, string material)
         {
             // A better style does not matter: the one of the win does.
             Level("melee", 40); Level(style, 20);

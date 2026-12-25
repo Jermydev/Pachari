@@ -67,8 +67,8 @@ namespace Pachari.Tests
             Assert.AreEqual("smithing", ItemPlaces.Find(session, database, "copper_bar").Link.Extra);
         }
 
-        [Test]
-        public void EveryStyleHasAPathFromLevelOneToTheLastPieces([Values("melee", "ranged", "magic")] string style)
+        [Test] public void EveryStyleHasAPathFromLevelOneToTheLastPieces() => Cases.Run(this);
+        private void EveryStyleHasAPathFromLevelOneToTheLastPieces([Values("melee", "ranged", "magic")] string style)
         {
             int crafts = 0;
             foreach (int level in new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 })

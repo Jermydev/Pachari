@@ -193,8 +193,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void PricesOfTheCombatSkillsFollowWhatFightsPay([Values(10, 30, 50, 70, 90)] int level)
+        [Test] public void PricesOfTheCombatSkillsFollowWhatFightsPay() => Cases.Run(this);
+        private void PricesOfTheCombatSkillsFollowWhatFightsPay([Values(10, 30, 50, 70, 90)] int level)
         {
             double real = CombatSkills.Ids.Where(id => id != "defence")
                 .Average(style => FightClimb.Fights(database, FightClimb.Fighter(database, level, level), style, true)[0].Gain);

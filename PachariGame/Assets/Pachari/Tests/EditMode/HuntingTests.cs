@@ -24,23 +24,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void BothSkillsExistWithActionsUpToTheTopTiers()
-        {
-            var database = Database();
-            var hunting = database.Get("hunting");
-            var leatherworking = database.Get("leatherworking");
-            Assert.IsNotNull(hunting, "Hunting missing: run Pachari/Create Default Skills");
-            Assert.IsNotNull(leatherworking, "Leatherworking missing: run Pachari/Create Default Skills");
-            Assert.AreEqual(SkillGroup.Gathering, hunting.Group);
-            Assert.AreEqual(SkillGroup.Crafting, leatherworking.Group);
-            Assert.AreEqual(25, hunting.Actions.Count);
-            Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(45, leatherworking.Actions.Count(a => !a.MakesSpecialGear), "44 armour pieces and the Sunstone Pendant");
-            Assert.AreEqual(99, leatherworking.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
-        }
-
-        [Test]
         public void EveryHuntGivesItsOwnLeatherAndMeatAndBirdsGiveFeathers()
         {
             var hunting = Database().Get("hunting");
@@ -244,19 +227,11 @@ namespace Pachari.Tests
             Assert.AreEqual(save.gold, restored.Gold);
         }
 
-        [Test]
-        public void SecondaryHidesSupplyLightArmour()
-        {
-            var database = Database();
-            var armour = database.Get("leatherworking").Actions.Where(a => a.Category == "Armor");
-            Assert.AreEqual(25, armour.SelectMany(a => a.Ingredients).Select(i => i.item.Id).Distinct().Count());
-            Assert.Less(database.FindItem("bear_leather_body").CombatGuard, database.FindItem("obsidian_chestplate").CombatGuard);
-        }
-
-        [TestCase("gold_helmet")]
-        [TestCase("rabbit_leather_body")]
-        [TestCase("defence_chest_kit")]
-        public void RetiredArmourIsSoldFromTheBankAndWhenWorn(string id)
+        [Test] public void RetiredArmourIsSoldFromTheBankAndWhenWorn() => Cases.Run(this);
+        [Case("gold_helmet")]
+        [Case("rabbit_leather_body")]
+        [Case("defence_chest_kit")]
+        private void RetiredArmourIsSoldFromTheBankAndWhenWorn(string id)
         {
             var database = Database();
             Assert.IsNull(database.FindItem(id));

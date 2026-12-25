@@ -41,8 +41,8 @@ namespace Pachari.Tests
 
         // ---- The pieces ----
 
-        [Test]
-        public void EverySkillHasTwentyFourPiecesFourForEachOfSixSlots([ValueSource(nameof(WorkSkills))] string skill)
+        [Test] public void EverySkillHasTwentyFourPiecesFourForEachOfSixSlots() => Cases.Run(this);
+        private void EverySkillHasTwentyFourPiecesFourForEachOfSixSlots([ValueSource(nameof(WorkSkills))] string skill)
         {
             var pieces = Pieces(skill);
             Assert.AreEqual(24, pieces.Count);
@@ -92,11 +92,12 @@ namespace Pachari.Tests
                 }
         }
 
-        [TestCase("Ring of the Dragon Hoard", "Dragon\nHoard", "Dragon")]
-        [TestCase("Eye of the Storm", "Eye of\nthe Storm", "Storm")]
-        [TestCase("Cloak of Falling Stars", "Falling\nStars", "Falling")]
-        [TestCase("Cobalt Helmet", "Cobalt\nHelmet", "Cobalt")]
-        public void AWornPieceIsNamedInTwoShortLinesOnTheFightPage(string name, string two, string one)
+        [Test] public void AWornPieceIsNamedInTwoShortLinesOnTheFightPage() => Cases.Run(this);
+        [Case("Ring of the Dragon Hoard", "Dragon\nHoard", "Dragon")]
+        [Case("Eye of the Storm", "Eye of\nthe Storm", "Storm")]
+        [Case("Cloak of Falling Stars", "Falling\nStars", "Falling")]
+        [Case("Cobalt Helmet", "Cobalt\nHelmet", "Cobalt")]
+        private void AWornPieceIsNamedInTwoShortLinesOnTheFightPage(string name, string two, string one)
         {
             Assert.AreEqual(two, Pachari.UI.CombatPanel.SlotItemName(name, false));
             Assert.AreEqual(one, Pachari.UI.CombatPanel.SlotItemName(name, true));
@@ -205,8 +206,8 @@ namespace Pachari.Tests
             buyer.GearAgain = Perk(GearPerk.Again); buyer.GearInsight = Perk(GearPerk.Insight);
         };
 
-        [Test]
-        public void EachKindOfSetIsClearlyFasterThanTheLast([ValueSource(nameof(WorkSkills))] string skill)
+        [Test] public void EachKindOfSetIsClearlyFasterThanTheLast() => Cases.Run(this);
+        private void EachKindOfSetIsClearlyFasterThanTheLast([ValueSource(nameof(WorkSkills))] string skill)
         {
             var db = Database();
             double Days(Func<ItemDefinition, bool> pick)
@@ -228,12 +229,18 @@ namespace Pachari.Tests
             Assert.Less(legendary, Math.Min(rare, crafted) * .92, numbers);
         }
 
-        [Test]
-        public void EvenTheBestMixOfPiecesLeavesMostOfTheWay([ValueSource(nameof(WorkSkills))] string skill)
+        [Test] public void EvenTheBestMixOfPiecesLeavesMostOfTheWay() => Cases.Run(this);
+        private void EvenTheBestMixOfPiecesLeavesMostOfTheWay([ValueSource(nameof(WorkSkills))] string skill)
         {
             var db = Database();
             var choices = Pieces(skill).GroupBy(i => i.EquipmentSlot).Select(g => g.ToList()).ToList();
+            var reckoned = new Dictionary<string, double>(); // the same mix comes up again and again
             double Days(IEnumerable<ItemDefinition> worn)
+            {
+                string mix = string.Join(" ", worn.Select(i => i.Id));
+                return reckoned.TryGetValue(mix, out double days) ? days : reckoned[mix] = Reckon(worn);
+            }
+            double Reckon(IEnumerable<ItemDefinition> worn)
             {
                 var session = Player();
                 Wear(session, skill, worn);
@@ -264,8 +271,8 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(best, none * .48, text);
         }
 
-        [Test]
-        public void NoPieceIsWorseThanTheStarterPieceOfItsSlot([ValueSource(nameof(WorkSkills))] string skill)
+        [Test] public void NoPieceIsWorseThanTheStarterPieceOfItsSlot() => Cases.Run(this);
+        private void NoPieceIsWorseThanTheStarterPieceOfItsSlot([ValueSource(nameof(WorkSkills))] string skill)
         {
             foreach (var piece in Pieces(skill))
             {

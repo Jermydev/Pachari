@@ -43,11 +43,12 @@ namespace Pachari.Tests
         internal static double DaysTo99(Action<UpgradeBuyer> dress) => HoursWith(dress)[99] / 24;
         private static double[] hours;
 
-        [TestCase(5, 8.0, 0.10)]
-        [TestCase(10, 24.0, 0.10)]
-        [TestCase(50, 14 * 24.0, 0.10)]
-        [TestCase(99, 90 * 24.0, 0.10)]
-        public void KeepingEveryPlotPlantedReachesTheLevelInTime(int level, double targetHours, double tolerance)
+        [Test] public void KeepingEveryPlotPlantedReachesTheLevelInTime() => Cases.Run(this);
+        [Case(5, 8.0, 0.10)]
+        [Case(10, 24.0, 0.10)]
+        [Case(50, 14 * 24.0, 0.10)]
+        [Case(99, 90 * 24.0, 0.10)]
+        private void KeepingEveryPlotPlantedReachesTheLevelInTime(int level, double targetHours, double tolerance)
         {
             double hours = HoursToLevel(level);
             if (level <= 10)

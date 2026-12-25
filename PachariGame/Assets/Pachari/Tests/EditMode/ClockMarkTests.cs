@@ -33,8 +33,8 @@ namespace Pachari.Tests
             Assert.AreEqual(Start.AddHours(6), mark.Observe(Start.AddHours(6)), "and goes on once the clock has caught up");
         }
 
-        [Test]
-        public void AClockOnceFarAheadWaitsAtMostThreeDays([Values(4, 40, 4000)] int daysAhead)
+        [Test] public void AClockOnceFarAheadWaitsAtMostThreeDays() => Cases.Run(this);
+        private void AClockOnceFarAheadWaitsAtMostThreeDays([Values(4, 40, 4000)] int daysAhead)
         {
             var mark = new ClockMark();
             mark.Observe(Start.AddDays(daysAhead));
@@ -60,8 +60,8 @@ namespace Pachari.Tests
             job.Progress = job.Goal;
         }
 
-        [Test]
-        public void AClaimedDayStaysClaimedWhenTheClockGoesBackAndComesAgain([Values(1, 3, 9, 4000)] int daysBack)
+        [Test] public void AClaimedDayStaysClaimedWhenTheClockGoesBackAndComesAgain() => Cases.Run(this);
+        private void AClaimedDayStaysClaimedWhenTheClockGoesBackAndComesAgain([Values(1, 3, 9, 4000)] int daysBack)
         {
             var session = Player();
             Finish(session, 1);

@@ -230,8 +230,8 @@ namespace Pachari.Tests
             Assert.AreEqual(find.Count, session.Inventory.Count(find.Item.Id), "it came when there was room");
         }
 
-        [Test]
-        public void AChestIsWorthAboutFivePercentOfTheHoursForItsMap([Values(10, 30, 60, 90)] int level)
+        [Test] public void AChestIsWorthAboutFivePercentOfTheHoursForItsMap() => Cases.Run(this);
+        private void AChestIsWorthAboutFivePercentOfTheHoursForItsMap([Values(10, 30, 60, 90)] int level)
         {
             var session = Worker(level, 7);
             session.Inventory.AddSlots(1500);

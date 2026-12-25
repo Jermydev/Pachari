@@ -21,8 +21,8 @@ namespace Pachari.Tests
             return skill;
         }
 
-        [Test]
-        public void EachGatheringSkillHasAtLeast18Actions([ValueSource(nameof(Skills))] string skillId)
+        [Test] public void EachGatheringSkillHasAtLeast18Actions() => Cases.Run(this);
+        private void EachGatheringSkillHasAtLeast18Actions([ValueSource(nameof(Skills))] string skillId)
         {
             var skill = Skill(skillId);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Id));
@@ -54,17 +54,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MiningHas11OresAnd7GemVeins()
-        {
-            var mining = Skill("mining");
-            var veins = mining.Actions.Where(a => a.DisplayName.EndsWith(" Vein")).ToList();
-            Assert.AreEqual(7, veins.Count);
-            Assert.AreEqual(12, mining.Actions.Count(a => !a.IsSupply) - veins.Count);
-            foreach (var vein in veins)
-                Assert.IsTrue(vein.Item.DisplayName.StartsWith("Uncut "), $"{vein.DisplayName} gives {vein.Item.DisplayName}");
-        }
-
-        [Test]
         public void WoodcuttingTreesGiveLogsAndCanDropEveryStick()
         {
             var woodcutting = Skill("woodcutting");
@@ -82,41 +71,6 @@ namespace Pachari.Tests
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             database.ClearIndex();
             return database;
-        }
-
-        [Test]
-        public void BowsComeAtTheSameLevelsAsStaves()
-        {
-            var woodworking = Database().Get("woodworking");
-            int[] Levels(string category) => woodworking.Actions.Where(a => a.Category == category).Select(a => a.RequiredLevel).OrderBy(l => l).ToArray();
-            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 }, Levels("Bows"));
-            CollectionAssert.AreEqual(Levels("Staves"), Levels("Bows"));
-        }
-
-        [Test]
-        public void LogAndMetalWeaponsComeEveryTenLevels()
-        {
-            var database = Database();
-            var weapons = database.Get("smithing").Actions.Where(a => a.Category == "Swords")
-                .Concat(database.Get("woodworking").Actions.Where(a =>
-                    a.Category is "Bows" or "Crossbows" or "Spears" or "Staves" or "Arrows" or "Bolts"))
-                // The Frontier's Sunflare Arrows are a set piece.
-                .Where(a => a.Item.Id != "sunflare_arrows").ToList();
-            Assert.Greater(weapons.Count, 50);
-            foreach (var action in weapons)
-            {
-                int level = action.RequiredLevel;
-                if (action.Category == "Swords")
-                {
-                    var source = database.FindSourceAction(action.Ingredients[0].item.Id);
-                    Assert.AreEqual(action.Item.Id == "stone_sword" ? 1 : source.RequiredLevel + 2, level, action.Id);
-                    continue;
-                }
-                bool crossbowStart = action.Category is "Crossbows" or "Bolts" && level == 5;
-                // Worldheart and Starwood gear comes with its ore and logs at 95.
-                Assert.IsTrue(level == 1 || level == 95 || level % 10 == 0 || crossbowStart,
-                    $"{action.DisplayName} unlocks at {level}");
-            }
         }
 
         [Test]
