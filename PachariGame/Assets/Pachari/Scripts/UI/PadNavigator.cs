@@ -174,7 +174,7 @@ namespace Pachari.UI
                 if (way.x != 0f && IsInTopBar(spots[i]) && !IsInTopBar(current)) return float.PositiveInfinity;
                 float more = !linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f;
                 var scroll = ScrollOf(spots[i]);
-                if (scroll == home) return more;
+                if (scroll == home || scroll != null && scroll.parent == current.parent) return more; // a list right above its buttons, as in the panel of a recipe, is one thing with them
                 // Down leads to what is below, never into a list that stands beside this one.
                 if (way.y != 0f && scroll != null && IsBeside(scroll.contentViewport.worldBound, current.worldBound)) return float.PositiveInfinity;
                 if (scroll != null && !scroll.contentViewport.worldBound.Contains(spots[i].worldBound.center)) more += PadSpots.OutOfSight;

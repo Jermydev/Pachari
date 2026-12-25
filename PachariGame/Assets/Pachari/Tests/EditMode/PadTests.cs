@@ -134,7 +134,7 @@ namespace Pachari.Tests
             var window = new Rect(0, 0, 300, 300);
             var hidden = new Rect(50, 900, 100, 40);
             var at = PadSpots.AtEdge(hidden, window);
-            Assert.AreEqual(300, at.center.y, 1e-3);
+            Assert.AreEqual(300, at.yMax, 1e-3, "at the lower edge, all of it inside");
             Assert.AreEqual(hidden.center.x, at.center.x, 1e-3);
             Assert.AreEqual(hidden.size, at.size);
         }
