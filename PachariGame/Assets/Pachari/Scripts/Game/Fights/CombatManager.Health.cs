@@ -122,16 +122,24 @@ namespace Pachari.Game
 
         private void SaveHealth(SaveData data)
         {
-            if (IsDead) return;
-            data.healthLost = isResting ? 1 - restShare : 1 - ShareNow;
-            data.healthUtcTicks = isResting ? restFrom : data.lastSavedUtcTicks;
+            if (IsDead || !isResting || ShareNow >= 1) return; // a fight that runs saves its own health
+            data.healthLost = Math.Round(1 - restShare, 6);
+            data.healthUtcTicks = restFrom;
         }
 
         /// <summary>Asked once a save has its levels, which decide how much full health is. An old save says nothing, and nothing lost is full.</summary>
         internal void RestoreHealth(SaveData data)
         {
             Heal();
-            if (data == null || double.IsNaN(data.healthLost) || data.healthLost <= 0) return;
+            if (data == null) return;
+            if (!string.IsNullOrEmpty(data.fightStyle) && data.fightHealth > 0)
+            {
+                // For a fight that can not go on (see RestoreFight): the player is as hurt as in it.
+                restShare = Math.Clamp(data.fightHealth / (double)PlayerMaximumHealth, 0, 1);
+                restFrom = Math.Clamp(data.lastSavedUtcTicks, 0, Clock().Ticks);
+                return;
+            }
+            if (double.IsNaN(data.healthLost) || data.healthLost <= 0) return;
             restShare = Math.Clamp(1 - data.healthLost, 0, 1);
             restFrom = Math.Clamp(data.healthUtcTicks, 0, Clock().Ticks);
         }
