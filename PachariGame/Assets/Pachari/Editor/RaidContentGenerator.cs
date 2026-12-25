@@ -26,33 +26,34 @@ namespace Pachari.Editor
             ("duskwyrm_shard", "Duskwyrm Shard", 165),
         };
 
-        // Id, name, skill it is worn for, level, power, guard, XP %, speed %, potion use %. XP and speed are those of
-        // the crafted piece of that level, so the gain is all in the power and guard.
-        private static readonly (string id, string name, string skill, int level, int power, int guard, int xp, int speed, int potion)[] Gear =
+        // Id, name, skill it is worn for, level, power, guard, XP %, speed %, potion use %. A weapon has the XP and speed of the found weapons
+        // of the dungeons (4 + level / 15 and 3 + level / 20), and no raid weapon is weaker than one of its kind that a player gets alone up to its level.
+        // Shields and charms have those of the crafted piece of that level.
+        public static readonly (string id, string name, string skill, int level, int power, int guard, int xp, int speed, int potion)[] Gear =
         {
-            ("mirejaw_cleaver", "Mirejaw Cleaver", "melee", 30, 18, 0, 2, 2, 0),
-            ("mirejaw_bow", "Mirejaw Bow", "ranged", 30, 15, 0, 2, 1, 0),
-            ("mirejaw_staff", "Mirejaw Staff", "magic", 30, 16, 0, 2, 1, 0),
+            ("mirejaw_cleaver", "Mirejaw Cleaver", "melee", 30, 18, 0, 6, 4, 0),
+            ("mirejaw_bow", "Mirejaw Bow", "ranged", 30, 15, 0, 6, 4, 0),
+            ("mirejaw_staff", "Mirejaw Staff", "magic", 30, 19, 0, 6, 4, 0),
             ("mirejaw_shield", "Mirejaw Shield", "defence", 30, 0, 9, 3, 3, 0),
-            ("tidemother_sabre", "Tidemother Saber", "melee", 50, 24, 0, 3, 2, 0),
-            ("tidemother_bow", "Tidemother Bow", "ranged", 50, 22, 0, 3, 2, 0),
-            ("tidemother_staff", "Tidemother Staff", "magic", 50, 23, 0, 3, 3, 0),
+            ("tidemother_sabre", "Tidemother Saber", "melee", 50, 24, 0, 7, 5, 0),
+            ("tidemother_bow", "Tidemother Bow", "ranged", 50, 25, 0, 7, 5, 0),
+            ("tidemother_staff", "Tidemother Staff", "magic", 50, 23, 0, 7, 5, 0),
             ("tidemother_charm", "Tidemother Charm", "combat", 50, 16, 17, 2, 0, 3),
-            ("galeshriek_spear", "Galeshriek Spear", "melee", 60, 29, 0, 3, 3, 0),
-            ("galeshriek_bow", "Galeshriek Bow", "ranged", 60, 25, 0, 3, 2, 0),
-            ("galeshriek_staff", "Galeshriek Staff", "magic", 60, 26, 0, 3, 2, 0),
+            ("galeshriek_spear", "Galeshriek Spear", "melee", 60, 36, 0, 8, 6, 0),
+            ("galeshriek_bow", "Galeshriek Bow", "ranged", 60, 26, 0, 8, 6, 0),
+            ("galeshriek_staff", "Galeshriek Staff", "magic", 60, 26, 0, 8, 6, 0),
             ("galeshriek_shield", "Galeshriek Shield", "defence", 60, 0, 23, 4, 3, 0),
-            ("cinderhorn_greatsword", "Cinderhorn Greatsword", "melee", 70, 34, 0, 4, 3, 0),
-            ("cinderhorn_bow", "Cinderhorn Bow", "ranged", 70, 29, 0, 3, 2, 0),
-            ("cinderhorn_staff", "Cinderhorn Staff", "magic", 70, 31, 0, 3, 2, 0),
+            ("cinderhorn_greatsword", "Cinderhorn Greatsword", "melee", 70, 34, 0, 8, 6, 0),
+            ("cinderhorn_bow", "Cinderhorn Bow", "ranged", 70, 29, 0, 8, 6, 0),
+            ("cinderhorn_staff", "Cinderhorn Staff", "magic", 70, 31, 0, 8, 6, 0),
             ("cinderhorn_shield", "Cinderhorn Shield", "defence", 70, 0, 28, 5, 3, 0),
-            ("nightmaw_blade", "Nightmaw Blade", "melee", 90, 44, 0, 4, 3, 0),
-            ("nightmaw_bow", "Nightmaw Bow", "ranged", 90, 34, 0, 4, 3, 0),
-            ("nightmaw_staff", "Nightmaw Staff", "magic", 90, 36, 0, 4, 3, 0),
+            ("nightmaw_blade", "Nightmaw Blade", "melee", 90, 47, 0, 10, 7, 0),
+            ("nightmaw_bow", "Nightmaw Bow", "ranged", 90, 34, 0, 10, 7, 0),
+            ("nightmaw_staff", "Nightmaw Staff", "magic", 90, 36, 0, 10, 7, 0),
             ("nightmaw_charm", "Nightmaw Charm", "combat", 90, 38, 38, 4, 0, 6),
-            ("duskwyrm_greatsword", "Duskwyrm Greatsword", "melee", 99, 49, 0, 4, 3, 0),
-            ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 4, 3, 0),
-            ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 4, 3, 0),
+            ("duskwyrm_greatsword", "Duskwyrm Greatsword", "melee", 99, 49, 0, 10, 7, 0),
+            ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 10, 7, 0),
+            ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 10, 7, 0),
             ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 46, 6, 3, 0),
         };
 

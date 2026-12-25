@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 6219d40c2b2a4b0fa0260ca9c0115399, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4
-  skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 2
+  skillXpBonusPercent: 7
+  actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
   requiredSkillLevel: 50
   toolTier: 0
@@ -37,7 +37,7 @@ MonoBehaviour:
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 22
+  combatPower: 25
   combatGuard: 0
   autoPotionThresholdBonus: 0
   chestLoot: []
