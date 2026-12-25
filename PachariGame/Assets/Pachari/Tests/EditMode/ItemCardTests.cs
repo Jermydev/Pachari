@@ -378,6 +378,36 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheCardSaysHowManyYouHaveAndCountsOnWhileItIsOpen()
+        {
+            Begin();
+            session.Equipment.Restore("melee", EquipmentSlot.Tool, "copper_sword", database, 60);
+            Label Count() => box.Q<Label>("card-count");
+            foreach (var (page, open) in new (string, Action)[] { ("bank", () => Call("ShowBank")), ("shop", () => Call("ShowShop")),
+                         ("recipes", () => Open(database.Get("cooking"))), ("gear", () => Open(database.Get("melee"))) })
+            {
+                Call("CloseEverythingOpen");
+                open();
+                Rest(700);
+                var place = ItemsOnThePage(1)[0];
+                Bring(place);
+                Move(place.worldBound.center);
+                CheckTheCard(page);
+                string id = hover.Item.Id;
+                bool worn = id == "copper_sword";
+                session.Inventory.Set(id, 1204);
+                StringAssert.StartsWith($"You have {1204:N0}", Count().text, page);
+                Assert.AreEqual(worn, Count().text.EndsWith(" and you wear one"), page);
+                session.Inventory.Set(id, 0);
+                Assert.AreEqual(worn ? "You wear one" : "You have none", Count().text, page);
+                Call("HideEquipmentTooltip");
+                string before = Count().text;
+                session.Inventory.Set(id, 500);
+                Assert.AreEqual(before, Count().text, "nothing listens while no card is open");
+            }
+        }
+
+        [Test]
         public void EveryItemHasAWindowThatSaysTheSameAsItsCard()
         {
             Begin();
@@ -390,7 +420,7 @@ namespace Pachari.Tests
                 Call("ShowEquipmentTooltip", item, window);
                 foreach (var row in box.Query(className: "equipment-tooltip__stat").ToList())
                 {
-                    if (row.ClassListContains("equipment-tooltip__stat--drop")) continue;
+                    if (row.ClassListContains("equipment-tooltip__stat--drop") || row.ClassListContains("equipment-tooltip__stat--count")) continue;
                     string value = row.Q<Label>(className: "equipment-tooltip__stat-value").text, name = row.Q<Label>(className: "equipment-tooltip__stat-name").text;
                     if (name == "Gold" || name.EndsWith(" gear")) continue; // what is in a chest: the window has its own part for that
                     Assert.Contains(name + "=" + (value.Length > 0 ? value : null), said, item.Id);

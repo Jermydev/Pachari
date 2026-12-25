@@ -151,7 +151,7 @@ namespace Pachari.UI
             foreach (var fact in FactsOf(item)) AddEquipmentTooltipStat(fact);
             // What only this card can say: about the work, not about the item.
             foreach (var (name, value) in WorkNotesFor(anchor)) AddEquipmentTooltipStat(new ItemFact { Name = name, Value = value, Full = true });
-            ShowTownCount(anchor, item);
+            ShowCardCount(item);
             if (PlacesFor(anchor, item) is { Length: > 0 } places)
             {
                 var where = Div("equipment-tooltip__stat", "equipment-tooltip__stat--places");
@@ -343,6 +343,52 @@ namespace Pachari.UI
         private void CloseEquipmentTooltip()
         {
             if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
+            WatchCardCount(null);
+        }
+
+        // How many the player has stands in every item card and counts on while it is open. Nothing listens while no card is.
+        private Label cardCount;
+        private ItemDefinition cardCountItem;
+        private GameSession cardCountOf;
+
+        private void ShowCardCount(ItemDefinition item)
+        {
+            cardCount = null;
+            WatchCardCount(currentSession);
+            if (currentSession == null) return;
+            cardCountItem = item;
+            var line = Div("equipment-tooltip__stat", "equipment-tooltip__stat--count");
+            cardCount = Words("", "equipment-tooltip__stat-value");
+            cardCount.name = "card-count";
+            line.Add(cardCount);
+            equipmentTooltipStats.Add(line);
+            RefreshCardCount();
+        }
+
+        private void WatchCardCount(GameSession session)
+        {
+            if (cardCountOf == session) return;
+            if (cardCountOf != null)
+            {
+                cardCountOf.Inventory.Changed -= OnCardCountChanged;
+                cardCountOf.Equipment.Changed -= OnCardGearChanged;
+            }
+            cardCountOf = session;
+            if (session == null) return;
+            session.Inventory.Changed += OnCardCountChanged;
+            session.Equipment.Changed += OnCardGearChanged;
+        }
+
+        private void OnCardCountChanged(string itemId, long count) { if (itemId == cardCountItem?.Id) RefreshCardCount(); }
+        private void OnCardGearChanged(string skillId) => RefreshCardCount();
+        private void RefreshCardCount() { if (cardCount != null && cardCountOf != null) cardCount.text = CountText(cardCountOf, cardCountItem); }
+
+        /// <summary>What the bank holds, and the piece that is worn, which is not in it. Arrows, bait and potions stay in the bank while they are in their slot.</summary>
+        internal static string CountText(GameSession session, ItemDefinition item)
+        {
+            long have = session.Inventory.Count(item.Id);
+            bool worn = item.IsEquipment && !item.IsAmmo && !item.IsBait && session.Equipment.Wears(item.Id);
+            return have == 0 ? worn ? "You wear one" : "You have none" : $"You have {have:N0}{(worn ? " and you wear one" : "")}";
         }
 
         private ItemDefinition WornIn(EquipmentSlot slot) =>

@@ -350,10 +350,8 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(places.Split('\n').Length, 4);
                 session.Inventory.Set(item.Id, 1204);
                 Call("RefreshTownRebuild");
-                Assert.AreEqual($"You have {1204:N0}", root.Q<Label>("town-count").text, "also while the card is open");
+                Assert.AreEqual($"You have {1204:N0}", root.Q<Label>("card-count").text, "also while the card is open");
             }
-            Call("ShowEquipmentTooltip", database.FindItem("oak_logs"), new VisualElement());
-            Assert.IsNull(root.Q("town-count"), "only in the town");
             Call("HideEquipmentTooltip");
         }
 
