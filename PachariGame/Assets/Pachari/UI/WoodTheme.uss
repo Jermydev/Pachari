@@ -158,6 +158,9 @@
     -unity-slice-type: tiled;
 }
 
+/* A message card can be clicked: the bright frame of the top bar under the mouse. */
+.content-toast.content-toast--framed:hover { background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-scale: 0.36px; -unity-slice-type: sliced; }
+
 /* ===== The top bar ===== */
 .screen { padding: 8px 12px 12px 12px; }
 .profile-screen { padding: 0; }
