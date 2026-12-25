@@ -172,6 +172,7 @@ namespace Pachari.UI
                 else skillList?.SendToBack();
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
                 ArrangeForPhone();
+                FrameHeader();
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here
