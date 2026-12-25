@@ -84,6 +84,14 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheItemCardSaysWhichClassAPieceIsFor()
+        {
+            Play(99, true);
+            foreach (var (item, words) in new[] { ("copper_sword", "for the Knight"), ("oak_staff", "for the Mage"), ("iron_pickaxe", "for Mining") })
+                StringAssert.EndsWith(words, (string)Call("KindLine", database.FindItem(item)));
+        }
+
+        [Test]
         public void TheSecondClickOnAPlaceDoesNotStartAFight()
         {
             var session = Strong();

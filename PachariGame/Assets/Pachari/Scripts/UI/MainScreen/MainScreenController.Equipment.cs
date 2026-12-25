@@ -221,7 +221,7 @@ namespace Pachari.UI
         private string UseWithoutKind(ItemDefinition item)
         {
             string worn = WornAs(item);
-            var said = new[] { KindOf(item) + ".", $"{worn} for {SkillNameOf(item.EquipmentSkillId)}.", $"{worn} to wear in fights.", $"{worn} to wear in any skill." };
+            var said = new[] { KindOf(item) + ".", $"{worn} for {WearerOf(item.EquipmentSkillId)}.", $"{worn} to wear in fights.", $"{worn} to wear in any skill." };
             return string.Join("\n", ItemUseText(item).Split('\n').Except(said));
         }
 
@@ -240,13 +240,13 @@ namespace Pachari.UI
             else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
                 lines.Add(mage);
             else if (item.IsCrossbow)
-                lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
+                lines.Add($"Crossbow: equip it as a {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)
                 lines.Add($"{WornAs(item)} to wear in any skill.");
             else if (item.IsEquipment && item.ToolTier > 0)
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
-                lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {skill}.");
+                lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {WearerOf(item.EquipmentSkillId)}.");
             if (item.HealingAmount > 0) lines.Add($"{(item.Id.Contains("potion") ? "Potion: drunk" : "Food: eaten")} in combat, heals {item.HealingAmount} HP.");
             if (BrewCatalog.Of(item.Id) is { } brew) lines.Add($"Drink it from the bank: {brew.Line}");
             if (item.HasSkillBuff)

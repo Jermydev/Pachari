@@ -129,6 +129,9 @@ namespace Pachari.UI
 
         private string SkillNameOf(string skillId) => database?.Get(skillId)?.DisplayName ?? skillId;
 
+        /// <summary>Whom a piece of gear is for: "the Knight", "Mining".</summary>
+        private string WearerOf(string skillId) => (CombatManager.IsStyle(skillId) ? "the " : "") + SkillNameOf(skillId);
+
         // What special gear does, and how far its set is.
         private void AddGearFacts(List<ItemFact> facts, ItemDefinition item)
         {
@@ -183,7 +186,7 @@ namespace Pachari.UI
             if (item.IsFishingRod) return "Fishing rod";
             if (item.IsShield) return "Shield";
             if (item.IsForAnySkill) return $"{WornAs(item)} for any skill";
-            if (item.IsEquipment) return $"{WornAs(item)} for {((item.WearStyle ?? item.EquipmentSkillId) is var owner && owner is "combat" or "defence" ? "fights" : SkillNameOf(owner))}";
+            if (item.IsEquipment) return $"{WornAs(item)} for {((item.WearStyle ?? item.EquipmentSkillId) is var owner && owner is "combat" or "defence" ? "fights" : WearerOf(owner))}";
             if (item.IsChest || database.DungeonForChest(item.Id) != null) return "Can be opened";
             if (BrewCatalog.Of(item.Id) != null) return "Drink";
             if (item.HealingAmount > 0) return item.Id.Contains("potion") ? "Potion" : "Food";
