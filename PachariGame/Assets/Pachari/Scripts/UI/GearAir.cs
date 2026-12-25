@@ -13,7 +13,7 @@ namespace Pachari.UI
     /// </summary>
     internal sealed class GearAir
     {
-        private const int HitSparks = 16, VeilAcross = 28, VeilDown = 14, SmokeWisps = 20, HitWisps = 14;
+        private const int HitSparks = 16, VeilAcross = 28, VeilDown = 14, SmokeWisps = 20, HitWisps = 14, Ribbons = 3;
         private const float HitLasts = 1.5f, TrailLasts = .38f, TrailWide = 14f, VeilLong = 34f, VeilAbove = 16f;
 
         private struct Loose { public int Round; public bool IsFree; public Vector2 At; }
@@ -47,8 +47,8 @@ namespace Pachari.UI
         // How many there are, and how long each lives.
         private static (int count, float life) Of(GearLoose loose) => loose switch
         {
-            GearLoose.Embers => (13, 2.1f), GearLoose.Crystals => (7, 3.4f), GearLoose.Motes => (5, 3.4f), GearLoose.Stars => (10, 4.4f), GearLoose.Glimmers => (9, 3.2f),
-            GearLoose.Sand => (30, 1.7f), GearLoose.Snow => (16, 2.8f), GearLoose.Leaves => (6, 4.4f), GearLoose.Sparks => (10, .9f), _ => (0, 1f)
+            GearLoose.Embers => (13, 2.1f), GearLoose.Crystals => (12, 3.4f), GearLoose.Motes => (5, 3.4f), GearLoose.Stars => (14, 4.4f), GearLoose.Glimmers => (9, 3.2f),
+            GearLoose.Sand => (84, 1.9f), GearLoose.Snow => (16, 2.8f), GearLoose.Leaves => (6, 4.4f), GearLoose.Sparks => (10, .9f), _ => (0, 1f)
         };
 
         /// <summary>Null for a piece nothing comes loose from.</summary>
@@ -59,7 +59,7 @@ namespace Pachari.UI
             this.effect = effect;
             small = new Loose[Of(effect.Loose).count];
             if (effect.IsCold) veil = new (Vector2, float)[(VeilAcross + 1) * (VeilDown + 1)];
-            wisps = new Loose[effect.Smokes ? Mathf.Clamp(Mathf.RoundToInt(GearEffect.Length(effect.Rim) / 36f), 8, SmokeWisps) : 0];
+            wisps = new Loose[effect.Smokes ? Mathf.RoundToInt(Mathf.Clamp(Mathf.RoundToInt(GearEffect.Length(effect.Rim) / 36f), 8, SmokeWisps) * effect.Smoke) : 0];
         }
 
         private static float Chance(int a, int b, int c) => SceneLife.Chance(a, b, c);
@@ -84,8 +84,9 @@ namespace Pachari.UI
                 float u = turn - round, shown = Mathf.Min(1f, Mathf.Min(u * 6f, (1f - u) * 2.5f));
                 if (!small[i].IsFree || small[i].Round != round)
                 {
-                    var (at, across) = effect.Along(effect.HasVeins ? (int)(Chance(i, 6, round) * effect.Lines.Length) : 0, .06f + .9f * Chance(i, 3, round));
-                    if (!effect.HasVeins) at += across * ((Chance(i, 4, round) - .5f) * (effect.Width > 60f ? .9f : .7f) * Mathf.Min(effect.Width, GearEffect.Widest));
+                    float share = effect.Loose == GearLoose.Sand ? (i % Ribbons + .35f + .3f * Chance(i, 3, round)) / Ribbons : .06f + .9f * Chance(i, 3, round);
+                    var (at, across) = effect.Along(effect.HasVeins ? (int)(Chance(i, 6, round) * effect.Lines.Length) : 0, share);
+                    if (!effect.HasVeins) at += across * ((Chance(i, 4, round) - .5f) * (effect.Loose == GearLoose.Sand ? .16f : effect.Width > 60f ? .9f : .7f) * Mathf.Min(effect.Width, GearEffect.Widest));
                     small[i] = new Loose { Round = round, IsFree = true, At = pose.MultiplyPoint3x4(at) };
                 }
                 float sway = Mathf.Sin(time * (1.6f + Chance(i, 5, 0)) + i * 2.4f);
@@ -101,20 +102,21 @@ namespace Pachari.UI
                         Add(small[i].At, 34f * u, sway * 4f * u, half, .95f * shown * Twinkle(time, i), effect.Bright, i % 3 == 0);
                         break;
                     case GearLoose.Stars: // they sink and go out
-                        Add(small[i].At, 46f * u * u, sway * 3f * u, half, shown * (.3f + .7f * Twinkle(time, i)), Color.Lerp(effect.Bright, effect.Colour, u * 1.2f), i % 5 < 3);
+                        Add(small[i].At, 46f * u * u, sway * 3f * u, half, shown * (.45f + .55f * Twinkle(time, i)), Color.Lerp(effect.Bright, effect.Colour, u * .5f), i % 5 < 3); // they pale, they do not darken: dark ones look like dirt
                         break;
                     case GearLoose.Glimmers:
                         Add(small[i].At, -34f * u, sway * 7f * u, i % 3 == 0 && u < .5f ? half * 2f : half, .9f * shown * (.5f + .5f * Twinkle(time, i)), Color.Lerp(effect.Bright, effect.Colour, u * 1.3f), false);
                         break;
-                    case GearLoose.Sand: // blown past it, each grain with a short tail
-                        for (int k = 0; k < 4; k++)
+                    case GearLoose.Sand: // blown past it in a few winding ribbons, each grain with a short tail
+                        float wave = i % Ribbons * 2.1f - time * 1.3f;
+                        for (int k = 0; k < 3; k++)
                         {
-                            float before = u - k * .022f;
-                            Add(small[i].At, 10f * before + 4f * Mathf.Sin(before * 7f + i), (before - .4f) * (95f + 50f * Chance(i, 7, 0)), half, shown * gust * (.9f - .22f * k), Color.Lerp(effect.Bright, effect.Colour, Chance(i, 8, 0)), false);
+                            float before = (u - .3f) * 120f - k * 1.8f;
+                            Add(small[i].At, 7f * (Mathf.Sin(before * .055f + wave) - Mathf.Sin(wave)) + .06f * before, before, half, shown * gust * (1f - .3f * k), Color.Lerp(effect.Bright, effect.Colour, Chance(i, 8, 0)), false);
                         }
                         break;
                     case GearLoose.Snow:
-                        Add(small[i].At, 22f * u + 3f * sway, (u - .25f) * (45f + 40f * Chance(i, 7, 0)), i % 4 == 1 ? half * 2f : half, .95f * shown * (.55f + .45f * gust), effect.Bright, i % 4 == 0);
+                        Add(small[i].At, 22f * u + 3f * sway, (u - .25f) * (45f + 40f * Chance(i, 7, 0)), half, .95f * shown * (.55f + .45f * gust), effect.Bright, i % 5 < 2);
                         break;
                     case GearLoose.Leaves: // they rock while they fall, now seen from the side and now from above
                         float lean = Mathf.Sin(time * 2.2f + i * 1.7f);
@@ -140,7 +142,7 @@ namespace Pachari.UI
                     wisps[i] = new Loose { Round = round, IsFree = true, At = pose.MultiplyPoint3x4(at) };
                 }
                 if (Chance(i, 45, round) < .18f) continue; // sometimes none comes: the edge is never evenly full
-                Puff(wisps[i].At, turn - round, i * 7 + round * 13, -42f, 13f, .8f * (.55f + .45f * Chance(i, 46, round)), side);
+                Puff(wisps[i].At, turn - round, i * 7 + round * 13, -42f, 13f, .8f / Mathf.Sqrt(effect.Smoke) * (.55f + .45f * Chance(i, 46, round)), side);
             }
             if (effect.IsCold) Cold(time, pose, side);
             Hit(time - hitAt, hitAt, pose, side);
@@ -189,7 +191,7 @@ namespace Pachari.UI
                 {
                     float deep = k / (float)VeilDown * (length + VeilAbove) - VeilAbove, v = Mathf.Max(0f, deep / length), drift = Hills(s * 7f - time * .1f, v * 1.6f - time * .55f, 43);
                     Vector2 at = top + (down * deep + side * (5f * v * (Hills(s * 3f, v - time * .4f, 47) - .5f))) * unit;
-                    veil[i * (VeilDown + 1) + k] = (at, .62f * share * share * Mathf.Pow(Mathf.Clamp01(1f - v), 2.2f) * Mathf.Pow(Mathf.Clamp01(1f + deep / VeilAbove), 2.2f) * (.55f + .75f * drift) * calm * effect.Strength);
+                    veil[i * (VeilDown + 1) + k] = (at, .62f * share * share * Mathf.Pow(Mathf.Clamp01(1f - v), 2.2f) * Mathf.Pow(Mathf.Clamp01(1f + deep / VeilAbove), 2.2f) * (.55f + .75f * drift) * calm);
                 }
             }
         }

@@ -25,7 +25,9 @@ namespace Pachari.UI
         private readonly GearEffect effect;
         private readonly bool onlyGlow;
         private readonly Material material;
-        private readonly RenderTexture fields, flow;
+        private readonly RenderTexture fields;
+        private RenderTexture flow, nextFlow; // the way of a running light, and the one that is made from it
+        private int flowLeft;                 // passes until it is known
         private readonly float width;
         private readonly GearTimes times;
         private bool isCalm; // it was drawn without any light, and nothing changes until the next one
@@ -34,10 +36,13 @@ namespace Pachari.UI
         public RenderTexture Image { get; }
 
         /// <summary>False after the graphics card lost its memory: make a new one.</summary>
-        public bool IsWhole => Image.IsCreated() && fields.IsCreated() && (flow == null || flow.IsCreated());
+        public bool IsWhole => Image.IsCreated() && fields.IsCreated() && (flow == null || flow.IsCreated()) && (nextFlow == null || nextFlow.IsCreated());
 
         /// <summary>How often anything was really drawn.</summary>
         public static int Drawn { get; private set; }
+
+        /// <summary>How often any part of a way for the light was drawn.</summary>
+        public static int FlowDrawn { get; private set; }
 
         /// <summary>The living form of a picture; null when it is an ordinary one, or this device cannot show it. On phones only its light lives.</summary>
         public static LivingGear For(Texture2D picture) => For(picture, Application.isMobilePlatform);
@@ -89,16 +94,12 @@ namespace Pachari.UI
             Blit(fields, 1);
             material.SetTexture("_Fields", fields);
             RenderTexture.ReleaseTemporary(rough);
-            if (effect.Kind == GearGlow.Light)
-            {
-                flow = Flow();
-                material.SetTexture("_Flow", flow);
-            }
+            if (effect.Kind == GearGlow.Light) StartFlow();
         }
 
         // How far the light has to run from its wells to every place, when it is three times as fast along what is painted for it as beside it.
-        // Each pass carries it two squares further, so the longest way of any picture is found.
-        private RenderTexture Flow()
+        // Each pass carries it two squares further, so the longest way of any picture is found. That takes about 150 of them: Prepare does a few at a time.
+        private void StartFlow()
         {
             var wells = new Vector4[8];
             for (int i = 0; i < Mathf.Min(wells.Length, effect.Wells.Length); i++) wells[i] = effect.Wells[i];
@@ -106,17 +107,28 @@ namespace Pachari.UI
             material.SetVector("_Reach", new Vector4(effect.Wells.Length, (Tall + 2f * Margin) / Image.height));
             RenderTexture Fresh() => new(Image.width, Image.height, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
             { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave, name = "gear flow" };
-            RenderTexture now = Fresh(), next = Fresh();
-            Blit(now, 3);
-            for (int i = 0; i < Image.height; i += Reach)
+            (flow, nextFlow) = (Fresh(), Fresh());
+            Blit(flow, 3);
+            flowLeft = (Image.height + Reach - 1) / Reach;
+        }
+
+        /// <summary>Works out so many more steps of the way its light runs. True when everything is known and it can be shown; at once for all pieces without such a light.</summary>
+        public bool Prepare(int steps)
+        {
+            for (; flowLeft > 0 && steps > 0; flowLeft--, steps--)
             {
-                material.SetTexture("_Flow", now);
-                Blit(next, 4);
-                (now, next) = (next, now);
+                material.SetTexture("_Flow", flow);
+                Blit(nextFlow, 4);
+                (flow, nextFlow) = (nextFlow, flow);
+                FlowDrawn++;
             }
-            next.Release();
-            Remove(next);
-            return now;
+            if (flowLeft > 0) return false;
+            if (nextFlow == null) return true;
+            nextFlow.Release();
+            Remove(nextFlow);
+            nextFlow = null;
+            material.SetTexture("_Flow", flow);
+            return true;
         }
 
         private static RenderTexture Texture(int width, int height, RenderTextureReadWrite colours) =>
@@ -136,6 +148,7 @@ namespace Pachari.UI
         public bool Draw(float seconds, float sinceHit, Vector2 down)
         {
             if (picture == null) return false;
+            Prepare(int.MaxValue);
             float t = Mathf.Repeat(seconds, Round), flare = effect.IsBig ? GearTimes.Flare(sinceHit) : 0f;
             var now = times.At(t);
             bool calm = effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
@@ -165,7 +178,7 @@ namespace Pachari.UI
 
         public void Dispose()
         {
-            foreach (var texture in new[] { Image, fields, flow }) if (texture != null) { texture.Release(); Remove(texture); }
+            foreach (var texture in new[] { Image, fields, flow, nextFlow }) if (texture != null) { texture.Release(); Remove(texture); }
             Remove(material);
         }
 

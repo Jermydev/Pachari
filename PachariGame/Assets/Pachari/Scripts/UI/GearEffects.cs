@@ -28,9 +28,11 @@ namespace Pachari.UI
         public GearGlow Kind { get; private set; }
         public GearLoose Loose { get; private set; }
         public bool Smokes { get; private set; }
+        /// <summary>How close together its wisps are; the closer, the thinner each one is.</summary>
+        public float Smoke { get; private set; } = 1f;
         /// <summary>A veil of cold air under it, and a trail when it swings.</summary>
         public bool IsCold { get; private set; }
-        /// <summary>Roots grow along its rim.</summary>
+        /// <summary>Roots come out from behind its rim.</summary>
         public bool HasRoots { get; private set; }
 
         /// <summary>The light, and its hottest part.</summary>
@@ -96,6 +98,7 @@ namespace Pachari.UI
                     case "bright": effect.Bright = new(n[0], n[1], n[2]); break;
                     case "strong": effect.Strength = n[0]; break;
                     case "climbs": effect.Climb = n[0]; break;
+                    case "smoke": effect.Smoke = n[0]; break;
                     case "grain": effect.Grain = n[0]; break;
                     case "loose": effect.Loose = (GearLoose)Enum.Parse(typeof(GearLoose), words[i++], true); break;
                     default: throw new FormatException($"{effect.Item}: {word} is not known");

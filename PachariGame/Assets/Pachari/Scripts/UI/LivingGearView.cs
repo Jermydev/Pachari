@@ -14,12 +14,15 @@ namespace Pachari.UI
     public sealed class LivingGearView : VisualElement
     {
         private const long StepMs = 33, LookMs = 250;
+        /// <summary>So many passes for the way of a running light at a time: no moment is long, and after less than half a second it is there.</summary>
+        internal const int FlowAtOnce = 12;
 
         private readonly VisualElement image, front;
         private readonly IVisualElementScheduledItem step, follow;
         private Texture2D picture, large;
         private LivingGear living;
         private GearAir loose;
+        private bool appeared;
         private Matrix4x4 drawnAt;
         private float time, last, hitAt = -LivingGear.NoHit;
 
@@ -133,6 +136,13 @@ namespace Pachari.UI
             Still();
             living = LivingGear.For(Shown);
             if (living == null) return;
+            if (living.Prepare(FlowAtOnce)) Appear();
+        }
+
+        // Until now it was the still picture.
+        private void Appear()
+        {
+            appeared = true;
             if (!Application.isMobilePlatform) loose = GearAir.For(GearEffects.For(picture.name));
             float high = LivingGear.Margin / LivingGear.Tall * 100f, wide = high * picture.height / picture.width;
             image.style.left = image.style.right = Length.Percent(-wide);
@@ -141,6 +151,7 @@ namespace Pachari.UI
             image.style.backgroundImage = Background.FromRenderTexture(living.Image);
             image.style.display = front.style.display = DisplayStyle.Flex;
             style.unityBackgroundImageTintColor = Color.clear; // the still one must not show through its soft edge
+            if (IsMoving && loose != null) follow.Resume();
         }
 
         private void Still()
@@ -152,6 +163,7 @@ namespace Pachari.UI
             living.Dispose();
             living = null;
             loose = null;
+            appeared = false;
             MarkDirtyRepaint();
         }
 
@@ -164,8 +176,14 @@ namespace Pachari.UI
         private Matrix4x4 ToAir() => Around.worldTransform.inverse * worldTransform;
         private Matrix4x4 FromAir() => worldTransform.inverse * Around.worldTransform;
 
-        private void Step()
+        internal void Step()
         {
+            if (living != null && !appeared)
+            {
+                last = Time.unscaledTime;
+                if (living.Prepare(FlowAtOnce)) Appear();
+                return;
+            }
             float now = Time.unscaledTime;
             time += Mathf.Min(now - last, .2f);
             last = now;

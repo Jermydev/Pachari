@@ -199,7 +199,7 @@ Shader "Hidden/Pachari/LivingGear"
                 if (_Cord.x == _Cord.z || cord.x > 6.0) return now;
                 float run = 0.5 + 0.5 * cos(abs(cord.y - 0.5) * 34.0 - t * 7.0), hum = (0.3 + 0.7 * run * run) * (0.75 + 0.25 * sin(t * 2.3)) * _Kind.z + flare;
                 now.rgb += _Bright.rgb * (field.r * 0.8 * hum);
-                if (_Down.z > 0.5) now = Under(now, _Kind.x > 3.5 && _Kind.x < 4.5 ? _Key.rgb * _Key.rgb : _Colour.rgb, Steps(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0) * 0.5 * hum, 8.0));
+                if (_Down.z > 0.5) now = Under(now, _Kind.x > 3.5 && _Kind.x < 4.5 ? _Key.rgb * _Key.rgb : _Colour.rgb, Steps(pow(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0), _Kind.x > 1.5 && _Kind.x < 2.5 ? 2.5 : 1.0) * 0.5 * hum, 8.0));
                 return now;
             }
 
@@ -287,7 +287,7 @@ Shader "Hidden/Pachari/LivingGear"
                 return now;
             }
 
-            // Bark with a lit upper side, a dark rim and small thorns; at the tip a green bud.
+            // They come out from behind the piece: bark with a lit upper side, a dark rim and small thorns; at the tip a green bud.
             float4 Roots(float2 cell, float4 now)
             {
                 for (int i = 0; i < 4; i++)
@@ -300,12 +300,12 @@ Shader "Hidden/Pachari/LivingGear"
                         if (off.x < near) { near = off.x; along = ((float)j + off.y) / (JOINTS - 1.0); lit = dot(cell - lerp(from, to, off.y), -_Down.xy); }
                         if (j % 3 == 1) thorn = min(thorn, Off(cell, from, from + float2(to.y - from.y, from.x - to.x) / max(length(to - from), 0.5) * 7.0 * thick).x);
                     }
-                    float wide = lerp(3.4, 1.4, along) * (0.4 + 0.6 * thick), whole = min(near - wide, thorn - 0.8);
+                    float wide = lerp(5.6, 2.3, along) * (0.4 + 0.6 * thick) + 1.8 * thick * smoothstep(0.82, 0.92, along) * smoothstep(1.05, 0.94, along), whole = min(near - wide, thorn - 0.8);
                     if (whole > _Kind.y) continue;
-                    float3 bark = lerp(float3(0.16, 0.045, 0.02), float3(0.42, 0.13, 0.05), step(0.4, lit));
-                    if (thorn - 0.8 < near - wide) bark = float3(0.62, 0.36, 0.12);
-                    if (along > 0.88) bark = lerp(_Colour.rgb, _Bright.rgb, step(0.4, lit));
-                    now = Over(now, whole > 0.0 ? float3(0.02, 0.007, 0.004) : bark, 1.0);
+                    float3 bark = lerp(float3(0.27, 0.05, 0.02), float3(0.7, 0.2, 0.07), step(0.4, lit));
+                    if (thorn - 0.8 < near - wide) bark = float3(0.8, 0.42, 0.05);
+                    if (along > 0.84) bark = lerp(_Colour.rgb, _Bright.rgb, step(0.4, lit));
+                    now = Under(now, whole > 0.0 ? float3(0.02, 0.007, 0.004) : bark, 1.0);
                 }
                 return now;
             }

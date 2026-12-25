@@ -6,6 +6,7 @@
 #   string the two ends of a bow's string        rim    where smoke or roots are, clockwise
 #   wells  where light wells up                  glints where small stars flash
 #   glows  the painted colour that glows (red green blue, 0 to 1) and how far from it a colour may be      colour, bright   the light and its hottest part
+#   smoke  how close together its wisps are (nothing said: 1), and "strong" how strong its light is
 #   set    armor that lives in the worn slots only when all four of the set are worn
 # A picture that is painted anew must be measured anew.
 
@@ -24,10 +25,10 @@ worldweave_cloth_leggings legendary light set worldweave wells 128 43 glints 128
 worldweave_cloth_shoes legendary light set worldweave wells 89 64 167 73 glints 75 67 187 73 51 197 106 68 123 210 153 74
 
 # ---------------- legendary: raids
-duskwyrm_greatsword legendary dusk wide 36 line 91 146 160 88 215 40 246 11 runs 76 167 76 167 glints 161 102 111 139 219 55 139 117 rim 82 136 78 131 99 118 89 113 125 103 134 94 127 90 154 81 158 68 184 56 177 49 210 40 250 4 241 54 220 97 209 88 193 112 184 110 172 140 160 130 138 160 131 163 126 151 113 166
-duskwyrm_bow legendary dusk wide 22 line 97 86 113 54 144 49 190 49 line 55 160 41 180 44 211 runs -50 -50 -50 -50 string 220 47 43 223 glints 143 50 41 179 rim 97 86 100 60 122 34 140 24 170 36 204 34 226 20 226 40 190 60 150 62 126 82 104 98
-duskwyrm_staff legendary dusk wide 30 line 69 193 137 113 183 67 226 50 runs 183 68 187 48 glints 183 68 137 112 113 138 rim 88 137 106 135 122 99 142 97 145 88 136 84 160 61 158 54 150 59 151 50 167 37 172 42 175 26 191 28 186 20 198 18 210 27 206 14 225 17 233 30 223 36 241 43 230 45 238 63 229 60 229 76 153 106 151 124 129 132 120 155 110 158
-duskwyrm_shield legendary dusk wide 80 runs 128 101 128 101 glints 84 109 157 68 128 25 91 154 163 153 rim 126 4 143 26 146 16 168 37 172 25 198 44 204 69 196 69 194 89 211 102 168 204 129 251 85 201 59 127 43 107 61 89 59 70 50 69 56 45 83 24 84 37 105 17 116 17 126 4
+duskwyrm_greatsword legendary dusk wide 36 line 91 146 160 88 215 40 246 11 runs 76 167 76 167 glints 161 102 111 139 219 55 139 117 rim 82 136 78 131 99 118 89 113 125 103 134 94 127 90 154 81 158 68 184 56 177 49 210 40 250 4 241 54 220 97 209 88 193 112 184 110 172 140 160 130 138 160 131 163 126 151 113 166 smoke 2
+duskwyrm_bow legendary dusk wide 22 line 97 86 113 54 144 49 190 49 line 55 160 41 180 44 211 runs -50 -50 -50 -50 string 220 47 43 223 glints 143 50 41 179 rim 97 86 100 60 122 34 140 24 170 36 204 34 226 20 226 40 190 60 150 62 126 82 104 98 smoke 2
+duskwyrm_staff legendary dusk wide 30 line 69 193 137 113 183 67 226 50 runs 183 68 187 48 glints 183 68 137 112 113 138 rim 88 137 106 135 122 99 142 97 145 88 136 84 160 61 158 54 150 59 151 50 167 37 172 42 175 26 191 28 186 20 198 18 210 27 206 14 225 17 233 30 223 36 241 43 230 45 238 63 229 60 229 76 153 106 151 124 129 132 120 155 110 158 smoke 2
+duskwyrm_shield legendary dusk wide 80 runs 128 101 128 101 glints 84 109 157 68 128 25 91 154 163 153 rim 126 4 143 26 146 16 168 37 172 25 198 44 204 69 196 69 194 89 211 102 168 204 129 251 85 201 59 127 43 107 61 89 59 70 50 69 56 45 83 24 84 37 105 17 116 17 126 4 smoke 1.5
 nightmaw_blade legendary stars wide 34 line 84 160 127 126 198 77 247 9 runs -50 -50 -50 -50 glints 166 106 79 171 198 77 141 125 225 50 105 151 strong 1.6
 nightmaw_bow legendary stars wide 22 line 89 87 114 55 140 48 186 54 line 57 158 40 178 40 213 runs -50 -50 -50 -50 string 219 49 42 223 glints 140 49 41 177 strong 1.6
 nightmaw_staff legendary stars wide 34 line 81 181 144 113 208 64 runs -50 -50 -50 -50 glints 209 65 strong 1.6
@@ -41,32 +42,32 @@ galeshriek_staff legendary storm wide 24 loose sparks line 162 63 177 50 196 47 
 galeshriek_shield legendary storm wide 24 loose sparks line 120 100 104 90 97 80 109 67 line 136 100 160 84 157 78 147 67 line 91 139 100 132 105 123 118 112 line 166 141 160 132 150 123 138 112 line 128 128 126 151 131 160 128 172 line 128 80 128 126
 
 # ---------------- legendary: dungeons and elite versions
-solstice legendary starlight wide 100 wells 128 123 glints 128 21 229 124 128 234 27 124 strong 1.7
+solstice legendary starlight wide 100 wells 128 123 glints 128 21 229 124 128 234 27 124 strong 2.2 loose stars glows .66 .12 1 .5
 sunfang_khopesh legendary light wide 40 line 100 160 118 143 173 126 213 86 237 14 wells 85 162 glints 235 13 118 144 245 57
-dunewind_bow legendary wind wide 70 line 40 220 215 45 wells 117 118 glints 156 55 57 173
+dunewind_bow legendary wind wide 70 line 40 220 215 45 wells 117 118 glints 156 55 57 173 strong 1.6
 sun_scepter legendary fire wide 56 line 190 56 204 56 strong 1.5
-eclipse_fang legendary eclipse wide 26 line 60 186 84 177 158 123 213 71 238 16 wells 69 164 glints 238 17 69 164 rim 74 163 84 168 100 160 177 103 209 67 238 14 231 59 201 107 159 144 95 182
-winterbite legendary ice wide 34 line 218 15 218 45 208 80 195 108 172 136 runs 238 75 165 60 rim 218 14 236 35 240 50 238 80 222 108 200 118 170 138
+eclipse_fang legendary eclipse wide 26 line 60 186 84 177 158 123 213 71 238 16 wells 69 164 glints 238 17 69 164 rim 74 163 84 168 100 160 177 103 209 67 238 14 231 59 201 107 159 144 95 182 strong 1.4 smoke 1.8
+winterbite legendary ice wide 34 line 218 15 218 45 208 80 195 108 172 136 runs 238 75 165 60 rim 218 14 236 35 240 50 238 80 222 108 200 118 170 138 strong 1.4 glints 170 45 232 40 226 98 186 124
 whitewind_bow legendary snowwind wide 26 line 135 67 155 44 190 33 230 30 line 84 150 47 173 41 224 runs 230 30 84 150 string 227 38 47 227
 rime_crosier legendary frost loose snow strong 1.4 wide 40 line 169 71 171 37 204 23 231 40 229 80 runs 204 61 43 220 glints 204 61 161 80 111 139 42 219
 elite_wyrmshield legendary blood wide 90 runs 128 106 128 225
-elite_nightthread legendary dusk wide 22 line 200 57 151 69 117 100 line 86 137 59 177 54 223 runs -50 -50 -50 -50 string 232 51 51 233 glints 119 100 187 58 88 134 139 74 rim 112 95 128 68 146 50 178 44 219 44 226 26 232 46 200 66 160 74 139 90 120 112
+elite_nightthread legendary dusk wide 22 line 200 57 151 69 117 100 line 86 137 59 177 54 223 runs -50 -50 -50 -50 string 232 51 51 233 glints 119 100 187 58 88 134 139 74 rim 112 95 128 68 146 50 178 44 219 44 226 26 232 46 200 66 160 74 139 90 120 112 smoke 2
 elite_rimecaller legendary frost loose snow strong 1.4 wide 34 line 193 60 213 37 234 10 runs 234 10 193 60 glints 213 37 176 63
-elite_rootwall legendary thorns wide 80 wells 128 161 glints 127 193 rim 124 6 146 20 163 20 185 34 194 48 207 54 231 90 241 118 231 159 215 191 181 223 138 239 129 249 101 235 86 235 34 193 10 127 22 99 22 82 38 60 76 28 115 16 124 6
+elite_rootwall legendary thorns wide 80 wells 128 161 glints 127 193 rim 128 20 141 21 154 24 167 29 177 37 188 44 197 53 207 62 215 72 220 84 226 96 228 109 229 122 231 136 228 149 224 162 218 174 211 185 203 197 193 206 182 216 170 223 156 228 143 233 128 237 113 235 98 232 84 227 72 219 60 211 49 201 41 189 33 177 27 164 23 150 20 136 20 122 22 108 25 94 31 82 37 69 49 62 58 52 68 43 77 35 89 29 102 24 114 19 128 20
 
 # ---------------- rare: what you make at level 90 and 95
 worldheart_sword rare glint wide 12 line 88 161 144 110 235 13 glints 235 13 strong .75
 worldheart_greatsword rare glint wide 14 line 109 134 160 91 244 11 glints 244 11 strong .75
 worldheart_shield rare glint wide 46 line 112 113 114 113 glows 1 .75 .45 .3 glints 115 66 158 114 113 173 71 113 strong .75
 starwood_spear rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 201 52 strong 1.6
-starwood_bow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 102 101 77 155
+starwood_bow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 102 101 77 155 strong 1.5
 starwood_crossbow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 186 58
 starwood_staff rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 180 69
-starwood_wand rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 229 30
-aetherite_helmet rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .5 glints 83 100 156 124
-aetherite_chestplate rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .5 glints 106 72 59 79 103 182 166 80
-aetherite_leggings rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .5 glints 71 134 186 134
-aetherite_boots rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .5 glints 99 95 165 115
+starwood_wand rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 229 30 strong 1.5
+aetherite_helmet rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 83 100 156 124
+aetherite_chestplate rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 106 72 59 79 103 182 166 80
+aetherite_leggings rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 71 134 186 134
+aetherite_boots rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 99 95 165 115
 phoenix_leather_hood rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2
 phoenix_leather_body rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2
 phoenix_leather_chaps rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2
@@ -77,18 +78,18 @@ starsilk_cloth_leggings rare glint glows 1 .93 .7 .22 colour 1 .8 .4 bright 1 .9
 starsilk_cloth_shoes rare glint glows 1 .93 .7 .22 colour 1 .8 .4 bright 1 .97 .85 glints 104 116 202 68 82 173 180 132 114 58 171 193 strong .75
 
 # ---------------- rare: raids, dungeons and elite versions
-thorn_lance rare shine wide 22 line 29 233 230 19 colour .9 .3 .35 bright 1 .72 .7 strong .8 glints 230 19
+thorn_lance rare metal glows 1 .5 .4 .6 wide 22 line 29 233 230 19 colour .9 .3 .35 bright 1 .72 .7 strong 2.4 glints 230 19
 tidemother_sabre rare shine wide 22 line 126 160 183 134 229 83 243 14 bright .75 1 .95 glints 243 14
-tidemother_bow rare shine runs 36 224 234 30 colour .6 .9 .85 bright .85 1 .95 strong .5 glints 122 62
-tidemother_staff rare glint wide 17 line 205 53 207 53 glows 1 .95 .95 .5 colour 1 .8 .85 bright 1 .97 1 glints 200 47
+tidemother_bow rare metal glows 1 .8 .55 .5 runs 36 224 234 30 colour .6 .9 .85 bright .85 1 .95 strong .9 glints 122 62
+tidemother_staff rare glint wide 17 line 205 53 207 53 glows 1 .95 .95 .5 colour 1 .8 .85 bright 1 .97 1 glints 200 47 strong 1.5
 mainspring_sabre rare shine wide 24 line 127 150 173 130 215 87 242 13 bright 1 .92 .7 glints 242 13
 coilspring_bow rare metal runs 17 234 239 17 glows 1 .75 .3 .4 bright 1 .93 .7 glints 239 17
-pendulum_staff rare glint wide 17 line 206 69 208 69 glows 1 .75 .3 .45 glints 203 61
-coral_bow rare glint glows 1 .93 .85 .12 colour 1 .7 .65 bright 1 .97 .93 glints 147 53 52 199
+pendulum_staff rare glint wide 17 line 206 69 208 69 glows 1 .75 .3 .45 glints 203 61 strong 1.5
+coral_bow rare glint glows 1 .93 .85 .12 colour 1 .7 .65 bright 1 .97 .93 glints 147 53 52 199 strong 1.5
 elite_cinderknife rare glint wide 34 line 107 153 173 87 250 10 glows 1 .6 .08 .32 colour 1 .36 .05 bright 1 .84 .36 glints 95 153 strong .35
-mirejaw_cleaver rare shine wide 50 line 109 120 160 77 229 37 bright .9 1 .65 strong .55
-mirejaw_bow rare shine runs 30 228 240 14 colour .6 .7 .3 bright .9 1 .65 strong .6
-mirejaw_staff rare glint glows .78 1 .1 .3 colour .3 .7 .05 bright .8 1 .4 glints 193 57
+mirejaw_cleaver rare metal glows 1 .8 .5 .4 wide 50 line 109 120 160 77 229 37 bright .9 1 .65 strong .8
+mirejaw_bow rare metal glows 1 .75 .4 .5 runs 30 228 240 14 colour .6 .7 .3 bright .9 1 .65 strong 1
+mirejaw_staff rare glint glows .78 1 .1 .3 colour .3 .7 .05 bright .8 1 .4 glints 193 57 strong 1.9
 mirejaw_shield rare glint glows .8 .9 .2 .3 colour .4 .6 .05 bright .8 1 .35
 kilnblade rare glint wide 9 line 107 140 214 37 glows 1 .75 .25 .45 colour 1 .36 .05 bright 1 .84 .36 glints 231 20
 pyre_staff rare glint wide 26 line 198 66 217 26 glows 1 .5 .08 .4 colour 1 .36 .05 bright 1 .84 .36

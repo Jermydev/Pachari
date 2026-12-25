@@ -170,7 +170,16 @@ namespace Pachari.Tests
             var robe = Picture("item_worldweave_cloth_robe");
             GearPicture.Show(image, robe);
             var view = image.Q<LivingGearView>();
+            int flow = LivingGear.FlowDrawn;
             view.Look();
+            int steps = 1;
+            for (; Light() != "Flex" && steps < 30; steps++)
+            {
+                Assert.LessOrEqual(LivingGear.FlowDrawn - flow, steps * LivingGearView.FlowAtOnce, "the way of the light comes bit by bit, never in one long moment");
+                Assert.AreEqual(robe, view.style.backgroundImage.value.texture, "the still picture is there meanwhile");
+                view.Step();
+            }
+            Assert.That(steps, Is.InRange(4, 15));
             Assert.AreEqual(("Flex", Color.clear, robe), (Light(), image.tintColor, image.image), "it lives, and the still one under it is not seen");
             Assert.AreEqual(textures + 2, Textures(), "the piece itself and the way of its light");
 
@@ -187,7 +196,7 @@ namespace Pachari.Tests
             GearPicture.Show(image, robe, false);
             Assert.AreEqual((Color.white, textures), (image.tintColor, Textures()), "one of a set that is not complete");
             GearPicture.Show(image, robe);
-            view.Look();
+            view.Look(); // closed before it was ready
             image.RemoveFromHierarchy();
             Assert.AreEqual((textures, loaded), (Textures(), LargeGear.Loaded), "closed");
         }

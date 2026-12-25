@@ -11,7 +11,7 @@ namespace Pachari.UI
         public const float FlareSeconds = .55f;
         /// <summary>Four sparks or roots of so many joints each.</summary>
         public const int Arcs = 4, Bends = 11;
-        private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 9f;
+        private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 7f;
 
         private readonly GearEffect effect;
         private readonly bool onlyGlow;
@@ -133,9 +133,10 @@ namespace Pachari.UI
             }
         }
 
-        // Four roots that creep along the rim, rest and draw back again, each in its own time.
+        // Four roots that come out from behind the rim, curl along it, rest and draw back again, each in its own time.
         public Vector4 Grow(float t)
         {
+            const float Longest = 62f, Behind = 6f;
             var thick = Vector4.zero;
             for (int i = 0; i < Arcs; i++)
             {
@@ -143,14 +144,15 @@ namespace Pachari.UI
                 int round = Mathf.FloorToInt(turn);
                 float u = turn - round, grown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .4f, u)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, .75f, u));
                 if (grown < .02f) continue;
-                float start = Mathf.Repeat(i * .25f + round * .382f, 1f), way = (i + round) % 2 == 0 ? 1f : -1f;
                 thick[i] = grown;
+                var (rim, across) = GearEffect.Along(effect.Rim, Mathf.Repeat(i * .25f + round * .382f, 1f));
+                float way = (i + round) % 2 == 0 ? 1f : -1f; // to the one side or to the other
+                Vector2 outwards = -across, along = new Vector2(across.y, -across.x) * way, at = rim - outwards * Behind; // a rim runs clockwise
                 for (int j = 0; j < Bends; j++)
                 {
-                    float share = j / (Bends - 1f);
-                    var (place, across) = GearEffect.Along(effect.Rim, Mathf.Repeat(start + way * share * .2f * grown, 1f));
-                    float off = 5f * Mathf.Sin(share * 9f + i * 2f + round) * share - 5f + 9f * share * grown;
-                    Joints[i * Bends + j] = place - across * off; // a rim runs clockwise: this is outwards
+                    Joints[i * Bends + j] = at;
+                    float share = (j + .5f) / (Bends - 1f), angle = Mathf.Lerp(72f, -34f, Mathf.Min(1f, share * 1.7f)) + 75f * Mathf.Max(0f, share - .6f) / .4f + 9f * Mathf.Sin(t * 1.1f + i * 2f) * share;
+                    at += (along * Mathf.Cos(angle * Mathf.Deg2Rad) + outwards * Mathf.Sin(angle * Mathf.Deg2Rad)) * (Longest * grown / (Bends - 1f));
                 }
             }
             return thick;
