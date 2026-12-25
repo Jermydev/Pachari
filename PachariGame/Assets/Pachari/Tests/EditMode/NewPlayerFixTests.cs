@@ -243,6 +243,6 @@ namespace Pachari.Tests
 
         [Test]
         public void TheWeaponTipKnowsThatTheWeaponIsMade() =>
-            Assert.AreEqual("Your weapon is in the bank. Open Combat as a Knight and click Put it on.", BeginnerGuide.WeaponWaits("Knight"));
+            Assert.AreEqual("Your weapon is in the bank. Open Combat, choose Knight and click Put it on.", BeginnerGuide.WeaponWaits("Knight"));
     }
 }
