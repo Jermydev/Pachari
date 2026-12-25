@@ -145,6 +145,7 @@ namespace Pachari.UI
             BuildChoice();
             stageBlock = root.Q<Label>("combat-stage-block");
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
+            stanceButton.name = "combat-stance";
             stanceButton.AddToClassList("button");
             stageBlock.parent.Add(stanceButton);
             stageRespawn = root.Q<Label>("combat-stage-respawn");

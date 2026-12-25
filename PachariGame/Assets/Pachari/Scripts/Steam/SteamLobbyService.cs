@@ -70,6 +70,8 @@ namespace Pachari.Steam
         public LobbyState State => state;
         public string PlatformName => platformName;
         public string Status => status;
+        public bool IsTrouble => state == LobbyState.Idle && status != SignedIn;
+        private string SignedIn => $"Signed in to Steam as {platformName}.";
         public bool IsHost => state == LobbyState.InLobby && hostId == localId;
         public IReadOnlyList<LobbyMember> Members => members;
         public event Action Changed;
@@ -120,7 +122,7 @@ namespace Pachari.Steam
                 localId = SteamUser.GetSteamID();
                 platformName = SteamFriends.GetPersonaName();
                 state = LobbyState.Idle;
-                status = $"Signed in to Steam as {platformName}.";
+                status = SignedIn;
                 onLobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
                 onLobbyEnter = Callback<LobbyEnter_t>.Create(OnLobbyEnter);
                 onLobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
@@ -197,7 +199,7 @@ namespace Pachari.Steam
             joining = CSteamID.Nil;
             members.Clear();
             inbox.Clear();
-            SetState(LobbyState.Idle, $"Signed in to Steam as {platformName}.");
+            SetState(LobbyState.Idle, SignedIn);
         }
 
         public void OpenInviteDialog()

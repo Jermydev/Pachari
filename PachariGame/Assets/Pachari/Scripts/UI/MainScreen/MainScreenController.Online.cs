@@ -103,8 +103,9 @@ namespace Pachari.UI
         {
             RefreshTestParty();
             var lobby = OnlineServices.Lobby;
-            // Alone it is only a title. It opens when a friend is there, or when an invitation was taken and the camp of the friend opens.
-            campHostPanel?.FoldByItself(!AnyCampmates && lobby.State != LobbyState.Joining);
+            // Alone it is only a title. It opens when a friend is there, when an invitation was taken and the camp of the friend opens, and when something went wrong.
+            campHostPanel?.FoldByItself(!AnyCampmates && lobby.State != LobbyState.Joining && !lobby.IsTrouble);
+            TellLobbyTrouble(lobby);
             if (campOnlineLabel != null) campOnlineLabel.text = lobby.Status;
             if (campHostButton != null)
             {
@@ -128,6 +129,17 @@ namespace Pachari.UI
                     ? "Opens Steam's invite window"
                     : "Host a camp first, then invite Steam friends to it";
             }
+        }
+
+        private string lobbyTroubleTold;
+
+        // The player may be on any page, or have folded the box by hand: each trouble is said once.
+        private void TellLobbyTrouble(ILobbyService lobby)
+        {
+            string trouble = lobby.IsTrouble ? lobby.Status : null;
+            if (trouble == lobbyTroubleTold || trouble != null && currentSession == null) return;
+            lobbyTroubleTold = trouble;
+            if (trouble != null) ShowNotice(trouble);
         }
 
         /// <summary>The players at the fire while in a lobby, in seat order; null when not in one.</summary>

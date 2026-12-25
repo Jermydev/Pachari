@@ -127,6 +127,11 @@
                                 <ui:Label name="combat-equipment-heading" text="EQUIPMENT" class="combat-panel-heading" />
                                 <ui:Label text="Click a slot to choose gear from your bank." class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-equipment-slots" class="combat-equipment-slots" />
+                                <!-- Buttons come in here from several places (CombatPanel.GearFoot.cs). -->
+                                <ui:Label name="combat-worn-set" class="combat-worn-set" />
+                                <ui:VisualElement name="combat-gear-pair" class="gear-bonus-pair" />
+                                <ui:VisualElement name="combat-gear-row" class="combat-gear-row" />
+                                <ui:VisualElement name="combat-gear-more" class="combat-gear-more" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-scene">
                                 <ui:VisualElement class="combat-shadow combat-shadow--player" picking-mode="Ignore" />

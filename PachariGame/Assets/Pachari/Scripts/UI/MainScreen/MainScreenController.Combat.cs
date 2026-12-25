@@ -40,8 +40,11 @@ namespace Pachari.UI
         /// <summary>The Combat page as the player left it: in the class of the fight that runs, else the one looked at last, else the one fought with last.</summary>
         private void ShowCombatPage()
         {
+            string looked = lastClass;
             Select(database.Get(ClassNow) ?? database.Get("melee"));
-            if (!phoneLayout && IsBeforeFirstFight) ShowClassPage(true);
+            if (phoneLayout || !IsBeforeFirstFight) return;
+            lastClass = looked; // the page behind the three cards is no choice of the player
+            ShowClassPage(true);
         }
 
         private string ClassNow => combat?.CurrentEnemy != null ? combat.ActiveSkillId : lastClass ?? combat?.LastFight.style ?? currentSession.CampStyle;

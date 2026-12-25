@@ -109,8 +109,13 @@ namespace Pachari.UI
             RefreshEnemies();
         }
 
+        // With a double click on a place the second click lands on what comes up under the mouse, and that can be the button to fight.
+        private const float SecondClick = .3f;
+        private float secondClickUntil;
+
         private void StartChosen()
         {
+            if (Time.realtimeSinceStartup < secondClickUntil) return;
             if (combat != null && chosenEnemy != null && ShownArea is { } area && combat.StartAreaCombat(area, chosenEnemy, selectedCombatSkill)) HideEncounters();
             else ShowStartProblem();
         }

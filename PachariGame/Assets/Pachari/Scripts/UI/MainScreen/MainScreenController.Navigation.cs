@@ -305,9 +305,12 @@ namespace Pachari.UI
             RefreshQuestView();
         }
 
-        private void ShowShop()
+        private void ShowShop() => ShowShopOn(ShopOrder.FirstTab(currentSession, database, selected?.Id, shopSelectedCategory));
+
+        // A link opens its tab at once: a tab that was only passed on the way would count as looked at.
+        private void ShowShopOn(string tab)
         {
-            shopSelectedCategory = ShopOrder.FirstTab(currentSession, database, selected?.Id, shopSelectedCategory);
+            shopSelectedCategory = tab;
             ForgetShopVisit();
             _ = ShopLooked; // what is new is known before the next line makes it old
             shopStatus.text = ""; // what was bought on the last visit is no news

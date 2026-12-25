@@ -66,6 +66,38 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The buttons under the gear come from several places, and some of them are made before the panel is.</summary>
+        [Test]
+        public void EveryButtonUnderTheGearIsThereAfterTheFirstStart()
+        {
+            Play(50, true);
+            Call("Select", database.Get("melee"));
+            string Words(string box) => string.Join(", ", root.Q(box).Query<Button>().ToList().Select(b => b.text));
+            StringAssert.Contains("Mastery", Words("combat-gear-pair"));
+            foreach (string button in new[] { "All bonuses", "Better gear for every skill" }) StringAssert.Contains(button, Words("combat-gear-more"));
+            Assert.IsNotNull(root.Q("combat-gear-more").Q("gear-sets-edit"));
+            Assert.AreEqual(1, root.Query("combat-gear-more-button").ToList().Count);
+            Call("OnEnable"); // the same again when the screen is set up a second time
+            Assert.AreEqual(1, root.Q("combat-gear-more").Query<Button>().Where(b => b.text == "All bonuses").ToList().Count);
+            Assert.AreEqual(1, root.Query("combat-goals-button").ToList().Count);
+            Assert.AreEqual(1, root.Q("combat-gear-more").Query("gear-sets-edit").ToList().Count);
+        }
+
+        [Test]
+        public void TheSecondClickOnAPlaceDoesNotStartAFight()
+        {
+            var session = Strong();
+            Call("Select", database.Get("melee"));
+            var tile = root.Q("place-" + database.CombatAreas[0].Id);
+            using (var up = PointerUpEvent.GetPooled()) { up.target = tile; tile.SendEvent(up); }
+            Click(tile);
+            Click(root.Q("enemy-fight"));
+            Assert.IsNull(session.Combat.CurrentEnemy, "that click was meant for the place");
+            typeof(CombatPanel).GetField("secondClickUntil", Hidden | System.Reflection.BindingFlags.Instance).SetValue(Panel, 0f);
+            Click(root.Q("enemy-fight"));
+            Assert.IsNotNull(session.Combat.CurrentEnemy, session.Combat.LastMessage);
+        }
+
         [Test]
         public void TheClassesAreLargeUntilTheFirstFight()
         {

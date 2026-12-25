@@ -17,14 +17,10 @@ namespace Pachari.UI
         private void BuildGearFoot()
         {
             var gear = combatEquipmentSlots.parent;
-            // The screen can be set up again on the same root.
-            foreach (string old in new[] { "combat-gear-pair", "combat-gear-row", "combat-gear-more", "combat-worn-set" }) gear.Q(old)?.RemoveFromHierarchy();
-            gear.Add(wornSet = new Label { name = "combat-worn-set" });
-            wornSet.AddToClassList("combat-worn-set");
-            gear.Add(gearPair = Box("gear-bonus-pair"));
-            gear.Add(gearRow = Box("combat-gear-row"));
-            gear.Add(gearMore = Box("combat-gear-more"));
-            (gearPair.name, gearRow.name, gearMore.name) = ("combat-gear-pair", "combat-gear-row", "combat-gear-more");
+            // The boxes stand in the layout file: the screen puts its buttons in before this panel is made.
+            wornSet = gear.Q<Label>("combat-worn-set");
+            (gearPair, gearRow, gearMore) = (gear.Q("combat-gear-pair"), gear.Q("combat-gear-row"), gear.Q("combat-gear-more"));
+            gear.Q("combat-gear-more-button")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             moreButton = new Button(() => SetGearMore(!gearMore.ClassListContains("combat-gear-more--open"))) { name = "combat-gear-more-button", tooltip = "Gear sets, all bonuses, and better gear for every skill" };
             moreButton.AddToClassList("button");
             moreButton.AddToClassList("gear-bonus-button");

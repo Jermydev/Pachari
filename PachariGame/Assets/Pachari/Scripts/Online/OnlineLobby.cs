@@ -45,6 +45,8 @@ namespace Pachari.Online
         string PlatformName { get; }
         /// <summary>One line for the camp screen about where things stand ("Steam isn't running", "Hosting", ...).</summary>
         string Status { get; }
+        /// <summary>The status line tells that something went wrong: the player has to see it.</summary>
+        bool IsTrouble => false;
         bool IsHost { get; }
         /// <summary>Everyone in the lobby, host first. Empty when not in one.</summary>
         IReadOnlyList<LobbyMember> Members { get; }

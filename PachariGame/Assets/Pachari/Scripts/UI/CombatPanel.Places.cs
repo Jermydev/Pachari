@@ -101,6 +101,7 @@ namespace Pachari.UI
             words.Add(state);
             tile.Add(picture);
             tile.Add(words);
+            tile.RegisterCallback<PointerUpEvent>(_ => secondClickUntil = Time.realtimeSinceStartup + SecondClick, TrickleDown.TrickleDown);
             // The mouse and the controller both read it under the tiles.
             tile.RegisterCallback<PointerEnterEvent>(_ => TellHowItOpens(areas[index]));
             tile.RegisterCallback<FocusInEvent>(_ => TellHowItOpens(areas[index]));

@@ -172,6 +172,20 @@ namespace Pachari.Tests
             Assert.IsFalse(IsOpen("space"), "folded by hand");
         }
 
+        /// <summary>A link to one tab leaves the news of the others alone, also that of the tab the shop would have opened on.</summary>
+        [Test]
+        public void ALinkIntoTheShopMarksOnlyItsOwnTabAsLookedAt()
+        {
+            session = Play(20, false);
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            session.GiveGold(1_000_000);
+            Call("Select", database.Get("woodcutting"));
+            var offer = ShopTabs.Find(database, "mining").Gear[0];
+            Call("OpenShopAt", new SearchEntry { Group = SearchGroup.Shop, Id = offer.Item.Id, Name = offer.Item.DisplayName, Extra = "mining" });
+            Assert.IsNull(root.Q("shop-tab-mining").Q(className: "shop-dot"), "this one is open");
+            Assert.IsNotNull(root.Q("shop-tab-woodcutting").Q(className: "shop-dot"), "nobody saw this one");
+        }
+
         [Test]
         public void ADotLeadsToWhatCanBeBoughtUntilItWasLookedAt()
         {

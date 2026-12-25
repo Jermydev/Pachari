@@ -409,6 +409,51 @@ namespace Pachari.Tests
             Assert.IsTrue(box.Folded, "the player folded it");
         }
 
+        private sealed class TroubledLobby : ILobbyService
+        {
+            public LobbyState State => LobbyState.Idle;
+            public string PlatformName => "";
+            public string Status { get; private set; } = "";
+            public bool IsTrouble => Status.Length > 0;
+            public bool IsHost => false;
+            public IReadOnlyList<LobbyMember> Members => Array.Empty<LobbyMember>();
+            public event Action Changed;
+            public event Action<ulong, string> MessageReceived { add { } remove { } }
+            public void Host(string profileName) { }
+            public void SetProfileName(string profileName) { }
+            public void Leave() { }
+            public void OpenInviteDialog() { }
+            public void SendToAll(string message) { }
+            public void SendTo(ulong memberId, string message) { }
+            public void Say(string status) { Status = status; Changed?.Invoke(); }
+        }
+
+        [Test]
+        public void WhatWentWrongWithTheCampOfAFriendIsSeen()
+        {
+            Begin(Sizes[0]);
+            Call("ShowCamp");
+            var before = OnlineServices.Lobby;
+            var lobby = new TroubledLobby();
+            try
+            {
+                OnlineServices.Register(lobby);
+                var box = root.Q<FoldPanel>("camp-host-panel");
+                Assert.IsTrue(box.Folded);
+                const string Full = "Couldn't join that camp: it's full, closed or private.";
+                lobby.Say(Full);
+                Assert.IsFalse(box.Folded, "the line stands in the box");
+                Assert.AreEqual(Full, root.Q<Label>("camp-online").text);
+                Assert.AreEqual(Full, root.Q<Label>("status-text").text, "and it is said on every page");
+                root.Q<Label>("status-text").text = "";
+                lobby.Say(Full);
+                Assert.AreEqual("", root.Q<Label>("status-text").text, "once");
+                lobby.Say("");
+                Assert.IsTrue(box.Folded);
+            }
+            finally { OnlineServices.Register(before); }
+        }
+
         // The picture of a figure has an empty edge around the player.
         private static Rect Seen(VisualElement figure)
         {

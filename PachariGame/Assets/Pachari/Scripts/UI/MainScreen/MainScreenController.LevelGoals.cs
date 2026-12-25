@@ -47,7 +47,7 @@ namespace Pachari.UI
                 combatGoalsButton.AddToClassList("button");
                 combatGoalsButton.AddToClassList("gear-bonus-button");
                 // Beside the stance while a fight is chosen, beside "More" in a fight.
-                pair.Insert(combatPanel.ChoicePage != null ? 1 : 0, combatGoalsButton);
+                pair.Insert(pair.Q("combat-stance") != null ? 1 : 0, combatGoalsButton);
             }
             nextGoalButton.schedule.Execute(() => RefreshNextGoal()).Every(1000);
         }
