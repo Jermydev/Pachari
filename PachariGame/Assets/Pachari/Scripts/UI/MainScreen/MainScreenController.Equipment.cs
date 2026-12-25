@@ -137,7 +137,7 @@ namespace Pachari.UI
             tooltipLeftOfMouse = false;
             RefreshTooltipMore(anchor);
             equipmentTooltip.EnableInClassList("equipment-tooltip--large", anchor.ClassListContains(CursorTooltipAnchor));
-            equipmentTooltipIcon.image = ItemImage(item);
+            GearPicture.Show(equipmentTooltipIcon, ItemImage(item));
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = item.Rarity;
             GearLook.Mark(equipmentTooltip, item);
@@ -551,6 +551,7 @@ namespace Pachari.UI
         private void RefreshEquipment()
         {
             if (selected == null || equipment == null || database == null || equipmentCards.Count == 0) return;
+            var wornNow = equipmentCards.Keys.Select(WornIn).ToList();
             foreach (var (slot, card) in equipmentCards)
             {
                 string currentId = equipment.GetItemId(selected.Id, slot);
@@ -558,7 +559,7 @@ namespace Pachari.UI
                 ItemDefinition preview = null;
                 foreach (var item in selected.EquipmentItems)
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
-                card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
+                GearPicture.Show(card.Icon, current != null ? current.Icon : EquipmentSlotIcons.For(slot), GearEffects.LivesWorn(current, wornNow));
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
                 GearLook.Mark(card.Button, current);
                 card.Info = current != null && current.IsBait

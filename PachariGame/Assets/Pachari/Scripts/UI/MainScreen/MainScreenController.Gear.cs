@@ -148,7 +148,7 @@ namespace Pachari.UI
         private void ShowLegendary(ItemDefinition item)
         {
             HideEquipmentTooltip();
-            gearMomentIcon.image = ItemImage(item);
+            GearPicture.Show(gearMomentIcon, ItemImage(item));
             gearMomentName.text = item.DisplayName;
             gearMomentOwner.text = $"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", {(item.WearStyle != null ? item.WearStyleName + " " : "")}level {item.RequiredSkillLevel}" : "");
             gearMomentEffects.text = string.Join("\n", GearPerks.Of(item).Select(p => GearPerks.Sentence(p.perk, p.amount, item.EquipmentSkillId)));
