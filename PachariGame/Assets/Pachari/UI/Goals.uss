@@ -1,43 +1,104 @@
-/* Goals.uss: level goals and mastery choices (MainScreenController.LevelGoals), the "best XP" mark and the folded low cards. */
+/* Goals.uss: the next reward and the Mastery window (MainScreenController.LevelGoals and .MasteryRoad), the "best XP" mark and the folded low cards. */
 
-/* ===== "Next goal" in the heading of a skill page ===== */
+/* ===== "Next reward" in the heading of a skill page ===== */
 .next-goal { flex-direction: column; flex-grow: 0; flex-shrink: 1; min-width: 0; max-width: 460px; height: auto; margin: 0 auto 0 14px; padding: 5px 18px 6px 18px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.36px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(206, 190, 176); cursor: link; }
 .next-goal:hover, .next-goal:focus { -unity-background-image-tint-color: white; }
 .next-goal:focus .next-goal__text { color: rgb(255, 250, 226); }
 .next-goal__caption { margin: 0; padding: 0; font-size: var(--text-13); letter-spacing: 1px; color: rgb(250, 204, 112); -unity-text-align: middle-left; }
 .next-goal__text { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(240, 226, 198); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; }
 .next-goal--under { align-self: flex-start; max-width: 100%; margin: 6px 0 0 0; }
-.mastery-mark { background-color: rgb(250, 196, 72); }
+.mastery-mark { position: absolute; right: -12px; top: -13px; min-width: 26px; height: 26px; margin: 0; padding: 0 5px; border-width: 2px; border-radius: 13px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-15); color: rgb(48, 20, 6); -unity-font-style: bold; -unity-text-align: middle-center; }
 
-/* ===== The Mastery window ===== */
-.skill-mastery-modal__panel { width: 860px; }
-.mastery-heading { margin: 10px 2px 6px 2px; padding: 0; font-size: var(--text-16); letter-spacing: 1px; color: rgb(250, 204, 112); -unity-font-style: bold; }
-.level-goals { flex-direction: row; justify-content: space-between; flex-shrink: 0; margin-bottom: 6px; }
-.level-goal { width: 24%; align-items: center; padding: 10px 8px 8px 8px; border-width: 2px; border-radius: 4px; border-color: rgb(96, 62, 30); background-color: rgba(18, 8, 4, 0.72); }
-.level-goal--next { border-color: rgb(226, 168, 72); }
-.level-goal--reached { border-color: rgb(96, 150, 84); }
-.level-goal__level { margin: 0 0 6px 0; padding: 0; font-size: var(--text-18); color: rgb(250, 236, 206); -unity-font-style: bold; }
-.level-goal__icon { width: 44px; height: 44px; }
-.level-goal__swatch { width: 40px; height: 40px; margin: 2px; border-width: 2px; border-radius: 20px; border-color: rgb(206, 160, 84); }
-.level-goal > .title-badge { width: 44px; height: 44px; margin: 0; }
-.level-goal__special { margin: 6px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(250, 212, 124); -unity-text-align: middle-center; }
-.level-goal__bonus { margin: 2px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(160, 214, 146); -unity-text-align: middle-center; }
-.level-goal__state { margin: auto 0 0 0; padding: 4px 0 0 0; font-size: var(--text-14); color: rgb(206, 188, 156); -unity-text-align: middle-center; }
-.level-goal--reached .level-goal__state { color: rgb(173, 222, 159); -unity-font-style: bold; }
+/* ===== The Mastery window (MainScreenController.MasteryRoad): one road of rewards in order of level ===== */
+/* Always as high as it may be: with a height that follows the chosen step, the road would move away under the mouse. */
+.skill-mastery-modal__panel { width: 1448px; height: 830px; max-width: 95%; max-height: 95%; padding: 24px 30px 24px 30px; }
+.skill-mastery-modal__list { flex-grow: 1; margin: 0; }
+.skill-mastery-modal__list > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { min-height: 100%; }
+.skill-mastery-modal__header { align-items: center; flex-shrink: 0; }
+.mastery-head__icon { width: 68px; height: 68px; margin-right: 16px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.mastery-head__words { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.mastery-head__words > .skill-mastery-modal__summary { margin: 2px 0 0 0; font-size: var(--text-17); white-space: normal; }
+.mastery-head__level { width: 200px; margin: 0 40px 0 20px; flex-shrink: 0; }
+.mastery-head__level-text { margin: 0 0 6px 0; padding: 0; font-size: var(--text-24); color: rgb(250, 204, 112); -unity-font-style: bold; -unity-text-align: middle-right; }
+.mastery-bar { height: 12px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(120, 84, 44); background-color: rgb(24, 12, 8); overflow: hidden; }
+.mastery-bar__fill { height: 100%; width: 0; background-color: rgb(240, 186, 80); }
+.mastery-now { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; min-height: 48px; padding: 6px 20px; border-width: 1px; border-color: rgb(120, 100, 60); background-color: rgba(44, 38, 26, 0.8); }
+.mastery-now__caption { margin: 0 18px 0 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); -unity-font-style: bold; }
+.mastery-now__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-20); white-space: normal; color: rgb(158, 215, 136); -unity-font-style: bold; }
+.mastery-now__text--none { font-size: var(--text-18); color: rgb(206, 188, 156); }
+.mastery-now__note { margin: 0 0 0 18px; padding: 0; font-size: var(--text-16); color: rgb(206, 188, 156); }
 
-.mastery-choice { margin-top: 6px; }
-.mastery-choice__caption { margin: 0 0 4px 0; padding: 0; font-size: var(--text-14); color: rgb(214, 198, 168); }
-.mastery-choice__pair { flex-direction: row; }
-.mastery-option { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: flex-start; height: auto; margin: 0 8px 0 0; padding: 7px 12px 8px 12px; border-width: 2px; border-radius: 4px; border-color: rgb(96, 62, 30); background-color: rgba(18, 8, 4, 0.72); background-image: none; }
-.mastery-option--open { border-color: rgb(226, 168, 72); }
-.mastery-option--picked, .mastery-option--picked:hover { border-color: rgb(120, 190, 104); background-color: rgba(44, 66, 30, 0.8); }
-.mastery-option:enabled:hover, .mastery-option:focus { border-color: rgb(255, 226, 150); background-color: rgba(70, 40, 16, 0.85); }
-.mastery-option--picked:focus { background-color: rgba(44, 66, 30, 0.8); }
-.mastery-option__name { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(250, 236, 206); -unity-font-style: bold; -unity-text-align: middle-left; }
-.mastery-option__text { margin: 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(160, 214, 146); -unity-text-align: middle-left; }
-.mastery-option__cost { margin: 2px 0 0 0; padding: 0; font-size: var(--text-14); color: rgb(250, 204, 112); -unity-text-align: middle-left; }
-.skill-mastery-row { min-height: 0; padding-top: 8px; padding-bottom: 9px; }
-.skill-mastery-row__name, .skill-mastery-row__effects { margin: 0; padding: 0; font-size: var(--text-15); }
+.mastery-road-place { flex-shrink: 0; margin: 14px 0 12px 0; }
+.mastery-road { flex-direction: row; flex-shrink: 0; }
+.mastery-step, .mastery-step:hover, .mastery-step:focus, .mastery-step:active { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; height: auto; margin: 0; padding: 2px 0 4px 0; border-width: 0; border-radius: 6px; background-color: rgba(0, 0, 0, 0); background-image: none; cursor: link; }
+.mastery-step:hover, .mastery-step:focus { background-color: rgba(255, 214, 110, 0.08); }
+.mastery-step__level { height: 30px; margin: 0; padding: 0; font-size: var(--text-18); color: rgb(196, 174, 138); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step--reached .mastery-step__level { color: rgb(244, 230, 200); }
+.mastery-step--next .mastery-step__level { font-size: var(--text-22); color: rgb(250, 204, 112); }
+.mastery-step__spot { height: 126px; flex-shrink: 0; align-items: center; justify-content: center; }
+.mastery-step__line { position: absolute; top: 58px; height: 10px; width: 50%; background-color: rgb(92, 60, 30); }
+.mastery-step__line--before { left: 0; }
+.mastery-step__line--after { right: 0; }
+.mastery-step__line--done { background-color: rgb(240, 186, 80); }
+.mastery-step__line--end { width: 38%; }
+.mastery-step__line--before.mastery-step__line--end { left: 12%; border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.mastery-step__line--after.mastery-step__line--end { right: 12%; border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+.mastery-step__disc { width: 88px; height: 88px; flex-shrink: 0; align-items: center; justify-content: center; border-width: 4px; border-radius: 44px; border-color: rgb(104, 72, 40); background-color: rgb(30, 16, 9); }
+.mastery-step--reached .mastery-step__disc { border-color: rgb(240, 186, 80); background-color: rgb(70, 40, 16); }
+.mastery-step--next .mastery-step__disc { width: 114px; height: 114px; border-radius: 57px; border-color: rgb(240, 186, 80); }
+.mastery-step--shown .mastery-step__disc { border-width: 6px; border-color: rgb(255, 232, 150); }
+.mastery-step__picture { width: 56px; height: 56px; opacity: 0.42; }
+.mastery-step--reached .mastery-step__picture, .mastery-step--next .mastery-step__picture { opacity: 1; }
+.mastery-step--next .mastery-step__picture { width: 72px; height: 72px; }
+.mastery-swatch { border-width: 3px; border-radius: 40px; border-color: rgb(206, 160, 84); }
+.mastery-question { margin: 0; padding: 0; font-size: var(--text-28); color: rgb(250, 204, 112); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-tick { border-width: 2px; border-color: rgb(40, 70, 30); background-color: rgb(120, 186, 96); }
+.mastery-step__tick { position: absolute; left: 50%; top: 84px; width: 28px; height: 28px; margin-left: 18px; border-radius: 14px; }
+.mastery-step__open { position: absolute; left: 50%; top: 10px; width: 34px; height: 34px; margin: 0 0 0 18px; padding: 0; border-width: 2px; border-radius: 17px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-20); color: rgb(48, 20, 6); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step__you { position: absolute; left: 0; top: 48px; margin: 0; padding: 3px 9px 4px 9px; translate: -50% 0; border-width: 1px; border-radius: 5px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-15); color: rgb(48, 20, 6); -unity-font-style: bold; }
+.mastery-step--first .mastery-step__you { translate: -45% 0; }
+.mastery-step__name { min-height: 26px; margin: 0; padding: 0 4px; font-size: var(--text-16); white-space: normal; color: rgb(196, 174, 138); -unity-text-align: upper-center; }
+.mastery-step--reached .mastery-step__name { color: rgb(244, 230, 200); }
+.mastery-step--next .mastery-step__name, .mastery-step--open .mastery-step__name { color: rgb(250, 204, 112); }
+/* The one thing that moves: a calm light round the next step comes and goes (only with "Screen effects"). */
+.mastery-step__glow { position: absolute; left: 50%; top: -4px; width: 134px; height: 134px; margin-left: -67px; border-width: 8px; border-radius: 67px; border-color: rgb(255, 214, 110); opacity: 0; transition-property: opacity; transition-duration: 1.1s; transition-timing-function: ease-in-out; }
+.mastery-step__glow--on { opacity: 0.34; }
+
+.mastery-detail { flex-grow: 1; flex-shrink: 0; padding: 18px 28px 16px 28px; background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; }
+.mastery-detail__head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.mastery-detail__title { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-25); white-space: normal; color: rgb(250, 204, 112); -unity-font-style: bold; }
+.mastery-detail__state { flex-shrink: 0; margin: 0 0 0 16px; padding: 0; font-size: var(--text-19); -unity-font-style: bold; }
+.mastery-detail__state--reached { color: rgb(158, 215, 136); }
+.mastery-detail__state--open { color: rgb(244, 230, 200); }
+.mastery-bar--wide { height: 14px; margin-bottom: 14px; }
+.mastery-detail__line { margin: 0 0 6px 0; padding: 0; font-size: var(--text-18); white-space: normal; color: rgb(158, 215, 136); }
+.mastery-detail__caption { margin: 8px 0 8px 0; padding: 0; font-size: var(--text-19); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; }
+.mastery-detail__hint { margin: auto 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(196, 174, 138); }
+.mastery-rewards { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.mastery-reward { flex-direction: row; align-items: center; width: 49%; flex-grow: 1; min-height: 56px; margin: 0 4px 8px 4px; padding: 5px 14px; border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.66); }
+.mastery-reward__picture { width: 44px; height: 44px; margin-right: 14px; flex-shrink: 0; }
+.mastery-reward__picture.mastery-swatch { width: 38px; height: 38px; margin: 3px 17px 3px 3px; }
+.mastery-reward__text { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-18); white-space: normal; }
+.mastery-reward__text--thing { color: rgb(250, 226, 170); }
+.mastery-reward__text--bonus { color: rgb(158, 215, 136); }
+
+.mastery-cards { flex-direction: row; }
+.mastery-card, .mastery-card:active { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; height: auto; min-height: 150px; margin: 0 4px; padding: 16px 24px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(224, 208, 194); cursor: link; }
+.mastery-card:enabled:hover, .mastery-card:focus { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-background-image-tint-color: white; }
+.mastery-card--picked, .mastery-card--picked:enabled:hover, .mastery-card--picked:focus { background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-scale: 0.36px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+.mastery-card:disabled { opacity: 1; cursor: arrow; }
+.mastery-card--later { min-height: 116px; }
+.mastery-card__picture { width: 92px; height: 92px; margin-right: 24px; flex-shrink: 0; }
+.mastery-card--later .mastery-card__picture, .mastery-card--other .mastery-card__picture { opacity: 0.75; }
+.mastery-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.mastery-card__name { margin: 0; padding: 0; font-size: var(--text-24); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; -unity-text-align: middle-left; }
+.mastery-card__text { margin: 2px 0 0 0; padding: 0; font-size: var(--text-19); white-space: normal; color: rgb(158, 215, 136); -unity-text-align: middle-left; }
+.mastery-card__take { margin: 10px 0 0 0; padding: 9px 16px 10px 16px; font-size: var(--text-17); white-space: normal; -unity-font-style: bold; -unity-text-align: middle-center; -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.35px; }
+.mastery-card__take--free { color: rgb(48, 20, 6); background-image: url("../Art/UI/button_primary.png"); }
+.mastery-card__take--gold { color: rgb(244, 230, 200); background-image: url("../Art/UI/button_normal.png"); }
+.mastery-card__yours { flex-direction: row; align-items: center; margin-top: 12px; min-height: 36px; }
+.mastery-card__tick { width: 26px; height: 26px; margin-right: 10px; border-radius: 13px; flex-shrink: 0; }
+.mastery-card__yours-text { margin: 0; padding: 0; font-size: var(--text-20); color: rgb(158, 215, 136); -unity-font-style: bold; }
 #skill-mastery-button { min-width: 92px; } /* its mark is inside it, so it no longer measures its own words */
 .gear-bonus-pair { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
 

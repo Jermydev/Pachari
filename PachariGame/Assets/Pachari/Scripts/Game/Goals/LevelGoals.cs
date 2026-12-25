@@ -197,8 +197,8 @@ namespace Pachari.Game
             string have = late == 1 ? "You have 1 of them already" : $"You have {late} of them already";
             string choose = Choices.OpenCount == 0 ? "" : Choices.OpenCount == 1 ? " One Mastery bonus also waits for you to choose." : $" {Choices.OpenCount} Mastery bonuses also wait for you to choose.";
             // A save that has goals knows them: it is only a level higher since the first levels need less XP.
-            if (data?.levelGoals?.Count > 0) LoadNotes.Add($"Early levels need less XP now, so you reached {(late == 1 ? "a level goal" : $"{late} level goals")} at once.{choose} Press Mastery on a skill's page to see {(late == 1 ? "it" : "them")}.");
-            else LoadNotes.Add($"Level goals are new: every skill gives a reward at levels 25, 50, 75 and 99. {have}.{choose} Press Mastery on a skill's page to see them.");
+            if (data?.levelGoals?.Count > 0) LoadNotes.Add($"Early levels need less XP now, so you reached {(late == 1 ? "a Mastery reward" : $"{late} Mastery rewards")} at once.{choose} Press Mastery on a skill's page to see {(late == 1 ? "it" : "them")}.");
+            else LoadNotes.Add($"Mastery gives more now: every skill has a reward at levels 25, 50, 75 and 99. {have}.{choose} Press Mastery on a skill's page to see them.");
         }
 
         private void SaveLevelGoals(SaveData data)

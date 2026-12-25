@@ -141,8 +141,6 @@
 .phone .equipment-tooltip__value-label { font-size: var(--text-15); }
 .phone .equipment-tooltip__source-fallback { font-size: var(--text-16); }
 .phone .skill-mastery-modal__summary { font-size: var(--text-15); }
-.phone .skill-mastery-row__tier { font-size: var(--text-16); }
-.phone .skill-mastery-row__status { font-size: var(--text-15); }
 .phone .event-banner__title { font-size: var(--text-16); }
 .phone .event-banner__bonus { font-size: var(--text-15); }
 .phone .skill-hover-tooltip__level { font-size: var(--text-15); }
@@ -535,14 +533,6 @@
 .phone .secrets__text { font-size: var(--text-16); }
 .phone .sets__name { font-size: var(--text-16); }
 .phone .next-goal__caption { font-size: var(--text-15); }
-.phone .level-goal__special { font-size: var(--text-16); }
-.phone .level-goal__bonus { font-size: var(--text-16); }
-.phone .level-goal__state { font-size: var(--text-15); }
-.phone .mastery-choice__caption { font-size: var(--text-15); }
-.phone .mastery-option__text { font-size: var(--text-16); }
-.phone .mastery-option__cost { font-size: var(--text-15); }
-.phone .skill-mastery-row__name { font-size: var(--text-16); }
-.phone .skill-mastery-row__effects { font-size: var(--text-16); }
 .phone .best-xp { font-size: var(--text-15); }
 .phone .fishing-area > .best-xp { font-size: var(--text-15); }
 .phone .low-cards__button { font-size: var(--text-16); }

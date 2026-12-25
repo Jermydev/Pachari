@@ -94,6 +94,9 @@
 .larger-text .detail__heading--fishing > .fishing-header { margin-right: 170px; }
 .larger-text .fishing-corner--left { width: 256px; }
 .larger-text .next-goal__text { white-space: normal; }
+/* The steps of the Mastery road: room for the level above the disc. */
+.larger-text .mastery-step__level { height: 44px; }
+.larger-text .mastery-head__level { width: 230px; }
 .larger-text #combat-potion-caption { white-space: normal; }
 .larger-text .camp--narrow .fold-panel__title { font-size: var(--text-14); }
 /* The signs of the town stand close together, so they grow less, and the box beside them keeps only its name and its button. */
@@ -128,7 +131,7 @@
 .larger-text .records-search .unity-base-field__label { width: var(--lt-search); }
 .larger-text .completion-panel { width: 500px; }
 .larger-text .completion-panel__head { flex-shrink: 0; }
-.larger-text .level-goal__special, .larger-text .level-goal__bonus, .larger-text .contract-card__name, .larger-text .contract-card__text, .larger-text .secrets__text { width: 100%; }
+.larger-text .contract-card__name, .larger-text .contract-card__text, .larger-text .secrets__text { width: 100%; }
 .larger-text .friend__skills { flex-basis: 640px; }
 .text-125 .merchant-toast__message, .text-140 .merchant-toast__message { display: none; } /* the top bar has two lines */
 .larger-text .merchant-toast__title { font-size: var(--text-14); }

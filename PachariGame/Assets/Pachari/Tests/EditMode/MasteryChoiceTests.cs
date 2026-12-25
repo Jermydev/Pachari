@@ -89,7 +89,7 @@ namespace Pachari.Tests
                             GearPerk.Double => luck.DoublePercent, _ => option.Amount,
                         };
                         Assert.AreEqual(option.Amount, has, $"{choice.Id} {option.Name}");
-                        Assert.IsTrue(BonusOverview.For(session, database, id).Any(l => l.Kind == option.Perk && l.Parts.Any(p => p.source == "Mastery choice")), $"{choice.Id} {option.Name} is listed");
+                        Assert.IsTrue(BonusOverview.For(session, database, id).Any(l => l.Kind == option.Perk && l.Parts.Any(p => p.source == "Mastery" && p.amount >= option.Amount)), $"{choice.Id} {option.Name} is listed");
                     }
                 }
         }

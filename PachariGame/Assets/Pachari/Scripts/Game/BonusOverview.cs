@@ -79,7 +79,7 @@ namespace Pachari.Game
             if (!fight)
                 foreach (var (source, percent) in session.YieldBonusParts(skillId)) Add(GearPerk.Yield, source, percent);
             foreach (var (perk, kind) in Upgrades) Add(perk, "Tool upgrades", session.Tools.Sum(skillId, kind));
-            foreach (var perk in Chosen) Add(perk, "Mastery choice", session.Choices.Sum(skillId, perk));
+            foreach (var perk in Chosen) Add(perk, "Mastery", session.MasteryPercent(skillId, perk));
             Add(GearPerk.Meals, "Shop upgrades", session.Tools.SharedSum(UpgradeKind.MealLength));
             Add(GearPerk.Meals, "Town", TownBonuses.MealLengthPercent(session.Town));
             if (skillId != "cooking") Add(GearPerk.Meals, "Cooking gear", session.Equipment.Perk("cooking", GearPerk.Meals, database));
@@ -87,7 +87,8 @@ namespace Pachari.Game
             if (style)
             {
                 Add(GearPerk.EnemyGold, "Upgrades", session.Tools.EnemyGoldFor(skillId));
-                Add(GearPerk.EnemyGold, "Level goals", session.LevelGoals.EnemyGoldFor(skillId));
+                Add(GearPerk.EnemyGold, "Mastery", session.MasteryPercent(skillId, GearPerk.EnemyGold));
+                Add(GearPerk.EnemyGold, "Mastery of Defense", session.MasteryPercent("defence", GearPerk.EnemyGold));
                 Add(GearPerk.PotionHeal, "Town", TownBonuses.HealPercent(session.Town));
                 Add(GearPerk.PotionSave, "Upgrades", session.Tools.Sum("defence", UpgradeKind.PotionSave));
             }

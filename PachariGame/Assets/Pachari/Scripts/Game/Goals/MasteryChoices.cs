@@ -92,6 +92,13 @@ namespace Pachari.Game
             foreach (var choice in MasteryChoiceCatalog.All) if (choice.SkillId == skillId && IsOpen(choice)) return true;
             return false;
         }
+        /// <summary>How many choices of this skill wait.</summary>
+        public int OpenCountOf(string skillId)
+        {
+            int count = 0;
+            foreach (var choice in MasteryChoiceCatalog.All) if (choice.SkillId == skillId && IsOpen(choice)) count++;
+            return count;
+        }
         /// <summary>The skill to choose for first: the one being trained, or any other with an open choice. Null when nothing waits.</summary>
         public string NextOpenSkill(string training) =>
             HasOpen(training) ? training : MasteryChoiceCatalog.All.FirstOrDefault(IsOpen)?.SkillId;

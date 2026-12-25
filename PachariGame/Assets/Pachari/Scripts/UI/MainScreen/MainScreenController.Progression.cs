@@ -23,6 +23,7 @@ namespace Pachari.UI
             skillMasteryTitle = root.Q<Label>("skill-mastery-title");
             skillMasterySummary = root.Q<Label>("skill-mastery-summary");
             skillMasteryClose = root.Q<Button>("skill-mastery-close");
+            SetupMasteryRoad(root);
             debugStartSkillEvent = root.Q<Button>("debug-start-skill-event");
             SetupEventFx();
             SetDisplay(skillMasteryModal, false);
@@ -126,70 +127,6 @@ namespace Pachari.UI
             currentSession.SkillEvents.Start(debugSkill.Id);
             ShowNotice($"A skill surge has begun for {debugSkill.DisplayName}.", listed: false); // the surge lists itself
         }
-
-        private void ShowSkillMastery()
-        {
-            if (selected == null || currentSession == null) return;
-            askedChange = null;
-            RefreshSkillMastery();
-            SetDisplay(skillMasteryModal, true);
-            skillMasteryModal?.BringToFront();
-        }
-
-        private void CloseSkillMastery() => SetDisplay(skillMasteryModal, false);
-
-        private void RefreshSkillMasteryIfOpen()
-        {
-            if (skillMasteryModal?.style.display == DisplayStyle.Flex) RefreshSkillMastery();
-        }
-
-        private void RefreshSkillMastery()
-        {
-            if (skillMasteryList == null || currentSession == null || selected == null || database == null) return;
-            skillMasteryList.Clear();
-            var milestones = SkillMasteryCatalog.ForSkill(database, selected.Id);
-            int earned = 0;
-            foreach (var milestone in milestones)
-                if (currentSession.HasSkillMastery(milestone.Id)) earned++;
-            skillMasteryTitle.text = milestones.Count == 0 ? $"{selected.DisplayName} goals" : $"{selected.DisplayName} goals and Mastery";
-            skillMasterySummary.text = "Rewards for reaching a level. They come by themselves, and you keep them.";
-            AddLevelGoals(skillMasteryList);
-            if (milestones.Count == 0) return; // fighting has goals, but no Mastery
-            skillMasteryList.Add(Words($"MASTERY, {earned} OF {milestones.Count} EARNED", "mastery-heading"));
-
-            foreach (var milestone in milestones)
-            {
-                bool isEarned = currentSession.HasSkillMastery(milestone.Id);
-                var row = new VisualElement();
-                row.AddToClassList("skill-mastery-row");
-                if (isEarned) row.AddToClassList("skill-mastery-row--earned");
-
-                var tier = new Label(ToRoman(milestone.Tier)) { pickingMode = PickingMode.Ignore };
-                tier.AddToClassList("skill-mastery-row__tier");
-                var body = new VisualElement();
-                body.AddToClassList("skill-mastery-row__body");
-                var name = new Label(milestone.DisplayName);
-                name.AddToClassList("skill-mastery-row__name");
-                var effects = new Label(milestone.EffectSummary);
-                effects.AddToClassList("skill-mastery-row__effects");
-                body.Add(name);
-                body.Add(effects);
-                if (ChoiceOf(milestone) is { } choice) body.Add(choice);
-
-                string stateText = isEarned ? "EARNED" : $"At level {milestone.RequiredLevel}";
-                var state = new Label(stateText);
-                state.AddToClassList("skill-mastery-row__status");
-                row.Add(tier);
-                row.Add(body);
-                row.Add(state);
-                skillMasteryList.Add(row);
-            }
-        }
-
-        private static string ToRoman(int value) => value switch
-        {
-            1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => "V"
-        };
 
         private void OnSkillMasteryChanged()
         {

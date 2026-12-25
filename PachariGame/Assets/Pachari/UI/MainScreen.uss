@@ -5092,66 +5092,6 @@
     min-height: 120px;
     max-height: 58%;
 }
-.skill-mastery-row {
-    flex-direction: row;
-    align-items: center;
-    min-height: 68px;
-    padding: 9px 10px;
-    margin-bottom: 7px;
-    background-color: rgba(48, 30, 22, 0.96);
-    border-width: 1px;
-    border-color: rgb(91, 57, 41);
-    border-left-width: 3px;
-    border-left-color: rgb(148, 114, 58);
-}
-.skill-mastery-row--earned {
-    border-left-color: rgb(90, 146, 89);
-}
-.skill-mastery-row__tier {
-    width: 42px;
-    height: 42px;
-    margin-right: 11px;
-    flex-shrink: 0;
-    color: rgb(221, 184, 105);
-    background-color: rgba(62, 50, 31, 0.9);
-    border-width: 1px;
-    border-color: rgb(132, 102, 52);
-    font-size: var(--text-15);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-.skill-mastery-row--earned .skill-mastery-row__tier {
-    color: rgb(173, 222, 159);
-    border-color: rgb(90, 146, 89);
-}
-.skill-mastery-row__body {
-    flex-grow: 1;
-    min-width: 0;
-}
-.skill-mastery-row__name {
-    color: rgb(232, 218, 185);
-    font-size: var(--text-14);
-    -unity-font-style: bold;
-}
-.skill-mastery-row__effects {
-    color: rgb(192, 176, 152);
-    font-size: var(--text-14);
-    white-space: normal;
-}
-.skill-mastery-row__effects {
-    color: rgb(147, 193, 147);
-}
-.skill-mastery-row__status {
-    min-width: 96px;
-    margin-left: 10px;
-    color: rgb(198, 184, 162);
-    font-size: var(--text-14);
-    -unity-font-style: bold;
-    -unity-text-align: middle-right;
-}
-.skill-mastery-row--earned .skill-mastery-row__status {
-    color: rgb(173, 222, 159);
-}
 
 /* A skill surge on this skill's page (MainScreenController.EventFx.cs): no dimming, the scene
    stays as it is. A gold frame pulses round the page with a soft glow inside it, embers drift

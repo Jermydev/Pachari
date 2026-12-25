@@ -11,14 +11,13 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Level goals and mastery choices on the screens: "Next goal" on every skill page, the four goals and the choices in the
-    /// Mastery window, the message for a goal just reached and the lines in the welcome window.
+    /// Mastery on the screens: "Next reward" on every skill page, choosing a bonus, the message for a level goal just reached and the lines in the welcome window.
     /// </summary>
     public partial class MainScreenController
     {
         private Button nextGoalButton, combatGoalsButton;
         private Label nextGoalCaption, nextGoalText;
-        private VisualElement masteryMark;
+        private Label masteryMark;
         private string nextGoalKey = "";
         private GameSession goalsSession;
         private readonly HashSet<string> knownOpenChoices = new(StringComparer.Ordinal);
@@ -37,14 +36,14 @@ namespace Pachari.UI
             if (equipmentToggle?.parent is { } heading) heading.Insert(heading.IndexOf(equipmentToggle), nextGoalButton);
             if (skillMasteryButton != null)
             {
-                masteryMark = Div("better-mark", "mastery-mark");
+                masteryMark = Words("", "mastery-mark");
                 masteryMark.pickingMode = PickingMode.Ignore;
                 skillMasteryButton.Add(masteryMark);
                 SetDisplay(masteryMark, false);
             }
             if (root.Q("combat-equipment-slots")?.parent is { } combatGear && combatGear.Q("gear-bonus-button") is { } bonuses)
             {
-                combatGoalsButton = new Button(ShowSkillMastery) { text = "Level goals", name = "combat-goals-button", tooltip = "What this skill gives you at levels 25, 50, 75 and 99" };
+                combatGoalsButton = new Button(ShowSkillMastery) { text = "Mastery", name = "combat-goals-button", tooltip = "Rewards you keep for reaching certain levels" };
                 combatGoalsButton.AddToClassList("button");
                 combatGoalsButton.AddToClassList("gear-bonus-button");
                 // Side by side, so the panel gets no taller.
@@ -76,19 +75,20 @@ namespace Pachari.UI
             goalsSession = null;
         }
 
-        // ---- "Next goal" on the skill page ----
+        // ---- "Next reward" on the skill page ----
 
         private void RefreshNextGoal(bool force = false)
         {
             if (nextGoalButton == null || currentSession == null || selected == null) return;
             int level = currentSession.Skills.GetLevel(selected.Id);
-            bool choose = currentSession.Choices.HasOpen(selected.Id);
+            int choose = currentSession.Choices.OpenCountOf(selected.Id);
             string key = $"{selected.Id} {level} {currentSession.LevelGoals.ReachedCount} {choose}";
             if (!force && key == nextGoalKey) return;
             nextGoalKey = key;
-            SetDisplay(masteryMark, choose);
+            SetDisplay(masteryMark, choose > 0);
+            if (masteryMark != null) masteryMark.text = choose.ToString();
             if (skillMasteryButton != null)
-                skillMasteryButton.tooltip = choose ? "A bonus waits for you to choose" : "Rewards you keep for reaching certain levels";
+                skillMasteryButton.tooltip = choose == 1 ? "A bonus waits for you to choose" : choose > 1 ? $"{choose} bonuses wait for you to choose" : "Rewards you keep for reaching certain levels";
             // The fishing waters fill the middle of the heading, so there it sits under the description.
             bool narrow = selected.Id == "fishing";
             if (skillDetail?.Q(className: "detail__identity") is { } identity && equipmentToggle?.parent is { } heading && narrow != (nextGoalButton.parent == identity))
@@ -97,12 +97,12 @@ namespace Pachari.UI
             }
             else if (narrow) nextGoalButton.BringToFront(); // the rod and bait buttons are made anew: it stays below them
             nextGoalButton.EnableInClassList("next-goal--under", narrow);
-            var next = currentSession.LevelGoals.NextFor(selected.Id);
+            var next = MasteryRoad.NextFor(currentSession, database, selected.Id);
             SetDisplay(nextGoalButton, next != null);
             if (next == null) return;
-            nextGoalCaption.text = $"NEXT GOAL: LEVEL {next.Level}";
+            nextGoalCaption.text = $"NEXT REWARD: LEVEL {next.Level}";
             nextGoalText.text = next.RewardText(currentSession.Titles.Catalog);
-            nextGoalButton.tooltip = $"{LevelsToGo(next.Level - level)} Click to see every goal.";
+            nextGoalButton.tooltip = $"{LevelsToGo(next.Level - level)} Click to see every reward.";
         }
 
         private static string LevelsToGo(int levels) => levels <= 0 ? "Yours with the next bit of XP." : levels == 1 ? "1 level to go." : $"{levels} levels to go.";
@@ -114,13 +114,13 @@ namespace Pachari.UI
             if (database?.Get(goal.SkillId) is not { } skill) return;
             string reward = goal.RewardText(currentSession.Titles.Catalog, database);
             string wear = goal.TitleId != null ? " " + WearTitleHint : "";
-            notifications.AddEvent($"Level goal, {skill.DisplayName} {goal.Level}: {reward}.{wear}", DateTime.Now);
+            notifications.AddEvent($"{skill.DisplayName} Mastery, level {goal.Level}: {reward}.{wear}", DateTime.Now);
             RefreshNextGoal(true);
             RefreshSkillMasteryIfOpen();
             speedBonusesDirty = true;
             if (goal.Level >= XpTable.MaxLevel) return; // the party tells it
             SoundEffects.PlayCue(Cue.Goal);
-            ShowContentToast(skill.Icon, $"Level goal: {skill.DisplayName} {goal.Level}", goal.TitleId != null ? $"{reward}.\n{WearTitleHint}" : reward, () => OpenMasteryOf(skill));
+            ShowContentToast(skill.Icon, $"{skill.DisplayName} Mastery: level {goal.Level}", goal.TitleId != null ? $"{reward}.\n{WearTitleHint}" : reward, () => OpenMasteryOf(skill));
         }
 
         /// <summary>Called when a step of Mastery was earned: some of them come with a choice.</summary>
@@ -152,78 +152,7 @@ namespace Pachari.UI
             ShowSkillMastery();
         }
 
-        // ---- The Mastery window ----
-
-        private void AddLevelGoals(VisualElement list)
-        {
-            list.Add(Words("LEVEL GOALS", "mastery-heading"));
-            var row = Div("level-goals");
-            int level = currentSession.Skills.GetLevel(selected.Id);
-            var next = currentSession.LevelGoals.NextFor(selected.Id);
-            foreach (var goal in LevelGoalCatalog.ForSkill(selected.Id))
-            {
-                bool reached = currentSession.LevelGoals.IsReached(goal);
-                var tile = Div("level-goal");
-                tile.EnableInClassList("level-goal--reached", reached);
-                tile.EnableInClassList("level-goal--next", goal == next);
-                tile.Add(Words($"Level {goal.Level}", "level-goal__level"));
-                if (currentSession.Titles.Catalog.Find(goal.TitleId) is { } title)
-                {
-                    tile.Add(Badge(title, database));
-                    tile.Add(Words($"Title: {title.Name}", "level-goal__special"));
-                    tile.tooltip = goal.Level == XpTable.MaxLevel ? $"Also a party for you. {WearTitleHint}" : WearTitleHint;
-                }
-                else if (Wardrobe.Find(goal.LookId) is { } dye)
-                {
-                    var swatch = Div("level-goal__swatch");
-                    swatch.style.backgroundColor = LookArt.Tint(dye);
-                    tile.Add(swatch);
-                    tile.Add(Words($"Dye: {dye.Name}", "level-goal__special"));
-                    tile.tooltip = "You put it on in the Shop, under Outfits.";
-                }
-                else
-                {
-                    var icon = new Image { image = selected.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    icon.AddToClassList("level-goal__icon");
-                    tile.Add(icon);
-                }
-                tile.Add(Words(goal.BonusText, "level-goal__bonus"));
-                if (goal.RecipeId != null)
-                    tile.Add(Words(reached && database.FindAction(goal.RecipeId)?.Item is { } made ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", "level-goal__bonus"));
-                tile.Add(Words(reached ? "YOURS" : goal == next ? LevelsToGo(goal.Level - level) : "", "level-goal__state"));
-                row.Add(tile);
-            }
-            list.Add(row);
-        }
-
-        /// <summary>The two bonuses of a step, side by side; null for a step without a choice.</summary>
-        private VisualElement ChoiceOf(SkillMasteryMilestone milestone)
-        {
-            if (MasteryChoiceCatalog.Find(milestone.SkillId, milestone.Tier) is not { } choice) return null;
-            bool earned = currentSession.Choices.IsEarned(choice);
-            int pick = currentSession.Choices.PickOf(choice);
-            var box = Div("mastery-choice");
-            box.Add(Words(!earned ? "And one of these two, you choose:" : pick == 0 ? "Choose one of these two:" : "You chose:", "mastery-choice__caption"));
-            var pair = Div("mastery-choice__pair");
-            for (int i = 1; i <= 2; i++)
-            {
-                int which = i;
-                var option = choice.Option(i);
-                string asked = choice.Id + which;
-                var button = new Button(() => PickMastery(choice, which)) { name = $"choice-{choice.Tier}-{i}" };
-                button.AddToClassList("mastery-option");
-                button.EnableInClassList("mastery-option--picked", pick == i);
-                button.EnableInClassList("mastery-option--open", earned && pick == 0);
-                button.Add(Words(option.Name, "mastery-option__name"));
-                button.Add(Words(option.Text(choice.SkillId), "mastery-option__text"));
-                if (pick != 0 && pick != i)
-                    button.Add(Words(askedChange == asked ? $"Click again to pay {choice.ChangeCost:N0} gold" : $"Change for {choice.ChangeCost:N0} gold", "mastery-option__cost"));
-                button.SetEnabled(earned);
-                pair.Add(button);
-            }
-            box.Add(pair);
-            return box;
-        }
+        // ---- Choosing in the Mastery window (MainScreenController.MasteryRoad) ----
 
         private void PickMastery(MasteryChoice choice, int pick)
         {
@@ -238,22 +167,19 @@ namespace Pachari.UI
             if (cost > 0 && askedChange != asked)
             {
                 askedChange = asked;
-                RefreshAndFocus(choice, pick);
+                RefreshMasteryAt($"choice-{choice.Tier}-{pick}");
                 return;
             }
             askedChange = null;
             if (!currentSession.Choices.Choose(choice, pick)) return;
             SoundEffects.PlayCue(Cue.Claim);
-            RefreshAndFocus(choice, pick);
+            RefreshMasteryAt($"choice-{choice.Tier}-{pick}");
         }
 
-        // The list is built anew, so the keyboard and the controller are put back on the button they pressed.
-        private void RefreshAndFocus(MasteryChoice choice, int pick)
+        private void RefreshMasteryAt(string name)
         {
             RefreshSkillMasteryIfOpen();
-            if (skillMasteryList?.Q<Button>($"choice-{choice.Tier}-{pick}") is not { } button) return;
-            button.Focus();
-            if (pad?.Active == true) pad.Go(button);
+            FocusInMastery(name);
         }
 
         // ---- The welcome window ----
@@ -271,7 +197,7 @@ namespace Pachari.UI
             }
             foreach (string id in report.GoalsReached)
                 if (LevelGoalCatalog.Find(id) is { } goal && goal.Level < XpTable.MaxLevel && database?.Get(goal.SkillId) is { } skill)
-                    Line(skill, $"Level goal, {skill.DisplayName} {goal.Level}: {goal.RewardText(currentSession.Titles.Catalog, database)}");
+                    Line(skill, $"{skill.DisplayName} Mastery, level {goal.Level}: {goal.RewardText(currentSession.Titles.Catalog, database)}");
             foreach (string id in report.ChoicesOpened.Distinct())
                 if (database?.Get(id) is { } skill)
                     Line(skill, $"Choose {WithArticle(skill.DisplayName)} Mastery bonus: one waits for you. Press Mastery on its page.");
