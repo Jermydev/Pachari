@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// lobby sit. The picture fills the whole screen part: it is scaled until it covers it and what sticks out is cut off, never
     /// stretched, and everything else is placed on it through camp_large_layout.json.
     /// Animated here, all from one <see cref="FireFlicker"/>: the flame, the firelight on the
-    /// ground (cross-fading baked light layers) and the light and shadow on the players.
+    /// ground (<see cref="CampLight"/>, warm shades over the picture) and the light and shadow on the players.
     /// Each player keeps their seat's colour and tag: P1 white, P2 blue, P3 red, P4 green.
     /// </summary>
     public class CampView : IDisposable
@@ -56,15 +56,18 @@ namespace Pachari.UI
         private readonly CampLayout layout;
         private readonly PixelFire fire;
         private readonly FireFlicker flicker = new();
-        private readonly Image fireImage, lightCenter, lightLeft, lightRight;
+        private readonly CampLight light = new();
+        private readonly Image fireImage;
+        // The shades over the picture (around the fire, left, right, at the lantern) and the opacity last set on each, to skip repeats.
+        private readonly Image[] shades = new Image[4];
+        private readonly float[] shadeOpacity = { -1f, -1f, -1f, -1f };
         private readonly Image fireFront, fireFrontLit;
         private Texture2D contactMap;
         private readonly SeatView[] seats = new SeatView[SeatCount];
         private readonly IVisualElementScheduledItem ticker;
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
         private float scale = 1;
-        // Last opacity set on each light layer (centre, left, right, lit wood), to skip repeats.
-        private float centerOpacity = -1f, leftOpacity = -1f, rightOpacity = -1f, woodOpacity = -1f;
+        private float woodOpacity = -1f;
 
         /// <summary>The trophies and companions at the fire.</summary>
         public CampProps Props { get; } = new();
@@ -91,17 +94,15 @@ namespace Pachari.UI
             layout = CampLayout.Parse(art.layout.text);
             stage = new VisualElement { name = "camp-stage", pickingMode = PickingMode.Ignore };
             stage.AddToClassList("camp-stage");
-            stage.style.backgroundImage = art.background; // moonlight only
+            stage.style.backgroundImage = art.lightCenter;
             host.Add(stage);
 
-            // Firelight on the ground: the same scene lit with the light centred / leaning left /
-            // leaning right, cross-faded over the moonlit base each frame.
-            lightCenter = FullStageLayer(art.lightCenter);
-            lightLeft = FullStageLayer(art.lightLeft);
-            lightRight = FullStageLayer(art.lightRight);
-            stage.Add(lightCenter);
-            stage.Add(lightLeft);
-            stage.Add(lightRight);
+            // Firelight on the ground: the picture is in full firelight, and these shades take some of it away while the flame is low.
+            shades[0] = FullStageLayer(CampLight.Paint(CampLight.AroundAt, "CampShadeAround"));
+            shades[1] = FullStageLayer(CampLight.Paint(CampLight.LeftAt, "CampShadeLeft"));
+            shades[2] = FullStageLayer(CampLight.Paint(CampLight.RightAt, "CampShadeRight"));
+            shades[3] = FullStageLayer(CampLight.Paint(CampLight.LanternAt, "CampShadeLantern"));
+            foreach (var shade in shades) stage.Add(shade);
 
             fire = new PixelFire(fine: true) { StepInterval = 0.055f };
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
@@ -290,7 +291,7 @@ namespace Pachari.UI
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
                 bool dressed = seat.Figure.IsDressed;
                 if (dressed != seat.Dressed) { seat.Dressed = dressed; Arrange(); }
-                seat.Figure.ApplyLight(flicker.Intensity);
+                seat.Figure.ApplyLight(light.Level);
             }
         }
 
@@ -416,34 +417,33 @@ namespace Pachari.UI
             return Mathf.Max(player, above.yMax + sign.y + 4f);
         }
 
-        private void Tick(float deltaTime)
+        internal void Tick(float deltaTime)
         {
             // Real elapsed time (clamped: a hidden or stalled panel should not fast-forward).
             deltaTime = Mathf.Clamp(deltaTime, 0f, 0.1f);
-            if (!Pachari.Game.GameSettings.BackgroundMotion) deltaTime = 0f; // the fire stands still, its light stays
+            bool moves = Pachari.Game.GameSettings.BackgroundMotion;
+            if (!moves) deltaTime = 0f; // the fire stands still, in a warm middle light
             flicker.Update(deltaTime);
-            float intensity = flicker.Intensity, sway = flicker.Sway;
 
-            fire.Advance(deltaTime, intensity, sway);
+            fire.Advance(deltaTime, flicker.Intensity, flicker.Sway);
             fireImage.MarkDirtyRepaint();
 
-            // Ground light: brightness follows the flicker; the lean decides how much of the
-            // left/right light layers shows, so the light (and the log shadows) sway with the flame.
-            float lit = 0.3f + 0.7f * intensity;
-            FireLitFigure.SetOpacity(lightCenter, ref centerOpacity, Quantize(lit));
-            FireLitFigure.SetOpacity(lightLeft, ref leftOpacity, Quantize(Mathf.Max(0f, -sway) * lit));
-            FireLitFigure.SetOpacity(lightRight, ref rightOpacity, Quantize(Mathf.Max(0f, sway) * lit));
+            // Ground light: the shades follow the flame, and the light leans with it.
+            if (moves) light.Update(deltaTime, flicker.Intensity, flicker.Sway); else light.Rest();
+            Shade(0, light.Around);
+            Shade(1, light.Left);
+            Shade(2, light.Right);
+            Shade(3, light.AtLantern);
             // The wood in front of the flame is backlit: we mostly see its dark side, so it only
             // picks up part of the fire's light and reads as a silhouette against the flames.
-            FireLitFigure.SetOpacity(fireFrontLit, ref woodOpacity, Quantize(lit * 0.5f));
+            FireLitFigure.SetOpacity(fireFrontLit, ref woodOpacity, Mathf.Round(light.Level * 32f) / 64f);
 
-            Props.Light(intensity);
+            Props.Light(light.Level);
             foreach (var seat in seats)
-                if (seat != null && seat.Occupied) seat.Figure.ApplyLight(intensity);
+                if (seat != null && seat.Occupied) seat.Figure.ApplyLight(light.Level);
         }
 
-        // Stepped light levels read as pixel art rather than a smooth video fade.
-        private static float Quantize(float v) => Mathf.Round(Mathf.Clamp01(v) * 10f) / 10f;
+        private void Shade(int index, float opacity) => FireLitFigure.SetOpacity(shades[index], ref shadeOpacity[index], opacity);
 
         private static Image FullStageLayer(Texture2D texture)
         {
@@ -473,12 +473,16 @@ namespace Pachari.UI
             missingArt?.RemoveFromHierarchy();
             fire?.Dispose();
             foreach (var seat in seats) seat?.Figure.Dispose();
-            if (contactMap != null)
-            {
-                if (Application.isPlaying) UnityEngine.Object.Destroy(contactMap);
-                else UnityEngine.Object.DestroyImmediate(contactMap);
-                contactMap = null;
-            }
+            foreach (var shade in shades) Free(shade?.image);
+            Free(contactMap);
+            contactMap = null;
+        }
+
+        private static void Free(Texture texture)
+        {
+            if (texture == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(texture);
+            else UnityEngine.Object.DestroyImmediate(texture);
         }
     }
 }

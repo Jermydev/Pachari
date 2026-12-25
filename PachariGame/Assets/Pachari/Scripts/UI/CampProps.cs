@@ -18,7 +18,7 @@ namespace Pachari.UI
         internal static Texture2D StandPicture(int place) => Resources.Load<Texture2D>(Folder + Stands[place].Picture);
 
         private const string Folder = "Pachari/Camp/";
-        private static readonly Color Dim = new(.52f, .46f, .50f), Warm = new(1f, .93f, .82f);
+        private static readonly Color Warm = new(1f, .93f, .82f);
 
         /// <summary>Where a trophy stands: the foot of its stand, the stand's size in texels, and where the picture goes on it.</summary>
         private readonly struct Stand
@@ -193,13 +193,14 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>The firelight on them, in steps so that nothing is drawn again without need.</summary>
+        /// <summary>The firelight on them: always the same warm colour, only its strength changes. In fine steps, so nothing is drawn again without need.</summary>
         public void Light(float intensity)
         {
-            float level = Mathf.Round(Mathf.Clamp01(intensity) * 10f) / 10f;
+            float level = Mathf.Round(Mathf.Clamp01(intensity) * 32f) / 32f;
             if (Mathf.Approximately(level, lit)) return;
             lit = level;
-            var tint = Color.Lerp(Dim, Warm, .35f + .65f * level);
+            var tint = Warm * Mathf.Lerp(.68f, 1f, level);
+            tint.a = 1f;
             foreach (var picture in pictures) picture.tintColor = tint;
         }
     }

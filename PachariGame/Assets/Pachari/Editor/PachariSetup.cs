@@ -502,10 +502,7 @@ namespace Pachari.Editor
             var so = new SerializedObject(mainScreen);
             void Set(string field, Object value) => so.FindProperty("campArt." + field).objectReferenceValue = value;
             Texture2D Tex(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(CampArtFolder + file);
-            Set("background", Tex("camp_large_moon.png"));
             Set("lightCenter", Tex("camp_large_light_center.png"));
-            Set("lightLeft", Tex("camp_large_light_left.png"));
-            Set("lightRight", Tex("camp_large_light_right.png"));
             Set("fireFront", Tex("camp_large_fire_front.png"));
             Set("fireFrontLit", Tex("camp_large_fire_front_lit.png"));
             Set("figureFront", Tex("camp_figure.png"));

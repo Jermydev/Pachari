@@ -11,14 +11,8 @@ namespace Pachari.Camp
     [Serializable]
     public class CampArt
     {
-        [Tooltip("Backdrop lit by the moon only (fire light off).")]
-        public Texture2D background;
-        [Tooltip("Backdrop with the fire light centred.")]
+        [Tooltip("The camp in full firelight. The flicker is a warm shade over it, see CampLight.")]
         public Texture2D lightCenter;
-        [Tooltip("Backdrop with the fire light leaning left.")]
-        public Texture2D lightLeft;
-        [Tooltip("Backdrop with the fire light leaning right.")]
-        public Texture2D lightRight;
         [Tooltip("What sits in front of the animated flame (near stones, front firewood), moonlit.")]
         public Texture2D fireFront;
         [Tooltip("The same, firelit. Cross-faded over fireFront with the flicker.")]
@@ -30,8 +24,7 @@ namespace Pachari.Camp
         [Tooltip("camp_layout.json: seat, fire and figure anchor positions.")]
         public TextAsset layout;
 
-        public bool IsComplete => background != null && lightCenter != null && lightLeft != null &&
-                                  lightRight != null && fireFront != null && fireFrontLit != null &&
+        public bool IsComplete => lightCenter != null && fireFront != null && fireFrontLit != null &&
                                   figureFront != null && figureBack != null && layout != null;
     }
 }

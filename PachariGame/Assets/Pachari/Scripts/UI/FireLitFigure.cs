@@ -179,11 +179,10 @@ namespace Pachari.UI
         public void ApplyLight(float intensity)
         {
             intensity = Mathf.Clamp01(intensity);
-            // Brighter fire: more of the warm overlay, and the shadow eases off slightly. Only
-            // touch the styles when the stepped level changes, so the panel is not re-laid out
-            // and repainted for nothing every frame.
-            SetOpacity(light, ref lightOpacity, Quantize(Mathf.Lerp(0.35f, 1f, intensity)));
-            SetOpacity(shadow, ref shadowOpacity, Quantize(Mathf.Lerp(1f, 0.8f, intensity)));
+            // Brighter fire: more of the warm overlay, and the shadow eases off. The overlay never goes far
+            // down, because the moonlit figure under it is blue and would pulse. The steps are too small to be seen.
+            SetOpacity(light, ref lightOpacity, Quantize(Mathf.Lerp(LeastLight, 1f, intensity)));
+            SetOpacity(shadow, ref shadowOpacity, Quantize(Mathf.Lerp(1f, LeastShadow, intensity)));
         }
 
         /// <summary>Sets an element's opacity only if it changed (each change re-lays out and repaints).</summary>
@@ -194,8 +193,8 @@ namespace Pachari.UI
             e.style.opacity = value;
         }
 
-        // Stepped rather than smooth, so the flicker reads as pixel-art light levels.
-        private static float Quantize(float v) => Mathf.Round(v * 8f) / 8f;
+        private const float LeastLight = .5f, LeastShadow = .72f;
+        private static float Quantize(float v) => Mathf.Round(v * 64f) / 64f;
 
         private static Image Layer()
         {

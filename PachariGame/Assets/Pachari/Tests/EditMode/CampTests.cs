@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pachari.Camp;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -165,15 +166,11 @@ namespace Pachari.Tests
             Assert.IsFalse(heatFrame.SequenceEqual(a.Texture.GetPixels32()), "and it steps once it has");
         }
 
-        [Test]
-        public void RebuildingTheCampLeavesOneScene()
+        private static CampArt Art()
         {
             var art = new CampArt
             {
-                background = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_moon.png"),
                 lightCenter = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_center.png"),
-                lightLeft = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_left.png"),
-                lightRight = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_right.png"),
                 fireFront = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_fire_front.png"),
                 fireFrontLit = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_fire_front_lit.png"),
                 figureFront = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_figure.png"),
@@ -181,18 +178,154 @@ namespace Pachari.Tests
                 layout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtFolder + "camp_layout.json"),
             };
             Assert.IsTrue(art.IsComplete);
-            var root = new UnityEngine.UIElements.VisualElement();
-            root.Add(new UnityEngine.UIElements.Label { name = "camp-count" });
-            root.Add(new UnityEngine.UIElements.Label { name = "camp-note" });
-            var host = new UnityEngine.UIElements.VisualElement { name = "camp-stage-host" };
-            root.Add(host);
+            return art;
+        }
 
+        private static (VisualElement root, VisualElement host) Page()
+        {
+            var root = new VisualElement();
+            root.Add(new Label { name = "camp-count" });
+            root.Add(new Label { name = "camp-note" });
+            var host = new VisualElement { name = "camp-stage-host" };
+            root.Add(host);
+            return (root, host);
+        }
+
+        [Test]
+        public void RebuildingTheCampLeavesOneScene()
+        {
+            var art = Art();
+            var (root, host) = Page();
             var first = new Pachari.UI.CampView(root, art);
             Assert.AreEqual(1, host.childCount);
             first.Dispose();
             Assert.AreEqual(0, host.childCount, "disposing takes the scene out of the panel");
             using var second = new Pachari.UI.CampView(root, art);
             Assert.AreEqual(1, host.childCount, "a rebuilt camp does not stack on the old one");
+        }
+
+        // A picture in linear light, made as small as the grid the ground is looked at in; the upper left corner comes first.
+        private static Color[] Small(Texture2D texture)
+        {
+            var pixels = FireLighting.ReadPixels(texture);
+            var small = new Color[GridX * GridY];
+            for (int gy = 0; gy < GridY; gy++)
+            for (int gx = 0; gx < GridX; gx++)
+            {
+                var sum = Color.clear;
+                int n = 0;
+                for (int y = gy * texture.height / GridY; y < Mathf.Max((gy + 1) * texture.height / GridY, gy * texture.height / GridY + 1); y++)
+                for (int x = gx * texture.width / GridX; x < Mathf.Max((gx + 1) * texture.width / GridX, gx * texture.width / GridX + 1); x++, n++)
+                    sum += ((Color)pixels[(texture.height - 1 - y) * texture.width + x]).linear;
+                small[gy * GridX + gx] = sum / n;
+            }
+            return small;
+        }
+
+        private const int GridX = 80, GridY = 45;
+
+        /// <summary>The ground of the camp as it is drawn: the picture, and over it every layer below the players with its opacity.</summary>
+        private sealed class Ground
+        {
+            private readonly Color[] picture;
+            private readonly System.Collections.Generic.List<(VisualElement element, Color[] pixels)> layers;
+
+            public Ground(VisualElement stage)
+            {
+                picture = Small(stage.style.backgroundImage.value.texture);
+                layers = stage.Children().TakeWhile(e => e is Image).Select(e => (e, Small((Texture2D)((Image)e).image))).ToList();
+                Assert.IsNotEmpty(layers);
+            }
+
+            /// <summary>The mean red and blue on the screen of a part of the picture (0 to 1 from the upper left).</summary>
+            public (float red, float blue) At(Rect part)
+            {
+                float red = 0f, blue = 0f;
+                int n = 0;
+                for (int y = Mathf.RoundToInt(part.yMin * GridY); y < Mathf.RoundToInt(part.yMax * GridY); y++)
+                for (int x = Mathf.RoundToInt(part.xMin * GridX); x < Mathf.RoundToInt(part.xMax * GridX); x++, n++)
+                {
+                    int i = y * GridX + x;
+                    var colour = picture[i];
+                    foreach (var (element, pixels) in layers) colour = Color.Lerp(colour, pixels[i], pixels[i].a * element.style.opacity.value);
+                    colour = colour.gamma;
+                    red += colour.r;
+                    blue += colour.b;
+                }
+                return (red / n, blue / n);
+            }
+        }
+
+        // The edges of the forest, and what lies at the fire.
+        private static readonly (string name, Rect part)[] Forest =
+        {
+            ("the trees at the top", Rect.MinMaxRect(.3f, 0f, 1f, .15f)), ("the right edge", Rect.MinMaxRect(.93f, 0f, 1f, 1f)),
+            ("the left edge below", Rect.MinMaxRect(0f, .6f, .09f, 1f)), ("the lower edge", Rect.MinMaxRect(.1f, .95f, .9f, 1f)),
+        };
+        private static readonly Rect Ring = Rect.MinMaxRect(.4f, .48f, .6f, .66f), Around = Rect.MinMaxRect(.2f, .38f, .8f, .84f);
+
+        /// <summary>The whole forest once lit up in blue whenever the flame was low, because the picture under the firelight was a moonlit one.</summary>
+        [Test]
+        public void OnlyTheWarmLightOfTheFireFlickersAndTheForestStandsStill()
+        {
+            bool before = Pachari.Game.GameSettings.BackgroundMotion;
+            var (root, host) = Page();
+            using var camp = new Pachari.UI.CampView(root, Art());
+            try
+            {
+                Pachari.Game.GameSettings.BackgroundMotion = true;
+                var ground = new Ground(host[0]);
+                var parts = Forest.Select(f => f.part).Append(Ring).Append(Around).ToArray();
+                var low = parts.Select(_ => (red: 9f, blue: 9f)).ToArray();
+                var high = parts.Select(_ => (red: 0f, blue: 0f)).ToArray();
+                float last = -1f, step = 0f;
+                for (int frame = 0; frame < 60 * 30; frame++)
+                {
+                    camp.Tick(1f / 30f);
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        var (red, blue) = ground.At(parts[i]);
+                        low[i] = (Mathf.Min(low[i].red, red), Mathf.Min(low[i].blue, blue));
+                        high[i] = (Mathf.Max(high[i].red, red), Mathf.Max(high[i].blue, blue));
+                        if (i != Forest.Length) continue;
+                        if (last >= 0f) step = Mathf.Max(step, Mathf.Abs(red - last));
+                        last = red;
+                    }
+                }
+                for (int i = 0; i < Forest.Length; i++)
+                {
+                    Assert.LessOrEqual(high[i].blue / low[i].blue, 1.01f, Forest[i].name + ": blue");
+                    Assert.LessOrEqual(high[i].red / low[i].red, 1.01f, Forest[i].name + ": red");
+                }
+                int ring = Forest.Length, wide = ring + 1;
+                Assert.Greater(high[ring].red / low[ring].red, 1.15f, "the light at the fire flickers");
+                Assert.Greater(high[ring].red - low[ring].red, 3f * (high[ring].blue - low[ring].blue), "and it is warm");
+                Assert.Greater(high[ring].red / low[ring].red, high[wide].red / low[wide].red, "weaker further out");
+                Assert.Greater(high[wide].red - low[wide].red, 3f * (high[wide].blue - low[wide].blue), "and warm there, too");
+                Assert.Less(step, .05f, "softly, not in steps");
+
+                Pachari.Game.GameSettings.BackgroundMotion = false;
+                camp.Tick(1f / 30f);
+                var still = ground.At(Ring);
+                for (int i = 0; i < 40; i++) camp.Tick(1f / 30f);
+                Assert.AreEqual(still, ground.At(Ring), "nothing moves with Background motion off");
+                Assert.That(still.red, Is.InRange(low[ring].red, high[ring].red), "in a warm middle light");
+            }
+            finally { Pachari.Game.GameSettings.BackgroundMotion = before; }
+        }
+
+        [Test]
+        public void WhatStandsAtTheFireKeepsItsColourWhenTheFlameIsLow()
+        {
+            var props = new Pachari.UI.CampProps();
+            props.SetTrophies("skill.mining||", AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"));
+            Color Tint() => props.Behind.Query<Image>().First().tintColor;
+            props.Light(0f);
+            var dark = Tint();
+            props.Light(1f);
+            var bright = Tint();
+            Assert.Less(dark.r, bright.r - .2f);
+            Assert.AreEqual(bright.b / bright.r, dark.b / dark.r, .01f, "no bluer than in full light");
         }
 
         [Test]
