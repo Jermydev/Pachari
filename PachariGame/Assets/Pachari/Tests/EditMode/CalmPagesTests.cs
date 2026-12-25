@@ -185,6 +185,201 @@ namespace Pachari.Tests
             }
         }
 
+        // ---- Gathering and hunting: squares in even rows, and one large card at the right ----
+
+        private static readonly string[] Places = { "woodcutting", "mining", "herbalism", "hunting" };
+        private VisualElement Side => root.Q("gather-panel");
+        private List<Button> Areas => root.Q("action-tabs").Children().OfType<Button>().ToList();
+        private Button Area(string name) => Areas.Single(t => t.text.StartsWith(name));
+        private SkillAction Of(string skill, string id) => database.Get(skill).Actions.Single(a => a != null && a.Id == $"{skill}.{id}");
+        private static void ClickCard(VisualElement card) { using var click = ClickEvent.GetPooled(); click.target = card; card.SendEvent(click); }
+
+        [Test]
+        public void EveryAnimalAndEveryPlantHasItsTab()
+        {
+            List<string> In(string skill, string area) => database.Get(skill).Actions.Where(a => a != null && GatherAreas.AreaOf(database, a) == area).OrderBy(a => a.RequiredLevel).Select(GatherAreas.Species).ToList();
+            CollectionAssert.AreEqual(new[] { "chicken", "rabbit", "pig", "turkey", "cow" }, In("hunting", "Pasture"));
+            CollectionAssert.AreEqual(new[] { "deer", "boar", "fox", "owl", "bear" }, In("hunting", "Forest"));
+            CollectionAssert.AreEqual(new[] { "duck", "goose", "elk", "moose", "basilisk" }, In("hunting", "Wetlands"));
+            CollectionAssert.AreEqual(new[] { "goat", "hawk", "eagle", "lynx", "direwolf" }, In("hunting", "Highlands"));
+            CollectionAssert.AreEqual(new[] { "griffin", "wyvern", "manticore", "phoenix", "thunderbird" }, In("hunting", "Caldera"));
+            Assert.AreEqual(17, In("herbalism", GatherAreas.PotionPlants).Count);
+            Assert.AreEqual(10, In("herbalism", GatherAreas.ThreadPlants).Count);
+            foreach (string id in new[] { "hunting", "herbalism" })
+                Assert.AreEqual(database.Get(id).Actions.Count(a => a != null), GatherAreas.Of(id).Sum(area => In(id, area).Count), $"{id}: nothing is lost");
+        }
+
+        [Test]
+        public void TheLargeCardShowsWhatRunsAndNothingMoves()
+        {
+            var session = Play(40, false);
+            Call("Select", database.Get("mining"));
+            Show();
+            Assert.IsTrue(Shown(Side));
+            Assert.AreEqual("Click an ore to start mining.", Side.Q<Label>(className: "gather-panel__line").text);
+            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--active")));
+            Assert.AreEqual(6, Cards.Count(c => Mathf.Abs(c.layout.y - Cards[0].layout.y) < 1f), "six in a row");
+            Assert.AreEqual("Level 42", Name(Cards.First(c => c.ClassListContains("action-card--mystery"))));
+            var before = Cards.Select(c => (Name(c), c.layout.position)).ToList();
+
+            foreach (string ore in new[] { "Copper Ore", "Silver Ore" })
+            {
+                ClickCard(Card(ore));
+                Show();
+                Assert.AreEqual(ore, session.Runner.Current.Item.DisplayName);
+                CollectionAssert.AreEqual(new[] { ore }, Cards.Where(c => c.ClassListContains("action-card--active")).Select(Name));
+                Assert.AreEqual(ore, Side.Q<Label>(className: "action-card__name").text);
+                Assert.IsTrue(Shown(Side.Q(className: "action-card__needs")) && Shown(Side.Q(className: "action-card__time")), "the finds and the time");
+                CollectionAssert.AreEqual(before, Cards.Select(c => (Name(c), c.layout.position)).ToList());
+            }
+            Click(Side.Q<Button>("gather-stop"));
+            Show();
+            Assert.IsNull(session.Runner.Current);
+            Assert.IsNotNull(Side.Q(className: "gather-panel__line"));
+            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--active")));
+
+            Call("Select", database.Get("smithing"));
+            Show();
+            Assert.IsFalse(Shown(Side), "a crafting page has its own panel");
+        }
+
+        [Test]
+        public void TheHuntOpensInTheRightAreaAndTheTabsTell()
+        {
+            var session = Play(60, true);
+            var hunting = database.Get("hunting");
+            bool Dot(string area, bool isNew = false) { var dot = Area(area).Q(className: "area-tab__dot"); return dot.style.display == DisplayStyle.Flex && dot.ClassListContains("area-tab__dot--new") == isNew; }
+            string Open() => Areas.Single(t => t.ClassListContains("shop-category--selected")).text;
+            Call("Select", hunting);
+            Show();
+            CollectionAssert.AreEqual(new[] { "Pasture", "Forest", "Wetlands", "Highlands", "Caldera  ·  Lv 72" }, Areas.Select(t => t.text));
+            Assert.AreEqual("Highlands", Open(), "the eagle is the best one now");
+            Assert.AreEqual(5, Cards.Count);
+            Assert.AreEqual("Level 61", Name(Cards[3]));
+
+            Assert.IsTrue(session.Runner.TryStart(Of("hunting", "eagle")));
+            Click(Area("Pasture"));
+            Assert.IsTrue(Dot("Highlands") && !Dot("Pasture"));
+            Assert.AreEqual("Hunt Eagle", Side.Q<Label>(className: "action-card__name").text, "it still runs, so the large card still shows it");
+            Call("Select", database.Get("mining"));
+            Call("Select", hunting);
+            Assert.AreEqual("Highlands", Open(), "back to what runs");
+            session.Runner.Stop();
+            Click(Area("Forest"));
+            Call("Select", database.Get("mining"));
+            Call("Select", hunting);
+            Assert.AreEqual("Forest", Open(), "nothing runs: where one was last");
+
+            session.Skills.SetXp("hunting", XpTable.XpForLevel(72));
+            Call("MarkNewAreas", hunting, 60, 72);
+            Call("BuildActionCards");
+            Assert.IsTrue(Dot("Caldera", true) && Dot("Wetlands", true) && !Dot("Pasture", true));
+            Assert.AreEqual("Caldera", Area("Caldera").text);
+            Click(Area("Caldera"));
+            Assert.IsFalse(Dot("Caldera", true), "seen");
+        }
+
+        [Test]
+        public void TheLargeCardsKeepTheTabsAndNeedNoSideCard()
+        {
+            GameSettings.ShowEverything = true;
+            Play(99, true);
+            Call("Select", database.Get("hunting"));
+            Show();
+            Assert.IsFalse(Shown(Side));
+            Assert.AreEqual(5, Areas.Count);
+            Assert.AreEqual(5, Cards.Count(c => Shown(c.Q(className: "action-card__needs"))));
+        }
+
+        /// <summary>Make, Stop and Stop after are always in sight, also at the end of a long page.</summary>
+        [Test] public void TheButtonsOfThePanelAreInSight() => Cases.Run(this);
+        [Case(1920, 1080, 100)]
+        [Case(1920, 1080, 125)]
+        [Case(1920, 1080, 140)]
+        [Case(1516, 947, 125)]
+        private void TheButtonsOfThePanelAreInSight(int width, int height, int text)
+        {
+            TextAt(text);
+            var session = Play(99, true);
+            var scroll = root.Q<ScrollView>("skill-detail");
+            var wrong = new List<string>();
+            foreach (string skill in Places.Concat(Crafts))
+            {
+                bool place = Places.Contains(skill);
+                Call("Select", database.Get(skill));
+                if (place) Assert.IsTrue(session.Runner.TryStart(database.Get(skill).Actions.Last(a => a != null && a.RequiredLevel <= 65)));
+                Show(width, height);
+                foreach (float at in new[] { 0f, 99999f })
+                {
+                    scroll.scrollOffset = new Vector2(0f, at);
+                    for (int i = 0; i < 3; i++) Picture(100);
+                    var view = scroll.contentViewport.worldBound;
+                    foreach (string name in place ? new[] { "gather-stop", "gather-stop-after" } : new[] { "crafting-create", "crafting-stop-after" })
+                    {
+                        var box = root.Q<Button>(name).worldBound;
+                        if (box.height < 20f || box.yMin < view.yMin - 1f || box.yMax > view.yMax + 1f) wrong.Add($"{skill} at {at}: {name} {box} in {view}");
+                    }
+                    if (!place) continue;
+                    var last = Side.Q<Button>("gather-stop-after").worldBound;
+                    if (last.yMax > Side.worldBound.yMax - 4f || last.xMax > Side.worldBound.xMax) wrong.Add($"{skill}: the large card is too small for its words");
+                }
+                scroll.scrollOffset = Vector2.zero;
+            }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
+        /// <summary>Every tab of the gathering pages at level 99 with one card at work: nothing is covered, every name fits, six in a row at most.</summary>
+        [Test] public void ThePlacesFit() => Cases.Run(this);
+        [Case(1920, 1080, 100)]
+        [Case(1920, 1080, 140)]
+        [Case(2580, 1080, 100)] // a very wide window
+        [Case(1516, 947, 125)]
+        private void ThePlacesFit(int width, int height, int text)
+        {
+            TextAt(text);
+            var session = Play(99, true);
+            foreach (var item in database.AllItems) session.Inventory.Set(item.Id, 12_400);
+            var wrong = new List<string>();
+            foreach (string skill in Places)
+                for (int t = 0; t < Math.Max(1, GatherAreas.Of(skill).Count); t++)
+                {
+                    session.Runner.Stop();
+                    Call("Select", database.Get(skill));
+                    if (GatherAreas.Of(skill).Count > 0) Click(Areas[t]);
+                    var shown = ((System.Collections.IDictionary)Get("cards")).Keys.Cast<SkillAction>().ToList();
+                    Assert.IsTrue(session.Runner.TryStart(shown[shown.Count / 2]));
+                    Show(width, height);
+                    var cards = Cards;
+                    if (cards.Count(c => Mathf.Abs(c.layout.y - cards[0].layout.y) < 1f) > 6) wrong.Add($"{skill}: more than six in a row");
+                    if (Areas.Select(a => Mathf.Round(a.worldBound.y)).Distinct().Count() > 1 && Shown(root.Q("action-tabs"))) wrong.Add($"{skill}: the tabs need two rows");
+                    for (int i = 0; i < cards.Count; i++)
+                    {
+                        var box = cards[i].worldBound;
+                        var name = cards[i].Q<Label>(className: "action-card__name");
+                        if (box.xMax > Side.worldBound.xMin) wrong.Add($"{skill}: {name.text} lies under the large card");
+                        for (int k = 0; k < i; k++) if (cards[k].worldBound.Overlaps(box)) wrong.Add($"{skill}: {name.text} touches {Name(cards[k])}");
+                        float widest = name.text.Split(' ').Max(word => name.MeasureTextSize(word, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x);
+                        if (widest > name.contentRect.width + 1.5f || name.worldBound.yMax > box.yMax - 2f) wrong.Add($"{skill}: the name {name.text} does not fit");
+                        if (cards[i].Q(className: "landscape").worldBound.height < 60f) wrong.Add($"{skill}: the picture of {name.text} is too small");
+                        var star = cards[i].Q(className: "best-xp");
+                        if (star != null && star.worldBound.Overlaps(cards[i].Q(className: "action-card__corner").worldBound)) wrong.Add($"{skill}: the star lies over the number");
+                    }
+                }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong.Distinct().Take(40)));
+        }
+
+        [Test]
+        public void ASurgeCanBeSeenInTheSkillList()
+        {
+            Play(40, false);
+            Show();
+            Call("SetSurgeRow", "mining");
+            Picture(50);
+            var row = root.Q(className: "skill-row--surge");
+            Assert.Greater(row.resolvedStyle.borderTopWidth, 0f);
+            Call("SetSurgeRow", new object[] { null });
+        }
+
         /// <summary>A potion is ready in Alchemy while a friend works there: both marks of the row can be read.</summary>
         [Test]
         public void TheReadyMarkAndThePartyMarkStandBesideEachOther()

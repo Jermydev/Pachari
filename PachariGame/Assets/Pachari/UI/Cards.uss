@@ -32,3 +32,67 @@
 .station-kinds .station-kind .station-tab__art { width: 24px; height: 24px; margin-right: 6px; }
 .station-kinds .station-kind .station-tab__name { color: rgb(203, 184, 150); }
 .station-kinds .station-kind.station-tab--selected .station-tab__name { color: rgb(255, 240, 200); }
+
+/* The one that is chosen, or that runs, grows a little where it stands. It only takes the gaps, so nothing beside it moves or is covered. */
+.actions--squares .action-card--small.action-card--selected, .actions--squares .action-card--small.action-card--active { scale: 1.08; }
+.actions--places .action-card--small.action-card--active, .actions--places .action-card--small.action-card--active:hover {
+    background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-type: sliced; -unity-background-image-tint-color: white;
+}
+
+/* Gathering and hunting: the place fills the square, below it the name or the level. */
+.actions--places .action-card--small { align-items: stretch; }
+.actions--places .action-card--small > .landscape { width: auto; height: auto; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; margin: 0 0 4px 0; border-width: 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 104, 48); border-radius: 0; }
+.actions--places .action-card--small > .landscape > .landscape__subject { width: 76%; height: 88%; margin-bottom: 2px; }
+.actions--places .action-card--small > .landscape > .landscape__tag { display: none; }
+.actions--places .action-card--small > .action-card__heading { flex-grow: 0; flex-shrink: 0; }
+.actions--places .action-card--small .action-card__icon-frame { display: none; }
+.actions--places .action-card--small .action-card__labels { margin: 0; }
+.actions--places .action-card--small .action-card__name { flex-shrink: 0; color: rgb(244, 230, 200); -unity-text-align: middle-center; font-size: var(--text-16); white-space: normal; margin: 0; padding: 0; }
+.actions--places .action-card--small.action-card--locked { opacity: 1; }
+.actions--places .action-card--small.action-card--locked > .landscape { -unity-background-image-tint-color: rgb(133, 143, 166); }
+.actions--places .action-card--small.action-card--locked > .landscape > .landscape__subject { opacity: 1; --unity-image-tint-color: rgb(18, 23, 33); }
+.actions--places .action-card--small.action-card--locked .action-card__name, .actions--places .action-card--small.action-card--mystery .action-card__name { color: rgb(196, 174, 138); }
+/* The number stands at the right of the picture, the star at its left. */
+.actions .action-card--small > .best-xp { left: 9px; right: auto; top: 9px; bottom: auto; }
+/* Without tabs the line about low cards stands beside the heading of the page. */
+.actions--places > .low-cards { position: absolute; right: 12px; top: -42px; width: auto; margin: 0; }
+.actions--places.actions--tabbed > .low-cards { position: relative; right: 0; top: 0; width: 100%; margin: 0 0 8px 0; }
+
+/* The tabs of Hunting and Herbalism. */
+.scene-herbalism .action-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 7px; }
+.action-tabs .area-tab { width: auto; min-width: 104px; min-height: 40px; padding: 6px 20px; margin: 0 5px 4px 0; }
+.action-tabs .area-tab--picture { padding-left: 50px; }
+.area-tab__picture { position: absolute; left: 13px; top: 6px; width: 30px; height: 30px; }
+.area-tab__picture--place { left: 12px; top: 8px; width: 32px; height: 24px; border-width: 1px; border-color: rgb(150, 104, 48); overflow: hidden; }
+.area-tab__dot { position: absolute; right: 7px; top: 6px; width: 10px; height: 10px; border-radius: 5px; background-color: rgb(120, 206, 84); }
+.area-tab__dot--new { background-color: rgb(255, 206, 84); }
+
+/* The large card at the right of these pages (MainScreenController.GatherCard). */
+.actions-browser--side { flex-direction: column; align-items: stretch; padding-right: 300px; max-width: 1700px; }
+.gather-panel {
+    position: absolute; right: 0; top: 0; width: 292px; padding: 16px 16px 18px 16px; flex-direction: column;
+    background-image: url("../Art/UI/panel.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.4px; -unity-slice-type: tiled;
+}
+.gather-panel > .gather-card { flex-shrink: 1; min-height: 0; padding: 0; }
+.gather-panel .gather-card > * { flex-shrink: 0; }
+.gather-panel .gather-card > .landscape { width: auto; height: 170px; flex-shrink: 1; min-height: 60px; margin: 0 0 10px 0; border-width: 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 104, 48); border-radius: 0; overflow: hidden; }
+.gather-panel .gather-card > .landscape > .landscape__subject { width: 82%; height: 90%; }
+.gather-panel .gather-card > .action-card__heading { width: 100%; }
+.gather-panel .gather-card .action-card__name { font-size: var(--text-20); white-space: normal; color: rgb(244, 230, 200); }
+.gather-panel .gather-card .action-card__info-row { flex-wrap: wrap; }
+.gather-panel .gather-card > .action-card__needs { width: 100%; }
+.gather-panel .gather-card > .bar { position: relative; left: 0; right: 0; bottom: 0; width: 100%; height: 12px; margin: 8px 0 0 0; visibility: visible; }
+.button.gather-panel__button { flex-shrink: 0; min-height: 38px; margin: 9px 0 0 0; font-size: var(--text-17); }
+.gather-panel--idle { height: 286px; align-items: center; justify-content: center; }
+.gather-panel__skill { width: 110px; height: 110px; margin-bottom: 22px; opacity: 0.6; flex-shrink: 0; }
+.gather-panel__line { margin: 0; padding: 0 14px; font-size: var(--text-19); color: rgb(244, 230, 200); -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; }
+
+/* The panel of a crafting page: its words scroll, its buttons do not. */
+.crafting-panels > .crafting-panel--selected { flex-shrink: 1; min-height: 0; }
+.crafting-panels > .crafting-panel--active { flex-shrink: 0; }
+.crafting-panel--selected > .crafting-panel__words { flex-shrink: 1; min-height: 90px; }
+.crafting-panel--selected > .button { flex-shrink: 0; }
+
+/* The skill a surge is on: a thin line round its row, whose gold breathes (MainScreenController.EventFx). */
+.skill-list .skill-row.skill-row--surge { border-width: 1px; border-radius: 4px; }
+.skill-list .skill-row.skill-row--surge.skill-row--active { border-left-width: 3px; }

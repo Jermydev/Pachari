@@ -81,7 +81,8 @@ namespace Pachari.UI
             shopShelf.Clear();
             bigBuyAsked = null;
             triedLookId = null;
-            fishingAreaId = fishingPreviewRodId = huntingRegion = null;
+            fishingAreaId = fishingPreviewRodId = null;
+            ForgetAreas();
             selectedCraftingRecipe = null;
             selectedCraftingRecipeIds.Clear();
             willLastAction = null;

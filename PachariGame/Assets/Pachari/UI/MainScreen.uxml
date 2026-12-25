@@ -179,21 +179,24 @@
                         <ui:VisualElement name="actions-browser" class="actions-browser">
                             <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
                             <ui:VisualElement name="action-list" class="actions" />
-                            <ui:ScrollView name="crafting-panels" class="crafting-panels" style="display: none;" horizontal-scroller-visibility="Hidden">
+                            <ui:VisualElement name="crafting-panels" class="crafting-panels" style="display: none;">
                                 <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
-                                    <ui:Label text="Selected" class="crafting-panel__heading" />
-                                    <ui:VisualElement class="crafting-panel__item-head">
-                                        <ui:Image name="crafting-selected-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
-                                        <ui:VisualElement class="crafting-panel__item-copy">
-                                            <ui:Label name="crafting-selected-name" text="Select a recipe" class="crafting-panel__item-name" />
-                                            <ui:Label name="crafting-selected-summary" text="Choose a recipe to see its materials and rewards." class="crafting-panel__summary" />
+                                    <!-- Only the words scroll: the buttons below are always in sight. -->
+                                    <ui:ScrollView name="crafting-words" class="crafting-panel__words" horizontal-scroller-visibility="Hidden">
+                                        <ui:Label text="Selected" class="crafting-panel__heading" />
+                                        <ui:VisualElement class="crafting-panel__item-head">
+                                            <ui:Image name="crafting-selected-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                                            <ui:VisualElement class="crafting-panel__item-copy">
+                                                <ui:Label name="crafting-selected-name" text="Select a recipe" class="crafting-panel__item-name" />
+                                                <ui:Label name="crafting-selected-summary" text="Choose a recipe to see its materials and rewards." class="crafting-panel__summary" />
+                                            </ui:VisualElement>
                                         </ui:VisualElement>
-                                    </ui:VisualElement>
-                                    <ui:Label name="crafting-selected-status" text="Select a recipe to begin." class="crafting-panel__status" />
-                                    <ui:Label text="USES" class="crafting-panel__section" />
-                                    <ui:VisualElement name="crafting-inputs" class="crafting-panel__items" />
-                                    <ui:Label text="MAKES" class="crafting-panel__section crafting-panel__output-caption" />
-                                    <ui:VisualElement name="crafting-outputs" class="crafting-panel__items" />
+                                        <ui:Label name="crafting-selected-status" text="Select a recipe to begin." class="crafting-panel__status" />
+                                        <ui:Label text="USES" class="crafting-panel__section" />
+                                        <ui:VisualElement name="crafting-inputs" class="crafting-panel__items" />
+                                        <ui:Label text="MAKES" class="crafting-panel__section crafting-panel__output-caption" />
+                                        <ui:VisualElement name="crafting-outputs" class="crafting-panel__items" />
+                                    </ui:ScrollView>
                                     <ui:Button name="crafting-create" text="Make" class="button button--primary crafting-panel__create" />
                                 </ui:VisualElement>
                                 <ui:VisualElement name="crafting-active-panel" class="crafting-panel crafting-panel--active" style="display: none;">
@@ -212,7 +215,7 @@
                                     <ui:Label name="crafting-progress-time" text="" class="crafting-panel__progress-time" />
                                     <ui:Button name="crafting-stop" text="Stop" class="button crafting-panel__stop" />
                                 </ui:VisualElement>
-                            </ui:ScrollView>
+                            </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>

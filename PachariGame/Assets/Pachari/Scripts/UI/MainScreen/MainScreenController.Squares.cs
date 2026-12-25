@@ -10,16 +10,18 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The small cards: a square with a picture, a name and in its corner how many are in the bank (Cards.uss). What it leaves out stands in its
-    /// item card. On a crafting page every recipe is one (the pieces of an armor set stay large), and the panel beside them says everything about the chosen one. With "Show everything"
-    /// and on the phone the cards are as large as their words.
+    /// item card, and in the panel beside them for the chosen one. All recipes are squares except the
+    /// pieces of an armor set, and so is all that is gathered and hunted: six in a row at most. With "Show everything" and on the phone the cards
+    /// are as large as their words.
     /// </summary>
     public partial class MainScreenController
     {
         private const string SquaresClass = "actions--squares", SmallCard = "action-card--small";
-        private const float SquareWidth = 176f, SquareGap = 12f, RecipeHeight = 146f;
+        private const float SquareWidth = 176f, SquareGap = 12f, RecipeHeight = 146f, PlaceHeight = 160f;
+        private const int MostInARow = 6;
 
         private bool AllCardsLarge => phoneLayout || GameSettings.ShowEverything;
-        private bool HasSquares => !AllCardsLarge && IsCraftingSkill(selected) && !actionList.ClassListContains("armor-recipes");
+        private bool HasSquares => !AllCardsLarge && (IsGatherPage(selected) || IsCraftingSkill(selected) && !actionList.ClassListContains("armor-recipes"));
         private static bool IsSmall(VisualElement card) => card.ClassListContains(SmallCard);
 
         // For the cards that were just made.
@@ -33,17 +35,17 @@ namespace Pachari.UI
         /// <summary>How many squares stand in a row, and how wide each is with the gap after it. Larger letters need larger squares.</summary>
         private static (int columns, float step) SquareColumns(float width)
         {
-            int columns = Mathf.Max(1, Mathf.FloorToInt(width / (SquareWidth * (1f + LettersLarger * .45f) + SquareGap)));
+            int columns = Mathf.Clamp(Mathf.FloorToInt(width / (SquareWidth * (1f + LettersLarger * .45f) + SquareGap)), 1, MostInARow);
             return (columns, Mathf.Floor(width / columns));
         }
 
         // 0 with the usual letters, 0.4 at 140%.
         private static float LettersLarger => GameSettings.TextPercent / 100f - 1f;
 
-        private static void LayOutRecipes(VisualElement container, float width)
+        private void LayOutSquares(VisualElement container, float width)
         {
             var (_, step) = SquareColumns(width);
-            float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .4f));
+            float height = Mathf.Ceil((HasGatherCard ? PlaceHeight : RecipeHeight) * (1f + LettersLarger * .4f));
             foreach (var child in container.Children())
                 if (child.ClassListContains("action-card")) SetSize(child, step - SquareGap, height);
         }
@@ -66,6 +68,8 @@ namespace Pachari.UI
 
         private void RefreshSquare(ActionCard card, bool unlocked, bool missing)
         {
+            string name = IsSmall(card.Root) && !unlocked ? $"Level {card.Action.RequiredLevel}" : card.FullName;
+            if (card.Name.text != name) card.Name.text = name;
             card.Root.EnableInClassList("action-card--missing", unlocked && missing);
             if (card.CornerCount == null) return;
             string count = unlocked && card.Action.Item != null ? BankView.ShortCount(inventory.Count(card.Action.Item.Id)) : "";

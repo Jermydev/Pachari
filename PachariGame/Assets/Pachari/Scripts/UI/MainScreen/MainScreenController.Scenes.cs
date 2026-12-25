@@ -27,19 +27,10 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private string sceneClass;
-        private string huntingRegion;
-        private static readonly string[] HuntingRegions = { "All trails", "Pasture", "Forest", "Wetlands", "Highlands", "Caldera" };
+        // The picture behind the animals of an area.
+        private static string LandscapeOf(string area) => area switch { "Pasture" => "pasture", "Wetlands" => "marsh", "Highlands" => "peaks", "Caldera" => "caldera", _ => "forest" };
 
-        private static (string landscape, string place) Habitat(string species) => species switch
-        {
-            "chicken" or "rabbit" or "pig" or "turkey" or "cow" => ("pasture", "Pasture"),
-            "duck" or "goose" or "moose" or "basilisk" => ("marsh", "Wetlands"),
-            "goat" or "hawk" or "eagle" or "lynx" or "direwolf" or "griffin" or "thunderbird" => ("peaks", "Highlands"),
-            "phoenix" or "wyvern" or "manticore" => ("caldera", "Caldera"),
-            _ => ("forest", "Forest")
-        };
-
-        private static string Species(SkillAction action) => action.Id.Substring(action.Id.LastIndexOf('.') + 1);
+        private static string Species(SkillAction action) => GatherAreas.Species(action);
 
         private static Texture2D ItemImage(ItemDefinition item) => item != null ? item.Icon : null;
 
@@ -101,24 +92,18 @@ namespace Pachari.UI
 
         private void BuildTrails()
         {
-            actionTabs.Clear();
-            actionTabs.style.display = DisplayStyle.Flex;
-            huntingRegion ??= HuntingRegions[0];
-            foreach (string region in HuntingRegions)
-            {
-                var button = new Button(() => { huntingRegion = region; BuildActionCards(); }) { text = region };
-                button.AddToClassList("shop-category");
-                button.EnableInClassList("shop-category--selected", region == huntingRegion);
-                actionTabs.Add(button);
-            }
-            var trail = selected.Actions.Where(a => a != null && (huntingRegion == HuntingRegions[0] || Habitat(Species(a)).place == huntingRegion)).ToList();
+            string area = BuildAreaTabs();
+            var trail = selected.Actions.Where(a => a != null && GatherAreas.AreaOf(database, a) == area).ToList();
             int low = FoldLowCards(trail);
             foreach (var action in trail)
                 if (!foldedCards.Contains(action)) actionList.Add(CreateCard(action));
             AddLowCardsLine(low);
+            MarkSquares();
             SetDisplay(actionsEmpty, false);
             SetDisplay(actionsHint, false);
             RefreshCards();
+            FitCardsToWidth(actionList);
+            actionList.schedule.Execute(() => FitCardsToWidth(actionList));
         }
 
         // The scenic preview is part of the existing action target. Costs, tool gates,
@@ -129,9 +114,9 @@ namespace Pachari.UI
             if (id == "hunting")
             {
                 var animal = Species(action);
-                var location = Habitat(animal);
+                string area = GatherAreas.OfAnimal(animal);
                 var portrait = Resources.Load<Texture2D>("Pachari/Frontier/" + animal);
-                Landscape(card, location.landscape, location.place, portrait);
+                Landscape(card, LandscapeOf(area), area, portrait);
                 return;
             }
             // Gathering is shown as a place; making something there (bait) is a plain crafting card.

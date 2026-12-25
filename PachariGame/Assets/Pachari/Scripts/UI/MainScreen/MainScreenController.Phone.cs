@@ -174,6 +174,7 @@ namespace Pachari.UI
                 ArrangeForPhone();
                 FrameHeader();
                 RedrawCards(); // the phone has no squares and no groups of tabs
+                PlaceSidePanels();
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here
