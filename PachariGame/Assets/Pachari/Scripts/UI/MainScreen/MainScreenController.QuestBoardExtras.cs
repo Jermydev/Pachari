@@ -171,8 +171,10 @@ namespace Pachari.UI
         // Beside the recipe panel and not over it: Make and Stop after are there.
         private void PlaceContentToasts()
         {
+            bool beside = IsCraftingSkill(selected) || HasGatherCard;
+            itemToastStack?.EnableInClassList("item-toast-stack--beside", beside && !MessagesInBar);
             if (contentToastStack == null) return;
-            contentToastStack.EnableInClassList("content-toast-stack--crafting", IsCraftingSkill(selected) || HasGatherCard);
+            contentToastStack.EnableInClassList("content-toast-stack--crafting", beside);
             contentToastStack.EnableInClassList("content-toast-stack--bar", MessagesInBar);
             var host = MessagesInBar ? itemToastStack : boardTabsRoot;
             if (host != null && contentToastStack.parent != host) host.Insert(host == itemToastStack ? 0 : host.childCount, contentToastStack);

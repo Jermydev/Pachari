@@ -190,7 +190,7 @@ namespace Pachari.Tests
         private static readonly string[] Places = { "woodcutting", "mining", "herbalism", "hunting" };
         private VisualElement Side => root.Q("gather-panel");
         private List<Button> Areas => root.Q("action-tabs").Children().OfType<Button>().ToList();
-        private Button Area(string name) => Areas.Single(t => t.text.StartsWith(name));
+        private Button Area(string name) => Areas.Single(t => TabName(t).StartsWith(name));
         private SkillAction Of(string skill, string id) => database.Get(skill).Actions.Single(a => a != null && a.Id == $"{skill}.{id}");
         private static void ClickCard(VisualElement card) { using var click = ClickEvent.GetPooled(); click.target = card; card.SendEvent(click); }
 
@@ -249,10 +249,10 @@ namespace Pachari.Tests
             var session = Play(60, true);
             var hunting = database.Get("hunting");
             bool Dot(string area, bool isNew = false) { var dot = Area(area).Q(className: "area-tab__dot"); return dot.style.display == DisplayStyle.Flex && dot.ClassListContains("area-tab__dot--new") == isNew; }
-            string Open() => Areas.Single(t => t.ClassListContains("shop-category--selected")).text;
+            string Open() => TabName(Areas.Single(Chosen));
             Call("Select", hunting);
             Show();
-            CollectionAssert.AreEqual(new[] { "Pasture", "Forest", "Wetlands", "Highlands", "Caldera  ·  Lv 72" }, Areas.Select(t => t.text));
+            CollectionAssert.AreEqual(new[] { "Pasture", "Forest", "Wetlands", "Highlands", "Caldera  ·  Lv 72" }, Areas.Select(TabName));
             Assert.AreEqual("Highlands", Open(), "the eagle is the best one now");
             Assert.AreEqual(5, Cards.Count);
             Assert.AreEqual("Level 61", Name(Cards[3]));
@@ -274,7 +274,7 @@ namespace Pachari.Tests
             Call("MarkNewAreas", hunting, 60, 72);
             Call("BuildActionCards");
             Assert.IsTrue(Dot("Caldera", true) && Dot("Wetlands", true) && !Dot("Pasture", true));
-            Assert.AreEqual("Caldera", Area("Caldera").text);
+            Assert.AreEqual("Caldera", TabName(Area("Caldera")));
             Click(Area("Caldera"));
             Assert.IsFalse(Dot("Caldera", true), "seen");
         }

@@ -503,6 +503,7 @@
 /* A find on a card is a name on one line; how many the bank has shows when a finger is held on it. */
 .phone .action-card__need--drop > .action-card__bank-pill { display: none; }
 .phone .item-toast-stack { bottom: 8px; }
+.phone .item-toast-stack--beside { right: 10px; }
 .phone .item-toast-stack--combat { bottom: 74px; }
 .phone .quest-board-list--wide .quest-card--now .quest-card__work > .quest-card__side { width: auto; margin: 0 0 8px 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
 .phone .quest-board-list--wide .quest-card--now .quest-card__side > .button { margin: 0 6px 6px 0; }

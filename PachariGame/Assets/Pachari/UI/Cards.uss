@@ -54,16 +54,14 @@
 .actions--places .action-card--small.action-card--locked .action-card__name, .actions--places .action-card--small.action-card--mystery .action-card__name { color: rgb(196, 174, 138); }
 /* The number stands at the right of the picture, the star at its left. */
 .actions .action-card--small > .best-xp { left: 9px; right: auto; top: 9px; bottom: auto; }
-/* Without tabs the line about low cards stands beside the heading of the page. */
+/* The line about low cards stands beside the heading of the page, or at the end of the tabs. */
 .actions--places > .low-cards { position: absolute; right: 12px; top: -42px; width: auto; margin: 0; }
-.actions--places.actions--tabbed > .low-cards { position: relative; right: 0; top: 0; width: 100%; margin: 0 0 8px 0; }
 
 /* The tabs of Hunting and Herbalism. */
-.scene-herbalism .action-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 7px; }
-.action-tabs .area-tab { width: auto; min-width: 104px; min-height: 40px; padding: 6px 20px; margin: 0 5px 4px 0; }
-.action-tabs .area-tab--picture { padding-left: 50px; }
-.area-tab__picture { position: absolute; left: 13px; top: 6px; width: 30px; height: 30px; }
-.area-tab__picture--place { left: 12px; top: 8px; width: 32px; height: 24px; border-width: 1px; border-color: rgb(150, 104, 48); overflow: hidden; }
+.scene-hunting .action-tabs, .scene-herbalism .action-tabs { flex-direction: row; flex-wrap: wrap; margin: 0 180px 7px 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: none; }
+.phone .scene-hunting .action-tabs, .phone .scene-herbalism .action-tabs { margin-right: 0; }
+.action-tabs .area-tab { flex-grow: 0; flex-shrink: 0; padding-right: 24px; }
+.area-tab .area-tab__place { width: 38px; height: 27px; border-width: 1px; border-color: rgb(150, 104, 48); overflow: hidden; }
 .area-tab__dot { position: absolute; right: 7px; top: 6px; width: 10px; height: 10px; border-radius: 5px; background-color: rgb(120, 206, 84); }
 .area-tab__dot--new { background-color: rgb(255, 206, 84); }
 

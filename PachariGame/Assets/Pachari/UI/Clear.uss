@@ -158,6 +158,7 @@
 .event-card__text { padding-right: 34px; }
 /* Beside the recipe panel and above the "Goal reached" card. */
 .content-toast-stack--crafting { right: 340px; bottom: 250px; }
+.item-toast-stack--beside { right: 340px; } /* beside the panel at the right: Make, Stop and Stop after are there */
 /* The last action in the bar: two short lines instead of names lying over each other. Beside the numbers of a skill its title would only say the name again. */
 .resource-change-bar__row { flex-shrink: 0; }
 .resource-change-bar__row .resource-change-bar__title { display: none; }

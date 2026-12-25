@@ -54,18 +54,11 @@ namespace Pachari.UI
             foreach (string area in GatherAreas.Of(selected.Id))
             {
                 int begins = selected.Actions.Where(a => a != null && GatherAreas.AreaOf(database, a) == area).Select(a => a.RequiredLevel).DefaultIfEmpty(0).Min();
-                var tab = new Button(() => OpenArea(area)) { text = begins > level ? $"{area}  ·  Lv {begins}" : area };
-                tab.AddToClassList("shop-category");
-                tab.AddToClassList("area-tab");
-                tab.EnableInClassList("shop-category--selected", area == shown);
-                if (PictureOfArea(area) is { } picture)
-                {
-                    var image = new Image { image = picture, scaleMode = selected.Id == "hunting" ? ScaleMode.ScaleAndCrop : ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    image.AddToClassList("area-tab__picture");
-                    image.EnableInClassList("area-tab__picture--place", selected.Id == "hunting");
-                    tab.AddToClassList("area-tab--picture");
-                    tab.Add(image);
-                }
+                var tab = StationTab(begins > level ? $"{area}  ·  Lv {begins}" : area, PictureOfArea(area), "area-tab"); // the tabs of the crafting pages
+                tab.clicked += () => OpenArea(area);
+                tab.EnableInClassList(TabChosen, area == shown);
+                tab.Q<Image>().EnableInClassList("area-tab__place", selected.Id == "hunting");
+                if (selected.Id == "hunting") tab.Q<Image>().scaleMode = ScaleMode.ScaleAndCrop;
                 var dot = Div("area-tab__dot");
                 dot.pickingMode = PickingMode.Ignore;
                 tab.Add(dot);
