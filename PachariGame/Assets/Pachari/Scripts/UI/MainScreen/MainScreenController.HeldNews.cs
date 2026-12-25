@@ -78,7 +78,7 @@ namespace Pachari.UI
             statusText?.RemoveFromClassList(NoticeShown);
             noticeNow = null;
             if (shopStatus != null) shopStatus.text = "";
-            shopShelf.Clear();
+            ForgetShop();
             bigBuyAsked = null;
             triedLookId = null;
             fishingAreaId = fishingPreviewRodId = huntingRegion = null;

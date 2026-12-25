@@ -3760,12 +3760,6 @@
     border-radius: 2px;
     background-color: rgba(32, 26, 22, 0.96);
 }
-.shop-offer {
-    border-width: 2px;
-    border-radius: 2px;
-    border-color: rgba(190, 132, 62, 0.5);
-    background-color: rgba(24, 14, 10, 0.93);
-}
 .quest-card__body, .shop-offer__body {
     flex-grow: 1;
     min-width: 0;
@@ -3890,13 +3884,6 @@
     -unity-text-align: middle-center;
 }
 .quest-card__action { min-width: 122px; margin-left: 14px; }
-.shop-categories__heading {
-    margin-bottom: 6px;
-    color: rgb(183, 165, 138);
-    font-size: var(--text-14);
-    letter-spacing: 1px;
-    -unity-font-style: bold;
-}
 .shop-categories {
     flex-direction: row;
     flex-wrap: wrap;
@@ -3931,31 +3918,6 @@
     border-color: rgb(181, 143, 72);
     background-color: rgb(75, 47, 34);
 }
-.shop-offer__icon, .shop-offer__placeholder {
-    width: 72px;
-    min-width: 72px;
-    height: 72px;
-    margin-right: 14px;
-    padding: 2px;
-    border-width: 2px;
-    border-color: rgb(93, 71, 54);
-    border-radius: 2px;
-    background-color: rgb(37, 23, 17);
-    -unity-background-scale-mode: scale-to-fit;
-}
-.shop-offer__placeholder {
-    color: rgb(226, 207, 158);
-    background-color: rgb(65, 40, 29);
-    -unity-text-align: middle-center;
-    -unity-font-style: bold;
-}
-.shop-offer__name {
-    color: rgb(232, 228, 215);
-    font-size: var(--text-17);
-    -unity-font-style: bold;
-}
-.shop-offer__button { min-width: 148px; margin-left: 14px; }
-.shop-offer__button:disabled { opacity: 0.42; }
 
 .combat-view {
     flex-direction: column;
@@ -7265,8 +7227,6 @@
 .shop-offer__need--met { color: rgb(150, 205, 150); }
 .shop-offer__need--missing { color: rgb(240, 130, 118); -unity-font-style: bold; }
 /* Potion packs: three buttons stacked, one per pack size. */
-.shop-offer__packs { flex-direction: column; justify-content: center; }
-.shop-offer__pack-button { margin: 2px 0; min-width: 190px; }
 
 /* Compact header actions and More menu. */
 .header-more-menu { position: absolute; top: 58px; right: 116px; width: 180px; padding: 6px; background-color: rgb(39, 24, 18); border-width: 1px; border-color: rgb(154, 110, 56); border-radius: 5px; }
@@ -7745,7 +7705,6 @@
 .quest-view .side-view__header { padding: 10px 14px; margin-bottom: 10px; border-width: 2px; border-color: rgba(142, 93, 48, 0.85); background-color: rgba(24, 14, 10, 0.93); }
 .bank__scroll { margin-bottom: 8px; }
 .bank__item { background-color: rgba(26, 16, 11, 0.98); }
-.shop-categories__heading { align-self: flex-start; margin: 4px 0 8px 0; padding: 3px 10px; font-size: var(--text-14); color: rgb(214, 206, 180); background-color: rgba(24, 14, 10, 0.93); border-radius: 2px; }
 .actions-browser--crafting .crafting-panels { max-height: 100%; }
 .crafting-panels .unity-scroll-view__content-container { padding-right: 2px; }
 

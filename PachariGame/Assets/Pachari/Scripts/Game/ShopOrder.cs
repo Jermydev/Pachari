@@ -106,12 +106,12 @@ namespace Pachari.Game
         public static bool HasSomethingNow(GameSession session, SkillDatabase database, ShopTab tab) =>
             tab.Upgrades.Any(u => RankOf(session, u) == ShopRank.Now) || tab.Gear.Any(o => RankOf(session, database, o) == ShopRank.Now);
 
-        /// <summary>The tab the shop opens on: the skill the player comes from, and from any other page the first tab where
-        /// something can be bought now.</summary>
-        public static string FirstTab(GameSession session, SkillDatabase database, string skillId)
+        /// <summary>The tab the shop opens on: the skill the player comes from, else the tab they looked at last, and the first time the
+        /// first tab where something can be bought now.</summary>
+        public static string FirstTab(GameSession session, SkillDatabase database, string skillId, string lastKey = null)
         {
             var tabs = ShopTabs.All(database);
-            return (tabs.FirstOrDefault(t => t.Key == skillId) ?? tabs.FirstOrDefault(t => HasSomethingNow(session, database, t)) ?? tabs.FirstOrDefault())?.Key;
+            return (tabs.FirstOrDefault(t => t.Key == skillId) ?? tabs.FirstOrDefault(t => t.Key == lastKey) ?? tabs.FirstOrDefault(t => HasSomethingNow(session, database, t)) ?? tabs.FirstOrDefault())?.Key;
         }
     }
 }

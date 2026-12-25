@@ -294,6 +294,7 @@ namespace Pachari.UI
             shopList = root.Q("shop-list");
             shopCategories = root.Q("shop-categories");
             shopStatus = root.Q<Label>("shop-status");
+            SetUpShopHead(root);
             shopMerchantButton = root.Q<Button>("shop-merchant-button");
             merchantToast = root.Q("merchant-toast");
             itemToastStack = root.Q("item-toast-stack");

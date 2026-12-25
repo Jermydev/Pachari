@@ -24,6 +24,7 @@
     <Style src="project://database/Assets/Pachari/UI/Low.uss" />
     <Style src="project://database/Assets/Pachari/UI/Cauldrons.uss" />
     <Style src="project://database/Assets/Pachari/UI/Town.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Shop.uss" />
     <Style src="project://database/Assets/Pachari/UI/LargerText.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
@@ -362,14 +363,11 @@
                         <ui:Label text="SUPPLIES  ·  GEAR  ·  GOODS" class="shop-sign__subtitle" />
                     </ui:VisualElement>
                     <ui:VisualElement class="side-view__header">
-                        <ui:VisualElement>
-                            <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
-                            <ui:Label text="Pick a skill to see its gear and upgrades." class="side-view__intro" />
-                        </ui:VisualElement>
+                        <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
+                        <ui:Label name="shop-line" text="" class="shop-line" />
                         <ui:Label name="shop-status" text="" class="side-view__status shop-status" />
                         <ui:Button name="shop-merchant-button" text="The Gloam Peddler is here · See his wares" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
-                    <ui:Label text="WHAT ARE YOU LOOKING FOR?" class="shop-categories__heading" />
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
                     <ui:ScrollView name="shop-list" class="side-view__list" />
                 </ui:VisualElement>

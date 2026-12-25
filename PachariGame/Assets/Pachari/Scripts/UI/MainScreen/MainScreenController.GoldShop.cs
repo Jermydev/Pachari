@@ -88,6 +88,7 @@ namespace Pachari.UI
             RefreshBankMoreButton();
             if (shopView == null || currentSession == null || shopView.style.display != DisplayStyle.Flex) return;
             if (!GoldShopUnchanged()) RefreshShopView();
+            else RefreshShopLine();
         }
     }
 }

@@ -1,4 +1,3 @@
-using System.Linq;
 using Pachari.Game;
 using UnityEngine.UIElements;
 
@@ -7,21 +6,20 @@ namespace Pachari.UI
     /// <summary>"Buy all 6 and put them on": one button above the gear of a skill in the shop (see ShopSet).</summary>
     public partial class MainScreenController
     {
-        /// <summary>The button, or null when nothing on the tab would help the player.</summary>
+        /// <summary>The button, or null when nothing on the tab would help the player or there is no gold for any of it.</summary>
         private Button ShopSetButton(ShopTab tab)
         {
             var set = ShopSet.For(currentSession, database, tab);
             int missing = set.Missing.Count, payable = set.Payable.Count;
             if (missing + set.Lying.Count == 0) return null;
-            int count = payable > 0 ? payable : missing;
+            if (missing > 0 && (payable == 0 || !inventory.HasSlotsFor(1))) return null; // the cards say what is missing
+            int count = payable;
             string what = count == 1 ? "Buy 1 piece and put it on" : count == tab.Gear.Count ? $"Buy all {count} and put them on"
                 : count == missing ? $"Buy the {count} you need and put them on" : $"Buy {count} of {missing} and put them on";
-            long gold = payable > 0 ? set.Gold : set.Missing.Sum(o => (long)currentSession.ShopPrice(o.GoldCost));
-            var button = new Button(() => BuyShopSet(tab)) { name = "shop-set", text = missing == 0 ? $"Put on the {set.Lying.Count} you have" : $"{what}, {gold:N0} gold" };
+            var button = new Button(() => BuyShopSet(tab)) { name = "shop-set", text = missing == 0 ? $"Put on the {set.Lying.Count} you have" : $"{what}, {set.Gold:N0} gold" };
             button.AddToClassList("button");
             button.AddToClassList("button--primary");
             button.AddToClassList("shop-set");
-            Allow(button, missing == 0 ? null : !inventory.HasSlotsFor(1) ? "Your bank is full. Sell something first." : payable == 0 ? GoldShort(currentSession.ShopPrice(set.Missing[0].GoldCost)) : null);
             return button;
         }
 

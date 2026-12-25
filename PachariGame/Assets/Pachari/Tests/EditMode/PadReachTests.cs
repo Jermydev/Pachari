@@ -516,11 +516,11 @@ namespace Pachari.Tests
             Begin(90);
             Open(() => Call("ShowShop"));
             var box = (VisualElement)Get("equipmentTooltip");
-            pad.Go(Shown("shop-card__button"));
+            pad.Go(Shown("shop-card__top"));
             Assert.AreEqual(DisplayStyle.Flex, box.style.display.value);
             pad.Go(root.Q("shop-tab-mining"));
             Assert.AreEqual(DisplayStyle.None, box.style.display.value);
-            var card = Shown("shop-card__button");
+            var card = Shown("shop-card__top");
             pad.Go(card);
             Assert.AreEqual(DisplayStyle.Flex, box.style.display.value);
             Set("shopSelectedCategory", "mining"); // another tab: this card is gone without having been left

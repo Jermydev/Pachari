@@ -122,7 +122,6 @@
 /* The signs said the page's name a second time: without them the list below gets the room. */
 .shop-sign { display: none; }
 .shop-view .side-view__status { min-height: 0; margin-bottom: 4px; }
-.shop-categories__heading { color: rgb(214, 208, 190); }
 /* Gear slots in a fight: the whole name fits. */
 .combat-equipment-slot__name { left: 0; right: 0; letter-spacing: 0; -unity-font-style: normal; }
 /* Bank: two whole lines for a name, clear of the picture. */
