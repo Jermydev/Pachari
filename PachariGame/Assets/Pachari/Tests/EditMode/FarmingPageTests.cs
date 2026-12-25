@@ -86,12 +86,13 @@ namespace Pachari.Tests
             Assert.AreEqual(gold - 2L * session.ShopPrice(offer.GoldCost), session.Gold);
         }
 
-        [TestCase(6, 0, 5, 2)]
-        [TestCase(6, 10, 5, 1)]
-        [TestCase(1, 0, 5, 1)]
-        [TestCase(6, 6, 5, 1)]
-        [TestCase(1000, 0, 5, 99)]
-        public void SeedPacksCoverTheEmptyPlotsWithAtLeastOnePack(long wanted, long owned, int perPack, int expected) =>
+        [Test] public void SeedPacksCoverTheEmptyPlotsWithAtLeastOnePack() => Cases.Run(this);
+        [Case(6, 0, 5, 2)]
+        [Case(6, 10, 5, 1)]
+        [Case(1, 0, 5, 1)]
+        [Case(6, 6, 5, 1)]
+        [Case(1000, 0, 5, 99)]
+        private void SeedPacksCoverTheEmptyPlotsWithAtLeastOnePack(long wanted, long owned, int perPack, int expected) =>
             Assert.AreEqual(expected, PassiveFarming.PacksToCover(wanted, owned, perPack));
 
         [Test]
@@ -127,12 +128,13 @@ namespace Pachari.Tests
             Assert.IsNull(detail);
         }
 
-        [TestCase(30.0, "30s")]
-        [TestCase(3 * 3600.0, "3h 0m")]
-        [TestCase(40 * 86400.0, "40d 0h")]
-        [TestCase(2.5 * 365 * 86400.0, "2.5 years")]
-        [TestCase(30 * 365 * 86400.0, "30 years")]
-        [TestCase(150 * 365 * 86400.0, "over 100 years")]
-        public void LongWaitsAreToldInYears(double seconds, string expected) => Assert.AreEqual(expected, ForecastGoal.Duration(seconds));
+        [Test] public void LongWaitsAreToldInYears() => Cases.Run(this);
+        [Case(30.0, "30s")]
+        [Case(3 * 3600.0, "3h 0m")]
+        [Case(40 * 86400.0, "40d 0h")]
+        [Case(2.5 * 365 * 86400.0, "2.5 years")]
+        [Case(30 * 365 * 86400.0, "30 years")]
+        [Case(150 * 365 * 86400.0, "over 100 years")]
+        private void LongWaitsAreToldInYears(double seconds, string expected) => Assert.AreEqual(expected, ForecastGoal.Duration(seconds));
     }
 }

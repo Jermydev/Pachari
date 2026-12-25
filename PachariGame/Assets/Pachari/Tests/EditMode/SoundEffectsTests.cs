@@ -122,8 +122,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The storm bird and the dragon of night have a voice of their own; every other boss uses the common blow.</summary>
-        [Test]
-        public void TheNewRaidBossesHaveTheirOwnSounds([Values("galeshriek", "duskwyrm")] string boss, [Values] BossSound sound)
+        [Test] public void TheNewRaidBossesHaveTheirOwnSounds() => Cases.Run(this);
+        private void TheNewRaidBossesHaveTheirOwnSounds([Values("galeshriek", "duskwyrm")] string boss, [Values] BossSound sound)
         {
             Assert.IsNotNull(Pachari.Game.RaidCatalog.Find(boss), "the name is the one the raids use");
             string key = SoundEffects.BossKey(boss, sound);
@@ -143,8 +143,8 @@ namespace Pachari.Tests
 
         private static bool IsBossFall(string clip) => clip.StartsWith("cue_galeshriek_fall_") || clip.StartsWith("cue_duskwyrm_fall_");
 
-        [Test]
-        public void NoTakePlaysTwiceInARowAndEveryOneIsUsed([Values(2, 4, 6)] int count)
+        [Test] public void NoTakePlaysTwiceInARowAndEveryOneIsUsed() => Cases.Run(this);
+        private void NoTakePlaysTwiceInARowAndEveryOneIsUsed([Values(2, 4, 6)] int count)
         {
             var played = new int[count];
             for (int i = 0, last = -1; i < 2000; i++)

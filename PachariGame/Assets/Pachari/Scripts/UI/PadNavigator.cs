@@ -26,9 +26,10 @@ namespace Pachari.UI
         private bool menuWasOpen, menuStays;
         private float shownAt = float.NegativeInfinity, coveredAt = float.NegativeInfinity, pressedAt = float.NegativeInfinity;
         private const float FirstPress = 0.25f, OwnDoing = 1f, PartOfAPage = 0.4f, SamePlace = 30f;
-        private bool IsFirstPress => Time.realtimeSinceStartup - shownAt < FirstPress;
+        internal Func<float> Clock = () => Time.realtimeSinceStartup;
+        private bool IsFirstPress => Clock() - shownAt < FirstPress;
         // Something opened over the player by itself, such as a friend's call: a press that was on its way must not answer it.
-        private bool IsTooSoon => IsFirstPress || Time.realtimeSinceStartup - coveredAt < FirstPress;
+        private bool IsTooSoon => IsFirstPress || Clock() - coveredAt < FirstPress;
 
         /// <summary>On the one thing of a screen where the controller should begin.</summary>
         public const string StartClass = "pad-start";
@@ -64,7 +65,7 @@ namespace Pachari.UI
             else
             {
                 // The first press only shows where we are, or it would choose something nobody has seen yet.
-                shownAt = Time.realtimeSinceStartup;
+                shownAt = Clock();
                 if (First(s => s.ClassListContains(StartClass)) is { } start) Go(start); else Recover();
             }
             ActiveChanged?.Invoke();
@@ -284,7 +285,7 @@ namespace Pachari.UI
             }
             bool covered = IsShown(current); // still there, so a window opened over it
             if (covered) (cameFrom, cameFromPlace) = (current, current.worldBound);
-            if (covered && Time.realtimeSinceStartup - pressedAt > OwnDoing) coveredAt = Time.realtimeSinceStartup;
+            if (covered && Clock() - pressedAt > OwnDoing) coveredAt = Clock();
             if (next == null && Focused is { } focused && focused != current && CanReach(focused)) next = focused; // the screen chose a place itself
             else if (next == null && covered)
             {
@@ -343,7 +344,7 @@ namespace Pachari.UI
                 return;
             }
             current = spot;
-            pressedAt = Time.realtimeSinceStartup;
+            pressedAt = Clock();
             if (spot is TextField field) { if (IsPadMoving()) TextWanted?.Invoke(field); return; }
             // Switches and drop-downs know what A means. Cards and rows only know clicks, and some Buttons listen for one too.
             if (IsField(spot)) return;

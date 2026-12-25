@@ -243,8 +243,8 @@ namespace Pachari.Tests
         }
 
         // A picture runs what is due and lays out the page after that. When the rest of a picture took long, that was too early to go in.
-        [Test]
-        public void TheControllerGoesIntoWhatItOpenedAlsoWhenAPictureTakesLong([Values("settings", "rods", "an item of the bank", "the page before")] string what)
+        [Test] public void TheControllerGoesIntoWhatItOpenedAlsoWhenAPictureTakesLong() => Cases.Run(this);
+        private void TheControllerGoesIntoWhatItOpenedAlsoWhenAPictureTakesLong([Values("settings", "rods", "an item of the bank", "the page before")] string what)
         {
             Begin(90);
             Open(() => { if (what == "an item of the bank") Call("ShowBank"); else Call("Select", database.Get("fishing")); });
@@ -261,7 +261,7 @@ namespace Pachari.Tests
             }
             for (int i = 0; i < 8; i++)
             {
-                System.Threading.Thread.Sleep(35);
+                Later(35);
                 RunWhatIsDue();
                 LayOut();
                 pad.Tick(.035f);
@@ -329,7 +329,7 @@ namespace Pachari.Tests
             Open(() => Call("ShowQuests"));
             var stone = session.Quests.Definitions.Single(q => q.Id == "quest.mining.first-vein").Parts[0];
             Call("OpenFound", NextSteps.PartGoal(session, database, stone).Value.link);
-            System.Threading.Thread.Sleep(100);
+            Later(100);
             Settle();
             Assert.IsTrue(pad.Current.ClassListContains("search-found"), Name(pad.Current));
             Assert.AreEqual("Stone", pad.Current.Query<Label>().Where(l => l.text == "Stone").First()?.text, "not the sand, which is the first card");
@@ -377,8 +377,8 @@ namespace Pachari.Tests
             Call("CloseActEnding");
         }
 
-        [Test]
-        public void APersonHasALargePictureAndTheWholeTextInItsOrder([Values("wren", "ashe", "hild", "you", "kester")] string id)
+        [Test] public void APersonHasALargePictureAndTheWholeTextInItsOrder() => Cases.Run(this);
+        private void APersonHasALargePictureAndTheWholeTextInItsOrder([Values("wren", "ashe", "hild", "you", "kester")] string id)
         {
             Begin(1);
             var session = (GameSession)Get("currentSession");
@@ -612,7 +612,7 @@ namespace Pachari.Tests
             pad.IsPadMoving = () => true;
             pad.SetActive(true);
             pad.GoToStart();
-            System.Threading.Thread.Sleep(300); // the first press only shows the place
+            Later(300); // the first press only shows the place
         }
 
         private VisualElement Shown(string className) => root.Query(className: className).ToList().First(e => e.enabledInHierarchy && pad.CanReach(e));
@@ -621,7 +621,7 @@ namespace Pachari.Tests
         {
             // A press right after something opened by itself only shows the place, and on a busy PC what a press opened counts as that too.
             var tooSoon = typeof(PadNavigator).GetProperty("IsTooSoon", Hidden);
-            while ((bool)tooSoon.GetValue(pad)) System.Threading.Thread.Sleep(20);
+            while ((bool)tooSoon.GetValue(pad)) Later(20);
             Send(NavigationSubmitEvent.GetPooled(), pad.Current);
             Settle();
         }
@@ -647,7 +647,7 @@ namespace Pachari.Tests
             for (int i = 0; i < 4; i++) // into a menu it takes twice two steps (PadNavigator.OnceLaidOut)
             {
                 LayOut();
-                System.Threading.Thread.Sleep(35);
+                Later(35);
                 RunWhatIsDue();
             }
             LayOut();
@@ -832,6 +832,7 @@ namespace Pachari.Tests
             root.Q("profile-screen").style.display = DisplayStyle.None; // it goes when the game manager opens a profile, which sleeps here
             ((UiFeel)Get("feel")).Moving = false; // menus close at once instead of fading out
             pad = (PadNavigator)Get("pad");
+            pad.Clock = () => (float)PageTime;
             Call("OnPadPlatform");
         }
 

@@ -18,13 +18,14 @@ namespace Pachari.Tests
         private void Open(SkillDefinition skill)
         {
             Call("Select", skill);
+            Due(16);
             Assert.AreEqual(skill.DisplayName, root.Q<Label>("detail-name").text);
             var cauldrons = root.Q("cauldron-panel");
             Assert.AreEqual(skill.Id == Cauldrons.SkillId, cauldrons != null && cauldrons.style.display != DisplayStyle.None, $"{skill.Id}: the cauldrons stand on the page of Alchemy only");
         }
 
-        [Test]
-        public void EverySkillOpensAfterEveryOther([Values(1, 45, 99)] int level)
+        [Test] public void EverySkillOpensAfterEveryOther() => Cases.Run(this);
+        private void EverySkillOpensAfterEveryOther([Values(1, 45, 99)] int level)
         {
             Play(level, level > 1);
             var skills = database.Skills.Where(s => s != null).ToList();
@@ -47,6 +48,7 @@ namespace Pachari.Tests
                 {
                     Call("SelectCraftingRecipe", recipe);
                     Call("BuildActionCards");
+                    Due(16);
                 }
             }
         }

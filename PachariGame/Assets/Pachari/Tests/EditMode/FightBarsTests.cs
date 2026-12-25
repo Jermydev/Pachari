@@ -14,10 +14,11 @@ namespace Pachari.Tests
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         /// <param name="width">The size of the page: the window divided by the scale of the interface.</param>
-        [TestCase(1920, 1080)]
-        [TestCase(1600, 900)] // 1920 x 1080 and 1366 x 768 with 120 %
-        [TestCase(1516, 947)] // 1280 x 800 with the larger text of a Deck
-        public void TheNumbersOfBothFightersFitIntoTheirBars(int width, int height)
+        [Test] public void TheNumbersOfBothFightersFitIntoTheirBars() => Cases.Run(this);
+        [Case(1920, 1080)]
+        [Case(1600, 900)] // 1920 x 1080 and 1366 x 768 with 120 %
+        [Case(1516, 947)] // 1280 x 800 with the larger text of a Deck
+        private void TheNumbersOfBothFightersFitIntoTheirBars(int width, int height)
         {
             var session = RaidSimulation.Crafted(database, 95, 5000);
             Call("Bind", session);

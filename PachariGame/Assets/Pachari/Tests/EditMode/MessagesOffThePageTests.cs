@@ -20,11 +20,12 @@ namespace Pachari.Tests
             Call("Bind", GameSession.CreateNew(0, "Reader", System.DateTime.UtcNow, database).WithoutPetLuck());
         }
 
-        [TestCase("ShowQuests")]
-        [TestCase("ShowTown")]
-        [TestCase("ShowBank")]
-        [TestCase("ShowShop")]
-        public void NewsLiesInTheBottomBarAndNotOverTheButtons(string page)
+        [Test] public void NewsLiesInTheBottomBarAndNotOverTheButtons() => Cases.Run(this);
+        [Case("ShowQuests")]
+        [Case("ShowTown")]
+        [Case("ShowBank")]
+        [Case("ShowShop")]
+        private void NewsLiesInTheBottomBarAndNotOverTheButtons(string page)
         {
             Begin();
             Call(page);

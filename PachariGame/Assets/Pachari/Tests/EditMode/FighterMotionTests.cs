@@ -30,8 +30,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void TheBlowLandsWithTheHit([ValueSource(nameof(Kinds))] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
+        [Test] public void TheBlowLandsWithTheHit() => Cases.Run(this);
+        private void TheBlowLandsWithTheHit([ValueSource(nameof(Kinds))] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
         {
             float farthest = float.MinValue, atHit = float.MinValue, last = float.MaxValue;
             Play(kind, every, every * 3.5f, (frame, since) =>
@@ -44,8 +44,8 @@ namespace Pachari.Tests
             Assert.Greater(atHit, farthest * .75f, "the body is nearly all the way forward when the hit counts");
         }
 
-        [Test]
-        public void AnArrowArrivesWithTheHit([Values(WeaponKind.Bow, WeaponKind.Crossbow)] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
+        [Test] public void AnArrowArrivesWithTheHit() => Cases.Run(this);
+        private void AnArrowArrivesWithTheHit([Values(WeaponKind.Bow, WeaponKind.Crossbow)] WeaponKind kind, [ValueSource(nameof(Speeds))] float every)
         {
             float flight = -1, before = -1;
             int hits = 0, last = 0;
@@ -60,8 +60,8 @@ namespace Pachari.Tests
             Assert.AreEqual(4, last);
         }
 
-        [Test]
-        public void TheWeaponNeverJumps([ValueSource(nameof(Kinds))] WeaponKind kind, [Values(.45f, 1f, 2.1f, 3.4f)] float every)
+        [Test] public void TheWeaponNeverJumps() => Cases.Run(this);
+        private void TheWeaponNeverJumps([ValueSource(nameof(Kinds))] WeaponKind kind, [Values(.45f, 1f, 2.1f, 3.4f)] float every)
         {
             // In very small steps, no step may be large: what is fast is only fast.
             FighterFrame? before = null;
@@ -78,8 +78,8 @@ namespace Pachari.Tests
             }, frame: 1 / 1000f);
         }
 
-        [Test]
-        public void BetweenTwoSlowBlowsTheFighterRests([ValueSource(nameof(Kinds))] WeaponKind kind)
+        [Test] public void BetweenTwoSlowBlowsTheFighterRests() => Cases.Run(this);
+        private void BetweenTwoSlowBlowsTheFighterRests([ValueSource(nameof(Kinds))] WeaponKind kind)
         {
             int resting = 0, all = 0;
             Play(kind, 2.1f, 6.3f, (frame, _) => { all++; if (frame.Pose == 0 && frame.Calm > .99f && Mathf.Abs(frame.Step) < .01f) resting++; });
@@ -94,8 +94,8 @@ namespace Pachari.Tests
             Assert.IsTrue(seen.All(n => n > 0), string.Join(" ", seen));
         }
 
-        [Test]
-        public void TheStringIsInTheHandThatDrawsIt([ValueSource(nameof(Speeds))] float every)
+        [Test] public void TheStringIsInTheHandThatDrawsIt() => Cases.Run(this);
+        private void TheStringIsInTheHandThatDrawsIt([ValueSource(nameof(Speeds))] float every)
         {
             int drawn = 0;
             Play(WeaponKind.Bow, every, every * 4.5f, (frame, _) =>

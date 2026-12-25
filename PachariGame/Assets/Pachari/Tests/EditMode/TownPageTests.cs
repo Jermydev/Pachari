@@ -51,32 +51,15 @@ namespace Pachari.Tests
             LayOut();
         }
 
-        [TestCase(1920, 1080)]
-        [TestCase(1600, 900)] // 1366 x 768 with 120 %
-        [TestCase(1516, 947)] // 1280 x 800 with 120 %
-        [TestCase(1170, 540)] // a phone
-        [TestCase(2560, 1080)]
-        [TestCase(1920, 1080, 110)]
-        [TestCase(1920, 1080, 125)]
-        [TestCase(1920, 1080, 140)]
-        [TestCase(1600, 900, 110)]
-        [TestCase(1600, 900, 125)]
-        [TestCase(1600, 900, 140)]
-        public void NoNameCoversADoorOrAnotherName(int width, int height, int text = 100)
-        {
-            foreach (float pixels in new[] { 1f, 7f / 6f, 4f / 3f }) // screens of different sizes; the letters and so the box at the top come out a little higher or lower
-            {
-                PixelsPerPoint(pixels);
-                NamesStandFree(width, height, text);
-                if (height < 600) return;
-            }
-        }
-
-        private void NamesStandFree(int width, int height, int text)
+        [Test] public void NoNameCoversADoorOrAnotherName() => Cases.Run(this);
+        [Case(1920, 1080, 100, 110, 125, 140)]
+        [Case(1600, 900, 100, 110, 125, 140)] // 1366 x 768 with 120 %
+        [Case(1516, 947, 100)] // 1280 x 800 with 120 %
+        [Case(1170, 540, 100)] // a phone
+        [Case(2560, 1080, 100)]
+        private void NoNameCoversADoorOrAnotherName(int width, int height, params int[] texts)
         {
             Begin(width, height);
-            TextAt(text);
-            LayOut();
             if (height < 600)
             {
                 Set("phoneLayout", true);
@@ -86,6 +69,20 @@ namespace Pachari.Tests
             // The longest names there can be: a quest for every house, and every next level can be paid.
             Town.MarkQuests(TownCatalog.Buildings.ToDictionary(b => b.Id, _ => (QuestMark.Ready, "")));
             Town.MarkPayable(TownCatalog.Buildings.Select(b => b.Id).ToList());
+            foreach (int text in texts)
+            {
+                TextAt(text);
+                foreach (float pixels in height < 600 ? new[] { 1f } : new[] { 1f, 7f / 6f, 4f / 3f }) // screens of different sizes; the letters and so the box at the top come out a little higher or lower
+                {
+                    PixelsPerPoint(pixels);
+                    LayOut();
+                    NamesStandFree(height, text, $"text {text}, {pixels:0.00} pixels");
+                }
+            }
+        }
+
+        private void NamesStandFree(int height, int text, string where)
+        {
             var layout = TownLayout.Parse(((TownArt)Get("townArt")).layout.text);
             var bad = new List<string>();
             foreach (string levels in new[] { "0000000000", "1111111111", "2222222222", "3333333333", "4444444444", "5555555555", "1000000000", "3232414232", "0505050505", "5050505050", "5005500550", "0550055005" })
@@ -119,7 +116,7 @@ namespace Pachari.Tests
                     }
                 }
             }
-            Assert.IsEmpty(bad, string.Join("\n", bad));
+            Assert.IsEmpty(bad, where + ":\n" + string.Join("\n", bad));
         }
 
         [Test]
@@ -290,10 +287,11 @@ namespace Pachari.Tests
             Assert.AreEqual("Town · level 9", title.text);
         }
 
-        [TestCase(1920, 1080)]
-        [TestCase(1600, 900)]
-        [TestCase(1516, 947)]
-        public void NobodyLooksOutFromUnderANameOrABox(int width, int height)
+        [Test] public void NobodyLooksOutFromUnderANameOrABox() => Cases.Run(this);
+        [Case(1920, 1080)]
+        [Case(1600, 900)]
+        [Case(1516, 947)]
+        private void NobodyLooksOutFromUnderANameOrABox(int width, int height)
         {
             Begin(width, height);
             GameSettings.ScreenEffects = false;

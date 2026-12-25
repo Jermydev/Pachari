@@ -96,12 +96,20 @@ namespace Pachari.Tests
             now += milliseconds / 1000d;
         }
 
+        /// <summary>The time of the page in seconds, for parts of it that have a clock of their own.</summary>
+        protected double PageTime { get { Later(0); return now; } }
+
+        /// <summary>Some time goes by, and what is due then is done. A test that opens hundreds of pages in a row keeps all of them in memory without it, more than 1 GB.</summary>
+        protected void Due(int milliseconds)
+        {
+            Later(milliseconds);
+            root.panel.GetType().GetMethod("TickSchedulingUpdaters", Hidden | BindingFlags.Public).Invoke(root.panel, null);
+        }
+
         /// <summary>One picture of the game: what is due, then the layout.</summary>
         protected void Picture(int milliseconds)
         {
-            const BindingFlags any = Hidden | BindingFlags.Public;
-            Later(milliseconds);
-            root.panel.GetType().GetMethod("TickSchedulingUpdaters", any).Invoke(root.panel, null);
+            Due(milliseconds);
             root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
         }
 
