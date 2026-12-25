@@ -166,6 +166,7 @@ namespace Pachari.Tests
             view.SetMembers(Enumerable.Range(0, 4).Select(i => new CampMember("Player " + i, i == 0, i, "Mining 42", "melee", 60, "", "", 0, (ulong)i, "hunting:3")).ToList());
             view.Props.SetTrophies("skill.mining|skill.fishing|skill.cooking", database);
             LayOut();
+            Send(PointerMoveEvent.GetPooled(new Event { type = EventType.MouseMove }), root); // the mouse of another test may still lie over a player
             var stage = root.Q("camp-stage");
             var things = stage.Query<VisualElement>().ToList().Where(e => LivelyTouches.IsShown(e) && e.worldBound.width > 1f && PadReachTests.HearsClicks(e)).ToList();
             Assert.AreEqual(15, things.Count, "four players, their signs and companions, and three trophies: " + string.Join(", ", things.Select(Name)));
@@ -173,6 +174,7 @@ namespace Pachari.Tests
             Assert.IsEmpty(Lit());
             int firstSign = things.Where(t => t.ClassListContains("camp-tag")).Min(t => stage.IndexOf(t));
             void Send(EventBase evt, VisualElement to) { using (evt) { evt.target = to; to.SendEvent(evt); } LayOut(); }
+            void In(VisualElement to) => Send(FocusInEvent.GetPooled(to, null, FocusChangeDirection.unspecified, root.focusController), to);
 
             foreach (var thing in things)
             {
@@ -194,13 +196,13 @@ namespace Pachari.Tests
                 Assert.IsEmpty(Lit(), Name(thing));
 
                 // With the keyboard or controller only where they lead, and not for a mere click.
-                Send(FocusInEvent.GetPooled(), thing);
+                In(thing);
                 Assert.IsEmpty(Lit(), Name(thing));
                 root.AddToClassList("feel-keys");
-                Send(FocusInEvent.GetPooled(), thing);
+                In(thing);
                 Assert.IsNotEmpty(Lit(), Name(thing));
                 root.RemoveFromClassList("feel-keys");
-                Send(FocusOutEvent.GetPooled(), thing);
+                Send(FocusOutEvent.GetPooled(thing, null, FocusChangeDirection.unspecified, root.focusController), thing);
                 Assert.IsEmpty(Lit(), Name(thing));
             }
             // What is lit is also what a click there reaches.

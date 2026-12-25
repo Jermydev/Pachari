@@ -213,8 +213,8 @@ namespace Pachari.Tests
             Begin();
             Open(database.Get("fishing"));
             Rest(150); LayOut();
+            Bring((VisualElement)Get("fishingTable")); // in a small window it lies below
             var row = ItemsOnThePage(100).First(e => e.ClassListContains("item-tooltip-anchor--cursor"));
-            Bring(row);
             var place = row.worldBound;
             for (int i = 1; i < 6; i++)
             {
