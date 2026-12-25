@@ -271,8 +271,8 @@ namespace Pachari.Game
                 var pieces = (entry.pieces ?? new List<EquipmentEntry>())
                     .Where(p => !string.IsNullOrEmpty(p.itemId) && allowed.Remove((p.skillId, p.slot))) // each slot once
                     .Select(p => { if (ReplacedItems.TryGet(p.itemId, out var now)) p.itemId = now.id; return p; }).ToList();
-                // Two raid swords need both hands since December 2026: a shield saved beside one stays in the bank.
-                if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsGreatsword() == true)) pieces.RemoveAll(p => p.skillId == "defence");
+                // Greatswords and spears need both hands since December 2026: a shield saved beside one stays in the bank.
+                if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsTwoHanded() == true)) pieces.RemoveAll(p => p.skillId == "defence");
                 if (pieces.Count > 0) sets.Add(new GearSet { Style = entry.style, Name = CleanName(entry.name) ?? FreeName(entry.style), Pieces = pieces });
             }
         }

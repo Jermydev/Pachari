@@ -143,7 +143,7 @@ namespace Pachari.Game
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
             int level = EquipLevel(owner, item);
             if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
-            bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsGreatsword() && !item.IsTwoHanded();
+            bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsTwoHanded() && !item.IsTwoHanded();
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
             if (!equippedItem && putAway != null) TakeBack(putAway);
             var shield = equippedItem && freesAHand ? TakeShield() : null;

@@ -29,7 +29,7 @@ namespace Pachari.UI
         };
 
         // Beside the chest, the other hand: a knight's shield (which uses the Defence tool loadout), a mage's spell book, or
-        // "Both hands" for a staff, a greatsword or a bow. An archer's ammo is at the bottom right.
+        // "Both hands" for a staff, a greatsword, a spear or a bow. An archer's ammo is at the bottom right.
         private const int OffHandCell = 8, AmmoCell = 14;
 
         /// <summary>The fifteen cells of a fighter's gear, three beside each other: which slot each is, or the shield; neither is an empty cell.</summary>
@@ -142,7 +142,7 @@ namespace Pachari.UI
         private VisualElement BothHandsCell(string style)
         {
             var weapon = database?.FindItem(combat.GetEquippedItemId(style, EquipmentSlot.Tool));
-            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? "A greatsword needs both hands. Wear a sword or a spear to hold a shield here." : "A bow or crossbow needs both hands." };
+            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
             cell.AddToClassList("combat-equipment-slot");
             cell.AddToClassList("combat-equipment-slot--taken");
             var icon = new Image { image = weapon?.Icon ?? EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

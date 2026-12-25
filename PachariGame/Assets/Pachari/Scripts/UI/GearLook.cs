@@ -68,16 +68,19 @@ namespace Pachari.UI
         /// <summary>Both kinds of sword have the same power in one metal: what they do with it is said in words.</summary>
         public static string HandsChange(ItemDefinition worn, ItemDefinition candidate)
         {
+            if (worn.IsSpear() || candidate.IsSpear())
+                return candidate.IsSpear() == worn.IsSpear() ? "" : worn.IsGreatsword() ? "quick blows, not slow hard ones" : candidate.IsGreatsword() ? "slow hard blows, not quick ones"
+                    : candidate.IsSpear() ? "no shield" : "room for a shield";
             float more = ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
             return candidate.IsGreatsword() == worn.IsGreatsword() || worn == null && !candidate.IsGreatsword() ? ""
                 : candidate.IsGreatsword() ? $"{(more - 1) * 100:0}% more damage overall, no shield" : $"{(1 - 1 / more) * 100:0}% less damage overall, room for a shield";
         }
 
-        /// <summary>Better in something and worse in nothing. A sword for both hands is another way to fight, so it is never called better than one for one hand.
+        /// <summary>Better in something and worse in nothing. A weapon for both hands is another way to fight, so it is never called better than one for one hand.
         /// A piece whose special effect would be lost is never called better.</summary>
         public static bool IsUpgrade(ItemDefinition worn, ItemDefinition candidate)
         {
-            if (worn != null && candidate.IsGreatsword() != worn.IsGreatsword()) return false;
+            if (worn != null && (candidate.IsGreatsword() != worn.IsGreatsword() || candidate.IsSpear() != worn.IsSpear())) return false;
             GearStats before = GearStats.Of(worn), after = GearStats.Of(candidate);
             if (worn != null && worn.GearPerks.Any(p => !candidate.GearPerks.Any(o => o.perk == p.perk && o.amount >= p.amount))) return false;
             return EquipmentCompare.IsUpgrade(before, after) ||

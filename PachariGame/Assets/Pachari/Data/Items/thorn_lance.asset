@@ -30,5 +30,5 @@ MonoBehaviour:
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 31
+  combatPower: 35
   combatGuard: 0
