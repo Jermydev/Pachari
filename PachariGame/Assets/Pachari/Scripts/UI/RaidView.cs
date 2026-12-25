@@ -256,6 +256,8 @@ namespace Pachari.UI
             if (warning.Length > 0) warning = "\n" + warning;
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
                 return $"{potion.DisplayName}s may be too weak {(raid ? "for " + boss.Name : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
+            // Everyone has an own share of its health to do. So whoever can not do that in time is told, and "That should do." is only said when no luck can lose the raid.
+            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {boss.Name}: the time can run out first. A better weapon helps most.{warning}";
             long held = potion == null ? 0 : session.Inventory.Count(potion.Id);
             string enough = !raid ? "" : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
             return carried + enough + warning;
