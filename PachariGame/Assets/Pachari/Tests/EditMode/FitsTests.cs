@@ -148,5 +148,27 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void TheNotesBesideTheCatchTableNeverLieOverIt()
+        {
+            Play(60, false).Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+            {
+                Call("Select", database.Get("fishing"));
+                Frames();
+                var table = root.Q(className: "fishing__table--header");
+                var notes = root.Query(className: "fishing-corner").ToList().Where(IsSeen).ToList();
+                Assert.AreEqual(2, notes.Count, where);
+                // The table goes by under them when the page is scrolled, so they have to be beside it and not only below.
+                foreach (var note in notes)
+                    if (Mathf.Min(note.worldBound.xMax, table.worldBound.xMax) - Mathf.Max(note.worldBound.xMin, table.worldBound.xMin) > 1f) wrong.Add($"{where}: the note at {note.worldBound} over the table at {table.worldBound}");
+                foreach (var button in root.Q(className: "detail__heading--fishing").Children().Where(e => e is Button && IsSeen(e)))
+                    if (Meet(button.worldBound, root.Q(className: "fishing-header").worldBound)) wrong.Add($"{where}: {button.name} lies over the waters");
+                if (where == "1920x1080, 100%") Assert.AreEqual(760f, table.layout.width, 1f, "as it always was");
+            }
+            AllFits();
+        }
     }
 }

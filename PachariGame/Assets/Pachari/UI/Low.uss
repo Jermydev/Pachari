@@ -79,3 +79,11 @@
 .computer .camp--narrow .camp-mate__name { flex-basis: 100%; }
 .computer .camp--narrow .camp-mate__button { flex-grow: 1; flex-basis: 0; margin: 0 3px; padding-top: 0; padding-bottom: 0; }
 .computer.text-125 .camp-goals--short .camp-goal__total, .computer.text-140 .camp-goals--short .camp-goal__total { display: none; }
+
+/* Fishing: the catch table is never wider than the room between the two notes at the sides. On a low page the three buttons stand one under another, as with
+   larger text (LargerText.uss), so the waters stay in one row and the table higher up. */
+.computer .fishing__table--header { max-width: 100%; }
+.computer .screen--low .detail__heading--fishing > .equipment-toggle, .computer .screen--low .detail__heading--fishing > .skill-mastery-button, .computer .screen--low .detail__heading--fishing > #skill-bonus-button { position: absolute; right: 104px; top: 0; width: 160px; margin: 0; }
+.computer .screen--low .detail__heading--fishing > .skill-mastery-button { top: 42px; }
+.computer .screen--low .detail__heading--fishing > #skill-bonus-button { top: 84px; }
+.computer .screen--low .detail__heading--fishing > .fishing-header { margin-right: 170px; }
