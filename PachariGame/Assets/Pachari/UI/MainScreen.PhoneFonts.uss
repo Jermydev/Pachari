@@ -533,5 +533,4 @@
 .phone .cauldron__button { font-size: var(--text-16); }
 .phone .cauldrons__caption { font-size: var(--text-16); }
 .phone .cauldrons__amount { font-size: var(--text-16); }
-.phone .cauldron-mark { font-size: var(--text-15); }
 .phone .town__gifts { font-size: var(--text-16); }

@@ -312,13 +312,22 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>How many plots are ripe and cannot be brought in, because the bank has no room.</summary>
+        public int WaitingPlots { get; private set; }
+
         /// <summary>Processes every elapsed harvest, including time away, without stopping the active skill.</summary>
         public void Tick(DateTime nowUtc)
         {
             long nowTicks = nowUtc.ToUniversalTime().Ticks;
             bool changed = false;
+            int waiting = 0;
             for (int i = 0; i < plots.Count; i++)
+            {
                 while (BringIn(i, nowTicks)) changed = true; // more than once when another crop was planted and is ripe as well
+                if (!string.IsNullOrEmpty(plots[i].cropId) && plots[i].nextHarvestUtcTicks > 0 && nowTicks >= plots[i].nextHarvestUtcTicks && GetCrop(plots[i].cropId) != null) waiting++;
+            }
+            changed |= waiting != WaitingPlots;
+            WaitingPlots = waiting;
             if (changed) Changed?.Invoke();
         }
 

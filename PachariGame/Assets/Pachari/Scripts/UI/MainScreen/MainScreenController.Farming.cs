@@ -440,6 +440,7 @@ namespace Pachari.UI
 
         private void OnFarmingChanged()
         {
+            RefreshReadyDot("farming");
             if (!IsFarmingShown) return;
             RefreshFarmingPlots();
             QueueForecastRefresh();

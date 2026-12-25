@@ -63,43 +63,23 @@ namespace Pachari.UI
 
         private void OnCauldronsChanged()
         {
-            RefreshCauldronMark();
+            RefreshReadyDot(Cauldrons.SkillId);
             RefreshCauldrons();
         }
 
-        private void OnCauldronFinished(Cauldron cauldron)
-        {
-            string what = PotionsText(cauldron.Recipe.Item, cauldron.Potions);
-            ShowContentToast(cauldron.Recipe.Item.Icon, "A cauldron is ready", $"{what}. Click to collect.", () => Select(database.Get(Cauldrons.SkillId)));
-            notifications.AddEvent($"A cauldron is ready: {what}.", DateTime.Now);
-        }
+        // No message over the page: the green dot in the skill list says it, and it stays until all is collected.
+        private void OnCauldronFinished(Cauldron cauldron) =>
+            notifications.AddEvent($"A cauldron is ready: {PotionsText(cauldron.Recipe.Item, cauldron.Potions)}.", DateTime.Now);
 
         /// <summary>"120 Medium Health Potions", "1 Clear Mind".</summary>
         internal static string PotionsText(ItemDefinition item, long count) =>
             $"{count:N0} {item?.DisplayName}{(count != 1 && item != null && (item.DisplayName.EndsWith("Potion", StringComparison.Ordinal) || item.DisplayName.EndsWith("Draught", StringComparison.Ordinal)) ? "s" : "")}";
 
-        // "2 ready" beside the skill's name in the list.
-        private void RefreshCauldronMark()
-        {
-            if (currentSession == null || !rows.TryGetValue(Cauldrons.SkillId, out var row) || row.Name?.parent == null) return;
-            int ready = currentSession.Cauldrons.ReadyCount;
-            var mark = row.Name.parent.Q<Label>("cauldron-mark");
-            if (mark == null)
-            {
-                mark = new Label { name = "cauldron-mark", pickingMode = PickingMode.Ignore };
-                mark.AddToClassList("cauldron-mark");
-                row.Name.parent.Insert(row.Name.parent.IndexOf(row.Name) + 1, mark);
-            }
-            mark.text = $"{ready} ready";
-            SetDisplay(mark, ready > 0);
-            PlaceCampTags(row);
-        }
-
         // ---- The page ----
 
         private void BuildCauldrons()
         {
-            RefreshCauldronMark();
+            RefreshReadyDot(Cauldrons.SkillId);
             if (!IsAlchemyShown)
             {
                 if (cauldronPanel != null) SetDisplay(cauldronPanel, false); // it is made on the first look at the page

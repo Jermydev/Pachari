@@ -5120,6 +5120,11 @@
     background-color: rgb(82, 58, 22);
 }
 
+/* Something finished waits in this skill: a green dot on its picture. The light edge shows it to everybody, whatever greens they see.
+   Folded away, the upper corners and the right side belong to the level, the party and the percent. */
+.ready-dot { position: absolute; right: -6px; top: -5px; width: 17px; height: 17px; border-width: 3px; border-radius: 9px; border-color: rgb(255, 250, 226); background-color: rgb(52, 196, 70); }
+.skill-list--collapsed .ready-dot { left: -6px; right: auto; top: auto; bottom: 8px; }
+
 /* Skill progress is shown on demand beside the hovered skill instead of taking permanent header space. */
 .skill-hover-tooltip {
     position: absolute;
@@ -5181,6 +5186,7 @@
     white-space: normal;
     color: rgb(214, 186, 112);
 }
+.skill-hover-tooltip__ready { color: rgb(150, 232, 140); }
 .skill-hover-tooltip__track {
     height: 9px;
     margin: 5px 3px 7px 3px;

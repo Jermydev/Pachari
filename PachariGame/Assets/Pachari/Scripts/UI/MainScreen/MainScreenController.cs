@@ -95,7 +95,7 @@ namespace Pachari.UI
         private Label totalLevelPercent;
         private IVisualElementScheduledItem noticeHide;
         private VisualElement uiRoot, skillHoverTooltip, skillHoverProgressFill;
-        private Label skillHoverName, skillHoverXp, skillHoverLevel, skillHoverRemaining, skillHoverCamp;
+        private Label skillHoverName, skillHoverXp, skillHoverLevel, skillHoverRemaining, skillHoverCamp, skillHoverReady;
         private ScrollView skillList;
         private VisualElement headerNav;   // Camp, Town, Bank, Quests and Shop, beside the title
         private VisualElement detailBadge;
@@ -240,6 +240,7 @@ namespace Pachari.UI
             });
             skillHoverRemaining = root.Q<Label>("skill-hover-remaining");
             skillHoverCamp = root.Q<Label>("skill-hover-camp");
+            skillHoverReady = root.Q<Label>("skill-hover-ready");
             if (skillHoverCamp != null) skillHoverCamp.enableRichText = false; // names come from other players
             skillHoverProgressFill = root.Q("skill-hover-progress-fill");
             headerNav = root.Q("header-nav");
