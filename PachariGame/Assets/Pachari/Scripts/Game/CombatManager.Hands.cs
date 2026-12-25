@@ -44,6 +44,36 @@ namespace Pachari.Game
         /// <summary>The weapon of this style needs both hands, so the other hand's slot is taken.</summary>
         public bool BothHandsTaken(string style) => WornNow(ValidStyle(style), EquipmentSlot.Tool).IsTwoHanded() == true;
 
+        // ---- One weapon for the whole fight ----
+
+        public const string StopToChangeText = "Stop the fight to change your weapon.";
+        /// <summary>The player is in a raid, a dungeon together or the tower.</summary>
+        internal Func<bool> FightsElsewhere;
+        // What was in the hands when the fight stopped (see Resume).
+        private (string, string) heldAtStop;
+        private (string, string) Held => (equipment?.GetItemId(ActiveSkillId, EquipmentSlot.Tool), OtherHand(ActiveSkillId) is var (owner, slot) ? equipment?.GetItemId(owner, slot) : null);
+
+        /// <summary>
+        /// Weapon, shield and spell book stay in the hands through a fight. Alone that is those of the class that fights, so the bow of a knight can be changed.
+        /// In a raid, a dungeon together or the tower the class can change on the way, so there it is all of them.
+        /// </summary>
+        public bool IsInTheFight(string owner, EquipmentSlot slot)
+        {
+            if (slot != EquipmentSlot.Tool && slot != EquipmentSlot.Book || owner is not ("melee" or "ranged" or "magic" or "defence")) return false;
+            return FightsElsewhere?.Invoke() == true || IsActive && (owner == ActiveSkillId || owner == "defence" && ActiveSkillId == "melee");
+        }
+
+        // The fight is stopped and could go on: with another weapon it begins anew, so a stop is no way to change in the middle of it.
+        private string AnewText => IsActive || IsDead || CurrentEnemy == null || Held == heldAtStop ? ""
+            : activeDungeon != null ? $" {activeDungeon.DisplayName} begins again at the first wave." : enemyHealth > 0 && enemyHealth < CurrentEnemy.MaximumHealth ? $" {CurrentEnemy.DisplayName} will be whole again." : "";
+
+        private void BeginAnew()
+        {
+            if (activeDungeon is { } dungeon) { EnterDungeon(dungeon, ActiveSkillId); Haul = NewHaul(dungeon); return; }
+            if (IsGolden) goldenNext = CurrentEnemy.Id;
+            Meet(CurrentEnemy, TakeHealthAlong());
+        }
+
         // Where the piece for the other hand is worn: a mage's book in their own gear, a knight's shield in that of Defence.
         private static (string owner, EquipmentSlot slot) OtherHand(string style) => style == "magic" ? ("magic", EquipmentSlot.Book) : ("defence", EquipmentSlot.Tool);
         private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? WornNow(owner, slot) : null;

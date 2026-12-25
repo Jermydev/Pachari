@@ -140,6 +140,7 @@ namespace Pachari.Game
             string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
+            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
             int level = EquipLevel(owner, item);
             if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
             bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsTwoHanded() && !item.IsTwoHanded();
@@ -151,6 +152,7 @@ namespace Pachari.Game
                 : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
+            if (equippedItem) LastMessage += AnewText;
             Changed?.Invoke();
             return equippedItem;
         }
@@ -160,8 +162,9 @@ namespace Pachari.Game
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
             string owner = EquipmentOwner(slot, skillId);
+            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
-            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
+            LastMessage = (slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.") + AnewText;
             Changed?.Invoke();
             return true;
         }

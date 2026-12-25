@@ -128,7 +128,7 @@ namespace Pachari.UI
             if (piece.Step == GearStep.Wear && inBank > 1) ShowBetterGear(database.Get(ShownStyle));
             else if (piece.Step == GearStep.Wear)
             {
-                currentSession.Combat.TryEquipItem(ShownStyle, piece.Slot, piece.Next);
+                if (!currentSession.Combat.TryEquipItem(ShownStyle, piece.Slot, piece.Next)) ShowNotice(currentSession.Combat.LastMessage);
                 RefreshNextGear();
             }
             else if (piece.Step == GearStep.Level) Select(piece.Recipe.Skill);

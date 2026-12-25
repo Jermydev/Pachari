@@ -46,6 +46,7 @@ namespace Pachari.Game
         // The fight ends, and what is left of the health stays.
         private void StopFighting()
         {
+            if (IsActive) heldAtStop = Held;
             IsActive = false;
             Rest();
         }

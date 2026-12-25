@@ -57,7 +57,8 @@ namespace Pachari.Game
             if (CurrentEnemy == null || IsDead || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
             if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
             runner?.Stop();
-            TakeHealthFromRest();
+            if (Held != heldAtStop) BeginAnew();
+            else TakeHealthFromRest();
             IsActive = true;
             LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
             Changed?.Invoke();

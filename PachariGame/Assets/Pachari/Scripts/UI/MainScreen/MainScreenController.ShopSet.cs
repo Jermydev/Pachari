@@ -28,8 +28,9 @@ namespace Pachari.UI
         private void BuyShopSet(ShopTab tab)
         {
             var set = ShopSet.For(currentSession, database, tab); // asked again: the gold may have changed since the button was drawn
+            bool held = set.Lying.Concat(set.Payable).Any(o => currentSession.Combat.IsInTheFight(tab.Skill.Id, o.Item.EquipmentSlot));
             int worn = set.Buy(currentSession, database, tab.Skill);
-            shopStatus.text = worn == 0 ? "Cannot buy that: check your gold and bank space."
+            shopStatus.text = held ? $"{(worn == 0 ? "" : worn == 1 ? $"You wear 1 new piece for {tab.Name}. " : $"You wear {worn} new pieces for {tab.Name}. ")}{CombatManager.StopToChangeText}" : worn == 0 ? "Cannot buy that: check your gold and bank space."
                 : worn < set.Lying.Count + set.Payable.Count ? $"You wear {worn} new {(worn == 1 ? "piece" : "pieces")} for {tab.Name}. Your bank has no room for more."
                 : worn == 1 ? $"You wear 1 new piece for {tab.Name}." : $"You wear {worn} new pieces for {tab.Name}.";
             RefreshShopView();

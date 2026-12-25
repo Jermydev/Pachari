@@ -171,6 +171,11 @@ namespace Pachari.Game
             {
                 string wanted = set.ItemIn(owner, slot) ?? "", worn = session.Equipment.GetItemId(owner, slot) ?? "";
                 if (wanted == worn || (wanted.Length == 0 && SelectsStack(slot))) continue;
+                if (session.Combat.IsInTheFight(owner, slot))
+                {
+                    if (!report.Problems.Contains(CombatManager.StopToChangeText)) report.Problems.Add(CombatManager.StopToChangeText);
+                    continue;
+                }
                 if (wanted.Length > 0 && WhyNot(owner, slot, wanted) is { } problem) { report.Problems.Add(problem); continue; }
                 changes.Add(new Change { Owner = owner, Slot = slot, Wanted = wanted, Worn = worn });
             }
