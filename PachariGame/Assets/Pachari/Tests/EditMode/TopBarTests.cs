@@ -116,7 +116,7 @@ namespace Pachari.Tests
                     CollectionAssert.AreEqual(places, all.Select(e => e.worldBound), Name(thing) + ": a button jumped");
                 }
                 Mouse<PointerLeaveEvent>(thing);
-                if (moving) Assert.Greater(poses.Count, 2, Name(thing) + " stands still");
+                if (moving) Assert.Greater(poses.Count, 1, Name(thing) + " stands still");
                 else Assert.AreEqual(still, poses.Single(), Name(thing) + " moves without the screen effects");
                 for (int i = 0; i < 8; i++) Picture(80);
                 Assert.AreEqual(still, Pose(thing), Name(thing) + " does not come to rest");

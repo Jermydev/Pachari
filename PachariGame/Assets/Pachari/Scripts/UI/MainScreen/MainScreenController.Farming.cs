@@ -62,7 +62,7 @@ namespace Pachari.UI
                 card.ArtPanel.Add(card.ArtImage);
                 // The crop picture shows its harvest's tooltip.
                 var cropArt = card.ArtImage;
-                RegisterItemTooltip(cropArt, () => cropArt.userData as ItemDefinition);
+                ItemHover.MarkRow(card.Root, () => cropArt.userData as ItemDefinition, cropArt);
                 card.ArtPanel.Add(card.ArtName);
                 card.ArtPanel.Add(card.Soil);
 
@@ -86,7 +86,10 @@ namespace Pachari.UI
                 card.Supplies.AddToClassList("farm-plot__supplies");
                 card.Crop = new DropdownField();
                 card.Crop.AddToClassList("farm-plot__crop");
-                card.Crop.RegisterValueChangedCallback(_ => card.Chosen = true); // the page itself sets it without this
+                card.Crop.RegisterValueChangedCallback(_ => { card.Chosen = true; card.CropPicture.image = card.Picked?.Icon; }); // the page itself sets it without this
+                card.Crop.Q(className: "unity-base-field__input").Insert(0, card.CropPicture = ItemChip.Picture(null));
+                card.CropPicture.RemoveFromClassList("item-chip__picture--gold");
+                RegisterItemTooltip(card.Crop, () => card.Picked);
                 card.Next = new Button(() => OnNextCropButton(plotIndex));
                 card.Next.AddToClassList("button");
                 card.Next.AddToClassList("farm-plot__button");
@@ -360,6 +363,7 @@ namespace Pachari.UI
                 }
 
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
+                card.CropPicture.image = card.Picked?.Icon;
                 // An empty plot is bare soil: no crop picture, so it never looks like Wheat is growing.
                 card.Root.EnableInClassList("farm-plot--empty", unlocked && !planted);
                 card.ArtName.text = planted ? crop?.DisplayName ?? "Growing" : "";
