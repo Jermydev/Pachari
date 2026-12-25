@@ -92,7 +92,7 @@ namespace Pachari.Game
             var sets = ItemSetCatalog.Build(database);
             void FromSet(string setId, string name, string picture)
             {
-                if (sets.Find(s => s.Id == setId) is { } set)
+                if (sets.FirstOrDefault(s => s.Id == setId) is { } set)
                     all.Add(new Trophy("set." + setId, name, $"Finish the set {set.Name} and claim it in your journal.", picture ?? "item:" + set.Pieces[^1], s => s.ItemSets.IsClaimed(setId)));
             }
             foreach (var (set, name, picture) in SetTrophies) FromSet(set, name, picture);

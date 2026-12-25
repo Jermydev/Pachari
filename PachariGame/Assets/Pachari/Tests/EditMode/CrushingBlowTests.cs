@@ -44,31 +44,39 @@ namespace Pachari.Tests
         private bool Start(GameSession session, string style, CombatEnemyDefinition foe) =>
             session.Combat.StartAreaCombat(database.CombatAreas.First(a => a.Enemies.Contains(foe)), foe, style);
 
-        [Test]
-        public void ArmourOfTheLevelAndUpToTwoTiersBelowIsNeverCrushed([ValueSource(nameof(Styles))] string style, [Values(0, 1, 2)] int older)
+        [Test] public void ArmourOfTheLevelAndUpToTwoTiersBelowIsNeverCrushed() => Cases.Run(this);
+        private void ArmourOfTheLevelAndUpToTwoTiersBelowIsNeverCrushed([Values(0, 1, 2)] int older)
         {
             for (int level = 1; level <= 99; level++)
             {
                 var combat = FightClimb.Fighter(database, level, level, older).Combat;
-                foreach (var enemy in Enemies(level)) Assert.AreEqual(0, combat.CrushingChance(enemy, style), $"level {level}, {enemy.Id}");
-                foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel <= level)) Assert.IsFalse(combat.CanBeCrushed(dungeon, style), $"level {level}, {dungeon.Id}");
-                if (older > 1) continue;
-                foreach (var boss in RaidCatalog.Bosses.Where(b => level >= b.Level - RaidCatalog.LevelsBelow)) Assert.IsFalse(combat.CanBeCrushed(boss, style), $"level {level}, {boss.Name}");
+                foreach (string style in Styles) NeverCrushed(combat, style, level, older);
             }
         }
 
-        [Test]
-        public void WithoutArmourTheStrongEnemiesCrushAndTheFirstOnesNever([ValueSource(nameof(Styles))] string style)
+        private void NeverCrushed(CombatManager combat, string style, int level, int older)
+        {
+            foreach (var enemy in Enemies(level)) Assert.AreEqual(0, combat.CrushingChance(enemy, style), $"{style}, level {level}, {enemy.Id}");
+            foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel <= level)) Assert.IsFalse(combat.CanBeCrushed(dungeon, style), $"{style}, level {level}, {dungeon.Id}");
+            if (older > 1) return;
+            foreach (var boss in RaidCatalog.Bosses.Where(b => level >= b.Level - RaidCatalog.LevelsBelow)) Assert.IsFalse(combat.CanBeCrushed(boss, style), $"{style}, level {level}, {boss.Name}");
+        }
+
+        [Test] public void WithoutArmourTheStrongEnemiesCrushAndTheFirstOnesNever() => Cases.Run(this);
+        private void WithoutArmourTheStrongEnemiesCrushAndTheFirstOnesNever([ValueSource(nameof(Styles))] string style)
         {
             for (int level = 1; level <= 99; level += 7)
+            {
+                var combat = Bare(level, style).Combat;
                 foreach (var enemy in Enemies(level))
-                    Assert.AreEqual(enemy.Level >= CombatManager.CrushingFromLevel, Bare(level, style).Combat.CanBeCrushed(enemy, style), $"level {level}, {enemy.Id} {enemy.Level}");
+                    Assert.AreEqual(enemy.Level >= CombatManager.CrushingFromLevel, combat.CanBeCrushed(enemy, style), $"level {level}, {enemy.Id} {enemy.Level}");
+            }
             var strong = Enemies(20).OrderBy(e => e.Level).Last();
             Assert.That(Bare(20, style).Combat.CrushingChance(strong, style), Is.InRange(20, 60), "level 20 without gear");
         }
 
-        [Test]
-        public void TheFurtherBehindTheMoreOften([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheFurtherBehindTheMoreOften() => Cases.Run(this);
+        private void TheFurtherBehindTheMoreOften([ValueSource(nameof(Styles))] string style)
         {
             var enemy = Enemies(99).OrderBy(e => e.Level).Last(e => !e.IsBoss);
             int before = 0;
@@ -82,8 +90,8 @@ namespace Pachari.Tests
             Assert.That(FightClimb.Fighter(database, 75, 75, 3).Combat.CrushingChance(Enemies(75).OrderBy(e => e.Level).Last(), style), Is.InRange(4, 25), "three tiers: sometimes");
         }
 
-        [Test]
-        public void OneBlowTakesAllHealthWhateverIsDrunk([ValueSource(nameof(Styles))] string style)
+        [Test] public void OneBlowTakesAllHealthWhateverIsDrunk() => Cases.Run(this);
+        private void OneBlowTakesAllHealthWhateverIsDrunk([ValueSource(nameof(Styles))] string style)
         {
             var session = Bare(20, style);
             Assert.IsTrue(Start(session, style, Enemies(20).OrderBy(e => e.Level).Last()), session.Combat.LastMessage);
@@ -98,8 +106,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Armour this weak can also lose to normal blows. The first fall names it then as well: somebody whose set is only too old is told at once, too.</summary>
-        [Test]
-        public void TheArmourIsNamedAlsoWhenANormalBlowEndedIt([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheArmourIsNamedAlsoWhenANormalBlowEndedIt() => Cases.Run(this);
+        private void TheArmourIsNamedAlsoWhenANormalBlowEndedIt([ValueSource(nameof(Styles))] string style)
         {
             for (int seed = 0; seed < 60; seed++)
             {
@@ -123,8 +131,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>No warning, no crushing blow: over all enemies, dungeons and tiers. And with a warning nothing calls the fight safe.</summary>
-        [Test]
-        public void ItIsAlwaysSaidBefore([ValueSource(nameof(Styles))] string style, [Values(0, 2, 3, 4, 6, 9)] int older)
+        [Test] public void ItIsAlwaysSaidBefore() => Cases.Run(this);
+        private void ItIsAlwaysSaidBefore([ValueSource(nameof(Styles))] string style, [Values(0, 2, 3, 4, 6, 9)] int older)
         {
             var potion = database.FindItem(Best);
             foreach (int level in new[] { 20, 35, 50, 65, 80, 99 })
@@ -153,8 +161,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void AwayFromTheGameItEndsTheFightAndCostsNothing([ValueSource(nameof(Styles))] string style)
+        [Test] public void AwayFromTheGameItEndsTheFightAndCostsNothing() => Cases.Run(this);
+        private void AwayFromTheGameItEndsTheFightAndCostsNothing([ValueSource(nameof(Styles))] string style)
         {
             GameSession session;
             OfflineReport report;

@@ -65,8 +65,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>For the weakest kind that is called strong enough, nobody falls in many nights. That is where a mistake would show first.</summary>
-        [Test]
-        public void WhatIsCalledSafeNeverFalls([Values("melee", "ranged", "magic")] string style)
+        [Test] public void WhatIsCalledSafeNeverFalls() => Cases.Run(this);
+        private void WhatIsCalledSafeNeverFalls([Values("melee", "ranged", "magic")] string style)
         {
             foreach (var (level, gear) in new[] { (40, 25), (60, 45), (75, 60), (90, 70), (98, 75) })
             {

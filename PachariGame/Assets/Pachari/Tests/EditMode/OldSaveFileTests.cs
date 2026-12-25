@@ -12,8 +12,8 @@ namespace Pachari.Tests
     public class OldSaveFileTests
     {
         /// <summary>A copy of an old save, once at every level of the plain curve: the quick start takes no XP and no level from anybody.</summary>
-        [Test]
-        public void TheQuickStartKeepsEveryLevelAndAllXp([Values("version10", "version11", "version12")] string file)
+        [Test] public void TheQuickStartKeepsEveryLevelAndAllXp() => Cases.Run(this);
+        private void TheQuickStartKeepsEveryLevelAndAllXp([Values("version10", "version11", "version12")] string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             string json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text;
@@ -60,13 +60,14 @@ namespace Pachari.Tests
             Assert.AreEqual(0, loaded.LoadNotes.Count(n => n.Contains("Level goals are new")));
         }
 
-        [TestCase("version10")] // before statistics, raids, trading, town donations, achievements and companions
-        [TestCase("version11")] // with statistics, before the rest
-        [TestCase("version12")] // before contracts, bank tabs and level goals
-        [TestCase("version13")] // before treasure maps, stories and secret recipes
-        [TestCase("version14")] // before trophies at the camp and the companion of Act 1
-        [TestCase("version15")] // before the story asked for goods of every skill
-        public void NothingIsLost(string file)
+        [Test] public void NothingIsLost() => Cases.Run(this);
+        [Case("version10")] // before statistics, raids, trading, town donations, achievements and companions
+        [Case("version11")] // with statistics, before the rest
+        [Case("version12")] // before contracts, bank tabs and level goals
+        [Case("version13")] // before treasure maps, stories and secret recipes
+        [Case("version14")] // before trophies at the camp and the companion of Act 1
+        [Case("version15")] // before the story asked for goods of every skill
+        private void NothingIsLost(string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             string json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text;

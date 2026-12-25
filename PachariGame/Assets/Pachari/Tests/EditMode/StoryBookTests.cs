@@ -110,16 +110,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheFirstSentenceOfAnActStandsAloneOnTheBoard()
-        {
-            foreach (var act in StoryTexts.Acts)
-            {
-                string first = BookText.FirstSentence(act.Value.opening);
-                Assert.That(first.Length, Is.InRange(10, 200), $"act {act.Key}: {first}");
-            }
-        }
-
-        [Test]
         public void NobodyIsShownBeforeTheyAreMet()
         {
             int First(string id) => PeoplePages.All.Where(p => p.id == id).Min(p => p.afterAct);

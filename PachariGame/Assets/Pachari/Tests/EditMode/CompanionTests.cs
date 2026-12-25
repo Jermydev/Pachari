@@ -66,9 +66,10 @@ namespace Pachari.Tests
             return expected + survival / Companions.ChancePerHour(99);
         }
 
-        [TestCase("woodcutting"), TestCase("mining"), TestCase("fishing"), TestCase("herbalism"), TestCase("hunting"),
-         TestCase("smithing"), TestCase("cooking"), TestCase("woodworking"), TestCase("alchemy"), TestCase("leatherworking"), TestCase("weaving")]
-        public void ThePetComesAfterRoughly40To80HoursInTheSkill(string skillId)
+        [Test] public void ThePetComesAfterRoughly40To80HoursInTheSkill() => Cases.Run(this);
+        [Case("woodcutting"), Case("mining"), Case("fishing"), Case("herbalism"), Case("hunting"),
+         Case("smithing"), Case("cooking"), Case("woodworking"), Case("alchemy"), Case("leatherworking"), Case("weaving")]
+        private void ThePetComesAfterRoughly40To80HoursInTheSkill(string skillId)
         {
             double hours = ExpectedHours(skillId);
             Assert.That(hours, Is.InRange(40, 80), $"{skillId}: {hours:0.0} hours on average");
@@ -226,8 +227,9 @@ namespace Pachari.Tests
             Assert.AreEqual(2, odd.Companions.FoundCount, "an unknown pet is dropped");
         }
 
-        [TestCase("pet.mining"), TestCase("pet.fishing"), TestCase("pet.nonsense"), TestCase("")]
-        public void TheOneChosenInAnOldSaveMakesNoDifferenceAndGrowthIsKept(string chosen)
+        [Test] public void TheOneChosenInAnOldSaveMakesNoDifferenceAndGrowthIsKept() => Cases.Run(this);
+        [Case("pet.mining"), Case("pet.fishing"), Case("pet.nonsense"), Case("")]
+        private void TheOneChosenInAnOldSaveMakesNoDifferenceAndGrowthIsKept(string chosen)
         {
             string json = "{\"profileName\":\"Old\",\"version\":14,\"companionsFound\":[\"pet.mining\",\"pet.fishing\"],\"companionActive\":\"" + chosen
                 + "\",\"companionGrowth\":[{\"id\":\"pet.mining\",\"count\":108000}]}";

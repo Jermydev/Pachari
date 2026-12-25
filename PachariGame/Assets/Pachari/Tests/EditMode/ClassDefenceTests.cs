@@ -171,8 +171,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The number on the fight card, live play and the time away all have to say the same.</summary>
-        [Test]
-        public void EstimatesLivePlayAndTimeAwayAgree([Values("melee", "ranged", "magic")] string style, [Values(30, 60, 95)] int level)
+        [Test] public void EstimatesLivePlayAndTimeAwayAgree() => Cases.Run(this);
+        private void EstimatesLivePlayAndTimeAwayAgree([Values("melee", "ranged", "magic")] string style, [Values(30, 60, 95)] int level)
         {
             var db = Database();
             UnityEngine.Random.InitState(level);
@@ -199,8 +199,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The boss alone brings the XP of a whole run, so in a dungeon the estimate counts whole runs and stays the same from the first wave to the last.</summary>
-        [Test]
-        public void ADungeonsEstimateCountsTheWholeRun([Values("melee", "ranged", "magic")] string style, [Values(60, 95)] int level)
+        [Test] public void ADungeonsEstimateCountsTheWholeRun() => Cases.Run(this);
+        private void ADungeonsEstimateCountsTheWholeRun([Values("melee", "ranged", "magic")] string style, [Values(60, 95)] int level)
         {
             var db = Database();
             UnityEngine.Random.InitState(level);
@@ -228,8 +228,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The raid engine (raids, dungeons together, the tower) takes as much off a player for each hit as the normal fight.</summary>
-        [Test]
-        public void ARaidFighterTakesAsMuchAsInANormalFight([Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARaidFighterTakesAsMuchAsInANormalFight() => Cases.Run(this);
+        private void ARaidFighterTakesAsMuchAsInANormalFight([Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var (session, _, enemy) = Fight(db, style, 90, 90);

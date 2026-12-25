@@ -125,8 +125,8 @@ namespace Pachari.Tests
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant)) Assert.IsNull(BossRules.Of(boss.Id));
         }
 
-        [Test]
-        public void EveryClassCanMakeOrChooseWhatHelpsAtTheDungeonsLevel([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void EveryClassCanMakeOrChooseWhatHelpsAtTheDungeonsLevel() => Cases.Run(this);
+        private void EveryClassCanMakeOrChooseWhatHelpsAtTheDungeonsLevel([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);
@@ -140,8 +140,8 @@ namespace Pachari.Tests
 
         /// <summary>The law of every fight, played out: ready or not, in armour of the level or one tier lower, nobody loses.
         /// Whoever is not ready feels it: the boss lasts longer, or the potions go twice as fast.</summary>
-        [Test]
-        public void ReadyOrNotEveryClassWinsButTheRuleIsFelt([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ReadyOrNotEveryClassWinsButTheRuleIsFelt() => Cases.Run(this);
+        private void ReadyOrNotEveryClassWinsButTheRuleIsFelt([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);
@@ -166,8 +166,8 @@ namespace Pachari.Tests
                     Assert.IsTrue(Fight(db, rule, style, Player(db, rule, style, ready, armourBelow: 10)).won, $"{rule.Name}, {style}, armour one tier lower, ready {ready}");
         }
 
-        [Test]
-        public void TheRuleIsTheSameWhileTheGameIsClosed([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void TheRuleIsTheSameWhileTheGameIsClosed() => Cases.Run(this);
+        private void TheRuleIsTheSameWhileTheGameIsClosed([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);
@@ -186,8 +186,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void ABossNeverHealsMoreThanAThirdOfItsHealthAndOnlyWhenNothingStopsIt([Values("antler_saint", "astral_hydra")] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ABossNeverHealsMoreThanAThirdOfItsHealthAndOnlyWhenNothingStopsIt() => Cases.Run(this);
+        private void ABossNeverHealsMoreThanAThirdOfItsHealthAndOnlyWhenNothingStopsIt([Values("antler_saint", "astral_hydra")] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);
@@ -207,8 +207,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>No rule touches what the player takes or how they defend: that is what keeps every fight fair.</summary>
-        [Test]
-        public void ARuleNeverCostsHealth([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARuleNeverCostsHealth() => Cases.Run(this);
+        private void ARuleNeverCostsHealth([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);
@@ -253,8 +253,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Together everyone answers for themselves: less damage or twice the potions, and never another blow.</summary>
-        [Test]
-        public void TogetherTheRuleCountsForEachPlayer([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void TogetherTheRuleCountsForEachPlayer() => Cases.Run(this);
+        private void TogetherTheRuleCountsForEachPlayer([ValueSource(nameof(BossIds))] string bossId, [Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var rule = BossRules.Of(bossId);

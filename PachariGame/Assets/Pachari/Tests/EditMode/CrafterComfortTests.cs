@@ -35,11 +35,12 @@ namespace Pachari.Tests
 
         // ---- The shop set ----
 
-        [TestCase("mining")]
-        [TestCase("smithing")]
-        [TestCase("melee")]
-        [TestCase("magic")]
-        public void OneClickBuysTheWholeSetAndPutsItOn(string skillId)
+        [Test] public void OneClickBuysTheWholeSetAndPutsItOn() => Cases.Run(this);
+        [Case("mining")]
+        [Case("smithing")]
+        [Case("melee")]
+        [Case("magic")]
+        private void OneClickBuysTheWholeSetAndPutsItOn(string skillId)
         {
             Level(skillId, 20);
             Level("defence", 20);
@@ -266,10 +267,11 @@ namespace Pachari.Tests
             Assert.AreEqual(before, (session.Combat.CurrentEnemy, session.Combat.PlayerHealth, session.Combat.ActiveSkillId, session.Combat.IsActive, session.Combat.EstimatedKillsPerHour));
         }
 
-        [TestCase(20, "1 minute")]
-        [TestCase(601, "11 minutes")]
-        [TestCase(7000, "2 hours")]
-        public void ATimeIsSaidInWords(double seconds, string words) => Assert.AreEqual(words, NextSteps.InWords(seconds));
+        [Test] public void ATimeIsSaidInWords() => Cases.Run(this);
+        [Case(20, "1 minute")]
+        [Case(601, "11 minutes")]
+        [Case(7000, "2 hours")]
+        private void ATimeIsSaidInWords(double seconds, string words) => Assert.AreEqual(words, NextSteps.InWords(seconds));
 
         // ---- Asking friends ----
 

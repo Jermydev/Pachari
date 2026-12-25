@@ -256,10 +256,11 @@ namespace Pachari.Tests
 
         // Things that go wrong ---------------------------------------------------------------------
 
-        [TestCase("asking")]
-        [TestCase("offers")]
-        [TestCase("one accepted")]
-        public void APlayerWhoLeavesGivesTheOtherTheirThingsBackAtEveryStep(string step)
+        [Test] public void APlayerWhoLeavesGivesTheOtherTheirThingsBackAtEveryStep() => Cases.Run(this);
+        [Case("asking")]
+        [Case("offers")]
+        [Case("one accepted")]
+        private void APlayerWhoLeavesGivesTheOtherTheirThingsBackAtEveryStep(string step)
         {
             var net = new Net();
             Trader host = JoinTrader(net, 1), guest = JoinTrader(net, 2);

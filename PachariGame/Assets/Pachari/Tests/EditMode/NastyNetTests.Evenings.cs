@@ -442,8 +442,8 @@ namespace Pachari.Tests
         /// Whole fights over a bad line, everyone in another stance, with hits back: what each game saw itself is what the host counted, every side
         /// hears the same end, and the XP comes once, shared as the player stood.
         /// </summary>
-        [Test]
-        public void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("duskwyrm", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
+        [Test] public void LongFightsInEveryStanceCountOnceAndTheSameForAll() => Cases.Run(this);
+        private void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("duskwyrm", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
         {
             var (evening, boss) = InAFight(players * 31 + fight.Length, players, fight, StanceIn);
             var host = evening.Players[0];

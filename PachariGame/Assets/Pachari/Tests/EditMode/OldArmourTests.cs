@@ -104,8 +104,8 @@ namespace Pachari.Tests
 
         // ---- After a fall ----
 
-        [Test]
-        public void TheFirstFallInOldArmourSaysSoAndNamesTheNextPieceOfArmour([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheFirstFallInOldArmourSaysSoAndNamesTheNextPieceOfArmour() => Cases.Run(this);
+        private void TheFirstFallInOldArmourSaysSoAndNamesTheNextPieceOfArmour([ValueSource(nameof(Styles))] string style)
         {
             var session = Fallen(() =>
             {
@@ -130,8 +130,8 @@ namespace Pachari.Tests
             Assert.IsEmpty(FallAdvice.For(session, database, "melee", session.Combat.CurrentEnemy));
         }
 
-        [Test]
-        public void TheEmptyPlacesAreNamedTheQuickestFirst([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheEmptyPlacesAreNamedTheQuickestFirst() => Cases.Run(this);
+        private void TheEmptyPlacesAreNamedTheQuickestFirst([ValueSource(nameof(Styles))] string style)
         {
             var session = Fallen(() =>
             {
@@ -168,8 +168,8 @@ namespace Pachari.Tests
         // ---- Before the fight ----
 
         /// <summary>Over many levels and kits: the card warns of old armour exactly when the fight itself does.</summary>
-        [Test]
-        public void TheCardSaysTheSameAsTheFight([ValueSource(nameof(Styles))] string style, [Values(0, 1, 2, 3)] int older)
+        [Test] public void TheCardSaysTheSameAsTheFight() => Cases.Run(this);
+        private void TheCardSaysTheSameAsTheFight([ValueSource(nameof(Styles))] string style, [Values(0, 1, 2, 3)] int older)
         {
             int warned = 0;
             foreach (int level in new[] { 39, 49, 69, 89, 99 })
@@ -244,8 +244,8 @@ namespace Pachari.Tests
 
         // ---- Without any armour ----
 
-        [Test]
-        public void WhoWearsNoArmourIsToldFromLevelEightOn([ValueSource(nameof(Styles))] string style, [Values(false, true)] bool fighting)
+        [Test] public void WhoWearsNoArmourIsToldFromLevelEightOn() => Cases.Run(this);
+        private void WhoWearsNoArmourIsToldFromLevelEightOn([ValueSource(nameof(Styles))] string style, [Values(false, true)] bool fighting)
         {
             foreach (int level in new[] { 7, 8, 16 })
             {
@@ -269,8 +269,8 @@ namespace Pachari.Tests
 
         private static readonly string[] Kinds = { "tiny", "minor", "small", "medium", "large", "greater", "superior", "grand", "royal", "divine" };
 
-        [Test]
-        public void BetterPotionsNeverMakeTheOfferedFightWorse([ValueSource(nameof(Styles))] string style)
+        [Test] public void BetterPotionsNeverMakeTheOfferedFightWorse() => Cases.Run(this);
+        private void BetterPotionsNeverMakeTheOfferedFightWorse([ValueSource(nameof(Styles))] string style)
         {
             foreach (int level in new[] { 40, 59, 75, 99 })
                 for (int kind = 4; kind < Kinds.Length - 1; kind++)
@@ -286,8 +286,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The whole ten hours, through the change from one kind to the next, with the luck of several nights.</summary>
-        [Test]
-        public void TheOfferedFightIsHeldForTheWholeNight([ValueSource(nameof(Styles))] string style)
+        [Test] public void TheOfferedFightIsHeldForTheWholeNight() => Cases.Run(this);
+        private void TheOfferedFightIsHeldForTheWholeNight([ValueSource(nameof(Styles))] string style)
         {
             foreach (int level in new[] { 45, 59, 80 })
                 foreach (var potions in new[] { new[] { (Greater, 30L), (Large, 6000L) }, new[] { (Large, 200L), (Greater, 5000L) }, new[] { (Greater, 100L), (Large, 100L), (Divine, 3000L) } })

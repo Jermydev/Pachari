@@ -11,17 +11,18 @@ namespace Pachari.Tests
     {
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
-        [TestCase(60, false, 7, 14)]
-        [TestCase(90, false, 30, 40)]
-        [TestCase(99, true, 45, 58)] // 56 on average since mages hit a little harder
-        public void EachLevelGetsAboutThisFar(int level, bool bestGear, int from, int to)
+        [Test] public void EachLevelGetsAboutThisFar() => Cases.Run(this);
+        [Case(60, false, 7, 14)]
+        [Case(90, false, 30, 40)]
+        [Case(99, true, 45, 58)] // 56 on average since mages hit a little harder
+        private void EachLevelGetsAboutThisFar(int level, bool bestGear, int from, int to)
         {
             var climbs = TowerSimulation.Run(Database(), level, 12, bestGear);
             Assert.That(climbs.Floors, Is.InRange(from, to), $"from {climbs.Lowest} to {climbs.Highest}");
         }
 
-        [Test]
-        public void ItPaysALittleLessThanTheBestArea([Values(60, 75, 90, 99)] int level)
+        [Test] public void ItPaysALittleLessThanTheBestArea() => Cases.Run(this);
+        private void ItPaysALittleLessThanTheBestArea([Values(60, 75, 90, 99)] int level)
         {
             var db = Database();
             var climbs = TowerSimulation.Run(db, level, 6);

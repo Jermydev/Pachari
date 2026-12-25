@@ -74,8 +74,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void EveryPageIsToldOnceInItsOrderWhateverThePlayerDoes([NUnit.Framework.Range(1, 4)] int seed)
+        [Test] public void EveryPageIsToldOnceInItsOrderWhateverThePlayerDoes() => Cases.Run(this);
+        private void EveryPageIsToldOnceInItsOrderWhateverThePlayerDoes([NUnit.Framework.Range(1, 4)] int seed)
         {
             dice = new System.Random(seed);
             turned.Clear(); log.Clear(); cut.Clear();

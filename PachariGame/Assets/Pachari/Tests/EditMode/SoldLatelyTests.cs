@@ -16,8 +16,8 @@ namespace Pachari.Tests
         private static readonly DateTime Now = new(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc);
         private static SkillDatabase Database() { var d = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"); d.ClearIndex(); return d; }
 
-        [Test]
-        public void PartsTogetherCostWhatWasPaid([Values(1, 7, 100, 333)] int amount, [Values(0, 5, 100, 1001)] int gold)
+        [Test] public void PartsTogetherCostWhatWasPaid() => Cases.Run(this);
+        private void PartsTogetherCostWhatWasPaid([Values(1, 7, 100, 333)] int amount, [Values(0, 5, 100, 1001)] int gold)
         {
             for (int part = 1; part <= amount; part += 3)
             {

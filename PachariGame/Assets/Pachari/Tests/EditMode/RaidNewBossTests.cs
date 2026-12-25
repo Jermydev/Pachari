@@ -68,8 +68,8 @@ namespace Pachari.Tests
                 Assert.IsTrue(ItemRoutes.Uses(session, db, db.FindItem(supply.ItemId)).Any(r => r.Text.Contains(boss.Name) || r.Note.Contains(boss.Name)), supply.ItemId + ": what it is for");
         }
 
-        [Test]
-        public void GoodLevelNinetyFiveGearBeatsTheDragonWithEnoughPotions([Values(2, 3, 4)] int players)
+        [Test] public void GoodLevelNinetyFiveGearBeatsTheDragonWithEnoughPotions() => Cases.Run(this);
+        private void GoodLevelNinetyFiveGearBeatsTheDragonWithEnoughPotions([Values(2, 3, 4)] int players)
         {
             var outcome = RaidSimulation.Run(Database(), RaidCatalog.Find("duskwyrm"), players, 95, 60);
             Assert.AreEqual(60, outcome.Wins, $"{outcome.Minutes:0.0} min");

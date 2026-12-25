@@ -27,6 +27,15 @@ namespace Pachari.Tests
         /// <summary>Damage and health lost a second against an even enemy of the level: the hits are played, the blows worked out with the numbers of every fight.</summary>
         private (double damage, double lost) Fight(string style, int level, bool bothHands = false)
         {
+            var key = (style, level, bothHands);
+            return played.TryGetValue(key, out var fight) ? fight : played[key] = Play(style, level, bothHands);
+        }
+
+        // The tests of this class look at the same fights.
+        private readonly Dictionary<(string, int, bool), (double damage, double lost)> played = new();
+
+        private (double damage, double lost) Play(string style, int level, bool bothHands)
+        {
             var session = FightClimb.Fighter(database, level, level);
             if (bothHands) Assert.IsTrue(GreatswordTests.TakeUp(session, database, level));
             const float interval = 3;

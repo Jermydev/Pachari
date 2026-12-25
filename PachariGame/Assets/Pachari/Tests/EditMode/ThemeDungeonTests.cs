@@ -15,10 +15,11 @@ namespace Pachari.Tests
     {
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
-        [TestCase("clockwork_cellar", 45)]
-        [TestCase("frostbound_crypt", 65)]
-        [TestCase("buried_sun", 88)]
-        public void ItHasItsOwnEnemiesBossSceneChestAndWeapons(string id, int level)
+        [Test] public void ItHasItsOwnEnemiesBossSceneChestAndWeapons() => Cases.Run(this);
+        [Case("clockwork_cellar", 45)]
+        [Case("frostbound_crypt", 65)]
+        [Case("buried_sun", 88)]
+        private void ItHasItsOwnEnemiesBossSceneChestAndWeapons(string id, int level)
         {
             var db = Database();
             var dungeon = db.Dungeons.Single(d => d.Id == id);

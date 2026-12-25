@@ -74,12 +74,13 @@ namespace Pachari.Tests
             }
         }
 
-        [TestCase(30, "30 s")]
-        [TestCase(45 * 60, "45 min")]
-        [TestCase(3 * 3600 + 20 * 60, "3 h 20 min")]
-        [TestCase(2 * 3600, "2 h")]
-        [TestCase(28 * 3600, "1 d 4 h")]
-        public void TimesReadInPlainWords(int seconds, string expected) =>
+        [Test] public void TimesReadInPlainWords() => Cases.Run(this);
+        [Case(30, "30 s")]
+        [Case(45 * 60, "45 min")]
+        [Case(3 * 3600 + 20 * 60, "3 h 20 min")]
+        [Case(2 * 3600, "2 h")]
+        [Case(28 * 3600, "1 d 4 h")]
+        private void TimesReadInPlainWords(int seconds, string expected) =>
             Assert.AreEqual(expected, WillLast.Format(TimeSpan.FromSeconds(seconds)));
     }
 }

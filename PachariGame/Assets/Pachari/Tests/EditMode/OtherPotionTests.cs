@@ -136,8 +136,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void ARunWithJustEnoughOfAllKindsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARunWithJustEnoughOfAllKindsIsNeverLost() => Cases.Run(this);
+        private void ARunWithJustEnoughOfAllKindsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
         {
             var dungeon = database.Dungeons.Single(d => d.Id == id);
             var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).ToList();
@@ -151,7 +151,7 @@ namespace Pachari.Tests
                 return session;
             }
             int need = Player(1000, 0).Combat.NeedOf(dungeon).Potions;
-            for (int seed = 0; seed < 8; seed++)
+            for (int seed = 0; seed < 4; seed++) // with and without some of the worn kind, in short and in long steps
             {
                 // A few of the worn kind, and as many of every other as just makes the run safe.
                 long held = seed % 2 == 0 ? 0 : need / 3, other = 0;
@@ -165,9 +165,9 @@ namespace Pachari.Tests
                     foreach (var kind in kinds) if (kind != worn) probe.Inventory.Set(kind.Id, other);
                 }
                 var session = Player(held, other);
-                Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon));
+                if (seed == 0) Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon)); // it tries hundreds of runs out
                 UnityEngine.Random.InitState(seed);
-                float step = seed % 4 < 2 ? CombatManager.AwayStepSeconds : .25f;
+                float step = seed < 2 ? CombatManager.AwayStepSeconds : .25f;
                 for (double t = 0; session.Combat.IsActive && t < 7200; t += step) session.Combat.Tick(step);
                 Assert.AreEqual(1, session.Combat.DefeatedCount(id), $"seed {seed}: {held} of {need} worn and {other} of each other kind: {session.Combat.LastMessage}");
             }

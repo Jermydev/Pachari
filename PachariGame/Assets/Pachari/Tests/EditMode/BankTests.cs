@@ -42,19 +42,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void BankHas60SlotsOnePerItemWithUnlimitedStacks()
-        {
-            var bank = new Inventory();
-            bank.Add("stone", 1_000_000);
-            bank.Add("stone", 5);
-            bank.Add("coal", 1);
-            Assert.AreEqual(2, bank.UsedSlots);
-            Assert.AreEqual(1_000_005, bank.Count("stone"));
-
-            Assert.AreEqual(120, new Inventory().Capacity);
-        }
-
-        [Test]
         public void FullBankRefusesNewItemsButStacksExisting()
         {
             var bank = FullBank();

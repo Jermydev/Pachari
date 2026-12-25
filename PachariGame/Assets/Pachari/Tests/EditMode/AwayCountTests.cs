@@ -90,8 +90,8 @@ namespace Pachari.Tests
             return Told(session, session.ApplyOfflineProgress(Left, end)) + $", dice {UnityEngine.Random.Range(0, 1000000)}";
         }
 
-        [Test]
-        public void PiecesOfAnySizeComeOutAsInOneGo([Values("melee", "ranged", "magic")] string style, [Values] bool dungeon, [Values(1 / 6.0, 8, 47)] double hours)
+        [Test] public void PiecesOfAnySizeComeOutAsInOneGo() => Cases.Run(this);
+        private void PiecesOfAnySizeComeOutAsInOneGo([Values("melee", "ranged", "magic")] string style, [Values] bool dungeon, [Values(1 / 6.0, 8, 47)] double hours)
         {
             var db = Database();
             var data = Fighting(db, style, dungeon);
@@ -111,8 +111,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>What goes by while it counts is neither lost nor paid twice: it is as if the profile had been opened when the count ended.</summary>
-        [Test]
-        public void TheTimeOfTheCountIsCountedOnce([Values(.016, .7, 3.3)] double frame)
+        [Test] public void TheTimeOfTheCountIsCountedOnce() => Cases.Run(this);
+        private void TheTimeOfTheCountIsCountedOnce([Values(.016, .7, 3.3)] double frame)
         {
             var db = Database();
             var data = Fighting(db, "melee");
@@ -159,8 +159,8 @@ namespace Pachari.Tests
             Directory.GetFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(f => f, f => File.ReadAllText(f));
 
         /// <summary>The game is closed or killed in the middle: the old save is untouched, and the next start counts all of it again, once.</summary>
-        [Test]
-        public void KilledInTheMiddleTheNextStartCountsAllOfItOnce([Values(1, 5, 60)] int pieces)
+        [Test] public void KilledInTheMiddleTheNextStartCountsAllOfItOnce() => Cases.Run(this);
+        private void KilledInTheMiddleTheNextStartCountsAllOfItOnce([Values(1, 5, 60)] int pieces)
         {
             var db = Database();
             Saved(LeftJustNow(db));

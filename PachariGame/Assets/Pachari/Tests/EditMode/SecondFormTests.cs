@@ -103,8 +103,8 @@ namespace Pachari.Tests
             return ($"{combat.PlayerHealth} health, {potions}, {combat.DamageTaken} lost, {session.Skills.GetXp(style)} and {session.Skills.GetXp("defence")} XP, {session.Gold} gold", seconds, changes);
         }
 
-        [Test]
-        public void ThePauseOnlyTakesItsOwnTimeAndNothingElseIsDifferent([Values("melee", "ranged", "magic")] string style, [Values(.0625f, .25f, 2f)] float step)
+        [Test] public void ThePauseOnlyTakesItsOwnTimeAndNothingElseIsDifferent() => Cases.Run(this);
+        private void ThePauseOnlyTakesItsOwnTimeAndNothingElseIsDifferent([Values("melee", "ranged", "magic")] string style, [Values(.0625f, .25f, 2f)] float step)
         {
             const float pause = 2; // whole steps, so that every blow falls into the same moment of a step
             var (quiet, quietSeconds, once) = Run(style, step, 0);
@@ -148,8 +148,8 @@ namespace Pachari.Tests
             return (session, told);
         }
 
-        [Test]
-        public void SheChangesOnceInStepsOfAnyLength([Values(.016f, .1f, .5f, 2f, 9f)] float step)
+        [Test] public void SheChangesOnceInStepsOfAnyLength() => Cases.Run(this);
+        private void SheChangesOnceInStepsOfAnyLength([Values(.016f, .1f, .5f, 2f, 9f)] float step)
         {
             var (session, told) = Small(6000);
             var combat = session.Combat;

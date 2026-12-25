@@ -26,15 +26,16 @@ namespace Pachari.Tests
         public void AComputerAgain() { Set("phoneLayout", false); root.RemoveFromClassList("phone"); }
 
         /// <summary>The list is longer than the window. Every song can be reached, and nothing is cut off, on every size of screen and of letters.</summary>
-        [TestCase(1920, 1080, 100, 1f)]
-        [TestCase(1920, 1080, 140, 1f)]
-        [TestCase(1920, 1080, 100, 2f / 3f)] // a screen of 1280 x 720
-        [TestCase(1920, 1080, 140, 2f / 3f)]
-        [TestCase(1600, 900, 100, 0.8f)] // the same with the largest buttons
-        [TestCase(1600, 900, 140, 0.8f)]
-        [TestCase(1164, 537, 100, 2f)] // a phone
-        [TestCase(970, 448, 100, 2.4f)] // and with its largest size
-        public void EverySongCanBeReachedAndNothingIsCutOff(int width, int height, int text, float pixels)
+        [Test] public void EverySongCanBeReachedAndNothingIsCutOff() => Cases.Run(this);
+        [Case(1920, 1080, 100, 1f)]
+        [Case(1920, 1080, 140, 1f)]
+        [Case(1920, 1080, 100, 2f / 3f)] // a screen of 1280 x 720
+        [Case(1920, 1080, 140, 2f / 3f)]
+        [Case(1600, 900, 100, 0.8f)] // the same with the largest buttons
+        [Case(1600, 900, 140, 0.8f)]
+        [Case(1164, 537, 100, 2f)] // a phone
+        [Case(970, 448, 100, 2.4f)] // and with its largest size
+        private void EverySongCanBeReachedAndNothingIsCutOff(int width, int height, int text, float pixels)
         {
             PixelsPerPoint(pixels);
             root.style.position = Position.Absolute;

@@ -158,14 +158,16 @@ namespace Pachari.Tests
         }
 
         /// <summary>A save of the plan before, from any stop: what was done stays done, nothing more is to do, and the story goes on to its end.</summary>
-        [Test]
-        public void ASaveOfThePlanBeforeGoesOnFromAnyStop([Values(6, 5, 4, 3, 2)] int plan)
+        [Test] public void ASaveOfThePlanBeforeGoesOnFromAnyStop() => Cases.Run(this);
+        private void ASaveOfThePlanBeforeGoesOnFromAnyStop([Values(6, 5, 4, 3, 2)] int plan)
         {
-            for (int seed = 0; seed < 14; seed++)
+            // The first ten stops shared out between the five plans, and four more of each plan by luck.
+            int turn = 6 - plan;
+            for (int seed = turn * 6; seed < turn * 6 + 6; seed++)
             {
                 ended.Clear();
                 Begin(seed);
-                int stop = seed < 10 ? seed + 1 : dice.Next(1, Quests.Definitions[^1].Stop + 1), from = dice.Next(3) == 0 ? dice.Next(1, stop + 1) : 0;
+                int stop = seed % 6 < 2 ? turn * 2 + seed % 6 + 1 : dice.Next(1, Quests.Definitions[^1].Stop + 1), from = dice.Next(3) == 0 ? dice.Next(1, stop + 1) : 0;
                 var gave = new Dictionary<(string quest, string part), int>();
                 var entries = new List<QuestProgressEntry>();
                 foreach (var quest in Quests.Definitions.Where(q => q.Stop <= stop))

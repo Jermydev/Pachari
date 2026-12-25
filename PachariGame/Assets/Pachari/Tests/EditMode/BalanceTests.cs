@@ -59,8 +59,8 @@ namespace Pachari.Tests
         /// <summary>No upgrades, no mastery, no gear: the climb without a single bonus.</summary>
         private static readonly System.Action<UpgradeBuyer> Plain = buyer => buyer.Mastery = false;
 
-        [Test]
-        public void WithoutAnyBonusEachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
+        [Test] public void WithoutAnyBonusEachBandAndTheWholeClimbTo99TakeTheTargetTime() => Cases.Run(this);
+        private void WithoutAnyBonusEachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             Assert.IsNotNull(database, "SkillDatabase asset missing");
@@ -80,8 +80,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Bonuses are never balanced away: upgrades and mastery, XP gear and a skill surge each shorten the climb for real.</summary>
-        [Test]
-        public void EveryBonusShortensTheClimb([ValueSource(nameof(GatheringSkills))] string skillId)
+        [Test] public void EveryBonusShortensTheClimb() => Cases.Run(this);
+        private void EveryBonusShortensTheClimb([ValueSource(nameof(GatheringSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             double Days(bool buys, System.Action<UpgradeBuyer> with) => GatheringHours(database, skillId, buys, with)[99] / 24;
@@ -103,8 +103,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The first levels come a third sooner, and the way to 99 is as long as it was.</summary>
-        [Test]
-        public void TheFirstTwentyLevelsAreQuickAndTheClimbAsLongAsBefore([ValueSource(nameof(GatheringSkills))] string skillId)
+        [Test] public void TheFirstTwentyLevelsAreQuickAndTheClimbAsLongAsBefore() => Cases.Run(this);
+        private void TheFirstTwentyLevelsAreQuickAndTheClimbAsLongAsBefore([ValueSource(nameof(GatheringSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             var before = XpTable.PlainCurve();
@@ -215,16 +215,16 @@ namespace Pachari.Tests
             return buyer.HoursToLevels();
         }
 
-        [Test]
-        public void WithoutAnyBonusEachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
+        [Test] public void WithoutAnyBonusEachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering() => Cases.Run(this);
+        private void WithoutAnyBonusEachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             double days = CraftingHours(database, skillId, false, Plain)[99] / 24;
             Assert.That(days, Is.EqualTo(60).Within(3), $"{skillId}: {days:0.0} days to 99 including gathering the ingredients");
         }
 
-        [Test]
-        public void CraftingClimbIsSmooth([ValueSource(nameof(CraftingSkills))] string skillId)
+        [Test] public void CraftingClimbIsSmooth() => Cases.Run(this);
+        private void CraftingClimbIsSmooth([ValueSource(nameof(CraftingSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             var rates = CraftingRates(database, database.Get(skillId));

@@ -96,8 +96,8 @@ namespace Pachari.Tests
             Assert.AreEqual(.92f, ClassBalance.Taken("melee", 99), "the knight stands in the thick of it");
         }
 
-        [Test]
-        public void TheBestSetTakesNoticeablyLessFromAStrongEnemyThanTheOneBefore([Values("melee", "ranged", "magic")] string style)
+        [Test] public void TheBestSetTakesNoticeablyLessFromAStrongEnemyThanTheOneBefore() => Cases.Run(this);
+        private void TheBestSetTakesNoticeablyLessFromAStrongEnemyThanTheOneBefore([Values("melee", "ranged", "magic")] string style)
         {
             var enemy = database.CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss).OrderByDescending(e => e.AttackDamage).First();
             int Blow(int gear)

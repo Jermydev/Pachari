@@ -131,11 +131,12 @@ namespace Pachari.Tests
             Assert.IsFalse(calls.IsNew);
         }
 
-        [TestCase("You are in a fight.", "Is in a fight")]
-        [TestCase("You are in the Endless Tower. Leave it first.", "Is in the Endless Tower")]
-        [TestCase("You have a trade open. Finish it first.", "Has a trade open")]
-        [TestCase("To fight with Ranged you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1), then start the fight again.", "Has no weapon for this style")]
-        [TestCase("This dungeon needs Melee level 30.", "This dungeon needs Melee level 30.")]
-        public void AFriendsReasonReadsWellUnderTheirName(string told, string shown) => Assert.AreEqual(shown, Pachari.UI.RaidView.AboutFriend(told));
+        [Test] public void AFriendsReasonReadsWellUnderTheirName() => Cases.Run(this);
+        [Case("You are in a fight.", "Is in a fight")]
+        [Case("You are in the Endless Tower. Leave it first.", "Is in the Endless Tower")]
+        [Case("You have a trade open. Finish it first.", "Has a trade open")]
+        [Case("To fight with Ranged you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1), then start the fight again.", "Has no weapon for this style")]
+        [Case("This dungeon needs Melee level 30.", "This dungeon needs Melee level 30.")]
+        private void AFriendsReasonReadsWellUnderTheirName(string told, string shown) => Assert.AreEqual(shown, Pachari.UI.RaidView.AboutFriend(told));
     }
 }

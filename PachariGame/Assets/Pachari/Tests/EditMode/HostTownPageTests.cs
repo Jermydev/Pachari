@@ -152,12 +152,9 @@ namespace Pachari.Tests
         }
 
         /// <summary>The box with the host's name has two or three rows, also with normal letters: the signs of high houses, which stand close to it, move down.</summary>
-        [Test]
-        public void NoSignTouchesTheBoxWithTheHostsName([Values(1280, 1920)] int screenWidth, [Values(1f, 1.2f)] float uiScale, [Values(100, 110, 125, 140)] int text, [Values(1UL, 8888888888888UL)] ulong hostId)
+        [Test] public void NoSignTouchesTheBoxWithTheHostsName() => Cases.Run(this);
+        private void NoSignTouchesTheBoxWithTheHostsName([Values(1UL, 8888888888888UL)] ulong hostId)
         {
-            // The page is 1920 wide on every screen, and 1600 with the largest buttons: a small screen has fewer pixels for it.
-            int width = uiScale > 1f ? 1600 : 1920;
-            PixelsPerPoint((float)screenWidth / width);
             camp = new TownGiftTests.Camp();
             host = TownGiftTests.NewPlayer(camp, hostId);
             foreach (var building in TownCatalog.Buildings) host.Session.Town.SetLevel(building.Id, TownCatalog.MaxLevel);
@@ -165,23 +162,34 @@ namespace Pachari.Tests
             Call("Bind", guest.Session);
             Call("ListenToHostTown", guest.Sync);
             camp.Play(12);
-            var any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-            typeof(VisualElement).GetMethod("SetSize", any).Invoke(root.panel.visualTree, new object[] { new UnityEngine.Vector2(width, width * 9 / 16) });
             root.Q("profile-screen").style.display = DisplayStyle.None;
             Call("ShowTown");
-            TextAt(text);
+            var any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
             foreach (bool own in new[] { false, true })
             {
                 if (own) Click(Switch);
-                for (int i = 0; i < 4; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
-                var box = root.Q("town-view").Q(className: "town__header").worldBound;
-                Assert.Greater(box.height, 40, "the name and its buttons");
-                var signs = root.Q("town-tags").Children().Select(t => (t.Q<Label>().text, at: t.worldBound)).ToList();
-                foreach (var (name, at) in signs)
-                {
-                    Assert.IsFalse(at.Overlaps(new UnityEngine.Rect(box.x, box.y, box.width + 6, box.height + 6)), $"{name} at {at}, the box at {box}");
-                    Assert.IsFalse(signs.Any(s => s.text != name && s.at.Overlaps(at)), $"{name} lies on another sign");
-                }
+                foreach (int width in new[] { 1920, 1600 }) // the page is 1920 wide on every screen, and 1600 with the largest buttons: a small screen has fewer pixels for it
+                    foreach (int screenWidth in new[] { 1280, 1920 })
+                        foreach (int text in new[] { 100, 110, 125, 140 })
+                        {
+                            PixelsPerPoint((float)screenWidth / width);
+                            typeof(VisualElement).GetMethod("SetSize", any).Invoke(root.panel.visualTree, new object[] { new UnityEngine.Vector2(width, width * 9 / 16) });
+                            TextAt(text);
+                            NoSignTouchesTheBox($"own town {own}, page {width}, screen {screenWidth}, text {text}");
+                        }
+            }
+        }
+
+        private void NoSignTouchesTheBox(string where)
+        {
+            for (int i = 0; i < 4; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null);
+            var box = root.Q("town-view").Q(className: "town__header").worldBound;
+            Assert.Greater(box.height, 40, "the name and its buttons");
+            var signs = root.Q("town-tags").Children().Select(t => (t.Q<Label>().text, at: t.worldBound)).ToList();
+            foreach (var (name, at) in signs)
+            {
+                Assert.IsFalse(at.Overlaps(new UnityEngine.Rect(box.x, box.y, box.width + 6, box.height + 6)), $"{where}: {name} at {at}, the box at {box}");
+                Assert.IsFalse(signs.Any(s => s.text != name && s.at.Overlaps(at)), $"{where}: {name} lies on another sign");
             }
         }
 

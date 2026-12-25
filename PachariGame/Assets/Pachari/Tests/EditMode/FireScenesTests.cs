@@ -36,11 +36,12 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { "Who Lights the Lamp?", "At Least Now", "What Is Left", "The First Fire" }, StoryPlaces.Pages().Where(p => p.IsAtEnd).Select(p => p.Title));
         }
 
-        [TestCase("Lucky Twice", "Tomorrow night")]
-        [TestCase("The Best Evening", "If the knights come")]
-        [TestCase("The Only One Who Cried", "The others are asleep")]
-        [TestCase("What Will You Do?", "Tomorrow. Everybody knows it")]
-        public void TheEveningBeforeAFightComesWhenNothingElseIsLeftToDo(string title, string words)
+        [Test] public void TheEveningBeforeAFightComesWhenNothingElseIsLeftToDo() => Cases.Run(this);
+        [Case("Lucky Twice", "Tomorrow night")]
+        [Case("The Best Evening", "If the knights come")]
+        [Case("The Only One Who Cried", "The others are asleep")]
+        [Case("What Will You Do?", "Tomorrow. Everybody knows it")]
+        private void TheEveningBeforeAFightComesWhenNothingElseIsLeftToDo(string title, string words)
         {
             StringAssert.Contains(words, StoryPlaces.Pages().Single(p => p.Title == title).Text);
             var quests = new QuestJournal(new PlayerSkills(), null, null, null);

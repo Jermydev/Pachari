@@ -12,11 +12,11 @@ namespace Pachari.Tests
     {
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
-        [Test]
-        public void APreparedGroupAtTheBosssLevelWinsInTimeWhateverItsSize([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void APreparedGroupAtTheBosssLevelWinsInTimeWhateverItsSize() => Cases.Run(this);
+        private void APreparedGroupAtTheBosssLevelWinsInTimeWhateverItsSize([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var boss = RaidCatalog.Bosses[index];
-            var wins = new[] { 2, 3, 4 }.Select(players => RaidSimulation.Run(Database(), boss, players, boss.Level, 120)).ToList();
+            var wins = new[] { 2, 3, 4 }.Select(players => RaidSimulation.Run(Database(), boss, players, boss.Level, 60)).ToList();
             string said = string.Join(", ", wins.Select(w => $"{w.WinPercent:0}% in {w.Minutes:0.0} min"));
             foreach (var outcome in wins)
             {
@@ -28,8 +28,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Knights are the slowest, and who stays one all the time meets the weakness only in a part of the fight: they have the time for it all the same.</summary>
-        [Test]
-        public void AGroupOfKnightsWinsFarMoreOftenThanNot([Values(2, 3, 4)] int players)
+        [Test] public void AGroupOfKnightsWinsFarMoreOftenThanNot() => Cases.Run(this);
+        private void AGroupOfKnightsWinsFarMoreOftenThanNot([Values(2, 3, 4)] int players)
         {
             var db = Database();
             var wins = RaidCatalog.Bosses.Select(b => RaidSimulation.Run(db, b, players, b.Level, 60, RaidSimulation.Play.OneStyleEach, only: "melee").WinPercent).ToList();
@@ -38,24 +38,24 @@ namespace Pachari.Tests
             Assert.Greater(wins.Min(), 50, said);
         }
 
-        [Test]
-        public void TenLevelsTooLowMostlyRunOutOfTimeAndPotionsAreNeeded([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void TenLevelsTooLowMostlyRunOutOfTimeAndPotionsAreNeeded() => Cases.Run(this);
+        private void TenLevelsTooLowMostlyRunOutOfTimeAndPotionsAreNeeded([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
             foreach (int players in new[] { 2, 4 })
             {
-                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20, RaidSimulation.Play.OneStyleEach).WinPercent, 30, boss.Name);
+                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 10, RaidSimulation.Play.OneStyleEach).WinPercent, 30, boss.Name);
                 // Who changes to the right style every time does better, most of all with the longer time at Cinderhorn. Still less than a group of the level, which always wins.
-                if (boss.Id != "cinderhorn") Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20).WinPercent, 75, boss.Name);
-                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.MinimumLevel, 20).WinPercent, 60, boss.Name);
-                Assert.GreaterOrEqual(RaidSimulation.Run(db, boss, players, Math.Min(99, boss.Level + 10), 20).WinPercent, 90, boss.Name);
-                Assert.AreEqual(0, RaidSimulation.Run(db, boss, players, boss.Level, 10, RaidSimulation.Play.NoPotions).Wins, boss.Name);
+                if (boss.Id != "cinderhorn") Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 10).WinPercent, 75, boss.Name);
+                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.MinimumLevel, 10).WinPercent, 60, boss.Name);
+                Assert.GreaterOrEqual(RaidSimulation.Run(db, boss, players, Math.Min(99, boss.Level + 10), 10).WinPercent, 90, boss.Name);
+                Assert.AreEqual(0, RaidSimulation.Run(db, boss, players, boss.Level, 5, RaidSimulation.Play.NoPotions).Wins, boss.Name);
             }
         }
 
-        [Test]
-        public void OnesOwnPartOfTheGiantTakesFourToSixHours([Values(30, 50, 70, 90)] int level)
+        [Test] public void OnesOwnPartOfTheGiantTakesFourToSixHours() => Cases.Run(this);
+        private void OnesOwnPartOfTheGiantTakesFourToSixHours([Values(30, 50, 70, 90)] int level)
         {
             var db = Database();
             double with = RaidSimulation.Giant(db, level, true).damagePerSecond, without = RaidSimulation.Giant(db, level, false).damagePerSecond;

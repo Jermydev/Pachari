@@ -48,10 +48,20 @@ namespace Pachari.Game
         public const string Gathering = "Gathering", Crafting = "Crafting", Gear = "Gear", Fights = "Fights", Adventure = "Adventure";
         public static readonly string[] Groups = { Gathering, Crafting, Gear, Fights, Adventure };
 
-        public static List<ItemSet> Build(SkillDatabase database)
+        // The sets hang on the game data only, so all profiles share them. The list of all items is another object as soon as the data is read anew.
+        private static (object items, IReadOnlyList<ItemSet> sets) last;
+
+        public static IReadOnlyList<ItemSet> Build(SkillDatabase database)
+        {
+            if (database == null) return Array.Empty<ItemSet>();
+            object items = database.AllItems;
+            if (last.items != items) last = (items, Make(database));
+            return last.sets;
+        }
+
+        private static List<ItemSet> Make(SkillDatabase database)
         {
             var sets = new List<ItemSet>();
-            if (database == null) return sets;
             var levels = SourceLevels(database);
             void Add(string group, string id, string name, IEnumerable<ItemDefinition> items, int level = 0)
             {

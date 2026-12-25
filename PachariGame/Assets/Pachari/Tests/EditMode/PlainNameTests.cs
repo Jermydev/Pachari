@@ -11,14 +11,15 @@ namespace Pachari.Tests
     {
         private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
-        [TestCase("Finn", "Finn")]
-        [TestCase("<b>Finn</b>", "bFinn/b")]
-        [TestCase("<color=red>Ann", "color=redAnn")]
-        [TestCase("a > b", "a b")]
-        [TestCase("<>", "Rowan")]
-        [TestCase("", "Rowan")]
-        [TestCase(null, "Rowan")]
-        public void TheNameLosesTheMarksThatReadAsFormatting(string typed, string shown) => Assert.AreEqual(shown, HeroNames.Plain(typed));
+        [Test] public void TheNameLosesTheMarksThatReadAsFormatting() => Cases.Run(this);
+        [Case("Finn", "Finn")]
+        [Case("<b>Finn</b>", "bFinn/b")]
+        [Case("<color=red>Ann", "color=redAnn")]
+        [Case("a > b", "a b")]
+        [Case("<>", "Rowan")]
+        [Case("", "Rowan")]
+        [Case(null, "Rowan")]
+        private void TheNameLosesTheMarksThatReadAsFormatting(string typed, string shown) => Assert.AreEqual(shown, HeroNames.Plain(typed));
 
         [Test]
         public void AProfileKeepsOnlyThePlainName()

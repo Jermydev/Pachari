@@ -43,8 +43,8 @@ namespace Pachari.Tests
             Assert.AreEqual(5f, PageBreaks.After(new List<(float, float, int)>(), 5f));
         }
 
-        [Test]
-        public void EveryPageLeadsOnAndNoLineIsPassedOver([Values(180f, 333f, 700f)] float window)
+        [Test] public void EveryPageLeadsOnAndNoLineIsPassedOver() => Cases.Run(this);
+        private void EveryPageLeadsOnAndNoLineIsPassedOver([Values(180f, 333f, 700f)] float window)
         {
             var text = Text(Enumerable.Range(0, 60).Select(i => 1 + i * 7 % 5).ToArray());
             float end = text[^1].top + text[^1].height, at = 0f;

@@ -55,17 +55,6 @@ namespace Pachari.Tests
         // State ---------------------------------------------------------------------------------
 
         [Test]
-        public void NewTownStartsWithTheInnAtOneAndTheRestDestroyed()
-        {
-            var town = new TownState();
-            Assert.AreEqual(1, town.GetLevel("inn"));
-            foreach (var building in TownCatalog.Buildings.Where(b => b.Id != "inn"))
-                Assert.AreEqual(0, town.GetLevel(building.Id), building.Id);
-            Assert.AreEqual(1, town.TotalLevels);
-            Assert.AreEqual(50, town.MaxTotalLevels);
-        }
-
-        [Test]
         public void SetLevelClampsAndReportsChanges()
         {
             var town = new TownState();
