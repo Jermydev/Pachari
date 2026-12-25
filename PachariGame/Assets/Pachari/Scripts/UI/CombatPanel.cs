@@ -95,6 +95,13 @@ namespace Pachari.UI
             combatStage = root.Q("combat-stage");
             combatStage.Q("combat-classes")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             ClassStrip.AddToClassList("combat-classes");
+            combatStage.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                bool narrow = evt.newRect.width < NarrowStage;
+                if (evt.target != combatStage || narrow == combatStage.ClassListContains("combat-stage--narrow")) return;
+                combatStage.EnableInClassList("combat-stage--narrow", narrow);
+                if (combat != null) RefreshHealthLine();
+            });
             combatStage.Insert(0, ClassStrip);
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");
@@ -193,13 +200,19 @@ namespace Pachari.UI
         /// <summary>One line in the box of Defense: the health, and the potion that is drunk by itself.</summary>
         public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
+        // Below this width there is room for two short lines beside the Defense level, not for the name of the potion.
+        private const float NarrowStage = 1400f;
+
         /// <summary>The line beside the Defense level. What the health does between two fights is added by the part that knows it.</summary>
         private void RefreshHealthLine()
         {
             string line = combat.PlayerHealth < combat.PlayerMaximumHealth ? $"{combat.PlayerHealth:N0} of {combat.PlayerMaximumHealth:N0} health" : $"{combat.PlayerHealth:N0} health";
             AddHealthNote(ref line);
-            HealthLine.text = line + "  ·  "
-                + (combat.NextPotion is { } drunk ? $"Next: {drunk.DisplayName} at {combat.DrinksBelow:N0} health ({combat.GetItemCount(drunk.Id):N0} left)" : "no potion ready");
+            bool narrow = combatStage.ClassListContains("combat-stage--narrow");
+            HealthLine.text = line + (narrow ? "\n" : "  ·  ")
+                + (combat.NextPotion is not { } drunk ? "no potion ready"
+                    : narrow ? $"Next potion at {combat.DrinksBelow:N0}"
+                    : $"Next: {drunk.DisplayName} at {combat.DrinksBelow:N0} health ({combat.GetItemCount(drunk.Id):N0} left)");
         }
 
         partial void AddHealthNote(ref string line);

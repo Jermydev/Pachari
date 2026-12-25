@@ -48,6 +48,9 @@
 .larger-text .raid-bar { height: 38px; }
 .larger-text .raid-bar.raid-bar--boss { height: 46px; }
 .larger-text .raid-bar.raid-bar--small { height: 14px; }
+.larger-text .gear-sets > .button { flex-shrink: 0; }
+.text-140 .item-route--long .item-route__text { min-width: 370px; }
+.larger-text .skill-list--collapsed > .what-next { height: 0; min-height: 0; }
 .larger-text .what-next { height: auto; min-height: 48px; }
 .larger-text .skill-row__camp--many { right: 60px; }
 .larger-text .skill-list--collapsed .skill-row__camp--many { right: -10px; }

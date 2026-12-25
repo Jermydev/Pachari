@@ -61,6 +61,20 @@
 .larger-text .class-button { width: 246px; }
 .larger-text .class-button--defence { width: auto; }
 
+/* A narrow page: smaller cards, and with larger letters three places in a row */
+.combat-stage--narrow .class-button { width: 196px; }
+.combat-stage--narrow .class-button__picture { width: 44px; height: 44px; margin-right: 7px; }
+.combat-stage--narrow > .combat-classes > .class-button--defence { width: 216px; }
+.combat-stage--narrow.combat-stage--choosing > .combat-classes > .class-button--defence { width: auto; }
+.combat-stage--narrow .class-button--defence .class-button__words { flex-basis: 128px; }
+.combat-stage--narrow #combat-health-line { margin-left: 14px; }
+.larger-text .combat-stage--narrow .class-button { width: 212px; }
+.larger-text .combat-stage--narrow .class-button--defence { width: auto; }
+.larger-text .combat-stage--narrow .class-button--defence .class-button__words { flex-basis: 140px; }
+.larger-text .combat-stage--narrow .class-button--defence .class-button__picture { display: none; }
+.larger-text .combat-stage--narrow .place-tile { width: 32.4%; }
+.larger-text .combat-stage--narrow .place-tile__picture { width: 72px; height: 72px; }
+
 /* The top bar has a button more: a little narrower when the bar is short */
 .header--compact .header-nav .nav-half { width: 72px; }
 
