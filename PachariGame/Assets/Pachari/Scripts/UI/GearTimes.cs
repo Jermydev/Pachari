@@ -11,17 +11,18 @@ namespace Pachari.UI
         public const float FlareSeconds = .55f;
         /// <summary>Four sparks or roots of so many joints each.</summary>
         public const int Arcs = 4, Bends = 11;
-        private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 13f;
+        private const float ShineEvery = 4.6f, SmallShineEvery = 3f, SmallStarEvery = 2.2f, SmallStarLasts = 1.1f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 13f;
 
         // Where on the rim a root comes out, how long it gets (below 0: against the clock), where along it something grows from its side, and 1 when that is a shoot.
         private static readonly Vector4[] Roots = { new(.05f, 122f, .5f, 1f), new(.46f, -118f, .45f, 1f), new(.57f, 92f, .55f, 0f), new(.95f, -112f, .48f, 1f) };
 
         private readonly GearEffect effect;
-        private readonly bool onlyGlow;
+        private readonly bool onlyGlow, isSmall;
 
         public readonly Vector4[] Joints = new Vector4[Arcs * Bends], Stars = new Vector4[2], Leaves = new Vector4[2 * Arcs];
 
-        public GearTimes(GearEffect effect, bool onlyGlow = false) { this.effect = effect; this.onlyGlow = onlyGlow; }
+        /// <summary>A small one, in a list, has shorter rests between its moments: nobody looks at one square for long.</summary>
+        public GearTimes(GearEffect effect, bool onlyGlow = false, bool isSmall = false) { this.effect = effect; this.onlyGlow = onlyGlow; this.isSmall = isSmall; }
 
         private static float Chance(int a, int b, int c) => SceneLife.Chance(a, b, c);
 
@@ -44,7 +45,7 @@ namespace Pachari.UI
         // Where the shine is, how strong, and how strong the glint at the tip.
         private Vector4 ShineAt(float t)
         {
-            float at = Mathf.Repeat(t, ShineEvery);
+            float at = Mathf.Repeat(t, isSmall ? SmallShineEvery : ShineEvery);
             if (at > GlintEnds) return Vector4.zero;
             float run = Mathf.Clamp01(at / ShineRuns), star = Mathf.InverseLerp(ShineRuns * .8f, ShineRuns, at) * Mathf.InverseLerp(GlintEnds, ShineRuns, at);
             return new Vector4(Mathf.Lerp(-.15f, 1.15f, run * run * (3f - 2f * run)), run < 1f ? 1f : 0f, onlyGlow ? 0f : star);
@@ -53,7 +54,7 @@ namespace Pachari.UI
         // Small Stars at the measured places: at the tip when a shine arrives, else one after the other, at the big pieces two at a time.
         private void FlashStars(float t, float arrives)
         {
-            float every = effect.IsBig ? StarEvery : QuietStarEvery;
+            float every = isSmall ? SmallStarEvery : effect.IsBig ? StarEvery : QuietStarEvery, lasts = isSmall ? SmallStarLasts : StarLasts;
             for (int i = 0; i < Stars.Length; i++)
             {
                 Stars[i] = Vector4.zero;
@@ -62,7 +63,7 @@ namespace Pachari.UI
                 if (effect.Glints.Length == 0) continue;
                 float turn = t / every + i * .5f + .13f;
                 int round = Mathf.FloorToInt(turn);
-                float at = (turn - round) * every / (StarLasts * (effect.IsBig ? 1.3f : 1f));
+                float at = (turn - round) * every / (lasts * (effect.IsBig ? 1.3f : 1f));
                 if (at >= 1f) continue;
                 var place = effect.Glints[(round * 2 + i) % effect.Glints.Length];
                 Stars[i] = new Vector4(place.x, place.y, effect.IsBig ? 6f : 4f, Mathf.Sin(Mathf.PI * at) * (effect.IsBig ? 1f : .8f));

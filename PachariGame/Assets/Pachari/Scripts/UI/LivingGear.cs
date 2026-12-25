@@ -30,6 +30,8 @@ namespace Pachari.UI
         private readonly RenderTexture fields;
         private RenderTexture flow, nextFlow; // the way of a running light, and the one that is made from it
         private int flowLeft;                 // passes until it is known
+        private const float QuietInAList = .6f; // how strong the light around a rare one is there, beside a legendary one
+
         private readonly float width, margin = Margin;
         private readonly bool isSmall;
 
@@ -107,7 +109,7 @@ namespace Pachari.UI
             this.picture = picture;
             this.effect = effect;
             this.onlyGlow = onlyGlow;
-            times = new GearTimes(effect, onlyGlow);
+            times = new GearTimes(effect, onlyGlow, isSmall);
             width = Tall * picture.width / picture.height;
             Room = Mathf.RoundToInt(Margin * high / Tall);
             Grain = isSmall ? Mathf.Max(effect.Grain, Tall / high) : effect.Grain;
@@ -133,6 +135,8 @@ namespace Pachari.UI
             material.SetVector("_Way", new Vector4(effect.From.x, effect.From.y, effect.To.x, effect.To.y));
             material.SetVector("_Cord", effect.Cord);
             material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, isSmall ? 1f : 0f, isSmall ? Mathf.Max(0f, Mathf.Log(picture.height / (float)high, 2f)) : 0f));
+            // Fire climbs from whatever is nearly half alive, and it may not climb from a haft.
+            if (isSmall) material.SetVector("_Small", new Vector4((effect.IsBig ? 1f : QuietInAList) * effect.Small, Grain, effect.Kind == GearGlow.Fire ? .4f : Mathf.Clamp01(.4f * effect.Small)));
             material.SetVector(DownIs, new Vector4(0f, 1f, 0f, effect.Width));
             var lines = new Vector4[MostLines];
             int made = 0;
@@ -216,7 +220,7 @@ namespace Pachari.UI
             if (picture == null) return false;
             float t = Mathf.Repeat(seconds, Round), flare = effect.IsBig ? GearTimes.Flare(sinceHit) : 0f;
             var now = times.At(t);
-            bool calm = effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
+            bool calm = !isSmall && effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
             if (calm && isCalm && !always) return false;
             isCalm = calm;
 

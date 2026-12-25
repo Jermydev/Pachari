@@ -61,6 +61,8 @@ namespace Pachari.UI
         /// <summary>A bow's string; without one both ends are the same.</summary>
         public Vector4 Cord { get; private set; }
         public float Strength { get; private set; } = 1f;
+        /// <summary>How much stronger or weaker its light is in the small form of a bank or a list, where the one on a dark piece would not be seen.</summary>
+        public float Small { get; private set; } = 1f;
         /// <summary>Size of one painted square: sparks are as large.</summary>
         public float Grain { get; private set; } = 2f;
 
@@ -100,6 +102,7 @@ namespace Pachari.UI
                     case "colour": effect.Colour = new(n[0], n[1], n[2]); break;
                     case "bright": effect.Bright = new(n[0], n[1], n[2]); break;
                     case "strong": effect.Strength = n[0]; break;
+                    case "small": effect.Small = n[0]; break;
                     case "climbs": effect.Climb = n[0]; break;
                     case "smoke": effect.Smoke = n[0]; break;
                     case "grain": effect.Grain = n[0]; break;

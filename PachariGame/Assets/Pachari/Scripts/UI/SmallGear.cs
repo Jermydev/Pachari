@@ -124,7 +124,7 @@ namespace Pachari.UI
         private Place Take(Texture2D picture)
         {
             if (GearEffects.For(picture) is not { } effect || LivingGear.Small(picture, effect, high) is not { } living) return null;
-            var place = new Place { Picture = picture, Effect = effect, Living = living, Loose = GearAir.For(effect, living.Grain) };
+            var place = new Place { Picture = picture, Effect = effect, Living = living, Loose = GearAir.Small(effect, living.Grain) };
             foreach (char c in effect.Item) place.Offset = Mathf.Repeat(place.Offset * 1.7f + c * .37f, 60f); // two of them side by side do not shine in step
             while (places.Exists(p => p.Index == place.Index)) place.Index++;
             if (rows > 0) place.Uv = Where(place.Index); // a larger texture, if it needs one, moves them all

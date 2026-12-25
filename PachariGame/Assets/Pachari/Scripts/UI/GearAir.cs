@@ -22,6 +22,8 @@ namespace Pachari.UI
 
         private readonly GearEffect effect;
         private readonly float grain; // the size of a square
+        private readonly bool isSmall;
+        private readonly Color light; // of the smoke, and of a square when it goes out
         private readonly Loose[] small, wisps;
         private readonly Vector2[] hitSmall = new Vector2[HitSparks], hitWisps = new Vector2[HitWisps];
         private readonly List<(Rect box, Color colour)> squares = new(64);
@@ -53,13 +55,15 @@ namespace Pachari.UI
         };
 
         /// <summary>Null for a piece nothing comes loose from.</summary>
-        public static GearAir For(GearEffect effect) => For(effect, effect.Grain);
+        public static GearAir For(GearEffect effect) => !effect.IsBig ? null : new GearAir(effect, effect.Grain, false);
 
-        /// <summary>With larger squares, for a small picture.</summary>
-        public static GearAir For(GearEffect effect, float grain) => !effect.IsBig ? null : new GearAir(effect, grain);
+        /// <summary>For a small picture in a list: larger squares, and brighter ones, or they would be lost on its dark square.</summary>
+        public static GearAir Small(GearEffect effect, float grain) => !effect.IsBig ? null : new GearAir(effect, grain, true);
 
-        private GearAir(GearEffect effect, float grain)
+        private GearAir(GearEffect effect, float grain, bool isSmall)
         {
+            this.isSmall = isSmall;
+            light = isSmall ? Color.Lerp(effect.Colour, effect.Bright, .25f) : effect.Colour;
             this.effect = effect;
             this.grain = grain;
             small = new Loose[Of(effect.Loose).count];
@@ -98,27 +102,27 @@ namespace Pachari.UI
                 switch (effect.Loose)
                 {
                     case GearLoose.Embers:
-                        Add(small[i].At, -(8f + 34f * u * (1.6f - .6f * u)), sway * 5f * u, u < .5f && i % 2 == 0 ? half * 2f : half, .95f * shown, Color.Lerp(effect.Bright, effect.Colour, u * 1.7f), false);
+                        Add(small[i].At, -(8f + 34f * u * (1.6f - .6f * u)), sway * 5f * u, u < .5f && i % 2 == 0 ? half * 2f : half, .95f * shown, Color.Lerp(effect.Bright, light, u * 1.7f), false);
                         break;
                     case GearLoose.Motes:
-                        Add(small[i].At, -24f * u, sway * 5f * u, half, .8f * shown, Color.Lerp(effect.Bright, effect.Colour, u * 1.4f), false);
+                        Add(small[i].At, -24f * u, sway * 5f * u, half, .8f * shown, Color.Lerp(effect.Bright, light, u * 1.4f), false);
                         break;
                     case GearLoose.Crystals:
                         Add(small[i].At, 34f * u, sway * 4f * u, half, .95f * shown * Twinkle(time, i), effect.Bright, i % 3 == 0);
                         break;
                     case GearLoose.Stars: // they sink and go out
-                        Add(small[i].At, 46f * u * u, sway * 3f * u, half, shown * (.45f + .55f * Twinkle(time, i)), Color.Lerp(effect.Bright, effect.Colour, u * .5f), i % 5 < 3); // they pale, they do not darken: dark ones look like dirt
+                        Add(small[i].At, 46f * u * u, sway * 3f * u, half, shown * (.45f + .55f * Twinkle(time, i)), Color.Lerp(effect.Bright, light, u * .5f), i % 5 < 3); // they pale, they do not darken: dark ones look like dirt
                         break;
                     case GearLoose.Glimmers:
-                        Add(small[i].At, -34f * u, sway * 7f * u, i % 3 == 0 && u < .5f ? half * 2f : half, .9f * shown * (.5f + .5f * Twinkle(time, i)), Color.Lerp(effect.Bright, effect.Colour, u * 1.3f), false);
+                        Add(small[i].At, -34f * u, sway * 7f * u, i % 3 == 0 && u < .5f ? half * 2f : half, .9f * shown * (.5f + .5f * Twinkle(time, i)), Color.Lerp(effect.Bright, light, u * 1.3f), false);
                         break;
                     case GearLoose.Sand: // blown past it in a few winding ribbons, each grain with a short tail
                         float wave = i % Ribbons * 2.1f - time * 1.3f;
-                        if (grain > effect.Grain && i % 2 > 0) break; // larger grains, fewer of them and without a tail
-                        for (int k = 0; k < (grain > effect.Grain ? 1 : 3); k++)
+                        if (isSmall && i % 2 > 0) break; // larger grains, fewer of them and without a tail
+                        for (int k = 0; k < (isSmall ? 1 : 3); k++)
                         {
                             float before = (u - .3f) * 120f - k * 1.8f;
-                            Add(small[i].At, 7f * (Mathf.Sin(before * .055f + wave) - Mathf.Sin(wave)) + .06f * before, before, half, shown * gust * (1f - .3f * k), Color.Lerp(effect.Bright, effect.Colour, Chance(i, 8, 0)), false);
+                            Add(small[i].At, 7f * (Mathf.Sin(before * .055f + wave) - Mathf.Sin(wave)) + .06f * before, before, half, shown * gust * (1f - .3f * k), Color.Lerp(effect.Bright, light, Chance(i, 8, 0)), false);
                         }
                         break;
                     case GearLoose.Snow:
@@ -134,7 +138,7 @@ namespace Pachari.UI
                     case GearLoose.Sparks: // a short crackle, then a pause
                         if (Chance(i, 9, round) < .45f || u > .55f) break;
                         float v = u / .55f, angle = Chance(i, 10, round) * 2f * Mathf.PI;
-                        Add(small[i].At, Mathf.Sin(angle) * 17f * v + 9f * v * v, Mathf.Cos(angle) * 17f * v, i % 2 == 0 && v < .5f ? half * 2f : half, Mathf.Min(1f, (1f - v) * 2f), Color.Lerp(effect.Bright, effect.Colour, v * 1.3f), false);
+                        Add(small[i].At, Mathf.Sin(angle) * 17f * v + 9f * v * v, Mathf.Cos(angle) * 17f * v, i % 2 == 0 && v < .5f ? half * 2f : half, Mathf.Min(1f, (1f - v) * 2f), Color.Lerp(effect.Bright, light, v * 1.3f), false);
                         break;
                 }
             }
@@ -246,6 +250,7 @@ namespace Pachari.UI
             var at = from + (down * falls + new Vector2(down.y, -down.x) * aside) * unit;
             at = new Vector2(Mathf.Round(at.x / unit), Mathf.Round(at.y / unit)) * unit;
             half *= unit;
+            if (isSmall && effect.Loose != GearLoose.Sand && half < grain * unit && !star) half *= Mathf.Repeat(from.x * .37f + from.y * .61f, 1f) < .55f ? 2f : 1f; // more large ones, always the same ones
             colour.a = Mathf.Round(Mathf.Clamp01(alpha) * 8f) / 8f;
             if (!star) { squares.Add((new Rect(at.x - half, at.y - half, half * 2f, half * 2f), colour)); return; }
             squares.Add((new Rect(at.x - half * 3f, at.y - half, half * 6f, half * 2f), colour));
@@ -431,14 +436,14 @@ namespace Pachari.UI
             if (seen.Count > 0 && Pictures != null)
             {
                 Begin(ref smoke, Pictures, Behind);
-                var colour = effect.Colour;
+                var colour = light;
                 float half = Tile * effect.Grain * .5f;
                 foreach (var wisp in seen)
                 {
                     int stage = Mathf.Min((int)(wisp.Stage + .5f), Stages - 1);
                     float u0 = stage / (float)Stages, u1 = (stage + 1) / (float)Stages, v0 = wisp.Shape / (float)Rows, v1 = (wisp.Shape + 1) / (float)Rows;
                     if (wisp.Mirrored) (u0, u1) = (u1, u0);
-                    colour.a = wisp.Alpha;
+                    colour.a = Mathf.Min(1f, wisp.Alpha * 1.5f);
                     GL.Color(colour);
                     Corner(wisp.At.x - half, wisp.At.y + half, u0, v0);
                     Corner(wisp.At.x - half, wisp.At.y - half, u0, v1);

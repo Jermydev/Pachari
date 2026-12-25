@@ -306,7 +306,14 @@ namespace Pachari.Tests
                     if (moments.Any(m => Apart(m[at], moments[0][at]) > 24)) moving++;
                     if (x == 0 || y == 0 || x == wide - 1 || y == high - 1) rim = Mathf.Max(rim, moments.Max(m => m[at].a));
                 }
-                if (moving < (pieces[k].IsBig ? 12 : 6)) faults.Add($"{pieces[k].Item}: nothing to see ({moving})");
+                if (moving < (pieces[k].IsBig ? 250 : 100)) faults.Add($"{pieces[k].Item}: nothing to see ({moving})");
+                // And not only now and then: whoever looks for a second sees that it lives.
+                for (int m = 5; m < moments.Count; m++)
+                {
+                    int second = 0;
+                    for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) if (Apart(moments[m][(y0 + y) * sheet.width + x0 + x], moments[m - 5][(y0 + y) * sheet.width + x0 + x]) > 16) second++;
+                    if (second < 40) { faults.Add($"{pieces[k].Item}: a second without anything to see ({second})"); break; }
+                }
                 if (rim > 12) faults.Add($"{pieces[k].Item}: cut off at the edge ({rim})");
             }
             Assert.IsEmpty(faults, string.Join("\n", faults));
