@@ -138,6 +138,19 @@ namespace Pachari.Tests
 
         private static void Count(Dictionary<string, long> all, string id, long n) => all[id] = (all.TryGetValue(id, out long had) ? had : 0) + n;
 
+        /// <summary>The same as <see cref="Everything"/>, read from the saves without loading them, which takes most of the time of a run.</summary>
+        private static Dictionary<string, long> Saved(IEnumerable<SaveData> saves)
+        {
+            var all = new Dictionary<string, long>();
+            foreach (var data in saves)
+            {
+                Count(all, "gold", data.gold + data.tradeHeldGold + data.tradePendingGold + data.tradePendingFee + data.tradesAside.Sum(h => h.gold + h.fee));
+                foreach (var item in data.items.Concat(data.tradeHeldItems).Concat(data.tradePendingItems)) Count(all, item.id, item.count);
+                foreach (var held in data.tradesAside) foreach (var item in held.items) Count(all, item.id, item.count);
+            }
+            return all;
+        }
+
         /// <summary>Everything in these saves, held things included. Gold is listed as an item.</summary>
         private static Dictionary<string, long> Everything(IEnumerable<SaveData> saves)
         {
@@ -173,6 +186,7 @@ namespace Pachari.Tests
             const int runs = 2000;
             var fresh = new[] { TraderSave("A"), TraderSave("A2"), TraderSave("B") };
             var before = Everything(fresh);
+            CollectionAssert.AreEquivalent(before, Saved(fresh));
             int refused = 0, finished = 0, crashes = 0, switches = 0, held = 0, oneSided = 0;
             for (int run = 0; run < runs; run++)
             {
@@ -232,7 +246,8 @@ namespace Pachari.Tests
                 var disks = host.Disk.Concat(guest.Disk).ToList();
                 foreach (var data in disks) Assert.IsFalse(IsHeld(data), where + ": still held");
                 if (disks.SequenceEqual(fresh)) continue;
-                var after = Everything(disks);
+                var after = Saved(disks);
+                if (run % 25 == 0) CollectionAssert.AreEquivalent(Everything(disks), after, where + ": what is loaded is what was saved");
                 foreach (string id in before.Keys.Union(after.Keys))
                 {
                     long b = before.TryGetValue(id, out long x) ? x : 0, a = after.TryGetValue(id, out x) ? x : 0;

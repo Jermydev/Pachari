@@ -38,8 +38,8 @@ namespace Pachari.Tests
             return me;
         }
 
-        [Test]
-        public void WithoutRolesNothingChanges([Values("melee", "ranged", "magic")] string style)
+        [Test] public void WithoutRolesNothingChanges() => Cases.Run(this);
+        private void WithoutRolesNothingChanges([Values("melee", "ranged", "magic")] string style)
         {
             var before = Fight(null, style);
             var none = Fight(Of("", "unknown"), style);
@@ -54,8 +54,8 @@ namespace Pachari.Tests
             Assert.AreEqual(Fight(null, "ranged").Damage, Fight(hunter, "ranged").Damage);
         }
 
-        [Test]
-        public void ProtectorAndWarderSaveAboutATenthOfThePotions([Values("melee", "ranged", "magic")] string style, [Values(GroupRoles.Protector, GroupRoles.Warder)] string role)
+        [Test] public void ProtectorAndWarderSaveAboutATenthOfThePotions() => Cases.Run(this);
+        private void ProtectorAndWarderSaveAboutATenthOfThePotions([Values("melee", "ranged", "magic")] string style, [Values(GroupRoles.Protector, GroupRoles.Warder)] string role)
         {
             double without = 0, with = 0;
             for (int seed = 0; seed < 6; seed++)

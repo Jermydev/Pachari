@@ -144,8 +144,8 @@ namespace Pachari.Tests
             return false;
         }
 
-        [Test]
-        public void AWinIsPaidToBothExactlyOnceWhenTheHostGoesInThatVeryMoment([Values] bool dungeon, [Values(true, false)] bool lastHitFromTheGuest)
+        [Test] public void AWinIsPaidToBothExactlyOnceWhenTheHostGoesInThatVeryMoment() => Cases.Run(this);
+        private void AWinIsPaidToBothExactlyOnceWhenTheHostGoesInThatVeryMoment([Values] bool dungeon, [Values(true, false)] bool lastHitFromTheGuest)
         {
             int tried = 0;
             for (int run = 0; run < 40 && tried < 4; run++)

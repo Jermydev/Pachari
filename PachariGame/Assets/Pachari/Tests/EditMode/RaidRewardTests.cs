@@ -28,8 +28,8 @@ namespace Pachari.Tests
             return result;
         }
 
-        [Test]
-        public void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void AWinPaysAboutTwiceTheBestAreaForTheSameTime() => Cases.Run(this);
+        private void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
@@ -58,8 +58,8 @@ namespace Pachari.Tests
             Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
         }
 
-        [Test]
-        public void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void TheLobbyPromisesExactlyWhatAWinPays() => Cases.Run(this);
+        private void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var boss = RaidCatalog.Bosses[index];
             for (int level = boss.MinimumLevel; level <= XpTable.MaxLevel; level++)
@@ -85,8 +85,8 @@ namespace Pachari.Tests
             StringAssert.Contains("30 levels above it, so you get 44%", text);
         }
 
-        [Test]
-        public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel() => Cases.Run(this);
+        private void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];

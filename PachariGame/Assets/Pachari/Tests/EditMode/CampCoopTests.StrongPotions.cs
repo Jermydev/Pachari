@@ -147,8 +147,8 @@ namespace Pachari.Tests
             Assert.IsNull(brewer.Sync.WhyNotAccept());
         }
 
-        [Test]
-        public void ATradeForGoldThatBreaksOffGivesEverythingBack([Values(0, 1, 2)] int moment)
+        [Test] public void ATradeForGoldThatBreaksOffGivesEverythingBack() => Cases.Run(this);
+        private void ATradeForGoldThatBreaksOffGivesEverythingBack([Values(0, 1, 2)] int moment)
         {
             var (net, brewer, friend) = BrewerAndFriend(1);
             var before = Totals(brewer, friend);

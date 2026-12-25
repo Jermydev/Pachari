@@ -35,17 +35,18 @@ namespace Pachari.Tests
             }
         }
 
-        [TestCase("hobgoblin_camp")]
-        [TestCase("sunken_mine")]
-        [TestCase("ashen_sanctum")]
-        [TestCase("tidal_court")]
-        [TestCase("clockwork_cellar")]
-        [TestCase("spiritwood_hollow")]
-        [TestCase("frostbound_crypt")]
-        [TestCase("buried_sun")]
-        [TestCase("void_citadel")]
-        [TestCase("starfall_raid")]
-        public void AGroupHasItAsHardWhateverItsSize(string id)
+        [Test] public void AGroupHasItAsHardWhateverItsSize() => Cases.Run(this);
+        [Case("hobgoblin_camp")]
+        [Case("sunken_mine")]
+        [Case("ashen_sanctum")]
+        [Case("tidal_court")]
+        [Case("clockwork_cellar")]
+        [Case("spiritwood_hollow")]
+        [Case("frostbound_crypt")]
+        [Case("buried_sun")]
+        [Case("void_citadel")]
+        [Case("starfall_raid")]
+        private void AGroupHasItAsHardWhateverItsSize(string id)
         {
             var db = Database();
             var dungeon = DungeonSimulation.Boss(db, id);
@@ -87,8 +88,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Archers and mages are squishier than knights, but no class is shut out of the last dungeon.</summary>
-        [Test]
-        public void EveryClassCanClearTheLastDungeonAloneInTheBestCraftedGear([Values("melee", "ranged", "magic")] string style)
+        [Test] public void EveryClassCanClearTheLastDungeonAloneInTheBestCraftedGear() => Cases.Run(this);
+        private void EveryClassCanClearTheLastDungeonAloneInTheBestCraftedGear([Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var dungeon = db.Dungeons.Single(d => d.Id == "hollow_throne");

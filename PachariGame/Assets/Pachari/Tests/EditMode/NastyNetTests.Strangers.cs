@@ -30,8 +30,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void AFriendWithAnotherVersionIsNamedAndNothingBreaks([Values("older", "newer", "ancient")] string kind, [Values(1, 3)] int stranger, [Values(1, 2, 3)] int seed)
+        [Test] public void AFriendWithAnotherVersionIsNamedAndNothingBreaks() => Cases.Run(this);
+        private void AFriendWithAnotherVersionIsNamedAndNothingBreaks([Values("older", "newer", "ancient")] string kind, [Values(1, 3)] int stranger, [Values(1, 2, 3)] int seed)
         {
             var evening = new Evening(seed * 100 + stranger, 3, Saturday);
             var odd = evening.Players[stranger - 1];
@@ -107,8 +107,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Steam takes messages of up to 512 KB and about 256 KB a second to one friend. The camp stays far below.</summary>
-        [Test]
-        public void FourPlayersInAFightSendLittle([Values("", "raid", "dungeon")] string mood)
+        [Test] public void FourPlayersInAFightSendLittle() => Cases.Run(this);
+        private void FourPlayersInAFightSendLittle([Values("", "raid", "dungeon")] string mood)
         {
             var evening = new Evening(5, 4, Saturday) { Mood = mood };
             foreach (var p in evening.Players) p.Start(0);

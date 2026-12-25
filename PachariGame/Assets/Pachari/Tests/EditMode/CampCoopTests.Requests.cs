@@ -219,8 +219,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Stops one of the games right before or after each message of a gift.</summary>
-        [Test]
-        public void AGameThatStopsAtAnyMomentLosesAndDoublesNothing([Values(0, 1, 2, 3, 4, 5)] int messagesHeard, [Values("asker", "giver", "host")] string who, [Values] bool dies)
+        [Test] public void AGameThatStopsAtAnyMomentLosesAndDoublesNothing() => Cases.Run(this);
+        private void AGameThatStopsAtAnyMomentLosesAndDoublesNothing([Values(0, 1, 2, 3, 4, 5)] int messagesHeard, [Values("asker", "giver", "host")] string who, [Values] bool dies)
         {
             var net = new Net();
             var host = JoinGiver(net, 9, oak: 0);
@@ -255,8 +255,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The line breaks at any moment of a gift and the two never meet again: the goods may be with one of them or still wait, never with both.</summary>
-        [Test]
-        public void TwoWhoNeverMeetAgainHaveNoDoubleGift([Values(0, 1, 2, 3, 4, 5)] int messagesHeard)
+        [Test] public void TwoWhoNeverMeetAgainHaveNoDoubleGift() => Cases.Run(this);
+        private void TwoWhoNeverMeetAgainHaveNoDoubleGift([Values(0, 1, 2, 3, 4, 5)] int messagesHeard)
         {
             var net = new Net();
             Giver mira = JoinGiver(net, 1, oak: 0), robin = JoinGiver(net, 2);
@@ -457,8 +457,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Three players give, ask, leave, crash and lose messages at random. Every log is where it belongs in the end.</summary>
-        [Test]
-        public void AnHourOfAccidentsLosesAndDoublesNothing([Range(1, 12)] int seed)
+        [Test] public void AnHourOfAccidentsLosesAndDoublesNothing() => Cases.Run(this);
+        private void AnHourOfAccidentsLosesAndDoublesNothing([Range(1, 12)] int seed)
         {
             var dice = new Random(seed);
             var net = new Net();

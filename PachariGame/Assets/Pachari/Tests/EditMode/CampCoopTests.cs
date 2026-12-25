@@ -227,10 +227,11 @@ namespace Pachari.Tests
 
         private static SkillXpRates.Item Best(SkillDatabase db, string skillId, int level) => SkillXpRates.BestItem(db.Get(skillId), level);
 
-        [TestCase(1, 2)]   // half of pine's 4 XP
-        [TestCase(2, 1)]   // a quarter
-        [TestCase(3, 1)]   // a sixth, 0.67, rounded up
-        public void PineLogsShareWholeXpRoundedUp(int campmates, int xpEach)
+        [Test] public void PineLogsShareWholeXpRoundedUp() => Cases.Run(this);
+        [Case(1, 2)]   // half of pine's 4 XP
+        [Case(2, 1)]   // a quarter
+        [Case(3, 1)]   // a sixth, 0.67, rounded up
+        private void PineLogsShareWholeXpRoundedUp(int campmates, int xpEach)
         {
             var db = Database();
             var skills = new PlayerSkills();
@@ -346,8 +347,8 @@ namespace Pachari.Tests
             Assert.Less(low.Skills.GetLevel("mining"), 20);
         }
 
-        [Test]
-        public void ALevel99OnTheCheapestItemTeachesYourBestUnlockedItemInEverySkill([Values(1, 20, 60, 95, 99)] int level)
+        [Test] public void ALevel99OnTheCheapestItemTeachesYourBestUnlockedItemInEverySkill() => Cases.Run(this);
+        private void ALevel99OnTheCheapestItemTeachesYourBestUnlockedItemInEverySkill([Values(1, 20, 60, 95, 99)] int level)
         {
             var db = Database();
             var taught = new List<string>();
@@ -459,15 +460,16 @@ namespace Pachari.Tests
             Assert.AreEqual(XpTable.MaxXp, skills.GetXp("hunting"));
         }
 
-        [TestCase("train:woodcutting:99", true)]
-        [TestCase("train:woodcutting:2000000000", true)]
-        [TestCase("train:woodcutting:99999999999999", false)]
-        [TestCase("train:woodcutting:-50", false)]
-        [TestCase("train:woodcutting:1.5", false)]
-        [TestCase("train:woodcutting:lots", false)]
-        [TestCase("train:woodcutting", false)]
-        [TestCase("train:woodcutting:", false)]
-        public void AMadeUpLevelNeverBeatsYourOwn(string message, bool teaches)
+        [Test] public void AMadeUpLevelNeverBeatsYourOwn() => Cases.Run(this);
+        [Case("train:woodcutting:99", true)]
+        [Case("train:woodcutting:2000000000", true)]
+        [Case("train:woodcutting:99999999999999", false)]
+        [Case("train:woodcutting:-50", false)]
+        [Case("train:woodcutting:1.5", false)]
+        [Case("train:woodcutting:lots", false)]
+        [Case("train:woodcutting", false)]
+        [Case("train:woodcutting:", false)]
+        private void AMadeUpLevelNeverBeatsYourOwn(string message, bool teaches)
         {
             var net = new Net();
             var host = net.Join(1);

@@ -23,8 +23,8 @@ namespace Pachari.Tests
             return (net, all[1], all[2], all[3]);
         }
 
-        [Test]
-        public void TheSecondRequestComesWhenTheFirstIsTurnedDown([Values(1, 2, 3, 9)] int host)
+        [Test] public void TheSecondRequestComesWhenTheFirstIsTurnedDown() => Cases.Run(this);
+        private void TheSecondRequestComesWhenTheFirstIsTurnedDown([Values(1, 2, 3, 9)] int host)
         {
             var (net, asked, first, second) = TwoAsk(host);
             asked.Sync.Reply(false);
@@ -43,8 +43,8 @@ namespace Pachari.Tests
             AssertSameItems(before.items, Totals(asked, first, second).items);
         }
 
-        [Test]
-        public void TheSecondRequestIsTurnedDownWhenTheFirstBecomesATrade([Values(1, 2, 3, 9)] int host)
+        [Test] public void TheSecondRequestIsTurnedDownWhenTheFirstBecomesATrade() => Cases.Run(this);
+        private void TheSecondRequestIsTurnedDownWhenTheFirstBecomesATrade([Values(1, 2, 3, 9)] int host)
         {
             var (net, asked, first, second) = TwoAsk(host);
             asked.Sync.Reply(true);
@@ -58,8 +58,8 @@ namespace Pachari.Tests
             Assert.AreEqual(TradeStage.Asked, asked.Sync.Stage, "and may ask again at once");
         }
 
-        [Test]
-        public void TheLineMovesWhenSomebodyLeavesOrChangesTheirMind([Values(1, 9)] int host, [Values("first leaves", "first cancels", "second leaves", "second cancels", "asked leaves")] string what)
+        [Test] public void TheLineMovesWhenSomebodyLeavesOrChangesTheirMind() => Cases.Run(this);
+        private void TheLineMovesWhenSomebodyLeavesOrChangesTheirMind([Values(1, 9)] int host, [Values("first leaves", "first cancels", "second leaves", "second cancels", "asked leaves")] string what)
         {
             var (net, asked, first, second) = TwoAsk(host);
             if (what == "first leaves") net.Leave(first.Lobby);
@@ -80,8 +80,8 @@ namespace Pachari.Tests
             Assert.AreEqual((TradeStage.None, TradeStage.None, TradeStage.None), (asked.Sync.Stage, first.Sync.Stage, second.Sync.Stage));
         }
 
-        [Test]
-        public void TwoWhoAskEachOtherInTheSameMomentGetTheirTrade([Values(1, 2, 9)] int host)
+        [Test] public void TwoWhoAskEachOtherInTheSameMomentGetTheirTrade() => Cases.Run(this);
+        private void TwoWhoAskEachOtherInTheSameMomentGetTheirTrade([Values(1, 2, 9)] int host)
         {
             var net = new Net();
             if (host == 9) JoinTrader(net, 9);
@@ -93,8 +93,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>While both stay in the camp, any one message of a trade may be swallowed by the line: the trade still finishes, once.</summary>
-        [Test]
-        public void AnyOneLostMessageIsMadeUpFor([Values(1, 9)] int host, [Range(0, 16)] int lost)
+        [Test] public void AnyOneLostMessageIsMadeUpFor() => Cases.Run(this);
+        private void AnyOneLostMessageIsMadeUpFor([Values(1, 9)] int host, [Range(0, 16)] int lost)
         {
             var net = new Net();
             Trader third = host == 9 ? JoinTrader(net, 9) : null, a = JoinTrader(net, 1), b = JoinTrader(net, 2);
