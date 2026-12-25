@@ -410,8 +410,9 @@ namespace Pachari.UI
         {
             float size = .7f + .3f * age, px = x / size * 1.6f, py = y / size * .9f;
             // Pushed aside by slow currents: that bends it and draws threads out of it.
-            px += (Hills(px * .9f + shape * 7f + 3f, py * 1.3f - age * .8f, 81 + shape) - .5f) * 1.25f;
-            py += (Hills(px * 1.2f + shape * 5f + 9f, py * .9f + age * .6f, 91 + shape) - .5f) * .95f * .5f;
+            float aside = (Hills(px * .9f + shape * 7f + 3f, py * 1.3f - age * .8f, 81 + shape) - .5f) * 1.25f, ahead = (Hills(px * 1.2f + shape * 5f + 9f, py * .9f + age * .6f, 91 + shape) - .5f) * .95f;
+            px += aside;
+            py += ahead * .5f;
             float body = Mathf.Clamp01(1f - Mathf.Sqrt(px * px + py * py));
             body = body * body * (3f - 2f * body);
             float full = Hills(px * 1.7f + shape * 17f, py * 1.3f - age * .8f, 63 + shape) * .6f + Hills(px * 3.6f + 9f, py * 2.8f - age * 1.2f, 71 + shape) * .4f;
