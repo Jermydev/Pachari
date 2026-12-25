@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
@@ -79,7 +80,11 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(now.gold, old.gold); // more, of items too: sets that pay more today, and bounties of the day before
             CollectionAssert.AreEquivalent(old.skills.Select(e => (e.id, e.xp)), now.skills.Select(e => (e.id, e.xp)));
             foreach (var item in old.items) Assert.GreaterOrEqual(now.items.Where(e => e.id == item.id).Sum(e => e.count), item.count, item.id);
-            CollectionAssert.AreEquivalent(old.equipment.Select(e => (e.skillId, e.slot, e.itemId)), now.equipment.Select(e => (e.skillId, e.slot, e.itemId)));
+            // Each ring is worn once today: the second of the same kind lies in the bank.
+            var second = old.equipment.Where(e => ItemDefinition.IsRingSlot(e.slot)).GroupBy(e => (e.skillId, e.itemId)).SelectMany(g => g.OrderBy(e => e.slot).Skip(1)).ToList();
+            CollectionAssert.AreEquivalent(old.equipment.Except(second).Select(e => (e.skillId, e.slot, e.itemId)), now.equipment.Select(e => (e.skillId, e.slot, e.itemId)));
+            foreach (var ring in second.GroupBy(e => e.itemId))
+                Assert.GreaterOrEqual(now.items.Where(e => e.id == ring.Key).Sum(e => e.count), old.items.Where(e => e.id == ring.Key).Sum(e => e.count) + ring.Count(), ring.Key);
             CollectionAssert.AreEquivalent(old.town.Select(e => (e.id, e.level)), now.town.Select(e => (e.id, e.level)));
             // A quest that asks for another number than it did is as far as before: done stays done, and else the same share.
             int Now(QuestProgressEntry q)
@@ -89,7 +94,7 @@ namespace Pachari.Tests
             }
             // Act 1 ends with the Town Hall today: whoever had finished it has that quest too, done and paid, and nobody else has it.
             var expected = old.quests.Select(q => (q.id, Now(q), q.accepted, q.claimed)).ToList();
-            if (old.quests.Any(q => q.id == TownHallEndsActOne.After && q.claimed))
+            if (old.quests.Any(q => q.id == TownHallEndsActOne.After && q.claimed) && old.quests.All(q => q.id != TownHallEndsActOne.QuestId))
                 expected.Add((TownHallEndsActOne.QuestId, session.Quests.Definitions.Single(d => d.Id == TownHallEndsActOne.QuestId).Goal, true, true));
             CollectionAssert.AreEquivalent(expected, now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
             CollectionAssert.IsSubsetOf(old.combatRecords.Select(e => (e.id, e.count)), now.combatRecords.Select(e => (e.id, e.count))); // the story may show a map

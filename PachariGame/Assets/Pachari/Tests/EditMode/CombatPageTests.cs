@@ -298,8 +298,9 @@ namespace Pachari.Tests
         [Test]
         public void TheListKnowsThatThePlayerIsHurt()
         {
-            var session = Strong(80);
-            while (session.Combat.NextPotion is { } potion) session.Inventory.TryRemove(potion.Id, session.Inventory.Count(potion.Id));
+            var session = RaidSimulation.Crafted(database, 40, 0);
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
+            foreach (var dungeon in database.Dungeons) session.Combat.Records[dungeon.Id] = 1000;
             Assert.AreEqual(0, HurtEnemies(session), "healthy");
             var save = session.ToSaveData(DateTime.UtcNow);
             save.healthLost = .97;
