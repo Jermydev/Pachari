@@ -161,6 +161,7 @@ namespace Pachari.UI
             appliedSafeArea = Screen.safeArea;
 
             documentRoot.EnableInClassList(PhoneClass, phone);
+            documentRoot.EnableInClassList("big-slots", !phone); // GearSlot
             PhoneWords.On = phone;
             if (phone && modeChanged) documentRoot.Query<TextElement>().ForEach(SayForPhone);
             if (modeChanged)

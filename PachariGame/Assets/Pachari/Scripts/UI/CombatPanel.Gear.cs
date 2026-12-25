@@ -14,7 +14,7 @@ namespace Pachari.UI
         private EquipmentSlot pickerSlot;
         // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
         private string shownSlotsKey, shownCountsKey;
-        private readonly List<(Button button, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn)> countedSlots = new();
+        private readonly List<(Button button, GearSlot look, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn)> countedSlots = new();
         private static readonly EquipmentSlot[] CombatSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
@@ -115,9 +115,11 @@ namespace Pachari.UI
                 shortName.AddToClassList("combat-equipment-slot__item");
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
+                var look = new GearSlot(button, icon);
+                look.Say(item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotItemName(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName, true), empty: item == null);
                 if (item != null && isCount)
                 {
-                    countedSlots.Add((button, itemName, shortName, slot, item, worn));
+                    countedSlots.Add((button, look, itemName, shortName, slot, item, worn));
                     ShowSlotCount(countedSlots[^1]);
                 }
                 ItemHover.Mark(button, () => item);
@@ -126,15 +128,16 @@ namespace Pachari.UI
         }
 
         // The potions and the ammunition say how many are left, and that changes all the time.
-        private void ShowSlotCount((Button button, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn) counted)
+        private void ShowSlotCount((Button button, GearSlot look, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn) counted)
         {
-            var (button, name, shortName, slot, item, worn) = counted;
+            var (button, look, name, shortName, slot, item, worn) = counted;
             long count = combat.GetItemCount(item.Id);
             bool potion = slot == EquipmentSlot.Potion;
             button.tooltip = potion ? PotionTip(item, worn, count)
                 : $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · without any the bow still shoots · click to change";
             name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
             shortName.text = $"{count:N0}";
+            look.Count(count);
         }
 
         /// <summary>The other hand's place while the weapon needs both: shown as taken, with the weapon itself faded.</summary>
@@ -151,6 +154,7 @@ namespace Pachari.UI
             var name = new Label("Both hands") { pickingMode = PickingMode.Ignore };
             name.AddToClassList("combat-equipment-slot__name");
             cell.Add(name);
+            new GearSlot(cell, icon).Say(name.text, taken: true);
             return cell;
         }
 

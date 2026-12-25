@@ -103,6 +103,33 @@
 /* Less room still (large text on a small screen): five rows always fit, as pictures only. */
 .combat-equipment-slots--small .combat-equipment-slot, .combat-equipment-slots--small .combat-equipment-spacer { height: 19%; max-height: none; }
 .combat-equipment-slots--small .combat-equipment-slot__icon { width: 44px; margin-left: -22px; top: 3%; height: 94%; }
+/* ===== Worn gear (GearSlot): the picture fills the slot, one word lies over its lower edge. Not on phones, which keep the slots above. ===== */
+.gear-slot__shade, .gear-slot__word, .gear-slot__count { display: none; position: absolute; bottom: 0; margin: 0; padding: 0; }
+.big-slots .gear-slot__shade, .big-slots .gear-slot__word { display: flex; left: 0; right: 0; }
+.big-slots .gear-slot__count { display: flex; right: 4px; }
+.big-slots .gear-slot { font-size: var(--text-14); }
+.big-slots .gear-slot__word, .big-slots .gear-slot__count { padding-bottom: 1px; white-space: nowrap; overflow: hidden; -unity-text-align: lower-center; letter-spacing: 0; color: rgb(248, 234, 204); text-shadow: 0 1px 2px rgb(0, 0, 0); }
+.big-slots.game-fonts .gear-slot__word, .big-slots.game-fonts .gear-slot__count, .big-slots .game-fonts .gear-slot__word, .big-slots .game-fonts .gear-slot__count { -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Bold.asset"); }
+.big-slots .gear-slot .gear-slot__count { color: rgb(255, 214, 128); }
+.big-slots .gear-slot--counted .gear-slot__word { left: 4px; -unity-text-align: lower-left; }
+.big-slots .gear-slot--empty .gear-slot__word, .big-slots .gear-slot--taken .gear-slot__word { color: rgb(190, 174, 150); }
+.big-slots .gear-slot .gear-slot__picture { left: 0; right: 0; top: 2px; bottom: 2px; width: auto; height: auto; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); opacity: 1; }
+.big-slots .gear-slot.gear-slot--empty .gear-slot__picture { opacity: 0.45; }
+.big-slots .gear-slot.gear-slot--taken .gear-slot__picture { opacity: 0.3; }
+.big-slots .combat-equipment-slot.gear-slot, .big-slots .equipment-doll__slot.gear-slot { border-width: 1px; border-color: rgba(150, 104, 48, 0.6); }
+.big-slots .combat-equipment-slot.gear-slot:hover, .big-slots .equipment-doll__slot.gear-slot:hover { border-color: rgb(194, 155, 84); }
+.big-slots .gear-slot.gear--uncommon, .big-slots .gear-slot.gear--uncommon:hover { border-width: 2px; border-color: rgb(104, 178, 98); }
+.big-slots .gear-slot.gear--rare, .big-slots .gear-slot.gear--rare:hover { border-width: 2px; border-color: rgb(88, 156, 232); }
+.big-slots .gear-slot.gear--legendary, .big-slots .gear-slot.gear--legendary:hover { border-width: 2px; border-color: rgb(255, 190, 62); }
+/* A fight: five rows share the height there is. */
+.big-slots .combat-equipment-slots .combat-equipment-slot, .big-slots .combat-equipment-slots .combat-equipment-spacer { height: 18.9%; max-height: 92px; margin-bottom: 3px; }
+.big-slots .combat-equipment-slots .combat-equipment-slot__name, .big-slots .combat-equipment-slots .combat-equipment-slot__item { display: none; }
+/* For a skill, and a friend's. */
+.big-slots .equipment-drawer { width: 290px; }
+.big-slots .equipment-drawer .equipment-doll__slot, .big-slots .equipment-drawer .equipment-doll__gap { width: 80px; height: 80px; }
+.big-slots .friend__gear .equipment-doll__slot, .big-slots .friend__gear .equipment-doll__gap { width: 72px; height: 72px; }
+.big-slots.text-140 .equipment-drawer { width: 320px; }
+.big-slots.text-140 .equipment-drawer .equipment-doll__slot, .big-slots.text-140 .equipment-drawer .equipment-doll__gap { width: 90px; height: 90px; }
 /* A narrow arena: the line starts beside the special attacks, not under them. */
 .combat-scene--narrow .combat-scene__pace { left: 134px; right: 8px; }
 .skill-mastery-modal__panel { height: auto; }

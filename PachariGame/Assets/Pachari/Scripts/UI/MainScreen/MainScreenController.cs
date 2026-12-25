@@ -143,6 +143,7 @@ namespace Pachari.UI
         {
             public Button Button;
             public Image Icon;
+            public GearSlot Look;
             public string Info;
         }
 

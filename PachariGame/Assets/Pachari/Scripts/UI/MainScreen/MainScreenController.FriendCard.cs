@@ -316,26 +316,29 @@ namespace Pachari.UI
 
             VisualElement Cell(EquipmentSlot? slot, bool shield, bool taken)
             {
-                if (taken) return Empty(Picture(ItemImage(weapon), "friend__slot-taken"), "The weapon needs both hands");
+                if (taken) return Empty(Picture(ItemImage(weapon), "friend__slot-taken"), "The weapon needs both hands", "Both hands", true);
                 if (slot == null && !shield) return Div("equipment-doll__gap");
                 string place = shield ? FriendCard.ShieldPlace : slot.ToString();
                 string name = shield ? "Shield" : slot == EquipmentSlot.Tool && fights ? "Weapon" : SlotName(slot.Value);
                 if (!gear.TryGetValue(place, out var item))
-                    return Empty(Picture(shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot.Value, fights), "equipment-doll__icon"), name + ": empty");
+                    return Empty(Picture(shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot.Value, fights), "equipment-doll__icon"), name + ": empty", name.StartsWith("Ring") ? "Ring" : name);
                 var button = new Button(() => ShowItemInfo(item)) { name = "friend-gear-" + place };
                 button.AddToClassList("equipment-doll__slot");
                 button.AddToClassList("equipment-doll__slot--filled");
                 GearLook.Mark(button, item);
-                button.Add(Picture(ItemImage(item), "equipment-doll__icon"));
+                var picture = Picture(ItemImage(item), "equipment-doll__icon");
+                button.Add(picture);
+                new GearSlot(button, picture).Say(CombatPanel.SlotItemName(item.DisplayName, true));
                 RegisterItemTooltip(button, item);
                 return button;
             }
 
-            VisualElement Empty(Image picture, string says)
+            VisualElement Empty(Image picture, string says, string word, bool taken = false)
             {
                 var cell = Div("equipment-doll__slot", "friend__slot--empty");
                 cell.tooltip = says;
                 cell.Add(picture);
+                new GearSlot(cell, picture).Say(word, empty: !taken, taken: taken);
                 return cell;
             }
         }

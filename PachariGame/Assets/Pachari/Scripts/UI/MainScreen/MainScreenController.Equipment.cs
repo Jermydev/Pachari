@@ -447,7 +447,7 @@ namespace Pachari.UI
                     var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                     icon.AddToClassList("equipment-doll__icon");
                     button.Add(icon);
-                    var card = new EquipmentCard { Button = button, Icon = icon };
+                    var card = new EquipmentCard { Button = button, Icon = icon, Look = new GearSlot(button, icon) };
                     button.RegisterCallback<PointerEnterEvent>(_ =>
                     {
                         hoveredSlot = slot;
@@ -625,6 +625,8 @@ namespace Pachari.UI
                 card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
                 GearLook.Mark(card.Button, current);
+                card.Look.Say(current != null ? CombatPanel.SlotItemName(current.DisplayName, true) : PickerSlotName(slot), empty: current == null,
+                    left: current != null && current.IsBait ? inventory.Count(current.Id) : null);
                 card.Info = current != null && current.IsBait
                     ? $"Bait: {current.DisplayName} · {inventory.Count(current.Id):N0} left (one per cast)\n{BonusText(current)}"
                     : current != null
