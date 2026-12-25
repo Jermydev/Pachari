@@ -231,6 +231,22 @@ namespace Pachari.Game
         /// <summary>Set while the fight is in a dungeon, when one object serves both (the normal fight).</summary>
         public Func<bool> IsBig;
 
+        /// <summary>As full as another one, and with its guard: to try out what comes next in that fight.</summary>
+        internal void ChargeLike(SpecialFight other)
+        {
+            charge.Clear();
+            foreach (var (id, full) in other.charge) charge[id] = full;
+            GuardsLeft = other.GuardsLeft;
+        }
+
+        /// <summary>The two of this style this full, from 0 to 1.</summary>
+        internal void ChargeTo(string forStyle, int styleLevel, double firstFull, double secondFull)
+        {
+            var (a, b) = Pair(forStyle, styleLevel);
+            if (a != null) charge[a.Id] = firstFull;
+            if (b != null) charge[b.Id] = secondFull;
+        }
+
         public int GuardsLeft { get; private set; }
         public SpecialAttack WoundFrom { get; private set; }
 

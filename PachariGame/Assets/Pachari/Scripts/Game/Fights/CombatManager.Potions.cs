@@ -205,7 +205,7 @@ namespace Pachari.Game
                 double drinks = count / (double)PotionsADrink, heals = PotionHealing(potion), net = lossPerSecond - heals / PotionCooldownSeconds;
                 if (net <= 0)
                 {
-                    double lasts = drinks * heals / lossPerSecond;
+                    double lasts = drinks * heals / lossPerSecond / SpareForLuck; // as many as a night is said to need
                     // Too weak for bad luck: the fall comes long before the last one is drunk.
                     if (falls > RiskAnHour && falls * lasts > 3600) return seconds + 3600 / falls;
                     seconds += lasts;

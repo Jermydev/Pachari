@@ -99,7 +99,8 @@ namespace Pachari.Game
                     if (again) QueueNextRun(activeDungeon);
                     else
                     {
-                        IsActive = false;
+                        StopFighting();
+                        waitAfterWin = RespawnDelaySeconds;
                         queuedRespawnEnemy = null;
                         enemyRespawnRemaining = 0;
                         activeDungeon = null;
@@ -137,7 +138,7 @@ namespace Pachari.Game
             foreach (var (item, count) in RollDrops(enemy)) QueueLoot(item, count);
             if (!FlushPendingLoot() && IsActive)
             {
-                IsActive = false;
+                StopFighting();
                 LastMessage = "Bank full · combat loot is waiting. Free a slot, then resume.";
             }
         }

@@ -21,6 +21,15 @@ namespace Pachari.Game
         public RunNeed(bool canFinish, int potions, bool canFall) { CanFinish = canFinish; Potions = potions; CanFall = canFall; }
     }
 
+    /// <summary>How a player goes into a run: with the health and the charge of the special attacks that are left from before.</summary>
+    internal sealed class RunStart
+    {
+        public int Health;
+        public SpecialFight Special;
+        /// <summary>The seconds until the next potion can be drunk.</summary>
+        public double PotionWait;
+    }
+
     /// <summary>
     /// "Run it again" for dungeons: the "stop after" goal of a dungeon counts its runs, or goes on until the potions run
     /// low. The next run only starts when the player holds what the unluckiest run could cost, so a run that began by itself
@@ -76,11 +85,12 @@ namespace Pachari.Game
             if (dungeon == null || dungeon.Waves.Count == 0) return default;
             string style = styleId != null ? ValidStyle(styleId) : ActiveSkillId;
             long arrowsNow = Arrows(style) is { } arrows ? inventory.Count(arrows.Id) : 0;
-            int kit = KitOf(style, RunPotion);
+            // In tenths, so that not every blow asks anew.
+            int full = PlayerMaximumHealth, tenths = PlayerHealth * 10 / full, kit = HashCode.Combine(KitOf(style, RunPotion), tenths);
             // The same arrows, or more than the run shot: nothing changed.
             if (runNeeds.TryGetValue((dungeon, style), out var known) && known.kit == kit
                 && (arrowsNow == known.arrowsHad || known.arrowsUsed < known.arrowsHad && arrowsNow > known.arrowsUsed)) return known.need;
-            var need = PlayOut(dungeon, style, RunPotion, null, out long arrowsUsed);
+            var need = PlayOut(dungeon, style, RunPotion, null, out long arrowsUsed, new RunStart { Health = Math.Max(1, tenths * full / 10) });
             runNeeds[(dungeon, style)] = (kit, arrowsNow, arrowsUsed, need);
             return need;
         }
@@ -91,7 +101,8 @@ namespace Pachari.Game
 
         // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
         /// <param name="luckNumber">Null: with the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall: another number, another run.</param>
-        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed)
+        /// <param name="carried">The health and the special attacks the run begins with, and afterwards what it left of them for the next one; full health and empty ones when left out.</param>
+        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed, RunStart carried = null)
         {
             const long plenty = 1_000_000;
             bool worstLuck = luckNumber == null;
@@ -105,6 +116,9 @@ namespace Pachari.Game
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
+            run.Clock = () => DateTime.MinValue; // no time to rest
+            if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
+            if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {
@@ -114,6 +128,7 @@ namespace Pachari.Game
             }
             finally { Random.state = luck; }
 
+            if (carried != null) (carried.Health, carried.PotionWait) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds));
             arrowsUsed = arrows != null ? arrowsHad - bag.Count(arrows.Id) : 0;
             bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.trialFalls > 0;
             if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);
@@ -175,22 +190,20 @@ namespace Pachari.Game
         private void EnterDungeon(DungeonDefinition dungeon, string styleId)
         {
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(styleId);
-            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
+            float wait = TakeHealthAlong();
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
-            SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
+            Meet(dungeon.Waves[0].Enemy, wait);
+            IsActive = true;
             LastFight = (ActiveSkillId, null, dungeon);
         }
 
-        /// <summary>The same dungeon from the start, rested, after the usual wait: just as if the player had entered it again.</summary>
+        /// <summary>The same dungeon from the start, after the usual wait: just as if the player had entered it again.</summary>
         private void QueueNextRun(DungeonDefinition dungeon)
         {
             waveIndex = 0;
             enemiesLeftInWave = dungeon.Waves[0].Count;
             queuedRespawnEnemy = dungeon.Waves[0].Enemy;
             enemyRespawnRemaining = RespawnDelaySeconds;
-            playerHealth = PlayerMaximumHealth;
-            potionCooldown = 0;
         }
     }
 }

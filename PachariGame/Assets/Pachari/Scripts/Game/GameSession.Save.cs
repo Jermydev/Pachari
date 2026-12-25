@@ -78,6 +78,7 @@ namespace Pachari.Game
                 ? Math.Max(0, (session.TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
             // Surges are session-only. Ignore legacy saved effects during offline catch-up.
+            var secondRings = new List<string>();
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
@@ -99,10 +100,16 @@ namespace Pachari.Game
                     if (item != null && item.Fits(owner, entry.slot))
                     {
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
+                        if (session.Equipment.WearsOnOtherFinger(owner, entry.slot, item.Id))
+                        {
+                            if (!secondRings.Contains(item.DisplayName)) secondRings.Add(item.DisplayName);
+                            continue;
+                        }
                         string needs = CombatManager.EquipmentLevelSkill(owner, item);
                         session.LoadNotes.Add($"Your {item.DisplayName} needs {database.Get(needs)?.DisplayName ?? needs} level {item.RequiredSkillLevel}, so it is in your bank now.");
                     }
                 }
+            if (secondRings.Count > 0) session.LoadNotes.Add($"Each ring is worn once now. Your second rings are in your bank: {string.Join(", ", secondRings)}.");
             if (!data.armourByStyleTold && session.Combat.WearsAboveLevel) session.LoadNotes.Add(ArmourByStyleNote);
             if (!data.stancesTold && session.Skills.GetLevel("defence") >= GuardRules.ToldFrom) session.LoadNotes.Add(GuardRules.Note);
             session.LoadNotes.AddRange(session.Combat.TidyHands());
@@ -145,7 +152,7 @@ namespace Pachari.Game
             session.SupplyOldBrew(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
-            session.Combat.FillHealth();
+            session.Combat.RestoreHealth(data);
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);

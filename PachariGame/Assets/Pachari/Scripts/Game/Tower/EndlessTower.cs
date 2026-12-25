@@ -109,7 +109,7 @@ namespace Pachari.Game
             Begin(1);
             stand ??= new RaidBoss("endless_tower", "The Endless Tower", "", TowerCatalog.MinimumLevel, 1, 1, 0, 0, 1,
                 new[] { CombatDamageType.Melee }, 0, 0, "", Array.Empty<string>());
-            Fighter = new RaidFighter(session, database, stand, 0, Style, random);
+            Fighter = new RaidFighter(session, database, stand, 0, Style, random, (session.Combat.HealthToGoIn(), 0)); // hurt as in any fight
             running = climb;
             payLevel = 0;
             Changed?.Invoke();
@@ -251,6 +251,7 @@ namespace Pachari.Game
             climb.Fell = fell;
             climb.LastFoe = Floor.Foe.DisplayName;
             climb.PotionsUsed = Fighter.PotionsUsed;
+            if (!fell) session.Combat.ComeBackWith(Fighter.Health); // a fall in the tower costs nothing, and heals nothing either
             Fighter = null;
             running = null;
             Result = climb;

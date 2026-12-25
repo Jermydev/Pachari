@@ -6,7 +6,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>What a fighter holds in their hands: staffs, bows and greatswords need both. Beside a wand there is room for a spell book, beside a sword or a spear for a shield.</summary>
+    /// <summary>What a fighter holds in their hands: staffs, bows, greatswords and spears need both. Beside a wand there is room for a spell book, beside a sword for a shield.</summary>
     public sealed partial class CombatManager
     {
         // What is worn is asked for many times with every blow, and 48 hours away are a hundred thousand of them. So it is kept until the gear changes.
@@ -44,12 +44,42 @@ namespace Pachari.Game
         /// <summary>The weapon of this style needs both hands, so the other hand's slot is taken.</summary>
         public bool BothHandsTaken(string style) => WornNow(ValidStyle(style), EquipmentSlot.Tool).IsTwoHanded() == true;
 
+        // ---- One weapon for the whole fight ----
+
+        public const string StopToChangeText = "Stop the fight to change your weapon.";
+        /// <summary>The player is in a raid, a dungeon together or the tower.</summary>
+        internal Func<bool> FightsElsewhere;
+        // What was in the hands when the fight stopped (see Resume).
+        private (string, string) heldAtStop;
+        private (string, string) Held => (equipment?.GetItemId(ActiveSkillId, EquipmentSlot.Tool), OtherHand(ActiveSkillId) is var (owner, slot) ? equipment?.GetItemId(owner, slot) : null);
+
+        /// <summary>
+        /// Weapon, shield and spell book stay in the hands through a fight. Alone that is those of the class that fights, so the bow of a knight can be changed.
+        /// In a raid, a dungeon together or the tower the class can change on the way, so there it is all of them.
+        /// </summary>
+        public bool IsInTheFight(string owner, EquipmentSlot slot)
+        {
+            if (slot != EquipmentSlot.Tool && slot != EquipmentSlot.Book || owner is not ("melee" or "ranged" or "magic" or "defence")) return false;
+            return FightsElsewhere?.Invoke() == true || IsActive && (owner == ActiveSkillId || owner == "defence" && ActiveSkillId == "melee");
+        }
+
+        // The fight is stopped and could go on: with another weapon it begins anew, so a stop is no way to change in the middle of it.
+        private string AnewText => IsActive || IsDead || CurrentEnemy == null || Held == heldAtStop ? ""
+            : activeDungeon != null ? $" {activeDungeon.DisplayName} begins again at the first wave." : enemyHealth > 0 && enemyHealth < CurrentEnemy.MaximumHealth ? $" {CurrentEnemy.DisplayName} will be whole again." : "";
+
+        private void BeginAnew()
+        {
+            if (activeDungeon is { } dungeon) { EnterDungeon(dungeon, ActiveSkillId); Haul = NewHaul(dungeon); return; }
+            if (IsGolden) goldenNext = CurrentEnemy.Id;
+            Meet(CurrentEnemy, TakeHealthAlong());
+        }
+
         // Where the piece for the other hand is worn: a mage's book in their own gear, a knight's shield in that of Defence.
         private static (string owner, EquipmentSlot slot) OtherHand(string style) => style == "magic" ? ("magic", EquipmentSlot.Book) : ("defence", EquipmentSlot.Tool);
         private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? WornNow(owner, slot) : null;
-        private static string InBothHands(string style) => style == "magic" ? "A staff" : "A greatsword";
+        private static string InBothHands(ItemDefinition weapon) => weapon.IsStaff() ? "A staff" : weapon.IsSpear() ? "A spear" : "A greatsword";
 
-        // A book beside a staff or a shield beside a greatsword cannot be held: say so. Taking up one for both hands puts the other piece back in the bank first.
+        // A book beside a staff or a shield beside a greatsword or a spear cannot be held: say so. Taking up one for both hands puts the other piece back in the bank first.
         // Returns false when the piece can't be put on; the message says why.
         private bool MakeRoomInHands(ItemDefinition item, out ItemDefinition putAway)
         {
@@ -61,16 +91,16 @@ namespace Pachari.Game
             }
             if (item.IsShield && BothHandsTaken("melee"))
             {
-                LastMessage = "A greatsword needs both hands. Put on a sword or a spear first.";
+                LastMessage = $"{InBothHands(EquippedBlade)} needs both hands. Put on a sword first.";
                 return false;
             }
-            string style = item.IsStaff() ? "magic" : item.IsGreatsword() ? "melee" : null;
+            string style = item.IsStaff() ? "magic" : item.IsGreatsword() || item.IsSpear() ? "melee" : null;
             if (style == null || InOtherHand(style) is not { } held) return true;
             if (inventory.Count(item.Id) < 1 || EquipLevel(style, item) < item.RequiredSkillLevel) return true; // it will be refused anyway
             var (owner, slot) = OtherHand(style);
             if (!equipment.Unequip(owner, slot, inventory))
             {
-                LastMessage = $"{InBothHands(style)} needs both hands, and your bank has no room for your {held.DisplayName}.";
+                LastMessage = $"{InBothHands(item)} needs both hands, and your bank has no room for your {held.DisplayName}.";
                 return false;
             }
             putAway = held;
@@ -84,7 +114,7 @@ namespace Pachari.Game
             equipment.TryEquip(owner, slot, piece, inventory, XpTable.MaxLevel);
         }
 
-        // From the greatsword back to one hand: the best shield in the bank comes along, so the way back is one click. Returns it, or null.
+        // From a greatsword or a spear back to one hand: the best shield in the bank comes along, so the way back is one click. Returns it, or null.
         private ItemDefinition TakeShield()
         {
             if (EquippedShield != null) return null;
@@ -93,7 +123,7 @@ namespace Pachari.Game
             return best != null && equipment.TryEquip("defence", EquipmentSlot.Tool, best, inventory, EquipLevel("defence", best)) ? best : null;
         }
 
-        /// <summary>After loading: a book held beside a staff or a shield beside a greatsword goes back to the bank, so nothing is lost. One line for each.</summary>
+        /// <summary>After loading: a book held beside a staff or a shield beside a greatsword or a spear goes back to the bank, so nothing is lost. One line for each.</summary>
         internal List<string> TidyHands()
         {
             var notes = new List<string>();
@@ -103,7 +133,7 @@ namespace Pachari.Game
                 var (owner, slot) = OtherHand(style);
                 equipment.DestroyEquipped(owner, slot);
                 inventory.Set(held.Id, inventory.Count(held.Id) + 1); // also when the bank is full
-                notes.Add($"{InBothHands(style)} needs both hands, so your {held.DisplayName} is in your bank now.");
+                notes.Add($"{InBothHands(WornNow(style, EquipmentSlot.Tool))} needs both hands, so your {held.DisplayName} is in your bank now.");
             }
             return notes;
         }

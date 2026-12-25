@@ -20,14 +20,37 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId, activeDungeon);
-                double byPotions = SecondsByPotions(playerHealth);
+                double byPotions = SecondsWithAllThere(playerHealth);
                 return crushes > 0 ? System.Math.Min(byPotions, 3600 / crushes) : byPotions;
             }
         }
 
+        /// <summary>How long the potions and the arrows of now last, for the fight itself and for the list of enemies.</summary>
+        private double SecondsWithAllThere(int health)
+        {
+            double byPotions = SecondsByPotions(health);
+            if (SecondsWithArrows is var shooting && shooting < System.Math.Min(byPotions, HeldSeconds))
+            {
+                // The arrows run out first. The potions that are left then have to do for the longer fights without them.
+                double left = 1 - shooting / byPotions;
+                withoutArrows = true;
+                try { byPotions = shooting + left * SecondsByPotions(PlayerMaximumHealth); }
+                finally { withoutArrows = false; }
+            }
+            return byPotions;
+        }
+
+        private bool withoutArrows;
+
+        /// <summary>How long the arrows in the slot last in an area; infinite when none are shot.</summary>
+        private double SecondsWithArrows => activeDungeon != null || AmmoInUse is not { } ammo ? double.PositiveInfinity
+            : inventory.Count(ammo.Id) * (double)ShotsPerAmmo * PlayerAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds);
+
         // The same without crushing blows.
         private double SecondsByPotions(int health)
         {
+            // Without a potion the boss at the end decides, and the luck of the blocks and dodges.
+            if (activeDungeon != null && NextPotion == null) return SecondsByBareRuns();
             double fightSeconds = EstimatedFightSeconds;
             double damagePerFight = EstimatedDamagePerFight;
             double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
@@ -59,6 +82,7 @@ namespace Pachari.Game
                 if (CanBeCrushedHere) return CrushingText;
                 if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
+                if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 bool withPotions = NextPotion != null;
                 bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);

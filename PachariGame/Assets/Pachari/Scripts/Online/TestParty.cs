@@ -106,7 +106,7 @@ namespace Pachari.Online
 
             void Wear(string skill, EquipmentSlot slot, Func<ItemDefinition, double> worth)
             {
-                var best = craftable.Where(i => i.Fits(skill, slot) && i.RequiredSkillLevel <= level && !i.IsBoltAmmo && !i.IsCrossbow && !i.IsGreatsword() && worth(i) > 0)
+                var best = craftable.Where(i => i.Fits(skill, slot) && i.RequiredSkillLevel <= level && !i.IsBoltAmmo && !i.IsCrossbow && !i.IsGreatsword() && !i.IsSpear() && worth(i) > 0)
                     .OrderByDescending(worth).FirstOrDefault();
                 if (best == null) return;
                 session.Equipment.Restore(skill, slot, best.Id, database, level);

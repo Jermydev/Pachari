@@ -55,7 +55,7 @@ namespace Pachari.Game
         public WorkGoals Goals;
         private void StopAtGoal(string enemyId)
         {
-            IsActive = false;
+            StopFighting();
             LastMessage = "Your goal is reached. The fight is over.";
             Goals.Finish(WorkGoals.FightId(enemyId));
         }
@@ -71,7 +71,6 @@ namespace Pachari.Game
         public bool IsDead { get; private set; }
         /// <summary>Health lost to enemy blows since this manager was made, before recovery and potions.</summary>
         public long DamageTaken { get; private set; }
-        public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
@@ -100,10 +99,10 @@ namespace Pachari.Game
             this.extraActionSpeedBonus = extraActionSpeedBonus;
             this.rewardXpBonus = rewardXpBonus;
             this.extraDamageBonus = extraDamageBonus;
-            playerHealth = PlayerMaximumHealth;
         }
 
         public string GetEquippedItemId(string skillId, EquipmentSlot slot) => equipment?.GetItemId(skillId, slot);
+        public bool WearsOnOtherFinger(string owner, EquipmentSlot slot, ItemDefinition item) => equipment?.WearsOnOtherFinger(owner, slot, item?.Id) == true;
         public long GetItemCount(string itemId) => inventory?.Count(itemId) ?? 0;
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
@@ -130,10 +129,10 @@ namespace Pachari.Game
         /// <summary>Something is worn that could not be put on again now (see <see cref="WornLevel"/>).</summary>
         internal bool WearsAboveLevel => equipment.All.Any(e => database?.FindItem(e.itemId) is { WearStyle: not null } item && EquipLevel(e.skillId, item) < item.RequiredSkillLevel);
 
-        /// <summary>At rest the hero is whole. Asked once a save has its levels, which decide how much that is.</summary>
+        /// <summary>Full health, for a player who does not fight.</summary>
         public void FillHealth()
         {
-            if (!IsActive && !IsDead) playerHealth = PlayerMaximumHealth;
+            if (!IsActive && !IsDead) Heal();
         }
 
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
@@ -141,16 +140,19 @@ namespace Pachari.Game
             string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
+            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
             int level = EquipLevel(owner, item);
             if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
-            bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsGreatsword() && !item.IsTwoHanded();
+            bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsTwoHanded() && !item.IsTwoHanded();
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
             if (!equippedItem && putAway != null) TakeBack(putAway);
             var shield = equippedItem && freesAHand ? TakeShield() : null;
             LastMessage = equippedItem
                 ? shield != null ? $"{item.DisplayName} equipped, and your {shield.DisplayName} with it." : putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
+                : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
+            if (equippedItem) LastMessage += AnewText;
             Changed?.Invoke();
             return equippedItem;
         }
@@ -160,8 +162,9 @@ namespace Pachari.Game
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
             string owner = EquipmentOwner(slot, skillId);
+            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
-            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
+            LastMessage = (slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.") + AnewText;
             Changed?.Invoke();
             return true;
         }
@@ -186,7 +189,7 @@ namespace Pachari.Game
             bool waitingForSpace = pendingLoot.Count > 0;
             if (waitingForSpace && !FlushPendingLoot())
             {
-                if (IsActive) { IsActive = false; LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
+                if (IsActive) { StopFighting(); LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
                 return;
             }
             if (waitingForSpace)

@@ -139,6 +139,10 @@ namespace Pachari.Skills
             }
         }
 
+        /// <summary>Each ring is worn once: the same one is on the other finger already.</summary>
+        public bool WearsOnOtherFinger(string skillId, EquipmentSlot slot, string itemId) => !string.IsNullOrEmpty(itemId) && ItemDefinition.IsRingSlot(slot)
+            && GetItemId(skillId, slot == EquipmentSlot.Ring1 ? EquipmentSlot.Ring2 : EquipmentSlot.Ring1) == itemId;
+
         public bool TryEquip(string skillId, EquipmentSlot slot, ItemDefinition item, Inventory inventory, int skillLevel = 1)
         {
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
@@ -148,6 +152,7 @@ namespace Pachari.Skills
             var key = Key(skillId, slot);
             string old = GetItemId(skillId, slot);
             if (old == item.Id) return true;
+            if (WearsOnOtherFinger(skillId, slot, item.Id)) return false;
             // A potion, bait or ammo slot selects which stack to use; it doesn't take one from that stack.
             if (isStackSelection)
             {
@@ -270,7 +275,7 @@ namespace Pachari.Skills
             var item = database != null ? database.FindItem(itemId) : null;
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
             bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
-            if (!fits || skillLevel < item.RequiredSkillLevel) return false;
+            if (!fits || skillLevel < item.RequiredSkillLevel || WearsOnOtherFinger(skillId, slot, itemId)) return false;
             if (!equipped.TryAdd(Key(skillId, slot), itemId)) return false;
             InvalidateBonuses();
             return true;

@@ -207,15 +207,18 @@ namespace Pachari.UI
         private void RefreshHealthLine()
         {
             string line = combat.PlayerHealth < combat.PlayerMaximumHealth ? $"{combat.PlayerHealth:N0} of {combat.PlayerMaximumHealth:N0} health" : $"{combat.PlayerHealth:N0} health";
-            AddHealthNote(ref line);
+            string note = "";
+            AddHealthNote(ref note);
             bool narrow = combatStage.ClassListContains("combat-stage--narrow");
+            if (note.Length > 0 && !narrow) line += "  ·  " + note;
             HealthLine.text = line + (narrow ? "\n" : "  ·  ")
-                + (combat.NextPotion is not { } drunk ? "no potion ready"
+                + (note.Length > 0 && narrow ? note
+                    : combat.NextPotion is not { } drunk ? "no potion ready"
                     : narrow ? $"Next potion at {combat.DrinksBelow:N0}"
                     : $"Next: {drunk.DisplayName} at {combat.DrinksBelow:N0} health ({combat.GetItemCount(drunk.Id):N0} left)");
         }
 
-        partial void AddHealthNote(ref string line);
+        partial void AddHealthNote(ref string note);
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();

@@ -67,6 +67,7 @@ namespace Pachari.Tests
         [Case("version13")] // before treasure maps, stories and secret recipes
         [Case("version14")] // before trophies at the camp and the companion of Act 1
         [Case("version15")] // before the story asked for goods of every skill
+        [Case("version30")] // before the health of the player was saved
         private void NothingIsLost(string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
@@ -95,6 +96,22 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(old.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)), now.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)));
             CollectionAssert.IsSubsetOf(old.permanentSkillUpgradeIds, now.permanentSkillUpgradeIds);
             Assert.AreEqual((old.fightStyle, old.fightAreaId, old.fightEnemyId), (now.fightStyle ?? "", now.fightAreaId ?? "", now.fightEnemyId ?? ""), "The fight goes on");
+        }
+
+        [Test]
+        public void ASaveOfVersion30BeginsWithFullHealthAndKeepsItsCompanionAtTheCamp()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            var old = JsonUtility.FromJson<SaveData>(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Pachari/Tests/EditMode/OldSaves/version30.json").text);
+            Assert.AreEqual((30, "none"), (old.version, old.companionAtCamp));
+            int hurt = old.fightHealth;
+            var fighting = GameSession.FromSave(0, old, database).Combat;
+            Assert.AreEqual((true, hurt), (fighting.IsActive, fighting.PlayerHealth), "the fight goes on");
+            old.fightStyle = "";
+            var session = GameSession.FromSave(0, old, database);
+            Assert.AreEqual((session.Combat.PlayerMaximumHealth, ""), (session.Combat.PlayerHealth, session.Combat.HealthLine));
+            var now = session.ToSaveData(old.LastSavedUtc);
+            Assert.AreEqual((31, "none", 0.0), (now.version, now.companionAtCamp, now.healthLost));
         }
     }
 }

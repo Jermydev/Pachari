@@ -572,6 +572,7 @@ namespace Pachari.UI
                 var item = candidate.Item;
                 if (!string.IsNullOrEmpty(query) && item.DisplayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 shown++;
+                bool other = equipment?.WearsOnOtherFinger(selected.Id, slot, item.Id) == true;
                 var choice = new Button(() => EquipFromSkillEquipmentPicker(item));
                 choice.AddToClassList("skill-equipment-choice");
                 var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -586,9 +587,9 @@ namespace Pachari.UI
                     : item.GearRarity != GearRarity.None ? item.Rarity + " · " : "";
                 var info = new Label(requirement + BonusText(item));
                 info.AddToClassList("skill-equipment-choice__info");
-                var change = new Label(item == worn ? "Worn now" : GearLook.Difference(worn, item));
+                var change = new Label(other ? GearLook.SameRingText : item == worn ? "Worn now" : GearLook.Difference(worn, item));
                 change.AddToClassList("skill-equipment-choice__change");
-                if (item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
+                if (!other && item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
                 details.Add(name);
                 details.Add(info);
                 details.Add(change);
@@ -600,8 +601,8 @@ namespace Pachari.UI
                 RegisterItemTooltip(choice, item);
                 choice.tooltip = item.RequiredSkillLevel > level
                     ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
-                    : $"Equip {item.DisplayName}";
-                choice.SetEnabled(item.RequiredSkillLevel <= level);
+                    : other ? GearLook.SameRingText : $"Equip {item.DisplayName}";
+                choice.SetEnabled(!other && item.RequiredSkillLevel <= level);
                 skillEquipmentPickerItems.Add(choice);
             }
 
@@ -626,6 +627,7 @@ namespace Pachari.UI
             {
                 skillEquipmentCaption.text = item.RequiredSkillLevel > level
                     ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}."
+                    : equipment.WearsOnOtherFinger(selected.Id, slot, item.Id) ? GearLook.SameRingText
                     : "Your bank is full; make room before swapping this gear.";
                 return;
             }

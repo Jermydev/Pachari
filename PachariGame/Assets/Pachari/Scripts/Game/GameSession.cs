@@ -107,6 +107,8 @@ namespace Pachari.Game
             Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
+            Combat.Clock = () => CropTimeUtc;
+            Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower?.IsRunning == true;
             Combat.PotionWays = potion => PotionPlaces.Ways(this, database, potion);
             Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill);
             WireGear();

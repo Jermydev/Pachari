@@ -267,7 +267,7 @@ namespace Pachari.Editor
             Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
                 "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall Bow", 3800, "ranged", 45, 25));
             Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "Kester", 68, Earth, Melee,
-                "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
+                "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 35));
             Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "The Burning Man", 85, Magic, Ranged,
                 "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Veyra's Eclipse Blade", 7800, "melee", 75, 38));
             Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -33,11 +35,24 @@ namespace Pachari.Tests
             var db = Database();
             foreach (string skill in RaidFighter.Styles.Append("defence"))
             {
-                var pieces = RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(db.FindItem).Where(i => i.EquipmentSkillId == skill).ToList();
-                Assert.AreEqual(skill == "defence" ? 4 : 6, pieces.Count, skill);
-                for (int i = 1; i < pieces.Count; i++)
-                    Assert.Greater(pieces[i].CombatPower + pieces[i].CombatGuard, pieces[i - 1].CombatPower + pieces[i - 1].CombatGuard, pieces[i].Id);
+                var pieces = RaidCatalog.Bosses.Select(b => b.GearIds.Select(db.FindItem).Where(i => i.EquipmentSkillId == skill).ToList()).Where(p => p.Count > 0).ToList();
+                if (skill == "defence") Assert.GreaterOrEqual(pieces.Count, 4);
+                else Assert.AreEqual(6, pieces.Count, skill);
+                // Some bosses have two of a style: the best of each boss, and the bosses' greatswords, crossbows and wands among themselves.
+                GoesUp(pieces.Select(p => p.OrderByDescending(OverTime).First()), OverTime);
+                foreach (var kind in new Func<ItemDefinition, bool>[] { i => i.IsGreatsword(), i => i.IsCrossbow, i => i.IsWand(), i => !i.IsGreatsword() && !i.IsCrossbow && !i.IsWand() })
+                    GoesUp(pieces.SelectMany(p => p).Where(kind));
             }
+        }
+
+        private static int Strength(ItemDefinition item) => item.CombatPower + item.CombatGuard;
+        // A greatsword does more with the same power than a spear or a sword.
+        private static double OverTime(ItemDefinition item) => Strength(item) * (item.IsGreatsword() ? ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval : 1.0);
+        private static void GoesUp(IEnumerable<ItemDefinition> items, Func<ItemDefinition, double> worth = null)
+        {
+            var pieces = items.ToList();
+            worth ??= item => Strength(item);
+            for (int i = 1; i < pieces.Count; i++) Assert.Greater(worth(pieces[i]), worth(pieces[i - 1]), pieces[i].Id);
         }
 
         [Test]

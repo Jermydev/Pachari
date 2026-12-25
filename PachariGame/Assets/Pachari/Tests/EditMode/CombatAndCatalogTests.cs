@@ -343,6 +343,7 @@ namespace Pachari.Tests
             Assert.Greater(potion.HealingAmount, 0);
             inventory.Add(potion.Id, 5);
             typeof(CombatManager).GetField("playerHealth", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(combat, 9);
+            typeof(CombatManager).GetField("isResting", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(combat, false); // as in a fight
             var autoHeal = typeof(CombatManager).GetMethod("AutoDrinkPotions", BindingFlags.Instance | BindingFlags.NonPublic);
 
             autoHeal.Invoke(combat, new object[] { 0d });

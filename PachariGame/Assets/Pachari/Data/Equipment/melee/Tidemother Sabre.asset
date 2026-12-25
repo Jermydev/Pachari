@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: f9c7170b829c40aa88351d8eb27936ec, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
-  skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 2
+  skillXpBonusPercent: 7
+  actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
   requiredSkillLevel: 50
   toolTier: 0

@@ -32,10 +32,11 @@ namespace Pachari.Game
         private (FightSafety word, string text) OutlookOf(CombatEnemyDefinition enemy, string style)
         {
             if (IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)));
-            double seconds = InArea(enemy, style, () => SecondsByPotions(PlayerMaximumHealth));
+            double seconds = InArea(enemy, style, () => SecondsWithAllThere(PlayerMaximumHealth));
             var word = seconds >= NightHeld ? FightSafety.Calm : seconds >= AWhile ? FightSafety.Careful : FightSafety.Dangerous;
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
                 return (word == FightSafety.Calm ? FightSafety.Careful : word, TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false));
+            if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, HurtText);
             return (word, SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy)));
         }
 

@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 30;
+        public const int CurrentVersion = 31;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -111,6 +111,9 @@ namespace Pachari.Save
         public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
         public int fightWave, fightEnemiesLeft, fightHealth;
         public bool fightAwaitingRespawn;
+        // The part of the full health that was missing (0 to 1), and since when it comes back. Nothing missing in older saves.
+        public double healthLost;
+        public long healthUtcTicks;
         // Raids: trophies, the last weekend the player was told about, the giants they fought, and, for the camp they
         // host, the supplies and this weekend's giant. All empty in older saves.
         public System.Collections.Generic.List<string> raidTrophies = new();

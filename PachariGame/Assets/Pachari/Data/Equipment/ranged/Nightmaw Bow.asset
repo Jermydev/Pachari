@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 96e9c2452281446d971c1baad749af3a, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4
-  skillXpBonusPercent: 4
-  actionSpeedBonusPercent: 3
+  skillXpBonusPercent: 10
+  actionSpeedBonusPercent: 7
   yieldBonusPercent: 0
   requiredSkillLevel: 90
   toolTier: 0

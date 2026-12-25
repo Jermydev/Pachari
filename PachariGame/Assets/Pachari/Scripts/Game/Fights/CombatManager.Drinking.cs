@@ -66,6 +66,14 @@ namespace Pachari.Game
         public string DrinkNow()
         {
             if (NextPotion is not { } potion) return "You have no potion ready. Put one in the potion slot on the Combat page.";
+            bool resting = !IsActive && !IsDead;
+            if (resting) TakeHealthFromRest();
+            try { return Drink(potion); }
+            finally { if (resting) Rest(); }
+        }
+
+        private string Drink(ItemDefinition potion)
+        {
             if (playerHealth <= 0) return "You can not drink now.";
             if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
             if (potionCooldown > 0) return "Wait a moment before the next potion.";

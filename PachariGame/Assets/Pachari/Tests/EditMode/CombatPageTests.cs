@@ -296,6 +296,44 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheListKnowsThatThePlayerIsHurt()
+        {
+            var session = Strong(80);
+            while (session.Combat.NextPotion is { } potion) session.Inventory.TryRemove(potion.Id, session.Inventory.Count(potion.Id));
+            Assert.AreEqual(0, HurtEnemies(session), "healthy");
+            var save = session.ToSaveData(DateTime.UtcNow);
+            save.healthLost = .97;
+            save.healthUtcTicks = DateTime.UtcNow.Ticks;
+            session = GameSession.FromSave(0, save, database);
+            Assert.Less(session.Combat.PlayerHealth, session.Combat.PlayerMaximumHealth * .1);
+            Assert.Greater(HurtEnemies(session), 0, "hurt");
+        }
+
+        // The enemies whose card says that the player is hurt. The line of the fight itself has to agree.
+        private int HurtEnemies(GameSession session)
+        {
+            int hurt = 0;
+            var combat = session.Combat;
+            var clock = combat.Clock();
+            combat.Clock = () => clock; // nobody rests while the test looks around
+            foreach (string style in Classes)
+                foreach (var area in database.CombatAreas.Where(a => combat.CanEnter(a.RequiredLevel, style) && combat.Gate(a.Id).Length == 0))
+                    foreach (var enemy in area.Enemies.Where(e => combat.CanEnter(e.Level, style)))
+                    {
+                        var (word, text) = combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
+                        Assert.IsTrue(combat.StartAreaCombat(area, enemy, style), combat.LastMessage);
+                        string fight = combat.SurvivalText;
+                        combat.Stop();
+                        string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
+                        if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
+                        if (text != CombatManager.HurtText) continue;
+                        Assert.AreEqual(text, fight, where);
+                        hurt++;
+                    }
+            return hurt;
+        }
+
+        [Test]
         public void EveryPlaceHasItsOwnPictureWithoutTheRedCross()
         {
             foreach (var area in database.CombatAreas)

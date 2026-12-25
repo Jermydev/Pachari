@@ -103,10 +103,10 @@ namespace Pachari.Tests
             var dungeon = Dungeon(id);
             var session = Player(dungeon, 1_000_000);
             Enter(session, dungeon, style);
-            int need = session.Combat.NeedOf(dungeon).Potions;
             Live(session);
             for (int seed = 0; seed < 10; seed++)
             {
+                int need = session.Combat.NeedOf(dungeon, style).Potions; // with the health that the last run left
                 UnityEngine.Random.InitState(1000 + seed);
                 long had = session.Inventory.Count(PotionIn(session));
                 Enter(session, dungeon, style);
@@ -143,7 +143,9 @@ namespace Pachari.Tests
                 Assert.Greater(runs, 1, id);
                 Assert.AreEqual(runs, chests, "a chest for every run");
                 Assert.AreEqual(runs, ended.done);
-                Assert.Less(left, Math.Max(need, session.Combat.NeedOf(dungeon).Potions) + 1, "not before it had to");
+                // Whoever is hurt at the end of a run needs more for the next one, and has rested by now when the game was closed.
+                int hurt = (int)Math.Ceiling(session.Combat.PlayerMaximumHealth / (double)Database().FindItem(PotionIn(session)).HealingAmount);
+                Assert.Less(left, Math.Max(need, session.Combat.NeedOf(dungeon).Potions) + 1 + hurt, "not before it had to");
                 Assert.Greater(left, 0);
                 Assert.AreEqual("Your potions run low, and the next run could go wrong.", ended.why);
                 Assert.IsEmpty(session.WorkGoals.All);

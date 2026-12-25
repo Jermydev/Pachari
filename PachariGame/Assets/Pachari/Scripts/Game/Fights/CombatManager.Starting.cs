@@ -22,9 +22,10 @@ namespace Pachari.Game
             if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = WeaponPlaces.Needed(database, style); Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
-            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
-            SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
+            float wait = TakeHealthAlong();
+            Meet(enemy, wait);
+            IsActive = true;
+            LastMessage = wait > 0 ? $"Waiting for {enemy.DisplayName} to return." : $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
             LastFight = (ActiveSkillId, enemy, null);
             Goals?.Started(WorkGoals.FightId(enemy.Id));
             Changed?.Invoke(); return true;
@@ -46,16 +47,18 @@ namespace Pachari.Game
         public void Stop()
         {
             if (!IsActive) return;
-            IsActive = false;
+            StopFighting();
             LastMessage = "Combat paused.";
             Changed?.Invoke();
         }
 
         public void Resume()
         {
-            if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
+            if (CurrentEnemy == null || IsDead || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
             if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
             runner?.Stop();
+            if (Held != heldAtStop) BeginAnew();
+            else TakeHealthFromRest();
             IsActive = true;
             LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
             Changed?.Invoke();
@@ -69,6 +72,7 @@ namespace Pachari.Game
             data.lastFightStyle = LastFight.style;
             data.lastFightEnemyId = LastFight.enemy?.Id;
             data.lastFightDungeonId = LastFight.dungeon?.Id;
+            SaveHealth(data);
             if (!IsActive || CurrentEnemy == null) return;
             data.fightStyle = ActiveSkillId;
             data.fightAreaId = activeArea?.Id;
@@ -119,6 +123,7 @@ namespace Pachari.Game
                 enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
             }
             playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
+            isResting = false;
             goldenNext = data.fightGolden ? enemy.Id : null;
             SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
             IsActive = true;

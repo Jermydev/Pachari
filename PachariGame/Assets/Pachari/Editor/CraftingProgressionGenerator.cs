@@ -84,6 +84,13 @@ namespace Pachari.Editor
 
         // Sword attack by unlock level, from the old sword ladder (Stone 1 ... 99), so a
         // sword is as strong as the old ones around its level were. Worldheart, the last, has the top attack.
+        /// <summary>A spear takes both hands since December 2026. Its blows are as quick as a sword's, so its power is higher: over time it does as much as the greatsword of the
+        /// same level (measured with the fights of the game).</summary>
+        private static readonly (int level, int power)[] SpearCurve =
+            { (1, 5), (10, 9), (20, 12), (30, 17), (40, 20), (50, 22), (60, 28), (70, 33), (80, 36), (90, 40) };
+
+        private static int SpearPower(int level) => SpearCurve.Last(c => c.level <= Math.Max(1, level)).power;
+
         private static readonly (int level, int power)[] SwordCurve =
         {
             (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
@@ -426,7 +433,7 @@ namespace Pachari.Editor
                     CraftXp[i], bow, "Bows", 1, need(logsId, logsName, 5 + i / 2));
 
                 string spearId = $"{tier.name.ToLowerInvariant()}_spear";
-                var spear = gear(spearId, $"{tier.name} Spear", "melee", EquipmentSlot.Tool, level, 3 + i * 2, 0, 10 + i * 8);
+                var spear = gear(spearId, $"{tier.name} Spear", "melee", EquipmentSlot.Tool, level, SpearPower(level), 0, 10 + i * 8);
                 RecipeIngredient[] spearRecipe = string.IsNullOrEmpty(materialBar)
                     ? new[] { need(logsId, logsName, 3), need("stone", "Stone") }
                     : new[] { need(logsId, logsName, 3 + i / 3), need(materialBar, materialBar == "stone" ? "Stone" : $"{tier.name} Bar") };
@@ -460,8 +467,8 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                // The spear matches the Worldheart sword (41) closely; it used to be 32 against 44.
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 39 : 32, 0, 300);
+                // The spear takes both hands: over time it does as much as the Worldheart greatsword.
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 45 : 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));

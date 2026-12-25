@@ -181,6 +181,11 @@ namespace Pachari.Game
             {
                 string wanted = set.ItemIn(owner, slot) ?? "", worn = session.Equipment.GetItemId(owner, slot) ?? "";
                 if (wanted == worn || (wanted.Length == 0 && SelectsStack(slot))) continue;
+                if (session.Combat.IsInTheFight(owner, slot))
+                {
+                    if (!report.Problems.Contains(CombatManager.StopToChangeText)) report.Problems.Add(CombatManager.StopToChangeText);
+                    continue;
+                }
                 if (wanted.Length > 0 && WhyNot(owner, slot, wanted) is { } problem) { report.Problems.Add(problem); continue; }
                 changes.Add(new Change { Owner = owner, Slot = slot, Wanted = wanted, Worn = worn });
             }
@@ -228,6 +233,15 @@ namespace Pachari.Game
                 {
                     changes.Remove(missing);
                     report.Problems.Add(WhyMissing(missing));
+                    continue;
+                }
+                // Each ring is worn once: a change that puts the same one on both hands is left out, however the other one got there.
+                string Ends(Change c, EquipmentSlot slot) => changes.FirstOrDefault(o => o.Owner == c.Owner && o.Slot == slot)?.Wanted ?? session.Equipment.GetItemId(c.Owner, slot);
+                var second = changes.LastOrDefault(c => ItemDefinition.IsRingSlot(c.Slot) && c.Wanted.Length > 0 && Ends(c, EquipmentSlot.Ring1) == Ends(c, EquipmentSlot.Ring2));
+                if (second != null)
+                {
+                    changes.Remove(second);
+                    report.Problems.Add($"You wear {ItemName(second.Wanted)} already. Each ring is worn once.");
                     continue;
                 }
                 // A bank that is over its limit already (an old save) must only not get fuller.
@@ -281,8 +295,10 @@ namespace Pachari.Game
                 var pieces = (entry.pieces ?? new List<EquipmentEntry>())
                     .Where(p => !string.IsNullOrEmpty(p.itemId) && allowed.Remove((p.skillId, p.slot))) // each slot once
                     .Select(p => { if (ReplacedItems.TryGet(p.itemId, out var now)) p.itemId = now.id; return p; }).ToList();
-                // Two raid swords need both hands since December 2026: a shield saved beside one stays in the bank.
-                if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsGreatsword() == true)) pieces.RemoveAll(p => p.skillId == "defence");
+                // Greatswords and spears need both hands since December 2026: a shield saved beside one stays in the bank.
+                if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsTwoHanded() == true)) pieces.RemoveAll(p => p.skillId == "defence");
+                // Sets from the time when the same ring could be worn twice: the second place is empty.
+                pieces.RemoveAll(p => p.slot == EquipmentSlot.Ring2 && pieces.Any(o => o.slot == EquipmentSlot.Ring1 && o.skillId == p.skillId && o.itemId == p.itemId));
                 if (pieces.Count > 0) sets.Add(new GearSet { Style = entry.style, Name = CleanName(entry.name) ?? FreeName(entry.style), Pieces = pieces });
             }
         }
