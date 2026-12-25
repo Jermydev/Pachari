@@ -92,8 +92,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void BossesAreTheSameWhileAway([Values("melee", "ranged", "magic")] string style)
+        [Test] public void BossesAreTheSameWhileAway() => Cases.Run(this);
+        private void BossesAreTheSameWhileAway([Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             (double kills, double hurt) Play(bool away)

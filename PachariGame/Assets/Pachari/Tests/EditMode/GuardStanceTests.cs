@@ -71,8 +71,8 @@ namespace Pachari.Tests
             Assert.Less(GuardRules.DefenceXpPercent(Stance.HeavyBlows), GuardRules.DefenceXpPercent(Stance.Guard));
         }
 
-        [Test]
-        public void EveryWinPaysTheWeaponAndDefenceByTheStance([ValueSource(nameof(Ways))] Stance stance)
+        [Test] public void EveryWinPaysTheWeaponAndDefenceByTheStance() => Cases.Run(this);
+        private void EveryWinPaysTheWeaponAndDefenceByTheStance([ValueSource(nameof(Ways))] Stance stance)
         {
             const int wanted = 5;
             (double melee, double defence) Won(Stance way)
@@ -131,8 +131,8 @@ namespace Pachari.Tests
         /// Far too little Defence and old armour: the heavy blow takes more than the whole health, and then the strongest potion is no help. The page
         /// has to say so, and may only call it safe behind the guard, where nothing takes everything at once.
         /// </summary>
-        [Test]
-        public void ABlowThatTakesTheWholeHealthIsNeverCalledSafe([Values("melee", "ranged", "magic")] string style)
+        [Test] public void ABlowThatTakesTheWholeHealthIsNeverCalledSafe() => Cases.Run(this);
+        private void ABlowThatTakesTheWholeHealthIsNeverCalledSafe([Values("melee", "ranged", "magic")] string style)
         {
             var golem = Enemy("crystal_golem").enemy;
             var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).ToList();
@@ -155,8 +155,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The same with friends: the raid page may not call a potion strong enough when one move of the boss takes everything.</summary>
-        [Test]
-        public void ARaidIsNotCalledSafeWhenOneMoveTakesTheWholeHealth([Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARaidIsNotCalledSafeWhenOneMoveTakesTheWholeHealth() => Cases.Run(this);
+        private void ARaidIsNotCalledSafeWhenOneMoveTakesTheWholeHealth([Values("melee", "ranged", "magic")] string style)
         {
             var best = database.FindItem("divine_health_potion");
             var boss = RaidCatalog.Find("nightmaw");
@@ -173,8 +173,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>In the attack stance a boss is what he was. The guard takes its part off the heavy blows and off nothing else.</summary>
-        [Test]
-        public void TheGuardOnlySoftensHeavyBlows([ValueSource(typeof(StoryBossTests), nameof(StoryBossTests.Bosses))] string boss)
+        [Test] public void TheGuardOnlySoftensHeavyBlows() => Cases.Run(this);
+        private void TheGuardOnlySoftensHeavyBlows([ValueSource(typeof(StoryBossTests), nameof(StoryBossTests.Bosses))] string boss)
         {
             var foe = database.Dungeons.Select(d => d.Waves[^1].Enemy).Single(e => e.Id == boss);
             double Of(double through, out double heavy)
@@ -198,8 +198,8 @@ namespace Pachari.Tests
             Assert.AreEqual(BossMoves.HeavyShare(foe, 300), whole / open, .03, "what the forecasts count on");
         }
 
-        [Test]
-        public void GuardingTakesLessDamageAndTheLevelDecidesHowMuch([Values("melee", "ranged", "magic")] string style)
+        [Test] public void GuardingTakesLessDamageAndTheLevelDecidesHowMuch() => Cases.Run(this);
+        private void GuardingTakesLessDamageAndTheLevelDecidesHowMuch([Values("melee", "ranged", "magic")] string style)
         {
             double Lost(Stance stance, int defence)
             {
@@ -318,8 +318,8 @@ namespace Pachari.Tests
 
         // ---- The same everywhere ----
 
-        [Test]
-        public void AwayFromTheGameTheGuardWorksTheSame([ValueSource(nameof(Ways))] Stance stance)
+        [Test] public void AwayFromTheGameTheGuardWorksTheSame() => Cases.Run(this);
+        private void AwayFromTheGameTheGuardWorksTheSame([ValueSource(nameof(Ways))] Stance stance)
         {
             (double wins, double hurt, double melee, double defence) Play(bool away)
             {
@@ -343,8 +343,8 @@ namespace Pachari.Tests
             Assert.That(gone.defence, Is.EqualTo(live.defence).Within(4).Percent);
         }
 
-        [Test]
-        public void TheForecastKnowsTheStance([ValueSource(nameof(Ways))] Stance stance, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void TheForecastKnowsTheStance() => Cases.Run(this);
+        private void TheForecastKnowsTheStance([ValueSource(nameof(Ways))] Stance stance, [Values("melee", "ranged", "magic")] string style)
         {
             var session = Player(60, style, stance);
             Fight(session, "thorn_treant", style);
@@ -379,8 +379,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test]
-        public void InARaidEveryPlayerStandsForHimself([Values("melee", "ranged", "magic")] string style)
+        [Test] public void InARaidEveryPlayerStandsForHimself() => Cases.Run(this);
+        private void InARaidEveryPlayerStandsForHimself([Values("melee", "ranged", "magic")] string style)
         {
             var boss = RaidCatalog.Bosses[2];
             (double hurt, int held, long defence, double damage) Play(Stance stance)

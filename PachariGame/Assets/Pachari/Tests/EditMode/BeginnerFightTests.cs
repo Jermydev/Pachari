@@ -68,8 +68,8 @@ namespace Pachari.Tests
             return (seconds, (int)session.Combat.DefeatedCount(BeginnerGuide.FirstEnemyId), potions - session.Inventory.Count(GameSession.StarterPotionId));
         }
 
-        [Test]
-        public void WhoFollowsTheTipsHoldsTheFirstFightForHours([Values("melee", "ranged", "magic")] string style)
+        [Test] public void WhoFollowsTheTipsHoldsTheFirstFightForHours() => Cases.Run(this);
+        private void WhoFollowsTheTipsHoldsTheFirstFightForHours([Values("melee", "ranged", "magic")] string style)
         {
             for (int luck = 0; luck < 20; luck++)
             {

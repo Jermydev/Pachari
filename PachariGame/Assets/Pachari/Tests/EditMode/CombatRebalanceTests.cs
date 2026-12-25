@@ -76,10 +76,11 @@ namespace Pachari.Tests
             StringAssert.Contains("Ranged level", session.Combat.LastMessage);
         }
 
-        [TestCase("melee")]
-        [TestCase("ranged")]
-        [TestCase("magic")]
-        public void ANewCharacterBeatsEightScoutsWithoutPotions(string style)
+        [Test] public void ANewCharacterBeatsEightScoutsWithoutPotions() => Cases.Run(this);
+        [Case("melee")]
+        [Case("ranged")]
+        [Case("magic")]
+        private void ANewCharacterBeatsEightScoutsWithoutPotions(string style)
         {
             var (area, scout) = Scout();
             int total = 0;
@@ -105,10 +106,11 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(total / (float)runs, 8f, $"{style} average scouts beaten");
         }
 
-        [TestCase("melee")]
-        [TestCase("ranged")]
-        [TestCase("magic")]
-        public void ANewCharacterWithStarterPotionsLastsFifteenMinutes(string style)
+        [Test] public void ANewCharacterWithStarterPotionsLastsFifteenMinutes() => Cases.Run(this);
+        [Case("melee")]
+        [Case("ranged")]
+        [Case("magic")]
+        private void ANewCharacterWithStarterPotionsLastsFifteenMinutes(string style)
         {
             var (area, scout) = Scout();
             var session = NewCharacter(style, true);
@@ -267,8 +269,9 @@ namespace Pachari.Tests
             new object[] { "starfall_raid", "night_drake", 50, "void_weaver" }
         };
 
-        [TestCaseSource(nameof(MapGates))]
-        public void DungeonNeedsBothProgressAndMapUnlessPreviouslyCleared(string id, string progress, int goal, string source)
+        [Test] public void DungeonNeedsBothProgressAndMapUnlessPreviouslyCleared() => Cases.Run(this);
+        [CaseSource(nameof(MapGates))]
+        private void DungeonNeedsBothProgressAndMapUnlessPreviouslyCleared(string id, string progress, int goal, string source)
         {
             var dungeon = database.Dungeons.Single(d => d.Id == id);
             var enemy = database.CombatAreas.SelectMany(a => a.Enemies).Single(e => e.Id == source);

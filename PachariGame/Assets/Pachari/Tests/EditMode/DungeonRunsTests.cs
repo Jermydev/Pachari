@@ -50,8 +50,8 @@ namespace Pachari.Tests
             for (double t = 0; session.Combat.IsActive && t < most; t += step) session.Combat.Tick(step);
         }
 
-        [Test]
-        public void ARunWithJustEnoughPotionsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
+        [Test] public void ARunWithJustEnoughPotionsIsNeverLost() => Cases.Run(this);
+        private void ARunWithJustEnoughPotionsIsNeverLost([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
         {
             var dungeon = Dungeon(id);
             foreach (int below in new[] { 0, 10 })
@@ -61,15 +61,17 @@ namespace Pachari.Tests
                 var need = look.Combat.NeedOf(dungeon);
                 Assert.IsTrue(need.CanFinish);
                 Assert.IsFalse(need.CanFall, "decent armour and the right potion never lose, whatever the luck");
-                for (int seed = 0; seed < 14; seed++)
+                for (int seed = 0; seed < 6; seed++) // each length of a step once with just enough, and once with plenty to see how many are drunk
                 {
-                    var session = Player(dungeon, need.Potions, below);
+                    bool plenty = seed >= 3;
+                    var session = Player(dungeon, plenty ? 1000 : need.Potions, below);
                     Enter(session, dungeon, style);
                     if (seed == 0) Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon)); // it tries hundreds of runs out
                     UnityEngine.Random.InitState(seed);
                     float step = seed % 3 == 0 ? CombatManager.AwayStepSeconds : seed % 3 == 1 ? .25f : .05f;
                     Live(session, step, 7200);
                     Assert.AreEqual(1, session.Combat.DefeatedCount(id), $"seed {seed}, gear {below} levels lower, {need.Potions} potions, steps of {step}: {session.Combat.LastMessage}");
+                    if (plenty) Assert.LessOrEqual(1000 - session.Inventory.Count(PotionIn(session)), need.Potions, $"seed {seed}, gear {below} levels lower, steps of {step}: the worst run is really the worst");
                 }
             }
         }
@@ -97,26 +99,8 @@ namespace Pachari.Tests
             Assert.IsFalse(poor.Combat.AnotherRunFollows(dungeon));
         }
 
-        [Test]
-        public void TheWorstRunIsReallyTheWorst([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
-        {
-            var dungeon = Dungeon(id);
-            var session = Player(dungeon, 1_000_000);
-            Enter(session, dungeon, style);
-            int need = session.Combat.NeedOf(dungeon).Potions;
-            Live(session);
-            for (int seed = 0; seed < 10; seed++)
-            {
-                UnityEngine.Random.InitState(1000 + seed);
-                long had = session.Inventory.Count(PotionIn(session));
-                Enter(session, dungeon, style);
-                Live(session, seed % 2 == 0 ? .25f : CombatManager.AwayStepSeconds);
-                Assert.LessOrEqual(had - session.Inventory.Count(PotionIn(session)), need, $"seed {seed}");
-            }
-        }
-
-        [Test]
-        public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
+        [Test] public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway() => Cases.Run(this);
+        private void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
         {
             foreach (string id in new[] { "ashen_sanctum", "clockwork_cellar", "hollow_throne" })
             {

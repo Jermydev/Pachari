@@ -99,8 +99,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>The pair the game picks adds 8 to 18 percent to the enemies beaten, in real play, at every level.</summary>
-        [Test]
-        public void TheyAddAboutATenthToTheDamage([Values("melee", "ranged", "magic")] string style, [Values(8, 40, 75, 99)] int level)
+        [Test] public void TheyAddAboutATenthToTheDamage() => Cases.Run(this);
+        private void TheyAddAboutATenthToTheDamage([Values("melee", "ranged", "magic")] string style, [Values(8, 40, 75, 99)] int level)
         {
             var db = Database();
             double Damage(bool with)
@@ -128,8 +128,8 @@ namespace Pachari.Tests
         }
 
         /// <summary>Every attack, fought with live and while the game is closed: the same enemies, the same health lost.</summary>
-        [Test]
-        public void EveryAttackWorksTheSameWhileAway([Values("melee", "ranged", "magic")] string style)
+        [Test] public void EveryAttackWorksTheSameWhileAway() => Cases.Run(this);
+        private void EveryAttackWorksTheSameWhileAway([Values("melee", "ranged", "magic")] string style)
         {
             var db = Database();
             var own = SpecialAttacks.Of(style);

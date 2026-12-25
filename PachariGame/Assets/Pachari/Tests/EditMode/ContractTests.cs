@@ -33,8 +33,8 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Combat.StartAreaCombat(session.Contracts.AreaOf(job), session.Contracts.EnemyOf(job), session.Contracts.BestStyle), session.Combat.LastMessage);
         }
 
-        [Test]
-        public void ThreeDifferentJobsTheHunterCanFightFromHalfAnHourToThreeHours([Values(10, 25, 45, 70, 99)] int level)
+        [Test] public void ThreeDifferentJobsTheHunterCanFightFromHalfAnHourToThreeHours() => Cases.Run(this);
+        private void ThreeDifferentJobsTheHunterCanFightFromHalfAnHourToThreeHours([Values(10, 25, 45, 70, 99)] int level)
         {
             UnityEngine.Random.InitState(level);
             var session = Hunter(level);
@@ -293,11 +293,12 @@ namespace Pachari.Tests
             }
         }
 
-        [TestCase(.02, "5 minutes")]
-        [TestCase(.58, "35 minutes")]
-        [TestCase(1, "1 hour")]
-        [TestCase(1.34, "1 hour 20 minutes")]
-        [TestCase(2.66, "2 hours 40 minutes")]
-        public void AGuessOfTimeReadsWell(double hours, string text) => Assert.AreEqual(text, MainScreenController.AboutTime(hours));
+        [Test] public void AGuessOfTimeReadsWell() => Cases.Run(this);
+        [Case(.02, "5 minutes")]
+        [Case(.58, "35 minutes")]
+        [Case(1, "1 hour")]
+        [Case(1.34, "1 hour 20 minutes")]
+        [Case(2.66, "2 hours 40 minutes")]
+        private void AGuessOfTimeReadsWell(double hours, string text) => Assert.AreEqual(text, MainScreenController.AboutTime(hours));
     }
 }
