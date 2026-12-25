@@ -26,6 +26,8 @@ namespace Pachari.Game
     {
         public int Health;
         public SpecialFight Special;
+        /// <summary>The seconds until the next potion can be drunk.</summary>
+        public double PotionWait;
     }
 
     /// <summary>
@@ -116,7 +118,7 @@ namespace Pachari.Game
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
-            if (carried != null) run.restShare = carried.Health / (double)run.PlayerMaximumHealth;
+            if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {
@@ -126,7 +128,7 @@ namespace Pachari.Game
             }
             finally { Random.state = luck; }
 
-            if (carried != null) carried.Health = run.PlayerHealth;
+            if (carried != null) (carried.Health, carried.PotionWait) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds));
             arrowsUsed = arrows != null ? arrowsHad - bag.Count(arrows.Id) : 0;
             bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.trialFalls > 0;
             if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);

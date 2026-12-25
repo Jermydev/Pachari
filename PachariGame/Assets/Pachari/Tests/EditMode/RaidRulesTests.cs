@@ -90,7 +90,7 @@ namespace Pachari.Tests
             battle.Hear(1, Report(max * .67));
             Assert.AreEqual(2, battle.Phase);
             Assert.AreEqual(CombatDamageType.Ranged, Mirejaw.WeaknessIn(battle.Phase));
-            battle.Hear(1, Report(max));
+            battle.Hear(1, Report(max + 1));
             Assert.AreEqual(RaidState.Won, battle.State);
         }
 

@@ -35,27 +35,28 @@ namespace Pachari.Tests
 
         /// <summary>The hunts between the bosses go on for hours: with the goods that are asked up to then, and beside them, every style can hold out, also a knight without a shield.</summary>
         [Test] public void EveryHuntOfTheStoryCanBeHeldInEveryStyle() => Cases.Run(this);
-        private void EveryHuntOfTheStoryCanBeHeldInEveryStyle([Values("melee", "greatsword", "ranged", "magic")] string style, [Values] Stance stance)
+        private void EveryHuntOfTheStoryCanBeHeldInEveryStyle([Values("melee", "greatsword", "spear", "ranged", "magic")] string style, [Values] Stance stance)
         {
-            bool bothHands = style == "greatsword";
+            bool spear = style == "spear", bothHands = spear || style == "greatsword";
             if (bothHands) style = "melee";
             var weak = new List<string>();
             foreach (var quest in story.Where(q => q.TargetEnemyId != null))
             {
                 var enemy = database.CombatAreas.SelectMany(a => a.Enemies).FirstOrDefault(e => e.Id == quest.TargetEnemyId);
                 if (enemy == null) continue;
-                var fighter = new StoryFighter(database, story, quest, style, true, stance) { BothHands = bothHands };
+                var fighter = new StoryFighter(database, story, quest, style, true, stance) { BothHands = bothHands, Spear = spear };
                 var combat = fighter.Ready().Combat;
                 if (!combat.IsStrongEnough(fighter.Potion, enemy, style)) weak.Add($"stop {quest.Stop} {enemy.Id}: {combat.FallsPerHour(fighter.Potion, enemy, style):0.##} falls an hour, crushed {combat.CanBeCrushed(enemy, style)}, {string.Join(" ", fighter.Worn)}");
             }
             Assert.IsEmpty(weak, string.Join("\n", weak));
         }
 
-        [Test] public void AGreatswordBeatsEveryBossOfTheStory() => Cases.Run(this);
-        private void AGreatswordBeatsEveryBossOfTheStory([ValueSource(nameof(Bosses))] string boss, [Values] Stance stance)
+        [Test] public void AWeaponForBothHandsBeatsEveryBossOfTheStory() => Cases.Run(this);
+        private void AWeaponForBothHandsBeatsEveryBossOfTheStory([ValueSource(nameof(Bosses))] string boss, [Values] Stance stance, [Values(false, true)] bool spear)
         {
             var fighter = Fighter(boss, "melee", stance);
             fighter.BothHands = true;
+            fighter.Spear = spear;
             string line = fighter.Line(Fights);
             // The goods of the story are reckoned for a shield. Where they are too weak without one, the card says so, and the next potion is enough.
             if (!line.Contains("SAFE"))

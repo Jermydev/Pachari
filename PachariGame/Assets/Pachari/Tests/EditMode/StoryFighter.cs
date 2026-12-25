@@ -26,6 +26,8 @@ namespace Pachari.Tests
         public readonly Dictionary<string, int> Asked = new();
         /// <summary>A knight who fights with a greatsword instead of a shield, as soon as one can be forged.</summary>
         public bool BothHands;
+        /// <summary>With both hands on a spear, not on a greatsword.</summary>
+        public bool Spear;
         public ItemDefinition Potion;
         public readonly List<string> Worn = new();
 
@@ -80,7 +82,7 @@ namespace Pachari.Tests
             foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
             foreach (var worn in session.Equipment.All.ToList()) { session.Equipment.Unequip(worn.skillId, worn.slot, session.Inventory); session.Inventory.Set(worn.itemId, 0); }
             Worn.Clear();
-            if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => i.IsGreatsword())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsGreatsword() && (Style != "magic" || i.IsStaff()));
+            if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => Spear ? i.IsSpear() : i.IsGreatsword())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsGreatsword() && !i.IsSpear() && (Style != "magic" || i.IsStaff()));
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
             if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);

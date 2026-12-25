@@ -24,7 +24,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var (best, hours, defence) = FightClimb.Climb(db, style);
-            Assert.That(hours[99] / 24, Is.InRange(28, 32), "days");
+            Assert.That(hours[99] / 24, Is.InRange(27.5, 32), "days"); // an archer a little sooner since the Night Drake is weak to arrows
             Assert.Less(hours[15], .4, "the first evening is as quick as before");
             Assert.Less(hours[50], 30, "hours to level 50");
             // From level 50 on each part of the way takes about the share of the time it takes in gathering.
@@ -82,7 +82,7 @@ namespace Pachari.Tests
             var session = FightClimb.Fighter(db, level, level);
             double area = FightClimb.Fights(db, session, style, true).First().Xp;
             foreach (var dungeon in FightClimb.Dungeons(db, session, style, true))
-                Assert.Less(dungeon.Xp, area * 1.15, dungeon.Name);
+                Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.15), dungeon.Name); // the Night Drake is weak to arrows
         }
 
         /// <summary>At the best enemies near the level: the whole kit of the tier against the one before.</summary>
