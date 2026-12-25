@@ -344,10 +344,10 @@ Shader "Hidden/Pachari/LivingPicture"
                 float broken = smoothstep(0.25, 0.6, Hills(at.x * 0.35 + floor(deep) * 5.3, t * 1.5 - deep * 0.4, 99.0) + 0.45 * saturate(1.0 - deep * 0.18));
                 float amount = ship.w * broken * 0.85 * saturate(1.15 - deep * 1.5 / b.y);
                 colour = lerp(colour, ship.xyz * 0.6 + colour * ship.w * 0.12, amount);
-                // A little foam where the hull meets the water.
+                // A little foam at both ends of the hull; under its middle it would look like a gap.
                 float4 hull = PieceAt(float2(a.x + (at.x - a.x) * 0.92, b.w), i);
-                float foam = hull.w * saturate(1.3 - deep) * smoothstep(0.5, 0.75, Hills(at.x * 0.55 - t * 0.9, t * 1.3, 101.0));
-                return colour + float3(0.5, 0.42, 0.3) * foam;
+                float foam = hull.w * smoothstep(4.0, 9.0, abs(at.x - a.x)) * saturate(1.3 - deep) * smoothstep(0.5, 0.75, Hills(at.x * 0.55 - t * 0.9, t * 1.3, 101.0));
+                return colour + float3(0.36, 0.3, 0.2) * foam;
             }
 
             // Things cut out of the picture: a lantern turns around its hook, a plant bends from its root. Each moves as one, so it keeps its shape.
