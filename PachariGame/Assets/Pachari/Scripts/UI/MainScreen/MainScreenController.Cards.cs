@@ -44,11 +44,12 @@ namespace Pachari.UI
         // ---- Low cards ----
 
         /// <summary>Works out which of the cards about to be shown are folded away. Call it before they are made.</summary>
-        private int FoldLowCards(IEnumerable<SkillAction> shown)
+        private int FoldLowCards(IEnumerable<SkillAction> shown, List<ArmorSet> together = null)
         {
             foldedCards.Clear();
             if (currentSession == null) return 0;
             var low = currentSession.LowCards.Among(shown, requestLink?.Open().Select(o => o.request.item), openedCard);
+            if (together != null) low = low.Where(a => together.First(s => s.Pieces.Contains(a)).Pieces.All(low.Contains)).ToList();
             if (currentSession.LowCards.AreHidden(selected.Id)) foldedCards.UnionWith(low);
             return low.Count;
         }

@@ -170,8 +170,7 @@ namespace Pachari.Tests
             Click(Tab("Armor"));
             Picture(100);
             Assert.IsFalse(Shown(root.Q("station-kinds")));
-            Assert.IsTrue(Shown(root.Q("armor-set-tabs")));
-            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--small")), "an armor set stays as it was");
+            Assert.IsFalse(Shown(root.Q("armor-set-tabs")), "the sets stand below each other");
             Click(Tab("Weapons"));
             Assert.IsTrue(Chosen(Kind("Shields")), "where one was last");
 
@@ -183,6 +182,52 @@ namespace Pachari.Tests
                 Assert.IsTrue(Chosen(Kind(category)), category);
                 Assert.AreEqual(1, Row.Count(Chosen), category);
             }
+        }
+
+        [Test]
+        public void EveryTabOfEveryCraftHasSquaresAndTheArmorStandsInSets()
+        {
+            Play(60, true);
+            Show();
+            foreach (string skill in Crafts)
+            {
+                Call("Select", database.Get(skill));
+                foreach (string tab in EveryTab(skill))
+                {
+                    Assert.IsNotEmpty(Cards, tab);
+                    Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--small")), tab);
+                }
+            }
+
+            foreach (string skill in new[] { "smithing", "leatherworking", "weaving" })
+            {
+                Call("Select", database.Get(skill));
+                Click(Row.Single(t => TabName(t) == "Armor"));
+                for (int i = 0; i < 6; i++) Picture(100);
+                var chosen = (SkillAction)Get("selectedCraftingRecipe");
+                Assert.AreEqual("Armor", chosen.Category, skill);
+                Assert.IsTrue(chosen.RequiredLevel <= 60 && !database.Get(skill).Actions.Any(a => a != null && a.Category == "Armor" && a.RequiredLevel <= 60 && a.Item.RequiredSkillLevel > chosen.Item.RequiredSkillLevel), $"{skill}: the best set one can make, not {chosen.Id}");
+                var view = root.Q<ScrollView>("skill-detail").contentViewport.worldBound;
+                var card = Cards.Single(c => c.ClassListContains("action-card--selected"));
+                Assert.IsTrue(card.worldBound.yMin >= view.yMin - 8f && card.worldBound.yMax <= view.yMax + 8f, $"{skill}: {card.worldBound} in {view}");
+
+                var heads = List.Children().Where(c => c.ClassListContains("armor-set-head")).ToList();
+                var sets = database.Get(skill).Actions.Where(a => a != null && a.Category == "Armor").GroupBy(a => a.Item.RequiredSkillLevel).ToList();
+                Assert.AreEqual(sets.Count, heads.Count, skill);
+                Assert.AreEqual(sets.Sum(s => s.Count()), Cards.Count, $"{skill}: nothing is lost");
+                foreach (var head in heads)
+                {
+                    var row = List.Children().SkipWhile(c => c != head).Skip(1).TakeWhile(c => !c.ClassListContains("armor-set-head")).ToList();
+                    Assert.IsTrue(row.Count >= 2 && row.All(c => Mathf.Abs(c.layout.y - head.layout.y) < 2f), $"{skill}, {head.Q<Label>().text}: its pieces stand behind it");
+                    Assert.LessOrEqual(row.Count + 1, 6);
+                }
+            }
+
+            GameSettings.ShowEverything = true;
+            Call("Select", database.Get("smithing"));
+            Click(Row.Single(t => TabName(t) == "Armor"));
+            Assert.IsTrue(Shown(root.Q("armor-set-tabs")), "everything is shown: one set at a time, with large cards");
+            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--small")));
         }
 
         // ---- Gathering and hunting: squares in even rows, and one large card at the right ----

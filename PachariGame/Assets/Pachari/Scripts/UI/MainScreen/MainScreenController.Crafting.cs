@@ -120,7 +120,7 @@ namespace Pachari.UI
                     child.EnableInClassList(TabChosen, child == chosen);
             }
 
-            void ShowRecipes(List<SkillAction> group, bool armour)
+            void ShowRecipes(List<SkillAction> group, bool armour, List<ArmorSet> sets = null)
             {
                 actionList.EnableInClassList("armor-recipes", armour);
                 actionList.EnableInClassList(SquaresClass, HasSquares);
@@ -128,11 +128,13 @@ namespace Pachari.UI
                 cards.Clear();
                 actionList.Clear();
                 shownProgress = -1;
-                // An armor set is one tile already, so its pieces always stay together.
-                int low = FoldLowCards(armour ? new List<SkillAction>() : group);
-                foreach (var recipe in group.OrderBy(r => r.RequiredLevel))
+                // The pieces of an armor set always stay together.
+                int low = FoldLowCards(armour ? new List<SkillAction>() : group, sets);
+                ArmorSet shownSet = null;
+                foreach (var recipe in sets == null ? group.OrderBy(r => r.RequiredLevel) : (IEnumerable<SkillAction>)group)
                 {
                     if (foldedCards.Contains(recipe)) continue;
+                    if (sets?.First(s => s.Pieces.Contains(recipe)) is { } set && set != shownSet) actionList.Add(ArmorSetHead(shownSet = set));
                     if (recipe.IsUnlocked(playerSkills)) actionList.Add(CreateCard(recipe));
                     else
                     {
@@ -153,9 +155,11 @@ namespace Pachari.UI
                 }
                 AddLowCardsLine(low);
                 MarkSquares();
-                SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) && !foldedCards.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group.First(r => !foldedCards.Contains(r)));
+                SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) && !foldedCards.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe
+                    : sets != null ? ArmorToShow(sets) : group.First(r => !foldedCards.Contains(r)));
                 FitCardsToWidth(actionList);
                 if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
+                if (sets != null) ShowChosenArmor();
             }
 
             foreach (var category in categories)
@@ -209,6 +213,22 @@ namespace Pachari.UI
                 var armorTab = StationTab("Armor", best.Body.IsUnlocked(playerSkills) ? best.Body.Item?.Icon : selected.Icon);
                 armorTab.tooltip = $"{sets.Count(s => s.Body.IsUnlocked(playerSkills))} / {sets.Count} armor sets unlocked";
                 stationTabs.Add(armorTab);
+                if (!AllCardsLarge)
+                {
+                    // All sets below each other as squares, each behind its name, like everything else that is made.
+                    var rows = sets.Select(s => new ArmorSet { Name = s.Tile.Q<Label>(className: "station-tab__name").text, About = s.Tile.tooltip, Pieces = s.Pieces }).ToList();
+                    armorSetTabs.Clear();
+                    var all = rows.SelectMany(r => r.Pieces).ToList();
+                    void OpenArmor()
+                    {
+                        MarkStationTab(armorTab);
+                        SetDisplay(armorSetTabs, false);
+                        ShowRecipes(all, false, rows);
+                    }
+                    armorTab.clicked += OpenArmor;
+                    openers.Add((all, OpenArmor));
+                    continue;
+                }
                 foreach (var entry in sets)
                 {
                     var (tile, pieces, _) = entry;
@@ -267,6 +287,7 @@ namespace Pachari.UI
             if (!IsCraftingSkill(selected) || action == null || action.Skill != selected) return;
             selectedCraftingRecipe = action;
             selectedCraftingRecipeIds[selected.Id] = action.Id;
+            if (action.Category == "Armor") lastArmor[selected.Id] = action.Id;
             // Browsing another station must not change the rates for work still in progress.
             if (runner?.Current == null) SetForecastAction(action.IsUnlocked(playerSkills) ? action : null);
             RefreshCards();
@@ -531,6 +552,7 @@ namespace Pachari.UI
             scrolledSkillId = null;
             selectedCraftingRecipe = null;
             selectedCraftingRecipeIds.Clear();
+            lastArmor.Clear();
             resourceChangeItems?.Clear();
             pendingResourceChanges.Clear();
             pendingResourceCompletions = 0;
