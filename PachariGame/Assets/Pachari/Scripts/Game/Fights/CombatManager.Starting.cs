@@ -13,9 +13,9 @@ namespace Pachari.Game
         public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
         {
             if (area == null || enemy == null) return false;
-            if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
+            if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not at this place."; Changed?.Invoke(); return false; }
             string style = ValidStyle(skillId);
-            if (!CanEnter(area.RequiredLevel, style)) { LastMessage = $"This area needs {StyleName(style)} level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
+            if (!CanEnter(area.RequiredLevel, style)) { LastMessage = $"This place needs {StyleName(style)} level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
             if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
             if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }

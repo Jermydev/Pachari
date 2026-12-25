@@ -49,7 +49,7 @@ namespace Pachari.Game
         {
             SearchGroup.Journal => "Your journal",
             SearchGroup.Recipes => "Recipes and gathering",
-            SearchGroup.Areas => "Combat areas",
+            SearchGroup.Areas => "Places to fight",
             SearchGroup.Dungeons => "Dungeons and raids",
             SearchGroup.Town => "Town buildings",
             SearchGroup.Pages => "Pages and settings",

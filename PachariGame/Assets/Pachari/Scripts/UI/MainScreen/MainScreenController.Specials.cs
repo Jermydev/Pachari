@@ -42,7 +42,7 @@ namespace Pachari.UI
                 foreach (bool big in new[] { false, true })
                 {
                     bool chosen = big;
-                    var tab = SmallButton(big ? "Dungeons, raids and the tower" : "Combat areas", () => { specialsBig = chosen; DrawSpecials(); });
+                    var tab = SmallButton(big ? "Dungeons, raids and the tower" : "Places to fight", () => { specialsBig = chosen; DrawSpecials(); });
                     tab.name = big ? "specials-set-big" : "specials-set-areas";
                     tab.AddToClassList(big ? "fights-tabs__last" : "fights-tabs__gap");
                     tab.EnableInClassList("records-selected", big == specialsBig);

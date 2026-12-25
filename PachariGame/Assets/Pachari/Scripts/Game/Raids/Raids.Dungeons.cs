@@ -79,7 +79,7 @@ namespace Pachari.Game
         public string WhyNotDungeon(RaidBoss dungeon)
         {
             if (dungeon?.Dungeon == null) return "There is no such dungeon.";
-            if (!InCamp) return "Going together needs 2 to 4 players in the camp. Alone you enter from the combat page.";
+            if (!InCamp) return "Going together needs 2 to 4 players in the camp. Alone you enter from the Combat page.";
             if (ClosedReason.Length > 0) return ClosedReason;
             if (Fighter != null) return "You are in a fight.";
             if (session.Tower.IsRunning) return InTheTower;

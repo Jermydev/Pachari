@@ -287,7 +287,7 @@ namespace Pachari.Game
             if (potionWait > 0) return "Wait a moment before the next potion.";
             int used = PotionsUsed, before = (int)Health;
             Drink();
-            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on a combat page.";
+            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
         }
 
         private void Drink()
