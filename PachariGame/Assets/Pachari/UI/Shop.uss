@@ -73,5 +73,9 @@
 .shop-fold__body { padding: 8px 10px 6px 10px; }
 .upgrade-row__side > .shop-price, .space-state > .shop-price { margin: 0; -unity-text-align: middle-center; }
 .space-state > .shop-price { font-size: var(--text-16); }
-.upgrade-row__side > .goal-pin { align-self: center; }
+/* What cannot be bought yet: price and reason above, the pin below, with the same air over and under them in every row. */
+.upgrade-list .upgrade-row { min-height: 92px; padding: 8px 14px; }
+.phone .upgrade-list .upgrade-row { min-height: 54px; padding: 6px 12px; }
+.upgrade-row__side { justify-content: center; }
+.upgrade-row__side > .goal-pin { align-self: center; margin: 3px 0 0 0; }
 .outfits__side > .shop-price { margin: 10px 0 0 0; }

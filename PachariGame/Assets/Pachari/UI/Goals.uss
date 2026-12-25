@@ -22,6 +22,7 @@
 .mastery-head__level-text { margin: 0 0 6px 0; padding: 0; font-size: var(--text-24); color: rgb(250, 204, 112); -unity-font-style: bold; -unity-text-align: middle-right; }
 .mastery-bar { height: 12px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(120, 84, 44); background-color: rgb(24, 12, 8); overflow: hidden; }
 .mastery-bar__fill { height: 100%; width: 0; background-color: rgb(240, 186, 80); }
+.goal-panel > .goal-panel__title { align-self: flex-start; } /* not under the question mark */
 .mastery-now { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; min-height: 48px; padding: 6px 20px; border-width: 1px; border-color: rgb(120, 100, 60); background-color: rgba(44, 38, 26, 0.8); }
 .mastery-now__caption { margin: 0 18px 0 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); -unity-font-style: bold; }
 .mastery-now__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-20); white-space: normal; color: rgb(158, 215, 136); -unity-font-style: bold; }

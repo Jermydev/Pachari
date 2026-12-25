@@ -20,7 +20,7 @@ namespace Pachari.UI
             var upgrades = tab.Upgrades.Where(u => !u.IsBankSpace).ToList(); // those have a part of their own
             if (upgrades.Count == 0) return;
             bool everything = tab.Kind == ShopTabKind.Everything;
-            AddShopRow(tab, "upgrades", everything ? "Upgrades for everything" : $"Upgrades for {tab.Name}", upgrades, part => FillUpgrades(part, tab, upgrades));
+            AddShopRow(tab, "upgrades", everything ? "Upgrades for everything" : $"Upgrades for {ShopNameOf(tab)}", upgrades, part => FillUpgrades(part, tab, upgrades));
         }
 
         private void FillUpgrades(VisualElement part, ShopTab tab, List<ToolUpgrade> upgrades)

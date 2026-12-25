@@ -223,10 +223,13 @@
 #class-card-magic { margin-right: 0; }
 .class-card:hover, .class-card:focus, .class-page__defence:hover, .class-page__defence:focus { -unity-background-image-tint-color: white; border-color: rgba(246, 226, 178, 0.6); }
 .class-card.class-card--mine { border-color: rgb(255, 206, 104); -unity-background-image-tint-color: white; }
-.class-card__place { flex-grow: 1; flex-basis: 0; min-height: 90px; margin: 0 0 10px 0; border-radius: 3px; overflow: hidden; }
-.class-card__place--melee { background-color: rgba(120, 34, 26, 0.55); }
-.class-card__place--ranged { background-color: rgba(54, 74, 38, 0.6); }
-.class-card__place--magic { background-color: rgba(56, 48, 92, 0.6); }
+.class-card__place { flex-grow: 1; flex-basis: 0; min-height: 90px; margin: 0 0 10px 0; border-radius: 3px; overflow: hidden;
+    border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgb(14, 9, 8); -unity-background-image-tint-color: rgb(92, 84, 80); -unity-background-scale-mode: scale-and-crop; }
+/* The light at the feet has the color of the class. */
+.class-card__light { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.class-card__place--melee > .class-card__light { color: rgba(226, 84, 48, 0.62); }
+.class-card__place--ranged > .class-card__light { color: rgba(122, 178, 66, 0.52); }
+.class-card__place--magic > .class-card__light { color: rgba(112, 106, 236, 0.6); }
 .class-card__figure { flex-grow: 1; margin: 4px; }
 .class-card__line { flex-direction: row; align-items: center; flex-shrink: 0; }
 .class-card__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-26); -unity-text-align: middle-left; color: rgb(246, 232, 204); }

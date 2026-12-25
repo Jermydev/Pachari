@@ -520,7 +520,8 @@ namespace Pachari.UI
             craftingActiveStatus.text = "Making one after another." + (WillLastLine(current) is { } last ? "\n" + last : "");
             // Only a phone has room for it.
             craftingActivePanel.tooltip = craftingActiveStatus.resolvedStyle.display == DisplayStyle.None ? craftingActiveStatus.text : "";
-            craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(duration)} · {progress:P0} complete";
+            // How far it is stands in the bar above it; with larger letters there is no room to say it again.
+            craftingProgressTime.text = LettersLarger > 0f && !phoneLayout ? $"{remaining:0.0}s left" : $"{remaining:0.0}s left of {ActionTime(duration)} · {progress:P0} complete";
             craftingStopButton?.SetEnabled(true);
         }
 

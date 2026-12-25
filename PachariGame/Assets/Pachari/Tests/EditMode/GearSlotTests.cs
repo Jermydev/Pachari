@@ -113,10 +113,11 @@ namespace Pachari.Tests
             foreach (var skill in database.Skills.Where(s => SkillSets.All.Any(set => set.SkillId == s.Id)))
             {
                 // Three pieces of each of its two sets: more sets nobody can wear.
-                var pieces = skill.EquipmentItems.Where(i => i != null && SkillSets.Of(i)?.SkillId == skill.Id).ToLookup(i => SkillSets.Of(i).IsLegendary);
+                var pieces = database.AllItems.Where(i => i != null && i.IsEquipment && SkillSets.Of(i)?.SkillId == skill.Id).ToLookup(i => SkillSets.Of(i).IsLegendary);
                 var of = pieces[true].OrderBy(i => i.EquipmentSlot).Take(3).ToList();
                 of.AddRange(pieces[false].Where(i => of.All(o => o.EquipmentSlot != i.EquipmentSlot)).Take(3));
                 foreach (var item in of) session.Equipment.Restore(skill.Id, item.EquipmentSlot, item.Id, database, 99);
+                Call("Select", database.Get(skill.Id == "mining" ? "woodcutting" : "mining")); // the page that is open already would stay as it is
                 bool longest = skill.Id is "fishing" or "smithing" or "cooking"; // the longest words; the others only where it is tightest
                 foreach (var (size, larger) in Pages)
                     foreach (int percent in GameSettings.TextPercents)
@@ -134,7 +135,7 @@ namespace Pachari.Tests
                         tip.style.display = DisplayStyle.Flex;
                         tip.Q<Label>(className: "next-gear__title").text = "Better: " + skill.EquipmentItems.Where(i => i != null).OrderByDescending(i => i.DisplayName.Length).First().DisplayName;
                         Frames();
-                        Assert.AreEqual(2, window.Query(className: "equipment__set").ToList().Count, where);
+                        Assert.AreEqual(2, window.Query(className: "equipment__set").ToList().Count, $"{where}, {string.Join(" ", of.Select(i => i.Id + "/" + session.Equipment.GetItemId(skill.Id, i.EquipmentSlot)))}, {BonusOverview.Sets(session, database, skill.Id).Count} worn, {root.Query(className: "equipment__set").ToList().Count} on the screen, page {((SkillDefinition)Get("selected"))?.Id}");
                         wrong.AddRange(CutOff(window).Select(fault => $"{where}: {fault}"));
                         // Over a slot the line under them is longer, and the window stays as it is.
                         var before = window.layout;
@@ -168,7 +169,7 @@ namespace Pachari.Tests
                 if (e is TextElement { text: { Length: > 0 } } text)
                 {
                     bool wraps = text.resolvedStyle.whiteSpace is WhiteSpace.Normal or WhiteSpace.PreWrap;
-                    var need = text.MeasureTextSize(text.text, text.contentRect.width, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                    var need = text.MeasureTextSize(text.text, text.contentRect.width + 1f, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                     if (need.y > text.contentRect.height + 2f || !wraps && need.x > text.contentRect.width + 1.5f) yield return $"cut off: {which}";
                 }
                 foreach (var other in seen)

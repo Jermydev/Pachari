@@ -52,14 +52,16 @@ namespace Pachari.UI
             {
                 if (panel == null || !IsShown(panel)) continue;
                 if (phoneLayout) { panel.style.maxHeight = panel.style.top = StyleKeyword.Null; if (craftingSelectedIcon != null) craftingSelectedIcon.style.height = StyleKeyword.Null; continue; }
-                float least = SideLeast * (1f + LettersLarger * .5f);
+                float least = SideLeast;
                 float other = panel == craftingPanels && IsShown(craftingActivePanel) ? craftingActivePanel.layout.height : 0f;
                 least += other;
                 float most = Mathf.Floor(Mathf.Max(least, view - begins - SideGap));
                 // The large picture gives way first when there is little room for the words.
                 if (panel == craftingPanels && craftingSelectedIcon != null) craftingSelectedIcon.style.height = Mathf.Round(Mathf.Clamp((most - other - 330f) * .5f, 64f, 150f));
                 float top = Mathf.Round(Mathf.Clamp(scroll.scrollOffset.y - begins + SideGap, 0f, Mathf.Max(0f, high - panel.layout.height)));
-                if (panel.style.maxHeight != most) panel.style.maxHeight = most;
+                // Between two pixels the height of the running work differs by one with each layout: following it would never end.
+                var before = panel.style.maxHeight;
+                if (before.keyword != StyleKeyword.Undefined || Mathf.Abs(before.value.value - most) > 2f) panel.style.maxHeight = most;
                 if (panel.style.top != top) panel.style.top = top;
             }
             // The large card lies beside the squares and not in their column, so the page has to know its height.

@@ -108,6 +108,7 @@
 
 /* ===== What next: under the skill list and in the goals window ===== */
 .what-next { height: 48px; margin: 6px 0 0 0; padding: 5px 10px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(209, 164, 83); background-color: rgb(38, 21, 10); -unity-text-align: upper-left; overflow: hidden; }
+.skill-list--collapsed > .what-next { display: none; } /* the folded list has room for pictures only */
 .what-next:hover { background-color: rgb(70, 40, 18); }
 .what-next__caption { font-size: var(--text-14); color: rgb(250, 204, 112); margin: 0; padding: 0; letter-spacing: 1px; }
 .what-next__title { font-size: var(--text-15); color: rgb(244, 230, 200); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

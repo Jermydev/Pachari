@@ -25,7 +25,7 @@ namespace Pachari.UI
                 switch (part)
                 {
                     case ShopPartKind.Gear:
-                        var gear = AddShopPart("gear", tab.Gear.All(IsTooEarly) ? $"{tab.Name} gear for later" : $"Gear for {tab.Name}", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard));
+                        var gear = AddShopPart("gear", tab.Gear.All(IsTooEarly) ? $"{tab.Name} gear for later" : $"Gear for {ShopNameOf(tab)}", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard));
                         if (gear != null && ShopSetButton(tab) is { } all) gear.Insert(1, all); // under the heading
                         break;
                     case ShopPartKind.Seeds: AddShopPart("seeds", "Seeds", InOrder(tab.Key + ".seeds", tab.Seeds).Select(OfferCard)); break;
@@ -61,13 +61,16 @@ namespace Pachari.UI
             _ => null,
         };
 
+        // A class is somebody, a skill is not: "for the Knight", but "for Mining".
+        private static string ShopNameOf(ShopTab tab) => tab.Key is "melee" or "ranged" or "magic" ? $"the {tab.Name}" : tab.Name;
+
         /// <summary>A calm card: picture, name and what it does. At its end a golden button if it can be bought, else only its price.</summary>
         private VisualElement OfferCard(ShopOffer offer)
         {
             var card = Div("shop-card");
             var body = OfferTop(card, offer, offer.Item.IsEquipment ? BonusText(offer.Item).Replace(" · ", ", ") : offer.Detail);
             bool early = IsTooEarly(offer);
-            if (early) body.Add(Words($"To {(offer.IsSeed ? "plant" : "wear")} at {database.Get(offer.SkillId)?.DisplayName} level {ShopOrder.LevelOf(database, offer)} (you\u00a0are\u00a0{playerSkills.GetLevel(offer.SkillId)})", "shop-card__detail", "shop-card__early"));
+            if (early) body.Add(Words($"From {database.Get(offer.SkillId)?.DisplayName} level {ShopOrder.LevelOf(database, offer)}", "shop-card__detail", "shop-card__early"));
             char state = OfferState(offer);
             long price = currentSession.ShopPrice(offer.GoldCost);
             card.EnableInClassList("shop-card--owned", state == 'o');

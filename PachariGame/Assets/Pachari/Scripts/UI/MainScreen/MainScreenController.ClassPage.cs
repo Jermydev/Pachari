@@ -47,8 +47,13 @@ namespace Pachari.UI
             card.AddToClassList("class-card");
             card.EnableInClassList("class-card--mine", isMine);
             var place = Still(Div("class-card__place", "class-card__place--" + skill.Id));
+            if (skill.Backdrop != null) place.style.backgroundImage = skill.Backdrop;
+            var light = new VisualElement { pickingMode = PickingMode.Ignore };
+            light.AddToClassList("class-card__light");
+            light.generateVisualContent += DrawLightFromBelow;
+            place.Add(light);
             place.Add(new Image { image = ClassPicture(skill.Id), scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore });
-            place[0].AddToClassList("class-card__figure");
+            place[1].AddToClassList("class-card__figure");
             card.Add(place);
             card.Add(NameAndLevel(skill));
             card.Add(LevelBar(skill));
@@ -68,6 +73,31 @@ namespace Pachari.UI
             card.Add(go);
             if (isMine) card.Add(Still(Words("Your class", "class-card__mine")));
             return card;
+        }
+
+        // A soft light in the color of the class (its "color" in the style sheet): full at the feet, gone at the edge.
+        private static void DrawLightFromBelow(MeshGenerationContext context)
+        {
+            const int Parts = 40;
+            var element = context.visualElement;
+            var size = element.contentRect.size;
+            if (!(size.x > 1f && size.y > 1f)) return;
+            var full = element.resolvedStyle.color;
+            var mesh = context.Allocate(Parts + 2, Parts * 3);
+            var middle = new UnityEngine.Vector2(size.x * .5f, size.y * .96f);
+            mesh.SetNextVertex(new Vertex { position = new UnityEngine.Vector3(middle.x, middle.y, Vertex.nearZ), tint = full });
+            for (int i = 0; i <= Parts; i++)
+            {
+                float turn = UnityEngine.Mathf.PI * 2f * i / Parts;
+                var rim = middle + new UnityEngine.Vector2(UnityEngine.Mathf.Cos(turn) * size.x * .62f, UnityEngine.Mathf.Sin(turn) * size.y * .95f);
+                mesh.SetNextVertex(new Vertex { position = new UnityEngine.Vector3(rim.x, rim.y, Vertex.nearZ), tint = new UnityEngine.Color(full.r, full.g, full.b, 0f) });
+            }
+            for (int i = 1; i <= Parts; i++)
+            {
+                mesh.SetNextIndex(0);
+                mesh.SetNextIndex((ushort)i);
+                mesh.SetNextIndex((ushort)(i + 1));
+            }
         }
 
         private Button DefenceBoard(SkillDefinition defence)

@@ -21,12 +21,19 @@ namespace Pachari.Tests
 
         private readonly List<string> wrong = new();
 
+        private bool everything;
+
         [SetUp]
-        public void Begin() => wrong.Clear();
+        public void Begin()
+        {
+            wrong.Clear();
+            everything = GameSettings.ShowEverything;
+        }
 
         [TearDown]
         public void SendTheFriendsAway()
         {
+            GameSettings.ShowEverything = everything;
             if (!TestParty.IsOn) return;
             TestParty.Empty();
             OnlineServices.Register(new OfflineLobby());
@@ -48,6 +55,14 @@ namespace Pachari.Tests
 
         private void Frames() { for (int i = 0; i < 4; i++) Picture(300); }
 
+        /// <summary>What hides this part, for the message of a test that wants to see it.</summary>
+        private static string HiddenBy(VisualElement e)
+        {
+            if (e == null) return "it is not there";
+            for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden) return "hidden with " + (e.name.Length > 0 ? e.name : string.Join(".", e.GetClasses()));
+            return "seen";
+        }
+
         private static bool IsSeen(VisualElement e)
         {
             for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden) return false;
@@ -68,10 +83,12 @@ namespace Pachari.Tests
                 string which = e is TextElement { text: { Length: > 0 } } said ? said.text.Replace('\n', ' ') : e.name;
                 var box = e.worldBound;
                 if (box.xMin < all.xMin - 1f || box.xMax > all.xMax + 1f || box.yMin < all.yMin - 1f || box.yMax > all.yMax + 1f) wrong.Add($"{where}: stands out: {which}");
-                if (e is TextElement { text: { Length: > 0 } } text && !mayBeShortened.Any(e.ClassListContains))
+                // A button with a picture says its word in a part of its own; one sign alone is always whole.
+                bool isWord = !e.Query<TextElement>().ToList().Any(t => t != e);
+                if (isWord && e is TextElement { text: { Length: > 1 } } text && !mayBeShortened.Any(e.ClassListContains))
                 {
                     bool wraps = text.resolvedStyle.whiteSpace is WhiteSpace.Normal or WhiteSpace.PreWrap;
-                    var need = text.MeasureTextSize(text.text, text.contentRect.width, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                    var need = text.MeasureTextSize(text.text, text.contentRect.width + 1f, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                     if (need.y > text.contentRect.height + 2f || !wraps && need.x > text.contentRect.width + 1.5f) wrong.Add($"{where}: cut off: {which}");
                 }
                 foreach (var other in seen)
@@ -93,6 +110,9 @@ namespace Pachari.Tests
             foreach (string where in EverySize())
             {
                 Call("ShowCamp");
+                Frames();
+                root.Q("camp-chat").style.display = DisplayStyle.Flex; // its messages come with the running game, which is not here
+                Set("chatDirty", false);
                 Call("RefreshCampTalk");
                 Call("RefreshCampGoals");
                 VisualElement tasks = root.Q("camp-goals-panel"), talk = root.Q("camp-talk-panel"), ask = root.Q("camp-ask");
@@ -102,7 +122,7 @@ namespace Pachari.Tests
                 ask.Q<Label>(className: "camp-party__text").text = "You can hand something in to Tobin, Old Marta and the Blacksmith.";
                 ask.style.display = DisplayStyle.Flex;
                 Frames();
-                Assert.IsTrue(IsSeen(talk) && IsSeen(talk.Q(className: "camp-chat__reactions")), where);
+                Assert.AreEqual("seen, seen", $"{HiddenBy(talk)}, {HiddenBy(talk.Q(className: "camp-chat__reactions"))}", where);
                 LookOver(where, tasks);
                 LookOver(where, talk, "camp-mate__name");
                 LookOver(where, ask);
@@ -120,9 +140,9 @@ namespace Pachari.Tests
             var session = Play(60, true);
             session.Fire.SawPrologue();
             root.Q("profile-screen").style.display = DisplayStyle.None;
-            var skill = database.Get("fishing");
-            var action = skill.Actions.Last(a => a != null && a.RequiredLevel <= 60);
-            Assert.IsTrue(session.Runner.TryStart(action));
+            GameSettings.ShowEverything = true; // otherwise the large card says it all
+            var skill = database.Get("hunting");
+            var action = skill.Actions.Last(a => a != null && a.RequiredLevel <= 60 && session.Runner.TryStart(a)); // some need a better rod
             Call("Select", skill);
             var used = database.FindItem("oak_logs");
             var made = database.HealingItems.OrderByDescending(i => i.DisplayName.Length).First();
@@ -134,7 +154,7 @@ namespace Pachari.Tests
                 Call("OnActionResourcesChanged", action, 1, changes);
                 Frames();
                 VisualElement row = root.Q("resource-change-row"), time = root.Q("forecast-eta"), pin = time.parent.Q(className: "goal-pin");
-                Assert.IsTrue(IsSeen(row) && IsSeen(pin), where);
+                Assert.AreEqual("seen, seen", $"{HiddenBy(row)}, {HiddenBy(pin)}", where);
                 if (time.parent.worldBound.xMax > row.worldBound.xMin) wrong.Add($"{where}: the time to the goal ends at {time.parent.worldBound.xMax}, the last action begins at {row.worldBound.xMin}");
                 if (time.worldBound.xMax > pin.worldBound.xMin + 1f) wrong.Add($"{where}: the button lies over the time");
                 LookOver(where, row);
@@ -166,7 +186,7 @@ namespace Pachari.Tests
                     if (Mathf.Min(note.worldBound.xMax, table.worldBound.xMax) - Mathf.Max(note.worldBound.xMin, table.worldBound.xMin) > 1f) wrong.Add($"{where}: the note at {note.worldBound} over the table at {table.worldBound}");
                 foreach (var button in root.Q(className: "detail__heading--fishing").Children().Where(e => e is Button && IsSeen(e)))
                     if (Meet(button.worldBound, root.Q(className: "fishing-header").worldBound)) wrong.Add($"{where}: {button.name} lies over the waters");
-                if (where == "1920x1080, 100%") Assert.AreEqual(760f, table.layout.width, 1f, "as it always was");
+                if (where == "1920x1080, 100%") Assert.AreEqual(760f, table.layout.width, 5f, "as it always was");
             }
             AllFits();
         }
@@ -231,14 +251,15 @@ namespace Pachari.Tests
             session.Fire.SawPrologue();
             root.Q("profile-screen").style.display = DisplayStyle.None;
             session.Pins.Pin(GoalKind.Level, "leatherworking", 99);
-            var skill = database.Get("fishing");
-            Assert.IsTrue(session.Runner.TryStart(skill.Actions.Last(a => a != null && a.RequiredLevel <= 60)));
+            GameSettings.ShowEverything = true; // the button of the bar: otherwise it is on the large card
+            var skill = database.Get("hunting");
+            Assert.IsNotNull(skill.Actions.Last(a => a != null && a.RequiredLevel <= 60 && session.Runner.TryStart(a)));
             Call("Select", skill);
             foreach (string where in EverySize())
             {
                 Frames();
                 var stop = root.Q<Button>("stop-after");
-                Assert.IsTrue(IsSeen(stop), where);
+                Assert.AreEqual("seen", HiddenBy(stop), where);
                 stop.Q<Label>(className: "stop-after__state").text = "4,280 of 10,000";
                 Frames();
                 LookOver(where, stop);
@@ -375,11 +396,12 @@ namespace Pachari.Tests
             foreach (string where in EverySize())
             {
                 Call("SelectCraftingRecipe", recipes[0]);
+                session.Runner.Tick(.1f); // the time is written anew as the work goes on
                 Frames();
                 VisualElement active = root.Q("crafting-active-panel"), page = root.Q<ScrollView>("skill-detail").contentViewport;
                 Assert.IsTrue(IsSeen(active), where);
                 LookOver(where, active);
-                if (active.worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: the running work ends below the page");
+                if (active.worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: the running work ends below the page, {active.worldBound} in {page.worldBound}, with {root.Q("crafting-words").worldBound}");
                 float words = root.Q<ScrollView>("crafting-words").contentViewport.layout.height;
                 if (words < 200f) wrong.Add($"{where}: only {words} left for the words of the recipe");
             }

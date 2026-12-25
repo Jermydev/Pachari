@@ -45,7 +45,12 @@
 .larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { width: auto; height: 24px; }
 .larger-text .skill-list.skill-list--collapsed .skill-row .skill-row__bar-row { padding-right: 0; }
 .larger-text .skill-list.skill-list--collapsed .skill-row .skill-row__percent { top: -14px; width: auto; height: 23px; }
+.larger-text .raid-bar { height: 38px; }
+.larger-text .raid-bar.raid-bar--boss { height: 46px; }
+.larger-text .raid-bar.raid-bar--small { height: 14px; }
 .larger-text .what-next { height: auto; min-height: 48px; }
+.larger-text .skill-row__camp--many { right: 60px; }
+.larger-text .skill-list--collapsed .skill-row__camp--many { right: -10px; }
 .larger-text .what-next__title { white-space: normal; }
 
 /* The bar at the bottom */
@@ -148,6 +153,6 @@
 /* "Needs Lv 85" stays whole beside a long line. */
 .computer.larger-text .fishing-menu__state { flex-shrink: 0; }
 
-.computer.text-140 .button.stop-after { width: 168px; height: 56px; }
+.computer.text-140 .button.stop-after { width: 196px; height: 56px; }
 .computer.text-140 .goal-panel { width: 430px; }
 .computer.text-140 .goal-panel .goal-box__drop { width: 30px; height: 30px; }

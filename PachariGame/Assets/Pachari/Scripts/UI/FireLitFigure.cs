@@ -131,10 +131,16 @@ namespace Pachari.UI
             ShowDye();
         }
 
+        private static void Forget(UnityEngine.Object picture)
+        {
+            if (picture == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(picture); else UnityEngine.Object.DestroyImmediate(picture);
+        }
+
         private void ShowDye()
         {
             if (plain == null) return;
-            if (dyeColour.a == 0) { body.image = plain; if (dyed != null) UnityEngine.Object.Destroy(dyed); dyed = null; return; }
+            if (dyeColour.a == 0) { body.image = plain; Forget(dyed); dyed = null; return; }
             dyed = FigureDye.Paint(plain, dyeColour, dyed, LookArt.HairZone(lookCharacter, lookBehind));
             body.image = dyed;
         }
@@ -236,7 +242,7 @@ namespace Pachari.UI
         {
             lit?.Dispose();
             lit = null;
-            if (dyed != null) UnityEngine.Object.Destroy(dyed);
+            Forget(dyed);
             dyed = null;
         }
     }

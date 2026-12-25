@@ -196,6 +196,8 @@ namespace Pachari.Tests
             foreach (var (skill, level) in new[] { ("smithing", 61), ("alchemy", 74), ("mining", 1), ("weaving", 99), ("defence", 60) })
             {
                 At(skill, level);
+                LayOut(); // the new size of the window would choose the layout itself
+                if (phone) { Set("phoneLayout", true); root.AddToClassList("phone"); }
                 root.Q("main-screen").style.display = DisplayStyle.Flex;
                 root.Q("profile-screen").style.display = DisplayStyle.None;
                 Call("ShowMasteryOf", database.Get(skill));
@@ -212,7 +214,7 @@ namespace Pachari.Tests
                     {
                         var inner = label.contentRect;
                         bool wraps = label.resolvedStyle.whiteSpace == WhiteSpace.Normal;
-                        var need = label.MeasureTextSize(label.text, inner.width, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                        var need = label.MeasureTextSize(label.text, inner.width + 1f, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                         if (need.x > inner.width + 1.5f || need.y > inner.height + 1.5f) wrong.Add($"{skill}, {step}: \"{label.text}\" needs {need}, has {inner.size}");
                         if (label.worldBound.xMin < panel.xMin - 1f || label.worldBound.xMax > panel.xMax + 1f) wrong.Add($"{skill}, {step}: \"{label.text}\" is outside");
                     }

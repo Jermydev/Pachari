@@ -143,9 +143,10 @@ namespace Pachari.Tests
             VisualElement Card() => List.Query(className: "shop-card").Where(c => c.Q<Label>(className: "shop-card__name").text == offer.Item.DisplayName).First();
             var buttons = Card().Query<Button>().ToList();
             Assert.AreEqual(2, buttons.Count, "1 and 10 packs");
+            long before = session.Inventory.Count(offer.Item.Id); // everybody begins with a few
             Press(buttons[1]);
             Assert.AreEqual(0, session.Gold);
-            Assert.AreEqual(10 * offer.UnitsPerPurchase, session.Inventory.Count(offer.Item.Id));
+            Assert.AreEqual(10 * offer.UnitsPerPurchase, session.Inventory.Count(offer.Item.Id) - before);
             Assert.AreEqual(0, Card().Query<Button>().ToList().Count);
         }
 
@@ -223,7 +224,9 @@ namespace Pachari.Tests
             {
                 Call("OpenShopAt", entry);
                 string upgrade = ToolUpgrades.Find(database, entry.Id)?.DisplayName;
-                Assert.IsTrue(Says(entry.RealName) || upgrade != null && Says(upgrade), $"{entry.Name}: on the page that opens");
+                // Bank space is a page of its own: its name stands on the tab.
+                bool isPage = root.Q("shop-view").Query<TextElement>().Where(t => t.text == entry.RealName).ToList().Count > 0 && entry.Id == "bankspace";
+                Assert.IsTrue(isPage || Says(entry.RealName) || upgrade != null && Says(upgrade), $"{entry.Name}: on the page that opens");
             }
         }
 
