@@ -20,7 +20,7 @@
 .actions .action-card--small > .bar { left: 12px; right: 12px; bottom: 5px; height: 8px; }
 
 /* The Armor tab: the name of a set, and behind it its pieces (MainScreenController.ArmorSets.cs). */
-.armor-set-head { flex-shrink: 0; justify-content: center; margin: 0 12px 12px 0; padding: 0 12px; border-left-width: 3px; border-left-color: rgb(224, 166, 72); background-color: rgba(20, 10, 6, 0.82); }
+.armor-set-head { flex-shrink: 0; justify-content: center; margin: 0 12px 12px 0; padding: 0 12px; border-left-width: 3px; border-left-color: rgb(224, 166, 72); background-color: rgba(20, 10, 6, 0.92); }
 .armor-set-head--line { flex-direction: row; align-items: center; justify-content: flex-start; margin-bottom: 6px; padding: 4px 12px; }
 .armor-set-head__name { margin: 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); -unity-font-style: bold; white-space: normal; }
 .armor-set-head__level { margin: 4px 0 0 0; padding: 0; font-size: var(--text-15); color: rgb(214, 196, 162); white-space: normal; }
