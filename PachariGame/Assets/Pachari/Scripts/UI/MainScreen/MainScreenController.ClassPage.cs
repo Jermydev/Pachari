@@ -78,26 +78,34 @@ namespace Pachari.UI
         // A soft light in the color of the class (its "color" in the style sheet): full at the feet, gone at the edge.
         private static void DrawLightFromBelow(MeshGenerationContext context)
         {
-            const int Parts = 40;
+            const int Parts = 40, Rings = 5;
             var element = context.visualElement;
             var size = element.contentRect.size;
             if (!(size.x > 1f && size.y > 1f)) return;
             var full = element.resolvedStyle.color;
-            var mesh = context.Allocate(Parts + 2, Parts * 3);
+            var mesh = context.Allocate(1 + Rings * (Parts + 1), Parts * 3 * (2 * Rings - 1));
             var middle = new UnityEngine.Vector2(size.x * .5f, size.y * .96f);
             mesh.SetNextVertex(new Vertex { position = new UnityEngine.Vector3(middle.x, middle.y, Vertex.nearZ), tint = full });
-            for (int i = 0; i <= Parts; i++)
+            // The light falls off softly, so there is no edge to be seen.
+            for (int ring = 1; ring <= Rings; ring++)
             {
-                float turn = UnityEngine.Mathf.PI * 2f * i / Parts;
-                var rim = middle + new UnityEngine.Vector2(UnityEngine.Mathf.Cos(turn) * size.x * .62f, UnityEngine.Mathf.Sin(turn) * size.y * .95f);
-                mesh.SetNextVertex(new Vertex { position = new UnityEngine.Vector3(rim.x, rim.y, Vertex.nearZ), tint = new UnityEngine.Color(full.r, full.g, full.b, 0f) });
+                float far = ring / (float)Rings, strength = (1f - far) * (1f - far);
+                var tint = new UnityEngine.Color(full.r, full.g, full.b, full.a * strength);
+                for (int i = 0; i <= Parts; i++)
+                {
+                    float turn = UnityEngine.Mathf.PI * 2f * i / Parts;
+                    mesh.SetNextVertex(new Vertex { position = new UnityEngine.Vector3(middle.x + UnityEngine.Mathf.Cos(turn) * size.x * .74f * far, middle.y + UnityEngine.Mathf.Sin(turn) * size.y * 1.1f * far, Vertex.nearZ), tint = tint });
+                }
             }
-            for (int i = 1; i <= Parts; i++)
-            {
-                mesh.SetNextIndex(0);
-                mesh.SetNextIndex((ushort)i);
-                mesh.SetNextIndex((ushort)(i + 1));
-            }
+            void Triangle(int a, int b, int c) { mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)b); mesh.SetNextIndex((ushort)c); }
+            for (int i = 1; i <= Parts; i++) Triangle(0, i, i + 1);
+            for (int ring = 1; ring < Rings; ring++)
+                for (int i = 0; i < Parts; i++)
+                {
+                    int inner = 1 + (ring - 1) * (Parts + 1) + i, outer = inner + Parts + 1;
+                    Triangle(inner, outer, outer + 1);
+                    Triangle(inner, outer + 1, inner + 1);
+                }
         }
 
         private Button DefenceBoard(SkillDefinition defence)

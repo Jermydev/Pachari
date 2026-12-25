@@ -144,10 +144,12 @@
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
                                 <ui:Label text="YOUR ENEMY" class="combat-panel-heading" />
-                                <ui:Label name="combat-stage-enemy-empty" text="" class="combat-panel-caption" />
-                                <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
-                                <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
-                                <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
+                                <ui:ScrollView name="combat-enemy-scroll" horizontal-scroller-visibility="Hidden" class="combat-enemy-sheet__scroll">
+                                    <ui:Label name="combat-stage-enemy-empty" text="" class="combat-panel-caption" />
+                                    <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
+                                    <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
+                                    <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
+                                </ui:ScrollView>
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:VisualElement class="combat-stage__footer">

@@ -44,6 +44,24 @@
 #combat-health-line { display: none; }
 .combat-stage--choosing #combat-health-line { display: flex; }
 
+/* A fight in a low window: the strip is flatter, so the gear and the enemy keep their height. */
+.computer .screen--low .combat-stage > .combat-classes { height: 50px; margin-bottom: 7px; }
+.computer .screen--low .combat-stage.combat-stage--choosing > .combat-classes { height: 68px; margin-bottom: 10px; }
+.computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { height: 76px; }
+.computer .screen--low .combat-stage > .combat-classes .class-button__picture { height: 38px; }
+.computer .screen--low .combat-stage__health-row { margin-bottom: 7px; }
+.computer .screen--low .combat-health-card { padding-top: 4px; padding-bottom: 6px; }
+.computer .screen--low .combat-health-card__name { margin-bottom: 2px; }
+.computer .screen--low .combat-loadout-panel > .next-gear > .next-gear__text { display: none; } /* it stands there while a fight is chosen */
+.computer .screen--low .combat-stage--choosing .combat-loadout-panel > .next-gear > .next-gear__text { display: flex; }
+.computer .screen--low .combat-enemy-sheet__stats { margin-bottom: 7px; }
+.computer .screen--low .combat-stat-row { padding: 2px; }
+/* What the enemy is and leaves behind can be scrolled when a window is low or the letters are large. */
+.combat-enemy-sheet__scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.combat-enemy-sheet__scroll .combat-enemy-sheet__stats, .combat-enemy-sheet__scroll .combat-stat-row, .combat-enemy-sheet__scroll .drop-chip { flex-shrink: 0; }
+.combat-enemy-sheet__scroll .combat-enemy-sheet__drops { flex-shrink: 0; max-height: none; }
+.larger-text .combat-scene--narrow .combat-scene__respawn { left: 34%; white-space: normal; }
+
 /* P1 to P4 of everybody who fights, on the Combat button */
 .nav-combat__mates { position: absolute; left: 3px; top: 5px; flex-direction: column; }
 .nav-combat__mates .skill-row__camp-tag { width: 24px; height: 15px; margin: 0 0 1px 0; padding: 0; font-size: var(--text-13); -unity-text-align: middle-center; }
@@ -242,9 +260,9 @@
     border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgb(14, 9, 8); -unity-background-image-tint-color: rgb(92, 84, 80); -unity-background-scale-mode: scale-and-crop; }
 /* The light at the feet has the color of the class. */
 .class-card__light { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.class-card__place--melee > .class-card__light { color: rgba(226, 84, 48, 0.62); }
-.class-card__place--ranged > .class-card__light { color: rgba(122, 178, 66, 0.52); }
-.class-card__place--magic > .class-card__light { color: rgba(112, 106, 236, 0.6); }
+.class-card__place--melee > .class-card__light { color: rgba(226, 84, 48, 0.56); }
+.class-card__place--ranged > .class-card__light { color: rgba(122, 178, 66, 0.46); }
+.class-card__place--magic > .class-card__light { color: rgba(112, 106, 236, 0.54); }
 .class-card__figure { flex-grow: 1; margin: 4px; }
 .class-card__line { flex-direction: row; align-items: center; flex-shrink: 0; }
 .class-card__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-26); -unity-text-align: middle-left; color: rgb(246, 232, 204); }

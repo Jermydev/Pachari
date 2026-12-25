@@ -88,7 +88,7 @@
 .larger-text .item-route__go { width: var(--lt-go); }
 .text-140 .item-route--long .item-route__text { flex-grow: 1; flex-shrink: 1; }
 .larger-text .item-facts--two > .item-fact { width: 100%; }
-.larger-text .item-facts--two > .item-fact > .item-fact__name { flex-shrink: 1; }
+.larger-text .item-facts--two > .item-fact > .item-fact__name { flex-shrink: 1; min-width: 90px; } /* a short name is never broken letter by letter */
 
 /* The shop */
 .larger-text .shop-categories .shop-tabgroup .upgrade-group { width: var(--lt-tab); height: var(--lt-tab-high); }
