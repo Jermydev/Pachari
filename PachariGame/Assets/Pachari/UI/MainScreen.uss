@@ -2394,31 +2394,6 @@
     border-color: rgb(91, 57, 41);
     border-radius: 5px;
 }
-.combat-panel-tabs {
-    flex-direction: row;
-    margin-bottom: 10px;
-    padding: 4px;
-    background-color: rgba(24, 15, 10, 0.88);
-    border-width: 1px;
-    border-color: rgb(86, 54, 39);
-    border-radius: 5px;
-}
-.combat-panel-tab {
-    min-width: 130px;
-    margin-right: 5px;
-    padding: 9px 15px;
-    color: rgb(201, 187, 166);
-    background-color: rgb(53, 33, 24);
-    border-width: 1px;
-    border-color: rgb(91, 69, 52);
-    border-radius: 4px;
-    -unity-font-style: bold;
-}
-.combat-panel-tab--active {
-    color: rgb(241, 228, 190);
-    background-color: rgb(88, 67, 39);
-    border-color: rgb(192, 151, 76);
-}
 /* The "Fighting style" label only takes the room it needs (Unity's default label width
    squeezed the chosen style to nothing), and the dropdowns are dark fields like the panels
    instead of Unity's light grey. */
@@ -2516,40 +2491,16 @@
     justify-content: space-between;
     align-items: center;
 }
-.enemy-card--featured {
-    width: 100%;
-    min-width: 0;
-    flex-direction: row;
-    align-items: center;
-    margin: 0;
-    padding: 12px;
-}
-.enemy-card--featured .enemy-card__portrait-frame {
-    width: 220px;
-    height: 190px;
-    margin: 0 17px 0 0;
-    flex-shrink: 0;
-}
-.enemy-card--featured .enemy-card__portrait {
-    width: 210px;
-    height: 180px;
-}
 .enemy-card__details {
     flex-grow: 1;
     min-width: 240px;
 }
-.enemy-card.enemy-card--wanted { border-width: 3px; border-color: rgb(255, 214, 120); }
-.enemy-card--wanted .enemy-card__title { color: rgb(255, 214, 120); }
 .town-tag__name { margin: 0; padding: 0; }
 .enemy-card__gate {
     color: rgb(220, 177, 94);
     font-size: var(--text-14);
     -unity-font-style: bold;
     margin-top: 6px;
-}
-.enemy-grid {
-    flex-direction: row;
-    flex-wrap: wrap;
 }
 .enemy-card {
     width: 48%;
@@ -2561,15 +2512,6 @@
     border-color: rgb(96, 73, 55);
     border-bottom-width: 3px;
     border-bottom-color: rgb(105, 83, 56);
-}
-.enemy-card__portrait-frame {
-    height: 124px;
-    margin-bottom: 6px;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(20, 12, 8, 0.58);
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(159, 142, 101, 0.4);
 }
 .enemy-card__portrait {
     width: 134px;
@@ -3116,36 +3058,6 @@
 }
 .combat-enemy-browser__header {
     margin-bottom: 5px;
-}
-.enemy-grid {
-    flex-direction: column;
-}
-.enemy-card--featured {
-    width: 100%;
-    min-width: 0;
-    min-height: 164px;
-    margin: 0 0 9px 0;
-    padding: 10px 12px;
-    background-color: rgb(46, 29, 21);
-    border-color: rgb(77, 75, 65);
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(49, 40, 29);
-}
-.enemy-card--featured .enemy-card__portrait-frame {
-    width: 150px;
-    height: 142px;
-    margin: 0 15px 0 0;
-}
-.enemy-card--featured .enemy-card__portrait {
-    width: 142px;
-    height: 136px;
-}
-.enemy-card--featured .enemy-card__details {
-    min-width: 0;
-}
-.enemy-card--featured .enemy-card__fight {
-    min-width: 150px;
-    align-self: flex-end;
 }
 .dungeon-view .dungeon-card {
     width: 100%;

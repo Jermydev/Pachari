@@ -66,10 +66,9 @@ namespace Pachari.UI
             shownSlotsKey = slotsKey;
             shownCountsKey = countsKey;
             var set = combat.SetFor(style);
-            combatEquipmentHeading.text = set == null
-                ? $"{ItemDefinition.ClassName(style).ToUpperInvariant()} EQUIPMENT"
-                : $"{set.Name.ToUpperInvariant()}  4/4";
-            combatEquipmentHeading.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
+            combatEquipmentHeading.text = $"{ItemDefinition.ClassName(style)} gear";
+            wornSet.text = set == null ? "" : $"{set.Name} 4/4";
+            wornSet.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
 
             countedSlots.Clear();
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over

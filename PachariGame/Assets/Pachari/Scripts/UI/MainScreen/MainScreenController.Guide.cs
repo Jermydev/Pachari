@@ -174,7 +174,7 @@ namespace Pachari.UI
                 case GuideTarget.NextGear: return IsFightPage ? nextGearBox : RowOf(StyleToArm);
                 // First to the page of the weapon, there to the button. With bare hands the box that helps to a weapon.
                 case GuideTarget.FirstFight: return ArmedStyle is not { } style ? ResolveGuideTarget(GuideTarget.NextGear)
-                    : IsFightPage && selected.Id == style ? uiRoot?.Q("combat-stage-open-encounters") : RowOf(style);
+                    : IsFightPage && selected.Id == style ? combatPanel?.WayTo(BeginnerGuide.FirstAreaId, BeginnerGuide.FirstEnemyId) ?? uiRoot?.Q("combat-stage-open-encounters") : RowOf(style);
                 case GuideTarget.HelpButton: return helpMarks.Select(m => m.button).FirstOrDefault(LivelyTouches.IsShown);
                 case GuideTarget.PotionSlot: return uiRoot?.Q("combat-equipment-slots");
                 default: return null;
@@ -252,7 +252,7 @@ namespace Pachari.UI
 
         private GuideSide[] SidesFor(GuideTip tip, VisualElement target) =>
             target == bankRow || target == questRow || target == combatRow || target.ClassListContains("class-button") || tip.Target == GuideTarget.FirstTree && IsTreeShown || tip.Target == GuideTarget.HelpButton ? UnderIt
-                : target.name == "combat-stage-open-encounters" ? OverIt : target == nextGearBox || tip.Target == GuideTarget.PotionSlot ? RightOfIt : BesideIt;
+                : target.name is "combat-stage-open-encounters" or "enemy-fight" ? OverIt : target.ClassListContains("place-tile") || target.ClassListContains("back-to-places") ? UnderIt : target == nextGearBox || tip.Target == GuideTarget.PotionSlot ? RightOfIt : BesideIt;
 
         private void FrameGuideTarget(Rect thing)
         {
@@ -290,9 +290,9 @@ namespace Pachari.UI
         // What a tip never lies on: the skills, the title and the line under it, the buttons of the page and of the top bar, the two
         // fighters, your health in a fight and what it says, the rod and the bait. Of a list it is the first choice.
         private static readonly System.Collections.Generic.HashSet<string> GuideClearNames = new() { "skill-list", "detail-description", "camp-note", "town-note", "equipment-toggle", "skill-mastery-button", "skill-bonus-button",
-            "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
+            "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause", "enemy-fight" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearClasses = new() { "detail__name", "side-view__intro", "help-mark", "combat-health-card", "combat-scene__pace",
-            "nav-tile", "skill-row", "class-button", "combat-panel-tab", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab", "fishing__gear" };
+            "nav-tile", "skill-row", "class-button", "enemy-row", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab", "fishing__gear" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearFirst = new() { "bounty-card", "achievement-card", "action-card",
             "combat-area-choice", "enemy-card", "fishing-area", "farm-plot" };
         private readonly System.Collections.Generic.List<Rect> guideClear = new();

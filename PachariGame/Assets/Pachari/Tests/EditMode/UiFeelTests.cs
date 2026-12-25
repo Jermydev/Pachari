@@ -35,7 +35,7 @@ namespace Pachari.Tests
         [Test]
         public void TabsAreKnownByTheirClassOnEveryScreen()
         {
-            foreach (var name in new[] { "quest-tab", "bank__tab", "station-tab", "combat-panel-tab", "shop-category", "dungeon-tab", "tab" })
+            foreach (var name in new[] { "quest-tab", "bank__tab", "station-tab", "shop-category", "dungeon-tab", "tab" })
                 Assert.IsTrue(UiFeel.IsTab(Tab("x", "button", name)), name);
             Assert.IsFalse(UiFeel.IsTab(Tab("x", "button", "button--primary")));
             Assert.IsFalse(UiFeel.IsTab(new VisualElement()));

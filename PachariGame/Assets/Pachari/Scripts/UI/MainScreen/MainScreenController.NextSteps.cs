@@ -23,7 +23,7 @@ namespace Pachari.UI
 
         private void SetUpNextSteps(VisualElement root)
         {
-            // Under the heading of the worn gear, in place of its one fixed line.
+            // Under the slots of the worn gear.
             if (root.Q("combat-equipment-slots") is { } slots)
             {
                 nextGearBox?.RemoveFromHierarchy();
@@ -38,7 +38,7 @@ namespace Pachari.UI
                 nextGearBox.Add(nextGearTitle);
                 nextGearBox.Add(nextGearText);
                 nextGearBox.Add(buttons);
-                slots.parent.Insert(slots.parent.IndexOf(slots), nextGearBox);
+                slots.parent.Insert(slots.parent.IndexOf(slots) + 1, nextGearBox);
                 nextGearBox.schedule.Execute(RefreshNextGear).Every(1000);
             }
             if (root.Q("death-close") is { } close)

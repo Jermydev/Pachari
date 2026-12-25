@@ -80,7 +80,7 @@ namespace Pachari.Game
             Floors = number => TowerCatalog.Floor(pool ??= TowerCatalog.Pool(database), week, number);
         }
 
-        private int BestLevel => session.Combat.BestStyleLevel;
+        public int BestLevel => session.Combat.BestStyleLevel;
 
         // Coming and going ------------------------------------------------------------------------
 

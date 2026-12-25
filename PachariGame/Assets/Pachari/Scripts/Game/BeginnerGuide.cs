@@ -39,7 +39,7 @@ namespace Pachari.Game
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
             new("quest", "Quests pay gold and XP. Click Quests to see yours.", GuideTarget.QuestsIcon),
             new("weapon", "Make a weapon before you fight. Open Combat and choose a class: the box there shows you how.", GuideTarget.NextGear),
-            new("fight", "With your weapon on, pick the Goblin Scout and press Fight. Bare hands use up your potions.", GuideTarget.FirstFight),
+            new("fight", "With your weapon on, pick Goblin Forest, then the Goblin Scout, and press Fight. Bare hands use up your potions.", GuideTarget.FirstFight),
             new("gear", "Falling costs XP. Make a helmet, chest, legs and boots too: the box there shows you how.", GuideTarget.NextGear),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
             new("sell", "Sell what you don't need: gold buys upgrades. \"Sell automatically\" does it for you.", GuideTarget.SellButtons),

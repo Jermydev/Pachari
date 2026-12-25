@@ -21,6 +21,10 @@ namespace Pachari.UI
             dungeonPotions.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
+            var head = Box("enemies__head");
+            head.Add(BackToPlaces("dungeons-back"));
+            head.Add(Text("Dungeons", "combat-region__title"));
+            dungeonView.Add(head);
             dungeonView.Add(DungeonExtras);
 
             dungeonTabs.Clear();
@@ -126,7 +130,7 @@ namespace Pachari.UI
             selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
             dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
-            RefreshDungeonGates();
+            if (combat != null) RefreshDungeonGates();
         }
 
         private void RefreshDungeonGates()

@@ -533,11 +533,8 @@
 /* Choosing a fight: the two tabs stand beside the title and the Fight button at the top of its enemy, so that an enemy is seen whole. */
 .phone .encounter-modal__subtitle, .phone .combat-region__description { display: none; }
 .phone .encounter-modal__panel > .encounter-modal__header { padding-bottom: 6px; margin-bottom: 6px; }
-.phone .encounter-modal__panel > .combat-panel-tabs { position: absolute; left: 250px; top: 16px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.phone .combat-panel-tab { min-height: 42px; min-width: 130px; }
 .phone .enemy-card__details > Label { margin-top: 0; margin-bottom: 0; }
 .phone .enemy-card__details > .enemy-card__drops { margin-top: 5px; }
-.phone .enemy-card__details > .enemy-card__fight { position: absolute; right: 2px; top: 0; margin: 0; min-width: 150px; }
 .phone .combat-loadout-panel > .combat-panel-caption { position: absolute; opacity: 0; }
 .phone .combat-stat-row__name, .phone .combat-stat-row__value { margin: 0; padding: 0; }
 /* The More menu in two columns, or its last buttons would be off the screen. */

@@ -179,7 +179,7 @@ namespace Pachari.Tests
                     var session = Fighter(level, older, worn, (worn, held));
                     if (other > 0) session.Inventory.Set(Divine, other);
                     var root = Page(session, style);
-                    panel.ShowArea(AreaOf(enemy).Id);
+                    panel.ShowArea(AreaOf(enemy).Id, enemy.Id);
                     Redraw();
                     string card = Texts(Card(root, enemy)), where = $"level {level}, {older} sets older, {held} {worn}, {other} better ones";
                     Assert.IsTrue(session.Combat.StartAreaCombat(AreaOf(enemy), enemy, style), session.Combat.LastMessage);
@@ -202,13 +202,13 @@ namespace Pachari.Tests
             var session = Fighter(89, 2, "minor_health_potion", ("minor_health_potion", 5000));
             var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "veil_magus");
             var root = Page(session, "ranged");
-            Assert.IsFalse(session.Combat.KnowsOldArmour(enemy, "ranged", 0), "nobody has asked yet");
-            panel.ShowArea(AreaOf(enemy).Id); // there was no picture yet, so there is no time for it
+            Assert.IsNull(session.Combat.OutlookSoon(enemy, "ranged", 0), "nobody has asked yet");
+            panel.ShowArea(AreaOf(enemy).Id, enemy.Id); // there was no picture yet, so there is no time for it
             StringAssert.Contains(CombatManager.TryingOutText, Texts(Card(root, enemy)));
             StringAssert.DoesNotContain(TooOld, Texts(Card(root, enemy)));
             Redraw();
             StringAssert.Contains(TooOld, Texts(Card(root, enemy)));
-            Assert.IsTrue(session.Combat.KnowsOldArmour(enemy, "ranged", 0), "from now on it is just looked up");
+            Assert.AreEqual(FightSafety.Dangerous, session.Combat.OutlookSoon(enemy, "ranged", 0)?.word, "from now on it is just looked up");
             Assert.IsTrue(session.Combat.IsLostByOldArmour(enemy, "ranged"));
         }
 
@@ -218,12 +218,12 @@ namespace Pachari.Tests
             var session = Fighter(49, 2, Large, (Large, 2000));
             var enemy = Hardest(49);
             var root = Page(session, "melee");
-            panel.ShowArea(AreaOf(enemy).Id);
+            panel.ShowArea(AreaOf(enemy).Id, enemy.Id);
             Redraw();
             string before = Texts(Card(root, enemy));
             StringAssert.Contains(TooOld, before);
             Assert.IsTrue(session.Combat.StartDungeon(database.Dungeons.OrderBy(d => d.RecommendedLevel).First(), "melee"), session.Combat.LastMessage);
-            panel.ShowArea(AreaOf(enemy).Id);
+            panel.ShowArea(AreaOf(enemy).Id, enemy.Id);
             Redraw();
             Assert.AreEqual(before, Texts(Card(root, enemy)));
         }

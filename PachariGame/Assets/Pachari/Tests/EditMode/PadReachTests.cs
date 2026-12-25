@@ -64,6 +64,17 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ChoosingAFight([Values(1, 99)] int level)
+        {
+            Begin(level);
+            Call("Select", database.Get("ranged"));
+            var panel = (CombatPanel)Get("combatPanel");
+            Look("the places", panel.ShowCombat);
+            Look("the enemies of a place", () => panel.ShowArea(BeginnerGuide.FirstAreaId));
+            Look("the dungeons", panel.ShowDungeons);
+        }
+
+        [Test]
         public void EveryBuildingOfTheTown()
         {
             Begin(99);
@@ -185,7 +196,7 @@ namespace Pachari.Tests
         public void ADropOfAnEnemyOpensItsWindowAndBackLeadsToItAgain()
         {
             Begin(90);
-            Open(() => Call("Select", database.Get("melee")));
+            Open(() => { Call("Select", database.Get("melee")); ((CombatPanel)Get("combatPanel")).ShowArea(BeginnerGuide.FirstAreaId); });
             var chip = Shown("drop-chip");
             pad.Go(chip);
             Press();

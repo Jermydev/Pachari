@@ -229,6 +229,10 @@ namespace Pachari.Tests
                 yield return (open, () => { if (open is "OpenRodMenu" or "OpenBaitMenu") Call("Select", database.Get("fishing")); if (open is "OpenCauldronShop" or "ShowBetterGear") Call(open, new object[] { null }); else Call(open); });
             yield return ("welcome", () => Call("ShowWelcome", session, session.ApplyOfflineProgress(DateTime.UtcNow.AddHours(-3), DateTime.UtcNow)));
             yield return ("a question", () => Call("AskFirst", "Go to the beginning of Act 7?", "Earlier main quests count as done, without their rewards. Later ones start over.", "Cancel", "Go there", (Action)(() => { })));
+            foreach (var area in database.CombatAreas.Where(a => a != null))
+                yield return ("the enemies of " + area.Id, () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowArea(area.Id); });
+            yield return ("the dungeons", () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowDungeons(); });
+            yield return ("the places", () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowCombat(); });
             yield return ("a fight", () =>
             {
                 var area = database.CombatAreas.First();

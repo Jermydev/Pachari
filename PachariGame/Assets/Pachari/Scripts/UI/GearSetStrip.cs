@@ -11,6 +11,8 @@ namespace Pachari.UI
         public VisualElement Root { get; } = new();
         private readonly List<Button> buttons = new();
         private readonly Button edit;
+        /// <summary>The button to look after the sets. A page can put it somewhere else.</summary>
+        public Button Edit => edit;
         private readonly Action<GearSet> wear;
         private readonly Func<string> fightStyle;
         private GearSets sets;

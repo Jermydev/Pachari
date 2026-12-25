@@ -104,7 +104,7 @@
 .equipment-drawer__close:hover, .merchant-toast__close:hover, .event-card__close:hover { background-image: url("../Art/UI/button_hover.png"); background-color: rgba(0, 0, 0, 0); }
 
 /* ===== Tabs ===== */
-.quest-tab, .combat-panel-tab, .shop-category, .bank__tab, .station-tab, .records-tabs .records-button {
+.quest-tab, .shop-category, .bank__tab, .station-tab, .records-tabs .records-button {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -114,14 +114,14 @@
     color: rgb(222, 203, 168);
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
 }
-.quest-tab:hover, .combat-panel-tab:hover, .shop-category:hover, .bank__tab:hover, .station-tab:hover, .records-tabs .records-button:hover {
+.quest-tab:hover, .shop-category:hover, .bank__tab:hover, .station-tab:hover, .records-tabs .records-button:hover {
     background-color: rgba(0, 0, 0, 0);
     background-image: url("../Art/UI/tab.png");
     -unity-background-image-tint-color: white;
     color: rgb(255, 236, 190);
 }
-.quest-tab--selected, .combat-panel-tab--active, .shop-category--selected, .bank__tab--active, .station-tab.station-tab--selected, .records-tabs .records-button.records-selected,
-.quest-tab--selected:hover, .combat-panel-tab--active:hover, .shop-category--selected:hover, .bank__tab--active:hover, .station-tab.station-tab--selected:hover, .records-tabs .records-button.records-selected:hover {
+.quest-tab--selected, .shop-category--selected, .bank__tab--active, .station-tab.station-tab--selected, .records-tabs .records-button.records-selected,
+.quest-tab--selected:hover, .shop-category--selected:hover, .bank__tab--active:hover, .station-tab.station-tab--selected:hover, .records-tabs .records-button.records-selected:hover {
     background-color: rgba(0, 0, 0, 0);
     background-image: url("../Art/UI/tab_selected.png");
     color: rgb(255, 240, 200);

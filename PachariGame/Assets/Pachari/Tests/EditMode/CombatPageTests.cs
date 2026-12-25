@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
 using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -92,6 +94,129 @@ namespace Pachari.Tests
             Call("ShowBonuses");
             Click(root.Q("bonus-modal").Q("class-tab-defence"));
             Assert.AreEqual("Defense bonuses", root.Q("bonus-modal").Q<Label>(className: "modal__title").text);
+        }
+
+        private CombatPanel Panel => (CombatPanel)Get("combatPanel");
+        private static bool Shows(VisualElement element)
+        {
+            for (; element != null; element = element.parent) if (element.style.display == DisplayStyle.None) return false;
+            return true;
+        }
+        private List<Button> Rows => root.Query<Button>(className: "enemy-row").ToList();
+        private List<string> FightButtons => root.Q("combat-choice").Query<Button>().ToList().Where(b => b.text == "Fight" && Shows(b)).Select(b => b.name).ToList();
+
+        private GameSession Strong(int level = 99)
+        {
+            var session = Play(level, true);
+            foreach (var dungeon in database.Dungeons) DungeonSimulation.Open(session, dungeon.Id);
+            foreach (string style in Classes) session.Equipment.Restore(style, EquipmentSlot.Tool, database.AllItems.First(i => i.EquipmentSkillId == style && i.Fits(style, EquipmentSlot.Tool)).Id, database, 99);
+            return session;
+        }
+
+        [Test]
+        public void EveryPlaceAndEveryEnemyIsReachedWithOneFightButton()
+        {
+            Play(99, false);
+            Call("Select", database.Get("melee"));
+            foreach (var area in database.CombatAreas)
+            {
+                Panel.ShowCombat();
+                Assert.IsTrue(Shows(root.Q("place-" + area.Id)), area.Id);
+                Panel.ShowArea(area.Id);
+                CollectionAssert.AreEqual(area.Enemies.Select(e => "enemy-row-" + e.Id), Rows.Select(r => r.name));
+                foreach (var enemy in area.Enemies)
+                {
+                    Click(root.Q("enemy-row-" + enemy.Id));
+                    Assert.AreEqual(enemy.DisplayName, root.Q<Label>(className: "enemy-card__title").text);
+                    Assert.LessOrEqual(FightButtons.Count, 1);
+                }
+            }
+            Panel.ShowDungeons();
+            Assert.AreEqual(database.Dungeons.Count, root.Query<Button>(className: "dungeon-tab").ToList().Count);
+            Click(root.Q("dungeons-back"));
+            foreach (string bigger in new[] { "bigger-dungeons", "bigger-tower", "bigger-raids" }) Assert.IsTrue(Shows(root.Q(bigger)), bigger);
+            Click(root.Q("bigger-dungeons"));
+            Assert.IsTrue(Panel.IsChoosingDungeon);
+        }
+
+        [Test]
+        public void TheChosenEnemyIsTheOneThatIsFought()
+        {
+            var session = Strong();
+            Call("Select", database.Get("ranged"));
+            var area = database.CombatAreas[0];
+            Click(root.Q("place-" + area.Id));
+            Click(root.Q("enemy-row-" + area.Enemies[2].Id));
+            CollectionAssert.AreEqual(new[] { "enemy-fight" }, FightButtons);
+            Click(root.Q("enemy-fight"));
+            Assert.AreEqual((area.Enemies[2], "ranged"), (session.Combat.CurrentEnemy, session.Combat.ActiveSkillId), session.Combat.LastMessage);
+        }
+
+        [Test]
+        public void AClosedPlaceSaysHowItOpensAndStaysClosed()
+        {
+            Play(1, false);
+            Call("Select", database.Get("melee"));
+            var closed = database.CombatAreas[^1];
+            Click(root.Q("place-" + closed.Id));
+            StringAssert.StartsWith(closed.DisplayName + ": ", root.Q<Label>(className: "places__hint").text);
+            Assert.IsTrue(Shows(root.Q("place-" + closed.Id)));
+        }
+
+        [Test]
+        public void AnOldSaveOpensAtTheEnemyThatWasFoughtLast()
+        {
+            var session = Strong();
+            var area = database.CombatAreas[3];
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[1], "magic"), session.Combat.LastMessage);
+            session.Combat.Stop();
+            var again = GameSession.FromSave(0, JsonUtility.FromJson<Save.SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
+            Call("Bind", again);
+            Call("ShowCombatPage");
+            Assert.AreEqual("magic", PageClass);
+            Assert.AreEqual(area.Enemies[1], again.Combat.LastFight.enemy);
+            Assert.IsNull(again.Combat.CurrentEnemy);
+            Assert.AreEqual("enemy-row-" + area.Enemies[1].Id, Rows.Single(r => r.ClassListContains("enemy-row--selected")).name);
+            Assert.IsTrue(Shows(Rows[0]));
+        }
+
+        [Test]
+        public void TheWordOnTheRowAgreesWithTheFight()
+        {
+            // The line of the fight itself, so the list promises neither more nor less.
+            foreach (int level in new[] { 5, 20, 45, 80 })
+            {
+                var session = Strong(level);
+                foreach (string style in Classes)
+                    foreach (var area in database.CombatAreas.Where(a => session.Combat.CanEnter(a.RequiredLevel, style) && session.Combat.Gate(a.Id).Length == 0))
+                        foreach (var enemy in area.Enemies.Where(e => session.Combat.CanEnter(e.Level, style)))
+                        {
+                            var outlook = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity);
+                            Assert.IsNotNull(outlook);
+                            var (word, text) = outlook.Value;
+                            string where = $"level {level}, {style}, {enemy.Id}: {word}, {text}";
+                            if (session.Combat.CanBeCrushed(enemy, style)) Assert.AreEqual(FightSafety.Dangerous, word, where);
+                            StringAssert.DoesNotContain("%", text, "no chances in numbers");
+                            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
+                            string fight = session.Combat.SurvivalText;
+                            session.Combat.Stop();
+                            bool holds = fight.Contains("You can hold out here.") || fight.Contains("a night here.") || fight.EndsWith("for a night.") && !fight.Contains("but not");
+                            Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
+                        }
+            }
+        }
+
+        [Test]
+        public void EveryPlaceHasItsOwnPictureWithoutTheRedCross()
+        {
+            foreach (var area in database.CombatAreas)
+            {
+                Assert.IsTrue(PlacePictures.Cuts.TryGetValue(area.Id, out var cut), area.Id);
+                Assert.IsTrue(cut.x >= 0 && cut.y >= 0 && cut.x + cut.size <= PlacePictures.MapWidth && cut.y + cut.size <= PlacePictures.MapHeight, area.Id);
+                var image = new Image();
+                PlacePictures.Show(image, area.Id);
+                Assert.IsNotNull(image.image, area.Id);
+            }
         }
 
         [Test]

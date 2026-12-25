@@ -118,6 +118,7 @@ namespace Pachari.UI
             // An item of the bank: on to its buttons, which are under the whole list.
             if (bank != null && bank.Visible && bank.ItemAt(spot) != null) { pad.GoIntoPart(uiRoot.Q("bank-item")); return; }
             if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
+            if (spot.ClassListContains("place-tile") || spot.ClassListContains("back-to-places")) { PadToFights(); return; } // the list gives way to another one
             // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
             var before = MenuOpenNow();
             OnceLaidOut(uiRoot, () =>
@@ -149,6 +150,13 @@ namespace Pachari.UI
             if (IsShown(tradeWindow)) { pad.Go(tradeCancel); return; } // a friend waits there: B only shows the way out
             if (currentSession == null) pad.GoToStart(); // on the title screen away from "Confirm delete"
             else if (!IsWindowOpen()) GoToSkill(); // a window that wants an answer stays
+        }
+
+        /// <summary>From the places to the enemies of one and back: the controller goes on where one would click next.</summary>
+        private void PadToFights()
+        {
+            if (pad?.Active != true) return;
+            OnceLaidOut(uiRoot, () => { if (combatPanel?.NextSpot is { } next && pad.CanReach(next)) pad.Go(next); });
         }
 
         /// <summary>The page changed by itself, as when a raid begins or ends: the buttons of before are gone, so the controller begins anew.</summary>

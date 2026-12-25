@@ -27,7 +27,7 @@ namespace Pachari.UI
         {
             // The screen can be set up again on the same root.
             foreach (string old in new[] { "next-goal", "combat-goals-button" }) root.Q(old)?.RemoveFromHierarchy();
-            root.Q(className: "gear-bonus-pair")?.RemoveFromHierarchy(); // SetupGear made a new first button already
+            combatGoalsButton?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             masteryMark?.RemoveFromHierarchy();
             nextGoalButton = new Button(ShowSkillMastery) { name = "next-goal" };
             nextGoalButton.AddToClassList("next-goal");
@@ -41,16 +41,13 @@ namespace Pachari.UI
                 skillMasteryButton.Add(masteryMark);
                 SetDisplay(masteryMark, false);
             }
-            if (root.Q("combat-equipment-slots")?.parent is { } combatGear && combatGear.Q("gear-bonus-button") is { } bonuses)
+            if (root.Q("combat-gear-pair") is { } pair)
             {
                 combatGoalsButton = new Button(ShowSkillMastery) { text = "Mastery", name = "combat-goals-button", tooltip = "Rewards you keep for reaching certain levels" };
                 combatGoalsButton.AddToClassList("button");
                 combatGoalsButton.AddToClassList("gear-bonus-button");
-                // Side by side, so the panel gets no taller.
-                var pair = Div("gear-bonus-pair");
-                bonuses.parent.Insert(bonuses.parent.IndexOf(bonuses), pair);
-                pair.Add(bonuses);
-                pair.Add(combatGoalsButton);
+                // Beside the stance while a fight is chosen, beside "More" in a fight.
+                pair.Insert(combatPanel.ChoicePage != null ? 1 : 0, combatGoalsButton);
             }
             nextGoalButton.schedule.Execute(() => RefreshNextGoal()).Every(1000);
         }

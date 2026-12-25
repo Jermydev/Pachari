@@ -218,6 +218,7 @@ namespace Pachari.UI
             else if (IsSceneBare) SetSceneBare(false);
             // The rest has a Close button of its own: a raid or tower result, an item's pop-up, a panel on a page.
             else if (pad != null && pad.PressTop(UiFeel.IsWindowClose)) { }
+            else if (IsFightPage && combatPanel?.GoBackToPlaces() == true) PadToFights();
             else return false;
             return true;
         }

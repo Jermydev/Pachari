@@ -23,7 +23,12 @@ namespace Pachari.UI
             gearStrips.Clear();
             root.Query(className: "gear-sets").ToList().ForEach(old => old.RemoveFromHierarchy());
             // In the combat screen under the worn gear, and beside the ways into a dungeon.
-            root.Q("combat-equipment-slots")?.parent.Add(NewGearStrip());
+            root.Q("combat-gear-more")?.Q("gear-sets-edit")?.RemoveFromHierarchy();
+            if (root.Q("combat-equipment-slots") is { } slots)
+            {
+                slots.parent.Insert(slots.parent.IndexOf(slots) + 1, NewGearStrip());
+                root.Q("combat-gear-more")?.Add(gearStrips[^1].Edit); // the sets are one click away, looking after them is behind "More"
+            }
             raidView?.AddGearSets(() => NewGearStrip(() => currentSession?.Raids.Style));
             towerView?.AddGearSets(() => NewGearStrip(() => currentSession?.Tower.Style));
         }

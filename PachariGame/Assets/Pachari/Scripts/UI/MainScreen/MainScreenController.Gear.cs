@@ -61,7 +61,7 @@ namespace Pachari.UI
             bonusButton.AddToClassList("skill-mastery-button");
             if (skillMasteryButton?.parent is { } header) header.Insert(header.IndexOf(skillMasteryButton) + 1, bonusButton);
             // The same window from the gear itself: in the equipment window, and beside the gear sets of the combat page.
-            foreach (var place in new[] { equipmentBonuses?.parent, root.Q("combat-equipment-slots")?.parent })
+            foreach (var place in new[] { equipmentBonuses?.parent, root.Q("combat-gear-more") })
             {
                 if (place == null) continue;
                 var more = new Button(ShowBonuses) { text = "All bonuses", name = "gear-bonus-button" };

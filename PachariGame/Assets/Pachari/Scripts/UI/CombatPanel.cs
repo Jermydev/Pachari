@@ -46,9 +46,7 @@ namespace Pachari.UI
         private readonly Button encounterOpenButton;
         private readonly Button encounterCloseButton;
         private readonly Button equipmentCloseButton;
-        private readonly VisualElement combatTabs;
-        private readonly Button combatTabButton;
-        private readonly Button dungeonTabButton;
+
         private readonly VisualElement combatView;
         private readonly VisualElement dungeonView;
         private readonly List<Button> dungeonTabs = new();
@@ -61,7 +59,7 @@ namespace Pachari.UI
         private SkillDatabase database;
         private string selectedCombatSkill = "melee";
         private readonly List<CombatAreaDefinition> areas = new();
-        private readonly List<Button> areaChoices = new();
+
         private int builtForNames = -1;   // and which bosses the player knew by their real name then
         private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
         private readonly List<Button> dungeonStartButtons = new();
@@ -74,10 +72,7 @@ namespace Pachari.UI
         public event System.Action PotionsWanted;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
         private readonly BossRuleCard enemyRule = new();
-        private Label areaLevelLabel;
-        private readonly List<EnemyCardEntry> enemyCards = new();
-        private ScrollView areaPicker;
-        private ScrollView enemyBrowser;
+
         private int selectedAreaIndex;
         private int previousEnemyHealth = -1;
         private CombatEnemyDefinition previousEnemy;
@@ -163,24 +158,20 @@ namespace Pachari.UI
             encounterOpenButton = root.Q<Button>("combat-stage-open-encounters");
             encounterCloseButton = root.Q<Button>("encounter-modal-close");
             equipmentCloseButton = root.Q<Button>("combat-equipment-close");
-            combatTabs = root.Q("combat-panel-tabs");
-            combatTabButton = root.Q<Button>("combat-areas-tab");
-            dungeonTabButton = root.Q<Button>("combat-dungeons-tab");
+
             combatView = root.Q("combat-view");
             dungeonView = root.Q("dungeon-view");
             deathModal = root.Q("death-modal");
             deathDescription = deathModal?.Q<Label>("death-description");
             deathClose = deathModal?.Q<Button>("death-close");
-            this.combatTabs.style.display = DisplayStyle.None;
+            BuildGearFoot();
             this.combatStage.style.display = DisplayStyle.None;
             this.combatView.style.display = DisplayStyle.None;
             this.dungeonView.style.display = DisplayStyle.None;
             this.encounterModal.style.display = DisplayStyle.None;
             this.equipmentModal.style.display = DisplayStyle.None;
             this.deathModal.style.display = DisplayStyle.None;
-            this.combatTabButton.clicked += ShowCombat;
-            this.dungeonTabButton.clicked += ShowDungeons;
-            this.encounterOpenButton.clicked += () => OpenList(choosingDungeons);
+            this.encounterOpenButton.clicked += () => OpenList(shownList);
             this.encounterCloseButton.clicked += HideEncounters;
             this.equipmentCloseButton.clicked += HideEquipmentPicker;
             this.equipmentModal.RegisterCallback<PointerDownEvent>(evt =>
@@ -216,9 +207,11 @@ namespace Pachari.UI
             shownSlotsKey = null;
             shownDetailsEnemy = null;
             selectedAreaIndex = 0;
-            areaPicked = choosingDungeons = startProblem = false;
+            startProblem = false;
+            chosenEnemy = null;
             BuildCombatView();
             BuildDungeonView();
+            if (combat != null) GoToLastFight();
             RefreshState();
         }
 
@@ -242,8 +235,8 @@ namespace Pachari.UI
             deathModal.style.display = DisplayStyle.None;
         }
 
-        public void ShowCombat() => OpenList(false);
-        public void ShowDungeons() => OpenList(true);
+        public void ShowCombat() => OpenList(FightList.Places);
+        public void ShowDungeons() => OpenList(FightList.Dungeons);
 
         public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
 
@@ -256,19 +249,44 @@ namespace Pachari.UI
             return true;
         }
 
-        /// <summary>Opens the area list on this area, and at this enemy when one is named.</summary>
+        /// <summary>Opens this place, also a closed one, and at this enemy when one is named.</summary>
         public void ShowArea(string areaId, string enemyId = null)
         {
-            areaPicked = true;
-            ShowCombat();
             int index = areas.FindIndex(a => a.Id == areaId);
+            if (index < 0) { ShowCombat(); return; }
+            chosenEnemy = areas[index].Enemies.FirstOrDefault(e => e != null && e.Id == enemyId) ?? chosenEnemy;
             SelectArea(index);
-            if (index >= 0) ScrollToChoice(areaPicker, areaChoices[index]);
-            if (enemyCards.FirstOrDefault(c => c.Enemy.Id == enemyId)?.Root is not { } card) return;
-            card.AddToClassList("enemy-card--wanted");
-            OnceLaidOut(card, () => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card), 60);
-            card.schedule.Execute(() => card.RemoveFromClassList("enemy-card--wanted")).StartingIn(4000);
+            lookedUp = true;
+            OpenList(FightList.Enemies);
+            if (enemyRows.FirstOrDefault(r => r.Enemy.Id == enemyId)?.Root is not { } row) return;
+            row.AddToClassList("enemy-row--wanted");
+            ScrollToChoice(enemyList, row);
+            row.schedule.Execute(() => row.RemoveFromClassList("enemy-row--wanted")).StartingIn(4000);
         }
+
+        /// <summary>For the tips: the tile of a place, the row of an enemy in it, or the button Fight when that one is chosen. Null while none of them is on the screen.</summary>
+        public VisualElement WayTo(string areaId, string enemyId)
+        {
+            if (!ChoiceOnStage) return null;
+            if (shownList == FightList.Dungeons) return dungeonView.Q("dungeons-back");
+            if (shownList == FightList.Enemies) return ShownArea?.Id != areaId ? enemiesView.Q("enemies-back")
+                : chosenEnemy?.Id == enemyId ? fightButton : enemyRows.FirstOrDefault(r => r.Enemy.Id == enemyId)?.Root;
+            return placesView.Q("place-" + areaId);
+        }
+
+        /// <summary>Where a controller begins in the list that is open: the chosen enemy, dungeon or place.</summary>
+        public VisualElement NextSpot => shownList switch
+        {
+            FightList.Enemies => enemyRows.FirstOrDefault(r => r.Enemy == chosenEnemy)?.Root,
+            FightList.Dungeons => selectedDungeon < dungeonTabs.Count ? dungeonTabs[selectedDungeon] : null,
+            _ => selectedAreaIndex < placeTiles.Count ? placeTiles[selectedAreaIndex].Root : null,
+        };
+
+        /// <summary>What to do next on the page, for the bar at the bottom.</summary>
+        public string NextClick => shownList switch
+        {
+            FightList.Enemies => "Press Fight to start.", FightList.Dungeons => "Pick a dungeon.", _ => "Pick a place.",
+        };
 
         /// <summary>Opens the dungeon list on this dungeon.</summary>
         public void ShowDungeon(string dungeonId)
@@ -282,7 +300,9 @@ namespace Pachari.UI
 
         public void ShowForSkill(string skillId)
         {
-            selectedCombatSkill = skillId == "ranged" || skillId == "magic" ? skillId : "melee";
+            string style = skillId == "ranged" || skillId == "magic" ? skillId : "melee";
+            if (style != selectedCombatSkill) lookedUp = false;
+            selectedCombatSkill = style;
             combatStage.style.display = DisplayStyle.Flex;
             skillDetail.style.display = DisplayStyle.None;
             skillForecast.style.display = DisplayStyle.None;
@@ -291,8 +311,8 @@ namespace Pachari.UI
             ItemHoverEnded?.Invoke();
             startProblem = false;
             RefreshState();
-            // The page opens on the chosen area, also when that stands far down the list.
-            if (ChoiceOnStage && !choosingDungeons && selectedAreaIndex < areaChoices.Count) ScrollToChoice(areaPicker, areaChoices[selectedAreaIndex]);
+            // The page opens on the place of the last fight, also when that stands far down.
+            if (ChoiceOnStage && shownList == FightList.Places && placeTiles.Count > 0) ScrollToChoice(placeList, placeTiles[LastArea()].Root);
         }
 
         private void HideEncounters() => encounterModal.style.display = DisplayStyle.None;
@@ -322,7 +342,7 @@ namespace Pachari.UI
                 refreshQueued = false;
                 RefreshState();
             }
-            if (areCardsTryingOut && (IsWindowOpen || ChoiceOnStage)) GoOnWithCards();
+            if (areCardsTryingOut && (IsWindowOpen || ChoiceOnStage) && shownList == FightList.Enemies) RefreshSafety();
             if (isTryingOut && (IsWindowOpen || ChoiceOnStage) && selectedDungeon < dungeonBrings.Count) ShowWhatToBring(dungeonBrings[selectedDungeon], dungeonChoices[selectedDungeon], true);
             if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
@@ -380,8 +400,9 @@ namespace Pachari.UI
             PlaceChoice();
             RefreshCombatStage();
             if (!IsWindowOpen && !ChoiceOnStage) return; // nobody sees the lists of fights now
-            RefreshAreaGates();
-            RefreshDungeonGates();
+            if (shownList == FightList.Places) RefreshPlaces();
+            else if (shownList == FightList.Enemies) RefreshEnemies();
+            else RefreshDungeonGates();
         }
 
         private void RefreshCombatStage()
@@ -394,8 +415,8 @@ namespace Pachari.UI
             playerHealth.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
             potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
-            HealthLine.text = $"{combat.PlayerHealth:N0} health  ·  " + (combat.NextPotion is { } drunk
-                ? $"drinks a {drunk.DisplayName} by itself ({combat.GetItemCount(drunk.Id):N0} left)" : "no potion in the slot");
+            HealthLine.text = (combat.PlayerHealth < combat.PlayerMaximumHealth ? $"{combat.PlayerHealth:N0} of {combat.PlayerMaximumHealth:N0} health" : $"{combat.PlayerHealth:N0} health") + "  ·  "
+                + (combat.NextPotion is { } drunk ? $"drinks a {drunk.DisplayName} by itself at {combat.DrinksBelow:N0} ({combat.GetItemCount(drunk.Id):N0} left)" : "no potion ready");
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
