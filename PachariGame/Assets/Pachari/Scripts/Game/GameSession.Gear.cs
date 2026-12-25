@@ -246,7 +246,7 @@ namespace Pachari.Game
                 opening.Count++;
                 if (find != null) opening.Gold += GearDice.Next(find.LeastGold, find.MostGold + 1);
                 var odds = dungeon != null ? GearFinds.ChestOf(dungeon, FightLevel) : find != null ? GearFinds.Opening : default;
-                if (FindGear(odds, GearFinds.AnyWork, fight: dungeon != null) is { } piece) opening.Gear.Add(piece);
+                if (FindGear(odds, GearFinds.OwnerIn(find, GearDice), fight: dungeon != null) is { } piece) opening.Gear.Add(piece);
             }
             if (opening.Count == 0) return null;
             AddGold(opening.Gold);

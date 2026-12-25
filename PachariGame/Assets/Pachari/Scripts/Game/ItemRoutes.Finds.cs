@@ -25,8 +25,8 @@ namespace Pachari.Game
                 var route = new ItemRoute { Text = place, Note = "", Icon = GearFinds.IconOf(place, database), Order = order++ };
                 switch (place)
                 {
-                    case "Geodes": Opened(route, "Open a geode", "crystal_geode"); break;
-                    case "Hollow Logs": Opened(route, "Open a hollow log", "mossy_hollow_log"); break;
+                    case "Geodes": Opened(route, "Open a geode", "crystal_geode", "mining"); break;
+                    case "Hollow Logs": Opened(route, "Open a hollow log", "mossy_hollow_log", "woodcutting"); break;
                     case "Fishing":
                         var waters = database.Get("fishing").Actions.Where(w => GearFinds.ForWater(w).Of(rarity) > 0).OrderBy(w => w.RequiredLevel).ToList();
                         if (waters.Count == 0) break;
@@ -64,7 +64,8 @@ namespace Pachari.Game
             }
 
             string Chance(GearOdds odds) => $"{Percent(odds.Of(rarity))} chance of a{(rarity == GearRarity.Uncommon ? "n" : "")} {GearPerks.RarityName(rarity).ToLowerInvariant()} piece";
-            void Opened(ItemRoute route, string text, string itemId) => (route.Text, route.Note, route.Item) = (text, Chance(GearFinds.Opening), database.FindItem(itemId));
+            void Opened(ItemRoute route, string text, string itemId, string skillId) => (route.Text, route.Note, route.Item) =
+                (text, Chance(GearFinds.Opening) + (item.EquipmentSkillId == skillId ? $", half of them for {database.Get(skillId)?.DisplayName}" : ""), database.FindItem(itemId));
         }
 
         private static SearchEntry DungeonLink(SkillDatabase database) => database.Dungeons.FirstOrDefault(d => d != null) is { } first

@@ -20,7 +20,7 @@ namespace Pachari.Game
 
     /// <summary>
     /// Where uncommon, rare and legendary gear comes from, with every chance in one place. The crafted sets come from recipes;
-    /// everything else is found here. Hunting never finds any. A busy player sees an uncommon piece every hour or two, a rare
+    /// everything else is found here. A busy player sees an uncommon piece every hour or two, a rare
     /// one about every 10 hours and a legendary one about every 60 to 100 hours (GearFindTests measures it).
     /// </summary>
     public static class GearFinds
@@ -56,6 +56,11 @@ namespace Pachari.Game
         /// <summary>One opened geode or hollow log.</summary>
         public static readonly GearOdds Opening = new(6, .8, .1);
         /// <summary>
+        /// Whose gear one of them holds: half of the time that of the skill that turned it up, else that of any skill. Miners and
+        /// woodcutters find gear in no other way while they work.
+        /// </summary>
+        public static string OwnerIn(WorkFind find, Random random) => find != null && random.Next(2) == 0 ? find.SkillId : AnyWork;
+        /// <summary>
         /// One dungeon chest. A dungeon can run again and again by itself, 20 to 65 times an hour in gear of its level, so one chest
         /// holds little: over the hours it comes to the pace above (GearFindTests).
         /// </summary>
@@ -79,7 +84,7 @@ namespace Pachari.Game
         public const int RareWaterLevel = 24, LegendaryWaterLevel = 53;
 
         private static readonly HashSet<string> WorkSkills = new(StringComparer.Ordinal)
-            { "herbalism", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+            { "herbalism", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
         public static bool FindsWhileWorking(string skillId) => skillId != null && WorkSkills.Contains(skillId);
 
         /// <summary>The chance, in percent, that one round of an action turns up a piece of that skill's gear.</summary>
@@ -175,8 +180,8 @@ namespace Pachari.Game
             string a = rarity == GearRarity.Uncommon ? "an" : "a";
             if (item.EquipmentSkillId != Fighters)
             {
-                places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece for one of the skills."));
-                places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece for one of the skills."));
+                places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Mining, the others for any skill."));
+                places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Woodcutting, the others for any skill."));
                 string skillId = item.EquipmentSkillId;
                 string skill = database.Get(skillId)?.DisplayName ?? skillId;
                 if (skillId == "fishing")

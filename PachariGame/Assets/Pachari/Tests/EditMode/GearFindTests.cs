@@ -39,14 +39,38 @@ namespace Pachari.Tests
                 CollectionAssert.Contains(GearFinds.Pool(db, piece.EquipmentSkillId, piece.GearRarity), piece);
                 var places = GearFinds.PlacesOf(piece, db);
                 Assert.GreaterOrEqual(places.Count, 3, piece.DisplayName);
-                foreach (var (place, detail) in places)
-                {
-                    StringAssert.DoesNotContain("Hunting", place, "no finds while hunting");
-                    Assert.IsNotEmpty(detail);
-                }
+                foreach (var (_, detail) in places) Assert.IsNotEmpty(detail);
                 Assert.IsNotNull(ItemPlaces.Find(player, db, piece.Id), $"{piece.DisplayName} is in the item's place list");
             }
-            Assert.IsTrue(GearFinds.ForAction(db.Get("hunting").Actions[0]).IsNone);
+        }
+
+        /// <summary>A hunter finds as much as a herbalist in the same time.</summary>
+        [Test]
+        public void HuntingFindsItsGearWhileWorking()
+        {
+            var db = Database();
+            GearOdds AnHour(string skill) { var action = db.Get(skill).Actions.First(a => a != null && !a.IsOneOff); return GearFinds.ForAction(action).Times(3600 / action.Duration); }
+            foreach (var rarity in new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Legendary })
+            {
+                Assert.AreEqual(AnHour("herbalism").Of(rarity), AnHour("hunting").Of(rarity), 1e-6, rarity.ToString());
+                CollectionAssert.Contains(GearFinds.PlacesOf(GearFinds.Pool(db, "hunting", rarity)[0], db).Select(p => p.place), "Hunting");
+            }
+        }
+
+        /// <summary>Half of the gear in a geode is for Mining and half of that in a hollow log for Woodcutting. The other half is for any skill, those two as well.</summary>
+        [Test]
+        public void HalfOfTheGearInGeodesAndHollowLogsIsForTheirOwnSkill()
+        {
+            var session = Player();
+            foreach (string id in new[] { "starlit_geode", "glowing_hollow_log" })
+            {
+                session.Inventory.AddSilently(id, 20_000);
+                var gear = session.Open(id, 20_000).Gear;
+                double own = gear.Count(g => g.EquipmentSkillId == GearFinds.WorkFindOf(id).SkillId) / (double)gear.Count;
+                Assert.AreEqual(.5 + .5 / 12, own, .05, id);
+                Assert.AreEqual(12, gear.Select(g => g.EquipmentSkillId).Distinct().Count(), id);
+                Assert.AreEqual(GearFinds.Opening.Total * 200, gear.Count, 200, "as many as before");
+            }
         }
 
         [Test]
@@ -105,7 +129,7 @@ namespace Pachari.Tests
         }
 
         [Test] public void FindRatesStayNearTheTargets() => Cases.Run(this);
-        private void FindRatesStayNearTheTargets([Values("mining", "woodcutting", "fishing", "herbalism", "smithing", "cooking")] string skill)
+        private void FindRatesStayNearTheTargets([Values("mining", "woodcutting", "hunting", "fishing", "herbalism", "smithing", "cooking")] string skill)
         {
             var actions = Database().Get(skill).Actions.Where(a => a != null && a.Category != "Relics" && !a.MakesSpecialGear && a.RequiredLevel <= 90 && a.Ingredients.All(i => i.fishTier <= 0));
             var action = (skill == "fishing" ? actions.Where(a => a.CatchesFromTool && a.IsDeepSpot) : actions.Where(a => !a.IsOneOff)).OrderByDescending(a => a.RequiredLevel).First();
