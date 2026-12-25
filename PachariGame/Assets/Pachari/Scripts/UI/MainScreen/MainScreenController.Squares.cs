@@ -46,6 +46,7 @@ namespace Pachari.UI
         {
             var (_, step) = SquareColumns(width);
             float height = Mathf.Ceil((HasGatherCard ? PlaceHeight : RecipeHeight) * (1f + LettersLarger * .4f));
+            LayOutArmorSets(container, width, step, height);
             foreach (var child in container.Children())
                 if (child.ClassListContains("action-card")) SetSize(child, step - SquareGap, height);
         }
