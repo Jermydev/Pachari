@@ -15,7 +15,7 @@ MonoBehaviour:
   id: melee
   displayName: Knight
   group: 2
-  description: Fight up close with swords, axes and maces. Strong against archers.
+  description: Fight up close with swords, greatswords and spears. Strong against archers.
   icon: {fileID: 2800000, guid: 62d8dcdab7c8f9b49912df77da63d40c, type: 3}
   backdrop: {fileID: 2800000, guid: 753d64e76b5f4b9596929a5d56ce971f, type: 3}
   actions:

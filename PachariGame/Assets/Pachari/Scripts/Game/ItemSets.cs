@@ -146,8 +146,8 @@ namespace Pachari.Game
                 add("mining.ores", "Ores and stone", main.Where(i => !i.Id.StartsWith("uncut_", StringComparison.Ordinal)), 0);
                 add("mining.gems", "Uncut gems", main.Where(i => i.Id.StartsWith("uncut_", StringComparison.Ordinal)), 0);
             }
-            else add(skill.Id + ".main", skill.Id == "woodcutting" ? "Logs" : skill.Id == "hunting" ? "Raw game meat" : name + " finds", main, 0);
-            add(skill.Id + ".bonus", name + ": bonus finds",
+            else add(skill.Id + ".main", skill.Id == "woodcutting" ? "Logs" : skill.Id == "hunting" ? "Leathers" : name + " finds", main, 0);
+            add(skill.Id + ".bonus", skill.Id == "hunting" ? "Raw meat and feathers" : name + ": bonus finds",
                 actions.SelectMany(a => a.ChanceDrops.Select(d => d.item).Concat(a.Byproducts.Select(b => b.item))), 0);
             if (skill.Crops.Count > 0)
             {
