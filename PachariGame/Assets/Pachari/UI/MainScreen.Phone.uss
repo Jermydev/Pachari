@@ -718,19 +718,20 @@
 .phone .mastery-head__icon { width: 44px; height: 44px; margin-right: 10px; }
 .phone .mastery-head__level { width: 150px; margin: 0 16px 0 10px; }
 .phone .mastery-now { min-height: 38px; padding: 4px 12px; margin-bottom: 8px; }
-.phone .mastery-road { flex-direction: column; margin-bottom: 10px; }
+.phone .mastery-road { flex-direction: column; margin-bottom: 10px; padding-left: 0; }
 .phone .mastery-step, .phone .mastery-step:hover, .phone .mastery-step:focus, .phone .mastery-step:active { flex-direction: row; flex-grow: 0; flex-shrink: 0; flex-basis: auto; align-items: center; padding: 0 10px; }
 .phone .mastery-step__level { width: 110px; height: auto; -unity-text-align: middle-right; }
 .phone .mastery-step__spot { width: 100px; height: 72px; }
-.phone .mastery-step__line { left: 50%; right: auto; width: 8px; height: 50%; margin-left: -4px; }
-.phone .mastery-step__line--before { top: 0; }
-.phone .mastery-step__line--after { top: 50%; }
-.phone .mastery-step__line--end, .phone .mastery-step__you, .phone .mastery-step__glow { display: none; }
-.phone .mastery-step__disc, .phone .mastery-step--next .mastery-step__disc { width: 62px; height: 62px; border-radius: 31px; }
-.phone .mastery-step__picture, .phone .mastery-step--next .mastery-step__picture { width: 40px; height: 40px; }
+.phone .mastery-road__piece { left: 50%; right: auto; top: 50%; width: 18px; height: 100%; margin-left: -9px; padding: 0 5px; }
+.phone .mastery-road__piece--start, .phone .mastery-step__you, .phone .mastery-step__glow, .phone .mastery-step__shadow { display: none; }
+.phone .mastery-step__crown { width: 26px; height: 18px; top: -4px; margin-left: -13px; }
+.phone .mastery-step__disc, .phone .mastery-step--next .mastery-step__disc, .phone .mastery-step--last .mastery-step__disc { width: 62px; height: 62px; }
+.phone .mastery-step__picture, .phone .mastery-step--next .mastery-step__picture, .phone .mastery-step--last .mastery-step__picture { width: 40px; height: 40px; }
 .phone .mastery-step__tick { top: 42px; margin-left: 10px; }
 .phone .mastery-step__open { top: 0; margin-left: 10px; }
 .phone .mastery-step__name { flex-grow: 1; flex-shrink: 1; min-height: 0; padding: 0 0 0 10px; -unity-text-align: middle-left; }
 .phone .mastery-detail { padding: 12px 16px; }
 .phone .mastery-card, .phone .mastery-card:active { padding: 12px 14px; }
-.phone .mastery-card__picture { width: 60px; height: 60px; margin-right: 12px; }
+.phone .mastery-card__frame { width: 70px; height: 70px; margin-right: 12px; }
+.phone .mastery-card__picture { width: 50px; height: 50px; }
+.phone .mastery-card__tick { right: -8px; bottom: -8px; width: 32px; height: 32px; border-radius: 16px; }

@@ -5,7 +5,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>A level of a skill that gives something: a level goal, a step of Mastery, or both (level 75).</summary>
+    /// <summary>A level of a skill that gives something: a level goal, a step of Mastery, or both.</summary>
     public sealed class MasteryStep
     {
         public string SkillId { get; }

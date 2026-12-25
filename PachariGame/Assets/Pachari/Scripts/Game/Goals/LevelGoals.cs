@@ -7,10 +7,11 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>The reward of one skill at level 25, 50, 75 or 99.</summary>
+    /// <summary>One of the four rewards of a skill that come with a level.</summary>
     public sealed class LevelGoal
     {
         public string SkillId { get; }
+        /// <summary>The level that gives it.</summary>
         public int Level { get; }
         /// <summary>What it adds to the skill for good.</summary>
         public GearPerk Perk { get; }
@@ -21,10 +22,11 @@ namespace Pachari.Game
         public string LookId { get; }
         /// <summary>The secret recipe that comes with it (see SecretRecipes), or null.</summary>
         public string RecipeId { get; }
-        public string Id => SkillId + "." + Level;
+        /// <summary>The name in saves, "mining.25". Its number is not the level any more: work skills give that one at level 30.</summary>
+        public string Id { get; }
 
-        internal LevelGoal(string skillId, int level, GearPerk perk, int amount, string titleId = null, string lookId = null)
-        { SkillId = skillId; Level = level; Perk = perk; Amount = amount; TitleId = titleId; LookId = lookId; RecipeId = SecretRecipes.OfGoal(skillId, level)?.Id; }
+        internal LevelGoal(string skillId, int number, int level, GearPerk perk, int amount, string titleId = null, string lookId = null)
+        { SkillId = skillId; Id = skillId + "." + number; Level = level; Perk = perk; Amount = amount; TitleId = titleId; LookId = lookId; RecipeId = SecretRecipes.OfGoal(skillId, level)?.Id; }
 
         /// <summary>"+2% XP", without the name of the skill.</summary>
         public string BonusText => GearPerks.Sentence(Perk, Amount, SkillId);
@@ -42,12 +44,16 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// The level goals of every skill: at 25 a little more XP, at 50 a title and more items, at 75 a dye of the skill's own
+    /// The level goals of every skill: first a little more XP, at 50 a title and more items, then a dye of the skill's own
     /// and more XP, at 99 the master's title (TitleCatalog has those) and more items. Fighting earns gold in place of items.
+    /// The work skills share their road with the steps of Mastery (SkillMasteryCatalog), so their levels are spread evenly with those.
     /// </summary>
     public static class LevelGoalCatalog
     {
-        public static readonly int[] Levels = { 25, 50, 75, 99 };
+        // The numbers in the saved names. They never change, whatever the levels become.
+        private static readonly int[] Numbers = { 25, 50, 75, 99 };
+        private static readonly int[] WorkLevels = { 30, 50, 70, 99 }, FightLevels = { 25, 50, 75, 99 };
+        public static IReadOnlyList<int> LevelsOf(string skillId) => CombatSkills.Contains(skillId) ? FightLevels : WorkLevels;
 
         /// <summary>The titles for level 50, with the finished picture each badge shows.</summary>
         public static readonly IReadOnlyList<(string skillId, string title, string picture)> Titles = new[]
@@ -59,7 +65,7 @@ namespace Pachari.Game
             ("melee", "Blade Bearer", "item:iron_sword"), ("ranged", "Sharp Eye", "item:oak_bow"), ("magic", "Spellcaster", "item:oak_wand"), ("defence", "Shield Bearer", "item:steel_shield"),
         };
 
-        /// <summary>The dyes for level 75, one for each skill. They are never sold.</summary>
+        /// <summary>The dyes of the third goal, one for each skill. They are never sold.</summary>
         public static readonly IReadOnlyList<(string skillId, LookItem dye)> Dyes = new[]
         {
             ("woodcutting", Dye("pine_green", "Pine Green", 110, 170, 95)), ("mining", Dye("cobalt", "Cobalt", 85, 120, 215)),
@@ -93,10 +99,11 @@ namespace Pachari.Game
             {
                 // More items mean nothing in a fight: there it is gold from enemies. Defence helps every style.
                 var more = CombatSkills.Contains(id) ? GearPerk.EnemyGold : GearPerk.Yield;
-                all.Add(new LevelGoal(id, 25, GearPerk.Xp, 2));
-                all.Add(new LevelGoal(id, 50, more, 3, titleId: TitleIdFor(id)));
-                all.Add(new LevelGoal(id, 75, GearPerk.Xp, 2, lookId: Dyes.First(d => d.skillId == id).dye.Id));
-                all.Add(new LevelGoal(id, 99, more, 5, titleId: "skill." + id));
+                var at = LevelsOf(id);
+                all.Add(new LevelGoal(id, Numbers[0], at[0], GearPerk.Xp, 2));
+                all.Add(new LevelGoal(id, Numbers[1], at[1], more, 3, titleId: TitleIdFor(id)));
+                all.Add(new LevelGoal(id, Numbers[2], at[2], GearPerk.Xp, 2, lookId: Dyes.First(d => d.skillId == id).dye.Id));
+                all.Add(new LevelGoal(id, Numbers[3], at[3], more, 5, titleId: "skill." + id));
             }
             return all;
         }
@@ -122,7 +129,8 @@ namespace Pachari.Game
         public LevelGoals(GameSession session) { this.session = session; }
 
         public int ReachedCount => reached.Count;
-        public bool IsReached(string skillId, int level) => reached.Contains(skillId + "." + level);
+        /// <summary>Whether the profile has the goal that this level gives.</summary>
+        public bool IsReached(string skillId, int level) => LevelGoalCatalog.All.Any(g => g.SkillId == skillId && g.Level == level && reached.Contains(g.Id));
         public bool IsReached(LevelGoal goal) => goal != null && reached.Contains(goal.Id);
         /// <summary>The next one of a skill, or null when all are reached.</summary>
         public LevelGoal NextFor(string skillId) => LevelGoalCatalog.ForSkill(skillId).FirstOrDefault(g => !IsReached(g));
@@ -132,7 +140,7 @@ namespace Pachari.Game
 
         internal void OnLevel(string skillId, int level)
         {
-            if (level < LevelGoalCatalog.Levels[0]) return;
+            if (level < LevelGoalCatalog.LevelsOf(skillId)[0]) return;
             foreach (var goal in LevelGoalCatalog.All)
                 if (goal.SkillId == skillId && goal.Level <= level && Grant(goal)) Reached?.Invoke(goal);
         }
@@ -172,7 +180,7 @@ namespace Pachari.Game
 
     public partial class GameSession
     {
-        /// <summary>Rewards of each skill at levels 25, 50, 75 and 99.</summary>
+        /// <summary>Four rewards of each skill for its levels.</summary>
         public LevelGoals LevelGoals { get; private set; }
         /// <summary>One of two bonuses at some steps of Mastery.</summary>
         public MasteryChoices Choices { get; private set; }
@@ -196,9 +204,9 @@ namespace Pachari.Game
             if (late == 0) return;
             string have = late == 1 ? "You have 1 of them already" : $"You have {late} of them already";
             string choose = Choices.OpenCount == 0 ? "" : Choices.OpenCount == 1 ? " One Mastery bonus also waits for you to choose." : $" {Choices.OpenCount} Mastery bonuses also wait for you to choose.";
-            // A save that has goals knows them: it is only a level higher since the first levels need less XP.
-            if (data?.levelGoals?.Count > 0) LoadNotes.Add($"Early levels need less XP now, so you reached {(late == 1 ? "a Mastery reward" : $"{late} Mastery rewards")} at once.{choose} Press Mastery on a skill's page to see {(late == 1 ? "it" : "them")}.");
-            else LoadNotes.Add($"Mastery gives more now: every skill has a reward at levels 25, 50, 75 and 99. {have}.{choose} Press Mastery on a skill's page to see them.");
+            // A save that has goals knows them: since then a level needs less XP, or a reward comes at a lower level.
+            if (data?.levelGoals?.Count > 0) LoadNotes.Add($"Some Mastery rewards come sooner now, so you got {(late == 1 ? "one" : late.ToString())} at once.{choose} Press Mastery on a skill's page to see {(late == 1 ? "it" : "them")}.");
+            else LoadNotes.Add($"Mastery gives more now: every skill has four more rewards for its levels. {have}.{choose} Press Mastery on a skill's page to see them.");
         }
 
         private void SaveLevelGoals(SaveData data)

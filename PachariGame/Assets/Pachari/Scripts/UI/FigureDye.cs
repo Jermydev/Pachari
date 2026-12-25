@@ -48,6 +48,31 @@ namespace Pachari.UI
             return true;
         }
 
+        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Cloths = new();
+
+        /// <summary>A folded cloth in the colour of a dye, made once from the picture of white cloth. Its gold hem stays gold.</summary>
+        public static Texture2D Cloth(Pachari.Game.LookItem dye, Texture2D whiteCloth)
+        {
+            if (dye == null || whiteCloth == null) return whiteCloth;
+            if (Cloths.TryGetValue(dye.Id, out var made) && made != null) return made;
+            var pixels = FireLighting.ReadPixels(whiteCloth);
+            var colour = LookArt.Tint(dye);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                Color.RGBToHSV(p, out _, out float strong, out _);
+                float part = Mathf.InverseLerp(.62f, .48f, strong); // the hem is a strong gold, the cloth is pale
+                if (p.a == 0 || part <= 0f) continue;
+                float light = (.3f * p.r + .59f * p.g + .11f * p.b) / 255f * 1.3f;
+                pixels[i] = new Color32((byte)Mathf.Lerp(p.r, Mathf.Clamp01(colour.r * light) * 255f, part), (byte)Mathf.Lerp(p.g, Mathf.Clamp01(colour.g * light) * 255f, part),
+                    (byte)Mathf.Lerp(p.b, Mathf.Clamp01(colour.b * light) * 255f, part), p.a);
+            }
+            made = new Texture2D(whiteCloth.width, whiteCloth.height, TextureFormat.RGBA32, true) { name = "cloth " + dye.Id, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            made.SetPixels32(pixels);
+            made.Apply(true, true);
+            return Cloths[dye.Id] = made;
+        }
+
         /// <summary>Paints the cloth of <paramref name="sprite"/> in a dye into <paramref name="target"/> (made when null), keeping the shading.</summary>
         public static Texture2D Paint(Texture2D sprite, Color dye, Texture2D target, Rect? keep = null)
         {

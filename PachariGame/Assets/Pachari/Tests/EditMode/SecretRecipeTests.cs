@@ -96,7 +96,9 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(all.Select(r => r.Id), LevelGoalCatalog.All.Where(g => g.RecipeId != null).Select(g => g.RecipeId));
             foreach (var recipe in all)
             {
-                var goal = LevelGoalCatalog.Find(recipe.Target + "." + recipe.Level);
+                var goal = LevelGoalCatalog.All.Single(g => g.RecipeId == recipe.Id);
+                Assert.AreEqual((recipe.Target, recipe.Level), (goal.SkillId, goal.Level), recipe.Id);
+                StringAssert.EndsWith($"level {goal.Level}.", recipe.Hint, "the hint names the level that gives it");
                 string name = database.FindAction(recipe.Id).Item.DisplayName;
                 StringAssert.EndsWith("a secret recipe", goal.RewardText(session.Titles.Catalog));
                 StringAssert.DoesNotContain(name, goal.RewardText(session.Titles.Catalog), "not told before");

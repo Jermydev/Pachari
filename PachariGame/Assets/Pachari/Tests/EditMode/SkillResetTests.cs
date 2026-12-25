@@ -37,7 +37,7 @@ namespace Pachari.Tests
             Assert.AreEqual(1, session.Skills.GetLevel("mining"));
             foreach (int tier in Enumerable.Range(1, 5)) Assert.IsFalse(session.HasSkillMastery($"upgrade.mining.{tier}"), "step " + tier);
             foreach (var choice in MasteryChoiceCatalog.ForSkill("mining")) Assert.AreEqual(0, session.Choices.PickOf(choice), choice.Id);
-            foreach (int level in LevelGoalCatalog.Levels) Assert.IsFalse(session.LevelGoals.IsReached("mining", level), "goal " + level);
+            foreach (int level in LevelGoalCatalog.LevelsOf("mining")) Assert.IsFalse(session.LevelGoals.IsReached("mining", level), "goal " + level);
             foreach (GearPerk perk in Enum.GetValues(typeof(GearPerk)))
             {
                 Assert.AreEqual(0, session.LevelGoals.Sum("mining", perk), perk.ToString());
