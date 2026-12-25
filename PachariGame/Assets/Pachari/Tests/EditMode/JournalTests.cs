@@ -73,6 +73,21 @@ namespace Pachari.Tests
             Assert.IsTrue(Shown().All(n => session.ItemSets.Find(n[4..]).Group == ItemSetCatalog.Fights));
         }
 
+        // ---- where it opens ----
+
+        [Test]
+        public void WhoIsLookedForOpensAndNobodyElseIsRead()
+        {
+            var session = Play(10, false);
+            TownPeopleTests.ComeTo(session, null);
+            var unread = session.People.Met.Where(session.People.HasNews).Select(p => p.Id).ToList();
+            Assert.Greater(unread.Count, 2);
+            Call("ShowPerson", unread[^1]);
+            Assert.IsNotNull(root.Q("person-page"));
+            Assert.AreEqual(unread[^1], Get("personShown"));
+            CollectionAssert.AreEqual(unread.Take(unread.Count - 1), session.People.Met.Where(session.People.HasNews).Select(p => p.Id));
+        }
+
         // ---- what is not found ----
 
         [Test]

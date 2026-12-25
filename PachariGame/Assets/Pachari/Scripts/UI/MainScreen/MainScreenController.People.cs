@@ -36,8 +36,8 @@ namespace Pachari.UI
 
         private void ShowPerson(string id)
         {
-            ShowJournal(JournalTab.People); // it opens at someone with news
-            (personShown, personScroll) = (id, Vector2.zero);
+            ShowJournal(JournalTab.Map); // the People tab would open at someone with news, and that would count as read
+            (journalTab, personShown, personScroll) = (JournalTab.People, id, Vector2.zero);
             DrawJournal();
         }
 
