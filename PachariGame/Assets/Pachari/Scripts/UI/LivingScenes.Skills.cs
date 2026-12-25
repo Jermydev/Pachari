@@ -103,7 +103,7 @@ namespace Pachari.UI
                 Lights = new[]
                 {
                     new SceneLight(LightKind.Lamp, 180f, 490f, 380f, 1f, Lamp, .02f, 1).On(13f, 3.5f, 0f, 88f, 24f, 1f), new SceneLight(LightKind.Lamp, 196f, 312f, 110f, .8f, Lamp), new SceneLight(LightKind.Lamp, 232f, 243f, 90f, .8f, Lamp),
-                    new SceneLight(LightKind.Lamp, 302f, 325f, 120f, 1f, Lamp, .02f, 12), new SceneLight(LightKind.Glow, 1495f, 130f, 260f, .3f, new Color(.7f, .75f, 1f)),
+                    new SceneLight(LightKind.Lamp, 302f, 325f, 120f, 1f, Lamp, .02f, 12).On(3f, .9f, 0f, 60f, 14f, 1.5f), new SceneLight(LightKind.Glow, 1495f, 130f, 260f, .3f, new Color(.7f, .75f, 1f)),
                 },
                 Veils = new[] { SceneVeil.Mist(9f, 200f, .55f, Rgb(84, 88, 160), .42f, .8f, 2f) },
 
@@ -275,7 +275,7 @@ namespace Pachari.UI
                 Lights = new[]
                 {
                     new SceneLight(LightKind.Glow, 1322f, 92f, 330f, .8f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 146f, 746f, 210f, .7f, new Color(.6f, .4f, 1f), .03f), new SceneLight(LightKind.Glow, 1392f, 820f, 210f, 1.1f, new Color(.6f, .4f, 1f), .03f),
-                    new SceneLight(LightKind.Lamp, 613f, 92f, 320f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Candle, 28f, 750f, 190f, 1f, Lamp), new SceneLight(LightKind.Candle, 205f, 440f, 180f, 1f, Lamp), new SceneLight(LightKind.Lamp, 828f, 118f, 130f, 1f, Lamp),
+                    new SceneLight(LightKind.Lamp, 613f, 92f, 320f, 1f, Lamp, .02f, 1).On(12f, 3.5f, .9f, 64f, 32f, 1f), new SceneLight(LightKind.Candle, 28f, 750f, 190f, 1f, Lamp), new SceneLight(LightKind.Candle, 205f, 440f, 180f, 1f, Lamp), new SceneLight(LightKind.Lamp, 828f, 118f, 130f, 1f, Lamp),
                 },
                 Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104), .42f, .8f, 6f), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f, 6f) },
 
