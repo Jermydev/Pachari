@@ -102,7 +102,9 @@ namespace Pachari.UI
         {
             var card = Div("treasure__find", "chest-card");
             if (GearLook.ClassOf((GearRarity)WelcomeSummary.RankOf(item)) is { } colour) card.AddToClassList(colour);
-            card.Add(ContractImage(ItemImage(item), "treasure__find-picture"));
+            var picture = ContractImage(ItemImage(item), "treasure__find-picture");
+            GearPicture.Show(picture, ItemImage(item));
+            card.Add(picture);
             var words = Div("chest-card__words");
             var name = Words(count > 1 ? $"{count:N0} × {item.DisplayName}" : item.DisplayName, "treasure__find-name");
             GearLook.MarkName(name, item);

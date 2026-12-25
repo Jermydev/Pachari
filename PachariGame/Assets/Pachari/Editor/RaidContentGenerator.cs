@@ -55,6 +55,20 @@ namespace Pachari.Editor
             ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 10, 7, 0),
             ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 10, 7, 0),
             ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 46, 6, 3, 0),
+            // The second weapons, so that every kind has its rare and legendary ones. Those without a picture wait (WaitingGear).
+            ("mirejaw_greatsword", "Mirejaw Greatsword", "melee", 30, 18, 0, 6, 4, 0),
+            ("mirejaw_crossbow", "Mirejaw Crossbow", "ranged", 30, 16, 0, 6, 4, 0),
+            ("tidemother_wand", "Tidemother Wand", "magic", 50, 20, 0, 7, 5, 0),
+            ("tidemother_shield", "Tidemother Shield", "defence", 50, 0, 18, 4, 3, 0),
+            ("galeshriek_crossbow", "Galeshriek Crossbow", "ranged", 60, 27, 0, 8, 6, 0),
+            ("galeshriek_wand", "Galeshriek Wand", "magic", 60, 22, 0, 8, 6, 0),
+            ("cinderhorn_spear", "Cinderhorn Spear", "melee", 70, 39, 0, 8, 6, 0),
+            ("cinderhorn_crossbow", "Cinderhorn Crossbow", "ranged", 70, 31, 0, 8, 6, 0),
+            ("nightmaw_crossbow", "Nightmaw Crossbow", "ranged", 90, 36, 0, 10, 7, 0),
+            ("nightmaw_shield", "Nightmaw Shield", "defence", 90, 0, 40, 6, 3, 0),
+            ("duskwyrm_spear", "Duskwyrm Spear", "melee", 99, 50, 0, 10, 7, 0),
+            ("duskwyrm_crossbow", "Duskwyrm Crossbow", "ranged", 99, 40, 0, 10, 7, 0),
+            ("duskwyrm_wand", "Duskwyrm Wand", "magic", 99, 36, 0, 10, 7, 0),
         };
 
         [MenuItem("Pachari/Refresh Raid Gear and Pictures")]
@@ -81,7 +95,7 @@ namespace Pachari.Editor
                 shard.EditorInit(id, name, value);
                 PaintedIcons.Assign(shard);
             }
-            foreach (var piece in Gear)
+            foreach (var piece in Gear.Where(p => !WaitingGear.Contains(p.id)))
             {
                 var item = Asset($"{GearFolder}/{piece.skill}", piece.id, piece.name);
                 // Sells for what its shards sell for, so making gear never prints gold.
@@ -93,7 +107,7 @@ namespace Pachari.Editor
                 var potion = new SerializedObject(item);
                 potion.FindProperty("autoPotionThresholdBonus").intValue = piece.potion;
                 potion.ApplyModifiedPropertiesWithoutUndo();
-                PaintedIcons.Assign(item);
+                if (!PaintedIcons.Assign(item)) throw new System.InvalidOperationException("No painted icon for " + piece.id);
                 EditorUtility.SetDirty(item);
             }
             database.EditorSetCombatContent(items, database.CombatAreas, database.Dungeons, database.CombatBackdrop, database.DungeonBackdrop);

@@ -42,8 +42,10 @@ namespace Pachari.Game
         /// <summary>XP for the styles used; Defence gets its part by the stance, as in any fight.</summary>
         public int Xp { get; }
         public string ShardId { get; }
-        /// <summary>A melee, ranged and magic weapon, and a shield or charm.</summary>
+        /// <summary>A melee, ranged and magic weapon, a shield or charm, and for some a second weapon of a style.</summary>
         public IReadOnlyList<string> GearIds { get; }
+        /// <summary>The chance, in percent, that a win brings one of the pieces. Every piece adds its own part, so one more never makes the others rarer.</summary>
+        public double GearDropPercent => RaidCatalog.PieceDropPercent * GearIds.Count;
         public IReadOnlyList<RaidSupply> Supplies { get; }
         public int Phases => weaknesses.Length;
         /// <summary>Nobody further below the boss than <see cref="RaidCatalog.LevelsBelow"/> can go along.</summary>
@@ -54,7 +56,7 @@ namespace Pachari.Game
         {
             Id = id; this.name = name; this.description = description; Level = level; HealthPerPlayer = healthPerPlayer;
             this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
-            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear; Supplies = supplies;
+            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear.Where(id => !WaitingGear.Contains(id)).ToArray(); Supplies = supplies;
         }
 
         /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>
@@ -107,7 +109,8 @@ namespace Pachari.Game
 
         public const int ShardsForGear = 20;
         public const int MinimumShards = 1, MaximumShards = 3;
-        public const int GearDropPercent = 5;
+        /// <summary>The chance of one certain piece for a win, in percent.</summary>
+        public const double PieceDropPercent = 1.25;
         /// <summary>The share of an even part a player has to do for the whole reward.</summary>
         public const double FairPart = .25;
         /// <summary>A lost raid pays this share of the gold and XP at most, by damage done: a little for the effort, far below fighting normally.</summary>
@@ -120,32 +123,32 @@ namespace Pachari.Game
         {
             new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 21500, 19, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 7400, 36000, "mirejaw_shard",
-                new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
+                new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield", "mirejaw_greatsword", "mirejaw_crossbow" },
                 new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 35000, 34, 9, 9, 4.5f,
                 new[] { Ranged, Magic, Melee }, 15000, 61000, "tidemother_shard",
-                new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
+                new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm", "tidemother_wand", "tidemother_shield" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 51000, 39, 10, 10, 4.5f,
                 new[] { Magic, Ranged, Melee }, 25000, 122000, "galeshriek_shard",
-                new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
+                new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield", "galeshriek_crossbow", "galeshriek_wand" },
                 new RaidSupply("superior_health_potion", 43), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and is still waiting for its shift to end.", 70, 61000, 44, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 33000, 240000, "cinderhorn_shard",
-                new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
+                new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield", "cinderhorn_spear", "cinderhorn_crossbow" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 76500, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 62000, 3300000, "nightmaw_shard",
-                new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
+                new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm", "nightmaw_crossbow", "nightmaw_shield" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
             new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and morning comes late there.", 99, 94000, 64, 14, 14, 4.5f,
                 new[] { Melee, Ranged, Magic, Melee }, 80000, 4000000, "duskwyrm_shard",
-                new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
+                new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield", "duskwyrm_spear", "duskwyrm_crossbow", "duskwyrm_wand" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
                 new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 150)),
         };
@@ -218,7 +221,7 @@ namespace Pachari.Game
             }
             else if (ForGear(item.Id) is { } gear)
             {
-                yield return $"{gear.Name} (weekend raid, level {gear.Level}) · {GearDropPercent}% chance of one of its {gear.GearIds.Count} pieces";
+                yield return $"{gear.Name} (weekend raid, level {gear.Level}) · {gear.GearDropPercent:0.##}% chance of one of its {gear.GearIds.Count} pieces";
                 yield return $"Made from {ShardsForGear} {gear.Name} shards: click the shards in your bank";
             }
         }

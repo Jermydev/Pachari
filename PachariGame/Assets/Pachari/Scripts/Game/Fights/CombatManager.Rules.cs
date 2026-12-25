@@ -65,7 +65,7 @@ namespace Pachari.Game
             return piece != null && piece.Fits(owner, slot) ? piece : null;
         }
 
-        /// <summary>The long weapon of each class: a knight's spear, an archer's crossbow and a mage's staff.</summary>
+        /// <summary>The long weapon of each class: a knight's spear (a trident and a very long fork count), an archer's crossbow and a mage's staff.</summary>
         public static bool IsLongWeapon(ItemDefinition weapon, string style) =>
             weapon != null && (style == "ranged" ? weapon.IsCrossbow : style == "magic" ? weapon.IsStaff()
                 : weapon.IsSpear());

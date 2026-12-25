@@ -197,6 +197,14 @@ namespace Pachari.Skills
             this.chestDrops.Sort((a, b) => b.ChancePercent.CompareTo(a.ChancePercent));
         }
 
+#if UNITY_EDITOR
+        /// <summary>Another table for the chest; everything else of the dungeon stays as it is written.</summary>
+        public void EditorSetChestDrops(IEnumerable<CombatDropDefinition> drops)
+        {
+            chestDrops = new List<CombatDropDefinition>(drops);
+        }
+#endif
+
         // A single ticket in [0, 100). The same percentages drive the bank tooltip.
         public CombatDropDefinition RewardAt(int ticket)
         {

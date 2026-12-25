@@ -73,7 +73,7 @@ namespace Pachari.Tests
             var db = Database();
             var boss = RaidCatalog.Find(id);
             var session = GameSession.CreateNew(0, "Lists", DateTime.UtcNow, db);
-            Assert.IsTrue(ItemSetCatalog.Build(db).Any(s => s.Id == "raid." + id && s.Pieces.Count == 5), "the set in the journal");
+            Assert.IsTrue(ItemSetCatalog.Build(db).Any(s => s.Id == "raid." + id && s.Pieces.Count == boss.GearIds.Count + 1), "the set in the journal");
             Assert.IsNotNull(TitleCatalog.For(db).Find("raid." + id), "the title");
             Assert.IsNotNull(TrophyCatalog.For(db).Find("raid." + id), "the trophy in the camp");
             Assert.IsTrue(new EverythingSearch(session, db).All.Any(e => e.Id == id), "the search");

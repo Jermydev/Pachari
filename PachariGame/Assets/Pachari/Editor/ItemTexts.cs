@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Skills;
 using UnityEditor;
 using UnityEngine;
@@ -15,8 +16,11 @@ namespace Pachari.Editor
     {
         private const string TablePath = "Assets/Pachari/Editor/ItemTexts.txt", AreaMark = "area:";
 
+        /// <summary>The lines whose thing is in the game: not yet those of the weapons that wait for their picture.</summary>
+        public static List<(string Id, bool IsArea, string Text)> Read() => ReadAll().Where(t => !WaitingGear.Contains(t.Id)).ToList();
+
         /// <summary>Every line of the list; an area is told apart from an item by IsArea.</summary>
-        public static List<(string Id, bool IsArea, string Text)> Read() =>
+        public static List<(string Id, bool IsArea, string Text)> ReadAll() =>
             File.ReadAllLines(Path.GetFullPath(TablePath)).Where(line => line.Contains(" | ") && !line.StartsWith("#")).Select(line =>
             {
                 int cut = line.IndexOf(" | ", System.StringComparison.Ordinal);

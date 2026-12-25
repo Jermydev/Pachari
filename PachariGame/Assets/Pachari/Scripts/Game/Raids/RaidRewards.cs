@@ -95,7 +95,7 @@ namespace Pachari.Game
             result.SmallPart = result.Won && share < 1;
             if (!result.Won || share < 1) return;
             AddLoot(result, database.FindItem(boss.ShardId), random.Next(RaidCatalog.MinimumShards, RaidCatalog.MaximumShards + 1));
-            if (random.Next(100) < RaidCatalog.GearDropPercent)
+            if (random.NextDouble() * 100 < boss.GearDropPercent)
                 AddLoot(result, database.FindItem(boss.GearIds[random.Next(boss.GearIds.Count)]), 1);
         }
 

@@ -72,6 +72,7 @@ namespace Pachari.Editor
 
             db.EditorSetCombatContent(db.EditorCatalog.Where(i => i != null).Concat(new[] { charm, chest }).Distinct().ToList(), db.CombatAreas,
                 db.Dungeons.Where(d => d.Id != DungeonId).Append(dungeon).ToList(), db.CombatBackdrop, db.DungeonBackdrop);
+            ChestWeaponsGenerator.Apply(db);
             EditorUtility.SetDirty(db);
             ItemTexts.Apply(db); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();

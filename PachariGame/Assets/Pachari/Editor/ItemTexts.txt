@@ -51,3 +51,34 @@ trophy_necklace | One tooth for each beast. The empty place is for a flute, he s
 sunstone_pendant | It was made for a morning that never came. This one will do.
 area:blight_acres | Once the best fields in the valley. Then everybody left in one night, except the hens, and they're angry. Hunt here for meat, leather and feathers.
 area:starfall_summit | The last mountain. Lords kneel in the snow here and have forgotten how to get up, and the level 99 Ancient Dragon came for the view.
+# The second weapons and shields. Those still in WaitingGear are skipped.
+mirejaw_greatsword | Once it bit a cart in two. Now it does that with a handle on.
+minute_hand_greatsword | It went round for years and never got anywhere. Now it does.
+antler_greatsword | The antler was shed one spring and left beside the path. Somebody thought that was very polite.
+long_winter_greatsword | It has been winter in this blade for a very long time. Wear gloves.
+noonday_greatsword | There's no shadow under it. Not even yours.
+high_table_greatsword | It was laid out with the good silver. Nobody asked which course it was for.
+goblin_toasting_fork | Every goblin in the camp says it's for bread. Then they look at you for a while.
+sea_court_trident | The guards carried these to dinner. One prong for each course.
+cinderhorn_spear | It has cooled down since the last shift. Not all the way.
+black_sun_spear | The sun on it is black, and it rises wherever you point it.
+ninefold_spear | Nine points, and for once they all agree.
+duskwyrm_spear | Wherever it points, it's already evening.
+geode_crossbow | A miner built it to get a rope across a shaft. It turned out to be good at other things, too.
+mirejaw_crossbow | Part of it used to be a wagon. The other part ate the wagon.
+cuckoo_crossbow | The little door opens when you shoot. It's always later than you think.
+galeshriek_crossbow | The wings still twitch before a storm. That's the best time to aim.
+cinderhorn_crossbow | Keep it away from the hay. The bolts are warm before they leave.
+blackguard_crossbow | He was told to wait until somebody relieved him. It was still in his hands.
+nightmaw_crossbow | It doesn't shoot the bolts. It spits them out.
+duskwyrm_crossbow | You never see the bolt. You only notice how late it has gotten.
+cinder_wand | One coal, kept warm overnight, so nobody has to start the morning in the cold.
+tidemother_wand | Hold it to your ear. She's still calling everybody in for supper.
+galeshriek_wand | One feather from the storm bird. It pulls a little toward the cliffs.
+black_sun_wand | It was made to point at the sky and say: that's enough.
+casting_vote_wand | Nine heads, nine votes. This one counts for ten.
+long_evening_wand | Lift it just a little, and nobody gets up from the table.
+duskwyrm_wand | The eye closes when you put it away. You're almost sure it does.
+mine_door_shield | It kept people out of a shaft that wasn't safe. It's still good at that.
+tidemother_shield | You can hear the sea in it. Now and then the sea hears you.
+nightmaw_shield | It has swallowed worse things than arrows.

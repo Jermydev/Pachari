@@ -126,6 +126,7 @@ namespace Pachari.UI
             stage.Add(glow);
             var picture = new Image { image = moment.Picture, scaleMode = ScaleMode.ScaleToFit, tintColor = moment.Tint, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("rare-moment__picture");
+            if (moment.Tint == Color.white) GearPicture.Show(picture, moment.Picture);
             stage.Add(picture);
             momentCard.Add(stage);
             var words = Div("rare-moment__words");
