@@ -219,7 +219,7 @@ namespace Pachari.UI
                     float life = LifeOf(spot.Kind) * (.75f + .5f * Chance(seed, 1, 0));
                     float turn = t / life + Chance(seed, 2, 0);
                     int round = Mathf.FloorToInt(turn);
-                    One(spot, area, cell, seed, round, turn - round, t, into);
+                    One(spot, area, cell, whole.height / 300f, seed, round, turn - round, t, into);
                 }
             }
         }
@@ -228,11 +228,12 @@ namespace Pachari.UI
         private static float LifeOf(LifeKind kind) => kind switch
         {
             LifeKind.Leaf => 11f, LifeKind.Dust => 13f, LifeKind.Firefly => 9f, LifeKind.Spark => 2.6f, LifeKind.Steam => 5f,
-            LifeKind.Ripple => 5.5f, LifeKind.Glint => 2.4f, LifeKind.Bubble => 6f, _ => 5f
+            LifeKind.Ripple => 5.5f, LifeKind.Glint => 2.4f, LifeKind.Sparkle => 2.6f, LifeKind.Bubble => 6f, _ => 5f
         };
 
         // u runs from 0 to 1 over a life. Everything comes and goes softly, nothing blinks.
-        private static void One(LifeSpot spot, Rect area, float cell, int seed, int round, float u, float t, List<(Rect, Color)> into)
+        // A square is never smaller than a cell, so it can be seen on a small card; how far a ring or a dash reaches goes by the picture's own pixel, so it stays on its water.
+        private static void One(LifeSpot spot, Rect area, float cell, float pixel, int seed, int round, float u, float t, List<(Rect, Color)> into)
         {
             float a = Chance(seed, 3, round), b = Chance(seed, 4, round), c = Chance(seed, 5, round);
             float x = area.x + a * area.width, y = area.y + b * area.height;
@@ -296,7 +297,7 @@ namespace Pachari.UI
                 case LifeKind.Ripple:
                 {
                     // A flat ring that widens; seen from the side, so it is much wider than high.
-                    float wide = cell * (2f + 13f * u), alpha = .32f * (1f - u) * Mathf.Min(1f, u * 8f), step = wide * 2f * Mathf.PI / RippleDots;
+                    float wide = pixel * (2f + 13f * u), alpha = .32f * (1f - u) * Mathf.Min(1f, u * 8f), step = wide * 2f * Mathf.PI / RippleDots;
                     for (int k = 0; k < RippleDots; k++)
                     {
                         float angle = (k + .5f) * 2f * Mathf.PI / RippleDots;
@@ -305,7 +306,13 @@ namespace Pachari.UI
                     break;
                 }
                 case LifeKind.Glint:
-                    Square(x, y, cell * (1f + 3f * b * soft), cell * .9f, .62f * soft * soft);
+                    Square(x, y, Mathf.Max(cell, pixel * (1f + 3f * b * soft)), cell * .9f, .62f * soft * soft);
+                    break;
+                case LifeKind.Sparkle:
+                    // A point of light with four short arms: it shines up and is gone.
+                    Square(x, y, cell * (1f + 3f * soft), cell * .8f, .3f * soft * soft);
+                    Square(x, y, cell * .8f, cell * (1f + 3f * soft), .3f * soft * soft);
+                    Square(x, y, cell * 1.1f, cell * 1.1f, .8f * soft * soft);
                     break;
                 case LifeKind.Bubble:
                 {
