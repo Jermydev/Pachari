@@ -267,6 +267,7 @@ namespace Pachari.UI
             var iconFrame = new VisualElement();
             iconFrame.AddToClassList("action-card__icon-frame");
             var icon = new Image { image = action.Item != null ? action.Item.Icon : null, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(icon, action.Item?.Icon);
             icon.AddToClassList("action-card__icon");
             icon.style.display = action.Item != null && action.Item.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
             iconFrame.Add(icon);

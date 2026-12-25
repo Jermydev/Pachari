@@ -55,6 +55,7 @@ namespace Pachari.UI
             pick.RegisterValueChangedCallback(e => { if (e.newValue) chosen.Add(stack); else chosen.Remove(stack); changed(); });
             row.Add(pick);
             var picture = new Image { image = ItemImage(stack.Item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(picture, ItemImage(stack.Item));
             picture.AddToClassList("sold-row__picture");
             row.Add(picture);
             var body = Div("sold-row__body");

@@ -219,6 +219,7 @@ namespace Pachari.UI
             chip.AddToClassList("drop-chip");
             var icon = new Image { image = drop.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("drop-chip__icon");
+            GearPicture.ShowSmall(icon, drop.Item.Icon);
             var text = new Label($"{drop.Item.DisplayName} · {drop.ChancePercent}%");
             text.AddToClassList("drop-chip__text");
             chip.Add(icon);

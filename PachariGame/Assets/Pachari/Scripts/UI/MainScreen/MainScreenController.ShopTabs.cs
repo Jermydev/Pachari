@@ -94,6 +94,7 @@ namespace Pachari.UI
             if (offer.Item.Icon != null)
             {
                 var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                GearPicture.ShowSmall(icon, offer.Item.Icon);
                 icon.AddToClassList("shop-card__icon");
                 top.Add(icon);
             }

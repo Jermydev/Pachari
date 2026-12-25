@@ -220,6 +220,7 @@ namespace Pachari.UI
             var row = new VisualElement();
             row.AddToClassList("merchant-offer");
             var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(icon, offer.Item.Icon);
             icon.AddToClassList("merchant-offer__icon");
             var body = new VisualElement();
             body.AddToClassList("merchant-offer__body");

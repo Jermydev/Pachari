@@ -5,7 +5,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// Shows the picture of an item in an Image, and lets it live there when it is a special weapon or piece of armor. For the places where one piece is
-    /// looked at: its card, its page in the library, the slots it is worn in, the window when it is found. Lists and grids keep their still pictures. So do phones.
+    /// looked at: its card, its page in the library, the slots it is worn in, the window when it is found; and small, for lists and grids. Phones keep their still pictures.
     /// </summary>
     public static class GearPicture
     {
@@ -28,6 +28,17 @@ namespace Pachari.UI
             view.Picture = lives ? picture : null;
             image.tintColor = lives ? Color.clear : Color.white;
             Lay(image, view);
+        }
+
+        /// <summary>The same for a square of the bank, a row, a window to choose from: where there can be many of them at once (SmallGear).</summary>
+        public static void ShowSmall(Image image, Texture2D picture, bool lives = true)
+        {
+            if (image.image != picture) image.image = picture;
+            lives &= picture != null && !Application.isMobilePlatform && GearEffects.For(picture) != null;
+            var view = image.childCount > 0 ? image.Q<SmallGearView>() : null;
+            if (view == null && !lives) return;
+            if (view == null) image.Add(view = new SmallGearView(image));
+            view.Picture = lives ? picture : null;
         }
 
         // As large as the picture is drawn in its frame, and in the same place.

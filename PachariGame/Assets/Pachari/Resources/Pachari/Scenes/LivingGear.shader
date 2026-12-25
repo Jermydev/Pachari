@@ -26,10 +26,11 @@ Shader "Hidden/Pachari/LivingGear"
         float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece; how many, and 1 when nothing glows beside them
         float4 _Way;                        // from the grip's end to the tip
         float4 _Now;                        // shine: where it is, how strong. Frost: how far the rime is, how strong
-        float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it (y)
+        float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it (y); small in a list: 1 (z), and the level of the picture that is as small (w)
         float4 _Cord;                       // a string, from and to
         float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is. Or four roots: a joint has its half thickness (z), and 1 where a side shoot begins (w)
         float4 _Leaf[8];                    // leaves of the roots: where each hangs, and from there to its point
+        float4 _Small;                      // small in a list: how strong the light around it is (x), one point of it (y), how much of that light goes round the parts that do not live (z); all 0 for the large form
         float4 _Star[2];                    // small stars: place, length of an arm in squares, how bright
 
         struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -42,7 +43,7 @@ Shader "Hidden/Pachari/LivingGear"
         float4 Picture(float2 p)
         {
             float2 uv = p / _Size.xy;
-            float4 colour = tex2Dlod(_MainTex, float4(saturate(uv.x), 1.0 - saturate(uv.y), 0.0, 0.0));
+            float4 colour = tex2Dlod(_MainTex, float4(saturate(uv.x), 1.0 - saturate(uv.y), 0.0, _More.w));
             if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || colour.a < 0.03) colour.a = 0.0; // also the dust around some pictures, too thin to be paint
             return colour;
         }
@@ -88,7 +89,9 @@ Shader "Hidden/Pachari/LivingGear"
                 float glows = smoothstep(_Key.w, _Key.w * 0.45, length(eye / max(strong, 0.01) - _Key.xyz)) * smoothstep(0.4, 0.75, strong);
                 for (int i = 0; i < (int)_LineCount.x; i++) near = min(near, Off(p, _Line[i].xy, _Line[i].zw).x);
                 float own = painted.a * smoothstep(_Down.w, _Down.w * 0.85, near);
-                return float4(glows * lerp(painted.a, own, _LineCount.y), own, 0.0, 1.0);
+                float glowing = glows * lerp(painted.a, own, _LineCount.y);
+                if (_Small.x > 0.0) own = max(own, _Small.z * painted.a); // in a list a little of its light goes round all of it: the living part alone can be two points wide
+                return float4(glowing, own, 0.0, 1.0);
             }
             ENDHLSL
         }
@@ -103,12 +106,13 @@ Shader "Hidden/Pachari/LivingGear"
             {
                 float2 p = PlaceOf(input.uv), sum = 0.0, all = 0.0;
                 float4 here = Fields(p);
+                float wide = _Small.x > 0.0 ? _Small.y : 1.0; // a small one needs a wider light, or it is not even a point wide
                 for (int y = -7; y <= 7; y++)
                     for (int x = -7; x <= 7; x++)
                     {
                         float far = (float)(x * x + y * y);
                         float2 weight = float2(exp(-far / 18.0), exp(-far / 9.0));
-                        sum += Fields(p + float2(x, y)).xy * weight;
+                        sum += Fields(p + float2(x, y) * wide).xy * weight;
                         all += weight;
                     }
                 sum /= all;
@@ -193,7 +197,7 @@ Shader "Hidden/Pachari/LivingGear"
                 for (int k = 1; k <= 6; k++)
                 {
                     if ((float)k > high) break;
-                    if (Fields(cell + _Down.xy * (float)k * _Kind.y).a < 0.5) continue;
+                    if (Fields(cell + _Down.xy * (float)k * _Kind.y).a < (_Small.x > 0.0 ? 0.45 : 0.5)) continue;
                     float cool = (float)k / max(high, 1.0);
                     now = Under(now, lerp(_Bright.rgb, _Colour.rgb, saturate(cool * 1.5)), Steps(0.95 - 0.6 * cool, 5.0));
                     break;
@@ -354,6 +358,18 @@ Shader "Hidden/Pachari/LivingGear"
                 return whole < _Kind.y ? Under(now, float3(0.02, 0.005, 0.002), 1.0) : now;
             }
 
+            // In a list a piece is small and its square dark. So light goes round behind it all the time, slowly, and its own edge and what glows on it take part.
+            float4 InAList(float2 cell, float4 now, float4 field)
+            {
+                float t = _Size.w, roam = smoothstep(0.38, 0.72, Hills(cell.x * 0.026 + t * 0.55, cell.y * 0.026 - t * 0.38, 53.0));
+                float live = (0.22 + 0.12 * sin(t * 1.9) + 1.15 * roam) * _Small.x;
+                float3 light = lerp(_Colour.rgb, _Bright.rgb, 0.05 + 0.2 * roam);
+                float s = _Small.y; // only its outermost point is lit, so the paint inside stays as dark as it is
+                float edge = 1.0 - min(min(Picture(cell + float2(s, 0.0)).a, Picture(cell - float2(s, 0.0)).a), min(Picture(cell + float2(0.0, s)).a, Picture(cell - float2(0.0, s)).a));
+                now.rgb += light * (now.a * edge * (0.35 + 0.65 * field.a) * 0.55 * live) + _Bright.rgb * (field.r * 0.4 * live);
+                return Under(now, light, Steps(field.b * sqrt(field.b) * 1.7 * live, 12.0) * 0.85);
+            }
+
             float4 Stars(float2 cell, float4 now)
             {
                 for (int i = 0; i < 2; i++)
@@ -383,11 +399,12 @@ Shader "Hidden/Pachari/LivingGear"
                 else now = Glint(p, cell, now, field);
                 if (KIND != 3) now = Cord(p, cell, now, field);
                 if (HASROOTS && _Down.z > 0.5) now = Roots(cell, now);
+                if (_Small.x > 0.0) now = InAList(cell, now, field);
                 now = Stars(cell, now);
                 // Whatever comes near the rim of the drawing fades: nothing is ever cut off.
                 float2 rim = min(p + _Size.z, _Size.xy + _Size.z - p);
                 now.a *= smoothstep(1.0, 13.0, min(rim.x, rim.y));
-                return float4(saturate(now.rgb), now.a);
+                return float4(saturate(now.rgb) * (_More.z > 0.5 ? now.a : 1.0), now.a); // in a shared texture with its alpha in the colour, so that smoke mixes right
             }
             ENDHLSL
         }
@@ -424,6 +441,45 @@ Shader "Hidden/Pachari/LivingGear"
                     for (int x = -2; x <= 2; x++)
                         best = min(best, Flow(p + float2(x, y) * _Reach.y) + length(float2(x, y)) * slow);
                 return best;
+            }
+            ENDHLSL
+        }
+
+        // What comes loose from a small one (GearAir.DrawInto): smoke and cold air behind it, then squares over it. Its alpha is in its colour.
+        Pass
+        {
+            Blend OneMinusDstAlpha One
+            HLSLPROGRAM
+            #pragma vertex Fly
+            #pragma fragment Frag
+            #include "UnityCG.cginc"
+            struct Bit { float4 vertex : POSITION; float4 colour : COLOR; float2 uv : TEXCOORD0; float2 at : TEXCOORD1; };
+            struct Seen { float4 pos : SV_POSITION; float4 colour : COLOR; float2 uv : TEXCOORD0; float2 at : TEXCOORD1; };
+            Seen Fly(Bit v) { Seen o; o.pos = UnityObjectToClipPos(v.vertex); o.colour = float4(GammaToLinearSpace(v.colour.rgb), v.colour.a); o.uv = v.uv; o.at = v.at; return o; }
+            float4 Frag(Seen input) : SV_Target
+            {
+                float4 now = tex2D(_MainTex, input.uv) * input.colour;
+                float2 rim = min(input.at, _Size.xy - input.at);
+                now.a *= smoothstep(2.0, 14.0, min(rim.x, rim.y));
+                return float4(now.rgb * now.a, now.a);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Blend One OneMinusSrcAlpha
+            HLSLPROGRAM
+            #pragma vertex Fly
+            #pragma fragment Frag
+            #include "UnityCG.cginc"
+            struct Bit { float4 vertex : POSITION; float4 colour : COLOR; float2 uv : TEXCOORD0; float2 at : TEXCOORD1; };
+            struct Seen { float4 pos : SV_POSITION; float4 colour : COLOR; float2 at : TEXCOORD1; };
+            Seen Fly(Bit v) { Seen o; o.pos = UnityObjectToClipPos(v.vertex); o.colour = float4(GammaToLinearSpace(v.colour.rgb), v.colour.a); o.at = v.at; return o; }
+            float4 Frag(Seen input) : SV_Target
+            {
+                float2 rim = min(input.at, _Size.xy - input.at);
+                float alpha = input.colour.a * smoothstep(2.0, 14.0, min(rim.x, rim.y));
+                return float4(input.colour.rgb * alpha, alpha);
             }
             ENDHLSL
         }

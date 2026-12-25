@@ -322,6 +322,7 @@ namespace Pachari.UI
                 line.Root.AddToClassList("camp-trade__row");
                 line.Text.AddToClassList("camp-trade__row-text");
                 var icon = new Image { image = database?.FindItem(id)?.Icon, scaleMode = ScaleMode.ScaleToFit };
+                GearPicture.ShowSmall(icon, database?.FindItem(id)?.Icon);
                 icon.AddToClassList("camp-trade__row-icon");
                 icon.EnableInClassList("camp-trade__row-icon--gold", id.Length == 0);
                 GearLook.Mark(line.Root, database?.FindItem(id));

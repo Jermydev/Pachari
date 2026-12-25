@@ -61,7 +61,9 @@ namespace Pachari.UI
             {
                 var button = new Button(() => Read(item)) { text = item.DisplayName };
                 button.AddToClassList("archives-link");
-                button.Insert(0, new Image { image = item.Icon, pickingMode = PickingMode.Ignore });
+                var icon = new Image { image = item.Icon, pickingMode = PickingMode.Ignore };
+                GearPicture.ShowSmall(icon, item.Icon);
+                button.Insert(0, icon);
                 RegisterItemTooltip(button, item);
                 return button;
             }

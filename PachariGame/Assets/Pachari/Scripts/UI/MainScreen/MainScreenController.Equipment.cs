@@ -576,6 +576,7 @@ namespace Pachari.UI
                 var choice = new Button(() => EquipFromSkillEquipmentPicker(item));
                 choice.AddToClassList("skill-equipment-choice");
                 var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                GearPicture.ShowSmall(icon, item.Icon);
                 icon.AddToClassList("skill-equipment-choice__icon");
                 var details = new VisualElement();
                 details.AddToClassList("skill-equipment-choice__details");

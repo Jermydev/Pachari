@@ -61,6 +61,8 @@ namespace Pachari.UI
         /// <summary>A bow's string; without one both ends are the same.</summary>
         public Vector4 Cord { get; private set; }
         public float Strength { get; private set; } = 1f;
+        /// <summary>How much stronger or weaker its light is in the small form of a bank or a list, where the one on a dark piece would not be seen.</summary>
+        public float Small { get; private set; } = 1f;
         /// <summary>Size of one painted square: sparks are as large.</summary>
         public float Grain { get; private set; } = 2f;
 
@@ -100,6 +102,7 @@ namespace Pachari.UI
                     case "colour": effect.Colour = new(n[0], n[1], n[2]); break;
                     case "bright": effect.Bright = new(n[0], n[1], n[2]); break;
                     case "strong": effect.Strength = n[0]; break;
+                    case "small": effect.Small = n[0]; break;
                     case "climbs": effect.Climb = n[0]; break;
                     case "smoke": effect.Smoke = n[0]; break;
                     case "grain": effect.Grain = n[0]; break;
@@ -196,7 +199,17 @@ namespace Pachari.UI
         /// <summary>What lives in this picture; null for the many that are ordinary.</summary>
         public static GearEffect For(string picture) => picture != null && All.TryGetValue(picture, out var effect) ? effect : null;
 
-        public static GearEffect For(ItemDefinition item) => item != null && item.Icon != null ? For(item.Icon.name) : null;
+        // The name of a picture is a new string each time it is asked for, and a bank asks for hundreds.
+        private static readonly Dictionary<Texture2D, GearEffect> known = new();
+        /// <summary>The same for the picture itself: the answer is kept.</summary>
+        public static GearEffect For(Texture2D picture)
+        {
+            if (picture == null) return null;
+            if (!known.TryGetValue(picture, out var effect)) known[picture] = effect = For(picture.name);
+            return effect;
+        }
+
+        public static GearEffect For(ItemDefinition item) => item != null ? For(item.Icon) : null;
 
         /// <summary>Whether a worn piece lives: the armor of the last three sets only when all four pieces of it are worn, everything else by itself.</summary>
         public static bool LivesWorn(ItemDefinition item, IEnumerable<ItemDefinition> worn) =>

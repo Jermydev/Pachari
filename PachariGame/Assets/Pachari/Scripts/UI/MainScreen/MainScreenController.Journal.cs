@@ -249,7 +249,9 @@ namespace Pachari.UI
             if (find.Item != null)
             {
                 var chip = Div("treasure__find");
-                chip.Add(ContractImage(find.Item.Icon, "treasure__find-picture"));
+                var found = ContractImage(find.Item.Icon, "treasure__find-picture");
+                GearPicture.ShowSmall(found, find.Item.Icon);
+                chip.Add(found);
                 var name = Words(find.Count > 1 ? $"{find.Count:N0} × {find.Item.DisplayName}" : find.Item.DisplayName, "treasure__find-name");
                 GearLook.MarkName(name, find.Item);
                 chip.Add(name);

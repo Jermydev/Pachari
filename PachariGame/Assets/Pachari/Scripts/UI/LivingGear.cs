@@ -30,7 +30,14 @@ namespace Pachari.UI
         private readonly RenderTexture fields;
         private RenderTexture flow, nextFlow; // the way of a running light, and the one that is made from it
         private int flowLeft;                 // passes until it is known
-        private readonly float width;
+        private const float QuietInAList = .6f; // how strong the light around a rare one is there, beside a legendary one
+
+        private readonly float width, margin = Margin;
+        private readonly bool isSmall;
+
+        /// <summary>For a small one: the size of its painted squares, and how many points of free room are around it.</summary>
+        internal float Grain { get; }
+        internal int Room { get; }
         private readonly GearTimes times;
         private bool isCalm; // it was drawn without any light, and nothing changes until the next one
 
@@ -38,7 +45,7 @@ namespace Pachari.UI
         public RenderTexture Image { get; }
 
         /// <summary>False after the graphics card lost its memory: make a new one.</summary>
-        public bool IsWhole => Image.IsCreated() && fields.IsCreated() && (flow == null || flow.IsCreated()) && (nextFlow == null || nextFlow.IsCreated());
+        public bool IsWhole => (Image == null || Image.IsCreated()) && fields.IsCreated() && (flow == null || flow.IsCreated()) && (nextFlow == null || nextFlow.IsCreated());
 
         /// <summary>How often anything was really drawn.</summary>
         public static int Drawn { get; private set; }
@@ -60,6 +67,14 @@ namespace Pachari.UI
             if (shader == null) shader = Resources.Load<Shader>(ShaderFile);
             if (effect.Kind == GearGlow.Light && !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)) return null;
             return shader == null || !shader.isSupported ? null : new LivingGear(picture, effect, onlyGlow);
+        }
+
+        /// <summary>For a list: so many points high, and drawn into a place of a texture that many share (SmallGear). Its squares are never smaller than a point.</summary>
+        internal static LivingGear Small(Texture2D picture, GearEffect effect, int high)
+        {
+            if (shader == null) shader = Resources.Load<Shader>(ShaderFile);
+            if (effect.Kind == GearGlow.Light && !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)) return null;
+            return shader == null || !shader.isSupported ? null : new LivingGear(picture, effect, false, high);
         }
 
         // The shader is one small program for each of these (its keywords).
@@ -87,32 +102,41 @@ namespace Pachari.UI
             Remove(tiny);
         }
 
-        private LivingGear(Texture2D picture, GearEffect effect, bool onlyGlow)
+        private LivingGear(Texture2D picture, GearEffect effect, bool onlyGlow, int small = 0)
         {
+            isSmall = small > 0;
+            int high = isSmall ? small : picture.height, wide = isSmall ? Mathf.RoundToInt(small * picture.width / (float)picture.height) : picture.width;
             this.picture = picture;
             this.effect = effect;
             this.onlyGlow = onlyGlow;
-            times = new GearTimes(effect, onlyGlow);
+            times = new GearTimes(effect, onlyGlow, isSmall);
             width = Tall * picture.width / picture.height;
-            int room = Mathf.RoundToInt(Margin * picture.height / Tall);
-            Image = Texture(picture.width + 2 * room, picture.height + 2 * room, RenderTextureReadWrite.sRGB);
-            Image.name = picture.name + " (living)";
-            Image.filterMode = picture.filterMode;
-            Image.useMipMap = Image.autoGenerateMips = true; // it is often shown much smaller than it was painted
-            Image.Create();
-            fields = Texture(Image.width, Image.height, RenderTextureReadWrite.Linear);
+            Room = Mathf.RoundToInt(Margin * high / Tall);
+            Grain = isSmall ? Mathf.Max(effect.Grain, Tall / high) : effect.Grain;
+            if (isSmall) margin = Room * Tall / high; // to the point
+            else
+            {
+                Image = Texture(wide + 2 * Room, high + 2 * Room, RenderTextureReadWrite.sRGB);
+                Image.name = picture.name + " (living)";
+                Image.filterMode = picture.filterMode;
+                Image.useMipMap = Image.autoGenerateMips = true; // it is often shown much smaller than it was painted
+                Image.Create();
+            }
+            fields = Texture(wide + 2 * Room, high + 2 * Room, RenderTextureReadWrite.Linear);
             fields.filterMode = FilterMode.Point;
             fields.Create();
 
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             material.EnableKeyword(ProgramOf(effect));
-            material.SetVector(Size, new Vector4(width, Tall, Margin, 0f));
+            material.SetVector(Size, new Vector4(width, Tall, margin, 0f));
             material.SetVector("_Colour", effect.Colour.linear);
             material.SetVector("_Bright", effect.Bright.linear);
             material.SetVector("_Key", effect.Key); // compared as the eye sees it
             material.SetVector("_Way", new Vector4(effect.From.x, effect.From.y, effect.To.x, effect.To.y));
             material.SetVector("_Cord", effect.Cord);
-            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f));
+            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, isSmall ? 1f : 0f, isSmall ? Mathf.Max(0f, Mathf.Log(picture.height / (float)high, 2f)) : 0f));
+            // Fire climbs from whatever is nearly half alive, and it may not climb from a haft.
+            if (isSmall) material.SetVector("_Small", new Vector4((effect.IsBig ? 1f : QuietInAList) * effect.Small, Grain, effect.Kind == GearGlow.Fire ? .4f : Mathf.Clamp01(.4f * effect.Small)));
             material.SetVector(DownIs, new Vector4(0f, 1f, 0f, effect.Width));
             var lines = new Vector4[MostLines];
             int made = 0;
@@ -137,12 +161,12 @@ namespace Pachari.UI
             var wells = new Vector4[8];
             for (int i = 0; i < Mathf.Min(wells.Length, effect.Wells.Length); i++) wells[i] = effect.Wells[i];
             material.SetVectorArray("_Well", wells);
-            material.SetVector("_Reach", new Vector4(effect.Wells.Length, (Tall + 2f * Margin) / Image.height));
-            RenderTexture Fresh() => new(Image.width, Image.height, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
+            material.SetVector("_Reach", new Vector4(effect.Wells.Length, (Tall + 2f * margin) / fields.height));
+            RenderTexture Fresh() => new(fields.width, fields.height, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
             { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave, name = "gear flow" };
             (flow, nextFlow) = (Fresh(), Fresh());
             Blit(flow, 3);
-            flowLeft = (Image.height + Reach - 1) / Reach;
+            flowLeft = (fields.height + Reach - 1) / Reach;
         }
 
         /// <summary>Works out so many more steps of the way its light runs. True when everything is known and it can be shown; at once for all pieces without such a light.</summary>
@@ -182,15 +206,27 @@ namespace Pachari.UI
         {
             if (picture == null) return false;
             Prepare(int.MaxValue);
+            if (!Set(seconds, false, sinceHit, down)) return false;
+            Blit(Image, 2);
+            Drawn++;
+            return true;
+        }
+
+        /// <summary>Tells the shader about this moment. False when nothing has to be drawn again.</summary>
+        internal bool Set(float seconds, bool always) => Set(seconds, always, NoHit, Vector2.up);
+
+        private bool Set(float seconds, bool always, float sinceHit, Vector2 down)
+        {
+            if (picture == null) return false;
             float t = Mathf.Repeat(seconds, Round), flare = effect.IsBig ? GearTimes.Flare(sinceHit) : 0f;
             var now = times.At(t);
-            bool calm = effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
-            if (calm && isCalm) return false;
+            bool calm = !isSmall && effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
+            if (calm && isCalm && !always) return false;
             isCalm = calm;
 
             down = down.sqrMagnitude > .0001f ? down.normalized : Vector2.up; // the picture's y runs downwards
-            material.SetVector(Size, new Vector4(width, Tall, Margin, t));
-            material.SetVector(Kind, new Vector4(0f, effect.Grain, effect.Strength, flare));
+            material.SetVector(Size, new Vector4(width, Tall, margin, t));
+            material.SetVector(Kind, new Vector4(0f, Grain, effect.Strength, flare));
             material.SetVector(DownIs, new Vector4(down.x, down.y, onlyGlow ? 0f : 1f, effect.Width));
             material.SetVector(Now, now);
             if (!onlyGlow && effect.Kind == GearGlow.Storm)
@@ -205,10 +241,24 @@ namespace Pachari.UI
                 material.SetVectorArray(Leaf, times.Leaves);
             }
             material.SetVectorArray(Star, times.Stars);
-            Blit(Image, 2);
-            Drawn++;
             return true;
         }
+
+        /// <summary>Draws a small one into its place of the texture that is set now, by GL.LoadOrtho.</summary>
+        internal void DrawInto(Rect place)
+        {
+            material.mainTexture = picture;
+            material.SetPass(2);
+            GL.Begin(GL.QUADS);
+            GL.TexCoord2(0f, 0f); GL.Vertex3(place.xMin, place.yMin, 0f);
+            GL.TexCoord2(0f, 1f); GL.Vertex3(place.xMin, place.yMax, 0f);
+            GL.TexCoord2(1f, 1f); GL.Vertex3(place.xMax, place.yMax, 0f);
+            GL.TexCoord2(1f, 0f); GL.Vertex3(place.xMax, place.yMin, 0f);
+            GL.End();
+        }
+
+        /// <summary>The size of its drawing with the room around it, and that room, in the units of GearEffect.</summary>
+        internal (Vector2 whole, float room) Drawing => (new Vector2(width + 2f * margin, Tall + 2f * margin), margin);
 
         public void Dispose()
         {
@@ -216,7 +266,7 @@ namespace Pachari.UI
             Remove(material);
         }
 
-        private static void Remove(UnityEngine.Object thing)
+        internal static void Remove(UnityEngine.Object thing)
         {
             if (thing == null) return;
             if (Application.isPlaying) UnityEngine.Object.Destroy(thing);

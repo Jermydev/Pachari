@@ -225,6 +225,7 @@ namespace Pachari.UI
             var group = GroupFor(item);
             if (group != null) tile.AddToClassList(GroupClass(group.Value));
             var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(icon, item.Icon);
             icon.AddToClassList("bank-slot__icon");
             tile.Add(icon);
             var name = new Label(item.DisplayName);
