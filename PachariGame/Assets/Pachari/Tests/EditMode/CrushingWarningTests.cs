@@ -63,7 +63,7 @@ namespace Pachari.Tests
         {
             Assert.AreEqual(isCrushed(now), page.Contains(CombatManager.CrushingText), where);
             foreach (string other in Styles.Where(s => s != now && isCrushed(s)))
-                Assert.IsTrue(page.Split('\n').Any(l => l.Contains(CombatManager.StyleName(other)) && (l.Contains("Do not change to") || l.Contains("The same in"))), $"{where}: {other}\n{page}");
+                Assert.IsTrue(page.Split('\n').Any(l => l.Contains(CombatManager.StyleName(other)) && (l.Contains("Do not change to") || l.Contains("The same as"))), $"{where}: {other}\n{page}");
         }
 
         [Test]

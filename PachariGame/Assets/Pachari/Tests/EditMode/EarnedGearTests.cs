@@ -43,7 +43,7 @@ namespace Pachari.Tests
         private void EveryPieceAsksForTheLevelOfItsOwnStyle(string owner, string id, EquipmentSlot slot, string name)
         {
             var item = database.FindItem(id);
-            string own = name.ToLowerInvariant();
+            string own = owner == "defence" ? "melee" : owner; // a shield belongs to the Knight
             foreach (string skill in CombatSkills.Ids) Level(skill, skill == own ? item.RequiredSkillLevel - 1 : 99);
             session.Inventory.Add(id, 1);
             Assert.IsFalse(session.Combat.TryEquipItem(owner, slot, item), "the other levels do not help");

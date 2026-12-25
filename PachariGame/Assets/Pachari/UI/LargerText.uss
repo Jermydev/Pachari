@@ -50,6 +50,9 @@
 .larger-text .raid-bar.raid-bar--small { height: 14px; }
 .larger-text .gear-sets > .button { flex-shrink: 0; max-width: 270px; }
 .larger-text .dungeon-card__header { flex-shrink: 0; }
+.larger-text .combat-choice .combat-region__level { margin-top: 12px; } /* below the button to enter */
+.larger-text .place-tile__words > .unity-label { -unity-text-align: upper-left; }
+.text-140 .combat-stage--narrow .place-tile__state { font-size: var(--text-14); }
 .larger-text .drop-chip { max-width: 100%; }
 .larger-text .drop-chip__text { flex-shrink: 1; white-space: normal; }
 .computer.text-140 .camp-goal__line { flex-shrink: 0; }
