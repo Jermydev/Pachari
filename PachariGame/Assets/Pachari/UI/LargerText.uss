@@ -68,7 +68,6 @@
 .larger-text .equipment-tooltip.equipment-tooltip--chest { width: var(--lt-card-chest); max-width: var(--lt-card-chest); }
 .larger-text .equipment-tooltip .equipment-tooltip__stat--full > .equipment-tooltip__stat-name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
 .larger-text .equipment-tooltip .equipment-tooltip__section-title { width: var(--lt-found); }
-.larger-text .equipment-tooltip .equipment-tooltip__value { height: 32px; }
 .larger-text .equipment-tooltip--chest .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { white-space: normal; }
 .larger-text .item-route__go { width: var(--lt-go); }
 .text-140 .item-route--long .item-route__text { flex-grow: 1; flex-shrink: 1; }

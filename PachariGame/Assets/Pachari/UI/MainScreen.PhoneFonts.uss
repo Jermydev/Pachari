@@ -201,20 +201,11 @@
 .phone .settings-panel__field .unity-base-popup-field__text { font-size: var(--text-15); }
 .phone .settings-panel__toggle > .unity-base-field__label { font-size: var(--text-15); }
 .phone .fishing-area--locked .fishing-area__name { font-size: var(--text-19); }
-.phone .equipment-tooltip--large .equipment-tooltip__rarity { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__value-label { font-size: var(--text-16); }
-.phone .equipment-tooltip--large .equipment-tooltip__section-title { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__section-empty { font-size: var(--text-15); }
 .phone .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { font-size: var(--text-15); }
 .phone .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { font-size: var(--text-15); }
 .phone .equipment-tooltip__stat-name { font-size: var(--text-15); }
 .phone .equipment-tooltip__stat-value { font-size: var(--text-15); }
 .phone .equipment-tooltip__name { font-size: var(--text-16); }
-.phone .equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { font-size: var(--text-16); }
-.phone .equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { font-size: var(--text-16); }
-.phone .equipment-tooltip--large .equipment-tooltip__stat-name { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__stat-value { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__name { font-size: var(--text-22); }
 .phone .fishing__gear--side .fishing-picker__caption { font-size: var(--text-15); }
 .phone .fishing__gear--side .fishing-picker__name { font-size: var(--text-15); }
 .phone .fishing__gear--side .fishing-picker__sub { font-size: var(--text-15); }
@@ -223,9 +214,7 @@
 .phone .fishing__gear--side .fishing-start--blocked .fishing-start__title { font-size: var(--text-15); }
 .phone .fishing__gear--side .fishing-start__sub { font-size: var(--text-15); }
 .phone .equipment-tooltip__use { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__use { font-size: var(--text-15); }
 .phone .equipment-tooltip__source-name { font-size: var(--text-15); }
-.phone .equipment-tooltip--large .equipment-tooltip__source-name { font-size: var(--text-15); }
 .phone .equipment-tooltip__section-title { font-size: var(--text-15); }
 .phone .equipment-tooltip__section-empty { font-size: var(--text-15); }
 .phone .fishing-corner .fishing__about { font-size: var(--text-15); }

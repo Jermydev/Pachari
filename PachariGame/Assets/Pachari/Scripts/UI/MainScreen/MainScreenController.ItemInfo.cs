@@ -27,7 +27,7 @@ namespace Pachari.UI
             root.UnregisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             if (equipmentTooltip != null && equipmentTooltip.Q(className: "tooltip-more") == null)
-                equipmentTooltip.Add(tooltipMore = Words("", "tooltip-more"));
+                equipmentTooltip.Insert(equipmentTooltip.IndexOf(cardFoot), tooltipMore = Words("", "tooltip-more"));
         }
 
         private Label tooltipMore;
@@ -93,7 +93,7 @@ namespace Pachari.UI
             GearLook.MarkName(title, item);
             GearLook.Mark(panel, item);
             names.Add(title);
-            names.Add(Words(string.Join("   ·   ", new[] { item.Rarity, KindOf(item) }.Where(f => !string.IsNullOrWhiteSpace(f))), "item-window__facts"));
+            names.Add(Words(KindLine(item), "item-window__facts"));
             header.Add(names);
             if (itemInfoBack.Count > 0) RecordButton(header, "Back", () => ShowItemInfo(itemInfoBack.Pop(), true)).name = "item-window-back";
             RecordButton(header, "Close", CloseItemInfo).name = "item-window-close";

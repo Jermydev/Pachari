@@ -6766,62 +6766,7 @@
     letter-spacing: 2px;
 }
 
-/* The large item tooltip (fishing catch table): sits by the mouse, everything a size or two up. */
-.equipment-tooltip--large {
-    width: 500px;
-    max-width: 540px;
-    max-height: 560px;
-    padding: 12px 14px;
-}
-.equipment-tooltip--large .equipment-tooltip__icon { width: 58px; height: 58px; margin-right: 12px; }
-.equipment-tooltip--large .equipment-tooltip__name { font-size: var(--text-20); }
-.equipment-tooltip--large .equipment-tooltip__rarity { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__value { height: 32px; min-width: 56px; padding: 0 8px; }
-.equipment-tooltip--large .equipment-tooltip__coin { width: 18px; height: 18px; }
-.equipment-tooltip--large .equipment-tooltip__value-label { font-size: var(--text-15); }
-.equipment-tooltip--large .equipment-tooltip__stat { padding: 4px 8px; margin: 3px 5px 2px 0; }
-.equipment-tooltip--large .equipment-tooltip__stat-name { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__stat-value { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__details { max-height: 320px; }
-.equipment-tooltip--large .equipment-tooltip__section { min-height: 36px; padding: 4px 0; }
-.equipment-tooltip--large .equipment-tooltip__section-title { width: 110px; font-size: var(--text-14); padding-top: 7px; }
-.equipment-tooltip--large .equipment-tooltip__section-empty { font-size: var(--text-14); padding-top: 7px; }
-.equipment-tooltip--large .equipment-tooltip__source-chip { width: 34px; height: 34px; margin: 1px 4px 1px 0; }
-.equipment-tooltip--large .equipment-tooltip__source-icon { width: 28px; height: 28px; }
-.equipment-tooltip--large .equipment-tooltip__drop-icon { width: 30px; height: 30px; margin-right: 9px; }
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { font-size: var(--text-15); }
-/* Large tooltip: grows to fit (the screen clamps it), sections never squeeze into each other, and a
-   chest's possible finds sit in two columns so a long list stays short. */
-.equipment-tooltip--large {
-    max-height: none;
-}
-.equipment-tooltip--large .equipment-tooltip__header,
-.equipment-tooltip--large .equipment-tooltip__stats,
-.equipment-tooltip--large .equipment-tooltip__details,
-.equipment-tooltip--large .equipment-tooltip__section {
-    flex-shrink: 0;
-}
-.equipment-tooltip--large .equipment-tooltip__stat--drop {
-    width: 49%;
-    margin: 2px 1% 1px 0;
-    padding: 3px 6px;
-}
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__drop-icon { width: 26px; height: 26px; margin-right: 7px; }
 /* Each chest find stays on one line (a long name is shortened with "..."; its icon shows what it is). */
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-name {
-    font-size: var(--text-14);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-}
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-value {
-    flex-shrink: 0;
-    margin-left: 4px;
-}
 
 /* Chest and coffer finds, a size up in every item tooltip (bank, equipment, dungeon chests). */
 .equipment-tooltip__stat--drop { padding: 4px 6px; margin: 2px 0 1px 0; }
@@ -6832,29 +6777,16 @@
 .equipment-tooltip__name { font-size: var(--text-15); }
 .equipment-tooltip__icon { width: 42px; height: 42px; }
 
-/* And larger again in the fishing tooltip: wider, so two columns of finds still fit their names. */
-.equipment-tooltip--large { width: 600px; max-width: 640px; }
-.equipment-tooltip--large .equipment-tooltip__stat--drop { padding: 5px 8px; }
-.equipment-tooltip--large .equipment-tooltip__drop-icon { width: 36px; height: 36px; margin-right: 9px; }
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { font-size: var(--text-15); }
-.equipment-tooltip--large .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { font-size: var(--text-16); }
-.equipment-tooltip--large .equipment-tooltip__stat-name, .equipment-tooltip--large .equipment-tooltip__stat-value { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__name { font-size: var(--text-22); }
-.equipment-tooltip--large .equipment-tooltip__icon { width: 64px; height: 64px; }
-.equipment-tooltip--large .equipment-tooltip__source-chip { width: 38px; height: 38px; }
-.equipment-tooltip--large .equipment-tooltip__source-icon { width: 32px; height: 32px; }
 
 /* Chest tooltips everywhere: rows size to their text (no fixed height), the tooltip grows to fit
    instead of drawing sections over each other, and the finds sit in two columns. */
 .equipment-tooltip__stat--drop { height: auto; min-height: 36px; }
-.equipment-tooltip--large .equipment-tooltip__stat--drop { min-height: 46px; }
 .equipment-tooltip__stat--full { width: 100%; margin-right: 0; }
 .equipment-tooltip--chest {
     width: 520px;
     max-width: 560px;
     max-height: none;
 }
-.equipment-tooltip--chest.equipment-tooltip--large { width: 600px; max-width: 640px; }
 .equipment-tooltip--chest .equipment-tooltip__header,
 .equipment-tooltip--chest .equipment-tooltip__stats,
 .equipment-tooltip--chest .equipment-tooltip__details,
@@ -6867,8 +6799,6 @@
     min-width: 0;
 }
 .equipment-tooltip--chest .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { flex-shrink: 0; margin-left: 4px; }
-/* If the space by the mouse is short, the large tooltip is cut off at its edge rather than spilling out. */
-.equipment-tooltip--large { overflow: hidden; }
 
 /* Rod, bait and Start in the header's left column, under the description: compact, one line each. */
 .fishing__gear--side {
@@ -6946,7 +6876,6 @@
     white-space: normal;
     color: rgb(222, 214, 190);
 }
-.equipment-tooltip--large .equipment-tooltip__use { font-size: var(--text-14); margin: 6px 0; }
 .equipment-tooltip__details { max-height: 240px; }
 .equipment-tooltip__source-chip--named {
     width: auto;
@@ -6960,9 +6889,6 @@
     font-size: var(--text-14);
     color: rgb(236, 230, 212);
 }
-.equipment-tooltip--large .equipment-tooltip__source-chip--named { width: auto; }
-.equipment-tooltip--large .equipment-tooltip__source-name { font-size: var(--text-14); }
-.equipment-tooltip--large .equipment-tooltip__details { max-height: 360px; }
 .equipment-tooltip__section-title { font-size: var(--text-14); width: 70px; }
 .equipment-tooltip__section-empty { font-size: var(--text-14); }
 
