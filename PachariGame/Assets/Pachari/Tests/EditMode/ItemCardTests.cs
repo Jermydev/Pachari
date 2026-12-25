@@ -219,7 +219,7 @@ namespace Pachari.Tests
             for (int i = 1; i < 6; i++)
             {
                 Move(place.min + place.size * i / 6f);
-                Assert.AreSame(row, hover.Anchor);
+                Assert.AreSame(row, hover.Anchor, $"step {i}: {root.panel.Pick(place.min + place.size * i / 6f)} is on top, in {row.GetFirstAncestorOfType<ScrollView>().contentViewport.worldBound}");
                 CheckTheCard($"catch table, step {i}");
             }
         }

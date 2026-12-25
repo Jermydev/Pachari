@@ -110,6 +110,7 @@
 .larger-text .mastery-step__open { font-size: var(--text-15); }
 .larger-text .mastery-step__you { font-size: var(--text-13); padding: 3px 4px; }
 .larger-text .next-goal { margin-bottom: 9px; } /* the buttons can stand in a second line, with the number on Mastery above it */
+.larger-text .next-goal__caption, .larger-text .next-goal__text { flex-shrink: 0; }
 .larger-text .mastery-head__level { width: 230px; }
 .larger-text #combat-potion-caption { white-space: normal; }
 .larger-text .camp--narrow .fold-panel__title { font-size: var(--text-14); }
