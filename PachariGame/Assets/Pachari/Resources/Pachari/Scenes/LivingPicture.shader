@@ -26,7 +26,8 @@ Shader "Hidden/Pachari/LivingPicture"
             float4 _LightCount;                              // lights, pieces, and 1 for a picture with nothing around it (a house): it keeps its holes; painted lights
             float4 _PieceA[30], _PieceB[30], _PieceC[30];    // cut out things that swing or bend, see ScenePiece
             float4 _VeilA[2], _VeilB[2], _VeilC[2];          // mist or rays, see SceneVeil
-            float4 _GlowA[8], _GlowB[8], _GlowC[8];          // the painted light around a lantern: x, y, radius, inner radius; how much brighter it made the wall, its curve; x and y now
+            float4 _GlowA[24], _GlowB[24], _GlowC[24];          // the painted light around a lantern: x, y, radius, inner radius; how much brighter it made the wall, its curve; x and y now
+            float4 _BandA[16], _BandB[16];                       // from top to bottom: the first and last light, painted light and piece that reach there
 
             struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             Input Vert(appdata_img v) { Input o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
@@ -351,12 +352,12 @@ Shader "Hidden/Pachari/LivingPicture"
             }
 
             // Things cut out of the picture: a lantern turns around its hook, a plant bends from its root. Each moves as one, so it keeps its shape.
-            float4 Pieces(float2 at, float3 colour, float solid)
+            float4 Pieces(float2 at, float3 colour, float solid, float4 band)
             {
                 float3 bare = colour; // where nothing is, its colour still shows at the soft edge of the house
                 colour = colour * solid;
-                int count = (int)_LightCount.y;
-                for (int i = 0; i < count; i++)
+                int count = (int)min(_LightCount.y, band.y);
+                for (int i = (int)band.x; i < count; i++)
                 {
                     float4 a = _PieceA[i], b = _PieceB[i], c = _PieceC[i];
                     if (b.x > 2.5) { colour = Ship(at, colour, i, a, b, c); continue; }
@@ -385,7 +386,7 @@ Shader "Hidden/Pachari/LivingPicture"
                         float share = (next.x > 0.5 ? part.x : 1.0 - part.x) * (next.y > 0.5 ? part.y : 1.0 - part.y);
                         if (share < 0.002 || abs(BehindAt(spot).w * 31.875 - (float)(i + 1)) > 0.3) continue;
                         float3 inside = MaskAt(spot); // a fire burns on in a basket that swings
-                        sum += (inside.x > 0.0 && abs(_ZoneA[(int)ZoneOf(inside)].x - 4.0) < 0.5 ? Moved(spot, spot, inside) : Picture(spot)) * (share * Solid(spot));
+                        sum += (inside.x > 0.0 && _ZoneB[(int)ZoneOf(inside)].w > 0.75 ? Moved(spot, spot, inside) : Picture(spot)) * (share * Solid(spot));
                         thick += share * Solid(spot);
                         covered += share;
                     }
@@ -418,15 +419,16 @@ Shader "Hidden/Pachari/LivingPicture"
             }
 
             // Fires and lamps: their light comes and goes on everything around them.
-            float3 Lit(float2 at, float3 colour)
+            float3 Lit(float2 at, float3 colour, float4 band)
             {
-                int count = (int)_LightCount.x;
-                for (int i = 0; i < count; i++)
+                int count = (int)min(_LightCount.x, band.y);
+                for (int i = (int)band.x; i < count; i++)
                 {
                     float4 light = _LightA[i];
-                    float far = saturate(1.0 - length(at - light.xy) / light.z);
-                    if (far <= 0.0) continue;
-                    if (far <= 0.0) continue;
+                    float2 away = at - light.xy;
+                    float square = dot(away, away);
+                    if (square >= light.z * light.z * 0.81) continue; // farther out it is less than one step of colour
+                    float far = 1.0 - sqrt(square) / light.z;
                     float play = 0.7 + 0.6 * Hills(at.x * 5.0 / light.z + (float)i * 9.0, at.y * 5.0 / light.z + _Size.w * 1.3, 55.0);
                     float amount = light.w * far * far * (3.0 - 2.0 * far) * play;
                     // Brighter in the colour of the fire; darker it keeps its red longest, or a yellow flame would look green.
@@ -440,14 +442,18 @@ Shader "Hidden/Pachari/LivingPicture"
 
             // The light a lantern was painted with on the wall swings along: it is taken away where it was and put where the lantern hangs now.
             // Only the light moves, never the wall.
-            float3 Glows(float2 at, float3 colour)
+            float3 Glows(float2 at, float3 colour, float4 band)
             {
-                int count = (int)_LightCount.w;
-                for (int i = 0; i < count; i++)
+                int count = (int)min(_LightCount.w, band.w);
+                for (int i = (int)band.z; i < count; i++)
                 {
-                    float4 a = _GlowA[i], b = _GlowB[i];
-                    float was = length(at - a.xy), now = length(at - _GlowC[i].xy);
-                    if (min(was, now) > a.z) continue;
+                    float4 a = _GlowA[i];
+                    float2 painted = at - a.xy;
+                    float was = dot(painted, painted);
+                    if (was >= (a.z + 10.0) * (a.z + 10.0)) continue; // it swings less far than that
+                    float4 b = _GlowB[i];
+                    float now = length(at - _GlowC[i].xy);
+                    was = sqrt(was);
                     was = pow(saturate(1.0 - max(was, a.w) / a.z), b.w);
                     now = pow(saturate(1.0 - max(now, a.w) / a.z), b.w);
                     colour = colour * clamp((1.0 + b.xyz * now) / (1.0 + b.xyz * was), 0.3, 3.0);
@@ -458,6 +464,8 @@ Shader "Hidden/Pachari/LivingPicture"
             // "at" is a pixel of the picture, "fine" the same place between them when more is drawn than was painted.
             float4 Living(float2 at, float2 fine)
             {
+                int row = (int)clamp(at.y * 16.0 / _Size.y, 0.0, 15.0);
+                float4 near = _BandA[row];
                 float3 mask = MaskAt(at);
                 float3 colour = Moved(at, fine, mask);
                 float solid = Solid(at);
@@ -468,13 +476,13 @@ Shader "Hidden/Pachari/LivingPicture"
                     if (behind.w > 0.02) colour = behind.xyz;
                     if (behind.w > 0.02 && _LightCount.z > 0.5) solid = 1.0 - mask.z; // behind a lantern outside of the wall there is nothing
                     if (mist) colour = Veiled(at, mask.z, colour); // the things that move are near, the mist passes behind them
-                    colour = Glows(fine, colour);
-                    float4 now = Pieces(fine, colour, solid);
+                    colour = Glows(fine, colour, near);
+                    float4 now = Pieces(fine, colour, solid, _BandB[row]);
                     colour = now.xyz;
                     solid = now.w;
                 }
                 if (!mist) colour = Veiled(at, mask.z, colour);
-                return float4(saturate(Lit(at, colour)), solid);
+                return float4(saturate(Lit(at, colour, near)), solid);
             }
             // core end
 

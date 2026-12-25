@@ -11,7 +11,7 @@ namespace Pachari.UI
             ["woodcutting"] = new LivingScene
             {
                 Cell = 4f,
-                Zones = new[] { MoveZone.Shine(.5f, .4f, 60f, 60f, 1f, .1f, .4f) },            // fireflies
+                Zones = new[] { MoveZone.Shine(.5f, .4f, 60f, 60f, 1f, .1f, .4f), MoveZone.Glass() },            // fireflies
                 Pieces = new[]
                 {
                     ScenePiece.Branch(110f, 0f, 336f, 86f, 100f, 5f, 4.2f), ScenePiece.Branch(242f, 108f, 530f, 206f, 100f, 6f, 4.6f), // the branches of the firs
@@ -20,7 +20,7 @@ namespace Pachari.UI
                     ScenePiece.Branch(0f, 830f, 96f, 664f, 100f, 5f, 3.6f), ScenePiece.Branch(0f, 822f, 156f, 786f, 80f, 5f, 3.8f), ScenePiece.Branch(0f, 846f, 160f, 886f, 90f, 5f, 4f), // ferns
                     ScenePiece.Plant(248f, 790f, 134f, 170f, 5f, 3.9f), ScenePiece.Plant(908f, 902f, 82f, 90f, 3f, 3.5f), ScenePiece.Plant(996f, 860f, 76f, 80f, 3f, 3.7f), ScenePiece.Plant(1490f, 872f, 100f, 100f, 4f, 3.8f),
                 },
-                Lights = new[] { new SceneLight(LightKind.Lamp, 1367f, 405f, 420f, 1f, Lamp, .02f, 6) },
+                Lights = new[] { new SceneLight(LightKind.Lamp, 1367f, 405f, 420f, 1f, Lamp, .02f, 6).On(12f, 3.2f, 0f, 96f, 32f, 2f) },
                 Veils = new[] { SceneVeil.Mist(9f, 210f, .5f, Rgb(44, 62, 116), .42f, .8f, 4f) },
 
             },
@@ -31,11 +31,12 @@ namespace Pachari.UI
                 {
                     MoveZone.Shine(.12f, .1f, 70f, 60f, .9f, .1f, .5f),                        // the crystals
                     MoveZone.Shine(.45f, .3f, 34f, 34f, .5f, .2f, .6f),                        // ore that catches the light
+                    MoveZone.Glass(),                                                          // the lanterns and the small candles
                 },
                 Pieces = new[] { ScenePiece.Swing(1347f, 51f, 212f, 2.6f, 3.4f) }, // the big lantern
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 1347f, 202f, 420f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Lamp, 133f, 258f, 170f, 1f, Lamp), new SceneLight(LightKind.Lamp, 270f, 291f, 130f, 1f, Lamp),
+                    new SceneLight(LightKind.Lamp, 1347f, 202f, 420f, 1f, Lamp, .02f, 1).On(12f, 3.5f, 0.1f, 104f, 40f, 1.5f), new SceneLight(LightKind.Lamp, 133f, 258f, 170f, 1f, Lamp), new SceneLight(LightKind.Lamp, 270f, 291f, 130f, 1f, Lamp),
                     new SceneLight(LightKind.Glow, 1457f, 572f, 170f, .8f, new Color(.25f, .7f, 1f)),
                 },
                 Veils = new[] { SceneVeil.Mist(8f, 260f, .35f, Rgb(44, 48, 66), .44f, .8f, 6f) },
@@ -44,6 +45,7 @@ namespace Pachari.UI
             ["herbalism"] = new LivingScene
             {
                 Cell = 4f,
+                Zones = new[] { MoveZone.Flame(246f, 268f, 1.2f, 2.6f, 3.2f, 2f, 4f, .3f).On(3.75f, 272f, 246f) }, // the flame of the lamp
                 Pieces = new[]
                 {
                     ScenePiece.Swing(78f, 114f, 154f, 1.8f, 3.6f), ScenePiece.Swing(138f, 118f, 112f, 2.2f, 3.2f), ScenePiece.Swing(181f, 118f, 108f, 2.2f, 3f), ScenePiece.Swing(220f, 116f, 112f, 2.2f, 3.4f), // herbs hung up to dry
@@ -66,7 +68,7 @@ namespace Pachari.UI
             ["farming"] = new LivingScene
             {
                 Cell = 6f,
-                Zones = new[] { MoveZone.Drift(16f, 0f, 2.4f, 90f, 0f, .3f) },                 // the night clouds
+                Zones = new[] { MoveZone.Clouds(0f, 110f, 14f, 260f, 110f, .4f), MoveZone.Glass(18f) },                 // the night clouds
                 Pieces = new[]
                 {
                     ScenePiece.Swing(368f, 103f, 122f, 3f, 3.1f), ScenePiece.Swing(1376f, 104f, 124f, 3f, 3.3f), // the lanterns
@@ -76,7 +78,7 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 368f, 183f, 300f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Lamp, 1377f, 192f, 300f, 1f, Lamp, .02f, 2), new SceneLight(LightKind.Lamp, 1440f, 815f, 320f, 1f, Lamp),
+                    new SceneLight(LightKind.Lamp, 368f, 183f, 300f, 1f, Lamp, .02f, 1).On(13f, 4.4f, 0f, 64f, 24f, 1f), new SceneLight(LightKind.Lamp, 1377f, 192f, 300f, 1f, Lamp, .02f, 2).On(12f, 3.2f, 0f, 64f, 32f, 1f), new SceneLight(LightKind.Lamp, 1440f, 815f, 320f, 1f, Lamp),
                     new SceneLight(LightKind.Lamp, 150f, 205f, 180f, .7f, Lamp),
                 },
 
@@ -85,9 +87,10 @@ namespace Pachari.UI
             {
                 Zones = new[]
                 {
-                    MoveZone.Drift(9f, -12f, 4f, 30f, 0f, .3f),                                // smoke from the hut
+                    MoveZone.Smoke(.1f, -.4f, 40f, 24f, .4f),                                // smoke from the hut
                     MoveZone.Shine(.5f, .4f, 60f, 60f, 1f, .1f, .4f),                          // fireflies
-                    MoveZone.Drift(12f, 0f, 2f, 80f, 0f, .3f),                                 // clouds before the moon
+                    MoveZone.Clouds(0f, 70f, 9f, 120f, 60f, .4f),                               // clouds before the moon
+                    MoveZone.Glass(), // the lanterns and the windows
                 },
                 Pieces = new[]
                 {
@@ -95,11 +98,12 @@ namespace Pachari.UI
                     ScenePiece.Branch(1130f, 104f, 1376f, 140f, 70f, 5f, 4.4f), ScenePiece.Branch(1500f, 28f, 1362f, 80f, 60f, 4f, 3.9f), ScenePiece.Branch(1598f, 172f, 1506f, 228f, 50f, 4f, 3.7f), ScenePiece.Branch(1608f, 236f, 1508f, 312f, 60f, 4f, 4.1f), // branches before the sky
                     ScenePiece.Plant(146f, 672f, 128f, 90f, 5f, 3.8f), ScenePiece.Plant(240f, 932f, 72f, 74f, 3f, 3.5f), ScenePiece.Plant(1545f, 944f, 124f, 74f, 4f, 3.9f), // ferns
                     ScenePiece.Plant(1445f, 906f, 92f, 46f, 3.5f, 3.6f), ScenePiece.Plant(1191f, 692f, 74f, 40f, 3f, 3.4f), ScenePiece.Plant(1441f, 710f, 130f, 44f, 4f, 4f),
+                    ScenePiece.Swing(302f, 308f, 30f, 3.5f, 2.6f), // the small lantern of the porch
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 180f, 490f, 380f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Lamp, 196f, 312f, 110f, .8f, Lamp), new SceneLight(LightKind.Lamp, 232f, 243f, 90f, .8f, Lamp),
-                    new SceneLight(LightKind.Lamp, 302f, 325f, 120f, 1f, Lamp), new SceneLight(LightKind.Glow, 1495f, 130f, 260f, .3f, new Color(.7f, .75f, 1f)),
+                    new SceneLight(LightKind.Lamp, 180f, 490f, 380f, 1f, Lamp, .02f, 1).On(13f, 3.5f, 0f, 88f, 24f, 1f), new SceneLight(LightKind.Lamp, 196f, 312f, 110f, .8f, Lamp), new SceneLight(LightKind.Lamp, 232f, 243f, 90f, .8f, Lamp),
+                    new SceneLight(LightKind.Lamp, 302f, 325f, 120f, 1f, Lamp, .02f, 12), new SceneLight(LightKind.Glow, 1495f, 130f, 260f, .3f, new Color(.7f, .75f, 1f)),
                 },
                 Veils = new[] { SceneVeil.Mist(9f, 200f, .55f, Rgb(84, 88, 160), .42f, .8f, 2f) },
 
@@ -107,6 +111,7 @@ namespace Pachari.UI
             ["woodworking"] = new LivingScene
             {
                 Cell = 5.9f,
+                Zones = new[] { MoveZone.Glass(18f) },                                         // the lantern
                 Pieces = new[]
                 {
                     ScenePiece.Swing(1283f, 0f, 292f, 2.6f, 3.6f),                            // the lantern on its chain
@@ -127,6 +132,7 @@ namespace Pachari.UI
                     MoveZone.Flame(350f, 545f, 2f, 6f, 2.8f, 2.4f, 6f, .35f),                  // the fire under the kettle
                     MoveZone.Shine(.5f, .9f, 22f, 16f, .55f, .02f, .2f),                       // its embers
                     MoveZone.Shine(.4f, .7f, 60f, 40f, .4f, .1f, .5f),                         // the heat in the oven
+                    MoveZone.Glass(), // the lantern
                 },
                 Pieces = new[]
                 {
@@ -139,7 +145,7 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Fire, 107f, 500f, 560f, 1f, Fire), new SceneLight(LightKind.Fire, 1385f, 410f, 380f, .8f, Fire), new SceneLight(LightKind.Lamp, 322f, 180f, 330f, 1f, Lamp, .02f, 1),
+                    new SceneLight(LightKind.Fire, 107f, 500f, 560f, 1f, Fire), new SceneLight(LightKind.Fire, 1385f, 410f, 380f, .8f, Fire), new SceneLight(LightKind.Lamp, 322f, 180f, 330f, 1f, Lamp, .02f, 1).On(2.9f, 0.3f, 0f, 104f, 32f, 2f),
                     new SceneLight(LightKind.Fire, 250f, 960f, 420f, .6f, Fire, 0f), new SceneLight(LightKind.Fire, 1290f, 640f, 300f, .5f, Fire, 0f),
                 },
 
@@ -175,7 +181,7 @@ namespace Pachari.UI
             },
             ["leatherworking"] = new LivingScene
             {
-                Zones = new[] { MoveZone.Drift(12f, 0f, 1.8f, 50f, 0f, .3f) },                 // clouds behind the window
+                Zones = new[] { MoveZone.Clouds(0f, 60f, 8f, 90f, 50f, .4f), MoveZone.Glass(16f) },                 // clouds behind the window
                 Pieces = new[]
                 {
                     ScenePiece.Swing(214f, 99f, 202f, 2.6f, 3.6f), ScenePiece.Swing(1378f, 165f, 108f, 3f, 3f), // the lanterns
@@ -184,7 +190,7 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 213f, 236f, 520f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Lamp, 1378f, 236f, 380f, 1f, Lamp, .02f, 2), new SceneLight(LightKind.Lamp, 1350f, 745f, 330f, .7f, Lamp, 0f, 2),
+                    new SceneLight(LightKind.Lamp, 213f, 236f, 520f, 1f, Lamp, .02f, 1).On(12f, 2.6f, 0f, 144f, 48f, 3f), new SceneLight(LightKind.Lamp, 1378f, 236f, 380f, 1f, Lamp, .02f, 2).On(13f, 10f, 0.8f, 120f, 24f, 2f), new SceneLight(LightKind.Lamp, 1350f, 745f, 330f, .7f, Lamp, 0f, 2),
                     new SceneLight(LightKind.Glow, 1594f, 86f, 170f, .4f, new Color(.5f, .7f, 1f)),
                 },
 
@@ -214,7 +220,7 @@ namespace Pachari.UI
                     MoveZone.Flame(172f, 247f, 1.6f, 5f, 3f, 2f, 5f, .3f).On(6.3f, .3f, 5.1f),                     // the fire basket under the roof
                     MoveZone.Flame(122f, 226f, 1.6f, 5.5f, 3.2f, 2f, 5f, .3f).On(6.3f, .3f, 3.7f),                 // the torch on the wall
                     MoveZone.Flame(732f, 850f, 1.8f, 6f, 2.8f, 2.2f, 5f, .3f).On(6.29f, 4.9f, 1f),                 // the brazier in front
-                    MoveZone.Drift(14f, 0f, 2.4f, 80f, 0f, .3f),                               // the night clouds
+                    MoveZone.Clouds(20f, 110f, 14f, 240f, 100f, .3f),                               // the night clouds
                 },
                 Pieces = new[]
                 {
@@ -227,21 +233,21 @@ namespace Pachari.UI
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Fire, 257f, 222f, 440f, 1f, Fire, .02f, 1), new SceneLight(LightKind.Fire, 1432f, 195f, 400f, 1f, Fire), new SceneLight(LightKind.Fire, 160f, 810f, 460f, 1f, Fire),
+                    new SceneLight(LightKind.Fire, 257f, 222f, 440f, 1f, Fire, .02f, 1).On(13f, 4.4f, 0.2f, 104f, 40f, 1.5f), new SceneLight(LightKind.Fire, 1432f, 195f, 400f, 1f, Fire), new SceneLight(LightKind.Fire, 160f, 810f, 460f, 1f, Fire),
                 },
 
             },
             ["ranged"] = new LivingScene
             {
                 Cell = 6.2f,
-                Zones = new[] { MoveZone.Drift(14f, 0f, 2.4f, 90f, 0f, .3f) },                 // the night clouds
+                Zones = new[] { MoveZone.Clouds(0f, 110f, 14f, 260f, 110f, .4f), MoveZone.Glass(18f) },                 // the night clouds
                 Pieces = new[]
                 {
                     ScenePiece.Swing(1402f, 154f, 128f, 3f, 3.2f),                             // the lantern
                     ScenePiece.Swing(140f, 0f, 76f, 3f, 3.6f), ScenePiece.Swing(256f, 0f, 78f, 3f, 3.3f), ScenePiece.Swing(364f, 56f, 98f, 3f, 3.8f), ScenePiece.Swing(484f, 0f, 76f, 3f, 3.5f), ScenePiece.Swing(512f, 46f, 58f, 3.5f, 3.2f), ScenePiece.Swing(588f, 0f, 74f, 3f, 3.7f), // the branches above
                     ScenePiece.Plant(60f, 900f, 180f, 110f, 5f, 4.2f), ScenePiece.Plant(1266f, 926f, 126f, 70f, 5f, 3.6f), ScenePiece.Plant(1158f, 968f, 80f, 64f, 4f, 3.4f), ScenePiece.Plant(340f, 1014f, 96f, 84f, 4f, 3.7f), // bushes
                 },
-                Lights = new[] { new SceneLight(LightKind.Lamp, 1402f, 235f, 420f, 1f, Lamp, .02f, 1), new SceneLight(LightKind.Lamp, 165f, 425f, 360f, 1f, Lamp), new SceneLight(LightKind.Glow, 1193f, 50f, 170f, .4f, Lamp) },
+                Lights = new[] { new SceneLight(LightKind.Lamp, 1402f, 235f, 420f, 1f, Lamp, .02f, 1).On(13f, 3.2f, 0f, 64f, 32f, 1f), new SceneLight(LightKind.Lamp, 165f, 425f, 360f, 1f, Lamp), new SceneLight(LightKind.Glow, 1193f, 50f, 170f, .4f, Lamp) },
 
             },
             ["magic"] = new LivingScene
@@ -255,6 +261,7 @@ namespace Pachari.UI
                     MoveZone.Spin(147f, 752.5f, 18f, 16f, 5.75f, 3.4f, 4.3f, .14f, .5f),             // the galaxy in the ball
                     MoveZone.Gleam(1330f, 745f, 3.4f, 150f, 15f, 1f, 1.5f, .1f, .5f),            // the crystals
                     MoveZone.Shine(.9f, 1.3f, 7f, 7f, 1.3f, .05f, .3f),                         // the stars twinkle
+                    MoveZone.Glass(),                                                          // the lanterns and the small candles
                 },
                 Pieces = new[]
                 {
@@ -279,7 +286,8 @@ namespace Pachari.UI
                 Zones = new[]
                 {
                     MoveZone.Flame(66f, 212f, 2f, 6.5f, 3f, 2.2f, 5.5f, .3f),                  // the torch
-                    MoveZone.Drift(12f, 0f, 2f, 70f, 0f, .4f),                                 // clouds beyond the arches
+                    MoveZone.Clouds(0f, 60f, 10f, 110f, 60f, .4f),                             // clouds beyond the arches
+                    MoveZone.Glass(16f, .4f),                                                  // the windows over there
                 },
                 Lights = new[] { new SceneLight(LightKind.Fire, 1390f, 180f, 620f, 1f, Fire), new SceneLight(LightKind.Lamp, 66f, 290f, 60f, 1f, Lamp), new SceneLight(LightKind.Lamp, 240f, 267f, 60f, 1f, Lamp), new SceneLight(LightKind.Glow, 96f, 150f, 130f, .5f, new Color(.5f, .65f, 1f)) },
                 Veils = new[] { SceneVeil.Mist(8f, 240f, .35f, Rgb(50, 52, 72), .42f, .8f, 6f) },

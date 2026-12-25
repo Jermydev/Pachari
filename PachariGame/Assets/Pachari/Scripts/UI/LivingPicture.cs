@@ -149,6 +149,9 @@ namespace Pachari.UI
             }
             material.SetVectorArray("_GlowA", glowA);
             material.SetVectorArray("_GlowB", glowB);
+            var (lightBands, pieceBands) = scene.Reaches(picture.height);
+            material.SetVectorArray("_BandA", lightBands);
+            material.SetVectorArray("_BandB", pieceBands);
             material.SetVector("_LightCount", new Vector4(scene.Lights.Length, scene.Pieces.Length, scene.HasHoles ? 1f : 0f, painted.Count));
         }
 

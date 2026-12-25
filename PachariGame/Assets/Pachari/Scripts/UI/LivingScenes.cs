@@ -60,6 +60,12 @@ namespace Pachari.UI
         public static MoveZone Shine(float x, float y, float wide, float high, float light, float from = .05f, float full = .3f) =>
             new(SceneMove.Shine, new Vector3(x, y, .8f), new Vector4(1f / wide, 1f / high, light, 0f), new Vector4(from, full, 0f, 0f), default);
 
+        /// <summary>The light behind the glass of a lantern or a window: it climbs and trembles a little, and swings along when the lantern does.</summary>
+        public static MoveZone Glass(float size = 14f, float light = .32f) => new(SceneMove.Shine, new Vector3(.1f, -.9f, 2.6f), new Vector4(1f / size, 1f / size, light, 2f), new Vector4(.08f, .35f, 0f, 0f), default);
+
+        /// <summary>Smoke: the painted wisp stays, light and dark climb through it. "x" and "y" is their way in waves a second.</summary>
+        public static MoveZone Smoke(float x, float y, float wide, float high, float light) => new(SceneMove.Shine, new Vector3(x, y, .5f), new Vector4(1f / wide, 1f / high, light, 0f), new Vector4(0f, .01f, 0f, 0f), default);
+
         /// <summary>A painted sky: it glides as one stiff sheet, "reach" pixels to each side, once there and back in "seconds". Light passes over it with "speed" pixels a second,
         /// "wide" and "high" is one patch of it; what is brighter than "from" (the sun behind the clouds) comes and goes by "glow".</summary>
         public static MoveZone Clouds(float reach, float seconds, float speed, float wide, float high, float light, float glow = 0f, float from = .25f, float full = .6f) =>
@@ -197,7 +203,7 @@ namespace Pachari.UI
     /// <summary>All that moves inside one picture.</summary>
     public sealed class LivingScene
     {
-        public const int MostZones = 11, MostLights = 24, MostPieces = 30, MostPainted = 8;
+        public const int MostZones = 11, MostLights = 24, MostPieces = 30, MostPainted = 24, Bands = 16;
         /// <summary>The one number for the whole picture: 1 as below, .5 half as lively, 1.5 livelier.</summary>
         public float Strength = 1f;
         /// <summary>A painted pixel, counted in the file's pixels.</summary>
@@ -211,6 +217,41 @@ namespace Pachari.UI
         public SceneLight[] Lights = System.Array.Empty<SceneLight>();
         /// <summary>One or two; the mask says where each passes.</summary>
         public SceneVeil[] Veils = System.Array.Empty<SceneVeil>();
+
+        /// <summary>
+        /// The picture in 16 bands from top to bottom, and what can reach into each: the first light and the one after the last, the same for the
+        /// painted lights; then the same for the pieces. A place of the picture looks only at these, so many lanterns cost little.
+        /// </summary>
+        public (Vector4[] lights, Vector4[] pieces) Reaches(float height)
+        {
+            var lights = new Vector4[Bands];
+            var pieces = new Vector4[Bands];
+            const float carried = 30f; // farther than anything swings or drifts
+            for (int band = 0; band < Bands; band++)
+            {
+                float top = band * height / Bands - carried, bottom = (band + 1) * height / Bands + carried;
+                var (first, last) = Within(Lights.Length, i => (Lights[i].At.y, Lights[i].Radius));
+                var painted = System.Array.FindAll(Lights, light => light.Reach > 0f);
+                var (firstPainted, lastPainted) = Within(Mathf.Min(painted.Length, MostPainted), i => (painted[i].At.y, painted[i].Reach));
+                var (firstPiece, lastPiece) = Within(Pieces.Length, i => (Pieces[i].Root.y, Pieces[i].Water > 0f ? height : Pieces[i].Length + Pieces[i].Half));
+                lights[band] = new Vector4(first, last, firstPainted, lastPainted);
+                pieces[band] = new Vector4(firstPiece, lastPiece, 0f, 0f);
+
+                (int, int) Within(int count, System.Func<int, (float at, float far)> place)
+                {
+                    int from = count, to = 0;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var (at, far) = place(i);
+                        if (at + far < top || at - far > bottom) continue;
+                        from = Mathf.Min(from, i);
+                        to = i + 1;
+                    }
+                    return (Mathf.Min(from, to), to);
+                }
+            }
+            return (lights, pieces);
+        }
 
         /// <summary>A light and a piece as the shader wants them at this moment.</summary>
         public Vector4 LightNow(int i, float t)
@@ -261,9 +302,10 @@ namespace Pachari.UI
                     MoveZone.Flame(286f, 390f, 2.4f, 7f, 2.6f, 2.6f, 7f, .35f),                // the forge
                     MoveZone.Flame(213f, 266f, 1.6f, 5.5f, 3.4f, 2f, 5f, .3f),                  // the torch on the left
                     MoveZone.Shine(.5f, .9f, 18f, 14f, .55f, .02f, .2f),                       // the coals under the flames
-                    MoveZone.Water(655f, 760f, 6f, 1.4f, 1.5f, 190f, 26f, 14f, .5f, .7f, Rgb(120, 60, 24)), // the trough
+                    MoveZone.Water(655f, 760f, 0f, 0f, 1.5f, 190f, 26f, 14f, .5f, .7f, Rgb(120, 60, 24)), // the trough
                     MoveZone.Flow(0f, 60f, 70f, 36f, 60f, .9f, Rgb(52, 62, 84)),               // the water that runs over its edge
                     MoveZone.Shine(.12f, 0f, 46f, 200f, .5f, .1f, .5f),                        // the hot end of the anvil
+                    MoveZone.Shine(.4f, -1.1f, 11f, 11f, .9f, .02f, .14f),                     // the sparks over it
                 },
                 Lights = new[]
                 {
@@ -291,8 +333,8 @@ namespace Pachari.UI
                 Cell = 1f,
                 Zones = new[]
                 {
-                    MoveZone.Drift(14f, 0f, 3f, 46f, 0f, .45f),                                // the clouds
-                    MoveZone.Water(255f, 432f, 2.4f, .7f, 1.05f, 150f, 26f, 10f, .6f, .8f, Rgb(28, 62, 102)), // the sea
+                    MoveZone.Clouds(10f, 95f, 8f, 130f, 60f, .36f),                                // the clouds
+                    MoveZone.Water(255f, 432f, 0f, 0f, 1.05f, 150f, 26f, 10f, .6f, .8f, Rgb(28, 62, 102)), // the sea
                     MoveZone.Shine(.05f, .75f, 60f, 34f, .8f, .1f, .4f),                    // the light that runs down the rocks
                     MoveZone.Flow(0f, 30f, 17f, 7f, 22f, .7f, Rgb(20, 90, 130)),               // the fall of light in the middle
                 },
