@@ -164,3 +164,11 @@
 .computer .screen--low .crafting-panel__section { margin-top: 3px; margin-bottom: 2px; }
 .computer .screen--low .crafting-item-row { min-height: 32px; padding-top: 1px; padding-bottom: 1px; }
 .computer.text-140 .crafting-stop-after { font-size: var(--text-14); }
+
+/* The large card of the gathering pages: its words end above its buttons, and these keep theirs. */
+.computer.text-125 .button.gather-panel__button { padding-left: 4px; padding-right: 4px; font-size: var(--text-16); }
+.computer.text-140 .button.gather-panel__button { padding-left: 2px; padding-right: 2px; font-size: var(--text-14); }
+.computer.larger-text .screen--low .button.gather-panel__button { min-height: 32px; margin-top: 5px; padding-top: 3px; padding-bottom: 3px; }
+.computer.larger-text .screen--low .gather-panel { padding: 10px 14px 12px 14px; }
+.computer.text-125 .screen--low .gather-panel .gather-card > .landscape { min-height: 30px; margin-bottom: 6px; }
+.computer.text-140 .screen--low .gather-panel .gather-card > .landscape { display: none; }

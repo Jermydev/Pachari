@@ -385,5 +385,27 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void TheLargeCardKeepsItsWordsAboveItsButtons()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+                foreach (string id in new[] { "woodcutting", "hunting" })
+                {
+                    var skill = database.Get(id);
+                    Call("Select", skill);
+                    session.Runner.TryStart(skill.Actions.Where(a => a != null).OrderByDescending(a => a.ChanceDrops.Count + a.Byproducts.Count).First());
+                    Call("RefreshGatherCard");
+                    root.Q<Button>("gather-stop-after").text = "Stop after: 4,280 of 10,000";
+                    Frames();
+                    var card = root.Q("gather-panel");
+                    LookOver($"{where}, {id}", card);
+                    if (card.worldBound.yMax > root.Q<ScrollView>("skill-detail").contentViewport.worldBound.yMax + 1f) wrong.Add($"{where}, {id}: the card ends below the page");
+                }
+            AllFits();
+        }
     }
 }
