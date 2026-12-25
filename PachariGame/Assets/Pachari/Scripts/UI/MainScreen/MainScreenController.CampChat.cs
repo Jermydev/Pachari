@@ -50,7 +50,7 @@ namespace Pachari.UI
             foreach (var (id, label) in CampChat.Reactions)
             {
                 string reaction = id;
-                var button = new Button(() => chatLink?.React(reaction)) { text = label };
+                var button = new Button(() => chatLink?.React(reaction)) { text = label, tooltip = label };
                 button.AddToClassList("button");
                 button.AddToClassList("camp-chat__reaction");
                 button.iconImage = Background.FromTexture2D(ReactionPicture(id));

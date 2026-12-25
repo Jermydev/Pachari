@@ -94,8 +94,15 @@ namespace Pachari.UI
             foreach (var part in campTalk.Children()) any |= part.style.display != DisplayStyle.None;
             any |= chatPanel != null && chatPanel.style.display != DisplayStyle.None;
             SetDisplay(campTalkPanel, any);
+            ShortenCampTasks();
             KeepSignsClear();
         }
+
+        // On a low page there is no room for the tasks in full with the chat under them: then a task is its title, the count and the bar.
+        // With larger text what the player gave stands on its hover card instead (see Low.uss). The panels stay as wide as they are, so nobody at the fire moves.
+        private bool AreCampTasksShort => !phoneLayout && mainScreen != null && mainScreen.ClassListContains(LowScreenClass) && IsShown(campTalkPanel);
+
+        private void ShortenCampTasks() => campGoalPanel?.EnableInClassList("camp-goals--short", AreCampTasksShort);
 
         // On a small screen the panels reach as far as the signs of the players beside them, so the signs move aside: on the
         // left for the wider of the two panels, also when the other one is folded away.

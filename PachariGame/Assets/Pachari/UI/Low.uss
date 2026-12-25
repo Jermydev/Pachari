@@ -58,3 +58,24 @@
 .screen--low .bank__tabs-scroll { margin-bottom: 5px; }
 .screen--low .bank__tools { margin-bottom: 5px; }
 .screen--low .bank__item { padding: 4px 16px; }
+
+/* Camp: the tasks and "Trade and chat" stand in one column. With friends there each task takes less, so that all of the chat is seen (CampLayout.cs). */
+.camp-goals--short .camp-goal__icon, .camp-goals--short .camp-goals__bonus { display: none; }
+.camp-panels .camp-goals--short .camp-goal { padding: 3px 10px; }
+.camp-panels .camp-goals--short .camp-goals__head { margin-bottom: 3px; }
+
+/* The same in narrow panels and with the largest text: lines wrap instead of running out of their box, and a reaction is its picture, with its word on
+   the hover card. */
+.computer .camp-goal__own { white-space: normal; }
+.computer .camp--narrow .camp-goal__line, .computer.text-140 .camp-goal__line { flex-wrap: wrap; }
+.computer .camp--narrow .camp-goal__total, .computer.text-140 .camp-goal__total { margin-left: auto; }
+.computer .camp--narrow .camp-party.camp-ask { height: auto; }
+.computer .camp--narrow .camp-chat .camp-chat__reaction, .computer.text-125 .camp-chat .camp-chat__reaction, .computer.text-140 .camp-chat .camp-chat__reaction { margin: 0 3px 3px 0; padding: 3px 4px; }
+.computer .camp--narrow .camp-chat__reaction > .unity-button__image, .computer.text-125 .camp-chat__reaction > .unity-button__image, .computer.text-140 .camp-chat__reaction > .unity-button__image { margin: 0; }
+.computer .camp--narrow .camp-chat__reaction > .unity-text-element, .computer.text-125 .camp-chat__reaction > .unity-text-element, .computer.text-140 .camp-chat__reaction > .unity-text-element { display: none; }
+.computer.text-140 .camp--narrow .fold-panel__title { font-size: var(--text-13); }
+/* A friend's name is whole on its own line, with its buttons under it; the count of a task makes room for that and stands on its hover card. */
+.computer .camp--narrow .camp-mate { flex-wrap: wrap; margin-bottom: 2px; }
+.computer .camp--narrow .camp-mate__name { flex-basis: 100%; }
+.computer .camp--narrow .camp-mate__button { flex-grow: 1; flex-basis: 0; margin: 0 3px; padding-top: 0; padding-bottom: 0; }
+.computer.text-125 .camp-goals--short .camp-goal__total, .computer.text-140 .camp-goals--short .camp-goal__total { display: none; }

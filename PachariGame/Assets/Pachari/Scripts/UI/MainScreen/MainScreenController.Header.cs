@@ -83,7 +83,8 @@ namespace Pachari.UI
 
         /// <summary>A screen with fewer lines than this gives lists their room by making heads and pickers smaller (Low.uss).</summary>
         internal const float LowScreenLines = 1000f;
-        private void OnScreenSized(GeometryChangedEvent e) => mainScreen.EnableInClassList("screen--low", e.newRect.height < LowScreenLines); // a phone always has
+        private const string LowScreenClass = "screen--low";
+        private void OnScreenSized(GeometryChangedEvent e) => mainScreen.EnableInClassList(LowScreenClass, e.newRect.height < LowScreenLines); // a phone always has
 
         private bool IsMoreMenuOpen => IsShown(headerMoreMenu) && !IsFadingOut(headerMoreMenu);
 

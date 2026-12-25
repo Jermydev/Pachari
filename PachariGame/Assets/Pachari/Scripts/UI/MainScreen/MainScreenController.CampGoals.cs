@@ -100,6 +100,8 @@ namespace Pachari.UI
             campGoalsTimer = 1f;
             if (boundGoals == null || campGoalCards[0] == null) return;
             bool alone = !boundGoals.InCamp;
+            ShortenCampTasks();
+            bool isShort = AreCampTasksShort && GameSettings.TextPercent > 100;
             for (int i = 0; i < campGoalCards.Length; i++)
             {
                 var card = campGoalCards[i];
@@ -115,7 +117,8 @@ namespace Pachari.UI
                     : alone ? ""
                     : ownDone ? $"Your part is done ({own:N0})"
                     : $"Your part: {own:N0} / {goal.OwnPart:N0}" + (reached ? " to get the reward" : "");
-                SetDisplay(card.Own, card.Own.text.Length > 0);
+                SetDisplay(card.Own, card.Own.text.Length > 0 && !isShort);
+                card.Root.tooltip = isShort ? $"{card.Name.text}\n{card.Total.text}\n{card.Own.text}" : null;
                 card.Own.EnableInClassList("camp-goal__own--done", rewarded || ownDone);
                 card.Root.EnableInClassList("camp-goal--done", rewarded);
             }

@@ -160,6 +160,7 @@ namespace Pachari.UI
             appliedPanelSize = panelSize;
             appliedSafeArea = Screen.safeArea;
 
+            documentRoot.EnableInClassList("computer", !phone); // for styles that a phone must not get
             documentRoot.EnableInClassList(PhoneClass, phone);
             documentRoot.EnableInClassList("big-slots", !phone); // GearSlot
             PhoneWords.On = phone;
