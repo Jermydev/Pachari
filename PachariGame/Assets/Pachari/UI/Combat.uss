@@ -125,6 +125,7 @@
 .place-tile__picture { width: 100px; height: 100px; margin: 0 10px 0 0; flex-shrink: 0; border-radius: 3px; overflow: hidden; }
 .place-tile__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .place-tile__name, .place-tile__level, .place-tile__text, .place-tile__state { margin: 0 0 4px 0; padding: 0; white-space: normal; }
+.place-tile__words > .unity-label { flex-shrink: 0; }
 .place-tile__name { font-size: var(--text-18); -unity-font-style: bold; color: rgb(246, 232, 204); }
 .place-tile__level, .place-tile__text { font-size: var(--text-16); color: rgb(222, 206, 180); }
 .place-tile__state { font-size: var(--text-16); -unity-font-style: bold; color: rgb(214, 190, 160); }
