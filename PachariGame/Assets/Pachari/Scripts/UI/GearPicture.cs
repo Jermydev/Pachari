@@ -5,7 +5,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// Shows the picture of an item in an Image, and lets it live there when it is a special weapon or piece of armor. For the places where one piece is
-    /// looked at: its card, the slots it is worn in, the window when it is found. Lists and grids keep their still pictures. So do phones.
+    /// looked at: its card, its page in the library, the slots it is worn in, the window when it is found. Lists and grids keep their still pictures. So do phones.
     /// </summary>
     public static class GearPicture
     {

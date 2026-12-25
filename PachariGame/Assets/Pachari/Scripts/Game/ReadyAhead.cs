@@ -11,6 +11,7 @@ namespace Pachari.Game
     /// On Windows every method of the game is turned into machine code the first time it runs. Opening a profile runs thousands
     /// of them for the first time: that was about half of the wait after pressing Play, and part of why each page is slower to
     /// open once. So the title screen does it ahead, a few milliseconds in each frame, while the player looks at it.
+    /// Before that it lets the graphics card get ready for the light of special gear.
     /// </summary>
     public sealed class ReadyAhead : MonoBehaviour
     {
@@ -18,6 +19,7 @@ namespace Pachari.Game
         internal const double MillisecondsPerFrame = 4;
 
         private IEnumerator<MethodBase> methods;
+        private System.Collections.IEnumerator lights;
 
         // The editor would do it again after every change of the code, and phones get machine code from the start.
 #if ENABLE_MONO && !UNITY_EDITOR
@@ -33,6 +35,8 @@ namespace Pachari.Game
         private void Update()
         {
             if (Time.frameCount < 3) return; // the title screen comes first
+            lights ??= UI.LivingGear.ReadyAhead();
+            if (lights.MoveNext()) return; // one step in each frame, some of them long the first time on a PC
             methods ??= Methods(typeof(ReadyAhead).Assembly).GetEnumerator();
             if (!Work(methods, MillisecondsPerFrame)) Destroy(gameObject);
         }

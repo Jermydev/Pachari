@@ -20,13 +20,13 @@ Shader "Hidden/Pachari/LivingGear"
         #define JOINTS 11
         sampler2D _MainTex, _Fields, _Flow;
         float4 _Size;                       // width and height in units, the free margin around it, time in seconds
-        float4 _Kind;                       // GearGlow, size of a painted square, strength, flare of a hit (0 to 1)
+        float4 _Kind;                       // size of a painted square (y), strength (z), flare of a hit (w, 0 to 1)
         float4 _Colour, _Bright, _Key;      // the light and its hottest part; the painted colour that glows and how far from it still counts
         float4 _Down;                       // where down is for the picture (xy); 1 when small things are drawn too (z); half the width of the glowing part (w)
         float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece; how many, and 1 when nothing glows beside them
         float4 _Way;                        // from the grip's end to the tip
         float4 _Now;                        // shine: where it is, how strong. Frost: how far the rime is, how strong
-        float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it; 1 when roots grow (w)
+        float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it (y)
         float4 _Cord;                       // a string, from and to
         float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is. Or four roots: a joint has its half thickness (z), and 1 where a side shoot begins (w)
         float4 _Leaf[8];                    // leaves of the roots: where each hangs, and from there to its point
@@ -123,6 +123,30 @@ Shader "Hidden/Pachari/LivingGear"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            // One small program for each kind of light: all in one took the graphics card 0.2 seconds, the first time a piece was shown on a PC.
+            #pragma multi_compile_local_fragment SHINE FIRE FROST STORM SHADOW LIGHT ROOTS HEART GLINT
+            #if defined(FIRE)
+            #define KIND 1
+            #elif defined(FROST)
+            #define KIND 2
+            #elif defined(STORM)
+            #define KIND 3
+            #elif defined(SHADOW)
+            #define KIND 4
+            #elif defined(LIGHT) || defined(ROOTS)
+            #define KIND 5
+            #elif defined(HEART)
+            #define KIND 6
+            #elif defined(GLINT)
+            #define KIND 7
+            #else
+            #define KIND 0
+            #endif
+            #if defined(ROOTS)
+            #define HASROOTS true
+            #else
+            #define HASROOTS false
+            #endif
 
             float4 Over(float4 under, float3 colour, float alpha)
             {
@@ -203,7 +227,7 @@ Shader "Hidden/Pachari/LivingGear"
                 if (_Cord.x == _Cord.z || cord.x > 6.0) return now;
                 float run = 0.5 + 0.5 * cos(abs(cord.y - 0.5) * 34.0 - t * 7.0), hum = (0.3 + 0.7 * run * run) * (0.75 + 0.25 * sin(t * 2.3)) * _Kind.z + flare;
                 now.rgb += _Bright.rgb * (field.r * 0.8 * hum);
-                if (_Down.z > 0.5) now = Under(now, _Kind.x > 3.5 && _Kind.x < 4.5 ? _Key.rgb * _Key.rgb : _Colour.rgb, Steps(pow(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0), _Kind.x > 1.5 && _Kind.x < 2.5 ? 2.5 : 1.0) * 0.5 * hum, 8.0));
+                if (_Down.z > 0.5) now = Under(now, KIND == 4 ? _Key.rgb * _Key.rgb : _Colour.rgb, Steps(pow(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0), KIND == 2 ? 2.5 : 1.0) * 0.5 * hum, 8.0));
                 return now;
             }
 
@@ -348,17 +372,17 @@ Shader "Hidden/Pachari/LivingGear"
                 float2 p = PlaceOf(input.uv), cell = (floor(p / _Kind.y) + 0.5) * _Kind.y;
                 float4 now = Picture(p), field = Fields(p);
                 // Where nothing is painted its colour still shows at the soft edge of what is drawn there.
-                if (min(p.x, p.y) < 0.0 || p.x > _Size.x || p.y > _Size.y) now.rgb = _More.w > 0.5 ? float3(0.02, 0.007, 0.004) : _Colour.rgb; // roots have a dark rim
-                if (_Kind.x < 0.5) now = Shine(p, cell, now, field);
-                else if (_Kind.x < 1.5) now = Fire(p, cell, now, field);
-                else if (_Kind.x < 2.5) now = Frost(p, cell, now, field);
-                else if (_Kind.x < 3.5) now = Storm(p, cell, now, field);
-                else if (_Kind.x < 4.5) now = Shadow(p, cell, now, field);
-                else if (_Kind.x < 5.5) now = Light(p, cell, now, field);
-                else if (_Kind.x < 6.5) now = Heart(p, cell, now, field);
+                if (min(p.x, p.y) < 0.0 || p.x > _Size.x || p.y > _Size.y) now.rgb = HASROOTS ? float3(0.02, 0.007, 0.004) : _Colour.rgb; // roots have a dark rim
+                if (KIND == 0) now = Shine(p, cell, now, field);
+                else if (KIND == 1) now = Fire(p, cell, now, field);
+                else if (KIND == 2) now = Frost(p, cell, now, field);
+                else if (KIND == 3) now = Storm(p, cell, now, field);
+                else if (KIND == 4) now = Shadow(p, cell, now, field);
+                else if (KIND == 5) now = Light(p, cell, now, field);
+                else if (KIND == 6) now = Heart(p, cell, now, field);
                 else now = Glint(p, cell, now, field);
-                if (_Kind.x < 2.5 || _Kind.x > 3.5) now = Cord(p, cell, now, field);
-                if (_More.w > 0.5 && _Down.z > 0.5) now = Roots(cell, now);
+                if (KIND != 3) now = Cord(p, cell, now, field);
+                if (HASROOTS && _Down.z > 0.5) now = Roots(cell, now);
                 now = Stars(cell, now);
                 // Whatever comes near the rim of the drawing fades: nothing is ever cut off.
                 float2 rim = min(p + _Size.z, _Size.xy + _Size.z - p);

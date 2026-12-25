@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 namespace Pachari.UI
@@ -50,9 +52,39 @@ namespace Pachari.UI
         internal static LivingGear For(Texture2D picture, bool onlyGlow)
         {
             if (picture == null || GearEffects.For(picture.name) is not { } effect) return null;
+            return For(picture, effect, onlyGlow);
+        }
+
+        private static LivingGear For(Texture2D picture, GearEffect effect, bool onlyGlow)
+        {
             if (shader == null) shader = Resources.Load<Shader>(ShaderFile);
             if (effect.Kind == GearGlow.Light && !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)) return null;
             return shader == null || !shader.isSupported ? null : new LivingGear(picture, effect, onlyGlow);
+        }
+
+        // The shader is one small program for each of these (its keywords).
+        private static string ProgramOf(GearEffect effect) => effect.HasRoots ? "ROOTS" : effect.Kind.ToString().ToUpperInvariant();
+
+        /// <summary>
+        /// Draws every kind of light once, tiny and one step at a time, for the title screen. The first time on a PC the graphics card needs a moment
+        /// for each program: otherwise the first card of a special piece would stand still for that long.
+        /// </summary>
+        internal static IEnumerator ReadyAhead()
+        {
+            if (Application.isMobilePlatform || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
+            var kinds = GearEffects.Everyone.GroupBy(ProgramOf).Select(k => k.First()).ToList();
+            yield return null;
+            if (shader == null) shader = Resources.Load<Shader>(ShaderFile);
+            yield return null;
+            var tiny = new Texture2D(4, 4) { hideFlags = HideFlags.HideAndDontSave };
+            foreach (var kind in kinds)
+            {
+                using var gear = For(tiny, kind, false);
+                yield return null;
+                gear?.Draw(0f, NoHit, Vector2.up);
+                yield return null;
+            }
+            Remove(tiny);
         }
 
         private LivingGear(Texture2D picture, GearEffect effect, bool onlyGlow)
@@ -73,13 +105,14 @@ namespace Pachari.UI
             fields.Create();
 
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            material.EnableKeyword(ProgramOf(effect));
             material.SetVector(Size, new Vector4(width, Tall, Margin, 0f));
             material.SetVector("_Colour", effect.Colour.linear);
             material.SetVector("_Bright", effect.Bright.linear);
             material.SetVector("_Key", effect.Key); // compared as the eye sees it
             material.SetVector("_Way", new Vector4(effect.From.x, effect.From.y, effect.To.x, effect.To.y));
             material.SetVector("_Cord", effect.Cord);
-            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, 0f, effect.HasRoots ? 1f : 0f));
+            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f));
             material.SetVector(DownIs, new Vector4(0f, 1f, 0f, effect.Width));
             var lines = new Vector4[MostLines];
             int made = 0;
@@ -157,7 +190,7 @@ namespace Pachari.UI
 
             down = down.sqrMagnitude > .0001f ? down.normalized : Vector2.up; // the picture's y runs downwards
             material.SetVector(Size, new Vector4(width, Tall, Margin, t));
-            material.SetVector(Kind, new Vector4((float)effect.Kind, effect.Grain, effect.Strength, flare));
+            material.SetVector(Kind, new Vector4(0f, effect.Grain, effect.Strength, flare));
             material.SetVector(DownIs, new Vector4(down.x, down.y, onlyGlow ? 0f : 1f, effect.Width));
             material.SetVector(Now, now);
             if (!onlyGlow && effect.Kind == GearGlow.Storm)

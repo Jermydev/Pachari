@@ -202,6 +202,14 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheTitleScreenGetsEveryKindOfLightReadyAndKeepsNothing()
+        {
+            int textures = Textures(), drawn = LivingGear.Drawn;
+            for (var ready = LivingGear.ReadyAhead(); ready.MoveNext();) { }
+            Assert.AreEqual((GearEffects.Everyone.Select(e => (e.Kind, e.HasRoots)).Distinct().Count(), textures), (LivingGear.Drawn - drawn, Textures()));
+        }
+
+        [Test]
         public void ALargePictureIsInMemoryOnlyAsLongAsSomebodyShowsIt()
         {
             var small = Picture("item_worldheart_chestplate");
