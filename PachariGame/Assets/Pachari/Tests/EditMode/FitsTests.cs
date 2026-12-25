@@ -328,5 +328,38 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void WhatARaidCameToIsSeenWhole()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+            {
+                Call("OpenParty");
+                var view = Get("raidView");
+                foreach (string other in new[] { "lobbyPage", "dungeonPage", "partyBar" }) Of<VisualElement>(view, other).style.display = DisplayStyle.None;
+                var page = Of<VisualElement>(view, "resultPage");
+                page.style.display = DisplayStyle.Flex;
+                foreach (var (name, text) in new[] { ("resultTitle", "The Walking Mountain is beaten"), ("resultReason", "You did less than 50% of an even part, so you get a part of the reward."),
+                             ("resultPay", "1,248,000 gold\n1,284,000 Knight XP\n240,000 Defence XP\nA trophy for your camp: +2% gathering and crafting XP\nThe map to Starfall Summit"),
+                             ("resultWaits", "1 × Worldheart Chestplate waits until a slot in your bank is free."),
+                             ("resultGroup", "Wanderer of the North: 12,480,000 damage\nMorwenna the Brave: 11,480,000 damage\nSoot: 9,480,000 damage\nTobin the Quick: 2,480,000 damage, gave up") })
+                    Of<Label>(view, name).text = text;
+                var loot = Of<VisualElement>(view, "resultLoot");
+                loot.Clear();
+                foreach (string thing in new[] { "25 × Mountain Heart Shard", "3 × Superior Health Potion", "1 × Worldheart Chestplate", "The Walking Mountain trophy" })
+                {
+                    var item = RaidView.Add(loot, RaidView.Box("raid-result__item"));
+                    item.Add(RaidView.Picture("raid-result__icon"));
+                    RaidView.Add(item, RaidView.Text("raid__copy")).text = thing;
+                }
+                Frames();
+                LookOver(where, page.Q(className: "raid-result"));
+                if (page.Q(className: "raid-result").worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: it ends below the page");
+            }
+            AllFits();
+        }
     }
 }

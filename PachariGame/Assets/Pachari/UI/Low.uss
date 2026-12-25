@@ -135,3 +135,16 @@
 .computer.larger-text .screen--low #tower-view .raid__column--supplies > .raid__caption { margin-top: 0; }
 .computer.text-125 .screen--low #tower-view .raid__copy, .computer.text-140 .screen--low #tower-view .raid__copy { margin-top: 2px; font-size: var(--text-14); }
 .computer.text-140 .screen--low #tower-view .raid-supply__own { font-size: var(--text-13); }
+
+/* What a raid came to: wider and with a smaller picture where the page is low or the letters are large. */
+.computer.larger-text .raid-result { width: 760px; }
+.computer.larger-text .raid-result__picture { width: 120px; height: 120px; }
+.computer .screen--low .raid-result { width: 900px; }
+.computer .screen--low .raid-result__picture { width: 84px; height: 84px; }
+.computer .screen--low .raid-result__title { margin-top: 4px; }
+.computer .screen--low .raid-result__item, .computer.text-140 .raid-result__item { margin: 0 12px; }
+.computer .screen--low .raid-result > .raid__button { margin-top: 8px; }
+.computer.larger-text .screen--low .raid-result { padding-top: 10px; padding-bottom: 10px; }
+.computer.larger-text .screen--low .raid-result__picture { display: none; }
+.computer.text-140 .screen--low .raid-result { width: 1120px; max-width: 100%; padding-top: 6px; padding-bottom: 6px; }
+.computer.text-125 .raid-result__picture, .computer.text-140 .raid-result__picture { width: 72px; height: 72px; }
