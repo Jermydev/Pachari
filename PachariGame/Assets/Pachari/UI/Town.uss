@@ -2,6 +2,11 @@
 .town-stage .town-board.unity-button, .town-stage .town-board.unity-button:hover, .town-stage .town-board.unity-button:active, .town-stage .town-board.unity-button:focus { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .town-board__picture { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .town-tag.town-tag--below { translate: -50% 0; margin-top: 4px; }
+/* A name stays exactly where it is while it is pressed, as the signs at the fire do (Friends.uss): UiFeel's press moves things by the
+   same style (translate) that holds the name over its house, so it jumped away from under the mouse and the click was lost. */
+.feel .town-tag.is-pressed, .feel .town-tag.is-pressed.is-wide { scale: 1; translate: -50% -100%; }
+.feel .town-tag.town-tag--below.is-pressed, .feel .town-tag.town-tag--below.is-pressed.is-wide { translate: -50% 0; }
+.feel .town-tag.is-pressed > .town-tag__name { scale: 0.95; }
 .town-tag--below > .town-tag__name { -unity-text-align: middle-center; white-space: nowrap; }
 
 /* ===== The town: ruins that wait for something (TownConditions) ===== */

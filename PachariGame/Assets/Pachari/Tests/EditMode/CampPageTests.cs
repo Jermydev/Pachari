@@ -175,6 +175,67 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// Being pressed moves a thing by the style "translate". What is held at its place by that same style jumped away from under the
+        /// mouse, and the click was lost: first the signs at the fire, then the names in the town. If this fails for something new, give
+        /// it a rule like those in Friends.uss and Town.uss.
+        /// </summary>
+        [Test]
+        public void NothingJumpsAwayFromUnderTheMouseWhenItIsPressed()
+        {
+            Begin(new Vector2Int(1920, 1080), 99);
+            ((UiFeel)Get("feel")).Moving = true;
+            var state = typeof(VisualElement).GetProperty("pseudoStates", Any); // a Button that is pressed is :active
+            var active = Convert.ToInt32(Enum.Parse(state.PropertyType, "Active"));
+            void Press(VisualElement e, bool down, bool wide)
+            {
+                e.EnableInClassList("is-wide", down && wide);
+                if (e is not Button) { e.EnableInClassList("is-pressed", down); return; }
+                int now = Convert.ToInt32(state.GetValue(e));
+                state.SetValue(e, Enum.ToObject(state.PropertyType, down ? now | active : now & ~active));
+            }
+            static Vector2 Middle(VisualElement e) => e.ChangeCoordinatesTo(e.parent, new Vector2(e.layout.width, e.layout.height) / 2f);
+
+            var pages = database.Skills.Select(s => (s.Id, open: (Action)(() => Call("Select", s)))).ToList();
+            foreach (string page in new[] { "ShowCamp", "ShowTown", "ShowBank", "ShowQuests", "ShowShop", "ShowTower", "ShowMerchant", "OpenParty",
+                         "ShowMusic", "ShowGearSets", "ShowTrophies", "ShowFriends", "ShowBonuses", "ShowHelpTopics" }) pages.Add((page, () => Call(page)));
+            var wrong = new HashSet<string>();
+            var seen = new HashSet<string>();
+            float most = 0f;
+            foreach (var (page, open) in pages)
+            {
+                Call("CloseEverythingOpen");
+                open();
+                foreach (string held in new[] { "camp-tag", "town-tag" }) // also those of houses and seats that are empty now
+                    foreach (var tag in root.Query(className: held).ToList()) tag.style.display = DisplayStyle.Flex;
+                LayOut();
+                var things = root.Query().Where(e => UiFeel.IsClickable(e) && e.enabledInHierarchy && e.layout.width > 1f && LivelyTouches.IsShown(e)).ToList();
+                foreach (var thing in things)
+                {
+                    seen.UnionWith(thing.GetClasses());
+                    thing.style.transitionDuration = new List<TimeValue> { new(0f) }; // all at once
+                }
+                LayOut();
+                foreach (bool wide in new[] { false, true })
+                {
+                    var before = things.Select(Middle).ToList();
+                    foreach (var thing in things) Press(thing, true, wide);
+                    LayOut();
+                    for (int i = 0; i < things.Count; i++)
+                    {
+                        float far = (Middle(things[i]) - before[i]).magnitude;
+                        if (far > 4f) wrong.Add($"{page}: {Name(things[i])} by {far:0} px");
+                        else most = Mathf.Max(most, far);
+                    }
+                    foreach (var thing in things) Press(thing, false, wide);
+                    LayOut();
+                }
+            }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+            Assert.Greater(most, 1f, "a press is seen at all");
+            foreach (string held in new[] { "camp-tag", "camp-tag--below", "town-tag", "town-tag--below" }) CollectionAssert.Contains(seen, held);
+        }
+
         // ---- the parts of the camp ----------------------------------------------------------------
 
         [Test] public void ThePartsOfTheCampLieOverNoPlayerAndNotOverEachOther() => Cases.Run(this);
