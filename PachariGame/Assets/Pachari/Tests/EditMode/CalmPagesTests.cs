@@ -184,6 +184,44 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A potion is ready in Alchemy while a friend works there: both marks of the row can be read.</summary>
+        [Test]
+        public void TheReadyMarkAndThePartyMarkStandBesideEachOther()
+        {
+            foreach (int text in new[] { 100, 140 })
+            {
+                TextAt(text);
+                Play(60, true);
+                Show();
+                object row = ((System.Collections.IDictionary)Get("rows"))["alchemy"];
+                Call("RefreshCauldronMark");
+                var ready = root.Q<Label>("cauldron-mark");
+                var line = ready.parent;
+                while (line.Q(className: "skill-row__camp") == null) line = line.parent;
+                var tags = line.Q(className: "skill-row__camp");
+                foreach (int count in new[] { 1, 4 })
+                {
+                    tags.Clear();
+                    for (int i = 0; i < count; i++)
+                    {
+                        var tag = new Label($"P{4 - i}");
+                        tag.AddToClassList("skill-row__camp-tag");
+                        tags.Add(tag);
+                    }
+                    tags.style.display = ready.style.display = DisplayStyle.Flex;
+                    ready.text = "1 ready";
+                    Call("PlaceCampTags", row);
+                    Picture(50);
+                    foreach (var tag in tags.Children())
+                    {
+                        Assert.IsFalse(tag.worldBound.Overlaps(ready.worldBound), $"{count} at {text}%: over the ready mark");
+                        Assert.IsFalse(tag.worldBound.Overlaps(line.Q(className: "skill-row__level").worldBound), $"{count} at {text}%: over the level");
+                    }
+                    Assert.LessOrEqual(ready.worldBound.xMax, line.Q(className: "skill-row__level").worldBound.xMin + 1f);
+                }
+            }
+        }
+
         /// <summary>Every recipe of every tab: its name fits in its square, and no square lies over another.</summary>
         [Test] public void TheSquaresFit() => Cases.Run(this);
         [Case(1920, 1080, 100, false)]
