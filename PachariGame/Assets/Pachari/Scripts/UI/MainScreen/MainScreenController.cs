@@ -768,6 +768,8 @@ namespace Pachari.UI
             hoverBox?.Hide();
             CloseSkillMastery();
             ClearNavSelection();
+            lastClass = RaidFighter.Styles.Contains(skill.Id) ? skill.Id : lastClass;
+            ShowClassPage(false);
             skillDetailHost.style.display = DisplayStyle.Flex;
             skillDetail.style.display = DisplayStyle.Flex;
             equipmentDrawer.style.display = DisplayStyle.None;
@@ -805,7 +807,7 @@ namespace Pachari.UI
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
             {
-                lastClass = skill.Id == "defence" ? lastClass : skill.Id;
+
                 combatRow?.AddToClassList("skill-row--selected");
                 itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--combat" : "item-toast-stack--bar");
                 combatPanel?.ShowForSkill(skill.Id);

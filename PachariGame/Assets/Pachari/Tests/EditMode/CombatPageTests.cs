@@ -67,6 +67,33 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheClassesAreLargeUntilTheFirstFight()
+        {
+            var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            Call("Bind", session);
+            bool Large() => root.Q("combat-stage").ClassListContains("combat-stage--class");
+            Call("ShowCombatPage");
+            Assert.IsTrue(Large());
+            Assert.IsNull(root.Q(className: "class-card--mine"), "nothing is chosen for the player");
+            Click(root.Q("class-card-magic"));
+            Assert.IsFalse(Large());
+            Assert.AreEqual("magic", PageClass);
+            Call("ShowCombatPage");
+            Assert.IsTrue(Large(), "no fight yet, so one can still look at all three");
+            Assert.AreEqual("class-card-magic", root.Q(className: "class-card--mine").name);
+            Call("Select", database.Get("ranged"));
+            Assert.IsFalse(Large(), "a link goes straight to its class");
+
+            session.Equipment.Restore("ranged", EquipmentSlot.Tool, database.AllItems.First(i => i.EquipmentSkillId == "ranged" && i.Fits("ranged", EquipmentSlot.Tool)).Id, database, 99);
+            var area = database.CombatAreas[0];
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "ranged"), session.Combat.LastMessage);
+            session.Combat.Stop();
+            Call("ShowBank");
+            Call("ShowCombatPage");
+            Assert.IsFalse(Large());
+        }
+
+        [Test]
         public void CombatOpensTheClassThatWasLookedAtLast()
         {
             Play(5, false);

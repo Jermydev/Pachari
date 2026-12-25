@@ -38,7 +38,11 @@ namespace Pachari.UI
         }
 
         /// <summary>The Combat page as the player left it: in the class of the fight that runs, else the one looked at last, else the one fought with last.</summary>
-        private void ShowCombatPage() => Select(database.Get(ClassNow) ?? database.Get("melee"));
+        private void ShowCombatPage()
+        {
+            Select(database.Get(ClassNow) ?? database.Get("melee"));
+            if (!phoneLayout && IsBeforeFirstFight) ShowClassPage(true);
+        }
 
         private string ClassNow => combat?.CurrentEnemy != null ? combat.ActiveSkillId : lastClass ?? combat?.LastFight.style ?? currentSession.CampStyle;
 
@@ -131,7 +135,8 @@ namespace Pachari.UI
 
         /// <summary>Where a fighting skill is on the screen now: its button on the page of Combat, from anywhere else the Combat button. On a phone its row in the list.</summary>
         private VisualElement PlaceOfClass(string skillId) =>
-            !phoneLayout && !IsClassStripShown && combatRow != null ? combatRow : rows.TryGetValue(skillId, out var row) ? row.Root : null;
+            IsClassPageShown && LivelyTouches.IsShown(classPage) ? classPage.Q("class-card-" + skillId)
+            : !phoneLayout && !IsClassStripShown && combatRow != null ? combatRow : rows.TryGetValue(skillId, out var row) ? row.Root : null;
 
         // The gold border of a surge is on the button of the class, which is seen on its own page only. So the Combat button has a dot.
         private void MarkCombatSurge()

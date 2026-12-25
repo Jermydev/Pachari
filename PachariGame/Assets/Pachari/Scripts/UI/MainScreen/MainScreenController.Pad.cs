@@ -118,7 +118,7 @@ namespace Pachari.UI
             // An item of the bank: on to its buttons, which are under the whole list.
             if (bank != null && bank.Visible && bank.ItemAt(spot) != null) { pad.GoIntoPart(uiRoot.Q("bank-item")); return; }
             if (spot == equipmentToggle) { pad.GoIntoPart(equipmentDrawer); return; }
-            if (spot.ClassListContains("place-tile") || spot.ClassListContains("back-to-places")) { PadToFights(); return; } // the list gives way to another one
+            if (spot.ClassListContains("place-tile") || spot.ClassListContains("back-to-places") || spot.ClassListContains("class-card")) { PadToFights(); return; } // the list gives way to another one
             // A menu that this opened, once the press has done its work: into it, or the stick would go on under it.
             var before = MenuOpenNow();
             OnceLaidOut(uiRoot, () =>
@@ -173,6 +173,7 @@ namespace Pachari.UI
         private VisualElement SkillRowNow()
         {
             if (currentSession == null) return null;
+            if (selected != null && IsCombatSkill(selected.Id)) return PlaceOfClass(selected.Id);
             if (selected != null && rows.TryGetValue(selected.Id, out var row)) return row.Root;
             foreach (var any in rows.Values) return any.Root;
             return null;

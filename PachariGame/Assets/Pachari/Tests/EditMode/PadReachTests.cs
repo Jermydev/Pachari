@@ -69,6 +69,7 @@ namespace Pachari.Tests
             Begin(level);
             Call("Select", database.Get("ranged"));
             var panel = (CombatPanel)Get("combatPanel");
+            if (level == 1) { Look("the classes", () => Call("ShowCombatPage")); Call("Select", database.Get("ranged")); }
             Look("the places", panel.ShowCombat);
             Look("the enemies of a place", () => panel.ShowArea(BeginnerGuide.FirstAreaId));
             Look("the dungeons", panel.ShowDungeons);

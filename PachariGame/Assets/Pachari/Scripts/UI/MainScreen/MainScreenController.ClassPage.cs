@@ -1,0 +1,105 @@
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// Until the first fight the Combat button opens this: the three classes, large, and what each is about. Afterwards the three buttons on top of the
+    /// page are enough. A link that names a class goes straight to it.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private static readonly (string id, string text)[] ClassTexts =
+        {
+            ("melee", "Sword and shield. Strong armor."), ("ranged", "Bow and arrows. Hard to hit."), ("magic", "Staff or wand. A magic barrier."),
+        };
+
+        private VisualElement classPage;
+        private bool IsClassPageShown => classPage?.panel != null && classPage.parent.ClassListContains("combat-stage--class");
+
+        /// <summary>Nobody has fought yet in this profile. An older save that does not know its last fight has XP from it.</summary>
+        private bool IsBeforeFirstFight => combat != null && combat.CurrentEnemy == null && string.IsNullOrEmpty(combat.LastFight.style)
+            && CombatSkills.Ids.All(id => currentSession.Skills.GetXp(id) == 0);
+
+        private void ShowClassPage(bool shown)
+        {
+            if (combatPanel?.ClassStrip.parent is not { } stage) return;
+            stage.EnableInClassList("combat-stage--class", shown);
+            if (!shown) return;
+            stage.Q("class-page")?.RemoveFromHierarchy();
+            stage.Add(classPage = Div("class-page"));
+            classPage.name = "class-page";
+            classPage.Add(Words("Choose your class", "class-page__title"));
+            classPage.Add(Words("It decides which gear and which level you fight with. You can change it whenever you are not in a fight.", "class-page__text"));
+            var cards = Div("class-page__cards");
+            string mine = lastClass ?? ArmedStyle;
+            foreach (var (id, text) in ClassTexts)
+                if (database.Get(id) is { } skill) cards.Add(ClassCard(skill, text, id == mine));
+            classPage.Add(cards);
+            if (database.Get("defence") is { } defence) classPage.Add(DefenceBoard(defence));
+        }
+
+        private Button ClassCard(SkillDefinition skill, string text, bool isMine)
+        {
+            var card = new Button(() => Select(skill)) { name = "class-card-" + skill.Id };
+            card.AddToClassList("class-card");
+            card.EnableInClassList("class-card--mine", isMine);
+            var place = Still(Div("class-card__place", "class-card__place--" + skill.Id));
+            place.Add(new Image { image = ClassPicture(skill.Id), scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore });
+            place[0].AddToClassList("class-card__figure");
+            card.Add(place);
+            card.Add(NameAndLevel(skill));
+            card.Add(LevelBar(skill));
+            card.Add(Still(Words(text, "class-card__text")));
+
+            var weapon = database.FindItem(combat.GetEquippedItemId(skill.Id, EquipmentSlot.Tool));
+            var worn = Still(Div("class-card__weapon"));
+            var icon = new Image { image = weapon != null ? weapon.Icon : EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("class-card__weapon-icon");
+            icon.EnableInClassList("class-card__weapon-icon--none", weapon == null);
+            worn.Add(icon);
+            worn.Add(Still(Words(weapon != null ? weapon.DisplayName : "No weapon yet", "class-card__weapon-name")));
+            card.Add(worn);
+            // The whole card is the button, so what looks like one is only drawn.
+            var go = Still(Words($"{(isMine ? "Open" : "Choose")} {skill.DisplayName}", "button", "class-card__go"));
+            go.EnableInClassList("button--primary", isMine);
+            card.Add(go);
+            if (isMine) card.Add(Still(Words("Your class", "class-card__mine")));
+            return card;
+        }
+
+        private Button DefenceBoard(SkillDefinition defence)
+        {
+            var board = new Button(() => OpenMasteryOf(defence)) { name = "class-card-defence" };
+            board.AddToClassList("class-page__defence");
+            var icon = new Image { image = defence.Icon, scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("class-page__defence-icon");
+            board.Add(icon);
+            var words = Still(Div("class-page__defence-words"));
+            words.Add(NameAndLevel(defence));
+            words.Add(LevelBar(defence));
+            words.Add(Still(Words("A level, not a class. Every fight trains it. It gives you health and makes heavy blows weaker.", "class-card__text")));
+            board.Add(words);
+            return board;
+        }
+
+        private VisualElement NameAndLevel(SkillDefinition skill)
+        {
+            var line = Still(Div("class-card__line"));
+            line.Add(Still(Words(skill.DisplayName, "class-card__name")));
+            line.Add(Still(Words($"Level {currentSession.Skills.GetLevel(skill.Id)}", "class-card__level")));
+            return line;
+        }
+
+        private VisualElement LevelBar(SkillDefinition skill)
+        {
+            var bar = Still(Div("bar", "class-card__bar"));
+            var fill = Still(Div("bar__fill"));
+            fill.style.width = Length.Percent(XpTable.ProgressInLevel(currentSession.Skills.GetXp(skill.Id)) * 100f);
+            bar.Add(fill);
+            return bar;
+        }
+    }
+}

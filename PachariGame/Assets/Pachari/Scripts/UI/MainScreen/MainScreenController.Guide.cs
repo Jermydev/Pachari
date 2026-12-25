@@ -171,10 +171,10 @@ namespace Pachari.UI
                     return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display != DisplayStyle.None && !currentSession.Quests.Wants(bank.PickedId) ? uiRoot.Q("bank-sell-choices").Q<Button>()
                         : SlotToSell() ?? uiRoot.Q("bank-item-name");
                 case GuideTarget.QuestsIcon: return questRow;
-                case GuideTarget.NextGear: return IsFightPage ? nextGearBox : RowOf(StyleToArm);
+                case GuideTarget.NextGear: return IsFightPage && !IsClassPageShown ? nextGearBox : RowOf(StyleToArm);
                 // First to the page of the weapon, there to the button. With bare hands the box that helps to a weapon.
                 case GuideTarget.FirstFight: return ArmedStyle is not { } style ? ResolveGuideTarget(GuideTarget.NextGear)
-                    : IsFightPage && selected.Id == style ? combatPanel?.WayTo(BeginnerGuide.FirstAreaId, BeginnerGuide.FirstEnemyId) ?? uiRoot?.Q("combat-stage-open-encounters") : RowOf(style);
+                    : IsFightPage && !IsClassPageShown && selected.Id == style ? combatPanel?.WayTo(BeginnerGuide.FirstAreaId, BeginnerGuide.FirstEnemyId) ?? uiRoot?.Q("combat-stage-open-encounters") : RowOf(style);
                 case GuideTarget.HelpButton: return helpMarks.Select(m => m.button).FirstOrDefault(LivelyTouches.IsShown);
                 case GuideTarget.PotionSlot: return uiRoot?.Q("combat-equipment-slots");
                 default: return null;

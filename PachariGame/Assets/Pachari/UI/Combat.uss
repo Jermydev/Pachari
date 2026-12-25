@@ -195,3 +195,51 @@
 .phone .enemy-card--chosen .enemy-card__identity { margin: 0 80px 4px 0; font-size: var(--text-15); -unity-text-align: middle-left; }
 .phone .enemy-card__outlook, .phone .enemy-card--chosen .enemy-card__stats, .phone .enemy-card--chosen .enemy-card__matchup, .phone .enemy-card--chosen .enemy-card__gate { font-size: var(--text-15); margin-bottom: 3px; }
 .phone .enemy-card--chosen > .enemy-card__fight { min-height: 44px; margin-top: 4px; font-size: var(--text-17); }
+
+/* ===== Before the first fight: the three classes, large (MainScreenController.ClassPage.cs) ===== */
+.class-page { display: none; }
+.combat-stage--class > .class-page { display: flex; flex-grow: 1; flex-basis: 0; min-height: 0; }
+.combat-stage--class > .combat-classes, .combat-stage--class > .combat-stage__health-row, .combat-stage--class > .combat-stage__main, .combat-stage--class > .combat-stage__footer { display: none; }
+.game-fonts .class-page__title, .game-fonts .class-card__name, .game-fonts .class-card__level, .game-fonts .class-card__go, .game-fonts .class-card__mine { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.class-page__title { flex-shrink: 0; margin: 0 110px 4px 4px; padding: 0; font-size: var(--text-28); color: rgb(246, 232, 204); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.class-page__text { flex-shrink: 0; margin: 0 110px 22px 4px; padding: 0; font-size: var(--text-17); white-space: normal; color: rgb(226, 212, 188); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.class-page__cards { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; max-height: 640px; }
+.class-card, .class-card:hover, .class-page__defence, .class-page__defence:hover {
+    border-width: 3px;
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+}
+.class-card { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 22px 0 0; padding: 16px 20px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+#class-card-magic { margin-right: 0; }
+.class-card:hover, .class-card:focus, .class-page__defence:hover, .class-page__defence:focus { -unity-background-image-tint-color: white; border-color: rgba(246, 226, 178, 0.6); }
+.class-card.class-card--mine { border-color: rgb(255, 206, 104); -unity-background-image-tint-color: white; }
+.class-card__place { flex-grow: 1; flex-basis: 0; min-height: 90px; margin: 0 0 10px 0; border-radius: 3px; overflow: hidden; }
+.class-card__place--melee { background-color: rgba(120, 34, 26, 0.55); }
+.class-card__place--ranged { background-color: rgba(54, 74, 38, 0.6); }
+.class-card__place--magic { background-color: rgba(56, 48, 92, 0.6); }
+.class-card__figure { flex-grow: 1; margin: 4px; }
+.class-card__line { flex-direction: row; align-items: center; flex-shrink: 0; }
+.class-card__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-26); -unity-text-align: middle-left; color: rgb(246, 232, 204); }
+.class-card__level { flex-shrink: 0; margin: 0; padding: 0; font-size: var(--text-20); color: rgb(250, 212, 122); }
+.class-card .class-card__bar, .class-page__defence .class-card__bar { height: 10px; flex-shrink: 0; margin: 6px 0; }
+.class-card__text { flex-shrink: 0; margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: middle-left; color: rgb(226, 212, 188); }
+.class-card__weapon { flex-direction: row; align-items: center; flex-shrink: 0; height: 54px; margin: 10px 0; padding: 0 12px; border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgba(18, 9, 5, 0.72); }
+.class-card__weapon-icon { width: 42px; height: 42px; margin: 0 14px 0 0; flex-shrink: 0; }
+.class-card__weapon-icon--none { opacity: 0.45; }
+.class-card__weapon-name { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-17); -unity-text-align: middle-left; color: rgb(242, 224, 186); }
+.class-card__go { align-self: center; flex-shrink: 0; min-width: 220px; min-height: 44px; margin: 0; font-size: var(--text-18); -unity-text-align: middle-center; }
+.class-card__mine { position: absolute; left: 30%; right: 30%; top: -14px; margin: 0; padding: 3px 0; font-size: var(--text-15); -unity-text-align: middle-center; color: rgb(48, 20, 6); background-image: url("../Art/UI/button_primary.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.28px; }
+.class-page__defence { flex-direction: row; align-items: center; flex-shrink: 0; margin: 20px 0 0 0; padding: 12px 22px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+.class-page__defence-icon { width: 58px; height: 58px; margin: 0 22px 0 0; flex-shrink: 0; }
+.class-page__defence-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.class-page__defence .class-card__name { font-size: var(--text-19); }
+.class-page__defence .bar__fill { -unity-background-image-tint-color: rgb(120, 170, 214); }
+.screen--low .class-page__text { margin-bottom: 14px; }
+.screen--low .class-card { padding: 10px 16px; }
+.screen--low .class-card__weapon { height: 44px; margin: 6px 0; }
+.screen--low .class-page__defence { margin-top: 10px; padding: 6px 18px; }
