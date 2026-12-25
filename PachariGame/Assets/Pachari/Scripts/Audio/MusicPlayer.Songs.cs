@@ -36,6 +36,7 @@ namespace Pachari.Audio
         private Song onDeck, picked, beforeFight;
         private float beforeFightAt, calmFor;
         private bool began, seenPlaying, heard, fightSong;
+        private bool pickedOff; // the picked song was switched off already: the player wants to hear it this once
 
         private Track Deck => decks[deck];
 
@@ -87,6 +88,7 @@ namespace Pachari.Audio
             if (song == null || decks == null) return;
             if (remember) queue.Play(song);
             picked = song;
+            pickedOff = !MusicChoices.MayPlay(song);
             beforeFight = null; fightSong = false;
             Begin(song, 0f);
             Paused = false;
@@ -124,7 +126,8 @@ namespace Pachari.Audio
         // Every frame: which song should be heard, has one ended, did a fight begin or end.
         private void UpdateSongs(bool audible, float level, bool snap)
         {
-            if (picked != null && !MusicChoices.MayPlay(picked) && onDeck == picked && !began) picked = null; // switched off while it played
+            if (pickedOff && MusicChoices.MayPlay(picked)) pickedOff = false;
+            if (picked != null && !pickedOff && !MusicChoices.MayPlay(picked) && onDeck == picked && !began) picked = null; // switched off while it played
             var place = picked == null ? OwnPlace() : null;
             bool turn = place == null && (picked != null || InSession || AtTitle);
             if (turn)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Pachari.Audio;
 using UnityEngine;
@@ -101,6 +102,45 @@ namespace Pachari.Tests
             foreach (var song in SongBook.All) never.Add(song.Id);
             Assert.IsNull(queue.Next(false, true), "all off: silence");
             Assert.IsNull(queue.Previous());
+        }
+
+        /// <summary>"Every song is switched off. Click one in the list to hear it." Switched on and off again while it plays, it goes.</summary>
+        [Test]
+        public void ASongThatIsSwitchedOffPlaysWhenItIsClicked()
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic;
+            object Call(object on, string name, params object[] with) => typeof(MusicPlayer).GetMethod(name, hidden).Invoke(on, with);
+            string keep = PlayerPrefs.GetString(NeverKey, "");
+            bool muted = MusicPlayer.Muted;
+            var where = (MusicPlayer.AtCamp, MusicPlayer.AtTitle, MusicPlayer.InSession);
+            var thing = new GameObject("Music of a test");
+            try
+            {
+                foreach (var song in SongBook.All) MusicChoices.SetMayPlay(song, false);
+                (MusicPlayer.AtCamp, MusicPlayer.AtTitle, MusicPlayer.InSession) = (false, false, true);
+                var player = thing.AddComponent<MusicPlayer>();
+                Call(player, "SetUpDecks");
+                void Pictures() { for (int i = 0; i < 3; i++) Call(player, "UpdateSongs", false, 0f, false); } // without a sound
+                var clicked = SongBook.Find("market_day");
+                Call(player, "Pick", clicked, true);
+                Pictures();
+                Assert.AreSame(clicked, MusicPlayer.NowPlaying);
+                MusicChoices.SetMayPlay(clicked, true);
+                Pictures();
+                Assert.AreSame(clicked, MusicPlayer.NowPlaying);
+                MusicChoices.SetMayPlay(clicked, false);
+                Pictures();
+                Assert.IsNull(MusicPlayer.NowPlaying, "switched off while it played");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(thing);
+                typeof(MusicPlayer).GetProperty(nameof(MusicPlayer.NowPlaying)).SetValue(null, null);
+                (MusicPlayer.AtCamp, MusicPlayer.AtTitle, MusicPlayer.InSession) = where;
+                MusicPlayer.Muted = muted;
+                PlayerPrefs.SetString(NeverKey, keep);
+                MusicChoices.Reread();
+            }
         }
 
         [Test]
