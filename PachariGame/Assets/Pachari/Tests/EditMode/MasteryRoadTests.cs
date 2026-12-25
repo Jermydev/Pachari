@@ -190,6 +190,7 @@ namespace Pachari.Tests
             root.style.position = Position.Absolute;
             (root.style.width, root.style.height) = (width, height);
             TextAt(text);
+            LayOut(); // a new size asks which layout it is, so the phone comes after it
             bool phone = height < 600;
             if (phone) { Set("phoneLayout", true); root.AddToClassList("phone"); }
             var wrong = new List<string>();

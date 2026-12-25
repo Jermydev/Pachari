@@ -11,7 +11,7 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const float SideGap = 14f, SideLeast = 320f;
+        private const float SideGap = 14f, SideLeast = 320f, ActiveHeight = 190f;
 
         private VisualElement gatherPanel;
         private ActionCard gatherCard; // what the panel shows, null while nothing of this skill runs
@@ -53,7 +53,7 @@ namespace Pachari.UI
                 if (panel == null || !IsShown(panel)) continue;
                 if (phoneLayout) { panel.style.maxHeight = panel.style.top = StyleKeyword.Null; if (craftingSelectedIcon != null) craftingSelectedIcon.style.height = StyleKeyword.Null; continue; }
                 float least = SideLeast;
-                float other = panel == craftingPanels && IsShown(craftingActivePanel) ? craftingActivePanel.layout.height : 0f;
+                float other = panel == craftingPanels && IsShown(craftingActivePanel) ? ActiveHeight * (1f + LettersLarger * .6f) : 0f; // not its real height: that would go round in circles
                 least += other;
                 float most = Mathf.Floor(Mathf.Max(least, view - begins - SideGap));
                 // The large picture gives way first when there is little room for the words. It only looks at the window and not at the page,
