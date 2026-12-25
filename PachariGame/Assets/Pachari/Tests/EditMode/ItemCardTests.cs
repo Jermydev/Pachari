@@ -214,7 +214,9 @@ namespace Pachari.Tests
             Open(database.Get("fishing"));
             Rest(150); LayOut();
             var row = root.Query(className: "item-tooltip-anchor--cursor").ToList().First(e => e.worldBound.height > 10f); // the table begins below the edge of the page
-            Bring(row);
+            var page = row.GetFirstAncestorOfType<ScrollView>();
+            page.scrollOffset = new Vector2(0f, page.verticalScroller.highValue);
+            Rest(300);
             row = ItemsOnThePage(100).First(e => e.ClassListContains("item-tooltip-anchor--cursor") && e.Contains(root.panel.Pick(e.worldBound.min + e.worldBound.size / 6f))); // the note about the water lies over the left end of some
             var place = row.worldBound;
             for (int i = 1; i < 6; i++)
