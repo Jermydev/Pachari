@@ -71,6 +71,7 @@ namespace Pachari.UI
                 : $"{set.Name.ToUpperInvariant()}  4/4";
             combatEquipmentHeading.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
 
+            var wornNow = CombatSlots.Select(s => database?.FindItem(combat.GetEquippedItemId(CombatManager.EquipmentOwner(s, style), s))).ToList();
             countedSlots.Clear();
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
@@ -98,7 +99,8 @@ namespace Pachari.UI
                 button.tooltip = item != null ? $"{item.DisplayName} · click to change"
                     : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
-                var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                GearPicture.Show(icon, item?.Icon ?? marker, GearEffects.LivesWorn(item, wornNow));
                 icon.AddToClassList("combat-equipment-slot__icon");
                 if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
                 // Which kind is drunk now: when the kind in the slot is used up it is another one.

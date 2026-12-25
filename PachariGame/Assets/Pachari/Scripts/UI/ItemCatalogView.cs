@@ -247,7 +247,7 @@ namespace Pachari.UI
             var item = entry.Item;
             selectedItem = item;
             grantStatus.text = "";
-            popupIcon.image = item.Icon;
+            GearPicture.Show(popupIcon, item.Icon);
             GearLook.MarkName(popupName, item);
             popupName.text = item.DisplayName;
             string kind = item.IsForAnySkill ? "Ring · any skill"

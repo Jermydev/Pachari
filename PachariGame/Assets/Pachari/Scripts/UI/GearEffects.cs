@@ -1,74 +1,157 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Pachari.Items;
 using UnityEngine;
 
 namespace Pachari.UI
 {
     /// <summary>What lives in a weapon or a piece of armor. The shader counts in this order.</summary>
-    public enum GearGlow { Shine, Fire, Frost, Storm, Shadow }
+    public enum GearGlow { Shine, Fire, Frost, Storm, Shadow, Light, Heart, Glint }
+
+    /// <summary>What comes loose from it, in small squares (GearAir).</summary>
+    public enum GearLoose { None, Embers, Crystals, Motes, Stars, Glimmers, Sand, Snow, Leaves, Sparks }
 
     /// <summary>
-    /// What a special weapon or piece of armor does, and where. Places are counted in 256ths of the picture's height from its top left corner,
-    /// so they are the pixels of an item picture.
+    /// What a special weapon or piece of armor does, and where: one line of gear_effects.txt. Places are counted in 256ths of the picture's height
+    /// from its top left corner, so they are the pixels of an item picture.
     /// </summary>
     public sealed class GearEffect
     {
+        public string Item { get; private set; }
+        /// <summary>Big and alive, or only a quiet gleam. It says how a piece looks and nothing else: it is not ItemDefinition.GearRarity, which decides finds, prices and falls.</summary>
+        public bool IsBig { get; private set; }
+        /// <summary>The set of four this armor belongs to: in the worn slots it lives only when all four are worn. Null for all others.</summary>
+        public string Set { get; private set; }
+
         public GearGlow Kind { get; private set; }
+        public GearLoose Loose { get; private set; }
+        public bool Smokes { get; private set; }
+        /// <summary>A veil of cold air under it, and a trail when it swings.</summary>
+        public bool IsCold { get; private set; }
+        /// <summary>Roots grow along its rim.</summary>
+        public bool HasRoots { get; private set; }
+
         /// <summary>The light, and its hottest part.</summary>
         public Color Colour { get; private set; }
         public Color Bright { get; private set; }
         /// <summary>The painted colour that glows, at its brightest. How far from it a colour may be is its alpha.</summary>
         public Color Key { get; private set; }
-        /// <summary>The lines the living part follows (a blade, two limbs of a bow), and how far to each side it reaches.</summary>
+        /// <summary>The lines the living part follows (a blade, two limbs of a bow, the veins of a feather), and how far to each side it reaches.</summary>
         public Vector2[][] Lines { get; private set; }
-        public float Width { get; private set; }
-        /// <summary>From where to where the shine runs or the rime creeps.</summary>
+        public float Width { get; private set; } = Whole;
+        /// <summary>From where to where the shine runs, the rime creeps or the glow climbs; for shadow the piece's one or two big stars, for a heart its middle.</summary>
         public Vector2 From { get; private set; }
         public Vector2 To { get; private set; }
         /// <summary>Fire: how much of its glow comes from below and climbs from From to To (0 to 1).</summary>
         public float Climb { get; private set; }
-        /// <summary>Shine: only what has the painted colour of Key takes it, not the leather beside it; and no star where it ends.</summary>
+        /// <summary>Shine: only what has the painted colour of Key takes it, not the leather beside it.</summary>
         public bool OnlyKey { get; private set; }
-        public bool NoStar { get; private set; }
-        /// <summary>Where mist or smoke comes loose; along the first line when nothing is said.</summary>
+        /// <summary>Where mist, smoke or roots are; along the first line when nothing is said.</summary>
         public Vector2[] Rim { get; private set; }
+        /// <summary>Light: where it wells up. From there it runs along whatever is painted in the colour of Key.</summary>
+        public Vector2[] Wells { get; private set; }
+        /// <summary>Where small stars flash up, one or two at a time.</summary>
+        public Vector2[] Glints { get; private set; } = Array.Empty<Vector2>();
         /// <summary>A bow's string; without one both ends are the same.</summary>
         public Vector4 Cord { get; private set; }
         public float Strength { get; private set; } = 1f;
         /// <summary>Size of one painted square: sparks are as large.</summary>
         public float Grain { get; private set; } = 2f;
 
-        /// <summary>Only the legendary ones flare when they hit.</summary>
-        public bool Flares => Kind != GearGlow.Shine;
+        /// <summary>A width that takes in the whole picture, and the most that things come loose to the side of a line.</summary>
+        public const float Whole = 400f, Widest = 118f;
+        /// <summary>It has the veins of a leaf or a feather, not one or two long limbs.</summary>
+        public bool HasVeins => Lines.Length > 2;
+        /// <summary>Only what lies along its lines glows, not the same colour elsewhere: a buckle, a guard.</summary>
+        public bool OnlyAlongLines => HasVeins || Kind is GearGlow.Light or GearGlow.Glint;
 
-        private static GearEffect Make(GearGlow kind, Color colour, Color bright, Color key, float width, Vector2[][] lines) => new()
-        { Kind = kind, Colour = colour, Bright = bright, Key = key, Width = width, Lines = lines, Rim = lines[0], From = lines[0][0], To = lines[0][^1] };
+        /// <summary>One line: id, "rare" or "legendary", the name of the effect, then what was measured on the picture.</summary>
+        internal static GearEffect Read(string line)
+        {
+            var words = line.Split(new[] { ' ', '\t', ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length < 4) throw new FormatException("too short: " + line);
+            var effect = new GearEffect { Item = words[0], IsBig = words[1] == "legendary" };
+            if (!effect.IsBig && words[1] != "rare") throw new FormatException($"{words[0]}: {words[1]} is no grade");
+            effect.Be(words[2]);
+            var lines = new List<Vector2[]>();
+            for (int i = 3; i < words.Length;)
+            {
+                string word = words[i++];
+                var n = new List<float>();
+                while (i < words.Length && float.TryParse(words[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float number)) { n.Add(number); i++; }
+                switch (word)
+                {
+                    case "set": effect.Set = words[i++]; break;
+                    case "line": lines.Add(Points(n)); break;
+                    case "wide": effect.Width = n[0]; break;
+                    case "runs": (effect.From, effect.To) = (new(n[0], n[1]), new(n[2], n[3])); break;
+                    case "string": effect.Cord = new(n[0], n[1], n[2], n[3]); break;
+                    case "rim": effect.Rim = Points(n); break;
+                    case "wells": effect.Wells = Points(n); break;
+                    case "glints": effect.Glints = Points(n); break;
+                    case "glows": effect.Key = new(n[0], n[1], n[2], n[3]); break;
+                    case "colour": effect.Colour = new(n[0], n[1], n[2]); break;
+                    case "bright": effect.Bright = new(n[0], n[1], n[2]); break;
+                    case "strong": effect.Strength = n[0]; break;
+                    case "climbs": effect.Climb = n[0]; break;
+                    case "grain": effect.Grain = n[0]; break;
+                    case "loose": effect.Loose = (GearLoose)Enum.Parse(typeof(GearLoose), words[i++], true); break;
+                    default: throw new FormatException($"{effect.Item}: {word} is not known");
+                }
+            }
+            if (lines.Count == 0) lines.Add(new Vector2[] { new(128, 30), new(128, 225) });
+            effect.Lines = lines.ToArray();
+            effect.Rim ??= lines[0];
+            if (effect.To == default) (effect.From, effect.To) = (lines[0][0], lines[0][^1]);
+            effect.Wells ??= new[] { effect.From };
+            return effect;
+        }
 
-        public static GearEffect Shine(float width, params Vector2[][] lines) => Make(GearGlow.Shine, new(.8f, .8f, 1f), new(.96f, .95f, 1f), Color.white, width, lines);
-        public static GearEffect Fire(float width, params Vector2[][] lines) => Make(GearGlow.Fire, new(1f, .36f, .05f), new(1f, .84f, .36f), new(1f, .4f, .05f, .26f), width, lines);
-        public static GearEffect Frost(float width, params Vector2[][] lines) => Make(GearGlow.Frost, new(.45f, .78f, 1f), new(.9f, .97f, 1f), new(.25f, .7f, 1f, .5f), width, lines);
-        public static GearEffect Storm(float width, params Vector2[][] lines) => Make(GearGlow.Storm, new(.2f, .5f, 1f), new(.85f, .95f, 1f), new(.15f, .45f, 1f, .5f), width, lines);
+        private static Vector2[] Points(List<float> n)
+        {
+            if (n.Count < 2 || n.Count % 2 != 0) throw new FormatException("points come in pairs: " + string.Join(" ", n));
+            return Enumerable.Range(0, n.Count / 2).Select(i => new Vector2(n[2 * i], n[2 * i + 1])).ToArray();
+        }
 
-        /// <summary>Smoke in Colour, stars in Bright; Runs begins at the piece's one big star.</summary>
-        public static GearEffect Shadow(float width, params Vector2[][] lines) => Make(GearGlow.Shadow, new(.36f, .23f, .58f), new(.72f, .82f, 1f), new(.25f, .45f, 1f, .5f), width, lines);
+        private void Be(string name)
+        {
+            void Is(GearGlow kind, GearLoose loose, Color colour, Color bright, Color key) => (Kind, Loose, Colour, Bright, Key) = (kind, loose, colour, bright, key);
+            Color violet = new(.55f, .2f, 1f), pale = new(.93f, .86f, 1f), gold = new(1f, .62f, .16f), sun = new(1f, .93f, .62f);
+            switch (name)
+            {
+                // The quiet ones: a band of light now and then over what has the colour, or a colour that breathes faintly.
+                case "shine": Is(GearGlow.Shine, GearLoose.None, new(.8f, .8f, 1f), new(.96f, .95f, 1f), Color.white); break;
+                case "metal": Is(GearGlow.Shine, GearLoose.None, new(.8f, .8f, 1f), new(.96f, .95f, 1f), Color.white); OnlyKey = true; break;
+                case "glint": Is(GearGlow.Glint, GearLoose.None, gold, sun, new(1f, .7f, .2f, .4f)); break;
 
-        public GearEffect Runs(float x0, float y0, float x1, float y1) { From = new(x0, y0); To = new(x1, y1); return this; }
-        public GearEffect String(float x0, float y0, float x1, float y1) { Cord = new(x0, y0, x1, y1); return this; }
-        public GearEffect Colours(Color colour, Color bright, Color key) { Colour = colour; Bright = bright; Key = key; return this; }
-        public GearEffect Climbs(float share) { Climb = share; return this; }
-        /// <summary>For a shine over a whole piece of armor: only over its metal, and without the star at the tip.</summary>
-        public GearEffect OnMetal(Color metal) { Key = metal; OnlyKey = NoStar = true; return this; }
-        public GearEffect Smokes(Vector2[] rim) { Rim = rim; return this; }
-        public GearEffect Strong(float strength) { Strength = strength; return this; }
-        public GearEffect Squares(float grain) { Grain = grain; return this; }
+                case "fire": Is(GearGlow.Fire, GearLoose.Embers, new(1f, .36f, .05f), new(1f, .84f, .36f), new(1f, .4f, .05f, .26f)); break;
+                case "ice": Is(GearGlow.Frost, GearLoose.Crystals, new(.45f, .78f, 1f), new(.9f, .97f, 1f), new(.25f, .7f, 1f, .5f)); IsCold = true; break;
+                case "frost": Is(GearGlow.Frost, GearLoose.Crystals, new(.45f, .78f, 1f), new(.9f, .97f, 1f), new(.25f, .7f, 1f, .5f)); break;
+                case "snowwind": Is(GearGlow.Frost, GearLoose.Snow, new(.45f, .78f, 1f), new(.9f, .97f, 1f), new(.5f, .85f, 1f, .4f)); break;
+                case "storm": Is(GearGlow.Storm, GearLoose.None, new(.2f, .5f, 1f), new(.85f, .95f, 1f), new(.15f, .45f, 1f, .5f)); break;
+                case "thunder": Is(GearGlow.Storm, GearLoose.Sparks, new(.3f, .55f, 1f), new(.95f, .97f, 1f), new(1f, .75f, .25f, .33f)); break;
+                // Smoke in the first colour, stars in the second.
+                case "shadow": Is(GearGlow.Shadow, GearLoose.Motes, new(.36f, .23f, .58f), new(.72f, .82f, 1f), new(.25f, .45f, 1f, .5f)); Smokes = true; break;
+                case "dusk": Is(GearGlow.Shadow, GearLoose.Motes, new(.34f, .16f, .56f), pale, new(.62f, .2f, 1f, .42f)); Smokes = true; break;
+                case "stars": Is(GearGlow.Shadow, GearLoose.Stars, violet, pale, new(.7f, .35f, 1f, .45f)); break;
+                case "light": Is(GearGlow.Light, GearLoose.Glimmers, gold, sun, new(1f, .66f, .22f, .36f)); break;
+                case "starlight": Is(GearGlow.Light, GearLoose.Glimmers, violet, pale, new(.66f, .12f, 1f, .4f)); break;
+                case "eclipse": Is(GearGlow.Light, GearLoose.Motes, new(.34f, .16f, .56f), pale, new(.72f, .4f, 1f, .34f)); Smokes = true; break;
+                case "wind": Is(GearGlow.Light, GearLoose.Sand, new(.93f, .72f, .4f), new(1f, .93f, .75f), new(.3f, .95f, .75f, .4f)); break;
+                case "thorns": Is(GearGlow.Light, GearLoose.Leaves, new(.45f, .75f, .1f), new(.9f, 1f, .4f), new(.78f, 1f, .2f, .3f)); HasRoots = true; break;
+                case "blood": Is(GearGlow.Heart, GearLoose.Glimmers, new(1f, .08f, .06f), new(1f, .55f, .35f), new(1f, .08f, .1f, .34f)); break;
+                default: throw new FormatException($"{Item}: there is no effect called {name}");
+            }
+        }
 
         /// <summary>The place after a share of one of its lines, and the direction across it.</summary>
         public (Vector2 at, Vector2 across) Along(int line, float share) => Along(Lines[line], share);
 
         public static (Vector2 at, Vector2 across) Along(Vector2[] points, float share)
         {
-            float whole = 0f;
-            for (int i = 1; i < points.Length; i++) whole += (points[i] - points[i - 1]).magnitude;
-            float left = Mathf.Clamp01(share) * whole;
+            float left = Mathf.Clamp01(share) * Length(points);
             for (int i = 1; ; i++)
             {
                 var way = points[i] - points[i - 1];
@@ -78,33 +161,40 @@ namespace Pachari.UI
                 return (points[i - 1] + way * Mathf.Min(left, length), new Vector2(-way.y, way.x));
             }
         }
+
+        public static float Length(Vector2[] points)
+        {
+            float whole = 0f;
+            for (int i = 1; i < points.Length; i++) whole += (points[i] - points[i - 1]).magnitude;
+            return whole;
+        }
     }
 
-    /// <summary>The special weapons and pieces of armor by the name of their picture. A new one is one line, measured on the picture.</summary>
+    /// <summary>
+    /// The special weapons and pieces of armor, by the name of their picture. They stand in a text file of their own, Resources Pachari/Frontier/gear_effects.txt:
+    /// a new one is one line, measured on its picture. No rule of the game reads it.
+    /// </summary>
     public static class GearEffects
     {
-        private static Vector2[] Line(params float[] at)
-        {
-            var points = new Vector2[at.Length / 2];
-            for (int i = 0; i < points.Length; i++) points[i] = new Vector2(at[2 * i], at[2 * i + 1]);
-            return points;
-        }
+        private const string File = "Pachari/Frontier/gear_effects", Before = "item_";
+        private static Dictionary<string, GearEffect> all;
 
-        private static readonly Dictionary<string, GearEffect> All = new()
-        {
-            ["item_moonfang_blade"] = GearEffect.Shine(19f, Line(92, 169, 130, 143, 165, 115, 195, 80, 213, 50, 220, 21)).Strong(1.35f),
-            ["item_cinderhorn_greatsword"] = GearEffect.Fire(36f, Line(91, 168, 150, 104, 200, 58, 247, 11)),
-            ["item_winterbite"] = GearEffect.Frost(34f, Line(218, 15, 218, 45, 208, 80, 195, 108, 172, 136)).Runs(238, 75, 165, 60).Smokes(Line(218, 14, 236, 35, 240, 50, 238, 80, 222, 108, 200, 118, 170, 138)),
-            ["item_galeshriek_bow"] = GearEffect.Storm(16f, Line(80, 100, 95, 66, 125, 45, 160, 38, 190, 48, 220, 34), Line(58, 154, 44, 178, 35, 200, 32, 222)).String(217, 47, 43, 223),
-            ["item_phoenix_leather_body"] = GearEffect.Fire(92f, Line(128, 225, 128, 30)).Colours(new(1f, .36f, .05f), new(1f, .86f, .4f), new(1f, .62f, .1f, .36f)).Climbs(1f).Strong(.9f),
-            ["item_worldheart_chestplate"] = GearEffect.Shadow(118f, Line(128, 30, 128, 225)).Runs(114, 96, 128, 225)
-                .Smokes(Line(156, 32, 98, 34, 76, 35, 29, 79, 24, 133, 56, 135, 66, 162, 56, 195, 56, 219, 113, 226, 189, 219, 178, 162, 187, 133, 229, 140, 231, 81, 185, 35, 156, 32)), // Nightfall Chestplate
-            ["item_silver_chestplate"] = GearEffect.Shine(118f, Line(128, 30, 128, 225)).Runs(40, 50, 215, 215).OnMetal(new(1f, .94f, .95f, .4f)).Strong(.6f),
-        };
+        private static Dictionary<string, GearEffect> All => all ??= Read(Resources.Load<TextAsset>(File).text);
 
-        public static IEnumerable<string> Pictures => All.Keys;
+        internal static Dictionary<string, GearEffect> Read(string text) =>
+            text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').Select(GearEffect.Read).ToDictionary(e => Before + e.Item);
+
+        public static IReadOnlyCollection<GearEffect> Everyone => All.Values;
 
         /// <summary>What lives in this picture; null for the many that are ordinary.</summary>
         public static GearEffect For(string picture) => picture != null && All.TryGetValue(picture, out var effect) ? effect : null;
+
+        public static GearEffect For(ItemDefinition item) => item != null && item.Icon != null ? For(item.Icon.name) : null;
+
+        /// <summary>Whether a worn piece lives: the armor of the last three sets only when all four pieces of it are worn, everything else by itself.</summary>
+        public static bool LivesWorn(ItemDefinition item, IEnumerable<ItemDefinition> worn) =>
+            For(item) is { } effect && (effect.Set == null || worn.Select(w => For(w)).Where(e => e?.Set == effect.Set).Select(e => e.Item).Distinct().Count() == SetPieces);
+
+        public const int SetPieces = 4;
     }
 }

@@ -1,4 +1,4 @@
-// Draws a painted weapon or a piece of armor again with its light alive (LivingGear.cs): a shine, fire, frost, lightning or shadow. The light sits
+// Draws a painted weapon or a piece of armor again with its light alive (LivingGear.cs): a shine, fire, frost, lightning, shadow, light that runs, a heart that beats. The light sits
 // where the painter painted it (_Key finds that colour), everything new is made of squares as large as the picture's own, and where there is
 // no effect every colour stays as it was painted. What flies away from it (embers, mist) is drawn by GearAir.cs. Places are counted in 256ths of the picture's height from its top left corner.
 Shader "Hidden/Pachari/LivingGear"
@@ -7,6 +7,7 @@ Shader "Hidden/Pachari/LivingGear"
     {
         _MainTex ("Picture", 2D) = "black" {}
         _Fields ("Where it glows", 2D) = "black" {}
+        _Flow ("How far the light has to run", 2D) = "black" {}
     }
     SubShader
     {
@@ -17,17 +18,18 @@ Shader "Hidden/Pachari/LivingGear"
         #include "UnityCG.cginc"
 
         #define JOINTS 11
-        sampler2D _MainTex, _Fields;
+        sampler2D _MainTex, _Fields, _Flow;
         float4 _Size;                       // width and height in units, the free margin around it, time in seconds
         float4 _Kind;                       // GearGlow, size of a painted square, strength, flare of a hit (0 to 1)
         float4 _Colour, _Bright, _Key;      // the light and its hottest part; the painted colour that glows and how far from it still counts
         float4 _Down;                       // where down is for the picture (xy); 1 when small things are drawn too (z); half the width of the glowing part (w)
-        float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece
+        float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece; how many, and 1 when nothing glows beside them
         float4 _Way;                        // from the grip's end to the tip
-        float4 _Now;                        // shine: where it is, how strong, the glint. Frost: how far the rime is, how strong
-        float4 _More;                       // fire: how much of it climbs along the way; shine: 1 when only what glows takes it, 1 when there is no star at its end
+        float4 _Now;                        // shine: where it is, how strong. Frost: how far the rime is, how strong
+        float4 _More;                       // fire: how much of it climbs along the way; shine: 1 when only what glows takes it; 1 when roots grow (w)
         float4 _Cord;                       // a string, from and to
-        float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is
+        float4 _Joint[44], _Arc;            // four sparks that jump (or roots), eleven joints each; how bright (or thick) each is
+        float4 _Star[2];                    // small stars: place, length of an arm in squares, how bright
 
         struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
         Input Vert(appdata_img v) { Input o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
@@ -35,6 +37,7 @@ Shader "Hidden/Pachari/LivingGear"
         float2 Whole() { return _Size.xy + 2.0 * _Size.z; }
         float2 PlaceOf(float2 uv) { return float2(uv.x, 1.0 - uv.y) * Whole() - _Size.z; }
         float4 Fields(float2 p) { float2 uv = (p + _Size.z) / Whole(); return tex2Dlod(_Fields, float4(uv.x, 1.0 - uv.y, 0.0, 0.0)); }
+        float Flow(float2 p) { float2 uv = (p + _Size.z) / Whole(); return tex2Dlod(_Flow, float4(uv.x, 1.0 - uv.y, 0.0, 0.0)).x; }
         float4 Picture(float2 p)
         {
             float2 uv = p / _Size.xy;
@@ -84,7 +87,7 @@ Shader "Hidden/Pachari/LivingGear"
                 float glows = smoothstep(_Key.w, _Key.w * 0.45, length(eye / max(strong, 0.01) - _Key.xyz)) * smoothstep(0.4, 0.75, strong);
                 for (int i = 0; i < (int)_LineCount.x; i++) near = min(near, Off(p, _Line[i].xy, _Line[i].zw).x);
                 float own = painted.a * smoothstep(_Down.w, _Down.w * 0.85, near);
-                return float4(glows * painted.a, own, 0.0, 1.0);
+                return float4(glows * lerp(painted.a, own, _LineCount.y), own, 0.0, 1.0);
             }
             ENDHLSL
         }
@@ -141,9 +144,7 @@ Shader "Hidden/Pachari/LivingGear"
                 float along = dot(p - _Way.xy, way) / dot(way, way);
                 float band = saturate(1.0 - abs(along - _Now.x) / 0.13);
                 now.rgb += _Bright.rgb * (field.a * lerp(1.0, field.r, _More.y) * Steps(band * band * (3.0 - 2.0 * band), 6.0) * _Now.y * _Kind.z * (0.22 + 1.1 * now.rgb));
-                float2 far = abs(cell - (floor(_Way.zw / _Kind.y) + 0.5) * _Kind.y) / _Kind.y;
-                float star = max(far.x < 0.5 ? 1.0 - far.y / 4.0 : 0.0, far.y < 0.5 ? 1.0 - far.x / 4.0 : 0.0);
-                return Over(now, _Bright.rgb, Steps(star, 4.0) * _Now.z * (1.0 - _More.z));
+                return now;
             }
 
             float4 Fire(float2 p, float2 cell, float4 now, float4 field)
@@ -190,20 +191,26 @@ Shader "Hidden/Pachari/LivingGear"
                 return now;
             }
 
+            // A bow's string: light runs along it from the middle to both ends.
+            float4 Cord(float2 p, float2 cell, float4 now, float4 field)
+            {
+                float t = _Size.w, flare = _Kind.w;
+                float2 cord = Off(p, _Cord.xy, _Cord.zw);
+                if (_Cord.x == _Cord.z || cord.x > 6.0) return now;
+                float run = 0.5 + 0.5 * cos(abs(cord.y - 0.5) * 34.0 - t * 7.0), hum = (0.3 + 0.7 * run * run) * (0.75 + 0.25 * sin(t * 2.3)) * _Kind.z + flare;
+                now.rgb += _Bright.rgb * (field.r * 0.8 * hum);
+                if (_Down.z > 0.5) now = Under(now, _Kind.x > 3.5 && _Kind.x < 4.5 ? _Key.rgb * _Key.rgb : _Colour.rgb, Steps(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0) * 0.5 * hum, 8.0));
+                return now;
+            }
+
             float4 Storm(float2 p, float2 cell, float4 now, float4 field)
             {
                 float t = _Size.w, flare = _Kind.w;
                 float calm = Hills(p.x * 0.03 - t * 0.5, p.y * 0.03 + t * 0.7, 29.0);
-                now.rgb += _Colour.rgb * (field.r * (0.7 * calm * _Kind.z + 1.2 * flare) + field.g * now.a * (0.12 * calm + 0.7 * flare));
-                now.rgb += _Bright.rgb * (field.r * (0.25 * calm * calm + 0.5 * flare));
-                // The string: light runs along it from the middle to both ends.
-                float2 cord = Off(p, _Cord.xy, _Cord.zw);
-                if (_Cord.x != _Cord.z && cord.x < 6.0)
-                {
-                    float run = 0.5 + 0.5 * cos(abs(cord.y - 0.5) * 34.0 - t * 7.0), hum = (0.3 + 0.7 * run * run) * (0.75 + 0.25 * sin(t * 2.3)) * _Kind.z + flare;
-                    now.rgb += _Bright.rgb * (field.r * 0.8 * hum);
-                    if (_Down.z > 0.5) now = Under(now, _Colour.rgb, Steps(saturate(1.0 - Off(cell, _Cord.xy, _Cord.zw).x / 5.0) * 0.5 * hum, 8.0));
-                }
+                float3 own = _LineCount.y > 0.5 ? _Key.rgb * _Key.rgb : _Colour.rgb; // painted veins glow in their own colour, only the sparks are of lightning
+                now.rgb += own * (field.r * (0.7 * calm * _Kind.z + 1.2 * flare) + field.g * now.a * (0.12 * calm + 0.7 * flare));
+                now.rgb += (_LineCount.y > 0.5 ? own : _Bright.rgb) * (field.r * (0.25 * calm * calm + 0.5 * flare));
+                now = Cord(p, cell, now, field);
                 if (_Down.z < 0.5) return now;
                 float core = 0.0, rim = 0.0, light = 0.0;
                 for (int i = 0; i < 4; i++)
@@ -227,9 +234,92 @@ Shader "Hidden/Pachari/LivingGear"
                 float beat = 0.5 + 0.5 * sin(t * 2.1 + 14.0 * Hills(p.x * 0.045, p.y * 0.045, 31.0));
                 now.rgb += _Bright.rgb * (field.r * (1.1 * beat * beat * _Kind.z + 1.6 * flare));
                 now.rgb += _Key.rgb * _Key.rgb * (field.g * now.a * (0.22 * beat * _Kind.z + 0.35 * flare));
-                // The star on the chest: only its painted gold is lit.
-                float gold = smoothstep(0.12, 0.4, now.r - now.b) * smoothstep(20.0, 12.0, length(p - _Way.xy));
+                // Its one or two big stars: only their painted gold is lit.
+                float gold = smoothstep(0.12, 0.4, now.r - now.b) * smoothstep(20.0, 12.0, min(length(p - _Way.xy), length(p - _Way.zw)));
                 now.rgb += now.rgb * gold * (0.55 * (0.5 + 0.5 * sin(t * 1.5)) + 1.5 * flare);
+                return now;
+            }
+
+            // Light that wells up at a few places and runs from there along what is painted for it, two waves of it in different steps.
+            float Wave(float far, float t)
+            {
+                float a = frac((t * 58.0 - far) / 210.0), b = frac((t * 41.0 - far) / 147.0 + 0.4);
+                a = max(exp(-a * 210.0 / 30.0), smoothstep(0.965, 1.0, a));
+                b = max(exp(-b * 147.0 / 20.0), smoothstep(0.95, 1.0, b)) * 0.6;
+                return max(a, b);
+            }
+            float4 Light(float2 p, float2 cell, float4 now, float4 field)
+            {
+                float t = _Size.w, flare = _Kind.w, far = Flow(p), heat = Wave(far, t) * _Kind.z, breath = 0.5 + 0.5 * sin(t * 1.4 - far * 0.02);
+                now.rgb *= 1.0 - 0.38 * field.r * saturate(1.0 - 1.4 * heat - flare);
+                now.rgb += _Bright.rgb * (field.r * (1.25 * heat + 0.06 * breath + 0.8 * flare));
+                now.rgb += _Colour.rgb * (field.g * now.a * (0.85 * heat + 0.04 * breath + 0.4 * flare));
+                if (_Down.z < 0.5) return now;
+                return Under(now, _Colour.rgb, Steps(Fields(cell).g * (1.3 * Wave(Flow(cell), t) * _Kind.z + 0.03 + flare), 10.0) * 0.7);
+            }
+
+            // Two beats close together, then a long rest. It starts in the heart and runs outwards.
+            float Beat(float x)
+            {
+                float a = x, b = x - 0.34;
+                return max(saturate(a / 0.07) * exp(-max(a - 0.07, 0.0) * 5.0), b < 0.0 ? 0.0 : 0.7 * saturate(b / 0.07) * exp(-max(b - 0.07, 0.0) * 4.0));
+            }
+            float4 Heart(float2 p, float2 cell, float4 now, float4 field)
+            {
+                const float Slow = 2.1;
+                float t = _Size.w, flare = _Kind.w, far = length(p - _Way.xy);
+                float beat = Beat(frac((t - far / 330.0) / Slow) * Slow) * _Kind.z, inside = smoothstep(32.0, 16.0, far);
+                now.rgb *= 1.0 - 0.42 * field.r * saturate(1.0 - 1.3 * beat - flare);
+                now.rgb += _Colour.rgb * (field.r * (0.75 * beat + 0.7 * flare) + field.g * now.a * 0.22 * beat);
+                now.rgb += _Bright.rgb * (field.r * beat * beat * (0.04 + 0.6 * inside));
+                if (_Down.z < 0.5) return now;
+                float4 there = Fields(cell);
+                float outer = Beat(frac((t - length(cell - _Way.xy) / 330.0) / Slow) * Slow) * _Kind.z;
+                return Under(now, _Colour.rgb, Steps(there.b * there.b * (0.06 + 1.5 * outer + 1.5 * flare), 12.0) * 0.5);
+            }
+
+            // The quiet one: its colour breathes a little.
+            float4 Glint(float2 p, float2 cell, float4 now, float4 field)
+            {
+                float breath = 0.5 + 0.5 * sin(_Size.w * 1.3 + 5.0 * Hills(p.x * 0.03, p.y * 0.03, 37.0));
+                now.rgb *= 1.0 - 0.34 * field.r * (1.0 - breath) * _Kind.z;
+                now.rgb += _Bright.rgb * (field.r * 0.5 * breath * breath * _Kind.z) + _Colour.rgb * (field.g * now.a * 0.2 * breath * breath * _Kind.z);
+                return now;
+            }
+
+            // Bark with a lit upper side, a dark rim and small thorns; at the tip a green bud.
+            float4 Roots(float2 cell, float4 now)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float thick = _Arc[i], near = 1e4, along = 0.0, lit = 0.0, thorn = 1e4;
+                    if (thick < 0.02) continue;
+                    for (int j = 0; j < JOINTS - 1; j++)
+                    {
+                        float2 from = _Joint[i * JOINTS + j].xy, to = _Joint[i * JOINTS + j + 1].xy, off = Off(cell, from, to);
+                        if (off.x < near) { near = off.x; along = ((float)j + off.y) / (JOINTS - 1.0); lit = dot(cell - lerp(from, to, off.y), -_Down.xy); }
+                        if (j % 3 == 1) thorn = min(thorn, Off(cell, from, from + float2(to.y - from.y, from.x - to.x) / max(length(to - from), 0.5) * 7.0 * thick).x);
+                    }
+                    float wide = lerp(3.4, 1.4, along) * (0.4 + 0.6 * thick), whole = min(near - wide, thorn - 0.8);
+                    if (whole > _Kind.y) continue;
+                    float3 bark = lerp(float3(0.16, 0.045, 0.02), float3(0.42, 0.13, 0.05), step(0.4, lit));
+                    if (thorn - 0.8 < near - wide) bark = float3(0.62, 0.36, 0.12);
+                    if (along > 0.88) bark = lerp(_Colour.rgb, _Bright.rgb, step(0.4, lit));
+                    now = Over(now, whole > 0.0 ? float3(0.02, 0.007, 0.004) : bark, 1.0);
+                }
+                return now;
+            }
+
+            float4 Stars(float2 cell, float4 now)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    if (_Star[i].w <= 0.0) continue;
+                    float2 far = abs(cell - (floor(_Star[i].xy / _Kind.y) + 0.5) * _Kind.y) / _Kind.y;
+                    float star = max(far.x < 0.5 ? 1.0 - far.y / _Star[i].z : 0.0, far.y < 0.5 ? 1.0 - far.x / _Star[i].z : 0.0);
+                    if (_Star[i].z > 5.0 && far.x < 1.5 && far.y < 1.5) star = max(star, 0.45);
+                    now = Over(now, _Bright.rgb, Steps(star, _Star[i].z) * _Star[i].w);
+                }
                 return now;
             }
 
@@ -243,11 +333,53 @@ Shader "Hidden/Pachari/LivingGear"
                 else if (_Kind.x < 1.5) now = Fire(p, cell, now, field);
                 else if (_Kind.x < 2.5) now = Frost(p, cell, now, field);
                 else if (_Kind.x < 3.5) now = Storm(p, cell, now, field);
-                else now = Shadow(p, cell, now, field);
+                else if (_Kind.x < 4.5) now = Shadow(p, cell, now, field);
+                else if (_Kind.x < 5.5) now = Light(p, cell, now, field);
+                else if (_Kind.x < 6.5) now = Heart(p, cell, now, field);
+                else now = Glint(p, cell, now, field);
+                if (_Kind.x < 2.5 || _Kind.x > 3.5) now = Cord(p, cell, now, field);
+                if (_More.w > 0.5 && _Down.z > 0.5) now = Roots(cell, now);
+                now = Stars(cell, now);
                 // Whatever comes near the rim of the drawing fades: nothing is ever cut off.
                 float2 rim = min(p + _Size.z, _Size.xy + _Size.z - p);
                 now.a *= smoothstep(1.0, 13.0, min(rim.x, rim.y));
                 return float4(saturate(now.rgb), now.a);
+            }
+            ENDHLSL
+        }
+
+        // Once per picture, for light that runs: the wells are at the start, everything else is far away.
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            float4 _Well[8], _Reach;
+            float4 Frag(Input input) : SV_Target
+            {
+                float2 p = PlaceOf(input.uv);
+                float near = 1e4;
+                for (int i = 0; i < (int)_Reach.x; i++) near = min(near, length(p - _Well[i].xy));
+                return near < 4.0 ? near : 8000.0;
+            }
+            ENDHLSL
+        }
+
+        // Then many times: the shortest way from any place close by. What is painted for the light is three times as fast as the rest.
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            float4 _Reach;
+            float4 Frag(Input input) : SV_Target
+            {
+                float2 p = PlaceOf(input.uv);
+                float best = Flow(p), slow = lerp(3.0, 1.0, smoothstep(0.15, 0.5, Fields(p).r)) * _Reach.y;
+                for (int y = -2; y <= 2; y++)
+                    for (int x = -2; x <= 2; x++)
+                        best = min(best, Flow(p + float2(x, y) * _Reach.y) + length(float2(x, y)) * slow);
+                return best;
             }
             ENDHLSL
         }

@@ -85,8 +85,9 @@ namespace Pachari.UI
             panel.Clear();
 
             var header = RecordElement(panel, new VisualElement(), "header");
-            var picture = new Image { image = ItemImage(item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var picture = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("item-window__picture");
+            GearPicture.Show(picture, ItemImage(item));
             header.Add(picture);
             var names = Div("item-window__names");
             var title = Words(item.DisplayName, "item-window__name");

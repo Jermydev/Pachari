@@ -13,28 +13,28 @@ namespace Pachari.UI
         public const string ShaderFile = "Pachari/Scenes/LivingGear";
         /// <summary>Height of every picture and the room around it, in the units of GearEffect.</summary>
         public const float Tall = 256f, Margin = 24f;
-        public const float FlareSeconds = .55f, NoHit = 100f;
-        private const int MostLines = 24, Arcs = 4, Joints = 11;
-        private const float Round = 3600f, ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f;
+        public const float NoHit = 100f;
+        private const int MostLines = 24, Reach = 2;
+        private const float Round = 3600f;
 
         private static readonly int Size = Shader.PropertyToID("_Size"), Kind = Shader.PropertyToID("_Kind"), DownIs = Shader.PropertyToID("_Down"), Now = Shader.PropertyToID("_Now"),
-            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc");
+            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc"), Star = Shader.PropertyToID("_Star");
         private static Shader shader;
 
         private readonly Texture2D picture;
         private readonly GearEffect effect;
         private readonly bool onlyGlow;
         private readonly Material material;
-        private readonly RenderTexture fields;
+        private readonly RenderTexture fields, flow;
         private readonly float width;
-        private readonly Vector4[] joints = new Vector4[Arcs * Joints];
+        private readonly GearTimes times;
         private bool isCalm; // it was drawn without any light, and nothing changes until the next one
 
         /// <summary>The piece as it looks at this moment, with room around it.</summary>
         public RenderTexture Image { get; }
 
         /// <summary>False after the graphics card lost its memory: make a new one.</summary>
-        public bool IsWhole => Image.IsCreated() && fields.IsCreated();
+        public bool IsWhole => Image.IsCreated() && fields.IsCreated() && (flow == null || flow.IsCreated());
 
         /// <summary>How often anything was really drawn.</summary>
         public static int Drawn { get; private set; }
@@ -46,6 +46,7 @@ namespace Pachari.UI
         {
             if (picture == null || GearEffects.For(picture.name) is not { } effect) return null;
             if (shader == null) shader = Resources.Load<Shader>(ShaderFile);
+            if (effect.Kind == GearGlow.Light && !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)) return null;
             return shader == null || !shader.isSupported ? null : new LivingGear(picture, effect, onlyGlow);
         }
 
@@ -54,6 +55,7 @@ namespace Pachari.UI
             this.picture = picture;
             this.effect = effect;
             this.onlyGlow = onlyGlow;
+            times = new GearTimes(effect, onlyGlow);
             width = Tall * picture.width / picture.height;
             int room = Mathf.RoundToInt(Margin * picture.height / Tall);
             Image = Texture(picture.width + 2 * room, picture.height + 2 * room, RenderTextureReadWrite.sRGB);
@@ -72,13 +74,13 @@ namespace Pachari.UI
             material.SetVector("_Key", effect.Key); // compared as the eye sees it
             material.SetVector("_Way", new Vector4(effect.From.x, effect.From.y, effect.To.x, effect.To.y));
             material.SetVector("_Cord", effect.Cord);
-            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, effect.NoStar ? 1f : 0f));
+            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, 0f, effect.HasRoots ? 1f : 0f));
             material.SetVector(DownIs, new Vector4(0f, 1f, 0f, effect.Width));
             var lines = new Vector4[MostLines];
             int made = 0;
             foreach (var line in effect.Lines) for (int i = 1; i < line.Length && made < MostLines; i++) lines[made++] = new Vector4(line[i - 1].x, line[i - 1].y, line[i].x, line[i].y);
             material.SetVectorArray("_Line", lines);
-            material.SetVector("_LineCount", new Vector4(made, 0f));
+            material.SetVector("_LineCount", new Vector4(made, effect.OnlyAlongLines ? 1f : 0f));
 
             var rough = RenderTexture.GetTemporary(fields.descriptor);
             rough.filterMode = FilterMode.Point;
@@ -87,6 +89,34 @@ namespace Pachari.UI
             Blit(fields, 1);
             material.SetTexture("_Fields", fields);
             RenderTexture.ReleaseTemporary(rough);
+            if (effect.Kind == GearGlow.Light)
+            {
+                flow = Flow();
+                material.SetTexture("_Flow", flow);
+            }
+        }
+
+        // How far the light has to run from its wells to every place, when it is three times as fast along what is painted for it as beside it.
+        // Each pass carries it two squares further, so the longest way of any picture is found.
+        private RenderTexture Flow()
+        {
+            var wells = new Vector4[8];
+            for (int i = 0; i < Mathf.Min(wells.Length, effect.Wells.Length); i++) wells[i] = effect.Wells[i];
+            material.SetVectorArray("_Well", wells);
+            material.SetVector("_Reach", new Vector4(effect.Wells.Length, (Tall + 2f * Margin) / Image.height));
+            RenderTexture Fresh() => new(Image.width, Image.height, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
+            { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave, name = "gear flow" };
+            RenderTexture now = Fresh(), next = Fresh();
+            Blit(now, 3);
+            for (int i = 0; i < Image.height; i += Reach)
+            {
+                material.SetTexture("_Flow", now);
+                Blit(next, 4);
+                (now, next) = (next, now);
+            }
+            next.Release();
+            Remove(next);
+            return now;
         }
 
         private static RenderTexture Texture(int width, int height, RenderTextureReadWrite colours) =>
@@ -102,21 +132,13 @@ namespace Pachari.UI
             RenderTexture.active = before;
         }
 
-        /// <summary>How strong the flare is so many seconds after a hit: there at once, then calm again.</summary>
-        public static float Flare(float sinceHit)
-        {
-            if (sinceHit < 0f || sinceHit >= FlareSeconds) return 0f;
-            float rise = Mathf.Clamp01(sinceHit / .07f), fall = 1f - Mathf.Clamp01((sinceHit - .1f) / (FlareSeconds - .1f));
-            return rise * fall * fall * (3f - 2f * fall);
-        }
-
         /// <summary>Draws it as it is after so many seconds, so long after a hit, with "down" as the picture sees it. False when nothing had to be drawn.</summary>
         public bool Draw(float seconds, float sinceHit, Vector2 down)
         {
             if (picture == null) return false;
-            float t = Mathf.Repeat(seconds, Round), flare = effect.Flares ? Flare(sinceHit) : 0f;
-            var now = effect.Kind == GearGlow.Shine ? ShineAt(t) : RimeAt(t);
-            bool calm = effect.Kind == GearGlow.Shine && now.y <= 0f && now.z <= 0f;
+            float t = Mathf.Repeat(seconds, Round), flare = effect.IsBig ? GearTimes.Flare(sinceHit) : 0f;
+            var now = times.At(t);
+            bool calm = effect.Kind == GearGlow.Shine && now.y <= 0f && times.Stars[0].w <= 0f;
             if (calm && isCalm) return false;
             isCalm = calm;
 
@@ -127,72 +149,23 @@ namespace Pachari.UI
             material.SetVector(Now, now);
             if (!onlyGlow && effect.Kind == GearGlow.Storm)
             {
-                material.SetVector(Arc, Jump(t, sinceHit, flare));
-                material.SetVectorArray(Joint, joints);
+                material.SetVector(Arc, times.Jump(t, sinceHit, flare));
+                material.SetVectorArray(Joint, times.Joints);
             }
+            else if (!onlyGlow && effect.HasRoots)
+            {
+                material.SetVector(Arc, times.Grow(t));
+                material.SetVectorArray(Joint, times.Joints);
+            }
+            material.SetVectorArray(Star, times.Stars);
             Blit(Image, 2);
             Drawn++;
             return true;
         }
 
-        // Where the shine is, how strong, and how strong the glint at the tip.
-        private Vector4 ShineAt(float t)
-        {
-            float at = Mathf.Repeat(t, ShineEvery);
-            if (at > GlintEnds) return Vector4.zero;
-            float run = Mathf.Clamp01(at / ShineRuns), star = Mathf.InverseLerp(ShineRuns * .8f, ShineRuns, at) * Mathf.InverseLerp(GlintEnds, ShineRuns, at);
-            return new Vector4(Mathf.Lerp(-.15f, 1.15f, run * run * (3f - 2f * run)), run < 1f ? 1f : 0f, onlyGlow ? 0f : star);
-        }
-
-        private static Vector4 RimeAt(float t)
-        {
-            float at = Mathf.Repeat(t, RimeEvery) / RimeEvery;
-            return new Vector4(Mathf.Lerp(-.2f, 2f, at), 1f - Mathf.InverseLerp(.85f, 1f, at));
-        }
-
-        private static float Chance(int a, int b, int c) => SceneLife.Chance(a, b, c);
-
-        // ---------------------------------------------------------------- lightning
-
-        // Three arcs jump along the lines at uneven times; the fourth is the string that swings after a hit.
-        private Vector4 Jump(float t, float sinceHit, float flare)
-        {
-            var bright = Vector4.zero;
-            int shape = Mathf.FloorToInt(t * 14f);
-            for (int i = 0; i < Arcs - 1; i++)
-            {
-                float slot = .62f + .23f * i;
-                int round = Mathf.FloorToInt(t / slot + i * .37f);
-                float lasts = .16f + .16f * Chance(round, i, 21), at = (t / slot + i * .37f - round) * slot - (slot - lasts) * Chance(round, i, 22);
-                bool jumps = Chance(round, i, 23) < .62f && at >= 0f && at < lasts, hit = flare > .03f;
-                if (!jumps && !hit) continue;
-                int line = hit ? i % effect.Lines.Length : Chance(round, i, 24) < .7f ? 0 : effect.Lines.Length - 1;
-                float u = hit ? 0f : at / lasts, from = hit ? (i == 2 ? .4f : 0f) : .65f * Chance(round, i, 25) + .12f * u, to = hit ? 1f : Mathf.Min(1f, from + .2f + .22f * Chance(round, i, 26));
-                bright[i] = Mathf.Max(jumps ? 1f - .65f * u * u : 0f, Mathf.Clamp01(flare * 1.5f));
-                for (int j = 0; j < Joints; j++)
-                {
-                    float share = j / (Joints - 1f);
-                    var (place, across) = effect.Along(line, Mathf.Lerp(from, to, share));
-                    float off = (Chance(shape * 31 + j, i, round) - .5f) * 2f * (hit ? 13f : 9f) * Mathf.Sqrt(Mathf.Sin(Mathf.PI * share));
-                    joints[i * Joints + j] = place + across * off;
-                }
-            }
-            if (effect.Cord.x != effect.Cord.z && flare > .03f)
-            {
-                Vector2 a = new(effect.Cord.x, effect.Cord.y), b = new(effect.Cord.z, effect.Cord.w), across = Vector2.Perpendicular((b - a).normalized);
-                bright.w = Mathf.Clamp01(flare * 1.2f);
-                for (int j = 0; j < Joints; j++)
-                {
-                    float share = j / (Joints - 1f);
-                    joints[(Arcs - 1) * Joints + j] = Vector2.Lerp(a, b, share) + across * (9f * flare * Mathf.Sin(sinceHit * 70f) * Mathf.Sin(Mathf.PI * share));
-                }
-            }
-            return bright;
-        }
-
         public void Dispose()
         {
-            foreach (var texture in new[] { Image, fields }) { texture.Release(); Remove(texture); }
+            foreach (var texture in new[] { Image, fields, flow }) if (texture != null) { texture.Release(); Remove(texture); }
             Remove(material);
         }
 

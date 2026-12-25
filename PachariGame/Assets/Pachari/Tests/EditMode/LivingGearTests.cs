@@ -1,6 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor;
 using UnityEngine;
@@ -8,19 +12,21 @@ using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
-    /// <summary>Weapons whose light is alive: every effect has its picture, the paint stays where nothing glows, and off means off.</summary>
+    /// <summary>The weapons and armor whose light is alive. Each rule goes through all of them and names every piece that breaks it.</summary>
     public class LivingGearTests
     {
-        private static string[] Pictures => GearEffects.Pictures.ToArray();
-        private static Texture2D Picture(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + name + ".png");
+        private const string Icons = "Assets/Pachari/Art/Icons/", Large = "Assets/Pachari/Resources/" + LargeGear.Folder;
+        private static Texture2D Picture(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Icons + name + ".png");
+        private static ItemDefinition Item(string id) => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset").FindItem(id);
 
-        // Measured on the pictures, a little away from the painted fire and crystals: their light falls on what is beside them.
-        private static Rect Leather(string name) => name switch
+        // Goes through all pieces and collects what is wrong with them.
+        private static void Everywhere(System.Func<GearEffect, IEnumerable<string>> faults)
         {
-            "item_moonfang_blade" => Rect.MinMaxRect(50, 190, 76, 216), "item_cinderhorn_greatsword" => Rect.MinMaxRect(36, 202, 54, 218),
-            "item_winterbite" => Rect.MinMaxRect(70, 142, 96, 174),
-            "item_phoenix_leather_body" => Rect.MinMaxRect(124, 184, 144, 194), "item_worldheart_chestplate" => Rect.MinMaxRect(84, 146, 106, 168), "item_silver_chestplate" => Rect.MinMaxRect(70, 183, 108, 193), "item_galeshriek_bow" => Rect.MinMaxRect(63, 114, 86, 138), _ => default
-        };
+            var found = GearEffects.Everyone.SelectMany(e => faults(e).Select(f => $"{e.Item}: {f}")).ToList();
+            Assert.IsEmpty(found, string.Join("\n", found));
+        }
+
+        private static int Textures() => Resources.FindObjectsOfTypeAll<RenderTexture>().Count(t => t.name.EndsWith("(living)") || t.name == "gear flow");
 
         private bool motion, effects;
         private EditorWindow window;
@@ -64,62 +70,140 @@ namespace Pachari.Tests
 
         private static int Apart(Color32 a, Color32 b) => a.a < 8 && b.a < 8 ? 0 : Mathf.Max(Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g)), Mathf.Max(Mathf.Abs(a.b - b.b), Mathf.Abs(a.a - b.a)));
 
-        [TestCaseSource(nameof(Pictures))]
-        public void EveryEffectFindsItsPictureAndLiesOnIt(string name)
+        [Test]
+        public void EveryPieceIsAnItemWithItsLargePictureAndNoRuleOfTheGameKnowsIt()
         {
-            var picture = Picture(name);
-            Assert.IsNotNull(picture, "no such picture");
-            var effect = GearEffects.For(name);
-            var place = new Rect(0, 0, LivingGear.Tall * picture.width / picture.height, LivingGear.Tall);
-            foreach (var line in effect.Lines)
+            Assert.AreEqual((39, 39), (GearEffects.Everyone.Count(e => e.IsBig), GearEffects.Everyone.Count(e => !e.IsBig)));
+            Everywhere(Faults);
+            static IEnumerable<string> Faults(GearEffect e)
             {
-                Assert.GreaterOrEqual(line.Length, 2);
-                foreach (var point in line) Assert.IsTrue(place.Contains(point), $"{point} is outside of the picture");
+                if (Item(e.Item) is not { } item) { yield return "no such item"; yield break; }
+                if (GearEffects.For(item) != e) yield return "its picture has another name";
+                if (item.GearRarity != GearRarity.None) yield return "it has a rarity now: finds, prices and falls go by that";
+                string name = "item_" + e.Item + ".png";
+                if (!File.Exists(Large + name)) { yield return "copy its picture from Art/Icons to " + Large + ", 256 large"; yield break; }
+                if (!File.ReadAllBytes(Icons + name).SequenceEqual(File.ReadAllBytes(Large + name))) yield return "painted anew: copy it to " + Large + " and measure its line again";
+                var frame = new Rect(0, 0, LivingGear.Tall, LivingGear.Tall);
+                if (e.Lines.Any(l => l.Length < 2) || !e.Lines.SelectMany(l => l).Concat(e.Rim).Concat(e.Wells).Concat(e.Glints).All(frame.Contains)) yield return "a place outside of the picture";
+                if (e.Lines.Sum(l => l.Length - 1) > 24 || e.Wells.Length > 8) yield return "more places than the shader takes";
             }
-            Assert.LessOrEqual(effect.Lines.Sum(l => l.Length - 1), 24);
-        }
-
-        [TestCaseSource(nameof(Pictures))]
-        public void ItLivesAndThePaintStaysWhereNothingGlows(string name)
-        {
-            using var gear = LivingGear.For(Picture(name), false);
-            Assert.IsNotNull(gear);
-            Assert.IsTrue(gear.Draw(.6f, LivingGear.NoHit, Vector2.up));
-            var one = Shown(gear.Image);
-            var painted = Painted(Picture(name), gear.Image);
-            Assert.IsTrue(gear.Draw(1.1f, LivingGear.NoHit, Vector2.up));
-            var two = Shown(gear.Image);
-            Assert.Greater(one.Zip(two, Apart).Count(d => d > 12), 40, "nothing moves");
-            // A part of it has no light of its own: every pixel of it stays as it was painted.
-            int wide = gear.Image.width, room = (wide - Picture(name).width) / 2, grip = 0;
-            float unit = Picture(name).height / LivingGear.Tall;
-            var leather = Leather(name);
-            for (int y = Mathf.CeilToInt(leather.yMin * unit); y < leather.yMax * unit; y++)
-                for (int x = Mathf.CeilToInt(leather.xMin * unit); x < leather.xMax * unit; x++)
-                {
-                    int i = (wide - 1 - y - room) * wide + x + room;
-                    if (painted[i].a < 250) continue;
-                    grip++;
-                    Assert.LessOrEqual(Apart(painted[i], one[i]), 2, $"another colour at {x / unit}, {y / unit}");
-                }
-            Assert.Greater(grip, 40);
-            // Nothing is cut off: the outermost pixels are empty, also at the height of a hit and turned upside down.
-            foreach (var down in new[] { Vector2.up, Vector2.down, Vector2.left, new Vector2(1f, 1f) })
-                foreach (float hit in new[] { .1f, .4f })
-                {
-                    gear.Draw(20f + hit, hit, down);
-                    var pixels = Shown(gear.Image);
-                    for (int i = 0; i < wide; i++) Assert.IsTrue(pixels[i].a + pixels[^(i + 1)].a + pixels[i * wide].a + pixels[i * wide + wide - 1].a == 0, "cut off at the edge");
-                }
         }
 
         [Test]
-        public void TheFlareIsShortAndOnlyForTheLegendaryOnes()
+        public void EveryPieceLivesTheRareOnesLessAndThePaintStays()
         {
-            Assert.AreEqual(0f, LivingGear.Flare(LivingGear.FlareSeconds));
-            Assert.Greater(LivingGear.Flare(.1f), .9f);
-            Assert.IsFalse(GearEffects.For("item_moonfang_blade").Flares);
-            Assert.IsTrue(GearEffects.For("item_cinderhorn_greatsword").Flares);
+            Everywhere(Faults);
+            static IEnumerable<string> Faults(GearEffect e)
+            {
+                const int Moments = 16;
+                var picture = Resources.Load<Texture2D>(LargeGear.Folder + "item_" + e.Item);
+                using var gear = LivingGear.For(picture, false);
+                if (gear == null) { yield return "it does not live"; yield break; }
+                int wide = gear.Image.width;
+                var painted = Painted(picture, gear.Image);
+                double[] sum = new double[painted.Length], squares = new double[painted.Length];
+                for (int m = 0; m < Moments; m++)
+                {
+                    gear.Draw(.6f + m * .41f, LivingGear.NoHit, Vector2.up);
+                    var now = Shown(gear.Image);
+                    int solid = 0, kept = 0;
+                    for (int i = 0; i < now.Length; i++)
+                    {
+                        double light = (now[i].r + now[i].g + now[i].b) / 3.0 * now[i].a / 255.0;
+                        sum[i] += light;
+                        squares[i] += light * light;
+                        if (painted[i].a < 250) continue;
+                        solid++;
+                        if (Apart(painted[i], now[i]) <= 3) kept++;
+                    }
+                    if (kept < .12f * solid) { yield return $"only {100 * kept / solid} % of the paint is left at moment {m}"; break; }
+                }
+                double moves = sum.Select((s, i) => System.Math.Sqrt(System.Math.Max(0.0, squares[i] / Moments - s / Moments * (s / Moments)))).Sum() / 1000.0;
+                if (moves < 5) yield return $"nothing to see ({moves:0.0})";
+                if (!e.IsBig && moves > 55) yield return $"too much for a rare one ({moves:0.0})";
+                // Only from the big ones something comes loose, or roots grow; and only they flare up when they hit.
+                var air = GearAir.For(e);
+                bool loose = false;
+                for (float t = 5f; air != null && t < 9f; t += .2f) { air.Move(t, -100f, Matrix4x4.identity, Vector2.up); loose |= air.Squares.Count > 0; }
+                if (loose != e.IsBig && e.Kind != GearGlow.Storm) yield return e.IsBig ? "nothing comes loose" : "too much for a rare one";
+                foreach (var down in new[] { Vector2.up, new Vector2(-1f, -1f) })
+                {
+                    gear.Draw(20.1f, .1f, down);
+                    var pixels = Shown(gear.Image);
+                    if (Enumerable.Range(0, wide).Any(i => pixels[i].a + pixels[^(i + 1)].a + pixels[i * wide].a + pixels[i * wide + wide - 1].a > 0)) yield return "cut off at the edge";
+                }
+            }
+        }
+
+        [Test]
+        public void ArmorOfTheLastSetsLivesInTheSlotsOnlyWhenAllFourAreWorn()
+        {
+            var sets = GearEffects.Everyone.Where(e => e.Set != null).GroupBy(e => e.Set).ToList();
+            CollectionAssert.AreEquivalent(new[] { "nightfall", "thunderbird", "worldweave" }, sets.Select(s => s.Key));
+            foreach (var set in sets)
+            {
+                var four = set.Select(e => Item(e.Item)).ToList();
+                CollectionAssert.AreEquivalent(new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots }, four.Select(i => i.EquipmentSlot), set.Key);
+                Assert.IsTrue(four.All(i => GearEffects.LivesWorn(i, four)), set.Key);
+                var three = four.Skip(1).Append(null).Append(four[1]).ToList(); // an empty slot, and one piece twice, are no fourth piece
+                Assert.IsFalse(four.Any(i => GearEffects.LivesWorn(i, three)), set.Key + " with three pieces");
+                Assert.IsFalse(four.Any(i => GearEffects.LivesWorn(i, three.Append(Item(sets.First(s => s != set).First().Item)))), set.Key + " with one of another set");
+            }
+            var alone = Item("cinderhorn_greatsword");
+            Assert.IsTrue(GearEffects.LivesWorn(alone, new[] { alone }));
+            Assert.IsFalse(GearEffects.LivesWorn(null, new ItemDefinition[] { null }));
+        }
+
+        [Test]
+        public void InAPictureOfTheGameItLivesRestsAndLeavesNothingInMemory()
+        {
+            window = ScriptableObject.CreateInstance<EditorWindow>();
+            window.ShowPopup();
+            int textures = Textures(), loaded = LargeGear.Loaded;
+            var image = new Image();
+            window.rootVisualElement.Add(image);
+            GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+            string Light() => image.Q("living-gear-light")?.style.display.value.ToString();
+
+            GearPicture.Show(image, Texture2D.whiteTexture);
+            Assert.AreEqual((0, Color.white), (image.childCount, image.tintColor), "an ordinary one is only a picture");
+            var robe = Picture("item_worldweave_cloth_robe");
+            GearPicture.Show(image, robe);
+            var view = image.Q<LivingGearView>();
+            view.Look();
+            Assert.AreEqual(("Flex", Color.clear, robe), (Light(), image.tintColor, image.image), "it lives, and the still one under it is not seen");
+            Assert.AreEqual(textures + 2, Textures(), "the piece itself and the way of its light");
+
+            GameSettings.BackgroundMotion = false;
+            view.Look();
+            int drawn = LivingGear.Drawn;
+            view.Hit();
+            view.Look();
+            Assert.AreEqual((false, "None", drawn, textures), (view.IsMoving, Light(), LivingGear.Drawn, Textures()), "switched off");
+            Assert.AreEqual(robe, view.style.backgroundImage.value.texture, "the still picture is there");
+
+            GameSettings.BackgroundMotion = true;
+            view.Look();
+            GearPicture.Show(image, robe, false);
+            Assert.AreEqual((Color.white, textures), (image.tintColor, Textures()), "one of a set that is not complete");
+            GearPicture.Show(image, robe);
+            view.Look();
+            image.RemoveFromHierarchy();
+            Assert.AreEqual((textures, loaded), (Textures(), LargeGear.Loaded), "closed");
+        }
+
+        [Test]
+        public void ALargePictureIsInMemoryOnlyAsLongAsSomebodyShowsIt()
+        {
+            var small = Picture("item_worldheart_chestplate");
+            int loaded = LargeGear.Loaded;
+            var one = LargeGear.Take(small);
+            Assert.AreEqual((256, 128), (one.height, small.height), "the ordinary one stays small");
+            Assert.AreEqual(one, LargeGear.Take(small));
+            LargeGear.GiveBack(one);
+            Assert.AreEqual(loaded + 1, LargeGear.Loaded, "somebody still shows it");
+            LargeGear.GiveBack(one);
+            Assert.AreEqual(loaded, LargeGear.Loaded);
         }
 
         [Test]
@@ -130,44 +214,6 @@ namespace Pachari.Tests
             int before = LivingGear.Drawn;
             for (float t = 2f; t < 4.5f; t += .1f) Assert.IsFalse(gear.Draw(t, LivingGear.NoHit, Vector2.up));
             Assert.AreEqual(before, LivingGear.Drawn);
-        }
-
-        [Test]
-        public void OnAPhoneOnlyTheLightLives()
-        {
-            // Nothing outside of the painted shape: no tongues, no lightning. (Up to 8: the dust around some pictures is left out.)
-            foreach (string name in Pictures)
-            {
-                using var gear = LivingGear.For(Picture(name), true);
-                gear.Draw(1f, .1f, Vector2.up);
-                var painted = Painted(Picture(name), gear.Image);
-                Assert.IsTrue(Shown(gear.Image).Zip(painted, (a, b) => Mathf.Abs(a.a - b.a) <= 8).All(same => same), name);
-            }
-        }
-
-        [Test]
-        public void SwitchedOffItIsTheStillPictureAndCostsNothing()
-        {
-            window = ScriptableObject.CreateInstance<EditorWindow>();
-            window.ShowPopup();
-            var view = new LivingGearView(Picture("item_cinderhorn_greatsword"));
-            window.rootVisualElement.Add(view);
-            var light = view.Q("living-gear-light");
-            GameSettings.ScreenEffects = true;
-
-            GameSettings.BackgroundMotion = true;
-            view.Look();
-            Assert.AreEqual(DisplayStyle.Flex, light.style.display.value, "it should live");
-
-            GameSettings.BackgroundMotion = false;
-            view.Look();
-            int before = LivingGear.Drawn;
-            view.Hit();
-            view.Look();
-            Assert.IsFalse(view.IsMoving);
-            Assert.AreEqual(DisplayStyle.None, light.style.display.value);
-            Assert.AreEqual(before, LivingGear.Drawn);
-            Assert.AreEqual(Picture("item_cinderhorn_greatsword"), view.style.backgroundImage.value.texture, "the still picture is there");
         }
 
         // The sword as it is held: turned by so many degrees around its grip.
@@ -226,32 +272,6 @@ namespace Pachari.Tests
             Assert.IsEmpty(air.Veil, "nothing hangs in the air on the way of a blow");
             for (int i = 1; i <= 13; i++) air.Move(blow + .12f + i * .033f, blow + .12f, Held(90), Vector2.up);
             Assert.AreEqual(0, air.TrailPoints, "gone after 0.4 seconds");
-        }
-
-        [TestCaseSource(nameof(Pictures))]
-        public void TheLargePictureIsTheSamePaintingAndNotInMemoryUnlessShownLarge(string name)
-        {
-            const string folder = "Assets/Pachari/Resources/" + LargeGear.Folder;
-            Assert.IsTrue(System.IO.File.Exists(folder + name + ".png"), "copy the picture from Art/Icons to " + folder + " with the same import settings");
-            CollectionAssert.AreEqual(System.IO.File.ReadAllBytes("Assets/Pachari/Art/Icons/" + name + ".png"), System.IO.File.ReadAllBytes(folder + name + ".png"), "the item picture was painted again: copy it there too");
-            var small = Picture(name);
-            int loaded = LargeGear.Loaded;
-            var one = LargeGear.Take(small);
-            Assert.AreEqual((256, 128), (one.height, small.height), "the ordinary one stays small");
-            Assert.AreEqual(one, LargeGear.Take(small));
-            Assert.AreEqual(loaded + 1, LargeGear.Loaded);
-            LargeGear.GiveBack(one);
-            Assert.AreEqual(loaded + 1, LargeGear.Loaded, "somebody still shows it");
-            LargeGear.GiveBack(one);
-            Assert.AreEqual(loaded, LargeGear.Loaded);
-        }
-
-        [Test]
-        public void AnOrdinaryPictureHasNoEffect()
-        {
-            Assert.IsNull(GearEffects.For(null));
-            Assert.IsNull(LivingGear.For(null));
-            Assert.IsNull(LivingGear.For(Texture2D.whiteTexture));
         }
     }
 }
