@@ -66,6 +66,17 @@ namespace Pachari.UI
             public Prop(VisualElement element, Rect place) { Element = element; Place = place; }
         }
 
+        /// <summary>The picture of a companion and what it does now.</summary>
+        private sealed class Living
+        {
+            public Image Picture;
+            public bool Mirrored;
+            public Pachari.Camp.CampPetLife Life;
+            public (Vector2 scale, float lift, float lean) Drawn = (Vector2.zero, 0f, 0f);
+        }
+
+        private const float PetFeet = .94f; // from the top of its picture: it breathes, ducks and leans around this
+        private readonly List<Living> living = new();
         private readonly List<Prop> trophies = new(), pets = new();
         private readonly List<Image> pictures = new();
         private string shownTrophies = "", shownPets = "";
@@ -131,6 +142,7 @@ namespace Pachari.UI
             shownPets = key;
             foreach (var old in pets) old.Element.RemoveFromHierarchy();
             pets.Clear();
+            living.Clear();
             // Everyone keeps their place when another one comes, and one too many takes the place of the oldest.
             for (int i = Mathf.Max(0, found.Count - free.Count); i < found.Count; i++) AddPet(found[i], companions, free[i % free.Count]);
             Settle();
@@ -146,11 +158,36 @@ namespace Pachari.UI
             shadow.scaleMode = ScaleMode.StretchToFill;
             element.Add(shadow);
             var picture = Drawn(CompanionArt.Icon(pet, stage), 0, 0, 100, 100);
-            if (spot.Foot.x < FireX) picture.style.scale = new Scale(new Vector3(-1, 1, 1)); // they look to the left in their pictures: now to the fire
+            picture.usageHints = UsageHints.DynamicTransform;
+            picture.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(PetFeet * 100f));
+            var alive = new Living { Picture = picture, Mirrored = spot.Foot.x < FireX, Life = new Pachari.Camp.CampPetLife(pet.Id.GetHashCode()) }; // they look to the left in their pictures: now to the fire
+            living.Add(alive);
+            Show(alive, Pachari.Camp.CampPetLife.Still);
             element.Add(picture);
             float texels = Mathf.Lerp(20f, 28f, Mathf.InverseLerp(.56f, .96f, spot.Foot.y)) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
             Front.Add(element);
             pets.Add(new Prop(element, new Rect(spot.Foot, new Vector2(texels, texels))));
+        }
+
+        /// <summary>The companions live on for this long. Without <paramref name="moves"/> they sit quite still.</summary>
+        public void Move(float seconds, bool moves)
+        {
+            foreach (var pet in living) Show(pet, moves ? pet.Life.Update(seconds) : Pachari.Camp.CampPetLife.Still);
+        }
+
+        // Only the way the picture is put there changes, so nothing is laid out or drawn anew for it.
+        private static void Show(Living pet, Pachari.Camp.CampPetLife.Pose pose)
+        {
+            bool mirrored = pet.Mirrored != pose.Turned;
+            var next = (scale: new Vector2(Fine(pose.Wide) * (mirrored ? -1f : 1f), Fine(pose.High)), lift: Fine(pose.Lift), lean: Mathf.Round(pose.Lean * 20f) / 20f * (mirrored ? 1f : -1f));
+            if (next == pet.Drawn) return;
+            var style = pet.Picture.style;
+            if (next.scale != pet.Drawn.scale) style.scale = new Scale(new Vector3(next.scale.x, next.scale.y, 1f));
+            if (next.lift != pet.Drawn.lift) style.translate = new Translate(0f, Length.Percent(-next.lift * 100f));
+            if (next.lean != pet.Drawn.lean) style.rotate = new Rotate(next.lean);
+            pet.Drawn = next;
+
+            static float Fine(float v) => Mathf.Round(v * 1000f) / 1000f;
         }
 
         // Places in percent of its parent.

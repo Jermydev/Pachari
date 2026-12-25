@@ -439,6 +439,7 @@ namespace Pachari.UI
             FireLitFigure.SetOpacity(fireFrontLit, ref woodOpacity, Mathf.Round(light.Level * 32f) / 64f);
 
             Props.Light(light.Level);
+            Props.Move(deltaTime, moves);
             foreach (var seat in seats)
                 if (seat != null && seat.Occupied) seat.Figure.ApplyLight(light.Level);
         }
