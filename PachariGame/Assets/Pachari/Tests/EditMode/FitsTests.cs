@@ -407,5 +407,32 @@ namespace Pachari.Tests
                 }
             AllFits();
         }
+
+        [Test]
+        public void TheGoldInTheShopAndInTheTownIsSaidWhole()
+        {
+            var session = TownConditionTests.Opened(Play(10, false));
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+            {
+                Call("ShowShop");
+                var bar = root.Q(className: "shop-view").Q(className: "side-view__header");
+                bar.Q<Label>(className: "shop-line").text = "You can buy 12 things here. The next one costs 1,250,000 gold, and you have 12,480,350.";
+                var peddler = bar.Q<Button>(className: "shop-merchant-button");
+                peddler.text = "The Gloam Peddler is here · See his wares";
+                peddler.style.display = DisplayStyle.Flex;
+                Frames();
+                LookOver(where, bar);
+                Call("ShowTown");
+                ((TownView)Get("town")).Select("apothecary");
+                Call("RefreshTownRebuild");
+                var need = root.Q("town-rebuild").Query(className: "town-need__line").ToList().First(IsSeen);
+                need.Q<Label>(className: "town-need__amount").text = "400,000 / 800,000";
+                Frames();
+                LookOver(where, need);
+            }
+            AllFits();
+        }
     }
 }

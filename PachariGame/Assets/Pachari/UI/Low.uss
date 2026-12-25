@@ -172,3 +172,12 @@
 .computer.larger-text .screen--low .gather-panel { padding: 10px 14px 12px 14px; }
 .computer.text-125 .screen--low .gather-panel .gather-card > .landscape { min-height: 30px; margin-bottom: 6px; }
 .computer.text-140 .screen--low .gather-panel .gather-card > .landscape { display: none; }
+
+/* The line about the gold in the shop stays inside of its bar beside the peddler's button. */
+.computer.text-125 .screen--low .shop-view .side-view__header > .detail__name, .computer.text-140 .screen--low .shop-view .side-view__header > .detail__name { font-size: var(--text-20); }
+.computer.text-125 .screen--low .shop-line, .computer.text-140 .screen--low .shop-line { font-size: var(--text-14); }
+.computer.text-125 .screen--low .shop-view .shop-merchant-button, .computer.text-140 .screen--low .shop-view .shop-merchant-button { width: 270px; white-space: normal; font-size: var(--text-14); }
+.computer.text-140 .upgrade-row__side, .computer.text-140 .upgrade-row__buy { width: 244px; }
+.computer.larger-text .town-need__amount { flex-shrink: 0; }
+.computer.larger-text .town-need__name { flex-shrink: 1; white-space: normal; }
+.computer.larger-text .shop-fold__arrow { width: 30px; height: 30px; }
