@@ -48,7 +48,7 @@ namespace Pachari.Game
                 new HelpCard("One click, then it runs", "Click a card to start: it goes on by itself, also up to 48 hours with the game closed. The card marked Best XP pays the most XP, and Stop after ends the work at an amount or a level.", "item:pine_logs", "item:copper_ore", "item:chamomile"),
                 new HelpCard("Geodes and hollow logs", "Mining sometimes turns up a geode, woodcutting a hollow log. Open them from your bank: there is gold inside, and now and then a special piece of gear.", "item:crystal_geode", "item:mossy_hollow_log"),
                 new HelpCard("Dress for the work", "Every skill has its own tool and clothes. Press Equipment to wear them: you work faster and get more out of it.", "item:deep_shaft_pick", "item:harbor_hand_coat", "item:meadow_keeper_bonnet"),
-                new HelpCard("Mastery", "Some levels give a reward that you keep: a bonus, a title or a dye. Press Mastery to see all of them, and at some levels you choose one of two bonuses.", "skill:mining")),
+                new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:mining")),
             new HelpPage("crafting", "Crafting",
                 new HelpCard("Pick a recipe", "Click a recipe to see what it needs, then press Make: it goes on until the materials run out. The Hide button at the top of a list folds the old recipes away.", "item:copper_ore", "item:copper_bar", "item:copper_sword"),
                 new HelpCard("Something is missing?", "The Make button then takes you to where it is found. Click a material to see every place it comes from.", "item:iron_ore", "nav:bank"),

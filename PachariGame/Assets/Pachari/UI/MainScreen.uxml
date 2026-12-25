@@ -190,7 +190,7 @@
                                 <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
                                     <!-- Only the words scroll: the buttons below are always in sight. -->
                                     <ui:ScrollView name="crafting-words" class="crafting-panel__words" horizontal-scroller-visibility="Hidden">
-                                        <ui:Label text="Selected" class="crafting-panel__heading" />
+                                        <ui:Label text="Selected" class="crafting-panel__heading crafting-panel__chosen" />
                                         <ui:VisualElement class="crafting-panel__item-head">
                                             <ui:Image name="crafting-selected-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                             <ui:VisualElement class="crafting-panel__item-copy">
