@@ -94,7 +94,7 @@ namespace Pachari.UI
         {
             ["item_moonfang_blade"] = GearEffect.Shine(19f, Line(92, 169, 130, 143, 165, 115, 195, 80, 213, 50, 220, 21)).Strong(1.35f),
             ["item_cinderhorn_greatsword"] = GearEffect.Fire(36f, Line(91, 168, 150, 104, 200, 58, 247, 11)),
-            ["item_winterbite"] = GearEffect.Frost(34f, Line(218, 15, 218, 45, 208, 80, 195, 108, 172, 136)).Runs(238, 75, 165, 60).Smokes(Line(240, 50, 238, 80, 222, 108, 200, 118, 170, 138, 176, 110, 183, 88)),
+            ["item_winterbite"] = GearEffect.Frost(34f, Line(218, 15, 218, 45, 208, 80, 195, 108, 172, 136)).Runs(238, 75, 165, 60).Smokes(Line(218, 14, 236, 35, 240, 50, 238, 80, 222, 108, 200, 118, 170, 138)),
             ["item_galeshriek_bow"] = GearEffect.Storm(16f, Line(80, 100, 95, 66, 125, 45, 160, 38, 190, 48, 220, 34), Line(58, 154, 44, 178, 35, 200, 32, 222)).String(217, 47, 43, 223),
             ["item_phoenix_leather_body"] = GearEffect.Fire(92f, Line(128, 225, 128, 30)).Colours(new(1f, .36f, .05f), new(1f, .86f, .4f), new(1f, .62f, .1f, .36f)).Climbs(1f).Strong(.9f),
             ["item_worldheart_chestplate"] = GearEffect.Shadow(118f, Line(128, 30, 128, 225)).Runs(114, 96, 128, 225)

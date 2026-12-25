@@ -38,7 +38,12 @@ namespace Pachari.UI
             image = Layer("living-gear-light");
             front = Layer("living-gear-front");
             front.style.left = front.style.right = front.style.top = front.style.bottom = 0;
-            generateVisualContent += context => loose?.DrawWisps(context, FromAir(), false);
+            generateVisualContent += context =>
+            {
+                loose?.DrawVeil(context, FromAir());
+                loose?.DrawTrail(context, FromAir());
+                loose?.DrawWisps(context, FromAir(), false);
+            };
             front.generateVisualContent += context =>
             {
                 loose?.DrawWisps(context, FromAir(), true);

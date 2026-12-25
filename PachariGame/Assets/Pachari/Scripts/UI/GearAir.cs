@@ -7,22 +7,28 @@ namespace Pachari.UI
 {
     /// <summary>
     /// What comes loose from a special weapon or piece of armor: embers, crystals, sparks of a hit, wisps of mist and smoke. Each remembers where in the
-    /// air it was set free and rises or sinks from there, so nothing turns with a weapon that swings. The air is any element that does not
+    /// air it was set free and rises or sinks from there, so nothing turns with a weapon that swings. Only the veil of cold air under an ice blade is
+    /// part of the blade: it is there while the blade is calm, and a swing draws one thin trail instead that is gone at once. The air is any element that does not
     /// move with the weapon; all places here are its places. Drawn as a few dozen squares and wisps, the size of the picture's own pixels.
     /// </summary>
     internal sealed class GearAir
     {
-        private const int Embers = 13, Crystals = 7, Motes = 5, HitSparks = 16, MistWisps = 22, SmokeWisps = 20, HitWisps = 14;
-        private const float HitLasts = 1.5f;
+        private const int Embers = 13, Crystals = 7, Motes = 5, HitSparks = 16, VeilAcross = 28, VeilDown = 14, SmokeWisps = 20, HitWisps = 14;
+        private const float HitLasts = 1.5f, TrailLasts = .38f, TrailWide = 14f, VeilLong = 34f, VeilAbove = 16f;
 
         private struct Loose { public int Round; public bool IsFree; public Vector2 At; }
+        private struct Trace { public Vector2 At; public float Time, Long, Alpha; }
         private struct Wisp { public Vector2 At; public float Alpha, Stage; public int Shape; public bool Mirrored; }
 
         private readonly GearEffect effect;
         private readonly Loose[] small, wisps;
         private readonly Vector2[] hitSmall = new Vector2[HitSparks], hitWisps = new Vector2[HitWisps];
         private readonly List<(Rect box, Color colour)> squares = new(64);
-        private readonly List<Wisp> seen = new(MistWisps + SmokeWisps);
+        private readonly List<Wisp> seen = new(SmokeWisps + HitWisps);
+        private readonly (Vector2 at, float alpha)[] veil;
+        private readonly List<Trace> trail = new(16);
+        private Vector2 edge;    // where the edge of the blade was at the last moment
+        private float moment = float.NaN, calm = 1f;
         private float hitSince = float.NaN; // the hit whose sparks are flying
         private Vector2 hitMiddle;
         private float unit = 1f;
@@ -31,6 +37,9 @@ namespace Pachari.UI
         /// <summary>For tests: every small thing that is seen now, and the middle of every wisp.</summary>
         internal IReadOnlyList<(Rect box, Color colour)> Squares => squares;
         internal IEnumerable<Vector2> Wisps { get { foreach (var wisp in seen) yield return wisp.At; } }
+
+        internal int TrailPoints => trail.Count;
+        internal IEnumerable<Vector2> Veil { get { if (calm > 0f) foreach (var (at, alpha) in veil) if (alpha > .003f) yield return at; } }
 
         private bool Fire => effect.Kind == GearGlow.Fire;
         private bool Frost => effect.Kind == GearGlow.Frost;
@@ -43,7 +52,8 @@ namespace Pachari.UI
         {
             this.effect = effect;
             small = new Loose[Fire ? Embers : Frost ? Crystals : Shadow ? Motes : 0];
-            wisps = new Loose[Frost ? MistWisps : Shadow ? SmokeWisps : 0];
+            if (Frost) veil = new (Vector2, float)[(VeilAcross + 1) * (VeilDown + 1)];
+            wisps = new Loose[Shadow ? SmokeWisps : 0];
         }
 
         private static float Chance(int a, int b, int c) => SceneLife.Chance(a, b, c);
@@ -82,18 +92,64 @@ namespace Pachari.UI
             }
             for (int i = 0; i < wisps.Length; i++)
             {
-                float life = (Frost ? 3.1f : 2.7f) * (.7f + .8f * Chance(i, 41, 0)), turn = time / life + Chance(i, 42, 0);
+                float life = 2.7f * (.7f + .8f * Chance(i, 41, 0)), turn = time / life + Chance(i, 42, 0);
                 int round = Mathf.FloorToInt(turn);
                 if (!wisps[i].IsFree || wisps[i].Round != round)
                 {
-                    var (at, across) = GearEffect.Along(effect.Rim, Mathf.Repeat((i + round * 5) * .618f + .15f * Chance(i, 43, round), 1f));
-                    if (Frost) at += across * ((Chance(i, 44, round) - .5f) * .4f * effect.Width);
+                    var (at, _) = GearEffect.Along(effect.Rim, Mathf.Repeat((i + round * 5) * .618f + .15f * Chance(i, 43, round), 1f));
                     wisps[i] = new Loose { Round = round, IsFree = true, At = pose.MultiplyPoint3x4(at) };
                 }
                 if (Chance(i, 45, round) < .18f) continue; // sometimes none comes: the edge is never evenly full
-                Puff(wisps[i].At, turn - round, i * 7 + round * 13, Frost ? 46f : -42f, Frost ? 20f : 13f, (Frost ? .36f : .8f) * (.55f + .45f * Chance(i, 46, round)), side);
+                Puff(wisps[i].At, turn - round, i * 7 + round * 13, -42f, 13f, .8f * (.55f + .45f * Chance(i, 46, round)), side);
             }
+            if (Frost) Cold(time, pose, side);
             Hit(time - hitAt, hitAt, pose, side);
+        }
+
+        // The veil sinks from whatever edge of the blade is the lower one now, and the trail is the way its outermost point has gone.
+        private void Cold(float time, Matrix4x4 pose, Vector2 side)
+        {
+            Vector2 now = pose.MultiplyPoint3x4(Vector2.Lerp(effect.From, effect.To, .15f)); // a little inside, so that the end of the trail lies behind the ice
+            float passed = time - moment, speed = passed > .001f && passed < .15f ? (now - edge).magnitude / unit / passed : 0f;
+            if (passed < 0f || passed >= .15f) trail.Clear();
+            float swing = Mathf.InverseLerp(700f, 1700f, speed); // in units a second: only a blow is as fast, not the arm that is raised or comes back
+            calm = passed >= 0f && passed < .15f ? Mathf.MoveTowards(calm, speed > 260f || trail.Count > 0 ? 0f : 1f, passed * (speed > 260f || trail.Count > 0 ? 14f : 1.6f)) : 1f;
+            if (swing > 0f || trail.Count > 0)
+            {
+                if (trail.Count == 0) trail.Add(new Trace { At = edge, Time = moment, Alpha = 0f });
+                var before = trail[^1];
+                if (swing > 0f) trail.Add(new Trace { At = now, Time = time, Long = before.Long + (now - before.At).magnitude / unit, Alpha = swing });
+                trail.RemoveAll(t => time - t.Time > TrailLasts);
+                if (trail.Count == 1) trail.Clear();
+            }
+            edge = now;
+            moment = time;
+            if (calm <= 0f) return;
+
+            float low = float.MinValue, high = float.MaxValue;
+            foreach (var point in effect.Rim)
+            {
+                float depth = Vector2.Dot(pose.MultiplyPoint3x4(point), down);
+                low = Mathf.Max(low, depth);
+                high = Mathf.Min(high, depth);
+            }
+            // One curtain from end to end: it begins softly behind the ice, is brightest at the edge, thinner the deeper it sinks, and goes a little further on both sides than the edge is long.
+            Vector2 first = pose.MultiplyPoint3x4(effect.Rim[0]), last = pose.MultiplyPoint3x4(effect.Rim[^1]);
+            float way = Mathf.Sign(Vector2.Dot(last - first, side));
+            for (int i = 0; i <= VeilAcross; i++)
+            {
+                float s = Mathf.Lerp(-.12f, 1.2f, i / (float)VeilAcross), over = s - Mathf.Clamp01(s);
+                Vector2 top = (Vector2)pose.MultiplyPoint3x4(GearEffect.Along(effect.Rim, Mathf.Clamp01(s)).at) + side * (way * over * 110f * unit);
+                float share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.55f, 1f, Mathf.InverseLerp(high, low, Vector2.Dot(top, down))));
+                share *= Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(over) / (over < 0f ? .12f : .2f));
+                float length = VeilLong * (.45f + .55f * Hills(s * 5f + time * .13f, time * .45f, 41)) * (.4f + .6f * share);
+                for (int k = 0; k <= VeilDown; k++)
+                {
+                    float deep = k / (float)VeilDown * (length + VeilAbove) - VeilAbove, v = Mathf.Max(0f, deep / length), drift = Hills(s * 7f - time * .1f, v * 1.6f - time * .55f, 43);
+                    Vector2 at = top + (down * deep + side * (5f * v * (Hills(s * 3f, v - time * .4f, 47) - .5f))) * unit;
+                    veil[i * (VeilDown + 1) + k] = (at, .62f * share * share * Mathf.Pow(1f - v, 2.2f) * Mathf.Pow(Mathf.Clamp01(1f + deep / VeilAbove), 2.2f) * (.55f + .75f * drift) * calm * effect.Strength);
+                }
+            }
         }
 
         private void Hit(float since, float hitAt, Matrix4x4 pose, Vector2 side)
@@ -121,7 +177,7 @@ namespace Pachari.UI
                 bool star = Frost && i % 3 == 0;
                 Add(hitSmall[i], Mathf.Sin(angle) * far + (Fire ? -8f : 8f) * u * u, Mathf.Cos(angle) * far, i % 4 == 0 && !star ? half * 2f : half, Mathf.Min(1f, (1f - u) * 1.8f), Color.Lerp(effect.Bright, effect.Colour, u * 1.3f), star);
             }
-            if (wisps.Length == 0) return;
+            if (!Shadow) return;
             for (int i = 0; i < HitWisps; i++)
             {
                 // Torn off by the blow: outwards, one after the other.
@@ -129,7 +185,7 @@ namespace Pachari.UI
                 if (u <= 0f || u >= 1f) continue;
                 var away = (hitWisps[i] - hitMiddle).normalized;
                 float far = 26f * (1f - (1f - u) * (1f - u)) * (.4f + .6f * Chance(i, 54, 3));
-                Puff(hitWisps[i] + away * (far * unit), .1f + .9f * u, i * 11 + 5, Frost ? 22f : -24f, 8f, (Frost ? .36f : .85f) * (.6f + .4f * Chance(i, 55, 3)), side);
+                Puff(hitWisps[i] + away * (far * unit), .1f + .9f * u, i * 11 + 5, -24f, 8f, .85f * (.6f + .4f * Chance(i, 55, 3)), side);
             }
         }
 
@@ -153,7 +209,7 @@ namespace Pachari.UI
             var at = from + (down * (falls * (.6f + .7f * Chance(seed, 48, 0)) * way) + side * (aside * lean * u + 3f * Mathf.Sin(u * 5f + seed) * u)) * unit;
             at = new Vector2(Mathf.Round(at.x / unit), Mathf.Round(at.y / unit)) * unit;
             alpha *= Mathf.Min(1f, u * 5f) * Mathf.Min(1f, (1f - u) * 2.2f);
-            if (alpha > .01f) seen.Add(new Wisp { At = at, Alpha = alpha, Stage = u * (Stages - 1), Shape = (int)(Chance(seed, 49, 0) * Shapes / 2f) + (Frost ? Shapes / 2 : 0), Mirrored = Chance(seed, 50, 0) < .5f });
+            if (alpha > .01f) seen.Add(new Wisp { At = at, Alpha = alpha, Stage = u * (Stages - 1), Shape = (int)(Chance(seed, 49, 0) * Shapes), Mirrored = Chance(seed, 50, 0) < .5f });
         }
 
         // ---------------------------------------------------------------- drawing
@@ -164,9 +220,9 @@ namespace Pachari.UI
             if (seen.Count == 0 || Pictures == null) return;
             var mesh = context.Allocate(seen.Count * 8, seen.Count * 12, Pictures);
             var region = mesh.uvRegion;
-            var colour = Frost ? Color.Lerp(effect.Colour, effect.Bright, .3f) : effect.Colour;
+            var colour = effect.Colour;
             Vector2 side = new(down.y, -down.x);
-            float half = Tile * effect.Grain * .5f * unit, share = inFront ? Frost ? .18f : .4f : 1f;
+            float half = Tile * effect.Grain * .5f * unit, share = inFront ? .4f : 1f;
             for (int i = 0; i < seen.Count; i++)
             {
                 var wisp = seen[i];
@@ -177,7 +233,7 @@ namespace Pachari.UI
                 {
                     colour.a = wisp.Alpha * share * (k == 0 ? 1f - later : later);
                     Color32 tint = colour;
-                    float u0 = (stage + k) / (float)Stages, u1 = (stage + k + 1) / (float)Stages, v0 = wisp.Shape / (float)Shapes, v1 = (wisp.Shape + 1) / (float)Shapes;
+                    float u0 = (stage + k) / (float)Stages, u1 = (stage + k + 1) / (float)Stages, v0 = wisp.Shape / (float)Rows, v1 = (wisp.Shape + 1) / (float)Rows;
                     if (wisp.Mirrored) (u0, u1) = (u1, u0);
                     if (Frost) (v0, v1) = (v1, v0); // it sinks head first
                     Corner(wisp.At - right - ahead, u0, v0);
@@ -193,6 +249,89 @@ namespace Pachari.UI
                 }
             }
             Indices(mesh, seen.Count * 2, toElement);
+        }
+
+        /// <summary>The cold air that sinks from an ice blade while it is calm.</summary>
+        public void DrawVeil(MeshGenerationContext context, Matrix4x4 toElement)
+        {
+            if (!Frost || calm <= 0f) return;
+            const int Row = VeilDown + 1;
+            var mesh = context.Allocate(veil.Length, VeilAcross * VeilDown * 6);
+            var colour = Color.Lerp(effect.Colour, effect.Bright, .65f);
+            foreach (var (at, alpha) in veil)
+            {
+                Vector3 place = toElement.MultiplyPoint3x4(at);
+                place.z = Vertex.nearZ;
+                colour.a = alpha;
+                mesh.SetNextVertex(new Vertex { position = place, tint = colour });
+            }
+            // Seen from above every piece must run the same way round, whichever way the blade lies.
+            Vector2 A(int i) => toElement.MultiplyPoint3x4(veil[i].at);
+            for (int i = 0; i < VeilAcross; i++)
+                for (int k = 0; k < VeilDown; k++)
+                {
+                    int o = i * Row + k;
+                    Three(o, o + Row, o + Row + 1);
+                    Three(o, o + Row + 1, o + 1);
+                }
+            void Three(int a, int b, int c)
+            {
+                Vector2 one = A(b) - A(a), two = A(c) - A(a);
+                if (one.x * two.y - one.y * two.x < 0f) (b, c) = (c, b);
+                mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)b); mesh.SetNextIndex((ushort)c);
+            }
+        }
+
+        /// <summary>The trail of a blow: a thin band, thinnest where it is oldest, smooth also when only a few points of the way are known.</summary>
+        public void DrawTrail(MeshGenerationContext context, Matrix4x4 toElement)
+        {
+            const int Between = 6;
+            if (trail.Count < 2 || Pictures == null) return;
+            int points = (trail.Count - 1) * Between + 1;
+            var mesh = context.Allocate(points * 2, (points - 1) * 6, Pictures);
+            var region = mesh.uvRegion;
+            float first = trail[0].Long, v0 = Shapes / (float)Rows, v1 = v0 + TrailCells / (float)(Tile * Rows);
+            for (int i = 0; i < points; i++)
+            {
+                int k = Mathf.Min(i / Between, trail.Count - 2);
+                float u = i / (float)Between - k;
+                Trace b = trail[k], c = trail[k + 1];
+                Vector2 from = Way(k), to = Way(k + 1);
+                float far = (c.At - b.At).magnitude, u2 = u * u, u3 = u2 * u;
+                Vector2 at = (2f * u3 - 3f * u2 + 1f) * b.At + (u3 - 2f * u2 + u) * far * from + (3f * u2 - 2f * u3) * c.At + (u3 - u2) * far * to;
+                Vector2 way = Vector2.Lerp(from, to, u).normalized, across = new(-way.y, way.x);
+                float young = Mathf.Clamp01(1f - (moment - Mathf.Lerp(b.Time, c.Time, u)) / TrailLasts), along = i / (points - 1f);
+                float half = TrailWide * .5f * unit * Mathf.Lerp(.35f, 1f, along) * Mathf.Lerp(.6f, 1f, young);
+                var colour = Color.Lerp(effect.Colour, effect.Bright, .7f);
+                colour.a = .5f * young * young * Mathf.Lerp(b.Alpha, c.Alpha, u) * Mathf.SmoothStep(0f, 1f, along * 2.5f);
+                Color32 tint = colour;
+                float x = Mathf.Min((Mathf.Lerp(b.Long, c.Long, u) - first) / (effect.Grain * Tile * Stages), 1f);
+                Corner(at - across * half, v0);
+                Corner(at + across * half, v1);
+                void Corner(Vector2 corner, float v)
+                {
+                    Vector3 place = toElement.MultiplyPoint3x4(corner);
+                    place.z = Vertex.nearZ;
+                    mesh.SetNextVertex(new Vertex { position = place, tint = tint, uv = region.position + Vector2.Scale(new Vector2(x, v), region.size) });
+                }
+            }
+            // Which way the blade went at a point: between the pieces before and after it, the shorter one counts more. At both ends it goes on bending.
+            Vector2 Way(int i)
+            {
+                if (trail.Count == 2) return Piece(0);
+                if (i == 0) return (2f * Piece(0) - Way(1)).normalized;
+                if (i == trail.Count - 1) return (2f * Piece(i - 1) - Way(i - 1)).normalized;
+                return Vector2.Lerp(Piece(i - 1), Piece(i), Mathf.InverseLerp(trail[i - 1].Long, trail[i + 1].Long, trail[i].Long)).normalized;
+            }
+            Vector2 Piece(int i) => (trail[i + 1].At - trail[i].At).normalized;
+            // "Across" is to the right of the way: seen from above every piece runs the same way round.
+            bool turned = toElement.m00 * toElement.m11 - toElement.m01 * toElement.m10 < 0f;
+            for (int i = 0; i < points - 1; i++)
+            {
+                int o = i * 2;
+                mesh.SetNextIndex((ushort)o); mesh.SetNextIndex((ushort)(turned ? o + 3 : o + 2)); mesh.SetNextIndex((ushort)(turned ? o + 2 : o + 3));
+                mesh.SetNextIndex((ushort)o); mesh.SetNextIndex((ushort)(turned ? o + 1 : o + 3)); mesh.SetNextIndex((ushort)(turned ? o + 3 : o + 1));
+            }
         }
 
         public void DrawSquares(MeshGenerationContext context, Matrix4x4 toElement)
@@ -230,11 +369,11 @@ namespace Pachari.UI
 
         // ---------------------------------------------------------------- the shapes of the wisps
 
-        private const int Tile = 32, Stages = 8, Shapes = 6;
+        private const int Tile = 32, Stages = 8, Shapes = 3, Rows = Shapes + 1, TrailCells = 7;
         private static Texture2D pictures;
         private static Task<Color32[]> painting;
 
-        /// <summary>Three tall wisps of smoke and three flat ones of mist, from left to right as they grow, get holes and fade: made once beside the game, shared by all, 192 KB. Null until then.</summary>
+        /// <summary>Three tall wisps of smoke, from left to right as they grow and fade, and below them the band of the trail: made once beside the game, shared by all, 128 KB. Null until then.</summary>
         private static Texture2D Pictures
         {
             get
@@ -242,7 +381,7 @@ namespace Pachari.UI
                 if (pictures != null) return pictures;
                 painting ??= Task.Run(Paint);
                 if (!painting.IsCompleted) return null;
-                pictures = new Texture2D(Tile * Stages, Tile * Shapes, TextureFormat.RGBA32, false) { name = "gear wisps", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                pictures = new Texture2D(Tile * Stages, Tile * Rows, TextureFormat.RGBA32, false) { name = "gear wisps", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
                 pictures.SetPixels32(painting.Result);
                 pictures.Apply(false, true);
                 painting = null;
@@ -252,24 +391,27 @@ namespace Pachari.UI
 
         private static Color32[] Paint()
         {
-            var pixels = new Color32[Tile * Stages * Tile * Shapes];
+            var pixels = new Color32[Tile * Stages * Tile * Rows];
             for (int shape = 0; shape < Shapes; shape++)
                 for (int stage = 0; stage < Stages; stage++)
                     for (int y = 0; y < Tile; y++)
                         for (int x = 0; x < Tile; x++)
                             pixels[(shape * Tile + y) * Tile * Stages + stage * Tile + x] = Cell(shape, stage / (Stages - 1f), (x + .5f) / Tile * 2f - 1f, (y + .5f) / Tile * 2f - 1f);
+            for (int y = 0; y < TrailCells; y++)
+                for (int x = 0; x < Tile * Stages; x++)
+                {
+                    float off = Mathf.Abs((y + .5f) / TrailCells * 2f - 1f);
+                    pixels[(Shapes * Tile + y) * Tile * Stages + x] = new Color32(255, 255, 255, (byte)(255f * (1f - off * off) * (1f - off) * (.7f + .3f * Hills(x * .12f, y * .4f, 97))));
+                }
             return pixels;
         }
 
         private static Color32 Cell(int shape, float age, float x, float y)
         {
-            bool flat = shape >= Shapes / 2;
-            float size = .7f + .3f * age, px = x / size * (flat ? .9f : 1.6f), py = y / size * (flat ? 1.6f : .9f);
-            if (shape == 3) shape = 7;
+            float size = .7f + .3f * age, px = x / size * 1.6f, py = y / size * .9f;
             // Pushed aside by slow currents: that bends it and draws threads out of it.
-            float aside = (Hills(px * .9f + shape * 7f + 3f, py * 1.3f - age * .8f, 81 + shape) - .5f) * 1.25f, ahead = (Hills(px * 1.2f + shape * 5f + 9f, py * .9f + age * .6f, 91 + shape) - .5f) * .95f;
-            px += aside * (flat ? .5f : 1f);
-            py += ahead * (flat ? 1f : .5f);
+            px += (Hills(px * .9f + shape * 7f + 3f, py * 1.3f - age * .8f, 81 + shape) - .5f) * 1.25f;
+            py += (Hills(px * 1.2f + shape * 5f + 9f, py * .9f + age * .6f, 91 + shape) - .5f) * .95f * .5f;
             float body = Mathf.Clamp01(1f - Mathf.Sqrt(px * px + py * py));
             body = body * body * (3f - 2f * body);
             float full = Hills(px * 1.7f + shape * 17f, py * 1.3f - age * .8f, 63 + shape) * .6f + Hills(px * 3.6f + 9f, py * 2.8f - age * 1.2f, 71 + shape) * .4f;

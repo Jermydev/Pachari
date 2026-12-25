@@ -193,21 +193,39 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void SmokeAndMistComeInSingleWispsAtDifferentTimes()
+        public void SmokeComesInSingleWispsAtDifferentTimes()
         {
-            foreach (string name in new[] { "item_winterbite", "item_worldheart_chestplate" })
+            var air = GearAir.For(GearEffects.For("item_worldheart_chestplate"));
+            var counts = new System.Collections.Generic.HashSet<int>();
+            for (float t = 5f; t < 25f; t += .5f)
             {
-                var air = GearAir.For(GearEffects.For(name));
-                var counts = new System.Collections.Generic.HashSet<int>();
-                for (float t = 5f; t < 25f; t += .5f)
-                {
-                    air.Move(t, 15f, Matrix4x4.identity, Vector2.up);
-                    counts.Add(air.Wisps.Count());
-                    Assert.That(air.Wisps.Count(), Is.InRange(5, 40), name);
-                }
-                Assert.Greater(counts.Count, 4, "always the same number");
+                air.Move(t, 15f, Matrix4x4.identity, Vector2.up);
+                counts.Add(air.Wisps.Count());
+                Assert.That(air.Wisps.Count(), Is.InRange(5, 40));
             }
+            Assert.Greater(counts.Count, 4, "always the same number");
             Assert.IsNull(GearAir.For(GearEffects.For("item_moonfang_blade")), "from a rare one nothing comes loose");
+        }
+
+        [Test]
+        public void TheColdAirOfTheAxeIsAThinVeilAndABlowLeavesOneShortTrail()
+        {
+            var axe = GearEffects.For("item_winterbite");
+            var air = GearAir.For(axe);
+            float edge = axe.Rim.Max(p => p.y), top = axe.Rim.Min(p => p.y), blow = 0f;
+            for (float t = 5f; t < 9f; t += .033f)
+            {
+                air.Move(t, -100f, Matrix4x4.identity, Vector2.up);
+                Assert.IsTrue(air.Veil.Any() && air.TrailPoints == 0, "calm: a veil and no trail");
+                Assert.That(air.Veil.Min(w => w.y), Is.GreaterThan((edge + top) / 2), "only at the lower edge");
+                Assert.That(air.Veil.Max(w => w.y), Is.LessThan(edge + (edge - top) / 4), "a quarter of the blade at most");
+                blow = t;
+            }
+            for (int i = 1; i <= 4; i++) air.Move(blow + i * .03f, blow + .12f, Held(22.5f * i), Vector2.up);
+            Assert.Greater(air.TrailPoints, 2);
+            Assert.IsEmpty(air.Veil, "nothing hangs in the air on the way of a blow");
+            for (int i = 1; i <= 13; i++) air.Move(blow + .12f + i * .033f, blow + .12f, Held(90), Vector2.up);
+            Assert.AreEqual(0, air.TrailPoints, "gone after 0.4 seconds");
         }
 
         [TestCaseSource(nameof(Pictures))]
