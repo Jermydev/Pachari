@@ -90,6 +90,19 @@
 .crafting-panels > .crafting-panel--active { flex-shrink: 0; }
 .crafting-panel--selected > .crafting-panel__words { flex-shrink: 1; min-height: 90px; }
 .crafting-panel--selected > .button { flex-shrink: 0; }
+/* The picture is as large as on the gathering card and the words stand below it (its height comes from PlaceSidePanels). */
+.crafting-panel--selected .crafting-panel__chosen { display: none; }
+.crafting-panel--selected .crafting-panel__item-head { flex-direction: column; align-items: stretch; margin-bottom: 4px; }
+.crafting-panel--selected .crafting-panel__icon { width: auto; height: 150px; flex-shrink: 0; margin: 0 0 10px 0; padding: 8px; border-width: 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 104, 48); }
+.crafting-panel--selected .crafting-panel__item-copy { flex-shrink: 0; }
+.crafting-panel--selected .crafting-panel__item-name { font-size: var(--text-20); }
+.crafting-panel--active .crafting-panel__summary, .crafting-panel--active .crafting-panel__status { display: none; }
+.phone .crafting-panel--selected .crafting-panel__chosen { display: flex; }
+.phone .crafting-panel--selected .crafting-panel__item-head { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.phone .crafting-panel--selected .crafting-panel__icon { width: 52px; height: 52px; margin: 0 10px 0 0; padding: 0; border-width: 1px; border-color: rgb(101, 77, 58); }
+.phone .crafting-panel--selected .crafting-panel__item-copy { flex-shrink: 1; }
+.phone .crafting-panel--selected .crafting-panel__item-name { font-size: var(--text-16); }
+.phone .crafting-panel--active .crafting-panel__summary, .phone .crafting-panel--active .crafting-panel__status { display: flex; }
 
 /* The skill a surge is on: a thin line round its row, whose gold breathes (MainScreenController.EventFx). */
 .skill-list .skill-row.skill-row--surge { border-width: 1px; border-radius: 4px; }

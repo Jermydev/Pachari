@@ -32,7 +32,7 @@ namespace Pachari.UI
             stage.Add(classPage = Div("class-page"));
             classPage.name = "class-page";
             classPage.Add(Words("Choose your class", "class-page__title"));
-            classPage.Add(Words("It decides which gear and which level you fight with. You can change it whenever you are not in a fight.", "class-page__text"));
+            classPage.Add(Words("Your class decides your gear and your level in a fight. You can change it before every fight.", "class-page__text"));
             var cards = Div("class-page__cards");
             string mine = lastClass ?? ArmedStyle;
             foreach (var (id, text) in ClassTexts)
@@ -63,7 +63,7 @@ namespace Pachari.UI
             worn.Add(Still(Words(weapon != null ? weapon.DisplayName : "No weapon yet", "class-card__weapon-name")));
             card.Add(worn);
             // The whole card is the button, so what looks like one is only drawn.
-            var go = Still(Words($"{(isMine ? "Open" : "Choose")} {skill.DisplayName}", "button", "class-card__go"));
+            var go = Still(Words($"{(isMine ? "Go on as" : "Choose")} {skill.DisplayName}", "button", "class-card__go"));
             go.EnableInClassList("button--primary", isMine);
             card.Add(go);
             if (isMine) card.Add(Still(Words("Your class", "class-card__mine")));
@@ -80,7 +80,7 @@ namespace Pachari.UI
             var words = Still(Div("class-page__defence-words"));
             words.Add(NameAndLevel(defence));
             words.Add(LevelBar(defence));
-            words.Add(Still(Words("A level, not a class. Every fight trains it. It gives you health and makes heavy blows weaker.", "class-card__text")));
+            words.Add(Still(Words("For all three classes. Every fight trains it. It gives you more health and makes blows weaker.", "class-card__text")));
             board.Add(words);
             return board;
         }

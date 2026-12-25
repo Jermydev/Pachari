@@ -55,7 +55,7 @@ namespace Pachari.UI
         {
             if (enemy.IsBoss) return;
             long count = currentSession.Combat.GoldenCount(enemy.Id);
-            RecordRow(list, "Golden ones beaten", $"About 1 in {GoldenEnemies.OneIn}, at every place but not in dungeons. {GoldenEnemies.GoldTimes} times the gold and better finds.", count > 0 ? $"★ {count:N0}" : "None yet", null, count == 0);
+            RecordRow(list, "Golden ones beaten", $"About 1 in {GoldenEnemies.OneIn}, at every place but never in a dungeon. {GoldenEnemies.GoldTimes} times the gold and better finds.", count > 0 ? $"★ {count:N0}" : "None yet", null, count == 0);
             list[list.childCount - 1].Q<Label>(className: "records-value")?.EnableInClassList("records-value--golden", count > 0);
         }
     }

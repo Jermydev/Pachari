@@ -143,7 +143,7 @@ namespace Pachari.UI
             var drops = Box("enemy-card__drops");
             foreach (var drop in enemy.Drops)
                 if (drop?.Item != null) drops.Add(CreateDropChip(drop));
-            if (drops.childCount > 0) enemyDetails.Add(Text("Leaves behind", "enemy-card__leaves"));
+            if (drops.childCount > 0) enemyDetails.Add(Text("Can drop", "enemy-card__leaves"));
             enemyDetails.Add(drops);
         }
 
@@ -162,13 +162,13 @@ namespace Pachari.UI
                 bool levelMet = IsLevelMet(area, enemy), unlocked = levelMet && gate.Length == 0;
                 fightButton.SetEnabled(unlocked);
                 // The button itself says what is missing; a line for it only when that is more than a level.
-                fightButton.text = unlocked ? "Fight" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {LevelFor(area, enemy)}";
+                fightButton.text = unlocked ? "Fight" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {LevelFor(area, enemy)}";
                 cardGate.text = unlocked || !levelMet ? "" : gate;
                 SetDisplay(cardGate, cardGate.text.Length > 0);
                 cardMap.text = combat.MapHint(enemy) ?? "";
                 SetDisplay(cardMap, cardMap.text.Length > 0);
                 string with = DamageWords.Of(enemy.AttackType);
-                cardAttack.text = $"Hits you for {combat.IncomingDamageFrom(enemy, selectedCombatSkill)}{(with.Length > 0 ? $", with {with}" : "")}.";
+                cardAttack.text = $"Hits you for {combat.IncomingDamageFrom(enemy, selectedCombatSkill)}{(with.Length > 0 ? $" with {with}" : "")}.";
                 var (words, good) = MatchupText(enemy, selectedCombatSkill);
                 cardMatchup.text = words;
                 SetDisplay(cardMatchup, words.Length > 0);
@@ -194,8 +194,10 @@ namespace Pachari.UI
             foreach (var row in enemyRows)
             {
                 var outlook = Outlook(row.Enemy);
-                row.Safety.text = outlook is { } known ? SafetyWords[(int)known.word].text : "...";
-                foreach (var word in SafetyWords) row.Safety.EnableInClassList("safety--" + word.look, outlook?.word == word.safety);
+                // Below its level the fight cannot be started, so that is what the row says; how safe it would be stands on the card.
+                bool levelMet = ShownArea is not { } area || IsLevelMet(area, row.Enemy);
+                row.Safety.text = !levelMet ? $"Needs level {LevelFor(ShownArea, row.Enemy)}" : outlook is { } known ? SafetyWords[(int)known.word].text : "...";
+                foreach (var word in SafetyWords) row.Safety.EnableInClassList("safety--" + word.look, levelMet && outlook?.word == word.safety);
             }
         }
 

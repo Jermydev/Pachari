@@ -311,6 +311,7 @@ namespace Pachari.Tests
                 Show(width, height);
                 foreach (float at in new[] { 0f, 99999f })
                 {
+                    if (skill == "alchemy" && at == 0f) continue; // its cauldrons come first, brewing by hand is below them
                     scroll.scrollOffset = new Vector2(0f, at);
                     for (int i = 0; i < 3; i++) Picture(100);
                     var view = scroll.contentViewport.worldBound;
@@ -390,7 +391,14 @@ namespace Pachari.Tests
                     Show(width, height);
                     var cards = Cards;
                     if (cards.Count(c => Mathf.Abs(c.layout.y - cards[0].layout.y) < 1f) > 6) wrong.Add($"{skill}: more than six in a row");
-                    if (Areas.Select(a => Mathf.Round(a.worldBound.y)).Distinct().Count() > 1 && Shown(root.Q("action-tabs"))) wrong.Add($"{skill}: the tabs need two rows");
+                    // Two rows of tabs are fine on a small screen, as long as nothing is cut off or covered.
+                    if (GatherAreas.Of(skill).Count > 0 && Areas.Select(a => Mathf.Round(a.worldBound.y)).Distinct().Count() > (width < 1900 ? 2 : 1)) wrong.Add($"{skill}: too many rows of tabs");
+                    foreach (var tab in Areas.Where(_ => GatherAreas.Of(skill).Count > 0))
+                    {
+                        var label = tab.Q<Label>(className: "station-tab__name");
+                        if (label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x > label.contentRect.width + 1.5f) wrong.Add($"{skill}: the tab {label.text} is cut off");
+                        if (cards.Any(c => c.worldBound.Overlaps(tab.worldBound)) || root.Q("low-cards-button") is { } low && low.worldBound.Overlaps(tab.worldBound) || Areas.Any(t => t != tab && t.worldBound.Overlaps(tab.worldBound))) wrong.Add($"{skill}: the tab {label.text} is covered");
+                    }
                     for (int i = 0; i < cards.Count; i++)
                     {
                         var box = cards[i].worldBound;
@@ -449,7 +457,7 @@ namespace Pachari.Tests
                     Picture(50);
                     foreach (var tag in tags.Children())
                     {
-                        Assert.IsFalse(tag.worldBound.Overlaps(ready.worldBound), $"{count} at {text}%: over the ready mark");
+                        Assert.IsFalse(tag.worldBound.Overlaps(ready.worldBound), $"{count} at {text}%: over the ready mark, {tag.worldBound} and {ready.worldBound}");
                         Assert.IsFalse(tag.worldBound.Overlaps(line.Q(className: "skill-row__level").worldBound), $"{count} at {text}%: over the level");
                     }
                     Assert.LessOrEqual(ready.worldBound.xMax, line.Q(className: "skill-row__level").worldBound.xMin + 1f);

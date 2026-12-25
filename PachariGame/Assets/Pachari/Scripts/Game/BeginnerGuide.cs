@@ -49,7 +49,7 @@ namespace Pachari.Game
 
         /// <summary>What the weapon tip says once there is a weapon in the bank.</summary>
         public static string WeaponWaits(string skillName) =>
-            string.Format(PachariLocalization.Get("guide.weapon_waits", "Your weapon is in the bank. Open Combat as a {0} and click Put it on."), skillName);
+            string.Format(PachariLocalization.Get("guide.weapon_waits", "Your weapon is in the bank. Open Combat, choose {0} and click Put it on."), skillName);
 
         /// <summary>The order in saves from before 20 December 2026, which kept a number and no name. Two of those tips are gone: the
         /// one after the arrow stands for them. A fight that was still to come waits for the weapon now.</summary>

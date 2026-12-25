@@ -19,7 +19,7 @@ namespace Pachari.Game
         {
             if (enemy == null) return null;
             string style = ValidStyle(styleId);
-            if (CanBeCrushed(enemy, style)) return (FightSafety.Dangerous, "One blow can take all your health: your armor is far too weak");
+            if (CanBeCrushed(enemy, style)) return (FightSafety.Dangerous, "One blow can take all your health here: your armor is far too weak.");
             (hurry, hurryMilliseconds, isMissing) = (System.Diagnostics.Stopwatch.StartNew(), milliseconds, false);
             try
             {

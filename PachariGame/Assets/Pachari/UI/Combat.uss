@@ -38,6 +38,11 @@
 .class-button--defence .class-button__words { flex-grow: 0; flex-basis: 170px; flex-shrink: 0; }
 .class-button--defence .class-button__bar .bar__fill { -unity-background-image-tint-color: rgb(120, 170, 214); }
 #combat-health-line { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 0 0 18px; padding: 0; overflow: hidden; -unity-text-align: middle-left; white-space: normal; font-size: var(--text-15); color: rgb(226, 212, 188); }
+/* In a fight the health stands under it with its bar, so here is only the level. */
+.combat-stage > .combat-classes > .class-button--defence { flex-grow: 0; flex-shrink: 1; flex-basis: auto; width: 252px; }
+.combat-stage--choosing > .combat-classes > .class-button--defence { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; }
+#combat-health-line { display: none; }
+.combat-stage--choosing #combat-health-line { display: flex; }
 
 /* P1 to P4 of everybody who fights, on the Combat button */
 .nav-combat__mates { position: absolute; left: 3px; top: 5px; flex-direction: column; }

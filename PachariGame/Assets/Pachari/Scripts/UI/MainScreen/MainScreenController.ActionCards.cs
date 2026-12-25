@@ -250,6 +250,8 @@ namespace Pachari.UI
             // An action with several drops (a hunt) is named after itself: "Hunt Chicken", not its leather.
             string cardName = action.Item != null && action.Skill != null && action.Skill.Group != SkillGroup.Combat
                 && action.Byproducts.Count == 0 ? action.Item.DisplayName : action.DisplayName;
+            const string hunt = "Hunt ";
+            if (square && cardName.StartsWith(hunt, System.StringComparison.Ordinal)) cardName = cardName.Substring(hunt.Length); // the page says the rest
             var name = new Label(cardName) { tooltip = action.DisplayName };
             name.AddToClassList("action-card__name");
             top.Add(name);

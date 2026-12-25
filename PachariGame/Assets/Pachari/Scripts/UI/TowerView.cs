@@ -79,7 +79,7 @@ namespace Pachari.UI
             var right = Add(columns, Box("raid__column raid__column--last"));
             Add(right, Text("raid__caption")).text = "YOUR CLIMBS";
             right.Add(records);
-            Add(right, Text("raid__caption")).text = "YOUR STYLE";
+            Add(right, Text("raid__caption")).text = "YOUR CLASS";
             right.Add(MakeStyles(gateStyles, "tower-style-"));
             right.Add(why);
             enterButton = Add(Add(right, Box("raid__buttons")), MakeButton("Climb the tower", () => { tower.Enter(); Refresh(); }, "tower-enter", "button--primary"));
@@ -201,11 +201,11 @@ namespace Pachari.UI
                 rewardsShown = now;
                 rewards.Clear();
                 void Line(string words) => Add(rewards, Text("raid__copy")).text = words;
-                Line($"Every 5th floor has a reward for the first time. Floor {next}:");
+                Line($"Every 5th floor pays a reward the first time. Floor {next}:");
                 rewards.Add(RewardChip(TowerCatalog.FirstTimeReward(next)));
                 if (tower.WeekBest > 0)
                 {
-                    Line($"After this week, for floor {weekly}. The higher you get, the more:");
+                    Line($"At the end of this week, for floor {weekly}. A higher floor pays more:");
                     rewards.Add(RewardChip(TowerCatalog.WeeklyReward(weekly)));
                 }
                 else Line("On Monday your best floor of the week pays a little more, and the floors change.");

@@ -241,7 +241,7 @@ namespace Pachari.Tests
             var board = root.Q<Button>("town-board");
             Assert.IsNull(root.Q("town-garrick"), "the old card is gone");
             Call("RefreshNoticeBoard");
-            StringAssert.Contains($"From fighting level {Contracts.MinimumLevel}", Few());
+            StringAssert.Contains($"Needs level {Contracts.MinimumLevel}", Few());
             session.Skills.SetXp("melee", Pachari.Skills.XpTable.XpForLevel(40));
             session.Contracts.Look();
             Call("RefreshNoticeBoard");

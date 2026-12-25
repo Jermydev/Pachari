@@ -190,7 +190,7 @@
                                 <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
                                     <!-- Only the words scroll: the buttons below are always in sight. -->
                                     <ui:ScrollView name="crafting-words" class="crafting-panel__words" horizontal-scroller-visibility="Hidden">
-                                        <ui:Label text="Selected" class="crafting-panel__heading" />
+                                        <ui:Label text="Selected" class="crafting-panel__heading crafting-panel__chosen" />
                                         <ui:VisualElement class="crafting-panel__item-head">
                                             <ui:Image name="crafting-selected-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                             <ui:VisualElement class="crafting-panel__item-copy">
@@ -476,7 +476,7 @@
                     <ui:VisualElement name="skill-mastery-icon" picking-mode="Ignore" class="mastery-head__icon" />
                     <ui:VisualElement class="mastery-head__words">
                         <ui:Label name="skill-mastery-title" text="Mastery" class="modal__title" />
-                        <ui:Label name="skill-mastery-summary" text="Rewards for reaching a level. They come by themselves, and you keep them." class="skill-mastery-modal__summary" />
+                        <ui:Label name="skill-mastery-summary" text="Rewards for your levels. You keep them all. At some levels you choose one of two bonuses." class="skill-mastery-modal__summary" />
                     </ui:VisualElement>
                     <ui:VisualElement class="mastery-head__level">
                         <ui:Label name="skill-mastery-level" class="mastery-head__level-text" />

@@ -21,7 +21,7 @@ namespace Pachari.Skills
         public static string About(string area) => area switch
         {
             PotionPlants => "Herbs and water for potions.",
-            ThreadPlants => "Plants that become thread at the loom.",
+            ThreadPlants => "Plants that you turn into thread in Weaving.",
             _ => ""
         };
 

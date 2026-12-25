@@ -19,7 +19,7 @@ namespace Pachari.UI
             public Label Level, State;
         }
 
-        private const string ClosedHint = "Point at a closed place to read how it opens.";
+        private const string ClosedHint = "Point at a closed place to read how to open it.";
         private static readonly Color ClosedTint = new(.5f, .46f, .42f);
 
         private readonly List<PlaceTile> placeTiles = new(); // in the order of "areas"

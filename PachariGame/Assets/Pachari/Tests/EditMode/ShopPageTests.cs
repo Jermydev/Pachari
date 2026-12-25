@@ -95,7 +95,7 @@ namespace Pachari.Tests
             }
             OpenTab("woodcutting");
             Assert.IsTrue(Says("1,000 gold"));
-            Assert.AreEqual("You have 0 gold. The cheapest thing here costs 1,000.", root.Q<Label>("shop-line").text);
+            Assert.AreEqual("You have 0 gold. The cheapest thing here costs 1,000 gold.", root.Q<Label>("shop-line").text);
             Assert.AreEqual(0, root.Query(className: "shop-dot").ToList().Count);
         }
 

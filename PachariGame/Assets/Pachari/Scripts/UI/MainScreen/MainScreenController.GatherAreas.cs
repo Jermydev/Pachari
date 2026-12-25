@@ -99,7 +99,7 @@ namespace Pachari.UI
                 bool isNew = area != runs && newAreas.Contains(AreaKey(selected.Id, area));
                 ElementDisplay.SetDisplay(dot, area == runs || isNew);
                 dot.EnableInClassList("area-tab__dot--new", isNew);
-                dot.parent.tooltip = $"{GatherAreas.About(area)} {(area == runs ? "Your work runs here." : isNew ? "Something new here." : "")}".Trim();
+                dot.parent.tooltip = $"{GatherAreas.About(area)} {(area == runs ? "You are working here." : isNew ? "Something new here." : "")}".Trim();
             }
         }
 

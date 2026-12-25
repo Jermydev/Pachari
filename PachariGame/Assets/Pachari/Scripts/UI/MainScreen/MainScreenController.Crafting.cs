@@ -495,8 +495,9 @@ namespace Pachari.UI
         {
             var current = runner?.Current;
             bool active = current != null && IsCraftingSkill(current.Skill);
-            // The panel above already shows the picked recipe while it is made; this one is for work on another recipe.
-            SetDisplay(craftingActivePanel, active && current != selectedCraftingRecipe);
+            // The panel above already shows the picked recipe while it is made; this one is for work on another recipe of the page.
+            // Work of another skill stands in the bar at the bottom.
+            SetDisplay(craftingActivePanel, active && current != selectedCraftingRecipe && (phoneLayout || current.Skill == selected));
             if (!active)
             {
                 craftingActiveItem = null;
