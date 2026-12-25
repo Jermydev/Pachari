@@ -50,7 +50,7 @@ namespace Pachari.Tests
             session.Inventory.Add(next[0].Id, 1);
             Assert.IsEmpty(Better(session, style), $"one {next[0].DisplayName} breaks the {old.Name} set");
             Assert.IsFalse(GearPath.For(session, database, style).Any(p => p.Step == GearStep.Wear || p.Next == next[0]), "it is not asked for a second time");
-            string UseOf(ItemDefinition item) => ItemRoutes.Uses(session, database, item).First(r => r.Text.StartsWith("Wear it for")).Note;
+            string UseOf(ItemDefinition item) => ItemRoutes.Uses(session, database, item).First(r => r.Text.StartsWith("Wear it")).Note;
             Assert.AreEqual($"your {old.Name} set is better until you have more pieces", UseOf(next[0]));
 
             for (int i = 1; i < 4; i++) session.Inventory.Add(next[i].Id, 1);

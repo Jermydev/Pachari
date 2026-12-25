@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Ranged
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
   id: ranged
-  displayName: Ranged
+  displayName: Ranger
   group: 2
-  description: Attack from a distance with bows and thrown weapons. Strong against Magic.
+  description: Attack from a distance with bows and crossbows. Strong against casters.
   icon: {fileID: 2800000, guid: c0f5a0ac153cf98498c6c477ad3fe0b8, type: 3}
   backdrop: {fileID: 2800000, guid: f22d502f003147dc81450378cd672256, type: 3}
   actions:

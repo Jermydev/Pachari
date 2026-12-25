@@ -206,7 +206,7 @@ namespace Pachari.UI
             string slotLabel = shield ? "Shield" : SlotName(slot);
             equipmentPickerTitle.text = ItemDefinition.IsBodyArmour(slot)
                 ? $"{ItemDefinition.ClassName(style)} · {slotLabel}" : $"Choose {slotLabel}";
-            equipmentPickerCaption.text = $"Showing {slotLabel.ToLowerInvariant()} items in your bank for {StyleLabel(shield ? "melee" : owner)}.";
+            equipmentPickerCaption.text = $"Showing {slotLabel.ToLowerInvariant()} items in your bank for {(owner == "combat" ? "every class" : $"the {CombatManager.StyleName(owner)}")}.";
             equipmentPickerItems.Clear();
             var candidates = slot == EquipmentSlot.Potion
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
@@ -289,7 +289,7 @@ namespace Pachari.UI
         private static string EquipmentInfo(ItemDefinition item)
         {
             var parts = new List<string> { item.WearStyle == null ? $"Needs level {item.RequiredSkillLevel}"
-                : $"{ItemDefinition.ClassName(item.WearStyle)} · {item.WearStyleName} level {item.RequiredSkillLevel}" };
+                : $"{item.WearStyleName} level {item.RequiredSkillLevel}" };
             if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");

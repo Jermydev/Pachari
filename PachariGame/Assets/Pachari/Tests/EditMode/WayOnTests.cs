@@ -98,7 +98,7 @@ namespace Pachari.Tests
         public void WhatRunsBroughtInWords()
         {
             var chest = database.Dungeons.First(d => d.Chest.DisplayName == "Briar Chest").Chest;
-            Assert.AreEqual("12,345 gold, 88,000 Melee XP, 40,000 Defense XP and 4 Briar Chests", RareMomentWords.HaulText(12345, "melee", 88000, 40000, chest, 4));
+            Assert.AreEqual("12,345 gold, 88,000 Knight XP, 40,000 Defense XP and 4 Briar Chests", RareMomentWords.HaulText(12345, "melee", 88000, 40000, chest, 4));
             Assert.AreEqual("10 gold", RareMomentWords.HaulText(10, "melee", 0, 0, chest, 0));
             Assert.AreEqual("", RareMomentWords.HaulText(0, "melee", 0, 0, null, 0));
             Assert.AreEqual("2 Coral Reliquaries", RareMomentWords.Several("Coral Reliquary", 2));

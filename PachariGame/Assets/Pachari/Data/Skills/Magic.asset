@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Magic
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
   id: magic
-  displayName: Magic
+  displayName: Mage
   group: 2
-  description: Cast spells with staves and tomes. Strong against Melee.
+  description: Cast spells with staves and wands. Strong against armored fighters.
   icon: {fileID: 2800000, guid: 4fb90e79c5143b64a8abbdbb4fa53a5b, type: 3}
   backdrop: {fileID: 2800000, guid: b0e4a7e7236843bf95aaa03ef0aaed10, type: 3}
   actions:

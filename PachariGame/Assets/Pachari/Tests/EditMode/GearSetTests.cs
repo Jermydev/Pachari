@@ -58,7 +58,7 @@ namespace Pachari.Tests
             Put(session, "defence", EquipmentSlot.Tool, shield);
             Put(session, "combat", EquipmentSlot.Charm, charm);
             var set = session.GearSets.SaveNew("melee");
-            Assert.AreEqual("Melee 1", set.Name);
+            Assert.AreEqual("Knight 1", set.Name);
             Assert.AreEqual(4, set.Pieces.Count, "weapon, shield, charm and the starter potion");
             Put(session, "melee", EquipmentSlot.Tool, second);
             session.Equipment.Unequip("defence", EquipmentSlot.Tool, session.Inventory);
@@ -73,7 +73,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.GearSets.IsWorn(set));
             Assert.AreEqual(1, session.Inventory.Count(second.Id), "the other weapon is back in the bank");
             CollectionAssert.AreEquivalent(owned, Owned(session));
-            Assert.AreEqual("You already wear Melee 1.", session.GearSets.Wear(set).Text);
+            Assert.AreEqual("You already wear Knight 1.", session.GearSets.Wear(set).Text);
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace Pachari.Tests
             Assert.LessOrEqual(set.Name.Length, GearSets.LongestName);
             Assert.IsFalse(session.GearSets.Rename(set, "   "), "a name can't be empty");
             Assert.IsTrue(session.GearSets.Delete(set));
-            Assert.AreEqual("Magic 1", session.GearSets.SaveNew("magic").Name, "the free number again");
+            Assert.AreEqual("Mage 1", session.GearSets.SaveNew("magic").Name, "the free number again");
             Assert.IsNull(session.GearSets.SaveNew("farming"), "only fighting styles");
         }
 
@@ -112,8 +112,8 @@ namespace Pachari.Tests
             var report = session.GearSets.Wear(set);
             Assert.AreEqual(3, report.Problems.Count, report.Text);
             StringAssert.Contains($"You have no {helmet.DisplayName}.", report.Text);
-            StringAssert.Contains($"You wear your only {ring.DisplayName} for Magic.", report.Text);
-            StringAssert.Contains($"{boots.DisplayName} needs Melee level {boots.RequiredSkillLevel}.", report.Text);
+            StringAssert.Contains($"You wear your only {ring.DisplayName} as a Mage.", report.Text);
+            StringAssert.Contains($"{boots.DisplayName} needs Knight level {boots.RequiredSkillLevel}.", report.Text);
             Assert.AreEqual(weapon.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
             Assert.AreEqual(charm.Id, session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
             Assert.AreEqual(ring.Id, session.Equipment.GetItemId("magic", EquipmentSlot.Ring1), "never taken from another style");

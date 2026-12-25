@@ -48,7 +48,7 @@ namespace Pachari.UI
                 if (set == null) continue;
                 bool worn = shown.IsWorn(set) && (fightStyle == null || fightStyle() == set.Style);
                 buttons[i].text = set.Name;
-                buttons[i].tooltip = worn ? $"{CombatManager.StyleName(set.Style)} set. You wear it now." : $"{CombatManager.StyleName(set.Style)} set. Click to wear it.";
+                buttons[i].tooltip = worn ? $"A set for the {CombatManager.StyleName(set.Style)}. You wear it now." : $"A set for the {CombatManager.StyleName(set.Style)}. Click to wear it.";
                 buttons[i].EnableInClassList("gear-sets__button--on", worn);
             }
             edit.text = shown == null || shown.All.Count == 0 ? "Save a gear set" : "Edit sets";

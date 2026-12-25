@@ -38,7 +38,7 @@ namespace Pachari.Game
             new("tree", "Welcome. Click a tree in Woodcutting: the chopping carries on by itself.", GuideTarget.FirstTree),
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
             new("quest", "Quests pay gold and XP. Click Quests to see yours.", GuideTarget.QuestsIcon),
-            new("weapon", "Make a weapon before you fight. Open Melee, Ranged or Magic: the box there shows you how.", GuideTarget.NextGear),
+            new("weapon", "Make a weapon before you fight. Open Combat and choose a class: the box there shows you how.", GuideTarget.NextGear),
             new("fight", "With your weapon on, pick the Goblin Scout and press Fight. Bare hands use up your potions.", GuideTarget.FirstFight),
             new("gear", "Falling costs XP. Make a helmet, chest, legs and boots too: the box there shows you how.", GuideTarget.NextGear),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
@@ -49,7 +49,7 @@ namespace Pachari.Game
 
         /// <summary>What the weapon tip says once there is a weapon in the bank.</summary>
         public static string WeaponWaits(string skillName) =>
-            string.Format(PachariLocalization.Get("guide.weapon_waits", "Your weapon is in the bank. Open {0} and click Put it on."), skillName);
+            string.Format(PachariLocalization.Get("guide.weapon_waits", "Your weapon is in the bank. Open Combat as a {0} and click Put it on."), skillName);
 
         /// <summary>The order in saves from before 20 December 2026, which kept a number and no name. Two of those tips are gone: the
         /// one after the arrow stands for them. A fight that was still to come waits for the weapon now.</summary>

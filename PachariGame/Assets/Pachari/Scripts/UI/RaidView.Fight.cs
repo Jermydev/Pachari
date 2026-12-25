@@ -129,7 +129,7 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
-            fightWeak.text = weak == null ? "No weakness" : $"Weak to {StyleName(weak)}";
+            fightWeak.text = weak == null ? "No weakness" : $"Weak to {DamageWords.Of(weak)}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
             if (boss.IsDungeon) RefreshWave(boss, fight);
 
@@ -208,7 +208,7 @@ namespace Pachari.UI
             string advice = string.Join("\n\n", new[]
             {
                 me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
-                raids.AdvisedStyle(boss, weak) != null ? $"It is weak to {StyleName(weak)} now. Change style to do more damage." : ""
+                raids.AdvisedStyle(boss, weak) != null ? $"It is weak to {DamageWords.Of(weak)} now. A {StyleName(weak)} hits it harder." : ""
             }.Where(line => line.Length > 0));
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

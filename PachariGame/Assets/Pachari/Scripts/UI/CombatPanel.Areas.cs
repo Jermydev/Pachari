@@ -125,7 +125,7 @@ namespace Pachari.UI
             return chip;
         }
 
-        private static string DamageLabel(CombatDamageType type) => type == CombatDamageType.Neutral ? "NONE" : type.ToString().ToUpperInvariant();
+        private static string DamageLabel(CombatDamageType type) => DamageWords.Of(type) is { Length: > 0 } word ? word.ToUpperInvariant() : "NONE";
 
         /// <summary>
         /// What a blow from this enemy really takes off this player, going by the same rules the fight uses
@@ -268,11 +268,10 @@ namespace Pachari.UI
         /// <summary>Weak and strong sides of an enemy, told for the way the player fights: above 0 they hit harder, below 0 weaker.</summary>
         private static (string text, int good) MatchupText(CombatEnemyDefinition enemy, string style)
         {
-            string name = CombatManager.StyleName(style);
-            if (string.Equals(enemy.Weakness.ToString(), style, System.StringComparison.OrdinalIgnoreCase)) return ($"Weak to {name}: your hits do more", 1);
-            string weak = enemy.Weakness == CombatDamageType.Neutral ? "" : $"  ·  weak to {enemy.Weakness}";
-            if (string.Equals(enemy.Resistance.ToString(), style, System.StringComparison.OrdinalIgnoreCase)) return ($"Resists {name}: your hits do less{weak}", -1);
-            return (weak.Length > 0 ? $"Weak to {enemy.Weakness}" + (enemy.Resistance == CombatDamageType.Neutral ? "" : $"  ·  resists {enemy.Resistance}") : "", 0);
+            string name = DamageWords.Of(style), weakness = DamageWords.Of(enemy.Weakness), resists = DamageWords.Of(enemy.Resistance);
+            if (DamageWords.StyleOf(enemy.Weakness) == style) return ($"Weak to {name}: your hits do more", 1);
+            if (DamageWords.StyleOf(enemy.Resistance) == style) return ($"Resists {name}: your hits do less{(weakness.Length == 0 ? "" : $"  ·  weak to {weakness}")}", -1);
+            return (weakness.Length > 0 ? $"Weak to {weakness}" + (resists.Length == 0 ? "" : $"  ·  resists {resists}") : "", 0);
         }
     }
 }

@@ -83,7 +83,7 @@ namespace Pachari.Game
         {
             var others = RaidFighter.Styles.Where(s => s != style && CanFightWith(s) && isCrushed(s)).Select(StyleName).ToList();
             if (!isCrushed(style)) return others.Count == 0 ? "" : $"Do not change to {string.Join(" or ", others)}: your armor for it is far too weak, and one blow can take all your health.";
-            return others.Count == 0 ? CrushingText : $"{CrushingText} The same in {string.Join(" and ", others)}.";
+            return others.Count == 0 ? CrushingText : $"{CrushingText} The same as a {string.Join(" or a ", others)}.";
         }
 
         /// <summary>From this level of a style on a fighter without armour is told what waits for them: their own enemies are strong enough for it soon.</summary>

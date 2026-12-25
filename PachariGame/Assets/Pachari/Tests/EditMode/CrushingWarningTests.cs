@@ -186,7 +186,7 @@ namespace Pachari.Tests
             session.Tower.Enter();
             view.ChooseStyle("ranged");
             Assert.AreEqual("melee", session.Tower.Style);
-            StringAssert.Contains("Click Ranged again to change anyway.", Texts(view.Element));
+            StringAssert.Contains("Click Ranger again to change anyway.", Texts(view.Element));
             view.ChooseStyle("magic");
             Assert.AreEqual("magic", session.Tower.Style, "a safe one changes at once");
             view.ChooseStyle("ranged");

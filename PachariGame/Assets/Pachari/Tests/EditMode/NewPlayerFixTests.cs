@@ -113,7 +113,7 @@ namespace Pachari.Tests
         {
             session.Inventory.Add("iron_helmet", 1);
             Assert.IsFalse(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("iron_helmet")));
-            StringAssert.Contains($"needs Melee level {database.FindItem("iron_helmet").RequiredSkillLevel}", session.Combat.LastMessage);
+            StringAssert.Contains($"needs Knight level {database.FindItem("iron_helmet").RequiredSkillLevel}", session.Combat.LastMessage);
         }
 
         [Test]
@@ -243,6 +243,6 @@ namespace Pachari.Tests
 
         [Test]
         public void TheWeaponTipKnowsThatTheWeaponIsMade() =>
-            Assert.AreEqual("Your weapon is in the bank. Open Melee and click Put it on.", BeginnerGuide.WeaponWaits("Melee"));
+            Assert.AreEqual("Your weapon is in the bank. Open Combat as a Knight and click Put it on.", BeginnerGuide.WeaponWaits("Knight"));
     }
 }

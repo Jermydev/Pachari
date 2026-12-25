@@ -65,7 +65,7 @@ namespace Pachari.UI
             var left = Add(columns, Box("raid__column raid__column--boss"));
             Add(left, Text("raid__caption")).text = "HOW IT WORKS";
             Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
-            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your style when the next enemy is weak to another.";
+            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your class when the next enemy is weak to another.";
             Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
             Add(left, Text("raid__copy")).text = "Your other work and your brews wait while you climb. Closing the game ends the climb.";
             Add(left, Text("raid__caption")).text = "REWARDS";
@@ -223,7 +223,7 @@ namespace Pachari.UI
             floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0} s" : "";
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
             SetBar(foeFill, tower.FloorHealth / floor.Health);
-            foeWeak.text = $"Weak to {StyleName(floor.WeakStyle)}";
+            foeWeak.text = $"Weak to {DamageWords.Of(floor.WeakStyle)}";
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
             foePicture.image = floor.Foe.Icon;
 
@@ -241,7 +241,7 @@ namespace Pachari.UI
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor.WeakStyle, style => session.Combat.CanBeCrushed(floor.Foe, style));
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : tower.AdvisedStyle(floor) != null ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
+                : tower.AdvisedStyle(floor) != null ? $"It is weak to {DamageWords.Of(floor.WeakStyle)}. A {StyleName(floor.WeakStyle)} hits it harder." : "";
             string crushing = risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(floor.Foe, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
@@ -292,7 +292,7 @@ namespace Pachari.UI
         {
             row.Icon.image = floor.Foe.Icon;
             row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
-            row.Info.text = $"{floor.Health:N0} health, weak to {StyleName(floor.WeakStyle)}";
+            row.Info.text = $"{floor.Health:N0} health, weak to {DamageWords.Of(floor.WeakStyle)}";
         }
 
         private VisualElement MakeStyles(List<Button> buttons, string name)

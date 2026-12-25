@@ -101,12 +101,12 @@ namespace Pachari.Tests
             var goblins = Quest("quest.combat.goblins-at-the-gate");
             string reason = journal.UnlockReason(goblins);
             StringAssert.Contains("Finish first: " + journal.Current.Title, reason);
-            StringAssert.Contains("Melee, Ranged or Magic level 5", reason);
+            StringAssert.Contains("Knight, Ranger or Mage level 5", reason);
 
             // Once its quest is filed only the level is missing.
             FinishAllBefore(goblins.Id);
             journal.Restore(journal.AllProgress.Where(e => e.id != goblins.Id));
-            Assert.AreEqual("Requires Melee, Ranged or Magic level 5", journal.UnlockReason(goblins));
+            Assert.AreEqual("Requires Knight, Ranger or Mage level 5", journal.UnlockReason(goblins));
         }
 
         [Test]

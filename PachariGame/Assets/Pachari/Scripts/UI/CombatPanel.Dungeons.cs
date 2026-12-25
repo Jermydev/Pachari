@@ -85,7 +85,7 @@ namespace Pachari.UI
                     waveText.style.minWidth = 0;
                     var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "BOSS" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
                     waveName.AddToClassList("dungeon-wave__name");
-                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
+                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} HP · {(DamageWords.Of(wave.Enemy.Weakness) is { Length: > 0 } weak ? "weak to " + weak : "no weakness")}");
                     waveInfo.AddToClassList("dungeon-wave__info");
                     if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
                         waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));

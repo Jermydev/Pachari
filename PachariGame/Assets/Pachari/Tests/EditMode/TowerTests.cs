@@ -119,7 +119,7 @@ namespace Pachari.Tests
         {
             var (session, tower, _, _) = Climber(59);
             session.Skills.SetXp("defence", XpTable.XpForLevel(80));
-            StringAssert.Contains("level 60 in Melee, Ranged or Magic. Your best is 59", tower.WhyNot());
+            StringAssert.Contains("level 60 as a Knight, Ranger or Mage. Your best is 59", tower.WhyNot());
             Assert.IsFalse(tower.Enter());
             session.Skills.SetXp("magic", XpTable.XpForLevel(60));
             Assert.IsTrue(tower.Enter(), tower.WhyNot());

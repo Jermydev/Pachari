@@ -54,8 +54,9 @@ namespace Pachari.UI
                 });
             }
 
-            if (item.ArmourStyle != null || item.IsShield) Say("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
-            if (item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0))
+            bool asksLevel = item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0);
+            if ((item.ArmourStyle != null || item.IsShield) && !(asksLevel && item.WearStyle != null)) Say("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
+            if (asksLevel)
                 Say(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : database?.Get(item.EquipmentSkillId) is { } wearer ? $"Needs {wearer.DisplayName} level" : "Level", item.RequiredSkillLevel.ToString());
             Number("XP", i => i.SkillXpBonusPercent, "%");
             Number("Faster by", i => i.ActionSpeedBonusPercent, "%", "");

@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: Melee
+    m_Localized: Knight
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: Ranged
+    m_Localized: Ranger
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magic
+    m_Localized: Mage
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

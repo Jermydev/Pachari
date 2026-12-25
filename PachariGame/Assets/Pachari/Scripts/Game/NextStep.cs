@@ -81,7 +81,7 @@ namespace Pachari.Game
             if (session.Quests.WaitingForLevel is { } waiting && session.Quests.WaitingFor(waiting) is { } need && database.Get(need.skillId) is { } trained)
             {
                 var way = WayToFight(session, database, trained.Id, need.level);
-                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then the quest \"{waiting.Title}\" begins. You are level {session.Skills.GetLevel(trained.Id)}." + (way != null ? $" {way.Value.text}." : ""),
+                Add("level", CombatManager.IsStyle(trained.Id) ? $"Reach {trained.DisplayName} level {need.level}" : $"Train {trained.DisplayName} to level {need.level}", $"Then the quest \"{waiting.Title}\" begins. You are level {session.Skills.GetLevel(trained.Id)}." + (way != null ? $" {way.Value.text}." : ""),
                     way != null ? way.Value.link : SkillLink(database, trained.Id));
             }
             if (NextUnlock(session, database) is { } unlock) Add(unlock.Id, unlock.Title, unlock.Detail, unlock.Link);
@@ -163,7 +163,7 @@ namespace Pachari.Game
             return default;
         }
 
-        /// <summary>What a part of a quest asks for, in words: "Oak Bow", "Wins with Ranged, level 8 or higher".</summary>
+        /// <summary>What a part of a quest asks for, in words: "Oak Bow", "Wins as a Ranger, enemies of level 8 or higher".</summary>
         public static string PartName(SkillDatabase database, QuestPart part)
         {
             string skill = database.Get(part.Kind == QuestPartKind.Level ? part.TargetId : part.Style)?.DisplayName;
@@ -171,7 +171,7 @@ namespace Pachari.Game
             {
                 QuestPartKind.Bring => database.FindItem(part.TargetId)?.DisplayName ?? part.TargetId,
                 QuestPartKind.Defeat when part.TargetId.Length > 0 => $"Wins against {EnemyOf(database, part.TargetId).enemy?.DisplayName ?? part.TargetId}",
-                QuestPartKind.Defeat => $"Wins with {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
+                QuestPartKind.Defeat => $"Wins as a {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
                 QuestPartKind.Level => $"{skill} level",
                 QuestPartKind.Cauldron => "Fill a cauldron",
                 QuestPartKind.Building => $"{(part.Count == 1 ? "Rebuild" : "Raise")} the {TownCatalog.Find(part.TargetId)?.Name} to level {part.Count}",
@@ -197,9 +197,9 @@ namespace Pachari.Game
                     return EnemyOf(database, part.TargetId) is { enemy: { } foe } found ? StepFirst(session, database, found.area.Id) ?? ($"Fight {foe.DisplayName} in {found.area.DisplayName}.", FightLink(database, foe.Id)) : null;
                 case QuestPartKind.Defeat:
                     if (session.Skills.GetLevel(part.Style) < part.MinimumLevel && WayToFight(session, database, part.Style, part.MinimumLevel) is { } way) return ($"{way.text}, up to level {part.MinimumLevel}.", way.link);
-                    return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
+                    return ($"Fight as a {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
                 case QuestPartKind.Level:
-                    return part.TargetId == "defence" ? ("Every fight trains Defense, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
+                    return part.TargetId == "defence" ? ("Every fight trains Defense, most of all in the Guard stance.", SkillLink(database, session.CampStyle)) : ($"{(CombatManager.IsStyle(part.TargetId) ? "Fight as a" : "Train")} {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
                 case QuestPartKind.Building:
                     return TownCatalog.Find(part.TargetId) is { } building ? ($"{BuildingGoods(database, part)} to the {building.Name} in the town.", new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name }) : null;
                 case QuestPartKind.Cauldron:

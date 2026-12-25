@@ -30,7 +30,7 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "Bare", DateTime.UtcNow, database);
             Assert.AreEqual("", Line(session), "no fight, no line");
             Fight(session, "melee");
-            StringAssert.IsMatch(@"^(You|Your potions) won't last long here: about \d+ Melee XP before you fall$", Line(session));
+            StringAssert.IsMatch(@"^(You|Your potions) won't last long here: about \d+ Knight XP before you fall$", Line(session));
             Assert.IsTrue(FightOutlook.IsLosing(session.Combat, database));
         }
 
@@ -39,7 +39,7 @@ namespace Pachari.Tests
         {
             var session = RaidSimulation.Crafted(database, 20, 1000);
             Fight(session, "melee");
-            Assert.AreEqual($"{session.Combat.EstimatedXpPerHour("melee"):0} Melee XP / hr", Line(session));
+            Assert.AreEqual($"{session.Combat.EstimatedXpPerHour("melee"):0} Knight XP / hr", Line(session));
             Assert.IsFalse(FightOutlook.IsLosing(session.Combat, database));
         }
 
@@ -51,7 +51,7 @@ namespace Pachari.Tests
             DungeonSimulation.Open(strong, dungeon.Id);
             Assert.IsTrue(strong.Combat.StartDungeon(dungeon, "melee"), strong.Combat.LastMessage);
             string line = Line(strong);
-            StringAssert.IsMatch(@"^About \d+ Melee XP for the whole dungeon$", line);
+            StringAssert.IsMatch(@"^About \d+ Knight XP for the whole dungeon$", line);
             double said = double.Parse(new string(line.Where(char.IsDigit).ToArray()));
 
             long before = strong.Skills.GetXp("melee");

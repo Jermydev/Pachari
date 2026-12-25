@@ -95,8 +95,8 @@ namespace Pachari.UI
         {
             var skill = database?.Get(made.skill);
             if (skill == null) return;
-            notifications.AddEvent($"Level {XpTable.MaxLevel} in {skill.DisplayName}!", DateTime.Now);
-            if (IsFightingNow) ShowContentToast(skill.Icon, $"Level {XpTable.MaxLevel} in {skill.DisplayName}!", "The party starts when your fight is over.", null);
+            notifications.AddEvent($"Level {XpTable.MaxLevel} {CombatManager.InSkill(skill)}!", DateTime.Now);
+            if (IsFightingNow) ShowContentToast(skill.Icon, $"Level {XpTable.MaxLevel} {CombatManager.InSkill(skill)}!", "The party starts when your fight is over.", null);
         }
 
         private bool IsFightingNow => combat != null && combat.IsActive || currentSession != null && (currentSession.Raids.IsFighting || currentSession.Tower.IsRunning);
@@ -241,7 +241,7 @@ namespace Pachari.UI
                     var icon = new Image { image = skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                     icon.AddToClassList("welcome-maxed__icon");
                     line.Add(icon);
-                    line.Add(Words($"You reached level {XpTable.MaxLevel} in {skill.DisplayName} while you were away!", "welcome-maxed__text"));
+                    line.Add(Words($"You reached level {XpTable.MaxLevel} {CombatManager.InSkill(skill)} while you were away!", "welcome-maxed__text"));
                     details.Add(line);
                 }
         }

@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: "Walka wr\u0119cz"
+    m_Localized: Rycerz
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: Walka dystansowa
+    m_Localized: "\u0141owca"
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magia
+    m_Localized: Mag
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

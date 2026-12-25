@@ -66,9 +66,9 @@ namespace Pachari.Localization
             ("skill.alchemy", new[] { "Alchemy", "炼金术", "Алхимия", "Alquimia", "Alquimia", "Alchemie", "錬金術", "Alchimie", "Alchemia", "연금술" }),
             ("skill.herbalism", new[] { "Herbalism", "草药学", "Травничество", "Herboristería", "Herbalismo", "Kräuterkunde", "薬草学", "Herboristerie", "Zielarstwo", "약초학" }),
             ("skill.hunting", new[] { "Hunting", "狩猎", "Охота", "Caza", "Caça", "Jagd", "狩猟", "Chasse", "Łowiectwo", "사냥" }),
-            ("skill.melee", new[] { "Melee", "近战", "Ближний бой", "Cuerpo a cuerpo", "Corpo a corpo", "Nahkampf", "近接", "Mêlée", "Walka wręcz", "근접 전투" }),
-            ("skill.ranged", new[] { "Ranged", "远程", "Дальний бой", "A distancia", "À distância", "Fernkampf", "遠距離", "À distance", "Walka dystansowa", "원거리 전투" }),
-            ("skill.magic", new[] { "Magic", "魔法", "Магия", "Magia", "Magia", "Magie", "魔法", "Magie", "Magia", "마법" }),
+            ("skill.melee", new[] { "Knight", "骑士", "Рыцарь", "Caballero", "Cavaleiro", "Ritter", "騎士", "Chevalier", "Rycerz", "기사" }),
+            ("skill.ranged", new[] { "Ranger", "游侠", "Следопыт", "Explorador", "Patrulheiro", "Waldläufer", "レンジャー", "Rôdeur", "Łowca", "레인저" }),
+            ("skill.magic", new[] { "Mage", "法师", "Маг", "Mago", "Mago", "Magier", "魔術師", "Mage", "Mag", "마법사" }),
             ("skill.defence", new[] { "Defense", "防御", "Защита", "Defensa", "Defesa", "Verteidigung", "防御", "Défense", "Obrona", "방어" })
         };
     }

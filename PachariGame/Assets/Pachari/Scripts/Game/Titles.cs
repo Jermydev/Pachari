@@ -68,13 +68,13 @@ namespace Pachari.Game
             foreach (var skill in skills)
             {
                 string id = skill.Id;
-                all.Add(new Title("skill." + id, Masters.TryGetValue(id, out string name) ? name : skill.DisplayName + " Master", $"Reach level {XpTable.MaxLevel} in {skill.DisplayName}.",
+                all.Add(new Title("skill." + id, Masters.TryGetValue(id, out string name) ? name : skill.DisplayName + " Master", $"Reach level {XpTable.MaxLevel} {CombatManager.InSkill(skill)}.",
                     "Skills", "skill:" + id, s => s.Skills.GetLevel(id) >= XpTable.MaxLevel));
             }
             // The halfway titles of the level goals: their own message names them.
             foreach (var (id, name, picture) in LevelGoalCatalog.Titles)
                 if (skills.Find(k => k.Id == id) is { } trained)
-                    all.Add(new Title(LevelGoalCatalog.TitleIdFor(id), name, $"Reach level 50 in {trained.DisplayName}.", "Skills", picture, s => s.LevelGoals.IsReached(id, 50), fromGoal: true));
+                    all.Add(new Title(LevelGoalCatalog.TitleIdFor(id), name, $"Reach level 50 {CombatManager.InSkill(trained)}.", "Skills", picture, s => s.LevelGoals.IsReached(id, 50), fromGoal: true));
             all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "item:worldheart_bar",
                 s => skills.All(k => s.Skills.GetLevel(k.Id) >= XpTable.MaxLevel)));
 

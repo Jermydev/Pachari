@@ -383,7 +383,7 @@ namespace Pachari.UI
             bool hasEnemy = enemy != null;
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
-            playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
+            playerName.text = $"{CombatManager.StyleName(style)} · Level {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
             potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
@@ -524,7 +524,6 @@ namespace Pachari.UI
 
         internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";
 
-        private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";
 
         private void ShowDeathModal(long xpLost, string skillId)
         {

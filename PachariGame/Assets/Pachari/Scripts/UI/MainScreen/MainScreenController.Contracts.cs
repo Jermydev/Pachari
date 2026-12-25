@@ -68,7 +68,7 @@ namespace Pachari.UI
         {
             if (town == null || currentSession == null) return;
             var contracts = currentSession.Contracts;
-            var (few, whole) = !contracts.IsOpen ? ($"From fighting level {Contracts.MinimumLevel}", $"Reach level {Contracts.MinimumLevel} in Melee, Ranged or Magic, then there is work for you.")
+            var (few, whole) = !contracts.IsOpen ? ($"From fighting level {Contracts.MinimumLevel}", $"Reach level {Contracts.MinimumLevel} as a Knight, Ranger or Mage, then there is work for you.")
                 : contracts.Current is { } job ? ($"{job.Progress:N0} of {job.Goal:N0}", $"Your contract: {job.Progress:N0} of {job.Goal:N0} × {contracts.EnemyOf(job)?.DisplayName}.")
                 : contracts.LastMessage.Length > 0 ? ("Contract done!", contracts.LastMessage + " New contracts are up.")
                 : ("New contracts", "New contracts are up. Pick one.");
@@ -123,7 +123,7 @@ namespace Pachari.UI
             contractsBody.Add(tabs);
 
             if (contractsShop) DrawContractShop(contracts);
-            else if (!contracts.IsOpen) contractsBody.Add(Words($"Reach level {Contracts.MinimumLevel} in Melee, Ranged or Magic first.", "contracts__closed"));
+            else if (!contracts.IsOpen) contractsBody.Add(Words($"Reach level {Contracts.MinimumLevel} as a Knight, Ranger or Mage first.", "contracts__closed"));
             else if (contracts.Current != null) DrawContractNow(contracts, contracts.Current);
             else DrawContractOffers(contracts);
 

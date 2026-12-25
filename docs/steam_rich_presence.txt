@@ -38,9 +38,9 @@
 			"#Skill_alchemy"	"Alchemy"
 			"#Skill_herbalism"	"Herbalism"
 			"#Skill_hunting"	"Hunting"
-			"#Skill_melee"	"Melee"
-			"#Skill_ranged"	"Ranged"
-			"#Skill_magic"	"Magic"
+			"#Skill_melee"	"Knight"
+			"#Skill_ranged"	"Ranger"
+			"#Skill_magic"	"Mage"
 			"#Skill_defence"	"Defense"
 		}
 	}
