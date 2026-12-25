@@ -85,6 +85,10 @@ namespace Pachari.Tests
             StringAssert.Contains("30 levels above it, so you get 44%", text);
         }
 
+        private static string BestMade(SkillDatabase db, int level, Func<ItemDefinition, bool> kind) => db.Skills.Where(s => s.Group == SkillGroup.Crafting).SelectMany(s => s.Actions)
+            .Where(a => a?.Item != null && a.Category != "Relics" && a.Item.RequiredSkillLevel <= level && kind(a.Item)).Select(a => a.Item)
+            .OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower + i.AmmoDamagePercent).First().Id;
+
         [Test] public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel() => Cases.Run(this);
         private void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
         {
@@ -111,15 +115,26 @@ namespace Pachari.Tests
                     session.Equipment.Unequip(skill, item.EquipmentSlot, session.Inventory);
                     if (itemId != null) Assert.IsTrue(session.Equipment.Restore(skill, item.EquipmentSlot, itemId, db, boss.Level), itemId);
                 }
+                void Beside(string owner, EquipmentSlot slot, string itemId)
+                {
+                    session.Equipment.Unequip(owner, slot, session.Inventory);
+                    if (itemId == null) return;
+                    Assert.IsTrue(session.Equipment.Restore(owner, slot, itemId, db, boss.Level), itemId);
+                    if (slot == EquipmentSlot.Ammo) session.Inventory.Set(itemId, 1000000);
+                }
                 if (RaidFighter.Styles.Contains(skill))
                 {
-                    // One for both hands is compared with the one for both hands that is forged.
-                    string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool);
+                    // Each is compared with what is made of its own kind: a greatsword, a crossbow with bolts, a wand with a book.
+                    string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool), arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
                     if (item.IsGreatsword()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
+                    if (item.IsCrossbow) { Wear(BestMade(db, boss.Level, i => i.IsCrossbow)); Beside("ranged", EquipmentSlot.Ammo, BestMade(db, boss.Level, i => i.IsBoltAmmo)); }
+                    if (item.IsWand()) { Wear(BestMade(db, boss.Level, i => i.IsWand())); Beside("magic", EquipmentSlot.Book, BestMade(db, boss.Level, i => i.IsSpellBook())); }
                     double before = Dps(skill);
                     Wear(id);
                     Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.13), id);
                     if (item.IsGreatsword()) session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, db, boss.Level);
+                    if (item.IsCrossbow) Beside("ranged", EquipmentSlot.Ammo, arrows);
+                    if (item.IsWand()) Beside("magic", EquipmentSlot.Book, null);
                 }
                 else
                 {
@@ -148,7 +163,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(boss.ShardId, win.Loot[0].item.Id);
                 if (win.Loot.Count > 1) { gear++; CollectionAssert.Contains(boss.GearIds, win.Loot[1].item.Id); }
             }
-            Assert.That(gear / 20.0, Is.InRange(3.5, 6.5), "percent");
+            Assert.That(gear / 20.0, Is.InRange(boss.GearDropPercent - 1.5, boss.GearDropPercent + 1.5), "percent");
 
             Assert.AreEqual(RaidCatalog.LostShare, RaidRewards.Share(false, 5000, 5000));
             Assert.AreEqual(RaidCatalog.LostShare / 2, RaidRewards.Share(false, 2500, 5000));

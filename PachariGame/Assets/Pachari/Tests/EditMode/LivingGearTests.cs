@@ -73,7 +73,8 @@ namespace Pachari.Tests
         [Test]
         public void EveryPieceIsAnItemWithItsLargePictureAndNoRuleOfTheGameKnowsIt()
         {
-            Assert.AreEqual((39, 39), (GearEffects.Everyone.Count(e => e.IsBig), GearEffects.Everyone.Count(e => !e.IsBig)));
+            var first = GearEffects.Everyone.Where(e => !SecondWeaponsTests.Has(e.Item)).ToList(); // the second ones have their own list
+            Assert.AreEqual((39, 39), (first.Count(e => e.IsBig), first.Count(e => !e.IsBig)));
             Everywhere(Faults);
             static IEnumerable<string> Faults(GearEffect e)
             {

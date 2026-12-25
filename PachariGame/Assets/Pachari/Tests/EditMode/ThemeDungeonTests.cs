@@ -38,7 +38,8 @@ namespace Pachari.Tests
             Assert.IsNotNull(dungeon.Chest.Icon);
             Assert.AreEqual(100, dungeon.ChestDrops.Sum(d => d.ChancePercent));
             var weapons = dungeon.ChestDrops.Select(d => d.Item).Where(i => i.EquipmentSlot == EquipmentSlot.Tool && i.CombatPower > 0).ToList();
-            CollectionAssert.AreEquivalent(new[] { "melee", "ranged", "magic" }, weapons.Select(w => w.EquipmentSkillId));
+            CollectionAssert.AreEquivalent(new[] { "melee", "ranged", "magic" }, weapons.Select(w => w.EquipmentSkillId).Distinct());
+            Assert.AreEqual(3, weapons.Count(w => !SecondWeaponsTests.Has(w.Id)), "one for each class, and second ones");
             foreach (var weapon in weapons)
             {
                 Assert.AreEqual(level, weapon.RequiredSkillLevel, weapon.Id);

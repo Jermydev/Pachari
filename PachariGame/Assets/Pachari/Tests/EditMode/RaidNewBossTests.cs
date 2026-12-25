@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -33,11 +35,21 @@ namespace Pachari.Tests
             var db = Database();
             foreach (string skill in RaidFighter.Styles.Append("defence"))
             {
-                var pieces = RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(db.FindItem).Where(i => i.EquipmentSkillId == skill).ToList();
-                Assert.AreEqual(skill == "defence" ? 4 : 6, pieces.Count, skill);
-                for (int i = 1; i < pieces.Count; i++)
-                    Assert.Greater(pieces[i].CombatPower + pieces[i].CombatGuard, pieces[i - 1].CombatPower + pieces[i - 1].CombatGuard, pieces[i].Id);
+                var pieces = RaidCatalog.Bosses.Select(b => b.GearIds.Select(db.FindItem).Where(i => i.EquipmentSkillId == skill).ToList()).Where(p => p.Count > 0).ToList();
+                if (skill == "defence") Assert.GreaterOrEqual(pieces.Count, 4);
+                else Assert.AreEqual(6, pieces.Count, skill);
+                // Some bosses have two of a style: the best of each boss, and the bosses' greatswords, crossbows and wands among themselves.
+                GoesUp(pieces.Select(p => p.OrderByDescending(Strength).First()));
+                foreach (var kind in new Func<ItemDefinition, bool>[] { i => i.IsGreatsword(), i => i.IsCrossbow, i => i.IsWand(), i => !i.IsGreatsword() && !i.IsCrossbow && !i.IsWand() })
+                    GoesUp(pieces.SelectMany(p => p).Where(kind));
             }
+        }
+
+        private static int Strength(ItemDefinition item) => item.CombatPower + item.CombatGuard;
+        private static void GoesUp(IEnumerable<ItemDefinition> items)
+        {
+            var pieces = items.ToList();
+            for (int i = 1; i < pieces.Count; i++) Assert.Greater(Strength(pieces[i]), Strength(pieces[i - 1]), pieces[i].Id);
         }
 
         [Test]
@@ -58,7 +70,7 @@ namespace Pachari.Tests
             var db = Database();
             var boss = RaidCatalog.Find(id);
             var session = GameSession.CreateNew(0, "Lists", DateTime.UtcNow, db);
-            Assert.IsTrue(ItemSetCatalog.Build(db).Any(s => s.Id == "raid." + id && s.Pieces.Count == 5), "the set in the journal");
+            Assert.IsTrue(ItemSetCatalog.Build(db).Any(s => s.Id == "raid." + id && s.Pieces.Count == boss.GearIds.Count + 1), "the set in the journal");
             Assert.IsNotNull(TitleCatalog.For(db).Find("raid." + id), "the title");
             Assert.IsNotNull(TrophyCatalog.For(db).Find("raid." + id), "the trophy in the camp");
             Assert.IsTrue(new EverythingSearch(session, db).All.Any(e => e.Id == id), "the search");

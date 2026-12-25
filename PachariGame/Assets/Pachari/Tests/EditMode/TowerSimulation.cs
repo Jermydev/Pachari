@@ -57,10 +57,10 @@ namespace Pachari.Tests
             return outcome;
         }
 
-        /// <summary>The raid gear a player of this level can use, where it is stronger than the crafted set.</summary>
+        /// <summary>The raid gear a player of this level can use, where it is stronger than the crafted set. No crossbow: they carry arrows.</summary>
         public static void WearRaidGear(SkillDatabase database, GameSession session, int level)
         {
-            foreach (var item in RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(database.FindItem).Where(i => i != null && i.RequiredSkillLevel <= level).OrderBy(i => i.RequiredSkillLevel))
+            foreach (var item in RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(database.FindItem).Where(i => i != null && i.RequiredSkillLevel <= level && !i.IsCrossbow).OrderBy(i => i.RequiredSkillLevel))
                 foreach (var (skill, slot) in new[] { ("melee", EquipmentSlot.Tool), ("ranged", EquipmentSlot.Tool), ("magic", EquipmentSlot.Tool), ("defence", EquipmentSlot.Tool), ("combat", EquipmentSlot.Charm) })
                 {
                     var worn = database.FindItem(session.Equipment.GetItemId(skill, slot));
