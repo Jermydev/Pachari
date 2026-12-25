@@ -217,7 +217,7 @@
 
 /* Gold, completion, Pachari, search, goals and More stand on the wood without a frame, so that the places on the left are what one sees first. The frame comes
    under the mouse. It is always there on the phone (MainScreenController.FrameHeader). */
-.header--framed .header__right .header-new-button, .header--framed .total-badge, .header--framed .gold-wallet, .header--framed .header__right #header-pachari { background-image: url("../Art/UI/badge.png"); }
+.header.header--framed .header__right .header-new-button, .header.header--framed .total-badge, .header.header--framed .gold-wallet, .header.header--framed .header__right #header-pachari { background-image: url("../Art/UI/badge.png"); }
 .header .header__right .header-new-button, .header .total-badge, .header .gold-wallet, .header .header__right #header-pachari {
     flex-direction: row;
     align-items: center;
@@ -229,6 +229,7 @@
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
+    background-image: none;
     -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 40; -unity-slice-bottom: 40;
     -unity-slice-scale: 0.3px;
     font-size: var(--text-18);

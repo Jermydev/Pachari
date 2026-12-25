@@ -320,12 +320,12 @@ namespace Pachari.UI
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
-            SetupSidePanels();
             SetupNowBar();
             SetupStopAfter();
             BuildEquipmentTooltip(root);
             SetupFeel(root);
             skillDetail = root.Q("skill-detail");
+            SetupSidePanels();
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
             SetupDesk();
