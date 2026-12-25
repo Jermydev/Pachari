@@ -116,7 +116,7 @@ namespace Pachari.UI
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
                 var look = new GearSlot(button, icon);
-                look.Say(item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotItemName(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName, true), empty: item == null);
+                look.Say(item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotWord(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName), empty: item == null);
                 if (item != null && isCount)
                 {
                     countedSlots.Add((button, look, itemName, shortName, slot, item, worn));
@@ -171,6 +171,20 @@ namespace Pachari.UI
             }
             var words = name.Split(' ');
             return words.Length == 1 || oneWord ? words[0] : $"{words[0]}\n{words[^1]}";
+        }
+
+        // First words that tell nobody which piece it is: such a piece is called by what it is.
+        private static readonly HashSet<string> EmptyWords = new(("Old Two Nine Deep Long Hot Checked Checkered Dusty Mossy Muddy Spiked Silent Carved Living Padded Yellow Glass Grass Pressed Humming Patched " +
+            "Lucky White Wild Scorched Riveted Molten Magnifying Canvas Varnished Wood Many Dancing Bent Ivory Folding Grand Striped Slippery Worn Rainbow Pointed Acid Cracked Floating Chipped " +
+            "Bottled Stitched Fringed Laced Rusty Waxed Knitted Feathered Colorful Ribboned Woolen Felt Drowned Sunken Flour Flour-dusted Tincture-stained Soot Pocket Everburning Lure Road Antlered").Split(' '));
+
+        /// <summary>The one word in a slot: the set or the material ("Harbor", "Silver"), or the thing itself where the first word says nothing ("Cloak" for a Cloak of Falling Stars).</summary>
+        public static string SlotWord(string name)
+        {
+            int of = name.IndexOf(" of ", System.StringComparison.Ordinal);
+            var words = (of > 0 ? name.Substring(0, of) : name).Split(' ');
+            if (words.Length > 1 && words[0] is ("Elite" or "Master" or "Bubbling")) return words[1]; // Elite Boglight Wand, Master Joiner Cap, Bubbling Flask Coat
+            return of > 0 || words[0].EndsWith("'s") || words[0].EndsWith("s'") || EmptyWords.Contains(words[0]) ? words[^1] : words[0];
         }
 
         /// <summary>"Large" for a Large Health Potion; the whole name for healing food.</summary>

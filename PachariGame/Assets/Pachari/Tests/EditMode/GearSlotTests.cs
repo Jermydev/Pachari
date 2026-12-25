@@ -63,6 +63,19 @@ namespace Pachari.Tests
             Assert.IsTrue(root.Q("combat-equipment-slots").Query(className: "gear-slot").ToList().All(s => !Seen(Word(s)) && !Seen(Count(s))));
         }
 
+        [Test] public void TheWordInASlotSaysWhichPieceItIs() => Cases.Run(this);
+        [Case("Silver Sword", "Silver")]
+        [Case("Harbor Hand Cap", "Harbor")]
+        [Case("Moonfang", "Moonfang")]
+        [Case("Cloak of Falling Stars", "Cloak")]
+        [Case("Horn Bow of the Wild Hunt", "Bow")]
+        [Case("Karn's Ember Staff", "Staff")]
+        [Case("Elite Boglight Wand", "Boglight")]
+        [Case("Elite Rootwall", "Rootwall")]
+        [Case("Master Joiner Cap", "Joiner")]
+        [Case("Two Man Saw", "Saw")]
+        private void TheWordInASlotSaysWhichPieceItIs(string name, string word) => Assert.AreEqual(word, CombatPanel.SlotWord(name));
+
         [Test]
         public void WorkGearSaysWhatIsWornAndWhatBelongsInAnEmptySlot()
         {
@@ -70,7 +83,7 @@ namespace Pachari.Tests
             var skill = database.Get("fishing");
             Call("Select", skill);
             var tool = skill.EquipmentItems.First(i => i != null && i.EquipmentSlot == EquipmentSlot.Tool);
-            var bait = database.AllItems.Where(i => i.IsBait).OrderByDescending(i => CombatPanel.SlotItemName(i.DisplayName, true).Length).First();
+            var bait = database.AllItems.Where(i => i.IsBait).OrderByDescending(i => CombatPanel.SlotWord(i.DisplayName).Length).First();
             session.Equipment.Restore("fishing", EquipmentSlot.Tool, tool.Id, database, 99);
             session.Equipment.Restore("fishing", EquipmentSlot.Bait, bait.Id, database, 99);
             Call("ToggleEquipmentDrawer");
@@ -82,7 +95,7 @@ namespace Pachari.Tests
                 var slots = root.Q("equipment-drawer").Query(className: "gear-slot").ToList();
                 AllAreRight(slots, $"work at {percent}%");
                 var words = slots.Select(s => Word(s).text).ToList();
-                CollectionAssert.Contains(words, CombatPanel.SlotItemName(tool.DisplayName, true));
+                CollectionAssert.Contains(words, CombatPanel.SlotWord(tool.DisplayName));
                 Assert.AreEqual(2, words.Count(w => w == "Ring"));
                 Assert.AreEqual("500", slots.Select(s => Count(s).text).Single(t => t.Length > 0));
             }
