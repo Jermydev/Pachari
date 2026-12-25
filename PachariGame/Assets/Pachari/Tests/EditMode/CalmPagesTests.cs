@@ -548,5 +548,33 @@ namespace Pachari.Tests
             }
             Assert.IsEmpty(wrong, string.Join("\n", wrong.Distinct().Take(40)));
         }
+
+        [Test]
+        public void ThePanelSaysAtOnceHowLongTheMaterialsLastNow()
+        {
+            var session = Play(99, true);
+            Call("Select", database.Get("smithing"));
+            Show();
+            var bar = database.FindAction("smithing.worldheart_bar");
+            session.Inventory.Set("coal", 5000);
+            session.Inventory.Set("worldheart_ore", 1800);
+            Call("SelectCraftingRecipe", bar);
+            var status = root.Q<Label>("crafting-selected-status");
+            string Right() => WillLast.Line(session.Runner, bar);
+            string first = Right();
+            StringAssert.Contains(first, status.text);
+
+            // All of this in less than half a second, as with a set of gear or a quick start.
+            session.Inventory.Set("worldheart_ore", 900);
+            Assert.IsTrue(session.Runner.TryStart(bar));
+            Assert.AreNotEqual(first, Right());
+            StringAssert.Contains("Making one after another. " + Right(), status.text, "half of the ore is gone");
+
+            string slow = Right();
+            Assert.IsTrue(session.SkillEvents.Start("smithing", 600f));
+            Assert.AreNotEqual(slow, Right());
+            Call("UpdateActionTimes");
+            StringAssert.Contains(Right(), status.text, "a surge makes the work faster");
+        }
     }
 }

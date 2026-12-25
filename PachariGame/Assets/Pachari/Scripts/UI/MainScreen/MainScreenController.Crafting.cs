@@ -368,6 +368,7 @@ namespace Pachari.UI
 
         private void RefreshCraftingPanels()
         {
+            willLastAt = 0f; // something changed: what was worked out just before may be wrong now, and nothing would put it right
             RefreshCauldrons();
             if (!IsCraftingSkill(selected))
             {
