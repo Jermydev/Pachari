@@ -290,6 +290,9 @@
 .feel .nav-tile__icon { transition-property: scale, translate, rotate; transition-duration: 0.14s; transition-timing-function: ease-in-out; }
 .feel .badge--camp .nav-move--a { scale: 1.03 1.16; translate: 0 -2px; rotate: -2deg; transform-origin: 50% 100%; }
 .feel .badge--camp .nav-move--b { scale: 1.08 1.04; rotate: 2deg; transform-origin: 50% 100%; }
+/* The sword of Combat swings from its hilt. */
+.feel .badge--combat .nav-move--a { scale: 1.08; rotate: -13deg; transform-origin: 18% 82%; }
+.feel .badge--combat .nav-move--b { scale: 1.08; rotate: 9deg; transform-origin: 18% 82%; }
 .feel .badge--town .nav-move--a { scale: 1.1; }
 .feel .badge--town .nav-move--b { scale: 1.1; translate: 0 -2px; }
 .feel .badge--bank .nav-move--a { scale: 1.06 1.14; translate: 0 -4px; rotate: -3deg; }

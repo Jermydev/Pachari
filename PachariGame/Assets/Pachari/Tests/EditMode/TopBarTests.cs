@@ -32,7 +32,7 @@ namespace Pachari.Tests
             for (int i = 0; i < 20; i++) Picture(50);
             var all = root.Q("header").Query().Where(e => UiFeel.IsClickable(e) && LivelyTouches.IsShown(e) && e.layout.width > 1f).ToList();
             Assert.GreaterOrEqual(all.Count, 12, string.Join(", ", all.Select(Name)));
-            foreach (string known in new[] { "Camp", "Town", "Bank", "Quests", "Shop", "Journal", "Party", "Peddler", "goal-fold", "total-level-badge", "header-pachari", "header-more" })
+            foreach (string known in new[] { "Camp", "Town", "nav-combat", "Bank", "Quests", "Shop", "Journal", "Party", "Peddler", "goal-fold", "total-level-badge", "header-pachari", "header-more" })
                 CollectionAssert.Contains(all.Select(Name), known);
             return all;
         }

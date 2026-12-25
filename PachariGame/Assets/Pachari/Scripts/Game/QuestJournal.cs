@@ -224,7 +224,7 @@ namespace Pachari.Game
         }
 
         public string RewardSkill(QuestDefinition quest) =>
-            quest.Objective == QuestObjectiveKind.EnemyDefeats ? GetProgress(quest.Id)?.rewardStyle ?? "combat style" : quest.XpSkillId == QuestDefinition.AnyStyle ? BestStyle : quest.XpSkillId;
+            quest.Objective == QuestObjectiveKind.EnemyDefeats ? GetProgress(quest.Id)?.rewardStyle ?? "Combat" : quest.XpSkillId == QuestDefinition.AnyStyle ? BestStyle : quest.XpSkillId;
 
         public void RecordEnemyDefeat(string enemyId) => RecordEnemyDefeat(enemyId, "melee");
 
