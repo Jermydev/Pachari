@@ -28,7 +28,8 @@ Shader "Hidden/Pachari/LivingGear"
         float4 _Now;                        // shine: where it is, how strong. Frost: how far the rime is, how strong
         float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it; 1 when roots grow (w)
         float4 _Cord;                       // a string, from and to
-        float4 _Joint[44], _Arc;            // four sparks that jump (or roots), eleven joints each; how bright (or thick) each is
+        float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is. Or four roots: a joint has its half thickness (z), and 1 where a side shoot begins (w)
+        float4 _Leaf[8];                    // leaves of the roots: where each hangs, and from there to its point
         float4 _Star[2];                    // small stars: place, length of an arm in squares, how bright
 
         struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -296,27 +297,36 @@ Shader "Hidden/Pachari/LivingGear"
                 return now;
             }
 
-            // They come out from behind the piece: bark with a lit upper side, a dark rim and small thorns; at the tip a green bud.
+            // They come out from under the rim: bark with a light edge above and shade below, thinner and thinner, with pointed leaves. All of it has a dark rim.
             float4 Roots(float2 cell, float4 now)
             {
-                for (int i = 0; i < 4; i++)
+                float2 light = normalize(float2(-0.55, 0.0) - _Down.xy);
+                float whole = 1e4;
+                for (int k = 0; k < 8; k++)
                 {
-                    float thick = _Arc[i], near = 1e4, along = 0.0, lit = 0.0, thorn = 1e4;
-                    if (thick < 0.02) continue;
-                    for (int j = 0; j < JOINTS - 1; j++)
-                    {
-                        float2 from = _Joint[i * JOINTS + j].xy, to = _Joint[i * JOINTS + j + 1].xy, off = Off(cell, from, to);
-                        if (off.x < near) { near = off.x; along = ((float)j + off.y) / (JOINTS - 1.0); lit = dot(cell - lerp(from, to, off.y), -_Down.xy); }
-                        if (j % 3 == 1) thorn = min(thorn, Off(cell, from, from + float2(to.y - from.y, from.x - to.x) / max(length(to - from), 0.5) * 7.0 * thick).x);
-                    }
-                    float wide = lerp(5.6, 2.3, along) * (0.4 + 0.6 * thick) + 1.8 * thick * smoothstep(0.82, 0.92, along) * smoothstep(1.05, 0.94, along), whole = min(near - wide, thorn - 0.8);
-                    if (whole > _Kind.y) continue;
-                    float3 bark = lerp(float3(0.27, 0.05, 0.02), float3(0.7, 0.2, 0.07), step(0.4, lit));
-                    if (thorn - 0.8 < near - wide) bark = float3(0.8, 0.42, 0.05);
-                    if (along > 0.84) bark = lerp(_Colour.rgb, _Bright.rgb, step(0.4, lit));
-                    now = Under(now, whole > 0.0 ? float3(0.02, 0.007, 0.004) : bark, 1.0);
+                    float size = length(_Leaf[k].zw);
+                    if (size < 4.0) continue;
+                    float2 way = _Leaf[k].zw / size, from = cell - _Leaf[k].xy;
+                    float along = dot(from, way) / size, across = dot(from, float2(way.y, -way.x));
+                    float edge = along < 0.0 || along > 1.0 ? length(from - way * size * saturate(along)) : abs(across) - size * 0.8 * (1.0 - along) * sqrt(along);
+                    whole = min(whole, edge);
+                    if (edge > 0.0) continue;
+                    float3 green = across * dot(float2(way.y, -way.x), light) > 0.0 ? float3(0.4, 0.58, 0.015) : float3(0.075, 0.21, 0.004);
+                    if (abs(across) < _Kind.y * 0.5 && along < 0.8) green = float3(0.72, 0.87, 0.05);
+                    now = Under(now, green, 1.0);
                 }
-                return now;
+                for (int i = 0; i < 4 * JOINTS - 1; i++)
+                {
+                    float4 a = _Joint[i], b = _Joint[i + 1];
+                    if (b.w > 0.5 || (i + 1) % JOINTS == 0 || a.z <= 0.0) continue;
+                    float2 off = Off(cell, a.xy, b.xy);
+                    float wide = lerp(a.z, b.z, off.y);
+                    whole = min(whole, off.x - wide);
+                    if (off.x > wide) continue;
+                    float lit = dot(cell - lerp(a.xy, b.xy, off.y), light) / max(wide, 1.0) + 0.35 * (Chance(floor(cell.x / _Kind.y / 2.0), floor(cell.y / _Kind.y / 2.0), 43.0) - 0.5);
+                    now = Under(now, lit > 0.25 ? float3(0.62, 0.13, 0.04) : lit > -0.4 ? float3(0.29, 0.04, 0.013) : float3(0.1, 0.012, 0.005), 1.0);
+                }
+                return whole < _Kind.y ? Under(now, float3(0.02, 0.005, 0.002), 1.0) : now;
             }
 
             float4 Stars(float2 cell, float4 now)

@@ -37,7 +37,7 @@ cinderhorn_greatsword legendary fire wide 36 line 91 168 150 104 200 58 247 11
 cinderhorn_bow legendary fire wide 22 line 113 87 127 64 167 47 224 41 line 70 153 47 187 40 230 string 228 51 41 236
 cinderhorn_staff legendary fire wide 44 line 94 169 134 120 171 77 203 57
 cinderhorn_shield legendary fire wide 62 line 128 37 128 206
-galeshriek_spear legendary storm wide 26 loose sparks line 187 67 213 55 218 40 230 32 246 12 line 205 72 219 63 237 38 250 9 line 125 105 145 88 165 76 line 157 122 178 100 186 88 runs 184 80 250 9 climbs .4
+galeshriek_spear legendary storm wide 26 loose sparks line 187 67 213 55 218 40 230 32 246 12 line 205 72 219 63 237 38 250 9 line 125 105 145 88 165 76 line 157 122 178 100 186 88 runs 184 80 250 9 climbs .65
 galeshriek_bow legendary storm wide 16 line 80 100 95 66 125 45 160 38 190 48 220 34 line 58 154 44 178 35 200 32 222 string 217 47 43 223
 galeshriek_staff legendary storm wide 24 loose sparks line 162 63 177 50 196 47 213 29 line 137 110 147 98 154 96 169 89 line 72 178 82 170 109 138 119 130 line 200 64 210 58 218 75 228 68
 galeshriek_shield legendary storm wide 24 loose sparks line 120 100 104 90 97 80 109 67 line 136 100 160 84 157 78 147 67 line 91 139 100 132 105 123 118 112 line 166 141 160 132 150 123 138 112 line 128 128 126 151 131 160 128 172 line 128 80 128 126

@@ -11,14 +11,15 @@ namespace Pachari.UI
         public const float FlareSeconds = .55f;
         /// <summary>Four sparks or roots of so many joints each.</summary>
         public const int Arcs = 4, Bends = 11;
-        private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 7f;
+        private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 13f;
 
-        private static readonly float[] RootsAt = { .07f, .37f, .56f, .9f };
+        // Where on the rim a root comes out, how long it gets (below 0: against the clock), where along it something grows from its side, and 1 when that is a shoot.
+        private static readonly Vector4[] Roots = { new(.05f, 122f, .5f, 1f), new(.46f, -118f, .45f, 1f), new(.57f, 92f, .55f, 0f), new(.95f, -112f, .48f, 1f) };
 
         private readonly GearEffect effect;
         private readonly bool onlyGlow;
 
-        public readonly Vector4[] Joints = new Vector4[Arcs * Bends], Stars = new Vector4[2];
+        public readonly Vector4[] Joints = new Vector4[Arcs * Bends], Stars = new Vector4[2], Leaves = new Vector4[2 * Arcs];
 
         public GearTimes(GearEffect effect, bool onlyGlow = false) { this.effect = effect; this.onlyGlow = onlyGlow; }
 
@@ -135,26 +136,50 @@ namespace Pachari.UI
             }
         }
 
-        // Four roots that lie around the rim, each in its place: they stretch and draw back a little, never quite, and their tips feel about.
-        public Vector4 Grow(float t)
+        // Four roots that come out from under the rim and lie close around it, each on a way of its own that never moves: only their ends grow on along it and draw
+        // back a little, so nothing crawls. A joint also has its half thickness (z) and 1 where a side shoot begins (w).
+        public void Grow(float t)
         {
-            const float Longest = 96f, Behind = 6f;
-            var thick = Vector4.zero;
+            float around = GearEffect.Length(effect.Rim);
             for (int i = 0; i < Arcs; i++)
             {
-                float grown = .86f + .14f * Mathf.Sin(t * 2f * Mathf.PI / RootLives + i * 1.9f);
-                thick[i] = grown;
-                var (rim, across) = GearEffect.Along(effect.Rim, RootsAt[i]);
-                float way = i % 2 == 0 ? 1f : -1f; // to the one side or to the other
-                Vector2 outwards = -across, along = new Vector2(across.y, -across.x) * way, at = rim - outwards * Behind; // a rim runs clockwise
-                for (int j = 0; j < Bends; j++)
+                var root = Roots[i];
+                float most = Mathf.Abs(root.y), way = Mathf.Sign(root.y), reach = most * (.84f + .16f * Mathf.Sin(t * 2f * Mathf.PI / RootLives + i * 1.9f));
+                (Vector2 at, Vector2 outwards, Vector2 along) Place(float far)
                 {
-                    Joints[i * Bends + j] = at;
-                    float share = (j + .5f) / (Bends - 1f), angle = Mathf.Lerp(64f, -40f, Mathf.Min(1f, share * 1.35f)) + 70f * Mathf.Max(0f, share - .66f) / .34f + 16f * Mathf.Sin(t * 1.1f + i * 2f) * share * share;
-                    at += (along * Mathf.Cos(angle * Mathf.Deg2Rad) + outwards * Mathf.Sin(angle * Mathf.Deg2Rad)) * (Longest * grown / (Bends - 1f));
+                    var (rim, across) = GearEffect.Along(effect.Rim, Mathf.Repeat(root.x + way * far / around, 1f)); // a rim runs clockwise
+                    float lifts = Mathf.Max(0f, far - most + 40f) / 40f, off = Mathf.Lerp(-9f, 7f, Mathf.SmoothStep(0f, 1f, far / 36f)) + 2.5f * Mathf.Sin(far * .1f + i * 2f) + 9f * lifts * lifts;
+                    return (rim - across * off, -across, new Vector2(across.y, -across.x) * way);
                 }
+                const int Main = Bends - 3;
+                for (int j = 0; j < Main; j++)
+                {
+                    float share = Mathf.Pow(j / (Main - 1f), 1.35f); // close together where it bends most
+                    float far = reach * share;
+                    Vector4 joint = Place(far).at;
+                    joint.z = Mathf.Lerp(7.6f, 1.3f, share) * (1f + .1f * Mathf.Sin(far * .23f + i * 2f)); // its knots stay where they are
+                    Joints[i * Bends + j] = joint;
+                }
+                var (tip, _, _) = Place(reach);
+                Leaves[i * 2] = Leaf(tip, tip - Place(reach - 7f).at, 23f, 9f * Mathf.Sin(t * .9f + i * 2f));
+
+                // A side shoot, or a second leaf, where the root was long enough for it a while ago.
+                float from = most * root.z, size = Mathf.SmoothStep(0f, 1f, (reach - from) / (most * .34f));
+                var (foot, outwards, along) = Place(from);
+                Vector2 middle = foot + (along * .95f + outwards * .3f) * (12f * size), end = middle + (along * .5f + outwards * .85f) * (9f * size);
+                bool shoots = root.w > 0f;
+                Joints[i * Bends + Main] = new Vector4(foot.x, foot.y, shoots ? 3.4f * size : 0f, 1f);
+                Joints[i * Bends + Main + 1] = new Vector4(middle.x, middle.y, shoots ? 2.6f * size : 0f, 0f);
+                Joints[i * Bends + Main + 2] = new Vector4(end.x, end.y, shoots ? 1.2f * size : 0f, 0f);
+                Leaves[i * 2 + 1] = shoots ? Leaf(end, end - middle, 18f * size, 9f * Mathf.Sin(t * 1.1f + i)) : Leaf(foot, along * .6f + outwards, 18f * size, 9f * Mathf.Sin(t * 1.1f + i));
             }
-            return thick;
+        }
+
+        // Where it hangs, and from there to its point.
+        private static Vector4 Leaf(Vector2 at, Vector2 way, float size, float turned)
+        {
+            float angle = Mathf.Atan2(way.y, way.x) + turned * Mathf.Deg2Rad;
+            return new Vector4(at.x, at.y, size * Mathf.Cos(angle), size * Mathf.Sin(angle));
         }
     }
 }

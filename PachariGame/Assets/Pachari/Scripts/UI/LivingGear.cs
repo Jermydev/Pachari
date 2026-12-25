@@ -18,7 +18,7 @@ namespace Pachari.UI
         private const float Round = 3600f;
 
         private static readonly int Size = Shader.PropertyToID("_Size"), Kind = Shader.PropertyToID("_Kind"), DownIs = Shader.PropertyToID("_Down"), Now = Shader.PropertyToID("_Now"),
-            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc"), Star = Shader.PropertyToID("_Star");
+            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc"), Star = Shader.PropertyToID("_Star"), Leaf = Shader.PropertyToID("_Leaf");
         private static Shader shader;
 
         private readonly Texture2D picture;
@@ -167,8 +167,9 @@ namespace Pachari.UI
             }
             else if (!onlyGlow && effect.HasRoots)
             {
-                material.SetVector(Arc, times.Grow(t));
+                times.Grow(t);
                 material.SetVectorArray(Joint, times.Joints);
+                material.SetVectorArray(Leaf, times.Leaves);
             }
             material.SetVectorArray(Star, times.Stars);
             Blit(Image, 2);
