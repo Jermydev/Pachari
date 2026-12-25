@@ -54,10 +54,19 @@
 .mastery-step--open .mastery-step__disc { -unity-background-image-tint-color: white; }
 .mastery-step--next .mastery-step__disc { width: 106px; height: 106px; background-image: url("../Art/UI/nav_button.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.52px; -unity-background-image-tint-color: white; }
 .mastery-step--next .mastery-step__shadow { width: 106px; height: 106px; top: 14px; margin-left: -50px; }
-.mastery-step__picture { width: 58px; height: 58px; opacity: 0.38; }
+.mastery-step__picture { width: 60px; height: 60px; opacity: 0.6; }
 .mastery-step--reached .mastery-step__picture, .mastery-step--next .mastery-step__picture { opacity: 1; }
 .mastery-step--next .mastery-step__picture { width: 74px; height: 74px; }
-.mastery-question { margin: 0; padding: 0; font-size: var(--text-32); color: rgb(255, 226, 140); -unity-font-style: bold; -unity-text-align: middle-center; }
+/* "You choose here": dull like the iron round it until the level is reached. */
+.mastery-question { margin: 0; padding: 0; font-size: var(--text-32); color: rgb(186, 176, 164); -unity-font-style: bold; -unity-text-align: middle-center; }
+.mastery-step--open .mastery-question, .mastery-step--next .mastery-question { color: rgb(255, 226, 140); }
+/* The end of the road: a larger frame with a crown on it. */
+.mastery-step--last .mastery-step__disc { width: 100px; height: 100px; -unity-background-image-tint-color: rgb(214, 180, 128); }
+.mastery-step--last .mastery-step__shadow { width: 100px; height: 100px; top: 17px; margin-left: -47px; }
+.mastery-step--last .mastery-step__picture { width: 70px; height: 70px; opacity: 0.72; }
+.mastery-step--last.mastery-step--reached .mastery-step__disc, .mastery-step--last.mastery-step--next .mastery-step__disc { -unity-background-image-tint-color: white; }
+.mastery-step--last.mastery-step--reached .mastery-step__picture, .mastery-step--last.mastery-step--next .mastery-step__picture { opacity: 1; }
+.mastery-step__crown { position: absolute; left: 50%; top: -5px; width: 42px; height: 30px; margin-left: -21px; }
 .mastery-tick { border-width: 2px; border-color: rgb(40, 70, 30); background-color: rgb(120, 186, 96); }
 .mastery-step__tick { position: absolute; left: 50%; top: 82px; width: 28px; height: 28px; margin-left: 22px; border-radius: 14px; }
 .mastery-step__open { position: absolute; left: 50%; top: 4px; width: 34px; height: 34px; margin: 0 0 0 10px; padding: 0; border-width: 2px; border-radius: 17px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); font-size: var(--text-20); color: rgb(48, 20, 6); -unity-font-style: bold; -unity-text-align: middle-center; }

@@ -66,6 +66,7 @@ namespace Pachari.UI
                 "item" => database.FindItem(id)?.Icon,
                 "skill" => database.Get(id)?.Icon,
                 "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
+                "event" => Resources.Load<Texture2D>("Pachari/Events/" + id),
                 "special" => Resources.Load<Texture2D>("Pachari/Specials/" + id),
                 _ => null
             };

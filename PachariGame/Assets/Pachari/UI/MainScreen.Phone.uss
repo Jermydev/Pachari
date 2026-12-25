@@ -724,8 +724,9 @@
 .phone .mastery-step__spot { width: 100px; height: 72px; }
 .phone .mastery-road__piece { left: 50%; right: auto; top: 50%; width: 18px; height: 100%; margin-left: -9px; padding: 0 5px; }
 .phone .mastery-road__piece--start, .phone .mastery-step__you, .phone .mastery-step__glow, .phone .mastery-step__shadow { display: none; }
-.phone .mastery-step__disc, .phone .mastery-step--next .mastery-step__disc { width: 62px; height: 62px; }
-.phone .mastery-step__picture, .phone .mastery-step--next .mastery-step__picture { width: 40px; height: 40px; }
+.phone .mastery-step__crown { width: 26px; height: 18px; top: -4px; margin-left: -13px; }
+.phone .mastery-step__disc, .phone .mastery-step--next .mastery-step__disc, .phone .mastery-step--last .mastery-step__disc { width: 62px; height: 62px; }
+.phone .mastery-step__picture, .phone .mastery-step--next .mastery-step__picture, .phone .mastery-step--last .mastery-step__picture { width: 40px; height: 40px; }
 .phone .mastery-step__tick { top: 42px; margin-left: 10px; }
 .phone .mastery-step__open { top: 0; margin-left: 10px; }
 .phone .mastery-step__name { flex-grow: 1; flex-shrink: 1; min-height: 0; padding: 0 0 0 10px; -unity-text-align: middle-left; }

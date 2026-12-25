@@ -159,7 +159,7 @@ namespace Pachari.Tests
             // The road shows what was taken in place of the question.
             var step = Steps.Single(s => s.name == "mastery-step-60");
             Assert.IsNull(step.Q(className: "mastery-question"));
-            Assert.AreSame(MasterySigns.Of(choice.First.Perk, "mining", database), step.Q<Image>(className: "mastery-step__picture").image);
+            Assert.AreSame(MasterySigns.Of(choice.First, database), step.Q<Image>(className: "mastery-step__picture").image);
             Assert.AreEqual(choice.First.Name, step.Q<Label>(className: "mastery-step__name").text);
 
             // One coin short: grey, and it says why.
@@ -200,6 +200,36 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void NoPictureComesTwiceOnARoadAndTheSkillsOwnIconNever()
+        {
+            foreach (var skill in database.Skills.Where(s => s != null))
+                foreach (int pick in new[] { 0, 1, 2 })
+                {
+                    var session = At(skill.Id, pick == 0 ? 1 : 99);
+                    foreach (var choice in MasteryChoiceCatalog.ForSkill(skill.Id)) if (pick > 0) Assert.IsTrue(session.Choices.Choose(choice, pick));
+                    Call("ShowMasteryOf", skill);
+                    var road = MasteryRoad.For(database, skill.Id);
+                    var shown = Steps.Select(s => s.Q(className: "mastery-step__picture")).ToList();
+                    Assert.AreEqual(road.Count, shown.Count);
+                    var pictures = new List<string>();
+                    for (int i = 0; i < road.Count; i++)
+                    {
+                        string where = $"{skill.Id} {road[i].Level}, choice {pick}";
+                        bool asks = pick == 0 && road[i].Choice != null;
+                        Assert.AreEqual(asks, shown[i].ClassListContains("mastery-question"), where);
+                        if (asks) continue;
+                        var picture = ((Image)shown[i]).image;
+                        Assert.IsNotNull(picture, where);
+                        Assert.AreNotSame(skill.Icon, picture, where);
+                        Assert.IsFalse(pictures.Contains(picture.name), $"{where}: {picture.name} is there twice");
+                        pictures.Add(picture.name);
+                    }
+                    if (pick != 0) TestContext.WriteLine($"{skill.Id}, choice {pick}: {string.Join(", ", road.Select((s, i) => s.Level + " " + pictures[i]))}");
+                    Assert.AreEqual(1, Window.Query(className: "mastery-step__crown").ToList().Count);
+                }
+        }
+
+        [Test]
         public void ASecretRecipeHasNoNameBeforeItsLevel()
         {
             foreach (var goal in LevelGoalCatalog.All.Where(g => g.RecipeId != null))
@@ -232,7 +262,7 @@ namespace Pachari.Tests
             }
             foreach (var choice in MasteryChoiceCatalog.All)
                 foreach (var option in new[] { choice.First, choice.Second })
-                    Assert.IsNotNull(MasterySigns.Of(option.Perk, choice.SkillId, database), $"{choice.Id} {option.Name}");
+                    Assert.IsNotNull(MasterySigns.Of(option, database), $"{choice.Id} {option.Name}");
         }
 
         /// <summary>Nothing is cut off and nothing lies over something else, on every size of screen and of letters. What gives way is the lower part, which scrolls.</summary>

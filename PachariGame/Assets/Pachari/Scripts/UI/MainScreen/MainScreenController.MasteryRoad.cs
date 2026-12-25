@@ -95,6 +95,8 @@ namespace Pachari.UI
             if (skillMasteryList == null || currentSession == null || masterySkill == null || database == null) return;
             masterySteps = MasteryRoad.For(database, masterySkill.Id);
             skillMasteryTitle.text = $"{masterySkill.DisplayName} Mastery";
+            if (skillMasterySummary != null)
+                skillMasterySummary.text = "Rewards for your levels. You keep them all." + (masterySteps.Any(s => s.Choice != null) ? " At some levels you choose one of two bonuses." : "");
             masteryClasses?.RemoveFromHierarchy();
             masteryClasses = ClassTabs(masterySkill, ShowMasteryOf);
             if (masteryClasses != null) masteryNow?.parent.Insert(masteryNow.parent.IndexOf(masteryNow), masteryClasses);
@@ -190,6 +192,7 @@ namespace Pachari.UI
             button.EnableInClassList("mastery-step--reached", reached);
             button.EnableInClassList("mastery-step--next", isNext);
             button.EnableInClassList("mastery-step--first", isFirst);
+            button.EnableInClassList("mastery-step--last", index == masterySteps.Count - 1);
             button.EnableInClassList("mastery-step--open", open);
             button.EnableInClassList("mastery-step--shown", step.Level == masteryStepShown);
             button.EnableInClassList(PadNavigator.StartClass, step.Level == masteryStepShown);
@@ -203,6 +206,7 @@ namespace Pachari.UI
             var disc = Div("mastery-step__disc");
             disc.Add(PictureOfStep(step, "mastery-step__picture"));
             spot.Add(disc);
+            if (index == masterySteps.Count - 1) spot.Add(Picture(LookArt.Outfit("golden_crown"), "mastery-step__crown")); // the end of the road
             if (open) spot.Add(Words("!", "mastery-step__open"));
             else if (reached) spot.Add(Tick("mastery-step__tick"));
             if (isNext) spot.Add(Words("You", "mastery-step__you"));
@@ -227,17 +231,12 @@ namespace Pachari.UI
             return char.ToUpperInvariant(text[0]) + text[1..];
         }
 
-        /// <summary>The badge of its title, a cloth in the color of its dye, the sign of the chosen bonus, or the sign of a plain bonus.</summary>
+        /// <summary>A question mark where the player chooses, then the bonus they chose. Every other step has its own picture (MasteryPictures).</summary>
         private VisualElement PictureOfStep(MasteryStep step, string look)
         {
-            if (Wardrobe.Find(step.Goal?.LookId) is { } dye) return Picture(ClothOf(dye), look);
-            if (currentSession.Titles.Catalog.Find(step.Goal?.TitleId) is { } title) return Picture(TitlePicture(title, database), look);
-            if (currentSession.Choices.IsOpen(step.Choice)) return Words("?", look, "mastery-question");
-            if (step.Choice?.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked) return Picture(MasterySigns.Of(picked.Perk, step.SkillId, database), look);
-            return Picture(MasterySigns.Painted(step.Bonuses[0].perk) ?? masterySkill.Icon, look);
+            if (step.Choice == null) return Picture(MasteryPictures.Of(database, step) ?? masterySkill.Icon, look);
+            return step.Choice.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked ? Picture(MasterySigns.Of(picked, database), look) : Words("?", look, "mastery-question");
         }
-
-        private Texture2D ClothOf(LookItem dye) => FigureDye.Cloth(dye, BossRuleCard.PictureOf(database, "item:cotton_cloth"));
 
         private static VisualElement Tick(string look)
         {
@@ -341,9 +340,9 @@ namespace Pachari.UI
             }
             const string Look = "mastery-reward__picture";
             if (currentSession.Titles.Catalog.Find(step.Goal?.TitleId) is { } title)
-                Row(Picture(TitlePicture(title, database), Look), $"Title: {title.Name}. {WearTitleHint}", "mastery-reward__text--thing", step.Level == XpTable.MaxLevel ? "There is a party for you, too." : null);
+                Row(Picture(step.Level == XpTable.MaxLevel ? MasteryPictures.Of(database, step) : TitlePicture(title, database), Look), $"Title: {title.Name}. {WearTitleHint}", "mastery-reward__text--thing", step.Level == XpTable.MaxLevel ? "There is a party for you, too." : null);
             if (Wardrobe.Find(step.Goal?.LookId) is { } dye)
-                Row(Picture(ClothOf(dye), Look), $"Dye: {dye.Name}. Put it on in the Shop, under Outfits.", "mastery-reward__text--thing");
+                Row(Picture(MasteryPictures.ClothOf(dye, database), Look), $"Dye: {dye.Name}. Put it on in the Shop, under Outfits.", "mastery-reward__text--thing");
             if (step.Goal?.RecipeId is { } recipe)
             {
                 // What it makes stays a secret until the level is reached.
@@ -351,10 +350,8 @@ namespace Pachari.UI
                 var row = Row(Picture(made != null ? made.Icon : JournalPicture("secret_recipe"), Look), made != null ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", "mastery-reward__text--thing");
                 if (made != null) { ItemHover.Mark(row, () => made); MakeItemLink(row, made); }
             }
-            // With painted signs every bonus has its own, until then all of them share the picture of the skill.
-            if (step.Bonuses.All(b => MasterySigns.Painted(b.perk) != null))
-                foreach (var (perk, amount) in step.Bonuses) Row(Picture(MasterySigns.Painted(perk), Look), GearPerks.Sentence(perk, amount, step.SkillId), "mastery-reward__text--bonus");
-            else Row(Picture(masterySkill.Icon, Look), step.BonusText, "mastery-reward__text--bonus");
+            // The picture of the step, or that of the bonus when the step's own is beside its title or dye.
+            Row(Picture((box.childCount == 0 ? MasteryPictures.Of(database, step) : null) ?? MasterySigns.Of(step.Bonuses[0].perk, database), Look), step.BonusText, "mastery-reward__text--bonus");
             return box;
         }
 
@@ -369,7 +366,7 @@ namespace Pachari.UI
             card.EnableInClassList("mastery-card--other", isChange);
             card.EnableInClassList("mastery-card--later", !earned);
             var frame = Div("mastery-card__frame");
-            frame.Add(Picture(MasterySigns.Of(option.Perk, choice.SkillId, database), "mastery-card__picture"));
+            frame.Add(Picture(MasterySigns.Of(option, database), "mastery-card__picture"));
             if (isPicked) frame.Add(Tick("mastery-card__tick"));
             card.Add(frame);
             var body = Div("mastery-card__body");
