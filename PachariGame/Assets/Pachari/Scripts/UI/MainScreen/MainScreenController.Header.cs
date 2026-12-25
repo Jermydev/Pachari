@@ -87,7 +87,7 @@ namespace Pachari.UI
         private bool IsMoreMenuOpen => IsShown(headerMoreMenu) && !IsFadingOut(headerMoreMenu);
 
         /// <summary>The things on the right of the top bar have their frames always, or only under the mouse (WoodTheme.uss).</summary>
-        private void FrameHeader() => uiRoot?.Q("header")?.EnableInClassList("header--framed", phoneLayout);
+        private void FrameHeader() => uiRoot?.Q("header")?.EnableInClassList("header--framed", phoneLayout || GameSettings.ShowEverything);
 
         private void SetMoreMenuOpen(bool open)
         {

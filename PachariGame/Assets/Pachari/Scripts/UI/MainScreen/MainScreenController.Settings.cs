@@ -14,7 +14,7 @@ namespace Pachari.UI
         private Slider masterVolume, uiVolume, uiScaleSlider;
         private Button masterButton, uiSoundButton, firstLanguageConfirm;
         private DropdownField resolutionPicker, displayModePicker, qualityPicker, frameRatePicker, languagePicker, firstLanguagePicker;
-        private Toggle vsyncToggle, compactNumbersToggle, backgroundMotionToggle, actionAnimationsToggle, screenEffectsToggle, fightEffectsToggle, randomEventsToggle, hoverSoundsToggle, itemNotificationsToggle;
+        private Toggle vsyncToggle, compactNumbersToggle, backgroundMotionToggle, actionAnimationsToggle, screenEffectsToggle, showEverythingToggle, fightEffectsToggle, randomEventsToggle, hoverSoundsToggle, itemNotificationsToggle;
         private VisualElement firstLanguageModal, settingsRoot;
         private Label settingsTitle, settingsAudioHeading, settingsDisplayHeading, settingsInterfaceHeading, settingsLanguageHeading;
         private string pendingFirstLanguage = "en";
@@ -43,6 +43,7 @@ namespace Pachari.UI
             backgroundMotionToggle = root.Q<Toggle>("settings-background-motion");
             actionAnimationsToggle = root.Q<Toggle>("settings-action-animation");
             screenEffectsToggle = root.Q<Toggle>("settings-screen-effects");
+            showEverythingToggle = root.Q<Toggle>("settings-show-everything");
             hoverSoundsToggle = root.Q<Toggle>("settings-hover-sounds");
             fightEffectsToggle = root.Q<Toggle>("settings-fight-effects");
             randomEventsToggle = root.Q<Toggle>("settings-random-events");
@@ -106,6 +107,7 @@ namespace Pachari.UI
             backgroundMotionToggle?.RegisterValueChangedCallback(change => GameSettings.BackgroundMotion = change.newValue);
             actionAnimationsToggle?.RegisterValueChangedCallback(change => GameSettings.ActionAnimations = change.newValue);
             screenEffectsToggle?.RegisterValueChangedCallback(change => GameSettings.ScreenEffects = change.newValue);
+            showEverythingToggle?.RegisterValueChangedCallback(change => GameSettings.ShowEverything = change.newValue);
             hoverSoundsToggle?.RegisterValueChangedCallback(change => GameSettings.HoverSounds = change.newValue);
             fightEffectsToggle?.RegisterValueChangedCallback(change => GameSettings.FightEffects = change.newValue);
             randomEventsToggle?.RegisterValueChangedCallback(change => GameSettings.RandomEvents = change.newValue);
@@ -157,6 +159,7 @@ namespace Pachari.UI
             backgroundMotionToggle?.SetValueWithoutNotify(GameSettings.BackgroundMotion);
             actionAnimationsToggle?.SetValueWithoutNotify(GameSettings.ActionAnimations);
             screenEffectsToggle?.SetValueWithoutNotify(GameSettings.ScreenEffects);
+            showEverythingToggle?.SetValueWithoutNotify(GameSettings.ShowEverything);
             hoverSoundsToggle?.SetValueWithoutNotify(GameSettings.HoverSounds);
             fightEffectsToggle?.SetValueWithoutNotify(GameSettings.FightEffects);
             randomEventsToggle?.SetValueWithoutNotify(GameSettings.RandomEvents);
@@ -260,6 +263,7 @@ namespace Pachari.UI
             if (backgroundMotionToggle != null) backgroundMotionToggle.label = PachariLocalization.Get("settings.background_motion", "Background motion");
             if (actionAnimationsToggle != null) actionAnimationsToggle.label = PachariLocalization.Get("settings.action_animations", "Combat animations");
             if (screenEffectsToggle != null) screenEffectsToggle.label = PachariLocalization.Get("settings.screen_effects", "Screen effects");
+            if (showEverythingToggle != null) showEverythingToggle.label = PachariLocalization.Get("settings.show_everything", "Show everything");
             if (hoverSoundsToggle != null) hoverSoundsToggle.label = PachariLocalization.Get("settings.hover_sounds", "Soft tick when pointing at a button");
             if (fightEffectsToggle != null) fightEffectsToggle.label = PachariLocalization.Get("settings.fight_effects", "Fight effects");
             if (randomEventsToggle != null) randomEventsToggle.label = PachariLocalization.Get("settings.random_events", "Random events");

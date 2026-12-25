@@ -72,6 +72,7 @@ namespace Pachari.Game
             new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
             new Page(UiScale, "Text and button size", "Setting", "ui scale bigger smaller everything"),
             new Page(LargerText, "Larger text", "Setting", "font size letters read eyes accessibility bigger"),
+            new Page(Setting + "settings-show-everything", "Show everything", "Setting", "calm quiet large cards numbers frames details simple old look"),
             new Page(Setting + "settings-screen-effects", "Screen effects", "Setting", "animations shake motion"),
             new Page(Setting + "settings-action-animation", "Combat animations", "Setting", "fighter swing motion movement"),
             new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
