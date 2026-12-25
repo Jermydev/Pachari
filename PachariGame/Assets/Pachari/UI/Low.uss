@@ -87,3 +87,19 @@
 .computer .screen--low .detail__heading--fishing > .skill-mastery-button { top: 42px; }
 .computer .screen--low .detail__heading--fishing > #skill-bonus-button { top: 84px; }
 .computer .screen--low .detail__heading--fishing > .fishing-header { margin-right: 170px; }
+
+/* Party on a low page: a seat is as high as its words, the gear sets have two rows, and the note about potions stands beside the start button (RaidView.Party.cs),
+   so all that needs no more height than before. With larger text the class (IsTight) and what all roles come to stand on the hover cards. */
+.computer .screen--low .party .party-seat { height: auto; min-height: 72px; }
+.computer .screen--low .party .party-own__style > .gear-sets { width: 100%; }
+.computer .screen--low .party .party-own__go > .raid__potions { flex-grow: 0; flex-basis: auto; margin: 0; }
+.computer.larger-text .screen--low .party .party-own__hint--quiet, .computer.larger-text .screen--low .party .party-own__role { display: none; }
+.computer.text-140 .screen--low .party .party-own { padding-top: 5px; padding-bottom: 5px; }
+/* The words of a button stay inside of it on every page. */
+.computer .screen--low .party .party-own .raid-styles__button, .computer.text-125 .party .party-own .raid-styles__button, .computer.text-140 .party .party-own .raid-styles__button { font-size: var(--text-13); }
+.computer .raid-styles__button { white-space: normal; }
+.computer.larger-text .raid-styles__button { margin-right: 4px; padding-left: 1px; padding-right: 1px; }
+.computer.text-140 .party .party-own__role { display: none; }
+.computer.text-140 .party .party-tab { padding-left: 4px; padding-right: 4px; }
+.computer .raid-supply__own { white-space: normal; }
+.computer.larger-text .raid-supply__body > .raid-supply__line { flex-wrap: wrap; }

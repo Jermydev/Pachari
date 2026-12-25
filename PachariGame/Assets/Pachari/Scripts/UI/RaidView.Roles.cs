@@ -39,6 +39,7 @@ namespace Pachari.UI
             if (!shown) return;
             for (int i = 0; i < roleButtons.Count; i++) roleButtons[i].EnableInClassList("raid-styles__button--on", GroupRoles.All[i].Id == raids.Role);
             roleText.text = RoleLine(raids.GroupWith(raids.Members.Keys.Select(id => id.ToString())));
+            roleBox.tooltip = roleText.resolvedStyle.display == DisplayStyle.None ? roleText.text : null; // left out where there is little room
         }
 
         /// <summary>What all roles of the camp come to.</summary>

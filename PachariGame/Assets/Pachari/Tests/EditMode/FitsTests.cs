@@ -197,5 +197,31 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void ThePartyPageKeepsItsWordsInsideOfItsBoxes()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            TestParty.Fill(session, database);
+            foreach (string name in new[] { "Dungeon", "Bosses", "Ranged big" }) session.GearSets.SaveNew("melee", name);
+            foreach (string where in EverySize())
+            {
+                Call("OpenParty");
+                Frames();
+                var page = root.Q("raid-view");
+                Assert.IsTrue(IsSeen(page), where);
+                // A long name and what somebody is may be shortened: the click on the seat shows them.
+                foreach (var seat in page.Query(className: "party-seat").ToList()) LookOver(where + ", seat", seat, "party-seat__name");
+                LookOver(where + ", own part", page.Q(className: "party-own"));
+                foreach (string style in new[] { "party-seats", "party-own" })
+                    if (page.Q(className: style).worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: {style} ends below the page");
+                foreach (var column in page.Query(className: "raid__column").ToList().Where(IsSeen))
+                    if (column.worldBound.height < 90f) wrong.Add($"{where}: only {column.worldBound.height} left for {string.Join(" ", column.GetClasses())}");
+                if (where == "1920x1080, 100%") Assert.AreSame(page.Q(className: "party-own__style"), page.Q(className: "raid__potions").parent, "as it always was");
+            }
+            AllFits();
+        }
     }
 }

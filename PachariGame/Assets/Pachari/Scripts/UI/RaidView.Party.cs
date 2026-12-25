@@ -96,12 +96,35 @@ namespace Pachari.UI
             go.Add(why);
             var buttons = Add(go, Box("raid__buttons"));
             foreach (var button in new[] { readyButton, startButton, joinButton, dungeonReady, dungeonStart }) buttons.Add(button);
+            partyBar.RegisterCallback<GeometryChangedEvent>(_ => PlacePotionNote());
         }
+
+        /// <summary>On a low page of a computer the note about potions stands above the start button: under the style there is no room for it.</summary>
+        private void PlacePotionNote()
+        {
+            if (raids == null) return;
+            var place = !OnlyLooks && IsLow ? why.parent : lobbyStyles.Root.parent;
+            if (potionNote.parent == place) return;
+            if (place == why.parent) place.Insert(0, potionNote);
+            else place.Add(potionNote);
+        }
+
+        private bool IsLow => IsInside("screen--low") && IsInside("computer");
+        /// <summary>A low page with larger text: what is said elsewhere as well is left out.</summary>
+        private bool IsTight => IsLow && IsInside("larger-text");
+
+        private bool IsInside(string style)
+        {
+            for (var e = Element; e != null; e = e.parent) if (e.ClassListContains(style)) return true;
+            return false;
+        }
+
 
         /// <summary>With nobody at the fire the only button leads to the camp, and beside it stands why. True when that is so.</summary>
         private bool ShowOnlyLooks(Button ready, string reason)
         {
             SetDisplay(ownChoices, !OnlyLooks);
+            PlacePotionNote();
             if (!OnlyLooks) return false;
             why.text = reason;
             SetDisplay(why, true);
@@ -175,6 +198,8 @@ namespace Pachari.UI
                 seat.Icon.image = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(style, level)}") ?? database.Get(style)?.Icon;
                 seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
                 seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
+                SetDisplay(seat.Class, !IsTight);
+                if (IsTight) seat.Root.tooltip = seat.Class.text + "\n" + seat.Root.tooltip;
                 string role = roleBox.style.display == DisplayStyle.None ? "" : RoleName(raids.PickedRole(id));
                 seat.Role.text = role;
                 SetDisplay(seat.Role, role.Length > 0 && !OnlyLooks);

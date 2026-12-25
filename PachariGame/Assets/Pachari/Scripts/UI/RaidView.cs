@@ -450,7 +450,7 @@ namespace Pachari.UI
                     buttons[i].SetEnabled(able && !(view.raids.Fighter?.IsDown ?? false));
                     buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : view.risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
                 }
-                SetDisplay(Hint, anyGreen);
+                SetDisplay(Hint, anyGreen && !view.IsTight);
             }
         }
 
