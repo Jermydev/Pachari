@@ -20,6 +20,7 @@ namespace Pachari.UI
         {
             public VisualElement Root, Fill, Track;
             public Image Picture, Potion;
+            public CauldronBubbles Bubbles;
             public Label Name, Text;
             public Button First, Second;
             public ItemDefinition Item;
@@ -157,6 +158,7 @@ namespace Pachari.UI
             var scene = Div("cauldron__scene");
             card.Picture = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             card.Picture.AddToClassList("cauldron__picture");
+            card.Picture.Add(card.Bubbles = new CauldronBubbles(cauldronCards.Count));
             card.Potion = new Image { scaleMode = ScaleMode.ScaleToFit };
             card.Potion.AddToClassList("cauldron__potion");
             RegisterItemTooltip(card.Potion, () => card.Item);
@@ -214,6 +216,7 @@ namespace Pachari.UI
             card.Root.EnableInClassList("cauldron--brewing", state == CauldronState.Brewing);
             card.Root.EnableInClassList("cauldron--ready", state == CauldronState.Ready);
             card.Picture.image = cauldronPictures[(int)state];
+            card.Bubbles.Brews = state == CauldronState.Brewing;
             card.Item = cauldron.Recipe?.Item;
             card.Potion.image = card.Item?.Icon;
             card.Potion.style.visibility = card.Item != null ? Visibility.Visible : Visibility.Hidden;

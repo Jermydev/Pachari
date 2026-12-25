@@ -288,5 +288,26 @@ namespace Pachari.Tests
                 Assert.AreEqual(0, action.Item.BaseValue, id);
             }
         }
+
+        [Test]
+        public void ABrewingCauldronBubblesInsideItsPictureAndNothingJumps()
+        {
+            var now = new System.Collections.Generic.List<Pachari.UI.CauldronBubbles.Bubble>();
+            var next = new System.Collections.Generic.List<Pachari.UI.CauldronBubbles.Bubble>();
+            for (float t = 0f; t < 60f; t += .31f)
+            {
+                Pachari.UI.CauldronBubbles.Fill(t, 2, now);
+                Pachari.UI.CauldronBubbles.Fill(t + .02f, 2, next);
+                Assert.AreEqual(Pachari.UI.CauldronBubbles.Slots, now.Count);
+                for (int i = 0; i < now.Count; i++)
+                {
+                    var bubble = now[i];
+                    Assert.That(bubble.At.x, Is.InRange(.2f, .8f));
+                    Assert.That(bubble.At.y, Is.InRange(.02f, .32f), "from the brew up into the steam, never over the pot");
+                    Assert.Less(bubble.Radius, .045f);
+                    if (next[i].Burst >= bubble.Burst) Assert.Less((next[i].At - bubble.At).magnitude, .03f);
+                }
+            }
+        }
     }
 }

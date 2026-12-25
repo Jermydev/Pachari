@@ -1,7 +1,7 @@
 /* Life in the pictures of the skill pages, and the party for level 99. */
 
 /* ===== Small life in the pictures (SceneLife) ===== */
-.scene-life { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.scene-life { position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
 
 /* ===== The party for level 99 (MainScreenController.SkillParty) ===== */
 .modal.skill-party { background-color: rgba(8, 6, 10, 0.8); align-items: center; justify-content: center; }

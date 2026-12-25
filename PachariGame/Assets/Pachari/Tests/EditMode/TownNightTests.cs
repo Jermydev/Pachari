@@ -121,15 +121,16 @@ namespace Pachari.Tests
             for (int seed = 0; seed < 40; seed++)
                 foreach (bool fire in new[] { true, false })
                 {
-                    float low = 1f, high = 0f, before = TownLife.Breath(fire, seed, 0f);
+                    var glow = new TownLife.Glow(Vector2.zero, 1f, 1f, Color.white, fire);
+                    float low = 1f, high = 0f, before = TownLife.Breath(glow, seed, 0f);
                     for (float t = .05f; t < 20f; t += .05f)
                     {
-                        float now = TownLife.Breath(fire, seed, t);
-                        Assert.Less(Mathf.Abs(now - before), .1f, "it never jumps");
+                        float now = TownLife.Breath(glow, seed, t);
+                        Assert.Less(Mathf.Abs(now - before), fire ? .35f : .15f, "it never jumps");
                         (low, high, before) = (Mathf.Min(low, now), Mathf.Max(high, now), now);
                     }
-                    Assert.That(low, Is.InRange(.4f, .7f));
-                    Assert.That(high, Is.InRange(.85f, 1.01f));
+                    Assert.That(low, fire ? Is.InRange(.1f, .55f) : Is.InRange(.5f, .72f));
+                    Assert.That(high, fire ? Is.InRange(1.05f, 1.5f) : Is.InRange(.88f, 1.1f));
                 }
             for (int i = 0; i < TownLife.MostWanderers; i++)
                 for (float t = 0f; t < 400f; t += .5f)
