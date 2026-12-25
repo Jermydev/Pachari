@@ -68,7 +68,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(headSuffix.EndsWith("arrowheads")
                 ? new[] { 1, 6, 21, 28, 36, 43, 58, 66, 81, 91, 96 }
                 : new[] { 4, 8, 23, 30, 38, 45, 60, 68, 83, 93, 98 }, heads.Select(a => a.RequiredLevel).ToArray());
-            var trees = database.Get("woodcutting").Actions;
+            var trees = database.Get("woodcutting").Actions.Except(database.Get("woodcutting").LaterActions).ToList(); // the new trees add no kind of stick
             var sourceTrees = new System.Collections.Generic.List<string>();
             for (int i = 0; i < ammo.Count; i++)
             {
@@ -92,7 +92,7 @@ namespace Pachari.Tests
         {
             var database = Database();
             var woodworking = database.Get("woodworking").Actions;
-            var dropped = database.Get("woodcutting").Actions.SelectMany(t => t.ChanceDrops).Select(d => d.item.Id).Where(id => id.EndsWith("_sticks"));
+            var dropped = database.Get("woodcutting").Actions.Except(database.Get("woodcutting").LaterActions).SelectMany(t => t.ChanceDrops).Select(d => d.item.Id).Where(id => id.EndsWith("_sticks"));
             // Sunflare Arrows included: one kind of stick each.
             var used = woodworking.Where(a => a.Category == "Arrows").Select(a => a.Ingredients.Single(p => p.item.Id.EndsWith("_sticks")).item.Id);
             CollectionAssert.AreEquivalent(dropped.ToList(), used.ToList());
