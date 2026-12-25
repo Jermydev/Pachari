@@ -88,6 +88,22 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(unread.Take(unread.Count - 1), session.People.Met.Where(session.People.HasNews).Select(p => p.Id));
         }
 
+        [Test]
+        public void ItsButtonOpensTheMapThatIsWhole()
+        {
+            var session = Play(10, false);
+            foreach (var each in session.People.Met) session.People.Read(each); // news about people would wait too
+            Show("Stories");
+            Call("CloseFightWindow");
+            void Press() { using var click = ClickEvent.GetPooled(); var row = (VisualElement)Get("journalRow"); click.target = row; row.SendEvent(click); }
+            Press();
+            Assert.AreEqual("Stories", Get("journalTab").ToString(), "nothing waits: as it was left");
+            Call("CloseFightWindow");
+            for (int i = 0; i < TreasureMaps.PiecesPerMap; i++) session.Maps.AddPiece();
+            Press();
+            Assert.AreEqual("Map", Get("journalTab").ToString());
+        }
+
         // ---- what is not found ----
 
         [Test]

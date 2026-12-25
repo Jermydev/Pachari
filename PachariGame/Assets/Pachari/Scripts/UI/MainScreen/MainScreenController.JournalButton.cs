@@ -18,7 +18,7 @@ namespace Pachari.UI
             return journalRow;
         }
 
-        private JournalTab TabThatWaits() => currentSession == null || currentSession.Maps.HasMap ? journalTab
+        private JournalTab TabThatWaits() => currentSession == null ? journalTab : currentSession.Maps.HasMap ? JournalTab.Map
             : currentSession.ItemSets.ReadyCount > 0 ? JournalTab.Sets : currentSession.People.HasAnyNews ? JournalTab.People : journalTab;
 
         private void RefreshJournalButton()
