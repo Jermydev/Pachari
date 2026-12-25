@@ -253,9 +253,32 @@ namespace Pachari.Tests
                 Assert.Less(n.BaseValue, necklace.BaseValue);
                 Assert.Less(n.CombatPower, necklace.CombatPower);
                 if (lastRing != null) Assert.Greater(r.BaseValue, lastRing.BaseValue);
-                if (lastNecklace != null) Assert.Greater(n.CombatPower, lastNecklace.CombatPower);
+                if (lastNecklace != null) Assert.IsTrue(n.BaseValue > lastNecklace.BaseValue && BetterGear.NecklaceWorth(n) > BetterGear.NecklaceWorth(lastNecklace), n.Id);
                 (lastRing, lastNecklace) = (r, n);
             }
+            Assert.AreEqual(new[] { (0, 0, 1), (0, 0, 2), (4, 4, 0) }, Gems.Select(g => db.FindItem(g + "_necklace"))
+                .Select(n => (n.CombatPower, n.CombatGuard, (int)GearPerks.Of(n).Where(p => p.perk == GearPerk.EnemyGold).Sum(p => p.amount))).ToArray(), "power, defense and gold from enemies");
+        }
+
+        /// <summary>A necklace that only finds gold is better than none, power is better than gold, and the window names it once for all fights.</summary>
+        [Test]
+        public void BetterGearNamesTheNecklacesInTheBank()
+        {
+            var session = GameSession.CreateNew(0, "Necklaces", DateTime.UtcNow, db);
+            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(60));
+            List<GearSwap> Named() => BetterGear.ForAll(session, db).Where(s => s.Slot == EquipmentSlot.Charm).ToList();
+            Assert.IsEmpty(Named());
+            foreach (string gem in Gems)
+            {
+                session.Inventory.Add(gem + "_necklace", 1);
+                var swap = Named().Single();
+                Assert.AreEqual(gem + "_necklace", swap.New.Id);
+                Assert.AreEqual(1, BetterGear.Wear(session, Named()));
+                Assert.AreEqual(gem + "_necklace", session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
+                Assert.IsEmpty(Named(), "the older ones in the bank are no better");
+            }
+            session.Equipment.Unequip("combat", EquipmentSlot.Charm, session.Inventory);
+            Assert.IsEmpty(Off(Named), "as before while the switch is off");
         }
     }
 }

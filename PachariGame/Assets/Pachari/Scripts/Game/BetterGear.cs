@@ -29,7 +29,8 @@ namespace Pachari.Game
         // Knight armour fits Defence as well: it is one outfit, so it is named under Melee only.
         public static List<GearSwap> ForAll(GameSession session, SkillDatabase database) =>
             database.Skills.Where(s => s != null && (s.Group != SkillGroup.Combat || session.Skills.GetLevel(s.Id) > 1))
-                .SelectMany(s => For(session, database, s)).Where(s => s.Skill.Id != "defence" || !ItemDefinition.IsBodyArmour(s.Slot)).ToList();
+                .SelectMany(s => For(session, database, s)).Where(s => s.Skill.Id != "defence" || !ItemDefinition.IsBodyArmour(s.Slot))
+                .GroupBy(s => s.Slot == EquipmentSlot.Charm ? (object)s.Slot : s).Select(g => g.First()).ToList(); // one necklace for all fights
 
         public static List<GearSwap> For(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
@@ -63,14 +64,33 @@ namespace Pachari.Game
             // The set that is whole once all of these are on.
             var next = path.Where(p => ItemDefinition.IsBodyArmour(p.Slot)).Select(p => SmithingArmourSet.ForPiece((p.Step == GearStep.Wear ? p.Next : p.Worn)?.Id)).ToList();
             string whole = next.Count == 4 && next[0] != null && next.All(s => s == next[0]) ? $"{next[0].Name} set: {next[0].Effect}" : null;
-            return path.Where(p => p.Step == GearStep.Wear).Select(p =>
+            var swaps = path.Where(p => p.Step == GearStep.Wear).Select(p =>
             {
                 var lost = LostPerks(p.Worn, p.Next, skill.Id);
                 if (set != null && ItemDefinition.IsBodyArmour(p.Slot)) lost.Add($"your {set.Name} set: {set.Effect}");
                 if (CombatManager.IsLongWeapon(p.Worn, skill.Id) && !CombatManager.IsLongWeapon(p.Next, skill.Id)) lost.Add("the reach of a long weapon, which some bosses ask for");
                 return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost, Set = ItemDefinition.IsBodyArmour(p.Slot) ? whole : null };
             }).ToList();
+            if (NewTrees.IsOn && BetterNecklace(session, database) is { } necklace)
+            {
+                var worn = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
+                swaps.Add(new GearSwap { Skill = skill, Slot = EquipmentSlot.Charm, Old = worn, New = necklace, Lost = LostPerks(worn, necklace, skill.Id) });
+            }
+            return swaps;
         }
+
+        /// <summary>The best necklace in the bank if it is better than the one worn, else null. Comes with the small ones of the new trees, which are the first that anyone can make early.</summary>
+        private static ItemDefinition BetterNecklace(GameSession session, SkillDatabase database)
+        {
+            var best = database.GearFor("combat", EquipmentSlot.Charm)
+                .Where(i => session.Inventory.Count(i.Id) > 0 && session.Combat.EquipLevel("combat", i) >= i.RequiredSkillLevel)
+                .OrderByDescending(NecklaceWorth).FirstOrDefault();
+            return NecklaceWorth(best) > NecklaceWorth(database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Charm))) ? best : null;
+        }
+
+        /// <summary>Power and defense first. The gold it finds decides between two that are alike, so a necklace with gold alone is better than none.</summary>
+        internal static double NecklaceWorth(ItemDefinition item) =>
+            item == null ? 0 : GearPath.Worth(item) + GearPerks.Of(item).Where(p => p.perk == GearPerk.EnemyGold).Sum(p => p.amount) / 100.0;
 
         private static List<string> LostPerks(ItemDefinition old, ItemDefinition next, string skillId)
         {

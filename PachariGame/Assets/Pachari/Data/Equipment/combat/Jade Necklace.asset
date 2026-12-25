@@ -37,8 +37,13 @@ MonoBehaviour:
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 3
-  combatGuard: 3
+  combatPower: 0
+  combatGuard: 0
   autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks:
+  - perk: 20
+    amount: 1
   chestLoot: []
   chestRolls: 1
