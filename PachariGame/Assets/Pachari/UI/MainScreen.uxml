@@ -462,12 +462,21 @@
         <ui:VisualElement name="skill-mastery-modal" class="modal skill-mastery-modal" style="display: none;">
             <ui:VisualElement class="modal__panel skill-mastery-modal__panel">
                 <ui:VisualElement class="skill-mastery-modal__header">
-                    <ui:VisualElement>
-                        <ui:Label name="skill-mastery-title" text="Skill Mastery" class="modal__title" />
-                        <ui:Label name="skill-mastery-summary" text="Reach skill milestones to earn permanent bonuses automatically." class="skill-mastery-modal__summary" />
+                    <ui:VisualElement name="skill-mastery-icon" picking-mode="Ignore" class="mastery-head__icon" />
+                    <ui:VisualElement class="mastery-head__words">
+                        <ui:Label name="skill-mastery-title" text="Mastery" class="modal__title" />
+                        <ui:Label name="skill-mastery-summary" text="Rewards for reaching a level. They come by themselves, and you keep them." class="skill-mastery-modal__summary" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mastery-head__level">
+                        <ui:Label name="skill-mastery-level" class="mastery-head__level-text" />
+                        <ui:VisualElement class="mastery-bar">
+                            <ui:VisualElement name="skill-mastery-fill" class="mastery-bar__fill" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:Button name="skill-mastery-close" text="×" class="button skill-mastery-modal__close" />
                 </ui:VisualElement>
+                <ui:VisualElement name="skill-mastery-now" class="mastery-now" />
+                <ui:VisualElement name="skill-mastery-road" class="mastery-road-place" />
                 <ui:ScrollView name="skill-mastery-list" class="skill-mastery-modal__list" />
             </ui:VisualElement>
         </ui:VisualElement>

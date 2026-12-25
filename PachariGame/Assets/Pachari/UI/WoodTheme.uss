@@ -148,7 +148,7 @@
     -unity-slice-scale: 0.42px;
     -unity-slice-type: tiled;
 }
-.action-card, .actions .action-card, .quest-card, .shop-offer, .farm-plot, .crafting-panel, .skill-mastery-row, .enemy-card, .dungeon-card, .achievement-card, .pet-card, .bounty-card, .merchant-offer, .combat-health-card, .combat-loadout-panel, .combat-enemy-sheet, .upgrade-group {
+.action-card, .actions .action-card, .quest-card, .shop-offer, .farm-plot, .crafting-panel, .enemy-card, .dungeon-card, .achievement-card, .pet-card, .bounty-card, .merchant-offer, .combat-health-card, .combat-loadout-panel, .combat-enemy-sheet, .upgrade-group {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);

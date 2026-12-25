@@ -78,25 +78,23 @@ namespace Pachari.Game
 
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + Camp.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
-            + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId) + GoalPerkOf(skillId, GearPerk.Xp);
+            + MasteryPercent(skillId, GearPerk.Xp)
+            + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + Brews.SpeedFor(skillId) + MasterySpeedBonusPercent(skillId)
             + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
-            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId)
-            + Companions.SpeedBonusFor(skillId) + GoalPerkOf(skillId, GearPerk.Speed);
+            MasteryPercent(skillId, GearPerk.Speed) + Tools.SpeedBonusFor(skillId)
+            + Companions.SpeedBonusFor(skillId);
 
         /// <summary>Where this skill's XP boost comes from, with each part's percent, for tooltips.</summary>
         public List<(string source, int percent)> XpBonusSources(string skillId)
         {
             var sources = new List<(string, int)>();
             void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
-            Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
-            Add("Level goals", LevelGoals.Sum(skillId, GearPerk.Xp));
-            Add("Mastery choice", Choices.Sum(skillId, GearPerk.Xp));
+            Add("Mastery", MasteryPercent(skillId, GearPerk.Xp));
             Add("Pachari", RelicBonus);
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
             Add("Companion", Companions.XpBonusFor(skillId));
@@ -114,7 +112,7 @@ namespace Pachari.Game
         public List<string> SpeedBonusSources(string skillId)
         {
             var sources = new List<string>();
-            if (skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) && mastery.speed > 0) sources.Add("Mastery");
+            if (MasteryPercent(skillId, GearPerk.Speed) > 0) sources.Add("Mastery");
             if (Tools.SpeedBonusFor(skillId) > 0) sources.Add("tool upgrades");
             if (Companions.SpeedBonusFor(skillId) > 0) sources.Add("companion");
             if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
@@ -126,7 +124,7 @@ namespace Pachari.Game
         }
 
         public int ExtraYieldBonusPercent(string skillId) =>
-            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0) + Tools.YieldBonusFor(skillId)
-            + TownBonuses.YieldPercent(Town, skillId) + GoalPerkOf(skillId, GearPerk.Yield);
+            MasteryPercent(skillId, GearPerk.Yield) + Tools.YieldBonusFor(skillId)
+            + TownBonuses.YieldPercent(Town, skillId);
     }
 }

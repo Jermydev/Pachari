@@ -186,10 +186,9 @@ namespace Pachari.Game
         /// <summary>Where more speed comes from besides gear, with each part's percent.</summary>
         public List<(string source, int percent)> SpeedBonusParts(string skillId)
         {
-            skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery);
             var parts = new List<(string, int)>
             {
-                ("Mastery", mastery.speed), ("Mastery choice", Choices.Sum(skillId, GearPerk.Speed)), ("Tool upgrades", Tools.SpeedBonusFor(skillId)), ("Companion", Companions.SpeedBonusFor(skillId)),
+                ("Mastery", MasteryPercent(skillId, GearPerk.Speed)), ("Tool upgrades", Tools.SpeedBonusFor(skillId)), ("Companion", Companions.SpeedBonusFor(skillId)),
                 ("Meal", FoodActionSpeedBonusPercent(skillId)), ("Skill surge", SkillEvents.SpeedBonusFor(skillId)), ("Campmates", Camp.SpeedBonusFor(skillId)),
             };
             int extra = ExtraActionSpeedBonusPercent(skillId) - SkillEvents.SpeedBonusFor(skillId) - Camp.SpeedBonusFor(skillId) - MasterySpeedBonusPercent(skillId);
@@ -201,8 +200,7 @@ namespace Pachari.Game
         /// <summary>The same for yield.</summary>
         public List<(string source, int percent)> YieldBonusParts(string skillId)
         {
-            skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery);
-            var parts = new List<(string, int)> { ("Mastery", mastery.yield), ("Mastery choice", Choices.Sum(skillId, GearPerk.Yield)), ("Level goals", LevelGoals.Sum(skillId, GearPerk.Yield)), ("Tool upgrades", Tools.YieldBonusFor(skillId)), ("Town", TownBonuses.YieldPercent(Town, skillId)) };
+            var parts = new List<(string, int)> { ("Mastery", MasteryPercent(skillId, GearPerk.Yield)), ("Tool upgrades", Tools.YieldBonusFor(skillId)), ("Town", TownBonuses.YieldPercent(Town, skillId)) };
             parts.RemoveAll(p => p.Item2 <= 0);
             return parts;
         }

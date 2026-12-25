@@ -59,7 +59,7 @@ namespace Pachari.Tests
             Level(session, "mining", 25);
             CollectionAssert.AreEqual(new[] { "mining.25" }, heard);
             Assert.AreEqual(xp + 2, session.ExtraXpBonusPercent("mining"));
-            Assert.AreEqual(2, session.XpBonusSources("mining").Single(s => s.source == "Level goals").percent);
+            Assert.AreEqual(6, session.XpBonusSources("mining").Single(s => s.source == "Mastery").percent, "2 each for levels 10, 20 and 25");
             Assert.AreEqual(0, session.LevelGoals.Sum("fishing", GearPerk.Xp), "only its own skill");
 
             int more = session.ExtraYieldBonusPercent("mining");
@@ -76,7 +76,7 @@ namespace Pachari.Tests
             Level(session, "mining", 99);
             Assert.IsNull(session.LevelGoals.NextFor("mining"));
             foreach (var line in BonusOverview.For(session, database, "mining")) Assert.AreEqual(line.Total, line.Parts.Sum(p => p.amount), line.Kind.ToString());
-            Assert.AreEqual(8, BonusOverview.For(session, database, "mining").Single(l => l.Kind == GearPerk.Yield).Parts.Single(p => p.source == "Level goals").amount);
+            Assert.AreEqual(13, BonusOverview.For(session, database, "mining").Single(l => l.Kind == GearPerk.Yield).Parts.Single(p => p.source == "Mastery").amount, "8 from the level goals, 5 from the steps");
         }
 
         [Test]
@@ -117,15 +117,15 @@ namespace Pachari.Tests
             var loaded = Load(data);
             Assert.AreEqual(7, loaded.LevelGoals.ReachedCount);
             Assert.IsTrue(loaded.Wardrobe.Owns("deep_sea"));
-            string note = loaded.LoadNotes.Single(n => n.Contains("Level goals are new"));
+            string note = loaded.LoadNotes.Single(n => n.Contains("Mastery gives more now"));
             StringAssert.Contains("You have 7 of them", note);
             StringAssert.Contains("5 Mastery bonuses", note);
             Assert.AreEqual(session.ExtraXpBonusPercent("fishing"), loaded.ExtraXpBonusPercent("fishing"));
 
             var again = Load(loaded.ToSaveData(DateTime.UtcNow));
-            Assert.IsFalse(again.LoadNotes.Any(n => n.Contains("Level goals")), "told once");
+            Assert.IsFalse(again.LoadNotes.Any(n => n.Contains("Mastery gives more")), "told once");
             Assert.AreEqual(7, again.LevelGoals.ReachedCount);
-            Assert.IsFalse(Load(New().ToSaveData(DateTime.UtcNow)).LoadNotes.Any(n => n.Contains("Level goals")), "nothing to tell a beginner");
+            Assert.IsFalse(Load(New().ToSaveData(DateTime.UtcNow)).LoadNotes.Any(n => n.Contains("Mastery gives more")), "nothing to tell a beginner");
         }
 
         [Test]

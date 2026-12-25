@@ -56,8 +56,8 @@ namespace Pachari.Tests
             var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(old)), database);
             Assert.GreaterOrEqual(loaded.Skills.GetLevel("mining"), 25);
             Assert.IsTrue(loaded.LevelGoals.IsReached("mining", 25));
-            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("Early levels need less XP now, so you reached a level goal")));
-            Assert.AreEqual(0, loaded.LoadNotes.Count(n => n.Contains("Level goals are new")));
+            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("Early levels need less XP now, so you reached a Mastery reward")));
+            Assert.AreEqual(0, loaded.LoadNotes.Count(n => n.Contains("Mastery gives more now")));
         }
 
         [Test] public void NothingIsLost() => Cases.Run(this);
