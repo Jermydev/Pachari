@@ -735,7 +735,7 @@
 .skill-list .skill-row--active { border-left-width: 3px; border-left-color: rgb(255, 206, 104); padding-left: 2px; -unity-background-image-tint-color: white; }
 /* Campmates tags stand before the level; more of them lie over the end of the XP bar, clear of the name and the percentage. */
 .skill-row__camp { position: absolute; right: 38px; top: 4px; margin: 0; height: 15px; }
-.skill-row__camp--many { right: 42px; top: auto; bottom: 1px; }
+.skill-row__camp--many { right: 42px; top: auto; bottom: 0; }
 .skill-list .skill-row__camp-tag { width: 24px; height: 15px; margin: 0 0 0 3px; border-width: 1px; border-color: rgb(30, 14, 8); }
 /* Less height: the rows and then the pictures get smaller, so all skills stay in sight. */
 .skill-list--tight .skill-row { height: 45px; padding: 0 11px 0 5px; margin-bottom: 2px; }

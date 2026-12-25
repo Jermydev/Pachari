@@ -213,8 +213,9 @@ namespace Pachari.Tests
             Begin();
             Open(database.Get("fishing"));
             Rest(150); LayOut();
-            Bring((VisualElement)Get("fishingTable")); // in a small window it lies below
-            var row = ItemsOnThePage(100).First(e => e.ClassListContains("item-tooltip-anchor--cursor"));
+            var row = ItemsOnThePage(100).FirstOrDefault(e => e.ClassListContains("item-tooltip-anchor--cursor"));
+            Assert.IsNotNull(row, "no fish to point at: " + string.Join("\n", root.Query(className: "item-tooltip-anchor--cursor").ToList().Take(6).Select(e => $"{e.worldBound}, on top {root.panel.Pick(e.worldBound.center)}")));
+            Bring(row);
             var place = row.worldBound;
             for (int i = 1; i < 6; i++)
             {
