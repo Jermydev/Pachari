@@ -29,6 +29,8 @@ namespace Pachari.UI
         /// <summary>Shine: only what has the painted colour of Key takes it, not the leather beside it; and no star where it ends.</summary>
         public bool OnlyKey { get; private set; }
         public bool NoStar { get; private set; }
+        /// <summary>Where mist or smoke comes loose; along the first line when nothing is said.</summary>
+        public Vector2[] Rim { get; private set; }
         /// <summary>A bow's string; without one both ends are the same.</summary>
         public Vector4 Cord { get; private set; }
         public float Strength { get; private set; } = 1f;
@@ -39,7 +41,7 @@ namespace Pachari.UI
         public bool Flares => Kind != GearGlow.Shine;
 
         private static GearEffect Make(GearGlow kind, Color colour, Color bright, Color key, float width, Vector2[][] lines) => new()
-        { Kind = kind, Colour = colour, Bright = bright, Key = key, Width = width, Lines = lines, From = lines[0][0], To = lines[0][^1] };
+        { Kind = kind, Colour = colour, Bright = bright, Key = key, Width = width, Lines = lines, Rim = lines[0], From = lines[0][0], To = lines[0][^1] };
 
         public static GearEffect Shine(float width, params Vector2[][] lines) => Make(GearGlow.Shine, new(.8f, .8f, 1f), new(.96f, .95f, 1f), Color.white, width, lines);
         public static GearEffect Fire(float width, params Vector2[][] lines) => Make(GearGlow.Fire, new(1f, .36f, .05f), new(1f, .84f, .36f), new(1f, .4f, .05f, .26f), width, lines);
@@ -55,13 +57,15 @@ namespace Pachari.UI
         public GearEffect Climbs(float share) { Climb = share; return this; }
         /// <summary>For a shine over a whole piece of armor: only over its metal, and without the star at the tip.</summary>
         public GearEffect OnMetal(Color metal) { Key = metal; OnlyKey = NoStar = true; return this; }
+        public GearEffect Smokes(Vector2[] rim) { Rim = rim; return this; }
         public GearEffect Strong(float strength) { Strength = strength; return this; }
         public GearEffect Squares(float grain) { Grain = grain; return this; }
 
         /// <summary>The place after a share of one of its lines, and the direction across it.</summary>
-        public (Vector2 at, Vector2 across) Along(int line, float share)
+        public (Vector2 at, Vector2 across) Along(int line, float share) => Along(Lines[line], share);
+
+        public static (Vector2 at, Vector2 across) Along(Vector2[] points, float share)
         {
-            var points = Lines[line];
             float whole = 0f;
             for (int i = 1; i < points.Length; i++) whole += (points[i] - points[i - 1]).magnitude;
             float left = Mathf.Clamp01(share) * whole;
@@ -90,10 +94,11 @@ namespace Pachari.UI
         {
             ["item_moonfang_blade"] = GearEffect.Shine(19f, Line(92, 169, 130, 143, 165, 115, 195, 80, 213, 50, 220, 21)).Strong(1.35f),
             ["item_cinderhorn_greatsword"] = GearEffect.Fire(36f, Line(91, 168, 150, 104, 200, 58, 247, 11)),
-            ["item_winterbite"] = GearEffect.Frost(34f, Line(218, 15, 218, 45, 208, 80, 195, 108, 172, 136)).Runs(238, 75, 165, 60),
+            ["item_winterbite"] = GearEffect.Frost(34f, Line(218, 15, 218, 45, 208, 80, 195, 108, 172, 136)).Runs(238, 75, 165, 60).Smokes(Line(240, 50, 238, 80, 222, 108, 200, 118, 170, 138, 176, 110, 183, 88)),
             ["item_galeshriek_bow"] = GearEffect.Storm(16f, Line(80, 100, 95, 66, 125, 45, 160, 38, 190, 48, 220, 34), Line(58, 154, 44, 178, 35, 200, 32, 222)).String(217, 47, 43, 223),
             ["item_phoenix_leather_body"] = GearEffect.Fire(92f, Line(128, 225, 128, 30)).Colours(new(1f, .36f, .05f), new(1f, .86f, .4f), new(1f, .62f, .1f, .36f)).Climbs(1f).Strong(.9f),
-            ["item_worldheart_chestplate"] = GearEffect.Shadow(118f, Line(128, 30, 128, 225)).Runs(114, 96, 128, 225), // Nightfall Chestplate
+            ["item_worldheart_chestplate"] = GearEffect.Shadow(118f, Line(128, 30, 128, 225)).Runs(114, 96, 128, 225)
+                .Smokes(Line(156, 32, 98, 34, 76, 35, 29, 79, 24, 133, 56, 135, 66, 162, 56, 195, 56, 219, 113, 226, 189, 219, 178, 162, 187, 133, 229, 140, 231, 81, 185, 35, 156, 32)), // Nightfall Chestplate
             ["item_silver_chestplate"] = GearEffect.Shine(118f, Line(128, 30, 128, 225)).Runs(40, 50, 215, 215).OnMetal(new(1f, .94f, .95f, .4f)).Strong(.6f),
         };
 

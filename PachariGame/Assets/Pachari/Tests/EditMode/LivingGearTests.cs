@@ -135,13 +135,13 @@ namespace Pachari.Tests
         [Test]
         public void OnAPhoneOnlyTheLightLives()
         {
-            // Nothing outside of the painted shape: no embers, no tongues, no mist.
+            // Nothing outside of the painted shape: no tongues, no lightning. (Up to 8: the dust around some pictures is left out.)
             foreach (string name in Pictures)
             {
                 using var gear = LivingGear.For(Picture(name), true);
                 gear.Draw(1f, .1f, Vector2.up);
                 var painted = Painted(Picture(name), gear.Image);
-                Assert.IsTrue(Shown(gear.Image).Zip(painted, (a, b) => Mathf.Abs(a.a - b.a) <= 2).All(same => same), name);
+                Assert.IsTrue(Shown(gear.Image).Zip(painted, (a, b) => Mathf.Abs(a.a - b.a) <= 8).All(same => same), name);
             }
         }
 
@@ -168,6 +168,64 @@ namespace Pachari.Tests
             Assert.AreEqual(DisplayStyle.None, light.style.display.value);
             Assert.AreEqual(before, LivingGear.Drawn);
             Assert.AreEqual(Picture("item_cinderhorn_greatsword"), view.style.backgroundImage.value.texture, "the still picture is there");
+        }
+
+        // The sword as it is held: turned by so many degrees around its grip.
+        private static Matrix4x4 Held(float degrees) => Matrix4x4.TRS(new Vector3(500, 500), Quaternion.Euler(0, 0, degrees), Vector3.one) * Matrix4x4.Translate(new Vector3(-60, -200));
+
+        [TestCase("item_cinderhorn_greatsword")]
+        [TestCase("item_winterbite")]
+        public void WhatIsLooseStaysBehindWhenTheWeaponSwings(string name)
+        {
+            GearAir still = GearAir.For(GearEffects.For(name)), swung = GearAir.For(GearEffects.For(name));
+            still.Move(10f, -100f, Held(0), Vector2.up);
+            swung.Move(10f, -100f, Held(0), Vector2.up);
+            // A twentieth of a second later the weapon is a quarter turn further; what was set free before is where it would be anyway.
+            still.Move(10.05f, -100f, Held(0), Vector2.up);
+            swung.Move(10.05f, -100f, Held(90), Vector2.up);
+            Assert.Greater(still.Squares.Count, 3);
+            int Same() => still.Squares.Count(s => swung.Squares.Any(o => (o.box.center - s.box.center).magnitude < 1.5f));
+            Assert.GreaterOrEqual(Same(), still.Squares.Count * .7f, "they turned with the weapon");
+            // And they go on rising or falling on the screen as if the weapon had never moved; only the new ones come from where it is now.
+            still.Move(10.35f, -100f, Held(0), Vector2.up);
+            swung.Move(10.35f, -100f, Held(90), Vector2.up);
+            Assert.GreaterOrEqual(Same(), still.Squares.Count * .5f);
+        }
+
+        [Test]
+        public void SmokeAndMistComeInSingleWispsAtDifferentTimes()
+        {
+            foreach (string name in new[] { "item_winterbite", "item_worldheart_chestplate" })
+            {
+                var air = GearAir.For(GearEffects.For(name));
+                var counts = new System.Collections.Generic.HashSet<int>();
+                for (float t = 5f; t < 25f; t += .5f)
+                {
+                    air.Move(t, 15f, Matrix4x4.identity, Vector2.up);
+                    counts.Add(air.Wisps.Count());
+                    Assert.That(air.Wisps.Count(), Is.InRange(5, 40), name);
+                }
+                Assert.Greater(counts.Count, 4, "always the same number");
+            }
+            Assert.IsNull(GearAir.For(GearEffects.For("item_moonfang_blade")), "from a rare one nothing comes loose");
+        }
+
+        [TestCaseSource(nameof(Pictures))]
+        public void TheLargePictureIsTheSamePaintingAndNotInMemoryUnlessShownLarge(string name)
+        {
+            const string folder = "Assets/Pachari/Resources/" + LargeGear.Folder;
+            Assert.IsTrue(System.IO.File.Exists(folder + name + ".png"), "copy the picture from Art/Icons to " + folder + " with the same import settings");
+            CollectionAssert.AreEqual(System.IO.File.ReadAllBytes("Assets/Pachari/Art/Icons/" + name + ".png"), System.IO.File.ReadAllBytes(folder + name + ".png"), "the item picture was painted again: copy it there too");
+            var small = Picture(name);
+            int loaded = LargeGear.Loaded;
+            var one = LargeGear.Take(small);
+            Assert.AreEqual((256, 128), (one.height, small.height), "the ordinary one stays small");
+            Assert.AreEqual(one, LargeGear.Take(small));
+            Assert.AreEqual(loaded + 1, LargeGear.Loaded);
+            LargeGear.GiveBack(one);
+            Assert.AreEqual(loaded + 1, LargeGear.Loaded, "somebody still shows it");
+            LargeGear.GiveBack(one);
+            Assert.AreEqual(loaded, LargeGear.Loaded);
         }
 
         [Test]

@@ -5,21 +5,20 @@ namespace Pachari.UI
 {
     /// <summary>
     /// A weapon or a piece of armor whose light is alive (GearEffects says how). It is drawn again into a texture a little larger than its picture,
-    /// so that embers and mist have room, and everything in it follows from the time alone. "Down" is given with every drawing: so embers rise
-    /// and mist sinks also when a hand turns the weapon. Where it glows is found once, from the painted colours; there is no file besides the picture.
+    /// so that flames and lightning have room, and everything in it follows from the time alone. "Down" is given with every drawing: so flames climb
+    /// also when a hand turns the weapon. What comes loose from it is GearAir's. Where it glows is found once, from the painted colours; there is no file besides the picture.
     /// </summary>
     public sealed class LivingGear : IDisposable
     {
         public const string ShaderFile = "Pachari/Scenes/LivingGear";
         /// <summary>Height of every picture and the room around it, in the units of GearEffect.</summary>
-        public const float Tall = 256f, Margin = 48f;
+        public const float Tall = 256f, Margin = 24f;
         public const float FlareSeconds = .55f, NoHit = 100f;
-        public const int MostSparks = 32;
-        private const int MostLines = 24, Arcs = 4, Joints = 11, IdleEmbers = 13, IdleCrystals = 7, HitSparks = 16, IdleMotes = 5;
+        private const int MostLines = 24, Arcs = 4, Joints = 11;
         private const float Round = 3600f, ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f;
 
         private static readonly int Size = Shader.PropertyToID("_Size"), Kind = Shader.PropertyToID("_Kind"), DownIs = Shader.PropertyToID("_Down"), Now = Shader.PropertyToID("_Now"),
-            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc"), Spark = Shader.PropertyToID("_Spark"), SparkColour = Shader.PropertyToID("_SparkColour"), SparkCount = Shader.PropertyToID("_SparkCount");
+            Joint = Shader.PropertyToID("_Joint"), Arc = Shader.PropertyToID("_Arc");
         private static Shader shader;
 
         private readonly Texture2D picture;
@@ -28,8 +27,7 @@ namespace Pachari.UI
         private readonly Material material;
         private readonly RenderTexture fields;
         private readonly float width;
-        private readonly Vector4[] joints = new Vector4[Arcs * Joints], sparks = new Vector4[MostSparks], colours = new Vector4[MostSparks];
-        private int count;
+        private readonly Vector4[] joints = new Vector4[Arcs * Joints];
         private bool isCalm; // it was drawn without any light, and nothing changes until the next one
 
         /// <summary>The piece as it looks at this moment, with room around it.</summary>
@@ -127,22 +125,11 @@ namespace Pachari.UI
             material.SetVector(Kind, new Vector4((float)effect.Kind, effect.Grain, effect.Strength, flare));
             material.SetVector(DownIs, new Vector4(down.x, down.y, onlyGlow ? 0f : 1f, effect.Width));
             material.SetVector(Now, now);
-            count = 0;
-            if (!onlyGlow)
+            if (!onlyGlow && effect.Kind == GearGlow.Storm)
             {
-                Fill(t, effect.Flares ? sinceHit : NoHit, down);
-                if (effect.Kind == GearGlow.Storm)
-                {
-                    material.SetVector(Arc, Jump(t, sinceHit, flare));
-                    material.SetVectorArray(Joint, joints);
-                }
-                if (count > 0)
-                {
-                    material.SetVectorArray(Spark, sparks);
-                    material.SetVectorArray(SparkColour, colours);
-                }
+                material.SetVector(Arc, Jump(t, sinceHit, flare));
+                material.SetVectorArray(Joint, joints);
             }
-            material.SetVector(SparkCount, new Vector4(count, 0f));
             Blit(Image, 2);
             Drawn++;
             return true;
@@ -163,55 +150,7 @@ namespace Pachari.UI
             return new Vector4(Mathf.Lerp(-.2f, 2f, at), 1f - Mathf.InverseLerp(.85f, 1f, at));
         }
 
-        // ---------------------------------------------------------------- small things that fly
-
-        private void Add(Vector2 at, float size, float alpha, Color colour, bool star)
-        {
-            if (count >= MostSparks || alpha < .02f) return;
-            // On the picture's own squares: an odd number of them has its middle in one, an even number between two.
-            float grain = effect.Grain, middle = Mathf.RoundToInt(2f * size / grain) % 2 == 0 ? 0f : .5f;
-            at = new Vector2(Mathf.Round(at.x / grain - middle) + middle, Mathf.Round(at.y / grain - middle) + middle) * grain;
-            sparks[count] = new Vector4(at.x, at.y, size, Mathf.Round(Mathf.Clamp01(alpha) * 8f) / 8f);
-            colour = colour.linear;
-            colours[count++] = new Vector4(colour.r, colour.g, colour.b, star ? 1f : 0f);
-        }
-
         private static float Chance(int a, int b, int c) => SceneLife.Chance(a, b, c);
-
-        private void Fill(float t, float sinceHit, Vector2 down)
-        {
-            bool fire = effect.Kind == GearGlow.Fire, frost = effect.Kind == GearGlow.Frost, shadow = effect.Kind == GearGlow.Shadow;
-            var side = new Vector2(down.y, -down.x);
-            float half = effect.Grain * .5f;
-            for (int i = 0; i < (fire ? IdleEmbers : frost ? IdleCrystals : shadow ? IdleMotes : 0); i++)
-            {
-                float life = (fire ? 2.1f : 3.4f) * (.8f + .5f * Chance(i, 1, 0)), turn = t / life + Chance(i, 2, 0);
-                int round = Mathf.FloorToInt(turn);
-                float u = turn - round, seen = Mathf.Min(1f, Mathf.Min(u * 6f, (1f - u) * 2.5f));
-                var (at, across) = effect.Along(0, .06f + .9f * Chance(i, 3, round));
-                at += across * ((Chance(i, 4, round) - .5f) * (effect.Width > 60f ? .9f : .7f) * effect.Width);
-                float sway = Mathf.Sin(t * (1.6f + Chance(i, 5, 0)) + i * 2.4f);
-                if (shadow) Add(at - down * (24f * u) + side * (sway * 5f * u), half, .8f * seen, Color.Lerp(effect.Bright, effect.Colour, u * 1.4f), false);
-                else if (fire) Add(at - down * (8f + 34f * u * (1.6f - .6f * u)) + side * (sway * 5f * u), u < .5f && i % 2 == 0 ? half * 2f : half, .95f * seen, Color.Lerp(effect.Bright, effect.Colour, u * 1.7f), false);
-                else
-                {
-                    float twinkle = .45f + .55f * Mathf.Pow(.5f + .5f * Mathf.Sin(t * 3.1f + i * 1.9f), 2f);
-                    Add(at + down * (34f * u) + side * (sway * 4f * u), i % 3 == 0 ? half * 3f : half, .95f * seen * twinkle, effect.Bright, i % 3 == 0);
-                }
-            }
-            if (sinceHit < 0f || sinceHit > .8f) return;
-            for (int i = 0; i < HitSparks; i++)
-            {
-                float life = .45f + .35f * Chance(i, 11, 7), u = sinceHit / life;
-                if (u >= 1f) continue;
-                int line = i % effect.Lines.Length;
-                var (at, across) = effect.Along(line, .1f + .88f * Chance(i, 12, 7));
-                float angle = Chance(i, 13, 7) * 2f * Mathf.PI, far = 38f * (1f - (1f - u) * (1f - u)) * (.5f + .5f * Chance(i, 14, 7));
-                var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                at += across * ((Chance(i, 15, 7) - .5f) * effect.Width * .6f) + way * far + down * ((fire ? -8f : 8f) * u * u);
-                Add(at, frost && i % 3 == 0 ? half * 3f : i % 4 == 0 ? half * 2f : half, Mathf.Min(1f, (1f - u) * 1.8f), Color.Lerp(effect.Bright, effect.Colour, u * 1.3f), frost && i % 3 == 0);
-            }
-        }
 
         // ---------------------------------------------------------------- lightning
 

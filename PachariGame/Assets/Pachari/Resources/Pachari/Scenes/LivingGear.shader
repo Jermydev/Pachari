@@ -1,6 +1,6 @@
 // Draws a painted weapon or a piece of armor again with its light alive (LivingGear.cs): a shine, fire, frost, lightning or shadow. The light sits
 // where the painter painted it (_Key finds that colour), everything new is made of squares as large as the picture's own, and where there is
-// no effect every colour stays as it was painted. Places are counted in 256ths of the picture's height from its top left corner.
+// no effect every colour stays as it was painted. What flies away from it (embers, mist) is drawn by GearAir.cs. Places are counted in 256ths of the picture's height from its top left corner.
 Shader "Hidden/Pachari/LivingGear"
 {
     Properties
@@ -28,7 +28,6 @@ Shader "Hidden/Pachari/LivingGear"
         float4 _More;                       // fire: how much of it climbs along the way; shine: 1 when only what glows takes it, 1 when there is no star at its end
         float4 _Cord;                       // a string, from and to
         float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is
-        float4 _Spark[32], _SparkColour[32], _SparkCount; // x, y, half its size, how much of it is seen; its colour, 1 for a small star
 
         struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
         Input Vert(appdata_img v) { Input o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
@@ -40,7 +39,7 @@ Shader "Hidden/Pachari/LivingGear"
         {
             float2 uv = p / _Size.xy;
             float4 colour = tex2Dlod(_MainTex, float4(saturate(uv.x), 1.0 - saturate(uv.y), 0.0, 0.0));
-            if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) colour.a = 0.0;
+            if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || colour.a < 0.03) colour.a = 0.0; // also the dust around some pictures, too thin to be paint
             return colour;
         }
 
@@ -188,21 +187,7 @@ Shader "Hidden/Pachari/LivingGear"
                 now.rgb = lerp(now.rgb, _Bright.rgb, saturate(cold * (0.38 * rime * grain + 0.6 * front)));
                 now.rgb += _Colour.rgb * (field.g * now.a * (0.05 + 0.05 * sin(t * 1.3) + 0.15 * flare));
                 now.rgb = lerp(now.rgb * (1.0 + 0.7 * field.r * flare), _Bright.rgb, saturate(field.r * 0.3 * flare));
-                if (_Down.z < 0.5) return now;
-                // Mist that comes out of the ice and sinks: it is thickest under it and gone a hand below.
-                float2 side = float2(_Down.y, -_Down.x), q = float2(dot(cell, side), dot(cell, _Down.xy));
-                float thick = 0.0;
-                for (int k = 0; k < 10; k++)
-                {
-                    float2 from = cell - _Down.xy * (float)k * 3.8 + side * (sin(q.y * 0.07 - t * 0.8) * (float)k);
-                    float4 there = Fields(from);
-                    thick += saturate(there.g * there.b * 4.0) * (1.0 - (float)k * 0.1) * 0.24;
-                }
-                float puffs = Hills(q.x * 0.1 + 0.5 * sin(t * 0.3 + q.y * 0.05), q.y * 0.045 - t * 0.5, 19.0) * 0.55 + Hills(q.x * 0.21, q.y * 0.1 - t * 0.9, 23.0) * 0.45;
-                float mist = saturate(thick) * smoothstep(0.12 - 0.1 * flare, 0.95, puffs) * (0.52 + 0.4 * flare) * _Kind.z;
-                mist *= smoothstep(0.02, 0.4, mist); // thin at the end, without a line where it stops
-                now = Over(now, _Bright.rgb, Steps(mist, 16.0) * 0.16 * now.a);
-                return Under(now, lerp(_Colour.rgb, _Bright.rgb, 0.3), Steps(mist, 16.0));
+                return now;
             }
 
             float4 Storm(float2 p, float2 cell, float4 now, float4 field)
@@ -235,7 +220,7 @@ Shader "Hidden/Pachari/LivingGear"
                 return Over(now, _Bright.rgb, core * 0.95);
             }
 
-            // Dark smoke that comes out at the edges, creeps in over them and rises; painted stars that come and go, each in its own time.
+            // Painted stars that come and go, each in its own time.
             float4 Shadow(float2 p, float2 cell, float4 now, float4 field)
             {
                 float t = _Size.w, flare = _Kind.w;
@@ -245,21 +230,7 @@ Shader "Hidden/Pachari/LivingGear"
                 // The star on the chest: only its painted gold is lit.
                 float gold = smoothstep(0.12, 0.4, now.r - now.b) * smoothstep(20.0, 12.0, length(p - _Way.xy));
                 now.rgb += now.rgb * gold * (0.55 * (0.5 + 0.5 * sin(t * 1.5)) + 1.5 * flare);
-                if (_Down.z < 0.5) return now;
-                float2 side = float2(_Down.y, -_Down.x), q = float2(dot(cell, side), dot(cell, _Down.xy));
-                float thick = 0.0;
-                for (int k = 0; k < 9; k++)
-                {
-                    float2 from = cell + _Down.xy * ((float)k * 3.8 - 9.0) + side * (sin(q.y * 0.09 + t * 0.9 + q.x * 0.03) * (float)k * 1.1);
-                    float edge = Fields(from).b;
-                    thick += edge * (1.0 - edge) * 4.0 * (1.0 - (float)k * 0.1) * 0.42;
-                }
-                float curls = Hills(q.x * 0.07 + 0.6 * sin(q.y * 0.05 + t * 0.4), q.y * 0.06 + t * 0.42, 33.0) * 0.6 + Hills(q.x * 0.16 - t * 0.15, q.y * 0.13 + t * 0.8, 37.0) * 0.4;
-                float smoke = saturate(thick) * smoothstep(0.34 - 0.2 * flare, 0.72, curls) * _Kind.z;
-                smoke *= smoothstep(0.02, 0.35, smoke);
-                float3 colour = lerp(_Colour.rgb * 0.3, _Colour.rgb, Steps(smoothstep(0.45, 0.85, curls) + 0.5 * flare, 5.0));
-                now = Over(now, colour, Steps(smoke, 16.0) * 0.75 * now.a);
-                return Under(now, colour, Steps(smoke, 16.0) * 0.85);
+                return now;
             }
 
             float4 Frag(Input input) : SV_Target
@@ -273,14 +244,6 @@ Shader "Hidden/Pachari/LivingGear"
                 else if (_Kind.x < 2.5) now = Frost(p, cell, now, field);
                 else if (_Kind.x < 3.5) now = Storm(p, cell, now, field);
                 else now = Shadow(p, cell, now, field);
-                for (int i = 0; i < (int)_SparkCount.x; i++)
-                {
-                    float4 spark = _Spark[i];
-                    float2 far = abs(p - spark.xy);
-                    if (max(far.x, far.y) > spark.z) continue;
-                    if (_SparkColour[i].w > 0.5 && min(far.x, far.y) > _Kind.y * 0.5) continue;
-                    now = Over(now, _SparkColour[i].rgb, spark.w);
-                }
                 // Whatever comes near the rim of the drawing fades: nothing is ever cut off.
                 float2 rim = min(p + _Size.z, _Size.xy + _Size.z - p);
                 now.a *= smoothstep(1.0, 13.0, min(rim.x, rim.y));
