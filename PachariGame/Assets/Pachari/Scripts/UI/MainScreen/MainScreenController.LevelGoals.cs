@@ -148,8 +148,8 @@ namespace Pachari.UI
         private void OpenMasteryOf(SkillDefinition skill)
         {
             if (skill == null) return;
-            if (selected != skill || !IsShown(skillDetailHost)) Select(skill);
-            ShowSkillMastery();
+            if ((selected != skill && !(skill.Id == "defence" && IsClassStripShown)) || !IsShown(skillDetailHost)) Select(skill);
+            ShowMasteryOf(skill);
         }
 
         // ---- Choosing in the Mastery window (MainScreenController.MasteryRoad) ----

@@ -183,28 +183,32 @@ namespace Pachari.UI
         private void NextSkill(int step)
         {
             if (IsWindowOpen() || selected == null) return; // a page without tabs, such as Town, stays
-            var order = new List<SkillRow>(rows.Values);
+            var order = new List<SkillRow>();
+            foreach (var row in rows.Values) if (skillList.Contains(row.Root)) order.Add(row);
             order.Sort((a, b) => a.Root.worldBound.yMin.CompareTo(b.Root.worldBound.yMin));
-            int now = order.FindIndex(r => r.Skill == selected);
-            var next = order[now < 0 ? 0 : (now + step + order.Count) % order.Count];
-            Select(next.Skill);
-            pad.Go(next.Root);
+            // After the last skill comes Combat, which stands in the top bar, and then the first one again.
+            int count = order.Count + (combatRow != null ? 1 : 0), now = order.FindIndex(r => r.Skill == selected);
+            if (now < 0 && combatRow != null && IsCombatSkill(selected.Id)) now = order.Count;
+            int next = now < 0 ? 0 : (now + step + count) % count;
+            if (next == order.Count) { ShowCombatPage(); pad.Go(SkillRowNow()); return; }
+            Select(order[next].Skill);
+            pad.Go(order[next].Root);
         }
 
         /// <summary>The triggers go round the main pages: the skill last looked at, then the buttons of the top bar from left to right.</summary>
         private void NextPage(int step)
         {
             if (IsWindowOpen()) return;
-            if (selected != null) padLastSkill = selected;
+            if (selected != null && (combatRow == null || !IsCombatSkill(selected.Id))) padLastSkill = selected;
             var tiles = new List<VisualElement>();
-            foreach (var tile in new[] { campRow, townRow, bankRow, questRow, shopRow, partyRow }) if (tile != null) tiles.Add(tile);
+            foreach (var tile in new[] { combatRow, campRow, townRow, bankRow, questRow, shopRow, partyRow }) if (tile != null) tiles.Add(tile);
             tiles.Sort((a, b) => a.worldBound.xMin.CompareTo(b.worldBound.xMin));
             int count = tiles.Count + 1;
             int now = tiles.FindIndex(t => t.ClassListContains("skill-row--selected")) + 1; // 0: on a skill
             int next = (now + step + count) % count;
             if (next > 0) { PadNavigator.Click(tiles[next - 1]); pad.Go(tiles[next - 1]); pad.GoInside(PageNow()); return; }
             foreach (var row in rows.Values)
-                if (padLastSkill == null || row.Skill == padLastSkill) { Select(row.Skill); pad.Go(row.Root); return; }
+                if (skillList.Contains(row.Root) && (padLastSkill == null || row.Skill == padLastSkill)) { Select(row.Skill); pad.Go(row.Root); return; }
         }
 
         private VisualElement PageNow()

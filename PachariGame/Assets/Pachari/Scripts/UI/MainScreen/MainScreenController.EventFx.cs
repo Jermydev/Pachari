@@ -174,6 +174,7 @@ namespace Pachari.UI
             }
             surgeRowSkillId = skillId;
             if (skillId != null && rows.TryGetValue(skillId, out var row)) row.Root.AddToClassList("skill-row--surge");
+            MarkCombatSurge();
         }
 
         /// <summary>Every frame: the pulse, the drifting embers and the banner's shine.</summary>

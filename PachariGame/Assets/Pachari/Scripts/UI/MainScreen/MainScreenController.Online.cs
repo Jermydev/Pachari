@@ -175,6 +175,7 @@ namespace Pachari.UI
         {
             RefreshCamp();
             foreach (var row in rows.Values) RefreshCampTags(row);
+            RefreshCombatMates();
             RefreshWorkingTogether();
             RefreshMates(); // the host's list can move a seat, and its colour with it
         }
@@ -197,19 +198,24 @@ namespace Pachari.UI
         private void RefreshCampTags(SkillRow row)
         {
             if (row?.CampTags == null) return;
-            row.CampTags.Clear();
+            FillCampTags(row.CampTags, id => id == row.Skill.Id);
+            row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
+        }
+
+        private void FillCampTags(VisualElement tags, System.Func<string, bool> isHere)
+        {
+            tags.Clear();
             if (campLink != null && campLink.Players.Count >= 2)
                 foreach (var player in campLink.Players)
                 {
-                    if (player.SkillId != row.Skill.Id) continue;
+                    if (!isHere(player.SkillId)) continue;
                     var tag = new Label(CampSeats.Tag(player.Seat)) { pickingMode = PickingMode.Ignore }; // who it is stands on the skill's hover card
                     tag.AddToClassList("skill-row__camp-tag");
                     tag.style.backgroundColor = CampSeats.Color(player.Seat);
-                    row.CampTags.Add(tag);
+                    tags.Add(tag);
                 }
-            SetDisplay(row.CampTags, row.CampTags.childCount > 0);
-            row.CampTags.EnableInClassList("skill-row__camp--many", row.CampTags.childCount > 1);
-            row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
+            SetDisplay(tags, tags.childCount > 0);
+            tags.EnableInClassList("skill-row__camp--many", tags.childCount > 1);
         }
 
         /// <summary>For the skill's hover card: which campmates train it and what that does for you.</summary>

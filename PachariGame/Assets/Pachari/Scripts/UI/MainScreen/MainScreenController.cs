@@ -680,6 +680,7 @@ namespace Pachari.UI
             goldCounter?.Reset();
             RefreshGold();
             ForgetLastProfile();
+            lastClass = null;
             BuildSkillList();
             MeetPeddler();
             RefreshMerchantView();
@@ -763,6 +764,7 @@ namespace Pachari.UI
 
         private void Select(SkillDefinition skill)
         {
+            if (skill.Id == "defence" && ShowDefence()) return;
             hoverBox?.Hide();
             CloseSkillMastery();
             ClearNavSelection();
@@ -803,6 +805,8 @@ namespace Pachari.UI
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
             {
+                lastClass = skill.Id == "defence" ? lastClass : skill.Id;
+                combatRow?.AddToClassList("skill-row--selected");
                 itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--combat" : "item-toast-stack--bar");
                 combatPanel?.ShowForSkill(skill.Id);
                 if (equipmentDrawer != null) equipmentDrawer.style.display = DisplayStyle.None;

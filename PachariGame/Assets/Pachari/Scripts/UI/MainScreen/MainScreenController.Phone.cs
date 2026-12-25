@@ -172,6 +172,11 @@ namespace Pachari.UI
                 else skillList?.SendToBack();
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
                 ArrangeForPhone();
+                if (currentSession != null) // a phone has the four fighting skills in the list, a computer on the Combat page
+                {
+                    BuildSkillList();
+                    if (selected != null) Select(selected);
+                }
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here

@@ -132,6 +132,7 @@ namespace Pachari.UI
                     SetSoundPanelOpen(true);
                     if (soundPanel != null && headerMoreButton != null) PlaceUnder(soundPanel, headerMoreButton); // its own button is inside the closed menu
                     break;
+                case Shortcuts.Combat: ShowCombatPage(); break;
                 case Shortcuts.Camp: ShowCamp(); break;
                 case Shortcuts.Town: OpenTown(); break;
                 case Shortcuts.Bank: ShowBank(); break;

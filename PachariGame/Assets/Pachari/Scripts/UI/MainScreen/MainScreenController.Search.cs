@@ -253,8 +253,8 @@ namespace Pachari.UI
             if (place.IsDungeon) combatPanel?.ShowDungeon(place.Id); else combatPanel?.ShowArea(place.Id);
         }
 
-        private void ShowFightingPage() => ShowFightingPage(currentSession.CampStyle);
-        private void ShowFightingPage(string style) => Select(database.Get(style.Length > 0 ? style : currentSession.CampStyle) ?? database.Get("melee"));
+        private void ShowFightingPage() => ShowFightingPage("");
+        private void ShowFightingPage(string style) => Select(database.Get(style.Length > 0 ? style : phoneLayout ? currentSession.CampStyle : ClassNow) ?? database.Get("melee"));
 
         private void OpenRecipe(SearchEntry entry)
         {

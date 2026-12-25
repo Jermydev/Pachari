@@ -54,7 +54,7 @@ namespace Pachari.Game
     /// </summary>
     public sealed class Shortcuts
     {
-        public const string Search = "search", Bank = "bank", Shop = "shop", Quests = "quests", Camp = "camp", Town = "town", Party = "party",
+        public const string Search = "search", Combat = "combat", Bank = "bank", Shop = "shop", Quests = "quests", Camp = "camp", Town = "town", Party = "party",
             Records = "records", Library = "library", Settings = "settings", Potion = "potion", Help = "help", Music = "music", Close = "close";
         public const string SkillPrefix = "skill.";
 
@@ -67,6 +67,7 @@ namespace Pachari.Game
         {
             void Add(string id, string name, KeyCode key) => actions.Add(new ShortcutAction { Id = id, Name = name, Standard = new KeyChord(key) });
             Add(Search, "Search in the journal", KeyCode.F);
+            Add(Combat, "Combat", KeyCode.X); // C is the camp; X as in crossed swords
             Add(Camp, "Camp", KeyCode.C);
             Add(Town, "Town", KeyCode.T);
             Add(Bank, "Bank", KeyCode.B);
@@ -123,8 +124,10 @@ namespace Pachari.Game
 
         public void Reset() => changed.Clear();
 
-        /// <summary>The action for a key press, or null. With a key on two actions the upper one in the list wins.</summary>
-        public ShortcutAction ActionFor(KeyChord key) => key.IsNone ? null : actions.FirstOrDefault(a => KeyOf(a.Id).Equals(key));
+        /// <summary>The action for a key press, or null. With a key on two actions the upper one in the list wins. Only Combat, which came later,
+        /// stands back with its standard key, so it takes nobody's own key away.</summary>
+        public ShortcutAction ActionFor(KeyChord key) => key.IsNone ? null
+            : actions.Where(a => KeyOf(a.Id).Equals(key)).OrderBy(a => a.Id == Combat && !changed.ContainsKey(Combat)).FirstOrDefault();
 
         /// <summary>The other actions that have the same key.</summary>
         public List<ShortcutAction> Doubles(string id)

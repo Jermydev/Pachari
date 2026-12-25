@@ -1,0 +1,59 @@
+/* Combat.uss: the Combat page (MainScreenController.Combat.cs, CombatPanel.Places.cs, CombatPanel.Enemies.cs). Loaded after Fights.uss. */
+
+/* ===== The three classes and Defense, on top of the page ===== */
+.combat-classes { flex-direction: row; flex-shrink: 0; height: 68px; margin: 0 108px 10px 0; }
+.phone .combat-classes { display: none; } /* there they stand in the menu of the skills */
+.combat-stage > .combat-stage__health-row { margin-right: 0; } /* the eye and the question mark are above it now */
+.phone .combat-stage > .combat-stage__health-row { margin-right: 50px; }
+.class-button {
+    flex-direction: row;
+    align-items: center;
+    width: 226px;
+    flex-shrink: 1;
+    margin: 0 8px 0 0;
+    padding: 5px 14px 5px 7px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/skill_row.png");
+    -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 34; -unity-slice-bottom: 34;
+    -unity-slice-scale: 0.36px;
+    -unity-background-image-tint-color: rgb(206, 190, 176);
+}
+.class-button:hover { -unity-background-image-tint-color: white; }
+.class-button.skill-row--selected { background-image: url("../Art/UI/skill_row_selected.png"); -unity-background-image-tint-color: white; }
+.class-button.skill-row--surge { border-width: 2px; padding: 3px 12px 3px 5px; }
+.class-button__picture { width: 54px; height: 54px; margin: 0 10px 0 0; flex-shrink: 0; }
+.class-button__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.class-button__top { flex-direction: row; align-items: center; }
+.class-button__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; font-size: var(--text-18); -unity-font-style: bold; color: rgb(242, 224, 186); }
+.class-button.skill-row--selected .class-button__name, .class-button.skill-row--active .class-button__name { color: rgb(255, 218, 124); }
+.class-button__level { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; color: rgb(250, 238, 212); }
+.class-button .class-button__bar { height: 8px; margin: 5px 0 0 0; }
+.class-button .class-button__camp { position: relative; right: auto; top: auto; bottom: auto; flex-direction: row; margin: 0 6px 0 0; height: 16px; }
+.class-button .skill-row__camp-tag { width: 26px; height: 16px; margin: 0 0 0 3px; padding: 0; font-size: var(--text-14); -unity-text-align: middle-center; }
+/* Defense: a level and no class, so it is a quiet board and not a fourth button of the same kind. */
+.class-button--defence { flex-grow: 1; flex-basis: 0; width: auto; min-width: 200px; margin: 0; }
+.class-button--defence .class-button__picture { width: 44px; height: 44px; margin-left: 5px; }
+.class-button--defence .class-button__words { flex-grow: 0; flex-basis: 170px; flex-shrink: 0; }
+.class-button--defence .class-button__bar .bar__fill { -unity-background-image-tint-color: rgb(120, 170, 214); }
+#combat-health-line { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 0 0 18px; padding: 0; overflow: hidden; -unity-text-align: middle-left; white-space: normal; font-size: var(--text-15); color: rgb(226, 212, 188); }
+
+/* P1 to P4 of everybody who fights, on the Combat button */
+.nav-combat__mates { position: absolute; left: 3px; top: 5px; flex-direction: column; }
+.nav-combat__mates .skill-row__camp-tag { width: 24px; height: 15px; margin: 0 0 1px 0; padding: 0; font-size: var(--text-13); -unity-text-align: middle-center; }
+
+/* The four of them in the windows of Mastery and of the bonuses */
+.class-tabs { flex-shrink: 0; margin: 0 0 10px 0; }
+
+/* The surge of a skill: under the health, one strip further down than before */
+.event-banner--combat { top: 232px; }
+.phone .event-banner--combat { top: 154px; }
+
+/* Larger letters */
+.larger-text .combat-classes { height: 76px; }
+.larger-text .class-button { width: 246px; }
+.larger-text .class-button--defence { width: auto; }
+
+/* The top bar has a button more: a little narrower when the bar is short */
+.header--compact .header-nav .nav-half { width: 72px; }

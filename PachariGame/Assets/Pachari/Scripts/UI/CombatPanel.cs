@@ -98,6 +98,8 @@ namespace Pachari.UI
         public CombatPanel(VisualElement root)
         {
             combatStage = root.Q("combat-stage");
+            combatStage.Q("combat-classes")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            combatStage.Insert(0, ClassStrip);
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");
             combatEquipmentHeading = root.Q<Label>("combat-equipment-heading");
@@ -192,6 +194,11 @@ namespace Pachari.UI
                 this.deathModal.style.display = DisplayStyle.None;
             };
         }
+
+        /// <summary>The place on top of the page for the three classes and Defense (MainScreenController.Combat.cs).</summary>
+        public VisualElement ClassStrip { get; } = new() { name = "combat-classes" };
+        /// <summary>One line in the box of Defense: the health, and the potion that is drunk by itself.</summary>
+        public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
@@ -387,6 +394,8 @@ namespace Pachari.UI
             playerHealth.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
             potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
+            HealthLine.text = $"{combat.PlayerHealth:N0} health  ·  " + (combat.NextPotion is { } drunk
+                ? $"drinks a {drunk.DisplayName} by itself ({combat.GetItemCount(drunk.Id):N0} left)" : "no potion in the slot");
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
