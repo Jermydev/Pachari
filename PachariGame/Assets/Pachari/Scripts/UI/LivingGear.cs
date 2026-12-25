@@ -15,7 +15,7 @@ namespace Pachari.UI
         public const float Tall = 256f, Margin = 48f;
         public const float FlareSeconds = .55f, NoHit = 100f;
         public const int MostSparks = 32;
-        private const int MostLines = 24, Arcs = 4, Joints = 11, IdleEmbers = 13, IdleCrystals = 7, HitSparks = 16;
+        private const int MostLines = 24, Arcs = 4, Joints = 11, IdleEmbers = 13, IdleCrystals = 7, HitSparks = 16, IdleMotes = 5;
         private const float Round = 3600f, ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f;
 
         private static readonly int Size = Shader.PropertyToID("_Size"), Kind = Shader.PropertyToID("_Kind"), DownIs = Shader.PropertyToID("_Down"), Now = Shader.PropertyToID("_Now"),
@@ -74,6 +74,7 @@ namespace Pachari.UI
             material.SetVector("_Key", effect.Key); // compared as the eye sees it
             material.SetVector("_Way", new Vector4(effect.From.x, effect.From.y, effect.To.x, effect.To.y));
             material.SetVector("_Cord", effect.Cord);
+            material.SetVector("_More", new Vector4(effect.Climb, effect.OnlyKey ? 1f : 0f, effect.NoStar ? 1f : 0f));
             material.SetVector(DownIs, new Vector4(0f, 1f, 0f, effect.Width));
             var lines = new Vector4[MostLines];
             int made = 0;
@@ -179,18 +180,19 @@ namespace Pachari.UI
 
         private void Fill(float t, float sinceHit, Vector2 down)
         {
-            bool fire = effect.Kind == GearGlow.Fire, frost = effect.Kind == GearGlow.Frost;
+            bool fire = effect.Kind == GearGlow.Fire, frost = effect.Kind == GearGlow.Frost, shadow = effect.Kind == GearGlow.Shadow;
             var side = new Vector2(down.y, -down.x);
             float half = effect.Grain * .5f;
-            for (int i = 0; i < (fire ? IdleEmbers : frost ? IdleCrystals : 0); i++)
+            for (int i = 0; i < (fire ? IdleEmbers : frost ? IdleCrystals : shadow ? IdleMotes : 0); i++)
             {
                 float life = (fire ? 2.1f : 3.4f) * (.8f + .5f * Chance(i, 1, 0)), turn = t / life + Chance(i, 2, 0);
                 int round = Mathf.FloorToInt(turn);
                 float u = turn - round, seen = Mathf.Min(1f, Mathf.Min(u * 6f, (1f - u) * 2.5f));
                 var (at, across) = effect.Along(0, .06f + .9f * Chance(i, 3, round));
-                at += across * ((Chance(i, 4, round) - .5f) * .7f * effect.Width);
+                at += across * ((Chance(i, 4, round) - .5f) * (effect.Width > 60f ? .9f : .7f) * effect.Width);
                 float sway = Mathf.Sin(t * (1.6f + Chance(i, 5, 0)) + i * 2.4f);
-                if (fire) Add(at - down * (8f + 34f * u * (1.6f - .6f * u)) + side * (sway * 5f * u), u < .5f && i % 2 == 0 ? half * 2f : half, .95f * seen, Color.Lerp(effect.Bright, effect.Colour, u * 1.7f), false);
+                if (shadow) Add(at - down * (24f * u) + side * (sway * 5f * u), half, .8f * seen, Color.Lerp(effect.Bright, effect.Colour, u * 1.4f), false);
+                else if (fire) Add(at - down * (8f + 34f * u * (1.6f - .6f * u)) + side * (sway * 5f * u), u < .5f && i % 2 == 0 ? half * 2f : half, .95f * seen, Color.Lerp(effect.Bright, effect.Colour, u * 1.7f), false);
                 else
                 {
                     float twinkle = .45f + .55f * Mathf.Pow(.5f + .5f * Mathf.Sin(t * 3.1f + i * 1.9f), 2f);

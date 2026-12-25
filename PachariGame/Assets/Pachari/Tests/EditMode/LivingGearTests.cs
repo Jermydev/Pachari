@@ -18,7 +18,8 @@ namespace Pachari.Tests
         private static Rect Leather(string name) => name switch
         {
             "item_moonfang_blade" => Rect.MinMaxRect(50, 190, 76, 216), "item_cinderhorn_greatsword" => Rect.MinMaxRect(36, 202, 54, 218),
-            "item_winterbite" => Rect.MinMaxRect(70, 142, 96, 174), "item_galeshriek_bow" => Rect.MinMaxRect(63, 114, 86, 138), _ => default
+            "item_winterbite" => Rect.MinMaxRect(70, 142, 96, 174),
+            "item_phoenix_leather_body" => Rect.MinMaxRect(124, 184, 144, 194), "item_worldheart_chestplate" => Rect.MinMaxRect(84, 146, 106, 168), "item_silver_chestplate" => Rect.MinMaxRect(70, 183, 108, 193), "item_galeshriek_bow" => Rect.MinMaxRect(63, 114, 86, 138), _ => default
         };
 
         private bool motion, effects;
@@ -89,7 +90,7 @@ namespace Pachari.Tests
             Assert.IsTrue(gear.Draw(1.1f, LivingGear.NoHit, Vector2.up));
             var two = Shown(gear.Image);
             Assert.Greater(one.Zip(two, Apart).Count(d => d > 12), 40, "nothing moves");
-            // The leather of the grip has no light of its own: every pixel of it stays as it was painted.
+            // A part of it has no light of its own: every pixel of it stays as it was painted.
             int wide = gear.Image.width, room = (wide - Picture(name).width) / 2, grip = 0;
             float unit = Picture(name).height / LivingGear.Tall;
             var leather = Leather(name);
@@ -101,7 +102,7 @@ namespace Pachari.Tests
                     grip++;
                     Assert.LessOrEqual(Apart(painted[i], one[i]), 2, $"another colour at {x / unit}, {y / unit}");
                 }
-            Assert.Greater(grip, 60);
+            Assert.Greater(grip, 40);
             // Nothing is cut off: the outermost pixels are empty, also at the height of a hit and turned upside down.
             foreach (var down in new[] { Vector2.up, Vector2.down, Vector2.left, new Vector2(1f, 1f) })
                 foreach (float hit in new[] { .1f, .4f })

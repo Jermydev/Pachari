@@ -1,4 +1,4 @@
-// Draws a painted weapon or a piece of armor again with its light alive (LivingGear.cs): a shine, fire, frost or lightning. The light sits
+// Draws a painted weapon or a piece of armor again with its light alive (LivingGear.cs): a shine, fire, frost, lightning or shadow. The light sits
 // where the painter painted it (_Key finds that colour), everything new is made of squares as large as the picture's own, and where there is
 // no effect every colour stays as it was painted. Places are counted in 256ths of the picture's height from its top left corner.
 Shader "Hidden/Pachari/LivingGear"
@@ -25,6 +25,7 @@ Shader "Hidden/Pachari/LivingGear"
         float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece
         float4 _Way;                        // from the grip's end to the tip
         float4 _Now;                        // shine: where it is, how strong, the glint. Frost: how far the rime is, how strong
+        float4 _More;                       // fire: how much of it climbs along the way; shine: 1 when only what glows takes it, 1 when there is no star at its end
         float4 _Cord;                       // a string, from and to
         float4 _Joint[44], _Arc;            // four sparks that jump, eleven joints each; how bright each is
         float4 _Spark[32], _SparkColour[32], _SparkCount; // x, y, half its size, how much of it is seen; its colour, 1 for a small star
@@ -140,10 +141,10 @@ Shader "Hidden/Pachari/LivingGear"
                 float2 way = _Way.zw - _Way.xy;
                 float along = dot(p - _Way.xy, way) / dot(way, way);
                 float band = saturate(1.0 - abs(along - _Now.x) / 0.13);
-                now.rgb += _Bright.rgb * (field.a * Steps(band * band * (3.0 - 2.0 * band), 6.0) * _Now.y * _Kind.z * (0.22 + 1.1 * now.rgb));
+                now.rgb += _Bright.rgb * (field.a * lerp(1.0, field.r, _More.y) * Steps(band * band * (3.0 - 2.0 * band), 6.0) * _Now.y * _Kind.z * (0.22 + 1.1 * now.rgb));
                 float2 far = abs(cell - (floor(_Way.zw / _Kind.y) + 0.5) * _Kind.y) / _Kind.y;
                 float star = max(far.x < 0.5 ? 1.0 - far.y / 4.0 : 0.0, far.y < 0.5 ? 1.0 - far.x / 4.0 : 0.0);
-                return Over(now, _Bright.rgb, Steps(star, 4.0) * _Now.z);
+                return Over(now, _Bright.rgb, Steps(star, 4.0) * _Now.z * (1.0 - _More.z));
             }
 
             float4 Fire(float2 p, float2 cell, float4 now, float4 field)
@@ -151,9 +152,12 @@ Shader "Hidden/Pachari/LivingGear"
                 float t = _Size.w, flare = _Kind.w;
                 float2 side = float2(_Down.y, -_Down.x), q = float2(dot(cell, side), dot(cell, _Down.xy));
                 float breath = 0.5 + 0.5 * sin(t * 1.8), roam = Hills(q.x * 0.035, q.y * 0.035 + t * 0.4, 3.0);
-                float heat = (0.6 * breath + 0.55 * roam) * _Kind.z;
+                // On armor the glow also comes from below and runs up over it.
+                float2 way = _Way.zw - _Way.xy;
+                float climb = frac(dot(p - _Way.xy, way) / dot(way, way) * 0.55 - t * 0.22 + 0.12 * roam);
+                float heat = lerp(0.6 * breath + 0.55 * roam, 1.15 * smoothstep(0.45, 0.9, climb) * smoothstep(1.0, 0.92, climb) + 0.2 * roam, _More.x) * _Kind.z;
                 // The veins of the blade: a little darker when it breathes out, yellow when it breathes in.
-                now.rgb *= 1.0 - 0.45 * field.r * saturate(0.8 - heat - flare);
+                now.rgb *= 1.0 - (0.45 - 0.35 * _More.x) * field.r * saturate(0.8 - heat - flare);
                 now.rgb += _Bright.rgb * (field.r * (0.5 * heat * heat + 0.8 * flare));
                 now.rgb += _Colour.rgb * (field.g * now.a * (0.2 * heat + 0.5 * flare));
                 if (_Down.z < 0.5) return now;
@@ -231,6 +235,33 @@ Shader "Hidden/Pachari/LivingGear"
                 return Over(now, _Bright.rgb, core * 0.95);
             }
 
+            // Dark smoke that comes out at the edges, creeps in over them and rises; painted stars that come and go, each in its own time.
+            float4 Shadow(float2 p, float2 cell, float4 now, float4 field)
+            {
+                float t = _Size.w, flare = _Kind.w;
+                float beat = 0.5 + 0.5 * sin(t * 2.1 + 14.0 * Hills(p.x * 0.045, p.y * 0.045, 31.0));
+                now.rgb += _Bright.rgb * (field.r * (1.1 * beat * beat * _Kind.z + 1.6 * flare));
+                now.rgb += _Key.rgb * _Key.rgb * (field.g * now.a * (0.22 * beat * _Kind.z + 0.35 * flare));
+                // The star on the chest: only its painted gold is lit.
+                float gold = smoothstep(0.12, 0.4, now.r - now.b) * smoothstep(20.0, 12.0, length(p - _Way.xy));
+                now.rgb += now.rgb * gold * (0.55 * (0.5 + 0.5 * sin(t * 1.5)) + 1.5 * flare);
+                if (_Down.z < 0.5) return now;
+                float2 side = float2(_Down.y, -_Down.x), q = float2(dot(cell, side), dot(cell, _Down.xy));
+                float thick = 0.0;
+                for (int k = 0; k < 9; k++)
+                {
+                    float2 from = cell + _Down.xy * ((float)k * 3.8 - 9.0) + side * (sin(q.y * 0.09 + t * 0.9 + q.x * 0.03) * (float)k * 1.1);
+                    float edge = Fields(from).b;
+                    thick += edge * (1.0 - edge) * 4.0 * (1.0 - (float)k * 0.1) * 0.42;
+                }
+                float curls = Hills(q.x * 0.07 + 0.6 * sin(q.y * 0.05 + t * 0.4), q.y * 0.06 + t * 0.42, 33.0) * 0.6 + Hills(q.x * 0.16 - t * 0.15, q.y * 0.13 + t * 0.8, 37.0) * 0.4;
+                float smoke = saturate(thick) * smoothstep(0.34 - 0.2 * flare, 0.72, curls) * _Kind.z;
+                smoke *= smoothstep(0.02, 0.35, smoke);
+                float3 colour = lerp(_Colour.rgb * 0.3, _Colour.rgb, Steps(smoothstep(0.45, 0.85, curls) + 0.5 * flare, 5.0));
+                now = Over(now, colour, Steps(smoke, 16.0) * 0.75 * now.a);
+                return Under(now, colour, Steps(smoke, 16.0) * 0.85);
+            }
+
             float4 Frag(Input input) : SV_Target
             {
                 float2 p = PlaceOf(input.uv), cell = (floor(p / _Kind.y) + 0.5) * _Kind.y;
@@ -240,7 +271,8 @@ Shader "Hidden/Pachari/LivingGear"
                 if (_Kind.x < 0.5) now = Shine(p, cell, now, field);
                 else if (_Kind.x < 1.5) now = Fire(p, cell, now, field);
                 else if (_Kind.x < 2.5) now = Frost(p, cell, now, field);
-                else now = Storm(p, cell, now, field);
+                else if (_Kind.x < 3.5) now = Storm(p, cell, now, field);
+                else now = Shadow(p, cell, now, field);
                 for (int i = 0; i < (int)_SparkCount.x; i++)
                 {
                     float4 spark = _Spark[i];
