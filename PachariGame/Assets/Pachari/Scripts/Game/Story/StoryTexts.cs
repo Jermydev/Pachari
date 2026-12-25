@@ -247,7 +247,7 @@ namespace Pachari.Game
                 + "Ashe closes his eyes. It takes her a long time. Then she turns around. “Commander,” she says.\n\n"
                 + "Wren laughs. It’s a very small laugh. “No,” she says. “The commander was much taller.”\n\n"
                 + "Nobody says anything.\n\n"
-                + "“The commander had a voice like...” She stops. She looks at Ashe’s mouth. You can see her putting the helmet on Ashe in her mind. “Say it,” says Wren.\n\n"
+                + "“The commander had a voice like...” She stops. She looks at Ashe’s mouth. You can see her putting the helmet on Ashe in her mind. The commander had a few blond strands that always hung out under the rim. “Say it,” says Wren.\n\n"
                 + "“Wren.”\n\n"
                 + "“Say it!”\n\n"
                 + "“Put her out,” says Ashe. You can hardly hear it. “Out of the kingdom, with nothing.”\n\n"
@@ -902,7 +902,7 @@ namespace Pachari.Game
                 + "Kester draws his sword. He won’t leave without the two of them."),
             // Act 7
             ["quest.act7.black-glass"] = ("One Question a Day",
-                "You’re back at the old ring of stones. “There’s no point in hiding,” says Ashe. “Somebody tells her every time.” The road to Hale goes north, and golems of black glass stand on it and turn everybody back. “Forty of them,” she tells you. “They have to go, or Oakes’s cart won’t get through.”\n\n"
+                "You’re back at the old ring of stones. “There’s no point in hiding,” says Ashe. “Somebody tells her every time.” The road to Hale goes north, and golems of black glass stand on it and turn everybody back. “Forty of them,” she tells you. “They have to go, or Oakes’s cart won’t get through.” Ashe pins up her hair and puts on the helmet. Three strands get away. They always do.\n\n"
                 + "Wren isn’t speaking to her. But once a day she asks her one question, and walks off with the answer, like a dog with a bone.\n\n"
                 + "“Kester,” she says today. “What was he like?”\n\n"
                 + "“He laughed at everything,” says Ashe. “I put him on the night watch to keep the others awake.” For a moment she almost smiles. “He couldn’t whistle. His last note was always too high.”\n\n"
