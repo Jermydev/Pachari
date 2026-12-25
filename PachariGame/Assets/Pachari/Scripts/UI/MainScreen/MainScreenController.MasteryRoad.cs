@@ -258,13 +258,13 @@ namespace Pachari.UI
 
             // A step with nothing but percentages and a choice says them in one line, so that the choice stands out.
             bool isPlain = step.Goal == null && step.Choice != null && reached;
-            if (isPlain) masteryDetail.Add(Words($"You have from this step:  {step.BonusText}", "mastery-detail__line"));
+            if (isPlain) masteryDetail.Add(Words($"This level gives you:  {step.BonusText}", "mastery-detail__line"));
             else masteryDetail.Add(RewardsOf(step, reached));
 
             if (step.Choice is { } choice)
             {
-                masteryDetail.Add(Words(!reached ? "And one of these two. You choose when you get there:" : open ? "Take one of these two as well. The first time is free."
-                    : "And the one of these two that you chose:", "mastery-detail__caption"));
+                masteryDetail.Add(Words(!reached ? "And one of these two. You choose when you get there:" : open ? "Now choose one of these two. The first time is free."
+                    : "And the one you chose:", "mastery-detail__caption"));
                 var pair = Div("mastery-cards");
                 pair.Add(CardOf(choice, 1, reached, pick));
                 pair.Add(CardOf(choice, 2, reached, pick));
@@ -298,7 +298,7 @@ namespace Pachari.UI
             }
             const string Look = "mastery-reward__picture";
             if (currentSession.Titles.Catalog.Find(step.Goal?.TitleId) is { } title)
-                Row(Picture(TitlePicture(title, database), Look), $"Title: {title.Name}. {WearTitleHint}", "mastery-reward__text--thing", step.Level == XpTable.MaxLevel ? "Also a party for you." : null);
+                Row(Picture(TitlePicture(title, database), Look), $"Title: {title.Name}. {WearTitleHint}", "mastery-reward__text--thing", step.Level == XpTable.MaxLevel ? "There is a party for you, too." : null);
             if (Wardrobe.Find(step.Goal?.LookId) is { } dye)
                 Row(Swatch(dye, Look), $"Dye: {dye.Name}. Put it on in the Shop, under Outfits.", "mastery-reward__text--thing");
             if (step.Goal?.RecipeId is { } recipe)

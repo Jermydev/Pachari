@@ -60,8 +60,8 @@ namespace Pachari.Game
                 : buyable == 1 ? $"{gold} You can buy 1 thing here."
                 : buyable > 1 ? $"{gold} You can buy {buyable} things here."
                 : isFull ? "Your bank is full. Sell something first."
-                : cheapest != long.MaxValue && cheapest > session.Gold ? $"{gold} The cheapest thing here costs {cheapest:N0}."
-                : $"{gold} The things here need a higher level or materials first.";
+                : cheapest != long.MaxValue && cheapest > session.Gold ? $"{gold} The cheapest thing here costs {cheapest:N0} gold."
+                : $"{gold} What is left here needs a higher level or more materials.";
         }
     }
 }

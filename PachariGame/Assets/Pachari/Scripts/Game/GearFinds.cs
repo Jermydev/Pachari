@@ -189,7 +189,7 @@ namespace Pachari.Game
                 else if (FindsWhileWorking(skillId)) places.Add((skill, $"A tiny chance of {a} {name} {skill} piece while you work."));
             }
             places.Add(("Dungeon chests", $"A dungeon chest has a {Percent(DungeonChest.Of(rarity))} chance of {a} {name} piece, less from a dungeon far below your level."));
-            places.Add(("Golden enemies", $"Now and then an enemy is golden, at every place but not in dungeons. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
+            places.Add(("Golden enemies", $"Now and then an enemy is golden, at every place but never in a dungeon. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
             places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
             places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));
             if (rarity != GearRarity.Uncommon) places.Add(("Gloam Peddler", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
