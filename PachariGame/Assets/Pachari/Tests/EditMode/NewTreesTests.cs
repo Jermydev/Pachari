@@ -172,14 +172,16 @@ namespace Pachari.Tests
                 var effort = new ItemEffort(db);
                 return TownNeeds.For(building, level).Where(n => !n.IsGold).Sum(n => effort.SecondsFor(n.ItemId) * n.Count) / 3600;
             }
+            var far = new List<string>();
             foreach (var building in TownCatalog.Buildings)
                 for (int level = 1; level <= TownCatalog.MaxLevel; level++)
                 {
                     double now = Hours(building.Id, level), old = Off(() => Hours(building.Id, level));
                     if (Math.Abs(now - old) > .001) TestContext.WriteLine($"{building.Id} {level}: {old:0.0} hours before, {now:0.0} now");
-                    Assert.That(now, Is.EqualTo(old).Within(old * .12), $"{building.Id} {level}");
+                    if (Math.Abs(now - old) > old * .12) far.Add($"{building.Id} {level}: {old:0.00} hours before, {now:0.00} now");
                     Assert.AreEqual(Off(() => TownNeeds.GoldFor(building.Id, level)), TownNeeds.GoldFor(building.Id, level));
                 }
+            Assert.IsEmpty(far);
         }
 
         // ---- Old saves ----
@@ -244,11 +246,9 @@ namespace Pachari.Tests
                     Assert.GreaterOrEqual(piece.BaseValue, recipe.Ingredients.Sum(i => i.item.BaseValue * i.quantity), piece.Id);
                     foreach (var skill in db.Skills.Where(s => s.Group != SkillGroup.Combat)) Assert.IsFalse(piece.Fits(skill.Id, piece.EquipmentSlot), $"{piece.Id} is no work gear, but fits {skill.Id}");
                 }
+                Assert.IsTrue(n.Fits("combat", necklace.EquipmentSlot), n.Id);
                 foreach (string style in new[] { "melee", "ranged", "magic" })
-                {
                     Assert.IsTrue(r.Fits(style, EquipmentSlot.Ring1) && r.Fits(style, r.EquipmentSlot), $"{r.Id}, {style}");
-                    Assert.IsTrue(n.Fits(style, necklace.EquipmentSlot), $"{n.Id}, {style}");
-                }
                 Assert.Less(r.BaseValue, ring.BaseValue);
                 Assert.Less(n.BaseValue, necklace.BaseValue);
                 Assert.Less(n.CombatPower, necklace.CombatPower);
