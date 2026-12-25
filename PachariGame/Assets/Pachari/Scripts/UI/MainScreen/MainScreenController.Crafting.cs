@@ -53,6 +53,8 @@ namespace Pachari.UI
 
             if (craftingUiRoot == root) return;
             craftingUiRoot = root;
+            resourceChangeBar?.RegisterCallback<GeometryChangedEvent>(e => FitLastActionTo(e.newRect.width));
+            forecastEta?.parent?.RegisterCallback<GeometryChangedEvent>(_ => FitLastAction());
             if (craftingCreateButton != null) craftingCreateButton.clicked += StartSelectedCraftingRecipe;
             if (craftingStopButton != null) craftingStopButton.clicked += () => runner?.Stop();
         }

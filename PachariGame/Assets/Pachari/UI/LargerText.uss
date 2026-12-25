@@ -53,6 +53,10 @@
 .larger-text .resource-change-bar .skill-forecast__picker, .larger-text .resource-change-bar .skill-forecast__metric,
 .larger-text .resource-change-bar .skill-forecast__item, .larger-text .resource-change-bar .skill-forecast__items { height: var(--lt-bar-box); }
 .larger-text .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 28px; }
+/* "Unpin goal" stands beside the time, not on it. */
+.computer.text-110 .resource-change-bar .skill-forecast__metric--eta { padding-right: 114px; }
+.computer.text-125 .resource-change-bar .skill-forecast__metric--eta { padding-right: 126px; }
+.computer.text-140 .resource-change-bar .skill-forecast__metric--eta { padding-right: 138px; }
 .larger-text .item-toast-stack--bar, .larger-text .content-toast-stack--bar { bottom: 13px; }
 .larger-text .item-toast-stack--bar .item-toast, .larger-text .content-toast-stack--bar .content-toast { height: 66px; padding-top: 2px; padding-bottom: 4px; }
 

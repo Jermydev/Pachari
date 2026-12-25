@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Online;
+using Pachari.Skills;
 using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -109,6 +110,41 @@ namespace Pachari.Tests
                 if (Meet(tasks.worldBound, talk.worldBound)) wrong.Add($"{where}: the tasks lie over the chat");
                 if (talk.worldBound.yMax > root.Q("camp-view").worldBound.yMax) wrong.Add($"{where}: the chat ends below the page");
                 foreach (var button in talk.Query<Button>(className: "camp-chat__reaction").ToList()) Assert.IsNotEmpty(button.tooltip, where);
+            }
+            AllFits();
+        }
+
+        [Test]
+        public void TheLastActionGivesWayToTheTimeUntilTheGoal()
+        {
+            var session = Play(60, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            var skill = database.Get("fishing");
+            var action = skill.Actions.Last(a => a != null && a.RequiredLevel <= 60);
+            Assert.IsTrue(session.Runner.TryStart(action));
+            Call("Select", skill);
+            var used = database.FindItem("oak_logs");
+            var made = database.HealingItems.OrderByDescending(i => i.DisplayName.Length).First();
+            var changes = new Dictionary<string, ActionResourceDelta> { [used.Id] = new(1, 0), [made.Id] = new(0, 2) };
+            foreach (string where in EverySize())
+            {
+                Frames();
+                Set("resourceChangeFlushTimer", 9f); // shown at once
+                Call("OnActionResourcesChanged", action, 1, changes);
+                Frames();
+                VisualElement row = root.Q("resource-change-row"), time = root.Q("forecast-eta"), pin = time.parent.Q(className: "goal-pin");
+                Assert.IsTrue(IsSeen(row) && IsSeen(pin), where);
+                if (time.parent.worldBound.xMax > row.worldBound.xMin) wrong.Add($"{where}: the time to the goal ends at {time.parent.worldBound.xMax}, the last action begins at {row.worldBound.xMin}");
+                if (time.worldBound.xMax > pin.worldBound.xMin + 1f) wrong.Add($"{where}: the button lies over the time");
+                LookOver(where, row);
+                var (name, below) = (root.Q<Label>("forecast-current-action"), root.Q(className: "skill-forecast__last"));
+                if (below != null && IsSeen(below) && name.MeasureTextSize(name.text, name.contentRect.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y > name.layout.height + 2f)
+                    wrong.Add($"{where}: the name of the action lies on the line below");
+                var words = row.Query<Label>().Where(l => IsSeen(l) && l.text.Length > 0).ToList().Select(l => l.text).ToList();
+                Assert.IsTrue(words.Any(w => w.StartsWith("+2")) && words.Any(w => w.StartsWith("−1")), where + ": the numbers stay");
+                if (where == "1920x1080, 100%") CollectionAssert.AreEqual(new[] { "−1 " + used.DisplayName, "+2 " + made.DisplayName, $"{session.Inventory.Count(made.Id):N0} in bank" }.OrderBy(w => w), words.OrderBy(w => w), "nothing is missing where there is room");
+                if (words.All(w => !w.EndsWith("in bank"))) StringAssert.Contains("in bank", string.Join("|", row.Query(className: "resource-change-entry").ToList().Select(e => e.tooltip)), where);
             }
             AllFits();
         }

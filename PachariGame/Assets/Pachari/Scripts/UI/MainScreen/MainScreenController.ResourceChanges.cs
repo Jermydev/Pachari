@@ -50,6 +50,8 @@ namespace Pachari.UI
         private void FlushActionResourceChanges()
         {
             resourceChangeItems.Clear();
+            lastActionParts.Clear();
+            lastActionShort = 0;
             if (resourceChangeTitle != null)
             {
                 resourceChangeTitle.text = pendingResourceCompletions > 1
@@ -62,6 +64,7 @@ namespace Pachari.UI
             {
                 var row = new VisualElement();
                 row.AddToClassList("resource-change-entry");
+                row.RegisterCallback<GeometryChangedEvent>(_ => FitLastAction());
                 var picture = ItemImage(pair.Item);
                 if (picture != null)
                 {
@@ -74,17 +77,20 @@ namespace Pachari.UI
                 {
                     var loss = new Label($"−{pair.Change.Consumed:N0} {name}");
                     loss.AddToClassList("resource-change-entry__loss");
+                    lastActionParts.Add((row, loss, loss.text, $"−{pair.Change.Consumed:N0}"));
                     row.Add(loss);
                 }
                 if (pair.Change.Gained > 0)
                 {
                     var gain = new Label($"+{pair.Change.Gained:N0} {name}");
                     gain.AddToClassList("resource-change-entry__gain");
+                    lastActionParts.Add((row, gain, gain.text, $"+{pair.Change.Gained:N0}"));
                     row.Add(gain);
                     if (inventory != null)
                     {
                         var banked = new Label($"{inventory.Count(pair.Id):N0} in bank");
                         banked.AddToClassList("resource-change-entry__bank");
+                        lastActionParts.Add((row, banked, banked.text, null));
                         row.Add(banked);
                     }
                 }
@@ -97,6 +103,53 @@ namespace Pachari.UI
             resourceChangesDirty = false;
             resourceChangeFlushTimer = 0;
             pendingResourceTitle = null;
+        }
+
+        // The words of the last action: all of them, and the short form with only the number (none for "in bank").
+        private readonly List<(VisualElement Entry, Label Label, string Full, string Short)> lastActionParts = new();
+        private int lastActionShort; // 0: everything, 1: without "in bank", 2: only pictures and numbers
+        private float lastActionBarWidth;
+        private const float LastActionGap = 4f;
+
+        /// <summary>
+        /// With little room the last action gives way, not the time to the goal: first "in bank" goes, then the names. What is missing
+        /// stands on the hover card. Only ever shorter; the next action and a new width of the bar begin with everything again.
+        /// </summary>
+        private void FitLastAction()
+        {
+            if (phoneLayout || lastActionShort >= 2 || forecastEta?.parent == null || !IsForecastShown || !IsShown(resourceChangeRow)) return;
+            Rect time = forecastEta.parent.worldBound, row = resourceChangeRow.worldBound;
+            if (!(time.width > 0f) || !(row.width > 0f) || time.xMax + NameLacks() + LastActionGap <= row.xMin) return;
+            bool hasBank = lastActionParts.Any(p => p.Short == null);
+            ShortenLastAction(lastActionShort == 0 && hasBank ? 1 : 2);
+        }
+
+        // How much wider the name of the running action would like to be: squeezed, its second line lies on the one below.
+        private float NameLacks()
+        {
+            if (forecastCurrentAction?.parent is not { } box || !(box.layout.width > 0f)) return 0f;
+            float text = forecastCurrentAction.MeasureTextSize(forecastCurrentAction.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+            float full = Mathf.Min(box.resolvedStyle.maxWidth.value, box.layout.width - forecastCurrentAction.contentRect.width + text);
+            return Mathf.Max(0f, full - box.layout.width);
+        }
+
+        private void ShortenLastAction(int step)
+        {
+            lastActionShort = step;
+            foreach (var (entry, label, full, brief) in lastActionParts)
+            {
+                if (brief == null) SetDisplay(label, step == 0);
+                else label.text = step < 2 ? full : brief;
+                entry.tooltip = step == 0 ? null : string.Join("\n", lastActionParts.Where(p => p.Entry == entry).Select(p => p.Full));
+            }
+        }
+
+        private void FitLastActionTo(float barWidth)
+        {
+            if (Mathf.Abs(barWidth - lastActionBarWidth) < 1f) return;
+            lastActionBarWidth = barWidth;
+            if (lastActionShort > 0) ShortenLastAction(0); // its new size leads to FitLastAction
+            else FitLastAction();
         }
 
         private void RefreshBottomBarVisibility()
