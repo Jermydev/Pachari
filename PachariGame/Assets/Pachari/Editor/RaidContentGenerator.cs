@@ -59,15 +59,15 @@ namespace Pachari.Editor
             ("mirejaw_crossbow", "Mirejaw Crossbow", "ranged", 30, 16, 0, 2, 1, 0),
             ("tidemother_wand", "Tidemother Wand", "magic", 50, 20, 0, 3, 3, 0),
             ("tidemother_shield", "Tidemother Shield", "defence", 50, 0, 18, 4, 3, 0),
-            ("galeshriek_crossbow", "Galeshriek Crossbow", "ranged", 60, 26, 0, 3, 2, 0),
+            ("galeshriek_crossbow", "Galeshriek Crossbow", "ranged", 60, 27, 0, 3, 2, 0),
             ("galeshriek_wand", "Galeshriek Wand", "magic", 60, 22, 0, 3, 2, 0),
             ("cinderhorn_spear", "Cinderhorn Spear", "melee", 70, 34, 0, 4, 3, 0),
-            ("cinderhorn_crossbow", "Cinderhorn Crossbow", "ranged", 70, 30, 0, 3, 2, 0),
-            ("nightmaw_crossbow", "Nightmaw Crossbow", "ranged", 90, 35, 0, 4, 3, 0),
+            ("cinderhorn_crossbow", "Cinderhorn Crossbow", "ranged", 70, 31, 0, 3, 2, 0),
+            ("nightmaw_crossbow", "Nightmaw Crossbow", "ranged", 90, 36, 0, 4, 3, 0),
             ("nightmaw_shield", "Nightmaw Shield", "defence", 90, 0, 40, 6, 3, 0),
-            ("duskwyrm_spear", "Duskwyrm Spear", "melee", 99, 49, 0, 4, 3, 0),
-            ("duskwyrm_crossbow", "Duskwyrm Crossbow", "ranged", 99, 39, 0, 4, 3, 0),
-            ("duskwyrm_wand", "Duskwyrm Wand", "magic", 99, 35, 0, 4, 3, 0),
+            ("duskwyrm_spear", "Duskwyrm Spear", "melee", 99, 50, 0, 4, 3, 0),
+            ("duskwyrm_crossbow", "Duskwyrm Crossbow", "ranged", 99, 40, 0, 4, 3, 0),
+            ("duskwyrm_wand", "Duskwyrm Wand", "magic", 99, 36, 0, 4, 3, 0),
         };
 
         [MenuItem("Pachari/Refresh Raid Gear and Pictures")]

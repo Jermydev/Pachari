@@ -21,7 +21,7 @@ namespace Pachari.Editor
         public static readonly (string dungeon, string id, string name, string skill, int level, int power, int guard)[] Weapons =
         {
             ("hobgoblin_camp", "goblin_toasting_fork", "Goblin Toasting Fork", "melee", 10, 11, 0),
-            ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 12, 0),
+            ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 13, 0),
             ("sunken_mine", "mine_door_shield", "Mine Door Shield", "defence", 15, 0, 4),
             ("ashen_sanctum", "cinder_wand", "Karn's Cinder Wand", "magic", 30, 16, 0),
             ("tidal_court", "sea_court_trident", "Sea Court Trident", "melee", 45, 22, 0),
@@ -34,7 +34,7 @@ namespace Pachari.Editor
             ("void_citadel", "black_sun_wand", "Black Sun Wand", "magic", 75, 27, 0),
             ("buried_sun", "noonday_greatsword", "Noonday Greatsword", "melee", 88, 43, 0),
             ("starfall_raid", "ninefold_spear", "Ninefold Spear", "melee", 90, 47, 0),
-            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 29, 0),
+            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 30, 0),
             ("hollow_throne", "high_table_greatsword", "High Table Greatsword", "melee", 95, 44, 0),
             ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 31, 0),
         };
