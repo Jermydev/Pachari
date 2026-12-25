@@ -77,6 +77,10 @@ namespace Pachari.Tests
                 Frames();
                 var slots = root.Q("equipment-drawer").Query(className: "gear-slot").ToList();
                 AllAreRight(slots, $"work at {percent}%");
+                // A higher slot never costs a line at the bottom of the window.
+                var window = root.Q("equipment-drawer");
+                Assert.IsTrue(window.layout.yMax <= window.parent.layout.height + .5f || slots[0].layout.height == MainScreenController.SmallestWorkSlot,
+                    $"{percent}%: {window.layout.yMax} of {window.parent.layout.height}, slots {slots[0].layout.height}");
                 var words = slots.Select(s => Word(s).text).ToList();
                 CollectionAssert.Contains(words, CombatPanel.SlotItemName(tool.DisplayName, true));
                 Assert.AreEqual(2, words.Count(w => w == "Ring"));

@@ -465,9 +465,28 @@ namespace Pachari.UI
                 doll.Add(line);
             }
             equipmentList.Add(doll);
+            workDoll = doll;
+            doll.RegisterCallback<GeometryChangedEvent>(_ => FitWorkSlots());
             equipmentInfo = new Label(EquipmentHint);
             equipmentInfo.AddToClassList("equipment-doll__info");
             equipmentList.Add(equipmentInfo);
+        }
+
+        // The window is as high as what stands in it. Is that more than the page has, as with two sets worn, the slots give way, down to what they were
+        // before their pictures filled them. Everything else in it has the same height at every size of the slots, so this does not go to and fro.
+        internal const float SmallestWorkSlot = 68f;
+        private VisualElement workDoll;
+        private void FitWorkSlots()
+        {
+            if (phoneLayout || workDoll?.panel == null || equipmentDrawer?.parent is not { } page) return;
+            float across = equipmentDrawer.contentRect.width, rest = equipmentDrawer.layout.height - workDoll.layout.height;
+            if (!(across > 0f) || !(page.layout.height > 0f) || !(workDoll.layout.height > 0f)) return;
+            const float gap = 6f;
+            float room = (page.layout.height - equipmentDrawer.layout.y - rest) / workDoll.childCount - gap;
+            float size = Mathf.Floor(Mathf.Clamp(room, SmallestWorkSlot, Mathf.Max(SmallestWorkSlot, across / 3f - gap)) + .3f); // a width in whole pixels may miss a little
+            foreach (var row in workDoll.Children())
+                foreach (var cell in row.Children())
+                    if (Mathf.Abs(cell.layout.height - size) > .5f) cell.style.width = cell.style.height = size;
         }
 
         private const string EquipmentHint = "Click a slot to choose gear from your bank.";

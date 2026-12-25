@@ -250,6 +250,8 @@ namespace Pachari.UI
             equipmentList = root.Q("equipment-list");
             equipmentDrawer = root.Q("equipment-drawer");
             equipmentToggle = root.Q<Button>("equipment-toggle");
+            equipmentDrawer?.RegisterCallback<GeometryChangedEvent>(_ => FitWorkSlots());
+            equipmentDrawer?.parent?.RegisterCallback<GeometryChangedEvent>(_ => FitWorkSlots());
             skillEquipmentModal = root.Q("skill-equipment-modal");
             skillEquipmentTitle = root.Q<Label>("skill-equipment-title");
             skillEquipmentCaption = root.Q<Label>("skill-equipment-caption");
