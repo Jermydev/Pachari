@@ -120,6 +120,7 @@ namespace Pachari.Editor
                 vaults[index] = new DungeonDefinition(vault.Id, vault.DisplayName, vault.RecommendedLevel, vault.Description, vault.Waves, table, vault.Chest);
             }
             db.EditorSetCombatContent(catalog, db.CombatAreas, vaults, db.CombatBackdrop, db.DungeonBackdrop);
+            ChestWeaponsGenerator.Apply(db);
         }
 
         private static void BuildFrontier(SkillDatabase db)
