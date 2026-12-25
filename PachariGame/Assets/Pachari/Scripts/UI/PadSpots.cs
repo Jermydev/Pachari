@@ -63,7 +63,9 @@ namespace Pachari.UI
         /// <summary>Something scrolled out of view in another list counts as sitting at that list's edge, not under what lies there.</summary>
         public static Rect AtEdge(Rect spot, Rect window)
         {
-            float x = Mathf.Clamp(spot.center.x, window.xMin, window.xMax), y = Mathf.Clamp(spot.center.y, window.yMin, window.yMax);
+            // All of it inside, where there is room: half over the edge it would lie beside a button right below the list, and not above it.
+            float wide = Mathf.Min(spot.width, window.width) / 2f, high = Mathf.Min(spot.height, window.height) / 2f;
+            float x = Mathf.Clamp(spot.center.x, window.xMin + wide, window.xMax - wide), y = Mathf.Clamp(spot.center.y, window.yMin + high, window.yMax - high);
             return new Rect(x - spot.width / 2f, y - spot.height / 2f, spot.width, spot.height);
         }
     }
