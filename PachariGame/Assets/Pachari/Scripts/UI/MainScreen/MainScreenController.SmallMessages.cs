@@ -129,7 +129,7 @@ namespace Pachari.UI
                 return;
             }
             float start = OnPanel(left).x, end = bar.xMax - BarEdge;
-            foreach (var button in new VisualElement[] { nowGo, stopAfterButton })
+            foreach (var button in new VisualElement[] { nowGo, stopAfterButton, stopAfterWords })
                 if (IsShown(button) && OnPanel(button).width > 0f) end = UnityEngine.Mathf.Min(end, OnPanel(button).x - BarMessages.Gap);
             float width = end - start;
             KeepFree(width - BarMessages.TextRoom(width));

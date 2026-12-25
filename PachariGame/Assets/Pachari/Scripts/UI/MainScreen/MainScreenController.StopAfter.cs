@@ -10,15 +10,15 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// "Stop after": the button in the bottom bar (and beside Make), its small window, and the card that says the goal is
-    /// reached. The counting is in WorkGoals.
+    /// "Stop after": the button on the large card, beside Make, or in the bottom bar for work without such a card; its small window, and
+    /// the card that says the goal is reached. The counting is in WorkGoals.
     /// </summary>
     public partial class MainScreenController
     {
         private static readonly long[] StopAmounts = { 10, 100, 1000 };
 
         private Button stopAfterButton, craftingStopAfter;
-        private Label stopAfterCaption, stopAfterState;
+        private Label stopAfterCaption, stopAfterState, stopAfterWords;
         private VisualElement stopAfterWindow, goalDoneCard;
         private WorkGoals stopGoals;
         private bool IsStopAfterOpen => stopAfterWindow != null;
@@ -26,6 +26,7 @@ namespace Pachari.UI
         private void SetupStopAfter()
         {
             stopAfterButton?.RemoveFromHierarchy();
+            stopAfterWords?.RemoveFromHierarchy();
             craftingStopAfter?.RemoveFromHierarchy();
             if (resourceChangeBar != null)
             {
@@ -37,6 +38,8 @@ namespace Pachari.UI
                 stopAfterState = Words("", "stop-after__state");
                 stopAfterButton.Add(stopAfterState);
                 resourceChangeBar.Add(stopAfterButton);
+                resourceChangeBar.Add(stopAfterWords = Words("", "stop-after__words"));
+                stopAfterWords.name = "stop-after-words";
             }
             if (craftingCreateButton != null)
             {
@@ -90,6 +93,10 @@ namespace Pachari.UI
             return new Work { Id = id, SkillId = combat.ActiveSkillId, Name = combat.CurrentEnemy.DisplayName, Unit = "beaten" };
         }
 
+        // The large card of the gathering pages and the panel of the crafting pages have the button, so the bar only says the goal in words.
+        // Fishing, the cauldrons and fights have no such card. Neither has a gathering page while everything is shown.
+        private bool HasStopAfterOnPage(SkillDefinition skill) => IsGatherPage(skill) ? !AllCardsLarge : IsCraftingSkill(skill) && skill.Id != "alchemy";
+
         // Called with the bottom bar, four times a second.
         private void RefreshStopAfter()
         {
@@ -97,10 +104,13 @@ namespace Pachari.UI
             TickDungeonDone();
             if (goalDoneCard != null && goalDonePage != PageKey()) CloseGoalDone(); // seen, and the player went on
             string id = runner?.Current != null ? runner.Current.Id : combat?.GoalId;
-            // On a gathering page the large card has this button already.
-            bool onCard = HasGatherCard && gatherCard != null && gatherCard.Action == runner?.Current && IsShown(skillDetailHost);
-            SetDisplay(stopAfterButton, id != null && !onCard && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning);
+            bool can = id != null && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning;
+            bool onPage = HasStopAfterOnPage(runner?.Current?.Skill);
             var goal = id != null ? currentSession.WorkGoals.For(id) : null;
+            SetDisplay(stopAfterButton, can && !onPage);
+            SetDisplay(stopAfterWords, can && onPage && goal != null);
+            string words = goal == null ? "" : goal.IsLevel ? $"Stops at level {goal.level}" : $"Stops after {goal.amount:N0} ({goal.done:N0} so far)";
+            if (stopAfterWords.text != words) stopAfterWords.text = words;
             bool runs = runner?.Current == null && combat?.ActiveDungeon != null;
             string caption = runs ? "RUN AGAIN" : "STOP AFTER", state = GoalText(goal) ?? "Off";
             if (stopAfterCaption.text != caption)

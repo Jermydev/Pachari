@@ -328,6 +328,45 @@ namespace Pachari.Tests
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
+        [Test]
+        public void StopAfterIsOnTheCardAndTheBarOnlySaysIt()
+        {
+            var session = Play(60, true);
+            Button Bar() => root.Q<Button>("stop-after");
+            Label Words() => root.Q<Label>("stop-after-words");
+            void Start(string skill)
+            {
+                var action = database.Get(skill).Actions.First(a => a != null && a.RequiredLevel <= 40);
+                foreach (var part in action.Ingredients) session.Inventory.Set(part.item.Id, 1000);
+                Assert.IsTrue(session.Runner.TryStart(action), skill);
+            }
+            foreach (string skill in Places.Concat(Crafts).Where(s => s != "alchemy"))
+                foreach (string page in new[] { skill, "fishing" })
+                {
+                    session.Runner.Stop();
+                    Call("Select", database.Get(page));
+                    Start(skill);
+                    Show();
+                    Call("RefreshStopAfter");
+                    Assert.IsFalse(Shown(Bar()) || Shown(Words()), $"{skill} on {page}: no goal, nothing in the bar");
+                    session.WorkGoals.SetAmount(session.Runner.Current.Id, skill, 1200);
+                    Assert.IsTrue(Shown(Words()) && !Shown(Bar()), $"{skill} on {page}");
+                    Assert.AreEqual($"Stops after {1200:N0} (0 so far)", Words().text);
+                    session.WorkGoals.SetLevel(session.Runner.Current.Id, skill, 77);
+                    Assert.AreEqual("Stops at level 77", Words().text);
+                    session.WorkGoals.Clear(session.Runner.Current.Id);
+                }
+
+            // No card, so the button stays in the bar.
+            Start("alchemy");
+            Call("RefreshStopAfter");
+            Assert.IsTrue(Shown(Bar()));
+            Start("mining");
+            GameSettings.ShowEverything = true;
+            Call("RefreshStopAfter");
+            Assert.IsTrue(Shown(Bar()), "every card is large: the page has no button of its own");
+        }
+
         /// <summary>Every tab of the gathering pages at level 99 with one card at work: nothing is covered, every name fits, six in a row at most.</summary>
         [Test] public void ThePlacesFit() => Cases.Run(this);
         [Case(1920, 1080, 100)]

@@ -3,6 +3,7 @@
 .stop-after__caption { margin: 0; padding: 0; font-size: var(--text-13); color: rgb(212, 190, 150); -unity-text-align: middle-center; }
 .stop-after__state { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(236, 224, 200); -unity-text-align: middle-center; }
 .stop-after--on .stop-after__state { color: rgb(255, 222, 130); -unity-font-style: bold; }
+.stop-after__words { flex-shrink: 0; margin: 0 10px; padding: 0; font-size: var(--text-16); color: rgb(255, 222, 130); -unity-text-align: middle-right; }
 .button.crafting-stop-after { height: 34px; margin: 8px 0 0 0; font-size: var(--text-16); }
 .resource-change-bar .now-bar__go { margin-left: 8px; }
 
