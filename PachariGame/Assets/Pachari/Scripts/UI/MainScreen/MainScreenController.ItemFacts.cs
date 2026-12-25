@@ -87,7 +87,7 @@ namespace Pachari.UI
             Number("Chance to block a hit", ClassDefence.BlockOf, "%");
             Number("Chance to dodge a hit", ClassDefence.EvasionOf, "%");
             Number("Magic barrier", ClassDefence.BarrierOf, "% of health");
-            if (item.IsEquipment && ItemDefinition.IsRingSlot(item.EquipmentSlot)) SayFull("Unique: you can wear only one", "");
+            if (item.IsEquipment && ItemDefinition.IsRingSlot(item.EquipmentSlot)) SayFull("You can wear this ring only once.", "");
             AddGearFacts(facts, item);
             var armourSet = SmithingArmourSet.ForPiece(item.Id);
             if (armourSet != null)

@@ -183,7 +183,7 @@ namespace Pachari.Game
                 if (wanted == worn || (wanted.Length == 0 && SelectsStack(slot))) continue;
                 if (session.Combat.IsInTheFight(owner, slot))
                 {
-                    if (!report.Problems.Contains(CombatManager.StopToChangeText)) report.Problems.Add(CombatManager.StopToChangeText);
+                    if (!report.Problems.Contains(session.Combat.WeaponStaysText)) report.Problems.Add(session.Combat.WeaponStaysText);
                     continue;
                 }
                 if (wanted.Length > 0 && WhyNot(owner, slot, wanted) is { } problem) { report.Problems.Add(problem); continue; }

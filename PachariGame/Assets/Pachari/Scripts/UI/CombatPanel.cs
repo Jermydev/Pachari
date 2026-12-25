@@ -435,6 +435,16 @@ namespace Pachari.UI
             else RefreshDungeonGates();
         }
 
+        // The number and the bar on the card of the fight.
+        private void ShowPlayerHealth(string style)
+        {
+            shownHealth = combat.PlayerHealth;
+            playerHealth.text = $"{shownHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
+            healthBar.Set(shownHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
+        }
+
+        private int shownHealth;
+
         private void RefreshCombatStage()
         {
             var enemy = combat.CurrentEnemy;
@@ -442,13 +452,12 @@ namespace Pachari.UI
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{CombatManager.StyleName(style)} · Level {combat.StyleLevel(style)}";
-            playerHealth.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
             potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
             RefreshHealthLine();
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
-            healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
+            ShowPlayerHealth(style);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow:N0} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defense {combat.NextPotionMilestone}." : " All Defense potion milestones reached.");
             enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{EnemyShownName} · Lv {enemy.Level}";

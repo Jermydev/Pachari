@@ -146,7 +146,7 @@ namespace Pachari.Tests
                 var weapon = Other(session, style, EquipmentSlot.Tool);
                 session.Inventory.Set(weapon.Id, 1);
                 Assert.IsFalse(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, weapon), style);
-                Assert.AreEqual(CombatManager.StopToChangeText, session.Combat.LastMessage);
+                Assert.AreEqual("You can change your weapon after this fight.", session.Combat.LastMessage);
             }
             Assert.IsTrue(session.Tower.UseStyle("ranged"));
             Assert.AreEqual("ranged", session.Tower.Fighter.Style);

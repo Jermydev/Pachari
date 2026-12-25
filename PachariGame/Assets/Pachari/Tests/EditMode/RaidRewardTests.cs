@@ -19,6 +19,18 @@ namespace Pachari.Tests
         private static GameSession Reload(GameSession session) => GameSession.FromSave(0,
             JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), Database());
 
+        /// <summary>Two games with other numbers would each see another fight. So whoever changes one of these also raises the number, and then writes both here.</summary>
+        [Test]
+        public void OtherNumbersOfARaidNeedAnotherVersion()
+        {
+            var database = Database();
+            string all = string.Join(";", RaidCatalog.Bosses.Select(b => $"{b.Id},{b.Level},{b.HealthPerPlayer},{b.Phases},{b.Minutes}," + string.Join(",",
+                b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
+            uint sum = 2166136261;
+            foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
+            Assert.AreEqual((12, 3789887136u), (Pachari.Online.VersionSync.Current, sum), all);
+        }
+
         private static double Magic(string style) => style == "magic" ? 1 : 0;
 
         private static RaidResult Roll(RaidBoss boss, bool won, double share, int level, int seed = 1)

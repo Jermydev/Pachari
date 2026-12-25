@@ -161,5 +161,60 @@ namespace Pachari.Tests
             Assert.Greater(combat.PlayerHealth, combat.DrinksBelow);
             Assert.Less(session.Inventory.Count(potion), 50);
         }
+
+        // Puts potions into the slot that heal so little that many are needed.
+        private ItemDefinition WithWeakPotions(GameSession session, int count)
+        {
+            var potion = database.HealingItems.Where(i => i.RequiredSkillLevel <= 1).OrderBy(i => i.HealingAmount).First();
+            session.Inventory.Set(potion.Id, count);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Potion, potion), session.Combat.LastMessage);
+            return potion;
+        }
+
+        [Test]
+        public void AtRestOnePotionAfterTheOtherCanBeDrunk()
+        {
+            var session = Fighter(); var combat = session.Combat;
+            Hurt(session, 40, .2);
+            combat.Stop();
+            var potion = WithWeakPotions(session, 50);
+            for (int i = 0; i < 3; i++)
+            {
+                int before = combat.PlayerHealth;
+                long had = session.Inventory.Count(potion.Id);
+                StringAssert.StartsWith("You drank", combat.DrinkNow(), $"potion {i + 1}");
+                Assert.Greater(combat.PlayerHealth, before);
+                Assert.Less(session.Inventory.Count(potion.Id), had);
+                int healed = combat.PlayerHealth;
+                now = now.AddSeconds(1);
+                Assert.AreEqual("Wait a moment before the next potion.", combat.DrinkNow());
+                Assert.That(combat.PlayerHealth, Is.InRange(healed, healed + 1));
+                now = now.AddSeconds(2);
+            }
+        }
+
+        [Test]
+        public void AFightThatWaitsForTheTowerLendsItsHealthAndGetsItBack()
+        {
+            var session = Fighter(70); var combat = session.Combat;
+            Hurt(session, 70, .6);
+            int left = combat.PlayerHealth, enemy = combat.EnemyHealth;
+            var foe = combat.CurrentEnemy;
+            Assert.Greater(left, combat.AutoPotionHealth);
+            Assert.IsTrue(session.Tower.Enter(), session.Tower.WhyNot());
+            Assert.AreEqual(left, session.Tower.Fighter.Health, 1e-6, "no healing at the door");
+            for (int i = 0; i < 600 && session.Tower.IsRunning && session.Tower.Fighter.Health == left; i++) session.Tower.Tick(.1f);
+            Assert.IsTrue(session.Tower.IsRunning);
+            int after = session.Tower.Fighter.Health;
+            Assert.AreNotEqual(left, after, "a blow, or the rest between two floors");
+            session.Tower.Leave();
+            Assert.AreEqual((true, foe, enemy, after), (combat.IsActive, combat.CurrentEnemy, combat.EnemyHealth, combat.PlayerHealth), "the own fight goes on with what is left");
+            combat.Tick(.1f);
+            Assert.IsTrue(combat.IsActive);
+            combat.Stop();
+            int stopped = combat.PlayerHealth;
+            now = now.AddMinutes(6);
+            Assert.AreEqual(Math.Min(combat.PlayerMaximumHealth, stopped + combat.PlayerMaximumHealth * .1), combat.PlayerHealth, 2, "and then it comes back as ever");
+        }
     }
 }

@@ -82,7 +82,7 @@ namespace Pachari.UI
             int worn = BetterGear.Wear(currentSession, swaps);
             CloseFightWindow();
             HideEquipmentTooltip();
-            ShowNotice(held ? $"{(worn == 0 ? "" : worn == 1 ? "Put on 1 piece. " : $"Put on {worn} pieces. ")}{CombatManager.StopToChangeText}" : worn == 0 ? "Nothing could be put on" : worn < swaps.Count ? $"Put on {worn} of {swaps.Count} pieces. Your bank has no room for the others"
+            ShowNotice(held ? $"{(worn == 0 ? "" : worn == 1 ? "Put on 1 piece. " : $"Put on {worn} pieces. ")}{currentSession.Combat.WeaponStaysText}" : worn == 0 ? "Nothing could be put on" : worn < swaps.Count ? $"Put on {worn} of {swaps.Count} pieces. Your bank has no room for the others"
                 : worn == 1 ? "Put on 1 piece. The old one is in your bank" : $"Put on {worn} pieces. The old ones are in your bank");
             betterGearKey = "";
             RefreshBetterGear();

@@ -119,6 +119,45 @@ namespace Pachari.Tests
             Assert.Greater(lowest, 0);
         }
 
+        /// <summary>The same mage goes in hurt: the first blow must not be the end either, in a place and in a dungeon.</summary>
+        [Test]
+        public void WhoGoesInHurtDrinksUntilTheFirstBlowIsNotTheEnd()
+        {
+            int shown = 0;
+            GameSession Mage(int defence)
+            {
+                var mage = Fighter(80, 50, "divine_health_potion");
+                mage.Skills.SetXp("defence", XpTable.XpForLevel(defence));
+                return mage;
+            }
+            void GoIn(string where, int defence, CombatEnemyDefinition enemy, Func<GameSession, bool> begin)
+            {
+                shown = 0;
+                for (double lost = .5; lost < 1; lost += .03)
+                {
+                    var save = Mage(defence).ToSaveData(DateTime.UtcNow);
+                    (save.healthLost, save.healthUtcTicks) = (lost, DateTime.UtcNow.Ticks);
+                    var session = GameSession.FromSave(0, save, database);
+                    int blow = session.Combat.IncomingDamageFrom(enemy, "magic"), before = session.Combat.PlayerHealth;
+                    Assert.Greater(blow, session.Combat.AutoPotionHealth, where + ": else it shows nothing");
+                    Assert.IsTrue(begin(session), $"{where}: {session.Combat.LastMessage}");
+                    Assert.Greater(session.Combat.PlayerHealth, blow, $"{where}, began with {before}");
+                    if (before > session.Combat.AutoPotionHealth && before <= blow) shown++;
+                }
+                Assert.Greater(shown, 0, where + ": nobody began between the usual limit and the blow");
+            }
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "void_stalker"));
+            var stalker = area.Enemies.First(e => e.Id == "void_stalker");
+            GoIn("void_stalker", 60, stalker, s => s.Combat.StartAreaCombat(area, stalker, "magic"));
+            var (guard, dungeon) = new[] { 60, 45, 30, 15, 1 }.SelectMany(g => database.Dungeons.Where(d => d.RecommendedLevel <= 80).Select(d => (g, d))).FirstOrDefault(x =>
+            {
+                var mage = Mage(x.g).Combat;
+                return mage.IncomingDamageFrom(x.d.Waves[0].Enemy, "magic") is var blow && blow > mage.AutoPotionHealth * 1.2 && blow < mage.PlayerMaximumHealth * .5;
+            });
+            Assert.IsNotNull(dungeon, "a dungeon whose first enemy hits that hard");
+            GoIn(dungeon.Id, guard, dungeon.Waves[0].Enemy, s => s.Combat.StartDungeon(dungeon, "magic"));
+        }
+
         [Test]
         public void WhatIsCalledTooWeakIsTrulyARisk()
         {

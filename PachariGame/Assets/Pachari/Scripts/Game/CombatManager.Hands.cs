@@ -46,7 +46,9 @@ namespace Pachari.Game
 
         // ---- One weapon for the whole fight ----
 
-        public const string StopToChangeText = "Stop the fight to change your weapon.";
+        public const string StopToChangeText = "Stop the fight to change your weapon.", ChangeAfterText = "You can change your weapon after this fight.";
+        /// <summary>Why the weapon stays in the hands now. A raid, a dungeon together and the tower can not be stopped and gone on with.</summary>
+        public string WeaponStaysText => FightsElsewhere?.Invoke() == true ? ChangeAfterText : StopToChangeText;
         /// <summary>The player is in a raid, a dungeon together or the tower.</summary>
         internal Func<bool> FightsElsewhere;
         // What was in the hands when the fight stopped (see Resume).

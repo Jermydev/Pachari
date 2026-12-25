@@ -239,7 +239,7 @@ namespace Pachari.UI
             string equippedId = combat.GetEquippedItemId(owner, slot);
             var wornItem = string.IsNullOrEmpty(equippedId) ? null : database.FindItem(equippedId);
             if (wornItem != null) equipmentPickerCaption.text = $"You wear {wornItem.DisplayName}. Each choice shows what changes.";
-            if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = CombatManager.StopToChangeText;
+            if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = combat.WeaponStaysText;
             // Always shown so the picker looks the same each time; greyed out when nothing is worn.
             {
                 var clear = new Button(() =>

@@ -140,7 +140,7 @@ namespace Pachari.Game
             string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
-            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
+            if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
             int level = EquipLevel(owner, item);
             if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
             bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsTwoHanded() && !item.IsTwoHanded();
@@ -162,7 +162,7 @@ namespace Pachari.Game
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
             string owner = EquipmentOwner(slot, skillId);
-            if (IsInTheFight(owner, slot)) { LastMessage = StopToChangeText; Changed?.Invoke(); return false; }
+            if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
             LastMessage = (slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.") + AnewText;
             Changed?.Invoke();

@@ -85,35 +85,37 @@ namespace Pachari.Game
                 (CurrentEnemy, queuedRespawnEnemy, enemyHealth, enemyRespawnRemaining) = (enemy, enemy, 0, wait);
                 playerAttackTimer = enemyAttackTimer = 0;
             }
-            DrinkFirst();
+            DrinkFirst(Math.Max(AutoPotionHealth, SafeFromOneBlow)); // the fight is not on yet, so DrinksBelow does not know the blow
         }
 
         /// <summary>Whoever is hurt drinks before the first blow, until no more potion would be drunk in the fight either.</summary>
-        private void DrinkFirst()
+        private void DrinkFirst(int atOrBelow)
         {
-            while (playerHealth <= DrinksBelow && DrinkOne()) { }
+            while (playerHealth <= atOrBelow && DrinkOne()) { }
         }
 
-        /// <summary>The health to go into the tower with; whoever is hurt drinks first.</summary>
+        /// <summary>The health to go into the tower with, also out of an own fight, which waits meanwhile; whoever is hurt drinks first.</summary>
         internal int HealthToGoIn()
         {
-            if (IsActive || IsDead) return PlayerMaximumHealth;
-            TakeHealthFromRest();
-            DrinkFirst();
-            Rest();
+            if (IsDead) return PlayerMaximumHealth;
+            bool resting = !IsActive;
+            if (resting) TakeHealthFromRest();
+            DrinkFirst(AutoPotionHealth); // the enemy here is that of the own fight, or an old one
+            if (resting) Rest();
             return PlayerHealth;
         }
 
-        /// <summary>What is left after the tower.</summary>
+        /// <summary>What is left after the tower, for an own fight that goes on now too.</summary>
         internal void ComeBackWith(int health)
         {
-            if (IsActive || IsDead) return;
+            if (IsDead) return;
             (playerHealth, isResting) = (Math.Clamp(health, 1, PlayerMaximumHealth), false);
-            Rest();
+            if (!IsActive) Rest();
         }
 
         private void TakeHealthFromRest()
         {
+            potionCooldown = Math.Max(0, potionCooldown - SecondsRested);
             playerHealth = PlayerHealth;
             isResting = false;
         }

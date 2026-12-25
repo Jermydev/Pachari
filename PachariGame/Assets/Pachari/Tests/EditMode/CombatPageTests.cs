@@ -310,6 +310,50 @@ namespace Pachari.Tests
             Assert.Greater(HurtEnemies(session), 0, "hurt");
         }
 
+        [Test]
+        public void ARingSaysInAWholeSentenceThatItIsWornOnce()
+        {
+            Play(50, true);
+            foreach (var ring in database.AllItems.Where(i => i != null && i.IsEquipment && ItemDefinition.IsRingSlot(i.EquipmentSlot)))
+            {
+                var facts = ((System.Collections.IEnumerable)Call("FactsOf", ring, false, null)).Cast<object>().Select(f => (string)f.GetType().GetField("Name").GetValue(f)).ToList();
+                CollectionAssert.Contains(facts, "You can wear this ring only once.", ring.Id);
+            }
+        }
+
+        [Test]
+        public void WhatComesBackWhileOneRestsShowsEverywhereOnThePage()
+        {
+            var session = RaidSimulation.Crafted(database, 40, 0);
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
+            foreach (var dungeon in database.Dungeons) session.Combat.Records[dungeon.Id] = 1000;
+            var save = session.ToSaveData(DateTime.UtcNow);
+            (save.healthLost, save.healthUtcTicks) = (.97, DateTime.UtcNow.Ticks);
+            session = GameSession.FromSave(0, save, database);
+            var now = DateTime.UtcNow;
+            session.Combat.Clock = () => now;
+            Call("Bind", session);
+            Call("ShowCombatPage");
+            var (area, hurt) = database.CombatAreas.Where(a => session.Combat.CanEnter(a.RequiredLevel, "melee")).SelectMany(a => a.Enemies.Where(e => session.Combat.CanEnter(e.Level, "melee")).Select(e => (a, e)))
+                .First(x => session.Combat.OutlookSoon(x.e, "melee", double.PositiveInfinity)?.text == CombatManager.HurtText);
+            Panel.ShowCombat();
+            Panel.ShowArea(area.Id);
+            Click(root.Q("enemy-row-" + hurt.Id));
+            void Pictures() { for (int i = 0; i < 4; i++) { Picture(1000); Panel.UpdateAnimation(0f, 0f, false); } }
+            Pictures();
+            string Number() => root.Q<Label>("combat-stage-player-health").text;
+            float Bar() => root.Q("combat-stage-player-fill").style.width.value.value;
+            string Said() => string.Join("\n", root.Q("skill-detail-host").Query<Label>().ToList().Select(l => l.text));
+            StringAssert.StartsWith($"{session.Combat.PlayerHealth:N0} / ", Number());
+            StringAssert.Contains(CombatManager.HurtText, Said());
+            float bar = Bar();
+            now = now.AddMinutes(50);
+            Pictures();
+            StringAssert.StartsWith($"{session.Combat.PlayerHealth:N0} / ", Number());
+            Assert.Greater(Bar(), bar + 30f);
+            StringAssert.DoesNotContain(CombatManager.HurtText, Said());
+        }
+
         // The enemies whose card says that the player is hurt. The line of the fight itself has to agree.
         private int HurtEnemies(GameSession session)
         {

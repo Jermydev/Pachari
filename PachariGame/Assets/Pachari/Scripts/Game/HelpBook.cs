@@ -104,6 +104,7 @@ namespace Pachari.Game
                 new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. Sword and shield is safest: greatswords and spears hit harder, but you block less.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
+                new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),
                 new HelpCard("All bonuses", "Press More under your gear, then All bonuses, to see everything that helps you in a fight and where it comes from.", "skill:melee")),
             new HelpPage("dungeons", "Choosing a fight",
                 new HelpCard("Places", "Pick a place, then an enemy, and fight it for as long as you like. A closed place needs its level, and often wins over one enemy or a dungeon cleared: point at it to read which.", "skill:melee"),
