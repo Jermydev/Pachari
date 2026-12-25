@@ -72,7 +72,7 @@ namespace Pachari.UI
         private void ShowWelcomeRest(bool shown)
         {
             welcomeRest.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            welcomeMore.text = shown ? "Show less" : "Show everything";
+            welcomeMore.text = shown ? "Show less" : "Show the whole list";
             if (!shown) return;
             // The lists open below the button, maybe out of view: bring the button up to the top.
             var (list, button) = (welcomeMore.GetFirstAncestorOfType<ScrollView>(), welcomeMore);
