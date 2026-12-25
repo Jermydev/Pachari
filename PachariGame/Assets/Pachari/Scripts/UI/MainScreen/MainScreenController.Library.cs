@@ -110,8 +110,10 @@ namespace Pachari.UI
                 back.SetEnabled(history.Count > 0);
                 page.Clear();
                 page.scrollOffset = UnityEngine.Vector2.zero;
-                var portrait = new Image { image = item.Icon };
+                var portrait = new Image();
+                GearPicture.Show(portrait, item.Icon);
                 portrait.style.width = portrait.style.height = 64;
+                portrait.style.marginLeft = portrait.style.marginTop = 8; // its light reaches over its edge
                 page.Add(portrait);
                 Text(item.DisplayName, true);
                 Text((string.IsNullOrEmpty(item.Rarity) ? "" : item.Rarity + "  ·  ") + $"Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");

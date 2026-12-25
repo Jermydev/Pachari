@@ -143,7 +143,7 @@ namespace Pachari.UI
             hoverBox?.Hide(); // the small box of help says less, and the two would lie over each other
             tooltipLeftOfMouse = false;
             RefreshTooltipMore(anchor);
-            equipmentTooltipIcon.image = ItemImage(item);
+            GearPicture.Show(equipmentTooltipIcon, ItemImage(item));
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = KindLine(item);
             GearLook.Mark(equipmentTooltip, item);
@@ -662,6 +662,7 @@ namespace Pachari.UI
         private void RefreshEquipment()
         {
             if (selected == null || equipment == null || database == null || equipmentCards.Count == 0) return;
+            var wornNow = equipmentCards.Keys.Select(WornIn).ToList();
             foreach (var (slot, card) in equipmentCards)
             {
                 string currentId = equipment.GetItemId(selected.Id, slot);
@@ -669,7 +670,7 @@ namespace Pachari.UI
                 ItemDefinition preview = null;
                 foreach (var item in selected.EquipmentItems)
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
-                card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
+                GearPicture.Show(card.Icon, current != null ? current.Icon : EquipmentSlotIcons.For(slot), GearEffects.LivesWorn(current, wornNow));
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
                 GearLook.Mark(card.Button, current);
                 card.Look.Say(current != null ? CombatPanel.SlotWord(current.DisplayName) : PickerSlotName(slot), empty: current == null,
