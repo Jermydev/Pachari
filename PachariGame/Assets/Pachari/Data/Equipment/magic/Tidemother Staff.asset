@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 997b9f078d244d679d92e2ef042abddb, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4
-  skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 3
+  skillXpBonusPercent: 7
+  actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
   requiredSkillLevel: 50
   toolTier: 0

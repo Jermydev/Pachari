@@ -89,8 +89,8 @@ namespace Pachari.Tests
             .Where(a => a?.Item != null && a.Category != "Relics" && a.Item.RequiredSkillLevel <= level && kind(a.Item)).Select(a => a.Item)
             .OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower + i.AmmoDamagePercent).First().Id;
 
-        [Test] public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel() => Cases.Run(this);
-        private void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void RaidGearIsBetterThanCraftedGearOfItsLevel() => Cases.Run(this);
+        private void RaidGearIsBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
@@ -127,12 +127,14 @@ namespace Pachari.Tests
                     // Each is compared with what is made of its own kind: a greatsword, a crossbow with bolts, a wand with a book.
                     string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool), arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
                     if (item.IsGreatsword()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
+                    if (item.IsSpear()) { Beside("defence", EquipmentSlot.Tool, null); Wear(BestMade(db, boss.Level, i => i.IsSpear())); }
                     if (item.IsCrossbow) { Wear(BestMade(db, boss.Level, i => i.IsCrossbow)); Beside("ranged", EquipmentSlot.Ammo, BestMade(db, boss.Level, i => i.IsBoltAmmo)); }
                     if (item.IsWand()) { Wear(BestMade(db, boss.Level, i => i.IsWand())); Beside("magic", EquipmentSlot.Book, BestMade(db, boss.Level, i => i.IsSpellBook())); }
                     double before = Dps(skill);
                     Wear(id);
-                    Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.13), id);
-                    if (item.IsGreatsword()) session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, db, boss.Level);
+                    // Since December 2026 a raid weapon has the speed of the found weapons, and none is weaker than one that a player finds alone up to its level (WeaponPeersTests): it used to be 1.08 to 1.13.
+                    Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.25), id);
+                    if (item.IsTwoHanded() && skill == "melee") session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, db, boss.Level);
                     if (item.IsCrossbow) Beside("ranged", EquipmentSlot.Ammo, arrows);
                     if (item.IsWand()) Beside("magic", EquipmentSlot.Book, null);
                 }
