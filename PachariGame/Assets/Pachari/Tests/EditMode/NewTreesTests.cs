@@ -244,8 +244,11 @@ namespace Pachari.Tests
                     Assert.GreaterOrEqual(piece.BaseValue, recipe.Ingredients.Sum(i => i.item.BaseValue * i.quantity), piece.Id);
                     foreach (var skill in db.Skills.Where(s => s.Group != SkillGroup.Combat)) Assert.IsFalse(piece.Fits(skill.Id, piece.EquipmentSlot), $"{piece.Id} is no work gear, but fits {skill.Id}");
                 }
-                Assert.IsTrue(r.Fits("combat", EquipmentSlot.Ring1), r.Id);
-                Assert.IsTrue(n.Fits("combat", EquipmentSlot.Charm), n.Id);
+                foreach (string style in new[] { "melee", "ranged", "magic" })
+                {
+                    Assert.IsTrue(r.Fits(style, EquipmentSlot.Ring1) && r.Fits(style, r.EquipmentSlot), $"{r.Id}, {style}");
+                    Assert.IsTrue(n.Fits(style, necklace.EquipmentSlot), $"{n.Id}, {style}");
+                }
                 Assert.Less(r.BaseValue, ring.BaseValue);
                 Assert.Less(n.BaseValue, necklace.BaseValue);
                 Assert.Less(n.CombatPower, necklace.CombatPower);

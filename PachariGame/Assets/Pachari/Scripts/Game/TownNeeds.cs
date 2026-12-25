@@ -110,7 +110,7 @@ namespace Pachari.Game
         private static readonly Dictionary<(string building, int level), (string, int)[]> WithParts = new()
         {
             [("bakery", 2)] = Level("harvest_medley 40 cabbage 80 coal 1400 alder_barrel 100"),
-            [("market", 2)] = Level("goat_leather 1500 raw_bream 200 linen_awning 60"),
+            [("market", 2)] = Level("goat_leather 1500 raw_bream 200 linden_awning 60"),
             [("inn", 3)] = Level("goat_supper 300 silk_cloth 600 maple_logs 2500 cherry_chair 160"),
             [("library", 3)] = Level("silk_cloth 1250 uncut_amethyst 2000 walnut_shelf 200"),
             [("market", 4)] = Level("griffin_leather 9000 raw_parrotfish 1000 silverleaf_tent 240"),
