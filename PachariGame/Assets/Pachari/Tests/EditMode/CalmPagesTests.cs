@@ -519,7 +519,10 @@ namespace Pachari.Tests
                         var parts = tags.Children().Append(line.Q(className: "skill-row__level")).Append(line.Q(className: "skill-row__percent")).Append(line.Q(className: "bar"));
                         if (!narrow) parts = parts.Append(line.Q(className: "skill-row__name"));
                         foreach (var part in parts) Assert.IsFalse(part.worldBound.Overlaps(dot.worldBound), $"{count} {how}: the dot {dot.worldBound} lies over {string.Join(" ", part.GetClasses())} {part.worldBound}");
-                        if (!narrow) foreach (var tag in tags.Children()) Assert.IsFalse(tag.worldBound.Overlaps(line.Q(className: "skill-row__level").worldBound), $"{count} {how}: over the level");
+                        // The number stands at the right end of its box.
+                        var level = line.Q<Label>(className: "skill-row__level");
+                        float digits = level.MeasureTextSize("99", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                        if (!narrow) foreach (var tag in tags.Children()) Assert.IsFalse(tag.worldBound.Overlaps(new Rect(level.worldBound.xMax - digits, level.worldBound.y, digits, level.worldBound.height)), $"{count} {how}: over the level");
                     }
                 }
         }
