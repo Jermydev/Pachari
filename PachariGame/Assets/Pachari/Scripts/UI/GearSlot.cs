@@ -59,11 +59,14 @@ namespace Pachari.UI
             float wide = slot.contentRect.width, high = slot.contentRect.height, full = slot.resolvedStyle.fontSize;
             if (!(wide > 0f) || !(high > 0f) || !(full > 0f) || word.resolvedStyle.display == DisplayStyle.None) return;
             float size = Mathf.Min(full, high * WordPart);
-            float room = wide - 6f - (count.text.Length > 0 ? Wide(count, size) + 4f : 0f);
-            float wanted = Wide(word, size);
-            Size(word, wanted > room ? Mathf.Max(size * room / wanted, size * .6f) : size, full);
+            float room = wide - 6f, wanted = Wide(word, size), number = count.text.Length > 0 ? Wide(count, size) + 4f : 0f;
+            // A long word and a large number: the number stands above the word, so both can be read.
+            bool above = number > 0f && room - number < wanted * .8f;
+            if (!above) room -= number;
+            count.style.bottom = above ? size * 1.2f : StyleKeyword.Null;
+            Size(word, wanted > room ? size * room / wanted : size, full);
             Size(count, size, full);
-            shade.style.height = size * 1.75f;
+            shade.style.height = size * (above ? 2.9f : 1.75f);
         }
 
         private static float Wide(Label label, float size)

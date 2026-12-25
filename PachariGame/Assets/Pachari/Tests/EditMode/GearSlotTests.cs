@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Game;
 using Pachari.Items;
+using Pachari.Skills;
 using Pachari.UI;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.Tests
@@ -26,7 +29,8 @@ namespace Pachari.Tests
                 Assert.AreEqual(room.height - 4f, slot.Q(className: "gear-slot__picture").layout.height, 1f, which);
                 Assert.IsTrue(Seen(word) && word.text.Length > 0, which);
                 float Wide(Label label) => label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
-                Assert.LessOrEqual(Wide(word) + (count.text.Length > 0 ? Wide(count) + 4f : 0f), room.width, which);
+                bool beside = count.text.Length > 0 && count.worldBound.yMax > word.worldBound.yMin + 3f;
+                Assert.LessOrEqual(Wide(word) + (beside ? Wide(count) + 4f : 0f), room.width, which);
                 Assert.LessOrEqual(word.resolvedStyle.fontSize, room.height * .27f + .3f, which + " leaves the picture its room");
             }
         }
@@ -66,7 +70,7 @@ namespace Pachari.Tests
             var skill = database.Get("fishing");
             Call("Select", skill);
             var tool = skill.EquipmentItems.First(i => i != null && i.EquipmentSlot == EquipmentSlot.Tool);
-            var bait = database.AllItems.First(i => i.IsBait);
+            var bait = database.AllItems.Where(i => i.IsBait).OrderByDescending(i => CombatPanel.SlotItemName(i.DisplayName, true).Length).First();
             session.Equipment.Restore("fishing", EquipmentSlot.Tool, tool.Id, database, 99);
             session.Equipment.Restore("fishing", EquipmentSlot.Bait, bait.Id, database, 99);
             Call("ToggleEquipmentDrawer");
@@ -77,15 +81,94 @@ namespace Pachari.Tests
                 Frames();
                 var slots = root.Q("equipment-drawer").Query(className: "gear-slot").ToList();
                 AllAreRight(slots, $"work at {percent}%");
-                // A higher slot never costs a line at the bottom of the window.
-                var window = root.Q("equipment-drawer");
-                Assert.IsTrue(window.layout.yMax <= window.parent.layout.height + .5f || slots[0].layout.height == MainScreenController.SmallestWorkSlot,
-                    $"{percent}%: {window.layout.yMax} of {window.parent.layout.height}, slots {slots[0].layout.height}");
                 var words = slots.Select(s => Word(s).text).ToList();
                 CollectionAssert.Contains(words, CombatPanel.SlotItemName(tool.DisplayName, true));
                 Assert.AreEqual(2, words.Count(w => w == "Ring"));
                 Assert.AreEqual("500", slots.Select(s => Count(s).text).Single(t => t.Length > 0));
             }
+        }
+
+        /// <summary>The page in its own units: 1920x1080 and 1280x720, then the Steam Deck, and both again with "Text and button size" at its largest.</summary>
+        private static readonly (Vector2 size, float larger)[] Pages = { (new(1920, 1080), 1f), (new(1821, 1138), 1f), (new(1600, 900), 1.2f), (new(1517, 948), 1.2f) };
+
+        [Test]
+        public void TheWorkGearWindowIsSeenWholeAtEverySizeWithTheTipAndTwoSets()
+        {
+            var session = Play(99, true);
+            var setSize = typeof(VisualElement).GetMethod("SetSize", Hidden);
+            var wrong = new List<string>();
+            foreach (var skill in database.Skills.Where(s => SkillSets.All.Any(set => set.SkillId == s.Id)))
+            {
+                // Three pieces of each of its two sets: more sets nobody can wear.
+                var pieces = skill.EquipmentItems.Where(i => i != null && SkillSets.Of(i)?.SkillId == skill.Id).ToLookup(i => SkillSets.Of(i).IsLegendary);
+                var of = pieces[true].OrderBy(i => i.EquipmentSlot).Take(3).ToList();
+                of.AddRange(pieces[false].Where(i => of.All(o => o.EquipmentSlot != i.EquipmentSlot)).Take(3));
+                foreach (var item in of) session.Equipment.Restore(skill.Id, item.EquipmentSlot, item.Id, database, 99);
+                bool longest = skill.Id is "fishing" or "smithing" or "cooking"; // the longest words; the others only where it is tightest
+                foreach (var (size, larger) in Pages)
+                    foreach (int percent in GameSettings.TextPercents)
+                    {
+                        if (!longest && (size.y > 900f || percent < 140)) continue;
+                        string where = $"{skill.Id}, {size.x}x{size.y}, {percent}%";
+                        PixelsPerPoint(larger);
+                        setSize.Invoke(root.panel.visualTree, new object[] { size });
+                        TextAt(percent);
+                        Call("Select", skill);
+                        Call("ToggleEquipmentDrawer");
+                        Call("RefreshBetterGear");
+                        var window = root.Q("equipment-drawer");
+                        var tip = window.Q(className: "next-gear");
+                        tip.style.display = DisplayStyle.Flex;
+                        tip.Q<Label>(className: "next-gear__title").text = "Better: " + skill.EquipmentItems.Where(i => i != null).OrderByDescending(i => i.DisplayName.Length).First().DisplayName;
+                        Frames();
+                        Assert.AreEqual(2, window.Query(className: "equipment__set").ToList().Count, where);
+                        wrong.AddRange(CutOff(window).Select(fault => $"{where}: {fault}"));
+                        // Over a slot the line under them is longer, and the window stays as it is.
+                        var before = window.layout;
+                        foreach (var slot in window.Query<Button>(className: "gear-slot").ToList())
+                        {
+                            using (var over = PointerEnterEvent.GetPooled()) { over.target = slot; slot.SendEvent(over); }
+                            Picture(0);
+                            wrong.AddRange(CutOff(window).Select(fault => $"{where}, over {Word(slot).text}: {fault}"));
+                            if (window.layout != before) wrong.Add($"{where}, over {Word(slot).text}: the window changes its size");
+                        }
+                        Call("ToggleEquipmentDrawer");
+                    }
+            }
+            CollectionAssert.IsEmpty(wrong.Distinct());
+        }
+
+        // Every word and every button in the window is whole, inside it and clear of the others; the window is on the page and leaves the page's own buttons free.
+        private IEnumerable<string> CutOff(VisualElement window)
+        {
+            var all = window.worldBound;
+            if (window.layout.yMax > window.parent.layout.height + .5f) yield return $"ends at {window.layout.yMax} of {window.parent.layout.height}";
+            if (all.xMin < root.Q("skill-list").worldBound.xMax) yield return "covers the list of skills";
+            foreach (string name in new[] { "equipment-toggle", "skill-mastery-button", "skill-bonus-button", "next-goal" })
+                if (root.Q(name) is { } button && IsSeen(button) && button.worldBound.Overlaps(all)) yield return "covers " + name;
+            var seen = window.Query<VisualElement>().Where(e => (e is Button || e is TextElement { text: { Length: > 0 } }) && IsSeen(e)).ToList();
+            foreach (var e in seen)
+            {
+                string which = e is TextElement { text: { Length: > 0 } } said ? said.text.Replace('\n', ' ') : Word(e)?.text ?? e.name;
+                var box = e.worldBound;
+                if (box.xMin < all.xMin - 1f || box.xMax > all.xMax + 1f || box.yMin < all.yMin - 1f || box.yMax > all.yMax + 1f) yield return $"stands out: {which}";
+                if (e is TextElement { text: { Length: > 0 } } text)
+                {
+                    bool wraps = text.resolvedStyle.whiteSpace is WhiteSpace.Normal or WhiteSpace.PreWrap;
+                    var need = text.MeasureTextSize(text.text, text.contentRect.width, wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                    if (need.y > text.contentRect.height + 2f || !wraps && need.x > text.contentRect.width + 1.5f) yield return $"cut off: {which}";
+                }
+                foreach (var other in seen)
+                    if (other != e && !other.Contains(e) && !e.Contains(other) && !(e is Label && other is Label && e.parent == other.parent && e.parent.ClassListContains("gear-slot"))
+                        && Mathf.Min(box.xMax, other.worldBound.xMax) - Mathf.Max(box.xMin, other.worldBound.xMin) > 2f && Mathf.Min(box.yMax, other.worldBound.yMax) - Mathf.Max(box.yMin, other.worldBound.yMin) > 2f)
+                        yield return $"lies over something: {which}";
+            }
+        }
+
+        private static bool IsSeen(VisualElement e)
+        {
+            for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden) return false;
+            return true;
         }
     }
 }

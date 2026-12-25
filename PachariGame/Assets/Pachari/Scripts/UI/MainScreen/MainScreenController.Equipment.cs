@@ -466,27 +466,49 @@ namespace Pachari.UI
             }
             equipmentList.Add(doll);
             workDoll = doll;
-            doll.RegisterCallback<GeometryChangedEvent>(_ => FitWorkSlots());
+            doll.RegisterCallback<GeometryChangedEvent>(_ => FitWorkGear());
             equipmentInfo = new Label(EquipmentHint);
             equipmentInfo.AddToClassList("equipment-doll__info");
             equipmentList.Add(equipmentInfo);
         }
 
-        // The window is as high as what stands in it. Is that more than the page has, as with two sets worn, the slots give way, down to what they were
-        // before their pictures filled them. Everything else in it has the same height at every size of the slots, so this does not go to and fro.
+        // The window has two columns: the slots at the left, the tip, the sets and the buttons beside them (Clear.uss). So all of it is seen at every size of
+        // text, and nothing scrolls. It begins under the buttons of the page. Only on a page lower than those of all usual screens the slots give way, down to
+        // the size they had before their pictures filled them. A phone keeps its one narrow column.
         internal const float SmallestWorkSlot = 68f;
+        private const float WorkSlotGap = 6f, WorkGearTop = 64f;
         private VisualElement workDoll;
-        private void FitWorkSlots()
+
+        private void FitWorkGear()
         {
-            if (phoneLayout || workDoll?.panel == null || equipmentDrawer?.parent is not { } page) return;
-            float across = equipmentDrawer.contentRect.width, rest = equipmentDrawer.layout.height - workDoll.layout.height;
-            if (!(across > 0f) || !(page.layout.height > 0f) || !(workDoll.layout.height > 0f)) return;
-            const float gap = 6f;
-            float room = (page.layout.height - equipmentDrawer.layout.y - rest) / workDoll.childCount - gap;
-            float size = Mathf.Floor(Mathf.Clamp(room, SmallestWorkSlot, Mathf.Max(SmallestWorkSlot, across / 3f - gap)) + .3f); // a width in whole pixels may miss a little
-            foreach (var row in workDoll.Children())
-                foreach (var cell in row.Children())
-                    if (Mathf.Abs(cell.layout.height - size) > .5f) cell.style.width = cell.style.height = size;
+            if (equipmentDrawer?.parent is not { } page || workDoll?.panel == null || !(workDoll.layout.height > 0f)) return;
+            var cells = workDoll.Children().SelectMany(row => row.Children());
+            if (phoneLayout)
+            {
+                equipmentDrawer.style.top = equipmentDrawer.style.minHeight = equipmentList.style.top = StyleKeyword.Null;
+                foreach (var cell in cells) cell.style.width = cell.style.height = StyleKeyword.Null;
+                return;
+            }
+            float from = WorkGearTop;
+            foreach (var above in new[] { equipmentToggle, skillMasteryButton, bonusButton, nextGoalButton })
+                if (above != null && IsShown(above) && above.worldBound.xMax > equipmentDrawer.worldBound.xMin && above.worldBound.xMin < equipmentDrawer.worldBound.xMax)
+                    from = Mathf.Max(from, page.WorldToLocal(above.worldBound.max).y + ((skillDetail as ScrollView)?.scrollOffset.y ?? 0f) + 2f);
+            // The line under the slots tells about the one under the mouse: there is room for the longest, so the window keeps its size on the way over them.
+            float across = equipmentList.contentRect.width, words = equipmentInfo.layout.height;
+            foreach (var card in equipmentCards.Values)
+                words = Mathf.Max(words, equipmentInfo.MeasureTextSize(card.Info ?? "", across, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined).y);
+            float top = equipmentDrawer.Q(className: "equipment-drawer__header").layout.yMax + 8f, rest = words + 2f + equipmentDrawer.resolvedStyle.paddingBottom;
+            int rows = workDoll.childCount;
+            float size = (page.layout.height - from - top - rest) / rows - WorkSlotGap;
+            size = Mathf.Floor(Mathf.Clamp(size, SmallestWorkSlot, across / 3f - WorkSlotGap) + .3f); // a width in whole pixels may miss a little
+            float high = top + rows * (size + WorkSlotGap) + rest;
+            if (Differs(equipmentDrawer.style.top, from)) equipmentDrawer.style.top = from;
+            if (Differs(equipmentList.style.top, top)) equipmentList.style.top = top;
+            if (Differs(equipmentDrawer.style.minHeight, high)) equipmentDrawer.style.minHeight = high;
+            foreach (var cell in cells)
+                if (Differs(cell.style.height, size)) cell.style.width = cell.style.height = size;
+
+            static bool Differs(StyleLength now, float wanted) => now.keyword != StyleKeyword.Undefined || Mathf.Abs(now.value.value - wanted) > .5f;
         }
 
         private const string EquipmentHint = "Click a slot to choose gear from your bank.";

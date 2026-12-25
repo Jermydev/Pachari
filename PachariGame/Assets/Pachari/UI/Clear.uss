@@ -124,12 +124,18 @@
 /* A fight: five rows share the height there is. */
 .big-slots .combat-equipment-slots .combat-equipment-slot, .big-slots .combat-equipment-slots .combat-equipment-spacer { height: 18.9%; max-height: 92px; margin-bottom: 3px; }
 .big-slots .combat-equipment-slots .combat-equipment-slot__name, .big-slots .combat-equipment-slots .combat-equipment-slot__item { display: none; }
-/* For a skill, and a friend's. */
-.big-slots .equipment-drawer { width: 290px; }
+/* For a skill: the slots at the left, everything else beside them (MainScreenController.FitWorkGear). */
+.big-slots .equipment-drawer { width: 650px; padding-left: 294px; }
+.big-slots .equipment-drawer__header { margin-left: -278px; }
+.big-slots .equipment-drawer .equipment { position: absolute; left: 16px; width: 258px; margin: 0; }
 .big-slots .equipment-drawer .equipment-doll__slot, .big-slots .equipment-drawer .equipment-doll__gap { width: 80px; height: 80px; }
-.big-slots .friend__gear .equipment-doll__slot, .big-slots .friend__gear .equipment-doll__gap { width: 72px; height: 72px; }
-.big-slots.text-140 .equipment-drawer { width: 320px; }
+.big-slots.text-125 .equipment-drawer { width: 750px; }
+.big-slots.text-140 .equipment-drawer { width: 780px; padding-left: 324px; }
+.big-slots.text-140 .equipment-drawer__header { margin-left: -308px; }
+.big-slots.text-140 .equipment-drawer .equipment { width: 288px; }
 .big-slots.text-140 .equipment-drawer .equipment-doll__slot, .big-slots.text-140 .equipment-drawer .equipment-doll__gap { width: 90px; height: 90px; }
+/* On a friend's card. */
+.big-slots .friend__gear .equipment-doll__slot, .big-slots .friend__gear .equipment-doll__gap { width: 72px; height: 72px; }
 /* A narrow arena: the line starts beside the special attacks, not under them. */
 .combat-scene--narrow .combat-scene__pace { left: 134px; right: 8px; }
 .skill-mastery-modal__panel { height: auto; }
