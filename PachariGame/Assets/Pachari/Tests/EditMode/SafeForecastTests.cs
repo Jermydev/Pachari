@@ -295,7 +295,7 @@ namespace Pachari.Tests
         public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords()
         {
             var cellar = database.Dungeons.First(d => d.Id == "clockwork_cellar");
-            var knight = Fighter(53, 41, Tiny);
+            var knight = Fighter(56, 41, Tiny);
             var (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out bool known);
             int looks = 1;
             for (; !known && looks < 1000; looks++)
@@ -304,7 +304,7 @@ namespace Pachari.Tests
                 (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out known);
             }
             Assert.Greater(looks, 1);
-            Assert.AreEqual(Fighter(53, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
+            Assert.AreEqual(Fighter(56, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
             StringAssert.EndsWith($"with very bad luck you can still fall. {GuardRules.WouldHelp}", text);
         }
 

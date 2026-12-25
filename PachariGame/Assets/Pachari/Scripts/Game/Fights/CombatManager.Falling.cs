@@ -18,7 +18,7 @@ namespace Pachari.Game
         {
             if (!IsDead) return;
             IsDead = false;
-            playerHealth = PlayerMaximumHealth;
+            Heal();
             CurrentEnemy = queuedRespawnEnemy = null;
             EndForm();
             activeDungeon = null;
@@ -48,7 +48,7 @@ namespace Pachari.Game
                 // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
                 awayDied = true;
                 IsActive = false;
-                playerHealth = PlayerMaximumHealth;
+                Heal();
                 enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
                 playerAttackTimer = enemyAttackTimer = 0;
                 StartOver();

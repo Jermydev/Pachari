@@ -145,7 +145,7 @@ namespace Pachari.Game
             session.SupplyOldBrew(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
-            session.Combat.FillHealth();
+            session.Combat.RestoreHealth(data);
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);

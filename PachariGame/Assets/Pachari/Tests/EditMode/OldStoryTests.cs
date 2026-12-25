@@ -98,7 +98,7 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((29, 10, 180), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+            Assert.AreEqual((30, 10, 182), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
         [Test]
@@ -162,7 +162,7 @@ namespace Pachari.Tests
             for (int i = 0; i < needs.Count; i++) Assert.AreEqual(0, town.GivenByGuests("blacksmith", i));
 
             var saved = loaded.ToSaveData(DateTime.UtcNow);
-            Assert.AreEqual(29, saved.version);
+            Assert.AreEqual(SaveData.CurrentVersion, saved.version);
             Assert.AreEqual((0, 0), (saved.townHeldGifts.Count, saved.townTakenGifts.Count));
             var again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(saved)), database).Town;
             for (int i = 0; i < needs.Count; i++) Assert.AreEqual(town.Given("blacksmith", i), again.Given("blacksmith", i));

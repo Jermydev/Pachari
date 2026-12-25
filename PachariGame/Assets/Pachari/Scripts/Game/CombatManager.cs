@@ -55,7 +55,7 @@ namespace Pachari.Game
         public WorkGoals Goals;
         private void StopAtGoal(string enemyId)
         {
-            IsActive = false;
+            StopFighting();
             LastMessage = "Your goal is reached. The fight is over.";
             Goals.Finish(WorkGoals.FightId(enemyId));
         }
@@ -71,7 +71,6 @@ namespace Pachari.Game
         public bool IsDead { get; private set; }
         /// <summary>Health lost to enemy blows since this manager was made, before recovery and potions.</summary>
         public long DamageTaken { get; private set; }
-        public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
@@ -100,7 +99,6 @@ namespace Pachari.Game
             this.extraActionSpeedBonus = extraActionSpeedBonus;
             this.rewardXpBonus = rewardXpBonus;
             this.extraDamageBonus = extraDamageBonus;
-            playerHealth = PlayerMaximumHealth;
         }
 
         public string GetEquippedItemId(string skillId, EquipmentSlot slot) => equipment?.GetItemId(skillId, slot);
@@ -130,10 +128,10 @@ namespace Pachari.Game
         /// <summary>Something is worn that could not be put on again now (see <see cref="WornLevel"/>).</summary>
         internal bool WearsAboveLevel => equipment.All.Any(e => database?.FindItem(e.itemId) is { WearStyle: not null } item && EquipLevel(e.skillId, item) < item.RequiredSkillLevel);
 
-        /// <summary>At rest the hero is whole. Asked once a save has its levels, which decide how much that is.</summary>
+        /// <summary>Full health, for a player who does not fight.</summary>
         public void FillHealth()
         {
-            if (!IsActive && !IsDead) playerHealth = PlayerMaximumHealth;
+            if (!IsActive && !IsDead) Heal();
         }
 
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
@@ -181,7 +179,7 @@ namespace Pachari.Game
             bool waitingForSpace = pendingLoot.Count > 0;
             if (waitingForSpace && !FlushPendingLoot())
             {
-                if (IsActive) { IsActive = false; LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
+                if (IsActive) { StopFighting(); LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
                 return;
             }
             if (waitingForSpace)
