@@ -67,6 +67,16 @@ namespace Pachari.UI
             Marks.AddOrUpdate(element, itemNow);
         }
 
+        /// <summary>
+        /// A row that names an item: its picture, its name and what else is given here show the card. The row itself shows none, but the
+        /// card stands beside all of it and so never over its buttons.
+        /// </summary>
+        public static void MarkRow(VisualElement row, Func<ItemDefinition> itemNow, params VisualElement[] parts)
+        {
+            Mark(row, () => null);
+            foreach (var part in parts) Mark(part, itemNow);
+        }
+
         /// <summary>The innermost thing here that stands for an item now, and that item.</summary>
         public static VisualElement MarkedAt(VisualElement over, out ItemDefinition item)
         {

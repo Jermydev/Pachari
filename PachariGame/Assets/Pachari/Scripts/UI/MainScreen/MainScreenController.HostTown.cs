@@ -159,14 +159,10 @@ namespace Pachari.UI
             long left = need.Count - need.Given, have = need.IsGold ? 0 : currentSession.CountToGive(need.Item), can = townLink.CanGive(need);
             bool isGiving = townLink.IsGiving(need.Building, need.Item);
             row.Name.text = need.IsGold ? "Gold" : item?.DisplayName ?? "Something new";
-            row.Name.userData = item;
+            ShowNeededItem(row, item, need.IsGold);
             row.Amount.text = $"{need.Given:N0} / {need.Count:N0}";
             row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)need.Given / need.Count));
             row.Root.EnableInClassList("town-need--done", left == 0);
-            var (sourceLine, sourceTip) = item == null ? ("", "") : NeedSource(item.Id);
-            row.Source.text = sourceLine;
-            row.Source.tooltip = sourceTip;
-            SetDisplay(row.Source, sourceLine.Length > 0);
             row.Guests.text = left == 0 ? "" : need.IsGold ? $"Only {hostName} can pay the gold" : need.Room == 0 ? $"Guests gave their share. The rest is up to {hostName}" : $"Guests can still give {need.Room:N0}";
             SetDisplay(row.Guests, row.Guests.text.Length > 0);
             bool locked = item != null && have > 0 && TradeRules.IsItemLocked(currentSession, need.Item);

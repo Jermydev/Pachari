@@ -19,7 +19,9 @@ namespace Pachari.UI
         {
             public VisualElement Root, Fill;
             public Label Name, Amount, Source, Guests;
+            public Image Picture;
             public Button Give;
+            public ItemDefinition Item => Name.userData as ItemDefinition;
         }
 
         private VisualElement rebuildPanel, rebuildList;
@@ -220,17 +222,13 @@ namespace Pachari.UI
                 long have = need.IsGold ? rebuildSession.Gold : rebuildSession.CountToGive(need.ItemId);
                 long canGive = Math.Min(left, have);
                 row.Name.text = need.IsGold ? "Gold" : database?.FindItem(need.ItemId)?.DisplayName ?? need.ItemId;
-                var (sourceLine, sourceTip) = need.IsGold ? ("", "") : NeedSource(need.ItemId);
-                row.Source.text = sourceLine;
-                row.Source.tooltip = sourceTip;
-                SetDisplay(row.Source, sourceLine.Length > 0);
                 row.Guests.text = GuestsPart(building.Id, i, need);
                 SetDisplay(row.Guests, row.Guests.text.Length > 0);
                 SetDisplay(row.Give, true);
                 row.Amount.text = $"{given:N0} / {need.Count:N0}";
                 row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
                 row.Root.EnableInClassList("town-need--done", left == 0);
-                row.Name.userData = need.IsGold ? null : database.FindItem(need.ItemId);
+                ShowNeededItem(row, need.IsGold ? null : database.FindItem(need.ItemId), need.IsGold);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
                 else if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsInUse(need.ItemId)) row.Give.text = GiveInUse; // asks first
@@ -255,10 +253,25 @@ namespace Pachari.UI
             town.SetReserved((float.IsNaN(width) || width <= 0f ? 360f : width) + 16f, onLeft);
         }
 
-        private readonly Dictionary<string, (string, string)> needSources = new();
+        private readonly Dictionary<string, (string line, string places)> needSources = new();
 
-        /// <summary>Where a needed good comes from, in the item library's own words: a short line, and every source as a tooltip.</summary>
-        private (string, string) NeedSource(string itemId)
+        private void ShowNeededItem(RebuildRow row, ItemDefinition item, bool isGold)
+        {
+            row.Name.userData = item;
+            row.Picture.image = item != null ? ItemImage(item) : null;
+            row.Picture.EnableInClassList("town-need__picture--gold", isGold);
+            row.Root.EnableInClassList("town-need--no-item", item == null);
+            if (item == null) row.Root.RemoveFromClassList("town-need--lit");
+            row.Source.text = item == null ? "" : NeedSource(item.Id).line;
+            SetDisplay(row.Source, row.Source.text.Length > 0);
+        }
+
+        // The item card says more under a need of the town: the places themselves, and not only the skill.
+        private string PlacesFor(VisualElement anchor, ItemDefinition item) =>
+            ItemHover.WholeOf(anchor).ClassListContains("town-need") ? NeedSource(item.Id).places : "";
+
+        /// <summary>Where a needed good comes from, in the item library's own words: a short line for the row, and at most four for the item card.</summary>
+        private (string line, string places) NeedSource(string itemId)
         {
             if (needSources.TryGetValue(itemId, out var known)) return known;
             var item = database?.FindItem(itemId);
@@ -267,13 +280,15 @@ namespace Pachari.UI
             if (entries == null || entries.Count == 0) return needSources[itemId] = ("", "");
             string Cut(string text) => text.Length > 64 ? text.Substring(0, 61) + "..." : text;
             string line = Cut($"{entries[0].Name}: {entries[0].Details[0]}");
-            string tip = string.Join("\n", entries.Take(6).Select(e => $"{e.Name}: {e.Details[0]}"));
-            return needSources[itemId] = (line, tip);
+            const int most = 4;
+            var places = entries.Take(entries.Count > most ? most - 1 : most).Select(e => Cut($"{e.Name}: {e.Details[0]}")).ToList();
+            if (entries.Count > most) places.Add($"and {entries.Count - places.Count} more");
+            return needSources[itemId] = (line, string.Join("\n", places));
         }
 
         private void AddRebuildRow()
         {
-            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Source = new Label { enableRichText = false }, Guests = new Label { enableRichText = false }, Give = new Button() };
+            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Source = new Label { enableRichText = false }, Guests = new Label { enableRichText = false }, Picture = Picture(null, "town-need__picture"), Give = new Button() };
             row.Source.AddToClassList("town-need__source");
             row.Guests.AddToClassList("town-need__source");
             row.Guests.AddToClassList("town-need__guests");
@@ -281,7 +296,15 @@ namespace Pachari.UI
             row.Name.AddToClassList("town-need__name");
             row.Amount.AddToClassList("town-need__amount");
             row.Name.AddToClassList(UiFeel.ItemLinkClass);
-            foreach (var about in new[] { row.Name, row.Source }) about.RegisterCallback<ClickEvent>(_ => { if (row.Name.userData is ItemDefinition item) ShowItemInfo(item); });
+            row.Source.AddToClassList("town-need__where");
+            // Picture, name and the line below open the same thing, so they light up together.
+            ItemHover.MarkRow(row.Root, () => row.Item, row.Picture, row.Name, row.Source);
+            foreach (var about in new VisualElement[] { row.Picture, row.Name, row.Source })
+            {
+                about.RegisterCallback<ClickEvent>(_ => { if (row.Item is { } item) ShowItemInfo(item); });
+                about.RegisterCallback<PointerEnterEvent>(_ => row.Root.EnableInClassList("town-need--lit", row.Item != null && !phoneLayout));
+                about.RegisterCallback<PointerLeaveEvent>(_ => row.Root.RemoveFromClassList("town-need--lit"));
+            }
             row.Give.AddToClassList("button");
             row.Give.AddToClassList("town-need__give");
             row.Fill.AddToClassList("town-need__fill");
@@ -292,8 +315,13 @@ namespace Pachari.UI
             var track = new VisualElement();
             track.AddToClassList("town-need__track");
             track.Add(row.Fill);
-            row.Root.Add(line);
-            row.Root.Add(track);
+            var head = Div("town-need__head");
+            var words = Div("town-need__words");
+            words.Add(line);
+            words.Add(track);
+            head.Add(row.Picture);
+            head.Add(words);
+            row.Root.Add(head);
             row.Root.Add(row.Source);
             row.Root.Add(row.Guests);
             row.Root.Add(row.Give);

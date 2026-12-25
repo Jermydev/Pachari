@@ -319,6 +319,39 @@ namespace Pachari.Tests
             Assert.AreEqual((0L, true), (stock.Count("oak_logs"), root.Q("leave-question") == null));
         }
 
+        [Test]
+        public void EveryNeedOfTheTownHasItsPictureAndTheItemCard()
+        {
+            var session = TownConditionTests.Opened(Play(10, false));
+            Call("ShowTown");
+            ((TownView)Get("town")).Select("apothecary");
+            Call("RefreshTownRebuild");
+            var needs = session.Town.NextNeeds("apothecary");
+            var rows = root.Q("town-rebuild").Query(className: "town-need").ToList();
+            Assert.Greater(needs.Count(n => !n.IsGold), 0);
+            for (int i = 0; i < needs.Count; i++)
+            {
+                var item = needs[i].IsGold ? null : database.FindItem(needs[i].ItemId);
+                var picture = rows[i].Q<Image>(className: "town-need__picture");
+                Assert.AreEqual(needs[i].IsGold, picture.ClassListContains("town-need__picture--gold"));
+                Assert.AreEqual(item?.Icon, picture.image);
+                foreach (var part in new VisualElement[] { picture, rows[i].Q(className: "town-need__name"), rows[i].Q(className: "town-need__where") })
+                {
+                    Assert.AreEqual(item == null ? null : part, ItemHover.MarkedAt(part, out var shown));
+                    Assert.AreEqual(item, shown);
+                    Assert.IsTrue(string.IsNullOrEmpty(part.tooltip), "never two boxes");
+                    if (item != null) Assert.AreSame(rows[i], ItemHover.WholeOf(part), "beside the row, not over its button");
+                }
+                Assert.IsNull(ItemHover.MarkedAt(rows[i].Q(className: "town-need__give"), out _));
+                if (item == null) continue;
+                Call("ShowEquipmentTooltip", item, picture);
+                string places = root.Q(className: "equipment-tooltip__stat--places")?.Q<Label>(className: "equipment-tooltip__stat-value").text ?? "";
+                Assert.AreEqual(rows[i].Q<Label>(className: "town-need__where").text.Length > 0, places.Length > 0, item.Id);
+                Assert.LessOrEqual(places.Split('\n').Length, 4);
+            }
+            Call("HideEquipmentTooltip");
+        }
+
         /// <summary>A guest's gift finishes the level while the question about the potions of the slot stands there: a yes was about those potions and nothing else.</summary>
         [Test]
         public void AYesGivesTheTownOnlyWhatTheQuestionNamed()

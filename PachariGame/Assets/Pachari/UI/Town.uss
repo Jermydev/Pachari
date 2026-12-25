@@ -19,6 +19,14 @@
 .town-rebuild__condition > .button { margin: 0; }
 .town .town__header .button.town__switch { position: relative; right: auto; top: auto; margin: 10px 0 2px 0; align-self: flex-start; }
 .town-need__guests { color: rgb(224, 190, 120); }
+.town-need__head { flex-direction: row; align-items: center; }
+.town-need__words { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.town-need__picture { width: 36px; height: 36px; margin-right: 8px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.town-need__picture--gold { background-image: url("../Art/Icons/nav_gold.png"); }
+.town-need--lit .town-need__picture, .town-need--lit .town-need__name, .town-need--lit .town-need__where { background-color: rgba(214, 160, 66, 0.16); }
+.town-need--no-item .item-link:hover { background-color: rgba(0, 0, 0, 0); }
+/* Where a needed good is found, in its item card: the places under their heading. */
+.equipment-tooltip__stat.equipment-tooltip__stat--places { width: 100%; margin-right: 0; flex-direction: column; align-items: flex-start; }
 /* A friend's name makes the title long: it stays beside the library button, on two lines if need be. */
 .town .town__header--guest .detail__name { margin-right: 128px; white-space: normal; }
 .town__gifts { margin: 8px 0 4px 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(224, 190, 120); }
