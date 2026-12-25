@@ -134,6 +134,7 @@
 .big-slots.text-140 .equipment-drawer__header { margin-left: -308px; }
 .big-slots.text-140 .equipment-drawer .equipment { width: 288px; }
 .big-slots.text-140 .equipment-drawer .equipment-doll__slot, .big-slots.text-140 .equipment-drawer .equipment-doll__gap { width: 90px; height: 90px; }
+.big-slots .equipment-drawer .equipment-doll__info { width: 100%; margin-left: 0; margin-right: 0; padding: 0; font-size: var(--text-13); }
 /* On a friend's card. */
 .big-slots .friend__gear .equipment-doll__slot, .big-slots .friend__gear .equipment-doll__gap { width: 72px; height: 72px; }
 /* A narrow arena: the line starts beside the special attacks, not under them. */
