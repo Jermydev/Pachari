@@ -180,6 +180,7 @@ namespace Pachari.UI
                     BuildSkillList();
                     if (selected != null) Select(selected);
                 }
+                PlaceSidePanels();
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here

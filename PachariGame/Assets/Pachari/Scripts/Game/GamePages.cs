@@ -100,7 +100,7 @@ namespace Pachari.Game
         };
 
         // The window, the keyboard and the letters, which are large on a phone anyway.
-        private static readonly string[] NotOnPhones = { "keys", MuteBehind, LargerText, Setting + "settings-resolution", Setting + "settings-display-mode", Setting + "settings-windows-messages" };
+        private static readonly string[] NotOnPhones = { "keys", MuteBehind, LargerText, Setting + "settings-resolution", Setting + "settings-display-mode", Setting + "settings-windows-messages", Setting + "settings-show-everything" };
 
         public static Page Find(string id) => All.FirstOrDefault(p => p.Id == id);
     }

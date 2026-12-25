@@ -29,6 +29,8 @@ namespace Pachari.UI
             public Label Owned;
             public Label CornerCount; // only on a square
             public VisualElement OwnedRow;
+            public Label Name;
+            public string FullName;
             public Label Lock;
             public VisualElement Materials;
             public List<NeedRow> Needs;
@@ -65,10 +67,13 @@ namespace Pachari.UI
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             actionList.EnableInClassList(SquaresClass, HasSquares);
+            actionList.EnableInClassList("actions--places", HasGatherCard);
+            actionList.EnableInClassList("actions--tabbed", GatherAreas.Of(selected.Id).Count > 0);
             bool craftingSkill = IsCraftingSkill(selected);
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
             if (craftingSkill)
             {
+                RefreshGatherCard();
                 BuildCraftingRecipeList();
                 return;
             }
@@ -90,6 +95,12 @@ namespace Pachari.UI
             int level = playerSkills.GetLevel(selected.Id);
             var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
             var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
+            string area = BuildAreaTabs();
+            if (area != null)
+            {
+                reached.RemoveAll(a => GatherAreas.AreaOf(database, a) != area);
+                ahead.RemoveAll(a => GatherAreas.AreaOf(database, a) != area);
+            }
             var tabNames = selected.Actions.Where(a => a != null).Select(a => a.Category).Distinct().ToList();
             bool tabbed = tabNames.Count > 1 && actionTabs != null;
             string shownCategory = null;
@@ -108,7 +119,7 @@ namespace Pachari.UI
                     actionTabs.Add(tab);
                 }
             }
-            if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
+            if (actionTabs != null) actionTabs.style.display = tabbed || area != null ? DisplayStyle.Flex : DisplayStyle.None;
             int low = FoldLowCards(reached.Where(a => !tabbed || a.Category == shownCategory));
             foreach (var action in reached)
             {
@@ -118,6 +129,7 @@ namespace Pachari.UI
             }
             hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             AddLowCardsLine(low);
+            MarkSquares();
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
             else actionsEmpty.text = "Coming soon.";
@@ -148,7 +160,7 @@ namespace Pachari.UI
             container.EnableInClassList("actions--wide", !phoneLayout);
             float width = container.contentRect.width;
             if (float.IsNaN(width) || width <= 0f) return;
-            if (HasSquares) { LayOutRecipes(container, width); return; }
+            if (HasSquares) { LayOutSquares(container, width); return; }
             float minWidth = selected?.Id switch
             {
                 "hunting" => 290, "fishing" => 335, "cooking" => 276,
@@ -184,10 +196,10 @@ namespace Pachari.UI
                     preview.AddToClassList("action-card");
                     preview.AddToClassList("action-card--mystery");
                     GatherLandscape(preview, milestone.First(), true);
-                    var caption = new Label("Undiscovered");
+                    var caption = new Label(HasSquares ? $"Level {milestone.Key}" : "Undiscovered");
                     caption.AddToClassList("action-card__name");
                     preview.Add(caption);
-                    preview.Add(Words($"Unlocks at {selected.DisplayName} level {milestone.Key}", "action-card__mystery-level"));
+                    if (!HasSquares) preview.Add(Words($"Unlocks at {selected.DisplayName} level {milestone.Key}", "action-card__mystery-level"));
                     actionList.Add(preview);
                 }
                 return true;
@@ -217,6 +229,13 @@ namespace Pachari.UI
         }
 
         private VisualElement CreateCard(SkillAction action)
+        {
+            var card = cards[action] = MakeCard(action, HasSquares);
+            card.Root.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
+            return card.Root;
+        }
+
+        private ActionCard MakeCard(SkillAction action, bool square)
         {
             var card = new VisualElement { pickingMode = PickingMode.Position };
             card.AddToClassList("action-card");
@@ -384,15 +403,13 @@ namespace Pachari.UI
             card.Add(lockLabel);
             card.Add(bar);
             Label cornerCount = null;
-            if (HasSquares) card.Add(BankCorner(out cornerCount));
+            if (square) card.Add(BankCorner(out cornerCount));
 
-            card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
-
-            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
+            var made = new ActionCard { Root = card, Name = name, FullName = cardName, Icon = icon, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
                 Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action };
-            RefreshCardXp(cards[action]);
-            RefreshCardTime(action, cards[action]);
-            return card;
+            RefreshCardXp(made);
+            RefreshCardTime(action, made);
+            return made;
         }
 
         private string BuffText(ItemDefinition item)
@@ -519,42 +536,45 @@ namespace Pachari.UI
             RefreshFishingPanel();
             var sources = currentSession?.XpBonusSources(selected.Id);
             string parts = XpBonusText.Parts(sources);
-            foreach (var (action, card) in cards)
+            foreach (var (action, card) in cards) RefreshCard(action, card, sources, parts);
+            RefreshGatherCard();
+        }
+
+        private void RefreshCard(SkillAction action, ActionCard card, List<(string source, int percent)> sources = null, string parts = null)
+        {
+            bool unlocked = action.IsUnlocked(playerSkills);
+            bool active = runner.Current == action;
+            card.Root.EnableInClassList("action-card--locked", !unlocked);
+            card.Root.EnableInClassList("action-card--active", active);
+            card.Root.EnableInClassList("action-card--selected", IsCraftingSkill(action.Skill) && action == selectedCraftingRecipe);
+            // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
+            bool hasTool = runner.HasTool(action);
+            card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Needs level {action.RequiredLevel}";
+            bool small = IsSmall(card.Root), missing = false;
+            card.Lock.style.display = small || unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
+            bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));
+            card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
+            if (showOwned)
             {
-                bool unlocked = action.IsUnlocked(playerSkills);
-                bool active = runner.Current == action;
-                card.Root.EnableInClassList("action-card--locked", !unlocked);
-                card.Root.EnableInClassList("action-card--active", active);
-                card.Root.EnableInClassList("action-card--selected", IsCraftingSkill(action.Skill) && action == selectedCraftingRecipe);
-                // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
-                bool hasTool = runner.HasTool(action);
-                card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Needs level {action.RequiredLevel}";
-                bool small = IsSmall(card.Root), missing = false;
-                card.Lock.style.display = small || unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
-                bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));
-                card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
-                if (showOwned)
-                {
-                    long banked = inventory.Count(action.Item.Id);
-                    // Most actions make one; only say how many when it's more.
-                    card.Owned.text = action.Quantity > 1 ? $"{banked:N0} in bank  ·  makes {action.Quantity}" : $"{banked:N0} in bank";
-                    card.OwnedRow.tooltip = $"{banked:N0} {action.Item.DisplayName} in your bank";
-                }
-                card.Materials.style.display = small || card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-                foreach (var need in card.Needs)
-                {
-                    long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
-                    need.Have.text = phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
-                    bool isShort = !need.IsDrop && have < need.Quantity;
-                    missing |= isShort;
-                    need.Root.EnableInClassList("action-card__need--missing", isShort);
-                    need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
-                }
-                RefreshSquare(card, unlocked, missing);
-                RefreshCardTime(action, card);
-                if (action.Skill.Id == selected.Id) RefreshCardXp(card, sources, parts); else RefreshCardXp(card);
-                if (!active) SetMovingFill(card.BarFill, 0f);
+                long banked = inventory.Count(action.Item.Id);
+                // Most actions make one; only say how many when it's more.
+                card.Owned.text = action.Quantity > 1 ? $"{banked:N0} in bank  ·  makes {action.Quantity}" : $"{banked:N0} in bank";
+                card.OwnedRow.tooltip = $"{banked:N0} {action.Item.DisplayName} in your bank";
             }
+            card.Materials.style.display = small || card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            foreach (var need in card.Needs)
+            {
+                long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
+                need.Have.text = phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
+                bool isShort = !need.IsDrop && have < need.Quantity;
+                missing |= isShort;
+                need.Root.EnableInClassList("action-card__need--missing", isShort);
+                need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
+            }
+            RefreshSquare(card, unlocked, missing);
+            RefreshCardTime(action, card);
+            if (action.Skill.Id == selected.Id) RefreshCardXp(card, sources, parts); else RefreshCardXp(card);
+            if (!active) SetMovingFill(card.BarFill, 0f);
         }
 
         /// <summary>

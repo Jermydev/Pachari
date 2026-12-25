@@ -10,6 +10,7 @@ namespace Pachari.UI
     /// <summary>The "Best XP" mark on one card of a gathering page, and the line at the top that folds low cards away and shows them again.</summary>
     public partial class MainScreenController
     {
+        private const string BestStar = "★";
         private Label bestXpMark;
         private SkillAction openedCard; // opened on purpose, from the search or a link: it shows even when it is a low one
         private readonly HashSet<SkillAction> foldedCards = new();
@@ -33,6 +34,7 @@ namespace Pachari.UI
                     : cards.TryGetValue(best, out var card) ? card.Root : null;
             if (place == null) { bestXpMark.RemoveFromHierarchy(); return; }
             string text = best.CatchesFromTool ? best.IsDeepSpot ? "★ Best XP: deep" : "★ Best XP: shallow" : "★ Best XP";
+            if (IsSmall(place) && GameSettings.TextPercent > 110) text = BestStar; // a square has no room for more beside the number
             if (bestXpMark.text != text) bestXpMark.text = text;
             string help = $"Gives you the most {selected.DisplayName} XP per hour now: {BestXp.PerHour(currentSession, best):N0}";
             if (bestXpMark.tooltip != help) bestXpMark.tooltip = help;

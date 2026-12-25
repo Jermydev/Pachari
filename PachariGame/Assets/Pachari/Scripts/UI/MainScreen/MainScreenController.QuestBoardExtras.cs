@@ -172,7 +172,7 @@ namespace Pachari.UI
         private void PlaceContentToasts()
         {
             if (contentToastStack == null) return;
-            contentToastStack.EnableInClassList("content-toast-stack--crafting", selected != null && IsCraftingSkill(selected));
+            contentToastStack.EnableInClassList("content-toast-stack--crafting", IsCraftingSkill(selected) || HasGatherCard);
             contentToastStack.EnableInClassList("content-toast-stack--bar", MessagesInBar);
             var host = MessagesInBar ? itemToastStack : boardTabsRoot;
             if (host != null && contentToastStack.parent != host) host.Insert(host == itemToastStack ? 0 : host.childCount, contentToastStack);

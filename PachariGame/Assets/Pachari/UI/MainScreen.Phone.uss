@@ -460,7 +460,7 @@
 .phone--hold .equipment-tooltip, .phone--hold .skill-hover-tooltip { opacity: 1; }
 
 /* Settings a phone does not have: the window, the refresh of a monitor, the mouse and the keyboard. */
-.phone #settings-resolution, .phone #settings-display-mode, .phone #settings-vsync, .phone #settings-hover-sounds, .phone .settings-shortcuts { display: none; }
+.phone #settings-resolution, .phone #settings-display-mode, .phone #settings-vsync, .phone #settings-hover-sounds, .phone #settings-show-everything, .phone .settings-shortcuts { display: none; }
 
 /* The quest board: the title is in the top bar already, so the main story and the tabs share one row, and the page of the quest of now gets the height.
    The story stands beside the work as on a wide screen (questList, MainScreenController). */

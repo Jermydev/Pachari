@@ -320,6 +320,7 @@ namespace Pachari.UI
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
+            SetupSidePanels();
             SetupNowBar();
             SetupStopAfter();
             BuildEquipmentTooltip(root);
@@ -561,6 +562,7 @@ namespace Pachari.UI
                         SetMovingFill(card.BarFill, progress / 100f);
                         RefreshCardTime(runner.Current, card);
                     }
+                    MoveGatherBar(progress / 100f);
                 }
             }
             UpdateForecastVisibility();
@@ -783,6 +785,7 @@ namespace Pachari.UI
             equipmentToggle.text = "Equipment";
             selected = skill;
             if (openedCard?.Skill != skill) openedCard = null;
+            areaShown = null; // the page chooses its area anew
             selectedCraftingRecipe = null; // a page that is opened begins with the running recipe again
             RefreshHeader();
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
@@ -823,7 +826,7 @@ namespace Pachari.UI
             }
             else combatPanel?.Hide();
             // Crafting pop-ups would cover the recipe panels on the right, so they sit in the header like in the shop.
-            if (IsCraftingSkill(skill)) itemToastStack?.AddToClassList("item-toast-stack--header");
+            if (IsCraftingSkill(skill) || HasGatherCard) itemToastStack?.AddToClassList("item-toast-stack--header");
             PlaceContentToasts();
             UpdateForecastVisibility();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
@@ -895,6 +898,7 @@ namespace Pachari.UI
                 SoundEffects.PlayAction("levelup");
                 ShowLevelUp(skillId, newLevel);
                 TellNewThings(skill, oldLevel, newLevel);
+                MarkNewAreas(skill, oldLevel, newLevel);
             }
             if (selected != null && selected.Id == skillId)
             {

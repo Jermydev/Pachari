@@ -265,11 +265,12 @@ namespace Pachari.UI
             var action = database.FindAction(entry.Id);
             if (action != null && IsCraftingSkill(skill)) wantedRecipe = action;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
-            if (skill.Id == "hunting") huntingRegion = null; // all trails, so its card is there
             if (action?.CatchesFromTool == true) fishingAreaId = action.Id; // the very spot, shallow or deep
             openedCard = action; // shown even when the low cards are folded away
             Select(skill);
-            PointOut(skillDetail, entry.RealName, action?.Item?.DisplayName); // most cards carry the name of what they give
+            // Most cards carry the name of what they give. The square of a locked animal only says its level.
+            bool hidden = HasGatherCard && action?.IsUnlocked(playerSkills) == false;
+            PointOut(skillDetail, entry.RealName, hidden ? $"Level {action.RequiredLevel}" : action?.Item?.DisplayName);
         }
 
         private void OpenShopAt(SearchEntry entry)

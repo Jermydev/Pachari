@@ -108,6 +108,7 @@ namespace Pachari.UI
             }
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
+            RefreshGatherStopAfter();
             RefreshCraftingStopAfter();
         }
 
@@ -118,9 +119,12 @@ namespace Pachari.UI
             SetDisplay(craftingStopAfter, recipe != null && recipe.IsUnlocked(playerSkills));
             if (recipe == null) return;
             var goal = currentSession.WorkGoals.For(recipe.Id);
-            string text = goal == null ? "Stop after: off" : goal.IsLevel ? $"Stop at level {goal.level}" : goal.done == 0 ? $"Stop after: {goal.amount:N0}" : $"Stop after: {goal.done:N0} of {goal.amount:N0}";
+            string text = StopAfterText(goal);
             if (craftingStopAfter.text != text) craftingStopAfter.text = text;
         }
+
+        // "Stop after: off", on the button beside Make and on the large card.
+        private static string StopAfterText(WorkGoal goal) => goal == null ? "Stop after: off" : goal.IsLevel ? $"Stop at level {goal.level}" : goal.done == 0 ? $"Stop after: {goal.amount:N0}" : $"Stop after: {goal.done:N0} of {goal.amount:N0}";
 
         private static string GoalText(WorkGoal goal) =>
             goal == null ? null : goal.IsRuns ? RunsText(goal) : goal.IsLevel ? $"Level {goal.level}" : $"{goal.done:N0} of {goal.amount:N0}";

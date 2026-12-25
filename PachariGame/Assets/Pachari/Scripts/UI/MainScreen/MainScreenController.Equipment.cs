@@ -133,7 +133,7 @@ namespace Pachari.UI
         {
             if (tooltipNotes.TryGetValue(anchor, out var note)) yield return ("XP boost", note);
             if (SpeedNoteFor(anchor) is { } faster) yield return ("Faster", faster);
-            if (bestXpMark?.parent == anchor) yield return (bestXpMark.text, bestXpMark.tooltip);
+            if (bestXpMark?.parent == anchor) yield return (bestXpMark.text == BestStar ? BestStar + " Best XP" : bestXpMark.text, bestXpMark.tooltip);
             foreach (var leftOut in SquareNotes(anchor)) yield return leftOut;
         }
 
@@ -416,8 +416,8 @@ namespace Pachari.UI
                 HideEquipmentTooltip();
             }
             // Beside the recipe panel, not on top of it, so Create and the ingredients stay visible.
-            bool recipePanelShown = craftingPanels != null && craftingPanels.resolvedStyle.display != DisplayStyle.None;
-            equipmentDrawer.style.right = recipePanelShown ? 330 : 0;
+            bool sidePanelShown = IsShown(craftingPanels) || IsShown(gatherPanel);
+            equipmentDrawer.style.right = sidePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide" : "Equipment";
         }
