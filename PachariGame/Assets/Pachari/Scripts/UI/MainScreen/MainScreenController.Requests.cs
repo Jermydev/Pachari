@@ -295,13 +295,9 @@ namespace Pachari.UI
             row.AddToClassList("requests__row");
             var picture = Picture(item != null ? ItemImage(item) : null, "records-icon");
             row.Add(picture);
-            if (item != null)
-            {
-                picture.pickingMode = PickingMode.Position;
-                RegisterItemTooltip(picture, item);
-            }
             var body = RecordElement(row, new VisualElement(), "body");
-            RecordLabel(body, title, "name"); // a friend's name is in it, and this kind of label reads no tags
+            var name = RecordLabel(body, title, "name"); // a friend's name is in it, and this kind of label reads no tags
+            if (item != null) ItemHover.MarkRow(row, () => item, picture, name);
             note = RecordLabel(body, "", "note");
             return row;
         }
@@ -342,6 +338,7 @@ namespace Pachari.UI
                     RecordElement(list, row, "row");
                     row.AddToClassList("requests__row");
                     row.Add(Picture(ItemImage(item), "records-icon"));
+                    RegisterItemTooltip(row, item);
                     var body = RecordElement(row, new VisualElement(), "body");
                     RecordLabel(body, item.DisplayName, "name");
                     RecordLabel(body, $"You have {inventory.Count(item.Id):N0}", "note");

@@ -34,6 +34,7 @@ namespace Pachari.Tests
             (e => (e.name ?? "").StartsWith("camp-pet"), "opens the tab Companions of the quest board"),
             (e => e is FireLitFigure, "a player at the fire: the sign with the name does the same"),
             (e => e.ClassListContains("party-seat--free"), "nobody sits there to look at"),
+            (e => e.ClassListContains("quest-part__icon"), "the name of the item beside it does the same"),
             (e => e.ClassListContains("town-need__picture"), "the name of the item beside it does the same"),
             (e => e.ClassListContains("town-need__source"), "the name of the item beside it does the same"),
             (e => e.ClassListContains("content-toast"), "goes away by itself, and every one leads to a page that has its own way"),

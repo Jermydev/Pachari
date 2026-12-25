@@ -34,6 +34,23 @@ namespace Pachari.UI
             });
         }
 
+        // What the building asks for on the way to that level: each good with its picture.
+        private VisualElement BuildingGoods(QuestPart part)
+        {
+            const string style = "quest-part__skill";
+            var goods = Div("quest-part__goods");
+            goods.Add(Words("Bring", style));
+            var needs = TownNeeds.For(part.TargetId, part.Count);
+            for (int i = 0; i < needs.Count; i++)
+            {
+                var item = needs[i].IsGold ? null : database.FindItem(needs[i].ItemId);
+                string words = $"{needs[i].Count:N0} {(needs[i].IsGold ? "gold" : item?.DisplayName ?? needs[i].ItemId)}";
+                if (i > 0 && i == needs.Count - 1) words = "and " + words; else if (i < needs.Count - 2) words += ",";
+                goods.Add(ItemChip.Of(item, words, style));
+            }
+            return goods;
+        }
+
         /// <summary>One line for a thing the quest asks for, and what writes the numbers of now into it.</summary>
         private (VisualElement, Action) QuestPartRow(QuestDefinition quest, QuestPart part, bool running)
         {
@@ -53,12 +70,13 @@ namespace Pachari.UI
             words.Add(name);
             var skill = maker != null || foe.enemy != null ? Words(foe.enemy != null ? $"{foe.area.DisplayName}, level {foe.enemy.Level}" : "", "quest-part__skill") : null;
             if (skill != null) words.Add(skill);
-            if (part.Kind == QuestPartKind.Building) words.Add(Words(NextSteps.BuildingGoods(database, part), "quest-part__skill"));
+            if (part.Kind == QuestPartKind.Building) words.Add(BuildingGoods(part));
             if (item != null)
             {
                 GearLook.MarkName(name, item);
-                RegisterItemTooltip(words, item);
+                ItemHover.MarkRow(row, () => item, icon, words);
                 MakeItemLink(words, item);
+                icon.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); ShowItemInfo(item); });
             }
             row.Add(words);
             var count = Words("", "quest-part__count");

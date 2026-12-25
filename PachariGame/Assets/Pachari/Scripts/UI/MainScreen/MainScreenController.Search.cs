@@ -134,6 +134,8 @@ namespace Pachari.UI
                 {
                     var chosen = entry;
                     AddSearchRow(entry.Name, entry.Note, entry.Icon, entry.IsHidden, () => OpenFound(chosen));
+                    var item = entry.IsHidden ? null : group == SearchGroup.Items ? database.FindItem(entry.Id) : group == SearchGroup.Recipes ? database.FindAction(entry.Id)?.Item : null;
+                    RegisterItemTooltip(searchRows[^1].row, item);
                     if (group == SearchGroup.Items && !entry.IsHidden) GearLook.MarkName(searchRows[searchRows.Count - 1].row.Q<Label>(className: "search-row__name"), database.FindItem(entry.Id));
                 }
                 if (more > 0)

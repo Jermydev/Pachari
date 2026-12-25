@@ -233,6 +233,7 @@ namespace Pachari.UI
                 words.Add(Words(contracts.NameOf(good), "contract-good__name"));
                 words.Add(Words(contracts.TextOf(good), "contract-good__text"));
                 tile.Add(words);
+                if (contracts.ItemOf(good) is { } item) ItemHover.MarkRow(tile, () => item, tile[0], words);
                 string whyNot = contracts.WhyNot(good);
                 var buy = new Button(() => BuyContractGood(good)) { name = "contract-buy-" + good.Id, text = contracts.Owns(good) ? "Yours" : $"{good.Price:N0} marks" };
                 buy.AddToClassList("button");

@@ -69,7 +69,7 @@ namespace Pachari.UI
                 if (drop?.Item == null) continue;
                 if (!found.Contains(drop.Item.Id)) { hidden++; continue; }
                 string amount = drop.MaximumQuantity > 1 ? $"{drop.MinimumQuantity} to {drop.MaximumQuantity}  ·  " : "";
-                RecordRow(list, drop.Item.DisplayName, amount + string.Format("{0}% chance", drop.ChancePercent), "Found", drop.Item.Icon);
+                RecordItem(list, drop.Item, amount + string.Format("{0}% chance", drop.ChancePercent), "Found");
             }
             if (hidden > 0) RecordLabel(list, hidden == 1 ? "1 more drop is still unknown." : $"{hidden} more drops are still unknown.", "empty");
             else if (enemy.Drops.Count == 0) RecordLabel(list, "This enemy drops nothing.", "empty");

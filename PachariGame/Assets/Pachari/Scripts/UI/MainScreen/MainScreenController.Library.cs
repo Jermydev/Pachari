@@ -62,6 +62,7 @@ namespace Pachari.UI
                 var button = new Button(() => Read(item)) { text = item.DisplayName };
                 button.AddToClassList("archives-link");
                 button.Insert(0, new Image { image = item.Icon, pickingMode = PickingMode.Ignore });
+                RegisterItemTooltip(button, item);
                 return button;
             }
             // A recipe line: what it is, then its ingredients and results as buttons that open that entry.
@@ -86,6 +87,12 @@ namespace Pachari.UI
                         var entry = list[i];
                         var chip = new Button(() => Read(entry.item)) { text = $"{entry.quantity} × {entry.name}" };
                         chip.AddToClassList("archives-chip");
+                        if (entry.item != null)
+                        {
+                            chip.AddToClassList("archives-chip--picture");
+                            chip.Add(ItemChip.Picture(entry.item));
+                            RegisterItemTooltip(chip, entry.item);
+                        }
                         // The entry already open is shown but needs no click.
                         if (entry.item == current) { chip.AddToClassList("archives-chip--here"); chip.tooltip = "This is the page you are reading"; }
                         row.Add(chip);

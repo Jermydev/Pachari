@@ -20,6 +20,7 @@ namespace Pachari.UI
         private Label whatNextTitle;
         private VisualElement goalIdeas, betterGearBox, betterGearMark;
         private Label betterGearTitle;
+        private Image betterGearPicture;
         private Button betterGearWear;
         private List<NextStep> whatNext = new();
         private string betterGearKey = "";
@@ -52,7 +53,8 @@ namespace Pachari.UI
                 betterGearBox?.RemoveFromHierarchy();
                 betterGearBox = Div("next-gear");
                 betterGearTitle = Words("", "next-gear__title");
-                betterGearBox.Add(betterGearTitle);
+                betterGearPicture = ItemChip.Picture(null);
+                betterGearBox.Add(NextGearHead(betterGearPicture, betterGearTitle, () => betterGearPicture.userData as ItemDefinition));
                 betterGearBox.Add(Words("It is in your bank.", "next-gear__text"));
                 var buttons = Div("next-gear__buttons");
                 betterGearWear = SmallButton("Put it on", WearBetterGear);
@@ -134,6 +136,8 @@ namespace Pachari.UI
                 : $"Better in your bank:\n{string.Join("\n", better.Select(b => b.item.DisplayName))}";
             equipmentToggle.EnableInClassList("equipment-toggle--better", better.Count > 0);
             SetDisplay(betterGearBox, better.Count > 0);
+            betterGearPicture.userData = better.Count > 0 ? better[0].item : null;
+            betterGearPicture.image = better.Count > 0 ? ItemImage(better[0].item) : null;
             if (better.Count > 0) betterGearTitle.text = $"Better: {better[0].item.DisplayName}";
             GearLook.MarkName(betterGearTitle, better.Count > 0 ? better[0].item : null);
         }

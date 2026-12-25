@@ -397,6 +397,10 @@
 /* The buttons give way when the numbers at the right get long, down to the width of their names. */
 .phone .header-nav .nav-half, .phone .header--compact .header-nav .nav-half { width: 58px; min-width: 47px; margin: 0; flex-shrink: 1; }
 .phone .header .header__right .header-new-button, .phone .header .total-badge, .phone .header .gold-wallet, .phone .header .header__right #header-pachari { height: 48px; margin: 0 0 0 5px; padding-right: 10px; font-size: var(--text-16); }
+/* The phone names items as before: its lines have no room for small pictures. */
+.phone .item-chip__picture { display: none; }
+.phone .button.archives-chip--picture { padding-left: 9px; }
+.phone .town-need__picture { display: none; }
 /* The bright frame and the movements under the mouse are for the window (WoodTheme.uss). */
 .phone .header .header__right .header-new-button:hover, .phone .header .total-badge:hover, .phone .header .header__right #header-pachari:hover, .phone .header .total-badge--open {
     background-image: url("../Art/UI/badge.png"); -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.3px; }
@@ -674,7 +678,7 @@
 .phone .combat-loadout-panel { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; }
 .phone .combat-loadout-panel > .combat-panel-heading, .phone .combat-loadout-panel > .combat-equipment-slots { width: 100%; }
 .phone .combat-loadout-panel > .next-gear { width: 100%; flex-direction: row; align-items: center; margin: 0 0 4px 0; padding: 2px 4px 2px 8px; }
-.phone .combat-loadout-panel > .next-gear > .next-gear__title { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.phone .combat-loadout-panel > .next-gear > .next-gear__head { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .phone .combat-loadout-panel > .next-gear > .next-gear__text { display: none; }
 .phone .combat-loadout-panel > .next-gear > .next-gear__buttons { flex-shrink: 0; flex-wrap: nowrap; }
 .phone .combat-loadout-panel > .next-gear .next-gear__button { margin: 0 0 0 4px; }
