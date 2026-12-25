@@ -99,7 +99,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(row[0].y, row[i].y, .5f);
                 Assert.GreaterOrEqual(row[i].x, row[i - 1].xMax);
             }
-            Assert.LessOrEqual(row[3].yMax, strip.parent[1].worldBound.yMin + 1f);
+            Assert.LessOrEqual(row[3].yMax, root.Q(className: "combat-stage__main").worldBound.yMin + 1f);
             Call("ShowClassPage", true);
             for (int i = 0; i < 3; i++) Picture(50);
             Assert.IsFalse(LivelyTouches.IsShown(strip));
@@ -256,7 +256,7 @@ namespace Pachari.Tests
         public void AnOldSaveOpensAtTheEnemyThatWasFoughtLast()
         {
             var session = Strong();
-            var area = database.CombatAreas[3];
+            var area = database.CombatAreas[0];
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[1], "magic"), session.Combat.LastMessage);
             session.Combat.Stop();
             var again = GameSession.FromSave(0, JsonUtility.FromJson<Save.SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
