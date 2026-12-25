@@ -26,6 +26,7 @@ namespace Pachari.Game
         private const string FriendMomentsKey = "pachari.settings.friend-moments";
         private const string ScreenEffectsKey = "pachari.settings.screen-effects";
         private const string FightEffectsKey = "pachari.settings.fight-effects";
+        private const string ShowEverythingKey = "pachari.settings.show-everything";
         private const string RandomEventsKey = "pachari.settings.random-events";
         private const string HoverSoundsKey = "pachari.settings.hover-sounds";
         private const string MuteBehindKey = "pachari.settings.mute-behind";
@@ -40,6 +41,7 @@ namespace Pachari.Game
         public static event System.Action MasterVolumeChanged;
         public static event System.Action MasterMutedChanged;
         public static event System.Action ScreenEffectsChanged;
+        public static event System.Action ShowEverythingChanged;
 
         public static float MasterVolume
         {
@@ -150,6 +152,20 @@ namespace Pachari.Game
                 if (value == ScreenEffects) return;
                 PlayerPrefs.SetInt(ScreenEffectsKey, value ? 1 : 0);
                 ScreenEffectsChanged?.Invoke();
+            }
+        }
+        /// <summary>
+        /// "Show everything" in Settings: all cards large, every group open and a frame round everything, as it was before the pages got calmer.
+        /// Off for everybody. It belongs to this PC, not to a profile. What a page leaves out for calm asks this first.
+        /// </summary>
+        public static bool ShowEverything
+        {
+            get => PlayerPrefs.GetInt(ShowEverythingKey, 0) == 1;
+            set
+            {
+                if (value == ShowEverything) return;
+                PlayerPrefs.SetInt(ShowEverythingKey, value ? 1 : 0);
+                ShowEverythingChanged?.Invoke();
             }
         }
         /// <summary>"Fight effects" in Settings: damage numbers, the flash on a hit and the shake of a boss's blow.</summary>

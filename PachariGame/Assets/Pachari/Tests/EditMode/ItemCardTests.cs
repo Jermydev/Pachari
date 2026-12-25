@@ -271,24 +271,30 @@ namespace Pachari.Tests
         [Test]
         public void ARowInsideACardShowsItsOwnItemOnceTheMouseRestsOnIt()
         {
-            Begin();
-            Call("Select", database.Get("cooking"));
-            Rest(700); // the page still goes to its running work
-            var row = root.Query(className: "action-card__need").ToList().First(r => r.worldBound.height > 5f && ItemHover.MarkedAt(root.panel.Pick(r.worldBound.center), out _) == r);
-            var card = ItemHover.WholeOf(row);
-            Assert.AreNotSame(row, card);
-            Bring(card);
-            Move(card.worldBound.min + new Vector2(6f, 6f));
-            CheckTheCard("the card");
-            string made = Title;
-            Move(row.worldBound.center);
-            Assert.AreEqual(made, Title, "only passing over it changes nothing");
-            for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
-            Assert.AreEqual(made, Title, "also slowly along it");
-            Rest(200);
-            ItemHover.MarkedAt(row, out var needed);
-            Assert.AreEqual(needed.DisplayName, Title);
-            CheckTheCard("the row");
+            bool everything = GameSettings.ShowEverything;
+            GameSettings.ShowEverything = true; // the squares have no rows
+            try
+            {
+                Begin();
+                Call("Select", database.Get("cooking"));
+                Rest(700); // the page still goes to its running work
+                var row = root.Query(className: "action-card__need").ToList().First(r => r.worldBound.height > 5f && ItemHover.MarkedAt(root.panel.Pick(r.worldBound.center), out _) == r);
+                var card = ItemHover.WholeOf(row);
+                Assert.AreNotSame(row, card);
+                Bring(card);
+                Move(card.worldBound.min + new Vector2(6f, 6f));
+                CheckTheCard("the card");
+                string made = Title;
+                Move(row.worldBound.center);
+                Assert.AreEqual(made, Title, "only passing over it changes nothing");
+                for (float x = -40f; x <= 40f; x += 4f) { Move(row.worldBound.center + new Vector2(x, 0f)); Rest(20); }
+                Assert.AreEqual(made, Title, "also slowly along it");
+                Rest(200);
+                ItemHover.MarkedAt(row, out var needed);
+                Assert.AreEqual(needed.DisplayName, Title);
+                CheckTheCard("the row");
+            }
+            finally { GameSettings.ShowEverything = everything; }
         }
 
         [Test]

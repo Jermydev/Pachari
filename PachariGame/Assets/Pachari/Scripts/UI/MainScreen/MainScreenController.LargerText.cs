@@ -56,6 +56,7 @@ namespace Pachari.UI
             }
             // Unity draws a text anew only when its box changes, and a box of fixed size keeps the old letters.
             screen.panel.visualTree.Query<TextElement>().ForEach(text => text.MarkDirtyRepaint());
+            if (actionList != null) FitCardsToWidth(actionList); // squares grow with the letters
         }
     }
 }

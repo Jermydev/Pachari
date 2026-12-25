@@ -46,12 +46,26 @@ namespace Pachari.UI
             }
             GameSettings.ScreenEffectsChanged -= ApplyScreenEffects;
             GameSettings.ScreenEffectsChanged += ApplyScreenEffects;
+            GameSettings.ShowEverythingChanged -= OnShowEverythingChanged;
+            GameSettings.ShowEverythingChanged += OnShowEverythingChanged;
             ApplyScreenEffects();
         }
 
         private void ApplyScreenEffects()
         {
             if (feel != null) feel.Moving = GameSettings.ScreenEffects;
+        }
+
+        // "Show everything" was switched: what stands on the screen changes at once. A page that is opened later asks for itself.
+        private void OnShowEverythingChanged()
+        {
+            FrameHeader();
+            RedrawCards();
+        }
+
+        private void RedrawCards()
+        {
+            if (currentSession != null && selected != null && IsShown(skillDetailHost)) { BuildActionCards(); PlaceBestXp(); }
         }
 
         /// <summary>Opens or closes a drop-down menu; a closing one fades out first. "set" does the real work.</summary>
@@ -65,7 +79,11 @@ namespace Pachari.UI
 
         private bool IsFadingOut(VisualElement menu) => feel != null && feel.IsLeaving(menu);
 
-        private void ClearFeelHooks() => GameSettings.ScreenEffectsChanged -= ApplyScreenEffects;
+        private void ClearFeelHooks()
+        {
+            GameSettings.ScreenEffectsChanged -= ApplyScreenEffects;
+            GameSettings.ShowEverythingChanged -= OnShowEverythingChanged;
+        }
 
         private void OnAnythingClicked(ClickKind kind, VisualElement target)
         {

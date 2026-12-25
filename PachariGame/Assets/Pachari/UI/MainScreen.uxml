@@ -24,6 +24,7 @@
     <Style src="project://database/Assets/Pachari/UI/Low.uss" />
     <Style src="project://database/Assets/Pachari/UI/Cauldrons.uss" />
     <Style src="project://database/Assets/Pachari/UI/Town.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Cards.uss" />
     <Style src="project://database/Assets/Pachari/UI/LargerText.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
@@ -171,6 +172,8 @@
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
                         <ui:VisualElement name="station-tabs" class="station-tabs" style="display: none;" />
+                        <!-- Smithing and Woodworking: the kinds of the open group of tabs. -->
+                        <ui:VisualElement name="station-kinds" class="station-kinds" style="display: none;" />
                         <!-- Smithing and Leatherworking: the armor sets, shown under the tabs while Armor is picked. -->
                         <ui:VisualElement name="armor-set-tabs" class="armor-set-tabs" style="display: none;" />
                         <ui:VisualElement name="actions-browser" class="actions-browser">
@@ -437,6 +440,7 @@
                 <ui:Label text="INTERFACE" class="settings-panel__section" name="settings-interface-heading" />
                 <ui:Slider name="settings-ui-scale" tooltip="Makes all text and buttons larger or smaller." label="UI scale" low-value="0.8" high-value="1.2" value="1" class="settings-panel__field" />
                 <ui:DropdownField name="settings-larger-text" tooltip="Makes only the letters larger, on every page. Buttons and pictures keep their size." label="Larger text" class="settings-panel__field" />
+                <ui:Toggle name="settings-show-everything" label="Show everything" tooltip="All cards large and all numbers at once." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-compact-numbers" tooltip="Shows amounts per hour as 1.2M instead of 1,200,000." label="Compact large numbers" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-background-motion" tooltip="The camp fire and the title picture move. Switch off to keep them still." label="Background motion" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-action-animation" tooltip="Fighters breathe, swing their weapons and flinch. Switch off to keep them still." label="Combat animations" class="settings-panel__toggle" />

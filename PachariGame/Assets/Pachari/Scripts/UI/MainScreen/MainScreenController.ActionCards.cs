@@ -27,6 +27,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public Image Icon;
             public Label Owned;
+            public Label CornerCount; // only on a square
             public VisualElement OwnedRow;
             public Label Lock;
             public VisualElement Materials;
@@ -60,8 +61,10 @@ namespace Pachari.UI
             SetDisplay(armorSetTabs, false);
             actionList.RemoveFromClassList("armor-recipes");
             SetDisplay(stationTabs, false);
+            ClearTabGroups();
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
+            actionList.EnableInClassList(SquaresClass, HasSquares);
             bool craftingSkill = IsCraftingSkill(selected);
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
             if (craftingSkill)
@@ -145,6 +148,7 @@ namespace Pachari.UI
             container.EnableInClassList("actions--wide", !phoneLayout);
             float width = container.contentRect.width;
             if (float.IsNaN(width) || width <= 0f) return;
+            if (HasSquares) { LayOutRecipes(container, width); return; }
             float minWidth = selected?.Id switch
             {
                 "hunting" => 290, "fishing" => 335, "cooking" => 276,
@@ -336,9 +340,7 @@ namespace Pachari.UI
                 var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
                 row.AddToClassList("action-card__need--drop");
-                string quantity = drop.Minimum == drop.Maximum
-                    ? (drop.Minimum == 1 ? "" : $"{drop.Minimum} ")
-                    : $"{drop.Minimum}–{drop.Maximum} ";
+                string quantity = FindAmount(drop.Minimum, drop.Maximum);
                 var amount = new Label($"{drop.chancePercent:0.#}% {quantity}{drop.item.DisplayName}");
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
@@ -374,22 +376,29 @@ namespace Pachari.UI
             card.Add(materials);
             if (action.Item != null && action.Item.HasSkillBuff)
             {
-                string skillName = database?.Get(action.Item.SkillBuffSkillId)?.DisplayName ?? action.Item.SkillBuffSkillId;
-                var buff = new Label($"Meal buff: +{action.Item.SkillBuffXpPercent}% {skillName} XP · {action.Item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(action.Item.SkillBuffDurationSeconds).TotalMinutes:0} min");
+                var buff = new Label($"Meal buff: {BuffText(action.Item)}");
                 buff.AddToClassList("action-card__buff");
                 card.Add(buff);
             }
             infoRow.Add(ownedRow);
             card.Add(lockLabel);
             card.Add(bar);
+            Label cornerCount = null;
+            if (HasSquares) card.Add(BankCorner(out cornerCount));
 
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
-            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, OwnedRow = ownedRow, Materials = materials,
+            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
                 Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action };
             RefreshCardXp(cards[action]);
             RefreshCardTime(action, cards[action]);
             return card;
+        }
+
+        private string BuffText(ItemDefinition item)
+        {
+            string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
+            return $"+{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
         }
 
         /// <summary>The Bank button's chest icon, small, standing for "in your bank".</summary>
@@ -493,14 +502,13 @@ namespace Pachari.UI
             var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
             if (card.ShownTime == shown) return;
             card.ShownTime = shown;
-            string text;
-            if (running)
-                text = $"{left:0.0}s left of {ActionTime(seconds)}";
-            else
-                text = !action.CatchesFromTool && seconds < action.Duration - 0.004f
-                    ? $"Takes {ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster)" : $"Takes {ActionTime(seconds)}";
+            string text = running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
             if (card.Time.text != text) card.Time.text = text;
         }
+
+        /// <summary>"2.85s  (5% faster)".</summary>
+        private static string TimeText(SkillAction action, float seconds) =>
+            !action.CatchesFromTool && seconds < action.Duration - 0.004f ? $"{ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster)" : ActionTime(seconds);
 
         private static string ActionTime(float seconds) =>
             seconds >= 60f ? $"{(int)(seconds / 60f)}m {seconds % 60f:0.#}s" : $"{seconds:0.##}s";
@@ -521,7 +529,8 @@ namespace Pachari.UI
                 // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
                 bool hasTool = runner.HasTool(action);
                 card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Needs level {action.RequiredLevel}";
-                card.Lock.style.display = unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
+                bool small = IsSmall(card.Root), missing = false;
+                card.Lock.style.display = small || unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
                 bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));
                 card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
                 if (showOwned)
@@ -531,14 +540,17 @@ namespace Pachari.UI
                     card.Owned.text = action.Quantity > 1 ? $"{banked:N0} in bank  ·  makes {action.Quantity}" : $"{banked:N0} in bank";
                     card.OwnedRow.tooltip = $"{banked:N0} {action.Item.DisplayName} in your bank";
                 }
-                card.Materials.style.display = card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                card.Materials.style.display = small || card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
                 foreach (var need in card.Needs)
                 {
                     long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
                     need.Have.text = phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
-                    need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
+                    bool isShort = !need.IsDrop && have < need.Quantity;
+                    missing |= isShort;
+                    need.Root.EnableInClassList("action-card__need--missing", isShort);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
+                RefreshSquare(card, unlocked, missing);
                 RefreshCardTime(action, card);
                 if (action.Skill.Id == selected.Id) RefreshCardXp(card, sources, parts); else RefreshCardXp(card);
                 if (!active) SetMovingFill(card.BarFill, 0f);

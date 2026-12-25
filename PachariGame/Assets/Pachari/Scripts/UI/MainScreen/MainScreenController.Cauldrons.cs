@@ -92,6 +92,7 @@ namespace Pachari.UI
             }
             mark.text = $"{ready} ready";
             SetDisplay(mark, ready > 0);
+            PlaceCampTags(row);
         }
 
         // ---- The page ----
