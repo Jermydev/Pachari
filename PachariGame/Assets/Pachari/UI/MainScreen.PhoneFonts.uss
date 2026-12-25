@@ -96,7 +96,6 @@
 .phone .side-view__intro { font-size: var(--text-15); }
 .phone .quest-act-banner { font-size: var(--text-15); }
 .phone .quest-card__eyebrow { font-size: var(--text-15); }
-.phone .shop-offer__detail { font-size: var(--text-15); }
 .phone .quest-reward-chip__name { font-size: var(--text-15); }
 .phone .quest-empty { font-size: var(--text-15); }
 .phone .shop-category { font-size: var(--text-15); }
@@ -282,7 +281,6 @@
 .phone .camp-trade__empty { font-size: var(--text-15); }
 .phone .camp-trade__problem { font-size: var(--text-15); }
 .phone .town-need__source { font-size: var(--text-15); }
-.phone .shop-categories__heading { font-size: var(--text-15); }
 .phone .camp-held-goods { font-size: var(--text-15); }
 .phone .fishing__areas--header .fishing-area__name { font-size: var(--text-15); }
 .phone .upgrade-group__name { font-size: var(--text-15); }

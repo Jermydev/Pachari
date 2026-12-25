@@ -306,8 +306,9 @@ namespace Pachari.UI
 
         private void ShowShop()
         {
-            shopSelectedCategory = ShopOrder.FirstTab(currentSession, database, selected?.Id);
-            shopShelf.Clear();
+            shopSelectedCategory = ShopOrder.FirstTab(currentSession, database, selected?.Id, shopSelectedCategory);
+            ForgetShopVisit();
+            _ = ShopLooked; // what is new is known before the next line makes it old
             shopStatus.text = ""; // what was bought on the last visit is no news
             currentSession.LookAtShop();
             RefreshNextStepNotes();

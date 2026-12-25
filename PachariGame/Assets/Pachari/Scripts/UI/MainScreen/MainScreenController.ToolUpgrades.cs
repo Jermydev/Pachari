@@ -14,16 +14,19 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        /// <summary>The "UPGRADES" part of a tab: what can be bought now, then the rest in order of level, the first one standing out.</summary>
+        /// <summary>The upgrades of a tab: what can be bought now, then the rest in order of level, the first one standing out.</summary>
         private void AddToolUpgradeRows(ShopTab tab)
         {
             var upgrades = tab.Upgrades.Where(u => !u.IsBankSpace).ToList(); // those have a part of their own
             if (upgrades.Count == 0) return;
             bool everything = tab.Kind == ShopTabKind.Everything;
+            AddShopRow(tab, "upgrades", everything ? "Upgrades for everything" : $"Upgrades for {tab.Name}", upgrades, part => FillUpgrades(part, tab, upgrades));
+        }
+
+        private void FillUpgrades(VisualElement part, ShopTab tab, List<ToolUpgrade> upgrades)
+        {
             int level = currentSession.UpgradeLevel(upgrades[0]);
-            var part = Div("shop-part", "shop-part--upgrades");
-            part.Add(Words("UPGRADES", "shop-part__heading"));
-            part.Add(Words(everything ? $"They ask for your total level, which is {level:N0}" : $"Your {tab.Name} level is {level}", "upgrade-heading"));
+            part.Add(Words((tab.Kind == ShopTabKind.Everything ? $"They ask for your total level, which is {level:N0}" : $"Your {tab.Name} level is {level}") + $" · {BoughtOf(upgrades)}", "upgrade-heading"));
             if (tab.Key == "defence" && currentSession.Tools.PotionLimitMost > 0) part.Add(PotionLimitRow());
 
             var list = new VisualElement();
@@ -36,7 +39,6 @@ namespace Pachari.UI
                 nextShown |= next;
                 list.Add(UpgradeRow(upgrade, next));
             }
-            shopList.Add(part);
         }
 
         private VisualElement UpgradeRow(ToolUpgrade upgrade, bool next)
@@ -88,15 +90,17 @@ namespace Pachari.UI
                 row.Add(done);
                 return row;
             }
-            var button = new Button(() => BuyToolUpgrade(upgrade)) { text = $"{upgrade.GoldCost:N0} gold" };
-            button.AddToClassList("button");
-            if (next) button.AddToClassList("button--primary");
-            button.AddToClassList("upgrade-row__buy");
-            button.SetEnabled(missing.Count == 0);
-            if (missing.Count == 0) button.text = IsBigBuyAsked(upgrade.Id) ? "Click again to buy" : "Buy · " + button.text;
             var side = new VisualElement();
             side.AddToClassList("upgrade-row__side");
-            side.Add(button);
+            if (missing.Count > 0) side.Add(PlainPrice(upgrade.GoldCost, GoldShort(upgrade.GoldCost)));
+            else
+            {
+                var button = new Button(() => BuyToolUpgrade(upgrade)) { text = IsBigBuyAsked(upgrade.Id) ? "Click again to buy" : $"Buy · {upgrade.GoldCost:N0} gold" };
+                button.AddToClassList("button");
+                button.AddToClassList("button--primary");
+                button.AddToClassList("upgrade-row__buy");
+                side.Add(button);
+            }
             // One short reason under the price: the level first, then the step before, then the gold.
             string why = missing.Count == 0 ? null
                 : locked ? $"Needs {upgrade.SkillName} level {upgrade.RequiredLevel:N0}"

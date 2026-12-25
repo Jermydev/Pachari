@@ -42,12 +42,15 @@ namespace Pachari.UI
             if (tried != null)
             {
                 bool owns = wardrobe.Owns(tried.Id), worn = wardrobe.IsWorn(tried.Id);
-                var button = new Button(() => UseLook(tried))
-                    { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : Wardrobe.IsHunterLook(tried) ? "Go to Garrick" : Wardrobe.IsGoalLook(tried) ? "Show the goal" : IsBigBuyAsked(tried.Id) ? "Click again to buy" : $"Buy · {tried.GoldCost:N0} gold" };
-                button.AddToClassList("button");
-                button.AddToClassList("button--primary");
-                Allow(button, owns || Wardrobe.IsHunterLook(tried) || Wardrobe.IsGoalLook(tried) ? null : GoldShort(tried.GoldCost));
-                side.Add(button);
+                if (!owns && !Wardrobe.IsHunterLook(tried) && !Wardrobe.IsGoalLook(tried) && GoldShort(tried.GoldCost) is { } why) side.Add(PlainPrice(tried.GoldCost, why));
+                else
+                {
+                    var button = new Button(() => UseLook(tried))
+                        { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : Wardrobe.IsHunterLook(tried) ? "Go to Garrick" : Wardrobe.IsGoalLook(tried) ? "Show the goal" : IsBigBuyAsked(tried.Id) ? "Click again to buy" : $"Buy · {tried.GoldCost:N0} gold" };
+                    button.AddToClassList("button");
+                    button.AddToClassList("button--primary");
+                    side.Add(button);
+                }
             }
 
             var lists = new VisualElement();

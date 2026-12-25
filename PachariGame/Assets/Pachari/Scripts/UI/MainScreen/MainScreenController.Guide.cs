@@ -290,7 +290,7 @@ namespace Pachari.UI
         // What a tip never lies on: the skills, the title and the line under it, the buttons of the page and of the top bar, the two
         // fighters, your health in a fight and what it says, the rod and the bait. Of a list it is the first choice.
         private static readonly System.Collections.Generic.HashSet<string> GuideClearNames = new() { "skill-list", "detail-description", "camp-note", "town-note", "equipment-toggle", "skill-mastery-button", "skill-bonus-button",
-            "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
+            "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-line", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearClasses = new() { "detail__name", "side-view__intro", "help-mark", "combat-health-card", "combat-scene__pace",
             "nav-tile", "skill-row", "combat-panel-tab", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab", "fishing__gear" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearFirst = new() { "bounty-card", "achievement-card", "action-card",

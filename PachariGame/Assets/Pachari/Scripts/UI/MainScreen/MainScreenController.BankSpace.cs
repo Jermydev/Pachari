@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
@@ -21,8 +22,11 @@ namespace Pachari.UI
         {
             var steps = tab.Upgrades.Where(u => u.IsBankSpace).ToList();
             if (steps.Count == 0) return;
-            var part = Div("shop-part", "shop-part--space");
-            part.Add(Words("BANK SPACE", "shop-part__heading"));
+            AddShopRow(tab, "space", "Bank space", steps, part => FillBankSpace(part, steps));
+        }
+
+        private void FillBankSpace(VisualElement part, List<ToolUpgrade> steps)
+        {
             part.Add(Words($"Your bank has {inventory.Capacity:N0} of {BankSpace.MostSlots:N0} slots now. The other gathering and crafting skills sell more, too.", "upgrade-heading"));
             var row = Div("space-cards");
             foreach (var step in steps)
@@ -30,15 +34,17 @@ namespace Pachari.UI
                 var card = Div("space-card");
                 card.EnableInClassList("space-card--owned", currentSession.Tools.Owns(step.Id));
                 card.Add(Words(step.DisplayName, "space-card__name"));
-                card.Add(Words(currentSession.Tools.Owns(step.Id) ? step.EffectSummary : $"{step.EffectSummary} · {step.GoldCost:N0} gold", "space-card__effect"));
+                card.Add(Words(currentSession.Tools.Owns(step.Id) || IsSpaceOpen(step) ? step.EffectSummary : $"{step.EffectSummary} · {step.GoldCost:N0} gold", "space-card__effect"));
                 card.Add(SpaceState(step, true));
                 row.Add(card);
             }
             part.Add(row);
-            shopList.Add(part);
         }
 
-        /// <summary>What can be done with a step now: a tick, a buy button, or the one thing that is missing.</summary>
+        // Only gold can still be missing for it. Then its price stands where the button would be.
+        private bool IsSpaceOpen(ToolUpgrade step) => currentSession.UpgradeLevel(step) >= step.RequiredLevel && (step.PreviousId == null || currentSession.Tools.Owns(step.PreviousId));
+
+        /// <summary>What can be done with a step now: a tick, a buy button, its price, or the one thing that is missing.</summary>
         private VisualElement SpaceState(ToolUpgrade step, bool onTab)
         {
             var holder = Div("space-state");
@@ -48,21 +54,20 @@ namespace Pachari.UI
                 holder.Add(Words("Owned", "space-state__owned"));
                 return holder;
             }
-            int level = currentSession.UpgradeLevel(step);
-            bool levelMet = level >= step.RequiredLevel, stepMet = step.PreviousId == null || currentSession.Tools.Owns(step.PreviousId);
-            if (levelMet && stepMet)
+            if (IsSpaceOpen(step) && GoldShort(step.GoldCost) is { } why) holder.Add(PlainPrice(step.GoldCost, why));
+            else if (IsSpaceOpen(step))
             {
                 var button = new Button(() => BuyToolUpgrade(step)) { text = $"Buy · {step.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("space-state__buy");
-                Allow(button, GoldShort(step.GoldCost), $"{step.EffectSummary} for {step.GoldCost:N0} gold");
+                button.tooltip = $"{step.EffectSummary} for {step.GoldCost:N0} gold";
                 holder.Add(button);
             }
             else
             {
                 string skill = onTab ? step.SkillName + " level" : "Needs level", before = onTab ? ToolUpgrades.Find(database, step.PreviousId)?.DisplayName : ToolUpgrade.Roman(step.Rank - 1);
-                holder.Add(Words(!levelMet ? $"{skill} {step.RequiredLevel}" : $"Buy {before} first", "space-state__why"));
+                holder.Add(Words(currentSession.UpgradeLevel(step) < step.RequiredLevel ? $"{skill} {step.RequiredLevel}" : $"Buy {before} first", "space-state__why"));
             }
             if (onTab && currentSession.MissingFor(step).Count > 0) holder.Add(GoalPinButton(GoalKind.Upgrade, step.Id, 0));
             return holder;

@@ -61,6 +61,8 @@ namespace Pachari.UI
         {
             FrameHeader();
             RedrawCards();
+            ForgetShopVisit();
+            RefreshOpenShop();
         }
 
         private void RedrawCards()

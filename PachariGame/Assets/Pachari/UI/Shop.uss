@@ -1,0 +1,76 @@
+/* Shop.uss: the shop (MainScreenController.ShopHead, ShopTabs, ShopRows). The wood and gold come from WoodTheme.uss, the sizes for "Larger text" from LargerText.uss. */
+
+/* The head: the name, one plain line about the gold (or what the last click did), and the peddler while he is here. */
+.shop-view .side-view__header > .detail__name { flex-shrink: 0; }
+.shop-line { flex-shrink: 1; margin: 0 4px 0 auto; padding: 0 0 0 20px; font-size: var(--text-17); white-space: normal; -unity-text-align: middle-right; color: rgb(250, 214, 132); }
+.shop-view .side-view__status.shop-status { flex-shrink: 1; padding-left: 20px; }
+.shop-view .shop-merchant-button { flex-shrink: 0; }
+
+/* Four groups as tabs, and the skills of the open one as a row below them. */
+.shop-view .shop-categories.shop-categories--grouped { flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin: 0 0 8px 0; padding: 0; background-image: none; }
+.shop-groups { flex-direction: row; flex-shrink: 0; margin: 0 0 -3px 0; padding: 0 10px; }
+.shop-category.shop-group { min-width: 150px; min-height: 44px; margin: 0 8px 0 0; padding: 8px 22px 5px 22px; font-size: var(--text-18); -unity-text-align: middle-center; }
+.shop-tabgroup.shop-skills {
+    width: 100%; margin: 0; padding: 7px 14px;
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+    -unity-background-image-tint-color: rgb(206, 190, 176);
+}
+.shop-skills > .shop-tabgroup__tabs { flex-wrap: wrap; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.shop-skills .upgrade-group { margin: 2px 6px 2px 0; }
+.shop-skills > .button.sold-lately-button { align-self: center; height: 42px; }
+.screen--low .shop-category.shop-group { min-height: 38px; padding-top: 5px; padding-bottom: 3px; }
+.screen--low .shop-tabgroup.shop-skills { padding-top: 4px; padding-bottom: 4px; }
+/* Something new can be bought here. */
+.shop-dot { position: absolute; right: 7px; top: 7px; width: 11px; height: 11px; border-width: 1px; border-radius: 6px; border-color: rgb(92, 52, 12); background-color: rgb(255, 206, 96); }
+
+/* The goods: three calm cards in a row, the price or the button at the end of each. */
+.shop-view .shop-card { flex-direction: row; align-items: center; width: 32.4%; min-height: 80px; margin: 0 0.4% 8px 0.4%; padding: 8px 14px; }
+.shop-view .shop-card__top { align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0; }
+.shop-view .shop-card__icon { width: 52px; height: 52px; margin-right: 12px; }
+.shop-card__name { font-size: var(--text-18); }
+.shop-card__detail { font-size: var(--text-16); }
+.shop-card__button { flex-shrink: 0; margin: 0 0 0 12px; padding: 6px 16px; font-size: var(--text-16); }
+.shop-price { flex-shrink: 0; margin: 0 2px 0 12px; padding: 0; font-size: var(--text-18); -unity-text-align: middle-right; color: rgb(218, 200, 166); }
+.shop-card--owned .shop-card__icon { opacity: 0.65; }
+.shop-card--owned .shop-card__name, .shop-card--owned .shop-card__detail { color: rgb(176, 160, 134); }
+.shop-card--owned .shop-price { font-size: var(--text-16); color: rgb(140, 190, 130); }
+.shop-view .shop-card.shop-card--packs { flex-direction: column; align-items: stretch; }
+.shop-card--packs > .shop-card__top { flex-basis: auto; }
+.shop-card__packs { flex-shrink: 0; margin-top: 6px; }
+.shop-card__packs > .shop-card__button { margin: 0 0 4px 0; }
+.shop-card__packs > .shop-price { margin: 0 2px 2px 0; }
+
+/* With larger text and on a phone the price stands below, so the words keep their room. */
+.larger-text .shop-view .shop-card, .phone .shop-view .shop-card { flex-direction: column; align-items: stretch; }
+.larger-text .shop-view .shop-card__top, .phone .shop-view .shop-card__top { flex-basis: auto; margin-bottom: 6px; }
+.larger-text .shop-view .shop-card__button, .phone .shop-view .shop-card__button { margin: 0 0 3px 0; }
+.larger-text .shop-view .shop-card > .shop-price, .phone .shop-view .shop-card > .shop-price { margin: 0 2px; }
+.phone .shop-view .shop-card { width: 24.2%; padding: 6px 8px; }
+.phone .shop-view .shop-card__icon { width: 40px; height: 40px; margin-right: 8px; }
+
+/* Upgrades and bank space: rows that open and close. */
+.shop-view .shop-part.shop-fold { margin-bottom: 8px; padding: 0; background-color: rgba(0, 0, 0, 0); }
+.shop-view .shop-part.shop-fold--open { background-color: rgba(14, 7, 4, 0.62); }
+.shop-fold__head {
+    flex-direction: row; align-items: center; min-height: 46px; margin: 0; padding: 6px 16px; border-width: 0; border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.3px;
+    -unity-slice-type: tiled;
+    -unity-background-image-tint-color: rgb(206, 190, 176);
+}
+.shop-fold__head:hover { background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: white; }
+.shop-fold__title { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-18); white-space: normal; -unity-text-align: middle-left; color: rgb(246, 232, 200); }
+.game-fonts .shop-fold__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.shop-fold__note { flex-shrink: 0; margin: 0 0 0 16px; padding: 0; font-size: var(--text-16); color: rgb(206, 190, 160); }
+.shop-fold__note--buy { color: rgb(255, 206, 96); }
+.shop-fold__arrow { flex-shrink: 0; width: 24px; height: 24px; margin: 0 0 0 14px; padding: 0; font-size: var(--text-18); -unity-text-align: middle-center; color: rgb(240, 214, 160); border-width: 1px; border-radius: 3px; border-color: rgb(150, 104, 48); }
+.shop-fold__head:hover .shop-fold__arrow { color: rgb(48, 20, 6); background-color: rgb(244, 190, 84); }
+.shop-fold__body { padding: 8px 10px 6px 10px; }
+.upgrade-row__side > .shop-price, .space-state > .shop-price { margin: 0; -unity-text-align: middle-center; }
+.space-state > .shop-price { font-size: var(--text-16); }
+.outfits__side > .shop-price { margin: 10px 0 0 0; }

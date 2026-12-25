@@ -52,6 +52,12 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>Folds or opens without a click. Once the player did it by hand, their choice stays.</summary>
+        public void FoldByItself(bool folded)
+        {
+            if (folded != Folded && !PlayerPrefs.HasKey(key)) Show(folded);
+        }
+
         private void Show(bool folded)
         {
             EnableInClassList("fold-panel--folded", folded);

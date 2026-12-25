@@ -277,6 +277,7 @@ namespace Pachari.UI
             ShowShop();
             // Gear and seeds carry the key of their skill's tab; an upgrade finds its tab through its skill.
             shopSelectedCategory = entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } upgrade ? ShopTabs.KeyFor(upgrade) : entry.Extra;
+            if (entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } wanted) OpenShopRowOf(wanted);
             if (entry.Extra == "outfit") triedLookId = entry.Id;
             RefreshShopView();
             PointOut(shopView, entry.RealName, ToolUpgrades.Find(database, entry.Id)?.DisplayName);

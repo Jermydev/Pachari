@@ -41,6 +41,9 @@ namespace Pachari.Game
         /// <summary>The player looks at the shop now.</summary>
         public void LookAtShop() => shopSeen.UnionWith(GoldUses.Ready(this, skillDatabase).Select(u => u.Id));
 
+        /// <summary>Whether this upgrade could be bought already when the player last looked at the shop.</summary>
+        public bool SawInShop(string upgradeId) => shopSeen.Contains(upgradeId);
+
         /// <summary>Upgrades that can be bought since the last look at the shop, for skills the player trains.</summary>
         public int ShopNews => GoldUses.Ready(this, skillDatabase).Count(u => !shopSeen.Contains(u.Id) && (u.IsForEverything || Trains(u.SkillId)));
 

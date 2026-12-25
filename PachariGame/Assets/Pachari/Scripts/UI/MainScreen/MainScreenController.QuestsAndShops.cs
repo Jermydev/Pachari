@@ -75,7 +75,7 @@ namespace Pachari.UI
             var tabs = ShopTabs.All(database);
             if (tabs.Count == 0) return;
             if (!tabs.Any(tab => tab.Key == shopSelectedCategory)) shopSelectedCategory = tabs[0].Key;
-            DrawShopTabs(tabs);
+            DrawShopHead(tabs);
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
@@ -83,17 +83,18 @@ namespace Pachari.UI
             // How the potions do in the last dungeon may have to be tried out first: the shelf is there at once, the advice a moment later.
             if (!IsKnownOr("shop", () => currentSession.KnowsPotionToBuy(SelectedShopTab.Potions), RefreshOpenShop))
             {
-                foreach (var offer in ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions)) shopList.Add(OfferRow(offer));
-                shopList.Insert(Math.Min(1, shopList.childCount), TryingOutRow());
+                AddPotions(ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions), TryingOutRow());
                 return;
             }
             var best = currentSession.PotionToBuy(SelectedShopTab.Potions);
             var potions = shopShelf.Keep("potions", ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions).OrderByDescending(o => o == best), o => o.Item.Id);
-            for (int i = 0; i < potions.Count; i++)
-            {
-                shopList.Add(OfferRow(potions[i]));
-                if (i == 0 && PotionHoursRow(potions[i]) is { } hours) shopList.Add(hours);
-            }
+            AddPotions(potions, potions.Count > 0 ? PotionHoursRow(potions[0]) : null);
+        }
+
+        private void AddPotions(IEnumerable<ShopOffer> potions, VisualElement advice)
+        {
+            var part = AddShopPart("potions", "Health potions", potions.Select(PotionCard));
+            if (advice != null) part.Insert(1, advice); // under the heading
         }
 
         private void RefreshOpenShop() { if (shopView?.style.display == DisplayStyle.Flex) RefreshShopView(); }
@@ -105,7 +106,7 @@ namespace Pachari.UI
             return row;
         }
 
-        /// <summary>Under the first potion: how the player's potions do in the last fight, in words. It never says how many a fight takes.</summary>
+        /// <summary>Above the potions: how the player's potions do in the last fight, in words. It never says how many a fight takes.</summary>
         private VisualElement PotionHoursRow(ShopOffer offer)
         {
             var combat = currentSession.Combat;

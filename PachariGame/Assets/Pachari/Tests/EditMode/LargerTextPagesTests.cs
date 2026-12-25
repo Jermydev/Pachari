@@ -204,13 +204,9 @@ namespace Pachari.Tests
                 yield return (page.Id, () => Call("OpenPage", new SearchEntry { Id = page.Id, Name = page.Name }));
             foreach (var building in TownCatalog.Buildings)
                 yield return ("town " + building.Id, () => { Call("ShowTown"); ((TownView)Get("town")).Select(building.Id); Call("RefreshTownRebuild"); });
-            Call("ShowShop");
-            int tabs = root.Query(className: "shop-tabgroup__tabs").ToList().Sum(g => g.Query<Button>().ToList().Count);
-            for (int i = 0; i < tabs; i++)
-            {
-                int at = i;
-                yield return ("shop tab " + i, () => { Call("ShowShop"); Frame(); Press(root.Query(className: "shop-tabgroup__tabs").ToList().SelectMany(g => g.Query<Button>().ToList()).ElementAt(at)); });
-            }
+            foreach (var tab in ShopTabs.All(database))
+                yield return ("shop tab " + tab.Key, () => { Call("ShowShop"); Frame(); Call("OpenShopTab", tab.Key); foreach (var row in root.Query<Button>(className: "shop-fold__head").ToList()) if (row.parent.Q(className: "shop-fold__body").childCount == 0) Press(row); });
+            yield return ("sold lately", () => { Call("ShowShop"); Frame(); Press(root.Q<Button>("shop-sold-lately")); });
             foreach (QuestJournalView view in Enum.GetValues(typeof(QuestJournalView)))
                 yield return ("quests " + view, () => { Call("ShowQuests"); Call("SetQuestView", view); });
             foreach (string id in new[] { "quest.act1.first-fight", "quest.act4.ward-bars", "quest.act6.moonlit-herd" })
