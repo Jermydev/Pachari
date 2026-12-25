@@ -259,8 +259,9 @@ namespace Pachari.UI
                 int amount = count;
                 var button = RowButton(row, "", $"give-{request.id}-{count}", () =>
                 {
-                    if (requestLink.Give(friend, request.id, amount)) SoundEffects.PlayCue(Cue.Donate);
-                    DrawRequests();
+                    int give = Math.Min(amount, board.CanGive(request));
+                    if (give > 0 && currentSession.IsInUse(item.Id)) AskToGiveInUse(item.Id, give, () => GiveToFriend(friend, request.id, give));
+                    else GiveToFriend(friend, request.id, amount);
                 });
                 buttons.Add((button, count));
             }
@@ -277,6 +278,12 @@ namespace Pachari.UI
                     button.text = !all ? $"Give {count:N0}" : can > 0 ? $"Give {can:N0}" : "Give";
                 }
             });
+        }
+
+        private void GiveToFriend(ulong friend, string requestId, int count)
+        {
+            if (requestLink?.Give(friend, requestId, count) == true) SoundEffects.PlayCue(Cue.Donate);
+            if (IsRequestsOpen) DrawRequests();
         }
 
         private static string RequestFee(long fee) => $"{fee:N0} gold fee";

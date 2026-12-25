@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pachari.Audio;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Online;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEngine;
@@ -276,6 +277,46 @@ namespace Pachari.Tests
             Assert.AreEqual(1, session.Cauldrons.All[0].Potions);
             var told = ((System.Collections.Generic.List<string>)Get("heldNotices")).Append(((Label)Get("statusText")).text); // said at once, or as soon as there is room
             StringAssert.EndsWith(" is brewing", told.First(t => t.Contains("brewing")));
+        }
+
+        /// <summary>As in the town: the potions in the slot go to a friend only after a yes.</summary>
+        [Test]
+        public void AFriendGetsThePotionsOfTheSlotOnlyAfterAYes()
+        {
+            const string potion = "tiny_health_potion";
+            var camp = new TownGiftTests.Camp();
+            TownGiftTests.Player friend = TownGiftTests.NewPlayer(camp, 1), me = TownGiftTests.NewPlayer(camp, 2);
+            using RequestSync theirs = new(friend.Lobby), mine = new(me.Lobby);
+            theirs.SetSession(friend.Session, database);
+            mine.SetSession(me.Session, database);
+            Assert.IsTrue(friend.Session.Requests.Ask(potion, 40));
+            theirs.Tick(1f);
+            camp.Deliver();
+            var stock = me.Session.Inventory;
+            stock.Set(potion, 100);
+            me.Session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), stock, 99);
+            Assert.IsTrue(me.Session.IsInUse(potion));
+            Call("Bind", me.Session);
+            Set("requestLink", mine);
+            Call("ShowRequests", null, 10);
+            Button Give() => root.Q("requests-window").Query<Button>().Where(b => b.text == "Give 40").First();
+
+            Click(Give());
+            Assert.AreEqual(100, stock.Count(potion));
+            Click(root.Q<Button>("leave-stay"));
+            Assert.AreEqual((100L, true), (stock.Count(potion), root.Q("leave-question") == null));
+            Click(Give());
+            Click(root.Q<Button>("leave-anyway"));
+            Assert.AreEqual((60L, 40), (stock.Count(potion), me.Session.Requests.Held.Single().count));
+
+            // Out of the slot they are goods like any other.
+            friend.Session.Requests.Ask("oak_logs", 10);
+            theirs.Tick(1f);
+            camp.Deliver();
+            stock.Set("oak_logs", 10);
+            Call("DrawRequests");
+            Click(root.Q("requests-window").Query<Button>().Where(b => b.text == "Give 10" && b.enabledSelf).First());
+            Assert.AreEqual((0L, true), (stock.Count("oak_logs"), root.Q("leave-question") == null));
         }
 
         [Test]
