@@ -123,3 +123,15 @@
 .computer.text-140 .raid__column--own .raid-styles__button { font-size: var(--text-13); }
 .computer.text-140 .screen--low .raid__column--group > .raid-player { margin-top: 3px; padding-top: 3px; padding-bottom: 3px; }
 .computer .raid-player__name, .computer .raid-supply__name { white-space: normal; max-width: 100%; }
+
+/* The gate of the tower: all of this week's first floors stand on a low page as well. */
+.computer .screen--low #tower-view .raid-styles__button { font-size: var(--text-13); }
+.computer.text-140 .screen--low #tower-view .raid-styles__button { margin-right: 2px; padding-left: 0; padding-right: 0; }
+.computer.text-140 .screen--low #tower-view .raid__column--last { width: 32.5%; }
+.computer.text-140 .screen--low #tower-view .raid__column--group { width: 28%; }
+.computer.text-140 .screen--low #tower-view .raid__column--boss { width: 31%; }
+.computer.larger-text .screen--low #tower-view .raid-wave { margin-top: 3px; padding-top: 2px; padding-bottom: 2px; }
+.computer.larger-text .screen--low #tower-view .raid-wave__icon { width: 34px; height: 34px; }
+.computer.larger-text .screen--low #tower-view .raid__column--supplies > .raid__caption { margin-top: 0; }
+.computer.text-125 .screen--low #tower-view .raid__copy, .computer.text-140 .screen--low #tower-view .raid__copy { margin-top: 2px; font-size: var(--text-14); }
+.computer.text-140 .screen--low #tower-view .raid-supply__own { font-size: var(--text-13); }

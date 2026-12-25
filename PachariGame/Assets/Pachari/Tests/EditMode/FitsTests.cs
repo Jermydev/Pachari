@@ -311,5 +311,22 @@ namespace Pachari.Tests
             if (picture < 120f) wrong.Add($"{where}, {view.name}: only {picture} left for the enemy");
             if (where == "1920x1080, 100%") Assert.AreSame(own, note.parent, "as it always was");
         }
+
+        [Test]
+        public void TheGateOfTheTowerIsSeenWhole()
+        {
+            Play(99, true).Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+            {
+                Call("ShowTower");
+                var view = root.Q("tower-view");
+                foreach (var name in view.Query(className: "raid__column--supplies").First().Query<Label>(className: "raid-supply__name").ToList()) name.text = "Floor 6: The Drowned Bell Ringer";
+                foreach (string style in new[] { "ranged", "magic" }) view.Q<Button>("tower-style-" + style).text = (style == "magic" ? "Mage" : "Ranger") + "\nweak armor";
+                Frames();
+                foreach (var column in view.Query(className: "raid__column").ToList().Where(IsSeen)) LookOver(where, column);
+            }
+            AllFits();
+        }
     }
 }
