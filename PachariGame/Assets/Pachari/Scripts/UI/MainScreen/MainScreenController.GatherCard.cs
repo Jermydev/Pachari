@@ -53,10 +53,11 @@ namespace Pachari.UI
                 if (panel == null || !IsShown(panel)) continue;
                 if (phoneLayout) { panel.style.maxHeight = panel.style.top = StyleKeyword.Null; if (craftingSelectedIcon != null) craftingSelectedIcon.style.height = StyleKeyword.Null; continue; }
                 float least = SideLeast * (1f + LettersLarger * .5f);
-                if (panel == craftingPanels && IsShown(craftingActivePanel)) least += craftingActivePanel.layout.height;
+                float other = panel == craftingPanels && IsShown(craftingActivePanel) ? craftingActivePanel.layout.height : 0f;
+                least += other;
                 float most = Mathf.Floor(Mathf.Max(least, view - begins - SideGap));
                 // The large picture gives way first when there is little room for the words.
-                if (panel == craftingPanels && craftingSelectedIcon != null) craftingSelectedIcon.style.height = Mathf.Round(Mathf.Clamp((most - 330f) * .5f, 64f, 150f));
+                if (panel == craftingPanels && craftingSelectedIcon != null) craftingSelectedIcon.style.height = Mathf.Round(Mathf.Clamp((most - other - 330f) * .5f, 64f, 150f));
                 float top = Mathf.Round(Mathf.Clamp(scroll.scrollOffset.y - begins + SideGap, 0f, Mathf.Max(0f, high - panel.layout.height)));
                 if (panel.style.maxHeight != most) panel.style.maxHeight = most;
                 if (panel.style.top != top) panel.style.top = top;
