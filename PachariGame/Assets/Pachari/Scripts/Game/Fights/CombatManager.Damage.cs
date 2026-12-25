@@ -148,7 +148,7 @@ namespace Pachari.Game
         {
             get
             {
-                if (ActiveSkillId != "ranged" || inventory == null) return null;
+                if (ActiveSkillId != "ranged" || inventory == null || withoutArrows) return null;
                 var ammo = WornNow("ranged", EquipmentSlot.Ammo);
                 if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
                 return ammo.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) ? ammo : null;
