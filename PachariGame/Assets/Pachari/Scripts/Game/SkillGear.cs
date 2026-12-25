@@ -58,7 +58,8 @@ namespace Pachari.Game
                     if (worn[k]?.GearSetId == set.Id) { pieces++; if (k < i) counted = true; }
                 if (counted) continue;
                 foreach (var (need, bonus) in set.Steps)
-                    if (pieces >= need) foreach (var part in bonus) worth += part.amount * Weight(part.perk);
+                    // A set of finds never speeds up the work, so it takes no piece off that does.
+                    if (pieces >= need) foreach (var part in bonus) worth += part.amount * Weight(part.perk) * (set.IsOfFinds ? .3 : 1);
             }
             return worth;
         }

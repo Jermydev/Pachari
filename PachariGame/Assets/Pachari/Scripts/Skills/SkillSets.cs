@@ -14,7 +14,10 @@ namespace Pachari.Skills
         public string SkillId { get; }
         public string Name { get; }
         public bool IsLegendary { get; }
-        /// <summary>The bonus of each step: 3 pieces, then all 6 of a crafted set or 5 of the 6 of a legendary one. The steps add up.</summary>
+        /// <summary>Of small and rare finds: three pieces, and no XP or speed in it.</summary>
+        public bool IsOfFinds { get; }
+        public bool IsCrafted => !IsLegendary && !IsOfFinds;
+        /// <summary>The bonus of each step: 3 pieces, then all 6 of a crafted set or 5 of the 6 of a legendary one. A set of finds has only the first. The steps add up.</summary>
         public IReadOnlyList<(int pieces, IReadOnlyList<GearPerkAmount> bonus)> Steps { get; }
         /// <summary>How many pieces it takes to have all of its bonus.</summary>
         public int PiecesNeeded => Steps[Steps.Count - 1].pieces;
@@ -22,6 +25,12 @@ namespace Pachari.Skills
         internal SkillSet(string skillId, string name, bool legendary, params (int pieces, IReadOnlyList<GearPerkAmount> bonus)[] steps)
         {
             Id = IdOf(skillId, legendary); SkillId = skillId; Name = name; IsLegendary = legendary; Steps = steps;
+        }
+
+        /// <summary>A set of three finds.</summary>
+        internal SkillSet(string skillId, string name, IReadOnlyList<GearPerkAmount> bonus)
+        {
+            Id = skillId + ".found"; SkillId = skillId; Name = name; IsOfFinds = true; Steps = new[] { (FirstStep, bonus) };
         }
 
         public static string IdOf(string skillId, bool legendary) => $"{skillId}.{(legendary ? "legendary" : "crafted")}";
@@ -61,7 +70,10 @@ namespace Pachari.Skills
             new(skill, name, true, (SkillSet.FirstStep, B(three)), (SkillSet.LastStep, B(five)));
         private static (GearPerk, int)[] Three(params (GearPerk, int)[] bonus) => bonus;
 
-        public static readonly IReadOnlyList<SkillSet> All = new[]
+        /// <summary>Every set there is in the game now.</summary>
+        public static IReadOnlyList<SkillSet> All => NewWorkGear.IsOn ? WithFinds : Old;
+
+        private static readonly IReadOnlyList<SkillSet> Old = new[]
         {
             Crafted("woodcutting", "Timber Walker", Three((GearPerk.Speed, 2), (GearPerk.Yield, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 5)),
             Crafted("mining", "Deep Shaft", Three((GearPerk.Xp, 3), (GearPerk.Gems, 3)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Gems, 6)),
@@ -90,7 +102,16 @@ namespace Pachari.Skills
             Legendary("weaving", "Dream of the Moon Spider", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Save, 2)),
         };
 
-        private static readonly Dictionary<string, SkillSet> ById = All.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        // For the three skills that find the least. They help to find things and never with the way to 99.
+        private static readonly IReadOnlyList<SkillSet> OfFinds = new[]
+        {
+            new SkillSet("mining", "Echoes of the Deep", B((GearPerk.Treasure, 25), (GearPerk.Gems, 6))),
+            new SkillSet("woodcutting", "Night in the Woods", B((GearPerk.Treasure, 25), (GearPerk.Companion, 20))),
+            new SkillSet("hunting", "Quiet Steps", B((GearPerk.Spare, 8), (GearPerk.Treasure, 25))),
+        };
+        private static readonly IReadOnlyList<SkillSet> WithFinds = Old.Concat(OfFinds).ToArray();
+
+        private static readonly Dictionary<string, SkillSet> ById = WithFinds.ToDictionary(s => s.Id, StringComparer.Ordinal);
         public static SkillSet Find(string id) => !string.IsNullOrEmpty(id) && ById.TryGetValue(id, out var set) ? set : null;
         public static SkillSet Of(ItemDefinition item) => Find(item?.GearSetId);
     }

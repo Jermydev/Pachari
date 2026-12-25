@@ -102,12 +102,12 @@ namespace Pachari.Tests
         }
 
         /// <summary>Plays hours of one action and counts what turns up, geodes and logs opened at once.</summary>
-        private static double[] PerHour(SkillAction action, int hours, int level = 99)
+        internal static double[] PerHour(SkillAction action, int hours, int level = 99, Action<ItemDefinition> found = null)
         {
             var db = Database();
             var session = Player(level);
             var counts = new double[4];
-            session.GearFound += piece => counts[(int)piece.GearRarity]++;
+            session.GearFound += piece => { counts[(int)piece.GearRarity]++; found?.Invoke(piece); };
             if (action.CatchesFromTool)
             {
                 var rod = db.Get("fishing").EquipmentItems.Where(i => i.IsFishingRod && i.RequiredSkillLevel <= level).OrderByDescending(i => i.ToolTier).First();

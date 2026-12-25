@@ -85,7 +85,7 @@ namespace Pachari.Tests
             foreach (string skill in WorkSkills)
                 foreach (var piece in Pieces(skill))
                 {
-                    bool crafted = SkillSets.Of(piece) is { IsLegendary: false };
+                    bool crafted = SkillSets.Of(piece) is { IsCrafted: true };
                     if (crafted) Assert.IsEmpty(piece.GearPerks, $"{piece.DisplayName} is crafted and plain");
                     else Assert.That(piece.GearPerks.Count, Is.GreaterThanOrEqualTo(1), $"{piece.DisplayName} has an effect of its own");
                     if (piece.GearRarity == GearRarity.Legendary) Assert.IsTrue(SkillSets.Of(piece)?.IsLegendary, piece.DisplayName);
@@ -217,7 +217,7 @@ namespace Pachari.Tests
                 foreach (var piece in pieces) { session.Inventory.AddSilently(piece.Id, 1); session.Equipment.TryEquip(skill, piece.EquipmentSlot, piece, session.Inventory, 99); }
                 return skill == "farming" ? FarmingBalanceTests.DaysTo99(Dress(session, skill)) : BalanceTests.DaysTo99(db, skill, Dress(session, skill));
             }
-            double none = Days(_ => false), starter = Days(i => i.Id.EndsWith("_kit")), crafted = Days(i => SkillSets.Of(i) is { IsLegendary: false }),
+            double none = Days(_ => false), starter = Days(i => i.Id.EndsWith("_kit")), crafted = Days(i => SkillSets.Of(i) is { IsCrafted: true }),
                 rare = Days(i => i.GearRarity == GearRarity.Rare), legendary = Days(i => i.GearRarity == GearRarity.Legendary);
             string numbers = $"{skill}: {none:0.0} days without gear, starter {starter:0.0}, crafted {crafted:0.0}, rare {rare:0.0}, legendary {legendary:0.0} ({100 - legendary / none * 100:0}% shorter)";
             TestContext.WriteLine(numbers);
@@ -248,7 +248,7 @@ namespace Pachari.Tests
             }
             double none = Days(Enumerable.Empty<ItemDefinition>()), best = none;
             // Starts from each kind of set and swaps one piece at a time as long as that is faster.
-            foreach (var start in new Func<ItemDefinition, bool>[] { i => i.GearRarity == GearRarity.Legendary, i => i.GearRarity == GearRarity.Rare, i => SkillSets.Of(i) is { IsLegendary: false } })
+            foreach (var start in new Func<ItemDefinition, bool>[] { i => i.GearRarity == GearRarity.Legendary, i => i.GearRarity == GearRarity.Rare, i => SkillSets.Of(i) is { IsCrafted: true } })
             {
                 var worn = choices.Select(c => c.First(start)).ToList();
                 double now = Days(worn);

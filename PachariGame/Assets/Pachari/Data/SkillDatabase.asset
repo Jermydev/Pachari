@@ -1116,6 +1116,31 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2e2573a899534174fa8e98ae6cdb96d6, type: 2}
   - {fileID: 11400000, guid: 677c26017384dbd4e956b7755d4feb87, type: 2}
   - {fileID: 11400000, guid: 8e70913e54ff41848b380d2fa105ab3a, type: 2}
+  laterItems:
+  - {fileID: 11400000, guid: c666682621d44250ac3e1c75c661f440, type: 2}
+  - {fileID: 11400000, guid: 52d3ffb78abc485399cde7da541ae313, type: 2}
+  - {fileID: 11400000, guid: 5e3d9e144d294ebaa214b853f3a16f7f, type: 2}
+  - {fileID: 11400000, guid: bb599572070b43eca50d48691d4c7867, type: 2}
+  - {fileID: 11400000, guid: 81f19e6d811846419a82788e0e2efbd2, type: 2}
+  - {fileID: 11400000, guid: 23b3c4ed6f2d4b8b99ed9c0906fb082a, type: 2}
+  - {fileID: 11400000, guid: ee3fe9bd24eb4deab2a2f9fb283adf5b, type: 2}
+  - {fileID: 11400000, guid: 3db81b45b85045f5956221a327151d24, type: 2}
+  - {fileID: 11400000, guid: 55527c184f9a4653beb8032072d63c3c, type: 2}
+  - {fileID: 11400000, guid: ddefb5d0078d4c388de564fb42305089, type: 2}
+  - {fileID: 11400000, guid: 0fab8baf1ca04374b50f420d89cd4c2b, type: 2}
+  - {fileID: 11400000, guid: 48177da994ea4222ae5427ecb90f2055, type: 2}
+  - {fileID: 11400000, guid: 7ef69f1e4b8548e0b0e9e7d5d8885a06, type: 2}
+  - {fileID: 11400000, guid: 521a7999915e451fb17c6337c4cef829, type: 2}
+  - {fileID: 11400000, guid: eea0b9cde9de4fdeadfaef495693e542, type: 2}
+  - {fileID: 11400000, guid: 7fe350f758e449998717a4148120349e, type: 2}
+  - {fileID: 11400000, guid: 51ff84d9141f46e48c7391893fd95068, type: 2}
+  - {fileID: 11400000, guid: 2a871accaad6454da634f188d1d2cac0, type: 2}
+  - {fileID: 11400000, guid: 7ae0344430964339a0b33266ad70552c, type: 2}
+  - {fileID: 11400000, guid: 6b61c4e90d8a4ed4a80cc1b60b6fdcf1, type: 2}
+  - {fileID: 11400000, guid: e1bb90be30044353baef515a60728178, type: 2}
+  - {fileID: 11400000, guid: 3113ec7d4338448bb5be4ca66ce725be, type: 2}
+  - {fileID: 11400000, guid: 3dabd52b0cdf4181a90981f4ab458960, type: 2}
+  - {fileID: 11400000, guid: 2e495c3a62c34459863bd40a0ea58df1, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest

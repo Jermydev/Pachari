@@ -200,7 +200,7 @@ namespace Pachari.Game
         private void BringSpecialPiece()
         {
             if (database == null || player == null) return;
-            var piece = GearFinds.MerchantPiece(database, most => UnityEngine.Random.Range(0, most));
+            var piece = GearFinds.MerchantPiece(database, most => UnityEngine.Random.Range(0, most), player == null ? null : player.HasGear);
             if (piece == null || player.Inventory.Count(piece.Id) > 0 || player.Equipment.Wears(piece.Id)) return;
             string owner = piece.EquipmentSkillId == GearFinds.Fighters ? "Combat" : database.Get(piece.EquipmentSkillId)?.DisplayName ?? piece.EquipmentSkillId;
             offers.Insert(0, new TravelingMerchantOffer(piece, GearFinds.MerchantPrice(piece.GearRarity), 1, 1, piece.Rarity.ToUpperInvariant(),

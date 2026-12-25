@@ -166,12 +166,17 @@ namespace Pachari.Game
         }
 
         /// <summary>One chance at a piece of gear. It always arrives: with a full bank it waits for a free slot. Null when nothing came up.</summary>
-        internal ItemDefinition FindGear(GearOdds odds, string owner, bool fight = false)
+        /// <param name="fight">Won in a fight: half of it is for fighters.</param>
+        /// <param name="outThere">Not from work: it can be work gear that never comes from work.</param>
+        internal ItemDefinition FindGear(GearOdds odds, string owner, bool fight = false, bool outThere = false)
         {
-            var piece = GearFinds.Roll(odds, owner, skillDatabase, GearDice, fight);
+            var piece = GearFinds.Roll(odds, owner, skillDatabase, GearDice, fight, fight || outThere ? HasGear : null);
             if (piece != null) GiveFoundGear(piece);
             return piece;
         }
+
+        /// <summary>In the bank, worn, or waiting for a free slot in the bank.</summary>
+        internal bool HasGear(ItemDefinition piece) => piece != null && (Inventory.Count(piece.Id) > 0 || Equipment.Wears(piece.Id) || Trade.WaitingCount(piece.Id) > 0);
 
         internal void GiveFoundGear(ItemDefinition piece)
         {

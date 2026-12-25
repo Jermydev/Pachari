@@ -10,6 +10,10 @@ namespace Pachari.Skills
     {
         [SerializeField] private List<SkillDefinition> skills = new();
         [SerializeField] private List<Items.ItemDefinition> catalogItems = new();
+        [SerializeField] private List<Items.ItemDefinition> laterItems = new();
+        /// <summary>What waits for its pictures (see <see cref="NewWorkGear"/>).</summary>
+        internal IReadOnlyList<Items.ItemDefinition> LaterItems => laterItems;
+        [System.NonSerialized] private bool builtWithNewWorkGear;
         [SerializeField] private List<CombatAreaDefinition> combatAreas = new();
         [SerializeField] private List<DungeonDefinition> dungeons = new();
         [SerializeField] private Texture2D combatBackdrop;
@@ -107,7 +111,9 @@ namespace Pachari.Skills
 
         private void BuildIndex()
         {
-            if (skillsById != null) return;
+            if (skillsById != null && builtWithNewWorkGear == NewWorkGear.IsOn) return;
+            ClearIndex();
+            builtWithNewWorkGear = NewWorkGear.IsOn;
             skillsById = new Dictionary<string, SkillDefinition>();
             actionsById = new Dictionary<string, SkillAction>();
             sourceActionsByItemId = new Dictionary<string, SkillAction>();
@@ -123,6 +129,8 @@ namespace Pachari.Skills
             }
             if (catalogItems != null)
                 foreach (var item in catalogItems) AddItem(item, null);
+            if (NewWorkGear.IsOn)
+                foreach (var item in laterItems) AddItem(item, null);
             foreach (var skill in skills)
             {
                 if (skill == null) continue;

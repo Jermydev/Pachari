@@ -222,7 +222,7 @@ namespace Pachari.Game
             var treasure = new Treasure { Place = place, Gold = GoldAt(level) * Dice.Next(80, 121) / 100 };
             if (IsFirstTry) treasure.FirstTryGold = treasure.Gold * FirstTryPercent / 100;
             awardGold?.Invoke(treasure.Gold + treasure.FirstTryGold);
-            if (session.FindGear(Gear, GearFinds.AnyWork) is { } piece) { treasure.Item = piece; treasure.Count = 1; }
+            if (session.FindGear(Gear, GearFinds.AnyWork, outThere: true) is { } piece) { treasure.Item = piece; treasure.Count = 1; }
             else if (PickGoods() is { } goods)
             {
                 treasure.Item = goods;

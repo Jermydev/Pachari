@@ -87,7 +87,8 @@ namespace Pachari.Game
                 if (database.Get(id) is { } skill)
                     consider(new ItemPlace { Open = true, Text = text, Link = new SearchEntry { Group = SearchGroup.Skills, Id = id, Extra = id, Name = skill.DisplayName } }, worth);
             }
-            if (item.EquipmentSkillId == "fishing")
+            if (GearFinds.IsOnlyFromFights(item)) { }
+            else if (item.EquipmentSkillId == "fishing")
             {
                 var waters = database.Get("fishing").Actions.Where(a => GearFinds.ForWater(a).Of(item.GearRarity) > 0).OrderBy(a => a.RequiredLevel).ToList();
                 if (waters.LastOrDefault(a => a.IsUnlocked(session.Skills)) is { } water)
@@ -96,7 +97,7 @@ namespace Pachari.Game
             else if (item.EquipmentSkillId == "farming") Skill("farming", "a Farming harvest, now and then", 900);
             else if (GearFinds.FindsWhileWorking(item.EquipmentSkillId))
                 Skill(item.EquipmentSkillId, $"working in {database.Get(item.EquipmentSkillId)?.DisplayName}, now and then", 900);
-            if (item.EquipmentSkillId != GearFinds.Fighters)
+            if (item.EquipmentSkillId != GearFinds.Fighters && !GearFinds.IsOnlyFromFights(item))
                 Skill(item.EquipmentSkillId == "woodcutting" ? "woodcutting" : "mining", item.EquipmentSkillId == "woodcutting" ? "Hollow Logs from Woodcutting" : "Geodes from Mining", 800);
             foreach (var dungeon in database.Dungeons.Where(d => d != null))
             {

@@ -255,7 +255,7 @@ namespace Pachari.Tests
         [Test]
         public void PutOnAllBetterGearPicksTheWholeCraftedSet()
         {
-            foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
+            foreach (var set in SkillSets.All.Where(s => s.IsCrafted))
             {
                 var skill = database.Get(set.SkillId);
                 var pieces = database.AllItems.Where(i => i.GearSetId == set.Id).ToList();

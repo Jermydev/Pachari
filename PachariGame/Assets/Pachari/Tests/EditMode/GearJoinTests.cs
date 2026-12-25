@@ -57,7 +57,7 @@ namespace Pachari.Tests
         [Test]
         public void TheThirdPieceOfASetCountsWithItsBonus()
         {
-            var set = SkillSets.All.First(s => !s.IsLegendary);
+            var set = SkillSets.All.First(s => s.IsCrafted);
             var pieces = database.AllItems.Where(i => i.GearSetId == set.Id).OrderBy(i => i.Id).ToList();
             Wear(set.SkillId, pieces[0]);
             double before = SkillGear.Change(session, database, set.SkillId, pieces[2].EquipmentSlot, pieces[2]);

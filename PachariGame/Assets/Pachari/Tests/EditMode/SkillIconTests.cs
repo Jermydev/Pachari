@@ -89,6 +89,8 @@ namespace Pachari.Tests
         {
             var items = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            // The new work gear waits for its pictures behind a switch that is off. NewWorkGearTests keeps it off until all are there.
+            if (!NewWorkGear.IsOn) items.RemoveAll(i => i.Icon == null && Database.LaterItems.Contains(i));
             Assert.IsNotEmpty(items);
             return items;
         }
