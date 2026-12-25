@@ -113,7 +113,7 @@ namespace Pachari.Game
             [("market", 2)] = Level("goat_leather 1500 raw_bream 200 linden_awning 35"),
             [("inn", 3)] = Level("goat_supper 300 silk_cloth 600 maple_logs 2500 cherry_chair 160"),
             [("library", 3)] = Level("silk_cloth 1250 uncut_amethyst 2000 walnut_shelf 200"),
-            [("market", 4)] = Level("griffin_leather 9000 raw_parrotfish 1000 silverleaf_tent 240"),
+            [("market", 4)] = Level("griffin_leather 7000 raw_parrotfish 1000 silverleaf_tent 140"),
             [("chapel", 5)] = Level("uncut_diamond 20000 diamond_ring 2500 starfall_core 100 whisperwood_bench 450"),
         };
 
