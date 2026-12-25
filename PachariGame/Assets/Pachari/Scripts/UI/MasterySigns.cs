@@ -25,14 +25,21 @@ namespace Pachari.UI
             ["Second Wind"] = ("second_wind", "special:second_wind"), ["Deep Focus"] = ("deep_focus", "item:candle_cap"),
         };
 
-        public static Texture2D Of(MasteryOption option, SkillDatabase database) => option == null ? null : Named(option.Name, database);
+        // The material that a craft saves with "Nothing Wasted"; Smithing keeps the coal.
+        private static readonly Dictionary<string, string> Materials = new()
+        {
+            ["woodworking"] = "item:oak_logs", ["cooking"] = "item:wheat", ["alchemy"] = "item:mint", ["leatherworking"] = "item:cow_leather", ["weaving"] = "item:cotton_thread",
+        };
+
+        public static Texture2D Of(MasteryOption option, string skillId, SkillDatabase database) =>
+            option == null ? null : Named(option.Name, database, option.Perk == GearPerk.Save && Materials.TryGetValue(skillId ?? "", out string material) ? material : null);
 
         /// <summary>The picture beside a bonus that comes together with a title or a dye.</summary>
         public static Texture2D Of(GearPerk perk, SkillDatabase database) =>
             Named(perk switch { GearPerk.Speed => "Quick Hands", GearPerk.Yield => "Full Baskets", GearPerk.EnemyGold => "Good Trader", _ => "Good Student" }, database);
 
-        private static Texture2D Named(string name, SkillDatabase database) =>
-            Signs.TryGetValue(name, out var sign) ? Resources.Load<Texture2D>(Folder + sign.sign) ?? BossRuleCard.PictureOf(database, sign.standIn) : null;
+        private static Texture2D Named(string name, SkillDatabase database, string standIn = null) =>
+            Signs.TryGetValue(name, out var sign) ? Resources.Load<Texture2D>(Folder + sign.sign) ?? BossRuleCard.PictureOf(database, standIn ?? sign.standIn) : null;
     }
 
     /// <summary>
@@ -61,7 +68,7 @@ namespace Pachari.UI
             var titles = TitleCatalog.For(database);
             // What is on the road for sure, or can come onto it with a choice.
             var used = new HashSet<Texture2D>();
-            foreach (var choice in MasteryChoiceCatalog.ForSkill(skillId)) { used.Add(MasterySigns.Of(choice.First, database)); used.Add(MasterySigns.Of(choice.Second, database)); }
+            foreach (var choice in MasteryChoiceCatalog.ForSkill(skillId)) { used.Add(MasterySigns.Of(choice.First, skillId, database)); used.Add(MasterySigns.Of(choice.Second, skillId, database)); }
             var last = steps.LastOrDefault();
             foreach (var step in steps)
             {

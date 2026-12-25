@@ -159,7 +159,7 @@ namespace Pachari.Tests
             // The road shows what was taken in place of the question.
             var step = Steps.Single(s => s.name == "mastery-step-60");
             Assert.IsNull(step.Q(className: "mastery-question"));
-            Assert.AreSame(MasterySigns.Of(choice.First, database), step.Q<Image>(className: "mastery-step__picture").image);
+            Assert.AreSame(MasterySigns.Of(choice.First, "mining", database), step.Q<Image>(className: "mastery-step__picture").image);
             Assert.AreEqual(choice.First.Name, step.Q<Label>(className: "mastery-step__name").text);
 
             // One coin short: grey, and it says why.
@@ -216,6 +216,7 @@ namespace Pachari.Tests
                     {
                         string where = $"{skill.Id} {road[i].Level}, choice {pick}";
                         bool asks = pick == 0 && road[i].Choice != null;
+                        if (!asks && skill.Id != "smithing") Assert.AreNotSame(database.FindItem("coal").Icon, (shown[i] as Image)?.image, where + ": coal is for the smith");
                         Assert.AreEqual(asks, shown[i].ClassListContains("mastery-question"), where);
                         if (asks) continue;
                         var picture = ((Image)shown[i]).image;
@@ -262,7 +263,7 @@ namespace Pachari.Tests
             }
             foreach (var choice in MasteryChoiceCatalog.All)
                 foreach (var option in new[] { choice.First, choice.Second })
-                    Assert.IsNotNull(MasterySigns.Of(option, database), $"{choice.Id} {option.Name}");
+                    Assert.IsNotNull(MasterySigns.Of(option, choice.SkillId, database), $"{choice.Id} {option.Name}");
         }
 
         /// <summary>Nothing is cut off and nothing lies over something else, on every size of screen and of letters. What gives way is the lower part, which scrolls.</summary>

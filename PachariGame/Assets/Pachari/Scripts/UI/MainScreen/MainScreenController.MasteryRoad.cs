@@ -235,7 +235,7 @@ namespace Pachari.UI
         private VisualElement PictureOfStep(MasteryStep step, string look)
         {
             if (step.Choice == null) return Picture(MasteryPictures.Of(database, step) ?? masterySkill.Icon, look);
-            return step.Choice.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked ? Picture(MasterySigns.Of(picked, database), look) : Words("?", look, "mastery-question");
+            return step.Choice.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked ? Picture(MasterySigns.Of(picked, step.SkillId, database), look) : Words("?", look, "mastery-question");
         }
 
         private static VisualElement Tick(string look)
@@ -366,7 +366,7 @@ namespace Pachari.UI
             card.EnableInClassList("mastery-card--other", isChange);
             card.EnableInClassList("mastery-card--later", !earned);
             var frame = Div("mastery-card__frame");
-            frame.Add(Picture(MasterySigns.Of(option, database), "mastery-card__picture"));
+            frame.Add(Picture(MasterySigns.Of(option, choice.SkillId, database), "mastery-card__picture"));
             if (isPicked) frame.Add(Tick("mastery-card__tick"));
             card.Add(frame);
             var body = Div("mastery-card__body");
