@@ -68,8 +68,7 @@ namespace Pachari.Game
         /// <summary>The long weapon of each class: a knight's spear (a trident and a very long fork count), an archer's crossbow and a mage's staff.</summary>
         public static bool IsLongWeapon(ItemDefinition weapon, string style) =>
             weapon != null && (style == "ranged" ? weapon.IsCrossbow : style == "magic" ? weapon.IsStaff()
-                : weapon.Id.EndsWith("_spear", StringComparison.Ordinal) || weapon.Id.EndsWith("_lance", StringComparison.Ordinal)
-                || weapon.Id.EndsWith("_trident", StringComparison.Ordinal) || weapon.Id.EndsWith("_fork", StringComparison.Ordinal));
+                : weapon.IsSpear());
 
         private void StartRule() { regrowTimer = 0; healedByRule = headsGrown = 0; }
 

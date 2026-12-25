@@ -159,11 +159,11 @@ namespace Pachari.Game
             return piece;
         }
 
-        // The advice stays with the way a fighter has chosen: staff or wand, sword and shield or greatsword. It never names a shield for somebody whose hands are full.
+        // The advice stays with the way a fighter has chosen: staff or wand, sword and shield, greatsword or spear. It never names a shield for somebody whose hands are full.
         private static bool SuitsTheHands(GameSession session, string style, ItemDefinition worn, ItemDefinition item) => style switch
         {
             "magic" => item.EquipmentSkillId == "magic" && (worn == null || item.IsWand() == worn.IsWand()),
-            "melee" => item.IsGreatsword() == worn.IsGreatsword(),
+            "melee" => item.IsGreatsword() == worn.IsGreatsword() && item.IsSpear() == worn.IsSpear(),
             "defence" => !item.IsShield || !session.Combat.BothHandsTaken("melee"),
             _ => true,
         };

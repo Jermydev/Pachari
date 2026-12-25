@@ -86,7 +86,7 @@ namespace Pachari.Tests
             StringAssert.Contains("both hands", session.Combat.LastMessage);
             Assert.IsTrue(session.Combat.BothHandsTaken("melee"));
             Assert.IsFalse(Shield(session, "cobalt_shield"));
-            StringAssert.Contains("Put on a sword or a spear first", session.Combat.LastMessage);
+            StringAssert.Contains("A greatsword needs both hands. Put on a sword first", session.Combat.LastMessage);
             Assert.AreEqual(1, session.Inventory.Count("cobalt_shield"));
 
             Assert.IsTrue(Wear(session, "copper_greatsword"), "from one to the other");
@@ -98,11 +98,35 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void FromOneHandToOneHandNoShieldIsPutOn()
+        public void ASpearNeedsBothHandsToo()
         {
-            var session = Knight(shield: null);
+            foreach (var item in database.AllItems.Where(i => i != null && i.EquipmentSkillId == "melee" && CombatManager.IsLongWeapon(i, "melee"))) Assert.IsTrue(item.IsSpear() && item.IsTwoHanded() && !item.IsGreatsword(), item.Id);
+            var session = Knight();
             Assert.IsTrue(Wear(session, "cedar_spear"));
             Assert.IsNull(ShieldOf(session));
+            Assert.AreEqual(1, session.Inventory.Count("cobalt_shield"));
+            Assert.IsFalse(Shield(session, "cobalt_shield"));
+            StringAssert.Contains("A spear needs both hands. Put on a sword first", session.Combat.LastMessage);
+            Assert.IsTrue(Wear(session, "cobalt_greatsword"));
+            Assert.IsTrue(Wear(session, "cedar_spear"), "from one to the other");
+            Assert.IsNull(ShieldOf(session));
+            Assert.IsTrue(Wear(session, "cobalt_sword"));
+            Assert.AreEqual("cobalt_shield", ShieldOf(session), "the way back is one click");
+        }
+
+        [Test]
+        public void ASaveWithASpearAndAShieldGetsTheShieldBackAlsoInAFullBank()
+        {
+            var session = Knight("cedar_spear", null);
+            session.Inventory.Set("cobalt_shield", 0);
+            foreach (var item in database.AllItems.Where(i => i != null && session.Inventory.Count(i.Id) == 0 && i.Id != "cobalt_shield"))
+                if (session.Inventory.UsedSlots < session.Inventory.Capacity) session.Inventory.Add(item.Id, 1);
+            Assert.IsTrue(session.Equipment.Restore("defence", EquipmentSlot.Tool, "cobalt_shield", database, 75));
+            string note = session.Combat.TidyHands().Single();
+            Assert.AreEqual("A spear needs both hands, so your Cobalt Shield is in your bank now.", note);
+            Assert.IsNull(ShieldOf(session));
+            Assert.AreEqual(1, session.Inventory.Count("cobalt_shield"));
+            Assert.IsEmpty(session.Combat.TidyHands(), "said once");
         }
 
         [Test]
@@ -181,7 +205,7 @@ namespace Pachari.Tests
             var session = Knight(shield: null);
             session.Skills.SetXp("smithing", XpTable.XpForLevel(99));
             string Weapon() => GearPath.For(session, database, "melee").First().Next?.Id;
-            Assert.IsFalse(Item(Weapon()).IsGreatsword(), "beside a sword the next sword or spear");
+            Assert.IsFalse(Item(Weapon()).IsTwoHanded(), "beside a sword the next sword");
             bool NamesAShield() => BetterGear.ForAll(session, database).Any(s => s.New.IsShield);
             session.Skills.SetXp("defence", XpTable.XpForLevel(10));
             Assert.IsTrue(NamesAShield());
