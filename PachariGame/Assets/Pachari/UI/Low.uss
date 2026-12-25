@@ -107,3 +107,19 @@
 /* The settings hang under a top bar that can have two rows here, and still end on the screen. */
 .computer .screen--low .sound-panel { max-height: 82%; }
 .computer.pad-on .screen--low .sound-panel { max-height: 77%; }
+
+/* A fight in the tower and in a raid: on a low page, and with much larger text, what the player has to know stands under
+   the enemy (RaidView.PlaceNote), and the player's own column is the wider one. */
+.raid-fight__middle { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.raid-fight__middle > .raid__why { flex-shrink: 0; margin: 8px 12px 0 0; }
+.computer .screen--low .raid__columns > .raid__column--own { width: 36%; }
+.computer .screen--low .raid__columns > .raid__column--group { width: 28%; }
+.computer .screen--low .raid__column--own > .raid__caption, .computer .screen--low .raid__column--own .raid__caption--next { margin: 4px 0 2px 0; }
+.computer .screen--low .raid__column--own .raid-styles__button { padding-top: 5px; padding-bottom: 5px; font-size: var(--text-13); }
+.computer .screen--low #tower-view .raid__column { padding-top: 10px; padding-bottom: 10px; }
+.computer .screen--low .raid__column--own > .button--danger { padding-top: 4px; padding-bottom: 4px; }
+.computer.text-125 .screen--low .raid__column--own .raid__caption, .computer.text-140 .screen--low .raid__column--own .raid__caption { display: none; }
+.computer.text-140 .screen--low .raid__column--own > .raid__copy { margin-top: 1px; }
+.computer.text-140 .raid__column--own .raid-styles__button { font-size: var(--text-13); }
+.computer.text-140 .screen--low .raid__column--group > .raid-player { margin-top: 3px; padding-top: 3px; padding-bottom: 3px; }
+.computer .raid-player__name, .computer .raid-supply__name { white-space: normal; max-width: 100%; }

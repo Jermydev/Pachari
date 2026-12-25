@@ -109,13 +109,13 @@ namespace Pachari.UI
             else place.Add(potionNote);
         }
 
-        private bool IsLow => IsInside("screen--low") && IsInside("computer");
+        private bool IsLow => IsInside(Element, "screen--low") && IsInside(Element, "computer");
         /// <summary>A low page with larger text: what is said elsewhere as well is left out.</summary>
-        private bool IsTight => IsLow && IsInside("larger-text");
+        private bool IsTight => IsLow && IsInside(Element, "larger-text");
 
-        private bool IsInside(string style)
+        private static bool IsInside(VisualElement part, string style)
         {
-            for (var e = Element; e != null; e = e.parent) if (e.ClassListContains(style)) return true;
+            for (var e = part; e != null; e = e.parent) if (e.ClassListContains(style)) return true;
             return false;
         }
 

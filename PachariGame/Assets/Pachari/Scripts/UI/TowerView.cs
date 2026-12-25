@@ -39,6 +39,7 @@ namespace Pachari.UI
         private readonly Image foePicture = Picture("raid-fight__picture");
         private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly FloorRow nextFloor;
+        private readonly VisualElement ownColumn, ownNoteBelow;
         private readonly Label nextNote = Text("raid__copy"), soFar = Text("raid__copy");
 
         private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay");
@@ -95,7 +96,7 @@ namespace Pachari.UI
             mood.Add(foeWeak);
             mood.Add(foeKind);
             columns = Add(climbPage, Box("raid__columns"));
-            var own = Add(columns, Box("raid__column raid__column--own"));
+            var own = ownColumn = Add(columns, Box("raid__column raid__column--own"));
             own.Add(ownName);
             var ownBar = Add(own, Box("raid-bar raid-bar--own"));
             ownBar.Add(ownFill);
@@ -109,7 +110,7 @@ namespace Pachari.UI
             own.Add(ownNote);
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("Leave the tower", () => { tower.Leave(); Refresh(); }, "tower-leave", "button--danger"));
-            var scene = Add(columns, Box("raid-fight__scene"));
+            var scene = Add(ownNoteBelow = Add(columns, Box("raid-fight__middle")), Box("raid-fight__scene"));
             scene.Add(foePicture);
             effects = new FightEffects(scene, foePicture)
             {
@@ -140,7 +141,7 @@ namespace Pachari.UI
         /// <summary>A phone has little height: the button to leave goes into the corner of the enemy's picture, and what the tower is about can be pushed up.</summary>
         public void ArrangeForPhone(bool on)
         {
-            (on ? foePicture.parent : ownNote.parent).Add(leaveButton);
+            (on ? foePicture.parent : ownColumn).Add(leaveButton);
             if (on == (aboutScroll != null)) return;
             var from = rewards.parent;
             var to = on ? aboutScroll = new ScrollView() : aboutScroll.parent;
@@ -233,6 +234,7 @@ namespace Pachari.UI
             var floor = tower.Floor;
             var me = tower.Fighter;
             bool resting = tower.RestLeft > 0;
+            PlaceNote(ownNote, ownColumn, ownNoteBelow);
             floorName.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}";
             floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0} s" : "";
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";

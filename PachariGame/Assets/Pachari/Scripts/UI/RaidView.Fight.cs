@@ -22,6 +22,7 @@ namespace Pachari.UI
         private readonly List<PlayerRow> group = new();
         private StylePicker fightStyles;
         private Button leaveButton;
+        private VisualElement ownColumn, ownNoteBelow;
         private string markedBoss;
         private float leaveUntil;
 
@@ -45,7 +46,7 @@ namespace Pachari.UI
             mood.Add(fightTemper);
 
             var columns = Add(fightPage, Box("raid__columns"));
-            var own = Add(columns, Box("raid__column raid__column--own"));
+            var own = ownColumn = Add(columns, Box("raid__column raid__column--own"));
             own.Add(ownName);
             ownBar.Add(ownFill);
             ownBar.Add(ownHealth);
@@ -61,7 +62,7 @@ namespace Pachari.UI
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("", Leave, "raid-leave", "button--danger"));
 
-            var scene = Add(columns, Box("raid-fight__scene"));
+            var scene = Add(ownNoteBelow = Add(columns, Box("raid-fight__middle")), Box("raid-fight__scene"));
             scene.Add(fightPicture);
             for (int i = 0; i < partyFigures.Length; i++)
             {
@@ -92,7 +93,16 @@ namespace Pachari.UI
         }
 
         /// <summary>Puts the button to leave into the corner of the boss's picture (a phone has no room for it under the gear), or back.</summary>
-        public void LeaveBesideFoe(bool on) => (on ? fightPicture.parent : ownNote.parent).Add(leaveButton);
+        public void LeaveBesideFoe(bool on) => (on ? fightPicture.parent : ownColumn).Add(leaveButton);
+
+        /// <summary>What the player has to know stands under the gear, or under the enemy when a computer's page is too small to say all of it in one column.</summary>
+        internal static void PlaceNote(Label note, VisualElement column, VisualElement middle)
+        {
+            bool small = IsInside(middle, "computer") && new[] { "screen--low", "text-125", "text-140" }.Any(size => IsInside(middle, size));
+            if (note.parent == (small ? middle : column)) return;
+            if (small) middle.Add(note);
+            else column.Insert(column.IndexOf(column.Q(className: "raid__space")), note);
+        }
 
         /// <summary>The player wants to choose special attacks.</summary>
         public event Action SpecialsWanted;
@@ -182,6 +192,7 @@ namespace Pachari.UI
         private void RefreshOwn(RaidBoss boss, string weak)
         {
             var me = raids.Fighter;
+            PlaceNote(ownNote, ownColumn, ownNoteBelow);
             ownName.text = me == null ? "You are watching" : session.ProfileName;
             foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) SetDisplay(part, me != null);
             ownBrews.text = session.BrewNote;

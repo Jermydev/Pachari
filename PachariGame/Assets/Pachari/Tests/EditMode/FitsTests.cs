@@ -259,5 +259,57 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        private const string Crushing = "Your Mage armor is far too weak here: one blow can take all your health. Click Mage again to change anyway.\n\n";
+
+        private static T Of<T>(object view, string field) => (T)view.GetType().GetField(field, Hidden).GetValue(view);
+
+        [Test]
+        public void AFightInTheTowerAndInARaidIsSeenWhole()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string name in new[] { "Dungeon", "Bosses", "Ranged big" }) session.GearSets.SaveNew("melee", name);
+            Assert.IsTrue(session.Tower.Enter());
+            foreach (string where in EverySize())
+            {
+                Call("ShowTower");
+                Fight(where, root.Q("tower-view"), Get("towerView"), Of<VisualElement>(Get("towerView"), "climbPage"), "It is weak to piercing damage. A Ranger hits it harder.");
+                Call("OpenParty");
+                var view = Get("raidView");
+                foreach (string page in new[] { "lobbyPage", "dungeonPage", "partyBar" }) Of<VisualElement>(view, page).style.display = DisplayStyle.None;
+                var fight = Of<VisualElement>(view, "fightPage");
+                fight.style.display = DisplayStyle.Flex;
+                RaidView.PlaceNote(Of<Label>(view, "ownNote"), Of<VisualElement>(view, "ownColumn"), Of<VisualElement>(view, "ownNoteBelow"));
+                foreach (var row in fight.Query(className: "raid-player").ToList()) row.Q<Label>(className: "raid-player__name").text = "Morwenna the Brave, Keeper of the Drowned Bell";
+                Fight(where, root.Q("raid-view"), view, fight, "The Tide Rises: Every 20 seconds a wave takes a third of your health, less for everyone behind a Protector. "
+                    + "A shield helps you as a Knight.\n\nIt is weak to piercing damage now. A Ranger hits it harder.");
+            }
+            AllFits();
+        }
+
+        // The longest that each line can say.
+        private void Fight(string where, VisualElement view, object code, VisualElement page, string advice)
+        {
+            Assert.IsTrue(IsSeen(page), where);
+            foreach (var (name, text) in new[] { ("ownName", "Wanderer of the North"), ("ownHits", "Your last hit: 12,480\nIts last hit on you: 1,284 (crushing)"),
+                         ("ownPotions", "Superior Health Potion: 1,284 left, used below 50% health"), ("ownBrews", "Elixir of the Deep and Warding Brew wait."), ("ownNote", Crushing + advice) })
+            {
+                var label = Of<Label>(code, name);
+                label.text = text;
+                label.style.display = DisplayStyle.Flex;
+            }
+            Frames();
+            var own = page.Q(className: "raid__column--own");
+            LookOver($"{where}, {view.name}", own);
+            LookOver($"{where}, {view.name}, others", page.Q(className: "raid__column--group"));
+            var note = Of<Label>(code, "ownNote");
+            LookOver($"{where}, {view.name}, note", note.parent);
+            if (own.worldBound.yMax > view.worldBound.yMax + 1f) wrong.Add($"{where}: {view.name} ends below the page");
+            float picture = page.Q(className: "raid-fight__scene").worldBound.height;
+            if (picture < 120f) wrong.Add($"{where}, {view.name}: only {picture} left for the enemy");
+            if (where == "1920x1080, 100%") Assert.AreSame(own, note.parent, "as it always was");
+        }
     }
 }
