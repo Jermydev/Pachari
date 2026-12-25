@@ -21,6 +21,24 @@ namespace Pachari.Game
             return PlayerAttackInterval * (100f - gear) / (100f - all);
         });
 
+        /// <summary>The seconds this player needs for an own share of the boss with this style, when it is Hardened all the time: longer than that no luck makes it.</summary>
+        internal double SecondsForShare(RaidBoss boss, string style)
+        {
+            double seconds = 0;
+            for (int phase = 0; phase < boss.Phases; phase++)
+            {
+                var foe = boss.Foe(phase, StyleLevel(style));
+                seconds += SpecialForecast.PerEnemy(Specials, true, style, StyleLevel(style), RaidHit(foe, style) * LuckyHitsOnAverage(style) * RaidCatalog.DamageTaken(RaidTemper.Hardened),
+                    RaidHitSeconds(style), EvasionFor(style) / 100.0, new CombatEnemyFacts(boss.HealthPerPlayer / boss.Phases, foe.AttackInterval, true), PlayerMaximumHealth).Seconds;
+            }
+            return seconds;
+        }
+
+        /// <summary>This player's hits are strong enough for the boss's time. When everyone can say that of themselves, no raid is lost by the clock.</summary>
+        public bool CanDoAShare(RaidBoss boss, string style) =>
+            boss.IsDungeon || boss.IsGiant || SecondsForShare(boss, ValidStyle(style)) <= boss.Minutes * 60 * ShareInTime;
+        private const double ShareInTime = .97; // the moves of a boss cost a few hits more
+
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>
         internal bool CanFightWith(string style) => HasRequiredWeapon(ValidStyle(style));
 
