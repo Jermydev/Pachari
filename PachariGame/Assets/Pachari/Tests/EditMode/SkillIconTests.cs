@@ -89,6 +89,12 @@ namespace Pachari.Tests
         {
             var items = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            // The goods of the new trees wait for their pictures behind a switch that is off. NewTreesTests keeps it off until all are there.
+            if (!NewTrees.IsOn)
+            {
+                var waiting = Database.Skills.SelectMany(s => s.LaterActions).Select(a => a.Item).ToHashSet();
+                items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
+            }
             Assert.IsNotEmpty(items);
             return items;
         }
