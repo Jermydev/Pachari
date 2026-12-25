@@ -404,7 +404,7 @@ namespace Pachari.Editor
                 CombatDamageType.Magic, 3.4f, 1050, "ember_wisp", new[] { new CombatDropDefinition(voidEssence, 58, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 28) });
             var voidStalker = Foe("void_stalker", "Void Stalker", 78, 520, 26, 16, 16, CombatDamageType.Ranged, CombatDamageType.Melee,
                 CombatDamageType.Ranged, 3.2f, 1240, "mind_goblin", new[] { new CombatDropDefinition(voidEssence, 72, 1, 2), new CombatDropDefinition(starCore, 10) });
-            var nightDrake = Foe("night_drake", "Night Drake", 84, 565, 28, 16, 20, CombatDamageType.Fire, CombatDamageType.Melee,
+            var nightDrake = Foe("night_drake", "Night Drake", 84, 565, 28, 16, 20, CombatDamageType.Fire, CombatDamageType.Ranged,
                 CombatDamageType.Fire, 3.7f, 1470, "ember_wisp", new[] { new CombatDropDefinition(dragonScale, 45, 1, 2), new CombatDropDefinition(voidEssence, 36) });
             var starTyrant = Foe("star_tyrant", "Starfall Tyrant", 92, 625, 30, 22, 22, CombatDamageType.Magic, CombatDamageType.Ranged,
                 CombatDamageType.Magic, 3.6f, 1830, "goblin_chief", new[] { new CombatDropDefinition(starCore, 60), new CombatDropDefinition(voidEssence, 70, 1, 3) }, true);
