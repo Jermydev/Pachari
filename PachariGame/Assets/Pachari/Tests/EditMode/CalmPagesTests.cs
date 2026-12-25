@@ -94,7 +94,8 @@ namespace Pachari.Tests
         [Test]
         public void ShowEverythingBringsTheLargeCardsAndTheFramesBackAtOnce()
         {
-            Assert.IsFalse(PlayerPrefs.GetInt("pachari.settings.show-everything", 0) == 1);
+            PlayerPrefs.DeleteKey("pachari.settings.show-everything");
+            Assert.IsFalse(GameSettings.ShowEverything, "off for everybody");
             Play(40, true);
             Call("Select", database.Get("smithing"));
             Show();
