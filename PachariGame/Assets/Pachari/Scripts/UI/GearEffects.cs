@@ -108,7 +108,7 @@ namespace Pachari.UI
             effect.Lines = lines.ToArray();
             effect.Rim ??= lines[0];
             if (effect.To == default) (effect.From, effect.To) = (lines[0][0], lines[0][^1]);
-            effect.Wells ??= new[] { effect.From };
+            effect.Wells ??= effect.Kind == GearGlow.Light ? new[] { effect.From } : Array.Empty<Vector2>();
             return effect;
         }
 

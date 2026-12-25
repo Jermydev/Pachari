@@ -23,6 +23,7 @@ namespace Pachari.UI
         private LivingGear living;
         private GearAir loose;
         private bool appeared;
+        private bool isIn; // in a window; while it is being taken out its panel is still there
         private Matrix4x4 drawnAt;
         private float time, last, hitAt = -LivingGear.NoHit;
 
@@ -57,8 +58,8 @@ namespace Pachari.UI
             follow = schedule.Execute(Follow).Every(0);
             follow.Pause();
             schedule.Execute(Look).Every(LookMs);
-            RegisterCallback<AttachToPanelEvent>(_ => Look());
-            RegisterCallback<DetachFromPanelEvent>(_ => Look());
+            RegisterCallback<AttachToPanelEvent>(_ => { isIn = true; Look(); });
+            RegisterCallback<DetachFromPanelEvent>(_ => { isIn = false; Look(); });
             RegisterCallback<GeometryChangedEvent>(_ => Look());
             Picture = picture;
         }
@@ -100,7 +101,7 @@ namespace Pachari.UI
         /// <summary>Looks again at once whether it may move.</summary>
         public void Look()
         {
-            bool special = panel != null && picture != null && GearEffects.For(picture.name) != null && LivelyTouches.IsShown(this);
+            bool special = isIn && picture != null && GearEffects.For(picture.name) != null && LivelyTouches.IsShown(this);
             Fit(special);
             bool seen = special && SceneLife.IsWanted;
             if (!seen) Still();

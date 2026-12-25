@@ -180,7 +180,7 @@ namespace Pachari.Tests
                 view.Step();
             }
             Assert.That(steps, Is.InRange(4, 15));
-            Assert.AreEqual(("Flex", Color.clear, robe), (Light(), image.tintColor, image.image), "it lives, and the still one under it is not seen");
+            Assert.AreEqual(("Flex", Color.clear, (Texture)robe), (Light(), image.tintColor, image.image), "it lives, and the still one under it is not seen");
             Assert.AreEqual(textures + 2, Textures(), "the piece itself and the way of its light");
 
             GameSettings.BackgroundMotion = false;

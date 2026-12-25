@@ -315,17 +315,18 @@ Shader "Hidden/Pachari/LivingGear"
                     if (abs(across) < _Kind.y * 0.5 && along < 0.8) green = float3(0.72, 0.87, 0.05);
                     now = Under(now, green, 1.0);
                 }
-                for (int i = 0; i < 4 * JOINTS - 1; i++)
-                {
-                    float4 a = _Joint[i], b = _Joint[i + 1];
-                    if (b.w > 0.5 || (i + 1) % JOINTS == 0 || a.z <= 0.0) continue;
-                    float2 off = Off(cell, a.xy, b.xy);
-                    float wide = lerp(a.z, b.z, off.y);
-                    whole = min(whole, off.x - wide);
-                    if (off.x > wide) continue;
-                    float lit = dot(cell - lerp(a.xy, b.xy, off.y), light) / max(wide, 1.0) + 0.35 * (Chance(floor(cell.x / _Kind.y / 2.0), floor(cell.y / _Kind.y / 2.0), 43.0) - 0.5);
-                    now = Under(now, lit > 0.25 ? float3(0.62, 0.13, 0.04) : lit > -0.4 ? float3(0.29, 0.04, 0.013) : float3(0.1, 0.012, 0.005), 1.0);
-                }
+                for (int i = 0; i < 4; i++)
+                    for (int j = 0; j < JOINTS - 1; j++)
+                    {
+                        float4 a = _Joint[i * JOINTS + j], b = _Joint[i * JOINTS + j + 1];
+                        if (b.w > 0.5 || a.z <= 0.0) continue;
+                        float2 off = Off(cell, a.xy, b.xy);
+                        float wide = lerp(a.z, b.z, off.y);
+                        whole = min(whole, off.x - wide);
+                        if (off.x > wide) continue;
+                        float lit = dot(cell - lerp(a.xy, b.xy, off.y), light) / max(wide, 1.0) + 0.35 * (Chance(floor(cell.x / _Kind.y / 2.0), floor(cell.y / _Kind.y / 2.0), 43.0) - 0.5);
+                        now = Under(now, lit > 0.25 ? float3(0.62, 0.13, 0.04) : lit > -0.4 ? float3(0.29, 0.04, 0.013) : float3(0.1, 0.012, 0.005), 1.0);
+                    }
                 return whole < _Kind.y ? Under(now, float3(0.02, 0.005, 0.002), 1.0) : now;
             }
 
