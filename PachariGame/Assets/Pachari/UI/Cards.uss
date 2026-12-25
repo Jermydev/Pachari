@@ -86,6 +86,9 @@
 .gather-panel__line { margin: 0; padding: 0 14px; font-size: var(--text-19); color: rgb(244, 230, 200); -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; }
 
 /* The panel of a crafting page: its words scroll, its buttons do not. */
+/* The page keeps free space at its end. The panel may use it, or every crafting page could be scrolled a little for nothing. */
+.actions-browser--crafting .crafting-panels { margin-bottom: -90px; }
+.phone .actions-browser--crafting .crafting-panels { margin-bottom: 0; }
 .crafting-panels > .crafting-panel--selected { flex-shrink: 1; min-height: 0; }
 .crafting-panels > .crafting-panel--active { flex-shrink: 0; }
 .crafting-panel--selected > .crafting-panel__words { flex-shrink: 1; min-height: 90px; }
