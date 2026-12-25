@@ -488,42 +488,110 @@ namespace Pachari.Tests
             Call("SetSurgeRow", new object[] { null });
         }
 
-        /// <summary>A potion is ready in Alchemy while a friend works there: both marks of the row can be read.</summary>
+        /// <summary>A potion is ready in Alchemy while a friend works there: both marks of the row can be read, also with the list folded away.</summary>
         [Test]
-        public void TheReadyMarkAndThePartyMarkStandBesideEachOther()
+        public void TheGreenDotAndThePartyMarkStandBesideEachOther()
         {
             foreach (int text in new[] { 100, 140 })
-            {
-                TextAt(text);
-                Play(60, true);
-                Show();
-                object row = ((System.Collections.IDictionary)Get("rows"))["alchemy"];
-                Call("RefreshCauldronMark");
-                var ready = root.Q<Label>("cauldron-mark");
-                var line = ready.parent;
-                while (line.Q(className: "skill-row__camp") == null) line = line.parent;
-                var tags = line.Q(className: "skill-row__camp");
-                foreach (int count in new[] { 1, 4 })
+                foreach (bool narrow in new[] { false, true })
                 {
-                    tags.Clear();
-                    for (int i = 0; i < count; i++)
+                    GameSettings.SkillListCollapsed = narrow;
+                    TextAt(text);
+                    Play(60, true);
+                    Call("ApplySkillListCollapsed");
+                    Show();
+                    var line = ListRow("alchemy");
+                    var dot = line.Q(className: "ready-dot");
+                    var tags = line.Q(className: "skill-row__camp");
+                    string how = $"at {text}%{(narrow ? ", folded" : "")}";
+                    foreach (int count in new[] { 1, 4 })
                     {
-                        var tag = new Label($"P{4 - i}");
-                        tag.AddToClassList("skill-row__camp-tag");
-                        tags.Add(tag);
+                        tags.Clear();
+                        for (int i = 0; i < count; i++)
+                        {
+                            var tag = new Label($"P{4 - i}");
+                            tag.AddToClassList("skill-row__camp-tag");
+                            tags.Add(tag);
+                        }
+                        tags.EnableInClassList("skill-row__camp--many", count > 1);
+                        tags.style.display = dot.style.display = DisplayStyle.Flex;
+                        Picture(50);
+                        var parts = tags.Children().Append(line.Q(className: "skill-row__level")).Append(line.Q(className: "skill-row__percent")).Append(line.Q(className: "bar"));
+                        if (!narrow) parts = parts.Append(line.Q(className: "skill-row__name"));
+                        foreach (var part in parts) Assert.IsFalse(part.worldBound.Overlaps(dot.worldBound), $"{count} {how}: the dot {dot.worldBound} lies over {string.Join(" ", part.GetClasses())} {part.worldBound}");
+                        if (!narrow) foreach (var tag in tags.Children()) Assert.IsFalse(tag.worldBound.Overlaps(line.Q(className: "skill-row__level").worldBound), $"{count} {how}: over the level");
                     }
-                    tags.style.display = ready.style.display = DisplayStyle.Flex;
-                    ready.text = "1 ready";
-                    Call("PlaceCampTags", row);
-                    Picture(50);
-                    foreach (var tag in tags.Children())
-                    {
-                        Assert.IsFalse(tag.worldBound.Overlaps(ready.worldBound), $"{count} at {text}%: over the ready mark, {tag.worldBound} and {ready.worldBound}");
-                        Assert.IsFalse(tag.worldBound.Overlaps(line.Q(className: "skill-row__level").worldBound), $"{count} at {text}%: over the level");
-                    }
-                    Assert.LessOrEqual(ready.worldBound.xMax, line.Q(className: "skill-row__level").worldBound.xMin + 1f);
                 }
-            }
+        }
+
+        private VisualElement ListRow(string skill) => (VisualElement)((System.Collections.IDictionary)Get("rows"))[skill].GetType().GetField("Root").GetValue(((System.Collections.IDictionary)Get("rows"))[skill]);
+
+        /// <summary>No message over the page any more: a dot on Alchemy's picture, in every look of the list, until all cauldrons are empty.</summary>
+        [Test]
+        public void AGreenDotSaysThatACauldronIsReady()
+        {
+            var session = Play(99, true);
+            foreach (var step in ToolUpgrades.All(database).Where(u => u.SkillId == "alchemy")) session.Tools.Grant(step, database);
+            Show();
+            var dot = ListRow("alchemy").Q(className: "ready-dot");
+            Assert.IsFalse(Shown(dot), "nothing brews");
+            var recipe = database.FindAction("alchemy.minor_health_potion");
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 1));
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(1, recipe, 1));
+            Picture(50);
+            Assert.IsFalse(Shown(dot), "not yet");
+            session.Cauldrons.Tick(100_000, false);
+            Assert.AreEqual(2, session.Cauldrons.ReadyCount);
+            Assert.IsEmpty(root.Query(className: "content-toast").ToList(), "no message over the page");
+            foreach (bool all in new[] { false, true })
+                foreach (bool narrow in new[] { false, true })
+                {
+                    GameSettings.ShowEverything = all;
+                    GameSettings.SkillListCollapsed = narrow;
+                    Call("ApplySkillListCollapsed");
+                    Show();
+                    dot = ListRow("alchemy").Q(className: "ready-dot");
+                    Assert.IsTrue(Shown(dot) && dot.worldBound.width > 10f, $"everything {all}, folded {narrow}");
+                    Assert.IsTrue(root.Q("skill-list").worldBound.Overlaps(dot.worldBound));
+                }
+            Assert.AreEqual(1, root.Q("skill-list").Query(className: "ready-dot").ToList().Count(Shown), "only Alchemy");
+
+            var hover = root.Q<Label>("skill-hover-ready");
+            Call("ShowSkillHoverTooltip", database.Get("alchemy"), ListRow("alchemy"));
+            Assert.AreEqual("2 cauldrons are ready", hover.text);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            Picture(50);
+            Assert.AreEqual("1 cauldron is ready", hover.text);
+            Assert.IsTrue(Shown(dot), "one is still full");
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(1));
+            Picture(50);
+            Assert.IsFalse(Shown(dot) || Shown(hover), "all are empty");
+        }
+
+        /// <summary>A harvest comes in by itself. Only when the bank has no room it waits, and then Farming says so.</summary>
+        [Test]
+        public void AGreenDotSaysThatRipeCropsWaitForRoom()
+        {
+            var session = Play(99, true);
+            Show();
+            var crop = database.Get("farming").Crops.First(c => c != null && c.RequiredLevel <= 1);
+            var dot = ListRow("farming").Q(className: "ready-dot");
+            Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, session.CropTimeUtc));
+            session.Farming.Tick(session.CropTimeUtc);
+            Picture(50);
+            Assert.IsFalse(Shown(dot), "it only grows");
+            session.Inventory.Set(crop.ProduceItem.Id, 0); // the bank is full of everything else
+            Assert.IsFalse(session.Inventory.CanAdd(crop.ProduceItem.Id));
+            var later = session.CropTimeUtc.AddHours(crop.GrowthHours + 1);
+            session.Farming.Tick(later);
+            Picture(50);
+            Assert.IsTrue(Shown(dot));
+            Call("ShowSkillHoverTooltip", database.Get("farming"), ListRow("farming"));
+            Assert.AreEqual("1 crop is ripe. Make room in your bank.", root.Q<Label>("skill-hover-ready").text);
+            session.Inventory.Set(crop.ProduceItem.Id, 1);
+            session.Farming.Tick(later);
+            Picture(50);
+            Assert.IsFalse(Shown(dot), "it is in the bank");
         }
 
         /// <summary>Every recipe of every tab: its name fits in its square, and no square lies over another.</summary>

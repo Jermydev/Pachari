@@ -28,6 +28,8 @@ namespace Pachari.UI
             public VisualElement BarFill;
             public Label Percent;
             public VisualElement CampTags;
+            /// <summary>The green dot on the picture: something finished waits here.</summary>
+            public VisualElement Ready;
         }
 
         private void BuildSkillList()
@@ -142,7 +144,12 @@ namespace Pachari.UI
             row.RegisterCallback<PointerLeaveEvent>(_ => LeaveSkillRow(skill));
 
             row.AddToClassList("skill-row--" + skill.Group.ToString().ToLowerInvariant());
-            row.Add(CreateBadge(skill));
+            var badge = CreateBadge(skill);
+            var ready = new VisualElement { pickingMode = PickingMode.Ignore };
+            ready.AddToClassList("ready-dot");
+            ready.style.display = DisplayStyle.None;
+            badge.Add(ready);
+            row.Add(badge);
 
             var text = new VisualElement();
             text.AddToClassList("skill-row__text");
@@ -178,7 +185,7 @@ namespace Pachari.UI
 
             row.RegisterCallback<ClickEvent>(_ => { Select(skill); HideSkillHoverTooltip(skill); }); // the box would lie over the first card
 
-            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = campTags };
+            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = campTags, Ready = ready };
             RefreshRow(skill);
             RefreshCampTags(rows[skill.Id]);
             return row;
@@ -220,9 +227,30 @@ namespace Pachari.UI
             row.Percent.text = maxed ? "MAX" : $"{Mathf.Min(99, Mathf.FloorToInt(progress * 100f))}%";
             row.Percent.tooltip = maxed ? "Max level" : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";
             row.Percent.EnableInClassList("skill-row__percent--max", maxed);
-            if (skill.Id == Cauldrons.SkillId) RefreshCauldronMark();
+            SetReadyDot(row);
             if (hoveredSkill != null && hoveredSkill.Id == skill.Id)
                 UpdateSkillHoverTooltip(skill, row.Root);
+        }
+
+        /// <summary>What is finished in a skill and waits for the player, or nothing. Not for what could only be started.</summary>
+        private string ReadyText(string skillId)
+        {
+            int count = currentSession == null ? 0 : skillId == Cauldrons.SkillId ? currentSession.Cauldrons.ReadyCount : skillId == "farming" ? currentSession.Farming.WaitingPlots : 0;
+            if (count == 0) return "";
+            if (skillId == "farming") return (count == 1 ? "1 crop is ripe." : $"{count} crops are ripe.") + " Make room in your bank.";
+            return count == 1 ? "1 cauldron is ready" : $"{count} cauldrons are ready";
+        }
+
+        private void SetReadyDot(SkillRow row)
+        {
+            if (row.Ready != null) SetDisplay(row.Ready, ReadyText(row.Skill.Id).Length > 0);
+        }
+
+        private void RefreshReadyDot(string skillId)
+        {
+            if (!rows.TryGetValue(skillId, out var row)) return;
+            SetReadyDot(row);
+            if (hoveredSkill == row.Skill) UpdateSkillHoverTooltip(row.Skill, row.Root);
         }
 
         private void ShowSkillHoverTooltip(SkillDefinition skill, VisualElement rowRoot)
@@ -266,6 +294,11 @@ namespace Pachari.UI
                 skillHoverXp.text = maxed ? $"{xp:N0} total XP" : $"{xp:N0} / {XpTable.XpForLevel(level + 1):N0} XP";
             if (skillHoverRemaining != null)
                 skillHoverRemaining.text = maxed ? "All skill levels mastered" : $"{XpTable.XpToNextLevel(xp):N0} XP left to level {level + 1}";
+            if (skillHoverReady != null)
+            {
+                skillHoverReady.text = ReadyText(skill.Id);
+                SetDisplay(skillHoverReady, skillHoverReady.text.Length > 0);
+            }
             string campLine = CampLineFor(skill);
             if (skillHoverCamp != null) skillHoverCamp.text = campLine;
             SetDisplay(skillHoverCamp, campLine.Length > 0);

@@ -213,7 +213,6 @@ namespace Pachari.UI
         {
             if (row?.CampTags == null) return;
             FillCampTags(row.CampTags, id => id == row.Skill.Id);
-            PlaceCampTags(row);
             row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
         }
 
@@ -230,12 +229,8 @@ namespace Pachari.UI
                     tags.Add(tag);
                 }
             SetDisplay(tags, tags.childCount > 0);
-            tags.EnableInClassList("skill-row__camp--many", tags.childCount > 1);
+            tags.EnableInClassList("skill-row__camp--many", tags.childCount > 1); // one tag stands before the level, more lie over the end of the XP bar
         }
-
-        // One tag stands before the level. Two and more, or one beside "1 ready", lie over the end of the XP bar.
-        private static void PlaceCampTags(SkillRow row) => row.CampTags?.EnableInClassList("skill-row__camp--many",
-            row.CampTags.childCount > 1 || row.Name?.parent?.Q("cauldron-mark") is { } ready && ready.style.display != DisplayStyle.None);
 
         /// <summary>For the skill's hover card: which campmates train it and what that does for you.</summary>
         private string CampLineFor(SkillDefinition skill)

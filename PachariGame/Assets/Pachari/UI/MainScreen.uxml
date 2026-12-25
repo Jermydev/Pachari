@@ -631,6 +631,7 @@
                 <ui:VisualElement name="skill-hover-progress-fill" class="skill-hover-tooltip__fill" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-ready" text="" class="skill-hover-tooltip__camp skill-hover-tooltip__ready" style="display: none;" picking-mode="Ignore" />
             <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
 
         </ui:VisualElement>
