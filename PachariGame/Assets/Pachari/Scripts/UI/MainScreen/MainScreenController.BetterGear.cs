@@ -55,6 +55,7 @@ namespace Pachari.UI
             pick.RegisterValueChangedCallback(e => { if (e.newValue) chosen.Add(swap); else chosen.Remove(swap); changed(); });
             row.Add(pick);
             var icon = new Image { image = ItemImage(swap.New), scaleMode = ScaleMode.ScaleToFit };
+            GearPicture.ShowSmall(icon, ItemImage(swap.New));
             icon.AddToClassList("better-gear__icon");
             row.Add(icon);
             var words = Div("better-gear__words");

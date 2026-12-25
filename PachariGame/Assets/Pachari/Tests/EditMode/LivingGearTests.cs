@@ -26,7 +26,7 @@ namespace Pachari.Tests
             Assert.IsEmpty(found, string.Join("\n", found));
         }
 
-        private static int Textures() => Resources.FindObjectsOfTypeAll<RenderTexture>().Count(t => t.name.EndsWith("(living)") || t.name == "gear flow");
+        private static int Textures() => Resources.FindObjectsOfTypeAll<RenderTexture>().Count(t => t.name.EndsWith("(living)") || t.name is "gear flow" or "small gear");
 
         private bool motion, effects;
         private EditorWindow window;
@@ -200,6 +200,116 @@ namespace Pachari.Tests
             view.Look(); // closed before it was ready
             image.RemoveFromHierarchy();
             Assert.AreEqual((textures, loaded), (Textures(), LargeGear.Loaded), "closed");
+        }
+
+        // Squares like those of the bank, eight in a row, in a list that is so high.
+        private ScrollView Squares(IEnumerable<Texture2D> pictures, float high)
+        {
+            window = ScriptableObject.CreateInstance<EditorWindow>();
+            window.ShowPopup();
+            window.position = new Rect(0, 0, 900, 900);
+            GameSettings.ScreenEffects = GameSettings.BackgroundMotion = true;
+            var list = new ScrollView { style = { width = 800, height = high, flexGrow = 0 } };
+            list.contentContainer.style.flexDirection = FlexDirection.Row;
+            list.contentContainer.style.flexWrap = Wrap.Wrap;
+            foreach (var picture in pictures)
+            {
+                var image = new Image { scaleMode = ScaleMode.ScaleToFit, style = { width = 64, height = 64, marginRight = 26, marginBottom = 16, flexShrink = 0 } };
+                GearPicture.ShowSmall(image, picture);
+                list.Add(image);
+            }
+            window.rootVisualElement.Add(list);
+            LayOut();
+            return list;
+        }
+
+        private void LayOut()
+        {
+            var panel = window.rootVisualElement.panel;
+            for (int i = 0; i < 4; i++) panel.GetType().GetMethod("ValidateLayout").Invoke(panel, null);
+        }
+
+        private float clock;
+        private SmallGear Run(int frames)
+        {
+            var home = SmallGear.On(window.rootVisualElement.panel);
+            for (int i = 0; i < frames; i++) home.Tick(clock += 1f / 60f);
+            return home;
+        }
+
+        [Test]
+        public void InAListOnlyWhatIsSeenLivesAndAllShareOneTexture()
+        {
+            int textures = Textures(), large = LargeGear.Loaded;
+            var kinds = GearEffects.Everyone.Select(e => Picture("item_" + e.Item)).ToList();
+            // The first kind twice, and an ordinary one. Two rows of eight are seen, and the upper edge of the third.
+            var list = Squares(kinds.Take(1).Concat(kinds).Append(Texture2D.whiteTexture), 210f);
+            var images = list.contentContainer.Children().Cast<Image>().ToList();
+            Assert.AreEqual(0, images[^1].childCount, "an ordinary one is only a picture");
+            var views = images.Take(images.Count - 1).Select(i => i.Q<SmallGearView>()).ToList();
+            bool[] seen = views.Select((_, i) => i < 24).ToArray();
+
+            var home = Run(120);
+            CollectionAssert.AreEqual(seen, views.Select(v => v.IsLiving));
+            Assert.AreEqual((23, large), (home.Places, LargeGear.Loaded), "one place for each kind, without the large pictures");
+            Assert.AreEqual(1, Resources.FindObjectsOfTypeAll<RenderTexture>().Count(t => t.name == "small gear"));
+            Assert.AreSame(views[0].Place, views[1].Place);
+            Assert.IsTrue(images.Take(24).All(i => i.tintColor == Color.clear) && images.Skip(24).All(i => i.tintColor == Color.white), "never both pictures, never none");
+
+            // In a second each is drawn at most fifteen times, and no frame has all of them.
+            int before = SmallGear.Drawn, most = 0;
+            for (int i = 0; i < 60; i++) { int was = SmallGear.Drawn; Run(1); most = Mathf.Max(most, SmallGear.Drawn - was); }
+            Assert.That(SmallGear.Drawn - before, Is.InRange(23, 23 * (int)SmallGear.Rate + 23));
+            Assert.LessOrEqual(most, 8);
+
+            // Scrolled to the end: the others live, and what is long out of sight is let go.
+            list.scrollOffset = new Vector2(0f, 100000f);
+            LayOut();
+            Run(120);
+            Assert.IsTrue(views[^1].IsLiving);
+            Run((int)(60 * (SmallGear.KeptFor + 1f)));
+            Assert.IsFalse(views[0].IsLiving);
+            Assert.LessOrEqual(home.Places, 24);
+
+            GameSettings.BackgroundMotion = false;
+            before = SmallGear.Drawn;
+            Run(30);
+            Assert.AreEqual((before, textures), (SmallGear.Drawn, Textures()), "switched off");
+            Assert.IsTrue(images.All(i => i.tintColor == Color.white), "the still pictures are there");
+            GameSettings.BackgroundMotion = true;
+            Run(60);
+            Assert.IsTrue(views[^1].IsLiving);
+            list.RemoveFromHierarchy();
+            Assert.AreEqual(textures, Textures(), "closed");
+        }
+
+        [Test]
+        public void ASmallOneMovesAndNothingOfItLeavesItsPlace()
+        {
+            var pieces = GearEffects.Everyone.ToList();
+            var list = Squares(pieces.Select(e => Picture("item_" + e.Item)), 1100f);
+            var views = list.Query<SmallGearView>().ToList();
+            var home = Run(240);
+            Assert.IsEmpty(pieces.Where((_, i) => !views[i].IsLiving).Select(e => e.Item), "not alive");
+            var sheet = home.Sheet;
+            var moments = new List<Color32[]>();
+            for (int m = 0; m < 40; m++) { Run(12); moments.Add(Shown(sheet)); }
+            var faults = new List<string>();
+            for (int k = 0; k < pieces.Count; k++)
+            {
+                var uv = views[k].Place.Uv;
+                int x0 = Mathf.RoundToInt(uv.x * sheet.width), y0 = Mathf.RoundToInt(uv.y * sheet.height), wide = Mathf.RoundToInt(uv.width * sheet.width), high = Mathf.RoundToInt(uv.height * sheet.height);
+                int moving = 0, rim = 0;
+                for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++)
+                {
+                    int at = (y0 + y) * sheet.width + x0 + x;
+                    if (moments.Any(m => Apart(m[at], moments[0][at]) > 24)) moving++;
+                    if (x == 0 || y == 0 || x == wide - 1 || y == high - 1) rim = Mathf.Max(rim, moments.Max(m => m[at].a));
+                }
+                if (moving < (pieces[k].IsBig ? 12 : 6)) faults.Add($"{pieces[k].Item}: nothing to see ({moving})");
+                if (rim > 12) faults.Add($"{pieces[k].Item}: cut off at the edge ({rim})");
+            }
+            Assert.IsEmpty(faults, string.Join("\n", faults));
         }
 
         [Test]

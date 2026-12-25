@@ -378,7 +378,7 @@ namespace Pachari.UI
             SetDisplay(craftingPanels, true);
             if (selectedCraftingRecipe == null)
             {
-                craftingSelectedIcon.image = null;
+                GearPicture.Show(craftingSelectedIcon, null);
                 craftingSelectedName.text = "Select a recipe";
                 GearLook.MarkName(craftingSelectedName, null);
                 craftingSelectedSummary.text = "Choose a recipe to see its materials and rewards.";
@@ -395,7 +395,7 @@ namespace Pachari.UI
             var action = selectedCraftingRecipe;
             if (!action.IsUnlocked(playerSkills))
             {
-                craftingSelectedIcon.image = null;
+                GearPicture.Show(craftingSelectedIcon, null);
                 craftingSelectedItem = null;
                 craftingSelectedName.text = "???";
                 GearLook.MarkName(craftingSelectedName, null);
@@ -411,7 +411,7 @@ namespace Pachari.UI
             }
             ItemDefinition primaryOutput = action.Item;
             ItemDefinition firstOutput = primaryOutput ?? action.Byproducts.FirstOrDefault(drop => drop.item != null).item;
-            craftingSelectedIcon.image = firstOutput != null ? firstOutput.Icon : null;
+            GearPicture.Show(craftingSelectedIcon, firstOutput != null ? firstOutput.Icon : null);
             craftingSelectedItem = firstOutput;
             craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
             GearLook.MarkName(craftingSelectedName, primaryOutput);

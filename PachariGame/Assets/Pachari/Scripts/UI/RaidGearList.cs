@@ -46,7 +46,7 @@ namespace Pachari.UI
                 row.Item = i < boss.GearIds.Count ? database.FindItem(boss.GearIds[i]) : null;
                 ElementDisplay.SetDisplay(row.Root, row.Item != null);
                 if (row.Item == null) continue;
-                row.Icon.image = row.Item.Icon;
+                GearPicture.ShowSmall(row.Icon, row.Item.Icon);
                 row.Name.text = row.Item.DisplayName;
                 ElementDisplay.SetDisplay(row.Make, canMake);
                 MainScreenController.Allow(row.Make, raids.WhyNotMake(row.Item.Id));

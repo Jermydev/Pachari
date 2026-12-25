@@ -200,6 +200,7 @@ namespace Pachari.UI
                 var item = database.FindItem(piece.itemId);
                 if (item == null) continue;
                 var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit };
+                GearPicture.ShowSmall(icon, item.Icon);
                 icon.AddToClassList("gear-window__icon");
                 bool have = inventory.Count(item.Id) > 0 || equipment.GetItemId(piece.skillId, piece.slot) == item.Id;
                 icon.EnableInClassList("gear-window__icon--gone", !have);

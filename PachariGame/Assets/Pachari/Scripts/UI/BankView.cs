@@ -416,7 +416,7 @@ namespace Pachari.UI
         private static void SetIcon(Image image, UnityEngine.Texture2D icon)
         {
             if (image == null) return;
-            if (image.image != icon) image.image = icon;
+            GearPicture.ShowSmall(image, icon);
             var display = icon != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (image.style.display != display) image.style.display = display;
         }

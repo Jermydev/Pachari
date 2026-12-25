@@ -105,6 +105,7 @@ namespace Pachari.UI
                 if (database.FindItem(sale.itemId) is not { } item) continue;
                 var row = Div("sold-row");
                 var picture = new Image { image = ItemImage(item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                GearPicture.ShowSmall(picture, ItemImage(item));
                 picture.AddToClassList("sold-row__picture");
                 row.Add(picture);
                 var body = Div("sold-row__body");

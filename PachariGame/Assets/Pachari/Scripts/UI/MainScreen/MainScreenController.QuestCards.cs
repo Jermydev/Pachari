@@ -177,6 +177,7 @@ namespace Pachari.UI
                 if (reward.item.Icon != null)
                 {
                     var icon = new Image { image = reward.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    GearPicture.ShowSmall(icon, reward.item.Icon);
                     icon.AddToClassList("quest-reward-chip__icon");
                     chip.Add(icon);
                 }

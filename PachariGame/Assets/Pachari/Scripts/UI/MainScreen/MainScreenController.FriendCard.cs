@@ -327,6 +327,7 @@ namespace Pachari.UI
                 button.AddToClassList("equipment-doll__slot--filled");
                 GearLook.Mark(button, item);
                 var picture = Picture(ItemImage(item), "equipment-doll__icon");
+                GearPicture.ShowSmall(picture, ItemImage(item), GearEffects.LivesWorn(item, gear.Values));
                 button.Add(picture);
                 new GearSlot(button, picture).Say(CombatPanel.SlotWord(item.DisplayName));
                 RegisterItemTooltip(button, item);

@@ -283,7 +283,7 @@ namespace Pachari.UI
         {
             var chip = Add(resultLoot, Box("raid-result__item"));
             var icon = Add(chip, Picture("raid-result__icon"));
-            icon.image = picture;
+            GearPicture.ShowSmall(icon, picture);
             Add(chip, Text("raid__copy")).text = text;
             return icon;
         }

@@ -227,6 +227,7 @@ namespace Pachari.UI
             }
             var image = ContractImage(picture, "sets__picture");
             if (!has) image.tintColor = CompanionArt.SilhouetteTint;
+            else GearPicture.ShowSmall(image, picture);
             tile.Add(image);
             tile.Add(Words(name, "sets__name"));
             if (set.Kind == SetKind.Items) RegisterItemTooltip(tile, database.FindItem(piece));

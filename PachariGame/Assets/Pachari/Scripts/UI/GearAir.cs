@@ -21,6 +21,7 @@ namespace Pachari.UI
         private struct Wisp { public Vector2 At; public float Alpha, Stage; public int Shape; public bool Mirrored; }
 
         private readonly GearEffect effect;
+        private readonly float grain; // the size of a square
         private readonly Loose[] small, wisps;
         private readonly Vector2[] hitSmall = new Vector2[HitSparks], hitWisps = new Vector2[HitWisps];
         private readonly List<(Rect box, Color colour)> squares = new(64);
@@ -52,11 +53,15 @@ namespace Pachari.UI
         };
 
         /// <summary>Null for a piece nothing comes loose from.</summary>
-        public static GearAir For(GearEffect effect) => !effect.IsBig ? null : new GearAir(effect);
+        public static GearAir For(GearEffect effect) => For(effect, effect.Grain);
 
-        private GearAir(GearEffect effect)
+        /// <summary>With larger squares, for a small picture.</summary>
+        public static GearAir For(GearEffect effect, float grain) => !effect.IsBig ? null : new GearAir(effect, grain);
+
+        private GearAir(GearEffect effect, float grain)
         {
             this.effect = effect;
+            this.grain = grain;
             small = new Loose[Of(effect.Loose).count];
             if (effect.IsCold) veil = new (Vector2, float)[(VeilAcross + 1) * (VeilDown + 1)];
             wisps = new Loose[effect.Smokes ? Mathf.RoundToInt(Mathf.Clamp(Mathf.RoundToInt(GearEffect.Length(effect.Rim) / 36f), 8, SmokeWisps) * effect.Smoke) : 0];
@@ -75,7 +80,7 @@ namespace Pachari.UI
             unit = ((Vector2)pose.MultiplyVector(Vector3.up)).magnitude;
             down = falls.sqrMagnitude > .0001f ? falls.normalized : Vector2.up;
             var side = new Vector2(down.y, -down.x);
-            float half = effect.Grain * .5f;
+            float half = grain * .5f;
             float gust = .35f + .65f * Hills(time * .5f, 3f, 61);
             for (int i = 0; i < small.Length; i++)
             {
@@ -109,7 +114,8 @@ namespace Pachari.UI
                         break;
                     case GearLoose.Sand: // blown past it in a few winding ribbons, each grain with a short tail
                         float wave = i % Ribbons * 2.1f - time * 1.3f;
-                        for (int k = 0; k < 3; k++)
+                        if (grain > effect.Grain && i % 2 > 0) break; // larger grains, fewer of them and without a tail
+                        for (int k = 0; k < (grain > effect.Grain ? 1 : 3); k++)
                         {
                             float before = (u - .3f) * 120f - k * 1.8f;
                             Add(small[i].At, 7f * (Mathf.Sin(before * .055f + wave) - Mathf.Sin(wave)) + .06f * before, before, half, shown * gust * (1f - .3f * k), Color.Lerp(effect.Bright, effect.Colour, Chance(i, 8, 0)), false);
@@ -212,7 +218,7 @@ namespace Pachari.UI
                 int seed = Mathf.RoundToInt(hitAt * 10f);
                 for (int i = 0; i < HitWisps; i++) hitWisps[i] = pose.MultiplyPoint3x4(GearEffect.Along(effect.Rim, Mathf.Repeat((i + seed) * .618f + .09f * Chance(i, 51, seed), 1f)).at);
             }
-            float half = effect.Grain * .5f;
+            float half = grain * .5f;
             for (int i = 0; i < HitSparks; i++)
             {
                 float u = since / (.45f + .35f * Chance(i, 11, 7));
@@ -396,6 +402,78 @@ namespace Pachari.UI
                 }
             }
             Indices(mesh, squares.Count, toElement);
+        }
+
+        // ---------------------------------------------------------------- small, into a shared texture
+
+        private const int Behind = 5, InFront = 6;
+        private static Material plain, smoke;
+
+        /// <summary>All of it into the place of a small picture (SmallGear), where Move was given no pose. It fades towards the rim of the place and never leaves it.</summary>
+        public void DrawInto(Rect place, LivingGear gear)
+        {
+            var (whole, room) = gear.Drawing;
+            void Corner(float x, float y, float u, float v)
+            {
+                var at = new Vector2((x + room) / whole.x, (y + room) / whole.y);
+                GL.MultiTexCoord2(0, u, v);
+                GL.MultiTexCoord2(1, x + room, y + room);
+                GL.Vertex3(place.x + at.x * place.width, place.y + (1f - at.y) * place.height, 0f);
+            }
+            void Begin(ref Material material, Texture2D picture, int pass)
+            {
+                if (material == null) material = new Material(Resources.Load<Shader>(LivingGear.ShaderFile)) { hideFlags = HideFlags.HideAndDontSave };
+                material.mainTexture = picture;
+                material.SetVector("_Size", new Vector4(whole.x, whole.y, 0f, 0f));
+                material.SetPass(pass);
+                GL.Begin(GL.QUADS);
+            }
+            if (seen.Count > 0 && Pictures != null)
+            {
+                Begin(ref smoke, Pictures, Behind);
+                var colour = effect.Colour;
+                float half = Tile * effect.Grain * .5f;
+                foreach (var wisp in seen)
+                {
+                    int stage = Mathf.Min((int)(wisp.Stage + .5f), Stages - 1);
+                    float u0 = stage / (float)Stages, u1 = (stage + 1) / (float)Stages, v0 = wisp.Shape / (float)Rows, v1 = (wisp.Shape + 1) / (float)Rows;
+                    if (wisp.Mirrored) (u0, u1) = (u1, u0);
+                    colour.a = wisp.Alpha;
+                    GL.Color(colour);
+                    Corner(wisp.At.x - half, wisp.At.y + half, u0, v0);
+                    Corner(wisp.At.x - half, wisp.At.y - half, u0, v1);
+                    Corner(wisp.At.x + half, wisp.At.y - half, u1, v1);
+                    Corner(wisp.At.x + half, wisp.At.y + half, u1, v0);
+                }
+                GL.End();
+            }
+            if (effect.IsCold && calm > 0f)
+            {
+                Begin(ref plain, Texture2D.whiteTexture, Behind);
+                var colour = Color.Lerp(effect.Colour, effect.Bright, .65f);
+                void Mist(int i, int k)
+                {
+                    var (at, alpha) = veil[i * (VeilDown + 1) + k];
+                    colour.a = alpha;
+                    GL.Color(colour);
+                    Corner(at.x, at.y, .5f, .5f);
+                }
+                for (int i = 0; i < VeilAcross; i += 2) for (int k = 0; k < VeilDown; k += 2) { Mist(i, k); Mist(i + 2, k); Mist(i + 2, k + 2); Mist(i, k + 2); }
+                GL.End();
+            }
+            if (squares.Count == 0) return;
+            Begin(ref plain, Texture2D.whiteTexture, InFront);
+            foreach (var (box, colour) in squares)
+            {
+                GL.Color(colour);
+                // On whole points of the texture, or a square would be a pale spot over four of them.
+                float x = Mathf.Round((box.xMin + room) / grain) * grain - room, y = Mathf.Round((box.yMin + room) / grain) * grain - room;
+                Corner(x, y + box.height, .5f, .5f);
+                Corner(x, y, .5f, .5f);
+                Corner(x + box.width, y, .5f, .5f);
+                Corner(x + box.width, y + box.height, .5f, .5f);
+            }
+            GL.End();
         }
 
         // In a mirrored element (a bow held the other way round) the corners run backwards, and Unity would not draw them.

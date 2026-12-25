@@ -266,6 +266,7 @@ namespace Pachari.UI
                 choice.AddToClassList("combat-equipment-choice");
                 GearLook.Mark(choice, item);
                 var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                GearPicture.ShowSmall(icon, item.Icon);
                 icon.AddToClassList("combat-equipment-choice__icon");
                 var details = new VisualElement();
                 details.AddToClassList("combat-equipment-choice__details");
