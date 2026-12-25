@@ -31,6 +31,7 @@ namespace Pachari.Tests
             // Only now: the screen looks at its new size, sees that this is a computer and would take it off again.
             Set("phoneLayout", true);
             root.AddToClassList("phone");
+            Call("BuildSkillList"); // no Combat button there
             var tiles = root.Q("header-nav").Children().ToList();
             Assert.AreEqual(8, tiles.Count);
             var texts = new[] { "12", "12", "1000/1000", "12", "9+", "12", "12", "59:59" };

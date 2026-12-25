@@ -164,7 +164,7 @@ namespace Pachari.Tests
             foreach (string id in CombatSkills.Ids)
             {
                 At(id, 72);
-                Call("ShowSkillMastery");
+                Call("ShowMasteryOf", database.Get(id));
                 Assert.AreEqual(4, Steps.Count, id);
                 Assert.IsNull(Window.Q(className: "mastery-card"), id);
                 StringAssert.Contains($"{database.Get(id).DisplayName} Mastery", Words);
@@ -198,7 +198,7 @@ namespace Pachari.Tests
                 At(skill, level);
                 root.Q("main-screen").style.display = DisplayStyle.Flex;
                 root.Q("profile-screen").style.display = DisplayStyle.None;
-                Call("ShowSkillMastery");
+                Call("ShowMasteryOf", database.Get(skill));
                 LayOut();
                 var panel = Window.Q(className: "modal__panel").worldBound;
                 if (panel.xMin < 0f || panel.yMin < 0f || panel.xMax > width || panel.yMax > height) wrong.Add($"{skill}: the window {panel}");

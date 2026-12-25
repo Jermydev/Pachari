@@ -36,9 +36,9 @@ namespace Pachari.Editor
             ("alchemy", "Alchemy", SkillGroup.Crafting, "Brew the potions that keep you alive in fights."),
             ("leatherworking", "Leatherworking", SkillGroup.Crafting, "Stitch leather into armor for rangers."),
             ("weaving", "Weaving", SkillGroup.Crafting, "Spin plants into thread and cloth, and sew robes for mages."),
-            ("melee", "Melee", SkillGroup.Combat, "Fight up close with swords, axes and maces. Strong against Ranged."),
-            ("ranged", "Ranged", SkillGroup.Combat, "Attack from a distance with bows and thrown weapons. Strong against Magic."),
-            ("magic", "Magic", SkillGroup.Combat, "Cast spells with staves and tomes. Strong against Melee."),
+            ("melee", "Knight", SkillGroup.Combat, "Fight up close with swords, axes and maces. Strong against archers."),
+            ("ranged", "Ranger", SkillGroup.Combat, "Attack from a distance with bows and crossbows. Strong against casters."),
+            ("magic", "Mage", SkillGroup.Combat, "Cast spells with staves and wands. Strong against armored fighters."),
             ("defence", "Defense", SkillGroup.Combat, "Take less damage and have more health."),
         };
 

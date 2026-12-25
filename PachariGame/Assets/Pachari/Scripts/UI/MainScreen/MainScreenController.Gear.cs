@@ -61,7 +61,7 @@ namespace Pachari.UI
             bonusButton.AddToClassList("skill-mastery-button");
             if (skillMasteryButton?.parent is { } header) header.Insert(header.IndexOf(skillMasteryButton) + 1, bonusButton);
             // The same window from the gear itself: in the equipment window, and beside the gear sets of the combat page.
-            foreach (var place in new[] { equipmentBonuses?.parent, root.Q("combat-equipment-slots")?.parent })
+            foreach (var place in new[] { equipmentBonuses?.parent, root.Q("combat-gear-more") })
             {
                 if (place == null) continue;
                 var more = new Button(ShowBonuses) { text = "All bonuses", name = "gear-bonus-button" };
@@ -184,12 +184,15 @@ namespace Pachari.UI
 
         // ---- Every bonus of a skill ----
 
-        private void ShowBonuses()
+        private void ShowBonuses() => ShowBonusesOf(selected);
+
+        private void ShowBonusesOf(SkillDefinition skill)
         {
-            if (selected == null || currentSession == null) return;
-            bonusTitle.text = $"{selected.DisplayName} bonuses";
+            if (skill == null || currentSession == null) return;
+            bonusTitle.text = $"{skill.DisplayName} bonuses";
             bonusList.Clear();
-            var lines = BonusOverview.For(currentSession, database, selected.Id);
+            if (ClassTabs(skill, ShowBonusesOf) is { } classes) bonusList.Add(classes);
+            var lines = BonusOverview.For(currentSession, database, skill.Id);
             if (lines.Count == 0) bonusList.Add(Words("You have no bonuses here yet. Gear, tool upgrades in the shop, mastery and meals all give some.", "bonus-window__empty"));
             foreach (var line in lines)
             {
@@ -206,7 +209,7 @@ namespace Pachari.UI
                 row.Add(parts);
                 bonusList.Add(row);
             }
-            var sets = BonusOverview.Sets(currentSession, database, selected.Id);
+            var sets = BonusOverview.Sets(currentSession, database, skill.Id);
             if (sets.Count > 0) bonusList.Add(Words("Sets", "bonus-window__heading"));
             foreach (var (set, worn) in sets)
             {

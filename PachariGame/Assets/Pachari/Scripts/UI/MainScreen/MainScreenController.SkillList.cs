@@ -45,6 +45,8 @@ namespace Pachari.UI
             if (headerNav != null)
             {
                 headerNav.Clear();
+                combatRow = null;
+                if (!phoneLayout) headerNav.Add(CreateCombatRow());
                 headerNav.Add(CreateCampRow());
                 headerNav.Add(CreateTownRow());
                 headerNav.Add(CreateBankRow());
@@ -70,11 +72,13 @@ namespace Pachari.UI
                 services.Add(CreatePartyRow());
                 services.Add(CreatePeddlerRow());
                 skillList.Add(services);
+                if (!phoneLayout) skillList.Add(CreateCombatRow());
             }
 
             skillList.Add(CreateSkillListHead());
             foreach (SkillGroup group in System.Enum.GetValues(typeof(SkillGroup)))
             {
+                if (group == SkillGroup.Combat && !phoneLayout) { BuildClassStrip(); continue; } // on the Combat page
                 bool any = false;
                 foreach (var skill in database.Skills)
                 {
@@ -277,6 +281,7 @@ namespace Pachari.UI
             if (left + tooltipWidth > rootBounds.width - 8f)
                 left = rowBounds.xMin - rootBounds.xMin - tooltipWidth - 10f;
             float top = rowBounds.yMin - rootBounds.yMin;
+            if (rowRoot.ClassListContains("class-button")) (left, top) = (rowBounds.xMin - rootBounds.xMin, rowBounds.yMax - rootBounds.yMin + 6f); // under a class
             skillHoverTooltip.style.left = Mathf.Clamp(left, 8f + CardsBegin, Mathf.Max(8f + CardsBegin, rootBounds.width - tooltipWidth - 8f));
             skillHoverTooltip.style.top = Mathf.Clamp(top, 8f, Mathf.Max(8f, rootBounds.height - tooltipHeight - 8f));
         }

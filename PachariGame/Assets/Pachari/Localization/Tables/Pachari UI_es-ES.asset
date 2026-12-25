@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: Cuerpo a cuerpo
+    m_Localized: Caballero
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: A distancia
+    m_Localized: Explorador
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magia
+    m_Localized: Mago
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

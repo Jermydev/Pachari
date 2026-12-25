@@ -47,7 +47,23 @@ namespace Pachari.UI
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
             combatPanel.PotionsWanted -= OpenPotionShop; combatPanel.PotionsWanted += OpenPotionShop;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
+            combatPanel.TowerWanted -= ShowTower; combatPanel.TowerWanted += ShowTower;
+            combatPanel.RaidsWanted -= OpenRaids; combatPanel.RaidsWanted += OpenRaids;
+            (combatPanel.TowerNow, combatPanel.RaidsNow) = (TowerNow, RaidsNow);
         }
+
+        private void OpenRaids() => OpenParty(false);
+
+        // Under the picture of the tower and of the raids on the Combat page.
+        private (string text, bool isReady) TowerNow() => currentSession?.Tower is not { } tower ? ("", false)
+            : tower.IsRunning ? ($"You are on floor {tower.Floor.Number}", true)
+            : tower.BestLevel < TowerCatalog.MinimumLevel ? ($"Needs level {TowerCatalog.MinimumLevel}", false)
+            : (tower.BestFloor > 0 ? $"Ready  ·  best floor {tower.BestFloor}" : "Ready", true);
+
+        private (string text, bool isReady) RaidsNow() => currentSession?.Raids is not { } raids ? ("", false)
+            : raids.IsFighting ? ("You are in a raid", true)
+            : !raids.InCamp || raids.PlayersInCamp < 2 ? ("Needs at least one friend", false)
+            : raids.IsOpen ? ("Ready", true) : ("Open on Saturday and Sunday", false);
 
         private void UnbindFights()
         {

@@ -94,7 +94,7 @@ namespace Pachari.Game
         private double RiskOf(FallRisk kit)
         {
             if (risks.TryGetValue(kit, out double risk)) return risk;
-            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see KnowsOldArmour
+            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see OutlookSoon
             if (risks.Count >= KeptRisks) risks.Clear();
             return risks[kit] = kit.PerHour();
         }

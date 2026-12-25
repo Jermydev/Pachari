@@ -10,11 +10,21 @@ namespace Pachari.Game
     /// <summary>A named set of gear for one fighting style, to put on with one click.</summary>
     public sealed class GearSet
     {
-        public string Name { get; internal set; }
+        public string Name { get => Shown(SavedName, Style); internal set => SavedName = value; }
+        /// <summary>The name as it stands in the save.</summary>
+        internal string SavedName { get; private set; }
         /// <summary>melee, ranged or magic.</summary>
         public string Style { get; internal set; }
         /// <summary>The pieces: whose slot, which slot and which item. Slots that were empty are not listed.</summary>
         public IReadOnlyList<EquipmentEntry> Pieces { get; internal set; } = Array.Empty<EquipmentEntry>();
+
+        // "Melee 1" was the name the game gave before the classes had names. It is only shown as "Knight 1", the save keeps it.
+        private static string Shown(string name, string style)
+        {
+            string old = style == "ranged" ? "Ranged " : style == "magic" ? "Magic " : "Melee ";
+            return name != null && name.StartsWith(old, StringComparison.Ordinal) && int.TryParse(name.Substring(old.Length), System.Globalization.NumberStyles.None, null, out int number)
+                ? $"{CombatManager.StyleName(style)} {number}" : name;
+        }
 
         public string ItemIn(string owner, EquipmentSlot slot) =>
             Pieces.FirstOrDefault(p => p.skillId == owner && p.slot == slot).itemId;
@@ -67,7 +77,7 @@ namespace Pachari.Game
             if (style == "magic") yield return ("magic", EquipmentSlot.Book);
         }
 
-        private static bool IsStyle(string style) => Array.IndexOf(RaidFighter.Styles, style) >= 0;
+        private static bool IsStyle(string style) => CombatManager.IsStyle(style);
 
         // ---- Keeping sets ----
 
@@ -239,7 +249,7 @@ namespace Pachari.Game
             foreach (var entry in session.Equipment.All)
             {
                 if (entry.itemId != change.Wanted || SelectsStack(entry.slot)) continue;
-                return $"You wear your only {name} {(entry.skillId == change.Owner ? "in another slot" : $"for {SkillName(entry.skillId)}")}.";
+                return $"You wear your only {name} {(entry.skillId == change.Owner ? "in another slot" : CombatManager.IsStyle(entry.skillId) ? $"as a {SkillName(entry.skillId)}" : $"for {SkillName(entry.skillId)}")}.";
             }
             return $"You have no {name}.";
         }
@@ -259,7 +269,7 @@ namespace Pachari.Game
 
         // ---- Saving ----
 
-        public void Save(SaveData data) => data.gearSets = sets.Select(s => new GearSetEntry { name = s.Name, style = s.Style, pieces = s.Pieces.ToList() }).ToList();
+        public void Save(SaveData data) => data.gearSets = sets.Select(s => new GearSetEntry { name = s.SavedName, style = s.Style, pieces = s.Pieces.ToList() }).ToList();
 
         public void Restore(SaveData data)
         {

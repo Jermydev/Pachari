@@ -220,6 +220,7 @@ namespace Pachari.UI
                 old.Root.RemoveFromClassList("skill-row--selected");
             selected = null;
             RefreshHeader();
+            combatRow?.RemoveFromClassList("skill-row--selected");
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
             townRow?.RemoveFromClassList("skill-row--selected");

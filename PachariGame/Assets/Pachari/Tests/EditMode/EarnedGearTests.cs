@@ -33,13 +33,13 @@ namespace Pachari.Tests
         // ---- Wearing ----
 
         [Test] public void EveryPieceAsksForTheLevelOfItsOwnStyle() => Cases.Run(this);
-        [Case("melee", "cobalt_helmet", EquipmentSlot.Helmet, "Melee")]
-        [Case("defence", "cobalt_shield", EquipmentSlot.Tool, "Melee")]
-        [Case("melee", "cobalt_sword", EquipmentSlot.Tool, "Melee")]
-        [Case("ranged", "moose_leather_body", EquipmentSlot.Chest, "Ranged")]
-        [Case("ranged", "cedar_bow", EquipmentSlot.Tool, "Ranged")]
-        [Case("magic", "spidersilk_cloth_robe", EquipmentSlot.Chest, "Magic")]
-        [Case("magic", "cedar_staff", EquipmentSlot.Tool, "Magic")]
+        [Case("melee", "cobalt_helmet", EquipmentSlot.Helmet, "Knight")]
+        [Case("defence", "cobalt_shield", EquipmentSlot.Tool, "Knight")]
+        [Case("melee", "cobalt_sword", EquipmentSlot.Tool, "Knight")]
+        [Case("ranged", "moose_leather_body", EquipmentSlot.Chest, "Ranger")]
+        [Case("ranged", "cedar_bow", EquipmentSlot.Tool, "Ranger")]
+        [Case("magic", "spidersilk_cloth_robe", EquipmentSlot.Chest, "Mage")]
+        [Case("magic", "cedar_staff", EquipmentSlot.Tool, "Mage")]
         private void EveryPieceAsksForTheLevelOfItsOwnStyle(string owner, string id, EquipmentSlot slot, string name)
         {
             var item = database.FindItem(id);
@@ -66,7 +66,7 @@ namespace Pachari.Tests
         [Test]
         public void WhatAnOldSaveWearsStaysOnAndIsToldOnce()
         {
-            // Armour once asked for Defence: a mage with Defence 70 wore cobalt with Melee 20.
+            // Armour once asked for Defence: a mage with Defence 70 wore cobalt with Knight 20.
             Level("defence", 70); Level("melee", 20);
             var save = session.ToSaveData(T0);
             save.equipment.Add(new EquipmentEntry { skillId = "melee", slot = EquipmentSlot.Helmet, itemId = "cobalt_helmet" });

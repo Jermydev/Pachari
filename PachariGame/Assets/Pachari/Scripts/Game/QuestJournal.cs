@@ -97,7 +97,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// The skill and level a quest still waits for, when that is all that keeps it closed; null otherwise. "Any fighting
-        /// style" and the combat level point at Melee, or at whichever style the player fights with.
+        /// style" and the combat level point at the Knight, or at whichever style the player fights with.
         /// </summary>
         public (string skillId, int level)? WaitingFor(QuestDefinition quest)
         {
@@ -116,7 +116,7 @@ namespace Pachari.Game
             if (LastActWaits && quest.ActNumber == FinalAct) return "Open the last act on the Quest Board first";
             if (!IsActOpen(quest) && IsAhead(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
             string skillText = LevelMet(quest) ? null
-                : $"{(quest.RequiredSkillId == QuestDefinition.AnyStyle ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId)} level {quest.RequiredSkillLevel}";
+                : $"{(quest.RequiredSkillId == QuestDefinition.AnyStyle ? "Knight, Ranger or Mage" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId)} level {quest.RequiredSkillLevel}";
             if (IsAhead(quest))
             {
                 string first = $"{(IsDone(current) ? "Claim" : "Finish")} first: {current.Title}";

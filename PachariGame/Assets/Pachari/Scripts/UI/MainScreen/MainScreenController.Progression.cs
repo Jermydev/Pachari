@@ -106,7 +106,7 @@ namespace Pachari.UI
         {
             var active = currentSession?.SkillEvents?.Current;
             bool running = active != null && active.RemainingSeconds > 0f;
-            bool themeActive = running && selected != null && selected.Id == active.SkillId;
+            bool themeActive = running && selected != null && (selected.Id == active.SkillId || active.SkillId == "defence" && IsCombatSkill(selected.Id));
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", themeActive);
             SetEventFx(themeActive, active);
             SetSurgeRow(running ? active.SkillId : null);

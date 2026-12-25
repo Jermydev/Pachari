@@ -155,10 +155,14 @@ namespace Pachari.UI
         /// <summary>Above the actions on a skill's page; across the top of the fight on a combat page.</summary>
         private void PlaceEventBanner(bool combatPage)
         {
-            if (eventBanner == null || combatStage == null || eventBanner.ClassListContains("event-banner--combat") == combatPage) return;
-            eventBanner.EnableInClassList("event-banner--combat", combatPage);
+            var choice = combatPage ? combatPanel?.ChoicePage : null; // while a fight is chosen it stands above the places
+            if (eventBanner == null || combatStage == null || eventBanner.parent == choice
+                || choice == null && eventBanner.ClassListContains("event-banner--combat") == combatPage && !eventBanner.ClassListContains("event-banner--choice")) return;
+            eventBanner.EnableInClassList("event-banner--combat", combatPage && choice == null);
+            eventBanner.EnableInClassList("event-banner--choice", choice != null);
             eventBanner.RemoveFromHierarchy();
-            if (combatPage) combatStage.parent.Insert(combatStage.parent.IndexOf(combatStage) + 1, eventBanner);
+            if (choice != null) choice.Insert(0, eventBanner);
+            else if (combatPage) combatStage.parent.Insert(combatStage.parent.IndexOf(combatStage) + 1, eventBanner);
             else eventBannerPage.Insert(eventBannerPage.IndexOf(eventBannerBelow), eventBanner);
         }
 
@@ -174,6 +178,7 @@ namespace Pachari.UI
             }
             surgeRowSkillId = skillId;
             if (skillId != null && rows.TryGetValue(skillId, out var row)) row.Root.AddToClassList("skill-row--surge");
+            MarkCombatSurge();
         }
 
         /// <summary>Every frame: the pulse, the drifting embers and the banner's shine.</summary>

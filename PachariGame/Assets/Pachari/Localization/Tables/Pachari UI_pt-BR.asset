@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: Corpo a corpo
+    m_Localized: Cavaleiro
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: "\xC0 dist\xE2ncia"
+    m_Localized: Patrulheiro
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magia
+    m_Localized: Mago
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

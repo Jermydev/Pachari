@@ -57,16 +57,17 @@ namespace Pachari.Tests
         {
             panel.ShowForSkill(style);
             Assert.IsTrue(Choosing);
-            foreach (var name in new[] { "combat-panel-tabs", "combat-view", "dungeon-view", "special-bar" }) Assert.IsNotNull(Choice.Q(name), name);
+            foreach (var name in new[] { "combat-view", "dungeon-view" }) Assert.IsNotNull(Choice.Q(name), name);
+            Assert.IsNotNull(root.Q(className: "combat-loadout-panel").Q("special-bar"), "the special attacks stand under the gear");
             Assert.IsFalse(IsOpen(Window), "nothing lies over the page");
             Assert.IsTrue(IsOpen(root.Q("combat-view")));
-            Assert.AreEqual(database.CombatAreas.Count, root.Q("combat-view").Query<Button>(className: "combat-area-choice").ToList().Count);
+            Assert.AreEqual(database.CombatAreas.Count + 3, root.Q("combat-view").Query<Button>(className: "combat-area-choice").ToList().Count, "every place, the dungeons, the tower and the raids");
 
             Assert.IsTrue(Fight(style), session.Combat.LastMessage);
             Redraw();
             Assert.IsFalse(Choosing);
-            foreach (var name in new[] { "combat-panel-tabs", "combat-view", "dungeon-view" }) Assert.IsNotNull(Window.Q(name), name);
-            Assert.AreEqual(0, Choice.Query(className: "special-bar").ToList().Count, "the special attacks are back beside the fight");
+            foreach (var name in new[] { "combat-view", "dungeon-view" }) Assert.IsNotNull(Window.Q(name), name);
+            Assert.IsNotNull(root.Q(className: "combat-scene").Q("special-bar"), "the special attacks are back beside the fight");
             Assert.IsFalse(IsOpen(Window));
             panel.ShowDungeons();
             Assert.IsTrue(IsOpen(Window), "during a fight the window opens");
@@ -77,9 +78,9 @@ namespace Pachari.Tests
         [Test]
         public void ALongForecastStandsInTwoLines()
         {
-            const string low = "Your potions will soon run out here. Its heavy blows hurt. Guarding would help.", wins = "That is about 22 wins and 19,950,241 Magic XP.";
+            const string low = "Your potions will soon run out here. Its heavy blows hurt. Guarding would help.", wins = "That is about 22 wins and 19,950,241 Mage XP.";
             Assert.AreEqual($"{low}\n{wins}", CombatPanel.OneOrTwoLines(low, wins));
-            Assert.AreEqual("About 25 wins and 22,439,845 Melee XP an hour. You can hold out here.", CombatPanel.OneOrTwoLines("About 25 wins and 22,439,845 Melee XP an hour.", "You can hold out here."));
+            Assert.AreEqual("About 25 wins and 22,439,845 Knight XP an hour. You can hold out here.", CombatPanel.OneOrTwoLines("About 25 wins and 22,439,845 Knight XP an hour.", "You can hold out here."));
         }
 
         [Test]
@@ -96,14 +97,15 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ThePageOpensOnTheLastAreaThatIsOpenToThePlayer()
+        public void WithoutAFightTheLastOpenPlaceHasTheGoldFrame()
         {
+            string Framed() => Choice.Q("combat-view").Query<Button>(className: "combat-area-choice--selected").ToList().Single().name;
             panel.ShowForSkill("melee");
-            Assert.AreEqual(database.CombatAreas[0].DisplayName, Choice.Q<Label>(className: "combat-region__title").text);
+            Assert.AreEqual("place-" + database.CombatAreas[0].Id, Framed());
             foreach (var style in Styles.Append("defence")) session.Skills.SetXp(style, XpTable.XpForLevel(99));
             panel.ShowForSkill("melee");
             var open = database.CombatAreas.Last(a => session.Combat.CanEnter(a.RequiredLevel, "melee") && session.Combat.Gate(a.Id).Length == 0);
-            Assert.AreEqual(open.DisplayName, Choice.Q<Label>(className: "combat-region__title").text);
+            Assert.AreEqual("place-" + open.Id, Framed());
         }
 
         [Test]
@@ -111,8 +113,7 @@ namespace Pachari.Tests
         {
             panel.ShowForSkill("melee");
             foreach (var skill in Styles) session.Equipment.Unequip(skill, EquipmentSlot.Tool, session.Inventory);
-            string before = Choice.Q<Label>("combat-choice-note").text;
-            StringAssert.StartsWith("Pick an area", before);
+            Assert.IsFalse(IsOpen(Choice.Q("combat-choice-note")), "there is nothing to say yet");
             var locked = database.CombatAreas.Last();
             Assert.IsFalse(session.Combat.StartAreaCombat(locked, locked.Enemies[0], "melee"));
             Redraw();

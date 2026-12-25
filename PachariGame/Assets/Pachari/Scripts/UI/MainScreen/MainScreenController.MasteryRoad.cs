@@ -36,11 +36,18 @@ namespace Pachari.UI
             masteryTimer?.Pause();
         }
 
-        private void ShowSkillMastery()
+        // The skill of the window: the one of the page, or another fighting skill of the row on top of it.
+        private SkillDefinition masterySkill;
+        private VisualElement masteryClasses;
+
+        private void ShowSkillMastery() => ShowMasteryOf(selected);
+
+        private void ShowMasteryOf(SkillDefinition skill)
         {
-            if (selected == null || currentSession == null) return;
+            if (skill == null || currentSession == null) return;
+            masterySkill = skill;
             askedChange = null;
-            masteryStepShown = MasteryRoad.ToShow(currentSession, database, selected.Id)?.Level ?? 0;
+            masteryStepShown = MasteryRoad.ToShow(currentSession, database, masterySkill.Id)?.Level ?? 0;
             RefreshSkillMastery();
             SetDisplay(skillMasteryModal, true);
             skillMasteryModal?.BringToFront();
@@ -74,17 +81,20 @@ namespace Pachari.UI
         // Only while the window is open: the bar of the level goes on, and a new level is seen at once.
         private void TickMastery()
         {
-            if (!IsShown(skillMasteryModal) || currentSession == null || selected == null) { masteryTimer?.Pause(); return; }
-            if (currentSession.Skills.GetLevel(selected.Id) != masteryLevelDrawn) RefreshSkillMasteryIfOpen(); else DrawMasteryLevel();
+            if (!IsShown(skillMasteryModal) || currentSession == null || masterySkill == null) { masteryTimer?.Pause(); return; }
+            if (currentSession.Skills.GetLevel(masterySkill.Id) != masteryLevelDrawn) RefreshSkillMasteryIfOpen(); else DrawMasteryLevel();
             masteryGlow?.EnableInClassList("mastery-step__glow--on", GameSettings.ScreenEffects && !masteryGlow.ClassListContains("mastery-step__glow--on"));
         }
 
         private void RefreshSkillMastery()
         {
-            if (skillMasteryList == null || currentSession == null || selected == null || database == null) return;
-            masterySteps = MasteryRoad.For(database, selected.Id);
-            skillMasteryTitle.text = $"{selected.DisplayName} Mastery";
-            if (masteryIcon != null) masteryIcon.style.backgroundImage = selected.Icon != null ? new StyleBackground(selected.Icon) : new StyleBackground();
+            if (skillMasteryList == null || currentSession == null || masterySkill == null || database == null) return;
+            masterySteps = MasteryRoad.For(database, masterySkill.Id);
+            skillMasteryTitle.text = $"{masterySkill.DisplayName} Mastery";
+            masteryClasses?.RemoveFromHierarchy();
+            masteryClasses = ClassTabs(masterySkill, ShowMasteryOf);
+            if (masteryClasses != null) masteryNow?.parent.Insert(masteryNow.parent.IndexOf(masteryNow), masteryClasses);
+            if (masteryIcon != null) masteryIcon.style.backgroundImage = masterySkill.Icon != null ? new StyleBackground(masterySkill.Icon) : new StyleBackground();
             DrawMasteryLevel();
             DrawMasteryNow();
             skillMasteryList.Clear();
@@ -95,26 +105,26 @@ namespace Pachari.UI
 
         private void DrawMasteryLevel()
         {
-            masteryLevelDrawn = currentSession.Skills.GetLevel(selected.Id);
+            masteryLevelDrawn = currentSession.Skills.GetLevel(masterySkill.Id);
             if (masteryLevelText != null) masteryLevelText.text = $"Level {masteryLevelDrawn}";
             if (masteryFill != null) masteryFill.style.width = Length.Percent(LevelPart() * 100f);
         }
 
         // How far the level of now is to the one after it, from 0 to 1.
-        private float LevelPart() => masteryLevelDrawn >= XpTable.MaxLevel ? 1f : XpTable.ProgressInLevel(currentSession.Skills.GetXp(selected.Id));
+        private float LevelPart() => masteryLevelDrawn >= XpTable.MaxLevel ? 1f : XpTable.ProgressInLevel(currentSession.Skills.GetXp(masterySkill.Id));
 
         private void DrawMasteryNow()
         {
             if (masteryNow == null) return;
             masteryNow.Clear();
-            var have = MasteryRoad.Have(currentSession, selected.Id);
+            var have = MasteryRoad.Have(currentSession, masterySkill.Id);
             masteryNow.Add(Words("You have now:", "mastery-now__caption"));
-            string text = have.Count > 0 ? MasteryRoad.Text(have, selected.Id) : $"Nothing yet. The first reward comes at level {masterySteps[0].Level}.";
+            string text = have.Count > 0 ? MasteryRoad.Text(have, masterySkill.Id) : $"Nothing yet. The first reward comes at level {masterySteps[0].Level}.";
             var line = Words(text, "mastery-now__text");
             line.EnableInClassList("mastery-now__text--none", have.Count == 0);
             masteryNow.Add(line);
             // The other rewards of a skill are for this skill alone.
-            if (selected.Id == "defence" && have.Any(b => b.perk == GearPerk.EnemyGold)) masteryNow.Add(Words("The gold comes in every fight.", "mastery-now__note"));
+            if (masterySkill.Id == "defence" && have.Any(b => b.perk == GearPerk.EnemyGold)) masteryNow.Add(Words("The gold comes in every fight.", "mastery-now__note"));
         }
 
         // ---- The road ----
@@ -189,7 +199,7 @@ namespace Pachari.UI
             if (currentSession.Titles.Catalog.Find(step.Goal?.TitleId) is { } title) return Picture(TitlePicture(title, database), look);
             if (currentSession.Choices.IsOpen(step.Choice)) return Words("?", look, "mastery-question");
             if (step.Choice?.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked) return Picture(MasterySigns.Of(picked.Perk, step.SkillId, database), look);
-            return Picture(MasterySigns.Painted(step.Bonuses[0].perk) ?? selected.Icon, look);
+            return Picture(MasterySigns.Painted(step.Bonuses[0].perk) ?? masterySkill.Icon, look);
         }
 
         private static VisualElement Swatch(LookItem dye, string look)
@@ -234,7 +244,7 @@ namespace Pachari.UI
         {
             if (masteryDetail == null) return;
             masteryDetail.Clear();
-            var step = masterySteps.FirstOrDefault(s => s.Level == masteryStepShown) ?? MasteryRoad.ToShow(currentSession, database, selected.Id);
+            var step = masterySteps.FirstOrDefault(s => s.Level == masteryStepShown) ?? MasteryRoad.ToShow(currentSession, database, masterySkill.Id);
             if (step == null) return;
             int pick = currentSession.Choices.PickOf(step.Choice);
             bool reached = step.IsReached(currentSession), open = currentSession.Choices.IsOpen(step.Choice);
@@ -301,7 +311,7 @@ namespace Pachari.UI
             // With painted signs every bonus has its own, until then all of them share the picture of the skill.
             if (step.Bonuses.All(b => MasterySigns.Painted(b.perk) != null))
                 foreach (var (perk, amount) in step.Bonuses) Row(Picture(MasterySigns.Painted(perk), Look), GearPerks.Sentence(perk, amount, step.SkillId), "mastery-reward__text--bonus");
-            else Row(Picture(selected.Icon, Look), step.BonusText, "mastery-reward__text--bonus");
+            else Row(Picture(masterySkill.Icon, Look), step.BonusText, "mastery-reward__text--bonus");
             return box;
         }
 

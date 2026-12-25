@@ -1,0 +1,245 @@
+/* Combat.uss: the Combat page (MainScreenController.Combat.cs, CombatPanel.Places.cs, CombatPanel.Enemies.cs). Loaded after Fights.uss. */
+
+/* ===== The three classes and Defense, on top of the page ===== */
+.combat-classes { flex-direction: row; flex-shrink: 0; height: 68px; margin: 0 108px 10px 0; }
+.phone .combat-classes { display: none; } /* there they stand in the menu of the skills */
+.combat-stage > .combat-stage__health-row { margin-right: 0; } /* the eye and the question mark are above it now */
+.phone .combat-stage > .combat-stage__health-row { margin-right: 50px; }
+.class-button {
+    flex-direction: row;
+    align-items: center;
+    width: 226px;
+    flex-shrink: 1;
+    margin: 0 8px 0 0;
+    padding: 5px 14px 5px 7px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/skill_row.png");
+    -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 34; -unity-slice-bottom: 34;
+    -unity-slice-scale: 0.36px;
+    -unity-background-image-tint-color: rgb(206, 190, 176);
+}
+.class-button:hover { -unity-background-image-tint-color: white; }
+.class-button.skill-row--selected { background-image: url("../Art/UI/skill_row_selected.png"); -unity-background-image-tint-color: white; }
+.class-button.skill-row--surge { border-width: 2px; padding: 3px 12px 3px 5px; }
+.class-button__picture { width: 54px; height: 54px; margin: 0 10px 0 0; flex-shrink: 0; }
+.class-button__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.class-button__top { flex-direction: row; align-items: center; }
+.class-button__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; font-size: var(--text-18); -unity-font-style: bold; color: rgb(242, 224, 186); }
+.class-button.skill-row--selected .class-button__name, .class-button.skill-row--active .class-button__name { color: rgb(255, 218, 124); }
+.class-button__level { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; color: rgb(250, 238, 212); }
+.class-button .class-button__bar { height: 8px; margin: 5px 0 0 0; }
+.class-button .class-button__camp { position: relative; right: auto; top: auto; bottom: auto; flex-direction: row; margin: 0 6px 0 0; height: 16px; }
+.class-button .skill-row__camp-tag { width: 26px; height: 16px; margin: 0 0 0 3px; padding: 0; font-size: var(--text-14); -unity-text-align: middle-center; }
+/* Defense: a level and no class, so it is a quiet board and not a fourth button of the same kind. */
+.class-button--defence { flex-grow: 1; flex-basis: 0; width: auto; min-width: 200px; margin: 0; }
+.class-button--defence .class-button__picture { width: 44px; height: 44px; margin-left: 5px; }
+.class-button--defence .class-button__words { flex-grow: 0; flex-basis: 170px; flex-shrink: 0; }
+.class-button--defence .class-button__bar .bar__fill { -unity-background-image-tint-color: rgb(120, 170, 214); }
+#combat-health-line { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 0 0 18px; padding: 0; overflow: hidden; -unity-text-align: middle-left; white-space: normal; font-size: var(--text-15); color: rgb(226, 212, 188); }
+
+/* P1 to P4 of everybody who fights, on the Combat button */
+.nav-combat__mates { position: absolute; left: 3px; top: 5px; flex-direction: column; }
+.nav-combat__mates .skill-row__camp-tag { width: 24px; height: 15px; margin: 0 0 1px 0; padding: 0; font-size: var(--text-13); -unity-text-align: middle-center; }
+
+/* The four of them in the windows of Mastery and of the bonuses */
+.class-tabs { flex-shrink: 0; margin: 0 0 10px 0; }
+
+/* The surge of a skill: in a fight under the health, one strip further down than on a phone; above the places while a fight is chosen */
+.event-banner--combat { top: 232px; }
+.event-banner--choice { flex-shrink: 0; margin: 0 0 8px 0; }
+.phone .event-banner--combat { top: 154px; }
+
+/* Larger letters */
+.larger-text .combat-classes { height: 76px; }
+.larger-text .class-button { width: 246px; }
+.larger-text .class-button--defence { width: auto; }
+
+/* The top bar has a button more: a little narrower when the bar is short */
+.header--compact .header-nav .nav-half { width: 72px; }
+
+/* ===== The gear: everything about how one fights stands under it (CombatPanel.GearFoot.cs) ===== */
+.combat-stage--choosing .combat-loadout-panel { width: 330px; }
+.larger-text .combat-stage--choosing .combat-loadout-panel { width: 352px; }
+.combat-worn-set { position: absolute; right: 18px; top: 15px; margin: 0; padding: 0; font-size: var(--text-15); -unity-font-style: bold; color: rgb(158, 222, 136); }
+.combat-loadout-panel > .combat-panel-heading { letter-spacing: 0; font-size: var(--text-19); color: rgb(246, 222, 170); }
+.combat-loadout-panel > .gear-bonus-pair { flex-wrap: nowrap; justify-content: space-between; margin-top: 4px; }
+.combat-loadout-panel > .gear-bonus-pair > .button { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; padding: 5px 4px; min-height: 36px; font-size: var(--text-15); -unity-text-align: middle-center; }
+.combat-gear-row { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; margin: 4px 3px 0 3px; }
+.combat-gear-row > .special-bar { position: relative; left: 0; top: 0; }
+.combat-gear-row .special-slot { width: 50px; height: 50px; }
+.combat-gear-row > .button { width: 48%; margin: 0; padding: 5px 4px; min-height: 36px; font-size: var(--text-15); }
+.combat-loadout-panel > .combat-stage__block { position: relative; flex-shrink: 0; margin: 6px 3px 2px 3px; padding: 3px 6px; background-image: none; font-size: var(--text-15); -unity-text-align: middle-center; }
+.combat-gear-more { display: none; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.combat-gear-more--open { display: flex; }
+.combat-gear-more > .button { flex-grow: 1; margin: 3px; padding: 4px 8px; min-height: 32px; max-width: 100%; font-size: var(--text-14); }
+/* A phone has them all on the page, as before. */
+.phone .combat-gear-more { display: flex; margin: 0; }
+.phone #combat-gear-more-button { display: none; }
+.phone .combat-worn-set { top: 8px; right: 10px; }
+
+/* ===== Where to fight ===== */
+.game-fonts .choice-title, .game-fonts .place-tile__name, .game-fonts .enemy-row__name, .game-fonts .enemy-card__title, .game-fonts .combat-region__title,
+.game-fonts .class-button__name, .game-fonts .class-button__level { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.combat-choice > .combat-view, .combat-choice > .combat-view:hover { padding: 0 0 0 4px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.places, .enemies { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.places__list { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.choice-title { flex-shrink: 0; margin: 0 0 8px 2px; padding: 0; font-size: var(--text-24); -unity-font-style: bold; color: rgb(250, 212, 122); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.place-grid { flex-direction: row; flex-wrap: wrap; margin-right: -10px; }
+.place-tile, .place-tile:hover, .place-tile.combat-area-choice--selected, .place-tile.combat-area-choice--selected:hover {
+    flex-direction: row;
+    align-items: center;
+    border-width: 3px;
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+.place-tile { width: 24.2%; min-width: 0; min-height: 126px; margin: 0 0.8% 10px 0; padding: 7px 8px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+.place-tile:hover, .place-tile:focus { -unity-background-image-tint-color: white; }
+.place-tile:focus { border-color: rgba(246, 226, 178, 0.6); }
+.place-tile.combat-area-choice--selected, .place-tile.combat-area-choice--selected:hover { border-color: rgb(255, 206, 104); -unity-background-image-tint-color: white; }
+.place-tile__picture { width: 100px; height: 100px; margin: 0 10px 0 0; flex-shrink: 0; border-radius: 3px; overflow: hidden; }
+.place-tile__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.place-tile__name, .place-tile__level, .place-tile__text, .place-tile__state { margin: 0 0 4px 0; padding: 0; white-space: normal; }
+.place-tile__name { font-size: var(--text-18); -unity-font-style: bold; color: rgb(246, 232, 204); }
+.place-tile__level, .place-tile__text { font-size: var(--text-16); color: rgb(222, 206, 180); }
+.place-tile__state { font-size: var(--text-16); -unity-font-style: bold; color: rgb(214, 190, 160); }
+.place-tile--ready .place-tile__state { color: rgb(150, 220, 128); }
+.place-tile.combat-area-choice--locked .place-tile__name { color: rgb(206, 190, 166); }
+.place-tile--bigger { width: 32.4%; min-height: 138px; }
+.place-tile--bigger .place-tile__picture { width: 112px; height: 112px; }
+.places__line { height: 1px; margin: 4px 0 12px 0; background-color: rgba(190, 136, 64, 0.5); flex-shrink: 0; }
+.places__hint { flex-shrink: 0; margin: 6px 2px 0 2px; padding: 4px 10px; align-self: flex-start; white-space: normal; font-size: var(--text-15); color: rgb(222, 206, 180); background-color: rgba(14, 7, 4, 0.72); border-radius: 3px; }
+.places__hint--closed { color: rgb(255, 206, 140); }
+
+/* ===== The enemies of a place ===== */
+.enemies__head { flex-direction: row; align-items: center; flex-shrink: 0; margin: 0 0 10px 0; }
+.enemies__head > .combat-region__title { flex-shrink: 0; margin: 0 14px 0 6px; padding: 0; font-size: var(--text-24); color: rgb(250, 212, 122); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.enemies__head > .combat-region__level { flex-shrink: 0; margin: 0 14px 0 0; padding: 0; font-size: var(--text-16); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.enemies__head > .combat-region__description { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0; font-size: var(--text-15); color: rgb(226, 212, 188); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.back-to-places { flex-shrink: 0; margin: 0 8px 0 0; }
+.enemies__body { flex-grow: 1; flex-basis: 0; min-height: 0; flex-direction: row; }
+.enemies__list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 12px 0 0; }
+.enemy-row, .enemy-row:hover {
+    flex-direction: row;
+    align-items: center;
+    min-height: 96px;
+    margin: 0 0 8px 0;
+    padding: 6px 20px 6px 12px;
+    border-width: 3px;
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+.enemy-row { -unity-background-image-tint-color: rgb(206, 190, 176); }
+.enemy-row:hover, .enemy-row:focus { -unity-background-image-tint-color: white; }
+.enemy-row.enemy-row--selected { border-color: rgb(255, 206, 104); -unity-background-image-tint-color: white; }
+.enemy-row.enemy-row--wanted { border-color: rgb(255, 236, 170); }
+.enemy-row__picture { width: 78px; height: 78px; margin: 0 16px 0 0; flex-shrink: 0; }
+.enemy-row__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.enemy-row__name { margin: 0; padding: 0; font-size: var(--text-19); -unity-font-style: bold; white-space: normal; -unity-text-align: middle-left; color: rgb(246, 232, 204); }
+.enemy-row__name--boss { color: rgb(246, 188, 108); }
+.enemy-row__level { margin: 3px 0 0 0; padding: 0; font-size: var(--text-16); -unity-text-align: middle-left; color: rgb(222, 206, 180); }
+.enemy-row__safety { flex-shrink: 0; margin: 0; padding: 0; min-width: 96px; font-size: var(--text-17); -unity-font-style: bold; -unity-text-align: middle-right; color: rgb(214, 190, 160); }
+.enemy-row--locked .enemy-row__picture { opacity: 0.45; }
+.enemy-row--locked .enemy-row__name { color: rgb(196, 180, 158); }
+.enemy-row__safety.safety--calm, .enemy-card__outlook.safety--calm { color: rgb(150, 220, 128); }
+.enemy-row__safety.safety--careful, .enemy-card__outlook.safety--careful { color: rgb(250, 214, 110); }
+.enemy-row__safety.safety--dangerous, .enemy-card__outlook.safety--dangerous { color: rgb(255, 146, 124); }
+
+.enemy-card.enemy-card--chosen { width: 38%; min-width: 340px; max-width: 520px; flex-shrink: 0; margin: 0; padding: 14px 18px 14px 18px; }
+.enemy-card--chosen > .enemy-card__details { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.enemy-card--chosen .enemy-card__portrait { width: 100%; height: 210px; margin: 0 0 6px 0; }
+.enemy-card--chosen .enemy-card__title { margin: 0; padding: 0; font-size: var(--text-24); white-space: normal; -unity-text-align: middle-center; }
+.enemy-card--chosen .enemy-card__identity { margin: 2px 0 8px 0; font-size: var(--text-16); -unity-text-align: middle-center; }
+.enemy-card__outlook { margin: 0 0 6px 0; padding: 0; font-size: var(--text-17); -unity-font-style: bold; white-space: normal; color: rgb(240, 226, 196); }
+.enemy-card--chosen .enemy-card__stats, .enemy-card--chosen .enemy-card__matchup { margin: 0 0 5px 0; padding: 0; font-size: var(--text-16); white-space: normal; }
+.enemy-card--chosen .enemy-card__gate { font-size: var(--text-16); white-space: normal; }
+.enemy-card__leaves { margin: 8px 0 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: rgb(240, 190, 96); }
+.enemy-card--chosen > .enemy-card__fight { align-self: stretch; flex-shrink: 0; margin: 10px 0 0 0; min-height: 50px; font-size: var(--text-20); }
+
+/* ===== A low screen ===== */
+.screen--low .place-tile { min-height: 104px; margin-bottom: 7px; padding: 4px 8px; }
+.screen--low .place-tile__picture { width: 82px; height: 82px; }
+.screen--low .place-tile--bigger .place-tile__picture { width: 90px; height: 90px; }
+.screen--low .choice-title { font-size: var(--text-21); margin-bottom: 5px; }
+.screen--low .places__line { margin: 2px 0 6px 0; }
+.screen--low .enemy-row, .screen--low .enemy-row:hover { min-height: 78px; margin-bottom: 6px; padding-top: 3px; padding-bottom: 3px; }
+.screen--low .enemy-row__picture { width: 62px; height: 62px; }
+.screen--low .enemy-card--chosen .enemy-card__portrait { height: 140px; }
+
+/* ===== A phone: the lists stand in the window, and everything a little smaller ===== */
+.phone .choice-title { font-size: var(--text-18); margin-bottom: 4px; }
+.phone .place-tile, .phone .place-tile:hover { width: 32.4%; min-height: 84px; margin-bottom: 6px; padding: 3px 6px; }
+.phone .place-tile .place-tile__picture { width: 64px; height: 64px; margin-right: 8px; }
+.phone .place-tile__name, .phone .place-tile__level, .phone .place-tile__text, .phone .place-tile__state { font-size: var(--text-15); margin-bottom: 1px; }
+.phone .place-tile--bigger .place-tile__text { display: none; }
+.phone .enemies__head { margin-bottom: 5px; }
+.phone .enemies__head > .combat-region__title { font-size: var(--text-18); }
+.phone .enemy-row, .phone .enemy-row:hover { min-height: 60px; margin-bottom: 4px; padding: 2px 12px 2px 8px; }
+.phone .enemy-row__picture { width: 48px; height: 48px; margin-right: 10px; }
+.phone .enemy-row__name, .phone .enemy-row__safety { font-size: var(--text-16); }
+.phone .enemy-row__level { margin: 0; font-size: var(--text-15); }
+.phone .enemy-card.enemy-card--chosen { width: 46%; min-width: 0; padding: 8px 12px; }
+.phone .enemy-card--chosen .enemy-card__portrait { position: absolute; right: 0; top: 0; width: 76px; height: 76px; margin: 0; }
+.phone .enemy-card--chosen .enemy-card__title { font-size: var(--text-18); margin-right: 80px; -unity-text-align: middle-left; }
+.phone .enemy-card--chosen .enemy-card__identity { margin: 0 80px 4px 0; font-size: var(--text-15); -unity-text-align: middle-left; }
+.phone .enemy-card__outlook, .phone .enemy-card--chosen .enemy-card__stats, .phone .enemy-card--chosen .enemy-card__matchup, .phone .enemy-card--chosen .enemy-card__gate { font-size: var(--text-15); margin-bottom: 3px; }
+.phone .enemy-card--chosen > .enemy-card__fight { min-height: 44px; margin-top: 4px; font-size: var(--text-17); }
+
+/* ===== Before the first fight: the three classes, large (MainScreenController.ClassPage.cs) ===== */
+.class-page { display: none; }
+.combat-stage--class > .class-page { display: flex; flex-grow: 1; flex-basis: 0; min-height: 0; }
+.combat-stage--class > .combat-classes, .combat-stage--class > .combat-stage__health-row, .combat-stage--class > .combat-stage__main, .combat-stage--class > .combat-stage__footer { display: none; }
+.game-fonts .class-page__title, .game-fonts .class-card__name, .game-fonts .class-card__level, .game-fonts .class-card__go, .game-fonts .class-card__mine { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.class-page__title { flex-shrink: 0; margin: 0 110px 4px 4px; padding: 0; font-size: var(--text-28); color: rgb(246, 232, 204); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.class-page__text { flex-shrink: 0; margin: 0 110px 22px 4px; padding: 0; font-size: var(--text-17); white-space: normal; color: rgb(226, 212, 188); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.class-page__cards { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; max-height: 640px; }
+.class-card, .class-card:hover, .class-page__defence, .class-page__defence:hover {
+    border-width: 3px;
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+}
+.class-card { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 22px 0 0; padding: 16px 20px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+#class-card-magic { margin-right: 0; }
+.class-card:hover, .class-card:focus, .class-page__defence:hover, .class-page__defence:focus { -unity-background-image-tint-color: white; border-color: rgba(246, 226, 178, 0.6); }
+.class-card.class-card--mine { border-color: rgb(255, 206, 104); -unity-background-image-tint-color: white; }
+.class-card__place { flex-grow: 1; flex-basis: 0; min-height: 90px; margin: 0 0 10px 0; border-radius: 3px; overflow: hidden; }
+.class-card__place--melee { background-color: rgba(120, 34, 26, 0.55); }
+.class-card__place--ranged { background-color: rgba(54, 74, 38, 0.6); }
+.class-card__place--magic { background-color: rgba(56, 48, 92, 0.6); }
+.class-card__figure { flex-grow: 1; margin: 4px; }
+.class-card__line { flex-direction: row; align-items: center; flex-shrink: 0; }
+.class-card__name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-26); -unity-text-align: middle-left; color: rgb(246, 232, 204); }
+.class-card__level { flex-shrink: 0; margin: 0; padding: 0; font-size: var(--text-20); color: rgb(250, 212, 122); }
+.class-card .class-card__bar, .class-page__defence .class-card__bar { height: 10px; flex-shrink: 0; margin: 6px 0; }
+.class-card__text { flex-shrink: 0; margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: middle-left; color: rgb(226, 212, 188); }
+.class-card__weapon { flex-direction: row; align-items: center; flex-shrink: 0; height: 54px; margin: 10px 0; padding: 0 12px; border-width: 1px; border-color: rgb(116, 76, 36); background-color: rgba(18, 9, 5, 0.72); }
+.class-card__weapon-icon { width: 42px; height: 42px; margin: 0 14px 0 0; flex-shrink: 0; }
+.class-card__weapon-icon--none { opacity: 0.45; }
+.class-card__weapon-name { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-17); -unity-text-align: middle-left; color: rgb(242, 224, 186); }
+.class-card__go { align-self: center; flex-shrink: 0; min-width: 220px; min-height: 44px; margin: 0; font-size: var(--text-18); -unity-text-align: middle-center; }
+.class-card__mine { position: absolute; left: 30%; right: 30%; top: -14px; margin: 0; padding: 3px 0; font-size: var(--text-15); -unity-text-align: middle-center; color: rgb(48, 20, 6); background-image: url("../Art/UI/button_primary.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 0.28px; }
+.class-page__defence { flex-direction: row; align-items: center; flex-shrink: 0; margin: 20px 0 0 0; padding: 12px 22px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+.class-page__defence-icon { width: 58px; height: 58px; margin: 0 22px 0 0; flex-shrink: 0; }
+.class-page__defence-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.class-page__defence .class-card__name { font-size: var(--text-19); }
+.class-page__defence .bar__fill { -unity-background-image-tint-color: rgb(120, 170, 214); }
+.screen--low .class-page__text { margin-bottom: 14px; }
+.screen--low .class-card { padding: 10px 16px; }
+.screen--low .class-card__weapon { height: 44px; margin: 6px 0; }
+.screen--low .class-page__defence { margin-top: 10px; padding: 6px 18px; }

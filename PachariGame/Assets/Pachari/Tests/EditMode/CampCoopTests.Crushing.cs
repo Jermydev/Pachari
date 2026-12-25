@@ -25,11 +25,11 @@ namespace Pachari.Tests
             view.Visible = true;
             string Note() => string.Join("\n", view.Element.Query<Label>(className: "raid__why").ToList().Select(l => l.text));
 
-            StringAssert.Contains("Do not change to Ranged or Magic", Note());
-            StringAssert.DoesNotContain("Change style to do more damage", Note(), "Galeshriek is weak to magic first");
+            StringAssert.Contains("Do not change to Ranger or Mage", Note());
+            StringAssert.DoesNotContain("hits it harder", Note(), "Galeshriek is weak to magic first");
             view.ChooseStyle("magic");
             Assert.AreEqual("melee", host.Raids.Style);
-            StringAssert.Contains("Click Magic again to change anyway.", Note());
+            StringAssert.Contains("Click Mage again to change anyway.", Note());
             view.ChooseStyle("magic");
             Assert.AreEqual("magic", host.Raids.Style);
             StringAssert.Contains(CombatManager.CrushingText, Note());

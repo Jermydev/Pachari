@@ -173,7 +173,12 @@ namespace Pachari.UI
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
                 ArrangeForPhone();
                 FrameHeader();
-                RedrawCards(); // the phone has no squares and no groups of tabs
+                // A phone has the four fighting skills in the list, a computer on the Combat page; and a phone has no squares and no groups of tabs.
+                if (currentSession != null)
+                {
+                    BuildSkillList();
+                    if (selected != null) Select(selected);
+                }
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here

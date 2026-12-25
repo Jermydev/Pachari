@@ -230,7 +230,7 @@ namespace Pachari.Game
             if (Fighter != null) return "You are in a fight.";
             if (session.Tower.IsRunning) return InTheTower;
             return BestLevel >= boss.MinimumLevel ? ""
-                : $"You need level {boss.MinimumLevel} in Melee, Ranged or Magic. Your best is {BestLevel}.";
+                : $"You need level {boss.MinimumLevel} as a Knight, Ranger or Mage. Your best is {BestLevel}.";
         }
 
         /// <summary>Says the player wants to go along (or not any more).</summary>

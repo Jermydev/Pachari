@@ -235,8 +235,8 @@ namespace Pachari.Items
 
         /// <summary>Armour and shields: the fighting style whose level they ask for ("melee"). Null for everything else.</summary>
         public string WearStyle => ArmourStyle ?? (IsShield ? "melee" : null);
-        /// <summary>That style as a word ("Melee").</summary>
-        public string WearStyleName => WearStyle switch { "melee" => "Melee", "ranged" => "Ranged", "magic" => "Magic", _ => "" };
+        /// <summary>That class as a word ("Knight").</summary>
+        public string WearStyleName => ClassName(WearStyle);
 
         public static string ClassName(string style) => style switch
         {

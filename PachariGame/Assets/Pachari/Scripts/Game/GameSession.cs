@@ -154,7 +154,7 @@ namespace Pachari.Game
         }
         /// <summary>Plain lines about what loading an older save changed in the gear worn, for the welcome window.</summary>
         public List<string> LoadNotes { get; } = new();
-        public const string ArmourByStyleNote = "Armor asks for your level in its own fighting style now: Melee for metal, Ranged for leather, Magic for cloth. "
+        public const string ArmourByStyleNote = "Armor asks for your level in its own class now: Knight for metal, Ranger for leather, Mage for cloth. "
             + "What you wear stays on. If you take it off, you need that level to put it on again.";
 
         public void TrackOnlineTime(double seconds)

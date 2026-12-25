@@ -19,7 +19,7 @@ namespace Pachari.Tests
         {
             Call("Select", skill);
             Due(16);
-            Assert.AreEqual(skill.DisplayName, root.Q<Label>("detail-name").text);
+            if (skill.Id != "defence") Assert.AreEqual(skill.DisplayName, root.Q<Label>("detail-name").text); // Defense stands on the page of the class
             var cauldrons = root.Q("cauldron-panel");
             Assert.AreEqual(skill.Id == Cauldrons.SkillId, cauldrons != null && cauldrons.style.display != DisplayStyle.None, $"{skill.Id}: the cauldrons stand on the page of Alchemy only");
         }

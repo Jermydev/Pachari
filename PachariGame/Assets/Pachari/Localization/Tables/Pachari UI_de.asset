@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: Nahkampf
+    m_Localized: Ritter
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: Fernkampf
+    m_Localized: "Waldl\xE4ufer"
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magie
+    m_Localized: Magier
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

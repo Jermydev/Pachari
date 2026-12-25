@@ -29,12 +29,12 @@ It has rained since noon, and the road is closed. You light a fire in the woods,
 [list]
 [*][b]Gather:[/b] Woodcutting, Mining, Fishing, Herbalism, Farming and Hunting
 [*][b]Craft:[/b] Smithing, Woodworking, Cooking, Alchemy, Leatherworking and Weaving
-[*][b]Fight:[/b] Melee, Ranged, Magic and Defense
+[*][b]Fight:[/b] Knight, Ranger, Mage and Defense
 [/list]
 Ore becomes armor. Herbs become potions. Armor and potions win fights, and fights bring home what the next piece of gear needs. Every skill goes to level 99. That takes weeks to months of steady work, and good gear makes it shorter.
 
 [h2]Fights you prepare for[/h2]
-Be a knight, an archer or a mage, or train all three. Every enemy is weak to one style and strong against another. Choose your gear, your potions and two special attacks. The fight then runs by itself.
+Be a knight, a ranger or a mage, or train all three. Every enemy is weak to blades, arrows or magic. Choose your gear, your potions and two special attacks. The fight then runs by itself.
 [list]
 [*]11 combat areas, from the Goblin Forest to Starfall Summit
 [*]11 dungeons, each with a boss and a chest, and a button to run one again by itself: three times, ten times or until your potions run low

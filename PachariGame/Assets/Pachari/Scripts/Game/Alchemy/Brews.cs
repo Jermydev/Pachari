@@ -48,7 +48,7 @@ namespace Pachari.Game
         private static Brew Work(string id, int percent, string who, params string[] skills) =>
             new(id, BrewEffect.Speed, percent, 2, $"{who} is {percent}% faster", skills);
         private static Brew Hits(string id, int percent, string who, params string[] styles) =>
-            new(id, BrewEffect.Damage, percent, 1, $"{who} hits do {percent}% more", styles);
+            new(id, BrewEffect.Damage, percent, 1, $"{who} you hit {percent}% harder", styles);
         private static Brew Skin(string id, int percent) => new(id, BrewEffect.Skin, percent, 1, $"Enemies hit you {percent}% less hard");
         private static Brew Rule(string id, string does, params string[] bosses) => new(id, BrewEffect.Rule, 0, 1, does, bosses);
 
@@ -58,9 +58,9 @@ namespace Pachari.Game
             Work("miners_brew", 5, "Mining", "mining"),
             Work("lumber_tonic", 5, "Woodcutting", "woodcutting"),
             Work("anglers_draught", 5, "Fishing", "fishing"),
-            Hits("brew_of_strength", 5, "Your melee", "melee"),
-            Hits("steady_hand", 5, "Your ranged", "ranged"),
-            Hits("clear_mind", 5, "Your magic", "magic"),
+            Hits("brew_of_strength", 5, "As a Knight", "melee"),
+            Hits("steady_hand", 5, "As a Ranger", "ranged"),
+            Hits("clear_mind", 5, "As a Mage", "magic"),
             Rule("cooling_draught", "The heat of Karn and of Neferis cannot touch you", "kiln_king", "sun_queen"),
             Skin("stoneskin_draught", 5),
             new Brew("plant_food", BrewEffect.Growth, 8, 3, "Your crops grow 8% faster", "farming"),
@@ -70,7 +70,7 @@ namespace Pachari.Game
             Rule("frostward_draught", "The cold of Hroth cannot numb your hands", "winter_king"),
             Work("crafters_tonic", 6, "Woodworking, Leatherworking, Weaving and Cooking", "woodworking", "leatherworking", "weaving", "cooking"),
             Rule("moonwort_draught", "The heat of the citadel cannot touch you", "eclipse_queen"),
-            Hits("brew_of_heroes", 7, "All your", "melee", "ranged", "magic"),
+            Hits("brew_of_heroes", 7, "In every class", "melee", "ranged", "magic"),
             Work("gatherers_nectar", 7, "All gathering but farming", "herbalism", "mining", "woodcutting", "fishing", "hunting"),
             Skin("dragonskin_draught", 8),
         };

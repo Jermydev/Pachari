@@ -59,14 +59,9 @@ namespace Pachari.Game
                 if (CanBeCrushedHere) return CrushingText;
                 if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
-                if (double.IsInfinity(seconds) || seconds >= HeldSeconds) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
-                bool old = !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
-                if (seconds >= NightHeld) return withPotions ? "Your potions should last you a night here." : "You can hold out here for a night.";
-                if (seconds >= AWhile) return withPotions ? "Your potions last a good while here, but not for a night." : "You can hold out here for a while.";
-                string soon = seconds < NotLong ? "You won't last long here." : withPotions ? "Your potions will soon run out here." : "You won't last an hour here.";
-                string guard = GuardAdvice(ActiveSkillId, CurrentEnemy);
-                return $"{(old ? OldArmourText + " " : "")}{soon}{(withPotions || old ? "" : " You have no potions ready.")}{(guard.Length > 0 ? " " + guard : "")}";
+                bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
+                return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);
             }
         }
 

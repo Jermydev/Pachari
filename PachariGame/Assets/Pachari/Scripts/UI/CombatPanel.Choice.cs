@@ -1,3 +1,4 @@
+using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -11,13 +12,14 @@ namespace Pachari.UI
     /// </summary>
     public sealed partial class CombatPanel
     {
-        private const string PickHint = "Pick an area, then an enemy. A dungeon has several fights and a chest at the end.";
+        private const string PickHint = "Pick a place, then an enemy. A dungeon has several fights and a chest at the end.";
         private static readonly Color ProblemColor = new(1f, 0.53f, 0.47f);
 
-        private VisualElement choice, choiceTop, choiceSpecials;
+        private enum FightList { Places, Enemies, Dungeons }
+
+        private VisualElement choice;
         private Label choiceNote, choiceNoArmour;
-        private bool choosingDungeons;   // which of the two lists was open last
-        private bool areaPicked;         // the player chose an area; until then the page opens on the one that fits
+        private FightList shownList;     // what was open last
         private bool startProblem;
 
         /// <summary>The lists are on the page itself now, not in the window.</summary>
@@ -30,15 +32,9 @@ namespace Pachari.UI
         {
             choice = new VisualElement { name = "combat-choice" };
             choice.AddToClassList("combat-choice");
-            var top = choiceTop = new VisualElement();
-            top.AddToClassList("combat-choice__top");
-            choiceNote = new Label(PickHint) { name = "combat-choice-note" };
+            choiceNote = new Label { name = "combat-choice-note" };
             choiceNote.AddToClassList("combat-choice__note");
-            choiceSpecials = new VisualElement();
-            choiceSpecials.AddToClassList("combat-choice__specials");
-            top.Add(choiceNote);
-            top.Add(choiceSpecials);
-            choice.Add(top);
+            choice.Add(choiceNote);
             choiceNoArmour = new Label { name = "combat-no-armour" };
             choiceNoArmour.AddToClassList("combat-choice__no-armour");
             choice.Add(choiceNoArmour);
@@ -62,39 +58,50 @@ namespace Pachari.UI
             if (onStage != ChoiceOnStage)
             {
                 var home = onStage ? choice : encounterCloseButton.parent.parent;
-                if (onStage) choiceTop.Insert(0, combatTabs); else home.Add(combatTabs);
                 home.Add(combatView);
                 home.Add(dungeonView);
-                var specials = effects.Specials.Root;
-                if (onStage) choiceSpecials.Add(specials); else playerPortrait.parent.Add(specials);
+                combatView.style.backgroundImage = onStage || database.CombatBackdrop == null ? StyleKeyword.Null : new StyleBackground(database.CombatBackdrop);
+                PlaceGearFoot(onStage);
                 startProblem = false;
                 if (onStage)
                 {
                     HideEncounters();
-                    ShowList(choosingDungeons);
+                    GoToLastFight();
                 }
             }
+            // The place that is open may be closed for the class that was chosen now.
+            if (shownList == FightList.Enemies && ShownArea is { } area && !IsOpen(area) && !lookedUp) ShowList(FightList.Places);
             if (!onStage) return;
             choiceNoArmour.text = combat.NoArmourNote(selectedCombatSkill);
             choiceNoArmour.style.display = choiceNoArmour.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!areaPicked)
-            {
-                int fits = AreaThatFits();
-                if (fits != selectedAreaIndex) SelectArea(fits);
-            }
-            choiceNote.text = string.IsNullOrEmpty(combat.LastMessage) || combat.LastMessage == CombatManager.NothingYet ? PickHint : combat.LastMessage;
+            choiceNote.text = string.IsNullOrEmpty(combat.LastMessage) || combat.LastMessage == CombatManager.NothingYet ? "" : combat.LastMessage;
+            choiceNote.style.display = choiceNote.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             choiceNote.style.color = startProblem ? ProblemColor : StyleKeyword.Null;
         }
 
-        /// <summary>The area of the fight that runs, or else the last one that is open to the player.</summary>
-        private int AreaThatFits()
+        private bool lookedUp; // a closed place that the search or a quest led to is shown all the same
+
+        /// <summary>Where the player left off: at the enemy or the dungeon fought last, else at the places.</summary>
+        private void GoToLastFight()
         {
-            int running = areas.FindIndex(a => a.Id == combat.ActiveAreaId);
-            if (running >= 0) return running;
-            int best = 0;
-            for (int i = 0; i < areas.Count; i++)
-                if (combat.CanEnter(areas[i].RequiredLevel, selectedCombatSkill) && combat.Gate(areas[i].Id).Length == 0) best = i;
-            return best;
+            var (_, enemy, dungeon) = combat.LastFight;
+            lookedUp = false;
+            int area = enemy == null ? -1 : areas.FindIndex(a => a.Enemies.Contains(enemy)), run = dungeon == null ? -1 : dungeonChoices.IndexOf(dungeon);
+            if (run >= 0) SelectDungeon(run);
+            if (area >= 0)
+            {
+                chosenEnemy = enemy;
+                SelectArea(area);
+            }
+            ShowList(run >= 0 ? FightList.Dungeons : area >= 0 ? FightList.Enemies : FightList.Places);
+        }
+
+        /// <summary>B on the controller and Escape: from the enemies or the dungeons back to the places. False when those are open already.</summary>
+        public bool GoBackToPlaces()
+        {
+            if (shownList == FightList.Places || !IsWindowOpen && !(ChoiceOnStage && IsStageShown)) return false;
+            OpenList(FightList.Places);
+            return true;
         }
 
         // The choice in sight, also when it is far down the list.
@@ -107,23 +114,36 @@ namespace Pachari.UI
             }, 60);
         }
 
-        private void ShowList(bool dungeons)
+        private void ShowList(FightList list)
         {
-            choosingDungeons = dungeons;
-            combatTabs.style.display = DisplayStyle.Flex;
-            combatView.style.display = dungeons ? DisplayStyle.None : DisplayStyle.Flex;
-            dungeonView.style.display = dungeons ? DisplayStyle.Flex : DisplayStyle.None;
-            combatTabButton.EnableInClassList("combat-panel-tab--active", !dungeons);
-            dungeonTabButton.EnableInClassList("combat-panel-tab--active", dungeons);
+            shownList = list;
+            SetDisplay(combatView, list != FightList.Dungeons);
+            SetDisplay(dungeonView, list == FightList.Dungeons);
+            SetDisplay(placesView, list == FightList.Places);
+            SetDisplay(enemiesView, list == FightList.Enemies);
         }
 
-        private void OpenList(bool dungeons)
+        private void OpenList(FightList list)
         {
             if (combat != null) PlaceChoice();
             if (!ChoiceOnStage) encounterModal.style.display = DisplayStyle.Flex;
             ResetStartProblem();
-            ShowList(dungeons);
+            ShowList(list);
             RefreshState();
+        }
+
+        private void OpenArea(int index)
+        {
+            lookedUp = false;
+            SelectArea(index);
+            OpenList(FightList.Enemies);
+        }
+
+        private void SelectArea(int index)
+        {
+            if (index < 0 || index >= areas.Count) return;
+            selectedAreaIndex = index;
+            BuildRows();
         }
 
         // The reason a fight did not start (no weapon, level too low) is said right above the lists.

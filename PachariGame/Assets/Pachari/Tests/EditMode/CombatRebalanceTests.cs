@@ -73,7 +73,7 @@ namespace Pachari.Tests
             var area = database.CombatAreas.First(a => a.RequiredLevel >= 20);
             var enemy = area.Enemies.OrderBy(e => e.Level).First();
             Assert.IsFalse(session.Combat.StartAreaCombat(area, enemy, "ranged"));
-            StringAssert.Contains("Ranged level", session.Combat.LastMessage);
+            StringAssert.Contains("Ranger level", session.Combat.LastMessage);
         }
 
         [Test] public void ANewCharacterBeatsEightScoutsWithoutPotions() => Cases.Run(this);

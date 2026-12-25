@@ -30,7 +30,7 @@ namespace Pachari.Game
             new Page("requests", "Camp requests", "At your camp", "ask friends need materials give gift help board missing"),
             new Page("trophies", "Trophies", "At your camp", "show decorate banner post stump boss put up display"),
             new Page("friends", "Friends", "At your camp", "look inspect player card levels gear profile"),
-            new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear"),
+            new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear class knight ranger mage"),
             new Page("specials", "Special attacks", "Window, for fighting", "skills abilities specials powers slots charge heavy blow"),
             new Page("contracts", "Contracts", "On the notice board, in the town", "slayer jobs monster hunter garrick thorn marks hunt shop notice board"),
             new Page("journal.stories", "Stories", "In your journal", "story pages book lore wishes king queen beasts road crowns journal"),

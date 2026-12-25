@@ -167,7 +167,12 @@ namespace Pachari.Game
         }
 
         public int StyleLevel(string style) => skills.GetLevel(ValidStyle(style));
-        public static string StyleName(string style) => style == "ranged" ? "Ranged" : style == "magic" ? "Magic" : "Melee";
+        /// <summary>The three classes a player fights as: their ids are melee, ranged and magic, as in every save.</summary>
+        public static bool IsStyle(string id) => id is "melee" or "ranged" or "magic";
+        /// <summary>"in Fishing", but "as a Knight".</summary>
+        public static string InSkill(SkillDefinition skill) => skill == null ? "" : IsStyle(skill.Id) ? $"as a {skill.DisplayName}" : $"in {skill.DisplayName}";
+        /// <summary>"Knight", "Ranger" or "Mage". Damage has its own words: <see cref="DamageWords"/>.</summary>
+        public static string StyleName(string style) => ItemDefinition.ClassName(style) is { Length: > 0 } name ? name : "Knight";
         /// <summary>The highest of the combat skills. Charms, quests and the merchant still go by this.</summary>
         public int CombatLevel => CombatLevelFor(skills);
 

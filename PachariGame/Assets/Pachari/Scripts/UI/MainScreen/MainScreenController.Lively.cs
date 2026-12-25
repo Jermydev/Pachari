@@ -69,6 +69,7 @@ namespace Pachari.UI
         private void ShowLevelUp(string skillId, int level)
         {
             if (lively == null || !rows.TryGetValue(skillId, out var row)) return;
+            if (IsCombatSkill(skillId) && PlaceOfClass(skillId) == combatRow && combatRow != null) { lively.LevelUp(combatRow, level); return; } // another page is open
             lively.LevelUp(row.Level, level);
             lively.Glow(row.BarFill?.parent);
         }

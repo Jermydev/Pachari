@@ -82,7 +82,7 @@ namespace Pachari.Game
             Floors = number => TowerCatalog.Floor(pool ??= TowerCatalog.Pool(database), week, number);
         }
 
-        private int BestLevel => session.Combat.BestStyleLevel;
+        public int BestLevel => session.Combat.BestStyleLevel;
 
         // Coming and going ------------------------------------------------------------------------
 
@@ -91,9 +91,9 @@ namespace Pachari.Game
         {
             if (IsRunning) return "You are in the tower.";
             if (BestLevel < TowerCatalog.MinimumLevel)
-                return $"You need level {TowerCatalog.MinimumLevel} in Melee, Ranged or Magic. Your best is {BestLevel}.";
+                return $"You need level {TowerCatalog.MinimumLevel} as a Knight, Ranger or Mage. Your best is {BestLevel}.";
             if (session.Raids.IsFighting) return "You are in a fight with your camp.";
-            return CanUse(Style) ? "" : $"You have no weapon for {CombatManager.StyleName(Style)}.";
+            return CanUse(Style) ? "" : $"You have no weapon for the {CombatManager.StyleName(Style)}.";
         }
 
         public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
@@ -138,7 +138,7 @@ namespace Pachari.Game
             {
                 string crushed = session.Combat.CanBeCrushed(Next.Foe, Style) ? $"One blow can take all your health there: your {CombatManager.StyleName(Style)} armor is far too weak." : "";
                 string change = AdvisedStyle(Next) is { } better ? $"Change to {CombatManager.StyleName(better)} in the rest before it."
-                    : crushed.Length > 0 ? "" : Next.WeakStyle == Style ? "Your style is right for it." : $"Stay with {CombatManager.StyleName(Style)}.";
+                    : crushed.Length > 0 ? "" : Next.WeakStyle == Style ? "Your class is right for it." : $"Stay a {CombatManager.StyleName(Style)}.";
                 return $"{crushed} {change}".Trim();
             }
         }

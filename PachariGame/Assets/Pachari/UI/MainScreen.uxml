@@ -19,6 +19,7 @@
     <Style src="project://database/Assets/Pachari/UI/Desk.uss?fileID=7433441132597879392&amp;guid=2aa66c5734cd4d841bf95e843774c6d2&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/Progress.uss?fileID=7433441132597879392&amp;guid=397c99687f7a2254a8c405f378512dab&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/Fights.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Combat.uss" />
     <Style src="project://database/Assets/Pachari/UI/Late.uss" />
     <Style src="project://database/Assets/Pachari/UI/Goals.uss" />
     <Style src="project://database/Assets/Pachari/UI/Low.uss" />
@@ -488,14 +489,11 @@
                 <ui:VisualElement class="encounter-modal__header">
                     <ui:VisualElement>
                         <ui:Label text="CHOOSE A FIGHT" class="encounter-modal__title" />
-                        <ui:Label text="Pick an area, then an enemy. A dungeon has several fights and a chest at the end." class="encounter-modal__subtitle" />
+                        <ui:Label text="Pick a place, then an enemy. A dungeon has several fights and a chest at the end." class="encounter-modal__subtitle" />
                     </ui:VisualElement>
                     <ui:Button name="encounter-modal-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>
-                <ui:VisualElement name="combat-panel-tabs" class="combat-panel-tabs">
-                    <ui:Button name="combat-areas-tab" text="Combat Areas" class="combat-panel-tab combat-panel-tab--active" />
-                    <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
-                </ui:VisualElement>
+
                 <ui:VisualElement name="combat-view" class="combat-view" />
                 <ui:VisualElement name="dungeon-view" class="dungeon-view" />
             </ui:VisualElement>

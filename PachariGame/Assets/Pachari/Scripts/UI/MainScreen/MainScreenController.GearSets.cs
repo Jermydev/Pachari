@@ -23,7 +23,12 @@ namespace Pachari.UI
             gearStrips.Clear();
             root.Query(className: "gear-sets").ToList().ForEach(old => old.RemoveFromHierarchy());
             // In the combat screen under the worn gear, and beside the ways into a dungeon.
-            root.Q("combat-equipment-slots")?.parent.Add(NewGearStrip());
+            root.Q("combat-gear-more")?.Q("gear-sets-edit")?.RemoveFromHierarchy();
+            if (root.Q("combat-equipment-slots") is { } slots)
+            {
+                slots.parent.Insert(slots.parent.IndexOf(slots) + 1, NewGearStrip());
+                root.Q("combat-gear-more")?.Add(gearStrips[^1].Edit); // the sets are one click away, looking after them is behind "More"
+            }
             raidView?.AddGearSets(() => NewGearStrip(() => currentSession?.Raids.Style));
             towerView?.AddGearSets(() => NewGearStrip(() => currentSession?.Tower.Style));
         }
@@ -116,7 +121,7 @@ namespace Pachari.UI
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordLabel(header, "Gear sets", "title");
             RecordButton(header, "Close", CloseGearSets).name = "gear-sets-close";
-            gearWindowNote = RecordLabel(panel, "Save the gear you wear for a fighting style, with rings, charm, potion, a shield for melee and ammo for ranged. Put it on again with one click.", "note");
+            gearWindowNote = RecordLabel(panel, "Save the gear you wear for a class, with rings, charm, potion, a shield for the Knight and ammo for the Ranger. Put it on again with one click.", "note");
             gearWindowNote.AddToClassList("gear-window__note");
             gearWindowList = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
             DrawGearSets();
@@ -140,11 +145,11 @@ namespace Pachari.UI
             foreach (string style in RaidFighter.Styles)
             {
                 string chosen = style;
-                RecordButton(row, $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} gear", () =>
+                RecordButton(row, $"{CombatManager.StyleName(style)} gear", () =>
                 {
                     var saved = currentSession.GearSets.SaveNew(chosen);
                     if (gearWindowNote != null)
-                        gearWindowNote.text = saved != null ? $"Saved as {saved.Name}. You can type another name." : $"You wear nothing for {CombatManager.StyleName(chosen)} yet.";
+                        gearWindowNote.text = saved != null ? $"Saved as {saved.Name}. You can type another name." : $"You wear nothing as a {CombatManager.StyleName(chosen)} yet.";
                 }).name = "gear-save-" + style;
             }
         }
@@ -168,14 +173,14 @@ namespace Pachari.UI
             });
             name.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode is KeyCode.Return or KeyCode.KeypadEnter) { e.StopPropagation(); gearWindow?.Focus(); } }, TrickleDown.TrickleDown);
             top.Add(name);
-            RecordLabel(top, $"{ItemDefinition.ClassName(set.Style)} · {CombatManager.StyleName(set.Style)}", "note").AddToClassList("gear-window__style");
+            RecordLabel(top, CombatManager.StyleName(set.Style), "note").AddToClassList("gear-window__style");
             bool worn = sets.IsWorn(set);
             var wear = RecordButton(top, worn ? "Worn" : "Wear", () => WearGearSet(set, false));
             wear.SetEnabled(!worn);
             var replace = RecordButton(top, "Replace", () =>
             {
                 bool done = sets.Overwrite(set);
-                if (gearWindowNote != null) gearWindowNote.text = done ? $"{set.Name} now holds what you wear." : $"You wear nothing for {CombatManager.StyleName(set.Style)}.";
+                if (gearWindowNote != null) gearWindowNote.text = done ? $"{set.Name} now holds what you wear." : $"You wear nothing as a {CombatManager.StyleName(set.Style)}.";
             });
             replace.tooltip = "Put what you wear now in this set instead";
             replace.SetEnabled(!worn);

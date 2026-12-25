@@ -78,15 +78,15 @@ namespace Pachari.UI
             RefreshNowPet();
             nowGoTo = go;
             SetDisplay(nowGo, go.Length > 0);
-            if (go.Length > 0) nowGo.text = $"Go to {database.Get(go)?.DisplayName}";
+            if (go.Length > 0) nowGo.text = IsCombatSkill(go) ? "Go to the fight" : $"Go to {database.Get(go)?.DisplayName}";
             ShareBar();
         }
 
         // The next click, for the page that is open.
         private string HowToStart()
         {
-            if (selected == null) return "Pick a skill on the left to start.";
-            if (IsCombatSkill(selected.Id)) return currentSession?.Combat.CurrentEnemy != null ? "Press Resume Fight to go on." : "Pick a fight to start.";
+            if (selected == null) return phoneLayout ? "Pick a skill on the left to start." : "Pick a skill on the left, or Combat above, to start.";
+            if (IsCombatSkill(selected.Id)) return currentSession?.Combat.CurrentEnemy != null ? "Press Resume Fight to go on." : IsClassPageShown ? "Choose your class." : combatPanel?.NextClick ?? "";
             if (IsAlchemyShown) return "Pick a recipe, then fill a cauldron or brew by hand.";
             if (IsCraftingSkill(selected)) return "Pick a recipe, then press Make.";
             if (selected.Id == "fishing") return RodToMake() != null ? "Make a fishing rod first." : "Pick a water, then press Start fishing.";
@@ -105,7 +105,7 @@ namespace Pachari.UI
             nowWhy = "";
             if (Enumerable.Range(1, OneThingNotices).FirstOrDefault(n => !HelpSeen.Has("one-thing-" + n)) is not (> 0 and var time)) return;
             HelpSeen.Add("one-thing-" + time);
-            ShowNotice($"{database.Get(before)?.DisplayName} stopped. You can do one thing at a time.", listed: false);
+            ShowNotice($"{(IsCombatSkill(before) ? "Your fight" : database.Get(before)?.DisplayName)} stopped. You can do one thing at a time.", listed: false);
         }
 
         /// <summary>Why the work stopped, for the bar: it stays there after the short notice is gone.</summary>

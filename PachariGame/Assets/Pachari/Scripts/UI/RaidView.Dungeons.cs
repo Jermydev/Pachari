@@ -132,7 +132,7 @@ namespace Pachari.UI
             }
         }
 
-        private string WeakText(RaidBoss dungeon, int wave) => dungeon.WeakStyle(wave) is { } weak ? $"weak to {StyleName(weak)}" : "no weakness";
+        private string WeakText(RaidBoss dungeon, int wave) => dungeon.WeakStyle(wave) is { } weak ? $"weak to {DamageWords.Of(weak)}" : "no weakness";
 
         private void RefreshDungeonPlayers(RaidBoss dungeon, RaidBoss chosen)
         {
@@ -166,7 +166,7 @@ namespace Pachari.UI
         // A friend's game gives its reason to the friend ("You are in a fight."). Here it stands under their name, and short.
         internal static string AboutFriend(string why)
         {
-            if (why.StartsWith(WeaponPlaces.NeededStart)) return "Has no weapon for this style";
+            if (why.StartsWith(WeaponPlaces.NeededStart)) return "Has no weapon for this class";
             if (why.StartsWith("Free a bank slot")) return "Has no room in the bank";
             foreach (var (to, about) in new[] { ("You are ", "Is "), ("You have ", "Has ") })
                 if (why.StartsWith(to)) return about + why.Substring(to.Length).Split('.')[0];

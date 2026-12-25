@@ -198,7 +198,7 @@ namespace Pachari.Online
                     int dot = id.LastIndexOf('.');
                     string level = dot > 0 ? id.Substring(dot + 1) : "";
                     if (level is not ("50" or "99") || database.Get(id.Substring(0, dot)) is not { } skill) return null;
-                    return level == "99" ? $"reached level 99 in {skill.DisplayName}, the highest there is!" : $"reached level 50 in {skill.DisplayName}!";
+                    return level == "99" ? $"reached level 99 {CombatManager.InSkill(skill)}, the highest there is!" : $"reached level 50 {CombatManager.InSkill(skill)}!";
                 case "pet": return CompanionCatalog.Find(id) is { } pet ? $"found a companion: {pet.Name} the {pet.Kind}!" : null;
                 case "boss": return Bosses(database).Find(e => e.Id == id) is { } enemy ? $"beat {enemy.DisplayName} for the first time!" : null;
                 case "dungeon": return database.Dungeons.FirstOrDefault(d => d != null && d.Id == id) is { } dungeon ? $"cleared {dungeon.DisplayName} for the first time!" : null;

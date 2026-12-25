@@ -187,15 +187,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927380006
-    m_Localized: "M\xEAl\xE9e"
+    m_Localized: Chevalier
     m_Metadata:
       m_Items: []
   - m_Id: 3927380007
-    m_Localized: "\xC0 distance"
+    m_Localized: "R\xF4deur"
     m_Metadata:
       m_Items: []
   - m_Id: 3927380008
-    m_Localized: Magie
+    m_Localized: Mage
     m_Metadata:
       m_Items: []
   - m_Id: 3927380009

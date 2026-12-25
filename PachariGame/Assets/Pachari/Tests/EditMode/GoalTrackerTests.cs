@@ -94,7 +94,7 @@ namespace Pachari.Tests
             var status = session.Pins.StatusOf(session.Pins.Goals[0]);
             Assert.IsFalse(status.Done);
             Assert.Less(status.Fraction, 1, "gold alone does not buy it");
-            StringAssert.Contains(skill == "melee" ? "Melee level" : "Total level", status.Detail);
+            StringAssert.Contains(skill == "melee" ? "Knight level" : "Total level", status.Detail);
             session.Tools.Grant(last, database);
             Assert.IsTrue(session.Pins.StatusOf(session.Pins.Goals[0]).Done);
         }

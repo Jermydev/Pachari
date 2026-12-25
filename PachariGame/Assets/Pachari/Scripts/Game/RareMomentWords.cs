@@ -42,7 +42,7 @@ namespace Pachari.Game
         public static string Several(string name, long count) => count == 1 ? $"1 {name}"
             : $"{count:N0} {(name.EndsWith("y") ? name[..^1] + "ies" : name + "s")}";
 
-        /// <summary>"12,345 gold, 88,000 Melee XP, 40,000 Defence XP and 4 Briar Chests": what dungeon runs brought. Empty for nothing.</summary>
+        /// <summary>"12,345 gold, 88,000 Knight XP, 40,000 Defence XP and 4 Briar Chests": what dungeon runs brought. Empty for nothing.</summary>
         public static string HaulText(long gold, string style, long styleXp, long defenceXp, ItemDefinition chest, long chests)
         {
             var parts = new System.Collections.Generic.List<string>();
