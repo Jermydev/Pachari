@@ -46,7 +46,6 @@ namespace Pachari.UI
             icon.AddToClassList("fishing-table__rod-icon");
             rodRow.Add(icon);
             var headerRod = rod;
-            RegisterItemTooltip(icon, () => RodKnown(headerRod) ? headerRod : null);
             var titles = new VisualElement();
             titles.AddToClassList("fishing-table__titles");
             var caption = new Label(rod == equipped ? "YOUR ROD" : "ROD SHOWN");
@@ -55,6 +54,7 @@ namespace Pachari.UI
             var rodName = new Label(RodLabel(rod));
             rodName.AddToClassList("fishing-table__rod-name");
             titles.Add(rodName);
+            ItemHover.MarkRow(rodRow, () => RodKnown(headerRod) ? headerRod : null, icon, rodName);
             var table = fishingCast.CatchTableFor(rod.ToolTier);
             if (!RodKnown(rod)) icon.tintColor = UnknownRodTint;
             var sub = new Label($"Bite every {BiteSecondsFor(rod, bait):0.#}s  ·  ~{CatchOdds.ExpectedXp(table, bait):N0} XP per catch");

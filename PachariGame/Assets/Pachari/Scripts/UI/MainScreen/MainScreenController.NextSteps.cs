@@ -35,7 +35,8 @@ namespace Pachari.UI
                 nextGearPotions = SmallButton("Buy potions", OpenPotionShop);
                 buttons.Add(nextGearButton);
                 buttons.Add(nextGearPotions);
-                nextGearBox.Add(nextGearTitle);
+                nextGearPicture = ItemChip.Picture(null);
+                nextGearBox.Add(NextGearHead(nextGearPicture, nextGearTitle, () => nextGearCount > 1 ? null : nextGear?.Next));
                 nextGearBox.Add(nextGearText);
                 nextGearBox.Add(buttons);
                 slots.parent.Insert(slots.parent.IndexOf(slots), nextGearBox);
@@ -58,6 +59,18 @@ namespace Pachari.UI
                 buttons.Add(close);
             }
             root.schedule.Execute(RefreshNextStepNotes).Every(3000);
+        }
+
+        // The better piece with its picture, in the fighting gear and in the gear for work.
+        private Image nextGearPicture;
+        private static VisualElement NextGearHead(Image picture, Label title, Func<ItemDefinition> piece)
+        {
+            var head = Div("next-gear__head");
+            picture.RemoveFromClassList("item-chip__picture--gold");
+            head.Add(picture);
+            head.Add(title);
+            ItemHover.MarkRow(head, piece, picture, title);
+            return head;
         }
 
         private static Button SmallButton(string text, Action click)
@@ -101,6 +114,8 @@ namespace Pachari.UI
             if (!shown) return;
             // One button: the slots under the box need the room, and pieces of one set belong on together.
             nextGearTitle.text = nextGear == null ? "No health potions left" : nextGearCount > 1 ? $"Better: {nextGearCount} pieces in your bank" : $"Better: {nextGear.Next.DisplayName}";
+            nextGearPicture.image = ItemImage(nextGearCount > 1 ? null : nextGear?.Next);
+            nextGearPicture.EnableInClassList("item-chip__picture--none", nextGearPicture.image == null);
             nextGearText.text = nextGear == null ? "A potion in its slot is drunk when your health is low." : nextGearCount > 1 ? "They are better than what you wear." : nextGear.Text;
             SetDisplay(nextGearButton, nextGear != null);
             if (nextGear != null) nextGearButton.text = ButtonFor(nextGear, nextGearCount);

@@ -51,7 +51,12 @@ namespace Pachari.UI
             value.Add(equipmentTooltipValue);
             header.Add(equipmentTooltipIcon);
             header.Add(title);
-            header.Add(value);
+            // The foot is the same on every card: how many there are at the left, what one sells for at the right.
+            cardFoot = Div("equipment-tooltip__foot");
+            cardCount = Words("", "equipment-tooltip__count");
+            cardCount.name = "card-count";
+            cardFoot.Add(cardCount);
+            cardFoot.Add(value);
             equipmentTooltipStats = new VisualElement();
             equipmentTooltipStats.AddToClassList("equipment-tooltip__stats");
             equipmentTooltipDetails = new VisualElement();
@@ -63,6 +68,7 @@ namespace Pachari.UI
             equipmentTooltip.Add(equipmentTooltipUse);
             equipmentTooltip.Add(equipmentTooltipStats);
             equipmentTooltip.Add(equipmentTooltipDetails);
+            equipmentTooltip.Add(cardFoot);
             equipmentTooltip.style.position = Position.Absolute;
             equipmentTooltip.style.display = DisplayStyle.None;
             // It always stands in the corner and is moved with translate, which never asks for a new layout. Moving it by its left
@@ -75,12 +81,12 @@ namespace Pachari.UI
             itemHover = new ItemHover(root, ShowEquipmentTooltip, CloseEquipmentTooltip, PositionEquipmentTooltip, () => pad?.Active == true);
         }
 
-        // Anchors with this class get the large tooltip, placed beside the mouse and following it.
+        // Anchors with this class get the card beside the mouse, following it.
         private const string CursorTooltipAnchor = "item-tooltip-anchor--cursor";
         private Label equipmentTooltipUse;
         private bool tooltipLeftOfMouse;
 
-        /// <summary>The large item tooltip that sits by the mouse (used by the fishing catch table).</summary>
+        /// <summary>The item card that sits by the mouse (used by the fishing catch table).</summary>
         private void RegisterCursorItemTooltip(VisualElement element, ItemDefinition item)
         {
             if (element == null || item == null) return;
@@ -136,21 +142,28 @@ namespace Pachari.UI
             hoverBox?.Hide(); // the small box of help says less, and the two would lie over each other
             tooltipLeftOfMouse = false;
             RefreshTooltipMore(anchor);
-            equipmentTooltip.EnableInClassList("equipment-tooltip--large", anchor.ClassListContains(CursorTooltipAnchor));
             equipmentTooltipIcon.image = ItemImage(item);
             equipmentTooltipName.text = item.DisplayName;
-            equipmentTooltipRarity.text = item.Rarity;
+            equipmentTooltipRarity.text = KindLine(item);
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
-            SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));
-            equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "—";
-            equipmentTooltipValue.parent.tooltip = item.BaseValue > 0 ? $"Worth {item.BaseValue:N0} gold" : "No shop value";
-            equipmentTooltipUse.text = ItemUseText(item);
+            SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
+            equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "Not for sale";
+            equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
+            equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
             equipmentTooltipStats.Clear();
             foreach (var fact in FactsOf(item)) AddEquipmentTooltipStat(fact);
             // What only this card can say: about the work, not about the item.
             foreach (var (name, value) in WorkNotesFor(anchor)) AddEquipmentTooltipStat(new ItemFact { Name = name, Value = value, Full = true });
+            ShowCardCount(item);
+            if (PlacesFor(anchor, item) is { Length: > 0 } places)
+            {
+                var where = Div("equipment-tooltip__stat", "equipment-tooltip__stat--places");
+                where.Add(Words("Where to get it", "equipment-tooltip__stat-name"));
+                where.Add(Words(places, "equipment-tooltip__stat-value"));
+                equipmentTooltipStats.Add(where);
+            }
             var dungeon = database?.DungeonForChest(item.Id);
 
             // A chest's list of finds is laid out wider, in two columns.
@@ -158,7 +171,6 @@ namespace Pachari.UI
             equipmentTooltipDetails.Clear();
             // The chest rows already show the dungeon and every possible result.
             SetDisplay(equipmentTooltipDetails, dungeon == null);
-            SetDisplay(equipmentTooltipValue.parent, dungeon == null || item.BaseValue > 0);
             if (dungeon == null)
             {
                 foreach (var section in ItemCatalog.GetVisualProvenance(item, database, currentSession?.Quests))
@@ -197,6 +209,16 @@ namespace Pachari.UI
 
         /// <summary>The item's own words, as they read at this point of the story.</summary>
         private string StoryText(ItemDefinition item) => LaterTexts.Or(item.Id, item.Description, currentSession?.Quests);
+
+        /// <summary>"Rare   ·   Ring for any skill": what stands under the name, in the card and in the item's window.</summary>
+        private string KindLine(ItemDefinition item) => string.Join("   ·   ", new[] { item.Rarity, KindOf(item) }.Where(f => !string.IsNullOrWhiteSpace(f)));
+
+        // What stands under the name already is not said twice.
+        private string UseWithoutKind(ItemDefinition item)
+        {
+            string kind = KindOf(item) + ".", owner = $"{WornAs(item)} for {SkillNameOf(item.EquipmentSkillId)}.";
+            return string.Join("\n", ItemUseText(item).Split('\n').Where(line => line != kind && line != owner));
+        }
 
         // What an item is for: its own description, then a plain line on how it's used.
         private string ItemUseText(ItemDefinition item)
@@ -300,8 +322,9 @@ namespace Pachari.UI
             if (equipmentTooltip == null) return;
             float host = equipmentTooltipHost.contentRect.height;
             if (!float.IsFinite(host) || host <= 0) return;
-            bool large = equipmentTooltip.ClassListContains("equipment-tooltip--large") || GameSettings.TextPercent > 100;
-            var most = new StyleLength(Mathf.Max(120f, large ? host - 16f : Mathf.Min(680f, host - 16f)));
+            // A low screen needs its room for the words: the picture is smaller there (Comfort.uss).
+            equipmentTooltip.EnableInClassList("equipment-tooltip--low", host < LowScreenLines || GameSettings.TextPercent >= 125);
+            var most = new StyleLength(Mathf.Max(120f, GameSettings.TextPercent > 100 ? host - 16f : Mathf.Min(800f, host - 16f)));
             if (equipmentTooltip.style.maxHeight != most) equipmentTooltip.style.maxHeight = most;
         }
 
@@ -335,6 +358,46 @@ namespace Pachari.UI
         private void CloseEquipmentTooltip()
         {
             if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
+            WatchCardCount(null);
+        }
+
+        // How many the player has stands in every item card and counts on while it is open. Nothing listens while no card is.
+        private Label cardCount;
+        private VisualElement cardFoot;
+        private ItemDefinition cardCountItem;
+        private GameSession cardCountOf;
+
+        private void ShowCardCount(ItemDefinition item)
+        {
+            WatchCardCount(currentSession);
+            cardCountItem = item;
+            RefreshCardCount();
+        }
+
+        private void WatchCardCount(GameSession session)
+        {
+            if (cardCountOf == session) return;
+            if (cardCountOf != null)
+            {
+                cardCountOf.Inventory.Changed -= OnCardCountChanged;
+                cardCountOf.Equipment.Changed -= OnCardGearChanged;
+            }
+            cardCountOf = session;
+            if (session == null) return;
+            session.Inventory.Changed += OnCardCountChanged;
+            session.Equipment.Changed += OnCardGearChanged;
+        }
+
+        private void OnCardCountChanged(string itemId, long count) { if (itemId == cardCountItem?.Id) RefreshCardCount(); }
+        private void OnCardGearChanged(string skillId) => RefreshCardCount();
+        private void RefreshCardCount() { cardCount.text = cardCountOf != null ? CountText(cardCountOf, cardCountItem) : ""; }
+
+        /// <summary>What the bank holds, and the piece that is worn, which is not in it. Arrows, bait and potions stay in the bank while they are in their slot.</summary>
+        internal static string CountText(GameSession session, ItemDefinition item)
+        {
+            long have = session.Inventory.Count(item.Id);
+            bool worn = item.IsEquipment && !item.IsAmmo && !item.IsBait && session.Equipment.Wears(item.Id);
+            return have == 0 ? worn ? "You wear one" : "You have none" : $"You have {have:N0}{(worn ? " and you wear one" : "")}";
         }
 
         private ItemDefinition WornIn(EquipmentSlot slot) =>

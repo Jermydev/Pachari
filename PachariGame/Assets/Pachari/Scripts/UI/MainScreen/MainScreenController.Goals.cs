@@ -28,7 +28,7 @@ namespace Pachari.UI
             goalPanel?.RemoveFromHierarchy();
             goalFold = new Button(() => SetGoalsOpen(!IsGoalsOpen)) { name = "goal-fold" };
             foreach (string style in new[] { "button", "header-new-button", "goal-badge" }) goalFold.AddToClassList(style);
-            AddHeaderPicture(goalFold, "header-picture--goals");
+            AddNavMotion(goalFold, AddHeaderPicture(goalFold, "header-picture--goals"), allowed: () => !phoneLayout);
             // How far the first goal is, as a thin line along the bottom of the badge.
             var track = new VisualElement { pickingMode = PickingMode.Ignore };
             track.AddToClassList("goal-badge__track");

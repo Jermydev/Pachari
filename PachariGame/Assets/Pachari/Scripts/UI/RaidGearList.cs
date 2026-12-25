@@ -30,7 +30,7 @@ namespace Pachari.UI
             var row = new Row { Root = RaidView.Box("raid-gear"), Icon = RaidView.Picture("raid-gear__icon"), Name = RaidView.Text("raid-gear__name") };
             row.Make = RaidView.MakeButton("Make", () => { if (raids.Make(row.Item.Id)) made(); }, null, "raid__small-button");
             foreach (var part in new VisualElement[] { row.Icon, row.Name, row.Make }) row.Root.Add(part);
-            ItemHover.Mark(row.Icon, () => row.Item);
+            ItemHover.MarkRow(row.Root, () => row.Item, row.Icon, row.Name);
             rows.Add(row);
             return row.Root;
         }

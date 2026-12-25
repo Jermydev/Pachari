@@ -191,6 +191,7 @@ namespace Pachari.UI
             DropNotesOf(title, text); // never the same thing twice at once: the newer one stays
             var toast = Div("content-toast");
             toast.userData = (title, text);
+            toast.EnableInClassList("content-toast--framed", !phoneLayout); // a click opens what it tells of, or closes it
             if (picture != null)
             {
                 var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

@@ -189,7 +189,7 @@ namespace Pachari.UI
                 }
                 tile.Add(Words(goal.BonusText, "level-goal__bonus"));
                 if (goal.RecipeId != null)
-                    tile.Add(Words(reached && database.FindAction(goal.RecipeId)?.Item is { } made ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", "level-goal__bonus"));
+                    tile.Add(reached && database.FindAction(goal.RecipeId)?.Item is { } made ? ItemChip.Of(made, $"Secret recipe: {made.DisplayName}", "level-goal__bonus") : Words("A secret recipe", "level-goal__bonus"));
                 tile.Add(Words(reached ? "YOURS" : goal == next ? LevelsToGo(goal.Level - level) : "", "level-goal__state"));
                 row.Add(tile);
             }

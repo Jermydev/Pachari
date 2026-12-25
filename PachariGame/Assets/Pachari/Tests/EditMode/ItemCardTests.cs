@@ -378,6 +378,80 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheCardSaysHowManyYouHaveAndCountsOnWhileItIsOpen()
+        {
+            Begin();
+            session.Equipment.Restore("melee", EquipmentSlot.Tool, "copper_sword", database, 60);
+            Label Count() => box.Q<Label>("card-count");
+            foreach (var (page, open) in new (string, Action)[] { ("bank", () => Call("ShowBank")), ("shop", () => Call("ShowShop")),
+                         ("recipes", () => Open(database.Get("cooking"))), ("gear", () => Open(database.Get("melee"))) })
+            {
+                Call("CloseEverythingOpen");
+                open();
+                Rest(700);
+                if (page == "shop") { Set("shopSelectedCategory", "mining"); Call("RefreshShopView"); Rest(100); Bring(root.Q(className: "shop-card")); }
+                var items = ItemsOnThePage(1);
+                Assert.AreEqual(1, items.Count, $"{page}: nothing to point at");
+                var place = items[0];
+                Bring(place);
+                Move(place.worldBound.center);
+                CheckTheCard(page);
+                string id = hover.Item.Id;
+                bool worn = id == "copper_sword";
+                session.Inventory.Set(id, 1204);
+                StringAssert.StartsWith($"You have {1204:N0}", Count().text, page);
+                Assert.AreEqual(worn, Count().text.EndsWith(" and you wear one"), page);
+                session.Inventory.Set(id, 0);
+                Assert.AreEqual(worn ? "You wear one" : "You have none", Count().text, page);
+                Call("HideEquipmentTooltip");
+                string before = Count().text;
+                session.Inventory.Set(id, 500);
+                Assert.AreEqual(before, Count().text, "nothing listens while no card is open");
+            }
+        }
+
+        /// <summary>One layout for all of them: the picture and the name, what it does, and the foot with the number and the price. Nothing is cut off or lies over another part.</summary>
+        [Test]
+        public void EveryItemHasTheSameCard()
+        {
+            Begin();
+            var wrong = new SortedSet<string>();
+            var kinds = database.AllItems.Where(i => i != null).GroupBy(i => (Call("KindLine", i), i.IsChest, i.BaseValue > 0)).Select(g => g.First());
+            var most = database.AllItems.Where(i => i != null && i.GearRarity != GearRarity.None).GroupBy(i => (i.GearRarity, i.EquipmentSlot)).Select(g => g.First());
+            var items = kinds.Concat(most).Distinct().ToList();
+            try
+            {
+                foreach (var (size, text) in new[] { (new Vector2(1920f, 1080f), 100), (new Vector2(1516f, 947f), 100), (new Vector2(1280f, 720f), 100), (new Vector2(1920f, 1080f), 140) })
+                {
+                    typeof(VisualElement).GetMethod("SetSize", Any).Invoke(root.panel.visualTree, new object[] { size });
+                    TextAt(text);
+                    LayOut();
+                    foreach (var item in items)
+                    {
+                        string where = $"{item.Id} at {size.x}x{size.y}, text {text}";
+                        Call("ShowEquipmentTooltip", item, root);
+                        LayOut();
+                        LayOut();
+                        var parts = box.Children().Where(e => e.resolvedStyle.display != DisplayStyle.None).ToList();
+                        if (parts[0].Q<Image>(className: "equipment-tooltip__icon")?.image == null) wrong.Add(where + ": no picture at the top");
+                        if (!parts[^1].ClassListContains("equipment-tooltip__foot") || !parts[^2].ClassListContains("tooltip-more")) wrong.Add(where + ": the foot is not at the end");
+                        if (parts[^1].Query<Label>().ToList().Any(l => string.IsNullOrEmpty(l.text)) || parts[^1].Query<Label>().ToList().Count != 2) wrong.Add(where + ": the foot says not both");
+                        if (box.layout.height > size.y - 15f) wrong.Add($"{where}: {box.layout.height:0} high");
+                        for (int i = 0; i < parts.Count; i++)
+                        {
+                            if (i > 0 && parts[i].worldBound.yMin < parts[i - 1].worldBound.yMax - 1f) wrong.Add($"{where}: part {i} lies over the one before");
+                            if (parts[i].worldBound.yMax > box.worldBound.yMax + 1f || parts[i].worldBound.xMax > box.worldBound.xMax + 1f) wrong.Add($"{where}: part {i} is cut off");
+                            if (parts[i].Children().Any(c => c.worldBound.yMax > parts[i].worldBound.yMax + 2f)) wrong.Add($"{where}: something in part {i} is cut off");
+                        }
+                    }
+                }
+            }
+            finally { TextAt(100); }
+            Assert.Greater(items.Count, 30);
+            Assert.IsEmpty(wrong, $"{wrong.Count}:\n" + string.Join("\n", wrong.Take(40)));
+        }
+
+        [Test]
         public void EveryItemHasAWindowThatSaysTheSameAsItsCard()
         {
             Begin();

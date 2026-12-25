@@ -27,7 +27,9 @@ namespace Pachari.UI
         private readonly SkillDatabase database;
         private readonly VisualElement gatePage = Box("raid__page"), climbPage = Box("raid__page"), resultPage = Box("raid__page raid__page--center");
         private readonly Label best = Text("raid__countdown");
-        private readonly Label rewards = Text("raid__copy"), records = Text("raid__copy"), why = Text("raid__why");
+        private readonly VisualElement rewards = Box("tower-rewards"), resultFirst = Box("tower-result__firsts");
+        private string rewardsShown;
+        private readonly Label records = Text("raid__copy"), why = Text("raid__why");
         private readonly List<FloorRow> firstFloors = new();
         private readonly List<Button> gateStyles = new(), climbStyles = new();
         private readonly Button enterButton, leaveButton;
@@ -39,7 +41,7 @@ namespace Pachari.UI
         private readonly FloorRow nextFloor;
         private readonly Label nextNote = Text("raid__copy"), soFar = Text("raid__copy");
 
-        private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultFirst = Text("raid__copy raid-result__line tower-result__first");
+        private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay");
         private readonly Button againButton;
 
         private GameSession session;
@@ -192,9 +194,21 @@ namespace Pachari.UI
         {
             int next = TowerCatalog.NextRewardAfter(tower.PaidFloor);
             int weekly = Math.Max(1, tower.WeekBest);
-            rewards.text = $"Floor {next} for the first time: {RewardText(TowerCatalog.FirstTimeReward(next))}. Every 5th floor has such a reward.\n\n" +
-                (tower.WeekBest > 0 ? $"After this week: {RewardText(TowerCatalog.WeeklyReward(weekly))} for floor {weekly}. The higher you get, the more."
-                    : "On Monday your best floor of the week pays a little more, and the floors change.");
+            string now = $"{next} {tower.WeekBest}";
+            if (now != rewardsShown)
+            {
+                rewardsShown = now;
+                rewards.Clear();
+                void Line(string words) => Add(rewards, Text("raid__copy")).text = words;
+                Line($"Every 5th floor has a reward for the first time. Floor {next}:");
+                rewards.Add(RewardChip(TowerCatalog.FirstTimeReward(next)));
+                if (tower.WeekBest > 0)
+                {
+                    Line($"After this week, for floor {weekly}. The higher you get, the more:");
+                    rewards.Add(RewardChip(TowerCatalog.WeeklyReward(weekly)));
+                }
+                else Line("On Monday your best floor of the week pays a little more, and the floors change.");
+            }
             var left = tower.UntilNextWeek;
             records.text = $"Best floor ever: {FloorText(tower.BestFloor)}\nBest floor this week: {FloorText(tower.WeekBest)}\n" +
                 $"The week ends in {(left.TotalDays >= 1 ? $"{(int)left.TotalDays} d {left.Hours} h" : $"{(int)left.TotalHours} h {left.Minutes} min")}";
@@ -263,15 +277,16 @@ namespace Pachari.UI
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.Value:N0} {StyleName(x.Key)} XP"));
             resultPay.text = string.Join("\n", pay);
-            resultFirst.text = string.Join("\n", result.FirstTime);
+            resultFirst.Clear();
+            for (int i = 0; i < result.FirstTime.Count; i++) resultFirst.Add(ItemChip.Of(database.FindItem(result.FirstTimeItems[i]), result.FirstTime[i], "raid__copy tower-result__first"));
             SetDisplay(resultFirst, result.FirstTime.Count > 0);
             string reason = tower.WhyNot();
             againButton.SetEnabled(reason.Length == 0);
             againButton.tooltip = reason;
         }
 
-        private string RewardText((long gold, string itemId, int count) reward) =>
-            $"{reward.gold:N0} gold and {reward.count:N0} × {database.FindItem(reward.itemId)?.DisplayName ?? reward.itemId}";
+        private VisualElement RewardChip((long gold, string itemId, int count) reward) => ItemChip.Of(database.FindItem(reward.itemId),
+            $"{reward.gold:N0} gold and {reward.count:N0} × {database.FindItem(reward.itemId)?.DisplayName ?? reward.itemId}", "raid__copy");
 
         private static string FloorText(int floor) => floor > 0 ? floor.ToString("N0") : "none yet";
 

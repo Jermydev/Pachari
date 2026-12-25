@@ -56,12 +56,12 @@ namespace Pachari.UI
             row.Add(pick);
             var icon = new Image { image = ItemImage(swap.New), scaleMode = ScaleMode.ScaleToFit };
             icon.AddToClassList("better-gear__icon");
-            RegisterItemTooltip(icon, swap.New);
             row.Add(icon);
             var words = Div("better-gear__words");
             var name = Words(swap.New.DisplayName, "better-gear__name");
             GearLook.MarkName(name, swap.New);
             words.Add(name);
+            ItemHover.MarkRow(row, () => swap.New, icon, name);
             string place = nameSkill ? $"{swap.Skill.DisplayName}. " : "";
             words.Add(Words(place + ChangeText(swap), "better-gear__text"));
             if (swap.Lost.Count > 0) words.Add(Words($"You lose: {string.Join(", ", swap.Lost)}. Untick it to keep the old piece on.", "better-gear__lost"));

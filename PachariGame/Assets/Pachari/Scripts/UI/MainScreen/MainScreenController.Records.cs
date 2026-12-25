@@ -39,7 +39,7 @@ namespace Pachari.UI
             return t.TotalHours >= 1 ? $"{(long)t.TotalHours:N0}h {t.Minutes:00}m" : $"{t.Minutes}m {t.Seconds:00}s";
         }
 
-        private static void RecordRow(VisualElement parent, string title, string note, string value,
+        private static VisualElement RecordRow(VisualElement parent, string title, string note, string value,
             Texture2D image = null, bool muted = false, Action open = null)
         {
             VisualElement row = open == null ? new VisualElement() : new Button(open);
@@ -51,7 +51,12 @@ namespace Pachari.UI
             RecordLabel(body, title, "name");
             if (!string.IsNullOrEmpty(note)) RecordLabel(body, note, "note");
             RecordLabel(row, value, "value");
+            return row;
         }
+
+        /// <summary>A row for an item the player knows: all of it shows the item card.</summary>
+        private void RecordItem(VisualElement parent, Pachari.Items.ItemDefinition item, string note, string value, bool muted = false) =>
+            RegisterItemTooltip(RecordRow(parent, item.DisplayName, note, value, item.Icon, muted), item);
 
         private static void UnknownRow(ScrollView list, string hint)
         {
@@ -138,7 +143,7 @@ namespace Pachari.UI
                     {
                         bool found = seen.Contains(i.Id);
                         if (!found && !currentSession.Finds.IsKnown(i)) { UnknownRow(list, currentSession.Finds.HintFor(i)); return; }
-                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
+                        RecordItem(list, i, i.Rarity, found ? "Found" : "Not found yet", !found);
                         GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
@@ -277,11 +282,11 @@ namespace Pachari.UI
             RecordLabel(list, $"Special finds   /   {highlights.Count:N0}", "section");
             if (highlights.Count == 0) RecordLabel(list, "No special finds recorded yet.", "empty");
             foreach (var item in highlights)
-                RecordRow(list, item.DisplayName, "", string.IsNullOrEmpty(item.Rarity) ? "Bonus loot" : item.Rarity, item.Icon);
+                RecordItem(list, item, "", string.IsNullOrEmpty(item.Rarity) ? "Bonus loot" : item.Rarity);
             var regular = found.Where(i => !Special(i)).ToList();
             if (regular.Count == 0) return;
             RecordLabel(list, $"Other items found   /   {regular.Count:N0}", "section");
-            foreach (var item in regular) RecordRow(list, item.DisplayName, "", "Found", item.Icon);
+            foreach (var item in regular) RecordItem(list, item, "", "Found");
         }
 
         // Build a single page at a time, including when filtering a large item catalogue.

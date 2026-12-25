@@ -161,12 +161,12 @@ namespace Pachari.UI
             card.Picture.Add(card.Bubbles = new CauldronBubbles(cauldronCards.Count));
             card.Potion = new Image { scaleMode = ScaleMode.ScaleToFit };
             card.Potion.AddToClassList("cauldron__potion");
-            RegisterItemTooltip(card.Potion, () => card.Item);
             scene.Add(card.Picture);
             scene.Add(card.Potion);
             card.Root.Add(scene);
             card.Root.Add(card.Name = Words("", "cauldron__name"));
             card.Root.Add(card.Text = Words("", "cauldron__text"));
+            ItemHover.MarkRow(card.Root, () => card.Item, card.Potion, card.Name, card.Text);
             card.Track = Div("cauldron__track");
             card.Track.Add(card.Fill = Div("cauldron__fill"));
             card.Root.Add(card.Track);
@@ -217,8 +217,11 @@ namespace Pachari.UI
             card.Root.EnableInClassList("cauldron--ready", state == CauldronState.Ready);
             card.Picture.image = cauldronPictures[(int)state];
             card.Bubbles.Brews = state == CauldronState.Brewing;
-            card.Item = cauldron.Recipe?.Item;
+            // An empty one shows, faintly, what it would be filled with.
+            var picked = selectedCraftingRecipe;
+            card.Item = cauldron.Recipe?.Item ?? (mine && state == CauldronState.Empty && picked != null && Cauldrons.CanBrew(picked) && picked.IsUnlocked(playerSkills) ? picked.Item : null);
             card.Potion.image = card.Item?.Icon;
+            card.Potion.EnableInClassList("cauldron__potion--picked", state == CauldronState.Empty);
             card.Potion.style.visibility = card.Item != null ? Visibility.Visible : Visibility.Hidden;
             card.Track.style.visibility = state == CauldronState.Empty ? Visibility.Hidden : Visibility.Visible;
             card.Fill.style.width = Length.Percent(cauldron.Progress * 100);

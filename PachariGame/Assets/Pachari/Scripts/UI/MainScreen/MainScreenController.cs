@@ -186,6 +186,8 @@ namespace Pachari.UI
             public Label Status;
             public Label Supplies;
             public DropdownField Crop;
+            public Image CropPicture;
+            public ItemDefinition Picked => Crop.index >= 0 && Crop.index < Crops.Count ? Crops[Crop.index].ProduceItem : null;
             public Button Plant, Next;
             public bool Chosen; // the player picked the crop of this empty plot by hand
             public List<FarmingCropDefinition> Crops = new();

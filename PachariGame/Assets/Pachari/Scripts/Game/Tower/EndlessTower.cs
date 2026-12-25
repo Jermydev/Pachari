@@ -20,6 +20,8 @@ namespace Pachari.Game
         public double Seconds;
         /// <summary>What new floors gave for the first time, one line each.</summary>
         public readonly List<string> FirstTime = new();
+        /// <summary>The item in each of those lines.</summary>
+        public readonly List<string> FirstTimeItems = new();
     }
 
     /// <summary>
@@ -211,6 +213,7 @@ namespace Pachari.Game
                 string got = Give(TowerCatalog.FirstTimeReward(number)); // on its own line: with nobody listening it still has to be given
                 Told?.Invoke($"Floor {number} for the first time! You get {got}");
                 running.FirstTime.Add($"Floor {number} for the first time: {got}");
+                running.FirstTimeItems.Add(TowerCatalog.FirstTimeReward(number).itemId);
             }
             Fighter.Heal(TowerCatalog.RestHealing + session.Combat.GearPerkFor(Fighter.Style, Pachari.Items.GearPerk.HealAfterWin) / 100.0);
             Begin(number + 1);

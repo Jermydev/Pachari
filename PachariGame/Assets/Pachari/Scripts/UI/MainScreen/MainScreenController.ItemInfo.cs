@@ -27,7 +27,7 @@ namespace Pachari.UI
             root.UnregisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             if (equipmentTooltip != null && equipmentTooltip.Q(className: "tooltip-more") == null)
-                equipmentTooltip.Add(tooltipMore = Words("", "tooltip-more"));
+                equipmentTooltip.Insert(equipmentTooltip.IndexOf(cardFoot), tooltipMore = Words("", "tooltip-more"));
         }
 
         private Label tooltipMore;
@@ -93,7 +93,7 @@ namespace Pachari.UI
             GearLook.MarkName(title, item);
             GearLook.Mark(panel, item);
             names.Add(title);
-            names.Add(Words(string.Join("   ·   ", new[] { item.Rarity, KindOf(item) }.Where(f => !string.IsNullOrWhiteSpace(f))), "item-window__facts"));
+            names.Add(Words(KindLine(item), "item-window__facts"));
             header.Add(names);
             if (itemInfoBack.Count > 0) RecordButton(header, "Back", () => ShowItemInfo(itemInfoBack.Pop(), true)).name = "item-window-back";
             RecordButton(header, "Close", CloseItemInfo).name = "item-window-close";
@@ -182,6 +182,7 @@ namespace Pachari.UI
             row.EnableInClassList("item-route--locked", !route.Open);
             row.EnableInClassList("item-route--long", route.Text.Length + route.Note.Length > 55); // together too long for two lines when the text is largest
             row.SetEnabled(route.Item != null || route.Link != null);
+            RegisterItemTooltip(row, route.Item);
             var picture = new Image { image = route.Icon != null ? route.Icon : PictureOfLink(route.Link), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("item-route__picture");
             row.Add(picture);

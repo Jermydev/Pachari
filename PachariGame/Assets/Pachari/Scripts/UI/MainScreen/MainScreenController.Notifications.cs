@@ -87,10 +87,12 @@ namespace Pachari.UI
             var row = new VisualElement();
             row.AddToClassList("notification-row");
             row.EnableInClassList("notification-row--event", entry.IsEvent);
-            var picture = entry.ItemId != null ? ItemImage(database?.FindItem(entry.ItemId)) : null;
+            var item = entry.ItemId != null ? database?.FindItem(entry.ItemId) : null;
+            var picture = ItemImage(item);
+            Image icon = null;
             if (picture != null)
             {
-                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("notification-row__icon");
                 row.Add(icon);
             }
@@ -103,6 +105,7 @@ namespace Pachari.UI
             time.AddToClassList("notification-row__time");
             row.Add(text);
             row.Add(time);
+            if (item != null) ItemHover.MarkRow(row, () => item, icon, text);
             var remove = new Button(() => RemoveNotification(entry, row)) { text = "×", tooltip = "Remove this one" };
             remove.AddToClassList("notification-row__remove");
             remove.AddToClassList(UiFeel.TakesAway);

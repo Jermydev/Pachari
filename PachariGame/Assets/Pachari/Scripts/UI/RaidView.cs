@@ -39,7 +39,9 @@ namespace Pachari.UI
         private readonly Label shardCount = Text("raid-shards__count");
         private readonly RaidGearList gear;
 
-        private readonly Label supplyNote = Text("raid__copy"), giftList = Text("raid__copy raid-gifts");
+        private readonly Label supplyNote = Text("raid__copy");
+        private readonly VisualElement giftList = Box("raid-gifts");
+        private string giftsShown;
         private readonly List<SupplyRow> supplies = new();
 
         private readonly Label rewardHeading = Text("raid__caption"), why = Text("raid__why"), potionNote = Text("raid__copy raid__potions"), giantHealth = Text("raid-bar__value"), giantParts = Text("raid__copy");
@@ -294,8 +296,14 @@ namespace Pachari.UI
                 SetDisplay(row.Give, !OnlyLooks);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
-            giftList.text = given.Count == 0 ? "Nobody has given anything yet."
-                : string.Join("\n", given.Select(g => $"{g.name}: {g.count:N0} {database.FindItem(g.item)?.DisplayName ?? g.item}"));
+            string now = string.Join("\n", given.Select(g => $"{g.name}: {g.count:N0} {g.item}"));
+            if (now == giftsShown) return;
+            giftsShown = now;
+            giftList.Clear();
+            if (given.Count == 0) Add(giftList, Text("raid__copy")).text = "Nobody has given anything yet.";
+            foreach (var g in given)
+                if (database.FindItem(g.item) is { } item) giftList.Add(ItemChip.Of(item, $"{g.name}: {g.count:N0} {item.DisplayName}", "raid__copy"));
+                else Add(giftList, Text("raid__copy")).text = $"{g.name}: {g.count:N0} {g.item}";
         }
 
         private void RefreshPlayers(RaidBoss boss)
@@ -378,7 +386,7 @@ namespace Pachari.UI
             Add(body, Box("raid-supply__track")).Add(row.Fill);
             body.Add(row.Own);
             row.Root.Add(row.Give);
-            Hover(row.Icon, () => row.ItemId);
+            ItemHover.MarkRow(row.Root, () => database.FindItem(row.ItemId), row.Icon, row.Name);
             supplies.Add(row);
             return row.Root;
         }

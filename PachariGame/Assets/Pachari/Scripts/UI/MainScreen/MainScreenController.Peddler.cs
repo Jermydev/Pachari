@@ -36,8 +36,7 @@ namespace Pachari.UI
             peddlerRow = CreateNavRow("G", "badge--peddler", "Peddler", merchantPortraitTexture, out peddlerRowCount);
             peddlerRow.AddToClassList("nav-half");
             peddlerRow.AddToClassList("nav-peddler");
-            // Hood and shoulders only: the whole figure is too small to know at this size.
-            if (peddlerRow.Q<Image>(className: "nav-tile__icon") is { } icon) icon.uv = new Rect(.283f, .681f, .479f, .319f);
+            if (peddlerRow.Q<Image>(className: "nav-tile__icon") is { } icon) AddPeddlerMotion(peddlerRow, icon);
             peddlerRow.RegisterCallback<ClickEvent>(_ => ShowMerchant());
             RefreshPeddlerRow();
             return peddlerRow;

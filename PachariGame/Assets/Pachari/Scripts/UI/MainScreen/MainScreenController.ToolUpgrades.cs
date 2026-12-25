@@ -72,10 +72,8 @@ namespace Pachari.UI
                 foreach (var cost in upgrade.Materials)
                 {
                     long have = currentSession.CountToGive(cost.ItemId);
-                    var line = new Label($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}");
-                    line.AddToClassList("shop-offer__need");
-                    line.AddToClassList(have >= cost.Count ? "shop-offer__need--met" : "shop-offer__need--missing");
-                    needs.Add(line);
+                    var item = database.FindItem(cost.ItemId);
+                    needs.Add(ItemChip.Of(item, $"{item?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}", "shop-offer__need shop-offer__need--" + (have >= cost.Count ? "met" : "missing")));
                     // The next one to buy says where its missing loot is found.
                     if (next && !locked && have < cost.Count && PlaceButton(cost.ItemId) is { } place) needs.Add(place);
                 }
