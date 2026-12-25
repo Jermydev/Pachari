@@ -254,6 +254,7 @@ namespace Pachari.UI
         {
             int index = areas.FindIndex(a => a.Id == areaId);
             if (index < 0) { ShowCombat(); return; }
+            if (combat != null) PlaceChoice(); // a fight that has just ended opens the lists at its own enemy, so that comes first
             chosenEnemy = areas[index].Enemies.FirstOrDefault(e => e != null && e.Id == enemyId) ?? chosenEnemy;
             SelectArea(index);
             lookedUp = true;
