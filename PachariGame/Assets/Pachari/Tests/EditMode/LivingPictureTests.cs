@@ -229,6 +229,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatFloatsStaysInItsWaterAndItsMirrorImageGoesAlong()
+        {
+            var sea = LivingScenes.For("water_sea");
+            var ship = sea.Pieces.Single(p => p.Water > 0f);
+            Assert.Less(ship.Keel, ship.Water, "the hull goes on under the water line, so no gap can open there");
+            Assert.LessOrEqual(ship.Aside.y, .5f, "it rises and sinks by one pixel in all");
+            var behind = Saved("water_sea", true, out int width);
+            int hull = System.Array.FindLastIndex(behind, p => p.a / 8 == 1) / width;
+            Assert.Greater(hull, ship.Keel, "the dark line under the hull is cut out with it");
+            var pond = LivingScenes.For("water_pond");
+            int mirror = System.Array.FindIndex(pond.Pieces, p => p.MirrorOf > 0);
+            for (float t = 0f; t < 30f; t += .37f)
+            {
+                Assert.Less(Mathf.Abs(ship.Now(t, 0).by), 3.01f);
+                Vector4 one = pond.PieceNow(pond.Pieces[mirror].MirrorOf - 1, t), other = pond.PieceNow(mirror, t);
+                Assert.AreEqual((one.x, one.z, one.w), (-other.x, other.z, -other.w));
+            }
+        }
+
+        [Test]
         public void LanternsSwingSlowlyAndTheirLightGoesWithThem()
         {
             int lanterns = 0;

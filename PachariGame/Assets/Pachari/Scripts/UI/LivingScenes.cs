@@ -37,9 +37,9 @@ namespace Pachari.UI
         public static MoveZone Water(float top, float bottom, float side, float up, float speed, float wide, float high, float current, float light, float glitter, Color shine) =>
             new(SceneMove.Water, new Vector3(side, up, speed), new Vector4(wide, high, light, 0f), new Vector4(top, bottom, current, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
 
-        /// <summary>A sea with painted waves. They stand still; light comes over them towards the eye, "wide" and "high" is one patch of it in front, and foam and glints twinkle.</summary>
-        public static MoveZone Swell(float top, float bottom, float speed, float wide, float high, float light, float glitter, float foam, Color shine) =>
-            new(SceneMove.Swell, new Vector3(0f, 0f, speed), new Vector4(wide, high, light, foam), new Vector4(top, bottom, 1.2f, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
+        /// <summary>A sea with painted waves. They stand still; light comes over them towards the eye, "wide" and "high" is one patch of it in front, foam and glints twinkle, and light "crest" pixels long runs along the painted crests, "run" pixels a second in front.</summary>
+        public static MoveZone Swell(float top, float bottom, float speed, float wide, float high, float light, float glitter, float foam, Color shine, float run = 22f, float crest = 46f) =>
+            new(SceneMove.Swell, new Vector3(1f / crest, run / crest, speed), new Vector4(wide, high, light, foam), new Vector4(top, bottom, 1.2f, 0f), new Vector4(shine.r, shine.g, shine.b, glitter));
 
         /// <summary>Clouds and mist that pass: "x" and "y" is the way they go before they begin again unseen, "speed" pixels a second, "roll" how much they curl.</summary>
         public static MoveZone Drift(float x, float y, float speed, float curl = 40f, float roll = 2f, float light = .25f) =>
@@ -128,8 +128,13 @@ namespace Pachari.UI
     public readonly struct ScenePiece
     {
         public readonly bool Turns; public readonly Vector2 Root, Axis, Aside; public readonly float Length, Half, Power, By, Seconds;
+        /// <summary>For a ship: the height of the water line, and the last row of its hull. Under the line the water covers it.</summary>
+        public readonly float Water, Keel;
+        /// <summary>The number of the piece whose mirror image in the water this is, or 0.</summary>
+        public readonly int MirrorOf;
         private ScenePiece(bool turns, Vector2 root, Vector2 axis, float length, float half, float power, float by, float seconds, Vector2 aside)
-        { Turns = turns; Root = root; Axis = axis.normalized; Length = length; Half = half; Power = power; By = by; Seconds = seconds; Aside = aside; }
+        { Turns = turns; Root = root; Axis = axis.normalized; Length = length; Half = half; Power = power; By = by; Seconds = seconds; Aside = aside; Water = Keel = 0f; MirrorOf = 0; }
+        private ScenePiece(ScenePiece of, float water, float keel, int mirrorOf = 0) { this = of; Water = water; Keel = keel; MirrorOf = mirrorOf; }
 
         /// <summary>Stiff, on a hook at x, y: chain and lantern turn together, "degrees" to each side, once there and back in "seconds". "length" reaches past its farthest corner.</summary>
         public static ScenePiece Swing(float x, float y, float length, float degrees, float seconds) => new(true, new Vector2(x, y), Vector2.up, length, 0f, 1f, degrees, seconds, default);
@@ -148,11 +153,20 @@ namespace Pachari.UI
         public static ScenePiece Float(float x, float y, float radius, float aside, float up, float seconds, float degrees = 0f) =>
             new(true, new Vector2(x, y), Vector2.up, radius, 0f, 1f, degrees, seconds, new Vector2(aside, up));
 
+        /// <summary>The mirror image of what hovers over water: goes along to the side, but down when that goes up, and turns the other way.</summary>
+        public static ScenePiece Mirror(int of, float x, float y, float radius, float aside, float up) => new(Float(x, y, radius, aside, up, 1f), 0f, 0f, of);
+
+        /// <summary>A ship: it rolls some degrees around x in the water line, with "rise" up and down, and has a mirror image in the water.</summary>
+        public static ScenePiece Ship(float x, float water, float keel, float radius, float degrees, float seconds, float rise) =>
+            new(new ScenePiece(true, new Vector2(x, water), Vector2.up, radius, 0f, 1f, degrees, seconds, new Vector2(0f, rise)), water, keel);
+
         /// <summary>Where it is at this moment: how far it has turned (degrees) or bent (pixels at the tip), and how far it was carried.</summary>
         public (float by, Vector2 aside) Now(float t, int seed)
         {
             // Each has its own beat, but the wind is the same for all: in a gust everything goes a little farther.
             float own = seed * 2.399f, beat = t * Mathf.PI * 2f / (Seconds * (1f + .07f * (seed % 4))), wind = SceneLight.Wander(t * .19f + Root.x * .0004f, 700);
+            if (Water > 0f) // two swells of different length, so no roll is like the last one
+                return (By * (.66f * Mathf.Sin(beat) + .34f * Mathf.Sin(beat * .57f + 1.1f)), new Vector2(0f, Aside.y * Mathf.Sin(beat * .79f + .6f)));
             float swing = Turns ? Mathf.Sin(beat + own) * (.55f + .45f * wind) : (.62f * Mathf.Sin(beat + own) + .38f * Mathf.Sin(beat * .43f + own * 1.7f)) * (.45f + .55f * wind) + .3f * (wind - .5f);
             return (By * swing, new Vector2(Aside.x * Mathf.Sin(beat * .5f + own), Aside.y * Mathf.Sin(beat + own * 1.3f)));
         }
@@ -209,7 +223,9 @@ namespace Pachari.UI
         public Vector2 PlaceNow(int i, float t) => Lights[i].Piece > 0 ? Pieces[Lights[i].Piece - 1].Carried(Lights[i].At, t, Lights[i].Piece - 1) : Lights[i].At;
         public Vector4 PieceNow(int i, float t)
         {
-            var (by, aside) = Pieces[i].Now(t, i);
+            int mirrored = Pieces[i].MirrorOf;
+            var (by, aside) = mirrored > 0 ? Pieces[mirrored - 1].Now(t, mirrored - 1) : Pieces[i].Now(t, i);
+            if (mirrored > 0) (by, aside) = (-by, new Vector2(aside.x, -aside.y));
             (by, aside) = (by * Strength, aside * Strength);
             return Pieces[i].Turns ? new Vector4(Mathf.Sin(by * Mathf.Deg2Rad), Mathf.Cos(by * Mathf.Deg2Rad), aside.x, aside.y) : new Vector4(by, 0f, 0f, 0f);
         }

@@ -210,8 +210,11 @@ Shader "Hidden/Pachari/LivingPicture"
                 float swell = Hills(u / b.x - t * 0.13, v / b.y - t, 91.0) * 0.7 + Hills(u / b.x * 2.6 + t * 0.2, v / b.y * 2.2 - t * 1.7, 93.0) * 0.3 - 0.5, light = Bright(colour);
                 float glint = Hills(floor(at.x / 3.0) * 0.9 - _Size.w * c.z, floor(at.y / 2.0) * 1.7 + _Size.w * 1.6, 9.0) * 2.0 - 0.95;
                 float foam = Hills(at.x * 0.16 - _Size.w * 0.5, at.y * 0.2 - _Size.w * 0.9, 95.0) - 0.5;
-                colour = colour * max(0.5, 1.0 + weight * (2.0 * b.z * swell + d.w * smoothstep(0.08, 0.35, light) * glint + b.w * 2.0 * smoothstep(0.12, 0.4, light) * foam));
-                return colour + d.xyz * (weight * b.z * max(0.0, swell) * smoothstep(0.02, 0.12, light));
+                // Painted crests are lines brighter than what lies over and under them. Foam and light run along them; the lines stay where they are.
+                float crest = smoothstep(0.006, 0.06, light - 0.5 * (Bright(Picture(at + float2(0.0, 3.0 + 3.0 * near))) + Bright(Picture(at - float2(0.0, 3.0 + 3.0 * near)))));
+                float run = smoothstep(0.5, 0.78, Hills(u * a.y - _Size.w * a.z, v * a.y * 3.0, 103.0));
+                colour = colour * max(0.5, 1.0 + weight * (2.0 * b.z * swell + d.w * smoothstep(0.08, 0.35, light) * glint + b.w * 2.0 * smoothstep(0.12, 0.4, light) * foam + crest * (1.5 * run - 0.45)));
+                return colour + d.xyz * (weight * (b.z * max(0.0, swell) * smoothstep(0.02, 0.12, light) + 1.1 * crest * run * near * saturate(0.8 - 2.0 * light)));
             }
 
             // Bubbles in a bottle: each climbs in its own time, a painted pixel at a time, and bursts at the surface.
@@ -307,6 +310,46 @@ Shader "Hidden/Pachari/LivingPicture"
                 return colour;
             }
 
+            // What belongs to piece i at a place of the picture: four pixels, each only if it is part of it; between them a short soft step.
+            float4 PieceAt(float2 from, int i)
+            {
+                float2 corner = floor(from), part = saturate((from - corner - 0.5) * 2.0 + 0.5);
+                float4 sum = float4(0.0, 0.0, 0.0, 0.0);
+                for (int k = 0; k < 4; k++)
+                {
+                    float2 next = float2(k == 1 || k == 3 ? 1.0 : 0.0, k > 1 ? 1.0 : 0.0), spot = corner + next;
+                    float share = (next.x > 0.5 ? part.x : 1.0 - part.x) * (next.y > 0.5 ? part.y : 1.0 - part.y);
+                    if (abs(BehindAt(spot).w * 31.875 - (float)(i + 1)) < 0.3) sum += float4(Picture(spot), 1.0) * share;
+                }
+                return sum;
+            }
+
+            // A ship on the horizon. It rolls around a point in the water line and never leaves the water: under the line only water is drawn, and the
+            // hull goes on below, so it dips in. In the water stands its mirror image, which rolls the other way and is broken up by the waves.
+            float3 Ship(float2 at, float3 colour, int i, float4 a, float4 b, float4 c)
+            {
+                float deep = at.y - b.z, t = _Size.w;
+                float2 spot = at;
+                if (deep > 0.0)
+                {
+                    float row = floor(deep), loose = min(1.0, deep * 0.12);
+                    spot = float2(at.x + 3.2 * loose * (Hills(row * 0.9 - t * 1.1, t * 0.8, 97.0) - 0.5), b.z - deep * 1.5);
+                }
+                float2 far = spot - a.xy - c.zw;
+                if (dot(far, far) > b.y * b.y) return colour;
+                float2 from = a.xy + float2(c.y * far.x + c.x * far.y, c.y * far.y - c.x * far.x);
+                from.y = min(from.y, b.w);
+                float4 ship = PieceAt(from, i);
+                if (deep <= 0.0) return colour * (1.0 - ship.w) + ship.xyz;
+                float broken = smoothstep(0.25, 0.6, Hills(at.x * 0.35 + floor(deep) * 5.3, t * 1.5 - deep * 0.4, 99.0) + 0.45 * saturate(1.0 - deep * 0.18));
+                float amount = ship.w * broken * 0.85 * saturate(1.15 - deep * 1.5 / b.y);
+                colour = lerp(colour, ship.xyz * 0.6 + colour * ship.w * 0.12, amount);
+                // A little foam where the hull meets the water.
+                float4 hull = PieceAt(float2(a.x + (at.x - a.x) * 0.92, b.w), i);
+                float foam = hull.w * saturate(1.3 - deep) * smoothstep(0.5, 0.75, Hills(at.x * 0.55 - t * 0.9, t * 1.3, 101.0));
+                return colour + float3(0.5, 0.42, 0.3) * foam;
+            }
+
             // Things cut out of the picture: a lantern turns around its hook, a plant bends from its root. Each moves as one, so it keeps its shape.
             float4 Pieces(float2 at, float3 colour, float solid)
             {
@@ -316,6 +359,7 @@ Shader "Hidden/Pachari/LivingPicture"
                 for (int i = 0; i < count; i++)
                 {
                     float4 a = _PieceA[i], b = _PieceB[i], c = _PieceC[i];
+                    if (b.x > 2.5) { colour = Ship(at, colour, i, a, b, c); continue; }
                     float2 far = at - a.xy - c.zw, from;
                     if (b.x < 1.5)
                     {

@@ -134,7 +134,7 @@ namespace Pachari.UI
             {
                 var piece = scene.Pieces[i];
                 pieceA[i] = new Vector4(piece.Root.x, piece.Root.y, piece.Axis.x, piece.Axis.y);
-                pieceB[i] = new Vector4(piece.Turns ? 1f : 2f, piece.Length, piece.Half, piece.Power);
+                pieceB[i] = piece.Water > 0f ? new Vector4(3f, piece.Length, piece.Water, piece.Keel) : new Vector4(piece.Turns ? 1f : 2f, piece.Length, piece.Half, piece.Power);
             }
             material.SetVectorArray(PieceA, pieceA);
             material.SetVectorArray(PieceB, pieceB);

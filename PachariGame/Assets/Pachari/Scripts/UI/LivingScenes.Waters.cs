@@ -64,7 +64,7 @@ namespace Pachari.UI
                 {
                     ScenePiece.Hang(123f, 74f, 64f, 20f, 2.6f, 3.6f), ScenePiece.Hang(144f, 46f, 64f, 18f, 2.4f, 3.4f), ScenePiece.Hang(165f, 29f, 82f, 20f, 3f, 3.8f), ScenePiece.Hang(199f, 35f, 64f, 18f, 2.4f, 3.5f),
                     ScenePiece.Swing(362f, 34f, 72f, 2f, 3.7f), ScenePiece.Swing(452f, 28f, 52f, 2.2f, 3.4f), ScenePiece.Swing(736f, 18f, 56f, 2.4f, 3.5f),
-                    ScenePiece.Float(173f, 306f, 46f, 2.2f, 1.6f, 3.4f), ScenePiece.Float(550f, 210f, 28f, 1.8f, 1.3f, 2.9f), ScenePiece.Float(584f, 263f, 34f, 2f, 1.5f, 3.1f),
+                    ScenePiece.Float(173f, 306f, 46f, 2.2f, 1.6f, 3.4f), ScenePiece.Float(550f, 210f, 28f, 1.8f, 1.3f, 2.9f), ScenePiece.Float(584f, 263f, 34f, 2f, 1.5f, 3.1f), ScenePiece.Mirror(8, 172f, 350f, 46f, 2.2f, 1.6f),
                 },
                 Veils = new[] { SceneVeil.Mist(6f, 90f, .5f, Rgb(120, 116, 160), .42f, .8f, 1f) },
             },
@@ -101,7 +101,7 @@ namespace Pachari.UI
                 Zones = new[]
                 {
                     MoveZone.Clouds(14f, 100f, 9f, 150f, 60f, .22f, .5f, .2f, .5f),                                // the storm clouds
-                    MoveZone.Water(222f, 432f, 2.4f, .7f, 1.35f, 130f, 24f, 10f, .5f, .8f, Rgb(120, 76, 66)), // the sea
+                    MoveZone.Swell(222f, 432f, .4f, 150f, 30f, .28f, .9f, .4f, Rgb(120, 76, 66), 16f, 40f), // the sea
                     MoveZone.Flow(3f, -9f, 14f, 9f, 9f, .5f, Rgb(170, 150, 150)),              // spray on the rocks
                 },
                 Pieces = new[]
@@ -139,13 +139,13 @@ namespace Pachari.UI
                 Zones = new[]
                 {
                     MoveZone.Clouds(14f, 100f, 9f, 170f, 70f, .22f, .5f, .2f, .5f),                                 // the clouds
-                    MoveZone.Swell(231f, 432f, .45f, 170f, 46f, .3f, 1f, .5f, Rgb(80, 100, 116)), // the swell
+                    MoveZone.Swell(231f, 432f, .45f, 170f, 46f, .36f, .8f, .5f, Rgb(80, 100, 116)), // the swell
                     MoveZone.Flow(-3f, 18f, 60f, 6f, 26f, .24f, Rgb(70, 80, 100)),              // rain far away
                     MoveZone.Shine(-.35f, .8f, 13f, 10f, .55f, .1f, .4f),              // foam that runs down the wave in front
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Float(175f, 222f, 34f, .6f, 1.2f, 4.2f, 2f), ScenePiece.Hang(415f, 324f, 50f, 24f, 2.4f, 3.5f),
+                    ScenePiece.Ship(174.5f, 231.5f, 231f, 34f, 3f, 5.2f, .45f), ScenePiece.Hang(415f, 324f, 50f, 24f, 2.4f, 3.5f),
                 },
                 Lights = new[] { new SceneLight(LightKind.Glow, 168f, 116f, 170f, .3f, new Color(1f, .75f, .4f)) },
                 Veils = new[] { SceneVeil.Rays(1f, 44f, .3f, Rgb(190, 150, 100), .5f, 1f) },
