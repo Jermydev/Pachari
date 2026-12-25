@@ -75,6 +75,7 @@ namespace Pachari.Game
                 if (CanBeCrushedHere) return CrushingText;
                 if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
+                if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 if (double.IsInfinity(seconds) || seconds >= HeldSeconds) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
                 bool old = !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));

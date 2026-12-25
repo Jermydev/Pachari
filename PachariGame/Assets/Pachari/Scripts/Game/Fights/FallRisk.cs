@@ -24,6 +24,8 @@ namespace Pachari.Game
     {
         /// <summary>The health of the player: full, and at or below which a potion is drunk.</summary>
         public int Health, DrinkAt;
+        /// <summary>The health at the beginning, for <see cref="SoonFrom"/>; 0 for full health.</summary>
+        public int Begins;
         /// <summary>What a potion heals; 0 without potions.</summary>
         public int Heal;
         /// <summary>The health got back after each win.</summary>
@@ -51,9 +53,9 @@ namespace Pachari.Game
         private bool IsHeavy(int blow) => Heavy > 0 && blow >= HeavyEvery.first && (blow - HeavyEvery.first) % HeavyEvery.every == 0;
         private double StrengthOf(int blow) => IsHeavy(blow) ? Heavy : IsHeavy(blow + 1) ? BossMoves.LightBefore : 1;
 
-        public bool Equals(FallRisk other) => ReferenceEquals(Fights, other.Fights) && Numbers.Equals(other.Numbers);
+        public bool Equals(FallRisk other) => ReferenceEquals(Fights, other.Fights) && Begins == other.Begins && Numbers.Equals(other.Numbers);
         public override bool Equals(object other) => other is FallRisk risk && Equals(risk);
-        public override int GetHashCode() => Numbers.GetHashCode();
+        public override int GetHashCode() => HashCode.Combine(Numbers, Begins);
         private (int, int, int, int, int, int, int, double, double, double, double, bool, double, double) Numbers =>
             (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Interval, Rest, HitSeconds, DodgesHasten, StrikesBack, Heavy); // when a heavy blow comes hangs on the interval
 
@@ -111,6 +113,17 @@ namespace Pachari.Game
             return atOnce <= 0 ? 0 : 3600 / (time + alive / atOnce * seconds / means.Count);
         }
 
+        /// <summary>The chance to fall within the first fights for a player who <see cref="Begins"/> hurt.</summary>
+        public double SoonFrom()
+        {
+            if (Blow <= 0 || Health <= 0 || Interval <= 0 || Fights == null || Fights.Count == 0) return 0;
+            int unit = Math.Max(1, (Health + Steps - 1) / Steps);
+            var look = new Look(this, unit, Health / unit);
+            double alive = 1;
+            for (int number = 0; number < Round && alive > .001; number++) alive *= 1 - look.Fight(Fights[number % Fights.Count], out _);
+            return 1 - alive;
+        }
+
         private static double Mean(List<double> means, int back)
         {
             double sum = 0;
@@ -149,6 +162,7 @@ namespace Pachari.Game
                 now = new Chances[kinds]; next = new Chances[kinds];
                 for (int d = 0; d < kinds; d++) (now[d], next[d]) = (new Chances(full), new Chances(full));
                 (start, end) = (new Chances(full), new Chances(full));
+                if (kit.Begins > 0) { start.Add(0, Math.Clamp(kit.Begins / unit, 1, full), 1); return; }
                 // Not just from full health: who comes in with a scratch, or drank a moment later, meets the same enemies in another moment. A mage who
                 // blocks nothing would else be judged by one lucky round.
                 int scratches = Math.Clamp(kit.Blow / unit, 1, Math.Max(1, full / 3));

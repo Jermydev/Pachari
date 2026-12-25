@@ -98,6 +98,7 @@ namespace Pachari.Game
                 }
                 finally { if (isOver || isTimeUp == null) Leave(); }
                 Finish();
+                combat.RestedSince(seconds - Fought);
                 return true;
             }
 
