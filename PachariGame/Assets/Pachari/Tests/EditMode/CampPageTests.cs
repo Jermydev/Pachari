@@ -388,6 +388,27 @@ namespace Pachari.Tests
             }
         }
 
+        [Test]
+        public void TheFriendsBoxIsFoldedAloneAndOpensWhenAFriendComesUnlessThePlayerChose()
+        {
+            Begin(Sizes[0]);
+            Call("ShowCamp");
+            var box = root.Q<FoldPanel>("camp-host-panel");
+            Assert.IsTrue(box.Folded, "alone");
+            Assert.IsFalse(LivelyTouches.IsShown(root.Q("camp-online")), "what is wrong with playing together shows only in the open box");
+            TestParty.Fill(session, database);
+            Assert.IsFalse(box.Folded, "a friend is there");
+            SendTheFriendsAway();
+            Assert.IsTrue(box.Folded, "alone again");
+            box.Folded = false; // by hand
+            TestParty.Fill(session, database);
+            SendTheFriendsAway();
+            Assert.IsFalse(box.Folded, "the player opened it");
+            box.Folded = true;
+            TestParty.Fill(session, database);
+            Assert.IsTrue(box.Folded, "the player folded it");
+        }
+
         // The picture of a figure has an empty edge around the player.
         private static Rect Seen(VisualElement figure)
         {

@@ -103,6 +103,8 @@ namespace Pachari.UI
         {
             RefreshTestParty();
             var lobby = OnlineServices.Lobby;
+            // Alone it is only a title. It opens when a friend is there, or when an invitation was taken and the camp of the friend opens.
+            campHostPanel?.FoldByItself(!AnyCampmates && lobby.State != LobbyState.Joining);
             if (campOnlineLabel != null) campOnlineLabel.text = lobby.Status;
             if (campHostButton != null)
             {
