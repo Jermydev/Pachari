@@ -170,5 +170,32 @@ namespace Pachari.Tests
             }
             AllFits();
         }
+
+        [Test]
+        public void EveryRodInTheMenuIsOnThePage()
+        {
+            var session = Play(99, true); // with all of them
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (string where in EverySize())
+            {
+                Call("Select", database.Get("fishing"));
+                Frames();
+                root.Q<ScrollView>("skill-detail").scrollOffset = Vector2.zero;
+                Picture(0);
+                Call("OpenRodMenu");
+                Frames();
+                var menu = root.Q(className: "fishing-menu");
+                var rows = menu.Query(className: "fishing-menu__row").ToList();
+                Assert.Greater(rows.Count, 8, where);
+                var (page, box) = (root.Q("skill-detail").worldBound, menu.worldBound);
+                if (box.yMax > page.yMax + 1f || box.xMax > page.xMax + 1f) wrong.Add($"{where}: the menu ends at {box.max}, the page at {page.max}");
+                LookOver(where, menu);
+                int columns = rows.Select(r => Mathf.RoundToInt(r.worldBound.x)).Distinct().Count();
+                if (where == "1920x1080, 100%") Assert.AreEqual((1, 480f), (columns, menu.layout.width), "as it always was");
+                Call("CloseFishingMenu");
+            }
+            AllFits();
+        }
     }
 }

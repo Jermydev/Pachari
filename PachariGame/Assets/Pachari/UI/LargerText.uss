@@ -141,3 +141,6 @@
 .larger-text .records-panel.friend-panel { width: 1420px; }
 .larger-text .town .town__header .button, .larger-text .town .town__header .button.town__switch { position: relative; right: auto; top: auto; margin: 0 0 2px 0; }
 .larger-text .town .town__header .town__gifts { width: 100%; margin: 2px 0; }
+
+/* "Needs Lv 85" stays whole beside a long line. */
+.computer.larger-text .fishing-menu__state { flex-shrink: 0; }

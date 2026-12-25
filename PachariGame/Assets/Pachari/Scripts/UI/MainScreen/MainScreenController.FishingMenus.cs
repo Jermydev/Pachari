@@ -65,7 +65,22 @@ namespace Pachari.UI
             heading.AddToClassList("fishing-menu__title");
             fishingMenu.Add(heading);
             fishingPanel.Add(fishingMenu);
+            var menu = fishingMenu;
+            menu.RegisterCallback<GeometryChangedEvent>(_ => FitFishingMenu(menu));
             return fishingMenu;
+        }
+
+        private const float FishingMenuWidth = 480f; // of one column, as in MainScreen.uss
+
+        /// <summary>A list that would end below the page stands in two columns. Set here and not by a class, so that it is right in its first picture.</summary>
+        private void FitFishingMenu(VisualElement menu)
+        {
+            var page = skillDetail;
+            if (phoneLayout || page == null || menu.style.flexWrap == Wrap.Wrap || menu.worldBound.yMax <= page.worldBound.yMax) return;
+            menu.style.width = 2f * FishingMenuWidth;
+            menu.style.flexDirection = FlexDirection.Row;
+            menu.style.flexWrap = Wrap.Wrap;
+            foreach (var line in menu.Children()) line.style.width = Length.Percent(line.ClassListContains("fishing-menu__row") ? 50f : 100f);
         }
 
         // One menu line: icon, name, a detail line and a state on the right.
