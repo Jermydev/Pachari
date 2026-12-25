@@ -153,7 +153,7 @@ namespace Pachari.UI
                 card.Add(Words($"About {AboutTime(contracts.HoursLeft(job))} of fighting", "contract-card__text"));
                 if (contracts.IsRisky(job)) card.Add(Words(ContractRisk, "contract-card__text", "contract-card__risk"));
                 AddContractPay(card, job);
-                var take = new Button(() => { contracts.Take(job); contractsBody.Q<Button>("contract-go")?.Focus(); }) { text = "Take it", name = $"contract-take-{++number}" };
+                var take = new Button(() => { contractsGiveBackAsked = false; contracts.Take(job); contractsBody.Q<Button>("contract-go")?.Focus(); }) { text = "Take it", name = $"contract-take-{++number}" };
                 take.AddToClassList("button");
                 take.AddToClassList("button--primary");
                 card.Add(take);
