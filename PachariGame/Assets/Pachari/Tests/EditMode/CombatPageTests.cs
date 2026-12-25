@@ -84,6 +84,28 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheClassesStandInARowAndGiveWayToTheLargeOnes()
+        {
+            Play(5, true);
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            typeof(VisualElement).GetMethod("SetSize", Hidden).Invoke(root.panel.visualTree, new object[] { new Vector2(1920f, 1080f) });
+            Call("Select", database.Get("melee"));
+            for (int i = 0; i < 5; i++) Picture(50);
+            var strip = Panel.ClassStrip;
+            var row = strip.Children().Select(b => b.worldBound).ToList();
+            Assert.AreEqual(4, row.Count);
+            for (int i = 1; i < 4; i++)
+            {
+                Assert.AreEqual(row[0].y, row[i].y, .5f);
+                Assert.GreaterOrEqual(row[i].x, row[i - 1].xMax);
+            }
+            Assert.LessOrEqual(row[3].yMax, strip.parent[1].worldBound.yMin + 1f);
+            Call("ShowClassPage", true);
+            for (int i = 0; i < 3; i++) Picture(50);
+            Assert.IsFalse(LivelyTouches.IsShown(strip));
+        }
+
+        [Test]
         public void TheItemCardSaysWhichClassAPieceIsFor()
         {
             Play(99, true);

@@ -94,6 +94,7 @@ namespace Pachari.UI
         {
             combatStage = root.Q("combat-stage");
             combatStage.Q("combat-classes")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            ClassStrip.AddToClassList("combat-classes");
             combatStage.Insert(0, ClassStrip);
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");

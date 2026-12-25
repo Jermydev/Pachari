@@ -56,7 +56,7 @@ namespace Pachari.UI
 
             var weapon = database.FindItem(combat.GetEquippedItemId(skill.Id, EquipmentSlot.Tool));
             var worn = Still(Div("class-card__weapon"));
-            var icon = new Image { image = weapon != null ? weapon.Icon : EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var icon = new Image { image = weapon != null ? weapon.Icon : skill.Icon, scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("class-card__weapon-icon");
             icon.EnableInClassList("class-card__weapon-icon--none", weapon == null);
             worn.Add(icon);
