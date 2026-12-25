@@ -128,6 +128,7 @@ namespace Pachari.UI
             if (tooltipNotes.TryGetValue(anchor, out var note)) yield return ("XP boost", note);
             if (SpeedNoteFor(anchor) is { } faster) yield return ("Faster", faster);
             if (bestXpMark?.parent == anchor) yield return (bestXpMark.text, bestXpMark.tooltip);
+            foreach (var leftOut in SquareNotes(anchor)) yield return leftOut;
         }
 
         // Called by ItemHover, when the mouse comes to another item.

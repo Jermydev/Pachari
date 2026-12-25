@@ -173,6 +173,7 @@ namespace Pachari.UI
                 ApplySkillListCollapsed(); // the collapsed list is desktop-only
                 ArrangeForPhone();
                 FrameHeader();
+                RedrawCards(); // the phone has no squares and no groups of tabs
             }
 
             ApplyPanelScale(); // if this changes something the panel is measured anew, which leads back here

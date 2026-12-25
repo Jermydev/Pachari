@@ -60,6 +60,11 @@ namespace Pachari.UI
         private void OnShowEverythingChanged()
         {
             FrameHeader();
+            RedrawCards();
+        }
+
+        private void RedrawCards()
+        {
             if (currentSession != null && selected != null && IsShown(skillDetailHost)) { BuildActionCards(); PlaceBestXp(); }
         }
 

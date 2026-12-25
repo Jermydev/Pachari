@@ -24,6 +24,7 @@
     <Style src="project://database/Assets/Pachari/UI/Low.uss" />
     <Style src="project://database/Assets/Pachari/UI/Cauldrons.uss" />
     <Style src="project://database/Assets/Pachari/UI/Town.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Cards.uss" />
     <Style src="project://database/Assets/Pachari/UI/LargerText.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
@@ -171,6 +172,8 @@
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
                         <ui:VisualElement name="station-tabs" class="station-tabs" style="display: none;" />
+                        <!-- Smithing and Woodworking: the kinds of the open group of tabs. -->
+                        <ui:VisualElement name="station-kinds" class="station-kinds" style="display: none;" />
                         <!-- Smithing and Leatherworking: the armor sets, shown under the tabs while Armor is picked. -->
                         <ui:VisualElement name="armor-set-tabs" class="armor-set-tabs" style="display: none;" />
                         <ui:VisualElement name="actions-browser" class="actions-browser">

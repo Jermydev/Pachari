@@ -26,6 +26,7 @@ namespace Pachari.UI
         private void InitializeCraftingUi(VisualElement root)
         {
             stationTabs = root.Q("station-tabs");
+            stationKinds = root.Q("station-kinds");
             armorSetTabs = root.Q("armor-set-tabs");
             craftingPanels = root.Q("crafting-panels");
             craftingActivePanel = root.Q("crafting-active-panel");
@@ -100,11 +101,13 @@ namespace Pachari.UI
                 }
                 else categories[index].Recipes.Add(recipe);
             }
+            categories = categories.OrderBy(category => PlaceOfKind(category.Name)).ToList();
 
             // Categories sit in a row of tabs above the recipes, as in Woodworking and Cooking. Armor
             // (Smithing, Leatherworking, Weaving) is one of those tabs; picking it shows a second row with
             // one tile per armor set, each with the level it unlocks at.
             SetDisplay(stationTabs, true);
+            ClearTabGroups();
             armorSetTabs.Clear();
             SetDisplay(armorSetTabs, false);
             var openers = new List<(List<SkillAction> Recipes, Action Open)>();
@@ -112,12 +115,13 @@ namespace Pachari.UI
             void Highlight(VisualElement row, VisualElement chosen)
             {
                 foreach (var child in row.Children())
-                    child.EnableInClassList("station-tab--selected", child == chosen);
+                    child.EnableInClassList(TabChosen, child == chosen);
             }
 
             void ShowRecipes(List<SkillAction> group, bool armour)
             {
                 actionList.EnableInClassList("armor-recipes", armour);
+                actionList.EnableInClassList(SquaresClass, HasSquares);
                 craftingPanels.EnableInClassList("armor-panel", armour);
                 cards.Clear();
                 actionList.Clear();
@@ -135,7 +139,7 @@ namespace Pachari.UI
                         heading.AddToClassList("action-card__heading");
                         var mark = new Label("?") { pickingMode = PickingMode.Ignore };
                         mark.AddToClassList("action-card__mystery-mark");
-                        var level = new Label($"Unlocks at level {recipe.RequiredLevel}") { pickingMode = PickingMode.Ignore };
+                        var level = new Label(HasSquares ? $"Level {recipe.RequiredLevel}" : $"Unlocks at level {recipe.RequiredLevel}") { pickingMode = PickingMode.Ignore };
                         level.AddToClassList("action-card__mystery-level");
                         heading.Add(mark);
                         heading.Add(level);
@@ -146,23 +150,10 @@ namespace Pachari.UI
                     }
                 }
                 AddLowCardsLine(low);
+                MarkSquares();
                 SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) && !foldedCards.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group.First(r => !foldedCards.Contains(r)));
                 FitCardsToWidth(actionList);
                 if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
-            }
-
-            Button Tab(string name, Texture2D art, string extraClass = null)
-            {
-                var button = new Button();
-                button.AddToClassList("station-tab");
-                if (extraClass != null) button.AddToClassList(extraClass);
-                var icon = new Image { image = art, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                icon.AddToClassList("station-tab__art");
-                button.Add(icon);
-                var label = new Label(name) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("station-tab__name");
-                button.Add(label);
-                return button;
             }
 
             foreach (var category in categories)
@@ -171,16 +162,16 @@ namespace Pachari.UI
                 {
                     var group = category.Recipes;
                     var face = group.OrderBy(a => a.RequiredLevel).First();
-                    var tab = Tab(category.Name, face.IsUnlocked(playerSkills) ? face.Item?.Icon : selected.Icon);
+                    var tab = StationTab(category.Name, face.IsUnlocked(playerSkills) ? face.Item?.Icon : selected.Icon);
                     tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
                     void OpenCategory()
                     {
-                        Highlight(stationTabs, tab);
+                        MarkStationTab(tab);
                         SetDisplay(armorSetTabs, false);
                         ShowRecipes(group.OrderBy(a => a.RequiredLevel).ToList(), false);
                     }
                     tab.clicked += OpenCategory;
-                    stationTabs.Add(tab);
+                    AddStationTab(category.Name, tab, OpenCategory);
                     openers.Add((group, OpenCategory));
                     continue;
                 }
@@ -196,7 +187,7 @@ namespace Pachari.UI
                         if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
                     var first = pieces[0];
                     bool unlocked = first.IsUnlocked(playerSkills);
-                    var tile = Tab(name, unlocked ? (body.IsUnlocked(playerSkills) ? body : first).Item?.Icon : selected.Icon, "armor-tier");
+                    var tile = StationTab(name, unlocked ? (body.IsUnlocked(playerSkills) ? body : first).Item?.Icon : selected.Icon, "armor-tier");
                     if (unlocked && SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, first.Item);
                     tile.EnableInClassList("armor-tier--locked", !unlocked);
                     var gate = new Label($"Lv {first.RequiredLevel}") { pickingMode = PickingMode.Ignore };
@@ -213,7 +204,7 @@ namespace Pachari.UI
                 // The Armor tab shows the best set the player can make.
                 var best = sets.LastOrDefault(s => s.Body.IsUnlocked(playerSkills));
                 if (best.Tile == null) best = sets[0];
-                var armorTab = Tab("Armor", best.Body.IsUnlocked(playerSkills) ? best.Body.Item?.Icon : selected.Icon);
+                var armorTab = StationTab("Armor", best.Body.IsUnlocked(playerSkills) ? best.Body.Item?.Icon : selected.Icon);
                 armorTab.tooltip = $"{sets.Count(s => s.Body.IsUnlocked(playerSkills))} / {sets.Count} armor sets unlocked";
                 stationTabs.Add(armorTab);
                 foreach (var entry in sets)
@@ -221,7 +212,7 @@ namespace Pachari.UI
                     var (tile, pieces, _) = entry;
                     void OpenSet()
                     {
-                        Highlight(stationTabs, armorTab);
+                        MarkStationTab(armorTab);
                         SetDisplay(armorSetTabs, true);
                         Highlight(armorSetTabs, tile);
                         ShowRecipes(pieces, true);
@@ -232,7 +223,7 @@ namespace Pachari.UI
                 // Picking Armor reopens the set looked at last, or the best one unlocked.
                 armorTab.clicked += () =>
                 {
-                    var shown = sets.FirstOrDefault(s => s.Tile.ClassListContains("station-tab--selected"));
+                    var shown = sets.FirstOrDefault(s => s.Tile.ClassListContains(TabChosen));
                     var target = shown.Tile != null ? shown : sets.FirstOrDefault(s => s.Pieces.Contains(selectedCraftingRecipe));
                     if (target.Tile == null) target = best;
                     openers.First(o => o.Recipes == target.Pieces).Open();
