@@ -201,6 +201,9 @@ namespace Pachari.UI
                     equipmentTooltipDetails.Add(group);
                 }
             }
+            // Nothing but where it comes from: the line under the name is then the first of that list.
+            SetDisplay(equipmentTooltipStats, equipmentTooltipStats.childCount > 0);
+            equipmentTooltip.EnableInClassList("equipment-tooltip--short", equipmentTooltipStats.childCount == 0 && string.IsNullOrEmpty(equipmentTooltipUse.text) && equipmentTooltipDetails.childCount > 0);
             IgnoreTooltipPicking(equipmentTooltip);
             LimitTooltipHeight();
             equipmentTooltip.style.display = DisplayStyle.Flex;
@@ -217,8 +220,9 @@ namespace Pachari.UI
         // What stands under the name already is not said twice.
         private string UseWithoutKind(ItemDefinition item)
         {
-            string kind = KindOf(item) + ".", owner = $"{WornAs(item)} for {SkillNameOf(item.EquipmentSkillId)}.";
-            return string.Join("\n", ItemUseText(item).Split('\n').Where(line => line != kind && line != owner));
+            string worn = WornAs(item);
+            var said = new[] { KindOf(item) + ".", $"{worn} for {SkillNameOf(item.EquipmentSkillId)}.", $"{worn} to wear in fights.", $"{worn} to wear in any skill." };
+            return string.Join("\n", ItemUseText(item).Split('\n').Except(said));
         }
 
         // What an item is for: its own description, then a plain line on how it's used.
