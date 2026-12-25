@@ -12,6 +12,9 @@ namespace Pachari.UI
     /// </summary>
     public static class GearLook
     {
+        /// <summary>In a window to choose a ring: the same one is on the other finger.</summary>
+        public const string SameRingText = "You already wear this ring.";
+
         private static readonly string[] Classes = { null, "gear--uncommon", "gear--rare", "gear--legendary" };
 
         /// <summary>A name of three lines makes the picture of its slot a little smaller.</summary>

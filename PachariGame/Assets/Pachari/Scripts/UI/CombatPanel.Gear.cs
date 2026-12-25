@@ -237,6 +237,7 @@ namespace Pachari.UI
             }
             foreach (var item in candidates)
             {
+                bool other = combat.WearsOnOtherFinger(owner, slot, item);
                 var choice = new Button(() =>
                 {
                     if (combat.TryEquipItem(owner, pickerSlot, item)) HideEquipmentPicker();
@@ -255,11 +256,11 @@ namespace Pachari.UI
                 Label change = null;
                 if (slot != EquipmentSlot.Potion)
                 {
-                    change = new Label(item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item));
+                    change = new Label(other ? GearLook.SameRingText : item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item));
                     change.AddToClassList("combat-equipment-choice__change");
                     // One piece breaks a whole set that is worn: that is said, and it is only green when it is worth it all the same.
                     if (item != wornItem && ItemDefinition.IsBodyArmour(slot) && combat.SetFor(owner) is { } set) change.text += $"\nYou lose your {set.Name} set: {set.Effect}";
-                    if (item != wornItem && GearLook.IsUpgrade(wornItem, item) && combat.BetterSetThan(owner, item) == null) change.AddToClassList("combat-equipment-choice__change--up");
+                    if (!other && item != wornItem && GearLook.IsUpgrade(wornItem, item) && combat.BetterSetThan(owner, item) == null) change.AddToClassList("combat-equipment-choice__change--up");
                 }
                 details.Add(name);
                 details.Add(info);
@@ -272,7 +273,7 @@ namespace Pachari.UI
                 choice.Add(details);
                 choice.Add(count);
                 ItemHover.Mark(choice, () => item);
-                choice.SetEnabled(slot == EquipmentSlot.Potion || combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
+                choice.SetEnabled(slot == EquipmentSlot.Potion || !other && combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }
             equipmentModal.style.display = DisplayStyle.Flex;

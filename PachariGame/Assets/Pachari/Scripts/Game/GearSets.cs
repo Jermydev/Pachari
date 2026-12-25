@@ -220,6 +220,15 @@ namespace Pachari.Game
                     report.Problems.Add(WhyMissing(missing));
                     continue;
                 }
+                // Each ring is worn once: a change that puts the same one on both hands is left out, however the other one got there.
+                string Ends(Change c, EquipmentSlot slot) => changes.FirstOrDefault(o => o.Owner == c.Owner && o.Slot == slot)?.Wanted ?? session.Equipment.GetItemId(c.Owner, slot);
+                var second = changes.LastOrDefault(c => ItemDefinition.IsRingSlot(c.Slot) && c.Wanted.Length > 0 && Ends(c, EquipmentSlot.Ring1) == Ends(c, EquipmentSlot.Ring2));
+                if (second != null)
+                {
+                    changes.Remove(second);
+                    report.Problems.Add($"You wear {ItemName(second.Wanted)} already. Each ring is worn once.");
+                    continue;
+                }
                 // A bank that is over its limit already (an old save) must only not get fuller.
                 int slots = bank.UsedSlots + after.Count(a => a.Value > 0 && bank.Count(a.Key) == 0) - after.Count(a => a.Value == 0 && bank.Count(a.Key) > 0);
                 if (slots <= Math.Max(bank.Capacity, bank.UsedSlots)) return;
@@ -273,6 +282,8 @@ namespace Pachari.Game
                     .Select(p => { if (ReplacedItems.TryGet(p.itemId, out var now)) p.itemId = now.id; return p; }).ToList();
                 // Greatswords and spears need both hands since December 2026: a shield saved beside one stays in the bank.
                 if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsTwoHanded() == true)) pieces.RemoveAll(p => p.skillId == "defence");
+                // Sets from the time when the same ring could be worn twice: the second place is empty.
+                pieces.RemoveAll(p => p.slot == EquipmentSlot.Ring2 && pieces.Any(o => o.slot == EquipmentSlot.Ring1 && o.skillId == p.skillId && o.itemId == p.itemId));
                 if (pieces.Count > 0) sets.Add(new GearSet { Style = entry.style, Name = CleanName(entry.name) ?? FreeName(entry.style), Pieces = pieces });
             }
         }

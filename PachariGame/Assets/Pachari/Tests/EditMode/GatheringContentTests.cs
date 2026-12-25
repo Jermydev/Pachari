@@ -112,7 +112,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void RingsFitBothRingSlotsOfEverySkillAndStack()
+        public void RingsFitBothRingSlotsOfEverySkillAndAddUp()
         {
             var database = Database();
             var ring = database.FindItem("diamond_ring");
@@ -127,14 +127,17 @@ namespace Pachari.Tests
             Assert.IsFalse(ring.Fits("combat", Pachari.Items.EquipmentSlot.Charm));
 
             var inventory = new Pachari.Items.Inventory(10);
+            var other = database.FindItem("ruby_ring") ?? database.AllItems.First(i => i != null && i != ring && i.IsForAnySkill && Pachari.Items.ItemDefinition.IsRingSlot(i.EquipmentSlot));
             inventory.Add(ring.Id, 2);
+            inventory.Add(other.Id, 1);
             var loadout = new EquipmentLoadout();
             Assert.IsTrue(loadout.TryEquip("mining", Pachari.Items.EquipmentSlot.Ring1, ring, inventory, 99));
-            Assert.IsTrue(loadout.TryEquip("mining", Pachari.Items.EquipmentSlot.Ring2, ring, inventory, 99));
-            Assert.AreEqual(ring.SkillXpBonusPercent * 2, loadout.SkillXpBonusPercent("mining", database));
-            Assert.AreEqual(ring.YieldBonusPercent * 2, loadout.YieldBonusPercent("mining", database));
+            Assert.IsFalse(loadout.TryEquip("mining", Pachari.Items.EquipmentSlot.Ring2, ring, inventory, 99), "each ring is worn once");
+            Assert.IsTrue(loadout.TryEquip("mining", Pachari.Items.EquipmentSlot.Ring2, other, inventory, 99));
+            Assert.AreEqual(ring.SkillXpBonusPercent + other.SkillXpBonusPercent, loadout.SkillXpBonusPercent("mining", database));
+            Assert.AreEqual(ring.YieldBonusPercent + other.YieldBonusPercent, loadout.YieldBonusPercent("mining", database));
             Assert.AreEqual(0, loadout.SkillXpBonusPercent("fishing", database));
-            Assert.IsFalse(loadout.TryEquip("fishing", Pachari.Items.EquipmentSlot.Ring1, ring, inventory, 99), "both rings are worn");
+            Assert.IsTrue(loadout.TryEquip("fishing", Pachari.Items.EquipmentSlot.Ring1, ring, inventory, 99), "another skill wears its own");
             Assert.IsFalse(new EquipmentLoadout().TryEquip("fishing", Pachari.Items.EquipmentSlot.Ring1, ring, new Pachari.Items.Inventory(5), 10),
                 "needs the ring's level in the skill wearing it");
         }

@@ -102,6 +102,7 @@ namespace Pachari.Game
         }
 
         public string GetEquippedItemId(string skillId, EquipmentSlot slot) => equipment?.GetItemId(skillId, slot);
+        public bool WearsOnOtherFinger(string owner, EquipmentSlot slot, ItemDefinition item) => equipment?.WearsOnOtherFinger(owner, slot, item?.Id) == true;
         public long GetItemCount(string itemId) => inventory?.Count(itemId) ?? 0;
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
@@ -147,6 +148,7 @@ namespace Pachari.Game
             var shield = equippedItem && freesAHand ? TakeShield() : null;
             LastMessage = equippedItem
                 ? shield != null ? $"{item.DisplayName} equipped, and your {shield.DisplayName} with it." : putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
+                : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
             Changed?.Invoke();
