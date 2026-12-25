@@ -61,17 +61,15 @@ namespace Pachari.Tests
                 var need = look.Combat.NeedOf(dungeon);
                 Assert.IsTrue(need.CanFinish);
                 Assert.IsFalse(need.CanFall, "decent armour and the right potion never lose, whatever the luck");
-                for (int seed = 0; seed < 6; seed++) // each length of a step once with just enough, and once with plenty to see how many are drunk
+                for (int seed = 0; seed < 6; seed++) // each length of a step twice
                 {
-                    bool plenty = seed >= 3;
-                    var session = Player(dungeon, plenty ? 1000 : need.Potions, below);
+                    var session = Player(dungeon, need.Potions, below);
                     Enter(session, dungeon, style);
                     if (seed == 0) Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon)); // it tries hundreds of runs out
                     UnityEngine.Random.InitState(seed);
                     float step = seed % 3 == 0 ? CombatManager.AwayStepSeconds : seed % 3 == 1 ? .25f : .05f;
                     Live(session, step, 7200);
                     Assert.AreEqual(1, session.Combat.DefeatedCount(id), $"seed {seed}, gear {below} levels lower, {need.Potions} potions, steps of {step}: {session.Combat.LastMessage}");
-                    if (plenty) Assert.LessOrEqual(1000 - session.Inventory.Count(PotionIn(session)), need.Potions, $"seed {seed}, gear {below} levels lower, steps of {step}: the worst run is really the worst");
                 }
             }
         }
@@ -97,6 +95,24 @@ namespace Pachari.Tests
             if (poor.Combat.NeedOf(dungeon).Potions == 0) return;
             poor.Inventory.Set(PotionIn(poor), 0);
             Assert.IsFalse(poor.Combat.AnotherRunFollows(dungeon));
+        }
+
+        [Test] public void TheWorstRunIsReallyTheWorst() => Cases.Run(this);
+        private void TheWorstRunIsReallyTheWorst([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
+        {
+            var dungeon = Dungeon(id);
+            var session = Player(dungeon, 1_000_000);
+            Enter(session, dungeon, style);
+            int need = session.Combat.NeedOf(dungeon).Potions;
+            Live(session);
+            for (int seed = 0; seed < 10; seed++)
+            {
+                UnityEngine.Random.InitState(1000 + seed);
+                long had = session.Inventory.Count(PotionIn(session));
+                Enter(session, dungeon, style);
+                Live(session, seed % 2 == 0 ? .25f : CombatManager.AwayStepSeconds);
+                Assert.LessOrEqual(had - session.Inventory.Count(PotionIn(session)), need, $"seed {seed}");
+            }
         }
 
         [Test] public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway() => Cases.Run(this);
