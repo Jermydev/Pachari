@@ -50,25 +50,32 @@ namespace Pachari.Tests
             var news = LevelsWithSomethingNew();
             var asked = new Dictionary<string, int>();
             var jumps = new List<string>();
+            // It may be the next level with something new, however far that is.
+            bool Jumps(string skill, int before, int level) => level > Math.Max(FirstLevels, before) + Step && news.TryGetValue(skill, out var levels) && levels.Any(l => l > before && l < level);
             foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 var now = new List<(string skill, int level)>();
                 foreach (var quest in stop)
                 {
                     if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) != null) now.Add((quest.RequiredSkillId, quest.RequiredSkillLevel));
-                    foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Level)) now.Add((part.TargetId, part.Count));
                     foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
                     {
                         foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId))
                         {
                             now.Add((skill, level)); // the line names these, too
                             int before = asked.GetValueOrDefault(skill);
-                            bool isNext = !news[skill].Any(l => l > before && l < level);
-                            if (level > Math.Max(FirstLevels, before) + Step && !isNext) jumps.Add($"stop {stop.Key} {quest.Id}: {part.TargetId} needs {skill} {level}, asked for before: {before}");
+                            if (Jumps(skill, before, level)) jumps.Add($"stop {stop.Key} {quest.Id}: {part.TargetId} needs {skill} {level}, asked for before: {before}");
                         }
                     }
                 }
                 foreach (var (skill, level) in now) asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
+                // A level asked for alone comes after the goods of its stop, which already raise the skill.
+                foreach (var part in stop.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Level))
+                {
+                    int before = asked.GetValueOrDefault(part.TargetId);
+                    if (Jumps(part.TargetId, before, part.Count)) jumps.Add($"stop {stop.Key}: {part.TargetId} {part.Count} alone, asked for before: {before}");
+                    asked[part.TargetId] = Math.Max(before, part.Count);
+                }
             }
             Assert.IsEmpty(jumps, string.Join("\n", jumps));
         }

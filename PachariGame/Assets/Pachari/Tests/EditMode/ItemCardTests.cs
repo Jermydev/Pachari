@@ -208,6 +208,23 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void InTheCatchTableItFollowsTheMouse()
+        {
+            Begin();
+            Open(database.Get("fishing"));
+            Rest(150); LayOut();
+            var row = ItemsOnThePage(100).First(e => e.ClassListContains("item-tooltip-anchor--cursor"));
+            Bring(row);
+            var place = row.worldBound;
+            for (int i = 1; i < 6; i++)
+            {
+                Move(place.min + place.size * i / 6f);
+                Assert.AreSame(row, hover.Anchor);
+                CheckTheCard($"catch table, step {i}");
+            }
+        }
+
+        [Test]
         public void InTheJournalAndTheGear()
         {
             Begin();
