@@ -46,7 +46,7 @@ namespace Pachari.UI
         /// <summary>From where to where the shine runs, the rime creeps or the glow climbs; for shadow the piece's one or two big stars, for a heart its middle.</summary>
         public Vector2 From { get; private set; }
         public Vector2 To { get; private set; }
-        /// <summary>Fire: how much of its glow comes from below and climbs from From to To (0 to 1).</summary>
+        /// <summary>Fire: how much of its glow comes from below and climbs from From to To (0 to 1). Frost and storm: how strong a light moves in it all the time. Running light: how much a hit lights up the rest of it.</summary>
         public float Climb { get; private set; }
         /// <summary>Shine: only what has the painted colour of Key takes it, not the leather beside it.</summary>
         public bool OnlyKey { get; private set; }

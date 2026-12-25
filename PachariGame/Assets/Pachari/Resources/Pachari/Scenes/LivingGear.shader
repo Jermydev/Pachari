@@ -26,7 +26,7 @@ Shader "Hidden/Pachari/LivingGear"
         float4 _Line[24], _LineCount;       // the lines the glowing part follows, piece by piece; how many, and 1 when nothing glows beside them
         float4 _Way;                        // from the grip's end to the tip
         float4 _Now;                        // shine: where it is, how strong. Frost: how far the rime is, how strong
-        float4 _More;                       // fire: how much of it climbs along the way; shine: 1 when only what glows takes it; 1 when roots grow (w)
+        float4 _More;                       // fire: how much of it climbs along the way; frost, storm: light that moves in it all the time; running light: how much a hit lights up the rest of it (x); shine: 1 when only what glows takes it; 1 when roots grow (w)
         float4 _Cord;                       // a string, from and to
         float4 _Joint[44], _Arc;            // four sparks that jump (or roots), eleven joints each; how bright (or thick) each is
         float4 _Star[2];                    // small stars: place, length of an arm in squares, how bright
@@ -187,6 +187,9 @@ Shader "Hidden/Pachari/LivingGear"
                 float cold = field.r * _Now.y * _Kind.z;
                 now.rgb = lerp(now.rgb, _Bright.rgb, saturate(cold * (0.38 * rime * grain + 0.6 * front)));
                 now.rgb += _Colour.rgb * (field.g * now.a * (0.05 + 0.05 * sin(t * 1.3) + 0.15 * flare));
+                // Light that wanders slowly through the ice.
+                float deep = Hills(p.x * 0.028 + t * 0.32, p.y * 0.028 - t * 0.24, 19.0);
+                now.rgb += _Colour.rgb * (field.r * _More.x * smoothstep(0.42, 0.85, deep));
                 now.rgb = lerp(now.rgb * (1.0 + 0.7 * field.r * flare), _Bright.rgb, saturate(field.r * 0.3 * flare));
                 return now;
             }
@@ -210,6 +213,10 @@ Shader "Hidden/Pachari/LivingGear"
                 float3 own = _LineCount.y > 0.5 ? _Key.rgb * _Key.rgb : _Colour.rgb; // painted veins glow in their own colour, only the sparks are of lightning
                 now.rgb += own * (field.r * (0.7 * calm * _Kind.z + 1.2 * flare) + field.g * now.a * (0.12 * calm + 0.7 * flare));
                 now.rgb += (_LineCount.y > 0.5 ? own : _Bright.rgb) * (field.r * (0.25 * calm * calm + 0.5 * flare));
+                // A faint current runs to the tip all the time.
+                float2 way = _Way.zw - _Way.xy;
+                float current = frac(dot(p - _Way.xy, way) / dot(way, way) * 0.8 - t * 0.6 + 0.25 * calm);
+                now.rgb += _Bright.rgb * (field.r * _More.x * smoothstep(0.55, 0.93, current) * smoothstep(1.0, 0.95, current));
                 now = Cord(p, cell, now, field);
                 if (_Down.z < 0.5) return now;
                 float core = 0.0, rim = 0.0, light = 0.0;
@@ -254,7 +261,9 @@ Shader "Hidden/Pachari/LivingGear"
                 now.rgb *= 1.0 - 0.38 * field.r * saturate(1.0 - 1.4 * heat - flare);
                 now.rgb += _Bright.rgb * (field.r * (1.25 * heat + 0.06 * breath + 0.8 * flare));
                 now.rgb += _Colour.rgb * (field.g * now.a * (0.85 * heat + 0.04 * breath + 0.4 * flare));
+                now.rgb += _Colour.rgb * (field.a * _More.x * flare * (0.1 + 1.2 * now.rgb)); // a hit lights up all of it
                 if (_Down.z < 0.5) return now;
+                now = Under(now, _Colour.rgb, Steps(pow(Fields(cell).b, 2.2) * _More.x * flare, 12.0) * 0.45);
                 return Under(now, _Colour.rgb, Steps(Fields(cell).g * (1.3 * Wave(Flow(cell), t) * _Kind.z + 0.03 + flare), 10.0) * 0.7);
             }
 
@@ -328,7 +337,7 @@ Shader "Hidden/Pachari/LivingGear"
                 float2 p = PlaceOf(input.uv), cell = (floor(p / _Kind.y) + 0.5) * _Kind.y;
                 float4 now = Picture(p), field = Fields(p);
                 // Where nothing is painted its colour still shows at the soft edge of what is drawn there.
-                if (min(p.x, p.y) < 0.0 || p.x > _Size.x || p.y > _Size.y) now.rgb = _Colour.rgb;
+                if (min(p.x, p.y) < 0.0 || p.x > _Size.x || p.y > _Size.y) now.rgb = _More.w > 0.5 ? float3(0.02, 0.007, 0.004) : _Colour.rgb; // roots have a dark rim
                 if (_Kind.x < 0.5) now = Shine(p, cell, now, field);
                 else if (_Kind.x < 1.5) now = Fire(p, cell, now, field);
                 else if (_Kind.x < 2.5) now = Frost(p, cell, now, field);

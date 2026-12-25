@@ -13,6 +13,8 @@ namespace Pachari.UI
         public const int Arcs = 4, Bends = 11;
         private const float ShineEvery = 4.6f, ShineRuns = 1.05f, GlintEnds = 1.5f, RimeEvery = 6.5f, StarEvery = 2.6f, QuietStarEvery = 5.2f, StarLasts = .7f, RootLives = 7f;
 
+        private static readonly float[] RootsAt = { .07f, .37f, .56f, .9f };
+
         private readonly GearEffect effect;
         private readonly bool onlyGlow;
 
@@ -133,25 +135,22 @@ namespace Pachari.UI
             }
         }
 
-        // Four roots that come out from behind the rim, curl along it, rest and draw back again, each in its own time.
+        // Four roots that lie around the rim, each in its place: they stretch and draw back a little, never quite, and their tips feel about.
         public Vector4 Grow(float t)
         {
-            const float Longest = 62f, Behind = 6f;
+            const float Longest = 96f, Behind = 6f;
             var thick = Vector4.zero;
             for (int i = 0; i < Arcs; i++)
             {
-                float turn = t / RootLives + i / (float)Arcs;
-                int round = Mathf.FloorToInt(turn);
-                float u = turn - round, grown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .4f, u)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, .75f, u));
-                if (grown < .02f) continue;
+                float grown = .86f + .14f * Mathf.Sin(t * 2f * Mathf.PI / RootLives + i * 1.9f);
                 thick[i] = grown;
-                var (rim, across) = GearEffect.Along(effect.Rim, Mathf.Repeat(i * .25f + round * .382f, 1f));
-                float way = (i + round) % 2 == 0 ? 1f : -1f; // to the one side or to the other
+                var (rim, across) = GearEffect.Along(effect.Rim, RootsAt[i]);
+                float way = i % 2 == 0 ? 1f : -1f; // to the one side or to the other
                 Vector2 outwards = -across, along = new Vector2(across.y, -across.x) * way, at = rim - outwards * Behind; // a rim runs clockwise
                 for (int j = 0; j < Bends; j++)
                 {
                     Joints[i * Bends + j] = at;
-                    float share = (j + .5f) / (Bends - 1f), angle = Mathf.Lerp(72f, -34f, Mathf.Min(1f, share * 1.7f)) + 75f * Mathf.Max(0f, share - .6f) / .4f + 9f * Mathf.Sin(t * 1.1f + i * 2f) * share;
+                    float share = (j + .5f) / (Bends - 1f), angle = Mathf.Lerp(64f, -40f, Mathf.Min(1f, share * 1.35f)) + 70f * Mathf.Max(0f, share - .66f) / .34f + 16f * Mathf.Sin(t * 1.1f + i * 2f) * share * share;
                     at += (along * Mathf.Cos(angle * Mathf.Deg2Rad) + outwards * Mathf.Sin(angle * Mathf.Deg2Rad)) * (Longest * grown / (Bends - 1f));
                 }
             }
