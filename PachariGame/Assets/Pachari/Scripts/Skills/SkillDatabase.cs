@@ -15,6 +15,7 @@ namespace Pachari.Skills
         [SerializeField] private Texture2D combatBackdrop;
         [SerializeField] private Texture2D dungeonBackdrop;
         private Dictionary<string, SkillDefinition> skillsById;
+        private bool builtWithNewTrees;
         private Dictionary<string, SkillAction> actionsById;
         private Dictionary<string, SkillAction> sourceActionsByItemId;
         private Dictionary<string, Items.ItemDefinition> itemsById;
@@ -107,7 +108,9 @@ namespace Pachari.Skills
 
         private void BuildIndex()
         {
-            if (skillsById != null) return;
+            if (skillsById != null && builtWithNewTrees == NewTrees.IsOn) return;
+            ClearIndex();
+            builtWithNewTrees = NewTrees.IsOn;
             skillsById = new Dictionary<string, SkillDefinition>();
             actionsById = new Dictionary<string, SkillAction>();
             sourceActionsByItemId = new Dictionary<string, SkillAction>();

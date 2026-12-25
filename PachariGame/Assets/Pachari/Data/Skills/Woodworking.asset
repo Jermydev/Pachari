@@ -120,6 +120,13 @@ MonoBehaviour:
   secretActions:
   - {fileID: 11400000, guid: aad5a74829da0f140a7ddd75839bf6e1, type: 2}
   - {fileID: 11400000, guid: 8f8e462d7058fd94484a8ee8b9841d73, type: 2}
+  laterActions:
+  - {fileID: 11400000, guid: cd8825dc87174576bf4df3caebda00b5, type: 2}
+  - {fileID: 11400000, guid: 3129446b8ae14e97b3ae3d193b370d3d, type: 2}
+  - {fileID: 11400000, guid: c646f528835c4bf49dcb7a9d0fecd68a, type: 2}
+  - {fileID: 11400000, guid: aef99c6c539d4d62949484f06138f96a, type: 2}
+  - {fileID: 11400000, guid: f40390624b82429686697a876b3aa111, type: 2}
+  - {fileID: 11400000, guid: 21508f978e754e4d969a26fefcb8f3b8, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: 6334da8b8e0f453296f7688a0808da1d, type: 2}
   - {fileID: 11400000, guid: f0682f4d7c7443748a95404156a83018, type: 2}

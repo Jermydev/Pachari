@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pachari.Skills;
 
 namespace Pachari.Game
 {
@@ -104,6 +105,18 @@ namespace Pachari.Game
                 "elderwood_bow 900 elderwood_arrows 18000 hobgoblin_sigil 10"),
         };
 
+        // With the new trees (NewTrees) these levels ask for something built of their wood, and for less of the rest, so that they take as
+        // long as before. The part always comes last: a save that gave some of the others then has it given as far as those.
+        private static readonly Dictionary<(string building, int level), (string, int)[]> WithParts = new()
+        {
+            [("bakery", 2)] = Level("harvest_medley 40 cabbage 80 coal 1400 alder_barrel 100"),
+            [("market", 2)] = Level("goat_leather 1500 raw_bream 200 linen_awning 60"),
+            [("inn", 3)] = Level("goat_supper 300 silk_cloth 600 maple_logs 2500 cherry_chair 160"),
+            [("library", 3)] = Level("silk_cloth 1250 uncut_amethyst 2000 walnut_shelf 200"),
+            [("market", 4)] = Level("griffin_leather 9000 raw_parrotfish 1000 silverleaf_tent 240"),
+            [("chapel", 5)] = Level("uncut_diamond 20000 diamond_ring 2500 starfall_core 100 whisperwood_bench 450"),
+        };
+
         // How many of each good the levels asked for until 21 December 2026 (levels 4 and 5) and 24 December 2026 (levels 1 to 3).
         // Saves from then do not say it themselves, so this tells how much of the way a gift was.
         private static readonly long[] GoldThen = { 400, 2_500, 30_000, 400_000, 3_000_000 };
@@ -135,14 +148,16 @@ namespace Pachari.Game
         private static (string, int)[][] Levels(params string[] levels)
         {
             var result = new (string, int)[levels.Length][];
-            for (int i = 0; i < levels.Length; i++)
-            {
-                var words = levels[i].Split(' ');
-                var goods = new (string, int)[words.Length / 2];
-                for (int g = 0; g < goods.Length; g++) goods[g] = (words[g * 2], int.Parse(words[g * 2 + 1]));
-                result[i] = goods;
-            }
+            for (int i = 0; i < levels.Length; i++) result[i] = Level(levels[i]);
             return result;
+        }
+
+        private static (string, int)[] Level(string text)
+        {
+            var words = text.Split(' ');
+            var goods = new (string, int)[words.Length / 2];
+            for (int g = 0; g < goods.Length; g++) goods[g] = (words[g * 2], int.Parse(words[g * 2 + 1]));
+            return goods;
         }
 
         /// <summary>
@@ -154,7 +169,8 @@ namespace Pachari.Game
             var needs = new List<TownNeed>();
             if (buildingId == null || level < 1 || level > TownCatalog.MaxLevel || !Goods.TryGetValue(buildingId, out var levels)) return needs;
             needs.Add(new TownNeed(null, GoldFor(buildingId, level)));
-            foreach (var (id, count) in levels[level - 1]) needs.Add(new TownNeed(id, count));
+            var goods = NewTrees.IsOn && WithParts.TryGetValue((buildingId, level), out var parts) ? parts : levels[level - 1];
+            foreach (var (id, count) in goods) needs.Add(new TownNeed(id, count));
             return needs;
         }
     }
