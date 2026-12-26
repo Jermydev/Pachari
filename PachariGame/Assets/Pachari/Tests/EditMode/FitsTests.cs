@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Online;
 using Pachari.Skills;
 using Pachari.UI;
@@ -226,6 +227,8 @@ namespace Pachari.Tests
             root.Q("profile-screen").style.display = DisplayStyle.None;
             TestParty.Fill(session, database);
             foreach (string name in new[] { "Dungeon", "Bosses", "Ranged big" }) session.GearSets.SaveNew("melee", name);
+            session.Equipment.Restore("ranged", EquipmentSlot.Tool, "oak_bow", database, 99); // without arrows: then a note stands there as well
+            session.Equipment.Restore("magic", EquipmentSlot.Tool, "oak_staff", database, 99);
             // Each class has something else to choose: a weapon, three kinds of points or six elements.
             foreach (string size in EverySize())
             foreach (string style in RaidFighter.Styles)
