@@ -21,6 +21,7 @@ namespace Pachari.Game
         public bool NewWeapon { get; private set; }
         public bool NewType { get; private set; }
         public bool IsWorn => !NewWeapon && !NewType;
+        private bool usesPoints;
 
         /// <summary>The best against one enemy.</summary>
         public static BestWeapon For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy) =>
@@ -58,7 +59,7 @@ namespace Pachari.Game
                     double seconds = foes.Sum(f => f.count * Seconds(trial, style, f.foe, dungeon));
                     if (best != null && seconds * Worth >= soonest) continue;
                     soonest = seconds;
-                    best = new BestWeapon { Weapon = weapon, Type = type, NewWeapon = weapon != worn, NewType = types != null && type != mine };
+                    best = new BestWeapon { Weapon = weapon, Type = type, NewWeapon = weapon != worn, NewType = types != null && type != mine && (style != "ranged" || trial.UsesPoints), usesPoints = trial.UsesPoints };
                 }
             }
             return best;
@@ -84,7 +85,7 @@ namespace Pachari.Game
             if (NewType) combat.ChooseType(Type);
             string what = style == "melee" ? $"your {Weapon.DisplayName}" : style == "magic"
                 ? NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Of(Type)}" : DamageWords.Of(Type)
-                : NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : DamageWords.Tips(Type);
+                : !NewWeapon ? DamageWords.Tips(Type) : usesPoints ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : $"your {Weapon.DisplayName}";
             bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
             return $"You take {what}. {(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
         }

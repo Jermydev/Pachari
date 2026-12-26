@@ -95,7 +95,7 @@ namespace Pachari.UI
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
-                button.tooltip = item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"
+                button.tooltip = item != null ? $"{(slot == EquipmentSlot.Ammo ? combat.UsesPoints ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName + " · not in use" : item.DisplayName)} · click to change"
                     : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

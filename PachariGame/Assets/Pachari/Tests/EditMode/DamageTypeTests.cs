@@ -242,6 +242,48 @@ namespace Pachari.Tests
             Assert.AreEqual("Needle\npiercing", picker.Q<UnityEngine.UIElements.Button>("arrow-points-piercing").text);
         }
 
+        /// <summary>Without arrows or bolts the points do nothing. So no sentence says that they are right, and nothing chooses others.</summary>
+        [TestCase(false, "arrows", "bow")]
+        [TestCase(true, "bolts", "crossbow")]
+        public void WithoutArrowsNoSentencePraisesThePoints(bool crossbow, string ammo, string bow)
+        {
+            var session = Fighter(60);
+            var combat = session.Combat;
+            var weapon = database.GearFor("ranged", EquipmentSlot.Tool).Where(i => i.IsCrossbow == crossbow && i.CombatPower > 0 && i.RequiredSkillLevel <= 60).OrderBy(i => i.RequiredSkillLevel).First();
+            session.Equipment.Restore("ranged", EquipmentSlot.Tool, weapon.Id, database, 60);
+            session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 0);
+            Assert.IsFalse(combat.UsesPoints);
+            CombatEnemyDefinition Foe(CombatDamageType weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new[] { new DamageWeakness(weak, 30) });
+            var mirejaw = RaidCatalog.Find("mirejaw"); // piercing is right in its third part
+            foreach (var points in DamageTypes.Hits)
+            {
+                combat.TakeType(points);
+                Assert.AreEqual(($"Without {ammo} your {bow} pierces. That is right for it: 30% more damage.", true), combat.MatchupText(Foe(CombatDamageType.Piercing), "ranged"));
+                Assert.AreEqual(($"Nothing is lost. Blunt tips would do 30% more, but you need {ammo} for that.", false), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
+                Assert.AreEqual($"Without {ammo} your {bow} pierces. That is right in part 3 of 3.", combat.RightPartsText(mirejaw, "ranged"));
+                foreach (var dungeon in database.Dungeons)
+                {
+                    string text = combat.BestTypeText(dungeon, "ranged");
+                    Assert.IsTrue(text.Length == 0 || text.StartsWith($"Without {ammo} your {bow} pierces. That is best here.") || text.Contains($", but you need {ammo} for that."), text);
+                }
+                foreach (var weak in DamageTypes.Hits)
+                {
+                    var best = BestWeapon.For(session, database, "ranged", Foe(weak));
+                    Assert.IsFalse(best.NewType, "points that do nothing are not changed");
+                    string said = best.Take(session, "ranged");
+                    foreach (var any in DamageTypes.Hits) StringAssert.DoesNotContain(DamageWords.Tips(any), said);
+                    Assert.AreEqual(points, combat.ArrowPoints);
+                }
+                var picker = new Pachari.UI.DamageTypePicker();
+                picker.Refresh(combat, "ranged");
+                Assert.AreEqual(points != CombatDamageType.Piercing, picker.Query<Label>().ToList().Any(l => l.style.display != DisplayStyle.None && l.text == $"Without {ammo} your {bow} pierces, whatever you choose here."));
+            }
+            // A better weapon from the bank is still offered, without a word about points.
+            var strong = database.GearFor("ranged", EquipmentSlot.Tool).Where(i => i.IsCrossbow == crossbow && i.RequiredSkillLevel <= 60).OrderByDescending(i => i.CombatPower).First();
+            session.Inventory.Set(strong.Id, 1);
+            Assert.AreEqual($"You take your {strong.DisplayName}. It does the most damage here.", BestWeapon.For(session, database, "ranged", Foe(CombatDamageType.Piercing)).Take(session, "ranged"));
+        }
+
         /// <summary>A mage has the six elements always at hand: no window.</summary>
         [Test]
         public void TheSixElementsAreButtonsUnderTheGear()

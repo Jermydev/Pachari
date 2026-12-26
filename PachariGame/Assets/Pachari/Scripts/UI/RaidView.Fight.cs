@@ -214,7 +214,7 @@ namespace Pachari.UI
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             var type = session.Combat.DamageTypeOf(me.Style);
             int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
-            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
+            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
             string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

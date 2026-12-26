@@ -14,8 +14,7 @@ namespace Pachari.UI
     /// </summary>
     internal sealed class DamageTypePicker : VisualElement
     {
-        public const string PointsHelp = "Every arrow and bolt can have them. Changing costs nothing.", ElementHelp = "All your spells use it. Changing costs nothing.",
-            NoArrows = "Without arrows your bow pierces, whatever you choose here.";
+        public const string PointsHelp = "Every arrow and bolt can have them. Changing costs nothing.", ElementHelp = "All your spells use it. Changing costs nothing.";
 
         private readonly Label line, note;
         private readonly VisualElement points = new(), elements = new();
@@ -39,7 +38,7 @@ namespace Pachari.UI
             elements.AddToClassList("damage-type__elements");
             foreach (var type in DamageTypes.Elements) MakeButton(elements, elementButtons, type, "element-", DamageWords.Name(type)).style.color = DamageColours.ForWords(type);
             Add(elements);
-            Add(note = new Label(NoArrows) { name = "damage-type-note" });
+            Add(note = new Label { name = "damage-type-note" });
             note.AddToClassList("damage-type__note");
         }
 
@@ -67,6 +66,7 @@ namespace Pachari.UI
                 button.SetEnabled(!isFixed);
                 button.tooltip = isFixed ? combat.TypeStaysText(style) : isMage ? ElementHelp : PointsHelp;
             }
+            note.text = $"{combat.BareBow}, whatever you choose here.";
             SetDisplay(note, isArcher && now != combat.ArrowPoints);
         }
     }
