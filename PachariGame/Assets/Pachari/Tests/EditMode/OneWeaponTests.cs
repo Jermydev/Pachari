@@ -130,11 +130,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void InTheTowerTheClassChangesAsBeforeButNoWeapon()
+        public void InTheTowerTheClassChangesAsBeforeButNoWeaponOnAFloor()
         {
             var session = New();
             session.Tower.UseStyle("melee");
             Assert.IsTrue(session.Tower.Enter());
+            while (session.Tower.RestLeft > 0) session.Tower.Tick(.25f); // in the rest it is free, see DamageTypeTests
             foreach (string style in RaidFighter.Styles)
             {
                 var weapon = Other(session, style, EquipmentSlot.Tool);
