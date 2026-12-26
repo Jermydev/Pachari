@@ -273,7 +273,7 @@ namespace Pachari.Tests
             StringAssert.Contains("Defense 57  ·  +11% block", ItemCatalog.Stats(db.FindItem("worldheart_chestplate")));
             StringAssert.Contains("+9% evasion", ItemCatalog.Stats(db.FindItem("thunderbird_leather_body")));
             StringAssert.Contains("+4% barrier", ItemCatalog.Stats(db.FindItem("worldweave_cloth_robe")));
-            StringAssert.Contains("+12% block", ItemCatalog.Stats(db.FindItem("worldheart_shield")));
+            StringAssert.Contains("+20% block", ItemCatalog.Stats(db.FindItem("worldheart_shield")));
             Assert.AreEqual("+8 defense, +1% evasion", EquipmentCompare.Difference(
                 new GearStats(0, 10, 0, 0, 0, evasion: 2), new GearStats(0, 18, 0, 0, 0, evasion: 3)));
         }

@@ -140,7 +140,7 @@ namespace Pachari.Tests
             return session;
         }
         private const string Plate = "helmet chestplate leggings boots", Cloth = "hood robe leggings shoes";
-        private GameSession KnightAtTheRift() => Close("melee", 99, 74, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
+        private GameSession KnightAtTheRift() => Close("melee", 99, 66, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
 
         private (string page, string list) Told(GameSession session, string enemyId, string style)
         {
@@ -192,7 +192,7 @@ namespace Pachari.Tests
         [Test]
         public void PotionsForANightLastANight()
         {
-            var knight = RaidSimulation.Crafted(database, 80, 0);
+            var knight = RaidSimulation.Crafted(database, 78, 0);
             OpenAll(knight);
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "void_stalker"));
             var stalker = area.Enemies.First(e => e.Id == "void_stalker");

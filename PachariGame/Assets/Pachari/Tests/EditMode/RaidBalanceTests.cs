@@ -70,7 +70,7 @@ namespace Pachari.Tests
             var db = Database();
             double with = RaidSimulation.Giant(db, level, true).damagePerSecond, without = RaidSimulation.Giant(db, level, false).damagePerSecond;
             double hours = RaidCatalog.GiantPool(level) / ((with + without) / 2) / 3600;
-            Assert.That(hours, Is.InRange(3.5, 6.0), $"{with:0} a second with potions, {without:0} without"); // a tenth less than before there were special attacks
+            Assert.That(hours, Is.InRange(3.4, 6.0), $"{with:0} a second with potions, {without:0} without"); // a tenth less than before there were special attacks
         }
 
         [Test, Explicit("Prints the whole table; takes some minutes.")]

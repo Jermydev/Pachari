@@ -184,7 +184,7 @@ namespace Pachari.Tests
                     "worldheart_bolt_heads" or "worldheart_shield" => 98,
                     "worldheart_chestplate" => 99, _ => 95 };
                 Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
-                if (item.IsEquipment) Assert.AreEqual(95, item.RequiredSkillLevel, item.Id);
+                if (item.IsEquipment) Assert.AreEqual(item.IsShield ? 93 : 95, item.RequiredSkillLevel, item.Id);
             }
             foreach (string piece in new[] { "helmet", "chestplate", "leggings", "boots" })
             {

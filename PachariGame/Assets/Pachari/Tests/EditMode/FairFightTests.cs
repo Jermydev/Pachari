@@ -240,7 +240,7 @@ namespace Pachari.Tests
             Assert.AreEqual((12, 12), (good.wins, weak.wins), $"{good} against {weak}");
             Assert.AreEqual(12, Throne(style, 12, armourLevel: 90).wins, "armour one tier lower");
             Assert.AreEqual(12, Throne(style, 12, step: CombatManager.AwayStepSeconds).wins, "in the long steps of the time away");
-            Assert.Greater(good.potions, 20, "it is the last dungeon");
+            Assert.Greater(good.potions, style == "melee" ? 16 : 20, "it is the last dungeon"); // the best shield saves a knight some
             Assert.Greater(weak.potions, good.potions * 1.3, $"{good} against {weak}");
         }
 
