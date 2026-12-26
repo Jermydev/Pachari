@@ -51,6 +51,8 @@ namespace Pachari.UI
         private BarrierBar barrierBar;
         private int shownWeek = -1;
 
+        public const string ClassStays = "You can change your class in the rest before the next floor.";
+
         public TowerView(SkillDatabase database, Action back)
         {
             this.database = database;
@@ -262,7 +264,7 @@ namespace Pachari.UI
             foreach (var button in climbStyles)
             {
                 if (tower.IsFixed) button.SetEnabled(false);
-                button.tooltip = tower.IsFixed ? "You can change your class in the rest before the next floor." : "";
+                button.tooltip = tower.IsFixed ? ClassStays : "";
             }
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : !tower.IsFixed && tower.AdvisedStyle(floor) is { } better ? $"Your {StyleName(better)} hits it harder." : "";

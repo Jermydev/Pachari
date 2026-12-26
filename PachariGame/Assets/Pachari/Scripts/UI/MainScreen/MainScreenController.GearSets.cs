@@ -83,7 +83,8 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             var report = currentSession.GearSets.Wear(set, fight);
             bool asks = fight && currentSession.Tower.IsRiskyChange(set.Style);
-            string text = fight && !asks && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
+            bool classStays = fight && currentSession.Tower.IsFixed && currentSession.Tower.Style != set.Style;
+            string text = classStays ? (report.Complete ? "" : report.Text + " ") + TowerView.ClassStays : fight && !asks && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
             if (gearWindowNote != null) gearWindowNote.text = text;
             else ShowNotice(text, listed: !report.Complete);
             if (fight)
