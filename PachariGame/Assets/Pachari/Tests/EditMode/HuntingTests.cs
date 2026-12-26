@@ -185,7 +185,7 @@ namespace Pachari.Tests
                     "worldheart_helmet" or "worldheart_arrowheads" or "worldheart_arrows" => 96,
                     "worldheart_leggings" or "worldheart_sword" or "worldheart_greatsword" => 97,
                     "worldheart_bolt_heads" or "worldheart_shield" => 98,
-                    "worldheart_chestplate" => 99, _ => 95 };
+                    "worldheart_chestplate" or "worldheart_bolts" => 99, _ => 95 };
                 Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
                 if (item.IsEquipment) Assert.AreEqual(95, item.RequiredSkillLevel, item.Id);
             }
