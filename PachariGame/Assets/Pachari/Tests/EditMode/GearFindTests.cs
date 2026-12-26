@@ -36,7 +36,8 @@ namespace Pachari.Tests
             {
                 if (!GearFinds.IsFound(piece)) { Assert.IsTrue(recipes.Contains(piece), $"{piece.DisplayName} has a recipe"); continue; }
                 Assert.IsFalse(recipes.Contains(piece), $"{piece.DisplayName} is found, not made");
-                CollectionAssert.Contains(GearFinds.Pool(db, piece.EquipmentSkillId, piece.GearRarity), piece);
+                if (GearFinds.IsOnlyFromFights(piece)) IsWonInFightsAndNowhereElse(db, piece);
+                else CollectionAssert.Contains(GearFinds.Pool(db, piece.EquipmentSkillId, piece.GearRarity), piece);
                 var places = GearFinds.PlacesOf(piece, db);
                 Assert.GreaterOrEqual(places.Count, 3, piece.DisplayName);
                 foreach (var (_, detail) in places) Assert.IsNotEmpty(detail);
@@ -44,15 +45,31 @@ namespace Pachari.Tests
             }
         }
 
-        /// <summary>A hunter finds as much as a herbalist in the same time.</summary>
+        // It is in no pool of work, it really comes out of a fight, a treasure map and the Peddler's bag, and the item page names those three and no work.
+        private static void IsWonInFightsAndNowhereElse(SkillDatabase db, ItemDefinition piece)
+        {
+            foreach (string owner in new[] { piece.EquipmentSkillId, GearFinds.AnyWork, GearFinds.Fighters })
+                CollectionAssert.DoesNotContain(GearFinds.Pool(db, owner, piece.GearRarity), piece, $"{piece.DisplayName}, {owner}");
+            var random = new Random(7);
+            bool Has(ItemDefinition other) => other != piece; // the only one that is missing
+            var odds = new GearOdds(0, 100, 0);
+            Assert.IsTrue(Enumerable.Range(0, 100).Any(_ => GearFinds.Roll(odds, GearFinds.AnyWork, db, random, true, Has) == piece), $"{piece.DisplayName} drops in a fight");
+            Assert.IsTrue(Enumerable.Range(0, 100).Any(_ => GearFinds.Roll(odds, GearFinds.AnyWork, db, random, false, Has) == piece), $"{piece.DisplayName} lies in a treasure chest");
+            Assert.IsTrue(Enumerable.Range(0, 1000).Any(_ => GearFinds.MerchantPiece(db, random.Next, Has) == piece), $"{piece.DisplayName} is in the Peddler's bag");
+            var places = GearFinds.PlacesOf(piece, db).Select(p => p.place).ToList();
+            CollectionAssert.IsSubsetOf(new[] { "Dungeon chests", "Golden enemies", "Raid bosses", "Endless Tower", "Treasure maps", "Gloam Peddler" }, places, piece.DisplayName);
+            CollectionAssert.IsEmpty(places.Intersect(db.Skills.Select(s => s.DisplayName).Append("Geodes").Append("Hollow Logs")), piece.DisplayName);
+        }
+
+        /// <summary>A hunter finds as much as a herbalist in the same time, and more once there are more kinds for him (NewWorkGear): 92, 10.4 and 1.4 percent an hour instead of 60, 9 and 1.2.</summary>
         [Test]
         public void HuntingFindsItsGearWhileWorking()
         {
             var db = Database();
             GearOdds AnHour(string skill) { var action = db.Get(skill).Actions.First(a => a != null && !a.IsOneOff); return GearFinds.ForAction(action).Times(3600 / action.Duration); }
-            foreach (var rarity in new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Legendary })
+            foreach (var (rarity, more) in new[] { (GearRarity.Uncommon, 92 / 60.0), (GearRarity.Rare, 10.4 / 9), (GearRarity.Legendary, 1.4 / 1.2) })
             {
-                Assert.AreEqual(AnHour("herbalism").Of(rarity), AnHour("hunting").Of(rarity), 1e-6, rarity.ToString());
+                Assert.AreEqual(AnHour("herbalism").Of(rarity) * (NewWorkGear.IsOn ? more : 1), AnHour("hunting").Of(rarity), 1e-6, rarity.ToString());
                 CollectionAssert.Contains(GearFinds.PlacesOf(GearFinds.Pool(db, "hunting", rarity)[0], db).Select(p => p.place), "Hunting");
             }
         }
@@ -139,6 +156,15 @@ namespace Pachari.Tests
             var rate = PerHour(action, hours);
             string numbers = $"{skill} ({action.DisplayName}): uncommon every {1 / rate[1]:0.0} h, rare every {1 / rate[2]:0.0} h, legendary every {1 / Math.Max(1e-9, rate[3]):0} h";
             UnityEngine.Debug.Log("[rates] " + numbers);
+            // These two have more kinds to find and find them faster. The limits lie around the hours of the plan, as wide as those below.
+            if (NewWorkGear.IsOn && (skill is "hunting" or "fishing"))
+            {
+                var (small, rare, legendary) = skill == "hunting" ? (1.1, 9.5, 71.0) : (.93, 8.6, 67.0);
+                Assert.That(1 / rate[1], Is.InRange(small * .7, small * 1.5), numbers);
+                Assert.That(1 / rate[2], Is.InRange(rare * .7, rare * 1.5), numbers);
+                Assert.That(1 / Math.Max(1e-9, rate[3]), Is.InRange(legendary * .65, legendary * 1.8), numbers);
+                return;
+            }
             Assert.That(1 / rate[1], Is.InRange(1.0, 2.2), numbers);
             Assert.That(1 / rate[2], Is.InRange(6, 15), numbers);
             Assert.That(1 / Math.Max(1e-9, rate[3]), Is.InRange(50, 140), numbers);

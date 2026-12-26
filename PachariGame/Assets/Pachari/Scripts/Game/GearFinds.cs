@@ -204,8 +204,7 @@ namespace Pachari.Game
             var rarity = item.GearRarity;
             string name = GearPerks.RarityName(rarity).ToLowerInvariant();
             string a = rarity == GearRarity.Uncommon ? "an" : "a";
-            if (IsOnlyFromFights(item)) places.Add(("Won, not worked for", "No work turns it up, only fights, treasure maps and the Gloam Peddler. You always get one of these that you do not have yet."));
-            else if (item.EquipmentSkillId != Fighters)
+            if (item.EquipmentSkillId != Fighters && !IsOnlyFromFights(item))
             {
                 places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Mining, the others for any skill."));
                 places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Woodcutting, the others for any skill."));
@@ -224,6 +223,7 @@ namespace Pachari.Game
             places.Add(("Golden enemies", $"Now and then an enemy is golden, at every place but never in a dungeon. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
             places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
             places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));
+            if (IsOnlyFromFights(item)) places.Add(("Treasure maps", $"The chest at the end of a map has a {Percent(TreasureMaps.Gear.Of(rarity))} chance of {a} {name} piece."));
             if (rarity != GearRarity.Uncommon) places.Add(("Gloam Peddler", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
             return places;
         }
@@ -232,6 +232,7 @@ namespace Pachari.Game
         public static UnityEngine.Texture2D IconOf(string place, SkillDatabase database) => place switch
         {
             "Geodes" => database.FindItem("crystal_geode")?.Icon, "Hollow Logs" => database.FindItem("mossy_hollow_log")?.Icon,
+            "Treasure maps" => UnityEngine.Resources.Load<UnityEngine.Texture2D>("Pachari/Journal/map_piece"),
             "Gloam Peddler" => null, _ => database.Get("melee")?.Icon,
         };
 

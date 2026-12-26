@@ -52,6 +52,9 @@ namespace Pachari.Game
                         route.Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower", Name = "" };
                         route.Open = session.Skills.GetLevel(session.CampStyle) >= TowerCatalog.MinimumLevel;
                         break;
+                    case "Treasure maps":
+                        (route.Text, route.Note, route.Link) = ("Treasure maps", Chance(TreasureMaps.Gear), Page("journal.map"));
+                        break;
                     case "Gloam Peddler":
                         (route.Text, route.Note) = ("The Gloam Peddler, now and then", $"{GearFinds.MerchantPrice(rarity):N0} gold");
                         break;
