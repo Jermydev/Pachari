@@ -235,7 +235,7 @@ namespace Pachari.Editor
                 [("sunken_mine", "geode_warden")] = (4, 3.2f),
             };
             // The three highest bosses give less than the formula says, or their dungeons beat every fight outside by half.
-            var rewards = new Dictionary<string, int> { ["antler_saint"] = 1490, ["eclipse_queen"] = 1980, ["astral_hydra"] = 2990 };
+            var rewards = new Dictionary<string, int> { ["antler_saint"] = 1490, ["eclipse_queen"] = 1850, ["astral_hydra"] = 2990 };
             CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
                 blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
             // The white stag comes right before Kester. He is as strong as the Moonlit Stag that once stood there.

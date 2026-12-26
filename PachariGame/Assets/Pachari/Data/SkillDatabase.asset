@@ -3390,7 +3390,7 @@ MonoBehaviour:
         weakness: 1
         resistance: 2
         attackInterval: 3.88
-        experienceReward: 1980
+        experienceReward: 1850
         boss: 1
         icon: {fileID: 2800000, guid: 08107f50a4b94a40a07e59bc8512a5cc, type: 3}
         drops: []
