@@ -91,7 +91,15 @@
 /* Party on a low page: a seat is as high as its words, the gear sets have two rows, and the note about potions stands beside the start button (RaidView.Party.cs),
    so all that needs no more height than before. With larger text the class (IsTight) and what all roles come to stand on the hover cards. */
 .computer .screen--low .party .party-seat { height: auto; min-height: 72px; }
+.computer .screen--low .party .party-own__style { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .computer .screen--low .party .party-own__style > .gear-sets { width: 100%; }
+/* The points or the six elements stand in one row behind their word. */
+.computer .screen--low .party .damage-type { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+.computer .screen--low .party .damage-type__line { flex-shrink: 0; margin-right: 8px; }
+.computer .screen--low .party .damage-type__points, .computer .screen--low .party .damage-type__elements { flex-grow: 1; flex-basis: 0; margin-top: 0; }
+.computer .screen--low .party .damage-type__elements > .button { width: 16.2%; margin-bottom: 0; font-size: var(--text-13); }
+.computer .screen--low .party .damage-type__points > .button { font-size: var(--text-13); }
+.computer .screen--low .party .damage-type__note { width: 100%; margin-top: 0; font-size: var(--text-13); }
 .computer .screen--low .party .party-own__go > .raid__potions { flex-grow: 0; flex-basis: auto; margin: 0; }
 .computer.larger-text .screen--low .party .party-own__hint--quiet, .computer.larger-text .screen--low .party .party-own__role { display: none; }
 .computer.text-140 .screen--low .party .party-own { padding-top: 5px; padding-bottom: 5px; }

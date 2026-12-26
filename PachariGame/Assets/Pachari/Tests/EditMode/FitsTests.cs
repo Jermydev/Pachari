@@ -226,8 +226,12 @@ namespace Pachari.Tests
             root.Q("profile-screen").style.display = DisplayStyle.None;
             TestParty.Fill(session, database);
             foreach (string name in new[] { "Dungeon", "Bosses", "Ranged big" }) session.GearSets.SaveNew("melee", name);
-            foreach (string where in EverySize())
+            // Each class has something else to choose: a weapon, three kinds of points or six elements.
+            foreach (string size in EverySize())
+            foreach (string style in RaidFighter.Styles)
             {
+                string where = size + ", " + style;
+                Assert.IsTrue(session.Raids.UseStyle(style), where);
                 Call("OpenParty");
                 Frames();
                 var page = root.Q("raid-view");
@@ -235,11 +239,11 @@ namespace Pachari.Tests
                 // A long name and what somebody is may be shortened: the click on the seat shows them.
                 foreach (var seat in page.Query(className: "party-seat").ToList()) LookOver(where + ", seat", seat, "party-seat__name");
                 LookOver(where + ", own part", page.Q(className: "party-own"));
-                foreach (string style in new[] { "party-seats", "party-own" })
-                    if (page.Q(className: style).worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: {style} ends below the page");
+                foreach (string box in new[] { "party-seats", "party-own" })
+                    if (page.Q(className: box).worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: {box} ends below the page");
                 foreach (var column in page.Query(className: "raid__column").ToList().Where(IsSeen))
                     if (column.worldBound.height < 90f) wrong.Add($"{where}: only {column.worldBound.height} left for {string.Join(" ", column.GetClasses())}");
-                if (where == "1920x1080, 100%") Assert.AreSame(page.Q(className: "party-own__style"), page.Q(className: "raid__potions").parent, "as it always was");
+                if (size == "1920x1080, 100%") Assert.AreSame(page.Q(className: "party-own__style"), page.Q(className: "raid__potions").parent, "as it always was");
             }
             AllFits();
         }
