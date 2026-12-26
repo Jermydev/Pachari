@@ -87,6 +87,41 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A move of a boss is announced, and that helps. But one in ten gets through, whatever shield and stance.</summary>
+        [Test]
+        public void AnAnnouncedMoveIsNeverStoppedForSure()
+        {
+            var coming = BossMoves.Of("mirejaw").First(m => !m.IsOfStrong);
+            foreach (var stance in new[] { Stance.Attack, Stance.Guard })
+            {
+                int before = 0;
+                foreach (var shield in Shields.All)
+                {
+                    var combat = Knight(99, shield.Id).Combat;
+                    combat.SetStance("melee", stance);
+                    int usual = combat.BlockChanceFor("melee"), warned = combat.AvoidChance("melee", coming);
+                    Assert.AreEqual(usual, combat.AvoidChance("melee", null), "a normal blow is as it was");
+                    Assert.AreEqual(System.Math.Min(usual + BossMoves.WarnedBlock, 90), warned, $"{shield.Id}, {stance}");
+                    Assert.Greater(warned, usual, "the warning always helps");
+                    if (before < 90) Assert.Greater(warned, before, "and so does a better shield below that"); else Assert.AreEqual(90, warned);
+                    before = warned;
+                }
+                Assert.AreEqual(stance == Stance.Guard ? 90 : 86, before);
+            }
+        }
+
+        /// <summary>Which level a shield asks for is said by name: the class, not the skill Defense.</summary>
+        [Test]
+        public void TheCardNamesTheLevelAShieldAsksFor()
+        {
+            foreach (var shield in All)
+            {
+                Assert.AreEqual("Knight", shield.WearStyleName, shield.Id);
+                if (shield.RequiredSkillLevel > 1) StringAssert.Contains($"Needs Knight level {shield.RequiredSkillLevel}.", ItemCatalog.Describe(shield, database), shield.Id);
+            }
+            StringAssert.Contains("Needs Knight level", ItemCatalog.Describe(Item("steel_helmet"), database), "armour asks for the same level");
+        }
+
         [Test]
         public void WhoWearsTheBulwarkShieldTooEarlyKeepsItOn()
         {
