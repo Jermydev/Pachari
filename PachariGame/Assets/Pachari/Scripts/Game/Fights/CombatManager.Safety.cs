@@ -323,25 +323,29 @@ namespace Pachari.Game
         private static readonly FightShape[] LongFight = { new() { Seconds = RaidSeconds } };
 
         /// <summary>The same question for the normal blows of a raid boss, or of the enemies of a dungeon done together, as hard as they are at the end of the fight.</summary>
-        public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players)
+        public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players) => FallsInGroup(potion, boss, styleId, players) <= RaidRisk;
+
+        /// <summary>How often this player falls in a fight of ten minutes, in its worst part.</summary>
+        internal double FallsInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players)
         {
-            if (potion == null || boss == null || CanBeCrushed(boss, styleId)) return false;
+            if (potion == null || boss == null || CanBeCrushed(boss, styleId)) return double.PositiveInfinity;
+            double worst = 0;
             string style = ValidStyle(styleId);
-            double strength = RaidCatalog.BlowStrength(boss, RaidTemper.Steady, RaidSeconds, players);
+            double strength = RaidCatalog.BlowStrength(boss, RaidTemper.Furious, RaidSeconds, players); // whoever is called ready stands its worst mood too
             for (int phase = 0; phase < boss.Phases; phase++)
             {
                 var foe = boss.Foe(phase, BestStyleLevel);
                 int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
-                if (blow * BossMoves.HardestBlow(foe, HeavyThrough(style)) >= PlayerMaximumHealth) return false; // no potion helps against that
+                if (blow * BossMoves.HardestBlow(foe, HeavyThrough(style)) >= PlayerMaximumHealth) return double.PositiveInfinity; // no potion helps against that
                 var fight = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = PotionHealing(potion), Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),
                     Barrier = MaximumBarrierFor(style), Avoid = Math.Min(1, (BlockChanceFor(style) + EvasionFor(style)) / 100.0),
                     Interval = foe.AttackInterval, Fights = LongFight,
                 };
-                if (RiskOf(fight) * RaidSeconds / 3600 > RaidRisk) return false;
+                worst = Math.Max(worst, RiskOf(fight) * RaidSeconds / 3600);
             }
-            return true;
+            return worst;
         }
 
         public static string TooWeakText(ItemDefinition potion, string where = "here") =>

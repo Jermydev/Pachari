@@ -13,7 +13,7 @@ namespace Pachari.Online
     /// <summary>
     /// Development only: fills the camp with three made-up players, to try raids and dungeons together alone. Each one is a
     /// whole second game behind the normal lobby messages, so everything works as it does with friends. They say ready when
-    /// the player does, bring the supplies that are still missing, and fight in the style the boss is weak to.
+    /// the player does, bring the supplies that are still missing, and each fights in a class of their own.
     /// What the player wins this way is real: it goes into the open profile.
     /// </summary>
     public static class TestParty
