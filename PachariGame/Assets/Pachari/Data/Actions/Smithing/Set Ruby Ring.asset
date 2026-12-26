@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.ruby_ring
   displayName: Set Ruby Ring
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 76
+  requiredLevel: 78
   duration: 3
   xp: 311
   item: {fileID: 11400000, guid: f5dec0f36c87e794fb236af211915f69, type: 2}

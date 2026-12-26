@@ -101,7 +101,7 @@ namespace Pachari.Game
             foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
             {
                 int level = session.Skills.GetLevel(skill.Id);
-                var ahead = skill.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
+                var ahead = skill.Actions.Where(a => a != null && a.IsAhead(session.Skills)).ToList();
                 if (ahead.Count == 0) continue;
                 int next = ahead.Min(a => a.RequiredLevel);
                 long left = XpTable.XpForLevel(next) - session.Skills.GetXp(skill.Id);

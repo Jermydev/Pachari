@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.birch_arrows
   displayName: Fletch Copper Arrows
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 10
+  requiredLevel: 12
   duration: 3
   xp: 15
   item: {fileID: 11400000, guid: 7aa9033d9510bcf4eaaf638dc6c2945f, type: 2}

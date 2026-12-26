@@ -68,7 +68,7 @@ namespace Pachari.Game
             var rods = new List<ItemDefinition>();
             if (count <= 0) return (new List<(ItemDefinition, SkillDefinition, int)>(), rods);
             int best = BestRod(session, database);
-            Walk(database, itemId, count, levels, rods, (need, wanted) => InBank(session, database, need) >= wanted || IsSold(session, database, need), tier => best >= tier, 0);
+            Walk(database, itemId, count, levels, rods, (need, wanted) => InBank(session, database, need) >= wanted || IsSold(session, database, need), tier => best >= tier, 0, recipe => recipe != null && session.Skills.KeepsRecipe(recipe.Id));
             return (levels.Where(l => session.Skills.GetLevel(l.Key) < l.Value.level).OrderByDescending(l => l.Value.level)
                 .Select(l => (database.FindItem(l.Value.itemId), database.Get(l.Key), l.Value.level)).ToList(), rods);
         }
@@ -82,14 +82,14 @@ namespace Pachari.Game
 
         // Notes for each skill the highest level and what needs it.
         private static void Walk(SkillDatabase database, string itemId, long count, Dictionary<string, (int level, string itemId)> levels, List<ItemDefinition> rods,
-            Func<RecipeIngredient, long, bool> has, Func<int, bool> hasRod, int depth)
+            Func<RecipeIngredient, long, bool> has, Func<int, bool> hasRod, int depth, Func<SkillAction, bool> staysOpen = null)
         {
             if (depth > DeepestRecipe || WorkFor(database, itemId) is not { } work) return;
-            if (work.Level > levels.GetValueOrDefault(work.Skill.Id).level) levels[work.Skill.Id] = (work.Level, itemId);
+            if (work.Level > levels.GetValueOrDefault(work.Skill.Id).level && staysOpen?.Invoke(work.Recipe) != true) levels[work.Skill.Id] = (work.Level, itemId);
             void Behind(RecipeIngredient need, long wanted)
             {
                 if (need.item != null && !has(need, wanted))
-                    Walk(database, need.IsAnyFish ? EasiestFish(database, need.fishTier) : need.item.Id, wanted, levels, rods, has, hasRod, depth + 1);
+                    Walk(database, need.IsAnyFish ? EasiestFish(database, need.fishTier) : need.item.Id, wanted, levels, rods, has, hasRod, depth + 1, staysOpen);
             }
             if (work.Rod > 0 && !hasRod(work.Rod) && RodFor(database, work.Rod) is { } rod)
             {

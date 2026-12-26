@@ -65,7 +65,7 @@ namespace Pachari.Tests
 
             // Nothing is lost: the item card says it.
             var notes = ((IEnumerable<(string name, string value)>)Call("WorkNotesFor", iron)).ToDictionary(n => n.name, n => n.value);
-            Assert.AreEqual("20", notes["Level"]);
+            Assert.AreEqual("16", notes["Level"]);
             StringAssert.Contains("2 × Iron Ore (you have 50), 1 × Coal (you have 50)", notes["Uses"]);
             Assert.IsTrue(notes.ContainsKey("XP") && notes.ContainsKey("Time"));
 
@@ -162,7 +162,9 @@ namespace Pachari.Tests
             {
                 var named = groups.SelectMany(g => g.kinds).ToList();
                 CollectionAssert.AllItemsAreUnique(named);
-                CollectionAssert.AreEquivalent(database.Get(skill).Actions.Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
+                // With what waits behind a switch, so that no kind is without a place on the day it comes.
+                var all = database.Get(skill);
+                CollectionAssert.AreEquivalent(all.Actions.Concat(all.LaterActions).Concat(all.LaterJewelry).Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
             }
         }
 

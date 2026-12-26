@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.oak_spear
   displayName: Carve Oak Spear
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 20
+  requiredLevel: 23
   duration: 3
   xp: 24
   item: {fileID: 11400000, guid: c6b25286e16e35243b9129b322aa0ff3, type: 2}

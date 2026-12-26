@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.cedar_crossbow
   displayName: Assemble Cedar Crossbow
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 70
+  requiredLevel: 75
   duration: 3
   xp: 139
   item: {fileID: 11400000, guid: 9bd0f0c8011e17f4ba89b1bb4ccf0c8f, type: 2}

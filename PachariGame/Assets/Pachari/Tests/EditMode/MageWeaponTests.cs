@@ -77,8 +77,10 @@ namespace Pachari.Tests
         [Test]
         public void ThereIsAWandForEveryStaffThatCanBeCarvedAndTenBooks()
         {
-            var made = database.Get("woodworking").Actions.Where(a => a.Item.IsStaff()).Select(a => a.RequiredLevel).OrderBy(l => l);
-            CollectionAssert.AreEqual(made, database.Get("woodworking").Actions.Where(a => a.Item.IsWand()).Select(a => a.RequiredLevel).OrderBy(l => l));
+            var staves = database.Get("woodworking").Actions.Where(a => a.Item.IsStaff()).OrderBy(a => a.RequiredLevel).ToList();
+            var wands = database.Get("woodworking").Actions.Where(a => a.Item.IsWand()).OrderBy(a => a.RequiredLevel).ToList();
+            CollectionAssert.AreEqual(staves.Select(a => a.Item.RequiredSkillLevel), wands.Select(a => a.Item.RequiredSkillLevel));
+            foreach (var (staff, wand) in staves.Zip(wands, (s, w) => (s, w))) Assert.That(wand.RequiredLevel - staff.RequiredLevel, Is.InRange(2, 5), $"{wand.Id}: the staff comes first");
             CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 85, 95 }, Books.Select(b => b.RequiredSkillLevel));
             int power = 0, barrier = 0;
             foreach (var book in Books)

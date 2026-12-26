@@ -42,6 +42,7 @@ namespace Pachari.Tests
 
         private bool Wear(GameSession session, string id) => session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, Item(id));
         private bool Shield(GameSession session, string id) => session.Combat.TryEquipItem("defence", EquipmentSlot.Tool, Item(id));
+        private static int Written(SkillAction action) => new SerializedObject(action).FindProperty("xp").intValue;
         private static string ShieldOf(GameSession session) => session.Equipment.GetItemId("defence", EquipmentSlot.Tool);
 
         // ---- Where they come from ----
@@ -55,10 +56,11 @@ namespace Pachari.Tests
             foreach (string metal in Metals)
             {
                 SkillAction great = database.FindAction($"smithing.{metal}_greatsword"), sword = database.FindAction($"smithing.{metal}_sword");
-                Assert.AreEqual((sword.RequiredLevel, sword.Item.RequiredSkillLevel, sword.Item.CombatPower), (great.RequiredLevel, great.Item.RequiredSkillLevel, great.Item.CombatPower), metal);
+                Assert.AreEqual((sword.Item.RequiredSkillLevel, sword.Item.CombatPower), (great.Item.RequiredSkillLevel, great.Item.CombatPower), metal);
+                Assert.That(great.RequiredLevel - sword.RequiredLevel, Is.InRange(1, 7), $"{metal}: a level of its own, not long after the sword");
                 Assert.AreEqual(metal == "worldheart" ? "Nightfall Greatsword" : sword.Item.DisplayName.Replace("Sword", "Greatsword"), great.Item.DisplayName);
                 CollectionAssert.AreEqual(sword.Ingredients.Select(i => (i.item, i.quantity * 2)), great.Ingredients.Select(i => (i.item, i.quantity)));
-                Assert.That(great.Xp / great.Duration / (sword.Xp / sword.Duration), Is.InRange(.8, 1.05), $"{metal}: about as much XP in the same time, never clearly more");
+                Assert.AreEqual((sword.Duration * 2, Written(sword) * 2), (great.Duration, Written(great)), $"{metal}: twice the work for twice the XP, before the level it opens at counts");
                 Assert.AreEqual(sword.Item.BaseValue * 2, great.Item.BaseValue);
                 Assert.IsNotNull(great.Item.Icon, metal);
                 Assert.IsTrue(great.Item.IsTwoHanded());

@@ -33,7 +33,7 @@ namespace Pachari.Editor
         private static readonly CraftTier[] SmithingBars =
         {
             new("Copper", "copper_ore", "copper_bar", 5),
-            new("Iron", "iron_ore", "iron_bar", 20),
+            new("Iron", "iron_ore", "iron_bar", 20), // sets the worth and the XP; the bar opens where CraftLevels says
             new("Steel", "iron_bar", "steel_bar", 27),
             new("Silver", "silver_ore", "silver_bar", 35),
             new("Obsidian", "obsidian", "obsidian_bar", 42),
@@ -169,6 +169,7 @@ namespace Pachari.Editor
             SkillAction Action(SkillDefinition owner, string id, string name, int level, int xp, ItemDefinition output,
                 string category, int quantity = 1, params RecipeIngredient[] ingredients)
             {
+                // The level given here is the one a weapon is held at: it picks the string. The recipe itself opens where CraftLevels says.
                 ingredients = WithString(owner.Id, category, level, ingredients, Need);
                 var result = GetAction(owner, id, name, level, PachariSetup.ActionSeconds, xp, output, ingredients, null, 0, quantity);
                 result.EditorSetBalance(level, PachariSetup.ActionSeconds, xp);
@@ -184,7 +185,7 @@ namespace Pachari.Editor
             BuildBars(smith, Item, Action, Need);
             BuildHeads(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
-            Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", 23, 19,
+            Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", CraftLevels.Of("smithing.bulwark_shield"), 19,
                 itemIndex["defence_tool_kit"], "Shields", 1, Need("iron_bar", "Iron Bar", 4));
             BuildJewellery(smith, itemIndex, Action, Need);
             BuildWoodworking(woodworking, Gear, Item, Action, Need);
@@ -256,7 +257,7 @@ namespace Pachari.Editor
                 string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
                 string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
                 var heads = item(id, name, top ? 4 : 1 + i / 6); // a Worldheart bar bought from the merchant must not pay back in heads
-                action(smith, $"smithing.{id}", $"Cast {name}", ForgeLevel(tier.head, bolt ? "Bolt Heads" : "Arrowheads"),
+                action(smith, $"smithing.{id}", $"Cast {name}", CraftLevels.Of($"smithing.{id}"),
                     top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15,
                     need(tier.source, tier.sourceName, tier.source == "stone" ? 5 : 1)); // 5 stone: a merchant-bought stone must not pay back in heads
             }
@@ -316,21 +317,6 @@ namespace Pachari.Editor
             if (skill == "weaving") return action.Item.Id.Contains("_cloth_");
             if (skill != "smithing") return false;
             return action.Category == "Armor" || action.Category.EndsWith(" Gear", StringComparison.Ordinal);
-        }
-
-        // Forge unlocks follow the bar. Equipping still uses the combat tier.
-        private static int ForgeLevel(string metal, string part)
-        {
-            if (metal == "Stone") return part switch { "Helmet" => 2, "Leggings" => 3, "Chestplate" or "Bolt Heads" => 4, _ => 1 };
-            int start = SmithingBars.First(b => b.name == metal).level;
-            return start + (part switch
-            {
-                "Helmet" or "Arrowheads" => 1,
-                "Leggings" or "Sword" => 2,
-                "Bolt Heads" => 3,
-                "Chestplate" => 4,
-                _ => 0
-            });
         }
 
         /// <summary>The guard of every piece of metal armour, by the metal's place in GearTiers.</summary>
@@ -394,7 +380,7 @@ namespace Pachari.Editor
                     string actionId = $"smithing.{id}";
                     string actionName = p == 4 ? $"Forge {tier.name} Sword" : $"Forge {display}";
                     int xp = CraftXp[Math.Min(index, CraftXp.Length - 1)] * (p == 1 ? 3 : p == 4 ? 2 : 1);
-                    action(smith, actionId, actionName, ForgeLevel(tier.name, pieces[p]), xp, output, p == 4 ? "Swords" : "Armor", 1, recipe);
+                    action(smith, actionId, actionName, CraftLevels.Of(actionId), xp, output, p == 4 ? "Swords" : "Armor", 1, recipe);
                 }
             }
 

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// A greatsword for every metal from copper on, made from the sword of that metal: the same levels and the same power, twice the bars, work, XP and price.
+    /// A greatsword for every metal from copper on, made from the sword of that metal: worn at the same level, with the same power, twice the bars, work, XP and price.
     /// The stone sword stays alone, so the first evening is as it was. Safe to run again: it only sets its own items and recipes. What both hands do in a fight
     /// is in ClassBalance, and GreatswordTests measures it.
     /// </summary>
@@ -75,6 +75,7 @@ namespace Pachari.Editor
         {
             var actions = skill.Actions.Where(a => a != null && a != recipe).ToList();
             int at = actions.FindLastIndex(a => a.Category == Category && a.RequiredLevel <= recipe.RequiredLevel);
+            if (at < 0) at = actions.FindIndex(a => a.Category == Category) - 1; // before the first of its kind
             if (at < 0) at = actions.FindLastIndex(a => a.Category == "Swords");
             actions.Insert(at + 1, recipe);
             if (actions.SequenceEqual(skill.Actions)) return;

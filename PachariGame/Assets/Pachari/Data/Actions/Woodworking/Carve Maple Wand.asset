@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.maple_wand
   displayName: Carve Maple Wand
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 40
+  requiredLevel: 44
   duration: 3
   xp: 48
   item: {fileID: 11400000, guid: cb5198b2c88344188914abaeb325b033, type: 2}

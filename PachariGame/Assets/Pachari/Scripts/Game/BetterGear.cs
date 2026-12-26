@@ -71,7 +71,7 @@ namespace Pachari.Game
                 if (CombatManager.IsLongWeapon(p.Worn, skill.Id) && !CombatManager.IsLongWeapon(p.Next, skill.Id)) lost.Add("the reach of a long weapon, which some bosses ask for");
                 return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost, Set = ItemDefinition.IsBodyArmour(p.Slot) ? whole : null };
             }).ToList();
-            if (NewTrees.IsOn && BetterNecklace(session, database) is { } necklace)
+            if (NewJewelry.IsOn && BetterNecklace(session, database) is { } necklace)
             {
                 var worn = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
                 swaps.Add(new GearSwap { Skill = skill, Slot = EquipmentSlot.Charm, Old = worn, New = necklace, Lost = LostPerks(worn, necklace, skill.Id) });
@@ -79,7 +79,7 @@ namespace Pachari.Game
             return swaps;
         }
 
-        /// <summary>The best necklace in the bank if it is better than the one worn, else null. Comes with the small ones of the new trees, which are the first that anyone can make early.</summary>
+        /// <summary>The best necklace in the bank if it is better than the one worn, else null. Comes with the necklaces of the small gems, which are the first that anyone can make early.</summary>
         private static ItemDefinition BetterNecklace(GameSession session, SkillDatabase database)
         {
             var best = database.GearFor("combat", EquipmentSlot.Charm)

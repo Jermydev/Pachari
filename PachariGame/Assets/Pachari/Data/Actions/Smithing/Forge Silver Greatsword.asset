@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.silver_greatsword
   displayName: Forge Silver Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 37
+  requiredLevel: 40
   duration: 6
   xp: 120
   item: {fileID: 11400000, guid: 9fd4e8e79ac229e45af92c4c6975ffcb, type: 2}

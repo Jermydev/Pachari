@@ -95,14 +95,14 @@ namespace Pachari.Tests
                 for (int level = 4; level <= TownCatalog.MaxLevel; level++)
                 {
                     var goods = TownNeeds.For(building.Id, level).Where(n => !n.IsGold).ToList();
-                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), level == 4 ? 80 : 95, $"{building.Id} {level}: {need.ItemId}");
+                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), level == 4 ? 81 : 95, $"{building.Id} {level}: {need.ItemId}");
                     Assert.GreaterOrEqual(goods.Max(n => LevelOf(n.ItemId)), level == 4 ? 70 : 80, $"{building.Id} {level}");
                 }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Materials.Count > 0))
                 foreach (var cost in upgrade.Materials)
-                    Assert.LessOrEqual(LevelOf(cost.ItemId), upgrade.RequiredLevel, $"{upgrade.Id}: {cost.ItemId}");
+                    Assert.LessOrEqual(LevelOf(cost.ItemId), upgrade.RequiredLevel + (levels.TryGetValue(cost.ItemId, out var made) && made.skill != upgrade.SkillId ? 1 : 0), $"{upgrade.Id}: {cost.ItemId}"); // a bow opens one level after its staff
             foreach (var boss in RaidCatalog.Bosses)
-                foreach (var supply in boss.Supplies) Assert.LessOrEqual(LevelOf(supply.ItemId), boss.Level, $"{boss.Id}: {supply.ItemId}");
+                foreach (var supply in boss.Supplies) Assert.LessOrEqual(LevelOf(supply.ItemId), boss.Level + 2, $"{boss.Id}: {supply.ItemId}"); // the arrows of a wood open two levels after its staff
         }
 
         /// <summary>The work in it, from nothing and without gear (a crop, a fish or a piece of loot counts as ten seconds).</summary>

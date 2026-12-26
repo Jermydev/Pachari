@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.obsidian_arrowheads
   displayName: Cast Obsidian Arrowheads
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 43
+  requiredLevel: 52
   duration: 3
   xp: 31
   item: {fileID: 11400000, guid: d9ca9df09ac7bce49a7799a311b172a6, type: 2}

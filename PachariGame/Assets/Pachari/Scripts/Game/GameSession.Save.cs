@@ -49,6 +49,9 @@ namespace Pachari.Game
                 session.LoadNotes.Add($"Bank space is new: your bank has {session.Inventory.Capacity} slots now, and gathering and crafting skills give you more in the Shop. Your old slots were paid back: {paidBack:N0} gold.");
             }
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
+            // Before anything asks what is open: the job that ran must go on, and the time away with it.
+            if (!data.craftLevelsKnown) session.Skills.KeepOpenRecipes();
+            foreach (string id in data.keptRecipes ?? new List<string>()) session.Skills.KeepRecipe(id);
             if (data.items != null)
             {
                 foreach (var entry in data.items)
@@ -314,6 +317,8 @@ namespace Pachari.Game
             data.farmPlotsTold = Farming.PlotsTold;
             Cauldrons.Save(data);
             Brews.Save(data);
+            data.craftLevelsKnown = true;
+            data.keptRecipes = Skills.KeptRecipes.ToList();
             data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);

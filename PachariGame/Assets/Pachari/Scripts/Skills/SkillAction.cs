@@ -164,9 +164,9 @@ namespace Pachari.Skills
         {
             "alchemy"        => new CraftCurve(2.4, 1.14, .3),
             "leatherworking" => new CraftCurve(2.3, 1.135, .5),
-            "smithing"       => new CraftCurve(11.8, 1.115, .3),
+            "smithing"       => new CraftCurve(11.3, 1.115, .3),
             "weaving"        => new CraftCurve(2.7, 1.15, .5),
-            "woodworking"    => new CraftCurve(11, 1.105, .5),
+            "woodworking"    => new CraftCurve(8.3, 1.105, .5),
             // Cooking pays 70% of each recipe's own XP so the first 40 levels last a couple of days, then climbs steeply.
             // Dishes with a farmed crop are left out of the 60 days (BalanceTests): they pay 20% more on top.
             "cooking"        => new CraftCurve(8.4, 1.13, .5, .7),
@@ -208,13 +208,15 @@ namespace Pachari.Skills
 
         private static readonly ChanceDrop[] NoChanceDrops = Array.Empty<ChanceDrop>();
         public IReadOnlyList<ChanceDrop> ChanceDrops => chanceDrops != null ? (IReadOnlyList<ChanceDrop>)chanceDrops : NoChanceDrops;
-        public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel && (!IsSecret || skills.KnowsRecipe(id));
+        public bool IsUnlocked(PlayerSkills skills) => skill != null && !IsAhead(skills) && (!IsSecret || skills.KnowsRecipe(id));
+        /// <summary>Its level is still to come, and the player could not make it before the levels changed either (see CraftLevels).</summary>
+        public bool IsAhead(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) < requiredLevel && !skills.KeepsRecipe(id);
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, SkillDefinition newSkill, int newRequiredLevel,
             float newDuration, int newXp, ItemDefinition newItem, int newQuantity = 1)
         {
-            id = newId; displayName = newName; skill = newSkill; requiredLevel = newRequiredLevel;
+            id = newId; displayName = newName; skill = newSkill; requiredLevel = CraftLevels.Of(newId, newRequiredLevel);
             duration = newDuration; xp = newXp; item = newItem; quantity = newQuantity;
             ingredients = new(); secondaryXpSkill = null; secondaryXp = 0;
         }
@@ -245,7 +247,7 @@ namespace Pachari.Skills
             byproducts = new List<RecipeIngredient>(drops ?? Array.Empty<RecipeIngredient>());
 
         public void EditorSetBalance(int newRequiredLevel, float newDuration, int newXp)
-        { requiredLevel = newRequiredLevel; duration = newDuration; xp = newXp; }
+        { requiredLevel = CraftLevels.Of(id, newRequiredLevel); duration = newDuration; xp = newXp; }
 #endif
     }
 }

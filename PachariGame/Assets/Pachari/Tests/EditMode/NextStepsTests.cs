@@ -37,7 +37,7 @@ namespace Pachari.Tests
         [Test]
         public void TheWeaponComesFirstThenTheFourPiecesOfArmourAndThenTheNextLevel()
         {
-            Level("melee", 14); Level("defence", 14); Level("smithing", 9);
+            Level("melee", 14); Level("defence", 14); Level("smithing", 11);
             session.Inventory.Add("copper_bar", 100);
             var order = new List<string>();
             while (Next() is { Step: GearStep.Make } piece && order.Count < 20)
@@ -50,7 +50,7 @@ namespace Pachari.Tests
 
             Level("defence", 20); Level("melee", 20);
             Assert.AreEqual(("iron_boots", GearStep.Level), (Next().Next.Id, Next().Step), "the first iron piece a smith learns");
-            Assert.AreEqual("Needs Smithing level 20. You are level 9.", Next().Text);
+            Assert.AreEqual("Needs Smithing level 18. You are level 11.", Next().Text);
         }
 
         [Test]

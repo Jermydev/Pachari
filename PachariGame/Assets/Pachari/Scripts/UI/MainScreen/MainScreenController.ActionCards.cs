@@ -92,9 +92,8 @@ namespace Pachari.UI
             }
             bool hasActions = false;
             // The next gathering milestones keep their names hidden until unlocked.
-            int level = playerSkills.GetLevel(selected.Id);
-            var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
-            var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
+            var reached = selected.Actions.Where(a => a != null && !a.IsAhead(playerSkills)).ToList();
+            var ahead = selected.Actions.Where(a => a != null && a.IsAhead(playerSkills)).ToList();
             string area = BuildAreaTabs();
             if (area != null)
             {

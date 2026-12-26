@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.obsidian_greatsword
   displayName: Forge Obsidian Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 44
+  requiredLevel: 50
   duration: 6
   xp: 152
   item: {fileID: 11400000, guid: 188441d9e4f5f2e4cab989cd9883450c, type: 2}

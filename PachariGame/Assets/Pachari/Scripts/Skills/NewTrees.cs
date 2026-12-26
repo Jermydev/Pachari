@@ -1,8 +1,8 @@
 namespace Pachari.Skills
 {
     /// <summary>
-    /// The one switch for the six trees of December 2026 (Alder, Linden, Cherry, Walnut, Silverleaf and Whisperwood), the town parts
-    /// built from their wood, and the jewelry of Jade, Amethyst and Topaz. While it is off nobody meets any of it: the actions rest in
+    /// The one switch for the six trees of December 2026 (Alder, Linden, Cherry, Walnut, Silverleaf and Whisperwood) and the town parts
+    /// built from their wood. While it is off nobody meets any of it: the actions rest in
     /// SkillDefinition's later list, no page, chance or save knows them, and the town asks for what it always did.
     /// It may only be on in a version once every picture is there; NewTreesTests watches over that.
     /// </summary>

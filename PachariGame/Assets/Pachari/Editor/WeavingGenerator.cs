@@ -239,7 +239,7 @@ namespace Pachari.Editor
             foreach (var recipe in woodworking.Actions.Where(a => a != null))
             {
                 if (!recipe.Ingredients.Any(i => i.item != null && i.item.Id.EndsWith("_twine", StringComparison.Ordinal))) continue;
-                string fabric = StringFabricFor(recipe.RequiredLevel);
+                string fabric = StringFabricFor(recipe.Item.IsEquipment ? recipe.Item.RequiredSkillLevel : recipe.RequiredLevel); // a rod is made at the level it is used at
                 recipe.EditorSetRecipe(recipe.Ingredients.Select(i => i.item.Id.EndsWith("_twine", StringComparison.Ordinal)
                     ? Need(StringId(fabric), $"{fabric} String", i.quantity) : i).ToArray());
                 EditorUtility.SetDirty(recipe);

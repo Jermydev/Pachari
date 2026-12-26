@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.aetherite_bolt_heads
   displayName: Cast Aetherite Bolt Heads
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 93
+  requiredLevel: 94
   duration: 3
   xp: 117
   item: {fileID: 11400000, guid: da6e72ac28eef814cb45d72993bf0951, type: 2}
