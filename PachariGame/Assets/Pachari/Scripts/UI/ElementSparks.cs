@@ -14,13 +14,18 @@ namespace Pachari.UI
 
         private sealed class Square { public VisualElement Box; public Vector2 Way; public float Born = -1; }
 
-        private readonly Square[] squares = new Square[Squares];
-        private readonly IVisualElementScheduledItem timer;
+        private readonly VisualElement layer;
+        private Square[] squares;
+        private IVisualElementScheduledItem timer;
         private readonly System.Random dice = new(11);
         private int next;
 
-        public ElementSparks(VisualElement layer)
+        public ElementSparks(VisualElement layer) => this.layer = layer;
+
+        // Only a mage needs them.
+        private void Make()
         {
+            squares = new Square[Squares];
             for (int i = 0; i < Squares; i++)
             {
                 var box = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -36,6 +41,7 @@ namespace Pachari.UI
 
         public void Fly(CombatDamageType element)
         {
+            if (squares == null) Make();
             var (first, second) = DamageColours.Of(element);
             for (int i = 0; i < PerHit; i++)
             {

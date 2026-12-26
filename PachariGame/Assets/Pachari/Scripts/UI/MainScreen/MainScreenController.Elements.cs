@@ -12,7 +12,7 @@ namespace Pachari.UI
         private void ShowElements(CombatEnemyDefinition enemy)
         {
             if (uiRoot == null || currentSession == null) return;
-            var panel = OpenFightWindow("element-window", "Choose your element", "combat");
+            var panel = OpenFightWindow("element-window", "Choose your element", "damage");
             panel.AddToClassList("element-window");
             var grid = Div("elements");
             foreach (var element in DamageTypes.Elements)

@@ -107,7 +107,6 @@ namespace Pachari.UI
             own.Add(ownBrews);
             Add(own, Text("raid__caption")).text = "CHANGE STYLE";
             own.Add(MakeStyles(climbStyles, "tower-change-"));
-            own.Add(typePicker = new DamageTypePicker(() => ElementWanted?.Invoke()));
             own.Add(ownNote);
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("Leave the tower", () => { tower.Leave(); Refresh(); }, "tower-leave", "button--danger"));
@@ -126,6 +125,7 @@ namespace Pachari.UI
             Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
             nextFloor = MakeFloorRow(next);
             next.Add(nextNote);
+            next.Add(typePicker = new DamageTypePicker(() => ElementWanted?.Invoke())); // in the rest before that floor it can be changed
             Add(next, Text("raid__caption")).text = "THIS CLIMB";
             next.Add(soFar);
 
@@ -315,7 +315,8 @@ namespace Pachari.UI
         {
             row.Icon.image = floor.Foe.Icon;
             row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
-            row.Info.text = $"{floor.Health:N0} health, weak to {DamageWords.Kinds(floor.WeakTo)}";
+            row.Info.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
+            row.Root.tooltip = $"{floor.Health:N0} health";
         }
 
         private VisualElement MakeStyles(List<Button> buttons, string name)
