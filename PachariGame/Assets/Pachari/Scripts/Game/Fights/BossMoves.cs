@@ -70,6 +70,8 @@ namespace Pachari.Game
         /// mage gets this share of the barrier back just before it.</summary>
         public const int WarnedBlock = 20, WarnedEvasion = 12;
         public const double WarnedBarrier = .25;
+        /// <summary>With the warning a move is blocked or dodged this often at most, in percent: one in ten always gets through.</summary>
+        public const int MostWarned = 90;
 
         internal static BossMove Move(string name, MoveKind kind, MoveLook look) => new(name, kind, look);
 

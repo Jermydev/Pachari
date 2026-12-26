@@ -242,7 +242,7 @@ namespace Pachari.Game
             lastBlowEnded = Style == "ranged" ? "dodged" : "blocked";
             if (special.Guard()) { Struck?.Invoke(Style == "ranged" ? RaidStrike.Dodged : RaidStrike.Blocked, 0); return; }
             // The same rules as in any fight: a knight blocks, an archer dodges and shoots sooner, a mage has the barrier.
-            if (random.Next(100) < combat.BlockChanceFor(Style) + combat.EvasionFor(Style) + CombatManager.WarnedFor(Style, turn.Move))
+            if (random.Next(100) < combat.AvoidChance(Style, turn.Move))
             {
                 bool dodged = Style == "ranged";
                 if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style) * ClassDefence.QuickShot;

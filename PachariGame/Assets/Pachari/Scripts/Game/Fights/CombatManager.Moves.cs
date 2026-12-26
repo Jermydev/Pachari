@@ -51,8 +51,16 @@ namespace Pachari.Game
             return avoided;
         }
 
+        /// <summary>The chance in percent that a blow is blocked or dodged; more against a move the player saw coming (null for a normal blow), but never sure.
+        /// Alone, in a raid and when a fight is tried out before.</summary>
+        internal int AvoidChance(string style, BossMove move)
+        {
+            int usual = BlockChanceFor(style) + EvasionFor(style), warned = WarnedFor(style, move); // a class has one of the two
+            return warned > 0 ? Math.Min(usual + warned, BossMoves.MostWarned) : usual;
+        }
+
         /// <summary>How much more likely the class defence is against a move the player saw coming.</summary>
-        internal static int WarnedFor(string style, BossMove move) =>
+        private static int WarnedFor(string style, BossMove move) =>
             move == null || move.IsOfStrong ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
 
         private void SufferCloud()
