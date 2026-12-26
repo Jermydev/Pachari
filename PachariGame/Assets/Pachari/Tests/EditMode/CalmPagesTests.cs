@@ -162,7 +162,9 @@ namespace Pachari.Tests
             {
                 var named = groups.SelectMany(g => g.kinds).ToList();
                 CollectionAssert.AllItemsAreUnique(named);
-                CollectionAssert.AreEquivalent(database.Get(skill).Actions.Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
+                // With what waits behind a switch, so that no kind is without a place on the day it comes.
+                var all = database.Get(skill);
+                CollectionAssert.AreEquivalent(all.Actions.Concat(all.LaterActions).Concat(all.LaterJewelry).Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
             }
         }
 

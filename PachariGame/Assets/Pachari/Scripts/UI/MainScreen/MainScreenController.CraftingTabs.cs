@@ -33,6 +33,7 @@ namespace Pachari.UI
                 ("Ammunition", new[] { "Arrows", "Bolts" }),
                 ("Spears and Staves", new[] { "Spears", "Staves", "Wands" }),
                 ("Fishing", new[] { "Fishing" }),
+                ("Town Parts", new[] { "Town Parts" }), // only once NewTrees is on
                 ("Work Gear", new[] { "Work Gear" }),
                 ("Secret", new[] { "Secret" }),
             },
