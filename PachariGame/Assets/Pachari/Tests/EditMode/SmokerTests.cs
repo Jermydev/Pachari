@@ -341,13 +341,13 @@ namespace Pachari.Tests
         private static string NameOf(Button tab) => tab.Q<Label>(className: "station-tab__name").text;
         private IEnumerable<string> Texts(VisualElement part) => part.Query<Label>().ToList().Select(l => l.text);
 
-        private GameSession OpenCooking(bool on)
+        private GameSession OpenCooking(bool on, int width = 1920, int height = 1080)
         {
             NewTrees.IsOn = on;
             var session = Play(99, true);
             Call("Select", database.Get("cooking"));
             root.style.position = Position.Absolute;
-            (root.style.width, root.style.height) = (1920, 1080);
+            (root.style.width, root.style.height) = (width, height);
             root.Q("main-screen").style.display = DisplayStyle.Flex;
             root.Q("profile-screen").style.display = DisplayStyle.None;
             for (int i = 0; i < 3; i++) Picture(300);
@@ -363,6 +363,22 @@ namespace Pachari.Tests
             OpenCooking(true);
             CollectionAssert.AreEqual(new[] { "Smoker" }, Tabs.Skip(old).Select(NameOf), "one more, after the others");
             Assert.AreEqual(1, Tabs.Select(t => Mathf.Round(t.worldBound.y)).Distinct().Count(), "all in one row");
+        }
+
+        /// <summary>Also with large text and on a small screen: one row, and no name cut.</summary>
+        [Test]
+        public void TheTabsStayInOneRow()
+        {
+            var wrong = new List<string>();
+            foreach (var (width, height, text) in new[] { (1920, 1080, 100), (1920, 1080, 140), (1516, 947, 125) })
+            {
+                TextAt(text);
+                OpenCooking(true, width, height);
+                if (Tabs.Select(t => Mathf.Round(t.worldBound.y)).Distinct().Count() > 1) wrong.Add($"{width} at {text}%: {string.Join(", ", Tabs.Select(t => $"{NameOf(t)} {t.worldBound.x:0}+{t.worldBound.width:0} y {t.worldBound.y:0}"))}, row {root.Q("station-tabs").worldBound.width:0}");
+                foreach (var name in Tabs.Select(t => t.Q<Label>(className: "station-tab__name")))
+                    if (name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x > name.contentRect.width + 1.5f) wrong.Add($"{width} at {text}%: {name.text} is cut");
+            }
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
         [Test]

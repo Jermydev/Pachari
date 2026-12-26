@@ -73,8 +73,8 @@ namespace Pachari.Skills
         [Tooltip("Optional second skill trained by this action, such as Defense in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
-        [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming. Below zero it pays less: the great meals from smoked food, whose smoking has already paid.")]
-        [SerializeField, Range(-50, 100)] private int xpBonusPercent;
+        [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming. Below zero it pays less: smoked food, which needs no crops, and the great meals made from it.")]
+        [SerializeField, Range(-80, 100)] private int xpBonusPercent;
         [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
         [SerializeField] private string category;
         [Tooltip("Tool tier needed in the skill's Tool slot (fishing rods); 0 needs no tool.")]
@@ -234,7 +234,7 @@ namespace Pachari.Skills
         }
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
-        public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, -50, 100);
+        public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, -80, 100);
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
         public void EditorSetCatchesFromTool(bool value) => catchesFromTool = value;
         public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0,

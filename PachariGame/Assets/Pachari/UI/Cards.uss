@@ -31,6 +31,9 @@
 /* The tabs of Smithing and Woodworking in groups: one row, and small buttons for the kinds of the open group. */
 .station-tabs--grouped { margin-bottom: 3px; }
 .station-tabs--grouped > .station-tab { flex-grow: 0; }
+/* Cooking with the Smoker: eight tabs still have to stand in one row on a small screen. */
+.scene-cooking .station-tabs--tight > .station-tab { margin-right: 3px; padding-left: 4px; padding-right: 7px; }
+.station-tabs--tight > .station-tab .station-tab__art { width: 24px; height: 24px; margin-right: 5px; }
 .station-kinds { flex-direction: row; flex-wrap: wrap; margin-bottom: 5px; }
 .station-kinds .station-kind, .station-kinds .station-kind:hover, .station-kinds .station-kind.station-tab--selected, .station-kinds .station-kind.station-tab--selected:hover {
     flex-grow: 0; min-height: 34px; margin: 0 8px 5px 0; padding: 3px 10px 3px 8px; border-width: 1px; border-radius: 3px;

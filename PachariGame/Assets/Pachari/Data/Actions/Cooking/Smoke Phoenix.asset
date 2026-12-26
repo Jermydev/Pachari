@@ -31,7 +31,7 @@ MonoBehaviour:
     burns: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  xpBonusPercent: 0
+  xpBonusPercent: -61
   category: Smoker
   requiredToolTier: 0
   byproducts: []

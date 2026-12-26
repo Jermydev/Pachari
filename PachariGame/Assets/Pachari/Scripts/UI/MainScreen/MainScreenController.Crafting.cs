@@ -109,6 +109,7 @@ namespace Pachari.UI
             // (Smithing, Leatherworking, Weaving) is one of those tabs; picking it shows a second row with
             // one tile per armor set, each with the level it unlocks at.
             SetDisplay(stationTabs, true);
+            stationTabs.EnableInClassList("station-tabs--tight", categories.Any(c => c.Name == SkillAction.SmokerCategory)); // one tab more than the row was made for
             ClearTabGroups();
             armorSetTabs.Clear();
             SetDisplay(armorSetTabs, false);
