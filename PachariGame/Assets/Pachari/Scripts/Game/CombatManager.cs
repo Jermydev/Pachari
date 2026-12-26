@@ -119,13 +119,20 @@ namespace Pachari.Game
         public int EquipLevel(string owner, ItemDefinition item)
         {
             string levelSkill = EquipmentLevelSkill(owner, item);
-            return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
+            int level = levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
+            return item != null && level < item.RequiredSkillLevel && skills.MayGoOnWearing(item.Id) ? item.RequiredSkillLevel : level;
         }
 
         /// <summary>The same for a piece that is worn already: armour once asked for Defence, and what was put on then stays on. A shield always does, because
         /// the levels of the shields can move (see <see cref="Shields"/>).</summary>
         public int WornLevel(string owner, ItemDefinition item) =>
             item?.WearStyle == null ? EquipLevel(owner, item) : item.IsShield ? XpTable.MaxLevel : Mathf.Max(EquipLevel(owner, item), skills.GetLevel("defence"));
+
+        /// <summary>For a save from before the shields got their levels: who wears one too early (the Bulwark Shield asked for level 1) may put it on again for good.</summary>
+        internal void KeepWornShield()
+        {
+            if (database?.FindItem(equipment.GetItemId("defence", EquipmentSlot.Tool)) is { IsShield: true } shield && EquipLevel("defence", shield) < shield.RequiredSkillLevel) skills.KeepWearing(shield.Id);
+        }
 
         /// <summary>Something is worn that could not be put on again now (see <see cref="WornLevel"/>).</summary>
         internal bool WearsAboveLevel => equipment.All.Any(e => database?.FindItem(e.itemId) is { WearStyle: not null } item && EquipLevel(e.skillId, item) < item.RequiredSkillLevel);

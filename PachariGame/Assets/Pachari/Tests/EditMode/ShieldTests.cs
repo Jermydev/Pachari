@@ -143,6 +143,43 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhoWoreItBeforeItsLevelRoseMayPutItOnAgainForGood()
+        {
+            GameSession Load(GameSession from, bool fromBefore)
+            {
+                var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(from.ToSaveData(DateTime.UtcNow)));
+                if (fromBefore) (data.craftLevelsKnown, data.keptRecipes) = (false, null);
+                return GameSession.FromSave(0, data, database);
+            }
+            bool PutOn(GameSession who, string id, string owner = "defence") => who.Combat.TryEquipItem(owner, EquipmentSlot.Tool, Item(id));
+            const string bulwark = "defence_tool_kit";
+
+            var session = Load(Knight(10, bulwark), true);
+            session.Inventory.Add("copper_greatsword", 1);
+            session.Inventory.Add("steel_shield", 1);
+            Assert.IsTrue(PutOn(session, "copper_greatsword", "melee"), session.Combat.LastMessage);
+            Assert.IsNull(Item(session.Equipment.GetItemId("defence", EquipmentSlot.Tool)), "both hands are taken");
+            Assert.IsTrue(PutOn(session, bulwark), session.Combat.LastMessage);
+            Assert.IsTrue(session.Combat.TryUnequipItem("defence", EquipmentSlot.Tool));
+            for (int start = 0; start < 2; start++)
+            {
+                session = Load(session, false);
+                Assert.IsTrue(PutOn(session, bulwark), $"start {start}: {session.Combat.LastMessage}");
+                Assert.IsTrue(session.Combat.TryUnequipItem("defence", EquipmentSlot.Tool));
+            }
+            Assert.IsFalse(PutOn(session, "steel_shield"), "only the one that was worn");
+
+            // In the bank only: nobody wore it.
+            var never = Knight(10, "copper_shield");
+            never.Inventory.Add(bulwark, 1);
+            never = Load(never, true);
+            Assert.IsFalse(PutOn(never, bulwark), "never worn");
+            Assert.IsFalse(never.Skills.MayGoOnWearing("copper_shield"), "that one is worn at its level");
+            // And who is high enough needs no exception.
+            Assert.IsFalse(Load(Knight(20, bulwark), true).Skills.MayGoOnWearing(bulwark));
+        }
+
+        [Test]
         public void TheCardAndTheComparisonNameTheBlockOfTheShield()
         {
             StringAssert.Contains("+20% block", ItemCatalog.Stats(Item("worldheart_shield")));

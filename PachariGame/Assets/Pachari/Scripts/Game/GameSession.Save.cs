@@ -112,6 +112,7 @@ namespace Pachari.Game
                         session.LoadNotes.Add($"Your {item.DisplayName} needs {database.Get(needs)?.DisplayName ?? needs} level {item.RequiredSkillLevel}, so it is in your bank now.");
                     }
                 }
+            if (!data.craftLevelsKnown) session.Combat.KeepWornShield();
             if (secondRings.Count > 0) session.LoadNotes.Add($"Each ring is worn once now. Your second rings are in your bank: {string.Join(", ", secondRings)}.");
             if (!data.armourByStyleTold && session.Combat.WearsAboveLevel) session.LoadNotes.Add(ArmourByStyleNote);
             if (!data.stancesTold && session.Skills.GetLevel("defence") >= GuardRules.ToldFrom) session.LoadNotes.Add(GuardRules.Note);

@@ -25,6 +25,11 @@ namespace Pachari.Skills
         internal IEnumerable<string> KeptRecipes => keptRecipes;
         internal void KeepRecipe(string actionId) { if (!string.IsNullOrEmpty(actionId)) keptRecipes.Add(actionId); }
 
+        // In the same list: gear the player wore before its level went up, and may put on again for good. "wear:" stands before its id.
+        private const string Wear = "wear:";
+        public bool MayGoOnWearing(string itemId) => keptRecipes.Count > 0 && itemId != null && keptRecipes.Contains(Wear + itemId);
+        internal void KeepWearing(string itemId) => KeepRecipe(Wear + itemId);
+
         /// <summary>For a save from before the levels changed: what was open at its levels stays open.</summary>
         internal void KeepOpenRecipes()
         {
