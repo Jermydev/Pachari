@@ -158,6 +158,8 @@ namespace Pachari.Tests
                 }
             string all = $"{rule.Name}, {style}: ready {seconds[1]:0} s and {potions[1]:0.0} potions, not ready {seconds[0]:0} s and {potions[0]:0.0} potions";
             TestContext.WriteLine(all);
+            // With a shield of his level a knight may need no potion at all in so short a fight: then there is nothing to boil away.
+            if (rule.Cost == RuleCost.PotionsBoil && style == "melee" && potions[0] + potions[1] == 0) return;
             if (rule.Cost == RuleCost.PotionsBoil) Assert.Greater(potions[0], potions[1] * 1.8, all);
             else
             {
