@@ -82,14 +82,13 @@ namespace Pachari.UI
             if (currentSession == null || set == null) return;
             HideEquipmentTooltip();
             var report = currentSession.GearSets.Wear(set, fight);
-            bool asks = fight && (currentSession.Raids.IsRiskyChange(set.Style) || currentSession.Tower.IsRiskyChange(set.Style));
+            bool asks = fight && currentSession.Tower.IsRiskyChange(set.Style);
             string text = fight && !asks && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
             if (gearWindowNote != null) gearWindowNote.text = text;
             else ShowNotice(text, listed: !report.Complete);
             if (fight)
             {
                 // The set is on, but the fight goes on in the old style until the page has asked.
-                if (currentSession.Raids.IsRiskyChange(set.Style)) raidView?.ChooseStyle(set.Style);
                 if (currentSession.Tower.IsRiskyChange(set.Style)) towerView?.ChooseStyle(set.Style);
                 raidView?.Refresh();
                 towerView?.Refresh();

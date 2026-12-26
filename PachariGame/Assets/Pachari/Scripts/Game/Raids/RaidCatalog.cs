@@ -120,34 +120,36 @@ namespace Pachari.Game
         // raid than another. RaidSimulation counts on it.
         private static IReadOnlyList<DamageWeakness> Part(CombatDamageType hit, CombatDamageType one, CombatDamageType two) => DamageTypes.Weak(DamageTypes.Strong, hit, one, two);
 
+        // The health is reckoned for groups in which nobody changes anything after the start. Until December 26, 2026 everybody could change class in the fight, so
+        // the bosses had a seventh more, the Duskwyrm a twelfth: it takes as long as it did then.
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
-            new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 21500, 19, 8, 8, 4.5f,
+            new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 18500, 19, 8, 8, 4.5f,
                 new[] { Part(Blunt, Fire, Earth), Part(Slashing, Lightning, Wind), Part(Piercing, Water, Ice) }, 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
-            new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 35000, 34, 9, 9, 4.5f,
+            new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 30000, 34, 9, 9, 4.5f,
                 new[] { Part(Piercing, Lightning, Earth), Part(Blunt, Fire, Wind), Part(Slashing, Water, Ice) }, 15000, 61000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
-            new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 51000, 39, 10, 10, 4.5f,
+            new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 44000, 39, 10, 10, 4.5f,
                 new[] { Part(Blunt, Ice, Earth), Part(Piercing, Water, Lightning), Part(Slashing, Fire, Wind) }, 25000, 122000, "galeshriek_shard",
                 new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
                 new RaidSupply("superior_health_potion", 43), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
-            new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and is still waiting for its shift to end.", 70, 61000, 44, 12, 12, 4.5f,
+            new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and is still waiting for its shift to end.", 70, 52500, 44, 12, 12, 4.5f,
                 new[] { Part(Slashing, Water, Lightning), Part(Blunt, Ice, Earth), Part(Piercing, Fire, Wind) }, 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
-            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 76500, 58, 15, 15, 4.5f,
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 66000, 58, 15, 15, 4.5f,
                 new[] { Part(Piercing, Fire, Earth), Part(Slashing, Ice, Wind), Part(Blunt, Water, Lightning) }, 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
-            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and morning comes late there.", 99, 94000, 64, 14, 14, 4.5f,
+            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and morning comes late there.", 99, 86500, 64, 14, 14, 4.5f,
                 new[] { Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), DamageTypes.Everything(DamageTypes.Strong) }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
@@ -181,7 +183,7 @@ namespace Pachari.Game
             return boss.Supplies.Any(s => s.ItemId == saved);
         }
 
-        private static readonly IReadOnlyList<DamageWeakness>[] GiantParts = { Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice) };
+        internal static readonly IReadOnlyList<DamageWeakness>[] GiantParts = { Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice) };
 
         /// <summary>
         /// The weekend giant: it meets each player at their own level, keeps its wounds until Sunday ends, and has

@@ -806,7 +806,7 @@ namespace Pachari.Tests
                 Call("TickPad", 0f);
                 Assert.IsTrue(BarSaysDrink, what);
                 pad.GoToStart();
-                StringAssert.StartsWith("raid-style-", pad.Current.name, "it begins on the style in use, not on Give up");
+                Assert.AreEqual("special-slot-1", pad.Current.name, "it begins where a press by mistake does no harm, not on Give up");
                 raids.LeaveFight();
                 Pass(3600, () => raids.Result != null);
                 view.Refresh();

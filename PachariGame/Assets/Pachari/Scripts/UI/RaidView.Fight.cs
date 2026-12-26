@@ -17,10 +17,9 @@ namespace Pachari.UI
         private readonly Image fightPicture = Picture("raid-fight__picture");
         // The party beside the boss: the same figures that sit at the camp fire, two on each side.
         private readonly Image[] partyFigures = new Image[RaidCatalog.MaximumPlayers];
-        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
-        private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own"), ownStyles = Box("raid__group");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why"), ownType = Text("raid__copy raid__own-type");
+        private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
         private readonly List<PlayerRow> group = new();
-        private StylePicker fightStyles;
         private Button leaveButton;
         private VisualElement ownColumn, ownNoteBelow;
         private string markedBoss;
@@ -54,10 +53,7 @@ namespace Pachari.UI
             own.Add(ownHits);
             own.Add(ownPotions);
             own.Add(ownBrews);
-            Add(ownStyles, Text("raid__caption raid__caption--next")).text = "CHANGE STYLE";
-            fightStyles = new StylePicker(this) { IsWhereTheControllerBegins = true };
-            ownStyles.Add(fightStyles.Root);
-            own.Add(ownStyles);
+            own.Add(ownType);
             own.Add(ownNote);
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("", Leave, "raid-leave", "button--danger"));
@@ -82,6 +78,7 @@ namespace Pachari.UI
             effects.Moves = new BossMoveFx(scene, fightPicture, () => formChange?.IsBeforeSwap == true ? default : raids?.Fighter?.Warning ?? default);
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
             scene.Add(effects.Specials.Root);
+            effects.Specials.Root[0].AddToClassList(PadNavigator.StartClass); // a press by mistake only opens a window there, and does not give up
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(others, Text("raid__caption")).text = "YOUR PARTY";
@@ -149,7 +146,7 @@ namespace Pachari.UI
             fightWarning.text = warning;
             SetDisplay(fightWarning, warning.Length > 0);
 
-            RefreshOwn(boss, weak);
+            RefreshOwn(boss);
 
             var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
             var roles = Raids.GroupOf(fight);
@@ -190,12 +187,12 @@ namespace Pachari.UI
             return part == null || part.pool <= 0 ? "" : $"{100 * part.damage / part.pool:0}% of your part done, {100 * RaidCatalog.FairPart:0}% needed";
         }
 
-        private void RefreshOwn(RaidBoss boss, string weak)
+        private void RefreshOwn(RaidBoss boss)
         {
             var me = raids.Fighter;
             PlaceNote(ownNote, ownColumn, ownNoteBelow);
             ownName.text = me == null ? "You are watching" : session.ProfileName;
-            foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) SetDisplay(part, me != null);
+            foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownType }) SetDisplay(part, me != null);
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             if (me == null)
@@ -215,19 +212,16 @@ namespace Pachari.UI
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
-            fightStyles.Refresh(boss, raids.Board.fight.phase);
-            // The rule of the boss and a better style can both be true: then both stand here.
-            string advice = string.Join("\n\n", new[]
-            {
-                me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
-                raids.AdvisedStyle(boss, raids.Board.fight.phase) is { } better ? $"It is weak to {weak} now. Your {StyleName(better)} hits it harder." : ""
-            }.Where(line => line.Length > 0));
+            var type = session.Combat.DamageTypeOf(me.Style);
+            int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
+            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
+            string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."
                 : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : advice;
             // First of all, and all the time: nobody is hit by a crushing blow without having read of it.
-            string crushing = me.IsDown ? "" : risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(boss, me.Style);
+            string crushing = me.IsDown ? "" : session.Combat.CrushingNow(boss, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
             SetDisplay(ownNote, note.Length > 0);

@@ -105,7 +105,7 @@ namespace Pachari.UI
             own.Add(ownHits);
             own.Add(ownPotions);
             own.Add(ownBrews);
-            Add(own, Text("raid__caption")).text = "CHANGE STYLE";
+            Add(own, Text("raid__caption")).text = "YOUR CLASS";
             own.Add(MakeStyles(climbStyles, "tower-change-"));
             own.Add(ownNote);
             Add(own, Box("raid__space"));
@@ -125,7 +125,7 @@ namespace Pachari.UI
             Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
             nextFloor = MakeFloorRow(next);
             next.Add(nextNote);
-            next.Add(typePicker = new DamageTypePicker(() => ElementWanted?.Invoke())); // in the rest before that floor it can be changed
+            next.Add(typePicker = new DamageTypePicker(Refresh)); // in the rest before that floor it can be changed
             Add(next, Text("raid__caption")).text = "THIS CLIMB";
             next.Add(soFar);
 
@@ -139,8 +139,6 @@ namespace Pachari.UI
 
         /// <summary>The player wants to choose special attacks.</summary>
         public event Action SpecialsWanted;
-        /// <summary>The mage wants another element, in the rest between two floors.</summary>
-        public event Action ElementWanted;
         private DamageTypePicker typePicker;
 
         /// <summary>A phone has little height: the button to leave goes into the corner of the enemy's picture, and what the tower is about can be pushed up.</summary>
@@ -261,8 +259,13 @@ namespace Pachari.UI
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor, style => session.Combat.CanBeCrushed(floor.Foe, style));
+            foreach (var button in climbStyles)
+            {
+                if (tower.IsFixed) button.SetEnabled(false);
+                button.tooltip = tower.IsFixed ? "You can change your class in the rest before the next floor." : "";
+            }
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : tower.AdvisedStyle(floor) is { } better ? $"Your {StyleName(better)} hits it harder." : "";
+                : !tower.IsFixed && tower.AdvisedStyle(floor) is { } better ? $"Your {StyleName(better)} hits it harder." : "";
             typePicker.Refresh(session.Combat, me.Style);
             string crushing = risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(floor.Foe, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;

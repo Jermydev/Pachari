@@ -10,12 +10,8 @@ namespace Pachari.UI
     /// <summary>The kinds of damage on the combat page: the choice under the gear, the signs on the card of an enemy, and "Take my best".</summary>
     public sealed partial class CombatPanel
     {
-        /// <summary>The mage wants to choose an element.</summary>
-        public event System.Action ElementWanted;
         /// <summary>"Take my best" for one enemy or for a whole dungeon, as this class: takes it and says what came of it.</summary>
         public System.Func<string, CombatEnemyDefinition, DungeonDefinition, string> TakeBest;
-        /// <summary>The enemy that is fought or looked at, for the window with the elements.</summary>
-        public CombatEnemyDefinition ShownEnemy => combat?.CurrentEnemy ?? (enemyCard?.panel != null && enemiesView.style.display != DisplayStyle.None ? chosenEnemy : null);
 
         private DamageTypePicker typePicker;
         private DamageSigns cardSigns;
@@ -25,7 +21,7 @@ namespace Pachari.UI
         private void BuildTypes()
         {
             gearRow.parent.Q("damage-type")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker(() => ElementWanted?.Invoke()));
+            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker());
         }
 
         // Below the outlook of the chosen enemy: its signs, one line why, what that means for the player, and the button.

@@ -199,19 +199,14 @@ namespace Pachari.Game
         /// <summary>Whether the player has a weapon for this style.</summary>
         public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
 
-        /// <summary>Changing to this style in the fight that runs would let one blow take all health: the page asks first.</summary>
-        public bool IsRiskyChange(string styleId) =>
-            Fighter is { IsDown: false } && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Fighter.Boss, styleId);
-
-        /// <summary>The style to change to for more damage: one that brings what the boss is weak to in this part, but never one in which a blow can take all health. Null when there is none.</summary>
-        public string AdvisedStyle(RaidBoss boss, int phase) =>
-            session.Combat.BetterStyle(boss.Foe(phase, BestLevel), Style, style => CanUse(style) && !session.Combat.CanBeCrushed(boss, style));
-
-        /// <summary>Picks the style to start with, or changes style in the fight.</summary>
+        /// <summary>
+        /// Picks the class to go in with. From the start of a raid or a dungeon together until it is over nothing can be changed any more, also after a fall:
+        /// not the class and not weapon, points or element (<see cref="CombatManager.FightsElsewhere"/>).
+        /// </summary>
         public bool UseStyle(string styleId)
         {
             if (Array.IndexOf(RaidFighter.Styles, styleId) < 0 || !CanUse(styleId)) return false;
-            if (Fighter != null && Fighter.Style != styleId && !Fighter.SwitchTo(styleId)) return false;
+            if (Fighter != null) return Fighter.Style == styleId;
             style = styleId;
             Changed?.Invoke();
             return true;

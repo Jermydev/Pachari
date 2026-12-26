@@ -8,8 +8,8 @@ namespace Pachari.Game
     /// <summary>The kinds of damage in words, everywhere in the game: what an enemy is weak to, the arrow points and the elements.</summary>
     public static class DamageWords
     {
-        /// <summary>The points of arrows and bolts. The name of the blunt ones is not decided yet: "Anvil" only stands in for it.</summary>
-        public const string PiercingPoints = "Needle", SlashingPoints = "Razor", BluntPoints = "Anvil";
+        /// <summary>The points of arrows and bolts, as their buttons call them.</summary>
+        public const string PiercingPoints = "Needle", SlashingPoints = "Razor", BluntPoints = "Blunt tips";
 
         /// <summary>"slashing", or "blades" for the way an enemy hits; nothing for damage without a kind.</summary>
         public static string Of(CombatDamageType type) => type switch
@@ -25,8 +25,11 @@ namespace Pachari.Game
         public static string Points(CombatDamageType type) =>
             type == CombatDamageType.Slashing ? SlashingPoints : type == CombatDamageType.Blunt ? BluntPoints : PiercingPoints;
 
+        /// <summary>The same in a sentence: "Needle points", "Razor points", but "blunt tips".</summary>
+        public static string Tips(CombatDamageType type) => type == CombatDamageType.Blunt ? BluntPoints.ToLowerInvariant() : Points(type) + " points";
+
         /// <summary>"Steel Arrows with Razor points"</summary>
-        public static string WithPoints(ItemDefinition ammo, CombatDamageType points) => $"{ammo.DisplayName} with {Points(points)} points";
+        public static string WithPoints(ItemDefinition ammo, CombatDamageType points) => $"{ammo.DisplayName} with {Tips(points)}";
 
         /// <summary>"Weak to slashing. A little weak to piercing and ice." Empty when it is weak to nothing.</summary>
         public static string WeakTo(IReadOnlyList<DamageWeakness> weakTo)
@@ -54,14 +57,14 @@ namespace Pachari.Game
         public static string Right(string style, CombatDamageType mine, IReadOnlyList<DamageWeakness> weakTo)
         {
             string what = style == "magic" ? DamageTypes.IsAnyMagic(weakTo) ? "Any element is right here" : $"Your {Of(mine)} is right for it"
-                : style == "ranged" ? $"Your {Points(mine)} points are right for it" : "Your weapon is right for it";
+                : style == "ranged" ? $"Your {Tips(mine)} are right for it" : "Your weapon is right for it";
             return $"{what}: {DamageTypes.Bonus(weakTo, mine)}% more damage.";
         }
 
         /// <summary>"Nothing is lost. Water would do 20% more."</summary>
         public static string Better(string style, DamageWeakness better)
         {
-            string what = style == "magic" ? Name(better.Type) : style == "ranged" ? $"{Points(better.Type)} points" : $"A {Of(better.Type)} weapon";
+            string what = style == "magic" ? Name(better.Type) : style == "ranged" ? Upper(Tips(better.Type)) : $"A {Of(better.Type)} weapon";
             return $"Nothing is lost. {what} would do {better.Percent}% more.";
         }
 

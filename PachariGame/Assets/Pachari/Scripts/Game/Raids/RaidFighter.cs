@@ -129,7 +129,7 @@ namespace Pachari.Game
             PauseLeft = IsDown ? wounds?.pause ?? 0 : 0;
         }
 
-        /// <summary>Changes the fighting style. The player doesn't hit for a moment while they change weapons.</summary>
+        /// <summary>Changes the fighting style in the rest between two floors of the tower. The player doesn't hit for a moment while they change weapons.</summary>
         public bool SwitchTo(string style)
         {
             if (style == Style || Array.IndexOf(Styles, style) < 0 || !combat.CanFightWith(style)) return false;

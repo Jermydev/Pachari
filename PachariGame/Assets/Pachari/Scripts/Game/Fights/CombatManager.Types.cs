@@ -52,7 +52,22 @@ namespace Pachari.Game
             var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
                 .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).First();
             int right = foes.Count(w => DamageTypes.Bonus(w.Enemy.WeakTo, best) > 0);
-            return right == 0 ? "" : $"Best here: {(style == "ranged" ? $"{DamageWords.Points(best)} points" : DamageWords.Of(best))}. Right for {right} of {foes.Count}.";
+            return right == 0 ? "" : $"Best here: {(style == "ranged" ? DamageWords.Tips(best) : DamageWords.Of(best))}. Right for {right} of {foes.Count}.";
+        }
+
+        /// <summary>
+        /// Before a raid, where nothing can be changed any more later: "Your fire is right in part 1 of 3." Each class and each kind is right equally often, so
+        /// there is no best one, but a group does well with different ones.
+        /// </summary>
+        public string RightPartsText(RaidBoss boss, string styleId)
+        {
+            string style = ValidStyle(styleId);
+            int parts = boss.IsGiant ? RaidCatalog.GiantParts.Length : boss.Phases;
+            var mine = DamageTypeOf(style);
+            var right = Enumerable.Range(0, parts).Where(p => DamageTypes.Bonus(boss.WeakIn(p), mine) > 0).Select(p => (p + 1).ToString()).ToList();
+            string what = style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
+            return right.Count == 0 ? $"{what} right in no part of this fight."
+                : right.Count == parts ? $"{what} right in every part." : $"{what} right in {(right.Count == 1 ? "part" : "parts")} {DamageWords.List(right)} of {parts}.";
         }
 
         // ---- Choosing ----
@@ -79,14 +94,10 @@ namespace Pachari.Game
             if (Chosen(style) == type) return true;
             if (IsTypeFixed(style)) { LastMessage = TypeStaysText(style); Changed?.Invoke(); return false; }
             TakeType(type);
-            ChoseType?.Invoke();
-            LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now." : $"Your arrows and bolts have {DamageWords.Points(type)} points now.";
+            LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now." : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
             Changed?.Invoke();
             return true;
         }
-
-        /// <summary>Points or an element were chosen, by hand or with a gear set. For the pages that are not redrawn with the fight.</summary>
-        internal event Action ChoseType;
 
         /// <summary>The same without asking: for loading, and for trying out what a kit could do.</summary>
         internal void TakeType(CombatDamageType type)

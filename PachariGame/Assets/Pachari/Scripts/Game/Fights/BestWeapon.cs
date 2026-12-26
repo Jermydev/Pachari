@@ -84,7 +84,7 @@ namespace Pachari.Game
             if (NewType) combat.ChooseType(Type);
             string what = style == "melee" ? $"your {Weapon.DisplayName}" : style == "magic"
                 ? NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Of(Type)}" : DamageWords.Of(Type)
-                : NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Points(Type)} points" : $"{DamageWords.Points(Type)} points";
+                : NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : DamageWords.Tips(Type);
             bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
             return $"You take {what}. {(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
         }

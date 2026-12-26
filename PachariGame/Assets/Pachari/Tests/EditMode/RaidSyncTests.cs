@@ -643,7 +643,6 @@ namespace Pachari.Tests
             // A good hour and a half of real work for two, so a fair part for both...
             for (int minute = 0; minute < 100; minute++)
             {
-                foreach (var raider in new[] { host, guest }) raider.Raids.UseStyle(RightType.StyleFor(raider.Session.Combat, RaidCatalog.Giant.Foe(host.Raids.Board.fight.phase, 30)));
                 Pass(net, 60, host, guest, idler);
             }
             CollectionAssert.AreEqual(new[] { "joined weekend_giant" }, guest.Story, "once for a giant, not for every stay");

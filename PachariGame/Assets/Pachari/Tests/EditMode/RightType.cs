@@ -18,6 +18,25 @@ namespace Pachari.Tests
             combat.TakeType(DamageTypes.Elements.OrderByDescending(t => DamageTypes.Bonus(foe.WeakTo, t)).First());
         }
 
+        /// <summary>
+        /// Before a raid or a dungeon together, where nothing changes any more after the start: the kind for this class with which it is done soonest.
+        /// </summary>
+        public static void PrepareAs(CombatManager combat, RaidBoss boss, string style, int level)
+        {
+            if (style == "melee") return; // the weapon decides
+            combat.TakeType(DamageTypes.Of(style).OrderBy(type => { combat.TakeType(type); return SecondsWith(combat, boss, style, level); }).First());
+        }
+
+        /// <summary>The class to go in with, ready with its kind: the one that is done soonest.</summary>
+        public static string ClassFor(CombatManager combat, RaidBoss boss, int level)
+        {
+            foreach (string style in RaidFighter.Styles) PrepareAs(combat, boss, style, level);
+            return RaidFighter.Styles.Where(combat.CanFightWith).OrderBy(style => SecondsWith(combat, boss, style, level)).First();
+        }
+
+        private static double SecondsWith(CombatManager combat, RaidBoss boss, string style, int level) =>
+            Enumerable.Range(0, boss.Phases).Sum(p => (boss.IsDungeon ? boss.Foe(p, level).MaximumHealth : 1.0) / combat.RaidHit(boss.Foe(p, level), style)) * combat.RaidHitSeconds(style);
+
         /// <summary>Before a raid or a dungeon together: the points and the element with which one of the three classes is right in as many parts as can be.</summary>
         public static void Prepare(CombatManager combat, RaidBoss boss)
         {

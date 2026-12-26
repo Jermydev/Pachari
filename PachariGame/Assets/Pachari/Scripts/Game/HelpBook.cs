@@ -125,7 +125,7 @@ namespace Pachari.Game
             new HelpPage("raids", "Weekend raids",
                 new HelpCard("Saturday and Sunday", "One huge boss for 2 to 4 players in the same camp. Nobody can beat it alone.", "boss:mirejaw", "boss:tidemother"),
                 new HelpCard("Supplies first", "The camp has to gather supplies before a raid can start. Everybody can give some from their own bank.", "nav:bank", "nav:camp"),
-                new HelpCard("Change your class", "The boss changes its weakness during the fight, so change your class with it. Each class keeps the weapon, points or element it came with, so plan before you start.", "skill:melee", "skill:ranged", "skill:magic"),
+                new HelpCard("Choose before you start", "Class, weapon, points and element stay the same until the raid is over. The boss is weak to something else in each part, so it helps when everybody brings a different type.", "skill:melee", "skill:ranged", "skill:magic"),
                 new HelpCard("Shards", "You win shards, and with luck a special piece. With enough shards you can make the piece you want.", "boss:nightmaw")),
             new HelpPage("party", "Playing as a party",
                 new HelpCard("Dungeons together", "Go into a dungeon with 2 to 4 players from your camp, on any day. Everybody gets the full reward.", "nav:party"),

@@ -125,8 +125,6 @@ namespace Pachari.Tests
                     // For the guest's last hit the host's own frames stop just before the end.
                     if (raider == host && when == HostGoes.WhenTheLastHitArrives && host.Raids.Board.fight is var end && end.health < end.maximum * .1) continue;
                     raider.Clock.LocalNow = raider.Clock.LocalNow.AddSeconds(.25);
-                    if (raider.Raids.IsFighting)
-                        raider.Raids.UseStyle(RightType.StyleFor(raider.Session.Combat, raider.Raids.FindBoss(raider.Raids.Board.fight.boss).Foe(raider.Raids.Board.fight.phase, 45)));
                     raider.Raids.Tick(.25f);
                     bool won = raider == host && host.Results.Count > 0;
                     // A real frame: the raid first, then the messages. In between nobody can go.

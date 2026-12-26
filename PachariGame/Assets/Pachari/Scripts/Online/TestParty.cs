@@ -148,7 +148,7 @@ namespace Pachari.Online
             private readonly VersionSync version;
             private readonly float slowness; // seconds until they do what the player did
             private readonly string trains;
-            private float sinceThought, wantsRaid, wantsDungeon, sinceWeakness;
+            private float sinceThought, wantsRaid, wantsDungeon;
             private int supplying;
 
             public Mate(Lobby lobby, GameSession session, SkillDatabase database, float slowness, string style)
@@ -194,9 +194,6 @@ namespace Pachari.Online
                 if (mine.Result != null) mine.CloseResult();
                 if (mine.Fighter != null)
                 {
-                    string better = mine.FindBoss(mine.Board.fight.boss) is { } boss ? mine.AdvisedStyle(boss, mine.Board.fight.phase) : null;
-                    sinceWeakness = better == null ? 0 : sinceWeakness + seconds;
-                    if (sinceWeakness >= slowness) mine.UseStyle(better);
                     return;
                 }
                 wantsRaid = host.IsReady ? wantsRaid + seconds : 0;

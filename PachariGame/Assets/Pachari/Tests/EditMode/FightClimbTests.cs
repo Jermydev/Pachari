@@ -24,7 +24,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var (best, hours, defence) = FightClimb.Climb(db, style);
-            Assert.That(hours[99] / 24, Is.InRange(27.5, 32), "days"); // an archer a little sooner since the Night Drake is weak to arrows
+            Assert.That(hours[99] / 24, Is.InRange(26.0, 32), "days"); // sooner than before: the right kind of damage is a bonus on top, decided on December 26, 2026
             Assert.Less(hours[15], .4, "the first evening is as quick as before");
             Assert.Less(hours[50], 30, "hours to level 50");
             // From level 50 on each part of the way takes about the share of the time it takes in gathering.

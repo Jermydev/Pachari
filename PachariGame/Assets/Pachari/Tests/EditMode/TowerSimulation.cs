@@ -40,8 +40,7 @@ namespace Pachari.Tests
                 if (!tower.Enter()) throw new InvalidOperationException(tower.WhyNot());
                 while (tower.IsRunning)
                 {
-                    if (!oneStyle && tower.RestLeft > 0) RightType.Take(session.Combat, tower.Floor.Foe);
-                    if (!oneStyle) tower.UseStyle(RightType.StyleFor(session.Combat, tower.Floor.Foe));
+                    if (!oneStyle && tower.RestLeft > 0) { RightType.Take(session.Combat, tower.Floor.Foe); tower.UseStyle(RightType.StyleFor(session.Combat, tower.Floor.Foe)); }
                     tower.Tick(.5f);
                 }
                 var result = tower.Result;

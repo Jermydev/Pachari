@@ -9,8 +9,8 @@ using static Pachari.UI.ElementDisplay;
 namespace Pachari.UI
 {
     /// <summary>
-    /// What the class hits with, and the choice of it: a knight reads the kind of the weapon, a ranger has three buttons for the arrow points and a mage one
-    /// that opens the six elements. It stands under the gear and on the page of the tower.
+    /// What the class hits with, and the choice of it: a knight reads the kind of the weapon, a ranger has three buttons for the arrow points and a mage six
+    /// for the elements. It stands under the gear, on the page of the tower and where a group gets ready.
     /// </summary>
     internal sealed class DamageTypePicker : VisualElement
     {
@@ -18,32 +18,38 @@ namespace Pachari.UI
             NoArrows = "Without arrows your bow pierces, whatever you choose here.";
 
         private readonly Label line, note;
-        private readonly VisualElement points = new();
-        private readonly List<Button> pointButtons = new();
-        private readonly Button element;
+        private readonly VisualElement points = new(), elements = new();
+        private readonly List<Button> pointButtons = new(), elementButtons = new();
+        private readonly Action chosen;
         private CombatManager combat;
 
-        public DamageTypePicker(Action elementWanted)
+        /// <param name="chosen">The page to draw again after a click, where the fight does not do it.</param>
+        public DamageTypePicker(Action chosen = null)
         {
+            this.chosen = chosen;
             name = "damage-type";
             AddToClassList("damage-type");
             Add(line = new Label { name = "damage-type-line" });
             line.AddToClassList("damage-type__line");
             points.AddToClassList("damage-type__points");
+            // "Blunt tips" says both already.
             foreach (var type in new[] { CombatDamageType.Piercing, CombatDamageType.Slashing, CombatDamageType.Blunt })
-            {
-                var button = new Button(() => combat?.ChooseType(type)) { name = "arrow-points-" + DamageWords.Of(type), text = $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}" };
-                button.AddToClassList("button");
-                button.userData = type;
-                points.Add(button);
-                pointButtons.Add(button);
-            }
+                MakeButton(points, pointButtons, type, "arrow-points-", type == CombatDamageType.Blunt ? DamageWords.Points(type) : $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}");
             Add(points);
+            elements.AddToClassList("damage-type__elements");
+            foreach (var type in DamageTypes.Elements) MakeButton(elements, elementButtons, type, "element-", DamageWords.Name(type)).style.color = DamageColours.ForWords(type);
+            Add(elements);
             Add(note = new Label(NoArrows) { name = "damage-type-note" });
             note.AddToClassList("damage-type__note");
-            Add(element = new Button(elementWanted) { name = "choose-element" });
-            element.AddToClassList("button");
-            element.AddToClassList("damage-type__element");
+        }
+
+        private Button MakeButton(VisualElement row, List<Button> buttons, CombatDamageType type, string name, string text)
+        {
+            var button = new Button(() => { combat?.ChooseType(type); chosen?.Invoke(); }) { name = name + DamageWords.Of(type), text = text, userData = type };
+            button.AddToClassList("button");
+            row.Add(button);
+            buttons.Add(button);
+            return button;
         }
 
         public void Refresh(CombatManager combat, string style)
@@ -51,21 +57,17 @@ namespace Pachari.UI
             this.combat = combat;
             bool isMage = style == "magic", isArcher = style == "ranged", isFixed = combat.IsTypeFixed(style);
             var now = combat.DamageTypeOf(style);
-            line.text = isArcher ? "Arrow points" : $"Type of damage: {DamageWords.Name(now)}";
-            line.tooltip = isArcher ? PointsHelp : "It comes from the weapon you hold.";
-            SetDisplay(line, !isMage);
+            line.text = isArcher ? "Arrow points" : isMage ? "Element" : $"Type of damage: {DamageWords.Name(now)}";
+            line.tooltip = isArcher ? PointsHelp : isMage ? ElementHelp : "It comes from the weapon you hold.";
             SetDisplay(points, isArcher);
-            foreach (var button in pointButtons)
+            SetDisplay(elements, isMage);
+            foreach (var button in isMage ? elementButtons : pointButtons)
             {
-                button.EnableInClassList("damage-type__chosen", (CombatDamageType)button.userData == combat.ArrowPoints);
+                button.EnableInClassList("damage-type__chosen", (CombatDamageType)button.userData == (isMage ? combat.Element : combat.ArrowPoints));
                 button.SetEnabled(!isFixed);
-                button.tooltip = isFixed ? combat.TypeStaysText(style) : PointsHelp;
+                button.tooltip = isFixed ? combat.TypeStaysText(style) : isMage ? ElementHelp : PointsHelp;
             }
             SetDisplay(note, isArcher && now != combat.ArrowPoints);
-            SetDisplay(element, isMage);
-            element.text = $"Element: {DamageWords.Name(combat.Element)}";
-            element.SetEnabled(!isFixed);
-            element.tooltip = isFixed ? combat.TypeStaysText(style) : ElementHelp;
         }
     }
 }
