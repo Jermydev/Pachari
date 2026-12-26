@@ -61,7 +61,7 @@ namespace Pachari.Tests
                 }
                 foreach (var crop in skill.Crops.Where(c => c != null)) Note(crop.ProduceItem?.Id, crop.RequiredLevel);
             }
-            var most = new[] { 10, 30, 50, 80, 95 };
+            var most = new[] { 10, 30, 50, 81, 95 }; // the Watchtower wants Ironwood Bows, one level after the staff of that wood
             foreach (var building in TownCatalog.Buildings)
                 for (int level = 1; level <= TownCatalog.MaxLevel; level++)
                     foreach (var need in Goods(building.Id, level))

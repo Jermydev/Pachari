@@ -72,7 +72,7 @@ namespace Pachari.Tests
         {
             var logs = ItemRoutes.Uses(session, database, database.FindItem("pine_logs"));
             Assert.IsTrue(logs[0].Open);
-            Assert.IsTrue(logs.Any(r => r.Link?.Id == "woodworking.pine_wand"));
+            Assert.IsTrue(logs.Any(r => r.Link?.Id == "woodworking.pine_staff"));
             int firstLocked = logs.FindIndex(r => !r.Open);
             if (firstLocked >= 0) Assert.IsTrue(logs.Skip(firstLocked).All(r => !r.Open));
             var ore = ItemRoutes.Sources(session, database, database.FindItem("iron_ore"));

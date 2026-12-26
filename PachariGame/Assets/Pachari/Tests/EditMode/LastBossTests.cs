@@ -57,7 +57,7 @@ namespace Pachari.Tests
         [Test] public void WhoFollowedTheStoryWins() => Cases.Run(this);
         [Case("melee", "cobalt_helmet", "cobalt_chestplate", "cobalt_leggings", "cobalt_boots", "cobalt_sword")]
         [Case("ranged", "moose_leather_hood", "moose_leather_body", "moose_leather_chaps", "moose_leather_boots", "cedar_bow")]
-        [Case("magic", "spidersilk_cloth_hood", "spidersilk_cloth_robe", "spidersilk_cloth_leggings", "spidersilk_cloth_shoes", "cedar_wand")]
+        [Case("magic", "spidersilk_cloth_hood", "spidersilk_cloth_robe", "spidersilk_cloth_leggings", "spidersilk_cloth_shoes", "cedar_staff")]
         private void WhoFollowedTheStoryWins(string style, params string[] gear)
         {
             var session = Fighter(style, gear, Royal, 400);

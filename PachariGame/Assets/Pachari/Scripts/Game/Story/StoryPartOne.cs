@@ -165,7 +165,7 @@ namespace Pachari.Game
                     Bring(25, "forgefire_pie"), Bring(60, "raw_eel"), Bring(400, "deer_leather"), Bring(10, "silk_cloth_hood")),
                 new QuestDefinition { Id = "quest.act3.harpy-cliff", TargetEnemyId = "ash_harpy", Goal = 35,
                     GoldReward = QuestPay.FightGold(40, .7), XpSkillId = "melee", XpReward = QuestPay.FightXp(40, .7),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 40, ItemRewards = new[] { R(10, "medium_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 40, ItemRewards = new[] { R(10, "large_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.drowned_crown", TargetEnemyId = "drowned_crown", Goal = 1,
                     GoldReward = QuestPay.FightGold(45, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(45, 1),

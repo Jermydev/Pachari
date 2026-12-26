@@ -60,7 +60,7 @@ namespace Pachari.Tests
             // The maces come here.
             CollectionAssert.AreEqual(new[] { 15, 25, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
             NewJewelry.IsOn = false;
-            CollectionAssert.AreEqual(new[] { 9, 13, 15, 25, 33, 49, 51, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
+            CollectionAssert.AreEqual(new[] { 9, 13, 15, 25, 33, 34, 49, 51, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
             CollectionAssert.AreEqual(new[] { 4, 7, 9, 18, 19, 28, 29, 33, 35, 39, 47, 49, 58, 59, 65, 69, 78, 79, 88, 89 },
                 Without(Gear("woodworking").Concat(db.Get("woodworking").Actions.Where(a => a.Category == "Fishing")).Select(a => a.RequiredLevel)), "with the fishing rods");
         }

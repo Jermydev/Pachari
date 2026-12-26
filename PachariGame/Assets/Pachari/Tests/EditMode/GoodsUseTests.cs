@@ -95,7 +95,7 @@ namespace Pachari.Tests
                 for (int level = 4; level <= TownCatalog.MaxLevel; level++)
                 {
                     var goods = TownNeeds.For(building.Id, level).Where(n => !n.IsGold).ToList();
-                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), level == 4 ? 80 : 95, $"{building.Id} {level}: {need.ItemId}");
+                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), level == 4 ? 81 : 95, $"{building.Id} {level}: {need.ItemId}");
                     Assert.GreaterOrEqual(goods.Max(n => LevelOf(n.ItemId)), level == 4 ? 70 : 80, $"{building.Id} {level}");
                 }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Materials.Count > 0))
