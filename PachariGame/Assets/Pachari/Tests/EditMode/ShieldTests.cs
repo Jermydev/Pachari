@@ -159,7 +159,9 @@ namespace Pachari.Tests
             session.Inventory.Add("steel_shield", 1);
             Assert.IsTrue(PutOn(session, "copper_greatsword", "melee"), session.Combat.LastMessage);
             Assert.IsNull(Item(session.Equipment.GetItemId("defence", EquipmentSlot.Tool)), "both hands are taken");
-            Assert.IsTrue(PutOn(session, bulwark), session.Combat.LastMessage);
+            session.Inventory.Add("copper_sword", 1);
+            Assert.IsTrue(PutOn(session, "copper_sword", "melee"), session.Combat.LastMessage);
+            Assert.AreEqual(bulwark, session.Equipment.GetItemId("defence", EquipmentSlot.Tool), "it comes back with the sword");
             Assert.IsTrue(session.Combat.TryUnequipItem("defence", EquipmentSlot.Tool));
             for (int start = 0; start < 2; start++)
             {

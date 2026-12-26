@@ -175,6 +175,8 @@ namespace Pachari.Tests
             {
                 var session = Knight(50);
                 session.Skills.SetXp("smithing", XpTable.XpForLevel(56));
+                session.Equipment.Unequip("melee", EquipmentSlot.Tool, session.Inventory);
+                foreach (string metal in Metals) foreach (string kind in new[] { "_sword", "_mace" }) session.Inventory.Set(metal + kind, 0);
                 Assert.IsTrue(session.Equipment.Restore("melee", EquipmentSlot.Tool, worn, db, 50));
                 GearPiece Weapon() => GearPath.For(session, db, "melee").Single(p => p.Slot == EquipmentSlot.Tool);
                 Assert.AreEqual(next, Weapon().Next?.Id, "to make");

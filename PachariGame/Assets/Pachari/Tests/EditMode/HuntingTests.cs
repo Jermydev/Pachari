@@ -184,7 +184,7 @@ namespace Pachari.Tests
                 int expected = item.Id switch {
                     "worldheart_boots" or "worldheart_arrowheads" or "worldheart_arrows" => 96,
                     "worldheart_helmet" or "worldheart_greatsword" => 97,
-                    "worldheart_leggings" => 98,
+                    "worldheart_leggings" or "worldheart_mace" => 98,
                     "worldheart_chestplate" or "worldheart_bolt_heads" or "worldheart_bolts" => 99, _ => 95 };
                 Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
                 if (item.IsEquipment) Assert.AreEqual(item.IsShield ? 93 : 95, item.RequiredSkillLevel, item.Id);
@@ -203,7 +203,7 @@ namespace Pachari.Tests
             foreach (var weapon in database.AllItems.Where(i => i.IsEquipment && i.Id.StartsWith("starwood_")))
             {
                 Assert.AreEqual(95, weapon.RequiredSkillLevel, weapon.Id);
-                Assert.AreEqual(95, database.FindSourceAction(weapon.Id).RequiredLevel, weapon.Id);
+                Assert.That(database.FindSourceAction(weapon.Id).RequiredLevel, Is.InRange(95, 98), weapon.Id + ": one after the other, see CraftLevels");
             }
         }
 

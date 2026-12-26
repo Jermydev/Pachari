@@ -109,7 +109,7 @@ namespace Pachari.Tests
             Assert.AreEqual(CombatDamageType.Slashing, database.FindItem("steel_greatsword").HitType());
             Assert.AreEqual(CombatDamageType.Blunt, ((ItemDefinition)null).HitType(), "fists");
             foreach (var weapon in database.GearFor("melee", EquipmentSlot.Tool))
-                Assert.AreEqual(weapon.IsSpear() ? CombatDamageType.Piercing : CombatDamageType.Slashing, weapon.HitType(), weapon.Id);
+                Assert.AreEqual(weapon.IsSpear() ? CombatDamageType.Piercing : weapon.IsMace() ? CombatDamageType.Blunt : CombatDamageType.Slashing, weapon.HitType(), weapon.Id);
 
             var combat = Fighter().Combat;
             Assert.AreEqual((CombatDamageType.Slashing, CombatDamageType.Piercing, CombatDamageType.Fire), (combat.DamageTypeOf("melee"), combat.DamageTypeOf("ranged"), combat.DamageTypeOf("magic")), "at the start");
