@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pumpkin Soup
   rarity: 
   description: It comes in its own bowl. That saves the washing up, and everybody hates the washing up.
-  baseValue: 90
+  baseValue: 110
   icon: {fileID: 0}
   equipmentSkillId: 
   equipmentSlot: 0
@@ -34,9 +34,9 @@ MonoBehaviour:
   filletTier: 0
   healingAmount: 0
   skillBuffSkillId: farming
-  skillBuffXpPercent: 5
+  skillBuffXpPercent: 6
   skillBuffActionSpeedPercent: 2
-  skillBuffDurationSeconds: 450
+  skillBuffDurationSeconds: 495
   combatPower: 0
   combatGuard: 0
   autoPotionThresholdBonus: 0

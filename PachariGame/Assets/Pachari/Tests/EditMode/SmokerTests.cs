@@ -120,6 +120,27 @@ namespace Pachari.Tests
             CollectionAssert.AllItemsAreUnique(db.AllItems.Where(i => i.HasSkillBuff).Select(i => i.DisplayName), "no two foods have the same name");
         }
 
+        /// <summary>"Smoked Boar Ribs" is an old meal without smoke. Beside the new Smoked Boar it has another name, and it stays the same meal.</summary>
+        [Test]
+        public void TheOldRibsAreHoneyedOnceTheSmokerIsThere()
+        {
+            (string, string, string) Names() => (db.FindItem("boar_supper").DisplayName, db.FindAction("cooking.boar_supper").DisplayName,
+                db.FindAction("cooking.boar_supper").Item.Id);
+            Assert.AreEqual(("Honeyed Boar Ribs", "Honeyed Boar Ribs", "boar_supper"), Names());
+            Assert.AreEqual(("Smoked Boar Ribs", "Smoked Boar Ribs", "boar_supper"), Off(Names));
+
+            string Told() => NewTrees.TextNow(StoryTexts.Quests["quest.act5.short-days"].text);
+            StringAssert.Contains("twenty-five honeyed boar ribs", Told());
+            StringAssert.Contains("twenty-five smoked boar ribs", Off(Told));
+            foreach (var (id, quest) in StoryTexts.Quests.Select(q => (q.Key, NewTrees.TextNow(q.Value.text)))) StringAssert.DoesNotContain("smoked boar", quest.ToLowerInvariant(), id);
+            Assert.IsFalse(db.AllItems.Any(i => i.DisplayName == NewTrees.RibsBefore) || db.Skills.SelectMany(s => s.Actions).Any(a => a != null && a.DisplayName == NewTrees.RibsBefore));
+
+            var session = GameSession.CreateNew(0, "Ribs", DateTime.UtcNow, db);
+            Off(() => { session.Inventory.Set("boar_supper", 25); return 0; });
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), db);
+            Assert.AreEqual(25, back.Inventory.Count("boar_supper"), "nobody loses one");
+        }
+
         // ---- What goes in ----
 
         [Test]
@@ -158,8 +179,7 @@ namespace Pachari.Tests
                     int level = LevelOf(item);
                     if (level > row.Level) early.Add($"{row.Id} ({row.Level}) needs {item} ({level})");
                 }
-            // The plan's own exception: the pumpkin grows ten levels later than its soup is learned.
-            CollectionAssert.AreEqual(new[] { "pumpkin_soup (40) needs pumpkin (50)" }, early);
+            Assert.IsEmpty(early);
         }
 
         [Test]
