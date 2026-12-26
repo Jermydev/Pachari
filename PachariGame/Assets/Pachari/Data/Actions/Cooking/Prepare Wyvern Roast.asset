@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Prepare Wyvern Roast
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: cooking.wyvern_roast
+  displayName: Prepare Wyvern Roast
+  skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
+  requiredLevel: 88
+  duration: 3
+  xp: 239
+  item: {fileID: 11400000, guid: 4cf9cc97b62d4d046aa1ab5fdc7088e4, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 03a2650cd114a96c8c73ad44b669399c, type: 2}
+    quantity: 1
+    fishTier: 0
+    burns: 0
+  - item: {fileID: 11400000, guid: 599795318b228d74d8e81116bed71d4b, type: 2}
+    quantity: 1
+    fishTier: 0
+    burns: 0
+  - item: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
+    quantity: 1
+    fishTier: 0
+    burns: 0
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: -10
+  category: Hearty Recipes
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

@@ -32,12 +32,16 @@ namespace Pachari.Game
             FoodBuffChanged?.Invoke();
         }
 
+        /// <summary>"+6% Smithing XP · 3% faster". A snack from the Smoker makes nothing faster, so it does not speak of it.</summary>
+        internal static string MealBonusText(string skillName, int xpPercent, int speedPercent) =>
+            $"+{xpPercent}% {skillName} XP" + (speedPercent > 0 ? $" · {speedPercent}% faster" : "");
+
         public string FoodBuffSummary(SkillDatabase database)
         {
             if (FoodBuffRemainingSeconds <= 0 || string.IsNullOrEmpty(FoodBuffSkillId)) return "No active meal buff";
             string skillName = database?.Get(FoodBuffSkillId)?.DisplayName ?? FoodBuffSkillId;
             var remaining = TimeSpan.FromSeconds(Math.Ceiling(FoodBuffRemainingSeconds));
-            return $"Active meal: +{FoodBuffXpPercent}% {skillName} XP · {FoodBuffActionSpeedPercent}% faster · {remaining.Minutes:D2}:{remaining.Seconds:D2} left";
+            return $"Active meal: {MealBonusText(skillName, FoodBuffXpPercent, FoodBuffActionSpeedPercent)} · {remaining.Minutes:D2}:{remaining.Seconds:D2} left";
         }
 
         /// <summary>

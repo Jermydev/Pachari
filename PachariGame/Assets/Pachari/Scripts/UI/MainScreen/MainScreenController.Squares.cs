@@ -92,8 +92,10 @@ namespace Pachari.UI
                 yield return ("Time", TimeText(action, runner.DurationFor(action)));
                 if (action.Quantity > 1) yield return ("Makes", action.Quantity.ToString());
                 if (action.Item != null && action.Item.HasSkillBuff) yield return ("Meal buff", BuffText(action.Item));
-                string uses = string.Join(", ", action.Ingredients.Where(i => i.item != null).Select(i => $"{i.quantity} × {i.DisplayName} (you have {database.Count(inventory, i):N0})"));
+                string uses = string.Join(", ", action.Ingredients.Where(i => i.item != null && !i.burns).Select(i => $"{i.quantity} × {i.DisplayName} (you have {database.Count(inventory, i):N0})"));
                 if (uses.Length > 0) yield return ("Uses", uses);
+                string burns = string.Join(", ", action.Ingredients.Where(i => i.item != null && i.burns).Select(i => $"{i.quantity} {i.DisplayName} (you have {database.Count(inventory, i):N0})"));
+                if (burns.Length > 0) yield return ("Burns", burns);
                 string gives = string.Join(", ", action.Byproducts.Where(d => d.item != null).Select(d => $"{Math.Max(1, d.quantity)} × {d.item.DisplayName}"));
                 if (gives.Length > 0) yield return ("Also gives", gives);
                 string finds = string.Join(", ", action.ChanceDrops.Where(d => d.item != null).Select(d => $"{d.chancePercent:0.#}% {FindAmount(d.Minimum, d.Maximum)}{d.item.DisplayName}"));

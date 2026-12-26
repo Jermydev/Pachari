@@ -160,7 +160,7 @@ namespace Pachari.UI
                     if (a.Item != item && !a.Ingredients.Any(x=>x.Accepts(item)) && !a.Byproducts.Any(x=>x.item==item)) continue;
                     // The recipe's item names are links: click one to open that entry.
                     page.Add(RecipeRow($"{source}  ·  {a.Duration:0.##}s  ·  {a.Xp:N0} XP",
-                        a.Ingredients.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.DisplayName)).ToList(),
+                        a.Ingredients.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.burns ? x.DisplayName + " to burn" : x.DisplayName)).ToList(),
                         (a.Item != null ? new[] { (a.Quantity, a.Item, a.Item.DisplayName) } : new (int, ItemDefinition, string)[0])
                             .Concat(a.Byproducts.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.item.DisplayName))).ToList()));
                     links.Add(a.Item);

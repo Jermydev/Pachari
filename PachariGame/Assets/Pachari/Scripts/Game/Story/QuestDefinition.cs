@@ -44,7 +44,7 @@ namespace Pachari.Game
         public string Id { get; internal set; }
         public string Title { get; internal set; }
         /// <summary>What is told about it; empty while the story is switched off (StorySwitch), like the giver, the place and how its act begins and ends.</summary>
-        public string Description { get => Told(ToldDescription); internal set => ToldDescription = value; }
+        public string Description { get => Skills.NewTrees.TextNow(Told(ToldDescription)); internal set => ToldDescription = value; }
         internal string ToldDescription { get; private set; }
         private static string Told(string text) => StorySwitch.IsOn ? text : "";
         /// <summary>The name of the person who asks for it; empty for nobody.</summary>

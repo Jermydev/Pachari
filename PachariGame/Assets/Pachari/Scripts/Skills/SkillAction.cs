@@ -13,10 +13,14 @@ namespace Pachari.Skills
         [Min(1)] public int quantity;
         [Tooltip("0: exactly this item. 1 to 3: any raw fish of that fillet tier will do (common, fine, prized), and item is only the one shown.")]
         [Range(0, 3)] public int fishTier;
+        [Tooltip("Wood for the Smoker: used up like the rest, but it burns below the food. The cards show it apart, and it earns no XP.")]
+        public bool burns;
 
-        public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; fishTier = 0; }
+        public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; fishTier = 0; burns = false; }
         /// <summary>An ingredient that accepts any raw fish of a fillet tier; <paramref name="shown"/> is the fish drawn on the card.</summary>
-        public RecipeIngredient(ItemDefinition shown, int quantity, int fishTier) { item = shown; this.quantity = quantity; this.fishTier = fishTier; }
+        public RecipeIngredient(ItemDefinition shown, int quantity, int fishTier) { item = shown; this.quantity = quantity; this.fishTier = fishTier; burns = false; }
+        /// <summary>Wood that burns below the food.</summary>
+        public static RecipeIngredient Fuel(ItemDefinition wood, int quantity) => new(wood, quantity) { burns = true };
 
         public bool IsAnyFish => fishTier > 0;
         /// <summary>True if this item can pay for the ingredient.</summary>
@@ -25,6 +29,8 @@ namespace Pachari.Skills
         /// <summary>"Raw Trout", or "Any common fish" for an ingredient that takes any fish of a tier.</summary>
         public string DisplayName => item == null ? "" : fishTier > 0
             ? PachariLocalization.Get($"recipe.any_fish.{fishTier}", $"Any {TierName(fishTier)} fish") : item.DisplayName;
+        /// <summary>"1 × Raw Salmon", and "Burns: 2 Cherry Logs" for the wood below it: nobody eats that.</summary>
+        public string CardText => burns ? $"Burns: {quantity} {DisplayName}" : $"{quantity} × {DisplayName}";
     }
 
     /// <summary>An item a completion may also find, such as a worm turned up while picking herbs.</summary>
@@ -67,8 +73,8 @@ namespace Pachari.Skills
         [Tooltip("Optional second skill trained by this action, such as Defense in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
-        [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming.")]
-        [SerializeField, Range(0, 100)] private int xpBonusPercent;
+        [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming. Below zero it pays less: smoked food, which needs no crops, and the great meals made from it.")]
+        [SerializeField, Range(-80, 100)] private int xpBonusPercent;
         [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
         [SerializeField] private string category;
         [Tooltip("Tool tier needed in the skill's Tool slot (fishing rods); 0 needs no tool.")]
@@ -102,6 +108,7 @@ namespace Pachari.Skills
             MakesSpecialGear;
         public const string SecretCategory = "Secret";
         public const string GlasswareCategory = "Glassware";
+        public const string SmokerCategory = "Smoker";
         /// <summary>Has to be found before it can be used (see SecretRecipes).</summary>
         public bool IsSecret => Category == SecretCategory;
         /// <summary>A secret piece of gear is made once; secret meals are cooked again and again.</summary>
@@ -110,7 +117,7 @@ namespace Pachari.Skills
         public bool MakesSpecialGear => item != null && item.GearRarity != GearRarity.None;
         /// <summary>A bucket of sand or water: goods for Alchemy, quick to get, without a price and with next to no XP.</summary>
         public bool IsSupply => id != null && id.EndsWith("_bucket", StringComparison.Ordinal);
-        public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
+        public string DisplayName => PachariLocalization.Get($"action.{id}", NewTrees.NameNow(displayName));
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
         public int RequiredToolTier => Mathf.Max(0, requiredToolTier);
@@ -120,7 +127,7 @@ namespace Pachari.Skills
             get
             {
                 int total = CurveXp();
-                if (xpBonusPercent > 0) total = (int)Math.Round(total * (100 + xpBonusPercent) / 100.0);
+                if (xpBonusPercent != 0) total = (int)Math.Round(total * (100 + xpBonusPercent) / 100.0);
                 return Paced(total);
             }
         }
@@ -138,7 +145,7 @@ namespace Pachari.Skills
             // Keep early recipes intact. Reward components as well as finished goods.
             if (requiredLevel <= 30) return own;
             double effort = 0;
-            foreach (var input in Ingredients) effort += input.quantity;
+            foreach (var input in Ingredients) if (!input.burns) effort += input.quantity;
             double weight = 1 + Math.Min(12, effort - 1) * tuning.perInput;
             double curve = tuning.amplitude * (Math.Pow(tuning.growth, requiredLevel - 30) - 1);
             // Finishing work pays up to 30% more at the top of the forge.
@@ -229,7 +236,7 @@ namespace Pachari.Skills
         }
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
-        public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, 0, 100);
+        public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, -80, 100);
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
         public void EditorSetCatchesFromTool(bool value) => catchesFromTool = value;
         public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0,

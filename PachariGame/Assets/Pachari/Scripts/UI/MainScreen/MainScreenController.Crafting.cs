@@ -109,6 +109,7 @@ namespace Pachari.UI
             // (Smithing, Leatherworking, Weaving) is one of those tabs; picking it shows a second row with
             // one tile per armor set, each with the level it unlocks at.
             SetDisplay(stationTabs, true);
+            stationTabs.EnableInClassList("station-tabs--tight", categories.Any(c => c.Name == SkillAction.SmokerCategory)); // one tab more than the row was made for
             ClearTabGroups();
             armorSetTabs.Clear();
             SetDisplay(armorSetTabs, false);
@@ -168,7 +169,8 @@ namespace Pachari.UI
                 {
                     var group = category.Recipes;
                     var face = group.OrderBy(a => a.RequiredLevel).First();
-                    var tab = StationTab(category.Name, face.IsUnlocked(playerSkills) ? face.Item?.Icon : selected.Icon);
+                    var tab = StationTab(category.Name, category.Name == SkillAction.SmokerCategory && Resources.Load<Texture2D>(SmokerPicture) is { } smoker ? smoker
+                        : face.IsUnlocked(playerSkills) ? face.Item?.Icon : selected.Icon);
                     tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
                     void OpenCategory()
                     {
@@ -437,7 +439,7 @@ namespace Pachari.UI
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null)
                         AddCraftingItemRow(craftingInputs, ingredient.item, ingredient.quantity,
-                            database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier, LevelsFor(ingredient));
+                            database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier, LevelsFor(ingredient), ingredient.burns);
 
             craftingOutputs.Clear();
             if (primaryOutput != null)
@@ -477,7 +479,9 @@ namespace Pachari.UI
         private string LevelsFor(RecipeIngredient need) => currentSession == null ? "" : string.Join("\n",
             QuestGoods.MissingFor(currentSession, database, need).Select(l => l.item == need.item ? $"Needs {l.skill.DisplayName} {l.level}" : QuestBoardWords.Needs(l.item, l.skill, l.level)));
 
-        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0, string levels = "")
+        internal const string SmokerPicture = "Pachari/Smoker/smoker";
+
+        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0, string levels = "", bool burns = false)
         {
             var row = new VisualElement();
             row.AddToClassList("crafting-item-row");
@@ -487,10 +491,10 @@ namespace Pachari.UI
             icon.AddToClassList("crafting-item-row__icon");
             var details = new VisualElement();
             details.AddToClassList("crafting-item-row__details");
-            var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : item.DisplayName);
+            var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : burns ? RecipeIngredient.Fuel(item, quantity).CardText : item.DisplayName);
             name.AddToClassList("crafting-item-row__name");
             GearLook.MarkName(name, item);
-            var quantityText = input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
+            var quantityText = burns ? $"You have {owned:N0}" : input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
             var amount = new Label(quantityText);
             amount.AddToClassList("crafting-item-row__amount");
             details.Add(name);

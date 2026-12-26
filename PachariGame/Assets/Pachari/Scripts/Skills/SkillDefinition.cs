@@ -43,7 +43,7 @@ namespace Pachari.Skills
             }
         }
         /// <summary>What waits for its pictures (see <see cref="NewTrees"/>).</summary>
-        internal IReadOnlyList<SkillAction> LaterActions => laterActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
+        public IReadOnlyList<SkillAction> LaterActions => laterActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         /// <summary>What waits for its pictures (see <see cref="NewJewelry"/>).</summary>
         internal IReadOnlyList<SkillAction> LaterJewelry => laterJewelry ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         [System.NonSerialized] private List<SkillAction> withLater;
@@ -79,6 +79,7 @@ namespace Pachari.Skills
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
         public void EditorSetActions(IEnumerable<SkillAction> newActions) { actions = new List<SkillAction>(newActions); withLater = null; }
+        public void EditorSetLaterActions(IEnumerable<SkillAction> newActions) { laterActions = new List<SkillAction>(newActions); withLater = null; }
         public void EditorSetSecretActions(IEnumerable<SkillAction> newActions) => secretActions = new List<SkillAction>(newActions);
         public void EditorSetEquipment(IEnumerable<ItemDefinition> newItems) => equipmentItems = new List<ItemDefinition>(newItems);
         public void EditorSetCrops(IEnumerable<FarmingCropDefinition> newCrops) => crops = new List<FarmingCropDefinition>(newCrops);
