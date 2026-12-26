@@ -158,7 +158,8 @@ namespace Pachari.Tests
                 }
             string all = $"{rule.Name}, {style}: ready {seconds[1]:0} s and {potions[1]:0.0} potions, not ready {seconds[0]:0} s and {potions[0]:0.0} potions";
             TestContext.WriteLine(all);
-            // With a shield of his level a knight may need no potion at all in so short a fight: then there is nothing to boil away.
+            // A knight with a shield hardly drinks in these 32 seconds, and did not before either: 0.3 potions a fight, 0.7 when he is not ready. The shields of
+            // December 26, 2026 let him block 58% instead of 56%, so it is 0.2 and 0.5, and in six tries it can be none at all. Then nothing boils away.
             if (rule.Cost == RuleCost.PotionsBoil && style == "melee" && potions[0] + potions[1] == 0) return;
             if (rule.Cost == RuleCost.PotionsBoil) Assert.Greater(potions[0], potions[1] * 1.8, all);
             else
