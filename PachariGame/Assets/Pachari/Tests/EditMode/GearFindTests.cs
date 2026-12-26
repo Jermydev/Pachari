@@ -61,11 +61,13 @@ namespace Pachari.Tests
         [Test]
         public void HalfOfTheGearInGeodesAndHollowLogsIsForTheirOwnSkill()
         {
-            var session = Player();
             foreach (string id in new[] { "starlit_geode", "glowing_hollow_log" })
             {
-                session.Inventory.AddSilently(id, 20_000);
-                var gear = session.Open(id, 20_000).Gear;
+                var session = Player(); // a new bank each time: the gear of so many fills every slot
+                Assert.IsTrue(session.Inventory.AddSilently(id, 20_000), id);
+                var opening = session.Open(id, 20_000);
+                Assert.AreEqual(20_000, opening.Count, id);
+                var gear = opening.Gear;
                 double own = gear.Count(g => g.EquipmentSkillId == GearFinds.WorkFindOf(id).SkillId) / (double)gear.Count;
                 Assert.AreEqual(.5 + .5 / 12, own, .05, id);
                 Assert.AreEqual(12, gear.Select(g => g.EquipmentSkillId).Distinct().Count(), id);

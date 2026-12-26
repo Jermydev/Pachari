@@ -65,7 +65,7 @@ namespace Pachari.Game
 
             string Chance(GearOdds odds) => $"{Percent(odds.Of(rarity))} chance of a{(rarity == GearRarity.Uncommon ? "n" : "")} {GearPerks.RarityName(rarity).ToLowerInvariant()} piece";
             void Opened(ItemRoute route, string text, string itemId, string skillId) => (route.Text, route.Note, route.Item) =
-                (text, Chance(GearFinds.Opening) + (item.EquipmentSkillId == skillId ? $", half of them for {database.Get(skillId)?.DisplayName}" : ""), database.FindItem(itemId));
+                (text, Chance(GearFinds.Opening) + (item.EquipmentSkillId == skillId ? $", half for {database.Get(skillId)?.DisplayName}" : ""), database.FindItem(itemId));
         }
 
         private static SearchEntry DungeonLink(SkillDatabase database) => database.Dungeons.FirstOrDefault(d => d != null) is { } first
