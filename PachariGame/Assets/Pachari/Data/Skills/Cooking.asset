@@ -82,6 +82,35 @@ MonoBehaviour:
   secretActions:
   - {fileID: 11400000, guid: 27ab3bfed8a62f34e9b9bd5c21a14420, type: 2}
   - {fileID: 11400000, guid: 272408f95567d66458ba6389da94dc0b, type: 2}
+  laterActions:
+  - {fileID: 11400000, guid: c2d5e1f738098792899f92f02a72a9b4, type: 2}
+  - {fileID: 11400000, guid: d1621ea22c2487a1e65df05f086e42bd, type: 2}
+  - {fileID: 11400000, guid: b3e53d681df5c171d161a4c84193b166, type: 2}
+  - {fileID: 11400000, guid: 4dc73cbedcf64b2e56ed16842fc33bcd, type: 2}
+  - {fileID: 11400000, guid: ca41e84236d903659d9eee2142ed9f87, type: 2}
+  - {fileID: 11400000, guid: 314e97965de3712e64fa9a5569005195, type: 2}
+  - {fileID: 11400000, guid: e717addf3392c0ac873df1a1280c3113, type: 2}
+  - {fileID: 11400000, guid: 68aab9eab9c924c5a3b1aa241468e0a4, type: 2}
+  - {fileID: 11400000, guid: 0ca76502289d5eeee7dfe3d08b16a187, type: 2}
+  - {fileID: 11400000, guid: 0943273593c1794f717d293c5bd66d4c, type: 2}
+  - {fileID: 11400000, guid: b5efa54ccc72e4638c954704b8e60602, type: 2}
+  - {fileID: 11400000, guid: d473daae4d4e3d3029e8ce9de0231b25, type: 2}
+  - {fileID: 11400000, guid: 7e8bc298c379f19622c7a458b7ae92b8, type: 2}
+  - {fileID: 11400000, guid: 6abb97ff0d5f67096d1b28f7bdbfe5a1, type: 2}
+  - {fileID: 11400000, guid: 8e3319207bd6af6de436b776e607853b, type: 2}
+  - {fileID: 11400000, guid: 5996f0108ac17fcf15d04442fad20067, type: 2}
+  - {fileID: 11400000, guid: c315223ce9adb55b0717939525f35919, type: 2}
+  - {fileID: 11400000, guid: 6799d1d4baf53fd2c974de6410cbc69f, type: 2}
+  - {fileID: 11400000, guid: 49eb380f521df1d2b1908c5386ef7c47, type: 2}
+  - {fileID: 11400000, guid: e4520709c16a3d39373d2b8d6826ce60, type: 2}
+  - {fileID: 11400000, guid: 717a1af8c2a5d33b20daad00fa7ba663, type: 2}
+  - {fileID: 11400000, guid: 3bcca62d94e7c925591fb8c4e6c620d9, type: 2}
+  - {fileID: 11400000, guid: 7ea4b2da0d206a2f5474f2c8beae33d3, type: 2}
+  - {fileID: 11400000, guid: 7e0465cf352dfd5bd9d2292daeca82d8, type: 2}
+  - {fileID: 11400000, guid: 3ac6e111786c1765901c15aab5f14ac5, type: 2}
+  - {fileID: 11400000, guid: 68e2624718d41895360a38eef40e4f20, type: 2}
+  - {fileID: 11400000, guid: 4a49b5cd9a08543f833d4678217089ec, type: 2}
+  - {fileID: 11400000, guid: 4991668713cdb75ec68bf524be0c8c8d, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: a793a62fdf9e4c4a9d15aadc3ab7c900, type: 2}
   - {fileID: 11400000, guid: 12927c34018d44dca3b217e4e5318acf, type: 2}
