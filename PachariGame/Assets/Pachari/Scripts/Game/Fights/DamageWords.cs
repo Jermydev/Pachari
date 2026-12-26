@@ -62,10 +62,11 @@ namespace Pachari.Game
         }
 
         /// <summary>"Nothing is lost. Water would do 20% more."</summary>
-        public static string Better(string style, DamageWeakness better)
+        /// <param name="needed">"arrows" or "bolts" when the player has none, and points would do nothing.</param>
+        public static string Better(string style, DamageWeakness better, string needed = "")
         {
             string what = style == "magic" ? Name(better.Type) : style == "ranged" ? Upper(Tips(better.Type)) : $"A {Of(better.Type)} weapon";
-            return $"Nothing is lost. {what} would do {better.Percent}% more.";
+            return $"Nothing is lost. {what} would do {better.Percent}% more{(needed.Length > 0 ? $", but you need {needed} for that" : "")}.";
         }
 
         internal static string Upper(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);

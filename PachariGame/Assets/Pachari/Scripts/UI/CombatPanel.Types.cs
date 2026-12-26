@@ -38,21 +38,17 @@ namespace Pachari.UI
         {
             string style = selectedCombatSkill;
             var mine = combat.DamageTypeOf(style);
-            var look = (enemy, style, mine);
-            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine); shownSigns = look; }
-            var (words, good) = MatchupText(enemy, style);
+            string needed = style == "ranged" && !combat.UsesPoints ? combat.AmmoWord : "";
+            var look = (enemy, style, mine, needed);
+            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, needed); shownSigns = look; }
+            var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);
             cardMatchup.EnableInClassList("enemy-card__matchup--good", good);
             SetDisplay(cardWhy, cardWhy.text.Length > 0);
             SetDisplay(cardTaken, cardTaken.text.Length > 0);
         }
-        private (CombatEnemyDefinition enemy, string style, CombatDamageType mine) shownSigns;
-
-        /// <summary>What the kinds of damage mean for this player: the right one, or that a better one is there and nothing is lost without it.</summary>
-        private (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style) =>
-            combat.WeakBonus(enemy, style) > 0 ? (DamageWords.Right(style, combat.DamageTypeOf(style), enemy.WeakTo), true)
-            : combat.BetterType(enemy, style) is { } better ? (DamageWords.Better(style, better), false) : ("", false);
+        private (CombatEnemyDefinition enemy, string style, CombatDamageType mine, string needed) shownSigns;
 
         private Button BestButton(string name, System.Action take)
         {
