@@ -26,11 +26,12 @@ namespace Pachari.Tests
         private static string StyleFor(CombatManager combat, RaidBoss dungeon, int phase, string now) => RightType.StyleFor(combat, dungeon.Foe(phase, 99), now);
 
         /// <summary>A group in crafted gear that goes in as the class, and with the kind, that is done soonest: nothing can be changed later.</summary>
-        public static Outcome Group(SkillDatabase database, RaidBoss dungeon, int players, int level, int tries, bool potions = true)
+        public static Outcome Group(SkillDatabase database, RaidBoss dungeon, int players, int level, int tries, bool potions = true, string only = null)
         {
             var group = Enumerable.Range(0, players).Select(_ => RaidSimulation.Crafted(database, level, potions ? 1000000 : 0)).ToList();
             string best = "melee";
             foreach (var session in group) best = RightType.ClassFor(session.Combat, dungeon, level);
+            if (only != null) best = only;
             double most = RaidKit.Of(group[0].Skills, group[0].Equipment).MostDamagePerSecond(database, dungeon);
             var outcome = new Outcome { Tries = tries };
             for (int run = 0; run < tries; run++)

@@ -258,9 +258,13 @@ namespace Pachari.UI
             // Everyone has an own share of its health to do. So whoever can not do that in time is told, and "That should do." is only said when no luck can lose the raid.
             if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {boss.Name}: the time can run out first. A better weapon helps most.{warning}";
             long held = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            string enough = !raid ? "" : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
+            string enough = !raid ? BringText(boss.Dungeon, held) : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
             return carried + enough + warning;
         }
+
+        /// <summary>What one run alone costs with the worst luck. A group shares the health of the enemies, but everybody is hit as alone, so it is enough here too.</summary>
+        private string BringText(DungeonDefinition dungeon, long held) =>
+            session.Combat.NeedOf(dungeon, raids.Style) is { CanFinish: true } need && held < need.Potions ? $" Bring {need.Potions:N0} to be safe." : "";
 
         private void RefreshSupplies(RaidBoss boss)
         {

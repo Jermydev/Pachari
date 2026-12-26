@@ -3,7 +3,9 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Skills;
+using Pachari.UI;
 using UnityEditor;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -77,13 +79,42 @@ namespace Pachari.Tests
             UnityEngine.Random.InitState(1); // the fight alone rolls with this one
             var alone = DungeonSimulation.Alone(db, dungeon, 99, 60);
             Assert.AreEqual(100, alone.WinPercent, alone.ToString());
-            Assert.Greater(alone.PotionsEach, 20, "with a good stock of potions");
+            Assert.Greater(alone.PotionsEach, 14, "with a good stock of potions"); // 18, it was 23 before the shields of December 26, 2026
             Assert.AreEqual(0, DungeonSimulation.Alone(db, dungeon, 99, 10, potions: false).Wins, "never without potions");
             foreach (int players in new[] { 2, 4 })
             {
                 var group = DungeonSimulation.Group(db, dungeon, players, 99, 60);
                 Assert.AreEqual(100, group.WinPercent, $"{players} players: {group} | alone: {alone}");
                 Assert.LessOrEqual(group.WinMinutes / group.Wins, alone.WinMinutes / alone.Wins * 1.1, $"{players} players: {group} | alone: {alone}");
+            }
+        }
+
+        /// <summary>The card tells each class how many potions to bring. That has to be enough for a group of one class too, which can not change any more.</summary>
+        [Test]
+        public void TheCardOfADungeonNamesEnoughPotionsForEveryClass()
+        {
+            var db = Database();
+            foreach (string id in new[] { "sunken_mine", "hollow_throne" })
+            {
+                var dungeon = DungeonSimulation.Boss(db, id);
+                foreach (string style in RaidFighter.Styles)
+                {
+                    var one = RaidSimulation.Crafted(db, dungeon.Level, 1);
+                    RightType.PrepareAs(one.Combat, dungeon, style, dungeon.Level);
+                    var need = one.Combat.NeedOf(dungeon.Dungeon, style);
+                    Assert.IsTrue(need.CanFinish, $"{id}, {style}");
+                    var group = DungeonSimulation.Group(db, dungeon, 2, dungeon.Level, 20, only: style);
+                    Assert.AreEqual(100, group.WinPercent, $"{id}, {style}");
+                    Assert.LessOrEqual(group.PotionsEach, need.Potions, $"{id}, {style}");
+                    Assert.IsTrue(one.Raids.UseStyle(style));
+                    var view = new RaidView(db);
+                    view.Bind(one);
+                    view.Visible = true;
+                    view.ShowPage(true);
+                    one.Raids.ChooseDungeon(dungeon.Id);
+                    view.Refresh();
+                    StringAssert.Contains($"Bring {need.Potions:N0} to be safe.", string.Join("\n", view.Element.Query<Label>().ToList().Select(l => l.text)), $"{id}, {style}");
+                }
             }
         }
 
