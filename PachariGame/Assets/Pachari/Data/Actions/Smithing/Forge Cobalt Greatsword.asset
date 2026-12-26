@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.cobalt_greatsword
   displayName: Forge Cobalt Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 67
+  requiredLevel: 75
   duration: 6
   xp: 320
   item: {fileID: 11400000, guid: 6d4bbaa6cd9b3444992dc8d020e60f1f, type: 2}

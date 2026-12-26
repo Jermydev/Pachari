@@ -97,6 +97,12 @@ namespace Pachari.Tests
                 var waiting = Database.Skills.SelectMany(s => s.LaterActions).Select(a => a.Item).ToHashSet();
                 items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
             }
+            // So does the jewelry of the small gems, see NewJewelryTests.
+            if (!NewJewelry.IsOn)
+            {
+                var waiting = Database.Skills.SelectMany(s => s.LaterJewelry).Select(a => a.Item).ToHashSet();
+                items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
+            }
             Assert.IsNotEmpty(items);
             return items;
         }

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.pine_bolts
   displayName: Fletch Stone Bolts
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 5
+  requiredLevel: 6
   duration: 3
   xp: 10
   item: {fileID: 11400000, guid: 610d33e824593e648a2294f8ef798747, type: 2}

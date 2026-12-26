@@ -51,7 +51,7 @@ namespace Pachari.UI
             var names = new List<string>();
             SearchEntry link = null;
             if (!IsCombatSkill(skill.Id))
-                foreach (var action in skill.Actions.Where(a => a != null && Opened(a.RequiredLevel)).OrderByDescending(a => a.RequiredLevel))
+                foreach (var action in skill.Actions.Where(a => a != null && Opened(a.RequiredLevel) && !playerSkills.KeepsRecipe(a.Id)).OrderByDescending(a => a.RequiredLevel))
                 {
                     string name = action.CatchesFromTool ? action.WaterName : action.Item != null && skill.Id != "hunting" ? action.Item.DisplayName : action.DisplayName;
                     if (names.Contains(name)) continue;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.starmetal_greatsword
   displayName: Forge Starmetal Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 82
+  requiredLevel: 86
   duration: 6
   xp: 544
   item: {fileID: 11400000, guid: 2e2573a899534174fa8e98ae6cdb96d6, type: 2}

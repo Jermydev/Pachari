@@ -93,7 +93,7 @@ namespace Pachari.UI
                 if (maker is { } from)
                 {
                     int level = currentSession.Skills.GetLevel(from.skill.Id);
-                    bool missing = left > 0 && level < from.level;
+                    bool missing = left > 0 && level < from.level && database.FindSourceAction(part.TargetId)?.IsAhead(currentSession.Skills) != false;
                     // Also what it is made from, and the rod for a fish: no level may turn up only at the workbench.
                     string also = left > 0 ? QuestBoardWords.Also(currentSession, database, part.TargetId, left - Math.Min(left, inventory.Count(part.TargetId))) : null;
                     skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "") + (also != null ? $"  ·  {also}" : "");

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.copper_greatsword
   displayName: Forge Copper Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 7
+  requiredLevel: 14
   duration: 6
   xp: 48
   item: {fileID: 11400000, guid: f12d60410a6720f41b285bb1efa20669, type: 2}

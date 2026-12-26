@@ -246,6 +246,10 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> firePassed = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();
+        // Smithing and Woodworking recipes the player may go on making although their level is higher now (see CraftLevels). An older save does not know the
+        // new levels yet: on loading, all that was open at its levels goes in here.
+        public bool craftLevelsKnown;
+        public System.Collections.Generic.List<string> keptRecipes = new();
         // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.
         public System.Collections.Generic.List<string> levelGoals = new();
         public System.Collections.Generic.List<ItemCountEntry> masteryChoices = new();

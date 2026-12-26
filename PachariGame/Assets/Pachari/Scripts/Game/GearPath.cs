@@ -138,7 +138,7 @@ namespace Pachari.Game
             // Relics take a hundred copies of a rare drop: those are for collectors, not the next step.
             var recipes = better.Select(i => (item: i, recipe: database.FindSourceAction(i.Id)))
                 .Where(r => r.recipe?.Skill != null && r.recipe.Skill.Group == SkillGroup.Crafting && r.recipe.Category != "Relics").ToList();
-            var made = recipes.Where(r => Level(r.recipe) >= r.recipe.RequiredLevel).OrderByDescending(r => Worth(r.item)).FirstOrDefault();
+            var made = recipes.Where(r => r.recipe.IsUnlocked(session.Skills)).OrderByDescending(r => Worth(r.item)).FirstOrDefault();
             if (made.item != null)
             {
                 (piece.Next, piece.Recipe) = (made.item, made.recipe);

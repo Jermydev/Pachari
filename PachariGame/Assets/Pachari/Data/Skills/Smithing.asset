@@ -61,8 +61,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 213d7f09e8b9c8c46bea946db721809a, type: 2}
   - {fileID: 11400000, guid: 7185558f844dee94e8e2c02a2d578801, type: 2}
   - {fileID: 11400000, guid: 073bb6869393dba4b86f70cde495f26c, type: 2}
-  - {fileID: 11400000, guid: 6007a3846eaba9d45afc9a94c162b680, type: 2}
   - {fileID: 11400000, guid: 6b8342b0fff4cfc419f9cf1fe608b4d9, type: 2}
+  - {fileID: 11400000, guid: 6007a3846eaba9d45afc9a94c162b680, type: 2}
   - {fileID: 11400000, guid: 5c9504ba61091a04caa6cd7bd7ed9923, type: 2}
   - {fileID: 11400000, guid: 5ef6ea2030bee8f47b74392df60feb4b, type: 2}
   - {fileID: 11400000, guid: 26babf1398584aeab46d009c0bc4760d, type: 2}
@@ -177,7 +177,8 @@ MonoBehaviour:
   secretActions:
   - {fileID: 11400000, guid: 805725f0d6fb8174b9c7ddca34198e73, type: 2}
   - {fileID: 11400000, guid: 80ee951503fd74c40bd3d3381c010647, type: 2}
-  laterActions:
+  laterActions: []
+  laterJewelry:
   - {fileID: 11400000, guid: 4d49b3952d8d46839850ccc0a1bb9c37, type: 2}
   - {fileID: 11400000, guid: b009c7f112134a36847d2b267d84ad27, type: 2}
   - {fileID: 11400000, guid: 1f41aad6fc12422ba2ec2d14a7a2ceb7, type: 2}

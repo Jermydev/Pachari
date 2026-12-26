@@ -19,6 +19,19 @@ namespace Pachari.Skills
 
         internal void ForgetRecipe(string actionId) => knownRecipes.Remove(actionId);
 
+        // Recipes the player could make before their level went up (see CraftLevels). They stay open for good.
+        private readonly HashSet<string> keptRecipes = new(StringComparer.Ordinal);
+        public bool KeepsRecipe(string actionId) => actionId != null && keptRecipes.Contains(actionId);
+        internal IEnumerable<string> KeptRecipes => keptRecipes;
+        internal void KeepRecipe(string actionId) { if (!string.IsNullOrEmpty(actionId)) keptRecipes.Add(actionId); }
+
+        /// <summary>For a save from before the levels changed: what was open at its levels stays open.</summary>
+        internal void KeepOpenRecipes()
+        {
+            foreach (var recipe in CraftLevels.All)
+                if (CraftLevels.WasOpen(recipe.Key, GetLevel(recipe.Key.Substring(0, recipe.Key.IndexOf('.'))))) keptRecipes.Add(recipe.Key);
+        }
+
         /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>
         internal int LevelsVersion { get; private set; }
 

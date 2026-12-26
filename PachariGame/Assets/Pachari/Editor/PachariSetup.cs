@@ -277,7 +277,7 @@ namespace Pachari.Editor
                     if (skillId == "woodcutting" && itemName.EndsWith(" Sticks")) continue;
 
                     string actionPath = $"{actionFolder}/{actionName}.asset";
-                    int xp = GatheringXpFor(skillId, level);
+                    int xp = GatheringXpFor(skillId, level), opens = CraftLevels.Of(GatheringActionId(skillId, actionName), level);
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
                     if (action == null)
                     {
@@ -286,7 +286,7 @@ namespace Pachari.Editor
                             ActionSeconds, xp, item);
                         AssetDatabase.CreateAsset(action, actionPath);
                     }
-                    else if (action.RequiredLevel != level || action.Xp != xp || !Mathf.Approximately(action.Duration, ActionSeconds))
+                    else if (action.RequiredLevel != opens || action.Xp != xp || !Mathf.Approximately(action.Duration, ActionSeconds))
                     {
                         // Existing actions follow the ladder too, so they keep the 3-second pacing.
                         action.EditorSetBalance(level, ActionSeconds, xp);

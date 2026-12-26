@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.iron_greatsword
   displayName: Forge Iron Greatsword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 22
+  requiredLevel: 24
   duration: 6
   xp: 76
   item: {fileID: 11400000, guid: 12844c62bfa3e3547babd4d85d8e46a9, type: 2}

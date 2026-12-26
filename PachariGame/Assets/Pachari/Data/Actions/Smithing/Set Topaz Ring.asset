@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.topaz_ring
   displayName: Set Topaz Ring
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 46
+  requiredLevel: 49
   duration: 3
   xp: 48
   item: {fileID: 11400000, guid: 14335067b2e6449ab2afee49cb11fd47, type: 2}

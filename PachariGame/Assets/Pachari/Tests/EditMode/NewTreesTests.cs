@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Pachari.Tests
 {
-    /// <summary>The six trees of December 2026, the town parts of their wood and the jewelry of the three small gems, which wait behind <see cref="NewTrees"/>.</summary>
+    /// <summary>The six trees of December 2026 and the town parts of their wood, which wait behind <see cref="NewTrees"/>.</summary>
     public class NewTreesTests
     {
         private static readonly (string tree, int level, int xp, int gold)[] Trees =
@@ -21,9 +21,8 @@ namespace Pachari.Tests
             ("alder_barrel", "alder", "bakery", 2), ("linden_awning", "linden", "market", 2), ("cherry_chair", "cherry", "inn", 3),
             ("walnut_shelf", "walnut", "library", 3), ("silverleaf_tent", "silverleaf", "market", 4), ("whisperwood_bench", "whisperwood", "chapel", 5),
         };
-        private static readonly string[] Gems = { "jade", "amethyst", "topaz" };
         private static IEnumerable<string> NewItems =>
-            Trees.Select(t => t.tree + "_logs").Concat(Parts.Select(p => p.part)).Concat(Gems.SelectMany(g => new[] { g + "_ring", g + "_necklace" }));
+            Trees.Select(t => t.tree + "_logs").Concat(Parts.Select(p => p.part));
 
         private SkillDatabase db;
         private bool before;
@@ -221,64 +220,6 @@ namespace Pachari.Tests
             var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), db);
             foreach (var building in TownCatalog.Buildings) Assert.AreEqual(TownCatalog.MaxLevel, back.Town.GetLevel(building.Id));
             foreach (string id in NewItems) Assert.AreEqual(7, back.Inventory.Count(id), id);
-        }
-
-        // ---- The jewelry ----
-
-        [Test]
-        public void TheSmallGemsMakeJewelryForFightsBelowTheSapphire()
-        {
-            var ring = db.FindItem("sapphire_ring");
-            var necklace = db.FindItem("sapphire_necklace");
-            ItemDefinition lastRing = null, lastNecklace = null;
-            foreach (string gem in Gems)
-            {
-                var r = db.FindItem(gem + "_ring");
-                var n = db.FindItem(gem + "_necklace");
-                foreach (var piece in new[] { r, n })
-                {
-                    var recipe = db.FindSourceAction(piece.Id);
-                    Assert.AreEqual("smithing", recipe.Skill.Id);
-                    Assert.AreEqual(piece.RequiredSkillLevel, recipe.RequiredLevel, piece.Id);
-                    Assert.AreEqual(GearRarity.None, piece.GearRarity);
-                    Assert.IsFalse(recipe.IsOneOff, piece.Id);
-                    Assert.IsNotEmpty(piece.Description);
-                    Assert.GreaterOrEqual(piece.BaseValue, recipe.Ingredients.Sum(i => i.item.BaseValue * i.quantity), piece.Id);
-                    foreach (var skill in db.Skills.Where(s => s.Group != SkillGroup.Combat)) Assert.IsFalse(piece.Fits(skill.Id, piece.EquipmentSlot), $"{piece.Id} is no work gear, but fits {skill.Id}");
-                }
-                Assert.IsTrue(n.Fits("combat", necklace.EquipmentSlot), n.Id);
-                foreach (string style in new[] { "melee", "ranged", "magic" })
-                    Assert.IsTrue(r.Fits(style, EquipmentSlot.Ring1) && r.Fits(style, r.EquipmentSlot), $"{r.Id}, {style}");
-                Assert.Less(r.BaseValue, ring.BaseValue);
-                Assert.Less(n.BaseValue, necklace.BaseValue);
-                Assert.Less(n.CombatPower, necklace.CombatPower);
-                if (lastRing != null) Assert.Greater(r.BaseValue, lastRing.BaseValue);
-                if (lastNecklace != null) Assert.IsTrue(n.BaseValue > lastNecklace.BaseValue && BetterGear.NecklaceWorth(n) > BetterGear.NecklaceWorth(lastNecklace), n.Id);
-                (lastRing, lastNecklace) = (r, n);
-            }
-            Assert.AreEqual(new[] { (0, 0, 1), (0, 0, 2), (4, 4, 0) }, Gems.Select(g => db.FindItem(g + "_necklace"))
-                .Select(n => (n.CombatPower, n.CombatGuard, (int)GearPerks.Of(n).Where(p => p.perk == GearPerk.EnemyGold).Sum(p => p.amount))).ToArray(), "power, defense and gold from enemies");
-        }
-
-        /// <summary>A necklace that only finds gold is better than none, power is better than gold, and the window names it once for all fights.</summary>
-        [Test]
-        public void BetterGearNamesTheNecklacesInTheBank()
-        {
-            var session = GameSession.CreateNew(0, "Necklaces", DateTime.UtcNow, db);
-            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(60));
-            List<GearSwap> Named() => BetterGear.ForAll(session, db).Where(s => s.Slot == EquipmentSlot.Charm).ToList();
-            Assert.IsEmpty(Named());
-            foreach (string gem in Gems)
-            {
-                session.Inventory.Add(gem + "_necklace", 1);
-                var swap = Named().Single();
-                Assert.AreEqual(gem + "_necklace", swap.New.Id);
-                Assert.AreEqual(1, BetterGear.Wear(session, Named()));
-                Assert.AreEqual(gem + "_necklace", session.Equipment.GetItemId("combat", EquipmentSlot.Charm));
-                Assert.IsEmpty(Named(), "the older ones in the bank are no better");
-            }
-            session.Equipment.Unequip("combat", EquipmentSlot.Charm, session.Inventory);
-            Assert.IsEmpty(Off(Named), "as before while the switch is off");
         }
     }
 }

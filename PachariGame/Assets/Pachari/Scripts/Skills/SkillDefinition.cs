@@ -21,6 +21,8 @@ namespace Pachari.Skills
         [SerializeField] private List<SkillAction> secretActions = new();
         [Tooltip("Finished, but not in the game yet: part of the actions once NewTrees is on.")]
         [SerializeField] private List<SkillAction> laterActions = new();
+        [Tooltip("Finished, but not in the game yet: part of the actions once NewJewelry is on.")]
+        [SerializeField] private List<SkillAction> laterJewelry = new();
         [SerializeField] private List<ItemDefinition> equipmentItems = new();
         [SerializeField] private List<FarmingCropDefinition> crops = new();
 
@@ -30,20 +32,35 @@ namespace Pachari.Skills
         public string Description => PachariLocalization.Get($"skill.{id}.description", description);
         public Texture2D Icon => icon;
         public Texture2D Backdrop => backdrop;
-        public IReadOnlyList<SkillAction> Actions => NewTrees.IsOn && LaterActions.Count > 0 ? withLater ??= WithLater() : actions;
+        public IReadOnlyList<SkillAction> Actions
+        {
+            get
+            {
+                bool trees = NewTrees.IsOn && LaterActions.Count > 0, jewelry = NewJewelry.IsOn && LaterJewelry.Count > 0;
+                if (!trees && !jewelry) return actions;
+                if (withLater == null || builtWith != (trees, jewelry)) (withLater, builtWith) = (WithLater(trees, jewelry), (trees, jewelry));
+                return withLater;
+            }
+        }
         /// <summary>What waits for its pictures (see <see cref="NewTrees"/>).</summary>
         internal IReadOnlyList<SkillAction> LaterActions => laterActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
+        /// <summary>What waits for its pictures (see <see cref="NewJewelry"/>).</summary>
+        internal IReadOnlyList<SkillAction> LaterJewelry => laterJewelry ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         [System.NonSerialized] private List<SkillAction> withLater;
+        [System.NonSerialized] private (bool trees, bool jewelry) builtWith;
         /// <summary>Hidden recipes, on purpose not part of <see cref="Actions"/>. The database finds them by id.</summary>
         public IReadOnlyList<SkillAction> SecretActions => secretActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         public IReadOnlyList<ItemDefinition> EquipmentItems => equipmentItems;
         public IReadOnlyList<FarmingCropDefinition> Crops => crops ?? (IReadOnlyList<FarmingCropDefinition>)System.Array.Empty<FarmingCropDefinition>();
 
         // Each one goes among those of its kind, before the first that needs a higher level.
-        private List<SkillAction> WithLater()
+        private List<SkillAction> WithLater(bool trees, bool jewelry)
         {
             var all = new List<SkillAction>(actions);
-            foreach (var later in laterActions)
+            var waiting = new List<SkillAction>();
+            if (trees) waiting.AddRange(LaterActions);
+            if (jewelry) waiting.AddRange(LaterJewelry);
+            foreach (var later in waiting)
             {
                 if (later == null) continue;
                 int at = all.FindIndex(a => a != null && a.Category == later.Category && a.RequiredLevel > later.RequiredLevel);

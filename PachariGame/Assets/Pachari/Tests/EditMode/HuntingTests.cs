@@ -54,20 +54,21 @@ namespace Pachari.Tests
                 }
         }
 
-        [TestCase("Arrows", "_arrowheads", 1)]
-        [TestCase("Bolts", "_bolt_heads", 5)]
-        public void ArrowsAndBoltsAreMadeFromSticksHeadsAndFeathers(string category, string headSuffix, int firstLevel)
+        [TestCase("Arrows", "_arrowheads")]
+        [TestCase("Bolts", "_bolt_heads")]
+        public void ArrowsAndBoltsAreMadeFromSticksHeadsAndFeathers(string category, string headSuffix)
         {
             var database = Database();
-            int[] tiers = { firstLevel, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 };
             // The Frontier's Sunflare Arrows are a set piece with their own recipe.
             var ammo = database.Get("woodworking").Actions
                 .Where(a => a.Category == category && a.Item.Id != "sunflare_arrows").OrderBy(a => a.RequiredLevel).ToList();
             var heads = database.Get("smithing").Actions.Where(a => a.Item.Id.EndsWith(headSuffix)).OrderBy(a => a.RequiredLevel).ToList();
-            CollectionAssert.AreEqual(tiers, ammo.Select(a => a.RequiredLevel).ToArray());
+            CollectionAssert.AreEqual(category == "Arrows"
+                ? new[] { 1, 12, 22, 32, 42, 52, 62, 72, 82, 91, 96 }
+                : new[] { 6, 17, 27, 37, 48, 57, 67, 77, 87, 94, 99 }, ammo.Select(a => a.RequiredLevel).ToArray());
             CollectionAssert.AreEqual(headSuffix.EndsWith("arrowheads")
-                ? new[] { 1, 6, 21, 28, 36, 43, 58, 66, 81, 91, 96 }
-                : new[] { 4, 8, 23, 30, 38, 45, 60, 68, 83, 93, 98 }, heads.Select(a => a.RequiredLevel).ToArray());
+                ? new[] { 1, 12, 21, 31, 41, 52, 61, 72, 82, 91, 96 }
+                : new[] { 4, 17, 26, 37, 48, 56, 67, 77, 87, 94, 99 }, heads.Select(a => a.RequiredLevel).ToArray());
             var trees = database.Get("woodcutting").Actions.Except(database.Get("woodcutting").LaterActions).ToList(); // the new trees add no kind of stick
             var sourceTrees = new System.Collections.Generic.List<string>();
             for (int i = 0; i < ammo.Count; i++)
@@ -146,7 +147,9 @@ namespace Pachari.Tests
                 CollectionAssert.AreEquivalent(new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots },
                     set.Select(a => a.Item.EquipmentSlot), $"Level {set.Key}");
                 if (skill == "smithing")
-                    CollectionAssert.AreEqual(new[] { EquipmentSlot.Boots, EquipmentSlot.Helmet, EquipmentSlot.Legs, EquipmentSlot.Chest },
+                    CollectionAssert.AreEqual(set.Key == 10 // the story wants a copper helmet on the first evening
+                            ? new[] { EquipmentSlot.Helmet, EquipmentSlot.Boots, EquipmentSlot.Legs, EquipmentSlot.Chest }
+                            : new[] { EquipmentSlot.Boots, EquipmentSlot.Helmet, EquipmentSlot.Legs, EquipmentSlot.Chest },
                         set.OrderBy(a => a.RequiredLevel).Select(a => a.Item.EquipmentSlot).ToArray());
                 if (skill == "leatherworking")
                     Assert.AreEqual(4, set.Select(a => a.RequiredLevel).Distinct().Count(), "Four separate leather unlocks");
