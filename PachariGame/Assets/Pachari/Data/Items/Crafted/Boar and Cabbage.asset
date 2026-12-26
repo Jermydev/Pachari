@@ -14,10 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: boar_and_cabbage
   displayName: Boar and Cabbage
+  rarity: 
   description: Two things that argue all the way through the pot and make up on the plate.
   baseValue: 86
   icon: {fileID: 0}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
   skillBuffSkillId: weaving
   skillBuffXpPercent: 6
   skillBuffActionSpeedPercent: 2
   skillBuffDurationSeconds: 450
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1

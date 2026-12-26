@@ -14,10 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: herb_bread
   displayName: Herb Bread
+  rarity: 
   description: Still warm, wrapped in cloth. The cloth smells of it for a week, and nobody minds.
   baseValue: 58
   icon: {fileID: 0}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
   skillBuffSkillId: weaving
   skillBuffXpPercent: 4
   skillBuffActionSpeedPercent: 1
   skillBuffDurationSeconds: 390
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1

@@ -14,10 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: salmon_soup
   displayName: Salmon Soup
+  rarity: 
   description: It boils beside the cauldrons. Label the pots.
   baseValue: 102
   icon: {fileID: 0}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
   skillBuffSkillId: alchemy
   skillBuffXpPercent: 6
   skillBuffActionSpeedPercent: 2
   skillBuffDurationSeconds: 480
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1

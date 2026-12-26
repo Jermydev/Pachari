@@ -14,10 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: smoked_pike
   displayName: Smoked Pike
+  rarity: 
   description: It still looks as if it wants to bite you. You go first.
   baseValue: 66
   icon: {fileID: 0}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
   skillBuffSkillId: smithing
   skillBuffXpPercent: 3
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 300
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1

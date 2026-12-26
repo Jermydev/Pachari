@@ -14,10 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: turkey_sandwich
   displayName: Turkey Sandwich
-  description: 'Made for people who can''t leave the loom, by people who gave up asking them to.'
+  rarity: 
+  description: Made for people who can't leave the loom, by people who gave up asking them to.
   baseValue: 46
   icon: {fileID: 0}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
   skillBuffSkillId: weaving
   skillBuffXpPercent: 4
   skillBuffActionSpeedPercent: 1
   skillBuffDurationSeconds: 360
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1
