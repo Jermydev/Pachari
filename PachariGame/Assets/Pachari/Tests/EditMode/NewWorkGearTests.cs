@@ -116,6 +116,14 @@ namespace Pachari.Tests
                     Assert.IsTrue(GearFinds.IsFound(piece) && !made.Contains(piece), $"{piece.DisplayName} is found, never made");
                 }
             }
+            var everything = db.AllItems.Where(i => i.GearRarity != GearRarity.None).ToList();
+            CollectionAssert.AllItemsAreUnique(everything.Select(i => i.DisplayName));
+            CollectionAssert.AllItemsAreUnique(everything.Select(i => i.Description));
+            foreach (var piece in db.LaterItems)
+            {
+                Assert.That(piece.Description.Length, Is.InRange(15, 140), piece.DisplayName);
+                foreach (string dash in new[] { "\u2014", "\u2013", " - " }) StringAssert.DoesNotContain(dash, piece.Description, piece.DisplayName);
+            }
             Assert.IsFalse(SkillSets.All.Where(s => s.IsOfFinds).SelectMany(s => s.Steps).SelectMany(s => s.bonus).Any(b => Faster.Contains(b.perk)));
         }
 

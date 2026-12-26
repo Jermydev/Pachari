@@ -113,7 +113,7 @@ namespace Pachari.Tests
             foreach (var skill in database.Skills.Where(s => SkillSets.All.Any(set => set.SkillId == s.Id)))
             {
                 // Three pieces of each of its two sets: more sets nobody can wear.
-                var pieces = database.AllItems.Where(i => i != null && i.IsEquipment && SkillSets.Of(i)?.SkillId == skill.Id).ToLookup(i => SkillSets.Of(i).IsLegendary);
+                var pieces = database.AllItems.Where(i => i != null && i.IsEquipment && SkillSets.Of(i) is { IsOfFinds: false } set && set.SkillId == skill.Id).ToLookup(i => SkillSets.Of(i).IsLegendary);
                 var of = pieces[true].OrderBy(i => i.EquipmentSlot).Take(3).ToList();
                 of.AddRange(pieces[false].Where(i => of.All(o => o.EquipmentSlot != i.EquipmentSlot)).Take(3));
                 foreach (var item in of) session.Equipment.Restore(skill.Id, item.EquipmentSlot, item.Id, database, 99);

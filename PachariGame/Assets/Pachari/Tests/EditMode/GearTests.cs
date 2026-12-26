@@ -26,7 +26,9 @@ namespace Pachari.Tests
             return session;
         }
 
-        private static List<ItemDefinition> Pieces(string owner) => Database().AllItems.Where(i => i.GearRarity != GearRarity.None && i.EquipmentSkillId == owner).ToList();
+        // The pieces every skill has had from the start. Those of December 2026 (NewWorkGear) have tests of their own.
+        private static IEnumerable<ItemDefinition> Special => Database().AllItems.Where(i => i.GearRarity != GearRarity.None).Except(Database().LaterItems);
+        private static List<ItemDefinition> Pieces(string owner) => Special.Where(i => i.EquipmentSkillId == owner).ToList();
 
         private static void Wear(GameSession session, string owner, IEnumerable<ItemDefinition> pieces, EquipmentSlot? slot = null)
         {
@@ -62,7 +64,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryPieceHasItsWorthARarityAPictureAndAWordOfItsOwn()
         {
-            var all = Database().AllItems.Where(i => i.GearRarity != GearRarity.None).ToList();
+            var all = Special.ToList();
             Assert.AreEqual(312, all.Count);
             Assert.AreEqual(24, Pieces("combat").Count);
             foreach (var piece in all)
@@ -131,8 +133,9 @@ namespace Pachari.Tests
         [Test]
         public void EverySkillHasACraftedAndALegendarySetOfSixPieces()
         {
-            Assert.AreEqual(24, SkillSets.All.Count());
-            foreach (var set in SkillSets.All)
+            var sets = SkillSets.All.Where(s => !s.IsOfFinds).ToList();
+            Assert.AreEqual(24, sets.Count);
+            foreach (var set in sets)
             {
                 Assert.AreEqual(6, Database().AllItems.Count(i => i.GearSetId == set.Id), set.Name);
                 foreach (var (_, bonus) in set.Steps) Assert.IsNotEmpty(SkillSet.BonusText(bonus, set.SkillId), set.Name);
