@@ -57,9 +57,9 @@ namespace Pachari.Tests
         public void WoodcuttingTreesGiveLogsAndCanDropEveryStick()
         {
             var woodcutting = Skill("woodcutting");
-            var trees = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_logs")).ToList();
+            Assert.IsTrue(woodcutting.Actions.All(a => a.Item.Id.EndsWith("_logs")));
+            var trees = woodcutting.Actions.Except(woodcutting.LaterActions).ToList(); // the six of December 2026 have their own tests
             Assert.AreEqual(11, trees.Count);
-            Assert.AreEqual(trees.Count, woodcutting.Actions.Count);
             var drops = trees.SelectMany(t => t.ChanceDrops).Where(d => d.item.Id.EndsWith("_sticks")).ToList();
             Assert.AreEqual(12, drops.Select(d => d.item.Id).Distinct().Count());
             foreach (var tree in trees)
@@ -95,7 +95,7 @@ namespace Pachari.Tests
             var smithing = database.Get("smithing");
             foreach (var vein in database.Get("mining").Actions.Where(a => a.DisplayName.EndsWith(" Vein")))
             {
-                var made = smithing.Actions.Where(a => a.Ingredients.Any(i => i.item == vein.Item)).Select(a => a.Item).ToList();
+                var made = smithing.Actions.Except(smithing.LaterActions).Where(a => a.Ingredients.Any(i => i.item == vein.Item)).Select(a => a.Item).ToList();
                 if (vein.RequiredLevel < 50)
                 {
                     Assert.IsEmpty(made, $"{vein.Item.DisplayName} is for selling");

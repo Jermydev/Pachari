@@ -322,6 +322,7 @@ namespace Pachari.Tests
             for (int level = 78; level <= 84; level++)
             {
                 var archer = Fighter(level, 50, Large);
+                archer.Equipment.Unequip("combat", EquipmentSlot.Charm, archer.Inventory); // he had none, and any necklace answers the rule of the Eclipse Queen
                 int lost = Enumerable.Range(5000, 40).Count(number => archer.Combat.PlayOut(citadel, "ranged", Item(Large), number, out _).CanFall);
                 Assert.That(lost, Is.InRange(2, 39), $"level {level}: no two runs are alike, and here some of them are lost");
                 Assert.IsFalse(archer.Combat.IsStrongEnough(Item(Large), citadel, "ranged"), $"level {level}: {lost} of 40 runs are lost");

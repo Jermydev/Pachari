@@ -91,6 +91,12 @@ namespace Pachari.Tests
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
             // The new work gear waits for its pictures behind a switch that is off. NewWorkGearTests keeps it off until all are there.
             if (!NewWorkGear.IsOn) items.RemoveAll(i => i.Icon == null && Database.LaterItems.Contains(i));
+            // The goods of the new trees wait for their pictures behind a switch that is off. NewTreesTests keeps it off until all are there.
+            if (!NewTrees.IsOn)
+            {
+                var waiting = Database.Skills.SelectMany(s => s.LaterActions).Select(a => a.Item).ToHashSet();
+                items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
+            }
             Assert.IsNotEmpty(items);
             return items;
         }

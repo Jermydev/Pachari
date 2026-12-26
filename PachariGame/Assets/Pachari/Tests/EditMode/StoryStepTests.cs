@@ -40,7 +40,8 @@ namespace Pachari.Tests
         // ---- The steps ----
 
         // The levels at which a skill has something new.
-        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null)
+        // The story was written before the new trees and asks for none of their goods, so they are no steps of it.
+        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Except(database.Skills.SelectMany(s => s.LaterActions).Select(a => a.Item)).Where(i => i != null)
             .Select(i => QuestGoods.MakerOf(database, i.Id)).Where(m => m != null).GroupBy(m => m.Value.skill.Id)
             .ToDictionary(g => g.Key, g => g.Select(m => m.Value.level).Distinct().ToList());
 

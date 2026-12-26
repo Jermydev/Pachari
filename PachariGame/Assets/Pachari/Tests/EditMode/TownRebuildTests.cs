@@ -35,7 +35,7 @@ namespace Pachari.Tests
                 {
                     var needs = TownNeeds.For(building.Id, level);
                     Assert.GreaterOrEqual(needs.Count, 3, $"{building.Id} {level}");
-                    Assert.LessOrEqual(needs.Count, building.Id == TownConditions.Hall ? 5 : 4, $"{building.Id} {level}");
+                    Assert.LessOrEqual(needs.Count, building.Id == TownConditions.Hall || needs.Any(n => IsPart(db, n)) ? 5 : 4, $"{building.Id} {level}");
                     Assert.IsTrue(needs[0].IsGold);
                     Assert.AreEqual(TownNeeds.GoldFor(building.Id, level), needs[0].Count);
                     var ids = new HashSet<string>();
@@ -56,6 +56,9 @@ namespace Pachari.Tests
             Assert.AreEqual(0, TownNeeds.For("inn", TownCatalog.MaxLevel + 1).Count);
         }
 
+        // A part of the new trees comes beside the goods of its level, so it is one more, and worth a pile of them.
+        private static bool IsPart(SkillDatabase db, TownNeed need) => !need.IsGold && db.FindSourceAction(need.ItemId)?.Category == "Town Parts";
+
         [Test]
         public void GoodsGetMoreValuableWithEachLevel()
         {
@@ -66,7 +69,7 @@ namespace Pachari.Tests
                 long before = 0;
                 for (int level = 1; level <= TownCatalog.MaxLevel; level++)
                 {
-                    long value = TownNeeds.For(building.Id, level).Skip(1).Max(n => db.FindItem(n.ItemId).BaseValue);
+                    long value = TownNeeds.For(building.Id, level).Skip(1).Where(n => !IsPart(db, n)).Max(n => db.FindItem(n.ItemId).BaseValue);
                     Assert.GreaterOrEqual(value, before, $"{building.Id} {level}");
                     before = value;
                 }
