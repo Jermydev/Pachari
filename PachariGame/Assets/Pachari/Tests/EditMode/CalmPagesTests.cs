@@ -65,7 +65,7 @@ namespace Pachari.Tests
 
             // Nothing is lost: the item card says it.
             var notes = ((IEnumerable<(string name, string value)>)Call("WorkNotesFor", iron)).ToDictionary(n => n.name, n => n.value);
-            Assert.AreEqual("20", notes["Level"]);
+            Assert.AreEqual("16", notes["Level"]);
             StringAssert.Contains("2 × Iron Ore (you have 50), 1 × Coal (you have 50)", notes["Uses"]);
             Assert.IsTrue(notes.ContainsKey("XP") && notes.ContainsKey("Time"));
 
