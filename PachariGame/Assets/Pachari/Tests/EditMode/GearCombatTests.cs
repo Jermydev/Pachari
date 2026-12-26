@@ -77,7 +77,7 @@ namespace Pachari.Tests
                 {
                     var session = RaidSimulation.Crafted(db, 99);
                     if (dressed) WearTheBest(session, style);
-                    var foe = new CombatEnemyDefinition("x", "X", 90, 1000, 80, 20, 20, CombatDamageType.Melee, CombatDamageType.Neutral, CombatDamageType.Neutral, 2.4f, 0, null);
+                    var foe = new CombatEnemyDefinition("x", "X", 90, 1000, 80, 20, 20, CombatDamageType.Melee, 2.4f, 0, null);
                     return (session.Combat.RaidHit(foe, style) / session.Combat.RaidHitSeconds(style) * session.Combat.LuckyHitsOnAverage(style), session.Combat.IncomingDamageFrom(foe, style));
                 }
                 var plain = Numbers(false); var best = Numbers(true);

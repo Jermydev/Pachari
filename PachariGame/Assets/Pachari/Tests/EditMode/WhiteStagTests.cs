@@ -33,7 +33,7 @@ namespace Pachari.Tests
             CombatEnemyDefinition stag = Dungeon.Waves[1].Enemy, herd = OfTheWood(Herd);
             Assert.AreEqual((herd.Level, herd.MaximumHealth, herd.AttackDamage, herd.Armour, herd.MagicWard, herd.AttackInterval, herd.ExperienceReward),
                 (stag.Level, stag.MaximumHealth, stag.AttackDamage, stag.Armour, stag.MagicWard, stag.AttackInterval, stag.ExperienceReward));
-            Assert.AreEqual((herd.AttackType, herd.Weakness, herd.Resistance, false), (stag.AttackType, stag.Weakness, stag.Resistance, stag.IsBoss));
+            Assert.AreEqual((herd.AttackType, false), (stag.AttackType, stag.IsBoss));
             CollectionAssert.AreEqual(herd.Drops.Select(d => (d.Item, d.ChancePercent)), stag.Drops.Select(d => (d.Item, d.ChancePercent)));
             Assert.AreEqual("The White Stag", stag.DisplayName);
             Assert.AreEqual("antler_saint", stag.Icon.name, "his own painted picture");

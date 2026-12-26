@@ -188,7 +188,7 @@ namespace Pachari.Tests
                 if (Dice.Next(6) == 0) p.Session.Combat.SetStance(RaidFighter.Styles[Dice.Next(3)], (Stance)Dice.Next(3));
                 if (raids.IsFighting)
                 {
-                    if (raids.FindBoss(raids.Board.fight.boss) is { } foe && Dice.Next(3) > 0) raids.UseStyle(RaidCatalog.StyleOf(foe.Foe(raids.Board.fight.phase, 99).Weakness));
+                    if (raids.FindBoss(raids.Board.fight.boss) is { } foe && Dice.Next(3) > 0) raids.UseStyle(RightType.StyleFor(p.Session.Combat, foe.Foe(raids.Board.fight.phase, 99)));
                     if (Dice.Next(60) == 0) raids.LeaveFight();
                     return;
                 }
@@ -453,7 +453,7 @@ namespace Pachari.Tests
             for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
             {
                 if (second % 40 == 7) evening.Steam.Break(1, (ulong)evening.Steam.Random.Next(2, players + 1));
-                foreach (var p in evening.Players.Where(p => p.Raids.IsFighting)) if (p.Raids.AdvisedStyle(boss, RaidCatalog.StyleOf(boss.WeaknessIn(p.Raids.Board.fight.phase))) is { } better) p.Raids.UseStyle(better);
+                foreach (var p in evening.Players.Where(p => p.Raids.IsFighting)) if (p.Raids.AdvisedStyle(boss, p.Raids.Board.fight.phase) is { } better) p.Raids.UseStyle(better);
                 evening.Pass(1, () => { foreach (var p in evening.Players) if (p.Raids.Fighter is { } me) saw[p] = me.Damage; });
             }
             var all = host.Raids.Result;

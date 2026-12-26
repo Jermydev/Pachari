@@ -40,7 +40,8 @@ namespace Pachari.Tests
                 if (!tower.Enter()) throw new InvalidOperationException(tower.WhyNot());
                 while (tower.IsRunning)
                 {
-                    if (!oneStyle) tower.UseStyle(tower.Floor.WeakStyle);
+                    if (!oneStyle && tower.RestLeft > 0) RightType.Take(session.Combat, tower.Floor.Foe);
+                    if (!oneStyle) tower.UseStyle(RightType.StyleFor(session.Combat, tower.Floor.Foe));
                     tower.Tick(.5f);
                 }
                 var result = tower.Result;
@@ -84,7 +85,9 @@ namespace Pachari.Tests
             foreach (var area in database.CombatAreas)
                 foreach (var enemy in area.Enemies)
                 {
-                    string style = enemy.Weakness == CombatDamageType.Ranged ? "ranged" : enemy.Weakness == CombatDamageType.Magic ? "magic" : "melee";
+                    session.Combat.Stop();
+                    RightType.Take(session.Combat, enemy);
+                    string style = RightType.StyleFor(session.Combat, enemy);
                     if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                     double kills = session.Combat.EstimatedKillsPerHour;
                     double xp = kills * enemy.ExperienceReward;

@@ -407,7 +407,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void FreshUnarmedPlayersAverageAboutFiveScoutsWithoutPotions()
+        public void FreshUnarmedPlayersAverageAboutSevenScoutsWithoutPotions()
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
             var scout = area.Enemies.First(e => e.Id == "goblin_scout");
@@ -425,7 +425,7 @@ namespace Pachari.Tests
                     for (int tick = 0; tick < 12000 && combat.IsActive; tick++) combat.Tick(.1f);
                     Assert.IsTrue(combat.IsDead, $"Seed {seed}");
                 }
-                Assert.That((float)kills / runs, Is.InRange(4f, 6.5f));
+                Assert.That((float)kills / runs, Is.InRange(5.5f, 8.5f));
             }
             finally { UnityEngine.Random.state = state; }
         }
@@ -462,7 +462,7 @@ namespace Pachari.Tests
 
         private static void StartTrainingFight(CombatManager combat, string style, int attack = 30)
         {
-            var foe = new CombatEnemyDefinition("dummy", "Dummy", 1, 100000, attack, 0, 0, default, default, default, 1f, 1, null);
+            var foe = new CombatEnemyDefinition("dummy", "Dummy", 1, 100000, attack, 0, 0, default, 1f, 1, null);
             var area = new CombatAreaDefinition("practice", "Practice", 1, "", new[] { foe });
             Assert.IsTrue(combat.StartAreaCombat(area, foe, style));
         }

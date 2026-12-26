@@ -30,7 +30,7 @@ namespace Pachari.Tests
             {
                 Assert.IsFalse(others.Contains(wave.Enemy.Id), wave.Enemy.Id);
                 Assert.IsNotNull(wave.Enemy.Icon, wave.Enemy.Id);
-                Assert.AreNotEqual(wave.Enemy.Weakness, wave.Enemy.Resistance, wave.Enemy.Id);
+                Assert.IsTrue(WeakSpots.Knows(wave.Enemy.Id), wave.Enemy.Id);
                 Assert.AreEqual(wave == dungeon.Waves[^1], wave.Enemy.IsBoss, wave.Enemy.Id);
             }
             Assert.GreaterOrEqual(BossMoves.Of(dungeon.Waves[^1].Enemy.Id).Count, 3);

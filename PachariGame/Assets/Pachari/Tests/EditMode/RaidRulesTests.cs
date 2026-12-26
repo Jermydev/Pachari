@@ -59,11 +59,16 @@ namespace Pachari.Tests
             {
                 Assert.GreaterOrEqual(boss.Supplies.Count, 4, boss.Name);
                 foreach (var supply in boss.Supplies) Assert.IsNotNull(db.FindItem(supply.ItemId), supply.ItemId);
-                foreach (var style in RaidFighter.Styles)
-                    Assert.IsTrue(Enumerable.Range(0, boss.Phases).Any(p => RaidCatalog.StyleOf(boss.WeaknessIn(p)) == style), $"{boss.Name} is never weak to {style}");
-                for (int p = 1; p < boss.Phases; p++) Assert.AreNotEqual(boss.WeaknessIn(p - 1), boss.WeaknessIn(p), boss.Name);
+                // Each of the three hits and of the six elements once in every three parts, all of them alike: no class and no element has a better raid.
+                for (int from = 0; from + 3 <= boss.Phases; from += 3)
+                {
+                    var parts = Enumerable.Range(from, 3).SelectMany(p => boss.WeakIn(p)).ToList();
+                    CollectionAssert.AreEquivalent(DamageTypes.Hits.Concat(DamageTypes.Elements), parts.Select(w => w.Type), boss.Name);
+                    Assert.IsTrue(parts.All(w => w.Percent == DamageTypes.Strong), boss.Name);
+                }
+                for (int p = 0; p < boss.Phases; p++) Assert.AreEqual(p == 3 && !boss.IsGiant ? 9 : 3, boss.WeakIn(p).Count, $"{boss.Name}, part {p + 1}");
             }
-            Assert.AreEqual(6, RaidCatalog.Bosses.Select(b => string.Join(" ", Enumerable.Range(0, 3).Select(p => b.WeaknessIn(p)))).Distinct().Count(), "each boss has its own order");
+            Assert.AreEqual(6, RaidCatalog.Bosses.Select(b => string.Join(" ", Enumerable.Range(0, 3).Select(p => DamageWords.Kinds(b.WeakIn(p))))).Distinct().Count(), "each boss has its own order");
             CollectionAssert.AreEqual(new[] { 30, 50, 60, 70, 90, 99 }, RaidCatalog.Bosses.Select(b => b.Level));
             Assert.AreEqual(6, RaidCatalog.Giant.Phases);
         }
@@ -89,7 +94,7 @@ namespace Pachari.Tests
             Assert.AreEqual(1, battle.Phase);
             battle.Hear(1, Report(max * .67));
             Assert.AreEqual(2, battle.Phase);
-            Assert.AreEqual(CombatDamageType.Ranged, Mirejaw.WeaknessIn(battle.Phase));
+            Assert.AreEqual("piercing, water and ice", DamageWords.Kinds(Mirejaw.WeakIn(battle.Phase)));
             battle.Hear(1, Report(max + 1));
             Assert.AreEqual(RaidState.Won, battle.State);
         }

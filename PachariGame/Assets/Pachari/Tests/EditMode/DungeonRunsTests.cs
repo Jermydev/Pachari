@@ -224,7 +224,7 @@ namespace Pachari.Tests
         public void WithoutAPotionOnlyASafeRunIsMadeAgain()
         {
             // Far above the dungeon nothing can go wrong. At its level it can.
-            var camp = Dungeon("hobgoblin_camp");
+            var camp = Dungeon("sunken_mine");
             foreach (bool high in new[] { true, false })
             {
                 var session = high ? RaidSimulation.Crafted(Database(), 90, 0) : Player(camp, 0);

@@ -40,7 +40,7 @@ namespace Pachari.Tests
             if (bothHands) Assert.IsTrue(GreatswordTests.TakeUp(session, database, level));
             const float interval = 3;
             const double seconds = 240, each = 20; // another enemy every 20 seconds, for the barrier
-            CombatEnemyDefinition Foe(int attack) => new("even", "Even", level, 1, attack, 10, 10, CombatDamageType.Neutral, CombatDamageType.Neutral, CombatDamageType.Neutral, interval, 1, null);
+            CombatEnemyDefinition Foe(int attack) => new("even", "Even", level, 1, attack, 10, 10, CombatDamageType.Neutral, interval, 1, null);
             const int rounds = 25; // fresh again after each: even the lightest blow takes a point
             double damage = 0;
             for (int round = 0; round < rounds; round++)

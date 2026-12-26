@@ -138,7 +138,7 @@ namespace Pachari.Tests
         {
             var session = RaidSimulation.Crafted(database, 95, 5000);
             DungeonSimulation.Open(session, throne.Id);
-            CombatEnemyDefinition Made(int written) => new(Veyra, "Veyra", 95, written, attack, 55, 60, CombatDamageType.Magic, CombatDamageType.Melee, CombatDamageType.Ranged, 1.5f, 10, null, null, true);
+            CombatEnemyDefinition Made(int written) => new(Veyra, "Veyra", 95, written, attack, 55, 60, CombatDamageType.Magic, 1.5f, 10, null, null, true);
             int least = Made(0).MaximumHealth; // every enemy has a little by its level alone
             var boss = Made((int)Math.Round((health - least) * 10_000.0 / (Made(10_000).MaximumHealth - least)));
             var small = new DungeonDefinition(throne.Id, "Small", 95, "", new[] { new DungeonWaveDefinition(boss, 1) }, Array.Empty<CombatDropDefinition>(), throne.Chest);

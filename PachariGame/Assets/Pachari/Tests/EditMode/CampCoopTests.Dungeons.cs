@@ -48,8 +48,8 @@ namespace Pachari.Tests
             for (int i = 0; i < 3600 && raiders[0].Raids.IsFightOn; i++)
             {
                 foreach (var raider in raiders)
-                    if (raider.Raids.Fighter is { } me && raider.Raids.FindBoss(raider.Raids.Board.fight.boss).WeakStyle(raider.Raids.Board.fight.phase) is { } weak && me.Style != weak)
-                        raider.Raids.UseStyle(weak);
+                    if (raider.Raids.IsFighting && raider.Raids.AdvisedStyle(raider.Raids.FindBoss(raider.Raids.Board.fight.boss), raider.Raids.Board.fight.phase) is { } better)
+                        raider.Raids.UseStyle(better);
                 Pass(net, 1, raiders);
             }
             Pass(net, 2, raiders);

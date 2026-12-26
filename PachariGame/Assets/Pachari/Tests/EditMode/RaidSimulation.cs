@@ -78,6 +78,7 @@ namespace Pachari.Tests
         public static Outcome Run(SkillDatabase database, RaidBoss boss, int players, int level, int raids, Play play = Play.RightStyle, int seed = 1, string only = null, params string[] roles)
         {
             var group = Enumerable.Range(0, players).Select(_ => Crafted(database, level, play == Play.NoPotions ? 0 : 1000000)).ToList();
+            if (play != Play.OneStyleEach) foreach (var session in group) RightType.Prepare(session.Combat, boss);
             double most = RaidKit.Of(group[0].Skills, group[0].Equipment).MostDamagePerSecond(database, boss);
             var outcome = new Outcome { Raids = raids };
             for (int raid = 0; raid < raids; raid++)
@@ -88,7 +89,7 @@ namespace Pachari.Tests
                 string OwnStyle(int i) => only ?? RaidFighter.Styles[(i + shift) % 3];
                 var battle = new RaidBattle(1, boss, group.Select((_, i) => ((ulong)(i + 1), "P" + i, level, "melee", most)), random);
                 battle.UseRoles(id => (int)id <= roles.Length ? roles[id - 1] : "");
-                string Best() => only ?? RaidCatalog.StyleOf(boss.WeaknessIn(battle.Phase));
+                string Best() => only ?? RightType.StyleFor(group[0].Combat, boss.Foe(battle.Phase, level));
                 var fighters = group.Select((s, i) => new RaidFighter(s, database, boss, 1, play == Play.OneStyleEach ? OwnStyle(i) : Best(), random) { Group = battle.Group }).ToList();
                 const float step = .5f;
                 double firstFall = 0;
@@ -123,11 +124,12 @@ namespace Pachari.Tests
         {
             var random = new Random(level);
             var session = Crafted(database, level, potions ? 1000000 : 0);
+            RightType.Prepare(session.Combat, RaidCatalog.Giant);
             var me = new RaidFighter(session, database, RaidCatalog.Giant, 1, "melee", random);
             for (double t = 0; t < hours * 3600; t += .5)
             {
                 int phase = (int)(t / (hours * 600)); // through the weaknesses evenly
-                me.SwitchTo(RaidCatalog.StyleOf(RaidCatalog.Giant.WeaknessIn(phase)));
+                me.SwitchTo(RightType.StyleFor(session.Combat, RaidCatalog.Giant.Foe(phase, level)));
                 me.Tick(.5f, new RaidMoment(RaidCatalog.Giant.Foe(phase, level), 1, 1));
             }
             return (me.Damage / (hours * 3600), me.Falls / hours, me.PotionsUsed / hours);

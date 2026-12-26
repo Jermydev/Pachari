@@ -247,7 +247,7 @@ namespace Pachari.Tests
 
             // A floor of the tower with the same boss.
             var floor = new CombatEnemyDefinition(foe.Id, foe.DisplayName, foe.Level, foe.MaximumHealth, foe.AttackDamage, foe.Armour, foe.MagicWard,
-                foe.AttackType, foe.Weakness, foe.Resistance, foe.AttackInterval, 0, null, null, true);
+                foe.AttackType, foe.AttackInterval, 0, null, null, true);
             Assert.IsNull(session.Combat.RuleBiting(dungeon, floor, "melee"));
             Assert.IsNull(session.Combat.RuleBiting(null, foe, "melee"));
         }
@@ -267,7 +267,8 @@ namespace Pachari.Tests
                 var me = new RaidFighter(session, db, dungeon, 1, style, new System.Random(4));
                 for (double t = 0; t < 1200; t += .25) me.Tick(.25f, now);
                 Assert.AreEqual(ready || me.IsDown, me.Rule == null || me.IsDown);
-                return (me.Damage, me.PotionsUsed, me.Falls);
+                // The long weapon of a knight is another kind of damage than his sword: only the rule is compared here.
+                return (me.Damage / (1 + session.Combat.WeakBonus(now.Foe, style) / 100.0), me.PotionsUsed, me.Falls);
             }
             var prepared = Play(true);
             var not = Play(false);

@@ -22,24 +22,13 @@ namespace Pachari.Tests
             database.ClearIndex();
         }
 
-        [TestCase("melee", "Knight", "blades")]
-        [TestCase("ranged", "Ranger", "arrows")]
-        [TestCase("magic", "Mage", "magic")]
-        public void AClassHasOneNameAndItsDamageAWord(string id, string name, string damage)
+        [TestCase("melee", "Knight")]
+        [TestCase("ranged", "Ranger")]
+        [TestCase("magic", "Mage")]
+        public void AClassHasOneName(string id, string name)
         {
             Assert.AreEqual(name, database.Get(id).DisplayName);
             Assert.AreEqual(name, CombatManager.StyleName(id));
-            Assert.AreEqual(damage, DamageWords.Of(id));
-            Assert.AreEqual($"Weak to {damage}. A {name} hits it harder.", DamageWords.WeakTo(TypeOf(id)));
-        }
-
-        private static CombatDamageType TypeOf(string id) => id == "ranged" ? CombatDamageType.Ranged : id == "magic" ? CombatDamageType.Magic : CombatDamageType.Melee;
-
-        [Test]
-        public void EveryWeaknessOfAnEnemyHasAWord()
-        {
-            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Where(e => e != null && e.Weakness != CombatDamageType.Neutral))
-                StringAssert.StartsWith("Weak to ", DamageWords.WeakTo(enemy.Weakness), enemy.Id);
         }
 
         [Test]

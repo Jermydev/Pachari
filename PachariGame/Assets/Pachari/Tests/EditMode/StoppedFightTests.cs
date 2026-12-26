@@ -154,10 +154,10 @@ namespace Pachari.Tests
                     session.Combat.Note(LastAct.DungeonOpenRecord);
                     Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
                     if (session.Combat.CanBeCrushedHere) continue;
-                    int falls = Enumerable.Range(100, 40).Count(luck => session.Combat.PlayOut(dungeon, "melee", potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
-                    if (falls is > 8 and < 32) continue; // could go either way
+                    int falls = Enumerable.Range(100, 200).Count(luck => session.Combat.PlayOut(dungeon, "melee", potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
+                    if (falls is > 40 and < 160) continue; // could go either way
                     bool isStopped = Load(session, old: true).StoppedFight != null;
-                    Assert.AreEqual(falls >= 32, isStopped, $"{dungeon.Id} with {potion}: {falls} of 40 runs lost in armour {older} sets older");
+                    Assert.AreEqual(falls >= 160, isStopped, $"{dungeon.Id} with {potion}: {falls} of 200 runs lost in armour {older} sets older");
                     if (isStopped) stopped++; else going++;
                 }
             Assert.Greater(stopped, 0);

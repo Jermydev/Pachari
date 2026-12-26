@@ -296,7 +296,7 @@ namespace Pachari.Tests
             foreach (string where in EverySize())
             {
                 Call("ShowTower");
-                Fight(where, root.Q("tower-view"), Get("towerView"), Of<VisualElement>(Get("towerView"), "climbPage"), "It is weak to piercing damage. A Ranger hits it harder.");
+                Fight(where, root.Q("tower-view"), Get("towerView"), Of<VisualElement>(Get("towerView"), "climbPage"), "Your Ranger hits it harder.");
                 Call("OpenParty");
                 var view = Get("raidView");
                 foreach (string page in new[] { "lobbyPage", "dungeonPage", "partyBar" }) Of<VisualElement>(view, page).style.display = DisplayStyle.None;
@@ -305,7 +305,7 @@ namespace Pachari.Tests
                 RaidView.PlaceNote(Of<Label>(view, "ownNote"), Of<VisualElement>(view, "ownColumn"), Of<VisualElement>(view, "ownNoteBelow"));
                 foreach (var row in fight.Query(className: "raid-player").ToList()) row.Q<Label>(className: "raid-player__name").text = "Morwenna the Brave, Keeper of the Drowned Bell";
                 Fight(where, root.Q("raid-view"), view, fight, "The Tide Rises: Every 20 seconds a wave takes a third of your health, less for everyone behind a Protector. "
-                    + "A shield helps you as a Knight.\n\nIt is weak to piercing damage now. A Ranger hits it harder.");
+                    + "A shield helps you as a Knight.\n\nIt is weak to slashing, lightning and wind now. Your Ranger hits it harder.");
             }
             AllFits();
         }
