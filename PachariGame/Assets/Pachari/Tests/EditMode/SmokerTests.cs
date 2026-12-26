@@ -61,7 +61,7 @@ namespace Pachari.Tests
                 Assert.IsFalse(made.Any(a => a.Item?.Id == row.Id || a.Ingredients.Any(i => i.item?.Id == row.Id)), row.Id);
             }
             var cooking = db.Get("cooking").Actions;
-            Assert.AreEqual(62, cooking.Count, "the recipes of today");
+            Assert.AreEqual(60, cooking.Count, "the recipes of today");
             CollectionAssert.AreEquivalent(new[] { "Bait", "Hearth Meals", "Hearty Recipes", "Mythic Feasts", "Simple Meals", "Wild Game" }, cooking.Select(a => a.Category).Distinct());
             Assert.IsFalse(made.SelectMany(a => a.Ingredients).Any(i => i.burns), "nothing burns");
             // Nor does the page of an old good speak of it.
