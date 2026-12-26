@@ -305,7 +305,7 @@ namespace Pachari.UI
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(ingredient.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
-                var amount = new Label($"{ingredient.quantity} × {ingredient.DisplayName}");
+                var amount = new Label(ingredient.CardText);
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
                 have.AddToClassList("action-card__need-have");
@@ -315,7 +315,7 @@ namespace Pachari.UI
                 RegisterItemTooltip(row, ingredient.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, FishTier = ingredient.fishTier, Quantity = ingredient.quantity,
-                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.DisplayName}" });
+                    Tooltip = $"Each one {(ingredient.burns ? "burns" : "uses")} {ingredient.quantity} {ingredient.DisplayName}" });
             }
 
             // What one action gives besides its item, such as a hunt's meat and feathers, in the same
@@ -418,7 +418,7 @@ namespace Pachari.UI
         private string BuffText(ItemDefinition item)
         {
             string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-            return $"+{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
+            return $"{GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
         }
 
         /// <summary>The Bank button's chest icon, small, standing for "in your bank".</summary>

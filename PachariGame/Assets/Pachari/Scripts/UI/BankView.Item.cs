@@ -152,7 +152,7 @@ namespace Pachari.UI
             if (item != null && item.HasSkillBuff)
             {
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
+                info += $"\nMeal effect: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
             }
             if (BrewCatalog.Of(selectedItemId) is { } bottle) info += $"\nWhen you drink it: {bottle.Line}";
             if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
