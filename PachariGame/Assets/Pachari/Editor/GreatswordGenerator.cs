@@ -14,7 +14,7 @@ namespace Pachari.Editor
     public static class GreatswordGenerator
     {
         private static readonly string[] Metals = { "copper", "iron", "steel", "silver", "obsidian", "bloodstone", "cobalt", "starmetal", "aetherite", "worldheart" };
-        private const string GearFolder = "Assets/Pachari/Data/Equipment/melee", ActionFolder = "Assets/Pachari/Data/Actions/Smithing";
+        internal const string GearFolder = "Assets/Pachari/Data/Equipment/melee", ActionFolder = "Assets/Pachari/Data/Actions/Smithing";
         public const string Category = "Greatswords";
 
         [MenuItem("Pachari/Refresh Greatswords")]
@@ -52,9 +52,9 @@ namespace Pachari.Editor
         }
 
         // The XP as written in the recipe, before the curve and the pace are applied.
-        private static int Written(SkillAction action) => new SerializedObject(action).FindProperty("xp").intValue;
+        internal static int Written(SkillAction action) => new SerializedObject(action).FindProperty("xp").intValue;
 
-        private static T Asset<T>(string folder, string name) where T : ScriptableObject
+        internal static T Asset<T>(string folder, string name) where T : ScriptableObject
         {
             string path = $"{folder}/{name}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

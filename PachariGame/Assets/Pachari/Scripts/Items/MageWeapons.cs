@@ -33,6 +33,9 @@ namespace Pachari.Items
             && (item.Id.EndsWith("_spear", StringComparison.Ordinal) || item.Id.EndsWith("_lance", StringComparison.Ordinal)
                 || item.Id.EndsWith("_trident", StringComparison.Ordinal) || item.Id.EndsWith("_fork", StringComparison.Ordinal));
 
+        /// <summary>A blunt weapon for one hand: as quick as a sword, and it leaves a hand for the shield.</summary>
+        public static bool IsMace(this ItemDefinition item) => item.IsKnightsWeapon() && item.Id != null && EndsWith(item, "_mace");
+
         /// <summary>
         /// The kind of damage of a knight's weapon: swords slash, long weapons pierce, maces and mauls are blunt, and so are fists. The one place for it.
         /// </summary>
@@ -66,6 +69,7 @@ namespace Pachari.Items
             : item.IsStaff() ? "Staff: both hands. Slow spells that hit hard. There is no hand free for a spell book."
             : item.IsGreatsword() ? "Greatsword: both hands. Slow blows that hit much harder. There is no hand free for a shield, so you block less."
             : item.IsSpear() ? "Spear: both hands. A long reach, and blows as quick as a sword's. There is no hand free for a shield, so you block less."
+            : item.IsMace() ? "Mace: one hand, as quick as a sword. It is blunt: good against shells, stone and metal."
             : item.IsSpellBook() ? "Spell book: hold it beside a wand. It makes your spells and your magic barrier stronger." : "";
     }
 }

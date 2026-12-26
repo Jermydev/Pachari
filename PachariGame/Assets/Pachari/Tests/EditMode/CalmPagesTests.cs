@@ -164,7 +164,7 @@ namespace Pachari.Tests
                 CollectionAssert.AllItemsAreUnique(named);
                 // With what waits behind a switch, so that no kind is without a place on the day it comes.
                 var all = database.Get(skill);
-                CollectionAssert.AreEquivalent(all.Actions.Concat(all.LaterActions).Concat(all.LaterJewelry).Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
+                CollectionAssert.AreEquivalent(all.Actions.Concat(all.LaterActions).Concat(all.LaterJewelry).Concat(all.LaterMaces).Where(a => a != null).Select(a => a.Category).Append("Secret").Distinct(), named, skill);
             }
         }
 
@@ -181,7 +181,7 @@ namespace Pachari.Tests
             Button Kind(string name) => Kinds.Single(t => TabName(t) == name);
 
             Click(Tab("Weapons"));
-            CollectionAssert.AreEqual(new[] { "Swords", "Greatswords", "Shields" }, Kinds.Select(TabName));
+            CollectionAssert.AreEqual(NewMaces.IsOn ? new[] { "Swords", "Greatswords", "Maces", "Shields" } : new[] { "Swords", "Greatswords", "Shields" }, Kinds.Select(TabName));
             Assert.IsTrue(Chosen(Tab("Weapons")) && Chosen(Kind("Swords")));
             Click(Kind("Shields"));
             Assert.IsTrue(Chosen(Tab("Weapons")) && Chosen(Kind("Shields")) && !Chosen(Kind("Swords")));

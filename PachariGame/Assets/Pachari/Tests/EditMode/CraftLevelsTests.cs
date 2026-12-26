@@ -16,23 +16,23 @@ namespace Pachari.Tests
     {
         private static readonly Dictionary<string, string[]> ForFights = new()
         {
-            ["smithing"] = new[] { "Armor", "Swords", "Greatswords", "Shields", "Arrowheads", "Bolt Heads", "Rings", "Necklaces" },
+            ["smithing"] = new[] { "Armor", "Swords", "Greatswords", "Maces", "Shields", "Arrowheads", "Bolt Heads", "Rings", "Necklaces" },
             ["woodworking"] = new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands" },
         };
         /// <summary>The levels at which the ten shields are worn, before and after the work on shields. The recipes suit both.</summary>
         private static readonly int[] WornBefore = { 5, 1, 27, 35, 42, 57, 65, 80, 90, 95 }, WornAfter = { 5, 16, 27, 35, 42, 57, 65, 78, 86, 93 };
 
         private SkillDatabase db;
-        private bool jewelry;
+        private bool jewelry, maces;
 
         [SetUp]
         public void SetUp()
         {
             db = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
-            jewelry = NewJewelry.IsOn;
+            (jewelry, maces) = (NewJewelry.IsOn, NewMaces.IsOn);
         }
 
-        [TearDown] public void TearDown() => NewJewelry.IsOn = jewelry;
+        [TearDown] public void TearDown() => (NewJewelry.IsOn, NewMaces.IsOn) = (jewelry, maces);
 
         private List<SkillAction> Gear(string skill) => db.Get(skill).Actions.Where(a => a != null && ForFights[skill].Contains(a.Category)).ToList();
         private static int[] Without(IEnumerable<int> levels) => Enumerable.Range(1, 99).Except(levels).ToArray();
@@ -42,7 +42,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryRecipeOpensWhereTheTableSays()
         {
-            NewJewelry.IsOn = true;
+            NewJewelry.IsOn = NewMaces.IsOn = true;
             foreach (var (id, entry) in CraftLevels.All.Select(e => (e.Key, e.Value)))
             {
                 var recipe = db.FindAction(id);
@@ -56,8 +56,9 @@ namespace Pachari.Tests
         [Test]
         public void AlmostEveryLevelBringsSomethingForFights()
         {
-            NewJewelry.IsOn = true;
-            // The maces come here.
+            (NewJewelry.IsOn, NewMaces.IsOn) = (true, true);
+            CollectionAssert.IsEmpty(Without(Gear("smithing").Select(a => a.RequiredLevel)), "with the small gems and the maces no level is empty");
+            NewMaces.IsOn = false;
             CollectionAssert.AreEqual(new[] { 15, 25, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
             NewJewelry.IsOn = false;
             CollectionAssert.AreEqual(new[] { 9, 13, 15, 25, 33, 34, 49, 51, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));

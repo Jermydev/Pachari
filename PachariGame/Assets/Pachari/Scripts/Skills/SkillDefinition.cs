@@ -23,6 +23,8 @@ namespace Pachari.Skills
         [SerializeField] private List<SkillAction> laterActions = new();
         [Tooltip("Finished, but not in the game yet: part of the actions once NewJewelry is on.")]
         [SerializeField] private List<SkillAction> laterJewelry = new();
+        [Tooltip("Finished, but not in the game yet: part of the actions once NewMaces is on.")]
+        [SerializeField] private List<SkillAction> laterMaces = new();
         [SerializeField] private List<ItemDefinition> equipmentItems = new();
         [SerializeField] private List<FarmingCropDefinition> crops = new();
 
@@ -36,9 +38,9 @@ namespace Pachari.Skills
         {
             get
             {
-                bool trees = NewTrees.IsOn && LaterActions.Count > 0, jewelry = NewJewelry.IsOn && LaterJewelry.Count > 0;
-                if (!trees && !jewelry) return actions;
-                if (withLater == null || builtWith != (trees, jewelry)) (withLater, builtWith) = (WithLater(trees, jewelry), (trees, jewelry));
+                bool trees = NewTrees.IsOn && LaterActions.Count > 0, jewelry = NewJewelry.IsOn && LaterJewelry.Count > 0, maces = NewMaces.IsOn && LaterMaces.Count > 0;
+                if (!trees && !jewelry && !maces) return actions;
+                if (withLater == null || builtWith != (trees, jewelry, maces)) (withLater, builtWith) = (WithLater(trees, jewelry, maces), (trees, jewelry, maces));
                 return withLater;
             }
         }
@@ -46,20 +48,23 @@ namespace Pachari.Skills
         public IReadOnlyList<SkillAction> LaterActions => laterActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         /// <summary>What waits for its pictures (see <see cref="NewJewelry"/>).</summary>
         internal IReadOnlyList<SkillAction> LaterJewelry => laterJewelry ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
+        /// <summary>What waits for its pictures (see <see cref="NewMaces"/>).</summary>
+        internal IReadOnlyList<SkillAction> LaterMaces => laterMaces ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         [System.NonSerialized] private List<SkillAction> withLater;
-        [System.NonSerialized] private (bool trees, bool jewelry) builtWith;
+        [System.NonSerialized] private (bool trees, bool jewelry, bool maces) builtWith;
         /// <summary>Hidden recipes, on purpose not part of <see cref="Actions"/>. The database finds them by id.</summary>
         public IReadOnlyList<SkillAction> SecretActions => secretActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         public IReadOnlyList<ItemDefinition> EquipmentItems => equipmentItems;
         public IReadOnlyList<FarmingCropDefinition> Crops => crops ?? (IReadOnlyList<FarmingCropDefinition>)System.Array.Empty<FarmingCropDefinition>();
 
         // Each one goes among those of its kind, before the first that needs a higher level.
-        private List<SkillAction> WithLater(bool trees, bool jewelry)
+        private List<SkillAction> WithLater(bool trees, bool jewelry, bool maces)
         {
             var all = new List<SkillAction>(actions);
             var waiting = new List<SkillAction>();
             if (trees) waiting.AddRange(LaterActions);
             if (jewelry) waiting.AddRange(LaterJewelry);
+            if (maces) waiting.AddRange(LaterMaces);
             foreach (var later in waiting)
             {
                 if (later == null) continue;
@@ -80,6 +85,7 @@ namespace Pachari.Skills
         public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
         public void EditorSetActions(IEnumerable<SkillAction> newActions) { actions = new List<SkillAction>(newActions); withLater = null; }
         public void EditorSetLaterActions(IEnumerable<SkillAction> newActions) { laterActions = new List<SkillAction>(newActions); withLater = null; }
+        public void EditorSetLaterMaces(IEnumerable<SkillAction> newActions) { laterMaces = new List<SkillAction>(newActions); withLater = null; }
         public void EditorSetSecretActions(IEnumerable<SkillAction> newActions) => secretActions = new List<SkillAction>(newActions);
         public void EditorSetEquipment(IEnumerable<ItemDefinition> newItems) => equipmentItems = new List<ItemDefinition>(newItems);
         public void EditorSetCrops(IEnumerable<FarmingCropDefinition> newCrops) => crops = new List<FarmingCropDefinition>(newCrops);

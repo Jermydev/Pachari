@@ -185,6 +185,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6788c383803042558903093ffed69d23, type: 2}
   - {fileID: 11400000, guid: 6d7520d9d03c4e0cb81b69e1935544c9, type: 2}
   - {fileID: 11400000, guid: c86f0c00cd244498b8f194ff222f8a52, type: 2}
+  laterMaces:
+  - {fileID: 11400000, guid: e55cae3804a4510f98b39dd8a94275ca, type: 2}
+  - {fileID: 11400000, guid: 597044a09e9959ecbb9389b936aac9e0, type: 2}
+  - {fileID: 11400000, guid: 43ef094adf115b11bb565106d4c83f3b, type: 2}
+  - {fileID: 11400000, guid: 12553fb8ee8a56b391b96af55cedccc7, type: 2}
+  - {fileID: 11400000, guid: 244703fec26e53a6b17a1948c5a36fbb, type: 2}
+  - {fileID: 11400000, guid: 26b9e806507c5218a200483e495124f9, type: 2}
+  - {fileID: 11400000, guid: cc53585c8de55aeb9c5e243ccf3864d3, type: 2}
+  - {fileID: 11400000, guid: 79d2b088db2453bf9bcfe61e8e2ceeec, type: 2}
+  - {fileID: 11400000, guid: 1bf12ed99d2b5847838f09ba4330eb6d, type: 2}
+  - {fileID: 11400000, guid: 73788788ab0f5d9c901c0ac5bd95eef0, type: 2}
+  - {fileID: 11400000, guid: 60d5c79290e75e95b91b444f6c1f82d0, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: 31168bf484dd45b4be3e62c377bab86a, type: 2}
   - {fileID: 11400000, guid: 8169eed05e1143ac8e56d7ded696db32, type: 2}

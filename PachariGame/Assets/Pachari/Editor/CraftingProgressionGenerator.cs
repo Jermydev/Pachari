@@ -508,7 +508,7 @@ namespace Pachari.Editor
         {
             string[] order = skillId switch
             {
-                "smithing" => new[] { "Smelting", SkillAction.GlasswareCategory, "Arrowheads", "Bolt Heads", "Armor", "Swords", "Greatswords", "Shields", "Necklaces", "Rings", "Tools" },
+                "smithing" => new[] { "Smelting", SkillAction.GlasswareCategory, "Arrowheads", "Bolt Heads", "Armor", "Swords", "Greatswords", MaceGenerator.Category, "Shields", "Necklaces", "Rings", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands", FishingRodsCategory },
                 "leatherworking" => new[] { "Armor", "Charms" },
                 "alchemy" => new[] { HealthPotionsCategory, "Batch Brewing", "Fight Brews", "Work Brews", PotionsCategory },

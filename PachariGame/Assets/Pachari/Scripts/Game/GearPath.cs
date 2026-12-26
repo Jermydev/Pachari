@@ -125,7 +125,9 @@ namespace Pachari.Game
                 (slot != EquipmentSlot.Tool || SuitsTheHands(session, style, piece.Worn, i)) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 
-            var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault();
+            // Sword and mace of a metal are as strong as each other: who fights with a mace is told of the next mace.
+            bool SameKind(ItemDefinition i) => piece.Worn != null && i.IsMace() == piece.Worn.IsMace();
+            var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).ThenByDescending(SameKind).FirstOrDefault();
             var wear = place < 0 ? owned : outfit[place] != piece.Worn ? outfit[place] : null;
             if (wear != null)
             {
@@ -138,7 +140,7 @@ namespace Pachari.Game
             // Relics take a hundred copies of a rare drop: those are for collectors, not the next step.
             var recipes = better.Select(i => (item: i, recipe: database.FindSourceAction(i.Id)))
                 .Where(r => r.recipe?.Skill != null && r.recipe.Skill.Group == SkillGroup.Crafting && r.recipe.Category != "Relics").ToList();
-            var made = recipes.Where(r => r.recipe.IsUnlocked(session.Skills)).OrderByDescending(r => Worth(r.item)).FirstOrDefault();
+            var made = recipes.Where(r => r.recipe.IsUnlocked(session.Skills)).OrderByDescending(r => Worth(r.item)).ThenByDescending(r => SameKind(r.item)).FirstOrDefault();
             if (made.item != null)
             {
                 (piece.Next, piece.Recipe) = (made.item, made.recipe);

@@ -42,7 +42,7 @@ namespace Pachari.Skills
             At(16, "mining", ("iron_ore", 20));
             // Smithing
             At(1, "smithing", ("stone_boots", 1), ("stone_sword", 1), ("stone_arrowheads", 1));
-            At(2, "smithing", ("stone_helmet", 2));
+            At(2, "smithing", ("stone_helmet", 2), ("stone_mace", 0));
             At(3, "smithing", ("stone_leggings", 3));
             At(4, "smithing", ("stone_chestplate", 4), ("stone_bolt_heads", 4));
             At(5, "smithing", ("copper_shield", 8));
@@ -55,6 +55,7 @@ namespace Pachari.Skills
             At(12, "smithing", ("copper_arrowheads", 6));
             At(13, "smithing", ("jade_necklace", 0));
             At(14, "smithing", ("copper_greatsword", 7));
+            At(15, "smithing", ("copper_mace", 0));
             At(16, "smithing", ("iron_bar", 20), ("bulwark_shield", 23));
             At(17, "smithing", ("copper_bolt_heads", 8));
             At(18, "smithing", ("iron_boots", 20));
@@ -64,6 +65,7 @@ namespace Pachari.Skills
             At(22, "smithing", ("iron_leggings", 22));
             At(23, "smithing", ("iron_chestplate", 24));
             At(24, "smithing", ("iron_greatsword", 22));
+            At(25, "smithing", ("iron_mace", 0));
             At(26, "smithing", ("iron_bolt_heads", 23));
             At(27, "smithing", ("steel_shield", 30));
             At(28, "smithing", ("steel_boots", 27));
@@ -72,7 +74,7 @@ namespace Pachari.Skills
             At(31, "smithing", ("steel_leggings", 29), ("steel_arrowheads", 28));
             At(32, "smithing", ("steel_chestplate", 31), ("steel_greatsword", 29));
             At(33, "smithing", ("amethyst_ring", 0));
-            At(34, "smithing", ("amethyst_necklace", 0));
+            At(34, "smithing", ("amethyst_necklace", 0), ("steel_mace", 0));
             At(35, "smithing", ("silver_shield", 38));
             At(36, "smithing", ("silver_boots", 35));
             At(37, "smithing", ("steel_bolt_heads", 30));
@@ -82,7 +84,7 @@ namespace Pachari.Skills
             At(41, "smithing", ("silver_chestplate", 39), ("silver_arrowheads", 36));
             At(42, "smithing", ("obsidian_shield", 45));
             At(43, "smithing", ("obsidian_boots", 42));
-            At(44, "smithing", ("obsidian_helmet", 43));
+            At(44, "smithing", ("obsidian_helmet", 43), ("silver_mace", 0));
             At(45, "smithing", ("obsidian_sword", 44));
             At(46, "smithing", ("obsidian_leggings", 44));
             At(47, "smithing", ("obsidian_chestplate", 46));
@@ -92,6 +94,7 @@ namespace Pachari.Skills
             At(51, "smithing", ("topaz_necklace", 0));
             At(52, "smithing", ("obsidian_arrowheads", 43));
             At(53, "smithing", ("sapphire_ring", 53));
+            At(54, "smithing", ("obsidian_mace", 0));
             At(55, "smithing", ("sapphire_necklace", 55));
             At(56, "smithing", ("obsidian_bolt_heads", 45));
             At(57, "smithing", ("bloodstone_shield", 60));
@@ -101,6 +104,7 @@ namespace Pachari.Skills
             At(61, "smithing", ("bloodstone_arrowheads", 58));
             At(62, "smithing", ("bloodstone_chestplate", 61));
             At(63, "smithing", ("bloodstone_greatsword", 59));
+            At(64, "smithing", ("bloodstone_mace", 0));
             At(65, "smithing", ("cobalt_shield", 68));
             At(66, "smithing", ("cobalt_boots", 65));
             At(67, "smithing", ("bloodstone_bolt_heads", 60));
@@ -112,6 +116,7 @@ namespace Pachari.Skills
             At(73, "smithing", ("cobalt_chestplate", 69));
             At(74, "smithing", ("emerald_necklace", 70));
             At(75, "smithing", ("cobalt_greatsword", 67));
+            At(76, "smithing", ("cobalt_mace", 0));
             At(77, "smithing", ("cobalt_bolt_heads", 68));
             At(78, "smithing", ("ruby_ring", 76));
             At(79, "smithing", ("ruby_necklace", 78));
@@ -123,16 +128,17 @@ namespace Pachari.Skills
             At(85, "smithing", ("diamond_ring", 85));
             At(86, "smithing", ("starmetal_greatsword", 82));
             At(87, "smithing", ("starmetal_bolt_heads", 83));
+            At(88, "smithing", ("starmetal_mace", 0));
             At(89, "smithing", ("diamond_necklace", 87));
             At(90, "smithing", ("aetherite_shield", 93), ("aetherite_sword", 92));
             At(91, "smithing", ("aetherite_boots", 90), ("aetherite_arrowheads", 91));
             At(92, "smithing", ("aetherite_helmet", 91), ("aetherite_greatsword", 92));
-            At(93, "smithing", ("aetherite_leggings", 92));
+            At(93, "smithing", ("aetherite_leggings", 92), ("aetherite_mace", 0));
             At(94, "smithing", ("aetherite_chestplate", 94), ("aetherite_bolt_heads", 93));
             At(95, "smithing", ("worldheart_shield", 98), ("worldheart_sword", 97));
             At(96, "smithing", ("worldheart_boots", 95), ("worldheart_arrowheads", 96));
             At(97, "smithing", ("worldheart_helmet", 96), ("worldheart_greatsword", 97));
-            At(98, "smithing", ("worldheart_leggings", 97));
+            At(98, "smithing", ("worldheart_leggings", 97), ("worldheart_mace", 0));
             At(99, "smithing", ("worldheart_chestplate", 99), ("worldheart_bolt_heads", 98));
             // Woodworking
             At(1, "woodworking", ("rough_bow", 1), ("pine_staff", 1), ("wood_arrow", 1));

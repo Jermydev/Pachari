@@ -232,7 +232,7 @@ namespace Pachari.Tests
                     Assert.IsNotNull(BestWeapon.For(session, database, style, dungeon), dungeon.Id);
                     string text = session.Combat.BestTypeText(dungeon, style);
                     StringAssert.IsMatch(@"^Best here: \w+( points)?\. Right for \d of \d\.$", text, $"{dungeon.Id}, {style}");
-                    if (style == "melee") StringAssert.DoesNotContain("blunt", text, "there is no blunt weapon in the game yet");
+                    if (style == "melee" && !NewMaces.IsOn) StringAssert.DoesNotContain("blunt", text, "there is no blunt weapon in the game yet");
                 }
         }
 

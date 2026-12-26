@@ -21,7 +21,7 @@ namespace Pachari.UI
             {
                 ("Smelting", new[] { "Smelting", SkillAction.GlasswareCategory }),
                 ("Ammunition", new[] { "Arrowheads", "Bolt Heads" }),
-                ("Weapons", new[] { "Swords", "Greatswords", "Shields" }),
+                ("Weapons", new[] { "Swords", "Greatswords", "Maces", "Shields" }), // the maces only once NewMaces is on
                 ("Armor", new[] { "Armor" }),
                 ("Jewelry", new[] { "Necklaces", "Rings" }),
                 ("Tools", new[] { "Tools", "Work Gear", "Relics" }),

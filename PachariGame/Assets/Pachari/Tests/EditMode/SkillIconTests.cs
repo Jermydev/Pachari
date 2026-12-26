@@ -103,6 +103,12 @@ namespace Pachari.Tests
                 var waiting = Database.Skills.SelectMany(s => s.LaterJewelry).Select(a => a.Item).ToHashSet();
                 items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
             }
+            // And the maces, see NewMacesTests.
+            if (!NewMaces.IsOn)
+            {
+                var waiting = Database.Skills.SelectMany(s => s.LaterMaces).Select(a => a.Item).ToHashSet();
+                items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
+            }
             Assert.IsNotEmpty(items);
             return items;
         }
