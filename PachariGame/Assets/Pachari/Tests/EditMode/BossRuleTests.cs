@@ -159,7 +159,13 @@ namespace Pachari.Tests
             string all = $"{rule.Name}, {style}: ready {seconds[1]:0} s and {potions[1]:0.0} potions, not ready {seconds[0]:0} s and {potions[0]:0.0} potions";
             TestContext.WriteLine(all);
             if (rule.Cost == RuleCost.PotionsBoil) Assert.Greater(potions[0], potions[1] * 1.8, all);
-            else Assert.That(seconds[0] / seconds[1], Is.InRange(1.12, 1.6), all);
+            else
+            {
+                // The long weapon of a knight can be the right kind of damage as well: only the rule is compared here.
+                var boss = DungeonOf(db, bossId).Waves.Select(w => w.Enemy).First(e => e.Id == bossId);
+                double Kind(bool ready) => 1 + Player(db, rule, style, ready).Combat.WeakBonus(boss, style) / 100.0;
+                Assert.That(seconds[0] * Kind(false) / (seconds[1] * Kind(true)), Is.InRange(1.12, 1.6), all);
+            }
             if (rule.Answer == RuleAnswer.Armour) return;
             foreach (bool ready in new[] { true, false })
                 if (ready || rule.Cost != RuleCost.PotionsBoil)

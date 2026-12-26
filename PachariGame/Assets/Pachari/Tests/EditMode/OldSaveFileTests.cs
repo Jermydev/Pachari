@@ -116,7 +116,7 @@ namespace Pachari.Tests
             var session = GameSession.FromSave(0, old, database);
             Assert.AreEqual((session.Combat.PlayerMaximumHealth, ""), (session.Combat.PlayerHealth, session.Combat.HealthLine));
             var now = session.ToSaveData(old.LastSavedUtc);
-            Assert.AreEqual((31, "none", 0.0), (now.version, now.companionAtCamp, now.healthLost));
+            Assert.AreEqual((SaveData.CurrentVersion, "none", 0.0), (now.version, now.companionAtCamp, now.healthLost));
         }
     }
 }

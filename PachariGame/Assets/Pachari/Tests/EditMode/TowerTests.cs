@@ -159,6 +159,7 @@ namespace Pachari.Tests
             // Blows are by chance, so a floor can be won without a scratch: climb until one floor did cost health (the first
             // floor for most runs) and test the carry-over on that one. Never relies on a single lucky or unlucky floor.
             int before = 0, maximum = tower.Fighter.MaximumHealth;
+            tower.Fighter.Struck += (strike, amount) => { if (strike is RaidStrike.Blow or RaidStrike.Cloud) before -= amount; }; // also in the moment of the win
             for (int number = 1; number <= 12 && tower.IsRunning; number++)
             {
                 while (tower.IsRunning && tower.Floor.Number == number) { before = tower.Fighter.Health; tower.Tick(.25f); }
