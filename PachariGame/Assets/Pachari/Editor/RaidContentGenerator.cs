@@ -34,7 +34,7 @@ namespace Pachari.Editor
             ("mirejaw_cleaver", "Mirejaw Cleaver", "melee", 30, 18, 0, 6, 4, 0),
             ("mirejaw_bow", "Mirejaw Bow", "ranged", 30, 15, 0, 6, 4, 0),
             ("mirejaw_staff", "Mirejaw Staff", "magic", 30, 19, 0, 6, 4, 0),
-            ("mirejaw_shield", "Mirejaw Shield", "defence", 30, 0, 9, 3, 3, 0),
+            ("mirejaw_shield", "Mirejaw Shield", "defence", 30, 0, 10, 3, 3, 0),
             ("tidemother_sabre", "Tidemother Saber", "melee", 50, 24, 0, 7, 5, 0),
             ("tidemother_bow", "Tidemother Bow", "ranged", 50, 25, 0, 7, 5, 0),
             ("tidemother_staff", "Tidemother Staff", "magic", 50, 23, 0, 7, 5, 0),
@@ -42,11 +42,11 @@ namespace Pachari.Editor
             ("galeshriek_spear", "Galeshriek Spear", "melee", 60, 36, 0, 8, 6, 0),
             ("galeshriek_bow", "Galeshriek Bow", "ranged", 60, 26, 0, 8, 6, 0),
             ("galeshriek_staff", "Galeshriek Staff", "magic", 60, 26, 0, 8, 6, 0),
-            ("galeshriek_shield", "Galeshriek Shield", "defence", 60, 0, 23, 4, 3, 0),
+            ("galeshriek_shield", "Galeshriek Shield", "defence", 60, 0, 25, 4, 3, 0),
             ("cinderhorn_greatsword", "Cinderhorn Greatsword", "melee", 70, 34, 0, 8, 6, 0),
             ("cinderhorn_bow", "Cinderhorn Bow", "ranged", 70, 29, 0, 8, 6, 0),
             ("cinderhorn_staff", "Cinderhorn Staff", "magic", 70, 31, 0, 8, 6, 0),
-            ("cinderhorn_shield", "Cinderhorn Shield", "defence", 70, 0, 28, 5, 3, 0),
+            ("cinderhorn_shield", "Cinderhorn Shield", "defence", 70, 0, 31, 5, 3, 0),
             ("nightmaw_blade", "Nightmaw Blade", "melee", 90, 47, 0, 10, 7, 0),
             ("nightmaw_bow", "Nightmaw Bow", "ranged", 90, 34, 0, 10, 7, 0),
             ("nightmaw_staff", "Nightmaw Staff", "magic", 90, 36, 0, 10, 7, 0),
@@ -54,7 +54,7 @@ namespace Pachari.Editor
             ("duskwyrm_greatsword", "Duskwyrm Greatsword", "melee", 99, 49, 0, 10, 7, 0),
             ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 10, 7, 0),
             ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 10, 7, 0),
-            ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 46, 6, 3, 0),
+            ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 50, 6, 3, 0),
         };
 
         [MenuItem("Pachari/Refresh Raid Gear and Pictures")]

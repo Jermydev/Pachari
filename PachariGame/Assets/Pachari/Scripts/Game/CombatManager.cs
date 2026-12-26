@@ -122,9 +122,10 @@ namespace Pachari.Game
             return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
         }
 
-        /// <summary>The same for a piece that is worn already: armour once asked for Defence, and what was put on then stays on.</summary>
+        /// <summary>The same for a piece that is worn already: armour once asked for Defence, and what was put on then stays on. A shield always does, because
+        /// the levels of the shields can move (see <see cref="Shields"/>).</summary>
         public int WornLevel(string owner, ItemDefinition item) =>
-            item?.WearStyle == null ? EquipLevel(owner, item) : Mathf.Max(EquipLevel(owner, item), skills.GetLevel("defence"));
+            item?.WearStyle == null ? EquipLevel(owner, item) : item.IsShield ? XpTable.MaxLevel : Mathf.Max(EquipLevel(owner, item), skills.GetLevel("defence"));
 
         /// <summary>Something is worn that could not be put on again now (see <see cref="WornLevel"/>).</summary>
         internal bool WearsAboveLevel => equipment.All.Any(e => database?.FindItem(e.itemId) is { WearStyle: not null } item && EquipLevel(e.skillId, item) < item.RequiredSkillLevel);

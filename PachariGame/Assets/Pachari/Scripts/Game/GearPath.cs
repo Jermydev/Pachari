@@ -172,6 +172,7 @@ namespace Pachari.Game
         internal static double Worth(ItemDefinition item)
         {
             if (item == null) return 0;
+            if (item.IsShield) return Shields.WorthOf(item);
             double power = item.CombatPower;
             if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
             else if (item.IsWand()) power *= MageWeapons.WandDamage / MageWeapons.WandInterval;

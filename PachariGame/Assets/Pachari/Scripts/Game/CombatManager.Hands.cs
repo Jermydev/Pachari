@@ -107,7 +107,7 @@ namespace Pachari.Game
         {
             if (EquippedShield != null) return null;
             var best = inventory.Slots.Select(id => database?.FindItem(id)).Where(i => i is { IsShield: true } && EquipLevel("defence", i) >= i.RequiredSkillLevel)
-                .OrderByDescending(i => ClassDefence.BlockOf(i) + i.CombatGuard).ThenByDescending(i => i.RequiredSkillLevel).FirstOrDefault();
+                .OrderByDescending(Shields.WorthOf).ThenByDescending(i => i.RequiredSkillLevel).FirstOrDefault();
             return best != null && equipment.TryEquip("defence", EquipmentSlot.Tool, best, inventory, EquipLevel("defence", best)) ? best : null;
         }
 

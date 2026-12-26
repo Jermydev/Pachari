@@ -119,7 +119,7 @@ namespace Pachari.Online
                     Wear(style, slot, i => i.CombatGuard + i.CombatPower);
             }
             Wear("ranged", EquipmentSlot.Ammo, i => i.AmmoDamagePercent);
-            Wear("defence", EquipmentSlot.Tool, i => i.CombatGuard);
+            Wear("defence", EquipmentSlot.Tool, i => Shields.WorthOf(i));
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
 
             var potion = database.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= level)

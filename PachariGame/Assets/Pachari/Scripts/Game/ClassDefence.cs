@@ -10,8 +10,8 @@ namespace Pachari.Game
     /// </summary>
     public static class ClassDefence
     {
-        /// <summary>Every knight can parry a little; metal and the shield do the rest.</summary>
-        public const int BaseBlock = 5, MostBlock = 65, MostEvasion = 45;
+        /// <summary>Every knight can parry a little; metal and the shield do the rest. All of it together, with the best shield and the Guard stance, is 76.</summary>
+        public const int BaseBlock = 5, MostBlock = 80, MostEvasion = 45;
         /// <summary>What the Guard (or Ward) stance adds to the class's own way of staying alive.</summary>
         public const int StanceBlock = 10, StanceEvasion = 5, StanceBarrier = 3;
         /// <summary>A dodge brings the archer's next shot this much of a whole wait closer.</summary>
@@ -36,7 +36,7 @@ namespace Pachari.Game
 
         /// <summary>Extra chance to block a hit, in percent: metal armour and shields.</summary>
         public static int BlockOf(ItemDefinition item) =>
-            item == null ? 0 : item.IsShield ? 11 + Tier(item.RequiredSkillLevel) / 6
+            item == null ? 0 : item.IsShield ? Shields.BlockOf(item)
             : item.ArmourStyle == "melee" ? Part(SetBlock(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>Chance to dodge a hit, in percent: leather armour.</summary>
