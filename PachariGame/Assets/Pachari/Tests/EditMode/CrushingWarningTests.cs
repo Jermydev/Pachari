@@ -93,7 +93,6 @@ namespace Pachari.Tests
                             var button = StyleButton(view.Element, "raid-style-" + style);
                             Assert.AreEqual(IsCrushed(style), button.ClassListContains("raid-styles__button--risky"), where);
                             Assert.IsFalse(IsCrushed(style) && button.ClassListContains("raid-styles__button--weak"), where + ": advised");
-                            if (IsCrushed(style)) for (int phase = 0; phase < boss.Phases; phase++) Assert.AreNotEqual(style, raids.AdvisedStyle(boss, phase), where);
                         }
                     }
                 }

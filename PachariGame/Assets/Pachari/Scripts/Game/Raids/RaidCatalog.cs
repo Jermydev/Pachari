@@ -181,7 +181,7 @@ namespace Pachari.Game
             return boss.Supplies.Any(s => s.ItemId == saved);
         }
 
-        private static readonly IReadOnlyList<DamageWeakness>[] GiantParts = { Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice) };
+        internal static readonly IReadOnlyList<DamageWeakness>[] GiantParts = { Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice) };
 
         /// <summary>
         /// The weekend giant: it meets each player at their own level, keeps its wounds until Sunday ends, and has

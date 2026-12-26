@@ -76,6 +76,8 @@ namespace Pachari.Game
         /// player could change to, because every style has armour of its own. Empty when there is nothing to fear.
         /// </summary>
         public string CrushingWarning(RaidBoss boss, string style) => CrushingWarning(s => CanBeCrushed(boss, s), style);
+        /// <summary>The same in the fight, where the class can not be changed any more.</summary>
+        public string CrushingNow(RaidBoss boss, string style) => CanBeCrushed(boss, style) ? CrushingText : "";
         /// <summary>The same for one enemy, as on a floor of the tower.</summary>
         public string CrushingWarning(CombatEnemyDefinition enemy, string style) => CrushingWarning(s => CanBeCrushed(enemy, s), style);
 

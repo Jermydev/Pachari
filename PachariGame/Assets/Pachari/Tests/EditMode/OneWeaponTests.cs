@@ -130,7 +130,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void InTheTowerTheClassChangesAsBeforeButNoWeaponOnAFloor()
+        public void OnAFloorOfTheTowerNeitherClassNorWeaponChanges()
         {
             var session = New();
             session.Tower.UseStyle("melee");
@@ -143,8 +143,8 @@ namespace Pachari.Tests
                 Assert.IsFalse(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, weapon), style);
                 Assert.AreEqual("You can change your weapon after this fight.", session.Combat.LastMessage);
             }
-            Assert.IsTrue(session.Tower.UseStyle("ranged"));
-            Assert.AreEqual("ranged", session.Tower.Fighter.Style);
+            Assert.IsFalse(session.Tower.UseStyle("ranged"), "nor the class");
+            Assert.AreEqual("melee", session.Tower.Fighter.Style);
             session.Tower.Leave();
             Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, Other(session, "ranged", EquipmentSlot.Tool, i => session.Inventory.Count(i.Id) > 0)), session.Combat.LastMessage);
         }

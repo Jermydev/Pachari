@@ -1,4 +1,5 @@
 using Pachari.Game;
+using Pachari.Skills;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -35,7 +36,6 @@ namespace Pachari.UI
         private void SetupFights(VisualElement root)
         {
             if (raidView != null) raidView.SpecialsWanted += () => ShowSpecials(currentSession?.Raids.Style, true);
-            if (towerView != null) towerView.ElementWanted += () => ShowElements(currentSession?.Tower.Floor?.Foe);
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
 
@@ -46,13 +46,20 @@ namespace Pachari.UI
             BindJournal(session);
             if (combatPanel == null) return;
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
-            combatPanel.ElementWanted -= ShowElements; combatPanel.ElementWanted += ShowElements;
             combatPanel.TakeBest = TakeBest;
             combatPanel.PotionsWanted -= OpenPotionShop; combatPanel.PotionsWanted += OpenPotionShop;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
             combatPanel.TowerWanted -= ShowTower; combatPanel.TowerWanted += ShowTower;
             combatPanel.RaidsWanted -= OpenRaids; combatPanel.RaidsWanted += OpenRaids;
             (combatPanel.TowerNow, combatPanel.RaidsNow) = (TowerNow, RaidsNow);
+        }
+
+        // "Take my best" on the card of an enemy or a dungeon.
+        private string TakeBest(string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon)
+        {
+            if (currentSession == null) return "";
+            var best = dungeon != null ? BestWeapon.For(currentSession, database, style, dungeon) : BestWeapon.For(currentSession, database, style, enemy);
+            return best?.Take(currentSession, style) ?? WeaponPlaces.Needed(database, style);
         }
 
         private void OpenRaids() => OpenParty(false);

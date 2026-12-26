@@ -65,6 +65,7 @@ namespace Pachari.UI
 
             foreach (var page in new[] { lobbyPage, dungeonPage, partyBar, fightPage, resultPage }) Element.Add(page);
             lobbyStyles = new StylePicker(this);
+            typePicker = new DamageTypePicker(Refresh);
 
             var row = Add(lobbyPage, Box("raid-cards"));
             // Seven bosses beside each other: with little room the pictures shrink, so no name is cut in the middle of a word.
@@ -114,12 +115,8 @@ namespace Pachari.UI
         public Func<ulong, string> TitleAfterName { get; set; } = _ => "";
         private string Titled(string name, string playerId) => ulong.TryParse(playerId, out ulong id) ? name + TitleAfterName(id) : name;
 
-        /// <summary>Puts the saved gear sets under each choice of style: before a fight and in it.</summary>
-        public void AddGearSets(Func<VisualElement> strip)
-        {
-            foreach (var styles in new[] { lobbyStyles, fightStyles })
-                styles.Root.parent.Insert(styles.Root.parent.IndexOf(styles.Root) + 1, strip());
-        }
+        /// <summary>Puts the saved gear sets under the choice of class. In the fight there is no choice any more.</summary>
+        public void AddGearSets(Func<VisualElement> strip) => lobbyStyles.Root.parent.Insert(lobbyStyles.Root.parent.IndexOf(lobbyStyles.Root) + 1, strip());
 
         public bool Visible
         {
@@ -202,8 +199,8 @@ namespace Pachari.UI
             bossText.text = LaterTexts.Or(boss.Id, boss.Description, session?.Quests);
             var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => DamageWords.Kinds(boss.WeakIn(p))).ToList();
             string order = $"First it is weak to {weak[0]}" + string.Concat(weak.Skip(1).Select(word => ", then to " + word));
-            string use = RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style))
-                ? "Pick what each of your classes brings, and only change to one with good armor." : "Pick what each of your classes brings.";
+            string use = "Class, weapon, points and element stay the same until it is over, so choose before you start."
+                + (RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style)) ? " Take a class with good armor." : "");
             bossRules.text = boss.IsGiant
                 ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
@@ -332,7 +329,8 @@ namespace Pachari.UI
             }
             else RefreshSeats(id => raids.Board.ready.Contains(id) ? ("Ready", true) : ("Not ready", false));
             // The style it is weak to first stands out, as it does in the fight.
-            lobbyStyles.Refresh(boss, boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0);
+            lobbyStyles.Refresh(boss);
+            RefreshTypes(boss);
             potionNote.text = PotionLine(boss);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
@@ -412,7 +410,7 @@ namespace Pachari.UI
             return row.Root;
         }
 
-        // The three styles as buttons: for the start of a raid, and to change in the fight.
+        // The three styles as buttons, for the start of a raid or a dungeon together. In the fight there is no other.
         private sealed class StylePicker
         {
             public readonly VisualElement Root = Box("raid-styles");
@@ -420,13 +418,11 @@ namespace Pachari.UI
             public readonly Label Hint = Text("party-own__hint");
             private readonly RaidView view;
             private readonly List<Button> buttons = new();
-            /// <summary>In a fight the controller begins on the style in use: from there everything is near, and a press by mistake changes nothing.</summary>
-            public bool IsWhereTheControllerBegins { private get; set; }
 
             public StylePicker(RaidView view)
             {
                 this.view = view;
-                Hint.text = "Green: best against this enemy";
+                Hint.text = "Green: right most often here";
                 foreach (string style in RaidFighter.Styles)
                 {
                     var button = MakeButton(view.StyleName(style), () => view.ChooseStyle(style), "raid-style-" + style, "raid-styles__button");
@@ -435,35 +431,49 @@ namespace Pachari.UI
                 }
             }
 
-            /// <summary>Green is every class that brings what the boss is weak to in this part, but only with armour that can stand the boss.</summary>
-            public void Refresh(RaidBoss boss, int phase)
+            /// <summary>
+            /// Green is the class whose type is right for more of the enemies than that of another one, but only with armour that can stand them. In a raid all
+            /// are right equally often, so there none is green.
+            /// </summary>
+            public void Refresh(RaidBoss boss)
             {
-                var foe = boss.Foe(phase, view.raids.BestLevel);
+                var combat = view.session.Combat;
+                int Right(string style) => !view.raids.CanUse(style) || combat.CanBeCrushed(boss, style) ? -1
+                    : Enumerable.Range(0, boss.Phases).Count(p => combat.WeakBonus(boss.Foe(p, view.raids.BestLevel), style) > 0);
+                int most = RaidFighter.Styles.Max(Right), least = RaidFighter.Styles.Min(Right);
                 bool anyGreen = false;
                 for (int i = 0; i < buttons.Count; i++)
                 {
                     string style = RaidFighter.Styles[i];
-                    bool able = view.raids.CanUse(style), risky = able && view.session.Combat.CanBeCrushed(boss, style);
+                    bool able = view.raids.CanUse(style), risky = able && combat.CanBeCrushed(boss, style);
                     buttons[i].EnableInClassList("raid-styles__button--on", view.raids.Style == style);
-                    buttons[i].EnableInClassList(PadNavigator.StartClass, IsWhereTheControllerBegins && view.raids.Style == style);
-                    bool green = able && !risky && view.session.Combat.WeakBonus(foe, style) > 0;
+                    bool green = most > 0 && most > least && Right(style) == most;
                     anyGreen |= green;
                     buttons[i].EnableInClassList("raid-styles__button--weak", green);
                     buttons[i].EnableInClassList("raid-styles__button--risky", risky);
-                    buttons[i].SetEnabled(able && !(view.raids.Fighter?.IsDown ?? false));
-                    buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : view.risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
+                    buttons[i].SetEnabled(able);
+                    buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : risky ? "\nweak armor" : "");
                 }
                 SetDisplay(Hint, anyGreen && !view.IsTight);
             }
         }
 
-        private readonly RiskyStyle risk = new();
-
-        /// <summary>Fights in this style from now on. In the middle of a fight it asks first when one blow could take all health in it.</summary>
+        /// <summary>Goes in as this class.</summary>
         public void ChooseStyle(string style)
         {
-            if (!risk.Asks(style, raids.IsRiskyChange(style))) raids.UseStyle(style);
+            raids.UseStyle(style);
             Refresh();
+        }
+
+        // What the class hits with, chosen here too, and in which parts it is right.
+        private readonly DamageTypePicker typePicker;
+        private readonly Label typeRight = Text("raid__copy party-own__right");
+
+        private void RefreshTypes(RaidBoss boss)
+        {
+            typePicker.Refresh(session.Combat, raids.Style);
+            typeRight.text = boss.IsDungeon ? session.Combat.BestTypeText(boss.Dungeon, raids.Style) : session.Combat.RightPartsText(boss, raids.Style);
+            SetDisplay(typeRight, typeRight.text.Length > 0);
         }
 
         // Helpers ---------------------------------------------------------------------------------

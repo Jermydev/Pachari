@@ -126,7 +126,7 @@ namespace Pachari.Game
         }
 
         /// <summary>On this floor one blow could take all health in that style: the page asks before it changes to it.</summary>
-        public bool IsRiskyChange(string styleId) => IsRunning && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Floor.Foe, styleId);
+        public bool IsRiskyChange(string styleId) => IsRunning && !IsFixed && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Floor.Foe, styleId);
 
         /// <summary>The style to change to for more damage on this floor, but never one in which a blow can take all health. Null when there is none.</summary>
         public string AdvisedStyle(TowerFloor floor) =>
@@ -144,11 +144,14 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>Picks the style to go in with, or changes style in the tower.</summary>
+        /// <summary>On a floor nothing can be changed; in the rest before it everything can.</summary>
+        public bool IsFixed => IsRunning && RestLeft <= 0;
+
+        /// <summary>Picks the style to go in with, or changes style in the rest between two floors.</summary>
         public bool UseStyle(string styleId)
         {
             if (Array.IndexOf(RaidFighter.Styles, styleId) < 0 || !CanUse(styleId)) return false;
-            if (Fighter != null && Fighter.Style != styleId && !Fighter.SwitchTo(styleId)) return false;
+            if (Fighter != null && Fighter.Style != styleId && (IsFixed || !Fighter.SwitchTo(styleId))) return false;
             style = styleId;
             Changed?.Invoke();
             return true;

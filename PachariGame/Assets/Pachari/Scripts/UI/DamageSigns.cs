@@ -48,7 +48,7 @@ namespace Pachari.UI
             sign.focusable = canPick;
             sign.pickingMode = canPick ? PickingMode.Position : PickingMode.Ignore;
             if (!canPick) return sign;
-            sign.tooltip = style == "magic" ? $"Click to take {DamageWords.Of(weak.Type)}." : $"Click to take {DamageWords.Points(weak.Type)} points.";
+            sign.tooltip = style == "magic" ? $"Click to take {DamageWords.Of(weak.Type)}." : $"Click to take {DamageWords.Tips(weak.Type)}.";
             sign.clicked += () => pick(weak.Type);
             return sign;
         }

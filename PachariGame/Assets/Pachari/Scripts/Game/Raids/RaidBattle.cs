@@ -149,6 +149,7 @@ namespace Pachari.Game
                 // Only the first stay counts in a raid; at the giant each new one starts from nothing.
                 if (fighter.Stint != 0 && !Boss.IsGiant) return;
                 fighter.Stint = report.stint;
+                if (Array.IndexOf(RaidFighter.Styles, report.style) >= 0) fighter.Style = report.style; // the class of the start: it stays to the end
                 fighter.HeardTotal = 0;
                 fighter.StintStart = Math.Max(Math.Max(0, Elapsed), fighter.DownUntil);
             }
@@ -162,7 +163,6 @@ namespace Pachari.Game
                 fighter.LastHitAt = Elapsed;
                 if (HitsCount) Count(fighter, added);
             }
-            fighter.Style = Array.IndexOf(RaidFighter.Styles, report.style) >= 0 ? report.style : fighter.Style;
             fighter.MaximumHealth = Math.Clamp(report.maximum, 1, 100000);
             bool stood = fighter.Health > 0;
             fighter.Health = Math.Clamp(report.health, 0, fighter.MaximumHealth);

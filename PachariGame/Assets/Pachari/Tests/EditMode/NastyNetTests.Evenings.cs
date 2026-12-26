@@ -188,7 +188,7 @@ namespace Pachari.Tests
                 if (Dice.Next(6) == 0) p.Session.Combat.SetStance(RaidFighter.Styles[Dice.Next(3)], (Stance)Dice.Next(3));
                 if (raids.IsFighting)
                 {
-                    if (raids.FindBoss(raids.Board.fight.boss) is { } foe && Dice.Next(3) > 0) raids.UseStyle(RightType.StyleFor(p.Session.Combat, foe.Foe(raids.Board.fight.phase, 99)));
+                    if (Dice.Next(9) == 0) Assert.AreEqual(raids.Fighter.Style, raids.UseStyle(RaidFighter.Styles[Dice.Next(3)]) ? raids.Style : raids.Fighter.Style, "the class stays");
                     if (Dice.Next(60) == 0) raids.LeaveFight();
                     return;
                 }
@@ -453,7 +453,6 @@ namespace Pachari.Tests
             for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
             {
                 if (second % 40 == 7) evening.Steam.Break(1, (ulong)evening.Steam.Random.Next(2, players + 1));
-                foreach (var p in evening.Players.Where(p => p.Raids.IsFighting)) if (p.Raids.AdvisedStyle(boss, p.Raids.Board.fight.phase) is { } better) p.Raids.UseStyle(better);
                 evening.Pass(1, () => { foreach (var p in evening.Players) if (p.Raids.Fighter is { } me) saw[p] = me.Damage; });
             }
             var all = host.Raids.Result;
@@ -478,7 +477,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>
-        /// Everyone changes style and stance all the time, somebody leaves and somebody's game dies and comes back: the XP of a raid is shared by the damage
+        /// Everyone changes the stance all the time and tries to change the class, somebody leaves and somebody's game dies and comes back: the XP of a raid is shared by the damage
         /// that was done in each stance, to the point, and comes once. Whose game died has no fight any more, and nothing for it.
         /// </summary>
         [Test]

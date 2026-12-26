@@ -109,7 +109,7 @@ namespace Pachari.Game
             Combat.Upgrades = Tools;
             Combat.Clock = () => CropTimeUtc;
             // What this says holds for weapon, points and element alike. In a raid only the class changes on the way; in the tower the rest between two floors is open.
-            Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower is { IsRunning: true, RestLeft: <= 0 };
+            Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower?.IsFixed == true;
             Combat.PotionWays = potion => PotionPlaces.Ways(this, database, potion);
             Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill);
             WireGear();

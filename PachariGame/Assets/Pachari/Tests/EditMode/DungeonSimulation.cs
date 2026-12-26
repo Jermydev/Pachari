@@ -25,18 +25,19 @@ namespace Pachari.Tests
 
         private static string StyleFor(CombatManager combat, RaidBoss dungeon, int phase, string now) => RightType.StyleFor(combat, dungeon.Foe(phase, 99), now);
 
-        /// <summary>A group in crafted gear that changes to the style each wave is weak to.</summary>
+        /// <summary>A group in crafted gear that goes in as the class, and with the kind, that is done soonest: nothing can be changed later.</summary>
         public static Outcome Group(SkillDatabase database, RaidBoss dungeon, int players, int level, int tries, bool potions = true)
         {
             var group = Enumerable.Range(0, players).Select(_ => RaidSimulation.Crafted(database, level, potions ? 1000000 : 0)).ToList();
-            foreach (var session in group) RightType.Prepare(session.Combat, dungeon);
+            string best = "melee";
+            foreach (var session in group) best = RightType.ClassFor(session.Combat, dungeon, level);
             double most = RaidKit.Of(group[0].Skills, group[0].Equipment).MostDamagePerSecond(database, dungeon);
             var outcome = new Outcome { Tries = tries };
             for (int run = 0; run < tries; run++)
             {
                 var random = new Random(100003 + run);
                 var battle = new RaidBattle(1, dungeon, group.Select((_, i) => ((ulong)(i + 1), "P" + i, level, "melee", most)), random);
-                var fighters = group.Select(s => new RaidFighter(s, database, dungeon, 1, StyleFor(s.Combat, dungeon, 0, "melee"), random)).ToList();
+                var fighters = group.Select(s => new RaidFighter(s, database, dungeon, 1, best, random)).ToList();
                 const float step = .5f;
                 int rested = 0;
                 float rest = 0;
@@ -54,7 +55,6 @@ namespace Pachari.Tests
                     for (int i = 0; i < players; i++)
                     {
                         var me = fighters[i];
-                        me.SwitchTo(StyleFor(group[i].Combat, dungeon, battle.Phase, me.Style));
                         if (rest > 0) me.Rest(step); else me.Tick(step, now);
                         if (me.IsDown || Math.Floor(battle.Elapsed) != Math.Floor(battle.Elapsed - step))
                             battle.Hear((ulong)(i + 1), new RaidReport { fight = 1, stint = me.Stint, damage = me.Damage, health = me.Health, maximum = me.MaximumHealth, style = me.Style });

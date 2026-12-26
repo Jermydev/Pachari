@@ -8,6 +8,7 @@ using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
@@ -156,7 +157,10 @@ namespace Pachari.Tests
             Assert.Greater(session.Tower.RestLeft, 0);
             Assert.IsTrue(session.Combat.ChooseType(CombatDamageType.Ice));
             Assert.IsFalse(session.Combat.IsInTheFight("melee", EquipmentSlot.Tool));
+            Assert.IsTrue(session.Tower.UseStyle("melee") && session.Tower.UseStyle("magic"), "the class too");
             while (session.Tower.RestLeft > 0) session.Tower.Tick(.25f);
+            Assert.IsFalse(session.Tower.UseStyle("melee"));
+            Assert.AreEqual(("magic", "magic"), (session.Tower.Style, session.Tower.Fighter.Style));
             Assert.IsFalse(session.Combat.ChooseType(CombatDamageType.Wind));
             Assert.AreEqual("You can change your element after this fight.", session.Combat.LastMessage);
             Assert.IsTrue(session.Combat.IsInTheFight("melee", EquipmentSlot.Tool));
@@ -187,12 +191,73 @@ namespace Pachari.Tests
         {
             var session = Fighter(30);
             var mirejaw = RaidCatalog.Find("mirejaw"); // blunt, fire, earth / slashing, lightning, wind / piercing, water, ice
-            session.Raids.UseStyle("melee");
-            Assert.AreEqual("magic", session.Raids.AdvisedStyle(mirejaw, 0), "his fire");
-            Assert.IsNull(session.Raids.AdvisedStyle(mirejaw, 1), "the sword is right");
-            Assert.AreEqual("ranged", session.Raids.AdvisedStyle(mirejaw, 2));
+            string Advised(int part) => session.Combat.BetterStyle(mirejaw.Foe(part, 30), "melee", _ => true);
+            Assert.AreEqual("magic", Advised(0), "his fire");
+            Assert.IsNull(Advised(1), "the sword is right");
+            Assert.AreEqual("ranged", Advised(2));
             session.Combat.ChooseType(CombatDamageType.Water);
-            Assert.IsNull(session.Raids.AdvisedStyle(mirejaw, 0), "nobody brings blunt, fire or earth now");
+            Assert.IsNull(Advised(0), "nobody brings blunt, fire or earth now");
+        }
+
+        /// <summary>In the lobby everybody reads where the own kind is right, because nothing can be changed later.</summary>
+        [Test]
+        public void TheLobbySaysInWhichPartsTheOwnKindIsRight()
+        {
+            var session = Fighter(99);
+            var mirejaw = RaidCatalog.Find("mirejaw");
+            string Said(RaidBoss boss, string style) => session.Combat.RightPartsText(boss, style);
+            Assert.AreEqual("Your weapon is right in part 2 of 3.", Said(mirejaw, "melee"));
+            Assert.AreEqual("Your fire is right in part 1 of 3.", Said(mirejaw, "magic"));
+            Assert.AreEqual("Your Needle points are right in part 3 of 3.", Said(mirejaw, "ranged"));
+            session.Combat.ChooseType(CombatDamageType.Blunt);
+            Assert.AreEqual("Your blunt tips are right in part 1 of 3.", Said(mirejaw, "ranged"));
+            Assert.AreEqual("Your weapon is right in parts 1 and 4 of 4.", Said(RaidCatalog.Find("duskwyrm"), "melee"));
+            Assert.AreEqual("Your fire is right in part 1 of 3.", Said(RaidCatalog.Giant, "magic"));
+            foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
+                foreach (string style in RaidFighter.Styles)
+                    foreach (var type in DamageTypes.Of(style)) { session.Combat.TakeType(type); StringAssert.DoesNotContain("no part", Said(boss, style)); }
+        }
+
+        /// <summary>"Blunt tips" are two words and need sentences of their own.</summary>
+        [Test]
+        public void BluntTipsStandRightInEverySentence()
+        {
+            var session = Fighter(60);
+            var combat = session.Combat;
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Blunt));
+            Assert.AreEqual("Your arrows and bolts have blunt tips now.", combat.LastMessage);
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Slashing));
+            Assert.AreEqual("Your arrows and bolts have Razor points now.", combat.LastMessage);
+            var weak = new[] { new DamageWeakness(CombatDamageType.Blunt, 30) };
+            Assert.AreEqual("Your blunt tips are right for it: 30% more damage.", DamageWords.Right("ranged", CombatDamageType.Blunt, weak));
+            Assert.AreEqual("Nothing is lost. Blunt tips would do 30% more.", DamageWords.Better("ranged", weak[0]));
+            Assert.AreEqual("Nothing is lost. Razor points would do 20% more.", DamageWords.Better("ranged", new DamageWeakness(CombatDamageType.Slashing, 20)));
+            var ammo = database.FindItem("yew_arrows");
+            Assert.AreEqual($"{ammo.DisplayName} with blunt tips", DamageWords.WithPoints(ammo, CombatDamageType.Blunt));
+            var shell = Enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Blunt) > 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Piercing) == 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 0);
+            Assert.AreEqual("You take blunt tips. They do the most damage here.", BestWeapon.For(session, database, "ranged", shell).Take(session, "ranged"));
+            var picker = new Pachari.UI.DamageTypePicker();
+            picker.Refresh(combat, "ranged");
+            Assert.AreEqual("Blunt tips", picker.Q<UnityEngine.UIElements.Button>("arrow-points-blunt").text);
+            Assert.AreEqual("Needle\npiercing", picker.Q<UnityEngine.UIElements.Button>("arrow-points-piercing").text);
+        }
+
+        /// <summary>A mage has the six elements always at hand: no window.</summary>
+        [Test]
+        public void TheSixElementsAreButtonsUnderTheGear()
+        {
+            var session = Fighter(60);
+            var picker = new Pachari.UI.DamageTypePicker();
+            picker.Refresh(session.Combat, "magic");
+            var buttons = DamageTypes.Elements.Select(e => picker.Q<UnityEngine.UIElements.Button>("element-" + DamageWords.Of(e))).ToList();
+            Assert.AreEqual(6, buttons.Count(b => b != null));
+            CollectionAssert.AreEqual(DamageTypes.Elements.Select(DamageWords.Name), buttons.Select(b => b.text));
+            session.Combat.ChooseType(CombatDamageType.Ice);
+            picker.Refresh(session.Combat, "magic");
+            Assert.AreEqual("Ice", buttons.Single(b => b.ClassListContains("damage-type__chosen")).text);
+            Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
+            picker.Refresh(session.Combat, "magic");
+            Assert.IsTrue(buttons.All(b => !b.enabledSelf), "not in a fight");
         }
 
         // ---- "Take my best" ----
@@ -309,7 +374,7 @@ namespace Pachari.Tests
             Assert.AreEqual("Nothing is lost. A piercing weapon would do 20% more.", DamageWords.Better("melee", new DamageWeakness(CombatDamageType.Piercing, 20)));
             var ammo = database.AllItems.First(i => i.IsAmmo && !i.IsBoltAmmo);
             Assert.AreEqual($"{ammo.DisplayName} with Razor points", DamageWords.WithPoints(ammo, CombatDamageType.Slashing));
-            CollectionAssert.DoesNotContain(new[] { "Hammer", "Crusher", "Knuckle", "Ram", "Stone" }, DamageWords.BluntPoints);
+            Assert.AreEqual("Blunt tips", DamageWords.BluntPoints, "as the owner wants it");
             foreach (var type in DamageTypes.Elements) StringAssert.DoesNotContain("frost", DamageWords.Of(type));
         }
     }

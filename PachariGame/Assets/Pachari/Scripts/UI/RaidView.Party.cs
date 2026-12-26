@@ -89,6 +89,8 @@ namespace Pachari.UI
             Add(line, Text("raid__caption")).text = "YOUR CLASS";
             line.Add(lobbyStyles.Hint);
             style.Add(lobbyStyles.Root);
+            style.Add(typePicker);
+            style.Add(typeRight);
             style.Add(potionNote);
             BuildRoles(ownChoices);
             Add(own, Box("raid__space"));

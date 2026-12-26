@@ -221,14 +221,10 @@
 .damage-type__points { flex-direction: row; margin-top: 2px; }
 .damage-type__points > .button { flex-grow: 1; flex-basis: 0; margin: 0 2px; padding: 2px 2px; min-height: 40px; font-size: var(--text-15); }
 .damage-type__note { margin: 3px 0 0 0; padding: 0; font-size: var(--text-14); white-space: normal; -unity-text-align: middle-center; color: rgb(222, 206, 180); }
-.damage-type > .damage-type__element { margin: 0; padding: 5px 4px; min-height: 36px; font-size: var(--text-15); }
-.damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); color: rgb(255, 232, 170); }
-.records-panel.element-window { width: 620px; }
-.elements { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin: 12px 6px 4px 6px; }
-.elements > .element { width: 32%; min-height: 78px; margin: 0 0 10px 0; padding: 6px 4px; font-size: var(--text-19); white-space: normal; }
-.elements > .element--mine { background-color: rgba(70, 48, 26, 0.9); }
-.elements > .element--right { border-width: 2px; border-color: rgb(255, 206, 104); }
-.elements__help { margin: 0 6px 6px 6px; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(222, 206, 180); }
+.damage-type__elements { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 2px; }
+.damage-type__elements > .button { width: 32%; margin: 0 0 3px 0; padding: 2px 2px; min-height: 30px; font-size: var(--text-15); border-width: 2px; border-color: rgba(116, 84, 48, 0.6); }
+.damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); background-color: rgba(92, 62, 30, 0.95); -unity-font-style: bold; }
+.damage-type__points > .button.damage-type__chosen { color: rgb(255, 232, 170); }
 
 /* ===== A low screen ===== */
 .screen--low .place-tile { min-height: 104px; margin-bottom: 7px; padding: 4px 8px; }

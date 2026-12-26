@@ -282,11 +282,11 @@ namespace Pachari.Game
         private string ItemName(string id) => database?.FindItem(id)?.DisplayName ?? "old item";
         private string SkillName(string id) => id == "combat" ? "combat" : database?.Get(id)?.DisplayName ?? id;
 
-        // Other gear in a fight takes as long as another style does, whether it is a raid, a dungeon together or the tower.
+        // Other gear in a fight takes a moment, whether it is a raid, a dungeon together or the tower. Another class is only taken where it is free (Raids, EndlessTower).
         private void FollowInFights(string style, bool gearChanged, bool useStyle)
         {
             // In armour that is far too weak the page asks before it changes the style.
-            if (useStyle && !session.Raids.IsRiskyChange(style) && !session.Tower.IsRiskyChange(style)) { session.Raids.UseStyle(style); session.Tower.UseStyle(style); }
+            if (useStyle && !session.Tower.IsRiskyChange(style)) { session.Raids.UseStyle(style); session.Tower.UseStyle(style); }
             if (!gearChanged) return;
             foreach (var fighter in new[] { session.Raids.Fighter, session.Tower.Fighter })
                 if (fighter != null && fighter.Style == style) fighter.ChangeGear();
