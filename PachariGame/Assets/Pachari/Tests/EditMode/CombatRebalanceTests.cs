@@ -113,21 +113,52 @@ namespace Pachari.Tests
         private void ANewCharacterWithStarterPotionsLastsFifteenMinutes(string style)
         {
             var (area, scout) = Scout();
-            var session = NewCharacter(style, true);
-            Assert.AreEqual(GameSession.StarterPotionCount, session.Inventory.Count(GameSession.StarterPotionId));
-            Assert.AreEqual(GameSession.StarterPotionId, session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
-            bool died = false;
-            session.Combat.Died += (a, b) => died = true;
-            Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
-            long xp = session.Skills.GetXp(style);
-            float t = 0;
-            for (; t < 900f && !died; t += .5f)
+            var luck = Random.state;
+            for (int seed = 0; seed < 40; seed++)
             {
-                session.Skills.SetXp(style, xp);
-                session.Skills.SetXp("defence", 0);
-                session.Combat.Tick(.5f);
+                Random.InitState(seed);
+                var session = NewCharacter(style, true);
+                Assert.AreEqual(GameSession.StarterPotionCount, session.Inventory.Count(GameSession.StarterPotionId));
+                Assert.AreEqual(GameSession.StarterPotionId, session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                bool died = false;
+                session.Combat.Died += (a, b) => died = true;
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
+                float t = 0;
+                for (; t < 900f && !died; t += .5f) session.Combat.Tick(.5f); // the levels go up, as in the game
+                Assert.IsFalse(died, $"{style}, luck {seed}, died after {t / 60f:F1} minutes");
             }
-            Assert.IsFalse(died, $"{style} died after {t / 60f:F1} minutes");
+            Random.state = luck;
+        }
+
+        // Who hits harder wins faster and also drinks faster: what counts is how far a potion goes. Held at level 1, over the first 20 potions, as before there were
+        // kinds of damage.
+        [Test] public void AStarterPotionIsWorthAsManyWinsAsBefore() => Cases.Run(this);
+        [Case("melee", 3.8)]
+        [Case("ranged", 4.45)]
+        [Case("magic", 6.7)]
+        private void AStarterPotionIsWorthAsManyWinsAsBefore(string style, double before)
+        {
+            const int fighters = 40, potions = 20;
+            var (area, scout) = Scout();
+            var luck = Random.state;
+            int wins = 0;
+            for (int seed = 0; seed < fighters; seed++)
+            {
+                Random.InitState(seed);
+                var session = NewCharacter(style, true);
+                session.Combat.EnemyDefeated += _ => wins++;
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
+                long xp = session.Skills.GetXp(style);
+                while (session.Inventory.Count(GameSession.StarterPotionId) > GameSession.StarterPotionCount - potions)
+                {
+                    Assert.IsTrue(session.Combat.IsActive, $"{style}, luck {seed}, fell with potions left");
+                    session.Skills.SetXp(style, xp);
+                    session.Skills.SetXp("defence", 0);
+                    session.Combat.Tick(.25f);
+                }
+            }
+            Random.state = luck;
+            Assert.GreaterOrEqual(wins / (double)(fighters * potions), before * .98, style);
         }
 
         [Test]

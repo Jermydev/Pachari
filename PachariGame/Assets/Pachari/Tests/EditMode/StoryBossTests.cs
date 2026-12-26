@@ -70,6 +70,26 @@ namespace Pachari.Tests
             StringAssert.Contains("SAFE", line);
         }
 
+        /// <summary>
+        /// A knight without a shield and with the least gear of the story can fall to Karn and to the Drowned Crown. Then the card warns before the fight and
+        /// names a potion that is strong enough, and with that one nobody falls.
+        /// </summary>
+        [Test] public void WhoCanFallWithoutAShieldIsWarnedAndThePotionThatIsNamedIsEnough() => Cases.Run(this);
+        private void WhoCanFallWithoutAShieldIsWarnedAndThePotionThatIsNamedIsEnough([Values("kiln_king", "drowned_crown")] string boss, [Values] Stance stance, [Values(false, true)] bool spear)
+        {
+            const int fights = 120;
+            var fighter = Fighter(boss, "melee", stance);
+            (fighter.BothHands, fighter.Spear) = (true, spear);
+            int Falls() => Enumerable.Range(40_000, fights).Count(luck => !fighter.Fight(luck).won);
+            var (text, isReady) = fighter.Ready().Combat.WhatToBring(fighter.Dungeon, "melee");
+            if (isReady) { Assert.AreEqual(0, Falls(), text); return; }
+            StringAssert.Contains("you can fall at any time", text);
+            fighter.Potion = database.HealingItems.SingleOrDefault(i => text.Contains($" {i.DisplayName}s are strong enough"));
+            Assert.IsNotNull(fighter.Potion, text);
+            Assert.AreEqual(0, Falls(), $"with {fighter.Potion.Id}, as it said: {text}");
+            Assert.IsTrue(fighter.Ready().Combat.WhatToBring(fighter.Dungeon, "melee").isReady);
+        }
+
         /// <summary>Act 9 has no boss of its own but the tower: its story floor, with a good stock of the potion that the story led to.</summary>
         [Test] public void TheFloorOfTheStoryIsReachedWithEnoughPotions() => Cases.Run(this);
         private void TheFloorOfTheStoryIsReachedWithEnoughPotions([Values("melee", "ranged", "magic")] string style, [Values] Stance stance)
