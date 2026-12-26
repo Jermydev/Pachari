@@ -109,7 +109,8 @@
 .computer.larger-text .raid-styles__button { margin-right: 4px; padding-left: 1px; padding-right: 1px; }
 .computer.text-140 .party .party-own__role { display: none; }
 /* Larger letters on a page of full height: class and role stand beside each other, so the box is low enough for the words about the boss above it. */
-.computer.text-125 .party .party-own, .computer.text-140 .party .party-own { width: 780px; }
+.computer.text-125 .party .party-own, .computer.text-140 .party .party-own { width: 750px; }
+.computer.text-125 .party .party-seat__class, .computer.text-140 .party .party-seat__class { max-width: 100%; white-space: normal; }
 .computer.text-125 .screen--low .party .party-own, .computer.text-140 .screen--low .party .party-own { width: 100%; }
 .computer.text-125 .party .party-own__choices, .computer.text-140 .party .party-own__choices { flex-direction: row; }
 .computer.text-125 .party .party-own__style, .computer.text-140 .party .party-own__style { flex-grow: 1; flex-basis: 0; margin-right: 16px; }
