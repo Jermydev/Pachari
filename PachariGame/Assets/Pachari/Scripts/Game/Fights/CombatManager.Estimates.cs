@@ -57,11 +57,18 @@ namespace Pachari.Game
             if (lossPerSecond <= 0.0001)
             {
                 // It holds on average. Without a potion, or with a weak one, a row of blows that get through can still be the end.
-                double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
-                return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
+                return SecondsByLuck();
             }
 
-            return SecondsWithPotions(System.Math.Max(1, health), lossPerSecond);
+            double seconds = SecondsWithPotions(System.Math.Max(1, health), lossPerSecond);
+            // Where blows and healing are nearly worth the same, the health runs out on average only after days. Without a potion the luck ends it long before.
+            return NextPotion == null && seconds >= AWhile ? System.Math.Min(seconds, SecondsByLuck()) : seconds;
+        }
+
+        private double SecondsByLuck()
+        {
+            double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
+            return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
         }
 
         /// <summary>A fight that lasts this long is called held.</summary>

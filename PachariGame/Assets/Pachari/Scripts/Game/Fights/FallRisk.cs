@@ -26,6 +26,8 @@ namespace Pachari.Game
         public int Health, DrinkAt;
         /// <summary>The health at the beginning, for <see cref="SoonFrom"/>; 0 for full health.</summary>
         public int Begins;
+        /// <summary>For <see cref="SoonFrom"/>: how far it looks, in seconds; 0 for the first fights only.</summary>
+        public double Within;
         /// <summary>What a potion heals; 0 without potions.</summary>
         public int Heal;
         /// <summary>The health got back after each win.</summary>
@@ -53,9 +55,9 @@ namespace Pachari.Game
         private bool IsHeavy(int blow) => Heavy > 0 && blow >= HeavyEvery.first && (blow - HeavyEvery.first) % HeavyEvery.every == 0;
         private double StrengthOf(int blow) => IsHeavy(blow) ? Heavy : IsHeavy(blow + 1) ? BossMoves.LightBefore : 1;
 
-        public bool Equals(FallRisk other) => ReferenceEquals(Fights, other.Fights) && Begins == other.Begins && Numbers.Equals(other.Numbers);
+        public bool Equals(FallRisk other) => ReferenceEquals(Fights, other.Fights) && Begins == other.Begins && Within == other.Within && Numbers.Equals(other.Numbers);
         public override bool Equals(object other) => other is FallRisk risk && Equals(risk);
-        public override int GetHashCode() => HashCode.Combine(Numbers, Begins);
+        public override int GetHashCode() => HashCode.Combine(Numbers, Begins, Within);
         private (int, int, int, int, int, int, int, double, double, double, double, bool, double, double) Numbers =>
             (Health, DrinkAt, Heal, Recovery, Blow, BlowWhenLow, Barrier, Avoid, Interval, Rest, HitSeconds, DodgesHasten, StrikesBack, Heavy); // when a heavy blow comes hangs on the interval
 
@@ -64,6 +66,10 @@ namespace Pachari.Game
         /// <summary>So many enemies are looked at, or as many as land this many blows.</summary>
         public const int MostFights = 150;
         private const int MostBlows = 600;
+        // Without potions there is only the luck, and the health can go up and down for an hour before it is at its end. So that is looked at for hours. It
+        // is quick all the same: nobody waits for a potion.
+        private const int MostBareFights = 1500, MostBareBlows = 4500;
+        private const double BareSeconds = 3 * 3600;
         // A dodge brings the next hit a quarter of the wait closer, a hit back a whole one: so many quarters are told apart in one fight.
         private const int DodgeQuarters = 1, HitQuarters = 4, MostSooner = 14;
         private const double Nothing = 1e-9, Moment = 1e-6;
@@ -72,6 +78,9 @@ namespace Pachari.Game
         private const int Round = 25;
         // In half of the longest look it has to fall by this part of the whole to count as running down.
         private const double Slope = .015;
+
+        // After the last one it goes on from the middle: only once does a fight begin with special attacks that are not charged.
+        private FightShape FightAt(int number) => Fights[number < Fights.Count ? number : Fights.Count / 2 + (number - Fights.Count) % (Fights.Count - Fights.Count / 2)];
 
         private int BlowsIn(FightShape fight) => Math.Max(0, (int)Math.Ceiling((fight.Seconds - Moment) / Interval) - 1);
 
@@ -89,9 +98,11 @@ namespace Pachari.Game
             var means = new List<double>(); // the health on average after each fight
             int blows = 0, number = 0;
             bool steady = false;
-            for (; !steady && number < MostFights && blows < MostBlows; number++)
+            bool bare = Heal <= 0;
+            int mostFights = bare ? MostBareFights : MostFights, mostBlows = bare ? MostBareBlows : MostBlows;
+            for (; !steady && number < mostFights && blows < mostBlows && !(bare && seconds > BareSeconds); number++)
             {
-                var fight = Fights[number % Fights.Count];
+                var fight = FightAt(number);
                 blows += Math.Max(1, BlowsIn(fight));
                 time += alive * (fight.Seconds + Rest);
                 seconds += fight.Seconds + Rest;
@@ -113,14 +124,20 @@ namespace Pachari.Game
             return atOnce <= 0 ? 0 : 3600 / (time + alive / atOnce * seconds / means.Count);
         }
 
-        /// <summary>The chance to fall within the first fights for a player who <see cref="Begins"/> hurt.</summary>
+        /// <summary>The chance to fall within so many seconds, but at least within the first fights, for a player who <see cref="Begins"/> hurt.</summary>
         public double SoonFrom()
         {
             if (Blow <= 0 || Health <= 0 || Interval <= 0 || Fights == null || Fights.Count == 0) return 0;
-            int unit = Math.Max(1, (Health + Steps - 1) / Steps);
+            int unit = Math.Max(1, (Health + Steps - 1) / Steps), blows = 0;
             var look = new Look(this, unit, Health / unit);
-            double alive = 1;
-            for (int number = 0; number < Round && alive > .001; number++) alive *= 1 - look.Fight(Fights[number % Fights.Count], out _);
+            double alive = 1, seconds = 0;
+            for (int number = 0; alive > .001 && (number < Round || seconds < Within && blows < MostBareBlows); number++)
+            {
+                var fight = FightAt(number);
+                alive *= 1 - look.Fight(fight, out _);
+                seconds += fight.Seconds + Rest;
+                blows += Math.Max(1, BlowsIn(fight));
+            }
             return 1 - alive;
         }
 

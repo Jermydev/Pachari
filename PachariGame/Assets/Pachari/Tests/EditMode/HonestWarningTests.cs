@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
 using Random = UnityEngine.Random;
@@ -125,6 +126,66 @@ namespace Pachari.Tests
             FightSafety InTheList(long arrows) => Archer(arrows).Combat.OutlookSoon(brute, "ranged", double.PositiveInfinity).Value.word;
             Assert.AreEqual(FightSafety.Calm, InTheList(1000000));
             Assert.AreEqual(FightSafety.Dangerous, InTheList(100), "the list counts the arrows too");
+        }
+
+        private const string Holds = "You can hold out here.";
+
+        // Fighters without a potion where blows and healing are nearly worth the same.
+        private GameSession Close(string style, int level, int defence, string weapon, string set, string parts, string charm, double share, string shield = null, string book = null)
+        {
+            var session = Fighter(style, level, defence, weapon, string.Join(" ", parts.Split(' ').Select(part => set + part)), null, book: book);
+            Assert.IsTrue(session.Equipment.Restore("combat", EquipmentSlot.Charm, charm, database, 99), charm);
+            if (shield != null) Assert.IsTrue(session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, database, 99), shield);
+            if (share < 1) session.Combat.RestoreHealth(new SaveData { healthLost = 1 - share, healthUtcTicks = DateTime.UtcNow.Ticks });
+            return session;
+        }
+        private const string Plate = "helmet chestplate leggings boots", Cloth = "hood robe leggings shoes";
+        private GameSession KnightAtTheRift() => Close("melee", 99, 74, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
+
+        private (string page, string list) Told(GameSession session, string enemyId, string style)
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == enemyId));
+            var enemy = area.Enemies.First(e => e.Id == enemyId);
+            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text;
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
+            return (session.Combat.SurvivalText, list);
+        }
+
+        // He lost so little on average that it said "You can hold out here.", and fell within the hour as often as not.
+        [Test]
+        public void AFightThatIsCloseIsNotCalledHeld()
+        {
+            var (page, list) = Told(KnightAtTheRift(), "rift_eye", "melee");
+            Assert.AreNotEqual(Holds, page);
+            Assert.AreEqual(page, list, "the list says the same");
+            var luck = Random.state;
+            Random.InitState(5);
+            int falls = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                var knight = KnightAtTheRift();
+                Told(knight, "rift_eye", "melee");
+                for (int tick = 0; tick < 4 * 3600 * 2 && knight.Combat.IsActive; tick++) knight.Combat.Tick(.25f);
+                if (knight.Combat.IsDead) falls++;
+            }
+            Random.state = luck;
+            Assert.Greater(falls, 1, "or he is no example any more");
+        }
+
+        // With full health this mage holds out for good. With a tenth of it she always fell, but only after 28 enemies.
+        [Test]
+        public void TheHealthOfNowCountsForMoreThanTheFirstFights()
+        {
+            GameSession Mage(double share) => Close("magic", 60, 57, "redwood_wand", "frostlace_cloth_", Cloth, "sapphire_necklace", share);
+            Assert.AreEqual((Holds, Holds), Told(Mage(1), "tide_guard", "magic"));
+            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText), Told(Mage(.1), "tide_guard", "magic"));
+        }
+
+        [Test]
+        public void WhoReallyHoldsOutIsNotWarned()
+        {
+            foreach (double share in new[] { 1, .5, .25 })
+                Assert.AreEqual((Holds, Holds), Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share, book: "stormcaller_codex"), "basalt_gargoyle", "magic"), $"{share:P0}");
         }
 
         /// <summary>"Your potions should last you a night here": then there are as many as the shop says a night needs, and it is a night.</summary>

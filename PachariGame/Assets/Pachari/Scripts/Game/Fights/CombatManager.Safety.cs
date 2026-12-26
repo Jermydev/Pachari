@@ -60,11 +60,11 @@ namespace Pachari.Game
             });
         }
 
-        // The chance to fall without a potion before the health is back, for whoever begins with so little of it.
-        private double RiskFrom(int health, CombatEnemyDefinition enemy, string style) => InArea(enemy, style, () =>
+        // The chance to fall without a potion for whoever begins with so little health: in the first fights, or within so many seconds.
+        private double RiskFrom(int health, CombatEnemyDefinition enemy, string style, double within = 0) => InArea(enemy, style, () =>
         {
             var kit = FallsLike(null, enemy, style);
-            kit.Begins = health;
+            (kit.Begins, kit.Within) = (health, within);
             return RiskOf(kit);
         });
 

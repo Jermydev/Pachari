@@ -187,16 +187,20 @@ namespace Pachari.Game
 
         /// <summary>With less than one chance in thirty to fall before the health is back nobody is warned.</summary>
         private const double HurtRisk = .03;
+        /// <summary>Nor with less than one in ten to fall within an hour. Who would fall there with full health as well is told that instead: rest is no help.</summary>
+        private const double HurtHourRisk = .1, HurtHour = 3600;
         public const string HurtText = "You are hurt, and you have no potion ready: you could fall soon. Rest first.";
 
         /// <summary>Without a potion, with the health of now: falls against this enemy although a fresh player would hold out. Whoever has potions drinks first.</summary>
         public bool IsTooHurtFor(CombatEnemyDefinition enemy, string styleId)
         {
-            if (enemy == null || NextPotion != null || PlayerHealth is var health && health >= PlayerMaximumHealth * .5) return false;
+            if (enemy == null || NextPotion != null || PlayerHealth is var health && health >= PlayerMaximumHealth) return false;
             // In twentieths, so that not every blow asks anew.
             int about = Math.Max(1, health * 20 / PlayerMaximumHealth * PlayerMaximumHealth / 20);
             string style = ValidStyle(styleId);
-            return RiskFrom(about, enemy, style) >= HurtRisk;
+            if (health < PlayerMaximumHealth * .5 && RiskFrom(about, enemy, style) >= HurtRisk) return true;
+            double fresh = 1 - Math.Exp(-FallsPerHour(null, enemy, style));
+            return fresh < .5 && RiskFrom(about, enemy, style, HurtHour) >= Math.Max(HurtHourRisk, 2 * fresh);
         }
     }
 }
