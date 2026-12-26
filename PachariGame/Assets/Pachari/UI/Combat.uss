@@ -223,6 +223,7 @@
 .damage-type__note { margin: 3px 0 0 0; padding: 0; font-size: var(--text-14); white-space: normal; -unity-text-align: middle-center; color: rgb(222, 206, 180); }
 .damage-type__elements { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 2px; }
 .damage-type__elements > .button { width: 32%; margin: 0 0 3px 0; padding: 2px 2px; min-height: 30px; font-size: var(--text-15); border-width: 2px; border-color: rgba(116, 84, 48, 0.6); }
+.computer.text-140 .damage-type__elements > .button { font-size: var(--text-13); }
 .damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); background-color: rgba(92, 62, 30, 0.95); -unity-font-style: bold; }
 .damage-type__points > .button.damage-type__chosen { color: rgb(255, 232, 170); }
 
