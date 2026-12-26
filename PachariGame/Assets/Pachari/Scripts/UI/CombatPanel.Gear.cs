@@ -50,7 +50,7 @@ namespace Pachari.UI
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.NextPotion?.Id);
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
-            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId);
+            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.ArrowPoints);
             string slotsKey = key.ToString();
             key.Clear().Append(combat.AutoPotionPercent);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append('#').Append(combat.OtherPotionsHeld);
@@ -95,7 +95,7 @@ namespace Pachari.UI
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
-                button.tooltip = item != null ? $"{item.DisplayName} · click to change"
+                button.tooltip = item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"
                     : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

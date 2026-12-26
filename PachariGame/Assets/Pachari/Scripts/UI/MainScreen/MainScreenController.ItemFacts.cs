@@ -66,6 +66,10 @@ namespace Pachari.UI
             if (item.IsBait) Say("Bait", item.BaitEffectText);
             Number("Ammo damage", i => i.IsAmmo ? i.AmmoDamagePercent : 0, "%");
             Number("Combat power", i => i.CombatPower);
+            if (item.IsKnightsWeapon()) Say("Type of damage", DamageWords.Name(item.HitType()));
+            else if (item.IsAmmo || item.EquipmentSkillId == "ranged" && item.EquipmentSlot == EquipmentSlot.Tool) Say("Type of damage", "The points you choose");
+            else if (item.IsStaff() || item.IsWand()) Say("Type of damage", "The element you choose");
+            else if (item.IsSpellBook()) SayFull("The book makes your spells stronger. The element is your choice.", "");
             if (item.IsCrossbow)
             {
                 Say("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");

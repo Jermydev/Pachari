@@ -194,9 +194,9 @@ namespace Pachari.Online
                 if (mine.Result != null) mine.CloseResult();
                 if (mine.Fighter != null)
                 {
-                    string weak = mine.FindBoss(mine.Board.fight.boss)?.WeakStyle(mine.Board.fight.phase);
-                    sinceWeakness = weak == null || weak == mine.Fighter.Style ? 0 : sinceWeakness + seconds;
-                    if (sinceWeakness >= slowness) mine.UseStyle(weak);
+                    string better = mine.FindBoss(mine.Board.fight.boss) is { } boss ? mine.AdvisedStyle(boss, mine.Board.fight.phase) : null;
+                    sinceWeakness = better == null ? 0 : sinceWeakness + seconds;
+                    if (sinceWeakness >= slowness) mine.UseStyle(better);
                     return;
                 }
                 wantsRaid = host.IsReady ? wantsRaid + seconds : 0;

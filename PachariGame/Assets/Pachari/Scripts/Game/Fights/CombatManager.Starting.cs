@@ -93,6 +93,7 @@ namespace Pachari.Game
         public void SaveFight(SaveData data)
         {
             SaveStances(data);
+            SaveTypes(data);
             data.onlyWornPotion = !OtherPotions;
             data.lastFightStyle = LastFight.style;
             data.lastFightEnemyId = LastFight.enemy?.Id;
@@ -116,6 +117,7 @@ namespace Pachari.Game
         public bool RestoreFight(SaveData data)
         {
             RestoreStances(data);
+            RestoreTypes(data);
             OtherPotions = !data.onlyWornPotion;
             RestoreLastFight(data);
             if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;

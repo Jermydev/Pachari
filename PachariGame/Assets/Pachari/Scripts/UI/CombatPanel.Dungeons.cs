@@ -19,6 +19,8 @@ namespace Pachari.UI
             dungeonRules.Clear();
             dungeonBrings.Clear();
             dungeonPotions.Clear();
+            dungeonKinds.Clear();
+            dungeonTaken.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             var head = Box("enemies__head");
@@ -71,6 +73,7 @@ namespace Pachari.UI
                 potions.style.display = DisplayStyle.None;
                 dungeonPotions.Add(potions);
                 card.Add(potions);
+                AddBestForDungeon(card, dungeon);
                 var description = new Label(dungeon.Description);
                 description.AddToClassList("combat-region__description");
                 card.Add(description);
@@ -89,7 +92,7 @@ namespace Pachari.UI
                     waveText.style.minWidth = 0;
                     var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "BOSS" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
                     waveName.AddToClassList("dungeon-wave__name");
-                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Level {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} health · {(DamageWords.Of(wave.Enemy.Weakness) is { Length: > 0 } weak ? "weak to " + weak : "no weakness")}");
+                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Level {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} health · {(wave.Enemy.WeakTo.Count > 0 ? "weak to " + DamageWords.Kinds(wave.Enemy.WeakTo) : "no weakness")}");
                     waveInfo.AddToClassList("dungeon-wave__info");
                     if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
                         waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
@@ -153,7 +156,7 @@ namespace Pachari.UI
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 dungeonRules[i].Show(BossRules.ToShow(dungeon, combat), selectedCombatSkill, combat, database);
-                if (selected) ShowWhatToBring(dungeonBrings[i], dungeon, unlocked);
+                if (selected) { ShowWhatToBring(dungeonBrings[i], dungeon, unlocked); RefreshBestForDungeon(i, dungeon); }
                 if (i < dungeonLevelLabels.Count)
                     dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";

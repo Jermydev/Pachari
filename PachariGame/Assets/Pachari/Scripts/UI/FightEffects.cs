@@ -45,6 +45,9 @@ namespace Pachari.UI
         /// <summary>For a raid, dungeon or tower floor: how the last hit and blow should be shown.</summary>
         public Func<double> FoeHealth;
         public Func<bool> FoeIsBoss, FoeIsWeak;
+        /// <summary>What the player hits with now. The element of a mage colors the numbers, and squares of its colors fly off the enemy.</summary>
+        public Func<Pachari.Skills.CombatDamageType> OwnType;
+        private readonly ElementSparks sparks;
         /// <summary>Where the numbers about the player start, in percent of the scene. A raid boss fills the middle, so there they keep to the edge.</summary>
         public float OwnSide = 14f;
 
@@ -66,6 +69,7 @@ namespace Pachari.UI
                 layer.Add(number.Label);
                 numbers[i] = number;
             }
+            sparks = new ElementSparks(layer);
             shakeTimer = layer.schedule.Execute(Shake).Every(ShakeStepMs); // a one-off timer can't start itself again
             shakeTimer.Pause();
             scene.Add(layer);
@@ -125,6 +129,12 @@ namespace Pachari.UI
             label.AddToClassList(number.Kind);
             if (number.Size.Length > 0) label.AddToClassList(number.Size);
             label.text = words ?? TextOf(kind, amount);
+            label.style.color = StyleKeyword.Null;
+            if (kind == FightNumber.Hit && OwnType?.Invoke() is { } type && Pachari.Skills.DamageTypes.IsElement(type))
+            {
+                label.style.color = DamageColours.ForWords(type);
+                sparks.Fly(type);
+            }
             // Each slot has its own place, so numbers that come quickly after each other don't cover one another.
             bool onFoe = kind is FightNumber.Hit or FightNumber.Friend or FightNumber.Special or FightNumber.FoeHeal;
             label.style.left = Length.Percent((onFoe ? 62f : OwnSide) + slot * 7 % 5 * 4f);

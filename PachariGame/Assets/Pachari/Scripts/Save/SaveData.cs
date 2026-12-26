@@ -141,6 +141,10 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> heavyGuardStyles = new();
         /// <summary>The player was told about the three stances (false in older saves).</summary>
         public bool stancesTold;
+        /// <summary>The points on the arrows and the element of the mage, by name. Empty in older saves: Needle and fire.</summary>
+        public string arrowPoints, element;
+        /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
+        public bool damageTypesTold;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.
@@ -292,7 +296,7 @@ namespace Pachari.Save
     [Serializable] public struct SkillXpEntry { public string id; public long xp; }
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
-    [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
+    [Serializable] public class GearSetEntry { public string name, style; /* the points or the element that go with it; empty in older saves: Needle or fire */ public string damageType; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; /* how many goods the level asked for then, and how much of the amount came from guests; 0 in older saves */ public int goods; public long guests; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; /* when that was asked for; 0 in older saves */ public long nextAskedUtcTicks; }

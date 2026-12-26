@@ -168,12 +168,12 @@ namespace Pachari.Editor
                 .Concat(db.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)))
                 .GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
             CombatEnemyDefinition Beast(string id, string name, int level, CombatDamageType type,
-                CombatDamageType weak, string material, string bonus, bool elite = false)
+                string material, string bonus, bool elite = false)
             {
                 int armour = level / 6 + (type == Melee ? 2 : 0);
                 int ward = level / 6 + (type == Magic ? 3 : 0);
                 var foe = new CombatEnemyDefinition(id, name, level, (25 + 6 * level) * (elite ? 2 : 1),
-                    2 + level / 3 + (elite ? 2 : 0), armour, ward, type, weak, type,
+                    2 + level / 3 + (elite ? 2 : 0), armour, ward, type,
                     (elite ? 3.7f : 2.6f) + (level % 4) * .18f, (20 + level * 5 + level * level / 6) * (elite ? 2 : 1),
                     Art(id), elite ? null : new[] { new CombatDropDefinition(items[material], 65, 1, 3),
                         new CombatDropDefinition(items[bonus], 16, 1, 2) }, elite);
@@ -188,43 +188,43 @@ namespace Pachari.Editor
                 areas.Add(new CombatAreaDefinition(id, a.DisplayName, a.RequiredLevel, a.Description, group.OrderBy(e => e.Level)));
             }
             Area("goblin_forest", foes["goblin_scout"], foes["mind_goblin"],
-                Beast("duskcap", "Duskcap", 2, Magic, Ranged, "mint", "minor_tonic"),
-                Beast("thorn_boar", "Briar Tusk", 4, Melee, Magic, "boar_leather", "raw_boar_meat"),
-                Beast("moss_beetle", "Mossback Beetle", 5, Earth, Melee, "stone", "copper_ore"));
+                Beast("duskcap", "Duskcap", 2, Magic, "mint", "minor_tonic"),
+                Beast("thorn_boar", "Briar Tusk", 4, Melee, "boar_leather", "raw_boar_meat"),
+                Beast("moss_beetle", "Mossback Beetle", 5, Earth, "stone", "copper_ore"));
             Area("bandit_trail", foes["bandit_scout"], foes["hobgoblin_brute"],
-                Beast("trail_archer", "Pinewatch Archer", 6, Ranged, Melee, "pine_logs", "wood_arrow"),
-                Beast("iron_hound", "Ironjaw Hound", 8, Melee, Ranged, "marsh_wolf_pelt", "iron_ore"),
-                Beast("scarlet_duelist", "Scarlet Duelist", 10, Melee, Magic, "bandit_token", "iron_bar"));
+                Beast("trail_archer", "Pinewatch Archer", 6, Ranged, "pine_logs", "wood_arrow"),
+                Beast("iron_hound", "Ironjaw Hound", 8, Melee, "marsh_wolf_pelt", "iron_ore"),
+                Beast("scarlet_duelist", "Scarlet Duelist", 10, Melee, "bandit_token", "iron_bar"));
             Area("misty_marsh", foes["marsh_wolf"], foes["ember_wisp"], foes["boglurker"],
-                Beast("bloodwing", "Bloodwing", 14, Ranged, Melee, "flax", "small_health_potion"),
-                Beast("mire_toad", "Mire Toad", 19, Earth, Magic, "raw_trout", "minor_tonic"));
+                Beast("bloodwing", "Bloodwing", 14, Ranged, "flax", "small_health_potion"),
+                Beast("mire_toad", "Mire Toad", 19, Earth, "raw_trout", "minor_tonic"));
             Area("ancient_caves", foes["cave_troll"], foes["crystal_golem"],
-                Beast("echo_bat", "Echo Bat", 21, Ranged, Melee, "iron_ore", "crystal_shard"),
-                Beast("garnet_sting", "Garnet Stinger", 25, Melee, Magic, "coal", "silver_ore"),
-                Beast("blind_maw", "The Blind Maw", 29, Earth, Ranged, "cave_troll_hide", "steel_bar"));
+                Beast("echo_bat", "Echo Bat", 21, Ranged, "iron_ore", "crystal_shard"),
+                Beast("garnet_sting", "Garnet Stinger", 25, Melee, "coal", "silver_ore"),
+                Beast("blind_maw", "The Blind Maw", 29, Earth, "cave_troll_hide", "steel_bar"));
             Area("ember_crater", foes["ash_drake"], foes["ash_elemental"],
-                Beast("cinder_ram", "Cinderhorn Ram", 30, Melee, Magic, "coal", "ember_shard"),
-                Beast("kilnback", "Kilnback", 34, Fire, Ranged, "obsidian", "silver_ore"),
-                Beast("ash_harpy", "Pyre Harpy", 39, Ranged, Melee, "ember_shard", "hawk_feather"));
+                Beast("cinder_ram", "Cinderhorn Ram", 30, Melee, "coal", "ember_shard"),
+                Beast("kilnback", "Kilnback", 34, Fire, "obsidian", "silver_ore"),
+                Beast("ash_harpy", "Pyre Harpy", 39, Ranged, "ember_shard", "hawk_feather"));
             Area("sunken_ruins", foes["reef_marauder"], foes["tide_serpent"],
-                Beast("bell_crab", "Bell Tower Crab", 40, Melee, Magic, "iron_ore", "stormglass_shard"),
-                Beast("veil_jelly", "Veil Jelly", 44, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("tide_guard", "Sea Court Guard", 49, Ranged, Melee, "stormglass_shard", "silver_bar"));
+                Beast("bell_crab", "Bell Tower Crab", 40, Melee, "iron_ore", "stormglass_shard"),
+                Beast("veil_jelly", "Veil Jelly", 44, Magic, "moonpetal", "moonpetal_elixir"),
+                Beast("tide_guard", "Sea Court Guard", 49, Ranged, "stormglass_shard", "silver_bar"));
             Area("spiritwood", foes["thorn_treant"], foes["moon_stag"],
-                Beast("dusk_bloom", "Nightbloom", 50, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("briar_ranger", "Ranger of the White Stag", 55, Ranged, Melee, "redwood_logs", "maple_arrows"),
-                Beast("frost_owl", "Frostveil Owl", 59, Magic, Ranged, "owl_feather", "owl_leather"));
+                Beast("dusk_bloom", "Nightbloom", 50, Magic, "moonpetal", "moonpetal_elixir"),
+                Beast("briar_ranger", "Ranger of the White Stag", 55, Ranged, "redwood_logs", "maple_arrows"),
+                Beast("frost_owl", "Frostveil Owl", 59, Magic, "owl_feather", "owl_leather"));
             Area("obsidian_citadel", foes["obsidian_golem"], foes["blackguard"], foes["dusk_wraith"],
-                Beast("basalt_gargoyle", "Basalt Gargoyle", 64, Earth, Melee, "obsidian", "obsidian_bar"),
-                Beast("brass_bull", "Brass Minotaur", 74, Melee, Magic, "cobalt_bar", "void_essence"));
+                Beast("basalt_gargoyle", "Basalt Gargoyle", 64, Earth, "obsidian", "obsidian_bar"),
+                Beast("brass_bull", "Brass Minotaur", 74, Melee, "cobalt_bar", "void_essence"));
             Area("voidreach", foes["void_stalker"], foes["night_drake"],
-                Beast("rift_eye", "Rift Watcher", 75, Magic, Ranged, "void_essence", "moonpetal_elixir"),
-                Beast("veil_magus", "Veil Magus", 81, Ranged, Melee, "cobalt_ore", "cobalt_bar"),
-                Beast("void_weaver", "Abyss Weaver", 88, Melee, Magic, "rift_silk", "starfall_core"));
+                Beast("rift_eye", "Rift Watcher", 75, Magic, "void_essence", "moonpetal_elixir"),
+                Beast("veil_magus", "Veil Magus", 81, Ranged, "cobalt_ore", "cobalt_bar"),
+                Beast("void_weaver", "Abyss Weaver", 88, Melee, "rift_silk", "starfall_core"));
             Area("starfall_summit", foes["star_tyrant"], foes["ancient_dragon"],
-                Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, Melee, "griffin_feather", "griffin_leather"),
-                Beast("star_sentinel", "Throne Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
-                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "worldheart_bar"));
+                Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, "griffin_feather", "griffin_leather"),
+                Beast("star_sentinel", "Throne Sentinel", 95, Magic, "starmetal_ore", "starfall_core"),
+                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, "aetherite_ore", "worldheart_bar"));
 
             // Blows that fit the level of the dungeon, where the enemy itself is for a higher one. With the best potion and
             // decent armour of the dungeon's level nobody may fall, not even when every blow lands (FairFightTests).
@@ -243,10 +243,10 @@ namespace Pachari.Editor
             CombatEnemyDefinition InWave(string dungeon, string enemy) => foes[dungeon == "spiritwood_hollow" && enemy == "moon_stag" ? "white_stag" : enemy];
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
-                CombatDamageType weak, string common, string supply, string uncommon, string rare, ItemDefinition relic)
+                string common, string supply, string uncommon, string rare, ItemDefinition relic)
             {
                 var original = db.Dungeons.Single(d => d.Id == id);
-                var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
+                var boss = Beast(bossId, bossName, level, type, null, null, true);
                 if (rewards.TryGetValue(bossId, out int reward)) boss = boss.EditorWithReward(reward);
                 var waves = original.Waves.Take(original.Waves.Count - 1)
                     .Select(w => new DungeonWaveDefinition(Fitted(id, InWave(id, w.Enemy.Id)), w.Count)).ToList();
@@ -258,19 +258,19 @@ namespace Pachari.Editor
                 dungeons.Add(new DungeonDefinition(id, original.DisplayName, original.RecommendedLevel,
                     $"Defeat {bossName} to win the {title}.", waves, drops, chest));
             }
-            Vault("hobgoblin_camp", "Warband Chest", "hobgoblin_chief", "Ghelbak, the Hob Chief", 12, Melee, Magic,
+            Vault("hobgoblin_camp", "Warband Chest", "hobgoblin_chief", "Ghelbak, the Hob Chief", 12, Melee,
                 "dungeon_coins", "iron_bar", "hobgoblin_crest", "hobgoblin_sigil", moon);
-            Vault("sunken_mine", "Geode Strongbox", "geode_warden", "The Lantern Warden", 25, Earth, Magic,
+            Vault("sunken_mine", "Geode Strongbox", "geode_warden", "The Lantern Warden", 25, Earth,
                 "iron_bar", "cave_troll_hide", "crystal_shard", "steel_bar", Make("deepstrike", "Deepstrike", 1200, "melee", 15, 14));
-            Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire, Ranged,
+            Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire,
                 "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Karn's Ember Staff", 2200, "magic", 30, 19));
-            Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
+            Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic,
                 "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall Bow", 3800, "ranged", 45, 25));
-            Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "Kester", 68, Earth, Melee,
+            Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "Kester", 68, Earth,
                 "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 35));
-            Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "The Burning Man", 85, Magic, Ranged,
+            Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "The Burning Man", 85, Magic,
                 "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Veyra's Eclipse Blade", 7800, "melee", 75, 38));
-            Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
+            Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire,
                 "starfall_core", "ancient_dragon_scale", "worldheart_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
 
             void Recipe(string owner, ItemDefinition product, int level, string category, int amount, params RecipeIngredient[] costs)

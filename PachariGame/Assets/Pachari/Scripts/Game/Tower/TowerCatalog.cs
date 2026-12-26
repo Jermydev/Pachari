@@ -17,7 +17,8 @@ namespace Pachari.Game
         public int Health;
         /// <summary>How hard it hits, as a multiple of its normal blow at this level.</summary>
         public double BlowStrength;
-        public string WeakStyle => RaidCatalog.StyleOf(Foe.Weakness);
+        /// <summary>One kind of hit and two elements, as in a part of a raid.</summary>
+        public IReadOnlyList<DamageWeakness> WeakTo => Foe.WeakTo;
     }
 
     /// <summary>
@@ -65,13 +66,13 @@ namespace Pachari.Game
         public static double StrengthOf(int floor) =>
             (StrengthAtGate + StrengthPerFloor * floor) * (IsBossFloor(floor) ? BossStrength : 1);
 
-        /// <summary>Every enemy that can stand in the tower: weak to one of the three fighting styles.</summary>
+        /// <summary>Every enemy that can stand in the tower: weak to one of the three kinds of hits.</summary>
         public static List<CombatEnemyDefinition> Pool(SkillDatabase database)
         {
             var pool = new Dictionary<string, CombatEnemyDefinition>(StringComparer.Ordinal);
             if (database == null) return new List<CombatEnemyDefinition>();
             foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
-                if (enemy != null && !StoryPeople.Contains(enemy.Id) && enemy.Weakness is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic)
+                if (enemy != null && !StoryPeople.Contains(enemy.Id) && enemy.WeakTo.Any(w => DamageTypes.IsHit(w.Type)))
                     pool[enemy.Id] = enemy;
             return pool.Values.OrderBy(e => e.Level).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
         }
@@ -82,20 +83,26 @@ namespace Pachari.Game
             bool boss = IsBossFloor(number);
             int level = LevelOf(number);
             uint dice = Dice(week, number);
-            var weakness = (CombatDamageType)(dice % 3); // Melee, Ranged and Magic come first in the list
+            var hit = DamageTypes.Hits[(int)(dice % 3)];
+            var (one, two) = ElementPairs[(int)(Dice(week, number + SecondThrow) % 3)];
             var kind = pool.Where(e => e.IsBoss == boss).ToList();
-            var near = kind.Where(e => e.Weakness == weakness).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
+            var near = kind.Where(e => DamageTypes.Bonus(e.WeakTo, hit) > 0).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
             if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
             var own = near[(int)(dice / 3 % near.Count)];
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
-                own.AttackType, own.Weakness, own.Resistance, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss);
+                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, DamageTypes.Weak(DamageTypes.Strong, hit, one, two));
             return new TowerFloor
             {
                 Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),
                 BlowStrength = StrengthOf(number) * foe.AttackInterval / foe.AttackDamage
             };
         }
+
+        // A floor has two of the six elements, thrown for on their own. With only one of them a mage who never changes would be worse off than before.
+        private static readonly (CombatDamageType one, CombatDamageType two)[] ElementPairs =
+            { (CombatDamageType.Fire, CombatDamageType.Earth), (CombatDamageType.Lightning, CombatDamageType.Wind), (CombatDamageType.Water, CombatDamageType.Ice) };
+        private const int SecondThrow = 1 << 20; // no floor is that high
 
         // The same number for the same week and floor on every computer.
         private static uint Dice(int week, int floor)

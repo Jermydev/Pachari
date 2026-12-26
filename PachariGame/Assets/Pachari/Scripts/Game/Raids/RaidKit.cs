@@ -77,7 +77,14 @@ namespace Pachari.Game
                         double lucky = 1 + (combat.LuckyHitsOnAverage(style) - 1) * 1.5;
                         // Heavy blows withstood are answered with a hit now and then. A move of a boss comes every third blow at most.
                         double back = every / (BossMoves.RhythmOf(foe.AttackInterval).every * foe.AttackInterval) * GuardRules.StruckBackPercent(Level(defence)) / 100;
-                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick + back) * lucky);
+                        // The kit does not say which points and element the player took, so the best of them count. The weapon of a knight is in the kit.
+                        double hit = 0;
+                        foreach (var type in DamageTypes.Of(style))
+                        {
+                            if (style != "melee") combat.TakeType(type);
+                            hit = Math.Max(hit, combat.RaidHit(foe, style));
+                        }
+                        most = Math.Max(most, hit / every * (1 + quick + back) * lucky);
                     }
             return most * (1 + RaidCatalog.TemperStrength) * Margin * CombatManager.MostWithSpecials;
         }

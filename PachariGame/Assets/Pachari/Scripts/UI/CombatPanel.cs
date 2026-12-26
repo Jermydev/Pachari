@@ -499,6 +499,7 @@ namespace Pachari.UI
             enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f);
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshEquipmentSlots(selectedCombatSkill);
+            typePicker.Refresh(combat, style);
             RefreshEnemyDetails(enemy);
         }
 
@@ -536,8 +537,7 @@ namespace Pachari.UI
             enemyAttackStat = AddEnemyStat("ATTACK", AttackStatText(enemy));
             AddEnemyStat("ARMOR", enemy.Armour.ToString());
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
-            AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
-            AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
+            AddEnemyStat("WEAK TO", MonsterBook.WeaknessText(enemy)).parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {WeakSpots.WhyOf(enemy.Id)}".Trim();
             foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)

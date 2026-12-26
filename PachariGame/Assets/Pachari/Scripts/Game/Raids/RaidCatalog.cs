@@ -4,6 +4,7 @@ using System.Linq;
 using Pachari.Items;
 using Pachari.Localization;
 using Pachari.Skills;
+using static Pachari.Skills.CombatDamageType;
 
 namespace Pachari.Game
 {
@@ -23,8 +24,8 @@ namespace Pachari.Game
     {
         private readonly string name, description;
         private readonly int attack, armour, ward;
-        private readonly CombatDamageType[] weaknesses;
-        private readonly Dictionary<(int level, CombatDamageType weakness), CombatEnemyDefinition> foes = new();
+        private readonly IReadOnlyList<DamageWeakness>[] weaknesses;
+        private readonly Dictionary<(int level, int phase), CombatEnemyDefinition> foes = new();
 
         public string Id { get; }
         public string Name => PachariLocalization.Get($"raid.{Id}", name);
@@ -50,7 +51,7 @@ namespace Pachari.Game
         public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : Level - RaidCatalog.LevelsBelow;
 
         internal RaidBoss(string id, string name, string description, int level, int healthPerPlayer, int attack, int armour,
-            int ward, float attackSeconds, CombatDamageType[] weaknesses, int gold, int xp, string shardId, string[] gear, params RaidSupply[] supplies)
+            int ward, float attackSeconds, IReadOnlyList<DamageWeakness>[] weaknesses, int gold, int xp, string shardId, string[] gear, params RaidSupply[] supplies)
         {
             Id = id; this.name = name; this.description = description; Level = level; HealthPerPlayer = healthPerPlayer;
             this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
@@ -62,7 +63,8 @@ namespace Pachari.Game
             AttackSeconds, weaknesses, Gold, Xp, ShardId, GearIds.ToArray(), Supplies.ToArray());
 
         /// <summary>What the boss is weak to in this part of the fight.</summary>
-        public CombatDamageType WeaknessIn(int phase) => weaknesses[((phase % Phases) + Phases) % Phases];
+        public IReadOnlyList<DamageWeakness> WeakIn(int phase) => weaknesses[PartOf(phase)];
+        private int PartOf(int phase) => ((phase % Phases) + Phases) % Phases;
 
         /// <summary>The part of the fight it is in with this share of its health left (1 is full).</summary>
         public int PhaseAt(double healthShare) => IsDungeon ? WaveAt(healthShare) : Math.Clamp((int)Math.Floor((1.0 - healthShare) * Phases + 1e-9), 0, Phases - 1);
@@ -72,10 +74,10 @@ namespace Pachari.Game
         {
             if (IsDungeon) return waves[Math.Clamp(phase, 0, waves.Length - 1)].Enemy;
             int level = IsGiant ? Math.Clamp(playerLevel, 1, XpTable.MaxLevel) : Level;
-            var key = (level, WeaknessIn(phase));
+            var key = (level, PartOf(phase));
             if (!foes.TryGetValue(key, out var foe))
                 foes[key] = foe = new CombatEnemyDefinition(Id, name, level, 1, attack, armour, ward,
-                    CombatDamageType.Neutral, key.Item2, CombatDamageType.Neutral, AttackSeconds, 0, null, null, true);
+                    CombatDamageType.Neutral, AttackSeconds, 0, null, null, true, weaknesses[key.Item2].ToArray());
             return foe;
         }
     }
@@ -114,37 +116,39 @@ namespace Pachari.Game
         public const double LostShare = .1;
         public const int TrophyXpPercent = 1;
 
-        private const CombatDamageType Melee = CombatDamageType.Melee, Ranged = CombatDamageType.Ranged, Magic = CombatDamageType.Magic;
+        // In each part one kind of hit and two elements are right, each of them equally often in the first three parts: so no class and no element has a better
+        // raid than another. RaidSimulation counts on it.
+        private static IReadOnlyList<DamageWeakness> Part(CombatDamageType hit, CombatDamageType one, CombatDamageType two) => DamageTypes.Weak(DamageTypes.Strong, hit, one, two);
 
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
             new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 21500, 19, 8, 8, 4.5f,
-                new[] { Magic, Melee, Ranged }, 7400, 36000, "mirejaw_shard",
+                new[] { Part(Blunt, Fire, Earth), Part(Slashing, Lightning, Wind), Part(Piercing, Water, Ice) }, 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 35000, 34, 9, 9, 4.5f,
-                new[] { Ranged, Magic, Melee }, 15000, 61000, "tidemother_shard",
+                new[] { Part(Piercing, Lightning, Earth), Part(Blunt, Fire, Wind), Part(Slashing, Water, Ice) }, 15000, 61000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 51000, 39, 10, 10, 4.5f,
-                new[] { Magic, Ranged, Melee }, 25000, 122000, "galeshriek_shard",
+                new[] { Part(Blunt, Ice, Earth), Part(Piercing, Water, Lightning), Part(Slashing, Fire, Wind) }, 25000, 122000, "galeshriek_shard",
                 new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
                 new RaidSupply("superior_health_potion", 43), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and is still waiting for its shift to end.", 70, 61000, 44, 12, 12, 4.5f,
-                new[] { Melee, Magic, Ranged }, 33000, 240000, "cinderhorn_shard",
+                new[] { Part(Slashing, Water, Lightning), Part(Blunt, Ice, Earth), Part(Piercing, Fire, Wind) }, 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 76500, 58, 15, 15, 4.5f,
-                new[] { Ranged, Melee, Magic }, 62000, 3300000, "nightmaw_shard",
+                new[] { Part(Piercing, Fire, Earth), Part(Slashing, Ice, Wind), Part(Blunt, Water, Lightning) }, 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
             new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and morning comes late there.", 99, 94000, 64, 14, 14, 4.5f,
-                new[] { Melee, Ranged, Magic, Melee }, 80000, 4000000, "duskwyrm_shard",
+                new[] { Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), DamageTypes.Everything(DamageTypes.Strong) }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
                 new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 150)),
@@ -177,12 +181,14 @@ namespace Pachari.Game
             return boss.Supplies.Any(s => s.ItemId == saved);
         }
 
+        private static readonly IReadOnlyList<DamageWeakness>[] GiantParts = { Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice) };
+
         /// <summary>
         /// The weekend giant: it meets each player at their own level, keeps its wounds until Sunday ends, and has
         /// health for each player who joined (see <see cref="GiantPool"/>). Gold is per level of the player.
         /// </summary>
         public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. He walks the valley every weekend and only wants to sleep again.", 0,
-            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 0, 0, "", Array.Empty<string>(),
+            0, 8, 9, 9, 4.5f, GiantParts.Concat(GiantParts).ToArray(), 0, 0, "", Array.Empty<string>(),
             new RaidSupply("large_health_potion", 40), new RaidSupply("cooked_salmon", 45),
             new RaidSupply("silver_bar", 60), new RaidSupply("maple_logs", 130));
 
@@ -259,7 +265,5 @@ namespace Pachari.Game
         /// </summary>
         public const double DungeonBlowPerPlayer = .01;
 
-
-        public static string StyleOf(CombatDamageType type) => type == Magic ? "magic" : type == Ranged ? "ranged" : "melee";
     }
 }

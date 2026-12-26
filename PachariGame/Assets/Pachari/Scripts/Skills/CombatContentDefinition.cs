@@ -4,7 +4,11 @@ using UnityEngine;
 
 namespace Pachari.Skills
 {
-    public enum CombatDamageType { Melee, Ranged, Magic, Fire, Earth, Neutral }
+    /// <summary>
+    /// Melee, Ranged and Magic are ways an enemy hits. What a player does is one of the three hits or the six elements (<see cref="DamageTypes"/>).
+    /// The numbers are kept in the enemies, so new ones come at the end.
+    /// </summary>
+    public enum CombatDamageType { Melee, Ranged, Magic, Fire, Earth, Neutral, Slashing, Piercing, Blunt, Water, Ice, Lightning, Wind }
 
     [System.Serializable]
     public class CombatDropDefinition
@@ -38,8 +42,7 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int armour;
         [SerializeField, Min(0)] private int magicWard;
         [SerializeField] private CombatDamageType attackType = CombatDamageType.Melee;
-        [SerializeField] private CombatDamageType weakness = CombatDamageType.Neutral;
-        [SerializeField] private CombatDamageType resistance = CombatDamageType.Neutral;
+        [System.NonSerialized] private DamageWeakness[] weakTo;
         [SerializeField, Min(0.25f)] private float attackInterval = 2.5f;
         [SerializeField, Min(0)] private int experienceReward = 25;
         [SerializeField] private bool boss;
@@ -80,8 +83,8 @@ namespace Pachari.Skills
         public int Armour => Mathf.Max(0, Mathf.CeilToInt(armour * LevelScale));
         public int MagicWard => Mathf.Max(0, Mathf.CeilToInt(magicWard * LevelScale));
         public CombatDamageType AttackType => attackType;
-        public CombatDamageType Weakness => weakness;
-        public CombatDamageType Resistance => resistance;
+        /// <summary>What does more damage here: its own for a raid boss or a floor of the tower, else that of its id (<see cref="WeakSpots"/>).</summary>
+        public IReadOnlyList<DamageWeakness> WeakTo => weakTo ?? WeakSpots.Of(id);
         public float AttackInterval => attackInterval;
         public int BaseReward => Mathf.Max(0, Mathf.CeilToInt(experienceReward * LevelScale));
         public int ExperienceReward
@@ -128,12 +131,12 @@ namespace Pachari.Skills
         }
 #endif
         public CombatEnemyDefinition(string id, string displayName, int level, int health, int attack, int armour, int ward,
-            CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float attackInterval,
-            int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false)
+            CombatDamageType attackType, float attackInterval,
+            int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false, DamageWeakness[] weakTo = null)
         {
             this.id = id; this.displayName = displayName; this.level = level; maximumHealth = health;
             attackDamage = attack; this.armour = armour; magicWard = ward; this.attackType = attackType;
-            this.weakness = weakness; this.resistance = resistance; this.attackInterval = attackInterval;
+            this.attackInterval = attackInterval; this.weakTo = weakTo;
             experienceReward = xp; this.icon = icon; this.drops = new List<CombatDropDefinition>(drops ?? System.Array.Empty<CombatDropDefinition>());
             this.boss = boss;
         }

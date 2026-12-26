@@ -49,7 +49,7 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<GroupRole> All = new[]
         {
             new GroupRole(Protector, "Protector", $"{Worth[1] * 100:0}% less damage", $"Everyone takes {Worth[1] * 100:0}% less damage."),
-            new GroupRole(Hunter, "Hunter", $"{Worth[1] * 100:0}% on weakness", $"Everyone hits {Worth[1] * 100:0}% harder where the enemy is weak."),
+            new GroupRole(Hunter, "Hunter", $"{Worth[1] * 100:0}% on weakness", $"Everyone does {Worth[1] * 100:0}% more damage with the right type."),
             new GroupRole(Warder, "Warder", $"{Worth[1] * 100:0}% shield", $"Everyone gets a shield every {ShieldSeconds:0} seconds. It stops about {Worth[1] * 100:0}% of the damage."),
         };
 

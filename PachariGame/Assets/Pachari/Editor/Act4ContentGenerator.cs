@@ -27,10 +27,9 @@ namespace Pachari.Editor
         // Boss numbers. She hits as hard as Royal Health Potions can hold, the last ones the story leads Alchemy to: in the armour that the
         // story asked for nobody falls, whatever the luck, and what it costs is potions, about 70 for a knight, 180 for an archer and 200
         // for a mage (StoryBossTests). With an attack of 72 an archer still fell in one fight of five.
-        // It is weak to melee and resists ranged.
         public static int BossHealth = 8000, BossAttack = 68, BossArmour = 55, BossWard = 60;
         public static float BossInterval = 1.5f;
-        public static CombatDamageType BossType = CombatDamageType.Magic, BossWeakness = CombatDamageType.Melee, BossResistance = CombatDamageType.Ranged;
+        public static CombatDamageType BossType = CombatDamageType.Magic;
 
         [MenuItem("Pachari/Generate Act 4 Content")]
         public static void Generate()
@@ -59,7 +58,7 @@ namespace Pachari.Editor
             var portrait = BossPortrait();
             var sentinel = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
             var boss = new CombatEnemyDefinition(BossId, "Veyra", 99, BossHealth, BossAttack, BossArmour, BossWard,
-                BossType, BossWeakness, BossResistance, BossInterval, 90000, portrait, null, true);
+                BossType, BossInterval, 90000, portrait, null, true);
             var drops = new[]
             {
                 new CombatDropDefinition(items["starfall_core"], 44, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),

@@ -24,7 +24,7 @@ namespace Pachari.UI
             }
             effectsCombat = manager;
             if (manager == null) return;
-            effects ??= new FightEffects(playerPortrait.parent, playerPortrait.parent);
+            effects ??= new FightEffects(playerPortrait.parent, playerPortrait.parent) { OwnType = () => effectsCombat.DamageTypeOf(effectsCombat.ActiveSkillId) };
             manager.Hit += OnHitShown;
             manager.AttackBlocked += OnBlockShown;
             manager.AttackDodged += OnDodgeShown;

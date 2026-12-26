@@ -132,7 +132,7 @@ namespace Pachari.UI
             }
         }
 
-        private string WeakText(RaidBoss dungeon, int wave) => dungeon.WeakStyle(wave) is { } weak ? $"weak to {DamageWords.Of(weak)}" : "no weakness";
+        private string WeakText(RaidBoss dungeon, int wave) => DamageWords.Kinds(dungeon.WeakIn(wave)) is { Length: > 0 } weak ? $"weak to {weak}" : "no weakness";
 
         private void RefreshDungeonPlayers(RaidBoss dungeon, RaidBoss chosen)
         {
@@ -145,7 +145,7 @@ namespace Pachari.UI
                 // The player's own reason stands beside their buttons.
                 return (string.IsNullOrEmpty(cannot) || id == raids.LocalKey ? "Not ready" : AboutFriend(cannot), false);
             });
-            lobbyStyles.Refresh(dungeon, dungeon.WeakStyle(0));
+            lobbyStyles.Refresh(dungeon, 0);
             potionNote.text = PotionLine(dungeon);
 
             string reason = raids.WhyNotDungeon(dungeon);

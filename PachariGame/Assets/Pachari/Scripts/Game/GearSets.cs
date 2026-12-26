@@ -26,6 +26,9 @@ namespace Pachari.Game
                 ? $"{CombatManager.StyleName(style)} {number}" : name;
         }
 
+        /// <summary>The arrow points of a ranger's set and the element of a mage's. A knight's weapon has its own kind.</summary>
+        public CombatDamageType DamageType { get; internal set; }
+
         public string ItemIn(string owner, EquipmentSlot slot) =>
             Pieces.FirstOrDefault(p => p.skillId == owner && p.slot == slot).itemId;
     }
@@ -87,7 +90,7 @@ namespace Pachari.Game
             if (IsFull || !IsStyle(style)) return null;
             var worn = Worn(style);
             if (worn.Count == 0) return null;
-            var set = new GearSet { Style = style, Pieces = worn };
+            var set = new GearSet { Style = style, Pieces = worn, DamageType = ChosenFor(style) };
             set.Name = CleanName(name) ?? FreeName(style);
             sets.Add(set);
             Changed?.Invoke();
@@ -101,6 +104,7 @@ namespace Pachari.Game
             var worn = Worn(set.Style);
             if (worn.Count == 0) return false;
             set.Pieces = worn;
+            set.DamageType = ChosenFor(set.Style);
             Changed?.Invoke();
             return true;
         }
@@ -130,6 +134,8 @@ namespace Pachari.Game
             return worn;
         }
 
+        private CombatDamageType ChosenFor(string style) => style == "magic" ? session.Combat.Element : session.Combat.ArrowPoints;
+
         private string FreeName(string style)
         {
             for (int number = 1; ; number++)
@@ -157,7 +163,7 @@ namespace Pachari.Game
                 if (string.IsNullOrEmpty(wanted) && SelectsStack(slot)) continue;
                 if ((wanted ?? "") != (session.Equipment.GetItemId(owner, slot) ?? "")) return false;
             }
-            return true;
+            return set.Style == "melee" || set.DamageType == ChosenFor(set.Style);
         }
 
         private static bool SelectsStack(EquipmentSlot slot) => slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo;
@@ -195,6 +201,11 @@ namespace Pachari.Game
             {
                 session.Combat.TellOutfit(report.Text); // first: the page is drawn again with the swap
                 session.Equipment.Swap(changes.Select(c => (c.Owner, c.Slot, c.Wanted)).ToList(), session.Inventory);
+            }
+            if (set.Style != "melee" && set.DamageType != ChosenFor(set.Style))
+            {
+                if (session.Combat.IsTypeFixed(set.Style)) report.Problems.Add(session.Combat.TypeStaysText(set.Style));
+                else { session.Combat.ChooseType(set.DamageType); report.Changed++; session.Combat.TellOutfit(report.Text); }
             }
             FollowInFights(set.Style, changes.Count > 0, fightWithIt);
             return report;
@@ -283,7 +294,7 @@ namespace Pachari.Game
 
         // ---- Saving ----
 
-        public void Save(SaveData data) => data.gearSets = sets.Select(s => new GearSetEntry { name = s.SavedName, style = s.Style, pieces = s.Pieces.ToList() }).ToList();
+        public void Save(SaveData data) => data.gearSets = sets.Select(s => new GearSetEntry { name = s.SavedName, style = s.Style, damageType = s.Style == "melee" ? "" : s.DamageType.ToString(), pieces = s.Pieces.ToList() }).ToList();
 
         public void Restore(SaveData data)
         {
@@ -299,7 +310,7 @@ namespace Pachari.Game
                 if (pieces.Any(p => p.skillId == "melee" && p.slot == EquipmentSlot.Tool && database?.FindItem(p.itemId).IsTwoHanded() == true)) pieces.RemoveAll(p => p.skillId == "defence");
                 // Sets from the time when the same ring could be worn twice: the second place is empty.
                 pieces.RemoveAll(p => p.slot == EquipmentSlot.Ring2 && pieces.Any(o => o.slot == EquipmentSlot.Ring1 && o.skillId == p.skillId && o.itemId == p.itemId));
-                if (pieces.Count > 0) sets.Add(new GearSet { Style = entry.style, Name = CleanName(entry.name) ?? FreeName(entry.style), Pieces = pieces });
+                if (pieces.Count > 0) sets.Add(new GearSet { Style = entry.style, Name = CleanName(entry.name) ?? FreeName(entry.style), Pieces = pieces, DamageType = CombatManager.SavedType(entry.damageType, entry.style) });
             }
         }
     }

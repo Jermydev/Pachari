@@ -29,7 +29,7 @@ namespace Pachari.Game
             Id = DungeonBossId(dungeon.Id);
             name = dungeon.DisplayName;
             Level = dungeon.RecommendedLevel;
-            weaknesses = waves.Select(w => w.Enemy.Weakness).ToArray();
+            weaknesses = waves.Select(w => w.Enemy.WeakTo).ToArray();
             doneAfter = new double[waves.Length];
             double sum = 0;
             for (int i = 0; i < waves.Length; i++) doneAfter[i] = sum += (double)waves[i].Enemy.MaximumHealth * waves[i].Count;
@@ -73,9 +73,5 @@ namespace Pachari.Game
 
         /// <summary>Which enemy is being fought, as a number that changes with each one. A raid boss is always the same one.</summary>
         public int EnemyNumber(int phase, double health, double maximum) => IsDungeon ? phase * 1000 + WaveHealth(phase, health, maximum).enemies : 0;
-
-        /// <summary>The style to fight this part with, or null when its weakness is none of the three.</summary>
-        public string WeakStyle(int phase) =>
-            WeaknessIn(phase) is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic ? RaidCatalog.StyleOf(WeaknessIn(phase)) : null;
     }
 }

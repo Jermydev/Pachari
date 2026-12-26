@@ -68,7 +68,7 @@ namespace Pachari.UI
             var left = Add(columns, Box("raid__column raid__column--boss"));
             Add(left, Text("raid__caption")).text = "HOW IT WORKS";
             Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
-            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your class when the next enemy is weak to another.";
+            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. In the rest before the next floor you can change your class, weapon, points or element.";
             Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
             Add(left, Text("raid__copy")).text = "Your other work and your brews wait, and your own fight starts over. Closing the game ends the climb.";
             Add(left, Text("raid__caption")).text = "REWARDS";
@@ -107,6 +107,7 @@ namespace Pachari.UI
             own.Add(ownBrews);
             Add(own, Text("raid__caption")).text = "CHANGE STYLE";
             own.Add(MakeStyles(climbStyles, "tower-change-"));
+            own.Add(typePicker = new DamageTypePicker(() => ElementWanted?.Invoke()));
             own.Add(ownNote);
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("Leave the tower", () => { tower.Leave(); Refresh(); }, "tower-leave", "button--danger"));
@@ -115,7 +116,8 @@ namespace Pachari.UI
             effects = new FightEffects(scene, foePicture)
             {
                 OwnSide = 1f,
-                FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => tower.Fighter?.Style == tower.Floor.WeakStyle
+                FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => session.Combat.WeakBonus(tower.Floor.Foe, tower.Style) > 0,
+                OwnType = () => session.Combat.DamageTypeOf(tower.Style)
             };
             effects.Moves = new BossMoveFx(scene, foePicture, () => tower?.Fighter?.Warning ?? default);
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
@@ -137,6 +139,9 @@ namespace Pachari.UI
 
         /// <summary>The player wants to choose special attacks.</summary>
         public event Action SpecialsWanted;
+        /// <summary>The mage wants another element, in the rest between two floors.</summary>
+        public event Action ElementWanted;
+        private DamageTypePicker typePicker;
 
         /// <summary>A phone has little height: the button to leave goes into the corner of the enemy's picture, and what the tower is about can be pushed up.</summary>
         public void ArrangeForPhone(bool on)
@@ -239,7 +244,7 @@ namespace Pachari.UI
             floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0} s" : "";
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
             SetBar(foeFill, tower.FloorHealth / floor.Health);
-            foeWeak.text = $"Weak to {DamageWords.Of(floor.WeakStyle)}";
+            foeWeak.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
             foePicture.image = floor.Foe.Icon;
 
@@ -255,9 +260,10 @@ namespace Pachari.UI
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
-            RefreshStyles(climbStyles, floor.WeakStyle, style => session.Combat.CanBeCrushed(floor.Foe, style));
+            RefreshStyles(climbStyles, floor, style => session.Combat.CanBeCrushed(floor.Foe, style));
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : tower.AdvisedStyle(floor) != null ? $"It is weak to {DamageWords.Of(floor.WeakStyle)}. A {StyleName(floor.WeakStyle)} hits it harder." : "";
+                : tower.AdvisedStyle(floor) is { } better ? $"Your {StyleName(better)} hits it harder." : "";
+            typePicker.Refresh(session.Combat, me.Style);
             string crushing = risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(floor.Foe, me.Style);
             if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
@@ -309,7 +315,7 @@ namespace Pachari.UI
         {
             row.Icon.image = floor.Foe.Icon;
             row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
-            row.Info.text = $"{floor.Health:N0} health, weak to {DamageWords.Of(floor.WeakStyle)}";
+            row.Info.text = $"{floor.Health:N0} health, weak to {DamageWords.Kinds(floor.WeakTo)}";
         }
 
         private VisualElement MakeStyles(List<Button> buttons, string name)
@@ -329,14 +335,14 @@ namespace Pachari.UI
             Refresh();
         }
 
-        private void RefreshStyles(List<Button> buttons, string weakness, Func<string, bool> isCrushed)
+        private void RefreshStyles(List<Button> buttons, TowerFloor floor, Func<string, bool> isCrushed)
         {
             for (int i = 0; i < buttons.Count; i++)
             {
                 string style = RaidFighter.Styles[i];
                 bool able = tower.CanUse(style), risky = able && isCrushed(style);
                 buttons[i].EnableInClassList("raid-styles__button--on", tower.Style == style);
-                buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness && !risky);
+                buttons[i].EnableInClassList("raid-styles__button--weak", floor != null && able && !risky && session.Combat.WeakBonus(floor.Foe, style) > 0);
                 buttons[i].EnableInClassList("raid-styles__button--risky", risky);
                 buttons[i].SetEnabled(able);
                 buttons[i].text = StyleName(style) + (!able ? "\nno weapon" : risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");

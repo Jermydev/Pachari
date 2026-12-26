@@ -200,10 +200,10 @@ namespace Pachari.UI
 
             bossName.text = boss.Name;
             bossText.text = LaterTexts.Or(boss.Id, boss.Description, session?.Quests);
-            var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => DamageWords.Of(boss.WeaknessIn(p))).ToList();
-            string order = $"It is weak to {weak[0]} first" + string.Concat(weak.Skip(1).Select(word => ", then " + word));
+            var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => DamageWords.Kinds(boss.WeakIn(p))).ToList();
+            string order = $"First it is weak to {weak[0]}" + string.Concat(weak.Skip(1).Select(word => ", then to " + word));
             string use = RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style))
-                ? "Use the class for it, but only with good armor." : "Use the class for it. It makes a big difference.";
+                ? "Pick what each of your classes brings, and only change to one with good armor." : "Pick what each of your classes brings.";
             bossRules.text = boss.IsGiant
                 ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
@@ -332,7 +332,7 @@ namespace Pachari.UI
             }
             else RefreshSeats(id => raids.Board.ready.Contains(id) ? ("Ready", true) : ("Not ready", false));
             // The style it is weak to first stands out, as it does in the fight.
-            lobbyStyles.Refresh(boss, boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
+            lobbyStyles.Refresh(boss, boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0);
             potionNote.text = PotionLine(boss);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
@@ -435,9 +435,10 @@ namespace Pachari.UI
                 }
             }
 
-            /// <summary><paramref name="weakness"/>: the style the boss is weak to now, or null. It is only advised with armour that can stand the boss.</summary>
-            public void Refresh(RaidBoss boss, string weakness)
+            /// <summary>Green is every class that brings what the boss is weak to in this part, but only with armour that can stand the boss.</summary>
+            public void Refresh(RaidBoss boss, int phase)
             {
+                var foe = boss.Foe(phase, view.raids.BestLevel);
                 bool anyGreen = false;
                 for (int i = 0; i < buttons.Count; i++)
                 {
@@ -445,7 +446,7 @@ namespace Pachari.UI
                     bool able = view.raids.CanUse(style), risky = able && view.session.Combat.CanBeCrushed(boss, style);
                     buttons[i].EnableInClassList("raid-styles__button--on", view.raids.Style == style);
                     buttons[i].EnableInClassList(PadNavigator.StartClass, IsWhereTheControllerBegins && view.raids.Style == style);
-                    bool green = style == weakness && !risky;
+                    bool green = able && !risky && view.session.Combat.WeakBonus(foe, style) > 0;
                     anyGreen |= green;
                     buttons[i].EnableInClassList("raid-styles__button--weak", green);
                     buttons[i].EnableInClassList("raid-styles__button--risky", risky);

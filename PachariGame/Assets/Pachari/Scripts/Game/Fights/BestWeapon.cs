@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// "Take my best" on the enemy page: the weapon from the bank or the hands, with the points or the element, that does the most damage to these enemies.
+    /// The player asks for it; nothing here happens by itself. Armour, arrows and everything else stay as they are.
+    /// </summary>
+    public sealed class BestWeapon
+    {
+        /// <summary>Less than this is no reason to change: 1 is the damage of now.</summary>
+        private const double Worth = 1.005;
+
+        public ItemDefinition Weapon { get; private set; }
+        /// <summary>The points or the element; for a knight the kind of the weapon.</summary>
+        public CombatDamageType Type { get; private set; }
+        public bool NewWeapon { get; private set; }
+        public bool NewType { get; private set; }
+        public bool IsWorn => !NewWeapon && !NewType;
+
+        /// <summary>The best against one enemy.</summary>
+        public static BestWeapon For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy) =>
+            For(session, database, style, new[] { (enemy, 1) }, null);
+
+        /// <summary>The best for a whole run: the one that is through soonest.</summary>
+        public static BestWeapon For(GameSession session, SkillDatabase database, string style, DungeonDefinition dungeon) =>
+            For(session, database, style, dungeon.Waves.Where(w => w?.Enemy != null).Select(w => (w.Enemy, w.Count)).ToArray(), dungeon);
+
+        private static BestWeapon For(GameSession session, SkillDatabase database, string style, (CombatEnemyDefinition foe, int count)[] foes, DungeonDefinition dungeon)
+        {
+            var combat = session.Combat;
+            var kit = RaidKit.Of(session.Skills, session.Equipment);
+            string hand = $"{style}/{(int)EquipmentSlot.Tool}/";
+            string ammo = $"ranged/{(int)EquipmentSlot.Ammo}/";
+            kit.worn.RemoveAll(w => w.StartsWith(hand, StringComparison.Ordinal) || w.StartsWith(ammo, StringComparison.Ordinal) && session.Inventory.Count(w.Substring(ammo.Length)) < 1);
+            var worn = database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool));
+            var types = style == "melee" ? null : DamageTypes.Of(style);
+            var mine = style == "magic" ? combat.Element : combat.ArrowPoints;
+
+            BestWeapon best = null;
+            double soonest = double.MaxValue;
+            // What is in the hands comes first, with the kind of now: something else has to be better.
+            foreach (var weapon in database.GearFor(style, EquipmentSlot.Tool).Where(i => i != worn && i.CombatPower > 0 && session.Inventory.Count(i.Id) > 0
+                         && combat.EquipLevel(style, i) >= i.RequiredSkillLevel).Prepend(worn))
+            {
+                if (weapon == null && style != "melee") continue;
+                if (weapon != null) kit.worn.Add(hand + weapon.Id);
+                var trial = kit.Build(database);
+                if (weapon != null) kit.worn.RemoveAt(kit.worn.Count - 1);
+                foreach (var type in types == null ? new[] { weapon.HitType() } : types.OrderByDescending(t => t == mine).ToArray())
+                {
+                    trial.TakeType(type);
+                    if (trial.DamageTypeOf(style) != type) continue; // no arrows: points do nothing
+                    double seconds = foes.Sum(f => f.count * Seconds(trial, style, f.foe, dungeon));
+                    if (best != null && seconds * Worth >= soonest) continue;
+                    soonest = seconds;
+                    best = new BestWeapon { Weapon = weapon, Type = type, NewWeapon = weapon != worn, NewType = types != null && type != mine };
+                }
+            }
+            return best;
+        }
+
+        private static double Seconds(CombatManager trial, string style, CombatEnemyDefinition foe, DungeonDefinition dungeon)
+        {
+            double hit = trial.RaidHit(foe, style) * trial.LuckyHitsOnAverage(style), every = trial.RaidHitSeconds(style);
+            var rule = dungeon == null ? null : trial.RuleBiting(dungeon, foe, style);
+            if (rule?.Cost == RuleCost.WeakHits) hit *= BossRules.HitShare;
+            if (rule?.Cost == RuleCost.SlowHits) every *= BossRules.SlowTimes;
+            return foe.MaximumHealth / Math.Max(1, hit) * every;
+        }
+
+        /// <summary>Takes it. Returns what to say, also when it could not be taken.</summary>
+        public string Take(GameSession session, string style)
+        {
+            var combat = session.Combat;
+            if (IsWorn) return AlreadyText;
+            if (combat.IsInTheFight(style, EquipmentSlot.Tool)) return combat.WeaponStaysText;
+            var shield = style == "melee" ? session.Equipment.GetItemId("defence", EquipmentSlot.Tool) : null;
+            if (NewWeapon && !combat.TryEquipItem(style, EquipmentSlot.Tool, Weapon)) return combat.LastMessage;
+            if (NewType) combat.ChooseType(Type);
+            string what = style == "melee" ? $"your {Weapon.DisplayName}" : style == "magic"
+                ? NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Of(Type)}" : DamageWords.Of(Type)
+                : NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Points(Type)} points" : $"{DamageWords.Points(Type)} points";
+            bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
+            return $"You take {what}. {(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
+        }
+
+        public const string AlreadyText = "You already have your best in your hands.";
+    }
+}

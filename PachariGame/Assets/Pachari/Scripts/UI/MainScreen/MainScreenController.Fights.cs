@@ -35,6 +35,7 @@ namespace Pachari.UI
         private void SetupFights(VisualElement root)
         {
             if (raidView != null) raidView.SpecialsWanted += () => ShowSpecials(currentSession?.Raids.Style, true);
+            if (towerView != null) towerView.ElementWanted += () => ShowElements(currentSession?.Tower.Floor?.Foe);
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
 
@@ -45,6 +46,8 @@ namespace Pachari.UI
             BindJournal(session);
             if (combatPanel == null) return;
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
+            combatPanel.ElementWanted -= ShowElements; combatPanel.ElementWanted += ShowElements;
+            combatPanel.TakeBest = TakeBest;
             combatPanel.PotionsWanted -= OpenPotionShop; combatPanel.PotionsWanted += OpenPotionShop;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
             combatPanel.TowerWanted -= ShowTower; combatPanel.TowerWanted += ShowTower;

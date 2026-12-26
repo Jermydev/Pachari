@@ -22,7 +22,7 @@ namespace Pachari.Game
         // An enemy of the player's level to judge armour by. Its numbers are so big that no point of defence is lost by rounding.
         private CombatEnemyDefinition judge;
         private CombatEnemyDefinition JudgeFor(int level) => judge?.Level == level ? judge
-            : judge = new CombatEnemyDefinition("armour_judge", "", level, 1000000, 20000, 10, 10, CombatDamageType.Neutral, CombatDamageType.Neutral, CombatDamageType.Neutral, 3, 0, null, null, false);
+            : judge = new CombatEnemyDefinition("armour_judge", "", level, 1000000, 20000, 10, 10, CombatDamageType.Neutral, 3, 0, null, null, false);
 
         /// <summary>
         /// How good these four pieces (helmet, chest, legs, boots) are together, with the bonus of a set: the XP a fighter makes, by the

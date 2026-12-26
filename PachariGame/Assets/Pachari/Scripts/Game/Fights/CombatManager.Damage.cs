@@ -85,14 +85,12 @@ namespace Pachari.Game
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()
         {
-            var type = ActiveSkillId == "magic" ? CombatDamageType.Magic : ActiveSkillId == "ranged" ? CombatDamageType.Ranged : CombatDamageType.Melee;
             int level = skills.GetLevel(ActiveSkillId);
-            int defence = type == CombatDamageType.Magic ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
+            int defence = ActiveSkillId == "magic" ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
             var ammo = AmmoInUse;
             if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
-            if (CurrentEnemy.Weakness == type) damage *= 1.3f;
-            if (CurrentEnemy.Resistance == type) damage *= .8f;
+            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f; // the wrong kind costs nothing
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
@@ -144,15 +142,15 @@ namespace Pachari.Game
 
         /// <summary>The ammo in the Ammo slot if this shot can use it: the right kind for the bow, a high enough
         /// Ranged level, and some left in the bank. Without it the bow works at its normal strength.</summary>
-        public ItemDefinition AmmoInUse
+        public ItemDefinition AmmoInUse => AmmoFor(ActiveSkillId);
+
+        /// <summary>The same for any class: what an archer would shoot with now.</summary>
+        public ItemDefinition AmmoFor(string style)
         {
-            get
-            {
-                if (ActiveSkillId != "ranged" || inventory == null || withoutArrows) return null;
-                var ammo = WornNow("ranged", EquipmentSlot.Ammo);
-                if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
-                return ammo.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) ? ammo : null;
-            }
+            if (style != "ranged" || inventory == null || withoutArrows) return null;
+            var ammo = WornNow("ranged", EquipmentSlot.Ammo);
+            if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
+            return ammo.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) ? ammo : null;
         }
 
         /// <summary>

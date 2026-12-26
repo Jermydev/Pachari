@@ -1,4 +1,5 @@
 using System;
+using Pachari.Skills;
 
 namespace Pachari.Items
 {
@@ -31,6 +32,17 @@ namespace Pachari.Items
             item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "melee" && item.Id != null
             && (item.Id.EndsWith("_spear", StringComparison.Ordinal) || item.Id.EndsWith("_lance", StringComparison.Ordinal)
                 || item.Id.EndsWith("_trident", StringComparison.Ordinal) || item.Id.EndsWith("_fork", StringComparison.Ordinal));
+
+        /// <summary>
+        /// The kind of damage of a knight's weapon: swords slash, long weapons pierce, maces and mauls are blunt, and so are fists. The one place for it.
+        /// </summary>
+        public static CombatDamageType HitType(this ItemDefinition item) =>
+            item == null || item.Id == null || EndsWith(item, "_mace") || EndsWith(item, "_maul") ? CombatDamageType.Blunt
+            : item.IsSpear() ? CombatDamageType.Piercing : CombatDamageType.Slashing;
+        private static bool EndsWith(ItemDefinition item, string end) => item.Id.EndsWith(end, StringComparison.Ordinal);
+
+        /// <summary>A weapon of a knight: only those have a kind of damage of their own.</summary>
+        public static bool IsKnightsWeapon(this ItemDefinition item) => item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "melee";
 
         /// <summary>No hand is left for a shield or a book.</summary>
         public static bool IsTwoHanded(this ItemDefinition item) =>

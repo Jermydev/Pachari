@@ -108,7 +108,7 @@ namespace Pachari.Game
             var climb = new TowerResult();
             Begin(1);
             stand ??= new RaidBoss("endless_tower", "The Endless Tower", "", TowerCatalog.MinimumLevel, 1, 1, 0, 0, 1,
-                new[] { CombatDamageType.Melee }, 0, 0, "", Array.Empty<string>());
+                new[] { Array.Empty<DamageWeakness>() }, 0, 0, "", Array.Empty<string>());
             session.Combat.LeaveForAnotherFight();
             Fighter = new RaidFighter(session, database, stand, 0, Style, random, (session.Combat.HealthToGoIn(), 0)); // hurt as in any fight
             running = climb;
@@ -130,7 +130,7 @@ namespace Pachari.Game
 
         /// <summary>The style to change to for more damage on this floor, but never one in which a blow can take all health. Null when there is none.</summary>
         public string AdvisedStyle(TowerFloor floor) =>
-            floor.WeakStyle != Style && CanUse(floor.WeakStyle) && !session.Combat.CanBeCrushed(floor.Foe, floor.WeakStyle) ? floor.WeakStyle : null;
+            session.Combat.BetterStyle(floor.Foe, Style, style => CanUse(style) && !session.Combat.CanBeCrushed(floor.Foe, style));
 
         /// <summary>One or two sentences about the floor above, so the player can get ready for it.</summary>
         public string NextAdvice
@@ -139,7 +139,7 @@ namespace Pachari.Game
             {
                 string crushed = session.Combat.CanBeCrushed(Next.Foe, Style) ? $"One blow can take all your health there: your {CombatManager.StyleName(Style)} armor is far too weak." : "";
                 string change = AdvisedStyle(Next) is { } better ? $"Change to {CombatManager.StyleName(better)} in the rest before it."
-                    : crushed.Length > 0 ? "" : Next.WeakStyle == Style ? "Your class is right for it." : $"Stay a {CombatManager.StyleName(Style)}.";
+                    : crushed.Length > 0 ? "" : session.Combat.WeakBonus(Next.Foe, Style) > 0 ? "What you bring is right for it." : $"Stay a {CombatManager.StyleName(Style)}.";
                 return $"{crushed} {change}".Trim();
             }
         }

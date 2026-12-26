@@ -74,7 +74,8 @@ namespace Pachari.UI
             {
                 OwnSide = 1f,
                 FoeHealth = () => raids.Board.fight.maximum,
-                FoeIsWeak = () => raids.Fighter is { } me && me.Boss.WeakStyle(raids.Board.fight.phase) == me.Style,
+                FoeIsWeak = () => raids.Fighter is { } me && session.Combat.WeakBonus(me.Boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style) > 0,
+                OwnType = () => session.Combat.DamageTypeOf(raids.Style),
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
             };
 
@@ -123,7 +124,7 @@ namespace Pachari.UI
             effects.WatchFriends(fight, raids.LocalKey);
             var boss = raids.FindBoss(fight.boss);
             if (boss == null) return;
-            string weak = boss.WeakStyle(fight.phase);
+            string weak = DamageWords.Kinds(boss.WeakIn(fight.phase));
             double elapsed = raids.FightElapsed;
             fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
             fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s"
@@ -139,7 +140,7 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
-            fightWeak.text = weak == null ? "No weakness" : $"Weak to {DamageWords.Of(weak)}";
+            fightWeak.text = weak.Length == 0 ? "No weakness" : $"Weak to {weak}{(boss.IsDungeon ? "" : " now")}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
             if (boss.IsDungeon) RefreshWave(boss, fight);
 
@@ -214,12 +215,12 @@ namespace Pachari.UI
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
-            fightStyles.Refresh(boss, weak);
+            fightStyles.Refresh(boss, raids.Board.fight.phase);
             // The rule of the boss and a better style can both be true: then both stand here.
             string advice = string.Join("\n\n", new[]
             {
                 me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
-                raids.AdvisedStyle(boss, weak) != null ? $"It is weak to {DamageWords.Of(weak)} now. A {StyleName(weak)} hits it harder." : ""
+                raids.AdvisedStyle(boss, raids.Board.fight.phase) is { } better ? $"It is weak to {weak} now. Your {StyleName(better)} hits it harder." : ""
             }.Where(line => line.Length > 0));
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

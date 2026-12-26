@@ -208,6 +208,28 @@
 .enemy-card__leaves { margin: 8px 0 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: rgb(240, 190, 96); }
 .enemy-card--chosen > .enemy-card__fight { align-self: stretch; flex-shrink: 0; margin: 10px 0 0 0; min-height: 50px; font-size: var(--text-20); }
 
+/* ===== Kinds of damage: the signs of an enemy, the choice under the gear, the six elements (CombatPanel.Types.cs) ===== */
+.damage-signs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 2px 0 4px 0; }
+.damage-sign { flex-shrink: 0; margin: 0 6px 5px 0; padding: 3px 9px; border-width: 1px; border-radius: 4px; border-color: rgb(116, 84, 48); background-color: rgba(18, 12, 8, 0.72); font-size: var(--text-16); -unity-font-style: bold; }
+.damage-sign--small { -unity-font-style: normal; }
+.damage-sign--pick:hover, .damage-sign--pick:focus { border-color: rgb(255, 236, 170); background-color: rgba(70, 48, 26, 0.9); }
+.damage-sign.damage-sign--mine { border-width: 2px; padding: 2px 8px; border-color: rgb(255, 206, 104); }
+.take-best { align-self: flex-start; flex-shrink: 0; margin: 2px 0 6px 0; padding: 4px 14px; min-height: 34px; font-size: var(--text-16); }
+.dungeon-kind { flex-shrink: 0; margin: 4px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(246, 222, 160); }
+.damage-type { flex-shrink: 0; margin: 5px 3px 0 3px; }
+.damage-type__line { margin: 0; padding: 0; font-size: var(--text-15); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(240, 214, 160); }
+.damage-type__points { flex-direction: row; margin-top: 2px; }
+.damage-type__points > .button { flex-grow: 1; flex-basis: 0; margin: 0 2px; padding: 2px 2px; min-height: 40px; font-size: var(--text-15); }
+.damage-type__note { margin: 3px 0 0 0; padding: 0; font-size: var(--text-14); white-space: normal; -unity-text-align: middle-center; color: rgb(222, 206, 180); }
+.damage-type > .damage-type__element { margin: 0; padding: 5px 4px; min-height: 36px; font-size: var(--text-15); }
+.damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); color: rgb(255, 232, 170); }
+.records-panel.element-window { width: 620px; }
+.elements { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin: 12px 6px 4px 6px; }
+.elements > .element { width: 32%; min-height: 78px; margin: 0 0 10px 0; padding: 6px 4px; font-size: var(--text-19); white-space: normal; }
+.elements > .element--mine { background-color: rgba(70, 48, 26, 0.9); }
+.elements > .element--right { border-width: 2px; border-color: rgb(255, 206, 104); }
+.elements__help { margin: 0 6px 6px 6px; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(222, 206, 180); }
+
 /* ===== A low screen ===== */
 .screen--low .place-tile { min-height: 104px; margin-bottom: 7px; padding: 4px 8px; }
 .screen--low .place-tile__picture { width: 82px; height: 82px; }

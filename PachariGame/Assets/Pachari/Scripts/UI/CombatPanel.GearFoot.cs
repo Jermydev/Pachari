@@ -26,6 +26,7 @@ namespace Pachari.UI
             moreButton.AddToClassList("gear-bonus-button");
             gearPair.Add(moreButton);
             SetGearMore(false);
+            BuildTypes();
         }
 
         private void SetGearMore(bool open)

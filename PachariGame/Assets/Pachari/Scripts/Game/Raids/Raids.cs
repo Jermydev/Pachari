@@ -203,9 +203,9 @@ namespace Pachari.Game
         public bool IsRiskyChange(string styleId) =>
             Fighter is { IsDown: false } && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Fighter.Boss, styleId);
 
-        /// <summary>The style to change to for more damage: the one the boss is weak to, but never one in which a blow can take all health. Null when there is none.</summary>
-        public string AdvisedStyle(RaidBoss boss, string weak) =>
-            weak != null && weak != Style && CanUse(weak) && !session.Combat.CanBeCrushed(boss, weak) ? weak : null;
+        /// <summary>The style to change to for more damage: one that brings what the boss is weak to in this part, but never one in which a blow can take all health. Null when there is none.</summary>
+        public string AdvisedStyle(RaidBoss boss, int phase) =>
+            session.Combat.BetterStyle(boss.Foe(phase, BestLevel), Style, style => CanUse(style) && !session.Combat.CanBeCrushed(boss, style));
 
         /// <summary>Picks the style to start with, or changes style in the fight.</summary>
         public bool UseStyle(string styleId)

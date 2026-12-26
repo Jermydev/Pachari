@@ -195,7 +195,7 @@ namespace Pachari.Game
 
         // The same without the levels.
         private int GearOf(string style, ItemDefinition potion) => HashCode.Combine(equipment?.Version ?? 0,
-            Specials.Version, StanceOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent);
+            Specials.Version, StanceOf(style), DamageTypeOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent);
 
         /// <summary>The potions that are drunk next are too weak for the fight that runs: the player can fall at any time.</summary>
         public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null

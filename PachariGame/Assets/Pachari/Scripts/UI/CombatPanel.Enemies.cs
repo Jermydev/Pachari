@@ -136,7 +136,7 @@ namespace Pachari.UI
             enemyDetails.Add(Text($"Level {enemy.Level}", "enemy-card__identity"));
             enemyDetails.Add(cardOutlook = Text("", "enemy-card__outlook"));
             enemyDetails.Add(cardAttack = Text("", "enemy-card__stats"));
-            enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
+            AddWeakSpots(enemy);
             enemyDetails.Add(Text($"{enemy.MaximumHealth:N0} health  ·  armor {enemy.Armour}  ·  magic ward {enemy.MagicWard}", "enemy-card__stats"));
             enemyDetails.Add(cardMap = Text("", "dungeon-map-hint"));
             enemyDetails.Add(cardGate = Text("", "enemy-card__gate"));
@@ -169,11 +169,7 @@ namespace Pachari.UI
                 SetDisplay(cardMap, cardMap.text.Length > 0);
                 string with = DamageWords.Of(enemy.AttackType);
                 cardAttack.text = $"Hits you for {combat.IncomingDamageFrom(enemy, selectedCombatSkill)}{(with.Length > 0 ? $" with {with}" : "")}.";
-                var (words, good) = MatchupText(enemy, selectedCombatSkill);
-                cardMatchup.text = words;
-                SetDisplay(cardMatchup, words.Length > 0);
-                cardMatchup.EnableInClassList("enemy-card__matchup--good", good > 0);
-                cardMatchup.EnableInClassList("enemy-card__matchup--bad", good < 0);
+                RefreshWeakSpots(enemy);
             }
             RefreshSafety();
         }
@@ -243,15 +239,5 @@ namespace Pachari.UI
 
         // The style being fought with when a fight is on, otherwise the one chosen on the page.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
-
-        /// <summary>Weak and strong sides of an enemy, told for the way the player fights: above 0 they hit harder, below 0 weaker.</summary>
-        private static (string text, int good) MatchupText(CombatEnemyDefinition enemy, string style)
-        {
-            string name = DamageWords.Of(style), weakness = DamageWords.Of(enemy.Weakness), resists = DamageWords.Of(enemy.Resistance);
-            if (DamageWords.StyleOf(enemy.Weakness) == style) return ($"Weak to {name}: your hits do more", 1);
-            if (DamageWords.StyleOf(enemy.Resistance) == style) return ($"Resists {name}: your hits do less{(weakness.Length == 0 ? "" : $"  ·  weak to {weakness}")}", -1);
-            // Another class would hit it harder: that is a reason to change, so it is said in a sentence.
-            return (weakness.Length > 0 ? DamageWords.WeakTo(enemy.Weakness) + (resists.Length == 0 ? "" : $"\nResists {resists}.") : "", 0);
-        }
     }
 }
