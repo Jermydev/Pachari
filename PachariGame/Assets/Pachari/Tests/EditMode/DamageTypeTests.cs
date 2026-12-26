@@ -250,7 +250,10 @@ namespace Pachari.Tests
             var session = Fighter(60);
             var combat = session.Combat;
             var weapon = database.GearFor("ranged", EquipmentSlot.Tool).Where(i => i.IsCrossbow == crossbow && i.CombatPower > 0 && i.RequiredSkillLevel <= 60).OrderBy(i => i.RequiredSkillLevel).First();
-            session.Equipment.Restore("ranged", EquipmentSlot.Tool, weapon.Id, database, 60);
+            string before = session.Equipment.GetItemId("ranged", EquipmentSlot.Tool);
+            session.Equipment.Unequip("ranged", EquipmentSlot.Tool, session.Inventory);
+            session.Inventory.Set(before, 0);
+            Assert.IsTrue(session.Equipment.Restore("ranged", EquipmentSlot.Tool, weapon.Id, database, 60));
             session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 0);
             Assert.IsFalse(combat.UsesPoints);
             CombatEnemyDefinition Foe(CombatDamageType weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new[] { new DamageWeakness(weak, 30) });
