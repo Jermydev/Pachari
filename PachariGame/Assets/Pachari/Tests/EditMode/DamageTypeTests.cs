@@ -238,7 +238,7 @@ namespace Pachari.Tests
             Assert.AreEqual("You take blunt tips. They do the most damage here.", BestWeapon.For(session, database, "ranged", shell).Take(session, "ranged"));
             var picker = new Pachari.UI.DamageTypePicker();
             picker.Refresh(combat, "ranged");
-            Assert.AreEqual("Blunt tips", picker.Q<UnityEngine.UIElements.Button>("arrow-points-blunt").text);
+            Assert.AreEqual("Blunt\ntips", picker.Q<UnityEngine.UIElements.Button>("arrow-points-blunt").text);
             Assert.AreEqual("Needle\npiercing", picker.Q<UnityEngine.UIElements.Button>("arrow-points-piercing").text);
         }
 

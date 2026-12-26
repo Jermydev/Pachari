@@ -34,7 +34,7 @@ namespace Pachari.UI
             points.AddToClassList("damage-type__points");
             // "Blunt tips" says both already.
             foreach (var type in new[] { CombatDamageType.Piercing, CombatDamageType.Slashing, CombatDamageType.Blunt })
-                MakeButton(points, pointButtons, type, "arrow-points-", type == CombatDamageType.Blunt ? DamageWords.Points(type) : $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}");
+                MakeButton(points, pointButtons, type, "arrow-points-", type == CombatDamageType.Blunt ? DamageWords.Points(type).Replace(' ', '\n') : $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}");
             Add(points);
             elements.AddToClassList("damage-type__elements");
             foreach (var type in DamageTypes.Elements) MakeButton(elements, elementButtons, type, "element-", DamageWords.Name(type)).style.color = DamageColours.ForWords(type);
