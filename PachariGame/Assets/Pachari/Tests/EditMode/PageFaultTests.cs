@@ -456,5 +456,18 @@ namespace Pachari.Tests
             Assert.AreEqual(Real(), Bar(), "with a meal");
             Assert.AreNotEqual(plain, Bar());
         }
+
+        [Test]
+        public void NothingIsTriedOutForAFighterWhoLeft()
+        {
+            Play(60, false);
+            Call("ShowFightingPage", "melee");
+            var panel = (CombatPanel)Get("combatPanel");
+            var flags = new[] { "areCardsTryingOut", "isTryingOut" }.Select(f => typeof(CombatPanel).GetField(f, AnyKind)).ToList();
+            foreach (var flag in flags) flag.SetValue(panel, true);
+            panel.Unbind();
+            foreach (var flag in flags) Assert.IsFalse((bool)flag.GetValue(panel), flag.Name);
+            panel.UpdateAnimation(1, .02f);
+        }
     }
 }

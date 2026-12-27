@@ -249,7 +249,7 @@ namespace Pachari.UI
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = null;
             BindEffects(null);
-            refreshQueued = false;
+            refreshQueued = areCardsTryingOut = isTryingOut = false; // what was being tried out was for the fighter who left
             Hide();
         }
 
