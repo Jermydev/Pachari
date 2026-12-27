@@ -417,7 +417,7 @@ namespace Pachari.UI
         private string BuffText(ItemDefinition item)
         {
             string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-            return $"{GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
+            return $"{GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
         }
 
         /// <summary>The Bank button's chest icon, small, standing for "in your bank".</summary>

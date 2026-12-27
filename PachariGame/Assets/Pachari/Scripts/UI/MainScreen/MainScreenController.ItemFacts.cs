@@ -106,7 +106,7 @@ namespace Pachari.UI
                 string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
                 if (item.SkillBuffActionSpeedPercent > 0)
                     parts += (parts.Length > 0 ? " · " : "") + $"{item.SkillBuffActionSpeedPercent}% faster";
-                Say($"{SkillNameOf(item.SkillBuffSkillId)} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
+                Say($"{SkillNameOf(item.SkillBuffSkillId)} buff", $"{parts} · {GameSession.MealMinutesText(item)}");
             }
             AddChestFacts(facts, item);
             return facts;

@@ -36,6 +36,9 @@ namespace Pachari.Game
         internal static string MealBonusText(string skillName, int xpPercent, int speedPercent) =>
             $"+{xpPercent}% {skillName} XP" + (speedPercent > 0 ? $" · {speedPercent}% faster" : "");
 
+        /// <summary>"9 min" for a meal of 8 minutes 45 seconds. Every page that says how long a meal lasts asks here, so that no two of them say something else. A brew says it in <see cref="Brew.Line"/>.</summary>
+        internal static string MealMinutesText(ItemDefinition meal) => $"{Math.Round(meal.SkillBuffDurationSeconds / 60.0, MidpointRounding.AwayFromZero):0} min";
+
         public string FoodBuffSummary(SkillDatabase database)
         {
             if (FoodBuffRemainingSeconds <= 0 || string.IsNullOrEmpty(FoodBuffSkillId)) return "No active meal buff";

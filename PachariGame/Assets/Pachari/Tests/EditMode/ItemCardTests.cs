@@ -484,6 +484,32 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A meal of 8 minutes 45 seconds said "8 min" in one line of its card and "9 min" in the other.</summary>
+        [Test]
+        public void EveryLineSaysTheSameLengthOfAMealAndOfABrew()
+        {
+            bool before = NewAnimals.IsOn;
+            NewAnimals.IsOn = true;
+            try
+            {
+                Begin();
+                var meals = database.AllItems.Where(i => i.HasSkillBuff).ToList();
+                Assert.IsTrue(meals.Any(m => m.SkillBuffDurationSeconds % 60 >= 30) && meals.Any(m => m.SkillBuffDurationSeconds % 60 is > 0 and < 30), "some have to be rounded up, some down");
+                foreach (var meal in meals)
+                {
+                    string length = $"{Math.Floor(meal.SkillBuffDurationSeconds / 60.0 + .5):0} min";
+                    string Last(string line) => line.Split(new[] { " · " }, StringSplitOptions.None).Last();
+                    Assert.AreEqual(length, Last((string)Call("BuffText", meal)), $"{meal.Id}: the card of the recipe");
+                    var facts = (List<ItemFact>)Call("FactsOf", meal, false, null);
+                    Assert.AreEqual(length, Last(facts.Single(f => f.Name != null && f.Name.EndsWith(" buff")).Value), $"{meal.Id}: the card of the item");
+                    Assert.IsTrue(ItemCatalog.GetVisualProvenance(meal, database).SelectMany(g => g.Entries).SelectMany(e => e.Details).Any(d => d.EndsWith($" for {length}.")), $"{meal.Id}: what it is used for");
+                }
+                foreach (var brew in BrewCatalog.All)
+                    Assert.IsTrue(ItemCatalog.GetVisualProvenance(database.FindItem(brew.ItemId), database).SelectMany(g => g.Entries).SelectMany(e => e.Details).Any(d => d.EndsWith(brew.Line)), brew.ItemId);
+            }
+            finally { NewAnimals.IsOn = before; }
+        }
+
         [Test]
         public void TheWindowComparesWithWhatIsWorn()
         {
