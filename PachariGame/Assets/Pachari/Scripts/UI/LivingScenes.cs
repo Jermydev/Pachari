@@ -261,7 +261,7 @@ namespace Pachari.UI
                 Vector2 head = new Vector2(Any(4, sky.From.xMin, sky.From.xMax), Any(5, sky.From.yMin, sky.From.yMax)) + along * far;
                 float light = (comet ? 1f : Any(6, .4f, .8f)) * Mathf.SmoothStep(0f, 1f, way / .18f) * Mathf.SmoothStep(0f, 1f, (1f - way) / .35f);
                 a[flying] = new Vector4(head.x, head.y, along.x, along.y);
-                b[flying++] = new Vector4(Mathf.Min(far, sky.Size * (comet ? Any(7, 78f, 90f) : Any(7, 40f, 75f))), light, comet ? 1.6f * sky.Size : Mathf.Max(.7f, sky.Size) * Any(8, .7f, 1f), comet ? 1f : 0f);
+                b[flying++] = new Vector4(Mathf.Min(far, sky.Size * (comet ? Any(7, 78f, 90f) : Any(7, 40f, 75f))), light, comet ? 1.45f * sky.Size : Mathf.Max(.7f, sky.Size) * Any(8, .7f, 1f), comet ? 1f : 0f);
             }
         }
     }

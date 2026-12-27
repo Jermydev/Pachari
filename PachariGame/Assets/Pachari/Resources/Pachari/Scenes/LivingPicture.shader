@@ -350,7 +350,10 @@ Shader "Hidden/Pachari/LivingPicture"
                 float back = -dot(far, a.zw), across = abs(far.x * a.w - far.y * a.z), round = length(far), tail = step(0.0, back);
                 float left = saturate(1.0 - max(back, 0.0) / max(b.x, 1.0));
                 float3 white = float3(1.0, 0.94, 0.97), tint = lerp(white, _StarColour.xyz, b.w);
-                float head = saturate(1.8 - round / b.z), trail = tail * pow(left, 1.7 - 0.9 * b.w) * saturate(1.4 - across / (b.z * (0.26 + 0.42 * left)));
+                // Painted, not drawn with a ruler: the head is a little uneven, the tail gets thin quickly and breaks into bright dots toward its end.
+                float part1 = floor(back * 0.8), uneven = Chance(part1, 5.0, 131.0), dots = lerp(0.25 + 1.1 * step(0.5, frac(back * 0.4)), 0.8 + 0.4 * uneven, smoothstep(0.3, 0.62, left));
+                float head = saturate(1.8 - round / b.z - 0.5 * b.w * Chance(floor(far.x * 2.0), floor(far.y * 2.0), 133.0));
+                float trail = tail * pow(left, 1.7 - 0.9 * b.w) * lerp(1.0, dots, b.w) * saturate(1.4 - across / (b.z * (0.2 + 0.62 * left * left * lerp(1.0, 0.6 + 0.6 * uneven, b.w))));
                 float near = saturate(1.0 - round / (7.0 * b.z)), beside = saturate(1.0 - across / (3.2 * b.z));
                 float glow = (0.1 + 0.32 * b.w) * near * near * near + 0.22 * b.w * tail * left * beside * beside * beside;
                 return (max(head * white, trail * lerp(tint, white, smoothstep(0.2, 0.85, left))) + tint * glow) * b.y;
