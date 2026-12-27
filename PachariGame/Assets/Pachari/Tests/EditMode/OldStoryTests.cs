@@ -95,10 +95,12 @@ namespace Pachari.Tests
         /// <summary>
         /// An older game leaves a save alone only when its version is higher than its own. So whoever changes what is saved, or the plan of
         /// the story, counts SaveData.CurrentVersion up and then writes the new numbers here.
+        /// The three switches stand here for the same reason. Whoever switches one on after save version 34 or online version 15 was published raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods; as long as neither was ever published, 34 and 15 stay right.
         /// </summary>
         [Test]
-        public void ANewPlanOrANewFieldComesWithANewVersion() =>
-            Assert.AreEqual((34, 10, 190), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
+        public void ANewPlanOrANewFieldOrASwitchComesWithANewVersion() =>
+            Assert.AreEqual((34, 10, 190, animals: false, mauls: false, workGear: false), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
+                NewAnimals.InThisVersion, NewMauls.InThisVersion, NewWorkGear.InThisVersion));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
         [Test]

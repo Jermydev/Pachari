@@ -67,6 +67,7 @@ namespace Pachari.Game
         private readonly Random dice = new();
         private readonly List<Contract> offers = new();
         private readonly HashSet<string> bought = new(StringComparer.Ordinal);
+        private readonly HashSet<string> boughtLater = new(StringComparer.Ordinal); // goods this game does not know (GameSession.IsFromLater): paid for, so the save keeps them
         private Dictionary<string, (CombatAreaDefinition area, CombatEnemyDefinition enemy)> enemies;
 
         public IReadOnlyList<Contract> Offered => offers;
@@ -303,7 +304,7 @@ namespace Pachari.Game
         {
             data.contractMarks = Marks;
             data.contractLast = lastHunted;
-            data.contractGoods.AddRange(bought.OrderBy(b => b, StringComparer.Ordinal));
+            data.contractGoods.AddRange(bought.Concat(boughtLater).OrderBy(b => b, StringComparer.Ordinal));
             if (Current != null) data.contractJobs.Add(Entry(Current, true));
             foreach (var offer in offers) data.contractJobs.Add(Entry(offer, false));
         }
@@ -316,7 +317,7 @@ namespace Pachari.Game
             if (data == null) return;
             Marks = Math.Max(0, data.contractMarks);
             lastHunted = data.contractLast ?? "";
-            foreach (string id in data.contractGoods ?? new List<string>()) if (Find(id) != null) bought.Add(id);
+            foreach (string id in data.contractGoods ?? new List<string>()) if (!string.IsNullOrEmpty(id)) (Find(id) != null ? bought : boughtLater).Add(id);
             foreach (var entry in data.contractJobs ?? new List<ContractEntry>())
             {
                 // An enemy that is gone or a broken line: new offers come by themselves.

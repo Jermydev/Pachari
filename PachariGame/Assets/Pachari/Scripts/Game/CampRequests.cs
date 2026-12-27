@@ -66,6 +66,7 @@ namespace Pachari.Game
         private readonly GameSession session;
         private readonly SkillDatabase database;
         private readonly List<CampRequest> own = new();
+        private readonly List<CampRequest> later = new(); // wishes for goods this game does not know (GameSession.IsFromLater): nobody sees them, but the save keeps them
         private readonly List<CampHeldGift> held = new();
         private readonly List<CampTakenGift> taken = new();
 
@@ -315,7 +316,7 @@ namespace Pachari.Game
 
         public void Save(SaveData data)
         {
-            data.campRequests = own.Select(r => new CampRequest { id = r.id, item = r.item, want = r.want, got = r.got }).ToList();
+            data.campRequests = own.Concat(later).Select(r => new CampRequest { id = r.id, item = r.item, want = r.want, got = r.got }).ToList();
             data.campHeldGifts = held.Select(Copy).ToList();
             data.campTakenGifts = taken.Where(t => t.count > 0).Select(t => new CampTakenGift { id = t.id, count = t.count, heard = t.heard }).ToList();
         }
@@ -328,13 +329,14 @@ namespace Pachari.Game
 
         public void Restore(SaveData data)
         {
-            own.Clear(); held.Clear(); taken.Clear();
+            own.Clear(); later.Clear(); held.Clear(); taken.Clear();
             foreach (var r in data?.campRequests ?? new())
             {
                 if (r == null || string.IsNullOrEmpty(r.id) || own.Count >= Most) continue;
                 string item = ReplacedItems.NameNow(r.item);
                 int want = Math.Clamp(r.want, 1, MostPieces);
-                if (r.got < want && CanAskFor(database?.FindItem(item))) own.Add(new CampRequest { id = r.id, item = item, want = want, got = Math.Max(0, r.got) });
+                if (r.got < want && (session.IsFromLater(item) ? later.Count < Most : CanAskFor(database?.FindItem(item))))
+                    (session.IsFromLater(item) ? later : own).Add(new CampRequest { id = r.id, item = item, want = want, got = Math.Max(0, r.got) });
             }
             foreach (var g in data?.campHeldGifts ?? new())
                 if (g != null && g.count > 0 && !string.IsNullOrEmpty(g.id) && !string.IsNullOrEmpty(g.item)) held.Add(Copy(g));

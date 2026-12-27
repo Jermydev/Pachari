@@ -260,7 +260,9 @@ namespace Pachari.Game
 
         // ---- Save ----
 
-        private void SaveGear(SaveData data) => data.gearUnseen.AddRange(unseenFinds);
+        private readonly List<string> laterUnseen = new(); // finds this game does not know (IsFromLater): the one that does shows them
+
+        private void SaveGear(SaveData data) => data.gearUnseen.AddRange(unseenFinds.Concat(laterUnseen));
 
         private void RestoreGear(SaveData data)
         {
@@ -268,6 +270,7 @@ namespace Pachari.Game
             if (data?.gearUnseen == null) return;
             foreach (string id in data.gearUnseen)
                 if (skillDatabase?.FindItem(id) is { } item) Wait(item);
+                else if (IsFromLater(id) && laterUnseen.Count < MostUnseen) laterUnseen.Add(id);
         }
     }
 }

@@ -100,6 +100,7 @@ namespace Pachari.Game
         public void ForceAppear()
         {
             offers.Clear();
+            laterOffers.Clear();
             RollStock();
             BringSpecialPiece();
             IsPresent = true;
@@ -114,6 +115,7 @@ namespace Pachari.Game
             IsPresent = Waited = false;
             visitRemaining = 0;
             offers.Clear();
+            laterOffers.Clear();
             arrivalRemaining = UnityEngine.Random.Range(MinimumArrivalSeconds, MaximumArrivalSeconds);
             Changed?.Invoke();
         }
@@ -209,6 +211,9 @@ namespace Pachari.Game
 
         // ---- Saving: leaving the profile, closing the game or a sleeping PC never ends a visit ----
 
+        // What lies in his cart that this game does not know (GameSession.IsFromLater). Not shown, but in the save until his visit is over.
+        private readonly List<MerchantOfferEntry> laterOffers = new();
+
         public void Save(SaveData data)
         {
             data.merchantSaved = true;
@@ -219,6 +224,7 @@ namespace Pachari.Game
             foreach (var offer in offers)
                 data.merchantOffers.Add(new MerchantOfferEntry { id = offer.Item.Id, rarity = offer.Rarity, detail = offer.Detail,
                     cost = offer.GoldCost, units = offer.UnitsPerPurchase, stock = offer.StockRemaining });
+            data.merchantOffers.AddRange(laterOffers);
         }
 
         /// <summary>
@@ -231,6 +237,8 @@ namespace Pachari.Game
             if (data.merchantSaved)
             {
                 offers.Clear();
+                laterOffers.Clear();
+                laterOffers.AddRange((data.merchantOffers ?? new List<MerchantOfferEntry>()).Where(o => player.IsFromLater(o.id)));
                 foreach (var entry in data.merchantOffers ?? new List<MerchantOfferEntry>())
                     if (database?.FindItem(ReplacedItems.NameNow(entry.id)) is { } item && entry.cost > 0 && entry.units > 0
                         && player.WhyNotSold(item).Length == 0) // his cart can be from before the strong potions were only for brewers
