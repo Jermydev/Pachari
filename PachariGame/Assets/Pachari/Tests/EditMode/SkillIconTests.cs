@@ -109,6 +109,12 @@ namespace Pachari.Tests
                 var waiting = Database.Skills.SelectMany(s => s.LaterMaces).Select(a => a.Item).ToHashSet();
                 items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
             }
+            // And the goods of the new animals, see NewAnimalsTests.
+            if (!NewAnimals.IsOn)
+            {
+                var waiting = Database.Skills.SelectMany(s => s.LaterAnimals).SelectMany(a => a.Byproducts.Select(b => b.item).Append(a.Item)).ToHashSet();
+                items.RemoveAll(i => i.Icon == null && waiting.Contains(i));
+            }
             Assert.IsNotEmpty(items);
             return items;
         }
