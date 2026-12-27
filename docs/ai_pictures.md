@@ -315,3 +315,14 @@ The same creatures and places in the same pose, on the same ground line, in plac
 - Animals of the hunt (512 px, userData smooth): basilisk, bear, boar, chicken, cow, deer, duck, eagle, elk, fox, goat, goose, griffin, hawk, lynx, manticore, moose, owl, phoenix, pig, rabbit, thunderbird, turkey, wyvern
 - Places behind the cards (1024 x 399, userData smooth scene): caldera, garden, lake, marsh, mine, oakwood, pasture, peaks
 - Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_rail, quarry_terraces
+
+## How large a picture is brought into the game (since December 27, 2026)
+
+The files keep the size they were painted in. The word in the userData of the .meta file says what Unity makes of them (PixelArtImporter).
+
+- `smooth`: with smaller copies of itself, compressed. Its sides have to be powers of two, or it takes four times the memory.
+- `smooth flat`: always drawn about as large as it is, so it has no smaller copies and any sides that are multiples of 4 will do: Maps, Stories.
+- `smooth 256`: only ever drawn small: Events, the raid trophies, the shadow of the notice board.
+- `smooth scene`: a landscape behind a card, not compressed.
+- Every enemy has a second, small file (256 px) in Assets/Pachari/Art/Monsters. After painting one anew: Pachari/Make Small Monster Pictures.
+- Assets/Pachari/Resources/Pachari/Places: the pictures of the places to fight at, cut out of the treasure maps (PlacePictures.Cuts).
