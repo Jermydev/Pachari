@@ -8,6 +8,8 @@ namespace Pachari.UI
     {
         private static readonly Dictionary<string, LivingScene> Skills = new()
         {
+            // The crater at night, on the card where its ore is mined: small white shooting stars fly behind the mountains.
+            ["quarry_crater"] = new LivingScene { Stars = new SceneStars(new Rect(236f, -12f, 551f, 56f), 529f, size: 1.15f) },
             ["woodcutting"] = new LivingScene
             {
                 Cell = 4f,

@@ -114,9 +114,11 @@ namespace Pachari.UI
 
         private void Prepare()
         {
-            int finer = picture.width < SmallPicture && (scene.Pieces.Length > 0 || scene.Stars != null) && !scene.HasHoles ? 2 : 1;
+            // A picture with mipmaps is shown smaller than it is: its living form needs them too, or its fine stars would flicker.
+            bool isShownSmall = picture.mipmapCount > 1;
+            int finer = picture.width < SmallPicture && !isShownSmall && (scene.Pieces.Length > 0 || scene.Stars != null) && !scene.HasHoles ? 2 : 1;
             Image = new RenderTexture(picture.width * finer, picture.height * finer, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
-            { name = picture.name + " (living)", filterMode = picture.filterMode, wrapMode = TextureWrapMode.Clamp, useMipMap = false, hideFlags = HideFlags.HideAndDontSave };
+            { name = picture.name + " (living)", filterMode = picture.filterMode, wrapMode = TextureWrapMode.Clamp, useMipMap = isShownSmall, autoGenerateMips = isShownSmall, hideFlags = HideFlags.HideAndDontSave };
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             material.SetTexture(Mask, mask);
             Vector4[] a = new Vector4[LivingScene.MostZones + 1], b = new Vector4[a.Length], c = new Vector4[a.Length], d = new Vector4[a.Length]; // 0 stands still

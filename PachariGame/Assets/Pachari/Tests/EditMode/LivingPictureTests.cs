@@ -147,7 +147,7 @@ namespace Pachari.Tests
             public void PartsFit(System.Action<string> fault)
             {
                 if ((picture.width, picture.height) != (recipe.Width, recipe.Height)) { fault("the mask was drawn for another size"); return; }
-                if (Scene.Zones.Length + Scene.Pieces.Length + Scene.Lights.Length == 0) fault("nothing in it moves");
+                if (Scene.Zones.Length + Scene.Pieces.Length + Scene.Lights.Length == 0 && Scene.Stars == null) fault("nothing in it moves");
                 if (Scene.Zones.Length > LivingScene.MostZones || Scene.Pieces.Length > LivingScene.MostPieces || Scene.Lights.Length > LivingScene.MostLights || Scene.Veils.Length > 2) fault("more parts than the shader can hold");
                 foreach (var light in Scene.Lights) if (!new Rect(0, 0, picture.width, picture.height).Contains(light.At)) fault($"a light outside of the picture at {light.At}");
                 var backed = SceneMaskPainter.Backed(painted);
