@@ -127,7 +127,7 @@ namespace Pachari.UI
             enemyDetails.scrollOffset = Vector2.zero;
             SetDisplay(enemyCard, chosenEnemy != null);
             if (chosenEnemy is not { } enemy) return;
-            var picture = new Image { image = enemy.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var picture = new Image { image = enemy.Picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("enemy-card__portrait");
             enemyDetails.Add(picture);
             var title = Text(enemy.DisplayName, "enemy-card__title");

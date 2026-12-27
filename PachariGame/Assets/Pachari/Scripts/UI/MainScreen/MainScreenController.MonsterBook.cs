@@ -29,8 +29,8 @@ namespace Pachari.UI
             RecordButton(controls, "Back to monsters", () => ShowRecords("monsters"));
 
             var picture = RecordElement(list, new VisualElement(), "monster-picture");
-            if (enemy.Icon != null)
-                RecordElement(picture, new Image { image = enemy.Icon, scaleMode = ScaleMode.ScaleToFit }, "monster-image");
+            if (enemy.Picture is { } large && large != null)
+                RecordElement(picture, new Image { image = large, scaleMode = ScaleMode.ScaleToFit }, "monster-image");
             // What it becomes in the fight is told only to those who have seen it to the end.
             var form = kills > 0 ? SecondForms.Of(enemy.Id) : null;
             if (form != null) RecordElement(picture, new Image { image = form.Picture, scaleMode = ScaleMode.ScaleToFit, tooltip = form.Name }, "monster-image");

@@ -20,7 +20,6 @@ namespace Pachari.Editor
         private const string IconRoot = "Assets/Pachari/Art/Icons";
         private const string CombatRoot = "Assets/Pachari/Art/Combat";
         // Enemy portraits are the Frontier pictures, one per enemy id (the old Art/Enemies set is gone).
-        private const string EnemyRoot = "Assets/Pachari/Resources/Pachari/Frontier";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
 
         private static readonly (string id, string name)[][] KitNames =
@@ -358,7 +357,7 @@ namespace Pachari.Editor
             ItemDefinition dungeonCoin, ItemDefinition moonfang, ItemDefinition stormglass, ItemDefinition voidEssence,
             ItemDefinition starCore, ItemDefinition dragonScale)
         {
-            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{EnemyRoot}/{name}.png");
+            Texture2D Art(string name) => SmallMonsterPictures.Of(name);
             CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
                 CombatDamageType attackType, float interval,
                 int xp, string art, CombatDropDefinition[] drops = null, bool boss = false) =>

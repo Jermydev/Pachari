@@ -493,6 +493,7 @@ namespace Pachari.UI
             DressFigure(style);
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             if (combat.Form == null) formChange?.Stop();
+            fightAhead.Ask(combat.ActiveDungeon);
             enemyPortrait.image = hasEnemy ? EnemyShownPicture : null;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));

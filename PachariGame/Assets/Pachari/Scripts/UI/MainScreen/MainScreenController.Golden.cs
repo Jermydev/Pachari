@@ -36,7 +36,7 @@ namespace Pachari.UI
             }
             TellRareMoment(new RareMoment
             {
-                Picture = enemy.Icon, Tint = CombatPanel.GoldenTint, Above = "A lucky meeting", Title = $"A golden {enemy.DisplayName}!",
+                Picture = enemy.Picture, Tint = CombatPanel.GoldenTint, Above = "A lucky meeting", Title = $"A golden {enemy.DisplayName}!",
                 Text = $"It carries {GoldenEnemies.GoldTimes} times the gold and better finds.", Sound = Cue.Golden, Seconds = 3f,
             });
         }

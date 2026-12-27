@@ -11,6 +11,9 @@ namespace Pachari.UI
     /// <summary>The list of dungeons: their cards, what opens them and what to bring.</summary>
     public sealed partial class CombatPanel
     {
+        // The large pictures of the place that is looked at, and of the waves of the dungeon that is fought.
+        private readonly PicturesAhead placeAhead = new(), fightAhead = new();
+
         private void BuildDungeonView()
         {
             dungeonView.Clear();
@@ -132,6 +135,7 @@ namespace Pachari.UI
             if (dungeonTabs.Count == 0) return;
             selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
+            if (shownList == FightList.Dungeons) placeAhead.Ask(dungeonChoices[selectedDungeon]);
             dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
             if (combat != null) RefreshDungeonGates();
         }

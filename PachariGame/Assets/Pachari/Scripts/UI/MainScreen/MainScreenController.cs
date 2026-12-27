@@ -496,6 +496,7 @@ namespace Pachari.UI
 
         private void Update()
         {
+            pictureMemory.Tick(Time.unscaledTime);
             UpdatePhoneLayout();
             TickGuide();
             TickMusic();

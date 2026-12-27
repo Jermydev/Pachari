@@ -129,6 +129,8 @@ namespace Pachari.UI
             if (!ChoiceOnStage) encounterModal.style.display = DisplayStyle.Flex;
             ResetStartProblem();
             ShowList(list);
+            if (list == FightList.Enemies) placeAhead.Ask(ShownArea);
+            else if (list == FightList.Dungeons && dungeonChoices.Count > 0) placeAhead.Ask(dungeonChoices[selectedDungeon]);
             RefreshState();
         }
 
