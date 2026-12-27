@@ -131,7 +131,7 @@ cuckoo_crossbow rare glint wide 14 line 40 88 28 105 35 130 52 145 line 103 167 
 mirejaw_greatsword rare metal glows 1 .8 .5 .4 wide 50 line 88 160 165 92 225 45 250 5 bright .9 1 .65 strong .8
 mirejaw_crossbow rare metal glows 1 .8 .5 .4 runs 25 235 245 15 colour .6 .7 .3 bright .9 1 .65 strong 1
 cinder_wand rare glint wide 22 line 205 52 218 30 glows 1 .5 .08 .4 colour 1 .36 .05 bright 1 .84 .36 glints 222 25 small 1.5
-karns_forge_maul rare metal glows 1 .72 .25 .4 wide 14 line 197 12 168 55 line 230 32 202 83 bright 1 .93 .7 glints 232 30 176 22
+karns_forge_maul rare metal glows 1 .75 .3 .55 wide 36 line 197 12 168 55 line 230 32 202 83 bright 1 .93 .7 strong 2 glints 232 30 176 22
 geode_crossbow rare glint wide 16 line 66 155 74 125 line 205 43 212 39 glows .7 .25 1 .4 colour .55 .2 1 bright .95 .8 1 glints 72 122 209 40 strong 1.5 small 1.3
 mine_door_shield rare glint wide 16 line 50 160 75 180 line 66 138 72 175 glows .7 .3 1 .4 colour .55 .2 1 bright .95 .8 1 glints 67 138 52 158 strong 1.6 small 1.6
 goblin_toasting_fork rare glint wide 20 line 200 36 222 14 line 172 80 185 62 glows 1 .7 .3 .4 colour 1 .5 .15 bright 1 .85 .45 glints 229 9 246 29 strong 1.5 small 1.3
