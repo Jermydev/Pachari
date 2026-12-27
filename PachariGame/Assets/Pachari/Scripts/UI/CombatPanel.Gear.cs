@@ -146,7 +146,7 @@ namespace Pachari.UI
         private VisualElement BothHandsCell(string style)
         {
             var weapon = database?.FindItem(combat.GetEquippedItemId(style, EquipmentSlot.Tool));
-            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
+            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : weapon.IsMaul() ? "maul" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
             cell.AddToClassList("combat-equipment-slot");
             cell.AddToClassList("combat-equipment-slot--taken");
             var icon = new Image { image = weapon?.Icon ?? EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

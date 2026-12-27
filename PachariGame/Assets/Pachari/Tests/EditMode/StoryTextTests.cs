@@ -46,15 +46,18 @@ namespace Pachari.Tests
             Assert.IsTrue(".!?\"”".Contains(text[^1]), what + " ends like a sentence");
         }
 
+        private static bool IsMaul(string id) => id.EndsWith("_maul");
+
         [Test]
         public void TheListAndTheGoodsSayTheSame()
         {
             var list = ItemTexts.Read();
-            Assert.AreEqual((51, 30), (list.Count(t => !SecondWeaponsTests.Has(t.Id)), list.Count(t => SecondWeaponsTests.Has(t.Id))));
+            Assert.AreEqual((51, 30, 5), (list.Count(t => !SecondWeaponsTests.Has(t.Id) && !IsMaul(t.Id)), list.Count(t => SecondWeaponsTests.Has(t.Id)), list.Count(t => IsMaul(t.Id))));
             CollectionAssert.AllItemsAreUnique(list.Select(t => t.Id));
             foreach (var (id, isArea, text) in list) IsReadable(text, isArea ? LongestArea : LongestItem, id);
             foreach (var (id, isArea, text) in list)
             {
+                if (IsMaul(id) && !NewMauls.IsOn) continue; // NewMaulsTests looks at those
                 string now = isArea ? database.CombatAreas.SingleOrDefault(a => a.Id == id)?.Description : database.FindItem(id)?.Description;
                 Assert.AreEqual(text, now, id);
             }

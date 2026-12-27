@@ -7,7 +7,7 @@ namespace Pachari.Items
     /// Which weapons need both hands, and what a mage's staff, wand and spell book do. A staff takes both hands and its
     /// spells come slowly and hit hard. A wand takes one hand: quick, weaker spells, and a spell book in the other hand.
     /// Wand and book of a level are together as good as the staff of that level (MageWeaponTests measures it).
-    /// Bows and crossbows take both hands as well. A knight's greatsword and his spear do too: they leave no hand for the shield (what that does is in ClassBalance).
+    /// Bows and crossbows take both hands as well. A knight's greatsword, his maul and his spear do too: they leave no hand for the shield (what that does is in ClassBalance).
     /// The one place for these numbers: fights, estimates and texts read them here.
     /// </summary>
     public static class MageWeapons
@@ -36,6 +36,12 @@ namespace Pachari.Items
         /// <summary>A blunt weapon for one hand: as quick as a sword, and it leaves a hand for the shield.</summary>
         public static bool IsMace(this ItemDefinition item) => item.IsKnightsWeapon() && item.Id != null && EndsWith(item, "_mace");
 
+        /// <summary>A blunt weapon for both hands: it fights like a greatsword.</summary>
+        public static bool IsMaul(this ItemDefinition item) => item.IsKnightsWeapon() && item.Id != null && EndsWith(item, "_maul");
+
+        /// <summary>Slow, much harder blows with both hands, and no shield: a greatsword or a maul. Whoever asks how a weapon fights asks this, not what it is.</summary>
+        public static bool IsHeavy(this ItemDefinition item) => item.IsGreatsword() || item.IsMaul();
+
         /// <summary>
         /// The kind of damage of a knight's weapon: swords slash, long weapons pierce, maces and mauls are blunt, and so are fists. The one place for it.
         /// </summary>
@@ -49,7 +55,7 @@ namespace Pachari.Items
 
         /// <summary>No hand is left for a shield or a book.</summary>
         public static bool IsTwoHanded(this ItemDefinition item) =>
-            item.IsStaff() || item.IsGreatsword() || item.IsSpear() || item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "ranged";
+            item.IsStaff() || item.IsHeavy() || item.IsSpear() || item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "ranged";
 
         private static bool IsMageWeapon(ItemDefinition item) =>
             item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "magic";
@@ -59,7 +65,7 @@ namespace Pachari.Items
 
         /// <summary>How the weapon fights, in a few words, or "".</summary>
         public static string ShortText(ItemDefinition item) =>
-            item.IsWand() ? "one hand, quick spells" : item.IsStaff() ? "both hands, slow hard spells" : item.IsGreatsword() ? "both hands, slow hard blows"
+            item.IsWand() ? "one hand, quick spells" : item.IsStaff() ? "both hands, slow hard spells" : item.IsHeavy() ? "both hands, slow hard blows"
             : item.IsSpear() ? "both hands, long reach"
             : item.IsSpellBook() ? "goes with a wand" : item.IsTwoHanded() ? "both hands" : "";
 
@@ -70,6 +76,7 @@ namespace Pachari.Items
             : item.IsGreatsword() ? "Greatsword: both hands. Slow blows that hit much harder. There is no hand free for a shield, so you block less."
             : item.IsSpear() ? "Spear: both hands. A long reach, and blows as quick as a sword's. There is no hand free for a shield, so you block less."
             : item.IsMace() ? "Mace: one hand, as quick as a sword. It is blunt: good against shells, stone and metal."
+            : item.IsMaul() ? "Maul: both hands. Slow blows that hit much harder. It is blunt: good against shells, stone and metal. There is no hand free for a shield, so you block less."
             : item.IsSpellBook() ? "Spell book: hold it beside a wand. It makes your spells and your magic barrier stronger." : "";
     }
 }

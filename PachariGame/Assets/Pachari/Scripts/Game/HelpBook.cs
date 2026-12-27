@@ -9,16 +9,18 @@ namespace Pachari.Game
     public sealed class HelpCard
     {
         public string Title => Now.title;
-        public string Text => maces != null && Skills.NewMaces.IsOn ? maces : Now.text;
+        public string Text => mauls != null && Skills.NewMauls.IsOn && Skills.NewMaces.IsOn ? mauls : maces != null && Skills.NewMaces.IsOn ? maces : Now.text;
         private readonly (string title, string text) told;
         private (string title, string text)? plain;
-        private string maces;
+        private string maces, mauls;
         private (string title, string text) Now => StorySwitch.IsOn || plain == null ? told : plain.Value;
         /// <summary>What to draw, as "item:pine_logs", "skill:mining", "nav:bank" or "boss:mirejaw". The screen finds the pictures.</summary>
         public readonly string[] Pictures;
         public HelpCard(string title, string text, params string[] pictures) { told = (title, text); Pictures = pictures; }
         /// <summary>What it says once there are maces (see <see cref="Skills.NewMaces"/>).</summary>
         internal HelpCard WithMaces(string text) { maces = text; return this; }
+        /// <summary>What it says once there are mauls as well (see <see cref="Skills.NewMauls"/>).</summary>
+        internal HelpCard WithMauls(string text) { mauls = text; return this; }
         /// <summary>What it says while the story is switched off.</summary>
         internal HelpCard WithoutStory(string title, string text) { plain = (title, text); return this; }
     }
@@ -75,7 +77,8 @@ namespace Pachari.Game
                 new HelpCard("Running away", "Press Run Away and you keep the health you have left, but the enemy is back at full health next time. After a fall you stand up with a quarter of your health.", "item:minor_health_potion")),
             new HelpPage("damage", "Kinds of damage",
                 new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear")
-                    .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
+                    .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.")
+                    .WithMauls("Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. It costs nothing, but do it before the fight.", "item:oak_bow", "item:oak_staff"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")),
@@ -112,7 +115,8 @@ namespace Pachari.Game
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
                 new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. Sword and shield is safest: greatswords and spears hit harder, but you block less.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book")
-                    .WithMaces("Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest."),
+                    .WithMaces("Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.")
+                    .WithMauls("Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest."),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
                 new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),

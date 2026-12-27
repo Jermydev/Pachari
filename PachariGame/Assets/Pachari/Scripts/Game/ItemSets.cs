@@ -194,8 +194,9 @@ namespace Pachari.Game
         private bool caughtUp;
         // Finished in the save, with the reward still waiting: that stays so when a set grows later.
         private readonly HashSet<string> ready = new(StringComparer.Ordinal);
-        // The save is from before the second weapons: the first check does not ask for them.
-        private bool withoutSecondWeapons;
+        // The save is from before finished sets were named in it: its first check asks for the treasure of that time only.
+        private bool onlyFirstTreasure;
+        private readonly SkillDatabase database;
 
         public IReadOnlyList<ItemSet> All { get; }
         public int FinishedCount => finished.Count;
@@ -212,7 +213,7 @@ namespace Pachari.Game
         public event Action Changed;
 
         public ItemSets(GameSession session, SkillDatabase database, Action<long> awardGold)
-        { this.session = session; this.awardGold = awardGold; All = ItemSetCatalog.Build(database); }
+        { this.session = session; this.database = database; this.awardGold = awardGold; All = ItemSetCatalog.Build(database); }
 
         public ItemSet Find(string id) => All.FirstOrDefault(s => s.Id == id);
 
@@ -234,9 +235,13 @@ namespace Pachari.Game
         {
             if (ready.Contains(set.Id)) return true;
             for (int i = 0; i < set.Pieces.Count; i++)
-                if (!Has(set, set.Pieces[i]) && !(withoutSecondWeapons && SecondWeapons.Contains(set.Pieces[i]))) return false;
+                if (!Has(set, set.Pieces[i]) && !(onlyFirstTreasure && IsLaterTreasure(set, set.Pieces[i]))) return false;
             return true;
         }
+
+        private bool IsLaterTreasure(ItemSet set, string piece) =>
+            (set.Id.StartsWith("dungeon.", StringComparison.Ordinal) || set.Id.StartsWith("raid.", StringComparison.Ordinal))
+            && !FirstTreasure.Contains(piece) && database?.FindItem(piece)?.IsEquipment == true;
 
         public int FoundIn(ItemSet set) => set.Pieces.Count(p => Has(set, p));
 
@@ -245,7 +250,7 @@ namespace Pachari.Game
             List<ItemSet> fresh = null;
             for (int i = 0; i < All.Count; i++)
                 if (!finished.Contains(All[i].Id) && IsComplete(All[i])) (fresh ??= new List<ItemSet>()).Add(All[i]);
-            withoutSecondWeapons = false;
+            onlyFirstTreasure = false;
             bool quiet = !caughtUp;
             caughtUp = true;
             if (fresh == null) return;
@@ -276,7 +281,7 @@ namespace Pachari.Game
             data.itemSetsDone = claimed.ToList();
             data.setRewardsRaised = true;
             data.itemSetsReady = finished.Union(ready).Where(id => !claimed.Contains(id)).ToList();
-            data.setsKnowSecondWeapons = !withoutSecondWeapons;
+            data.setsKnowSecondWeapons = !onlyFirstTreasure;
         }
 
         public void Restore(SaveData data)
@@ -285,7 +290,7 @@ namespace Pachari.Game
             claimed.Clear();
             ready.Clear();
             caughtUp = false;
-            withoutSecondWeapons = data is { setsKnowSecondWeapons: false };
+            onlyFirstTreasure = data is { setsKnowSecondWeapons: false };
             if (data?.itemSetsDone == null) return;
             foreach (string id in data.itemSetsDone) if (Find(id) != null) claimed.Add(id);
             finished.UnionWith(claimed);

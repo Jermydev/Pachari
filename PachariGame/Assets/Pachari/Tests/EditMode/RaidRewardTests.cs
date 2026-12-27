@@ -28,7 +28,8 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            Assert.AreEqual((14, 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            // Whoever switches the mauls on after a version went out without them raises the number as well.
+            Assert.AreEqual((15, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
@@ -138,7 +139,7 @@ namespace Pachari.Tests
                 {
                     // Each is compared with what is made of its own kind: a greatsword, a crossbow with bolts, a wand with a book.
                     string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool), arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
-                    if (item.IsGreatsword()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
+                    if (item.IsHeavy()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
                     if (item.IsSpear()) { Beside("defence", EquipmentSlot.Tool, null); Wear(BestMade(db, boss.Level, i => i.IsSpear())); }
                     if (item.IsCrossbow) { Wear(BestMade(db, boss.Level, i => i.IsCrossbow)); Beside("ranged", EquipmentSlot.Ammo, BestMade(db, boss.Level, i => i.IsBoltAmmo)); }
                     if (item.IsWand()) { Wear(BestMade(db, boss.Level, i => i.IsWand())); Beside("magic", EquipmentSlot.Book, BestMade(db, boss.Level, i => i.IsSpellBook())); }
@@ -280,7 +281,7 @@ namespace Pachari.Tests
         public void TheItemLibrarySaysWhereRaidItemsComeFrom()
         {
             var db = Database();
-            Assert.AreEqual(43, RaidCatalog.RewardItems(db).Count());
+            Assert.AreEqual(NewMauls.IsOn ? 44 : 43, RaidCatalog.RewardItems(db).Count());
             foreach (var item in RaidCatalog.RewardItems(db))
             {
                 Assert.IsNotNull(item.Icon, item.Id);

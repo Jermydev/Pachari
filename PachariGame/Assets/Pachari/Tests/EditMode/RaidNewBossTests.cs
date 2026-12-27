@@ -40,14 +40,14 @@ namespace Pachari.Tests
                 else Assert.AreEqual(6, pieces.Count, skill);
                 // Some bosses have two of a style: the best of each boss, and the bosses' greatswords, crossbows and wands among themselves.
                 GoesUp(pieces.Select(p => p.OrderByDescending(OverTime).First()), OverTime);
-                foreach (var kind in new Func<ItemDefinition, bool>[] { i => i.IsGreatsword(), i => i.IsCrossbow, i => i.IsWand(), i => !i.IsGreatsword() && !i.IsCrossbow && !i.IsWand() })
+                foreach (var kind in new Func<ItemDefinition, bool>[] { i => i.IsHeavy(), i => i.IsCrossbow, i => i.IsWand(), i => !i.IsHeavy() && !i.IsCrossbow && !i.IsWand() })
                     GoesUp(pieces.SelectMany(p => p).Where(kind));
             }
         }
 
         private static int Strength(ItemDefinition item) => item.CombatPower + item.CombatGuard;
         // A greatsword does more with the same power than a spear or a sword.
-        private static double OverTime(ItemDefinition item) => Strength(item) * (item.IsGreatsword() ? ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval : 1.0);
+        private static double OverTime(ItemDefinition item) => Strength(item) * (item.IsHeavy() ? ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval : 1.0);
         private static void GoesUp(IEnumerable<ItemDefinition> items, Func<ItemDefinition, double> worth = null)
         {
             var pieces = items.ToList();

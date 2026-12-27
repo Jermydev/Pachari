@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Pachari.UI
 {
     /// <summary>How a weapon is held and moved.</summary>
-    public enum WeaponKind { Sword, Greatsword, Spear, Staff, Wand, Bow, Crossbow, Shield }
+    public enum WeaponKind { Sword, Greatsword, Spear, Staff, Wand, Bow, Crossbow, Shield, Maul }
 
     /// <summary>
     /// Where the hand belongs on the picture of a weapon and which way it points. Pictures are painted in many ways, so every one
@@ -35,7 +35,7 @@ namespace Pachari.UI
         /// <summary>Which way the picture points as it is shown, mirrored or not: 0 is ahead, 90 is up.</summary>
         public float PaintedAngle => Mathf.Atan2(Hand.y - Tip.y, Mirrored ? Hand.x - Tip.x : Tip.x - Hand.x) * Mathf.Rad2Deg;
         /// <summary>Both hands belong on it.</summary>
-        public bool ForTwoHands => Kind is WeaponKind.Greatsword or WeaponKind.Spear or WeaponKind.Staff or WeaponKind.Crossbow;
+        public bool ForTwoHands => Kind is WeaponKind.Greatsword or WeaponKind.Maul or WeaponKind.Spear or WeaponKind.Staff or WeaponKind.Crossbow;
     }
 
     public static class WeaponGrips

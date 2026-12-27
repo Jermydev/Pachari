@@ -247,7 +247,7 @@ namespace Pachari.UI
             otherArm.style.translate = new Translate(Length.Percent(by.x / Arm[pose].width * 100), Length.Percent(by.y / Arm[pose].height * 100));
 
         // How far from the first hand the second one holds on, along the weapon.
-        private static float OtherHand(WeaponKind kind) => kind switch { WeaponKind.Greatsword => -4.6f, WeaponKind.Spear => -9, WeaponKind.Staff => -8, _ => 6 };
+        private static float OtherHand(WeaponKind kind) => kind switch { WeaponKind.Greatsword => -4.6f, WeaponKind.Maul => -8, WeaponKind.Spear => -9, WeaponKind.Staff => -8, _ => 6 };
 
         private static Vector2 Turn(Vector2 point, float degrees)
         {

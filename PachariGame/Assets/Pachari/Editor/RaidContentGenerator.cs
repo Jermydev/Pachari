@@ -60,6 +60,7 @@ namespace Pachari.Editor
             ("mirejaw_crossbow", "Mirejaw Crossbow", "ranged", 30, 16, 0, 6, 4, 0),
             ("tidemother_wand", "Tidemother Wand", "magic", 50, 20, 0, 7, 5, 0),
             ("tidemother_shield", "Tidemother Shield", "defence", 50, 0, 18, 4, 3, 0),
+            ("tidemother_maul", "Tidemother Anchor", "melee", 50, 25, 0, 7, 5, 0), // waits behind NewMauls
             ("galeshriek_crossbow", "Galeshriek Crossbow", "ranged", 60, 27, 0, 8, 6, 0),
             ("galeshriek_wand", "Galeshriek Wand", "magic", 60, 22, 0, 8, 6, 0),
             ("cinderhorn_spear", "Cinderhorn Spear", "melee", 70, 39, 0, 8, 6, 0),
@@ -99,7 +100,7 @@ namespace Pachari.Editor
             {
                 var item = Asset($"{GearFolder}/{piece.skill}", piece.id, piece.name);
                 // Sells for what its shards sell for, so making gear never prints gold.
-                int value = Shards.First(s => s.id == RaidCatalog.ForGear(piece.id).ShardId).value * RaidCatalog.ShardsForGear;
+                int value = Shards.First(s => s.id == piece.id.Split('_')[0] + "_shard").value * RaidCatalog.ShardsForGear;
                 item.EditorInitEquipment(piece.id, piece.name, value, piece.skill,
                     piece.skill == "combat" ? EquipmentSlot.Charm : EquipmentSlot.Tool, piece.xp, piece.speed, 0);
                 item.EditorSetRequiredSkillLevel(piece.level);

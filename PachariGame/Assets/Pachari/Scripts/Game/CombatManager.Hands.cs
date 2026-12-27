@@ -31,7 +31,7 @@ namespace Pachari.Game
         private ItemDefinition EquippedFocus => WornNow("magic", EquipmentSlot.Tool);
         private ItemDefinition EquippedBlade => WornNow("melee", EquipmentSlot.Tool);
         private bool UsingWand => ActiveSkillId == "magic" && EquippedFocus.IsWand();
-        private bool UsingGreatsword => ActiveSkillId == "melee" && EquippedBlade.IsGreatsword();
+        private bool UsingHeavyWeapon => ActiveSkillId == "melee" && EquippedBlade.IsHeavy();
 
         /// <summary>The spell book that counts for this style: a mage's, and only beside a wand.</summary>
         private ItemDefinition BookFor(string style)
@@ -65,7 +65,7 @@ namespace Pachari.Game
         // Where the piece for the other hand is worn: a mage's book in their own gear, a knight's shield in that of Defence.
         private static (string owner, EquipmentSlot slot) OtherHand(string style) => style == "magic" ? ("magic", EquipmentSlot.Book) : ("defence", EquipmentSlot.Tool);
         private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? WornNow(owner, slot) : null;
-        private static string InBothHands(ItemDefinition weapon) => weapon.IsStaff() ? "A staff" : weapon.IsSpear() ? "A spear" : "A greatsword";
+        private static string InBothHands(ItemDefinition weapon) => weapon.IsStaff() ? "A staff" : weapon.IsSpear() ? "A spear" : weapon.IsMaul() ? "A maul" : "A greatsword";
 
         // A book beside a staff or a shield beside a greatsword or a spear cannot be held: say so. Taking up one for both hands puts the other piece back in the bank first.
         // Returns false when the piece can't be put on; the message says why.
@@ -82,7 +82,7 @@ namespace Pachari.Game
                 LastMessage = $"{InBothHands(EquippedBlade)} needs both hands. Put on a sword first.";
                 return false;
             }
-            string style = item.IsStaff() ? "magic" : item.IsGreatsword() || item.IsSpear() ? "melee" : null;
+            string style = item.IsStaff() ? "magic" : item.IsHeavy() || item.IsSpear() ? "melee" : null;
             if (style == null || InOtherHand(style) is not { } held) return true;
             if (inventory.Count(item.Id) < 1 || EquipLevel(style, item) < item.RequiredSkillLevel) return true; // it will be refused anyway
             var (owner, slot) = OtherHand(style);

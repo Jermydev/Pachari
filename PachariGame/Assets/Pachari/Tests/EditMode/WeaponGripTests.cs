@@ -36,7 +36,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(weapon.EquipmentSkillId == "ranged", kind is WeaponKind.Bow or WeaponKind.Crossbow, weapon.Id);
                 Assert.AreEqual(weapon.IsWand(), kind == WeaponKind.Wand, weapon.Id);
                 Assert.AreEqual(weapon.IsStaff(), kind == WeaponKind.Staff, weapon.Id);
-                Assert.AreEqual(weapon.IsGreatsword(), kind == WeaponKind.Greatsword, weapon.Id);
+                Assert.AreEqual((weapon.IsGreatsword(), weapon.IsMaul()), (kind == WeaponKind.Greatsword, kind == WeaponKind.Maul), weapon.Id);
             }
         }
 

@@ -64,6 +64,12 @@ namespace Pachari.UI
             Rest = At(62, 0, 0), Wind = At(118, -2.5f, -4), Hit = At(4, 6, 4), Follow = At(-42, 7, 5.5f),
             WindPose = 1, WindPoseFrom = .4f, RearHand = true, HitPose = 2, HitPoseFrom = .4f
         };
+        // The greatsword's blow with the weight at the far end: it rests steeper, comes late and falls further down.
+        private static readonly Blow Maul = new()
+        {
+            Rest = At(70, 0, 0), Wind = At(122, -3, -5), Hit = At(-4, 6, 5), Follow = At(-46, 7, 6.5f),
+            WindPose = 1, WindPoseFrom = .4f, RearHand = true, HitPose = 2, HitPoseFrom = .4f
+        };
         private static readonly Blow Spear = new()
         {
             Rest = At(24, 0, 0), Wind = At(-10, -3, -4, -11), Hit = At(0, 7, 3.5f, 3), Follow = At(-3, 7.5f, 4, 4),
@@ -92,7 +98,7 @@ namespace Pachari.UI
 
         private static Blow Of(WeaponKind kind) => kind switch
         {
-            WeaponKind.Greatsword => Greatsword, WeaponKind.Spear => Spear, WeaponKind.Staff => Staff, WeaponKind.Wand => Wand,
+            WeaponKind.Greatsword => Greatsword, WeaponKind.Maul => Maul, WeaponKind.Spear => Spear, WeaponKind.Staff => Staff, WeaponKind.Wand => Wand,
             WeaponKind.Bow => Bow, WeaponKind.Crossbow => Crossbow, _ => Sword
         };
 

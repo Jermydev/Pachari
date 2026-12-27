@@ -44,7 +44,8 @@ namespace Pachari.Game
         public int Xp { get; }
         public string ShardId { get; }
         /// <summary>A melee, ranged and magic weapon, a shield or charm, and for some a second weapon of a style.</summary>
-        public IReadOnlyList<string> GearIds { get; }
+        public IReadOnlyList<string> GearIds => NewMauls.IsOn ? gear : gearNow;
+        private readonly string[] gear, gearNow; // gearNow: without what waits (see NewMauls)
         /// <summary>The chance, in percent, that a win brings one of the pieces. Every piece adds its own part, so one more never makes the others rarer.</summary>
         public double GearDropPercent => RaidCatalog.PieceDropPercent * GearIds.Count;
         public IReadOnlyList<RaidSupply> Supplies { get; }
@@ -57,12 +58,13 @@ namespace Pachari.Game
         {
             Id = id; this.name = name; this.description = description; Level = level; HealthPerPlayer = healthPerPlayer;
             this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
-            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear; Supplies = supplies;
+            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; Supplies = supplies;
+            this.gear = gear; gearNow = gear.Where(id => !id.EndsWith("_maul", StringComparison.Ordinal)).ToArray();
         }
 
         /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>
         public RaidBoss With(int health, int newAttack) => new(Id, name, description, Level, health, newAttack, armour, ward,
-            AttackSeconds, weaknesses, Gold, Xp, ShardId, GearIds.ToArray(), Supplies.ToArray());
+            AttackSeconds, weaknesses, Gold, Xp, ShardId, gear, Supplies.ToArray());
 
         /// <summary>What the boss is weak to in this part of the fight.</summary>
         public IReadOnlyList<DamageWeakness> WeakIn(int phase) => weaknesses[PartOf(phase)];
@@ -134,7 +136,7 @@ namespace Pachari.Game
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 30000, 34, 9, 9, 4.5f,
                 new[] { Part(Piercing, Lightning, Earth), Part(Blunt, Fire, Wind), Part(Slashing, Water, Ice) }, 15000, 61000, "tidemother_shard",
-                new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm", "tidemother_wand", "tidemother_shield" },
+                new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm", "tidemother_wand", "tidemother_shield", "tidemother_maul" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 44000, 39, 10, 10, 4.5f,
