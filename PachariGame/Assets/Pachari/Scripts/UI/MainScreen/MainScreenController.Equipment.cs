@@ -247,7 +247,7 @@ namespace Pachari.UI
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
                 lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {WearerOf(item.EquipmentSkillId)}.");
-            if (item.HealingAmount > 0) lines.Add($"{(item.Id.Contains("potion") ? "Potion: drunk" : "Food: eaten")} in combat, heals {item.HealingAmount} HP.");
+            if (item.HealingAmount > 0) lines.Add($"You {(item.Id.Contains("potion") ? "drink" : "eat")} it in a fight. It heals {item.HealingAmount} HP.");
             if (BrewCatalog.Of(item.Id) is { } brew) lines.Add($"Drink it from the bank: {brew.Line}");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for {WithArticle(database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId)} boost.");

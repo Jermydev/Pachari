@@ -33,7 +33,7 @@ namespace Pachari.UI
             }
             if (root.Q("header-titles") == null)
             {
-                var titles = new Button(() => ShowRecords("titles")) { name = "header-titles", text = "Titles", tooltip = "Choose the title that stands behind your name" };
+                var titles = new Button(() => ShowRecords("titles")) { name = "header-titles", text = "Titles", tooltip = "Choose the title after your name" };
                 titles.AddToClassList("button");
                 titles.AddToClassList("header-new-button");
                 headerMoreMenu.Add(titles);

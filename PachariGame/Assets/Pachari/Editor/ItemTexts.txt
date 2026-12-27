@@ -53,7 +53,7 @@ area:blight_acres | Once the best fields in the valley. Then everybody left in o
 area:starfall_summit | The last mountain. Lords kneel in the snow here and have forgotten how to get up, and the level 99 Ancient Dragon came for the view.
 # The second weapons and shields. Those still in WaitingGear are skipped.
 mirejaw_greatsword | Once it bit a cart in two. Now it does that with a handle on.
-minute_hand_greatsword | It went round for years and never got anywhere. Now it does.
+minute_hand_greatsword | It went around for years and never got anywhere. Now it does.
 antler_greatsword | The antler was shed one spring and left beside the path. Somebody thought that was very polite.
 long_winter_greatsword | It has been winter in this blade for a very long time. Wear gloves.
 noonday_greatsword | There's no shadow under it. Not even yours.

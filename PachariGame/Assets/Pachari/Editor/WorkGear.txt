@@ -233,7 +233,7 @@ bubbling_flask_shoes | Bubbling Flask Shoes | alchemy | boots | crafted | xp 2, 
 cracked_glass_shoes | Cracked Glass Shoes | alchemy | boots | found | xp 2, speed 2, gold 4 | Collectors pay well for strange colors.
 floating_slippers | Floating Slippers | alchemy | boots | rare | xp 3, speed 3, double 2 | You don't walk to the shelf anymore. You drift.
 boots_of_the_silver_river | Boots of the Silver River | alchemy | boots | legendary | xp 4, speed 5, double 8 | The river never runs dry, and neither does your kettle.
-bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 5, speed 3 | Left three times, right once. Or the other way round.
+bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 5, speed 3 | Left three times, right once. Or the other way around.
 chipped_mortar | Chipped Mortar | alchemy | tool | found | xp 4, speed 3, double 3 | The chip gives it a little extra of everything.
 crystal_distiller | Crystal Distiller | alchemy | tool | rare | xp 5, speed 4, again 2 | Drip, drip, and a drip that nobody can explain.
 philosopher_alembic | Philosopher Alembic | alchemy | tool | legendary | xp 8, speed 5, again 6, double 10 | It finishes the thought you had yesterday.
@@ -296,7 +296,7 @@ turtle_shell_ring | Turtle Shell Ring | combat | ring | found | guard 2 | Slow t
 herbal_band | Herbal Band | combat | ring | found | potionheal 6 | Woven from mint. Everything you drink tastes better. | 20 | 0 | 0
 brass_compass_necklace | Brass Compass Necklace | combat | charm | found | chestloot 10 | It doesn't point north. It points to the lid. | 25 | 8 | 8
 lucky_clover_pendant | Lucky Clover Pendant | combat | charm | found | raredrop 12 | Four leaves, pressed behind glass. | 25 | 8 | 8
-soldier_tag_necklace | Road Guard's Tag Necklace | combat | charm | found | xp 4 | The name is worn off. On the back: king's road, third watch. | 25 | 8 | 8
+soldier_tag_necklace | Road Guard's Tag Necklace | combat | charm | found | xp 4 | The name has worn off. On the back: king's road, third watch. | 25 | 8 | 8
 traveler_wool_cloak | Nine Carts Wool Cloak | combat | accessory | found | guard 2 | Nine carts, thirty people, one cloak too few. They took turns. | 20 | 0 | 0
 roadwarden_cloak | Roadwarden Cloak | combat | accessory | found | enemygold 6 | Bandits pay the toll too, once you explain it. | 20 | 0 | 0
 scout_leaf_cloak | Scout Leaf Cloak | combat | accessory | found | speed 2 | You are already past them when they look up. | 20 | 0 | 0

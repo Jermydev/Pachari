@@ -65,7 +65,7 @@ namespace Pachari.UI
             ItemHover.MarkRow(row, () => swap.New, icon, name);
             string place = nameSkill ? $"{swap.Skill.DisplayName}. " : "";
             words.Add(Words(place + ChangeText(swap), "better-gear__text"));
-            if (swap.Lost.Count > 0) words.Add(Words($"You lose: {string.Join(", ", swap.Lost)}. Untick it to keep the old piece on.", "better-gear__lost"));
+            if (swap.Lost.Count > 0) words.Add(Words($"You lose: {string.Join(", ", swap.Lost)}. Uncheck it to keep the old piece on.", "better-gear__lost"));
             row.Add(words);
             return row;
         }

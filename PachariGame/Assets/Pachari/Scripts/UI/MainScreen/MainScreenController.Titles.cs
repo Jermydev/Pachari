@@ -88,7 +88,7 @@ namespace Pachari.UI
                 shown.Clear();
                 var body = RecordElement(shown, new VisualElement(), "body");
                 RecordLabel(body, currentSession.ProfileName + (titles.Chosen != null ? ", " + titles.Chosen.Name : ""), "name");
-                RecordLabel(body, titles.EarnedCount > 0 ? "Press Wear title to put one behind your name. Campmates see it too." : "Earn a title, then press Wear title to put it behind your name.", "note");
+                RecordLabel(body, titles.EarnedCount > 0 ? "Press Wear title to put one after your name. Campmates see it too." : "Earn a title, then press Wear title to put it after your name.", "note");
                 foreach (string id in titles.BadgeIds) shown.Add(Badge(titles.Catalog.Find(id), database));
                 if (titles.BadgeIds.Count == 0) RecordLabel(shown, "No badges on", "note");
             }
@@ -115,7 +115,7 @@ namespace Pachari.UI
                 {
                     bool chosen = titles.Chosen == title, worn = titles.HasBadge(title.Id);
                     show.text = chosen ? "Wearing" : "Wear title";
-                    show.tooltip = chosen ? "Press to take it off" : "Put this title behind your name";
+                    show.tooltip = chosen ? "Press to take it off" : "Put this title after your name";
                     show.EnableInClassList("records-selected", chosen);
                     badge.text = worn ? "Badge on" : "Wear badge";
                     badge.EnableInClassList("records-selected", worn);
