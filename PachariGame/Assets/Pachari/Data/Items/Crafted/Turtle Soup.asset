@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: It can't be hurried. Nothing about it ever could.
   baseValue: 102
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 87960985a4900d7219472c05b9e12229, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

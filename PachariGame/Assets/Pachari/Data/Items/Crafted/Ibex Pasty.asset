@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: One hand for the pasty, one for the rock. That's how it was meant to be eaten.
   baseValue: 94
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 3e33c38b0747b04071fb5b09f4d61c1e, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

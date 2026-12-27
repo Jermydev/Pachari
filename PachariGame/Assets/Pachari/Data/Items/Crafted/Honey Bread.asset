@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Bake it with the window shut. The bees still remember.
   baseValue: 130
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 918885a45bf8e7f945f6b6b8a4666dda, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
