@@ -42,7 +42,8 @@ namespace Pachari.Tests
                 Assert.IsTrue(session.Equipment.Restore("magic", EquipmentSlot.Book, book.Id, database, level), book.Id);
             }
             var foe = RaidCatalog.Bosses[0].With(1000000, 1).Foe(0, level);
-            return session.Combat.RaidHit(foe, style) / session.Combat.RaidHitSeconds(style);
+            // The boss may be weak to one kind of damage: that is luck of the place and says nothing about the weapon.
+            return session.Combat.RaidHit(foe, style) / (1 + session.Combat.WeakBonus(foe, style) / 100.0) / session.Combat.RaidHitSeconds(style);
         }
 
         [Test]
