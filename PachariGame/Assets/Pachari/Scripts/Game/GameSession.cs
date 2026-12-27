@@ -99,9 +99,9 @@ namespace Pachari.Game
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
                 ExtraYieldBonusPercent);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database, farmingPlots,
-                ExtraXpBonusPercent, MasterySpeedBonusPercent, ExtraYieldBonusPercent); // a surge speeds up growing crops itself
+                _ => FarmingXpBonusPercent, MasterySpeedBonusPercent, ExtraYieldBonusPercent); // a surge speeds up growing crops itself. A meal of minutes gives only XP: hours of growing are set when a crop is planted
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner,
-                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor);
+                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor) { Meal = skill => (FoodXpBonusPercent(skill), FoodActionSpeedBonusPercent(skill)) };
             SkillEvents.DurationBonusPercent = () => TownBonuses.SurgeLengthPercent(Town);
             Combat.DeathLossPercent = () => TownBonuses.DeathLossPercent(Town);
             Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
@@ -111,7 +111,7 @@ namespace Pachari.Game
             // What this says holds for weapon, points and element alike. In a raid only the class changes on the way; in the tower the rest between two floors is open.
             Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower?.IsFixed == true;
             Combat.PotionWays = potion => PotionPlaces.Ways(this, database, potion);
-            Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill);
+            Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill) + FoodActionSpeedBonusPercent(skill);
             WireGear();
             WireMaxedSkills();
             WireComfort();

@@ -309,5 +309,33 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(lost.Xp.Sum(x => x.xp), won.Xp.Sum(x => x.xp) * .11, boss.Id);
             }
         }
+
+        [Test]
+        public void AMealPaysMoreXpForTheHitsItWasThereFor()
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses[2];
+            var session = RaidSimulation.Crafted(db, boss.Level);
+            var me = new RaidFighter(session, db, boss, 1, "melee", new System.Random(5));
+            void Fight(double seconds) { for (double t = 0; t < seconds; t += .25) me.Tick(.25f, new RaidMoment(boss.Foe(0, boss.Level), 1, 0)); }
+            Fight(300);
+            Assert.AreEqual(0, me.MealXpWith("melee"));
+            session.Inventory.Add("cooked_swordfish", 1);
+            Assert.IsTrue(session.ConsumeFood("cooked_swordfish", db));
+            Fight(300);
+            double meal = me.MealXpWith("melee");
+            Assert.That(meal, Is.EqualTo(3.5).Within(.3), "7% for about half of the damage");
+            RaidResult Paid(Func<string, double> mealXp)
+            {
+                var result = new RaidResult { Boss = boss, Won = true };
+                RaidRewards.Roll(result, 1, boss.Level, me.DamageWith, db, new System.Random(3), me.PartStanding, mealXp);
+                return result;
+            }
+            long Of(RaidResult result, string skill) => result.Xp.Single(x => x.skillId == skill).xp;
+            var (plain, fed) = (Paid(null), Paid(me.MealXpWith));
+            Assert.That(Of(fed, "melee") / (double)Of(plain, "melee"), Is.EqualTo(1 + meal / 100).Within(.0005));
+            Assert.AreEqual(Of(plain, "defence"), Of(fed, "defence"), "it is a meal for knights");
+            Assert.AreEqual(plain.Gold, fed.Gold);
+        }
     }
 }

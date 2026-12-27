@@ -46,6 +46,7 @@ namespace Pachari.Game
         private int week, weekSeen, paidFloor, payLevel;
         private (double gold, double xp) pay;
         private readonly Dictionary<(string style, Stance stance), double> floorDamage = new();
+        private readonly Dictionary<string, double> floorMeal = new(); // damage times the percent of the meal that worked then
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
         /// <summary>The latest time seen on the clock: the weekly reward is paid once per week by this, not by a clock put back.</summary>
@@ -170,6 +171,7 @@ namespace Pachari.Game
             FloorHealth = Floor.Health;
             RestLeft = TowerCatalog.RestSeconds;
             floorDamage.Clear();
+            floorMeal.Clear();
         }
 
         // The climb -------------------------------------------------------------------------------
@@ -200,6 +202,7 @@ namespace Pachari.Game
             double done = Math.Min(FloorHealth, Fighter.Damage - before); // what a hit has too much hits nobody
             FloorHealth -= done;
             floorDamage[with] = (floorDamage.TryGetValue(with, out double had) ? had : 0) + done;
+            floorMeal[with.Style] = floorMeal.GetValueOrDefault(with.Style) + done * session.Combat.MealXp(with.Style);
             if (FloorHealth <= 0) Clear();
             else if (Fighter.IsDown) End(true);
         }
@@ -235,7 +238,8 @@ namespace Pachari.Game
             foreach (var part in floorDamage.ToList())
             {
                 var (weapon, guard) = GuardRules.Shared(part.Key.stance, xp * part.Value / Floor.Health);
-                Train(part.Key.style, weapon);
+                double all = floorDamage.Where(p => p.Key.style == part.Key.style).Sum(p => p.Value);
+                Train(part.Key.style, all > 0 ? weapon * (1 + floorMeal.GetValueOrDefault(part.Key.style) / all / 100) : weapon);
                 defence += guard;
             }
             Train("defence", defence);

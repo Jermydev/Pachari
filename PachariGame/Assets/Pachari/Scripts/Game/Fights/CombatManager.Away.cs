@@ -14,16 +14,16 @@ namespace Pachari.Game
         /// It stops when the player falls, the bank is full or a dungeon is finished and not run again. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
-        public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, DateTime day)> midnights = null, Action<DateTime> newDay = null)
+        public CombatAwayReport SimulateAway(double seconds)
         {
             if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
-            var fight = new AwayFight(this, newDay);
-            fight.Count(seconds, midnights, null);
+            var fight = new AwayFight(this);
+            fight.Count(seconds, null, null);
             return fight.Report;
         }
 
         /// <summary>The running fight as something that can be counted a piece at a time; null when no fight is running.</summary>
-        internal AwayFight BeginAway(Action<DateTime> newDay) => IsActive && CurrentEnemy != null ? new AwayFight(this, newDay) : null;
+        internal AwayFight BeginAway() => IsActive && CurrentEnemy != null ? new AwayFight(this) : null;
 
         /// <summary>
         /// The fight of the time away. Between two pieces it stands still in the middle, so nothing else may use this fight until it is over.
@@ -31,19 +31,19 @@ namespace Pachari.Game
         internal sealed class AwayFight
         {
             private readonly CombatManager combat;
-            private readonly Action<DateTime> newDay;
             private readonly string ammoId;
             private readonly long styleXpBefore, defenceXpBefore;
             private long ammoBefore;
-            private int nextDay;
+            private int nextStop;
+            private const double SameMoment = .001;
 
             public CombatAwayReport Report { get; }
             /// <summary>The seconds that are counted.</summary>
             public double Fought { get; private set; }
 
-            public AwayFight(CombatManager combat, Action<DateTime> newDay)
+            public AwayFight(CombatManager combat)
             {
-                (this.combat, this.newDay) = (combat, newDay);
+                this.combat = combat;
                 Report = new CombatAwayReport
                 {
                     Style = combat.ActiveSkillId, Location = combat.ActiveLocationName, EnemyName = combat.CurrentEnemy.DisplayName,
@@ -68,8 +68,9 @@ namespace Pachari.Game
 
             /// <summary>Counts on. False when the time for this piece was up first; the next call goes on from there.</summary>
             /// <param name="seconds">All the time away. It may have grown since the last piece.</param>
+            /// <param name="stops">What happens on the way, and how many seconds in: a new day, the end of a meal. The first one first.</param>
             /// <param name="isTimeUp">Asked before every step; null counts everything in one go.</param>
-            public bool Count(double seconds, IReadOnlyList<(double at, DateTime day)> midnights, Func<bool> isTimeUp)
+            public bool Count(double seconds, IReadOnlyList<(double at, Action then)> stops, Func<bool> isTimeUp)
             {
                 bool isOver = false;
                 try
@@ -81,14 +82,15 @@ namespace Pachari.Game
                         if (isTimeUp != null && isTimeUp()) return false;
                         do
                         {
-                            if (midnights != null && nextDay < midnights.Count && Fought >= midnights[nextDay].at)
+                            while (stops != null && nextStop < stops.Count && Fought + SameMoment >= stops[nextStop].at)
                             {
                                 // A new day may hand out ammunition: it was not saved by fighting less.
                                 long ammo = Ammo;
-                                newDay?.Invoke(midnights[nextDay++].day);
+                                stops[nextStop++].then();
                                 ammoBefore += Ammo - ammo;
                             }
-                            float step = (float)Math.Min(AwayStepSeconds, seconds - Fought);
+                            double until = stops != null && nextStop < stops.Count ? Math.Min(seconds, stops[nextStop].at) : seconds;
+                            float step = (float)Math.Min(AwayStepSeconds, until - Fought);
                             combat.Tick(step);
                             Fought += step;
                         }

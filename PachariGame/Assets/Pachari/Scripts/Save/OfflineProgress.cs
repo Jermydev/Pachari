@@ -213,7 +213,8 @@ namespace Pachari.Save
             private readonly Action<DateTime> newDay;
             private readonly Pachari.Game.CombatManager.AwayFight fight;
             private readonly TimeSpan paid;
-            private List<(double at, DateTime day)> midnights = new();
+            // What happens on the way: the midnights, and what runs out.
+            private readonly List<(double at, Action then)> stops = new();
             private double midnightsUntil;
 
             public OfflineReport Report { get; }
@@ -228,7 +229,16 @@ namespace Pachari.Save
                 var away = Away(nowUtc);
                 paid = away > MaxOfflineTime ? MaxOfflineTime : away;
                 Report = new OfflineReport { TimeAway = away, TimeApplied = paid, WasCapped = away > MaxOfflineTime, Action = runner.Current };
-                if (paid > TimeSpan.Zero) fight = combat?.BeginAway(newDay);
+                if (paid > TimeSpan.Zero) fight = combat?.BeginAway();
+            }
+
+            /// <summary>Something that happens so many seconds in: everything is counted up to there first. Told before the count begins; not called when the work ends earlier.</summary>
+            public void StopAt(double seconds, Action then) => AddStop(seconds, then);
+
+            private void AddStop(double at, Action then)
+            {
+                int place = stops.FindIndex(s => s.at > at);
+                stops.Insert(place < 0 ? stops.Count : place, (at, then));
             }
 
             // A clock moved backwards gives nothing rather than a negative time.
@@ -249,10 +259,10 @@ namespace Pachari.Save
                 {
                     // Those that are found already keep their places.
                     foreach (var midnight in Midnights(lastSavedUtc, seconds))
-                        if (midnight.at >= midnightsUntil) midnights.Add(midnight);
+                        if (midnight.at >= midnightsUntil) AddStop(midnight.at, () => newDay(midnight.day));
                     midnightsUntil = seconds;
                 }
-                if (fight != null && !fight.Count(seconds, midnights, isTimeUp)) return false;
+                if (fight != null && !fight.Count(seconds, stops, isTimeUp)) return false;
                 Report.Fight = fight?.Report;
                 Work();
                 return true;
@@ -282,8 +292,7 @@ namespace Pachari.Save
                 foreach (var item in outputs) before[item] = inventory.Count(item.Id);
                 foreach (var item in inputs) before[item] = inventory.Count(item.Id);
 
-                double duration = runner.CurrentDuration;
-                double elapsedBefore = runner.Elapsed;
+                double spent = -runner.Elapsed; // what the rounds took, less the progress it already had
                 var reason = OfflineStopReason.StillRunning;
                 void OnMaterials(SkillAction _) => reason = OfflineStopReason.OutOfMaterials;
                 void OnBank(SkillAction _) => reason = OfflineStopReason.BankFull;
@@ -296,17 +305,25 @@ namespace Pachari.Save
                 try
                 {
                     double worked = 0;
-                    foreach (var (at, day) in midnights)
+                    void WorkUntil(double at)
                     {
-                        report.Completions += runner.Tick(at - worked);
+                        double duration = runner.CurrentDuration;
+                        int done = runner.Tick(at - worked);
+                        report.Completions += done;
+                        spent += done * duration;
                         worked = at;
+                    }
+                    foreach (var (at, then) in stops)
+                    {
+                        if (at >= applied.TotalSeconds) break;
+                        WorkUntil(at);
                         // What a new day hands out is not something the action made or saved.
                         var had = new Dictionary<ItemDefinition, long>();
                         foreach (var item in before.Keys) had[item] = inventory.Count(item.Id);
-                        newDay(day);
+                        then();
                         foreach (var item in had.Keys) before[item] += inventory.Count(item.Id) - had[item];
                     }
-                    report.Completions += runner.Tick(applied.TotalSeconds - worked);
+                    WorkUntil(applied.TotalSeconds);
                 }
                 finally
                 {
@@ -320,7 +337,7 @@ namespace Pachari.Save
                 // A stopped action ran only for the completions it made (less the progress it already had).
                 report.TimeActive = reason == OfflineStopReason.StillRunning
                     ? applied
-                    : TimeSpan.FromSeconds(Math.Min(applied.TotalSeconds, Math.Max(0, report.Completions * duration - elapsedBefore)));
+                    : TimeSpan.FromSeconds(Math.Min(applied.TotalSeconds, Math.Max(0, spent)));
 
                 if (reason == OfflineStopReason.OutOfMaterials)
                     foreach (var ingredient in action.Ingredients)
