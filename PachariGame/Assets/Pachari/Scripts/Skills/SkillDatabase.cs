@@ -6,13 +6,10 @@ namespace Pachari.Skills
 {
     /// <summary>The ordered list of skills and lookup index for actions, items and gear previews.</summary>
     [CreateAssetMenu(menuName = "Pachari/Skill Database", fileName = "SkillDatabase")]
-    public class SkillDatabase : ScriptableObject
+    public partial class SkillDatabase : ScriptableObject
     {
         [SerializeField] private List<SkillDefinition> skills = new();
         [SerializeField] private List<Items.ItemDefinition> catalogItems = new();
-        [SerializeField] private List<Items.ItemDefinition> laterItems = new();
-        /// <summary>What waits for its pictures (see <see cref="NewWorkGear"/>).</summary>
-        internal IReadOnlyList<Items.ItemDefinition> LaterItems => laterItems;
         [System.NonSerialized] private bool builtWithNewWorkGear;
         [SerializeField] private List<CombatAreaDefinition> combatAreas = new();
         [SerializeField] private List<DungeonDefinition> dungeons = new();
