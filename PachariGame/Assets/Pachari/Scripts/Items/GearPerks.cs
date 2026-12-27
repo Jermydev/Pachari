@@ -92,7 +92,7 @@ namespace Pachari.Items
             GearPerk.Spare => $"{amount}% chance of double meat and feathers",
             GearPerk.Meals when skillId == "cooking" => $"every meal you eat lasts {amount}% longer",
             GearPerk.Meals => $"meals for this skill last {amount}% longer",
-            GearPerk.Gold => $"earns {amount}% of the worth of what you get in gold",
+            GearPerk.Gold => $"also pays gold: {amount}% of what your items are worth",
             GearPerk.Gems => $"{Tenths(amount)}% chance to find an uncut gem",
             GearPerk.BaitSave => $"{amount}% chance to keep the bait",
             GearPerk.LessJunk => $"{amount}% less junk",

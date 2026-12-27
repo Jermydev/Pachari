@@ -46,11 +46,11 @@ namespace Pachari.Game
             string style = session.CampStyle;
             var fighting = GearPath.Next(GearPath.For(session, database, style));
             if (fighting is { Step: GearStep.Wear })
-                Add("gear", $"Put on the {fighting.Next.DisplayName}", "It is in your bank and better than what you wear in fights.", SkillLink(database, style));
+                Add("gear", $"Put on {ItemCatalog.WithThe(fighting.Next.DisplayName)}", "It is in your bank and better than what you wear in fights.", SkillLink(database, style));
             foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).OrderByDescending(s => s.Id == session.ActiveSkillId))
                 if (SkillGear.Better(session, database, skill).FirstOrDefault() is { item: { } better })
                 {
-                    Add("skillgear", $"Wear the {better.DisplayName}", $"It is in your bank and helps you in {skill.DisplayName}.", PageLink("equipment." + skill.Id, better.DisplayName));
+                    Add("skillgear", $"Wear {ItemCatalog.WithThe(better.DisplayName)}", $"It is in your bank and helps you in {skill.DisplayName}.", PageLink("equipment." + skill.Id, better.DisplayName));
                     break;
                 }
             if (session.Inventory.UsedSlots < session.Inventory.Capacity && BankSpace.IsNearlyFull(session.Inventory) && BankSpace.CheapestFor(session, database) is { } space)
@@ -77,7 +77,7 @@ namespace Pachari.Game
                 Add("upgrade", $"Buy {upgrade.DisplayName}", $"{upgrade.EffectSummary}. You can pay for it now.",
                     new SearchEntry { Group = SearchGroup.Shop, Id = upgrade.Id, Extra = "upgrade", Name = upgrade.DisplayName });
             if (fighting is { Step: GearStep.Make or GearStep.Materials })
-                Add("makegear", $"Make the {fighting.Next.DisplayName}", fighting.Text, RecipeLink(fighting.Recipe));
+                Add("makegear", $"Make {ItemCatalog.WithThe(fighting.Next.DisplayName)}", fighting.Text, RecipeLink(fighting.Recipe));
             if (session.Quests.WaitingForLevel is { } waiting && session.Quests.WaitingFor(waiting) is { } need && database.Get(need.skillId) is { } trained)
             {
                 var way = WayToFight(session, database, trained.Id, need.level);
@@ -140,10 +140,10 @@ namespace Pachari.Game
             {
                 case QuestObjectiveKind.EnemyDefeats:
                     if (EnemyOf(database, quest.TargetEnemyId) is { enemy: { } enemy } place)
-                        return StepFirst(session, database, place.area.Id) ?? ($"Fight {enemy.DisplayName} in {place.area.DisplayName}.", FightLink(database, enemy.Id));
+                        return StepFirst(session, database, place.area.Id) ?? ($"Fight {ItemCatalog.InText(enemy.DisplayName)} in {place.area.DisplayName}.", FightLink(database, enemy.Id));
                     foreach (var dungeon in database.Dungeons.Where(d => d != null))
                         if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave)
-                            return StepFirst(session, database, dungeon.Id) ?? ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", FightLink(database, dungeon.Id));
+                            return StepFirst(session, database, dungeon.Id) ?? ($"Beat {ItemCatalog.InText(wave.Enemy.DisplayName)} in {ItemCatalog.DungeonInText(dungeon.DisplayName)}.", FightLink(database, dungeon.Id));
                     return ("Any enemy counts.", SkillLink(database, session.CampStyle));
                 case QuestObjectiveKind.Parts:
                     if (session.Quests.HasGoodsFor(quest)) return ("Hand over what you have.", QuestLink(quest));
@@ -194,7 +194,7 @@ namespace Pachari.Game
                 case QuestPartKind.Bring:
                     return database.FindItem(part.TargetId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
                 case QuestPartKind.Defeat when part.TargetId.Length > 0:
-                    return EnemyOf(database, part.TargetId) is { enemy: { } foe } found ? StepFirst(session, database, found.area.Id) ?? ($"Fight {foe.DisplayName} in {found.area.DisplayName}.", FightLink(database, foe.Id)) : null;
+                    return EnemyOf(database, part.TargetId) is { enemy: { } foe } found ? StepFirst(session, database, found.area.Id) ?? ($"Fight {ItemCatalog.InText(foe.DisplayName)} in {found.area.DisplayName}.", FightLink(database, foe.Id)) : null;
                 case QuestPartKind.Defeat:
                     if (session.Skills.GetLevel(part.Style) < part.MinimumLevel && WayToFight(session, database, part.Style, part.MinimumLevel) is { } way) return ($"{way.text}, up to level {part.MinimumLevel}.", way.link);
                     return ($"Fight as a {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));

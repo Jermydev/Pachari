@@ -92,11 +92,11 @@ namespace Pachari.Game
             foreach (var area in database.CombatAreas.Where(a => a != null))
                 Add(Fights, $"drops.{area.Id}", $"Drops of {area.DisplayName}", area.Enemies.Where(e => e != null).SelectMany(e => e.Drops).Select(d => d?.Item), area.RequiredLevel);
             foreach (var dungeon in database.Dungeons.Where(d => d != null))
-                Add(Fights, $"dungeon.{dungeon.Id}", $"Treasure of {dungeon.DisplayName}",
+                Add(Fights, $"dungeon.{dungeon.Id}", $"Treasure of {ItemCatalog.DungeonInText(dungeon.DisplayName)}",
                     dungeon.ChestDrops.Select(d => d?.Item).Prepend(dungeon.Chest).Concat(dungeon.Waves.Where(w => w?.Enemy != null).SelectMany(w => w.Enemy.Drops).Select(d => d?.Item)),
                     dungeon.RecommendedLevel);
             foreach (var boss in RaidCatalog.Bosses)
-                Add(Fights, $"raid.{boss.Id}", $"Raid gear of {boss.Name}", boss.GearIds.Prepend(boss.ShardId).Select(database.FindItem), boss.Level);
+                Add(Fights, $"raid.{boss.Id}", $"Raid gear of {ItemCatalog.InText(boss.Name)}", boss.GearIds.Prepend(boss.ShardId).Select(database.FindItem), boss.Level);
             foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
                 Add(Gear, $"gear.{set.Id}", $"{set.Name} gear", database.AllItems.Where(i => i.GearSetId == set.Id).OrderBy(i => i.Id));
             foreach (string rarity in new[] { "Valuable", "Rare", "Trophy" })

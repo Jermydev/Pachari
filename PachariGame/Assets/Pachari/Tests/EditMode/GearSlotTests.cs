@@ -73,7 +73,9 @@ namespace Pachari.Tests
         [Case("Elite Boglight Wand", "Boglight")]
         [Case("Elite Rootwall", "Rootwall")]
         [Case("Master Joiner Cap", "Joiner")]
-        [Case("Two Man Saw", "Saw")]
+        [Case("Two-Man Saw", "Saw")]
+        [Case("Flour-Dusted Apron", "Apron")]
+        [Case("Burr-Covered Boots", "Burr")]
         private void TheWordInASlotSaysWhichPieceItIs(string name, string word) => Assert.AreEqual(word, CombatPanel.SlotWord(name));
 
         [Test]

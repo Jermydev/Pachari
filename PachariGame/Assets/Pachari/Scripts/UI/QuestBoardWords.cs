@@ -35,9 +35,9 @@ namespace Pachari.UI
             if (quest.Objective == QuestObjectiveKind.SkillActions) return $"Work in {database.Get(quest.SkillId)?.DisplayName ?? quest.SkillId} {quest.Goal:N0} times.";
             string times = quest.Goal == 1 ? "" : $" {quest.Goal:N0} times";
             if (string.IsNullOrEmpty(quest.TargetEnemyId)) return quest.Goal == 1 ? "Win a fight. Any enemy counts." : $"Win {quest.Goal:N0} fights. Any enemy counts.";
-            if (NextSteps.EnemyOf(database, quest.TargetEnemyId) is { enemy: { } enemy, area: { } area }) return $"Beat {enemy.DisplayName}{times} in {area.DisplayName}.";
+            if (NextSteps.EnemyOf(database, quest.TargetEnemyId) is { enemy: { } enemy, area: { } area }) return $"Beat {ItemCatalog.InText(enemy.DisplayName)}{times} in {area.DisplayName}.";
             foreach (var dungeon in database.Dungeons.Where(d => d != null))
-                if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave) return $"Beat {wave.Enemy.DisplayName}{times} in {dungeon.DisplayName}.";
+                if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave) return $"Beat {ItemCatalog.InText(wave.Enemy.DisplayName)}{times} in {ItemCatalog.DungeonInText(dungeon.DisplayName)}.";
             return "";
         }
 

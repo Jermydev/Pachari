@@ -170,8 +170,9 @@ namespace Pachari.Game
         {
             string owner = EquipmentOwner(slot, skillId);
             if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
+            string worn = database?.FindItem(GetEquippedItemId(owner, slot))?.DisplayName;
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
-            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
+            LastMessage = slot == EquipmentSlot.Potion ? "Your potion slot is empty, so you won't drink when your health gets low." : $"Back in your bank: {worn}.";
             Changed?.Invoke();
             return true;
         }

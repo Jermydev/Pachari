@@ -62,6 +62,8 @@ namespace Pachari.Tests
             Assert.AreEqual("Shape Heartwood Crossbow", ShownNames.Of("Shape Starwood Crossbow"));
             Assert.AreEqual("Nightfall Bar", ShownNames.Of("Worldheart Bar"));
             Assert.AreEqual("Silver Bar", ShownNames.Of("Silver Bar"));
+            Assert.AreEqual("Prepare Miner's Hand Pie", ShownNames.Of("Prepare Miner's Handpie"));
+            Assert.AreEqual("Flour-Dusted Trousers", ShownNames.Of("Flour-dusted Trousers"));
         }
 
         [Test]

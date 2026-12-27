@@ -158,9 +158,9 @@ namespace Pachari.Game
                 routes.Add(new ItemRoute { Text = $"Upgrade: {upgrade.DisplayName}", Note = $"needs {upgrade.Materials.First(m => m.ItemId == item.Id).Count:N0}", Order = 120 + upgrade.RequiredLevel, Open = session.UpgradeLevel(upgrade) >= upgrade.RequiredLevel,
                     Link = new SearchEntry { Group = SearchGroup.Shop, Id = upgrade.Id, Extra = "upgrade", Name = upgrade.DisplayName } });
             foreach (var boss in RaidCatalog.Bosses.Where(b => b.Supplies.Any(s => s.ItemId == item.Id)))
-                routes.Add(new ItemRoute { Text = $"Supplies for {boss.Name}", Note = $"weekend raid, level {boss.Level}", Order = 160, Open = session.Raids.InCamp, Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = boss.Id, Name = boss.Name, Extra = "raid" } });
+                routes.Add(new ItemRoute { Text = $"Supplies for {ItemCatalog.InText(boss.Name)}", Note = $"weekend raid, level {boss.Level}", Order = 160, Open = session.Raids.InCamp, Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = boss.Id, Name = boss.Name, Extra = "raid" } });
             if (RaidCatalog.ForShard(item.Id) is { } shard)
-                routes.Add(new ItemRoute { Text = $"Make a piece of {shard.Name}'s gear", Note = $"{RaidCatalog.ShardsForGear} shards, in your bank", Order = -5, Link = Page("bank") });
+                routes.Add(new ItemRoute { Text = $"Make a piece of {ItemCatalog.InText(shard.Name)}'s gear", Note = $"{RaidCatalog.ShardsForGear} shards, in your bank", Order = -5, Link = Page("bank") });
             return Sorted(routes);
         }
 

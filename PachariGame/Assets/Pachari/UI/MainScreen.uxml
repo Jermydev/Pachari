@@ -235,7 +235,7 @@
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-copy">
                                 <ui:Label text="A field that grows while you roam" class="farming-panel__title" />
-                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, also with the game closed, and lands in your bank." class="farming-panel__intro" />
+                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, even with the game closed, and lands in your bank." class="farming-panel__intro" />
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-stats">
                                 <ui:Label name="farming-overview" text="1 of 6 plots open" class="farming-panel__overview" />
@@ -283,10 +283,10 @@
                             <ui:Button name="bank-item-close" text="Close" class="button bank__item-close" />
                         </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
-                        <ui:Label name="bank-food-buff" text="No active meal buff" class="bank__food-buff" />
+                        <ui:Label name="bank-food-buff" text="No meal bonus right now" class="bank__food-buff" />
                         <ui:VisualElement class="bank__item-actions">
                             <ui:Button name="bank-open-chest" text="Open one chest" class="button button--primary bank__use-food" style="display: none;" />
-                            <ui:Button name="bank-use-food" text="Eat for buff" class="button bank__use-food" style="display: none;" />
+                            <ui:Button name="bank-use-food" text="Eat it" class="button bank__use-food" style="display: none;" />
                         </ui:VisualElement>
                         <ui:VisualElement name="bank-sell-panel" class="bank__sell">
                             <ui:Label text="Sell" class="bank__sell-title" />
@@ -451,10 +451,10 @@
                 <ui:DropdownField name="settings-larger-text" tooltip="Makes only the letters larger, on every page. Buttons and pictures keep their size." label="Larger text" class="settings-panel__field" />
                 <ui:Toggle name="settings-show-everything" label="Show everything" tooltip="All cards large and all numbers at once." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-compact-numbers" tooltip="Shows amounts per hour as 1.2M instead of 1,200,000." label="Compact large numbers" class="settings-panel__toggle" />
-                <ui:Toggle name="settings-background-motion" tooltip="The camp fire and the title picture move. Switch off to keep them still." label="Background motion" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-background-motion" tooltip="The campfire and the title picture move. Switch off to keep them still." label="Background motion" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-action-animation" tooltip="Fighters breathe, swing their weapons and flinch. Switch off to keep them still." label="Combat animations" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-screen-effects" label="Screen effects" tooltip="Buttons that bounce, windows that fade in and items that pop into the bank. Switch off for a still screen." class="settings-panel__toggle" />
-                <ui:Toggle name="settings-fight-effects" label="Fight effects" tooltip="Numbers that jump out of a target, a flash on the one hit and a small shake when a boss lands a blow. Switched off, the fighters stand still too." class="settings-panel__toggle" />
+                <ui:Toggle name="settings-fight-effects" label="Fight effects" tooltip="Numbers that jump out of a target, a flash on whoever is hit and a small shake when a boss lands a blow. Switched off, the fighters stand still too." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-random-events" label="Random events" tooltip="Small things that happen every 30 to 60 minutes while you train. They wait 10 minutes for an answer and never stop your work." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-item-notifications" tooltip="Shows a small box at the bottom right when you get an item." label="Item notifications" class="settings-panel__toggle" />
                 <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />

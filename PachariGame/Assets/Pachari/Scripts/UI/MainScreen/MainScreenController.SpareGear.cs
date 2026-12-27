@@ -13,7 +13,7 @@ namespace Pachari.UI
         {
             var tools = root.Q("bank-view")?.Q(className: "bank__tools");
             if (tools == null || tools.Q("bank-spare-gear") != null) return;
-            var button = new Button(ShowSpareGear) { text = "Sell spare work gear", name = "bank-spare-gear", tooltip = "Gathering and crafting gear you do not need any more. You see the list first." };
+            var button = new Button(ShowSpareGear) { text = "Sell spare work gear", name = "bank-spare-gear", tooltip = "Gathering and crafting gear you don't need anymore. You see the list first." };
             button.AddToClassList("button");
             button.AddToClassList("sold-lately-button");
             tools.Add(button);
@@ -43,7 +43,7 @@ namespace Pachari.UI
             void Count()
             {
                 long pieces = chosen.Sum(s => s.Count);
-                sell.text = pieces == 0 ? "Nothing is ticked" : $"Sell {pieces:N0} {(pieces == 1 ? "piece" : "pieces")} for {chosen.Sum(s => s.Gold):N0} gold";
+                sell.text = pieces == 0 ? "Nothing is checked" : $"Sell {pieces:N0} {(pieces == 1 ? "piece" : "pieces")} for {chosen.Sum(s => s.Gold):N0} gold";
                 sell.SetEnabled(pieces > 0);
             }
         }

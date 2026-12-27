@@ -44,7 +44,7 @@ namespace Pachari.Game
                 awayDied = true;
                 away.Crushed = WasCrushed;
                 if (CurrentEnemy != null) away.EnemyName = CurrentEnemy.DisplayName;
-                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
+                LastMessage = $"You were defeated by {ItemCatalog.InText(enemyName)} while you were away. Nothing was lost. {WhatWasMissing}".TrimEnd();
                 LieDown();
                 LeavePlace();
                 Changed?.Invoke();
@@ -75,7 +75,7 @@ namespace Pachari.Game
                 }
             }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
-            LastMessage = $"You were defeated by {enemyName}. {WhatWasMissing}".TrimEnd();
+            LastMessage = $"You were defeated by {ItemCatalog.InText(enemyName)}. {WhatWasMissing}".TrimEnd();
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
             Changed?.Invoke();
         }

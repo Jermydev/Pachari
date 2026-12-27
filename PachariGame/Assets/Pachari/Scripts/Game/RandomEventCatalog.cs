@@ -88,7 +88,7 @@ namespace Pachari.Game
             new("broken_cart", "A broken cart", "A cart with three wheels stands on the road. Its driver looks at you.", new[] { "smithing", "woodworking", "leatherworking", "weaving" },
                 Xp("Help with the repair", "You learn how carts are made: {0}."),
                 Gold("Sell the driver a spare part", "The driver pays you {0}."),
-                Gold("Promise to make it like new", "It drives better than before. You get {0}.", "The fourth wheel falls off too. No pay for that.")),
+                Gold("Promise to make it like new", "It drives better than before. You get {0}.", "Now it has two wheels. No pay for that.")),
             new("hungry_guests", "Hungry guests", "Three people followed the smell and are now sitting at your table.", new[] { "cooking" },
                 Xp("Cook together", "They know a good trick: {0}."),
                 Gold("Sell them a plate", "They pay you {0}."),

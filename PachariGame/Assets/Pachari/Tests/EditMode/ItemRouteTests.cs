@@ -42,6 +42,14 @@ namespace Pachari.Tests
             }
             Assert.AreEqual("an Alchemy", ItemCatalog.WithArticle("Alchemy"));
             Assert.AreEqual("a Willow Rod", ItemCatalog.WithArticle("Willow Rod"));
+            Assert.AreEqual("Bramble's Moonlit Rod", ItemCatalog.WithArticle("Bramble's Moonlit Rod"), "a thing of somebody needs no article");
+            Assert.AreEqual("a Miner's Brew", ItemCatalog.WithArticle("Miner's Brew"));
+            Assert.AreEqual("Karn's Ember Staff", ItemCatalog.WithThe("Karn's Ember Staff"));
+            Assert.AreEqual("the Copper Helmet", ItemCatalog.WithThe("Copper Helmet"));
+            Assert.AreEqual("the Lantern Warden", ItemCatalog.InText("The Lantern Warden"));
+            Assert.AreEqual("Galeshriek", ItemCatalog.InText("Galeshriek"));
+            foreach (var (name, text) in new[] { ("Sunken Mine", "the Sunken Mine"), ("The Hollow Throne", "the Hollow Throne"), ("Ghelbak's Camp", "Ghelbak's Camp"), ("Spiritwood Hollow", "Spiritwood Hollow"), ("Starfall Summit", "Starfall Summit") })
+                Assert.AreEqual(text, ItemCatalog.DungeonInText(name));
         }
 
         [Test]

@@ -172,19 +172,24 @@ namespace Pachari.UI
                 else return oneWord ? bare : $"{name.Substring(0, of + 3)}\n{rest}";
             }
             var words = name.Split(' ');
+            words[0] = Main(words[0]);
             return words.Length == 1 || oneWord ? words[0] : $"{words[0]}\n{words[^1]}";
         }
+
+        // "Flour" of Flour-Dusted Apron: a slot has no room for more.
+        private static string Main(string word) => word.Split('-')[0];
 
         // First words that tell nobody which piece it is: such a piece is called by what it is.
         private static readonly HashSet<string> EmptyWords = new(("Old Two Nine Deep Long Hot Checked Checkered Dusty Mossy Muddy Spiked Silent Carved Living Padded Yellow Glass Grass Pressed Humming Patched " +
             "Lucky White Wild Scorched Riveted Molten Magnifying Canvas Varnished Wood Many Dancing Bent Ivory Folding Grand Striped Slippery Worn Rainbow Pointed Acid Cracked Floating Chipped " +
-            "Bottled Stitched Fringed Laced Rusty Waxed Knitted Feathered Colorful Ribboned Woolen Felt Drowned Sunken Flour Flour-dusted Tincture-stained Soot Pocket Everburning Lure Road Antlered").Split(' '));
+            "Bottled Stitched Fringed Laced Rusty Waxed Knitted Feathered Colorful Ribboned Woolen Felt Drowned Sunken Flour Tincture Soot Pocket Everburning Lure Road Antlered").Split(' '));
 
         /// <summary>The one word in a slot: the set or the material ("Harbor", "Silver"), or the thing itself where the first word says nothing ("Cloak" for a Cloak of Falling Stars).</summary>
         public static string SlotWord(string name)
         {
             int of = name.IndexOf(" of ", System.StringComparison.Ordinal);
             var words = (of > 0 ? name.Substring(0, of) : name).Split(' ');
+            words[0] = Main(words[0]);
             if (words.Length > 1 && words[0] is ("Elite" or "Master" or "Bubbling")) return words[1]; // Elite Boglight Wand, Master Joiner Cap, Bubbling Flask Coat
             return of > 0 || words[0].EndsWith("'s") || words[0].EndsWith("s'") || EmptyWords.Contains(words[0]) ? words[^1] : words[0];
         }
@@ -196,7 +201,7 @@ namespace Pachari.UI
         {
             string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
             long others = combat.OtherPotionsHeld - (now != worn ? count : 0);
-            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · auto-heals at {combat.AutoPotionPercent}% HP · click to change";
+            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · you drink at {combat.AutoPotionPercent}% health · click to change";
         }
 
         // Under the potions to choose from: what happens when the chosen kind runs out.
@@ -205,7 +210,7 @@ namespace Pachari.UI
             var box = new VisualElement();
             var others = new Toggle("Then use my other health potions") { value = combat.OtherPotions, name = "other-potions" };
             others.tooltip = "When these run out the fight goes on with your other health potions: weaker ones first, then stronger ones. One that is too weak for the enemy comes last. "
-                + "Locked ones are kept. At places and in dungeons you fight alone, also while you are away.";
+                + "Locked ones are kept. At places and in dungeons you fight alone, even while you are away.";
             others.AddToClassList("combat-other-potions");
             others.RegisterValueChangedCallback(e => combat.UseOtherPotions(e.newValue));
             box.Add(others);
@@ -248,7 +253,7 @@ namespace Pachari.UI
                 {
                     if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {slotLabel}" };
+                }) { text = slot == EquipmentSlot.Potion ? "Take the potion out" : $"Unequip {slotLabel}" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);

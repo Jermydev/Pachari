@@ -86,7 +86,7 @@ namespace Pachari.UI
                 Say("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
                 Say("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
             }
-            if (item.AutoPotionThresholdBonus > 0) Say("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
+            if (item.AutoPotionThresholdBonus > 0) Say("You drink sooner", $"at {item.AutoPotionThresholdBonus}% more health");
             Number("Defense", i => i.CombatGuard);
             Number("Chance to block a hit", ClassDefence.BlockOf, "%");
             Number("Chance to dodge a hit", ClassDefence.EvasionOf, "%");
@@ -106,7 +106,7 @@ namespace Pachari.UI
                 string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
                 if (item.SkillBuffActionSpeedPercent > 0)
                     parts += (parts.Length > 0 ? " · " : "") + $"{item.SkillBuffActionSpeedPercent}% faster";
-                Say($"{SkillNameOf(item.SkillBuffSkillId)} buff", $"{parts} · {GameSession.MealMinutesText(item)}");
+                Say($"{SkillNameOf(item.SkillBuffSkillId)} bonus", $"{parts} · {GameSession.MealMinutesText(item)}");
             }
             AddChestFacts(facts, item);
             return facts;

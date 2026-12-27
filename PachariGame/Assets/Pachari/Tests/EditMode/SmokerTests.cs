@@ -421,7 +421,7 @@ namespace Pachari.Tests
             var notes = ((IEnumerable<(string name, string value)>)Call("WorkNotesFor", square)).ToDictionary(n => n.name, n => n.value);
             Assert.AreEqual("1 × Raw Salmon (you have 500)", notes["Uses"]);
             Assert.AreEqual("2 Cherry Logs (you have 30)", notes["Burns"]);
-            Assert.AreEqual("+3% Smithing XP · 5 min", notes["Meal buff"]);
+            Assert.AreEqual("+3% Smithing XP · 5 min", notes["Meal bonus"]);
 
             session.Inventory.Set("cherry_logs", 1);
             Call("RefreshCraftingPanels");

@@ -130,7 +130,7 @@ namespace Pachari.UI
             AddLowCardsLine(low);
             MarkSquares();
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
-                actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
+                actionsEmpty.text = "You earn combat XP by fighting. Open the Combat page.";
             else actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             if (actionsHint != null)
@@ -372,7 +372,7 @@ namespace Pachari.UI
                 RegisterItemTooltip(row, drop.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = drop.item.Id, Quantity = 1, IsDrop = true,
-                    Tooltip = $"Each completion has a {drop.chancePercent:0.#}% chance to find {quantity}{drop.item.DisplayName}" });
+                    Tooltip = $"Each time: a {drop.chancePercent:0.#}% chance to find {quantity}{drop.item.DisplayName}" });
             }
 
             // How many of the item are already in the bank, after the bank symbol.
@@ -397,7 +397,7 @@ namespace Pachari.UI
             card.Add(materials);
             if (action.Item != null && action.Item.HasSkillBuff)
             {
-                var buff = new Label($"Meal buff: {BuffText(action.Item)}");
+                var buff = new Label($"Meal bonus: {BuffText(action.Item)}");
                 buff.AddToClassList("action-card__buff");
                 card.Add(buff);
             }
