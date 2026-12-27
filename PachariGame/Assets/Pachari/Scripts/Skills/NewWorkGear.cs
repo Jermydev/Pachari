@@ -1,4 +1,4 @@
-//#define NEW_WORK_GEAR
+#define NEW_WORK_GEAR
 // The line above is the switch: without its two slashes the new work gear is in this version.
 using System;
 using System.Collections.Generic;
