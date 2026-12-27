@@ -21,7 +21,7 @@ namespace Pachari.Editor
         public static readonly (string dungeon, string id, string name, string skill, int level, int power, int guard)[] Weapons =
         {
             ("hobgoblin_camp", "goblin_toasting_fork", "Goblin Toasting Fork", "melee", 10, 12, 0),
-            ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 13, 0),
+            ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 12, 0),
             ("sunken_mine", "mine_door_shield", "Mine Door Shield", "defence", 16, 0, 4), // 16 as the Bulwark Shield, or it would block less than that one
             ("ashen_sanctum", "cinder_wand", "Karn's Cinder Wand", "magic", 30, 16, 0),
             ("tidal_court", "sea_court_trident", "Sea Court Trident", "melee", 45, 24, 0),
