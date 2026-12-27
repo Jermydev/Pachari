@@ -90,10 +90,8 @@ namespace Pachari.Game
         /// <summary>A pet has just joined.</summary>
         public event Action<Companion> Found;
 
-        /// <summary>How much more often companions turn up, in percent (the Friendly Whistle in the shop); set by the session.</summary>
+        /// <summary>How much more often companions turn up, in percent: only the Friendly Whistle in the shop, never gear; set by the session.</summary>
         public Func<int> LuckPercent { get; set; }
-        /// <summary>The same from the gear worn in one skill; set by the session.</summary>
-        public Func<string, int> GearLuckPercent { get; set; }
         /// <summary>The hours a skill was worked in all, from the records; set by the session.</summary>
         public Func<string, double> WorkedHours { get; set; }
         /// <summary>The same up to <see cref="SureHours"/>, for the card of one still missing.</summary>
@@ -142,7 +140,7 @@ namespace Pachari.Game
             var pet = CompanionCatalog.ForSkill(skillId);
             if (pet == null || found.Contains(pet.Id) || seconds <= 0) return;
             if (skillId == "farming") seconds *= FarmingWorkMultiplier;
-            seconds *= (100 + (LuckPercent?.Invoke() ?? 0) + (GearLuckPercent?.Invoke(skillId) ?? 0)) / 100.0;
+            seconds *= (100 + (LuckPercent?.Invoke() ?? 0)) / 100.0;
             int end = skills.GetLevel(skillId);
             int start = lastLevel.TryGetValue(skillId, out int before) ? Math.Min(before, end) : end;
             lastLevel[skillId] = end;

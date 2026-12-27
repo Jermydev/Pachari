@@ -15,7 +15,7 @@ mossy_climbing_breeches | Mossy Climbing Breeches | woodcutting | legs | rare | 
 rootbound_greaves | Rootbound Greaves | woodcutting | legs | legendary | xp 4, speed 2, better 18 | Stand still and you feel which tree is worth the walk.
 timber_walker_boots | Timber Walker Boots | woodcutting | boots | crafted | xp 2, speed 2, yield 1 | They walked these woods before you did.
 spiked_log_boots | Spiked Log Boots | woodcutting | boots | found | xp 2, speed 2, finds 8 | No log rolls away from these.
-squirrelstep_shoes | Squirrelstep Shoes | woodcutting | boots | rare | xp 3, speed 4, pet 25 | Light feet, and small animals trust you.
+squirrelstep_shoes | Squirrelstep Shoes | woodcutting | boots | rare | xp 3, speed 4, lucky 20 | Light feet, and small animals trust you.
 boots_of_the_silent_grove | Boots of the Silent Grove | woodcutting | boots | legendary | xp 4, speed 5, finds 40 | Not a leaf moves. You hear which logs are hollow.
 timber_walker_hatchet | Timber Walker Hatchet | woodcutting | tool | crafted | xp 5, speed 3 | A plain, good hatchet with a straight handle.
 two_man_saw | Two Man Saw | woodcutting | tool | found | xp 4, speed 3, double 4 | Made for two. It still cuts for two.
@@ -46,7 +46,7 @@ prospector_hammer | Prospector Hammer | mining | tool | found | xp 4, speed 3, f
 geode_splitter | Geode Splitter | mining | tool | rare | xp 5, speed 5, finds 45 | A clean cut finds what a hard blow breaks.
 worldbreaker_pickaxe | Worldbreaker Pickaxe | mining | tool | legendary | xp 8, speed 5, double 10 | The mountain remembers the last time it was used.
 deep_shaft_gloves | Deep Shaft Gloves | mining | accessory | crafted | xp 3, speed 1, yield 4 | Grip like a mole.
-canary_cage | Canary Cage | mining | accessory | found | xp 3, speed 1, yield 3, pet 20 | The canary is fine. It likes the trips.
+canary_cage | Canary Cage | mining | accessory | found | xp 3, speed 1, yield 3, meals 15 | The canary is fine. It likes the trips.
 dowsing_crystal | Dowsing Crystal | mining | accessory | rare | xp 5, speed 1, yield 3, gems 8, finds 20 | Hangs straight down, except when it doesn't.
 eye_of_the_mountain | Eye of the Mountain | mining | accessory | legendary | xp 6, speed 2, yield 3, finds 90, gems 40 | It has seen every stone there is, and it blinks at the good ones.
 harbor_hand_cap | Harbor Hand Cap | fishing | helmet | crafted | xp 3, speed 1 | Smells of tar and early mornings.
@@ -87,7 +87,7 @@ thornproof_leggings | Thornproof Leggings | herbalism | legs | rare | xp 3, spee
 vinewoven_leggings | Vinewoven Leggings | herbalism | legs | legendary | xp 4, speed 2, better 18 | The vines pull you gently toward rarer things.
 meadow_keeper_shoes | Meadow Keeper Shoes | herbalism | boots | crafted | xp 2, speed 2, yield 1 | Flat soles that don't crush the flowers.
 marsh_clogs | Marsh Clogs | herbalism | boots | found | xp 2, speed 2, seeds 8 | Loud on stone, silent in mud.
-mothwing_slippers | Mothwing Slippers | herbalism | boots | rare | xp 3, speed 3, pet 20 | So light that the moths forget you are there.
+mothwing_slippers | Mothwing Slippers | herbalism | boots | rare | xp 3, speed 3, lucky 15 | So light that the moths forget you are there.
 steps_of_the_first_bloom | Steps of the First Bloom | herbalism | boots | legendary | xp 4, speed 5, seeds 60 | Something flowers in every footprint.
 meadow_keeper_sickle | Meadow Keeper Sickle | herbalism | tool | crafted | xp 5, speed 3 | Sharp enough, and it fits the hand.
 bone_trowel | Bone Trowel | herbalism | tool | found | xp 4, speed 3, double 4 | Gets the whole root, and the one beside it.
@@ -118,7 +118,7 @@ wooden_pitchfork | Wooden Pitchfork | farming | tool | found | xp 4, speed 3, do
 copper_watering_can | Copper Watering Can | farming | tool | rare | xp 5, speed 4, double 3 | Sings a little when it pours.
 scythe_of_plenty | Scythe of Plenty | farming | tool | legendary | xp 8, speed 5, double 10 | One sweep, and the whole field is in the barn.
 golden_field_gloves | Golden Field Gloves | farming | accessory | crafted | xp 3, speed 1, yield 4 | Green thumbs on the inside.
-lucky_rooster_feather | Lucky Rooster Feather | farming | accessory | found | xp 3, speed 1, yield 3, pet 20 | He lost it in a fight he still talks about.
+lucky_rooster_feather | Lucky Rooster Feather | farming | accessory | found | xp 3, speed 1, yield 3, insight 2 | He lost it in a fight he still talks about.
 earthworm_jar | Earthworm Jar | farming | accessory | rare | xp 4, speed 1, yield 3, seeds 100 | They do half the work and ask for nothing.
 horn_of_plenty | Horn of Plenty | farming | accessory | legendary | xp 6, speed 2, yield 3, gold 25, finds 90 | Shake it. Something always falls out.
 trail_finder_hood | Trail Finder Hood | hunting | helmet | crafted | xp 3, speed 1 | Brown as the leaves, quiet as the leaves.
@@ -134,7 +134,7 @@ bramble_breeches | Bramble Breeches | hunting | legs | found | xp 2, speed 1, sp
 silent_deerskin_leggings | Silent Deerskin Leggings | hunting | legs | rare | xp 3, speed 1, better 5 | Sneak past the small game. The big one is ahead.
 leggings_of_the_wild_hunt | Leggings of the Wild Hunt | hunting | legs | legendary | xp 4, speed 2, better 18 | They still run in the sky on winter nights, and now so do you.
 trail_finder_boots | Trail Finder Boots | hunting | boots | crafted | xp 2, speed 2, yield 1 | They know the way back.
-rabbitfur_boots | Rabbitfur Boots | hunting | boots | found | xp 2, speed 2, pet 10 | Warm, soft and nervous.
+rabbitfur_boots | Rabbitfur Boots | hunting | boots | found | xp 2, speed 2, insight 1 | Warm, soft and nervous.
 panther_moccasins | Panther Moccasins | hunting | boots | rare | xp 3, speed 4, spare 5 | You won't hear them. Nothing will.
 boots_of_the_wind_runner | Boots of the Wind Runner | hunting | boots | legendary | xp 4, speed 5, spare 20 | You arrive a moment before you left.
 trail_finder_knife | Trail Finder Knife | hunting | tool | crafted | xp 5, speed 3 | Small, sharp and never lost.
@@ -143,7 +143,7 @@ falconer_bow | Falconer Bow | hunting | tool | rare | xp 5, speed 4, spare 12 | 
 horn_bow_of_the_wild_hunt | Horn Bow of the Wild Hunt | hunting | tool | legendary | xp 8, speed 5, spare 25 | One shot, and a horn answers from far away.
 trail_finder_gloves | Trail Finder Gloves | hunting | accessory | crafted | xp 3, speed 1, yield 4 | Cut short so you feel the string.
 duck_call | Duck Call | hunting | accessory | found | xp 3, speed 1, yield 3, gold 4 | The ducks come. So do the cooks, with money.
-falconry_glove | Falconry Glove | hunting | accessory | rare | xp 5, speed 1, yield 3, spare 10, pet 30 | Hold out your arm and wait for the wings.
+falconry_glove | Falconry Glove | hunting | accessory | rare | xp 5, speed 1, yield 3, spare 10, insight 2 | Hold out your arm and wait for the wings.
 fang_of_the_first_wolf | Fang of the First Wolf | hunting | accessory | legendary | xp 6, speed 2, yield 3, spare 30, gold 20 | Every wolf alive is its great grandchild.
 anvil_guild_bandana | Anvil Guild Bandana | smithing | helmet | crafted | xp 3, speed 1 | Red, so nobody sees the burns.
 soot_covered_goggles | Soot Covered Goggles | smithing | helmet | found | xp 2, speed 1, insight 2 | You can't see much, so you learn to feel the metal.
@@ -183,7 +183,7 @@ many_pocket_breeches | Many Pocket Breeches | woodworking | legs | rare | xp 3, 
 leggings_of_living_wood | Leggings of Living Wood | woodworking | legs | legendary | xp 4, speed 2, save 10, double 10 | They grow back what you cut away.
 master_joiner_shoes | Master Joiner Shoes | woodworking | boots | crafted | xp 2, speed 2, yield 1 | Quiet shoes for careful work.
 wooden_clogs | Wooden Clogs | woodworking | boots | found | xp 2, speed 2, finds 10 | Everybody hears you working. So you work.
-cork_soled_shoes | Cork Soled Shoes | woodworking | boots | rare | xp 3, speed 3, pet 20 | They bounce. A small friend may want to bounce too.
+cork_soled_shoes | Cork Soled Shoes | woodworking | boots | rare | xp 3, speed 3, double 2 | They bounce. A small friend may want to bounce too.
 boots_of_the_dancing_puppet | Boots of the Dancing Puppet | woodworking | boots | legendary | xp 4, speed 5, double 8 | Your feet know the steps before you do.
 master_joiner_plane | Master Joiner Plane | woodworking | tool | crafted | xp 5, speed 3 | Takes off one hair at a time, or a whole board.
 bent_chisel | Bent Chisel | woodworking | tool | found | xp 4, speed 3, insight 2 | It slips now and then, and you learn something each time.
@@ -250,13 +250,13 @@ saddle_maker_vest | Saddle Maker Vest | leatherworking | chest | found | xp 2, s
 bearhide_vest | Bearhide Vest | leatherworking | chest | rare | xp 3, speed 1, double 6 | Big enough for a bear, so there is plenty left over.
 coat_of_the_ancient_dragon | Coat of the Ancient Dragon | leatherworking | chest | legendary | xp 4, speed 2, double 16, gold 10 | It sheds a scale each year, and always the one you need.
 tannery_guild_trousers | Tannery Guild Trousers | leatherworking | legs | crafted | xp 2, speed 1, yield 1 | They creak, but only on stairs.
-fringed_trousers | Fringed Trousers | leatherworking | legs | found | xp 2, speed 1, pet 12 | The fringes always want to go somewhere.
+fringed_trousers | Fringed Trousers | leatherworking | legs | found | xp 2, speed 1, insight 2 | The fringes always want to go somewhere.
 crocodile_chaps | Crocodile Chaps | leatherworking | legs | rare | xp 3, speed 1, save 4 | What these bite, they don't let go of.
 leggings_of_the_great_serpent | Leggings of the Great Serpent | leatherworking | legs | legendary | xp 4, speed 2, save 10, double 10 | One hide, longer than the river it slept in.
 tannery_guild_boots | Tannery Guild Boots | leatherworking | boots | crafted | xp 2, speed 2, yield 1 | Two hundred stitches each. Count them.
 laced_moccasins | Laced Moccasins | leatherworking | boots | found | xp 2, speed 2, meals 20 | Soft shoes for long breaks.
-ostrich_boots | Ostrich Boots | leatherworking | boots | rare | xp 3, speed 3, pet 20 | The bird was fast. It left these behind.
-boots_of_the_endless_trail | Boots of the Endless Trail | leatherworking | boots | legendary | xp 4, speed 5, pet 80 | They're worn out, and they'll never wear out.
+ostrich_boots | Ostrich Boots | leatherworking | boots | rare | xp 3, speed 3, double 2 | The bird was fast. It left these behind.
+boots_of_the_endless_trail | Boots of the Endless Trail | leatherworking | boots | legendary | xp 4, speed 5, meals 100 | They're worn out, and they'll never wear out.
 tannery_guild_knife | Tannery Guild Knife | leatherworking | tool | crafted | xp 5, speed 3 | One long cut, no second tries.
 rusty_awl | Rusty Awl | leatherworking | tool | found | xp 4, speed 3, double 3 | The rust makes the hole just wide enough for two.
 boar_tusk_awl | Boar Tusk Awl | leatherworking | tool | rare | xp 5, speed 4, again 2 | The boar never did anything only once.
@@ -279,7 +279,7 @@ ribboned_trousers | Ribboned Trousers | weaving | legs | rare | xp 3, speed 1, d
 leggings_of_twilight_silk | Leggings of Twilight Silk | weaving | legs | legendary | xp 4, speed 2, double 18 | Woven in the hour when nothing has a shadow.
 silver_thread_slippers | Silver Thread Slippers | weaving | boots | crafted | xp 2, speed 2, yield 1 | They know the pedals by heart.
 felt_slippers | Felt Slippers | weaving | boots | found | xp 2, speed 2, double 2 | You slide from spool to spool.
-dancing_silk_shoes | Dancing Silk Shoes | weaving | boots | rare | xp 3, speed 3, pet 20 | Nobody can sit still in these, not even the cat.
+dancing_silk_shoes | Dancing Silk Shoes | weaving | boots | rare | xp 3, speed 3, meals 30 | Nobody can sit still in these, not even the cat.
 steps_of_the_moon_spider | Steps of the Moon Spider | weaving | boots | legendary | xp 4, speed 5, double 8 | Eight soft steps, and only two of them are yours.
 silver_thread_shuttle | Silver Thread Shuttle | weaving | tool | crafted | xp 5, speed 3 | Back and forth, and never a knot.
 bone_knitting_needles | Bone Knitting Needles | weaving | tool | found | xp 4, speed 3, double 4 | Click, click, two socks.

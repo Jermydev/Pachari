@@ -43,7 +43,7 @@ MonoBehaviour:
   gearRarity: 1
   gearSetId: 
   gearPerks:
-  - perk: 19
+  - perk: 10
     amount: 15
   chestLoot: []
   chestRolls: 1

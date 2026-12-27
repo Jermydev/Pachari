@@ -144,6 +144,37 @@ namespace Pachari.Tests
 
         // ---- Bonuses ----
 
+        /// <summary>Companions come from work and from the Friendly Whistle. No gear hurries them, not the pieces that wait for a later update either.</summary>
+        [Test]
+        public void NoGearAndNoSetBringsCompanions()
+        {
+            Assert.IsFalse(Enum.IsDefined(typeof(GearPerk), 19), "the number stays empty: it meant more luck with companions");
+            Assert.AreEqual(20, (int)GearPerk.EnemyGold, "the items store the numbers");
+            var gear = Database().AllItems.Concat(Database().LaterItems).Where(i => i != null && i.IsEquipment).Distinct().ToList();
+            Assert.IsTrue(gear.Any(i => i.Id == "beetle_box") && gear.Any(i => i.Id == "falconry_glove"), "the new pieces and the old ones");
+            foreach (var piece in gear)
+                foreach (var part in piece.GearPerks)
+                {
+                    Assert.IsTrue(Enum.IsDefined(typeof(GearPerk), part.perk), $"{piece.DisplayName} has an effect nobody knows: {(int)part.perk}");
+                    string text = GearPerks.Describe(part.perk, part.amount, piece.EquipmentSkillId);
+                    Assert.IsNotEmpty(text, piece.DisplayName);
+                    StringAssert.DoesNotContain("ompanion", text, piece.DisplayName);
+                }
+
+            bool before = NewWorkGear.IsOn;
+            try
+            {
+                foreach (bool on in new[] { false, true })
+                {
+                    NewWorkGear.IsOn = on;
+                    foreach (var set in SkillSets.All)
+                        foreach (var (_, bonus) in set.Steps)
+                            foreach (var part in bonus) StringAssert.DoesNotContain("ompanion", GearPerks.Describe(part.perk, part.amount, set.SkillId), set.Name);
+                }
+            }
+            finally { NewWorkGear.IsOn = before; }
+        }
+
         [Test]
         public void SavingAndDoublingNeverPassHalfWhateverIsWorn()
         {
@@ -334,6 +365,34 @@ namespace Pachari.Tests
                 if (action == null) continue;
                 Assert.AreEqual(1 - Math.Min(80, Total(GearPerk.Speed)) / 100.0, session.Runner.DurationFor(action) / action.Duration, .011, $"{skill} speed");
             }
+        }
+
+        [Test]
+        public void TheFriendlyWhistleShowsInTheBonusesAndTheShopIsItsOnlySource()
+        {
+            var db = Database();
+            var session = Player();
+            List<BonusLine> Luck(string skill) => BonusOverview.For(session, db, skill).Where(l => l.Text.Contains("ompanion")).ToList();
+            foreach (string skill in WorkSkills)
+            {
+                Wear(session, skill, LegendarySet(skill));
+                Assert.IsEmpty(Luck(skill), $"{skill}: nobody has paid for a whistle");
+            }
+            int sum = 0;
+            foreach (var step in ToolUpgrades.All(db).Where(u => u.Effects.Any(e => e.kind == UpgradeKind.PetLuck)))
+            {
+                session.Tools.Grant(step, db);
+                sum += step.Effects.Sum(e => e.amount);
+                Assert.AreEqual(sum, session.Tools.SharedSum(UpgradeKind.PetLuck), "what the companions use");
+                foreach (string skill in WorkSkills)
+                {
+                    var line = Luck(skill).Single();
+                    Assert.AreEqual($"Companions turn up {sum}% more often", line.Text, skill);
+                    Assert.AreEqual(sum, line.Total, skill);
+                    CollectionAssert.AreEqual(new[] { ("Shop upgrades", sum) }, line.Parts, skill);
+                }
+            }
+            Assert.AreEqual(30, sum, "both steps of the whistle");
         }
     }
 }

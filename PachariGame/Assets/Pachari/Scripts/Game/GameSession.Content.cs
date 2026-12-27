@@ -76,7 +76,7 @@ namespace Pachari.Game
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
             Bounties.Tick(DateTime.Now);
 
-            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), GearLuckPercent = id => GearPerkOf(id, GearPerk.Companion), WorkedHours = id => WorkedSeconds(id) / 3600 };
+            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), WorkedHours = id => WorkedSeconds(id) / 3600 };
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 

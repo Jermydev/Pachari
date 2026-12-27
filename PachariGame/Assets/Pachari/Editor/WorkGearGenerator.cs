@@ -121,7 +121,7 @@ namespace Pachari.Editor
             ["lucky"] = GearPerk.LuckyFinds, ["finds"] = GearPerk.Treasure, ["raretwice"] = GearPerk.RareTwice, ["seeds"] = GearPerk.Seeds,
             ["spare"] = GearPerk.Spare, ["meals"] = GearPerk.Meals, ["gold"] = GearPerk.Gold, ["gems"] = GearPerk.Gems, ["bait"] = GearPerk.BaitSave,
             ["junk"] = GearPerk.LessJunk, ["bigfish"] = GearPerk.BigFish, ["better"] = GearPerk.Better, ["again"] = GearPerk.Again,
-            ["insight"] = GearPerk.Insight, ["pet"] = GearPerk.Companion, ["enemygold"] = GearPerk.EnemyGold, ["doublegold"] = GearPerk.DoubleGold,
+            ["insight"] = GearPerk.Insight, ["enemygold"] = GearPerk.EnemyGold, ["doublegold"] = GearPerk.DoubleGold,
             ["triplegold"] = GearPerk.TripleGold, ["damage"] = GearPerk.Damage, ["guard"] = GearPerk.Guard, ["potionheal"] = GearPerk.PotionHeal,
             ["potionsave"] = GearPerk.PotionSave, ["chestloot"] = GearPerk.ChestLoot, ["raredrop"] = GearPerk.RareLoot, ["crit"] = GearPerk.Critical,
             ["healwin"] = GearPerk.HealAfterWin, ["lastguard"] = GearPerk.LastGuard, ["boss"] = GearPerk.BossDamage, ["laststand"] = GearPerk.LastStand,
