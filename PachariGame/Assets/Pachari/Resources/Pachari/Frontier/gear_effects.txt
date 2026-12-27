@@ -121,9 +121,9 @@ moonfang_blade rare shine wide 19 line 92 169 130 143 165 115 195 80 213 50 220 
 antler_greatsword rare shine wide 26 line 92 150 250 5 colour .9 .3 .35 bright 1 .72 .7 strong 1.5 glints 250 5
 sea_court_trident rare glint wide 14 line 178 77 182 77 line 160 95 168 90 line 120 131 134 124 line 80 170 94 163 line 46 207 58 202 glows 1 .95 .95 .35 colour 1 .8 .85 bright 1 .97 1 glints 180 77 246 8 213 14 244 40 strong 1.5 small 1.4
 tidemother_wand rare glint wide 17 line 190 59 192 59 glows 1 .95 .95 .5 colour 1 .8 .85 bright 1 .97 1 glints 188 54 strong 1.5 small 1.4
-tidemother_shield rare shine wide 90 line 128 10 128 245 colour .6 .9 .85 bright .75 1 .95 strong .8 glints 124 108
+tidemother_shield rare shine wide 40 line 128 10 128 245 colour .6 .9 .85 bright .75 1 .95 strong .55 glints 124 108
 minute_hand_greatsword rare metal glows 1 .75 .3 .4 wide 26 line 95 155 180 75 248 7 bright 1 .93 .7 glints 248 7
-cuckoo_crossbow rare glint wide 14 line 40 88 28 105 35 130 52 145 line 103 167 150 178 200 168 glows 1 .75 .3 .4 glints 40 75 224 154 199 68 strong 1.2 small 1.3
+cuckoo_crossbow rare glint wide 14 line 40 88 28 105 35 130 52 145 line 103 167 150 178 200 168 glows 1 .75 .3 .4 glints 40 75 224 154 199 68 strong .5 small 1.8
 mirejaw_greatsword rare metal glows 1 .8 .5 .4 wide 50 line 88 160 165 92 225 45 250 5 bright .9 1 .65 strong .8
 mirejaw_crossbow rare metal glows 1 .8 .5 .4 runs 25 235 245 15 colour .6 .7 .3 bright .9 1 .65 strong 1
 cinder_wand rare glint wide 22 line 205 52 218 30 glows 1 .5 .08 .4 colour 1 .36 .05 bright 1 .84 .36 glints 222 25 small 1.5

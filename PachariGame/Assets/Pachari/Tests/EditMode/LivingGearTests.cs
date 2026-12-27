@@ -204,7 +204,7 @@ namespace Pachari.Tests
         }
 
         // Squares like those of the bank, eight in a row, in a list that is so high.
-        private ScrollView Squares(IEnumerable<Texture2D> pictures, float high)
+        private ScrollView Squares(IEnumerable<Texture2D> pictures, float high, bool close = false)
         {
             window = ScriptableObject.CreateInstance<EditorWindow>();
             window.ShowPopup();
@@ -215,7 +215,7 @@ namespace Pachari.Tests
             list.contentContainer.style.flexWrap = Wrap.Wrap;
             foreach (var picture in pictures)
             {
-                var image = new Image { scaleMode = ScaleMode.ScaleToFit, style = { width = 64, height = 64, marginRight = 26, marginBottom = 16, flexShrink = 0 } };
+                var image = new Image { scaleMode = ScaleMode.ScaleToFit, style = { width = 64, height = 64, marginRight = close ? 6 : 26, marginBottom = close ? 6 : 16, flexShrink = 0 } };
                 GearPicture.ShowSmall(image, picture);
                 list.Add(image);
             }
@@ -288,7 +288,7 @@ namespace Pachari.Tests
         public void ASmallOneMovesAndNothingOfItLeavesItsPlace()
         {
             var pieces = GearEffects.Everyone.ToList();
-            var list = Squares(pieces.Select(e => Picture("item_" + e.Item)), 1100f);
+            var list = Squares(pieces.Select(e => Picture("item_" + e.Item)), 1100f, true); // close together, so that all fit into the window
             var views = list.Query<SmallGearView>().ToList();
             var home = Run(240);
             Assert.IsEmpty(pieces.Where((_, i) => !views[i].IsLiving).Select(e => e.Item), "not alive");

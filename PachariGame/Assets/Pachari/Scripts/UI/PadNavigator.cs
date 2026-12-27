@@ -19,6 +19,7 @@ namespace Pachari.UI
         private readonly VisualElement root;
         private readonly List<VisualElement> spots = new();
         private readonly List<Rect> places = new();
+        private readonly HashSet<ScrollView> showing = new(); // lists of which at least one spot can be seen
         private VisualElement current, pointed, cameFrom, menu, beforeMenu, lastParent;
         private Rect lastPlace, cameFromPlace;
         private ScrollView scrolling;
@@ -160,9 +161,11 @@ namespace Pachari.UI
             if (menu != null && !menuStays && IsShown(menu) && menu.Contains(current)) spots.RemoveAll(s => !menu.Contains(s)); // B leaves a menu, not the stick
             var home = ScrollOf(current);
             places.Clear();
+            showing.Clear();
             foreach (var spot in spots)
             {
                 var scroll = ScrollOf(spot);
+                if (scroll != null && scroll.contentViewport.worldBound.Contains(spot.worldBound.center)) showing.Add(scroll);
                 places.Add(scroll == null || scroll == home ? spot.worldBound : PadSpots.AtEdge(spot.worldBound, scroll.contentViewport.worldBound));
             }
             // From one item name to the next they count in full, or a list of them would be jumped over.
@@ -177,7 +180,8 @@ namespace Pachari.UI
                 if (scroll == home || scroll != null && scroll.parent == current.parent) return more; // a list right above its buttons, as in the panel of a recipe, is one thing with them
                 // Down leads to what is below, never into a list that stands beside this one.
                 if (way.y != 0f && scroll != null && IsBeside(scroll.contentViewport.worldBound, current.worldBound)) return float.PositiveInfinity;
-                if (scroll != null && !scroll.contentViewport.worldBound.Contains(spots[i].worldBound.center)) more += PadSpots.OutOfSight;
+                // Where only words can be seen, as over the pieces of a raid boss on a small screen, there is no better way in.
+                if (scroll != null && showing.Contains(scroll) && !scroll.contentViewport.worldBound.Contains(spots[i].worldBound.center)) more += PadSpots.OutOfSight;
                 return home != null ? more + PadSpots.OutOfTheList : more;
             }
             foreach (int at in PadSpots.Ahead(current.worldBound, places, way, Further))
