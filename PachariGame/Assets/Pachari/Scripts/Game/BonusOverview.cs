@@ -8,7 +8,8 @@ namespace Pachari.Game
     /// <summary>One bonus of a skill: what it does in all, and every part of it with the place it comes from.</summary>
     public sealed class BonusLine
     {
-        public GearPerk Kind;
+        /// <summary>Which effect of gear it is. Null for the luck with companions: only the shop gives that, no gear does.</summary>
+        public GearPerk? Kind;
         public int Total;
         public string Text = "";
         /// <summary>Set when the parts add up to more than counts, such as a chance above its limit.</summary>
@@ -95,12 +96,23 @@ namespace Pachari.Game
             foreach (var line in lines)
             {
                 int sum = line.Parts.Sum(p => p.amount);
-                int most = Limited.Contains(line.Kind) ? GearPerks.MostChance : line.Kind == GearPerk.Speed ? 80 : int.MaxValue;
+                var kind = line.Kind.Value;
+                int most = Limited.Contains(kind) ? GearPerks.MostChance : kind == GearPerk.Speed ? 80 : int.MaxValue;
                 line.Total = System.Math.Min(sum, most);
                 if (sum > most) line.Note = $"{most}% is the most that counts.";
-                line.Text = GearPerks.Sentence(line.Kind, line.Total, skillId);
+                line.Text = GearPerks.Sentence(kind, line.Total, skillId);
             }
-            return lines.OrderBy(l => l.Kind).ToList();
+            var all = lines.OrderBy(l => l.Kind).ToList();
+
+            // The Friendly Whistle: who paid for it sees what it does, in every skill with a companion.
+            int whistle = CompanionCatalog.ForSkill(skillId) != null ? session.Tools.SharedSum(UpgradeKind.PetLuck) : 0;
+            if (whistle > 0)
+            {
+                var line = new BonusLine { Total = whistle, Text = $"Companions turn up {whistle}% more often" };
+                line.Parts.Add(("Shop upgrades", whistle));
+                all.Add(line);
+            }
+            return all;
         }
 
         /// <summary>How far each set of this skill is, only those with a piece on: name, "2 of 3 worn" and what it gives.</summary>

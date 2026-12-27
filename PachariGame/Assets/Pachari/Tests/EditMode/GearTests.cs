@@ -366,5 +366,33 @@ namespace Pachari.Tests
                 Assert.AreEqual(1 - Math.Min(80, Total(GearPerk.Speed)) / 100.0, session.Runner.DurationFor(action) / action.Duration, .011, $"{skill} speed");
             }
         }
+
+        [Test]
+        public void TheFriendlyWhistleShowsInTheBonusesAndTheShopIsItsOnlySource()
+        {
+            var db = Database();
+            var session = Player();
+            List<BonusLine> Luck(string skill) => BonusOverview.For(session, db, skill).Where(l => l.Text.Contains("ompanion")).ToList();
+            foreach (string skill in WorkSkills)
+            {
+                Wear(session, skill, LegendarySet(skill));
+                Assert.IsEmpty(Luck(skill), $"{skill}: nobody has paid for a whistle");
+            }
+            int sum = 0;
+            foreach (var step in ToolUpgrades.All(db).Where(u => u.Effects.Any(e => e.kind == UpgradeKind.PetLuck)))
+            {
+                session.Tools.Grant(step, db);
+                sum += step.Effects.Sum(e => e.amount);
+                Assert.AreEqual(sum, session.Tools.SharedSum(UpgradeKind.PetLuck), "what the companions use");
+                foreach (string skill in WorkSkills)
+                {
+                    var line = Luck(skill).Single();
+                    Assert.AreEqual($"Companions turn up {sum}% more often", line.Text, skill);
+                    Assert.AreEqual(sum, line.Total, skill);
+                    CollectionAssert.AreEqual(new[] { ("Shop upgrades", sum) }, line.Parts, skill);
+                }
+            }
+            Assert.AreEqual(30, sum, "both steps of the whistle");
+        }
     }
 }
