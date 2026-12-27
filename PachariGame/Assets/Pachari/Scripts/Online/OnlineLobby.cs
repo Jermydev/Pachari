@@ -63,6 +63,8 @@ namespace Pachari.Online
         void Leave();
         /// <summary>Opens the platform's invite-a-friend window for the current lobby.</summary>
         void OpenInviteDialog();
+        /// <summary>That window cannot be shown: how to invite instead, for the player to read. Empty while it can.</summary>
+        string InviteAnotherWay => "";
         void SendToAll(string message);
         void SendTo(ulong memberId, string message);
     }

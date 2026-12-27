@@ -207,6 +207,10 @@ namespace Pachari.Steam
             if (initialized && state == LobbyState.InLobby) SteamFriends.ActivateGameOverlayInviteDialog(lobby);
         }
 
+        // The window for invitations is part of Steam's overlay. A game that was not started from Steam often has none, and nothing would happen.
+        public string InviteAnotherWay => initialized && state == LobbyState.InLobby && !SteamUtils.IsOverlayEnabled()
+            ? "Steam cannot open its invite window here. Open your friends list in Steam, right-click your friend and invite them from there." : "";
+
         // Closes what is open between this game and players it is no longer in a camp with, a moment after the last words.
         private void TickGoodbyes(float seconds)
         {
