@@ -62,7 +62,7 @@ namespace Pachari.Game
         private void TickHost(float deltaSeconds)
         {
             int weekend = RaidCalendar.WeekendOf(LocalNow);
-            if (battle?.Boss.IsGiant == true && !IsOpenHere) battle.End(RaidState.Lost, "The weekend is over. The giant walks back to its hill.");
+            if (battle?.Boss.IsGiant == true && !IsOpenHere) battle.End(RaidState.Lost, "The weekend is over. The giant lies down again.");
             bool newGiant = weekend > giantWeekend && battle?.Boss.IsGiant != true;
             if (newGiant)
             {

@@ -232,7 +232,7 @@ namespace Pachari.UI
                     card.Name.text = card.Item.DisplayName;
                     card.Text.text = $"{cauldron.PotionsDone:N0} of {cauldron.Potions:N0} · {WillLast.Format(cauldrons.TimeLeft(cauldron, tended))}";
                     Buttons("Take out", () => EmptyCauldron(index), true, null, null);
-                    card.First.tooltip = "Gives you what is done, and the goods of the rest back";
+                    card.First.tooltip = "You get what is done, and the goods for the rest back";
                     return;
                 case CauldronState.Ready:
                     card.Name.text = PotionsText(card.Item, cauldron.Potions);

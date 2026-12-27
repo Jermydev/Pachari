@@ -152,7 +152,7 @@ namespace Pachari.UI
             if (item != null && item.HasSkillBuff)
             {
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                info += $"\nMeal effect: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
+                info += $"\nMeal bonus: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
             }
             if (BrewCatalog.Of(selectedItemId) is { } bottle) info += $"\nWhen you drink it: {bottle.Line}";
             if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {ItemCatalog.InText(raidBoss.Name)}'s gear of your choice.";
@@ -171,7 +171,7 @@ namespace Pachari.UI
                 if (canUseFood)
                 {
                     string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                    useFoodButton.text = brew != null ? "Drink" : $"Eat · {skillName} buff";
+                    useFoodButton.text = brew != null ? "Drink" : $"Eat · {skillName} bonus";
                     MainScreenController.Allow(useFoodButton, inventory.IsLocked(selectedItemId) ? "This item is locked. Unlock it first." : null);
                 }
             }
@@ -220,9 +220,9 @@ namespace Pachari.UI
         public void RefreshFoodBuffStatus()
         {
             if (foodBuffStatus == null) return;
-            string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : "No active meal buff";
+            string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : GameSession.NoMeal;
             foodBuffStatus.text = summary;
-            bool active = !string.IsNullOrEmpty(summary) && summary != "No active meal buff";
+            bool active = !string.IsNullOrEmpty(summary) && summary != GameSession.NoMeal;
             foodBuffStatus.EnableInClassList("bank__food-buff--active", active);
             foodBuffStatus.style.display = active ? DisplayStyle.Flex : DisplayStyle.None; // no line to say there is nothing to say
         }

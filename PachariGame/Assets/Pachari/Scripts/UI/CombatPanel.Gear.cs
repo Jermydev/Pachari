@@ -201,7 +201,7 @@ namespace Pachari.UI
         {
             string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
             long others = combat.OtherPotionsHeld - (now != worn ? count : 0);
-            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · auto-heals at {combat.AutoPotionPercent}% HP · click to change";
+            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · you drink at {combat.AutoPotionPercent}% health · click to change";
         }
 
         // Under the potions to choose from: what happens when the chosen kind runs out.
@@ -210,7 +210,7 @@ namespace Pachari.UI
             var box = new VisualElement();
             var others = new Toggle("Then use my other health potions") { value = combat.OtherPotions, name = "other-potions" };
             others.tooltip = "When these run out the fight goes on with your other health potions: weaker ones first, then stronger ones. One that is too weak for the enemy comes last. "
-                + "Locked ones are kept. At places and in dungeons you fight alone, also while you are away.";
+                + "Locked ones are kept. At places and in dungeons you fight alone, even while you are away.";
             others.AddToClassList("combat-other-potions");
             others.RegisterValueChangedCallback(e => combat.UseOtherPotions(e.newValue));
             box.Add(others);
@@ -253,7 +253,7 @@ namespace Pachari.UI
                 {
                     if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {slotLabel}" };
+                }) { text = slot == EquipmentSlot.Potion ? "Take the potion out" : $"Unequip {slotLabel}" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);

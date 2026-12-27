@@ -132,7 +132,7 @@ namespace Pachari.UI
             var row = new VisualElement();
             row.AddToClassList("upgrade-row");
             row.AddToClassList("upgrade-potions");
-            var text = new Label($"Potions are drunk at {currentSession.Combat.AutoPotionPercent}% health or below");
+            var text = new Label($"You drink a potion at {currentSession.Combat.AutoPotionPercent}% health or below");
             text.AddToClassList("upgrade-row__effect");
             row.Add(text);
             void Step(string sign, string tip, int change, bool possible)

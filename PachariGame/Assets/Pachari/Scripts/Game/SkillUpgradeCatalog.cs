@@ -238,7 +238,7 @@ namespace Pachari.Game
             UpgradeKind.Respawn => $"the next enemy comes {amount / 100.0:0.##} s sooner",
             UpgradeKind.EnemyGold => $"+{amount}% gold from enemies",
             UpgradeKind.EnemyLoot => $"{amount}% chance of one more of each drop",
-            UpgradeKind.PotionLimit => $"potions can be drunk at {amount}% more health",
+            UpgradeKind.PotionLimit => $"you drink potions sooner, at {amount}% more health",
             UpgradeKind.PotionSave => $"{amount}% chance that a potion is not used up",
             UpgradeKind.BankSlots => $"+{amount} bank slots",
             UpgradeKind.MealLength => $"meals last {amount}% longer",

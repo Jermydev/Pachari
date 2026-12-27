@@ -235,7 +235,7 @@
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-copy">
                                 <ui:Label text="A field that grows while you roam" class="farming-panel__title" />
-                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, also with the game closed, and lands in your bank." class="farming-panel__intro" />
+                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, even with the game closed, and lands in your bank." class="farming-panel__intro" />
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-stats">
                                 <ui:Label name="farming-overview" text="1 of 6 plots open" class="farming-panel__overview" />
@@ -283,10 +283,10 @@
                             <ui:Button name="bank-item-close" text="Close" class="button bank__item-close" />
                         </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
-                        <ui:Label name="bank-food-buff" text="No active meal buff" class="bank__food-buff" />
+                        <ui:Label name="bank-food-buff" text="No meal bonus right now" class="bank__food-buff" />
                         <ui:VisualElement class="bank__item-actions">
                             <ui:Button name="bank-open-chest" text="Open one chest" class="button button--primary bank__use-food" style="display: none;" />
-                            <ui:Button name="bank-use-food" text="Eat for buff" class="button bank__use-food" style="display: none;" />
+                            <ui:Button name="bank-use-food" text="Eat it" class="button bank__use-food" style="display: none;" />
                         </ui:VisualElement>
                         <ui:VisualElement name="bank-sell-panel" class="bank__sell">
                             <ui:Label text="Sell" class="bank__sell-title" />

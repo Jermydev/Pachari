@@ -236,7 +236,7 @@ namespace Pachari.Tests
                 Call("Select", database.Get("melee"));
                 session.Combat.StartAreaCombat(area, area.Enemies[0], "melee");
                 Call("Select", database.Get("melee"));
-                root.Q<Label>("combat-potion-caption").text = "Drinks a potion by itself at 1,167 HP · now Superior Health Potion"; // the longest it gets
+                root.Q<Label>("combat-potion-caption").text = "You drink a potion at 1,167 HP · now Superior Health Potion"; // the longest it gets
             });
             foreach (string id in new[] { "mining", "smithing", "cooking" })
                 yield return ("work: " + id, () =>

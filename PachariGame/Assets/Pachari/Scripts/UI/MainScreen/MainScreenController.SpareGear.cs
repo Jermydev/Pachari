@@ -43,7 +43,7 @@ namespace Pachari.UI
             void Count()
             {
                 long pieces = chosen.Sum(s => s.Count);
-                sell.text = pieces == 0 ? "Nothing is ticked" : $"Sell {pieces:N0} {(pieces == 1 ? "piece" : "pieces")} for {chosen.Sum(s => s.Gold):N0} gold";
+                sell.text = pieces == 0 ? "Nothing is checked" : $"Sell {pieces:N0} {(pieces == 1 ? "piece" : "pieces")} for {chosen.Sum(s => s.Gold):N0} gold";
                 sell.SetEnabled(pieces > 0);
             }
         }

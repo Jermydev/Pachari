@@ -159,7 +159,7 @@ namespace Pachari.UI
             if (!maps.HasMap)
             {
                 side.Add(Words($"{maps.PiecesShown} of {TreasureMaps.PiecesPerMap} pieces", "journal__title"));
-                side.Add(Words("Map pieces turn up while you gather or fight, also while the game is closed. Four pieces make a map.", "journal__text"));
+                side.Add(Words("Map pieces turn up while you gather or fight, even while the game is closed. Four pieces make a map.", "journal__text"));
                 if (maps.Dug > 0) side.Add(Words($"Treasures dug up: {maps.Dug:N0}", "journal__small"));
                 return;
             }

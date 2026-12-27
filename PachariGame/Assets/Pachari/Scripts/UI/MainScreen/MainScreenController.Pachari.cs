@@ -77,7 +77,7 @@ namespace Pachari.UI
                 int evolution = PachariRelic.NextEvolution(stage, maximum);
                 Line($"Next form  ·  {PachariRelic.Rank(stage + 1)} in {evolution - growth:N0} levels", 15, cream);
             }
-            Line("Bound to this profile. Always equipped, even after death.", 14, muted);
+            Line("Bound to this profile. You always wear it, even after a fall.", 14, muted);
             var skills = new Button(() => { ClosePachari(); ShowRecords("skills"); }) { text = "View skill levels" };
             skills.AddToClassList("button");
             panel.Add(skills);

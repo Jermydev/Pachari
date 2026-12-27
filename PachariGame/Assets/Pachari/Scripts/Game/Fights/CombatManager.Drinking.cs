@@ -58,7 +58,7 @@ namespace Pachari.Game
             playerHealth += heal;
             Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
-            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP." + (uses > 1 ? " A second one boiled away." : "");
+            LastMessage = $"You drank {ItemCatalog.WithArticle(potion.DisplayName)}: +{heal} health." + (uses > 1 ? " A second one boiled away." : "");
             return true;
         }
 
