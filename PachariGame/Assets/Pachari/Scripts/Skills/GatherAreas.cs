@@ -38,10 +38,10 @@ namespace Pachari.Skills
 
         public static string OfAnimal(string species) => species switch
         {
-            "chicken" or "rabbit" or "pig" or "turkey" or "cow" => "Pasture",
-            "duck" or "goose" or "elk" or "moose" or "basilisk" => "Wetlands",
-            "goat" or "hawk" or "eagle" or "lynx" or "direwolf" => "Highlands",
-            "griffin" or "wyvern" or "manticore" or "phoenix" or "thunderbird" => "Caldera",
+            "chicken" or "rabbit" or "pig" or "turkey" or "cow" or "sheep" => "Pasture",
+            "duck" or "goose" or "elk" or "moose" or "basilisk" or "snapping_turtle" => "Wetlands",
+            "goat" or "hawk" or "eagle" or "lynx" or "direwolf" or "ibex" => "Highlands",
+            "griffin" or "wyvern" or "manticore" or "phoenix" or "thunderbird" or "salamander" => "Caldera",
             _ => "Forest"
         };
     }

@@ -117,6 +117,12 @@ namespace Pachari.Game
             [("chapel", 5)] = Level("uncut_diamond 20000 diamond_ring 2500 starfall_core 100 whisperwood_bench 450"),
         };
 
+        // With the new animals (NewAnimals) the Inn asks for blankets of their wool, too, and for less linen. Again the new good comes last.
+        private static readonly Dictionary<(string building, int level), (string, int)[]> WithAnimals = new()
+        {
+            [("inn", 2)] = Level("cooked_bass 120 linen_cloth 370 oak_logs 1000 wool_blanket 80"),
+        };
+
         // How many of each good the levels asked for until 21 December 2026 (levels 4 and 5) and 24 December 2026 (levels 1 to 3).
         // Saves from then do not say it themselves, so this tells how much of the way a gift was.
         private static readonly long[] GoldThen = { 400, 2_500, 30_000, 400_000, 3_000_000 };
@@ -169,7 +175,7 @@ namespace Pachari.Game
             var needs = new List<TownNeed>();
             if (buildingId == null || level < 1 || level > TownCatalog.MaxLevel || !Goods.TryGetValue(buildingId, out var levels)) return needs;
             needs.Add(new TownNeed(null, GoldFor(buildingId, level)));
-            var goods = NewTrees.IsOn && WithParts.TryGetValue((buildingId, level), out var parts) ? parts : levels[level - 1];
+            var goods = NewAnimals.IsOn && WithAnimals.TryGetValue((buildingId, level), out var blankets) ? blankets : NewTrees.IsOn && WithParts.TryGetValue((buildingId, level), out var parts) ? parts : levels[level - 1];
             foreach (var (id, count) in goods) needs.Add(new TownNeed(id, count));
             return needs;
         }

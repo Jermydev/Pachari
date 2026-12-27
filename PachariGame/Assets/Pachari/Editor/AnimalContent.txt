@@ -1,0 +1,29 @@
+# The five animals of December 2026 and what is made of their goods. All numbers stand here: change a line, then run Pachari > Generate Animal Content.
+# Nobody meets any of it while NewAnimals is off. NewAnimalsTests reads this list as well and says when the goods differ from it.
+# What the brews do stands in Scripts/Game/Alchemy/Brews.cs, the area of an animal in Scripts/Skills/GatherAreas.cs, and what the Inn asks for in Scripts/Game/TownNeeds.cs.
+#
+# animal | id | name | Hunting level | XP | its good: id | name | gold | text | its meat: id | name | gold
+animal | sheep | Sheep | 3 | 5 | wool | Wool | 1 | It keeps the rain out and the warmth in. The sheep had the idea first. | raw_mutton | Raw Mutton | 1
+animal | ibex | Ibex | 40 | 18 | ibex_horn | Ibex Horn | 15 | One ring for every winter on the cliff. This one had seen a lot of winters. | raw_ibex_meat | Raw Ibex Meat | 7
+animal | snapping_turtle | Snapping Turtle | 44 | 35 | turtle_shell | Turtle Shell | 17 | Somebody lived in here for eighty years and never invited anybody in. | raw_turtle_meat | Raw Turtle Meat | 8
+animal | badger | Badger | 55 | 115 | honeycomb | Honeycomb | 25 | The badger stole it from the bees. You took it from the badger. The bees are keeping a list. | raw_badger_meat | Raw Badger Meat | 12
+animal | salamander | Salamander | 88 | 4000 | salamander_oil | Salamander Oil | 76 | It never gets cold. Keep it away from paper, hay and people who don't listen. | raw_salamander_meat | Raw Salamander Meat | 38
+#
+# meal | id | name | Cooking level | helps | % XP | % speed | seconds | gold | XP before the curve | % XP on top | made of | text
+# Dishes with a crop pay 20% on top. Ham and Honey Bread pay less: one badger gives both honey and meat, so they are quick to gather for.
+meal | shepherds_pie | Shepherd's Pie | 12 | leatherworking | 3 | 1 | 360 | 34 | 24 | 20 | raw_mutton:1, potato:1, carrot:1 | The shepherd says it tastes best on a hill, in the wind, with nobody asking for a bite.
+meal | mutton_dumplings | Mutton Dumplings | 18 | melee | 4 | 1 | 360 | 46 | 34 | 20 | raw_mutton:1, wheat:1, sage:1 | Eat six before a fight. After eight, sit down and let the others go first.
+meal | ibex_pasty | Ibex Pasty | 42 | ranged | 5 | 2 | 465 | 94 | 84 | 20 | raw_ibex_meat:1, wheat:1, rosemary:1 | One hand for the pasty, one for the rock. That's how it was meant to be eaten.
+meal | turtle_soup | Turtle Soup | 46 | magic | 6 | 2 | 495 | 102 | 94 | 20 | raw_turtle_meat:1, corn:1, thyme:1 | It can't be hurried. Nothing about it ever could.
+meal | honey_glazed_ham | Honey-Glazed Ham | 57 | melee | 6 | 2 | 525 | 124 | 126 | -10 | raw_badger_meat:1, honeycomb:1, carrot:1 | It shines like a new helmet. Please don't wear it.
+meal | honey_bread | Honey Bread | 60 | magic | 6 | 3 | 540 | 130 | 135 | -30 | honeycomb:1, wheat:2 | Bake it with the window shut. The bees still remember.
+meal | salamander_steak | Salamander Steak | 90 | ranged | 8 | 3 | 645 | 190 | 247 | 20 | raw_salamander_meat:1, duskberry:1 | It's done when you say so. It was hot long before the fire.
+#
+# craft | id | name | skill | button | level | gold | XP before the curve | tab | made of | text
+craft | ramhorn_draught | Ramhorn Draught | alchemy | Brew Ramhorn Draught | 45 | 38 | 60 | Fight Brews | ibex_horn:1, wolfsbane:1, water_bucket:1, empty_bottle:1 | Drink it and lower your head. The rest happens by itself.
+craft | shellback_draught | Shellback Draught | alchemy | Brew Shellback Draught | 50 | 44 | 84 | Fight Brews | turtle_shell:1, wolfsbane:1, water_bucket:1, empty_bottle:1 | For a little while, everything knocks first.
+craft | masters_tonic | Master's Tonic | alchemy | Brew Master's Tonic | 90 | 172 | 4100 | Work Brews | salamander_oil:1, starbloom:1, water_bucket:1, great_flask:1 | After one sip the hammer, the needle and the pan all want to go first.
+craft | wool_blanket | Wool Blanket | weaving | Weave Wool Blanket | 10 | 11 | 15 | Cloth | wool:4, linen_thread:1 | Idda weaves the stripes in last, so that nobody takes one home by mistake.
+#
+# instead | recipe | the good it takes now | the good it took before
+instead | woodworking.ash_bolts | hawk_feather | owl_feather

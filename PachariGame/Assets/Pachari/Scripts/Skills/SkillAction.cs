@@ -70,6 +70,8 @@ namespace Pachari.Skills
         [SerializeField, Min(1)] private int quantity = 1;
         [Tooltip("Ingredients consumed for each completion.")]
         [SerializeField] private List<RecipeIngredient> ingredients = new();
+        [Tooltip("What it takes instead once NewAnimals is on. Empty for nearly every recipe.")]
+        [SerializeField] private List<RecipeIngredient> laterIngredients = new();
         [Tooltip("Optional second skill trained by this action, such as Defense in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
@@ -182,7 +184,8 @@ namespace Pachari.Skills
         public ItemDefinition Item => item;
         public int Quantity => quantity;
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();
-        public IReadOnlyList<RecipeIngredient> Ingredients => ingredients != null ? (IReadOnlyList<RecipeIngredient>)ingredients : NoIngredients;
+        public IReadOnlyList<RecipeIngredient> Ingredients => NewAnimals.IsOn && laterIngredients != null && laterIngredients.Count > 0 ? laterIngredients
+            : ingredients != null ? (IReadOnlyList<RecipeIngredient>)ingredients : NoIngredients;
         public IReadOnlyList<RecipeIngredient> Byproducts => byproducts != null ? (IReadOnlyList<RecipeIngredient>)byproducts : NoIngredients;
         public SkillDefinition SecondaryXpSkill => secondaryXpSkill;
         public int SecondaryXp => secondaryXp;
@@ -235,6 +238,10 @@ namespace Pachari.Skills
             secondaryXp = Mathf.Max(0, secondXp);
         }
 
+        /// <summary>The recipe as it is while NewAnimals is off.</summary>
+        public IReadOnlyList<RecipeIngredient> EditorRecipeBefore => ingredients;
+        /// <summary>The recipe as it is once NewAnimals is on.</summary>
+        public void EditorSetLaterRecipe(IEnumerable<RecipeIngredient> recipe) => laterIngredients = new List<RecipeIngredient>(recipe);
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
         public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, -80, 100);
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);

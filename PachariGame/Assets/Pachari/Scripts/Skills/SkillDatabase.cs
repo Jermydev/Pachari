@@ -19,7 +19,7 @@ namespace Pachari.Skills
         [SerializeField] private Texture2D combatBackdrop;
         [SerializeField] private Texture2D dungeonBackdrop;
         private Dictionary<string, SkillDefinition> skillsById;
-        private bool builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces;
+        private bool builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces, builtWithNewAnimals;
         private Dictionary<string, SkillAction> actionsById;
         private Dictionary<string, SkillAction> sourceActionsByItemId;
         private Dictionary<string, Items.ItemDefinition> itemsById;
@@ -112,9 +112,9 @@ namespace Pachari.Skills
 
         private void BuildIndex()
         {
-            if (skillsById != null && builtWithNewWorkGear == NewWorkGear.IsOn && builtWithNewTrees == NewTrees.IsOn && builtWithNewJewelry == NewJewelry.IsOn && builtWithNewMaces == NewMaces.IsOn) return;
+            if (skillsById != null && builtWithNewWorkGear == NewWorkGear.IsOn && builtWithNewTrees == NewTrees.IsOn && builtWithNewJewelry == NewJewelry.IsOn && builtWithNewMaces == NewMaces.IsOn && builtWithNewAnimals == NewAnimals.IsOn) return;
             ClearIndex();
-            (builtWithNewWorkGear, builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces) = (NewWorkGear.IsOn, NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn);
+            (builtWithNewWorkGear, builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces, builtWithNewAnimals) = (NewWorkGear.IsOn, NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn, NewAnimals.IsOn);
             skillsById = new Dictionary<string, SkillDefinition>();
             actionsById = new Dictionary<string, SkillAction>();
             sourceActionsByItemId = new Dictionary<string, SkillAction>();
