@@ -197,5 +197,16 @@ namespace Pachari.Tests
                 }
             }
         }
+
+        [Test]
+        public void TheOverviewNamesTheBrew()
+        {
+            var session = New("miners_brew");
+            Assert.IsTrue(session.DrinkBrew("miners_brew"));
+            var parts = session.SpeedBonusParts("mining");
+            Assert.AreEqual(5, parts.Single(p => p.source == "Brew").percent);
+            CollectionAssert.DoesNotContain(parts.Select(p => p.source).ToList(), "High level");
+            Assert.AreEqual(session.ExtraActionSpeedBonusPercent("mining"), parts.Sum(p => p.percent));
+        }
     }
 }

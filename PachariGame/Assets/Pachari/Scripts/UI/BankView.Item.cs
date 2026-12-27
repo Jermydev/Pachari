@@ -142,7 +142,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  worth {item.BaseValue:N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
+                info += $"  ·  worth {SoldFor(1, item.BaseValue):N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)

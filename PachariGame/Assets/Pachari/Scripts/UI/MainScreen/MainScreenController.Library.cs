@@ -118,7 +118,7 @@ namespace Pachari.UI
                 portrait.style.marginLeft = portrait.style.marginTop = 8; // its light reaches over its edge
                 page.Add(portrait);
                 Text(item.DisplayName, true);
-                Text((string.IsNullOrEmpty(item.Rarity) ? "" : item.Rarity + "  ·  ") + $"Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
+                Text((string.IsNullOrEmpty(item.Rarity) ? "" : item.Rarity + "  ·  ") + $"Sells for {SellsFor(item):N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
                 Text(StoryText(item));
                 var stats = ItemCatalog.Stats(item);
                 if (stats != "None") Text(stats);

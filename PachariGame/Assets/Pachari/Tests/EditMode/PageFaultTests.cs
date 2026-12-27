@@ -515,5 +515,20 @@ namespace Pachari.Tests
             Assert.AreSame(choice, root.Q(className: "skill-equipment-choice"));
             Assert.AreEqual("×2", choice.Q<Label>(className: "skill-equipment-choice__count").text);
         }
+
+        [Test]
+        public void EveryPriceIsTheOneTheBankPays()
+        {
+            var session = Play(60, false);
+            session.Town.SetLevel("market", 5);
+            var item = database.AllItems.First(i => i.BaseValue >= 100 && i.IsEquipment && !i.IsChest);
+            session.Inventory.Set(item.Id, 3);
+            long one = session.SellPrice(1, item.BaseValue);
+            Assert.Greater(one, item.BaseValue, "the Market pays more");
+            Call("ShowBank");
+            ((BankView)Get("bank")).Select(item.Id);
+            StringAssert.Contains($"worth {one:N0} gold each, {session.SellPrice(3, item.BaseValue):N0} gold in all", root.Q<Label>("bank-item-info").text);
+            Assert.AreEqual($"{one:N0} gold each", ((System.Collections.Generic.List<ItemFact>)Call("MoreFactsOf", item)).Single(f => f.Name == "Worth").Value);
+        }
     }
 }

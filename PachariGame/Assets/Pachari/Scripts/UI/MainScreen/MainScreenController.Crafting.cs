@@ -422,7 +422,7 @@ namespace Pachari.UI
             string summary = $"Takes {ActionTime(runner.DurationFor(action))} · +{runner.ExperienceFor(action):N0} XP";
             if (primaryOutput != null)
             {
-                summary += $" · worth {primaryOutput.BaseValue * outputQuantity:N0} gold"; // how many it makes stands under MAKES
+                summary += $" · worth {SellsFor(primaryOutput, outputQuantity):N0} gold"; // how many it makes stands under MAKES
                 if (ItemRoutes.UsedInLine(database, primaryOutput) is { Length: > 0 } uses) summary += "\n" + uses;
             }
             if (action.Category == "Armor" && primaryOutput != null)

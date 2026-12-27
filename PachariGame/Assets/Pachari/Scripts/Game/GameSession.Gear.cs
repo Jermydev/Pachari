@@ -194,9 +194,9 @@ namespace Pachari.Game
             var parts = new List<(string, int)>
             {
                 ("Mastery", MasteryPercent(skillId, GearPerk.Speed)), ("Tool upgrades", Tools.SpeedBonusFor(skillId)), ("Companion", Companions.SpeedBonusFor(skillId)),
-                ("Meal", FoodActionSpeedBonusPercent(skillId)), ("Skill surge", SkillEvents.SpeedBonusFor(skillId)), ("Campmates", Camp.SpeedBonusFor(skillId)),
+                ("Meal", FoodActionSpeedBonusPercent(skillId)), ("Brew", Brews.SpeedFor(skillId)), ("Skill surge", SkillEvents.SpeedBonusFor(skillId)), ("Campmates", Camp.SpeedBonusFor(skillId)),
             };
-            int extra = ExtraActionSpeedBonusPercent(skillId) - SkillEvents.SpeedBonusFor(skillId) - Camp.SpeedBonusFor(skillId) - MasterySpeedBonusPercent(skillId);
+            int extra = ExtraActionSpeedBonusPercent(skillId) - SkillEvents.SpeedBonusFor(skillId) - Camp.SpeedBonusFor(skillId) - Brews.SpeedFor(skillId) - MasterySpeedBonusPercent(skillId);
             if (extra > 0) parts.Add(("High level", extra));
             parts.RemoveAll(p => p.Item2 <= 0);
             return parts;

@@ -149,7 +149,7 @@ namespace Pachari.UI
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
-            equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "Not for sale";
+            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item).ToString("N0") : "Not for sale";
             equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
             equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
@@ -258,7 +258,7 @@ namespace Pachari.UI
                 s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
             if (!isMaterial && !item.IsChest && dungeon == null && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
-                lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {item.BaseValue:N0} gold." : "A keepsake: it has no use yet.");
+                lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {SellsFor(item):N0} gold." : "A keepsake: it has no use yet.");
             return string.Join("\n", lines);
         }
 
