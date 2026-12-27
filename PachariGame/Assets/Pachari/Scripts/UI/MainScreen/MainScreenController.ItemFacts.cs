@@ -75,7 +75,7 @@ namespace Pachari.UI
                 Say("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
                 Say("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
             }
-            if (item.IsGreatsword())
+            if (item.IsHeavy())
             {
                 Say("Damage per blow", $"+{(ClassBalance.GreatswordDamage - 1f) * 100f:0}%");
                 Say("Time between blows", $"+{(ClassBalance.GreatswordInterval - 1f) * 100f:0}%");

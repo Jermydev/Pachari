@@ -494,7 +494,7 @@ namespace Pachari.Tests
             Call("ShowItemInfo", worn, false);
             StringAssert.Contains("You wear this now", Text());
             Assert.IsEmpty(root.Query(className: "item-fact__change").ToList());
-            var better = database.EquipmentFor("melee").First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.CombatPower > worn.CombatPower && !i.IsGreatsword());
+            var better = database.EquipmentFor("melee").First(i => i.EquipmentSlot == EquipmentSlot.Tool && i.CombatPower > worn.CombatPower && !i.IsHeavy());
             Call("ShowItemInfo", better, false);
             StringAssert.Contains("Compared with your " + worn.DisplayName, Text());
             var power = root.Query(className: "item-fact").ToList().First(r => r.Q<Label>(className: "item-fact__name").text == "Combat power").Q<Label>(className: "item-fact__change");

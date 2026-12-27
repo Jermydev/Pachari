@@ -25,7 +25,7 @@ namespace Pachari.Game
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (UsingWand) baseTime *= MageWeapons.WandInterval;
-                if (UsingGreatsword) baseTime *= ClassBalance.GreatswordInterval;
+                if (UsingHeavyWeapon) baseTime *= ClassBalance.GreatswordInterval;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
                 if (BitingRule?.Cost == RuleCost.SlowHits) baseTime *= (float)BossRules.SlowTimes;
                 return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
@@ -94,7 +94,7 @@ namespace Pachari.Game
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
-            if (UsingGreatsword) damage *= ClassBalance.GreatswordDamage;
+            if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
             damage *= ClassBalance.Damage(ActiveSkillId);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;

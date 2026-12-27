@@ -19,7 +19,7 @@ namespace Pachari.Skills
         [SerializeField] private Texture2D combatBackdrop;
         [SerializeField] private Texture2D dungeonBackdrop;
         private Dictionary<string, SkillDefinition> skillsById;
-        private bool builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces;
+        private bool builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces, builtWithNewMauls;
         private Dictionary<string, SkillAction> actionsById;
         private Dictionary<string, SkillAction> sourceActionsByItemId;
         private Dictionary<string, Items.ItemDefinition> itemsById;
@@ -112,9 +112,9 @@ namespace Pachari.Skills
 
         private void BuildIndex()
         {
-            if (skillsById != null && builtWithNewWorkGear == NewWorkGear.IsOn && builtWithNewTrees == NewTrees.IsOn && builtWithNewJewelry == NewJewelry.IsOn && builtWithNewMaces == NewMaces.IsOn) return;
+            if (skillsById != null && builtWithNewWorkGear == NewWorkGear.IsOn && builtWithNewTrees == NewTrees.IsOn && builtWithNewJewelry == NewJewelry.IsOn && builtWithNewMaces == NewMaces.IsOn && builtWithNewMauls == NewMauls.IsOn) return;
             ClearIndex();
-            (builtWithNewWorkGear, builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces) = (NewWorkGear.IsOn, NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn);
+            (builtWithNewWorkGear, builtWithNewTrees, builtWithNewJewelry, builtWithNewMaces, builtWithNewMauls) = (NewWorkGear.IsOn, NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn, NewMauls.IsOn);
             skillsById = new Dictionary<string, SkillDefinition>();
             actionsById = new Dictionary<string, SkillAction>();
             sourceActionsByItemId = new Dictionary<string, SkillAction>();
@@ -129,7 +129,7 @@ namespace Pachari.Skills
                 foreach (var drop in dungeon.ChestDrops) AddItem(drop?.Item, null);
             }
             if (catalogItems != null)
-                foreach (var item in catalogItems) AddItem(item, null);
+                foreach (var item in catalogItems) if (!NewMauls.Hides(item?.Id)) AddItem(item, null);
             if (NewWorkGear.IsOn)
                 foreach (var item in laterItems) AddItem(item, null);
             foreach (var skill in skills)

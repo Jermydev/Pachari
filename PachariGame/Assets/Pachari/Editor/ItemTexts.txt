@@ -72,6 +72,11 @@ cinderhorn_crossbow | Keep it away from the hay. The bolts are warm before they 
 blackguard_crossbow | He was told to wait until somebody relieved him. It was still in his hands.
 nightmaw_crossbow | It doesn't shoot the bolts. It spits them out.
 duskwyrm_crossbow | You never see the bolt. You only notice how late it has gotten.
+karns_forge_maul | He swung it all day and then made tea for everybody.
+tidemother_maul | It held a ship in place for forty years. It can hold you, too.
+icebreaker_maul | For doors that are frozen shut. It opens most of them.
+gatekeepers_maul | It used to be part of the gate. It still lets nobody through.
+last_word_maul | She has never had to say it twice.
 cinder_wand | One coal, kept warm overnight, so nobody has to start the morning in the cold.
 tidemother_wand | Hold it to your ear. She's still calling everybody in for supper.
 galeshriek_wand | One feather from the storm bird. It pulls a little toward the cliffs.

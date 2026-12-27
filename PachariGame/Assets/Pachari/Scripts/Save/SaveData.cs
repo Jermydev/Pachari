@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 33;
+        public const int CurrentVersion = 34;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -173,7 +173,8 @@ namespace Pachari.Save
         public bool setRewardsRaised;
         /// <summary>Finished sets whose reward still waits. They stay finished when the set grows later.</summary>
         public System.Collections.Generic.List<string> itemSetsReady = new();
-        /// <summary>False in a file from before the second weapons (SecondWeapons): what was finished without them counts.</summary>
+        /// <summary>False in a file from before version 33: itemSetsReady says nothing there, so the sets are asked for the gear of that time only (FirstTreasure).
+        /// Its name is from the first gear that joined finished sets. Later gear needs nothing new here.</summary>
         public bool setsKnowSecondWeapons;
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();

@@ -86,6 +86,7 @@ item_kilnblade sword 26 57 200 229 21 44.3
 item_mirejaw_cleaver sword 22 61 185 227 28 61.6
 item_steel_greatsword greatsword 34 64 193 231 22 53.0
 item_mirejaw_greatsword greatsword 34 46 204 250 5 46.7
+item_karns_forge_maul maul 34 70 186 228 28 78.5
 item_steel_sword sword 26 55 204 227 21 43.3
 item_steel_mace sword 19 67 191 209 36 76.8
 item_yew_spear spear 40 108 148 228 21 62.9
@@ -100,12 +101,14 @@ item_silver_mace sword 19 71 189 219 24 74.6
 item_mainspring_sabre sword 26 76 189 242 15 41.6
 item_ash_spear spear 40 108 147 228 21 53.7
 item_obsidian_greatsword greatsword 34 66 190 230 21 54.5
+item_tidemother_maul maul 34 70 186 228 28 78.5
 item_obsidian_sword sword 26 58 202 223 22 44.4
 item_obsidian_mace sword 19 70 194 206 29 77.1
 item_tidemother_sabre sword 26 58 196 243 14 47.6
 item_bloodstone_greatsword greatsword 34 66 190 230 21 54.4
 item_antler_greatsword greatsword 34 46 205 251 5 45.4
 item_long_winter_greatsword greatsword 34 46 205 249 8 52.1
+item_icebreaker_maul maul 34 70 186 228 28 78.5
 item_bloodstone_sword sword 26 58 203 223 22 44.6
 item_bloodstone_mace sword 19 68 193 203 37 77.0
 item_galeshriek_spear spear 40 103 152 249 8 61.0
@@ -117,6 +120,7 @@ item_cinderhorn_spear spear 40 110 148 249 7 62.5
 item_black_sun_spear spear 40 108 148 251 4 66.9
 item_cinderhorn_greatsword greatsword 34 44 211 247 11 49.6
 item_cobalt_greatsword greatsword 34 65 190 230 21 54.2
+item_gatekeepers_maul maul 34 70 186 228 28 78.5
 item_cobalt_sword sword 26 58 202 223 22 44.4
 item_cobalt_mace sword 19 67 192 209 39 77.0
 item_eclipse_fang sword 26 39 215 239 18 44.0
@@ -137,6 +141,7 @@ item_starwood_spear spear 40 106 149 233 21 57.1
 item_duskwyrm_spear spear 40 110 149 249 8 65.7
 item_worldheart_greatsword greatsword 34 58 193 242 13 59.3
 item_high_table_greatsword greatsword 34 50 202 247 9 51.5
+item_last_word_maul maul 34 70 186 228 28 78.5
 item_worldheart_sword sword 26 51 207 236 13 46.8
 item_worldheart_mace sword 19 66 192 210 37 75.8
 item_duskwyrm_greatsword greatsword 34 44 206 249 8 47.4

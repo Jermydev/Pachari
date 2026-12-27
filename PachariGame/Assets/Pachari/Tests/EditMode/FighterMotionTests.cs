@@ -9,7 +9,7 @@ namespace Pachari.Tests
     /// <summary>The movement of a blow: in time with the fight at every speed, without a jump, and nothing but rest in between.</summary>
     public class FighterMotionTests
     {
-        private static readonly WeaponKind[] Kinds = { WeaponKind.Sword, WeaponKind.Greatsword, WeaponKind.Spear, WeaponKind.Staff, WeaponKind.Wand, WeaponKind.Bow, WeaponKind.Crossbow };
+        private static readonly WeaponKind[] Kinds = { WeaponKind.Sword, WeaponKind.Greatsword, WeaponKind.Maul, WeaponKind.Spear, WeaponKind.Staff, WeaponKind.Wand, WeaponKind.Bow, WeaponKind.Crossbow };
         // From the fastest there can be (a wand with every bonus) to a slow greatsword.
         private static readonly float[] Speeds = { .3f, .45f, 1f, 2.1f, 3.4f };
         private const float Frame = 1 / 60f;

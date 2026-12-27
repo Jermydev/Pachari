@@ -56,7 +56,7 @@ namespace Pachari.Tests
         public void AllThirtyStandInTheTablesAndTheRulesKnowTheirKind()
         {
             Assert.AreEqual((30, 18), (Ids.Count(), All.Where(g => g.legendary).Sum(g => g.ids.Length)));
-            CollectionAssert.AreEquivalent(SecondWeapons.All, Ids);
+            Assert.IsEmpty(FirstTreasure.All.Intersect(Ids));
             var tables = RaidContentGenerator.Gear.Where(g => Has(g.id)).Select(g => (g.id, g.skill, g.level, g.power, g.guard))
                 .Concat(ChestWeaponsGenerator.Weapons.Select(w => (w.id, w.skill, w.level, w.power, w.guard))).ToDictionary(g => g.id);
             CollectionAssert.AreEquivalent(Ids, tables.Keys);
@@ -107,7 +107,7 @@ namespace Pachari.Tests
             foreach (var dungeon in db.Dungeons)
             {
                 var names = ChestWeaponsGenerator.Weapons.Where(w => w.dungeon == dungeon.Id).ToList();
-                Assert.AreEqual(Common[dungeon.Id] - 3 * names.Count, dungeon.ChestDrops[0].ChancePercent, dungeon.Id);
+                Assert.AreEqual(Common[dungeon.Id] - 3 * names.Count, dungeon.WrittenChestDrops[0].ChancePercent, dungeon.Id);
 
                 // The same chest with all of them, and once more on top of that: nothing but the first line changes, and only once.
                 var weapons = names.Select(w => Made(w.id, w.skill, w.level, w.power, w.guard)).ToList();
@@ -116,9 +116,9 @@ namespace Pachari.Tests
                 foreach (var table in new[] { full, again })
                 {
                     Assert.AreEqual(100, table.Sum(d => d.ChancePercent), dungeon.Id);
-                    Assert.AreEqual((dungeon.ChestDrops[0].Item, Common[dungeon.Id] - 3 * names.Count), (table[0].Item, table[0].ChancePercent), dungeon.Id);
+                    Assert.AreEqual((dungeon.WrittenChestDrops[0].Item, Common[dungeon.Id] - 3 * names.Count), (table[0].Item, table[0].ChancePercent), dungeon.Id);
                     Assert.IsTrue(table.Skip(1).All(d => d.ChancePercent <= table[0].ChancePercent), dungeon.Id + ": the first line stays the most common one");
-                    foreach (var old in dungeon.ChestDrops.Skip(1).Where(d => !Has(d.Item.Id)))
+                    foreach (var old in dungeon.WrittenChestDrops.Skip(1).Where(d => !Has(d.Item.Id)))
                         Assert.AreEqual(old.ChancePercent, table.Single(d => d.Item == old.Item).ChancePercent, dungeon.Id + "/" + old.Item.Id);
                     foreach (var weapon in weapons) Assert.AreEqual(3, table.Single(d => d.Item == weapon).ChancePercent, weapon.Id);
                 }

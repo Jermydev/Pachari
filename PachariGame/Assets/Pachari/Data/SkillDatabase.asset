@@ -1146,6 +1146,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bf8486e527935e0a8d71d3ecd4ff99a4, type: 2}
   - {fileID: 11400000, guid: 945852a6e8a353a89dbc3618d2f60d01, type: 2}
   - {fileID: 11400000, guid: ca4fd390cace5be4bb7a76d7e029aafc, type: 2}
+  - {fileID: 11400000, guid: 4b5807b3a9c65ec5b597f34e8aed8c86, type: 2}
+  - {fileID: 11400000, guid: 1117fe37f3ec5f568bf2793a769cdfd9, type: 2}
+  - {fileID: 11400000, guid: 9de620408e5759e5b22d420b1ad5496c, type: 2}
+  - {fileID: 11400000, guid: 2c452c5951ef5c908c8797fe6dc2cc99, type: 2}
+  - {fileID: 11400000, guid: 0096474717cd50e2bde3b054f7f4184d, type: 2}
   laterItems:
   - {fileID: 11400000, guid: c666682621d44250ac3e1c75c661f440, type: 2}
   - {fileID: 11400000, guid: 52d3ffb78abc485399cde7da541ae313, type: 2}
@@ -2712,6 +2717,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: sunken_mine
     displayName: Sunken Mine
     recommendedLevel: 15
@@ -2814,6 +2820,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: ashen_sanctum
     displayName: Ashen Sanctum
     recommendedLevel: 30
@@ -2916,6 +2923,11 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops:
+    - item: {fileID: 11400000, guid: 4b5807b3a9c65ec5b597f34e8aed8c86, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
   - id: tidal_court
     displayName: Tidal Court
     recommendedLevel: 45
@@ -3014,6 +3026,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: clockwork_cellar
     displayName: The Clockmaker's Cellar
     recommendedLevel: 45
@@ -3142,6 +3155,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: spiritwood_hollow
     displayName: Spiritwood Hollow
     recommendedLevel: 60
@@ -3240,6 +3254,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: frostbound_crypt
     displayName: The Frostbound Crypt
     recommendedLevel: 65
@@ -3361,6 +3376,11 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: a7bf82b6a85052419d37d23321d5ea9a, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    laterChestDrops:
+    - item: {fileID: 11400000, guid: 9de620408e5759e5b22d420b1ad5496c, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3495,6 +3515,11 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops:
+    - item: {fileID: 11400000, guid: 2c452c5951ef5c908c8797fe6dc2cc99, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
   - id: buried_sun
     displayName: Temple of the Buried Sun
     recommendedLevel: 88
@@ -3619,6 +3644,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: starfall_raid
     displayName: Starfall Nest
     recommendedLevel: 90
@@ -3721,6 +3747,7 @@ MonoBehaviour:
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
+    laterChestDrops: []
   - id: hollow_throne
     displayName: The Hollow Throne
     recommendedLevel: 95
@@ -3795,6 +3822,11 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: ca4fd390cace5be4bb7a76d7e029aafc, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    laterChestDrops:
+    - item: {fileID: 11400000, guid: 0096474717cd50e2bde3b054f7f4184d, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1

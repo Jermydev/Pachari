@@ -125,8 +125,8 @@ namespace Pachari.Game
                 (slot != EquipmentSlot.Tool || SuitsTheHands(session, style, piece.Worn, i)) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 
-            // Sword and mace of a metal are as strong as each other: who fights with a mace is told of the next mace.
-            bool SameKind(ItemDefinition i) => piece.Worn != null && i.IsMace() == piece.Worn.IsMace();
+            // Sword and mace of a metal are as strong as each other: who fights with a mace is told of the next mace. So with greatsword and maul.
+            bool SameKind(ItemDefinition i) => piece.Worn != null && i.IsMace() == piece.Worn.IsMace() && i.IsMaul() == piece.Worn.IsMaul();
             var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).ThenByDescending(SameKind).FirstOrDefault();
             var wear = place < 0 ? owned : outfit[place] != piece.Worn ? outfit[place] : null;
             if (wear != null)
@@ -161,11 +161,11 @@ namespace Pachari.Game
             return piece;
         }
 
-        // The advice stays with the way a fighter has chosen: staff or wand, sword and shield, greatsword or spear. It never names a shield for somebody whose hands are full.
+        // The advice stays with the way a fighter has chosen: staff or wand, sword and shield, greatsword (or maul) or spear. It never names a shield for somebody whose hands are full.
         private static bool SuitsTheHands(GameSession session, string style, ItemDefinition worn, ItemDefinition item) => style switch
         {
             "magic" => item.EquipmentSkillId == "magic" && (worn == null || item.IsWand() == worn.IsWand()),
-            "melee" => item.IsGreatsword() == worn.IsGreatsword() && item.IsSpear() == worn.IsSpear(),
+            "melee" => item.IsHeavy() == worn.IsHeavy() && item.IsSpear() == worn.IsSpear(),
             "defence" => !item.IsShield || !session.Combat.BothHandsTaken("melee"),
             _ => true,
         };
@@ -178,7 +178,7 @@ namespace Pachari.Game
             double power = item.CombatPower;
             if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
             else if (item.IsWand()) power *= MageWeapons.WandDamage / MageWeapons.WandInterval;
-            else if (item.IsGreatsword()) power *= ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
+            else if (item.IsHeavy()) power *= ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
             return power + item.CombatGuard + (item.IsSpellBook() ? ClassDefence.BarrierOf(item) : 0);
         }
     }

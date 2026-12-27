@@ -36,7 +36,7 @@ namespace Pachari.Game
             HealthPerPlayer = (int)sum;
             AttackSeconds = waves.Length > 0 ? waves[0].Enemy.AttackInterval : 1;
             ShardId = "";
-            GearIds = Array.Empty<string>();
+            gear = gearNow = Array.Empty<string>();
             Supplies = Array.Empty<RaidSupply>();
         }
 

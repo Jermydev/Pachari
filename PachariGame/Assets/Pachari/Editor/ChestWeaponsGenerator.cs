@@ -39,16 +39,30 @@ namespace Pachari.Editor
             ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 31, 0),
         };
 
+        /// <summary>The mauls of the chests, which wait behind <see cref="NewMauls"/>. The fifth is the anchor of the Tidemother (RaidContentGenerator).</summary>
+        public static readonly (string dungeon, string id, string name, string skill, int level, int power, int guard)[] Mauls =
+        {
+            ("ashen_sanctum", "karns_forge_maul", "Karn's Forge Maul", "melee", 30, 18, 0),
+            ("frostbound_crypt", "icebreaker_maul", "Icebreaker Maul", "melee", 65, 32, 0),
+            ("void_citadel", "gatekeepers_maul", "Gatekeeper's Maul", "melee", 75, 38, 0),
+            ("hollow_throne", "last_word_maul", "Last Word Maul", "melee", 95, 44, 0),
+        };
+
         /// <summary>After a change in the tables: the raid pieces, the chests, the texts.</summary>
         [MenuItem("Pachari/Refresh New Weapons")]
         public static void Refresh()
         {
             var db = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
-            RaidContentGenerator.Apply(db);
-            Apply(db);
-            ItemTexts.Apply(db); // the story's texts, which no generator writes itself
+            bool mauls = NewMauls.IsOn;
+            NewMauls.IsOn = true; // or their texts find no items
+            try
+            {
+                RaidContentGenerator.Apply(db);
+                Apply(db);
+                ItemTexts.Apply(db); // the story's texts, which no generator writes itself
+            }
+            finally { NewMauls.IsOn = mauls; }
             AssetDatabase.SaveAssets();
-
         }
 
         public static void Apply(SkillDatabase db)
@@ -59,6 +73,9 @@ namespace Pachari.Editor
                 var ready = Weapons.Where(w => w.dungeon == dungeon.Id).Select(w => Item(w.id, w.name, w.skill, w.level, w.power, w.guard)).ToList();
                 catalog.AddRange(ready.Where(i => !catalog.Contains(i)));
                 dungeon.EditorSetChestDrops(With(dungeon, ready));
+                var later = Mauls.Where(w => w.dungeon == dungeon.Id).Select(w => Item(w.id, w.name, w.skill, w.level, w.power, w.guard)).ToList();
+                catalog.AddRange(later.Where(i => !catalog.Contains(i)));
+                dungeon.EditorSetLaterChestDrops(later.Select(i => new CombatDropDefinition(i, Percent)));
             }
             db.EditorSetCombatContent(catalog, db.CombatAreas, db.Dungeons.ToList(), db.CombatBackdrop, db.DungeonBackdrop);
             EditorUtility.SetDirty(db);
@@ -67,9 +84,9 @@ namespace Pachari.Editor
         /// <summary>The table of the chest with exactly these of its new weapons, whichever it had before.</summary>
         public static List<CombatDropDefinition> With(DungeonDefinition dungeon, IReadOnlyList<ItemDefinition> weapons)
         {
-            var table = dungeon.ChestDrops.Where(d => !Weapons.Any(w => w.dungeon == dungeon.Id && w.id == d.Item.Id)).ToList();
+            var table = dungeon.WrittenChestDrops.Where(d => !Weapons.Any(w => w.dungeon == dungeon.Id && w.id == d.Item.Id)).ToList();
             var common = table[0]; // the lists are sorted by chance
-            int free = common.ChancePercent + Percent * (dungeon.ChestDrops.Count - table.Count - weapons.Count);
+            int free = common.ChancePercent + Percent * (dungeon.WrittenChestDrops.Count - table.Count - weapons.Count);
             table[0] = new CombatDropDefinition(common.Item, free, common.MinimumQuantity, common.MaximumQuantity);
             return table.Concat(weapons.Select(w => new CombatDropDefinition(w, Percent))).ToList();
         }

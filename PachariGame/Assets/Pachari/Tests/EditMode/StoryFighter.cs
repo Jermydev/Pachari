@@ -82,7 +82,7 @@ namespace Pachari.Tests
             foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
             foreach (var worn in session.Equipment.All.ToList()) { session.Equipment.Unequip(worn.skillId, worn.slot, session.Inventory); session.Inventory.Set(worn.itemId, 0); }
             Worn.Clear();
-            if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => Spear ? i.IsSpear() : i.IsGreatsword())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsGreatsword() && !i.IsSpear() && (Style != "magic" || i.IsStaff()));
+            if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => Spear ? i.IsSpear() : i.IsHeavy())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsHeavy() && !i.IsSpear() && (Style != "magic" || i.IsStaff()));
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
             if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);

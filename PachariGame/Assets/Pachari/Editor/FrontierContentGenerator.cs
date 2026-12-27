@@ -111,9 +111,9 @@ namespace Pachari.Editor
             var vaults = db.Dungeons.ToList();
             int index = vaults.FindIndex(d => d.Id == "ashen_sanctum");
             var vault = vaults[index];
-            if (!vault.ChestDrops.Any(drop => drop.Item == blade))
+            if (!vault.WrittenChestDrops.Any(drop => drop.Item == blade))
             {
-                var table = vault.ChestDrops.ToList();
+                var table = vault.WrittenChestDrops.ToList();
                 var common = table[0];
                 table[0] = new CombatDropDefinition(common.Item, common.ChancePercent - 3, common.MinimumQuantity, common.MaximumQuantity);
                 table.Add(new CombatDropDefinition(blade, 3));

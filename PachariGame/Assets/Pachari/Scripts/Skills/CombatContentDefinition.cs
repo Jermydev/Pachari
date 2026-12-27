@@ -189,7 +189,23 @@ namespace Pachari.Skills
         /// <summary>"Defeat Karn to win the Furnace Chest." with the name of the boss that the player may read now.</summary>
         public string Description => waves is { Count: > 0 } && waves[^1]?.Enemy is { } boss ? boss.WithShownName(description) : description;
         public IReadOnlyList<DungeonWaveDefinition> Waves => waves ?? (IReadOnlyList<DungeonWaveDefinition>)System.Array.Empty<DungeonWaveDefinition>();
-        public IReadOnlyList<CombatDropDefinition> ChestDrops => chestDrops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
+        /// <summary>What waits for its pictures (see <see cref="NewMauls"/>). The most common line of the chest pays for it.</summary>
+        [SerializeField] private List<CombatDropDefinition> laterChestDrops = new();
+        [System.NonSerialized] private List<CombatDropDefinition> withLater;
+        public IReadOnlyList<CombatDropDefinition> ChestDrops => NewMauls.IsOn && laterChestDrops is { Count: > 0 } ? withLater ??= WithLater() : WrittenChestDrops;
+        /// <summary>The table without what waits. For the generators; the game asks for <see cref="ChestDrops"/>.</summary>
+        public IReadOnlyList<CombatDropDefinition> WrittenChestDrops => chestDrops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
+        private List<CombatDropDefinition> WithLater()
+        {
+            var table = new List<CombatDropDefinition>(chestDrops);
+            int most = 0, percent = 0;
+            for (int i = 1; i < table.Count; i++) if (table[i].ChancePercent > table[most].ChancePercent) most = i;
+            foreach (var drop in laterChestDrops) percent += drop.ChancePercent;
+            var common = table[most];
+            table[most] = new CombatDropDefinition(common.Item, common.ChancePercent - percent, common.MinimumQuantity, common.MaximumQuantity);
+            table.AddRange(laterChestDrops);
+            return table;
+        }
         public DungeonDefinition(string id, string displayName, int recommendedLevel, string description,
             IEnumerable<DungeonWaveDefinition> waves, IEnumerable<CombatDropDefinition> chestDrops, ItemDefinition chest = null)
         {
@@ -205,6 +221,14 @@ namespace Pachari.Skills
         public void EditorSetChestDrops(IEnumerable<CombatDropDefinition> drops)
         {
             chestDrops = new List<CombatDropDefinition>(drops);
+            withLater = null;
+        }
+
+        /// <summary>What joins the chest once its switch is on.</summary>
+        public void EditorSetLaterChestDrops(IEnumerable<CombatDropDefinition> drops)
+        {
+            laterChestDrops = new List<CombatDropDefinition>(drops);
+            withLater = null;
         }
 #endif
 
