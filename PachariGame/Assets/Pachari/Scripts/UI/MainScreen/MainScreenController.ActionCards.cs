@@ -130,7 +130,7 @@ namespace Pachari.UI
             AddLowCardsLine(low);
             MarkSquares();
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
-                actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
+                actionsEmpty.text = "You earn combat XP by fighting. Open the Combat page.";
             else actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             if (actionsHint != null)

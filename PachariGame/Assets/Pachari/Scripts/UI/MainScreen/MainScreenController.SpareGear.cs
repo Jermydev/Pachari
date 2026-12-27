@@ -13,7 +13,7 @@ namespace Pachari.UI
         {
             var tools = root.Q("bank-view")?.Q(className: "bank__tools");
             if (tools == null || tools.Q("bank-spare-gear") != null) return;
-            var button = new Button(ShowSpareGear) { text = "Sell spare work gear", name = "bank-spare-gear", tooltip = "Gathering and crafting gear you do not need any more. You see the list first." };
+            var button = new Button(ShowSpareGear) { text = "Sell spare work gear", name = "bank-spare-gear", tooltip = "Gathering and crafting gear you don't need anymore. You see the list first." };
             button.AddToClassList("button");
             button.AddToClassList("sold-lately-button");
             tools.Add(button);

@@ -20,7 +20,7 @@ namespace Pachari.UI
         /// <summary>For the button in the bottom bar.</summary>
         private static string RunsText(WorkGoal goal) => goal.untilPotionsLow ? "Till potions low" : $"Run {goal.done + 1:N0} of {goal.amount:N0}";
 
-        private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {DungeonOf(goal)?.DisplayName ?? "the dungeon"} done";
+        private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {ItemCatalog.DungeonInText(DungeonOf(goal)?.DisplayName) ?? "the dungeon"} done";
 
         /// <summary>The kind in the slot is drunk first: one that is too weak makes room for a stronger one from the bank, and the player is told.</summary>
         private void TakeStrongPotions()

@@ -155,7 +155,7 @@ namespace Pachari.UI
                 info += $"\nMeal effect: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
             }
             if (BrewCatalog.Of(selectedItemId) is { } bottle) info += $"\nWhen you drink it: {bottle.Line}";
-            if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
+            if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {ItemCatalog.InText(raidBoss.Name)}'s gear of your choice.";
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} in each. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";

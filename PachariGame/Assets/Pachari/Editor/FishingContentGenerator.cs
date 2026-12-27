@@ -208,9 +208,10 @@ namespace Pachari.Editor
             public string AssetName => Deep ? $"Fish {Water.Name} Deep" : $"Fish {Water.Name}";
             public string[] Fish => Deep ? Water.Deep : Water.Shallows;
             public (string id, float weight)[] Rares => Deep ? Water.DeepRares : Water.ShallowRares;
+            // Nobody wades far from land, and a shallow creek has no deep water.
             public string Description => Water.Description + (Deep
-                ? " Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests."
-                : " Wade in along the bank: the water's smaller fish, and a little more junk.");
+                ? $" Cast out to the {(Water.Id == "creek" ? "deepest spot" : "deep water")}: bigger fish, fewer snags, and more rare finds and chests."
+                : Water.Id is "sea" or "trench" ? " Fish near the surface: smaller fish, and a little more junk." : " Wade in along the bank: the water's smaller fish, and a little more junk.");
         }
 
         private static readonly Spot[] Spots = Waters.SelectMany((water, k) => new[]
@@ -531,7 +532,7 @@ namespace Pachari.Editor
             foreach (var fish in Fish.Where(f => f.name != null))
             {
                 int value = Mathf.Max(1, Mathf.RoundToInt(fish.level * .95f));
-                items[fish.id] = EnsureItem(fish.id, fish.name, value, "", $"A fish from {homes[fish.id].Name}.", items,
+                items[fish.id] = EnsureItem(fish.id, fish.name, value, "", $"A catch from {(homes[fish.id].Id == "creek" ? "" : "the ")}{homes[fish.id].Name}.", items,
                     () => EnsureFishIcon(fish.id, fish.hue, trophy: false));
             }
 

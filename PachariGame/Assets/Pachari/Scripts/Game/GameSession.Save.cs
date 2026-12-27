@@ -193,7 +193,7 @@ namespace Pachari.Game
         private void TellWhatWasCutShort(SaveData data)
         {
             if (!string.IsNullOrEmpty(data.closedInDungeon))
-                LoadNotes.Add($"The game was closed or the PC slept while you were in {data.closedInDungeon} with your friends, so you left that fight. It paid you nothing, and you lost nothing but the potions you drank.");
+                LoadNotes.Add($"The game was closed or the PC slept while you were in {ItemCatalog.DungeonInText(data.closedInDungeon)} with your friends, so you left that fight. It paid you nothing, and you lost nothing but the potions you drank.");
             if (data.closedInTower)
                 LoadNotes.Add("The game was closed or the PC slept during your climb in the Endless Tower, so that climb is over. " + (data.closedAfterFloors == 0 ? "You had not beaten a floor yet, and you lost nothing."
                     : $"You keep the gold, the XP and the rewards of the {(data.closedAfterFloors == 1 ? "floor" : $"{data.closedAfterFloors} floors")} you beat."));

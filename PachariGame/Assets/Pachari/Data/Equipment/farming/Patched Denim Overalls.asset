@@ -15,7 +15,7 @@ MonoBehaviour:
   id: patched_denim_overalls
   displayName: Patched Denim Overalls
   rarity: Uncommon
-  description: Every patch was paid with a good market day.
+  description: Every patch was paid for with a good market day.
   baseValue: 500
   icon: {fileID: 2800000, guid: 4f87f022c6ec51c4fb2d798a270cbae5, type: 3}
   equipmentSkillId: farming

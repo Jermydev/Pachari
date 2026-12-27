@@ -49,7 +49,7 @@ namespace Pachari.Tests
                     session.Combat.Records[step.targetId] = before < 100 ? 100 : 1000;
                     // The maps are found by fighting on.
                     foreach (var other in database.Dungeons)
-                        if (step.text.StartsWith("Find the map of " + other.DisplayName)) session.Combat.Records[other.Id + "_map"] = 1;
+                        if (step.text.StartsWith("Find the map of " + ItemCatalog.DungeonInText(other.DisplayName))) session.Combat.Records[other.Id + "_map"] = 1;
                     if (step.targetId == "void_citadel") session.Combat.Records["summit_map"] = 1;
                 }
                 if (id != "hollow_throne") Assert.IsEmpty(session.Combat.Gate(id), id);
@@ -73,7 +73,7 @@ namespace Pachari.Tests
 
             session.Combat.Records["crystal_golem"] = 15;
             goal = NextSteps.Goal(session, database, boss).Value;
-            StringAssert.StartsWith("Find the map of Ashen Sanctum: the Cave Troll carries it", goal.text);
+            StringAssert.StartsWith("Find the map of the Ashen Sanctum: the Cave Troll carries it", goal.text);
             Assert.AreEqual("cave_troll", goal.link.Extra);
 
             session.Combat.Records["ashen_sanctum_map"] = 1;

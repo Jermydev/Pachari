@@ -244,7 +244,7 @@ namespace Pachari.Game
             UpgradeKind.MealLength => $"meals last {amount}% longer",
             UpgradeKind.PetLuck => $"companions turn up {amount}% more often",
             UpgradeKind.Cauldrons => "one more cauldron, with a brew of its own",
-            UpgradeKind.CauldronSize => $"every cauldron holds {amount} potions more",
+            UpgradeKind.CauldronSize => $"every cauldron holds {amount} more potions",
             UpgradeKind.CauldronSpeed => $"cauldrons brew {amount}% faster",
             _ => "",
         };

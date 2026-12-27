@@ -200,9 +200,9 @@ namespace Pachari.Online
                     if (level is not ("50" or "99") || database.Get(id.Substring(0, dot)) is not { } skill) return null;
                     return level == "99" ? $"reached level 99 {CombatManager.InSkill(skill)}, the highest there is!" : $"reached level 50 {CombatManager.InSkill(skill)}!";
                 case "pet": return CompanionCatalog.Find(id) is { } pet ? $"found a companion: {pet.Name} the {pet.Kind}!" : null;
-                case "boss": return Bosses(database).Find(e => e.Id == id) is { } enemy ? $"beat {enemy.DisplayName} for the first time!" : null;
-                case "dungeon": return database.Dungeons.FirstOrDefault(d => d != null && d.Id == id) is { } dungeon ? $"cleared {dungeon.DisplayName} for the first time!" : null;
-                case "raid": return session.Raids.FindBoss(id) is { IsDungeon: false } boss ? $"won a raid against {boss.Name}!" : null;
+                case "boss": return Bosses(database).Find(e => e.Id == id) is { } enemy ? $"beat {ItemCatalog.InText(enemy.DisplayName)} for the first time!" : null;
+                case "dungeon": return database.Dungeons.FirstOrDefault(d => d != null && d.Id == id) is { } dungeon ? $"cleared {ItemCatalog.DungeonInText(dungeon.DisplayName)} for the first time!" : null;
+                case "raid": return session.Raids.FindBoss(id) is { IsDungeon: false } boss ? $"won a raid against {ItemCatalog.InText(boss.Name)}!" : null;
                 default: return null;
             }
         }

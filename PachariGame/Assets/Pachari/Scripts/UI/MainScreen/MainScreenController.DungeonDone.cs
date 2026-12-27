@@ -101,7 +101,7 @@ namespace Pachari.UI
             if (combat.Haul is { } haul && haul.dungeonId == dungeon.Id)
             {
                 words.Add(Words($"{(haul.runs == 1 ? "This run" : $"These {haul.runs:N0} runs")} brought {RareMomentWords.HaulText(haul.gold, style, haul.styleXp, haul.defenceXp, dungeon.Chest, haul.chests)}.", "dungeon-done__text"));
-                if (!string.IsNullOrEmpty(haul.map)) words.Add(Words($"You found the map of {haul.map}!", "dungeon-done__map"));
+                if (!string.IsNullOrEmpty(haul.map)) words.Add(Words($"You found the map of {ItemCatalog.DungeonInText(haul.map)}!", "dungeon-done__map"));
                 if (ChestButton(dungeon.Chest, haul.chests, null) is { } chests) words.Add(chests);
             }
             dungeonDoneCard.Add(words);
@@ -109,7 +109,7 @@ namespace Pachari.UI
             // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when none can be lost.
             var more = new List<Button>();
             var again = Div("dungeon-done__again");
-            again.Add(Words($"Run {dungeon.DisplayName} again", "dungeon-done__caption"));
+            again.Add(Words($"Run {ItemCatalog.DungeonInText(dungeon.DisplayName)} again", "dungeon-done__caption"));
             var row = Div("dungeon-done__row");
             row.Add(Run("Once", () => { }, null));
             foreach (int times in RunsAgainChoices) more.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), CombatManager.TryingOutText));

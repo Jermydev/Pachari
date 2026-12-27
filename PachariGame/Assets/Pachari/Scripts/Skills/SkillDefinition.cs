@@ -33,7 +33,7 @@ namespace Pachari.Skills
         public string Id => id;
         public string DisplayName => PachariLocalization.Get($"skill.{id}", displayName);
         public SkillGroup Group => group;
-        public string Description => PachariLocalization.Get($"skill.{id}.description", description);
+        public string Description => PachariLocalization.Get($"skill.{id}.description", NewAnimals.TextNow(description));
         public Texture2D Icon => icon;
         public Texture2D Backdrop => backdrop;
         public IReadOnlyList<SkillAction> Actions

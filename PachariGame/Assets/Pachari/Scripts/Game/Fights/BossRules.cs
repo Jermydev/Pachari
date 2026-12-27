@@ -128,12 +128,12 @@ namespace Pachari.Game
             new("hobgoblin_chief", "Headhunter", RuleCost.SlowHits, RuleAnswer.Helmet,
                 $"Ghelbak aims for the head. Without a helmet you fight dazed: your hits come {LessPercent}% less often."),
             new("geode_warden", "Blinding Lantern", RuleCost.WeakHits, RuleAnswer.Stance,
-                $"Its lantern blinds whoever rushes in: your hits do {Less}."),
+                $"His lantern blinds whoever rushes in: your hits do {Less}."),
             new("kiln_king", "Boiling Heat", RuleCost.PotionsBoil, RuleAnswer.Potion,
                 "His furnace boils weak potions away: every drink costs you two of them.", BoilProofHealing),
             new("drowned_crown", "Under the Tide", RuleCost.WeakHits, RuleAnswer.LongWeapon,
-                $"It sinks under the water between its blows. Swords, bows and wands barely reach it: they do {Less}.")
-                { TextWithMaces = $"It sinks under the water between its blows. Swords, maces, bows and wands barely reach it: they do {Less}." },
+                $"She sinks under the water between her blows. Swords, bows and wands barely reach her: they do {Less}.")
+                { TextWithMaces = $"She sinks under the water between her blows. Swords, maces, bows and wands barely reach her: they do {Less}." },
             new("clock_king", "Turning Gears", RuleCost.WeakHits, RuleAnswer.Special,
                 $"His gears turn your hits aside: they do {Less}. A blow that is stopped dead jams them.", kind: SpecialKind.Guard),
             new("antler_saint", "As If Nothing Hurt", RuleCost.Regrows, RuleAnswer.Special,

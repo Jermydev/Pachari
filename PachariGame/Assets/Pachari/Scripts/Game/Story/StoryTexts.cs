@@ -718,7 +718,7 @@ namespace Pachari.Game
                 + "A man is standing in black water up to his knees, and his lantern doesn’t shake. Behind him, on a ledge, sits the day shift, eight people in a row.\n\n"
                 + "“Not yet,” he says. “Two are still missing.”\n\n"
                 + "Hale looks for the small cloud in front of his mouth. There isn’t one. “He died a long time ago,” she says quietly. “He just hasn’t noticed.”\n\n"
-                + "He won’t let anybody out, not in a hundred years. So beat The Lantern Warden, and bring the eight home."),
+                + "He won’t let anybody out, not in a hundred years. So beat the Lantern Warden, and bring the eight home."),
             // Act 3
             ["quest.act2.watch-bows"] = ("How Deep It Is",
                 "The day shift has come out to the farm, all eight of them, with shovels. It’s because of the field, they say. None of them looks at Wren’s scar, and every one of them says good morning to her.\n\n"
