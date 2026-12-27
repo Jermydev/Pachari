@@ -364,7 +364,7 @@ namespace Pachari.Tests
 
         /// <summary>A set that was finished with 25 animals is not taken away: it stays claimed, or waits to be claimed.</summary>
         [Test]
-        public void AFinishedSetOfTheHuntStaysFinished([Values] bool claimed)
+        public void AFinishedSetOfTheHuntStaysFinished([Values] bool claimed, [Values(32, 33)] int version)
         {
             var data = Off(() =>
             {
@@ -372,12 +372,17 @@ namespace Pachari.Tests
                 foreach (var hunt in db.Get("hunting").Actions) old.Inventory.Add(hunt.Item.Id, 1);
                 old.ItemSets.Check();
                 if (claimed) Assert.Greater(old.ItemSets.Claim("hunting.main"), 0);
-                return JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(old.ToSaveData(DateTime.UtcNow)));
+                var saved = old.ToSaveData(DateTime.UtcNow);
+                saved.version = version;
+                if (version < 33) (saved.itemSetsReady, saved.setsKnowSecondWeapons) = (null, false); // finished sets were not named yet
+                return JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(saved));
             });
             var back = GameSession.FromSave(0, data, db);
             back.ItemSets.Check();
             Assert.IsTrue(back.ItemSets.IsFinished("hunting.main"));
             Assert.AreEqual(!claimed, back.ItemSets.CanClaim("hunting.main"));
+            Assert.IsFalse(back.ItemSets.IsFinished("hunting.bonus"), "no meat was ever found");
+            Assert.IsFalse(back.ItemSets.IsFinished("woodworking.Bolts"), "the bolts are not new, only their feather is");
         }
     }
 }

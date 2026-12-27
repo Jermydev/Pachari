@@ -234,9 +234,28 @@ namespace Pachari.Game
         private bool IsComplete(ItemSet set)
         {
             if (ready.Contains(set.Id)) return true;
+            bool hasOne = false;
             for (int i = 0; i < set.Pieces.Count; i++)
-                if (!Has(set, set.Pieces[i]) && !(onlyFirstTreasure && IsLaterTreasure(set, set.Pieces[i]))) return false;
-            return true;
+            {
+                if (Has(set, set.Pieces[i])) hasOne = true;
+                else if (!onlyFirstTreasure || !IsLaterTreasure(set, set.Pieces[i]) && !IsLaterGood(set.Pieces[i])) return false;
+            }
+            return hasOne;
+        }
+
+        // What only the new animals bring (NewAnimals): their goods and what is made of them. An older recipe that takes one of them now is not new.
+        private HashSet<string> laterGoods;
+        private bool IsLaterGood(string piece)
+        {
+            if (laterGoods == null)
+            {
+                var skills = database?.Skills.Where(s => s != null).ToList() ?? new List<SkillDefinition>();
+                static IEnumerable<string> From(IEnumerable<SkillAction> actions) =>
+                    actions.Where(a => a != null).SelectMany(a => a.Byproducts.Select(b => b.item).Append(a.Item)).Where(i => i != null).Select(i => i.Id);
+                laterGoods = From(skills.SelectMany(s => s.LaterAnimals)).ToHashSet();
+                laterGoods.ExceptWith(From(skills.SelectMany(s => s.Actions.Except(s.LaterAnimals))));
+            }
+            return laterGoods.Contains(piece);
         }
 
         private bool IsLaterTreasure(ItemSet set, string piece) =>
