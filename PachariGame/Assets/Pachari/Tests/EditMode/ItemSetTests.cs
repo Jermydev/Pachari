@@ -195,6 +195,39 @@ namespace Pachari.Tests
             Assert.AreEqual(gems.GoldReward, again.ItemSets.Claim(gems.Id));
         }
 
+        /// <summary>
+        /// A save of version 32 whose player had found all there was then: every set was finished, and none is taken back because trees, jewelry, maces, animals,
+        /// mauls or work gear joined it. What was still missing then is missing now.
+        /// </summary>
+        [Test]
+        public void EverySetThatWasFinishedInVersion32StaysFinished([Values(null, "oak_logs", "cooked_trout", "cobalt_bar", "thorn_lance")] string missing)
+        {
+            void Later(bool on) => NewTrees.IsOn = NewJewelry.IsOn = NewMaces.IsOn = NewAnimals.IsOn = NewMauls.IsOn = NewWorkGear.IsOn = on;
+            var before = (NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn, NewAnimals.IsOn, NewMauls.IsOn, NewWorkGear.IsOn);
+            try
+            {
+                Later(false);
+                var old = New();
+                var sets = old.ItemSets.All.Where(s => s.Kind == SetKind.Items).ToList();
+                var then = sets.Where(s => !s.Id.StartsWith("dungeon.", StringComparison.Ordinal) && !s.Id.StartsWith("raid.", StringComparison.Ordinal)).ToList(); // the 30 weapons there have their own test
+                Assert.IsTrue(missing == null || then.Concat(sets).Any(s => s.Pieces.Contains(missing)), missing);
+                foreach (string id in sets.SelectMany(s => s.Pieces).Where(p => p != missing)) old.Statistics.RecordFound(id);
+                if (missing != null) old.Inventory.Set(missing, 0);
+                old.ItemSets.Check();
+                var finished = then.Where(s => old.ItemSets.IsFinished(s.Id)).Select(s => s.Id).ToList();
+                Assert.Greater(finished.Count, 50);
+                var data = UnityEngine.JsonUtility.FromJson<SaveData>(UnityEngine.JsonUtility.ToJson(old.ToSaveData(DateTime.UtcNow)));
+                (data.version, data.itemSetsReady, data.setsKnowSecondWeapons) = (32, null, false);
+
+                Later(true);
+                var now = GameSession.FromSave(0, data, database);
+                now.ItemSets.Check();
+                CollectionAssert.IsEmpty(finished.Where(id => !now.ItemSets.CanClaim(id)), "taken back");
+                CollectionAssert.IsEmpty(now.ItemSets.All.Where(s => missing != null && s.Pieces.Contains(missing) && now.ItemSets.IsFinished(s.Id)).Select(s => s.Id), "given without " + missing);
+            }
+            finally { (NewTrees.IsOn, NewJewelry.IsOn, NewMaces.IsOn, NewAnimals.IsOn, NewMauls.IsOn, NewWorkGear.IsOn) = before; }
+        }
+
         [Test]
         public void ClaimedSetsStayClaimedAndAnOldSaveGetsTheDifferenceOnce()
         {

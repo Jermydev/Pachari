@@ -245,17 +245,20 @@ namespace Pachari.Game
             return hasOne;
         }
 
-        // What only the new animals bring (NewAnimals): their goods and what is made of them. An older recipe that takes one of them now is not new.
+        // What came with version 33 (NewTrees, NewJewelry, NewMaces) and what only the new animals bring (NewAnimals): the goods and what is made of them.
+        // An older recipe that takes one of them now is not new. A save from before version 33 does not say which of its sets were finished, so every list of
+        // goods that came after it belongs here, a later one as well.
         private HashSet<string> laterGoods;
         private bool IsLaterGood(string piece)
         {
             if (laterGoods == null)
             {
                 var skills = database?.Skills.Where(s => s != null).ToList() ?? new List<SkillDefinition>();
-                static IEnumerable<string> From(IEnumerable<SkillAction> actions) =>
-                    actions.Where(a => a != null).SelectMany(a => a.Byproducts.Select(b => b.item).Append(a.Item)).Where(i => i != null).Select(i => i.Id);
-                laterGoods = From(skills.SelectMany(s => s.LaterAnimals)).ToHashSet();
-                laterGoods.ExceptWith(From(skills.SelectMany(s => s.Actions.Except(s.LaterAnimals))));
+                static IEnumerable<string> From(IEnumerable<SkillAction> actions) => actions.Where(a => a != null)
+                    .SelectMany(a => a.Byproducts.Select(b => b.item).Concat(a.ChanceDrops.Select(d => d.item)).Append(a.Item)).Where(i => i != null).Select(i => i.Id);
+                var later = skills.SelectMany(s => s.LaterActions.Concat(s.LaterJewelry).Concat(s.LaterMaces).Concat(s.LaterAnimals)).ToHashSet();
+                laterGoods = From(later).ToHashSet();
+                laterGoods.ExceptWith(From(skills.SelectMany(s => s.Actions).Where(a => !later.Contains(a))));
             }
             return laterGoods.Contains(piece);
         }
