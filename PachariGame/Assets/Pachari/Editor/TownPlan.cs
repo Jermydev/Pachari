@@ -23,6 +23,10 @@ namespace Pachari.Editor
             public float GrandWidth;
             /// <summary>The middle of the door step in the painted pictures of level 0 to 5, in their own pixels.</summary>
             public float[] Doors;
+            /// <summary>So far behind the end of its path the house stands at least, at every level: the library makes room for the notice board (TownBoard).</summary>
+            public int Back;
+            /// <summary>So much trampled earth lies between the path and the house at this level.</summary>
+            public int Yard(int level) => Mathf.Max(Yards[level], Back);
         }
 
         /// <summary>A house may leave the middle of its path by this much, so that it stands in the middle of its lot. The door step still lies on the path.</summary>
@@ -34,7 +38,7 @@ namespace Pachari.Editor
         public static readonly IReadOnlyList<Lot> Lots = new[]
         {
             new Lot { Id = "town_hall", PathEnd = new(1232, 467), Middle = 1222, GrandWidth = 376, Doors = new[] { 490f, 484, 489, 497, 490, 486 } },
-            new Lot { Id = "library", PathEnd = new(777, 495), Middle = 768, GrandWidth = 314, Doors = new[] { 480f, 461, 468, 477, 397, 389 } },
+            new Lot { Id = "library", PathEnd = new(777, 495), Middle = 768, GrandWidth = 314, Doors = new[] { 480f, 461, 468, 477, 397, 389 }, Back = 22 },
             new Lot { Id = "inn", PathEnd = new(1709, 508), Middle = 1700, GrandWidth = 314, Doors = new[] { 548f, 543, 543, 543, 547, 553 } },
             new Lot { Id = "chapel", PathEnd = new(354, 523), Middle = 348, GrandWidth = 240, Doors = new[] { 480f, 477, 462, 468, 474, 470 } },
             new Lot { Id = "market", PathEnd = new(912, 850), Middle = 897, GrandWidth = 288, Doors = new[] { 480f, 470, 470, 470, 480, 520 } },

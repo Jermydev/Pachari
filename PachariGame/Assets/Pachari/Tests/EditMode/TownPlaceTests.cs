@@ -63,7 +63,7 @@ namespace Pachari.Tests
                 var lot = TownPlan.Find(house.id);
                 var body = level.Body(layout.Cell);
                 CollectionAssert.AreEqual(new[] { Mathf.RoundToInt(lot.PathEnd.x), Mathf.RoundToInt(lot.PathEnd.y) }, house.door, house.id);
-                Assert.AreEqual(lot.PathEnd.y - TownPlan.Yards[level.level], body.yMax, 4f, $"{house.id} {level.level} stands on the ground before its path");
+                Assert.AreEqual(lot.PathEnd.y - lot.Yard(level.level), body.yMax, 4f, $"{house.id} {level.level} stands on the ground before its path");
                 Assert.IsTrue(body.xMin < lot.PathEnd.x && body.xMax > lot.PathEnd.x, $"{house.id} {level.level} is beside its path");
                 Assert.AreEqual(lot.Middle, body.center.x, 27f, $"{house.id} {level.level} stands in the middle of its lot");
             }

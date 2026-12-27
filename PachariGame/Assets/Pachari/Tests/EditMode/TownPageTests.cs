@@ -96,7 +96,13 @@ namespace Pachari.Tests
                     if (house.worldBound.yMax > host.yMax + 1f) bad.Add($"{levels}: {house.name} is cut off below");
                 var tags = root.Q("town-tags").Children().Select(t => (name: t.Q<Label>().text, at: t.worldBound)).ToList();
                 Assert.AreEqual(11, tags.Count, "ten buildings and the notice board");
-                if (text == 100) foreach (var tag in root.Q("town-tags").Children()) Assert.AreEqual(StyleKeyword.Null, tag.style.marginTop.keyword, $"{levels}: {tag.name} has moved for the box");
+                foreach (var tag in root.Q("town-tags").Children())
+                {
+                    if (tag.style.marginTop.keyword == StyleKeyword.Null) continue;
+                    // The market makes room for the name of the notice board, and no more than it needs.
+                    if (tag.name == "town-tag-market") Assert.Less(tag.worldBound.yMin - root.Q("town-tag-" + TownBoard.Id).worldBound.yMax, 7f, $"{levels}: {tag.name} has moved too far down");
+                    else if (text == 100) Assert.Fail($"{levels}: {tag.name} has moved for the box");
+                }
                 var board = root.Q("town-board").worldBound;
                 Assert.IsTrue(host.Contains(board.min) && host.Contains(board.max), $"{levels}: the notice board is cut off");
                 if (height > 600) foreach (var tag in tags.Where(t => !t.name.StartsWith(TownBoard.Title))) Assert.IsFalse(tag.at.Overlaps(board), $"{levels}: {tag.name} at {tag.at} lies on the notice board at {board}");
@@ -223,8 +229,8 @@ namespace Pachari.Tests
                 foreach (var level in house.levels)
                 {
                     var body = level.Body(layout.Cell);
-                    // It stands in front of the flower pots of the library, but no higher up on a house than their feet.
-                    if (house.id == "library") Assert.Less(body.yMax - (place.y + place.height * .07f), 26, $"{house.id} {level.level}");
+                    // The posts begin a little below the top of its box: nothing painted of a house lies behind them, and a line of grass shows between.
+                    if (body.xMax > place.x && body.x < place.xMax && body.y < place.y) Assert.Less(body.yMax, place.y + place.height * .13f, $"{house.id} {level.level}");
                     else Assert.IsFalse(place.Overlaps(new Rect(body.x, body.y, body.width, body.height)), $"{house.id} {level.level}");
                 }
                 Assert.IsFalse(place.Overlaps(new Rect(house.door[0] - 24, house.door[1] - 60, 48, 60)), house.id);
