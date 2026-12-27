@@ -83,7 +83,6 @@ namespace Pachari.Game
             Add(GearPerk.Meals, "Shop upgrades", session.Tools.SharedSum(UpgradeKind.MealLength));
             Add(GearPerk.Meals, "Town", TownBonuses.MealLengthPercent(session.Town));
             if (skillId != "cooking") Add(GearPerk.Meals, "Cooking gear", session.Equipment.Perk("cooking", GearPerk.Meals, database));
-            Add(GearPerk.Companion, "Shop upgrades", session.Tools.SharedSum(UpgradeKind.PetLuck));
             if (style)
             {
                 Add(GearPerk.EnemyGold, "Upgrades", session.Tools.EnemyGoldFor(skillId));

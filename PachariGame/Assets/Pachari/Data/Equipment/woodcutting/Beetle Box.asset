@@ -43,7 +43,7 @@ MonoBehaviour:
   gearRarity: 1
   gearSetId: woodcutting.found
   gearPerks:
-  - perk: 19
-    amount: 15
+  - perk: 5
+    amount: 12
   chestLoot: []
   chestRolls: 1

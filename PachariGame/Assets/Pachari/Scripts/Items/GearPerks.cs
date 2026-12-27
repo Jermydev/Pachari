@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Pachari.Items
 {
@@ -42,9 +43,9 @@ namespace Pachari.Items
         Again,
         /// <summary>Twice the XP.</summary>
         Insight,
-        Companion,
+        // 19 was more luck with companions. No gear gives that any more, and the items store these numbers: leave it empty.
         // For fighting.
-        EnemyGold, DoubleGold, TripleGold, Damage, Guard, PotionHeal, PotionSave, ChestLoot, RareLoot, Critical, HealAfterWin,
+        EnemyGold = 20, DoubleGold, TripleGold, Damage, Guard, PotionHeal, PotionSave, ChestLoot, RareLoot, Critical, HealAfterWin,
         LastGuard, BossDamage, LastStand, StrikeTwice,
     }
 
@@ -59,7 +60,8 @@ namespace Pachari.Items
     /// <summary>The words for what gear does, in one place for tooltips, choices, the equipment window and the bonus overview.</summary>
     public static class GearPerks
     {
-        public static readonly int Count = Enum.GetValues(typeof(GearPerk)).Length;
+        /// <summary>One more than the highest number, for lists with a place for every effect.</summary>
+        public static readonly int Count = Enum.GetValues(typeof(GearPerk)).Cast<int>().Max() + 1;
 
         /// <summary>Chances to get something twice or to use nothing are never higher than this, so nothing is ever free.</summary>
         public const int MostChance = 50;
@@ -98,7 +100,6 @@ namespace Pachari.Items
             GearPerk.Better => $"{amount}% chance to get the next better kind",
             GearPerk.Again => $"{amount}% chance that one action counts as two",
             GearPerk.Insight => $"{amount}% chance of double XP",
-            GearPerk.Companion => $"companions turn up {amount}% more often",
             GearPerk.EnemyGold => $"+{amount}% gold from enemies",
             GearPerk.DoubleGold => $"{amount}% chance of double gold from an enemy",
             GearPerk.TripleGold => $"{amount}% chance of triple gold from an enemy",

@@ -30,7 +30,7 @@ namespace Pachari.Game
             GearPerk.Gems => .2,          // in tenths of a percent, and a gem is worth a lot
             GearPerk.BaitSave or GearPerk.LuckyFinds or GearPerk.Treasure => .15,
             GearPerk.RareTwice or GearPerk.LessJunk or GearPerk.BigFish or GearPerk.Meals => .1,
-            GearPerk.Seeds or GearPerk.Companion => .05,
+            GearPerk.Seeds => .05,
             _ => 0,
         };
 

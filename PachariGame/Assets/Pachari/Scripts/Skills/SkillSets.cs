@@ -106,7 +106,7 @@ namespace Pachari.Skills
         private static readonly IReadOnlyList<SkillSet> OfFinds = new[]
         {
             new SkillSet("mining", "Echoes of the Deep", B((GearPerk.Treasure, 25), (GearPerk.Gems, 6))),
-            new SkillSet("woodcutting", "Night in the Woods", B((GearPerk.Treasure, 25), (GearPerk.Companion, 20))),
+            new SkillSet("woodcutting", "Night in the Woods", B((GearPerk.Treasure, 25), (GearPerk.Meals, 20))),
             new SkillSet("hunting", "Quiet Steps", B((GearPerk.Spare, 8), (GearPerk.Treasure, 25))),
         };
         private static readonly IReadOnlyList<SkillSet> WithFinds = Old.Concat(OfFinds).ToArray();
