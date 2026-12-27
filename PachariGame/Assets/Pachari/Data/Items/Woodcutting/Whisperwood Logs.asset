@@ -15,4 +15,4 @@ MonoBehaviour:
   id: whisperwood_logs
   displayName: Whisperwood Logs
   baseValue: 78
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: c0f5767be01b465eb9f515e01007aaea, type: 3}

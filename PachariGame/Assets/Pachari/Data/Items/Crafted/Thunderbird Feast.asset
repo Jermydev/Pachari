@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: The whole hall smells of rain and dinner.
   baseValue: 321
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 29293cf003d34ae5a1566b9415082bb8, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: It still looks as if it wants to bite you. You go first.
   baseValue: 66
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: ae5fffdb60c740ea8952fcd05860c03e, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

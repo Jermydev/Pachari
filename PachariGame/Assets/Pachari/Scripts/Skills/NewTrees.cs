@@ -8,7 +8,7 @@ namespace Pachari.Skills
     /// </summary>
     public static class NewTrees
     {
-        internal const bool InThisVersion = false;
+        internal const bool InThisVersion = true;
 
         /// <summary>The tests of the new trees switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;

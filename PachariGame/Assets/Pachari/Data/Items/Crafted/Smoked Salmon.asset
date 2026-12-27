@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Cut it thin and it feeds six. Nobody has ever cut it thin.
   baseValue: 48
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 372724b3a4cf424a9866669129b986ab, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

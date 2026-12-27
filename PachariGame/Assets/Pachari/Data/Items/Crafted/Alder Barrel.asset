@@ -15,4 +15,4 @@ MonoBehaviour:
   id: alder_barrel
   displayName: Alder Barrel
   baseValue: 22
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: e78cfbb24aa94643a623507750993e90, type: 3}

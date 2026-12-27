@@ -15,4 +15,4 @@ MonoBehaviour:
   id: cherry_logs
   displayName: Cherry Logs
   baseValue: 16
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 4d88b366c8a94153a9bd0e5627dee8bb, type: 3}
