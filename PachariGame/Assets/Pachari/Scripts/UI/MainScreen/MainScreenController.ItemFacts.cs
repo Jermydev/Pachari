@@ -120,14 +120,14 @@ namespace Pachari.UI
                     Say("From", dungeon.DisplayName);
                     SayFull("Open in bank", "One reward");
                     foreach (var drop in dungeon.ChestDrops) Drop(drop.Item, drop.MinimumQuantity, drop.MaximumQuantity, $"{drop.ChancePercent}%");
-                    AddGearChances(to, GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), null);
+                    AddGearChances(to, GearFinds.WithLater(GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), GearFinds.AnyWork, database, fight: true), null);
                 }
                 else if (chest.IsChest)
                 {
                     SayFull("Open in bank", chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds, each rolled" : "One find");
                     foreach (var drop in chest.ChestLoot.Where(d => d.item != null).OrderByDescending(d => d.chancePercent))
                         Drop(drop.item, drop.minimum, drop.maximum, $"{drop.chancePercent:0.#}%");
-                    if (GearFinds.WorkFindOf(chest.Id) is { } workFind) AddGearChances(to, GearFinds.Opening, workFind);
+                    if (GearFinds.WorkFindOf(chest.Id) is { } workFind) AddGearChances(to, GearFinds.OpeningNow(workFind.SkillId, database), workFind);
                 }
             }
         }
