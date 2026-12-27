@@ -387,7 +387,7 @@ namespace Pachari.Tests
                 raids.IsTrading = () => Trade.Stage != TradeStage.None;
                 raids.Settled += () => Save();
                 raids.Told += Told.Add;
-                raids.FightStarted += () => { if (raids.Fighter?.Boss.IsDungeon == true && Trade.Stage != TradeStage.None) Trade.Cancel(); };
+                raids.FightStarted += () => { if (Trade.Stage != TradeStage.None) Trade.Cancel(); };
                 raids.FightStarted += () =>
                 {
                     mostASecond = RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(Db, raids.Fighter.Boss);
