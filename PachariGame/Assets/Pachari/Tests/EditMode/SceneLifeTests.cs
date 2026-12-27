@@ -79,15 +79,13 @@ namespace Pachari.Tests
             ["lake"] = (new Vector2(616, 240), new[] { Rect.MinMaxRect(.24f, .5f, .9f, .6f), Rect.MinMaxRect(.38f, .5f, .7f, .82f) }),
             ["marsh"] = (new Vector2(616, 240), new[] { Rect.MinMaxRect(.42f, .64f, .7f, .92f) }),
         };
-        // These two are to be painted again.
-        private static readonly string[] NotYet = { "water_kelp", "water_reef" };
 
         [Test]
         public void ADashOrARingLiesOnLevelWater()
         {
             var faults = new List<string>();
             var squares = new List<(Rect box, Color colour)>();
-            foreach (string picture in SceneLifeBook.Pictures.Except(NotYet))
+            foreach (string picture in SceneLifeBook.Pictures)
             {
                 var flat = SceneLifeBook.For(picture).Where(s => s.Kind is LifeKind.Ripple or LifeKind.Glint).ToArray();
                 if (flat.Length == 0) continue;

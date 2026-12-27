@@ -14,6 +14,8 @@ namespace Pachari.UI
     public sealed class LivingPicture : IDisposable
     {
         public const string ShaderFile = "Pachari/Scenes/LivingPicture", MaskFolder = "Pachari/Scenes/";
+        /// <summary>The part of the shader for rain and stars.</summary>
+        public const string OpenSky = "OPEN_SKY";
         // A small picture is shown twice as large, so it is drawn twice as fine: things in it glide in half pixels.
         private const int SmallPicture = 1000;
         // After an hour the movements begin again: a time that only grows would make them jerk.
@@ -21,6 +23,7 @@ namespace Pachari.UI
 
         private static readonly int PieceA = Shader.PropertyToID("_PieceA"), PieceB = Shader.PropertyToID("_PieceB"), PieceC = Shader.PropertyToID("_PieceC");
         private static readonly int Mask = Shader.PropertyToID("_Mask"), Size = Shader.PropertyToID("_Size"), LightA = Shader.PropertyToID("_LightA"), LightB = Shader.PropertyToID("_LightB"), GlowC = Shader.PropertyToID("_GlowC");
+        private static readonly int Stars = Shader.PropertyToID("_Stars"), StarA = Shader.PropertyToID("_StarA"), StarB = Shader.PropertyToID("_StarB");
         private static Shader shader;
 
         private readonly Texture2D picture;
@@ -32,6 +35,7 @@ namespace Pachari.UI
         private readonly Vector4[] places = new Vector4[LivingScene.MostPieces];
         private readonly Vector4[] glows = new Vector4[LivingScene.MostPainted];
         private readonly System.Collections.Generic.List<int> painted = new(); // the lights whose painted glow swings along
+        private readonly Vector4[] starsA = new Vector4[SceneStars.Most], starsB = new Vector4[SceneStars.Most];
         private Material material;
 
         /// <summary>The picture as it looks at this moment; null until its mask is unpacked.</summary>
@@ -110,9 +114,11 @@ namespace Pachari.UI
 
         private void Prepare()
         {
-            int finer = picture.width < SmallPicture && scene.Pieces.Length > 0 && !scene.HasHoles ? 2 : 1;
+            // A picture with mipmaps is shown smaller than it is: its living form needs them too, or its fine stars would flicker.
+            bool isShownSmall = picture.mipmapCount > 1;
+            int finer = picture.width < SmallPicture && !isShownSmall && (scene.Pieces.Length > 0 || scene.Stars != null) && !scene.HasHoles ? 2 : 1;
             Image = new RenderTexture(picture.width * finer, picture.height * finer, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
-            { name = picture.name + " (living)", filterMode = picture.filterMode, wrapMode = TextureWrapMode.Clamp, useMipMap = false, hideFlags = HideFlags.HideAndDontSave };
+            { name = picture.name + " (living)", filterMode = picture.filterMode, wrapMode = TextureWrapMode.Clamp, useMipMap = isShownSmall, autoGenerateMips = isShownSmall, hideFlags = HideFlags.HideAndDontSave };
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             material.SetTexture(Mask, mask);
             Vector4[] a = new Vector4[LivingScene.MostZones + 1], b = new Vector4[a.Length], c = new Vector4[a.Length], d = new Vector4[a.Length]; // 0 stands still
@@ -126,6 +132,14 @@ namespace Pachari.UI
             material.SetVectorArray("_VeilA", veilA);
             material.SetVectorArray("_VeilB", veilB);
             material.SetVectorArray("_VeilC", veilC);
+            if (scene.Rain != null || scene.Stars != null) material.EnableKeyword(OpenSky);
+            if (scene.Rain is { } rain)
+            {
+                material.SetVector("_RainA", rain.A);
+                material.SetVector("_RainB", new Vector4(rain.B.x, rain.B.y, rain.B.z * scene.Strength, rain.B.w));
+                material.SetVector("_RainC", rain.C);
+            }
+            if (scene.Stars is { } stars) material.SetVector("_StarColour", stars.Colour);
             var colours = new Vector4[LivingScene.MostLights];
             for (int i = 0; i < scene.Lights.Length; i++) { var l = scene.Lights[i]; colours[i] = new Vector4(l.Colour.r, l.Colour.g, l.Colour.b, l.Haze); }
             material.SetVectorArray(LightB, colours);
@@ -169,6 +183,16 @@ namespace Pachari.UI
             {
                 for (int i = 0; i < painted.Count; i++) glows[i] = scene.PlaceNow(painted[i], t);
                 material.SetVectorArray(GlowC, glows);
+            }
+            if (scene.Stars is { } stars)
+            {
+                int flying = stars.Now(t, starsA, starsB);
+                material.SetVector(Stars, new Vector4(flying, stars.Horizon, stars.Mirrored, 0f));
+                if (flying > 0)
+                {
+                    material.SetVectorArray(StarA, starsA);
+                    material.SetVectorArray(StarB, starsB);
+                }
             }
             var before = RenderTexture.active;
             bool srgb = GL.sRGBWrite;

@@ -200,6 +200,72 @@ namespace Pachari.UI
         public SceneVeil Stronger(float by) => new(new Vector4(A.x, A.y, A.z, A.w * by), B, C);
     }
 
+    /// <summary>Rain far away that falls out of a cloud. It is seen only where SceneMasks.txt says "open", so never before a thing.</summary>
+    public readonly struct SceneRain
+    {
+        public readonly Vector4 A, B, C;
+
+        /// <param name="left">Where it begins and ends across, along the cloud's lower edge.</param>
+        /// <param name="top">A line that lies inside of the cloud all the way: the cloud hides the beginning of the rain.</param>
+        /// <param name="slant">How far it leans to the left on its way, for each pixel it falls.</param>
+        /// <param name="cloud">Which zone the cloud is: the rain drifts with it.</param>
+        public SceneRain(float left, float right, float top, float horizon, float slant, float speed, float strength, Color colour, int cloud)
+        {
+            A = new Vector4(left, right, top, horizon);
+            B = new Vector4(slant, speed, strength, cloud);
+            C = colour;
+        }
+    }
+
+    /// <summary>
+    /// What flies across a night sky. Over the lagoon a comet: every 5 to 9 seconds it crosses a good part of the sky, and some small shooting
+    /// stars fly in between. Elsewhere only the small ones, every 4 to 9 seconds, now and then a second one right after the first.
+    /// They are seen only where SceneMasks.txt says "open". Nothing is kept about them: when and where they fly follows from the time alone.
+    /// </summary>
+    public readonly struct SceneStars
+    {
+        /// <summary>As many can fly at once.</summary>
+        public const int Most = 2;
+
+        public readonly Rect From;
+        public readonly float Horizon, Mirrored, Size;
+        public readonly Color Colour;
+        public readonly bool IsComet;
+
+        /// <param name="from">Where they begin. They fly to the lower left.</param>
+        /// <param name="horizon">The line at which water mirrors them; the lower edge of the picture where there is none.</param>
+        /// <param name="colour">The comet's tail and glow; clear where only small white stars fly.</param>
+        /// <param name="size">1 in a picture 768 pixels wide.</param>
+        public SceneStars(Rect from, float horizon, float mirrored = 0f, Color colour = default, float size = 1f)
+        { From = from; Horizon = horizon; Mirrored = mirrored; Colour = colour; Size = size; IsComet = colour.a > 0f; }
+
+        /// <summary>How many fly now. For each: head and direction; length of the tail, light, size of the head and how much it glows.</summary>
+        public int Now(float t, Vector4[] a, Vector4[] b)
+        {
+            // Each has its share of the hour and begins in the first seconds of it, so the time between two of them changes.
+            float share = IsComet ? 3600f / 514f : 3600f / 554f, loose = IsComet ? 1.99f : 2.49f;
+            int turn = Mathf.FloorToInt(t / share), flying = 0;
+            float since = t - turn * share, begin = loose * SceneLife.Chance(turn, 1, 201);
+            Fly(this, since - begin, IsComet, 0);
+            if (IsComet) { if (SceneLife.Chance(turn, 2, 201) < .6f) Fly(this, since - 4.6f - 1.3f * SceneLife.Chance(turn, 3, 201), false, 1); }
+            else if (SceneLife.Chance(turn, 2, 201) < .22f) Fly(this, since - begin - .35f - .45f * SceneLife.Chance(turn, 3, 201), false, 1);
+            return flying;
+
+            void Fly(in SceneStars sky, float age, bool comet, int second)
+            {
+                float Any(int what, float least, float most) => Mathf.Lerp(least, most, SceneLife.Chance(turn, what + 20 * second, 203));
+                float life = comet ? Any(1, 1.6f, 2f) : Any(1, .8f, 1.1f), way = age / life;
+                if (way <= 0f || way >= 1f) return;
+                float angle = (comet ? Any(2, 34f, 37f) : Any(2, 27f, 35f)) * Mathf.Deg2Rad, far = way * sky.Size * (comet ? Any(3, 270f, 340f) : Any(3, 170f, 300f));
+                var along = new Vector2(-Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 head = new Vector2(Any(4, sky.From.xMin, sky.From.xMax), Any(5, sky.From.yMin, sky.From.yMax)) + along * far;
+                float light = (comet ? 1f : sky.IsComet ? Any(6, .4f, .8f) : Any(6, .65f, 1.1f)) * Mathf.SmoothStep(0f, 1f, way / .18f) * Mathf.SmoothStep(0f, 1f, (1f - way) / .35f);
+                a[flying] = new Vector4(head.x, head.y, along.x, along.y);
+                b[flying++] = new Vector4(Mathf.Min(far, sky.Size * (comet ? Any(7, 78f, 90f) : Any(7, 40f, 75f))), light, comet ? 1.45f * sky.Size : Mathf.Max(.7f, sky.Size) * Any(8, .7f, 1f), comet ? 1f : 0f);
+            }
+        }
+    }
+
     /// <summary>All that moves inside one picture.</summary>
     public sealed class LivingScene
     {
@@ -217,6 +283,8 @@ namespace Pachari.UI
         public SceneLight[] Lights = System.Array.Empty<SceneLight>();
         /// <summary>One or two; the mask says where each passes.</summary>
         public SceneVeil[] Veils = System.Array.Empty<SceneVeil>();
+        public SceneRain? Rain;
+        public SceneStars? Stars;
 
         /// <summary>
         /// The picture in 16 bands from top to bottom, and what can reach into each: the first light and the one after the last, the same for the
@@ -312,39 +380,6 @@ namespace Pachari.UI
                     new SceneLight(LightKind.Fire, 1362f, 370f, 640f, 1f, Fire), new SceneLight(LightKind.Fire, 92f, 262f, 380f, .9f, Fire),
                     new SceneLight(LightKind.Fire, 380f, 960f, 300f, .5f, Fire, 0f), new SceneLight(LightKind.Fire, 1230f, 920f, 300f, .5f, Fire, 0f),
                 },
-            },
-            ["water_kelp"] = new LivingScene
-            {
-                Cell = 1f,
-                Zones = new[]
-                {
-                    MoveZone.Sway(9f, 2f, 1.05f, 420f, 210f, .16f, .3f),                       // the kelp in front
-                    MoveZone.Sway(4f, 1f, .8f, 300f, 170f, .1f, .3f),                          // the kelp and the water behind it
-                    MoveZone.Water(190f, 236f, 5f, 1.6f, 1.5f, 90f, 13f, 9f, .55f, .5f, Rgb(70, 130, 120)), // the surface
-                    MoveZone.Sway(3.4f, .8f, 1.15f, 90f, 120f, .06f, .7f),                     // the moss that hangs from the cave
-                    MoveZone.Sway(1.7f, .3f, 1.1f, 60f, 200f, .05f, .8f),                      // the tops of the pines
-                    MoveZone.Water(396f, 432f, 4f, 1.2f, 1.7f, 60f, 11f, 8f, .6f, .7f, Rgb(70, 130, 120)),  // the pool in front
-                    MoveZone.Flow(0f, -9f, 11f, 9f, 9f, .5f, Rgb(120, 170, 170)),              // the spray on the rocks
-                },
-                Veils = new[] { SceneVeil.Rays(1f, 58f, .5f, Rgb(40, 150, 104), .62f, 1f), SceneVeil.Mist(6f, 90f, .5f, Rgb(118, 166, 176), .4f, .78f, 1f) },
-            },
-            ["water_trench"] = new LivingScene
-            {
-                Cell = 1f,
-                Zones = new[]
-                {
-                    MoveZone.Clouds(10f, 95f, 8f, 130f, 60f, .36f),                                // the clouds
-                    MoveZone.Water(255f, 432f, 0f, 0f, 1.05f, 150f, 26f, 10f, .6f, .8f, Rgb(28, 62, 102)), // the sea
-                    MoveZone.Shine(.05f, .75f, 60f, 34f, .8f, .1f, .4f),                    // the light that runs down the rocks
-                    MoveZone.Flow(0f, 30f, 17f, 7f, 22f, .7f, Rgb(20, 90, 130)),               // the fall of light in the middle
-                },
-                Lights = new[]
-                {
-                    new SceneLight(LightKind.Glow, 240f, 236f, 190f, .8f, new Color(.2f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 100f, 236f, 90f, .7f, new Color(.4f, .5f, 1f), .01f),
-                    new SceneLight(LightKind.Glow, 582f, 156f, 90f, .8f, new Color(.25f, .5f, 1f), .01f), new SceneLight(LightKind.Glow, 530f, 200f, 60f, .7f, new Color(.4f, .5f, 1f), .01f),
-                    new SceneLight(LightKind.Glow, 372f, 178f, 90f, .7f, new Color(.2f, .75f, 1f), .01f), new SceneLight(LightKind.Glow, 512f, 372f, 80f, .6f, new Color(.2f, .85f, 1f), .01f),
-                },
-                Veils = new[] { SceneVeil.Mist(9f, 105f, .6f, Rgb(62, 100, 140), .44f, .78f, 1f) },
             },
         };
 

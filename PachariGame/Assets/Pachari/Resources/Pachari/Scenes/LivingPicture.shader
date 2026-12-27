@@ -17,6 +17,8 @@ Shader "Hidden/Pachari/LivingPicture"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma target 3.5
+            // Rain, comets and shooting stars: only for the few pictures that have them. The others never load that code.
+            #pragma multi_compile_local_fragment _ OPEN_SKY
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _Mask, _Behind;
@@ -29,6 +31,9 @@ Shader "Hidden/Pachari/LivingPicture"
             float4 _GlowA[24], _GlowB[24], _GlowC[24];          // the painted light around a lantern: x, y, radius, inner radius; how much brighter it made the wall, its curve; x and y now
             float4 _BandA[16], _BandB[16];                       // from top to bottom: the first and last light, painted light and piece that reach there
 
+            float4 _RainA, _RainB, _RainC;                   // rain under a drifting cloud, see SceneRain
+            float4 _Stars, _StarColour, _StarA[2], _StarB[2]; // shooting stars that fly now, see SceneStars
+
             struct Input { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             Input Vert(appdata_img v) { Input o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
 
@@ -37,6 +42,8 @@ Shader "Hidden/Pachari/LivingPicture"
             float3 Picture(float2 at) { return tex2Dlod(_MainTex, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).rgb; }
             float Solid(float2 at) { return _LightCount.z > 0.5 ? tex2Dlod(_MainTex, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).a : 1.0; }
             float3 MaskAt(float2 at) { return tex2Dlod(_Mask, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).rgb; }
+            // Where nothing lies before the sky: rain and shooting stars are seen only there.
+            float OpenAt(float2 at) { return 1.0 - tex2Dlod(_Mask, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)).a; }
             // Behind a piece: what is seen when it swings aside, and in the last place which piece this pixel belongs to.
             float4 BehindAt(float2 at) { return tex2Dlod(_Behind, float4(Place(clamp(at, float2(0.0, 0.0), _Size.xy - 1.0)), 0.0, 0.0)); }
 
@@ -187,16 +194,23 @@ Shader "Hidden/Pachari/LivingPicture"
                 return colour * (1.0 + weight * b.z * smoothstep(c.x, c.y, Bright(colour)) * (wave * 2.4 - 1.0));
             }
 
+            // Where the sheet of clouds takes its colour from: the pixel to the left, how far it is to the next one, and how much of the sheet is there.
+            float3 Sheet(float2 at, float x, float zone, float weight, float4 a)
+            {
+                float from = abs(x - a.y * sin(6.2832 * _Size.w / a.z)), last = _Size.x - 1.0;
+                from = last - abs(last - from);
+                float left = floor(from), part = saturate((from - left - 0.5) * 2.0 + 0.5);
+                float3 one = MaskAt(float2(left, at.y)), two = MaskAt(float2(left + 1.0, at.y));
+                float there = min(ZoneOf(one) == zone ? one.y : 0.0, ZoneOf(two) == zone ? two.y : 0.0);
+                return float3(left, part, smoothstep(0.0, 1.0, min(weight, there)));
+            }
+
             // Clouds: the painted sky glides as one stiff sheet, so nothing in it bends. At its borders it fades into the sky that stands
             // still. Light passes over it, and what glows behind the clouds comes and goes.
             float3 Clouds(float2 at, float2 fine, float zone, float weight, float4 a, float4 b, float4 c)
             {
-                float from = abs(fine.x - a.y * sin(6.2832 * _Size.w / a.z)), last = _Size.x - 1.0;
-                from = last - abs(last - from);
-                float left = floor(from), part = saturate((from - left - 0.5) * 2.0 + 0.5);
-                float3 one = MaskAt(float2(left, at.y)), two = MaskAt(float2(left + 1.0, at.y));
-                float there = min(ZoneOf(one) == zone ? one.y : 0.0, ZoneOf(two) == zone ? two.y : 0.0), sheet = smoothstep(0.0, 1.0, min(weight, there));
-                float3 colour = lerp(Picture(at), lerp(Picture(float2(left, at.y)), Picture(float2(left + 1.0, at.y)), part), sheet);
+                float3 sheet = Sheet(at, fine.x, zone, weight, a);
+                float3 colour = lerp(Picture(at), lerp(Picture(float2(sheet.x, at.y)), Picture(float2(sheet.x + 1.0, at.y)), sheet.y), sheet.z);
                 float shade = Hills((at.x - _Size.w * a.w) * b.x, at.y * b.y, 71.0) - 0.5;
                 float glow = smoothstep(c.x, c.y, Bright(colour)) * (Hills(at.x * 0.012 + 3.0, _Size.w * 0.33, 73.0) * 0.6 + Hills(at.x * 0.03, at.y * 0.03 + _Size.w * 0.7, 75.0) * 0.4 - 0.45);
                 return colour * (1.0 + weight * (b.z * 2.0 * shade + b.w * 2.0 * glow));
@@ -288,6 +302,97 @@ Shader "Hidden/Pachari/LivingPicture"
                 float beyond = cell.x * 0.8 + cell.y * 0.6 - c.z - way, gleam = smoothstep(a.w, 0.0, abs(beyond)) + 0.6 * smoothstep(a.w * 0.5, 0.0, abs(beyond + a.w * 2.2));
                 return colour * (1.0 + weight * b.w * gleam) + float3(0.16, 0.17, 0.2) * (weight * b.w * gleam * smoothstep(0.03, 0.3, Bright(colour)));
             }
+
+#if OPEN_SKY
+            // How much of the open sky is seen here now: clouds that drift take their place in it along.
+            float Seen(float2 fine)
+            {
+                float2 at = floor(fine + 0.5);
+                float3 mask = MaskAt(at);
+                float4 a = _ZoneA[(int)ZoneOf(mask)];
+                float open = OpenAt(at);
+                if (abs(a.x - 8.0) < 0.5)
+                {
+                    float3 sheet = Sheet(at, fine.x, ZoneOf(mask), mask.y, a);
+                    open = lerp(open, lerp(OpenAt(float2(sheet.x, at.y)), OpenAt(float2(sheet.x + 1.0, at.y)), sheet.y), sheet.z);
+                }
+                return open;
+            }
+
+            // Rain far away. It hangs on its cloud: it begins behind the cloud's lower edge, drifts with it, and is lost in the haze over the horizon.
+            float3 Rain(float2 fine, float3 colour)
+            {
+                float down = fine.y - _RainA.z, deep = _RainA.w - _RainA.z;
+                if (down < 0.0 || down > deep) return colour;
+                float4 cloud = _ZoneA[(int)_RainB.w];
+                float side = fine.x - cloud.y * sin(6.2832 * _Size.w / cloud.z) + _RainB.x * down; // where this thread leaves the cloud
+                float thick = smoothstep(_RainA.x, _RainA.x + 30.0, side) * smoothstep(_RainA.y, _RainA.y - 30.0, side);
+                if (thick < 0.01) return colour;
+                // It falls in loose curtains, here thicker and there thinner.
+                thick = thick * (1.0 - smoothstep(0.55, 1.0, down / deep)) * (0.3 + 0.9 * smoothstep(0.25, 0.75, Hills(side * 0.03 - _Size.w * 0.05, _Size.w * 0.06, 111.0)));
+                float sum = 0.0;
+                for (int k = 0; k < 3; k++)
+                {
+                    float wide = 3.1 + 1.7 * (float)k, thread = floor(side / wide), own = Chance(thread, (float)k, 113.0);
+                    float thin = saturate(1.25 - 1.6 * abs(side - (thread + 0.2 + 0.6 * own) * wide));
+                    float fall = (fine.y - _Size.w * _RainB.y * (0.8 + 0.4 * own)) / (26.0 + 16.0 * (float)k) + 37.0 * Chance(thread, (float)k, 115.0), drop = floor(fall), way = fall - drop;
+                    float stretch = 0.35 + 0.5 * Chance(thread, drop, 117.0 + (float)k);
+                    sum += thin * smoothstep(0.0, stretch, way) * smoothstep(stretch + 0.08, stretch, way) * (0.35 + 0.65 * Chance(thread, drop, 121.0 + (float)k));
+                }
+                thick = thick * _RainB.z * min(sum, 1.2);
+                return thick < 0.004 ? colour : lerp(colour, _RainC.xyz, thick * Seen(fine));
+            }
+
+            // A shooting star: a white head, and a tail that gets thinner and fades. A comet is larger, its tail takes on the colour, and it glows.
+            float3 Star(float2 at, float4 a, float4 b)
+            {
+                float2 far = at - a.xy;
+                float back = -dot(far, a.zw), across = abs(far.x * a.w - far.y * a.z), round = length(far), tail = step(0.0, back);
+                float left = saturate(1.0 - max(back, 0.0) / max(b.x, 1.0));
+                float3 white = float3(1.0, 0.94, 0.97), tint = lerp(white, _StarColour.xyz, b.w);
+                // Painted, not drawn with a ruler: the head is a little uneven, the tail gets thin quickly and breaks into bright dots toward its end.
+                float part1 = floor(back * 0.8), uneven = Chance(part1, 5.0, 131.0), dots = lerp(0.25 + 1.1 * step(0.5, frac(back * 0.4)), 0.8 + 0.4 * uneven, smoothstep(0.3, 0.62, left));
+                float head = saturate(1.8 - round / b.z - 0.5 * b.w * Chance(floor(far.x * 2.0), floor(far.y * 2.0), 133.0));
+                float trail = tail * pow(left, 1.7 - 0.9 * b.w) * lerp(1.0, dots, b.w) * saturate(1.4 - across / (b.z * (0.2 + 0.62 * left * left * lerp(1.0, 0.6 + 0.6 * uneven, b.w))));
+                float near = saturate(1.0 - round / (7.0 * b.z)), beside = saturate(1.0 - across / (3.2 * b.z));
+                float glow = (0.1 + 0.32 * b.w) * near * near * near + 0.22 * b.w * tail * left * beside * beside * beside;
+                return (max(head * white, trail * lerp(tint, white, smoothstep(0.2, 0.85, left))) + tint * glow) * b.y;
+            }
+
+            // Its mirror image in still water: the ripples break it into short flat dashes, and under the head a column of them glitters.
+            float3 Streak(float2 at, float2 fine, float high, float4 a, float4 b)
+            {
+                float back = (a.y - high) / max(a.w, 0.1), left = saturate(1.0 - back / max(b.x, 1.0)), row = floor(fine.y * 2.0 + 0.5), t = _Size.w;
+                float there = smoothstep(0.36, 0.6, Hills(row * 0.73, t * 2.2, 123.0)), off = 3.5 * (Hills(row * 0.9, t * 1.3, 125.0) - 0.5);
+                float wide = b.z * (0.2 + 3.6 * Hills(row * 1.31, t * 1.7, 127.0)) * (0.3 + 0.7 * left);
+                float dash = back > -1.0 && left > 0.0 ? there * left * saturate(wide - abs(fine.x - a.x + back * a.z - off)) : 0.0;
+                float from = abs(high - a.y), column = saturate(1.0 - from / (15.0 * b.z)) * smoothstep(0.45, 0.65, Hills(row * 0.61 + 9.0, t * 2.6, 129.0)) * saturate(1.1 * b.z - abs(fine.x - a.x - 0.4 * off));
+                float near = saturate(1.0 - length(float2(fine.x - a.x, high - a.y)) / (8.0 * b.z));
+                float3 white = float3(1.0, 0.94, 0.97), tint = lerp(white, _StarColour.xyz, b.w);
+                return (max(dash, 0.8 * b.w * column) * lerp(tint, white, smoothstep(0.25, 0.95, left)) + tint * (0.16 * b.w * near * near)) * b.y;
+            }
+
+            // They fly behind everything but the sky, and what hides them hides their mirror image as well.
+            float3 Stars(float2 at, float2 fine, float3 colour, float3 mask)
+            {
+                float2 spot = fine;
+                float3 light;
+                if (fine.y > _Stars.y)
+                {
+                    spot.y = 2.0 * _Stars.y - fine.y;
+                    light = Streak(at, fine, spot.y, _StarA[0], _StarB[0]);
+                    if (_Stars.x > 1.5) light = max(light, Streak(at, fine, spot.y, _StarA[1], _StarB[1]));
+                    light = light * (abs(_ZoneA[(int)ZoneOf(mask)].x - 2.0) > 0.5 ? 0.0 : _Stars.z * mask.y);
+                }
+                else
+                {
+                    light = Star(fine, _StarA[0], _StarB[0]);
+                    if (_Stars.x > 1.5) light = max(light, Star(fine, _StarA[1], _StarB[1]));
+                }
+                if (Bright(light) > 0.003) colour = colour + light * Seen(spot);
+                return colour;
+            }
+#endif
 
             float3 Moved(float2 at, float2 fine, float3 mask)
             {
@@ -475,6 +580,13 @@ Shader "Hidden/Pachari/LivingPicture"
                     float4 behind = BehindAt(at);
                     if (behind.w > 0.02) colour = behind.xyz;
                     if (behind.w > 0.02 && _LightCount.z > 0.5) solid = 1.0 - mask.z; // behind a lantern outside of the wall there is nothing
+                }
+#if OPEN_SKY
+                if (_RainB.z > 0.0) colour = Rain(fine, colour);
+                if (_Stars.x > 0.5) colour = Stars(at, fine, colour, mask);
+#endif
+                if (_LightCount.y > 0.5)
+                {
                     if (mist) colour = Veiled(at, mask.z, colour); // the things that move are near, the mist passes behind them
                     colour = Glows(fine, colour, near);
                     float4 now = Pieces(fine, colour, solid, _BandB[row]);

@@ -147,7 +147,7 @@ namespace Pachari.Tests
             public void PartsFit(System.Action<string> fault)
             {
                 if ((picture.width, picture.height) != (recipe.Width, recipe.Height)) { fault("the mask was drawn for another size"); return; }
-                if (Scene.Zones.Length + Scene.Pieces.Length + Scene.Lights.Length == 0) fault("nothing in it moves");
+                if (Scene.Zones.Length + Scene.Pieces.Length + Scene.Lights.Length == 0 && Scene.Stars == null) fault("nothing in it moves");
                 if (Scene.Zones.Length > LivingScene.MostZones || Scene.Pieces.Length > LivingScene.MostPieces || Scene.Lights.Length > LivingScene.MostLights || Scene.Veils.Length > 2) fault("more parts than the shader can hold");
                 foreach (var light in Scene.Lights) if (!new Rect(0, 0, picture.width, picture.height).Contains(light.At)) fault($"a light outside of the picture at {light.At}");
                 var backed = SceneMaskPainter.Backed(painted);
@@ -156,7 +156,8 @@ namespace Pachari.Tests
                 if (!there.SequenceEqual(Enumerable.Range(1, Scene.Zones.Length))) fault($"{Scene.Zones.Length} parts, but the mask has {string.Join(", ", there)}");
                 bool bends = Scene.Zones.Any(z => (SceneMove)(int)z.A.x == SceneMove.Bend); // then blue says which plant it is, and in a house where nothing is behind a lantern
                 if (!bends && !Scene.HasHoles && Scene.Veils.Length > 0 != fresh.Any(m => m.b % 128 > 0)) fault("mist or rays need a place too");
-                if (fresh.Length != mask.Length || fresh.Zip(mask, Apart).Any(d => d != 0)) fault("SceneMasks.txt was changed: Tools > Pachari > Paint scene masks");
+                if ((Scene.Rain != null || Scene.Stars != null) != fresh.Any(m => m.a == 0)) fault("rain and shooting stars need an open sky, and only they");
+                if (fresh.Length != mask.Length || fresh.Zip(mask, Apart).Any(d => d != 0) || fresh.Zip(mask, (a, b) => a.a != b.a).Any(other => other)) fault("SceneMasks.txt was changed: Tools > Pachari > Paint scene masks");
                 // The shader looks in each band only at what can reach it: whatever swings, it must stay in the bands that know it.
                 var (lights, pieces) = Scene.Reaches(picture.height);
                 for (int band = 0; band < LivingScene.Bands; band++)
@@ -211,7 +212,7 @@ namespace Pachari.Tests
                     var m = mask[y / step * across + x / step];
                     if (m.r == 0 && m.b % 128 == 0)
                     {
-                        if (lit[i]) continue;
+                        if (lit[i] || m.a == 0) continue; // in the open sky it rains, or a star flies
                         still++;
                         if (Apart(shown[i], late[at]) > 2 && wrong++ == 0) first = i;
                     }
@@ -330,6 +331,127 @@ namespace Pachari.Tests
                 Vector4 one = pond.PieceNow(pond.Pieces[mirror].MirrorOf - 1, t), other = pond.PieceNow(mirror, t);
                 Assert.AreEqual((one.x, one.z, one.w), (-other.x, other.z, -other.w));
             }
+        }
+
+        [Test]
+        public void RainFallsOnlyOutOfItsCloud()
+        {
+            var rain = LivingScenes.For("water_sea").Rain.Value;
+            using var file = SceneMaskFile.Unpack(File.ReadAllBytes(SceneMaskPainter.Packed("water_sea")));
+            int width = file.MaskSize.x, top = (int)rain.A.z;
+            var mask = Turned(file.Mask.Reinterpret<Color32>(1).ToArray(), width);
+            bool Open(int x, int y) => mask[y * width + x].a == 0;
+            Assert.AreEqual((float)SceneMove.Clouds, LivingScenes.For("water_sea").Zones[(int)rain.B.w - 1].A.x, "it drifts with a cloud");
+            int left = (int)rain.A.x;
+            for (int x = left; x < Mathf.Min(width, rain.A.y); x++) Assert.IsFalse(Open(x, top), $"at {x}, {top} the rain would begin in the open sky");
+            while (left > 0 && !Open(left - 1, top)) left--;
+            // Leaning, it must not come out beside the cloud: three quarters down it is all but gone.
+            Assert.GreaterOrEqual(rain.A.x - rain.B.x * .75f * (rain.A.w - rain.A.z), left, "beside the cloud");
+            Assert.IsTrue(Enumerable.Range((int)rain.A.x + 30, 60).All(x => Open(x, 190)), "it falls through the open sky");
+        }
+
+        [Test]
+        public void TheCometCrossesTheSkyEveryFewSeconds()
+        {
+            var stars = LivingScenes.For("water_lagoon").Stars.Value;
+            Vector4[] a = new Vector4[SceneStars.Most], b = new Vector4[SceneStars.Most];
+            float last = 0f, seen = 0f, from = 0f;
+            int comets = 0, small = 0;
+            var heights = new System.Collections.Generic.HashSet<int>();
+            for (float t = 14.02f; t < 614f; t += .02f)
+            {
+                bool now = false;
+                for (int i = stars.Now(t, a, b) - 1; i >= 0; i--)
+                {
+                    Assert.Less(a[i].z, -.75f, "all fly to the left");
+                    Assert.Greater(a[i].w, .4f, "and down");
+                    if (b[i].w == 0f) { small++; Assert.Less(b[i].z, 1.1f, "the others are small"); continue; }
+                    now = true;
+                    if (t - seen > .1f)
+                    {
+                        if (last > 0f) Assert.That(t - last, Is.InRange(4.9f, 9.1f), $"between two comets, at {t}");
+                        last = t;
+                        from = a[i].x;
+                        comets++;
+                        heights.Add(Mathf.FloorToInt(a[i].y / 12f));
+                    }
+                    seen = t;
+                    Assert.Less(t - last, 2.1f, "gone after two seconds");
+                }
+                if (!now && last > 0f && t - seen < .03f)
+                {
+                    Assert.Greater(seen - last, 1.4f, "long enough to enjoy it");
+                    Assert.Greater(from, 380f, "it begins on the right");
+                }
+            }
+            Assert.That(comets, Is.InRange(78, 92));
+            Assert.Greater(small, 0, "small ones in between");
+            Assert.Greater(heights.Count, 3, "at changing heights");
+        }
+
+        [Test]
+        public void SmallShootingStarsFlyWhereThereIsNoComet()
+        {
+            var stars = new SceneStars(new Rect(100f, 0f, 200f, 40f), 300f, size: .5f);
+            Vector4[] a = new Vector4[SceneStars.Most], b = new Vector4[SceneStars.Most];
+            float last = 0f, seen = 0f;
+            int twice = 0;
+            for (float t = 10f; t < 610f; t += .02f)
+            {
+                int now = stars.Now(t, a, b);
+                if (now > 1) twice++;
+                for (int i = 0; i < now; i++) Assert.AreEqual(0f, b[i].w, "no comet");
+                if (now == 0) continue;
+                if (t - seen > 1.2f)
+                {
+                    if (last > 0f) Assert.That(t - last, Is.InRange(3.9f, 9.1f), $"between two stars, at {t}");
+                    last = t;
+                }
+                seen = t;
+            }
+            Assert.Greater(twice, 0, "now and then two");
+        }
+
+        // With an error in it every living picture of the game would be pink.
+        [Test]
+        public void TheShaderHasNoErrorInAnyOfItsParts()
+        {
+            foreach (string file in new[] { LivingPicture.ShaderFile, "Pachari/Scenes/LivingGear" })
+            {
+                var shader = Resources.Load<Shader>(file);
+                Assert.IsNotNull(shader, file);
+                foreach (bool sky in new[] { false, true })
+                {
+                    var material = new Material(shader);
+                    if (sky) material.EnableKeyword(LivingPicture.OpenSky);
+                    for (int pass = 0; pass < material.passCount; pass++) ShaderUtil.CompilePass(material, pass, true);
+                    Object.DestroyImmediate(material);
+                }
+                var errors = ShaderUtil.GetShaderMessages(shader).Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error).Select(m => $"{m.file} {m.line}: {m.message}").ToArray();
+                Assert.IsEmpty(errors, file);
+                Assert.IsFalse(ShaderUtil.ShaderHasError(shader), file);
+            }
+        }
+
+        [TestCase("water_kelp"), TestCase("water_sea"), TestCase("water_lagoon")]
+        public void ALivingPictureLooksLikeItsPainting(string name)
+        {
+            var picture = Picture(name);
+            var painted = Pixels(File.ReadAllBytes(AssetDatabase.GetAssetPath(picture)), out int width);
+            using var living = LivingPicture.For(picture);
+            living.WaitUntilReady();
+            Assert.IsTrue(living.Draw(5f));
+            var shown = Shown(living.Image);
+            int fine = living.Image.width / width, pink = 0;
+            double apart = 0;
+            for (int i = 0; i < painted.Length; i++)
+            {
+                var now = shown[i / width * fine * living.Image.width + i % width * fine];
+                if (now.r > 240 && now.g < 15 && now.b > 240) pink++;
+                apart += Apart(painted[i], now);
+            }
+            Assert.Less(pink, 5, "pink: the shader is broken");
+            Assert.Less(apart / painted.Length, 12.0, "far from what was painted");
         }
 
         [Test]
