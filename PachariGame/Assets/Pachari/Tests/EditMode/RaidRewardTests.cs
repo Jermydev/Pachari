@@ -177,7 +177,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(boss.ShardId, win.Loot[0].item.Id);
                 if (win.Loot.Count > 1) { gear++; CollectionAssert.Contains(boss.GearIds, win.Loot[1].item.Id); }
             }
-            Assert.That(gear / 20.0, Is.InRange(3.5, 6.5), "percent");
+            Assert.That(gear / 20.0, Is.InRange(boss.GearDropPercent - 1.5, boss.GearDropPercent + 1.5), "percent");
 
             Assert.AreEqual(RaidCatalog.LostShare, RaidRewards.Share(false, 5000, 5000));
             Assert.AreEqual(RaidCatalog.LostShare / 2, RaidRewards.Share(false, 2500, 5000));
