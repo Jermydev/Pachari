@@ -66,7 +66,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// What a dungeon done together gives this player: for every enemy of the waves that were beaten the same gold, XP
-        /// and drops as alone, and the chest for the last one. With less than a whole share there is only that part of the
+        /// and drops as alone, with all of their own bonuses, and the chest for the last one. With less than a whole share there is only that part of the
         /// gold and XP. The XP is shared by how the player stood while they did their damage. The caller pays what is in the result.
         /// </summary>
         internal void RollDungeon(RaidResult result, DungeonDefinition dungeon, int waves, double share, Func<string, double> damageWith, Func<string, Stance, double> partStanding)
@@ -81,7 +81,6 @@ namespace Pachari.Game
                 for (int i = 0; i < wave.Count; i++)
                 {
                     var enemy = wave.Enemy;
-                    gold += GoldFor(enemy);
                     foreach (string style in RaidFighter.Styles)
                         foreach (var stance in GuardRules.Ways)
                         {
@@ -90,14 +89,19 @@ namespace Pachari.Game
                             Train(style, As(enemy, style, () => StyleXpFor(stance) * (100 + CombatXpBonusFor(style, true)) / 100.0) * part);
                             Train("defence", As(enemy, mainStyle, () => (double)BoostXp(DefenceXpFor(stance), CombatXpBonusFor("defence", true))) * part);
                         }
-                    if (share < 1) continue;
+                    string counted = CountsAs(enemy.Id);
+                    if (share < 1)
+                    {
+                        gold += As(enemy, mainStyle, () => GoldOf(enemy, counted));
+                        continue;
+                    }
                     As(enemy, mainStyle, () =>
                     {
                         // Quests, bounties and the records count it like any other enemy.
-                        string counted = CountsAs(enemy.Id);
                         Records[counted] = Record(counted) + 1;
                         EnemyEncountered?.Invoke(counted);
                         EnemyDefeated?.Invoke(counted);
+                        gold += GoldOf(enemy, counted); // after the record, as alone: this one can finish a page of the monster book
                         foreach (var (item, count) in RollDrops(enemy)) Found(item, count);
                         return 0;
                     });

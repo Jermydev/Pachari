@@ -225,6 +225,43 @@ namespace Pachari.Tests
                 Assert.AreEqual(!ForFights(item) || relics.Contains(item.Id), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
         }
 
+        /// <summary>The same dungeon alone and as it is paid together: the gold of the ring, the upgrades and the goals of the player is in both.</summary>
+        [Test]
+        public void ADungeonTogetherPaysTheGoldBonusesOfThePlayerAsAlone()
+        {
+            var db = Database();
+            var dungeon = db.Dungeons.OrderBy(d => d.RecommendedLevel).First();
+            GameSession Player(GearPerk perk)
+            {
+                var session = RaidSimulation.Crafted(db, 99);
+                if (Pieces().Where(i => ItemDefinition.IsRingSlot(i.EquipmentSlot) && i.GearPerks.Any(p => p.perk == perk) && (perk != GearPerk.EnemyGold || !i.GearPerks.Any(p => p.perk is GearPerk.DoubleGold or GearPerk.TripleGold)))
+                    .OrderByDescending(i => i.GearRarity).FirstOrDefault() is { } ring)
+                    Wear(session, "melee", ring, EquipmentSlot.Ring1);
+                return session;
+            }
+            long Together(GameSession session, double share = 1)
+            {
+                var result = new RaidResult { Won = true };
+                session.Combat.RollDungeon(result, dungeon, dungeon.Waves.Count, share, style => style == "melee" ? 1 : 0, (_, stance) => stance == Stance.Attack ? 1 : 0);
+                return result.Gold;
+            }
+            long plain = dungeon.Waves.Sum(w => (long)w.Count * CombatManager.GoldFor(w.Enemy));
+
+            var alone = Player(GearPerk.EnemyGold);
+            Assert.Greater(alone.Combat.GearPerkFor("melee", GearPerk.EnemyGold), 0, "it wears a ring with gold from enemies");
+            long before = alone.Gold;
+            Assert.IsTrue(alone.Combat.StartDungeon(dungeon, "melee"), alone.Combat.LastMessage);
+            for (int i = 0; i < 100000 && alone.Combat.IsActive; i++) alone.Combat.Tick(.25f);
+            long earned = alone.Gold - before;
+            Assert.Greater(earned, plain, "the bonus counts alone");
+            Assert.AreEqual(earned, Together(Player(GearPerk.EnemyGold)), "and together");
+            Assert.AreEqual(earned * .5, Together(Player(GearPerk.EnemyGold), .5), 1, "half of the part, half of the gold");
+
+            var lucky = Player(GearPerk.TripleGold);
+            if (lucky.Combat.GearPerkFor("melee", GearPerk.TripleGold) == 0) lucky = Player(GearPerk.DoubleGold);
+            Assert.Greater(Enumerable.Range(0, 400).Average(_ => Together(lucky)), Together(Player(GearPerk.LastStand)) * 1.02, "a ring that sometimes doubles or triples it");
+        }
+
         [Test]
         public void AFallNeverTakesALegendaryPiece()
         {
