@@ -313,39 +313,6 @@ namespace Pachari.UI
                     new SceneLight(LightKind.Fire, 380f, 960f, 300f, .5f, Fire, 0f), new SceneLight(LightKind.Fire, 1230f, 920f, 300f, .5f, Fire, 0f),
                 },
             },
-            ["water_kelp"] = new LivingScene
-            {
-                Cell = 1f,
-                Zones = new[]
-                {
-                    MoveZone.Sway(9f, 2f, 1.05f, 420f, 210f, .16f, .3f),                       // the kelp in front
-                    MoveZone.Sway(4f, 1f, .8f, 300f, 170f, .1f, .3f),                          // the kelp and the water behind it
-                    MoveZone.Water(190f, 236f, 5f, 1.6f, 1.5f, 90f, 13f, 9f, .55f, .5f, Rgb(70, 130, 120)), // the surface
-                    MoveZone.Sway(3.4f, .8f, 1.15f, 90f, 120f, .06f, .7f),                     // the moss that hangs from the cave
-                    MoveZone.Sway(1.7f, .3f, 1.1f, 60f, 200f, .05f, .8f),                      // the tops of the pines
-                    MoveZone.Water(396f, 432f, 4f, 1.2f, 1.7f, 60f, 11f, 8f, .6f, .7f, Rgb(70, 130, 120)),  // the pool in front
-                    MoveZone.Flow(0f, -9f, 11f, 9f, 9f, .5f, Rgb(120, 170, 170)),              // the spray on the rocks
-                },
-                Veils = new[] { SceneVeil.Rays(1f, 58f, .5f, Rgb(40, 150, 104), .62f, 1f), SceneVeil.Mist(6f, 90f, .5f, Rgb(118, 166, 176), .4f, .78f, 1f) },
-            },
-            ["water_trench"] = new LivingScene
-            {
-                Cell = 1f,
-                Zones = new[]
-                {
-                    MoveZone.Clouds(10f, 95f, 8f, 130f, 60f, .36f),                                // the clouds
-                    MoveZone.Water(255f, 432f, 0f, 0f, 1.05f, 150f, 26f, 10f, .6f, .8f, Rgb(28, 62, 102)), // the sea
-                    MoveZone.Shine(.05f, .75f, 60f, 34f, .8f, .1f, .4f),                    // the light that runs down the rocks
-                    MoveZone.Flow(0f, 30f, 17f, 7f, 22f, .7f, Rgb(20, 90, 130)),               // the fall of light in the middle
-                },
-                Lights = new[]
-                {
-                    new SceneLight(LightKind.Glow, 240f, 236f, 190f, .8f, new Color(.2f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 100f, 236f, 90f, .7f, new Color(.4f, .5f, 1f), .01f),
-                    new SceneLight(LightKind.Glow, 582f, 156f, 90f, .8f, new Color(.25f, .5f, 1f), .01f), new SceneLight(LightKind.Glow, 530f, 200f, 60f, .7f, new Color(.4f, .5f, 1f), .01f),
-                    new SceneLight(LightKind.Glow, 372f, 178f, 90f, .7f, new Color(.2f, .75f, 1f), .01f), new SceneLight(LightKind.Glow, 512f, 372f, 80f, .6f, new Color(.2f, .85f, 1f), .01f),
-                },
-                Veils = new[] { SceneVeil.Mist(9f, 105f, .6f, Rgb(62, 100, 140), .44f, .78f, 1f) },
-            },
         };
 
         /// <summary>How this picture moves; null for one nobody wrote anything for.</summary>

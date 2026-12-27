@@ -8,182 +8,234 @@ namespace Pachari.UI
     {
         private static readonly Dictionary<string, LivingScene> Waters = new()
         {
+            ["water_trench"] = new LivingScene
+            {
+                Zones = new[]
+                {
+                    MoveZone.Clouds(6f, 95f, 8f, 130f, 60f, .07f),                              // the clouds
+                    MoveZone.Water(255f, 432f, 0f, 0f, 1f, 150f, 26f, 9f, .5f, .8f, Rgb(28, 62, 102)), // the sea
+                    MoveZone.Shine(.05f, -.75f, 60f, 34f, .75f, .1f, .4f),                     // the light that runs down the cliffs
+                    MoveZone.Flow(0f, 30f, 17f, 6f, 22f, .6f, Rgb(20, 90, 130)),               // the fall of light in the middle
+                },
+                Pieces = new[]
+                {
+                    ScenePiece.Hang(454f, 291f, 46f, 12f, 1.6f, 3.4f), ScenePiece.Hang(474f, 293f, 60f, 14f, 1.9f, 3.9f), ScenePiece.Hang(495f, 296f, 46f, 12f, 1.6f, 3.6f), // seaweed
+                    ScenePiece.Hang(576f, 304f, 40f, 40f, 1.3f, 4.1f),                         // the chain
+                },
+                Lights = new[]
+                {
+                    new SceneLight(LightKind.Glow, 232f, 226f, 180f, .7f, new Color(.2f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 50f, 208f, 60f, .7f, new Color(.4f, .5f, 1f), .01f),
+                    new SceneLight(LightKind.Glow, 96f, 234f, 60f, .7f, new Color(.4f, .5f, 1f), .01f), new SceneLight(LightKind.Glow, 583f, 158f, 80f, .7f, new Color(.25f, .5f, 1f), .01f),
+                    new SceneLight(LightKind.Glow, 528f, 199f, 55f, .7f, new Color(.4f, .5f, 1f), .01f), new SceneLight(LightKind.Glow, 384f, 176f, 70f, .6f, new Color(.2f, .75f, 1f), .01f),
+                },
+                Veils = new[] { SceneVeil.Mist(8f, 105f, .5f, Rgb(46, 92, 146), .44f, .78f, 1f) },
+            },
+            ["water_kelp"] = new LivingScene
+            {
+                Zones = new[]
+                {
+                    MoveZone.Water(178f, 432f, 0f, 0f, 1.1f, 130f, 22f, 8f, .5f, .7f, Rgb(50, 110, 104)), // the bay
+                    MoveZone.Sway(2.2f, 1.1f, .65f, 110f, 80f, .08f, .3f),                      // the kelp that floats in it
+                    MoveZone.Clouds(9f, 95f, 7f, 130f, 60f, .07f),                             // the wisp of a cloud
+                    MoveZone.Flow(3f, -8f, 13f, 9f, 9f, .5f, Rgb(120, 170, 170)),              // the spray on the rocks
+                },
+                Pieces = new[]
+                {
+                    ScenePiece.Hang(407f, 2f, 100f, 16f, 3f, 4.2f), ScenePiece.Hang(486f, 26f, 100f, 18f, 3f, 4.4f), ScenePiece.Hang(556f, 42f, 57f, 14f, 2f, 3.6f), ScenePiece.Hang(625f, 68f, 76f, 16f, 2.6f, 4f), // moss
+                    ScenePiece.Hang(547f, 231f, 55f, 14f, 1.8f, 3.4f), ScenePiece.Hang(576f, 234f, 55f, 14f, 1.8f, 3.7f), // kelp at the jetty
+                },
+                Veils = new[] { SceneVeil.Mist(6f, 90f, .45f, Rgb(128, 186, 184), .42f, .8f, 1f) },
+            },
             ["water_creek"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Water(255f, 432f, 0f, 0f, 1.2f, 130f, 22f, 9f, .5f, .7f, Rgb(70, 86, 120)), // the creek
-                    MoveZone.Flow(-14f, 7f, 20f, 16f, 9f, .6f, Rgb(110, 124, 150)),            // where it comes under the bridge
+                    MoveZone.Water(240f, 432f, 0f, 0f, 1.1f, 130f, 22f, 8f, .45f, .7f, Rgb(70, 86, 120)), // the creek
+                    MoveZone.Flow(0f, 14f, 24f, 14f, 14f, .6f, Rgb(110, 124, 150)),            // where it comes under the bridge
+                    MoveZone.Clouds(6f, 95f, 7f, 120f, 50f, .12f, .2f, .3f, .7f),               // the clouds over the castle
                 },
                 Pieces = new[]                                                                 // the branches of the willow, one by one
                 {
-                    ScenePiece.Hang(19f, 0f, 73f, 32f, 5f, 3.6f), ScenePiece.Hang(66f, 0f, 109f, 32f, 5f, 4.2f), ScenePiece.Hang(83f, 0f, 135f, 32f, 6f, 4.4f), ScenePiece.Hang(101f, 30f, 61f, 32f, 4f, 3.8f),
-                    ScenePiece.Hang(115f, 0f, 45f, 32f, 3f, 3.4f), ScenePiece.Hang(133f, 0f, 113f, 32f, 5.5f, 4.2f), ScenePiece.Hang(152f, 28f, 69f, 32f, 4.5f, 3.8f), ScenePiece.Hang(168f, 0f, 69f, 32f, 4f, 3.7f),
-                    ScenePiece.Hang(223f, 0f, 41f, 32f, 2.6f, 3.4f), ScenePiece.Hang(284f, 48f, 79f, 32f, 4.5f, 3.9f), ScenePiece.Hang(304f, 66f, 73f, 32f, 4.5f, 3.9f), ScenePiece.Hang(322f, 60f, 87f, 32f, 4.5f, 4.1f),
-                    ScenePiece.Hang(313f, 0f, 71f, 32f, 4.5f, 3.8f), ScenePiece.Hang(378f, 56f, 85f, 32f, 4.5f, 4f), ScenePiece.Hang(416f, 80f, 57f, 32f, 4f, 3.6f), ScenePiece.Hang(429f, 114f, 87f, 32f, 5.5f, 4f),
-                    ScenePiece.Hang(445f, 78f, 149f, 32f, 6.5f, 4.6f), ScenePiece.Hang(466f, 126f, 107f, 32f, 6f, 4.3f), ScenePiece.Hang(479f, 120f, 59f, 32f, 4f, 3.7f), ScenePiece.Hang(492f, 76f, 95f, 32f, 5.5f, 4.1f),
-                    ScenePiece.Hang(506f, 60f, 43f, 32f, 3f, 3.5f), ScenePiece.Hang(525f, 64f, 99f, 32f, 5.5f, 4.2f), ScenePiece.Hang(543f, 70f, 67f, 32f, 4.5f, 3.8f), ScenePiece.Hang(553f, 0f, 55f, 32f, 3.6f, 3.6f),
-                    ScenePiece.Hang(575f, 0f, 41f, 32f, 3f, 3.4f), ScenePiece.Hang(677f, 20f, 71f, 32f, 4.5f, 3.9f), ScenePiece.Hang(698f, 0f, 117f, 32f, 6f, 4.3f), ScenePiece.Hang(738f, 0f, 81f, 32f, 4.5f, 3.9f),
-                    ScenePiece.Hang(758f, 0f, 127f, 32f, 6f, 4.4f),
+                    ScenePiece.Hang(56f, 34f, 70f, 16f, 2.4f, 3.8f), ScenePiece.Hang(86f, 0f, 100f, 18f, 3f, 4.3f), ScenePiece.Hang(112f, 0f, 88f, 18f, 2.8f, 4f), ScenePiece.Hang(137f, 0f, 68f, 16f, 2.3f, 3.7f),
+                    ScenePiece.Hang(172f, 0f, 68f, 16f, 2.3f, 3.9f), ScenePiece.Hang(284f, 0f, 98f, 18f, 3f, 4.2f), ScenePiece.Hang(315f, 2f, 116f, 18f, 3.2f, 4.5f), ScenePiece.Hang(350f, 14f, 80f, 16f, 2.5f, 3.9f),
+                    ScenePiece.Hang(381f, 23f, 106f, 18f, 3f, 4.4f), ScenePiece.Hang(416f, 15f, 89f, 16f, 2.7f, 4f), ScenePiece.Hang(442f, 13f, 137f, 18f, 3.4f, 4.7f), ScenePiece.Hang(475f, 15f, 85f, 18f, 2.6f, 4.1f),
+                    ScenePiece.Hang(507f, 30f, 94f, 18f, 2.8f, 4.2f), ScenePiece.Hang(542f, 33f, 118f, 18f, 3.2f, 4.5f), ScenePiece.Hang(720f, 0f, 96f, 18f, 2.8f, 4.1f), ScenePiece.Hang(746f, 0f, 119f, 18f, 3.2f, 4.4f),
+                    ScenePiece.Plant(34f, 187f, 58f, 16f, 1.5f, 3.6f), ScenePiece.Plant(74f, 193f, 56f, 16f, 1.4f, 3.8f), ScenePiece.Plant(108.5f, 205f, 46f, 14f, 1.3f, 3.5f), // the foxgloves
                 },
-
+                Veils = new[] { SceneVeil.Mist(5f, 90f, .4f, Rgb(74, 92, 150), .42f, .8f, 1f) },
             },
             ["water_millpond"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Flow(0f, 26f, 58f, 9f, 24f, .7f, Rgb(120, 128, 140)),             // the water on the wheel
-                    MoveZone.Water(262f, 432f, 0f, 0f, 1.2f, 120f, 22f, 7f, .5f, .7f, Rgb(96, 74, 44)), // the pond
+                    MoveZone.Water(260f, 432f, 0f, 0f, 1f, 120f, 22f, 7f, .4f, .7f, Rgb(96, 74, 44)), // the pond
+                    MoveZone.Flow(0f, 26f, 54f, 9f, 22f, .6f, Rgb(120, 128, 140)),             // the water on the wheel
                     MoveZone.Flow(0f, 14f, 24f, 6f, 16f, .6f, Rgb(120, 140, 160)),             // the fall in the distance
-                    MoveZone.Smoke(.1f, -.5f, 16f, 12f, .4f),                                   // smoke from the chimney
+                    MoveZone.Drift(12f, -1.4f, 4f, 26f, 2f, .3f),                              // smoke from the chimney
                     MoveZone.Glass(8f),                                                        // the lantern and the windows
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Swing(108.5f, 139f, 40f, 3.2f, 2.8f),                           // the lantern under the brace
-                    ScenePiece.Branch(513f, 57f, 465f, 60f, 26f, 2f, 3.9f), ScenePiece.Swing(500f, 71f, 40f, 3f, 3.3f), ScenePiece.Swing(441f, 18f, 24f, 3.5f, 3f), ScenePiece.Swing(431f, 10f, 40f, 2.4f, 3.6f), ScenePiece.Swing(463f, 11f, 24f, 3.5f, 3.2f), // the oak in front
-                    ScenePiece.Hang(589f, 50f, 34f, 12f, 2f, 3.1f), ScenePiece.Hang(600f, 50f, 22f, 10f, 1.5f, 2.8f), ScenePiece.Hang(628f, 45f, 20f, 10f, 1.4f, 2.7f), // moss
-                    ScenePiece.Swing(672f, 48f, 52f, 2.2f, 3.5f), ScenePiece.Hang(707f, 144f, 36f, 12f, 2f, 3.2f), ScenePiece.Plant(684f, 300f, 82f, 30f, 3f, 3.6f), // red leaves, moss, bulrushes
+                    ScenePiece.Swing(123.5f, 121f, 57f, 2.6f, 3f),                             // the lantern under the beam
+                    ScenePiece.Branch(590f, 43f, 452f, 58f, 46f, 2.6f, 4.3f), ScenePiece.Branch(481f, 10f, 391f, 12f, 36f, 1.5f, 3.8f), // the oak
+                    ScenePiece.Hang(608f, 27f, 42f, 12f, 1.7f, 3.3f), ScenePiece.Hang(630f, 16f, 60f, 14f, 2.1f, 3.9f), ScenePiece.Hang(654f, 15f, 38f, 12f, 1.5f, 3.1f), ScenePiece.Hang(676f, 28f, 42f, 12f, 1.7f, 3.5f), // moss
+                    ScenePiece.Plant(486f, 405f, 70f, 34f, 1.9f, 3.9f),                        // the bulrushes
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 398f, 184f, 120f, 1f, Lamp), new SceneLight(LightKind.Lamp, 378f, 88f, 60f, 1f, Lamp), new SceneLight(LightKind.Lamp, 178f, 80f, 45f, 1f, Lamp),
-                    new SceneLight(LightKind.Lamp, 109f, 166f, 80f, 1f, Lamp, .02f, 1).On(3.2f, 1.3f, 0f, 24f, 8f, 1f), new SceneLight(LightKind.Lamp, 465f, 190f, 60f, 1f, Lamp),
+                    new SceneLight(LightKind.Lamp, 396f, 183f, 120f, 1f, Lamp), new SceneLight(LightKind.Lamp, 380f, 90f, 60f, 1f, Lamp), new SceneLight(LightKind.Lamp, 178f, 81f, 45f, 1f, Lamp),
+                    new SceneLight(LightKind.Lamp, 123.5f, 160f, 80f, 1f, Lamp, .02f, 1).On(12f, 3.8f, 0f, 28f, 8f, 3f), new SceneLight(LightKind.Lamp, 465f, 190f, 60f, 1f, Lamp),
                 },
                 Veils = new[] { SceneVeil.Mist(5f, 80f, .4f, Rgb(120, 128, 160), .42f, .8f, 1f) },
-
             },
             ["water_pond"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Flow(0f, 22f, 44f, 8f, 22f, .7f, Rgb(90, 110, 150)),              // the little fall
-                    MoveZone.Water(228f, 432f, 0f, 0f, 1.05f, 120f, 24f, 6f, .5f, .6f, Rgb(110, 70, 110)), // the pond
-                    MoveZone.Clouds(12f, 100f, 8f, 150f, 60f, .22f, .3f, .2f, .5f),                             // the evening sky
+                    MoveZone.Water(226f, 432f, 0f, 0f, 1f, 120f, 24f, 6f, .4f, .6f, Rgb(110, 70, 110)), // the pond
+                    MoveZone.Flow(15f, 7f, 22f, 6f, 14f, .5f, Rgb(90, 110, 150)),              // the little fall runs over the stones
+                    MoveZone.Flow(0f, 22f, 40f, 7f, 20f, .55f, Rgb(90, 110, 150)),             // and down
+                    MoveZone.Clouds(8f, 90f, 7f, 150f, 60f, .07f, .25f, .4f, .9f),             // the bands of cloud
+                    MoveZone.Sway(2f, .4f, .95f, 210f, 420f, .05f, .5f),                       // the bulrushes
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Hang(123f, 74f, 64f, 20f, 2.6f, 3.6f), ScenePiece.Hang(144f, 46f, 64f, 18f, 2.4f, 3.4f), ScenePiece.Hang(165f, 29f, 82f, 20f, 3f, 3.8f), ScenePiece.Hang(199f, 35f, 64f, 18f, 2.4f, 3.5f),
-                    ScenePiece.Swing(362f, 34f, 72f, 2f, 3.7f), ScenePiece.Swing(452f, 28f, 52f, 2.2f, 3.4f), ScenePiece.Swing(736f, 18f, 56f, 2.4f, 3.5f),
-                    ScenePiece.Float(173f, 306f, 46f, 2.2f, 1.6f, 3.4f), ScenePiece.Float(550f, 210f, 28f, 1.8f, 1.3f, 2.9f), ScenePiece.Float(584f, 263f, 34f, 2f, 1.5f, 3.1f), ScenePiece.Mirror(8, 172f, 350f, 46f, 2.2f, 1.6f),
+                    ScenePiece.Hang(108f, 58f, 72f, 20f, 2.4f, 3.6f), ScenePiece.Hang(138f, 40f, 68f, 18f, 2.3f, 3.4f), ScenePiece.Hang(166f, 30f, 68f, 20f, 2.4f, 3.8f), ScenePiece.Hang(199f, 38f, 60f, 18f, 2.2f, 3.5f), // blossoms
+                    ScenePiece.Swing(352f, -3f, 66f, 2f, 3.7f), ScenePiece.Swing(446f, -3f, 72f, 2f, 4f), ScenePiece.Swing(717f, -3f, 62f, 2.1f, 3.5f), // leaves
+                    ScenePiece.Float(175f, 294f, 40f, 2.2f, 1.6f, 3.4f), ScenePiece.Float(551f, 209f, 20f, 1.8f, 1.3f, 2.9f), ScenePiece.Float(573f, 262f, 24f, 2f, 1.5f, 3.1f), ScenePiece.Mirror(8, 175f, 354f, 40f, 2.2f, 1.6f), // dragonflies
                 },
-                Veils = new[] { SceneVeil.Mist(6f, 90f, .5f, Rgb(120, 116, 160), .42f, .8f, 1f) },
+                Veils = new[] { SceneVeil.Mist(6f, 90f, .5f, Rgb(100, 112, 176), .42f, .8f, 1f) },
             },
             ["water_river"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Flow(-6f, 11f, 30f, 16f, 22f, .28f, Rgb(120, 170, 170)),          // the rapids
-                    MoveZone.Water(283f, 432f, 0f, 0f, 1.6f, 120f, 22f, 14f, .5f, .6f, Rgb(80, 130, 130)), // the calm water in front
-                    MoveZone.Clouds(10f, 90f, 8f, 130f, 60f, .28f),                                // the clouds
+                    MoveZone.Water(284f, 432f, 0f, 0f, 1.5f, 120f, 22f, 12f, .4f, .6f, Rgb(80, 130, 130)), // the calm water in front
+                    MoveZone.Flow(10f, 9f, 30f, 10f, 16f, .28f, Rgb(120, 170, 170)),            // the rapids, from the left
+                    MoveZone.Flow(-10f, 8f, 30f, 10f, 16f, .28f, Rgb(120, 170, 170)),           // and from the right
                     MoveZone.Flow(3f, -8f, 14f, 9f, 9f, .5f, Rgb(140, 170, 170)),              // the spray
+                    MoveZone.Clouds(7f, 90f, 8f, 130f, 60f, .07f),                             // the clouds
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Branch(668f, 8f, 558f, 30f, 44f, 2.2f, 4f), ScenePiece.Branch(692f, 48f, 598f, 79f, 40f, 1.8f, 3.6f),
+                    ScenePiece.Branch(729f, 29f, 606f, 42f, 40f, 2.6f, 4.2f), ScenePiece.Branch(728f, 72f, 611f, 88f, 38f, 2.5f, 3.9f), ScenePiece.Branch(727f, 124f, 645f, 146f, 32f, 2f, 3.6f), // the spruce
+                    ScenePiece.Hang(485f, 309f, 30f, 12f, 1.3f, 3.2f),                         // moss at the jetty
                 },
-                Veils = new[] { SceneVeil.Mist(8f, 90f, .5f, Rgb(140, 156, 184), .4f, .78f, 1f) },
+                Veils = new[] { SceneVeil.Mist(8f, 90f, .45f, Rgb(116, 146, 184), .4f, .78f, 1f) },
             },
             ["water_falls"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Flow(0f, 20f, 50f, 9f, 26f, .32f, Rgb(120, 134, 180)),            // the falls
-                    MoveZone.Water(298f, 432f, 0f, 0f, 1.4f, 120f, 22f, 8f, .5f, .6f, Rgb(80, 96, 140)), // the water below
+                    MoveZone.Water(300f, 432f, 0f, 0f, 1.3f, 120f, 22f, 8f, .45f, .6f, Rgb(80, 96, 140)), // the water below
+                    MoveZone.Flow(0f, 20f, 50f, 8f, 26f, .3f, Rgb(120, 134, 180)),             // the falls
+                    MoveZone.Shine(-.12f, .02f, 26f, 4f, .5f, .1f, .5f),                       // the pools between them
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Branch(596f, 14f, 480f, 42f, 44f, 2.2f, 4.1f), ScenePiece.Swing(590f, 27f, 42f, 2.6f, 3.2f), ScenePiece.Hang(671f, 50f, 120f, 32f, 3f, 4.3f), ScenePiece.Branch(128f, 74f, 190f, 76f, 34f, 1.6f, 3.7f),
+                    ScenePiece.Branch(601f, 16f, 477f, 46f, 50f, 2.6f, 4.4f), ScenePiece.Branch(502f, 4f, 422f, 16f, 28f, 1.8f, 3.8f), // the big tree
+                    ScenePiece.Hang(613f, 24f, 112f, 16f, 2.8f, 4.3f), ScenePiece.Hang(660f, 28f, 142f, 16f, 3.2f, 4.7f), // its vines
+                    ScenePiece.Branch(60f, 58f, 123f, 56f, 28f, 1.5f, 3.7f), ScenePiece.Plant(384f, 150f, 40f, 44f, 1.2f, 3.5f), // the red maples
+                    ScenePiece.Plant(699f, 307f, 38f, 36f, 1.4f, 3.3f), ScenePiece.Plant(716f, 402f, 42f, 40f, 1.5f, 3.6f), // ferns
                 },
-                Veils = new[] { SceneVeil.Mist(10f, 84f, .6f, Rgb(140, 152, 200), .4f, .78f, 1f) },
+                Veils = new[] { SceneVeil.Mist(9f, 84f, .5f, Rgb(116, 146, 210), .4f, .78f, 1f) },
             },
             ["water_coast"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Clouds(14f, 100f, 9f, 150f, 60f, .22f, .5f, .2f, .5f),                                // the storm clouds
-                    MoveZone.Swell(222f, 432f, .4f, 150f, 30f, .28f, .9f, .4f, Rgb(120, 76, 66), 16f, 40f), // the sea
+                    MoveZone.Water(221f, 432f, 0f, 0f, 1.1f, 130f, 22f, 9f, .4f, .65f, Rgb(120, 76, 66)), // the sea
+                    MoveZone.Clouds(7f, 95f, 8f, 150f, 60f, .08f, .35f, .3f, .7f),              // the evening clouds
                     MoveZone.Flow(3f, -9f, 14f, 9f, 9f, .5f, Rgb(170, 150, 150)),              // spray on the rocks
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Hang(678f, 137f, 46f, 12f, 1.8f, 3.1f),
+                    ScenePiece.Hang(639f, 137f, 52f, 46f, 1.8f, 3.8f),                         // the net
+                    ScenePiece.Hang(425f, 283f, 46f, 12f, 1.6f, 3.4f), ScenePiece.Hang(450f, 283f, 48f, 12f, 1.7f, 3.7f), ScenePiece.Hang(475f, 285f, 40f, 12f, 1.5f, 3.2f), // seaweed
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Lamp, 517f, 161f, 70f, 1f, Lamp, .05f), new SceneLight(LightKind.Glow, 362f, 62f, 150f, .35f, new Color(1f, .6f, .25f)),
-                    new SceneLight(LightKind.Glow, 502f, 118f, 90f, .35f, new Color(1f, .6f, .25f)),
+                    new SceneLight(LightKind.Lamp, 516.5f, 161f, 70f, 1f, Lamp, .05f), new SceneLight(LightKind.Glow, 372f, 72f, 150f, .3f, new Color(1f, .6f, .25f)),
                 },
-                Veils = new[] { SceneVeil.Rays(1f, 46f, .3f, Rgb(200, 116, 70), -.5f, 1f), SceneVeil.Mist(8f, 80f, .45f, Rgb(150, 128, 140), .4f, .78f, 1f) },
+                Veils = new[] { SceneVeil.Rays(1f, 46f, .3f, Rgb(200, 116, 70), -.5f, 1f), SceneVeil.Mist(7f, 80f, .4f, Rgb(126, 100, 136), .4f, .78f, 1f) },
             },
             ["water_grotto"] = new LivingScene
             {
                 Zones = new[]
                 {
                     MoveZone.Shine(.16f, .1f, 44f, 34f, .8f, .1f, .45f),                       // the glowing plants
-                    MoveZone.Water(243f, 432f, 0f, 0f, .95f, 140f, 26f, 5f, .5f, .7f, Rgb(40, 110, 110)), // the still water
+                    MoveZone.Water(247f, 432f, 0f, 0f, .9f, 140f, 20f, 5f, .4f, .7f, Rgb(40, 110, 110)), // the still water
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Hang(522f, 316f, 46f, 32f, 1.8f, 3.5f),
+                    ScenePiece.Hang(236.5f, 46f, 88f, 14f, 2.2f, 4.3f), ScenePiece.Hang(315f, 38f, 82f, 14f, 2.1f, 4.1f), ScenePiece.Hang(489f, 74f, 109f, 14f, 2.6f, 4.7f), ScenePiece.Hang(551.5f, 55f, 87f, 14f, 2.2f, 4.4f), // glowing moss
+                    ScenePiece.Hang(494.5f, 320f, 24f, 12f, 1f, 3.2f), ScenePiece.Hang(525f, 325f, 36f, 14f, 1.4f, 3.5f), // moss at the jetty
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Glow, 208f, 28f, 90f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 402f, 72f, 60f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 150f, 168f, 100f, .8f, Teal, .012f),
-                    new SceneLight(LightKind.Glow, 250f, 200f, 90f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 80f, 204f, 80f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 696f, 190f, 90f, .8f, Teal, .012f),
-                    new SceneLight(LightKind.Glow, 712f, 48f, 80f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 730f, 340f, 80f, .8f, Teal, .012f), new SceneLight(LightKind.Glow, 710f, 272f, 50f, .8f, Teal, .012f),
+                    new SceneLight(LightKind.Glow, 99f, 146f, 80f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 166f, 182f, 70f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 71f, 211f, 80f, .7f, Teal, .012f),
+                    new SceneLight(LightKind.Glow, 236f, 204f, 60f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 212f, 235f, 60f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 392f, 224f, 70f, .7f, Teal, .012f),
+                    new SceneLight(LightKind.Glow, 718f, 78f, 80f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 712f, 186f, 90f, .7f, Teal, .012f), new SceneLight(LightKind.Glow, 718f, 352f, 80f, .7f, Teal, .012f),
                 },
-                Veils = new[] { SceneVeil.Mist(4f, 100f, .45f, Rgb(70, 120, 150), .42f, .8f, 1f) },
+                Veils = new[] { SceneVeil.Mist(4f, 100f, .4f, Rgb(36, 92, 128), .42f, .8f, 1f) },
             },
             ["water_sea"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Clouds(14f, 100f, 9f, 170f, 70f, .22f, .5f, .2f, .5f),                                 // the clouds
-                    MoveZone.Swell(231f, 432f, .45f, 170f, 46f, .36f, .8f, .5f, Rgb(80, 100, 116)), // the swell
-                    MoveZone.Flow(-3f, 18f, 60f, 6f, 26f, .24f, Rgb(70, 80, 100)),              // rain far away
-                    MoveZone.Shine(-.35f, .8f, 13f, 10f, .55f, .1f, .4f),              // foam that runs down the wave in front
+                    MoveZone.Clouds(6f, 100f, 9f, 170f, 70f, .2f, .45f, .25f, .6f),            // the clouds
+                    MoveZone.Swell(232f, 432f, .45f, 170f, 46f, .34f, .8f, .5f, Rgb(80, 100, 116)), // the swell
+                    MoveZone.Flow(-6f, 19f, 60f, 6f, 26f, .2f, Rgb(70, 80, 100)),              // rain far away
+                    MoveZone.Shine(-.35f, .8f, 13f, 10f, .5f, .1f, .4f),                       // foam that runs down the wave in front
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Ship(174.5f, 231.5f, 231f, 34f, 3f, 5.2f, .45f), ScenePiece.Hang(415f, 324f, 50f, 24f, 2.4f, 3.5f),
+                    ScenePiece.Ship(219.5f, 233.5f, 233f, 34f, 2.6f, 5.2f, .4f),
+                    ScenePiece.Hang(600f, 183f, 40f, 24f, 1.6f, 3.6f), ScenePiece.Hang(394f, 320f, 40f, 12f, 1.5f, 3.3f), ScenePiece.Hang(415f, 324f, 42f, 12f, 1.6f, 3.5f), // the net and the ropes
                 },
-                Lights = new[] { new SceneLight(LightKind.Glow, 168f, 116f, 170f, .3f, new Color(1f, .75f, .4f)) },
-                Veils = new[] { SceneVeil.Rays(1f, 44f, .3f, Rgb(190, 150, 100), .5f, 1f) },
+                Lights = new[] { new SceneLight(LightKind.Glow, 72f, 112f, 170f, .3f, new Color(1f, .75f, .4f)) },
+                Veils = new[] { SceneVeil.Rays(1f, 44f, .25f, Rgb(190, 150, 100), .1f, 1f) },
             },
             ["water_reef"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Drift(14f, 0f, 2.2f, 46f, 0f, .3f),                                 // the clouds
-                    MoveZone.Water(160f, 276f, 2.4f, .7f, 1.5f, 100f, 16f, 10f, .5f, .5f, Rgb(80, 150, 150)), // the surface
-                    MoveZone.Shine(.22f, .16f, 26f, 18f, 1f, .1f, .5f),                        // light that plays on the sand
-                    MoveZone.Flow(2f, -8f, 13f, 9f, 9f, .5f, Rgb(140, 170, 170)),              // spray
+                    MoveZone.Water(172f, 432f, 0f, 0f, 1.05f, 120f, 22f, 8f, .4f, .6f, Rgb(70, 130, 130)), // the sea
+                    MoveZone.Shine(.22f, .16f, 26f, 18f, .8f, .1f, .5f),                       // light that plays on the coral under it
+                    MoveZone.Clouds(6f, 95f, 8f, 150f, 60f, .06f, .25f, .3f, .8f),             // the clouds
                 },
-                Veils = new[] { SceneVeil.Rays(1f, 60f, .45f, Rgb(50, 150, 140), .55f, 1f), SceneVeil.Mist(7f, 84f, .5f, Rgb(130, 148, 176), .4f, .78f, 1f) },
+                Pieces = new[]
+                {
+                    ScenePiece.Plant(56.5f, 313f, 52f, 40f, 1.6f, 4.6f), ScenePiece.Plant(117f, 316f, 34f, 46f, 2f, 3.9f), // sea fans, each with its tuft of seaweed
+                    ScenePiece.Plant(212f, 377f, 53f, 46f, 1.7f, 4.9f), ScenePiece.Plant(283f, 379f, 42f, 54f, 2.3f, 4.1f),
+                    ScenePiece.Plant(401f, 332f, 46f, 44f, 1.5f, 4.4f), ScenePiece.Plant(465f, 334f, 36f, 50f, 2f, 3.8f),
+                    ScenePiece.Hang(522f, 232f, 44f, 12f, 1.5f, 3.4f), ScenePiece.Hang(558f, 239f, 40f, 12f, 1.4f, 3.2f), // the ends of the ropes
+                },
+                Lights = new[] { new SceneLight(LightKind.Glow, 516f, 109f, 90f, .3f, new Color(1f, .7f, .35f)) },
+                Veils = new[] { SceneVeil.Mist(6f, 84f, .42f, Rgb(136, 120, 168), .42f, .8f, 1f) },
             },
             ["water_lagoon"] = new LivingScene
             {
                 Zones = new[]
                 {
-                    MoveZone.Shine(.9f, .5f, 9f, 9f, .9f, .12f, .45f),                         // the stars twinkle
-                    MoveZone.Water(234f, 432f, 0f, 0f, .95f, 130f, 26f, 5f, .5f, .7f, Rgb(80, 70, 130)), // the still water
-                    MoveZone.Clouds(0f, 90f, 7f, 130f, 60f, .36f, .3f, .12f, .4f),                               // the clouds
-                    MoveZone.Shine(.1f, .16f, 40f, 40f, .75f, .1f, .5f),                       // the crystals
-                    MoveZone.Flow(0f, 18f, 40f, 6f, 20f, .5f, Rgb(110, 120, 170)),             // the falls
+                    MoveZone.Shine(.9f, .5f, 9f, 9f, .8f, .12f, .45f),                         // the stars twinkle
+                    MoveZone.Water(233f, 432f, 0f, 0f, .9f, 130f, 26f, 5f, .45f, .7f, Rgb(80, 70, 130)), // the still water
+                    MoveZone.Clouds(4f, 95f, 7f, 130f, 60f, .1f, .2f, .2f, .5f),               // the clouds
+                    MoveZone.Shine(.1f, .16f, 40f, 40f, .7f, .1f, .5f),                        // the crystals
+                    MoveZone.Flow(0f, 18f, 40f, 5f, 20f, .5f, Rgb(110, 120, 170)),             // the falls
                 },
                 Pieces = new[]
                 {
-                    ScenePiece.Branch(728f, 118f, 588f, 106f, 60f, 2.2f, 4.4f), ScenePiece.Branch(668f, 34f, 622f, 36f, 26f, 1.5f, 3.5f),
+                    ScenePiece.Branch(735f, 139f, 568f, 130f, 42f, 2.4f, 4.5f), ScenePiece.Branch(737f, 68f, 609f, 82f, 34f, 1.9f, 3.9f), // the violet tree
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Glow, 230f, 70f, 80f, .6f, new Color(.7f, .6f, 1f), .012f), new SceneLight(LightKind.Glow, 322f, 146f, 70f, .6f, new Color(.4f, .85f, 1f), .012f),
-                    new SceneLight(LightKind.Glow, 74f, 206f, 60f, .6f, new Color(.6f, .7f, 1f), .012f), new SceneLight(LightKind.Glow, 126f, 206f, 60f, .6f, new Color(.9f, .6f, 1f), .012f),
-                    new SceneLight(LightKind.Glow, 244f, 154f, 60f, .8f, new Color(.7f, .4f, 1f), .012f), new SceneLight(LightKind.Glow, 366f, 100f, 60f, .5f, new Color(1f, .8f, .9f), .012f),
-                    new SceneLight(LightKind.Glow, 660f, 204f, 60f, .6f, new Color(.8f, .7f, 1f), .012f), new SceneLight(LightKind.Glow, 692f, 374f, 70f, .6f, new Color(.7f, .7f, 1f), .01f),
+                    new SceneLight(LightKind.Glow, 140f, 88f, 80f, .6f, new Color(.7f, .6f, 1f), .012f), new SceneLight(LightKind.Glow, 322f, 142f, 60f, .6f, new Color(.6f, .7f, 1f), .012f),
+                    new SceneLight(LightKind.Glow, 86f, 198f, 70f, .6f, new Color(.8f, .65f, 1f), .012f), new SceneLight(LightKind.Glow, 378f, 218f, 45f, .6f, new Color(.7f, .7f, 1f), .012f),
+                    new SceneLight(LightKind.Glow, 487f, 208f, 50f, .6f, new Color(.6f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 366f, 97f, 50f, .5f, new Color(1f, .8f, .9f), .012f),
+                    new SceneLight(LightKind.Glow, 654f, 206f, 60f, .6f, new Color(.8f, .7f, 1f), .012f), new SceneLight(LightKind.Glow, 690f, 380f, 60f, .6f, new Color(.5f, .85f, 1f), .01f),
                 },
-                Veils = new[] { SceneVeil.Mist(6f, 90f, .5f, Rgb(92, 104, 170), .42f, .8f, 1f) },
+                Veils = new[] { SceneVeil.Mist(6f, 90f, .45f, Rgb(70, 96, 176), .42f, .8f, 1f) },
             },
         };
     }
