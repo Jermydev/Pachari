@@ -145,6 +145,8 @@ namespace Pachari.Save
         public string arrowPoints, element;
         /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
         public bool damageTypesTold;
+        /// <summary>The player was told that enemies dodge (false in older saves, and as long as they do not).</summary>
+        public bool dodgeTold;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

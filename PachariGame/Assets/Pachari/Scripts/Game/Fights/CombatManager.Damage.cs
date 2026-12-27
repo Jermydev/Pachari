@@ -90,7 +90,7 @@ namespace Pachari.Game
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
             var ammo = AmmoInUse;
             if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
-            damage *= DamageTypes.DamageFactor(MatchOf(CurrentEnemy, ActiveSkillId));
+            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f;
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;

@@ -29,11 +29,10 @@ namespace Pachari.Game
             Id = DungeonBossId(dungeon.Id);
             name = dungeon.DisplayName;
             Level = dungeon.RecommendedLevel;
-            parts = waves.Select(w => w.Enemy.Spot).ToArray();
             doneAfter = new double[waves.Length];
             double sum = 0;
             for (int i = 0; i < waves.Length; i++) doneAfter[i] = sum += (double)waves[i].Enemy.MaximumHealth * waves[i].Count;
-            HealthPerPlayer = (int)sum;
+            health = healthWithMisses = (int)sum;
             AttackSeconds = waves.Length > 0 ? waves[0].Enemy.AttackInterval : 1;
             ShardId = "";
             gear = gearNow = Array.Empty<string>();

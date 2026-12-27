@@ -61,7 +61,7 @@ namespace Pachari.Game
                     }
                     toHit += every;
                     if (luck.Hits(chance, fight.IsReadyIn(style, level, every))) health -= hit;
-                    health -= fight.Strike(style, level, every, hit / every * chance / 100, enemy.IsBoss, (int)Math.Ceiling(health), playerHealth, 0, out int heal);
+                    health -= fight.Strike(style, level, every, hit / every * (chance / 100.0), enemy.IsBoss, (int)Math.Ceiling(health), playerHealth, 0, out int heal);
                     if (i >= warmUp) sum.Healed += heal;
                 }
                 if (i < warmUp) continue;

@@ -45,6 +45,7 @@ namespace Pachari.UI
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);
             cardMatchup.EnableInClassList("enemy-card__matchup--good", good);
+            cardMatchup.EnableInClassList("enemy-card__matchup--bad", combat.MatchOf(enemy, style) == TypeMatch.Wrong);
             SetDisplay(cardWhy, cardWhy.text.Length > 0);
             SetDisplay(cardTaken, cardTaken.text.Length > 0);
         }

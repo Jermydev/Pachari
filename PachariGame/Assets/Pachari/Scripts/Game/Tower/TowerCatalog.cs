@@ -37,7 +37,8 @@ namespace Pachari.Game
         public const double PayShare = .8;
 
         // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
-        private const double FirstHealth = 1275, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
+        private static double FirstHealth => EnemiesDodge.IsOn ? 1275 : 1500;
+        private const double HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
         private const double BossHealth = 1.6, BossStrength = 1.15;
         // The same for every enemy, and so is the dodge chance; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
@@ -83,7 +84,7 @@ namespace Pachari.Game
             bool boss = IsBossFloor(number);
             int level = LevelOf(number);
             uint dice = Dice(week, number);
-                        int hitNumber = (int)(dice % 3), pair = (int)(Dice(week, number + SecondThrow) % 3);
+            int hitNumber = (int)(dice % 3), pair = (int)(Dice(week, number + SecondThrow) % 3);
             var (one, two) = ElementPairs[pair];
             var (notOne, notTwo) = ElementPairs[(pair + 1) % 3];
             var (hit, notHit) = (DamageTypes.Hits[hitNumber], DamageTypes.Hits[(hitNumber + 1) % 3]);
@@ -93,7 +94,8 @@ namespace Pachari.Game
             var own = near[(int)(dice / 3 % near.Count)];
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
-                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }));
+                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, 
+                EnemiesDodge.IsOn ? new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }) : WeakSpots.StrongTo(hit, one, two));
             return new TowerFloor
             {
                 Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),

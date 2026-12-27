@@ -7,7 +7,10 @@ namespace Pachari.Skills
     /// <summary>How a kind of damage suits an enemy.</summary>
     public enum TypeMatch { Wrong = -1, Plain = 0, Right = 1 }
 
-    /// <summary>What is right and wrong for one enemy, or for one part of a boss, how well it dodges, and one short line why.</summary>
+    /// <summary>
+    /// What is right and wrong for one enemy, or for one part of a boss, how well it dodges, and one short line why. One without misses (see
+    /// <see cref="EnemiesDodge"/>) has nothing wrong and an own percent for everything that is right.
+    /// </summary>
     public sealed class WeakSpot
     {
         public static readonly WeakSpot None = new(0, Array.Empty<CombatDamageType>(), Array.Empty<CombatDamageType>());
@@ -17,15 +20,31 @@ namespace Pachari.Skills
         public readonly IReadOnlyList<CombatDamageType> Right, Wrong;
         /// <summary>"Thick hide.", and why the wrong kinds are wrong: "It lives in water."</summary>
         public readonly string Why, WhyWrong;
+        private readonly int[] more; // without misses: how much more damage each of the right kinds does, in percent
 
         public WeakSpot(int dodge, IReadOnlyList<CombatDamageType> right, IReadOnlyList<CombatDamageType> wrong, string why = "", string whyWrong = "")
         {
             (Dodge, Right, Wrong, Why, WhyWrong) = (dodge, right, wrong, why, whyWrong);
         }
 
+        /// <summary>One without misses.</summary>
+        internal WeakSpot(IReadOnlyList<(CombatDamageType type, int percent)> weakTo, string why = "")
+            : this(0, weakTo.Select(w => w.type).ToArray(), Array.Empty<CombatDamageType>(), why) => more = weakTo.Select(w => w.percent).ToArray();
+
+        /// <summary>Hits can miss it, and kinds can be wrong.</summary>
+        public bool CanBeMissed => more == null && (Dodge > 0 || Wrong.Count > 0);
+
         public TypeMatch MatchOf(CombatDamageType type) => Has(Right, type) ? TypeMatch.Right : Has(Wrong, type) ? TypeMatch.Wrong : TypeMatch.Plain;
         /// <summary>Of a hundred hits with this kind so many hit.</summary>
-        public int HitChance(CombatDamageType type) => DamageTypes.HitChance(Dodge, MatchOf(type));
+        public int HitChance(CombatDamageType type) => more != null ? 100 : DamageTypes.HitChance(Dodge, MatchOf(type));
+
+        /// <summary>So many percent more damage this kind does, or less when it is wrong.</summary>
+        public int Bonus(CombatDamageType type)
+        {
+            if (more == null) return (int)MatchOf(type) * DamageTypes.DamagePercent;
+            for (int i = 0; i < more.Length; i++) if (Right[i] == type) return more[i];
+            return 0;
+        }
 
         private static bool Has(IReadOnlyList<CombatDamageType> all, CombatDamageType type)
         {
@@ -51,7 +70,6 @@ namespace Pachari.Skills
         public static float HealthShare(int dodge) => dodge <= 0 ? 1 : Math.Min(.85f, 1 - dodge / 100f);
 
         public static int HitChance(int dodge, TypeMatch match) => Math.Clamp(100 - dodge + (int)match * HitPoints, 0, 100);
-        public static float DamageFactor(TypeMatch match) => 1 + (int)match * DamagePercent / 100f;
 
         public static readonly IReadOnlyList<CombatDamageType> Hits = new[] { CombatDamageType.Slashing, CombatDamageType.Piercing, CombatDamageType.Blunt };
         /// <summary>In the order of the buttons on the class page.</summary>
@@ -72,17 +90,19 @@ namespace Pachari.Skills
     /// </summary>
     public sealed class HitLuck
     {
-        private double due, next;
+        private double due;
+        private double? next; // rolled with the first hit that can miss: where nothing misses, nothing is rolled
         private readonly Func<double> roll;
 
         /// <param name="roll">A number from 0 to 1 for every miss: when the next one comes. Always 0 is the worst luck there is, a miss as soon as one can be.</param>
-        public HitLuck(Func<double> roll) { this.roll = roll; next = roll(); }
+        public HitLuck(Func<double> roll) => this.roll = roll;
 
         /// <summary>One hit with this chance, from 0 to 100. A sure one can not miss; the miss that was due comes with a later hit.</summary>
         public bool Hits(int chance, bool isSure = false)
         {
             if (chance >= 100) return true;
             due += 1 - chance / 100.0;
+            next ??= roll();
             if (isSure || due <= next) return true;
             due -= 1;
             next = roll();

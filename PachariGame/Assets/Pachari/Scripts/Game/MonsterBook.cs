@@ -116,6 +116,9 @@ namespace Pachari.Game
         public int TotalGoldPercentFromPlaces => FinishedPlaces * PlaceGoldPercent;
 
         public static string WeaknessText(CombatEnemyDefinition enemy) =>
-            enemy.WeakTo.Count > 0 ? DamageWords.Upper(DamageWords.Kinds(enemy.WeakTo)) : "Nothing";
+            KindsText(enemy.WeakTo);
+        /// <summary>What hits it less often and does less.</summary>
+        public static string WrongText(CombatEnemyDefinition enemy) => KindsText(enemy.Spot.Wrong);
+        private static string KindsText(IReadOnlyList<CombatDamageType> kinds) => kinds.Count > 0 ? DamageWords.Upper(DamageWords.Kinds(kinds)) : "Nothing";
     }
 }

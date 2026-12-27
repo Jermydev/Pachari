@@ -15,6 +15,7 @@ namespace Pachari.UI
             if (effectsCombat != null)
             {
                 effectsCombat.Hit -= OnHitShown;
+                effectsCombat.Missed -= OnMissShown;
                 effectsCombat.AttackBlocked -= OnBlockShown;
                 effectsCombat.AttackDodged -= OnDodgeShown;
                 effectsCombat.BarrierHit -= OnBarrierShown;
@@ -26,6 +27,7 @@ namespace Pachari.UI
             if (manager == null) return;
             effects ??= new FightEffects(playerPortrait.parent, playerPortrait.parent) { OwnType = () => effectsCombat.DamageTypeOf(effectsCombat.ActiveSkillId) };
             manager.Hit += OnHitShown;
+            manager.Missed += OnMissShown;
             manager.AttackBlocked += OnBlockShown;
             manager.AttackDodged += OnDodgeShown;
             manager.BarrierHit += OnBarrierShown;
@@ -41,6 +43,13 @@ namespace Pachari.UI
             if (enemy == null) return;
             if (byPlayer) { int hit = effectsCombat.PlayerDamage(); effects.Say(FightNumber.Hit, hit, FightEffects.SizeOf(hit, enemy.MaximumHealth)); }
             else effects.Blow(effectsCombat.LastBlow, effectsCombat.PlayerMaximumHealth, enemy.IsBoss, effectsCombat.WasCrushed);
+        }
+
+        // The blow is swung to its end, but only a word comes of it.
+        private void OnMissShown()
+        {
+            motion.Hit();
+            effects.Say(FightNumber.Miss, 0);
         }
 
         private void OnBlockShown() => effects.Say(FightNumber.Blocked, 0);

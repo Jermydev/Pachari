@@ -149,7 +149,7 @@ namespace Pachari.Tests
             Assert.AreEqual("You take your Bloodstone Mace. It does the most damage here.", best.Take(session, "melee"));
             Assert.AreEqual(("bloodstone_mace", shield), (Held(session).Id, Shield(session)));
             Assert.AreEqual(CombatDamageType.Blunt, session.Combat.DamageTypeOf("melee"));
-            var skin = enemies.First(e => e.WeakTo.Contains(CombatDamageType.Slashing) && !e.WeakTo.Contains(CombatDamageType.Blunt));
+            var skin = enemies.First(e => e.Spot.Bonus(CombatDamageType.Slashing) is WeakSpots.Strong or DamageTypes.DamagePercent && !e.WeakTo.Contains(CombatDamageType.Blunt));
             Assert.AreEqual(CombatDamageType.Slashing, BestWeapon.For(session, db, "melee", skin).Type, "and the way back");
             Assert.IsTrue(session.Combat.HasWeaponsOf(CombatDamageType.Blunt));
         }

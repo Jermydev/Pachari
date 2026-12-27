@@ -9,13 +9,13 @@ namespace Pachari.Tests
     {
         /// <summary>The class that brings what this enemy is weak to; another one only when none does.</summary>
         public static string StyleFor(CombatManager combat, CombatEnemyDefinition foe, string otherwise = "melee") =>
-            RaidFighter.Styles.OrderByDescending(s => combat.CanFightWith(s) ? (int)combat.MatchOf(foe, s) : -2).First() is var best && combat.IsRight(foe, best) ? best : otherwise;
+            RaidFighter.Styles.OrderByDescending(s => combat.CanFightWith(s) ? combat.WeakBonus(foe, s) : -100).First() is var best && combat.IsRight(foe, best) ? best : otherwise;
 
         /// <summary>The points and the element that do the most against this enemy.</summary>
         public static void Take(CombatManager combat, CombatEnemyDefinition foe)
         {
-            combat.TakeType(DamageTypes.Hits.OrderByDescending(foe.Spot.MatchOf).First());
-            combat.TakeType(DamageTypes.Elements.OrderByDescending(foe.Spot.MatchOf).First());
+            combat.TakeType(DamageTypes.Hits.OrderByDescending(foe.Spot.Bonus).First());
+            combat.TakeType(DamageTypes.Elements.OrderByDescending(foe.Spot.Bonus).First());
         }
 
         /// <summary>

@@ -31,8 +31,22 @@ namespace Pachari.Game
         /// <summary>"Steel Arrows with Razor points"</summary>
         public static string WithPoints(ItemDefinition ammo, CombatDamageType points) => $"{ammo.DisplayName} with {Tips(points)}";
 
-        /// <summary>"Weak to slashing, piercing and ice." Empty when it is weak to nothing.</summary>
-        public static string WeakTo(IReadOnlyList<CombatDamageType> weakTo) => weakTo.Count == 0 ? "" : $"Weak to {Kinds(weakTo)}.";
+        /// <summary>
+        /// "Weak to slashing. A little weak to piercing and ice." With enemies that dodge nothing is only a little right: "Weak to slashing, piercing and ice."
+        /// Empty when it is weak to nothing.
+        /// </summary>
+        public static string WeakTo(WeakSpot spot)
+        {
+            bool IsStrong(CombatDamageType type) => EnemiesDodge.IsOn || spot.Bonus(type) >= WeakSpots.Strong;
+            string strong = List(spot.Right.Where(IsStrong)), small = List(spot.Right.Where(t => !IsStrong(t)));
+            return strong.Length == 0 ? small.Length == 0 ? "" : $"A little weak to {small}." : $"Weak to {strong}.{(small.Length == 0 ? "" : $" A little weak to {small}.")}";
+
+            static string List(IEnumerable<CombatDamageType> types) => types.Any() ? Kinds(types) : "";
+        }
+
+        /// <summary>"Dodges 15%. Wrong here: blunt and fire." Empty while enemies do not dodge.</summary>
+        public static string DodgeAndWrong(WeakSpot spot) =>
+            !spot.CanBeMissed ? "" : $"Dodges {spot.Dodge}%.{(spot.Wrong.Count == 0 ? "" : $" Wrong here: {Kinds(spot.Wrong)}.")}";
 
         /// <summary>"blunt, fire and earth"; "slashing and any magic", "blunt and any magic but fire" where nearly all elements are right.</summary>
         public static string Kinds(IEnumerable<CombatDamageType> weakTo)
@@ -54,18 +68,24 @@ namespace Pachari.Game
         public static string Mine(string style, CombatDamageType mine) =>
             style == "magic" ? $"Your {Of(mine)} is" : style == "ranged" ? $"Your {Tips(mine)} are" : "Your weapon is";
 
-        /// <summary>"Your fire is wrong for it: you hit less often and do 10% less damage."</summary>
-        /// <param name="mine">From <see cref="Mine"/>.</param>
-        public static string Matched(string mine, TypeMatch match) => match == TypeMatch.Right
-            ? $"{mine} right for it: you hit more often and do {DamageTypes.DamagePercent}% more damage."
-            : $"{mine} wrong for it: you hit less often and do {DamageTypes.DamagePercent}% less damage.";
+        /// <summary>"right for it: hit chance 100%, 10% more damage" and "wrong for it: hit chance 70%, 10% less damage".</summary>
+        /// <param name="chance">Of a hundred hits so many hit.</param>
+        /// <param name="where">"for it", or "for this part" in a raid.</param>
+        public static string Matched(TypeMatch match, int chance, string where = "for it") => match == TypeMatch.Plain ? $"hit chance {chance}%"
+            : $"{(match == TypeMatch.Right ? "right" : "wrong")} {where}: hit chance {chance}%, {DamageTypes.DamagePercent}% {(match == TypeMatch.Right ? "more" : "less")} damage";
 
-        /// <summary>"Water would be right for it."</summary>
+        /// <summary>While nothing misses: "Your fire is right for it: 20% more damage."</summary>
+        public static string Right(string style, CombatDamageType mine, WeakSpot spot) =>
+            $"{(style == "magic" && DamageTypes.Elements.All(spot.Right.Contains) ? "Any element is right here" : $"{Mine(style, mine)} right for it")}: {spot.Bonus(mine)}% more damage.";
+
+        /// <summary>"Water would be right for it." While nothing misses: "Nothing is lost. Water would do 20% more."</summary>
         /// <param name="needed">"arrows" or "bolts" when the player has none, and points would do nothing.</param>
-        public static string Better(string style, CombatDamageType better, TypeMatch match, string needed = "")
+        public static string Better(string style, CombatDamageType better, WeakSpot spot, string needed = "")
         {
             string what = style == "magic" ? Name(better) : style == "ranged" ? Upper(Tips(better)) : $"A {Of(better)} weapon";
-            return $"{what} would be {(match == TypeMatch.Right ? "right for it" : "better")}{(needed.Length > 0 ? $", but you need {needed} for that" : "")}.";
+            string but = needed.Length > 0 ? $", but you need {needed} for that" : "";
+            return !EnemiesDodge.IsOn ? $"Nothing is lost. {what} would do {spot.Bonus(better)}% more{but}."
+                : $"{what} would be {(spot.MatchOf(better) == TypeMatch.Right ? "right for it" : "better")}{but}.";
         }
 
         internal static string Upper(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);

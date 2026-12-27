@@ -10,15 +10,15 @@ namespace Pachari.Skills
     /// enemy up here by its id. Everybody has something right for every class. Wrong are one kind of hit and two elements at most. In the Goblin Forest no hit is
     /// wrong at all, not even with bare fists, and neither is the fire a mage begins with.
     /// </summary>
-    public static class WeakSpots
+    public static partial class WeakSpots
     {
         /// <summary>How well enemies dodge: big ones that can not move, heavy ones, the usual ones, quick ones, and small or flying ones.</summary>
         public const int Rooted = 5, Heavy = 10, Usual = 15, Quick = 20, Flying = 25;
 
         private static readonly Dictionary<string, WeakSpot> table = Table();
 
-        public static WeakSpot Of(string enemyId) => enemyId != null && table.TryGetValue(enemyId, out var spot) ? spot : WeakSpot.None;
-        public static bool Knows(string enemyId) => enemyId != null && table.ContainsKey(enemyId);
+        public static WeakSpot Of(string enemyId) => enemyId != null && (EnemiesDodge.IsOn ? table : before).TryGetValue(enemyId, out var spot) ? spot : WeakSpot.None;
+        public static bool Knows(string enemyId) => enemyId != null && table.ContainsKey(enemyId) && before.ContainsKey(enemyId);
 
         private static Dictionary<string, WeakSpot> Table()
         {

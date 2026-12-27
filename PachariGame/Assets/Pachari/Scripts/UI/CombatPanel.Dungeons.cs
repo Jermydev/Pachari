@@ -94,8 +94,9 @@ namespace Pachari.UI
                     waveName.AddToClassList("dungeon-wave__name");
                     var waveInfo = new Label(wave?.Enemy == null ? "" : $"Level {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} health · {(wave.Enemy.WeakTo.Count > 0 ? "weak to " + DamageWords.Kinds(wave.Enemy.WeakTo) : "no weakness")}");
                     waveInfo.AddToClassList("dungeon-wave__info");
+                    if (wave?.Enemy != null) waveRow.tooltip = DamageWords.DodgeAndWrong(wave.Enemy.Spot);
                     if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
-                        waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
+                        waveRow.tooltip += (waveRow.tooltip.Length > 0 ? "\n\n" : "") + "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
                     waveText.Add(waveName);
                     waveText.Add(waveInfo);
                     waveRow.Add(image);

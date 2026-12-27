@@ -138,6 +138,7 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
+            fightWeak.tooltip = DamageWords.DodgeAndWrong(boss.SpotIn(fight.phase));
             fightWeak.text = weak.Length == 0 ? "No weakness" : $"Weak to {weak}{(boss.IsDungeon ? "" : " now")}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
             if (boss.IsDungeon) RefreshWave(boss, fight);
@@ -214,8 +215,11 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             var type = session.Combat.DamageTypeOf(me.Style);
-            var match = session.Combat.MatchOf(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
-            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{(match == TypeMatch.Plain ? "" : $"\n{(match == TypeMatch.Right ? "Right" : "Wrong")} for this part")}";
+            var foe = boss.Foe(raids.Board.fight.phase, raids.BestLevel);
+            var (spot, match) = (foe.Spot, session.Combat.MatchOf(foe, me.Style));
+            string suits = spot.CanBeMissed ? $"\n{DamageWords.Upper(DamageWords.Matched(match, session.Combat.HitChance(foe, me.Style), "for this part"))}."
+                : match == TypeMatch.Right ? $"\nRight for this part: {spot.Bonus(type)}% more damage." : "";
+            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{suits}";
             string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

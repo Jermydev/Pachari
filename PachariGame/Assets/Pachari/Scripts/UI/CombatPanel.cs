@@ -85,7 +85,7 @@ namespace Pachari.UI
         private bool refreshQueued;
         private CombatEnemyDefinition shownDetailsEnemy;
         private SecondForm shownDetailsForm;
-        private Label enemyAttackStat;
+        private Label enemyAttackStat, hitChanceStat;
         private BarrierBar healthBar;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
@@ -525,11 +525,12 @@ namespace Pachari.UI
             if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && enemyAttackStat != null)
             {
                 enemyAttackStat.text = AttackStatText(enemy);
+                if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
             shownDetailsForm = ShownForm;
-            enemyAttackStat = null;
+            enemyAttackStat = hitChanceStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
             if (enemy == null) return;
@@ -537,7 +538,12 @@ namespace Pachari.UI
             enemyAttackStat = AddEnemyStat("ATTACK", AttackStatText(enemy));
             AddEnemyStat("ARMOR", enemy.Armour.ToString());
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
-            AddEnemyStat("WEAK TO", MonsterBook.WeaknessText(enemy)).parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {enemy.Spot.Why}".Trim();
+            AddEnemyStat("WEAK TO", MonsterBook.WeaknessText(enemy)).parent.tooltip = $"{DamageWords.WeakTo(enemy.Spot)} {enemy.Spot.Why}".Trim();
+            if (enemy.Spot.CanBeMissed)
+            {
+                AddEnemyStat("WRONG", MonsterBook.WrongText(enemy)).parent.tooltip = $"{DamageWords.DodgeAndWrong(enemy.Spot)} {enemy.Spot.WhyWrong}".Trim();
+                hitChanceStat = AddEnemyStat("YOUR HIT CHANCE", HitChanceText(enemy));
+            }
             foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)
@@ -551,6 +557,8 @@ namespace Pachari.UI
             none.AddToClassList("combat-panel-caption");
             enemyDropRows.Add(none);
         }
+
+        private string HitChanceText(CombatEnemyDefinition enemy) => $"{combat.HitChance(enemy, combat.ActiveSkillId)}%";
 
         private Label AddEnemyStat(string name, string value)
         {

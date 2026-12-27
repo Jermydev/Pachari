@@ -20,7 +20,7 @@ namespace Pachari.Game
             attack?.Style == ActiveSkillId && IsActive && !IsEnemyDefeated ? Special.ShownCharge(attack, Math.Min(playerAttackTimer, PlayerAttackInterval)) : Special.ChargeOf(attack);
 
         // With the misses on average: a special attack never misses, so it is worth that much less against an enemy that dodges well.
-        private float HitsPerSecondDamage(float interval) => PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId) / interval * HitChance(CurrentEnemy, ActiveSkillId) / 100f;
+        private float HitsPerSecondDamage(float interval) => PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId) / interval * (HitChance(CurrentEnemy, ActiveSkillId) / 100f);
 
         /// <summary>The special attacks that go off with this hit.</summary>
         private void StrikeSpecials(float interval, double sinceHit)
@@ -45,7 +45,7 @@ namespace Pachari.Game
                 int evasion = EvasionPercent;
                 float hit = PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId);
                 int chance = HitChance(CurrentEnemy, ActiveSkillId);
-                var of = (hit, chance, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(hit / every * chance / 100), PlayerMaximumHealth);
+                var of = (hit, chance, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(hit / every * (chance / 100f)), PlayerMaximumHealth);
                 if (forecasts.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fight;
                 var fight = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), hit, chance, every, evasion / 100.0,
                     new CombatEnemyFacts(of.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);

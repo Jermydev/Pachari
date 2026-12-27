@@ -128,6 +128,7 @@ namespace Pachari.UI
                 var wave = dungeon.Wave(i);
                 waveRows[i].Icon.image = wave.Enemy.Icon;
                 waveRows[i].Name.text = $"Wave {i + 1}: {wave.Count} × {wave.Enemy.DisplayName}";
+                waveRows[i].Root.tooltip = DamageWords.DodgeAndWrong(wave.Enemy.Spot);
                 waveRows[i].Info.text = $"Level {wave.Enemy.Level}, {wave.Enemy.MaximumHealth:N0} health for each of you, {WeakText(dungeon, i)}";
             }
         }

@@ -32,7 +32,8 @@ namespace Pachari.Game
         private void WithstandBlow(RaidMoment now)
         {
             combat.TrainWithstood(now.Foe, Style);
-            bool back = SwitchSecondsLeft <= 0 && combat.CanFightWith(Style) && random.Next(10000) < combat.StruckBackPercent(Style) * combat.HitChance(now.Foe, Style);
+            bool back = SwitchSecondsLeft <= 0 && combat.CanFightWith(Style) && random.Next(100) < combat.StruckBackPercent(Style) &&
+                combat.HitChance(now.Foe, Style) is var chance && (chance >= 100 || random.Next(100) < chance); // the hit back can miss too
             if (back)
             {
                 LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now)));

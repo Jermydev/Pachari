@@ -29,32 +29,41 @@ namespace Pachari.UI
         {
             this.needed = needed;
             Clear();
+            if (spot.CanBeMissed) Add(Word("Weak to:"));
             // Where all elements are right but one at most, one sign says so: the wrong one stands behind it.
             bool anyMagic = DamageTypes.Elements.Count(spot.Right.Contains) >= DamageTypes.Elements.Count - 1;
             if (anyMagic)
             {
-                var any = Sign(spot.Right.First(DamageTypes.IsElement), "Any magic", "", mine);
+                var any = Sign(spot, spot.Right.First(DamageTypes.IsElement), "Any magic", "", mine);
                 any.EnableInClassList("damage-sign--mine", style == "magic" && spot.Right.Contains(mine));
                 Add(any);
             }
-            foreach (var type in spot.Right.Where(t => !anyMagic || !DamageTypes.IsElement(t))) Add(Sign(type, DamageWords.Name(type), style, mine));
+            foreach (var type in spot.Right.Where(t => !anyMagic || !DamageTypes.IsElement(t)).OrderByDescending(spot.Bonus)) Add(Sign(spot, type, DamageWords.Name(type), style, mine));
             if (spot.Wrong.Count == 0) return;
-            var wrong = new Label("Wrong:");
-            wrong.AddToClassList("damage-signs__wrong");
-            Add(wrong);
+            Add(Word("Wrong:"));
             foreach (var type in spot.Wrong)
             {
-                var sign = Sign(type, DamageWords.Name(type), "", mine);
+                var sign = Sign(spot, type, DamageWords.Name(type), "", mine);
+                (sign.pickingMode, sign.tooltip) = (PickingMode.Position, spot.WhyWrong);
                 sign.AddToClassList("damage-sign--wrong");
                 sign.EnableInClassList("damage-sign--mine", type == mine && DamageTypes.Of(style).Contains(type));
                 Add(sign);
             }
         }
 
-        private Button Sign(CombatDamageType type, string word, string style, CombatDamageType mine)
+        private static Label Word(string text)
         {
-            var sign = new Button { text = word, name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
+            var word = new Label(text);
+            word.AddToClassList("damage-signs__word");
+            return word;
+        }
+
+        private Button Sign(WeakSpot spot, CombatDamageType type, string word, string style, CombatDamageType mine)
+        {
+            // Without misses the kinds do not all do the same, so the sign says how much.
+            var sign = new Button { text = spot.CanBeMissed ? word : $"{word} +{spot.Bonus(type)}%", name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
             sign.AddToClassList("damage-sign");
+            sign.EnableInClassList("damage-sign--small", !spot.CanBeMissed && spot.Bonus(type) < WeakSpots.Strong);
             sign.style.color = DamageColours.ForWords(type);
             bool isMine = style.Length > 0 && type == mine;
             sign.EnableInClassList("damage-sign--mine", isMine);

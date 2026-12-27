@@ -10,7 +10,7 @@ namespace Pachari.Game
     public sealed partial class CombatManager
     {
         /// <summary>The same with the misses counted, for comparing.</summary>
-        internal double RaidHitOnAverage(CombatEnemyDefinition boss, string style) => RaidHit(boss, style) * HitChance(boss, style) / 100;
+        internal double RaidHitOnAverage(CombatEnemyDefinition boss, string style) => RaidHit(boss, style) * (HitChance(boss, style) / 100.0);
 
         /// <summary>One hit on this boss with that style's gear. A skill surge is one player's luck, so it doesn't count in a raid.</summary>
         internal double RaidHit(CombatEnemyDefinition boss, string style) =>

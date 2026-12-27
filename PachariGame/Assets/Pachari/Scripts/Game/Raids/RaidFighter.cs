@@ -221,17 +221,15 @@ namespace Pachari.Game
             if (!combat.CanFightWith(Style)) return;
             double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now);
             int chance = combat.HitChance(now.Foe, Style);
-            float every = combat.RaidHitSeconds(Style);
-            combat.UseRaidAmmo(Style);
             hitLuck ??= new HitLuck(random.NextDouble);
-            if (hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), every)))
-            {
-                LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
-                Count(LastHit);
-                Struck?.Invoke(RaidStrike.Hit, LastHit);
-            }
-            else Struck?.Invoke(RaidStrike.Missed, 0);
-            double perSecond = one * combat.LuckyHitsOnAverage(Style) / every * chance / 100;
+            // A hit that a special attack goes off with never misses.
+            bool hits = hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), combat.RaidHitSeconds(Style)));
+            if (hits) LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
+            combat.UseRaidAmmo(Style);
+            if (hits) Count(LastHit);
+            Struck?.Invoke(hits ? RaidStrike.Hit : RaidStrike.Missed, hits ? LastHit : 0);
+            float every = combat.RaidHitSeconds(Style);
+            double perSecond = one * combat.LuckyHitsOnAverage(Style) / every * (chance / 100.0);
             Count(special.Strike(Style, combat.StyleLevel(Style), every, perSecond, now.Foe.IsBoss, int.MaxValue, MaximumHealth, 0, out int healed));
             Health = Math.Min(MaximumHealth, Health + healed);
         }
