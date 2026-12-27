@@ -252,6 +252,26 @@ namespace Pachari.Tests
             Assert.That(now, Is.EqualTo(old).Within(old * .02));
         }
 
+        /// <summary>Ham and Honey Bread have less on top than other dishes with a crop. On their cards that must not read like a mistake: a later meal of the new ones never shows less than an earlier one.</summary>
+        [Test]
+        public void ALaterMealShowsMoreXp()
+        {
+            var ways = Meals.Select(m => db.FindAction(m.ActionId)).Append(db.FindAction("cooking.bear_stew")).OrderBy(a => a.RequiredLevel).ToList();
+            TestContext.WriteLine(string.Join(", ", ways.Select(a => $"{a.RequiredLevel} {a.Item.DisplayName} {a.Xp}")));
+            for (int i = 1; i < ways.Count; i++) Assert.Greater(ways[i].Xp, ways[i - 1].Xp, ways[i].Id);
+        }
+
+        /// <summary>The star "Best XP" must not stand on a meal at all.</summary>
+        [Test]
+        public void TheStarForTheBestXpIsNeverOnAMeal()
+        {
+            var session = GameSession.CreateNew(0, "Cook", DateTime.UtcNow, db);
+            foreach (var skill in db.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+            foreach (var item in db.AllItems) session.Inventory.Set(item.Id, 100);
+            foreach (string skill in crafts.Select(c => c.Skill).Distinct()) Assert.IsNull(BestXp.For(session, db.Get(skill)), skill);
+            Assert.IsNotNull(BestXp.For(session, db.Get("hunting")));
+        }
+
         /// <summary>With a full barn: crops for nothing, but the time to gather the rest counted.</summary>
         [Test]
         public void CookingTakesAsLongAsBeforeWithAllCropsAtHand()

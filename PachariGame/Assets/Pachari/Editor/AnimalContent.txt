@@ -10,13 +10,13 @@ animal | badger | Badger | 55 | 115 | honeycomb | Honeycomb | 25 | The badger st
 animal | salamander | Salamander | 88 | 4000 | salamander_oil | Salamander Oil | 76 | It never gets cold. Keep it away from paper, hay and people who don't listen. | raw_salamander_meat | Raw Salamander Meat | 38
 #
 # meal | id | name | Cooking level | helps | % XP | % speed | seconds | gold | XP before the curve | % XP on top | made of | text
-# Dishes with a crop pay 20% on top. Ham and Honey Bread pay less: one badger gives both honey and meat, so they are quick to gather for.
+# Dishes with a crop pay 20% on top. Ham and Honey Bread have less on top (one badger gives both honey and meat, so they are quick to gather for), but still more XP than Bear Stew at 55.
 meal | shepherds_pie | Shepherd's Pie | 12 | leatherworking | 3 | 1 | 360 | 34 | 24 | 20 | raw_mutton:1, potato:1, carrot:1 | The shepherd says it tastes best on a hill, in the wind, with nobody asking for a bite.
 meal | mutton_dumplings | Mutton Dumplings | 18 | melee | 4 | 1 | 360 | 46 | 34 | 20 | raw_mutton:1, wheat:1, sage:1 | Eat six before a fight. After eight, sit down and let the others go first.
 meal | ibex_pasty | Ibex Pasty | 42 | ranged | 5 | 2 | 465 | 94 | 84 | 20 | raw_ibex_meat:1, wheat:1, rosemary:1 | One hand for the pasty, one for the rock. That's how it was meant to be eaten.
 meal | turtle_soup | Turtle Soup | 46 | magic | 6 | 2 | 495 | 102 | 94 | 20 | raw_turtle_meat:1, corn:1, thyme:1 | It can't be hurried. Nothing about it ever could.
-meal | honey_glazed_ham | Honey-Glazed Ham | 57 | melee | 6 | 2 | 525 | 124 | 126 | -10 | raw_badger_meat:1, honeycomb:1, carrot:1 | It shines like a new helmet. Please don't wear it.
-meal | honey_bread | Honey Bread | 60 | magic | 6 | 3 | 540 | 130 | 135 | -30 | honeycomb:1, wheat:2 | Bake it with the window shut. The bees still remember.
+meal | honey_glazed_ham | Honey-Glazed Ham | 57 | melee | 6 | 2 | 525 | 124 | 126 | 0 | raw_badger_meat:1, honeycomb:1, carrot:1 | It shines like a new helmet. Please don't wear it.
+meal | honey_bread | Honey Bread | 60 | magic | 6 | 3 | 540 | 130 | 135 | -12 | honeycomb:1, wheat:2 | Bake it with the window shut. The bees still remember.
 meal | salamander_steak | Salamander Steak | 90 | ranged | 8 | 3 | 645 | 190 | 247 | 20 | raw_salamander_meat:1, duskberry:1 | It's done when you say so. It was hot long before the fire.
 #
 # craft | id | name | skill | button | level | gold | XP before the curve | tab | made of | text

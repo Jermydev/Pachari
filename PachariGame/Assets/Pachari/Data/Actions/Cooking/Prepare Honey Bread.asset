@@ -32,7 +32,7 @@ MonoBehaviour:
   laterIngredients: []
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  xpBonusPercent: -30
+  xpBonusPercent: -12
   category: Hearty Recipes
   requiredToolTier: 0
   byproducts: []
