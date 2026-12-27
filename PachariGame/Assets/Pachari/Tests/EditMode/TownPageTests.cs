@@ -264,9 +264,9 @@ namespace Pachari.Tests
             using (var enter = PointerEnterEvent.GetPooled()) { enter.target = board; board.SendEvent(enter); }
             Assert.AreEqual("Notice Board", root.Q<Label>("town-info-name").text);
             StringAssert.Contains(session.Contracts.EnemyOf(job).DisplayName, root.Q<Label>("town-info-next").text);
-            Assert.AreEqual(DisplayStyle.Flex, board[1].style.display.value, "it lights up");
+            Assert.AreEqual(DisplayStyle.Flex, board.Q("town-board-outline").style.display.value, "it lights up");
             using (var leave = PointerLeaveEvent.GetPooled()) { leave.target = board; board.SendEvent(leave); }
-            Assert.AreEqual(DisplayStyle.None, board[1].style.display.value);
+            Assert.AreEqual(DisplayStyle.None, board.Q("town-board-outline").style.display.value);
             Assert.AreEqual(DisplayStyle.None, root.Q("town-info").style.display.value);
             // A building after it has its own card again.
             using (var enter = PointerEnterEvent.GetPooled()) { enter.target = root.Q("town-building-inn"); root.Q("town-building-inn").SendEvent(enter); }
