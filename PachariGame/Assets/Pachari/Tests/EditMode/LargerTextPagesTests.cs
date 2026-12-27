@@ -71,7 +71,8 @@ namespace Pachari.Tests
             var need = e.MeasureTextSize(e.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
             if (wraps && need.x > box.width + 1f) // a box that is just as wide as its text would wrap here, but not on the screen
             {
-                foreach (string word in System.Text.RegularExpressions.Regex.Replace(e.text, "<[^>]+>", "").Split()) broken |= e.MeasureTextSize(word, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x > box.width + 1f;
+                // A line may also end after a hyphen: "Honey-" and "Glazed Ham".
+                foreach (string word in System.Text.RegularExpressions.Regex.Split(System.Text.RegularExpressions.Regex.Replace(e.text, "<[^>]+>", ""), @"\s|(?<=\w-)(?=\w)")) broken |= e.MeasureTextSize(word, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x > box.width + 1f;
                 need = e.MeasureTextSize(e.text, box.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined);
                 need.x = Mathf.Min(need.x, box.width);
             }
