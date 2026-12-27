@@ -306,3 +306,12 @@ The owner has seen and approved all of them.
 - Assets/Pachari/Resources/Pachari/Smoker: smoker (the sign of the Smoker tab)
 - Assets/Pachari/Resources/Pachari/Contracts: notice_board (512 px, the long board stands at the bottom of the square picture; see TownBoard). In the town it is only about 100 pixels wide, where the thin painted outline disappeared, so the small picture has a wider dark line around it, is a little sharper, and its wood is a little darker, because a fine grain gets paler when the game makes it small; nothing was painted new. notice_board_shadow is the soft shadow on the ground, drawn from the shape. notice_board_outline is not painted: it is a plain white line drawn around the finished shape. Both have to be made again when the board changes.
 - portrait_ashe_new and portrait_ashe_helmet (Faces, 512 px) were painted again.
+
+## Painted again on December 27, 2026: pixel pictures as smooth paintings
+
+The same creatures and places in the same pose, on the same ground line, in place of the small pixel pictures (same names, same .meta files). All in Assets/Pachari/Resources/Pachari/Frontier.
+
+- Monsters (1024 px, userData smooth): bristlecomb, duskcap, gloam_ox, goblin_scout, hobgoblin_brute, mind_goblin, moss_beetle, night_ram, pale_goose, thorn_boar, veil_crow
+- Animals of the hunt (512 px, userData smooth): boar, chicken, cow, deer, duck, goat, goose, pig, rabbit, turkey
+- Places behind the cards (1024 x 399, userData smooth scene): caldera, garden, lake, marsh, mine, oakwood, pasture, peaks
+- Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_rail, quarry_terraces
