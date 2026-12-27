@@ -251,6 +251,15 @@ namespace Pachari.Tests
         // ---- Gathering and hunting: squares in even rows, and one large card at the right ----
 
         private static readonly string[] Places = { "woodcutting", "mining", "herbalism", "hunting" };
+        private static int InAnArea => NewAnimals.IsOn ? 6 : 5; // animals
+
+        private static void WithTheNewAnimals(Action look)
+        {
+            bool before = NewAnimals.IsOn;
+            NewAnimals.IsOn = true;
+            try { look(); }
+            finally { NewAnimals.IsOn = before; }
+        }
         private VisualElement Side => root.Q("gather-panel");
         private List<Button> Areas => root.Q("action-tabs").Children().OfType<Button>().ToList();
         private Button Area(string name) => Areas.Single(t => TabName(t).StartsWith(name));
@@ -261,11 +270,18 @@ namespace Pachari.Tests
         public void EveryAnimalAndEveryPlantHasItsTab()
         {
             List<string> In(string skill, string area) => database.Get(skill).Actions.Where(a => a != null && GatherAreas.AreaOf(database, a) == area).OrderBy(a => a.RequiredLevel).Select(GatherAreas.Species).ToList();
-            CollectionAssert.AreEqual(new[] { "chicken", "rabbit", "pig", "turkey", "cow" }, In("hunting", "Pasture"));
-            CollectionAssert.AreEqual(new[] { "deer", "boar", "fox", "owl", "bear" }, In("hunting", "Forest"));
-            CollectionAssert.AreEqual(new[] { "duck", "goose", "elk", "moose", "basilisk" }, In("hunting", "Wetlands"));
-            CollectionAssert.AreEqual(new[] { "goat", "hawk", "eagle", "lynx", "direwolf" }, In("hunting", "Highlands"));
-            CollectionAssert.AreEqual(new[] { "griffin", "wyvern", "manticore", "phoenix", "thunderbird" }, In("hunting", "Caldera"));
+            foreach (var (area, animals) in new (string, string[])[]
+            {
+                ("Pasture", new[] { "chicken", "sheep", "rabbit", "pig", "turkey", "cow" }), ("Forest", new[] { "deer", "boar", "fox", "owl", "bear", "badger" }),
+                ("Wetlands", new[] { "duck", "goose", "snapping_turtle", "elk", "moose", "basilisk" }), ("Highlands", new[] { "goat", "ibex", "hawk", "eagle", "lynx", "direwolf" }),
+                ("Caldera", new[] { "griffin", "wyvern", "manticore", "salamander", "phoenix", "thunderbird" }),
+            })
+                WithTheNewAnimals(() => CollectionAssert.AreEqual(animals, In("hunting", area)));
+            if (!NewAnimals.IsOn) CollectionAssert.AreEqual(new[] { "chicken", "rabbit", "pig", "turkey", "cow" }, In("hunting", "Pasture"));
+            if (!NewAnimals.IsOn) CollectionAssert.AreEqual(new[] { "deer", "boar", "fox", "owl", "bear" }, In("hunting", "Forest"));
+            if (!NewAnimals.IsOn) CollectionAssert.AreEqual(new[] { "duck", "goose", "elk", "moose", "basilisk" }, In("hunting", "Wetlands"));
+            if (!NewAnimals.IsOn) CollectionAssert.AreEqual(new[] { "goat", "hawk", "eagle", "lynx", "direwolf" }, In("hunting", "Highlands"));
+            if (!NewAnimals.IsOn) CollectionAssert.AreEqual(new[] { "griffin", "wyvern", "manticore", "phoenix", "thunderbird" }, In("hunting", "Caldera"));
             Assert.AreEqual(17, In("herbalism", GatherAreas.PotionPlants).Count);
             Assert.AreEqual(10, In("herbalism", GatherAreas.ThreadPlants).Count);
             foreach (string id in new[] { "hunting", "herbalism" })
@@ -317,8 +333,8 @@ namespace Pachari.Tests
             Show();
             CollectionAssert.AreEqual(new[] { "Pasture", "Forest", "Wetlands", "Highlands", "Caldera  ·  Lv 72" }, Areas.Select(TabName));
             Assert.AreEqual("Highlands", Open(), "the eagle is the best one now");
-            Assert.AreEqual(5, Cards.Count);
-            Assert.AreEqual("Level 61", Name(Cards[3]));
+            Assert.AreEqual(InAnArea, Cards.Count);
+            Assert.AreEqual("Level 61", Name(Cards[InAnArea - 2]));
 
             Assert.IsTrue(session.Runner.TryStart(Of("hunting", "eagle")));
             Click(Area("Pasture"));
@@ -351,7 +367,7 @@ namespace Pachari.Tests
             Show();
             Assert.IsFalse(Shown(Side));
             Assert.AreEqual(5, Areas.Count);
-            Assert.AreEqual(5, Cards.Count(c => Shown(c.Q(className: "action-card__needs"))));
+            Assert.AreEqual(InAnArea, Cards.Count(c => Shown(c.Q(className: "action-card__needs"))));
         }
 
         /// <summary>Make, Stop and Stop after are always in sight, also at the end of a long page.</summary>
@@ -437,13 +453,24 @@ namespace Pachari.Tests
         [Case(1920, 1080, 140)]
         [Case(2580, 1080, 100)] // a very wide window
         [Case(1516, 947, 125)]
-        private void ThePlacesFit(int width, int height, int text)
+        private void ThePlacesFit(int width, int height, int text) => Fits(width, height, text, Places);
+
+        /// <summary>Six animals in every area (see NewAnimals): one full row.</summary>
+        [Test] public void TheThirtyAnimalsFit() => Cases.Run(this);
+        [Case(1920, 1080, 100)]
+        [Case(1920, 1080, 140)]
+        [Case(2580, 1080, 100)]
+        [Case(1516, 947, 125)]
+        [Case(1280, 720, 100)]
+        private void TheThirtyAnimalsFit(int width, int height, int text) => WithTheNewAnimals(() => Fits(width, height, text, "hunting"));
+
+        private void Fits(int width, int height, int text, params string[] places)
         {
             TextAt(text);
             var session = Play(99, true);
             foreach (var item in database.AllItems) session.Inventory.Set(item.Id, 12_400);
             var wrong = new List<string>();
-            foreach (string skill in Places)
+            foreach (string skill in places)
                 for (int t = 0; t < Math.Max(1, GatherAreas.Of(skill).Count); t++)
                 {
                     session.Runner.Stop();

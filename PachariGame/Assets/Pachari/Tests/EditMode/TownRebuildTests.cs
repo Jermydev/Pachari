@@ -56,8 +56,8 @@ namespace Pachari.Tests
             Assert.AreEqual(0, TownNeeds.For("inn", TownCatalog.MaxLevel + 1).Count);
         }
 
-        // A part of the new trees comes beside the goods of its level, so it is one more, and worth a pile of them.
-        private static bool IsPart(SkillDatabase db, TownNeed need) => !need.IsGold && db.FindSourceAction(need.ItemId)?.Category == "Town Parts";
+        // A part of the new trees, or the blankets of the new sheep, comes beside the goods of its level, so it is one more, and worth a pile of them.
+        private static bool IsPart(SkillDatabase db, TownNeed need) => !need.IsGold && (need.ItemId == "wool_blanket" || db.FindSourceAction(need.ItemId)?.Category == "Town Parts");
 
         [Test]
         public void GoodsGetMoreValuableWithEachLevel()

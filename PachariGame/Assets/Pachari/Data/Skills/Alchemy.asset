@@ -61,6 +61,10 @@ MonoBehaviour:
   secretActions:
   - {fileID: 11400000, guid: e904f2be58358404692f3a47e098a16a, type: 2}
   - {fileID: 11400000, guid: d65fd3631d1d6cc44a5622965d375d94, type: 2}
+  laterAnimals:
+  - {fileID: 11400000, guid: 4c38d663c9849792e3cdac07ecc8c9cf, type: 2}
+  - {fileID: 11400000, guid: 6844c2abe80840506c853d3a4084d4c2, type: 2}
+  - {fileID: 11400000, guid: 4aa0fd59bafe8e918923bf6384a6c979, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: 3df40f3d56fd42e49ebccb0467b03e8b, type: 2}
   - {fileID: 11400000, guid: 02f83fd9255f41548f8560ebca0339ce, type: 2}

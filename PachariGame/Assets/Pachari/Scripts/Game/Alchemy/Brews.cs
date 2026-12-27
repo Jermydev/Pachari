@@ -52,7 +52,10 @@ namespace Pachari.Game
         private static Brew Skin(string id, int percent) => new(id, BrewEffect.Skin, percent, 1, $"Enemies hit you {percent}% less hard");
         private static Brew Rule(string id, string does, params string[] bosses) => new(id, BrewEffect.Rule, 0, 1, does, bosses);
 
-        public static readonly IReadOnlyList<Brew> All = new[]
+        /// <summary>All there are in this version: those made of the goods of the new animals only with these.</summary>
+        public static IReadOnlyList<Brew> All => Skills.NewAnimals.IsOn ? withAnimals : before;
+
+        private static readonly Brew[] before =
         {
             Work("foragers_tea", 5, "Herbalism", "herbalism"),
             Work("miners_brew", 5, "Mining", "mining"),
@@ -75,7 +78,14 @@ namespace Pachari.Game
             Skin("dragonskin_draught", 8),
         };
 
-        private static readonly Dictionary<string, Brew> byItem = All.ToDictionary(b => b.ItemId, StringComparer.Ordinal);
+        private static readonly Brew[] withAnimals = before.Concat(new[]
+        {
+            Hits("ramhorn_draught", 6, "In every class", "melee", "ranged", "magic"),
+            Skin("shellback_draught", 6),
+            Work("masters_tonic", 8, "All crafting but Alchemy", "smithing", "woodworking", "leatherworking", "weaving", "cooking"),
+        }).ToArray();
+
+        private static readonly Dictionary<string, Brew> byItem = withAnimals.ToDictionary(b => b.ItemId, StringComparer.Ordinal);
         public static Brew Of(string itemId) => itemId != null && byItem.TryGetValue(itemId, out var brew) ? brew : null;
 
         /// <summary>The draught that takes this boss's rule away, or null.</summary>

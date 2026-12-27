@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Hunt Salamander
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: hunting.salamander
+  displayName: Hunt Salamander
+  skill: {fileID: 11400000, guid: 1bd1ad981761c1545a7379ae2148d308, type: 2}
+  requiredLevel: 88
+  duration: 3
+  xp: 4000
+  item: {fileID: 11400000, guid: 04b197b2ef0391583d9e9c4abd27db2d, type: 2}
+  quantity: 1
+  ingredients: []
+  laterIngredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: 
+  requiredToolTier: 0
+  byproducts:
+  - item: {fileID: 11400000, guid: 683a9b9f1c1ca4a1e39bdacee37d1a57, type: 2}
+    quantity: 1
+    fishTier: 0
+    burns: 0
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

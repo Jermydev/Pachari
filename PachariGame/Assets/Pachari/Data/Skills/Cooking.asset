@@ -111,6 +111,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 68e2624718d41895360a38eef40e4f20, type: 2}
   - {fileID: 11400000, guid: 4a49b5cd9a08543f833d4678217089ec, type: 2}
   - {fileID: 11400000, guid: 4991668713cdb75ec68bf524be0c8c8d, type: 2}
+  laterAnimals:
+  - {fileID: 11400000, guid: 51b9c9bf4a0c2154cb4a374a0385234d, type: 2}
+  - {fileID: 11400000, guid: 4da477f025ee5afa8bfb596bbbb4c115, type: 2}
+  - {fileID: 11400000, guid: 88c094eebf6c85685ffbc0e62f9bb39c, type: 2}
+  - {fileID: 11400000, guid: 33f517ae559407dfa3f9c1547d2f5328, type: 2}
+  - {fileID: 11400000, guid: 4f76e88975b07560eb43d6fa07284b51, type: 2}
+  - {fileID: 11400000, guid: 6ede4a6773f7889ea065f9d3ed5c56e6, type: 2}
+  - {fileID: 11400000, guid: a834d3ffbcf4a11186a431b9a34ddeb6, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: a793a62fdf9e4c4a9d15aadc3ab7c900, type: 2}
   - {fileID: 11400000, guid: 12927c34018d44dca3b217e4e5318acf, type: 2}

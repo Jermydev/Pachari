@@ -26,10 +26,12 @@ namespace Pachari.Tests
         [Test]
         public void EveryHuntGivesItsOwnLeatherAndMeatAndBirdsGiveFeathers()
         {
+            // The five animals of NewAnimals give something else than leather, see NewAnimalsTests.
             var hunting = Database().Get("hunting");
-            var leathers = hunting.Actions.Select(a => a.Item.Id).ToList();
+            var hunts = hunting.Actions.Except(hunting.LaterAnimals).ToList();
+            var leathers = hunts.Select(a => a.Item.Id).ToList();
             CollectionAssert.AllItemsAreUnique(leathers);
-            foreach (var hunt in hunting.Actions)
+            foreach (var hunt in hunts)
             {
                 string animal = hunt.Id.Substring("hunting.".Length);
                 Assert.AreEqual($"{animal}_leather", hunt.Item.Id, hunt.DisplayName);

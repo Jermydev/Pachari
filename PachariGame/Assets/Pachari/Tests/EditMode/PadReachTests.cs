@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
 using Pachari.Online;
+using Pachari.Skills;
 using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -50,6 +51,21 @@ namespace Pachari.Tests
         {
             Begin(level);
             foreach (var skill in database.Skills) Look(skill.Id, () => Call("Select", skill));
+        }
+
+        /// <summary>The pages that grow with the new animals (NewAnimals), and every area of the hunt.</summary>
+        [Test]
+        public void ThePagesOfTheNewAnimals([Values(1, 99)] int level)
+        {
+            bool before = NewAnimals.IsOn;
+            NewAnimals.IsOn = true;
+            try
+            {
+                Begin(level);
+                foreach (string id in new[] { "cooking", "alchemy", "weaving", "hunting" }) Look(id, () => Call("Select", database.Get(id)));
+                foreach (string area in GatherAreas.Of("hunting")) Look("the hunt, " + area, () => { Call("Select", database.Get("hunting")); Call("OpenArea", area); });
+            }
+            finally { NewAnimals.IsOn = before; }
         }
 
         [Test]
