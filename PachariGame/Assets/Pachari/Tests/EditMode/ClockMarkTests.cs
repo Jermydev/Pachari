@@ -128,6 +128,31 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The clock was a year ahead, by mistake or by a trick, and is right again: nobody waits a year for the wheat.</summary>
+        [Test]
+        public void CropsOfAClockThatWasFarAheadAreRipeAfterThreeDaysAndTheTimeTheyGrow([Values] bool plantedThen)
+        {
+            var ahead = Player();
+            ahead.Inventory.Add("wheat_seed", 50);
+            var wrong = DateTime.UtcNow.AddYears(1);
+            Assert.IsTrue(ahead.Farming.TryPlant(0, "wheat", plantedThen ? wrong : DateTime.UtcNow));
+            ahead.Farming.Tick(wrong.AddMinutes(1)); // a crop from before is brought in many times here
+            var data = ahead.ToSaveData(wrong.AddMinutes(1));
+
+            var session = GameSession.FromSave(0, data, database);
+            long growth = session.Farming.GetPlot(0).growthDurationTicks;
+            Assert.Greater(growth, 0);
+            session.ApplyOfflineProgress(data.LastSavedUtc, session.TimeMark.Observe(DateTime.UtcNow));
+            session.Farming.Tick(session.CropTimeUtc);
+            Assert.LessOrEqual(session.TimeUntilRipe(0, session.CropTimeUtc).Ticks, growth);
+            Assert.AreEqual(ahead.Skills.GetXp("farming"), session.Skills.GetXp("farming"), "no time went by, so nothing grew");
+            Assert.AreEqual("wheat", session.Farming.GetPlot(0).cropId);
+            long wheat = session.Inventory.Count("wheat");
+            var later = DateTime.UtcNow.AddDays(ClockMark.MaxWaitDays).AddTicks(growth).AddMinutes(1);
+            session.Farming.Tick(session.TimeMark.Observe(later));
+            Assert.Greater(session.Inventory.Count("wheat"), wheat);
+        }
+
         [Test]
         public void AWeekSavedFarAheadByAWrongClockIsTakenAsCorrectedWithoutPaying()
         {
