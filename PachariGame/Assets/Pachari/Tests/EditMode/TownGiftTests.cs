@@ -51,6 +51,20 @@ namespace Pachari.Tests
             /// <summary>Whether this message gets lost.</summary>
             public Func<string, bool> Lost = _ => false;
             public readonly List<string> Said = new();
+            /// <summary>This player's game stands still: what comes waits for it.</summary>
+            public Player Frozen;
+            private readonly List<(ulong from, string text)> unread = new();
+
+            /// <summary>It goes on, with one long frame.</summary>
+            public void Wake(float slept, bool messagesFirst)
+            {
+                var player = Frozen;
+                Frozen = null;
+                if (!messagesFirst) player.Sync.Tick(slept);
+                foreach (var (from, text) in unread) player.Lobby.Hear(from, text);
+                unread.Clear();
+                if (messagesFirst) player.Sync.Tick(slept);
+            }
 
             public void Update()
             {
@@ -77,7 +91,8 @@ namespace Pachari.Tests
                 {
                     var (from, to, text) = Mail.Dequeue();
                     Said.Add(text);
-                    if (!Lost(text)) Here.FirstOrDefault(p => p.Id == to)?.Lobby.Hear(from, text);
+                    if (Lost(text)) continue;
+                    if (Frozen?.Id == to) unread.Add((from, text)); else Here.FirstOrDefault(p => p.Id == to)?.Lobby.Hear(from, text);
                 }
             }
 
@@ -85,7 +100,7 @@ namespace Pachari.Tests
             {
                 for (float t = 0; t < seconds; t += .5f)
                 {
-                    foreach (var player in Here.ToList()) player.Sync.Tick(.5f);
+                    foreach (var player in Here.ToList()) if (player != Frozen) player.Sync.Tick(.5f);
                     Deliver();
                 }
             }
@@ -451,6 +466,40 @@ namespace Pachari.Tests
                     Assert.AreEqual(5, host.Session.Town.Given(House, 1) + guest.Session.Inventory.Count(item) + guest.Held(item), $"host dies: {hostDies}, after {after}");
                     Assert.AreEqual(0, guest.Held(item), $"host dies: {hostDies}, after {after}");
                 }
+        }
+
+        /// <summary>One of the two games stands still after any number of messages, and goes on where it was. Meanwhile the host's town may be gone from the guest's page.</summary>
+        [Test]
+        public void AGameThatStandsStillAtAnyMomentNeitherLosesNorDoublesAnything()
+        {
+            foreach (int nap in new[] { 10, 40, 90 })
+                foreach (bool hostSleeps in new[] { false, true })
+                    foreach (bool messagesFirst in new[] { false, true })
+                        for (int after = 0; after <= 5; after++)
+                        {
+                            var camp = new Camp();
+                            var host = NewHost(camp, out string item, out _, out _);
+                            var guest = NewPlayer(camp, 2);
+                            guest.Session.Inventory.Add(item, 5);
+                            guest.Save();
+                            camp.Play(12);
+                            var gift = new[] { "give", "ok", "yours", "took", "done" };
+                            int seen = 0;
+                            void Sleep() => camp.Frozen = hostSleeps ? host : guest;
+                            camp.Lost = text => { if (gift.Any(v => text.StartsWith("build:" + v + "|")) && ++seen == after) Sleep(); return false; };
+                            guest.Sync.Give(guest.Need(item), 5);
+                            if (after == 0) Sleep();
+                            string who = $"{(hostSleeps ? "host" : "guest")}, {nap} seconds after {after} messages";
+                            for (int second = 0; second < nap; second++)
+                            {
+                                camp.Play(1);
+                                Assert.LessOrEqual(host.Session.Town.Given(House, 1) + guest.Session.Inventory.Count(item), 5, who);
+                            }
+                            Assert.IsNotNull(camp.Frozen, who);
+                            camp.Wake(nap, messagesFirst);
+                            camp.Play(25);
+                            Assert.AreEqual((5, 0), (host.Session.Town.Given(House, 1) + guest.Session.Inventory.Count(item), guest.Held(item)), who);
+                        }
         }
 
         /// <summary>Evenings with everything at once: lost messages, games that die, players who leave and come back, and a host who gives too.</summary>
