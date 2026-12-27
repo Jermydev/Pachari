@@ -438,5 +438,23 @@ namespace Pachari.Tests
             }
             finally { if (was is { } value) PlayerPrefs.SetInt(small, value); else PlayerPrefs.DeleteKey(small); }
         }
+
+        [Test]
+        public void TheBarSaysWhatTheWorkReallyGives()
+        {
+            var session = Play(60, true);
+            var mining = database.Get("mining");
+            Call("Select", mining);
+            var action = mining.Actions.First(a => a != null && a.IsUnlocked(session.Skills) && !a.CatchesFromTool);
+            Assert.IsTrue(session.Runner.TryStart(action)); // the bar is there while the skill works
+            Call("SetForecastAction", action);
+            string Bar() { Call("RefreshSkillForecast"); return root.Q<Label>("forecast-xp-rate").text; }
+            string Real() => $"{Call("FormatForecastRate", BestXp.PerHour(session.Runner, action))} XP / hr";
+            string plain = Bar();
+            Assert.AreEqual(Real(), plain);
+            Assert.IsTrue(session.ConsumeFood(database.AllItems.First(i => i.HasSkillBuff && i.SkillBuffSkillId == "mining").Id, database));
+            Assert.AreEqual(Real(), Bar(), "with a meal");
+            Assert.AreNotEqual(plain, Bar());
+        }
     }
 }
