@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Acid Burned Coat
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: acid_burned_coat
-  displayName: Acid Burned Coat
+  displayName: Acid-Burned Coat
   rarity: Uncommon
   description: Full of holes, but the flasks stay full.
   baseValue: 500

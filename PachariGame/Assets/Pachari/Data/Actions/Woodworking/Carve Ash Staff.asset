@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Carve Ash Staff
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: woodworking.ash_staff
-  displayName: Carve Ash Staff
+  displayName: Carve Ashen Staff
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
   requiredLevel: 50
   duration: 3

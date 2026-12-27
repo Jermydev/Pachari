@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Flour Dusted Apron
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: flour_dusted_apron
-  displayName: Flour Dusted Apron
+  displayName: Flour-Dusted Apron
   rarity: Uncommon
   description: Shake it over the bowl. Nothing is lost.
   baseValue: 500

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Crystal Studded Vest
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: crystal_studded_vest
-  displayName: Crystal Studded Vest
+  displayName: Crystal-Studded Vest
   rarity: Rare
   description: The crystals hum when a rich seam is near.
   baseValue: 7500

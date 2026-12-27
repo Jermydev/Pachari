@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Two Man Saw
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: two_man_saw
-  displayName: Two Man Saw
+  displayName: Two-Man Saw
   rarity: Uncommon
   description: Made for two. It still cuts for two.
   baseValue: 500
