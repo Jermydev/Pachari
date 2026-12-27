@@ -213,6 +213,66 @@ namespace Pachari.Tests
             }
         }
 
+        private SkillAction Brew(string id) => db.Get(Cauldrons.SkillId).Actions.First(a => a.Item?.Id == id);
+
+        private GameSession Brewer(SkillAction recipe, int potions)
+        {
+            var session = Player();
+            foreach (var input in recipe.Ingredients) session.Inventory.Set(input.item.Id, 1000);
+            Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, potions));
+            return session;
+        }
+
+        [Test]
+        public void AFillingThatIsNotKnownWaitsForItsRecipe([Values("masters_tonic", "ramhorn_draught", "shellback_draught")] string id)
+        {
+            var recipe = Brew(id);
+            var session = Brewer(recipe, 60);
+            var filled = session.Cauldrons.All[0];
+            session.Cauldrons.Tick(session.Cauldrons.SecondsPerRound(recipe) * 7.5, false);
+            Assert.AreEqual(7, filled.RoundsDone);
+
+            var back = ThereAndBack(File(session), small => Assert.AreEqual(CauldronState.Empty, small.Cauldrons.All[0].State));
+            var again = back.Cauldrons.All[0];
+            Assert.AreEqual((recipe, filled.Rounds, recipe), (again.Recipe, again.Rounds, again.LastRecipe));
+            Assert.AreEqual(filled.Done, again.Done, 1e-3);
+            Assert.AreEqual(1, File(back).cauldrons.Count(c => c.rounds > 0), "it is there once");
+            Assert.AreEqual(CauldronAnswer.Done, back.Cauldrons.Collect(0));
+            Assert.GreaterOrEqual(back.Inventory.Count(id), 7 * recipe.Quantity);
+            foreach (var input in recipe.Ingredients) Assert.AreEqual(1000 - 7 * input.quantity, back.Inventory.Count(input.item.Id), input.item.Id);
+            back.Cauldrons.Tick(1, false);
+            Assert.IsTrue(back.Cauldrons.All.All(c => c.State == CauldronState.Empty), "and does not come a second time");
+        }
+
+        /// <summary>The small game brewed something else in the same cauldron: both fillings are there, one after the other.</summary>
+        [Test]
+        public void AFillingThatWaitsNeverTakesThePlaceOfAnother()
+        {
+            var recipe = Brew("masters_tonic");
+            var data = File(Brewer(recipe, 60));
+            Later(false);
+            var small = Open(data);
+            Assert.AreEqual(1, small.Cauldrons.Count);
+            var other = Brew(GameSession.StarterPotionId);
+            foreach (var input in other.Ingredients) small.Inventory.Set(input.item.Id, 1000);
+            Assert.AreEqual(CauldronAnswer.Done, small.Cauldrons.Fill(0, other, 30));
+            data = File(small);
+            Later(true);
+            for (int i = 0; i < 2; i++)
+            {
+                var full = Open(data);
+                full.Cauldrons.Tick(1, false);
+                Assert.AreEqual(other, full.Cauldrons.All[0].Recipe);
+                data = File(full);
+                CollectionAssert.AreEquivalent(new[] { recipe.Id, other.Id }, data.cauldrons.Where(c => c.rounds > 0).Select(c => c.recipe));
+            }
+            var back = Open(data);
+            Assert.AreEqual(CauldronAnswer.Done, back.Cauldrons.Collect(0));
+            back.Cauldrons.Tick(1, false);
+            Assert.AreEqual(recipe, back.Cauldrons.All[0].Recipe);
+            Assert.AreEqual(1, File(back).cauldrons.Count(c => c.rounds > 0));
+        }
+
         /// <summary>What was taken out of the game for good is not kept: it was sold when the save was opened.</summary>
         [Test]
         public void WhatIsRetiredIsStillSold()
