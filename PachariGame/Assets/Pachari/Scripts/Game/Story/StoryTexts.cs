@@ -43,7 +43,7 @@ namespace Pachari.Game
                 + "It’s the voice from behind the gate.\n\n"
                 + "The blanket has slipped off her shoulder. There’s a sign on the steel, and somebody has tried to scratch it out. You can still see the thorns, and the flame in the middle.\n\n"
                 + "The young woman sees it, too. Her hand flies up to the scar.\n\n"
-                + "“I know that symbol anywhere,” she says, and there’s a knife in her other hand. “I see it even in my dreams. I guess she sent you?”\n\n"
+                + "“I’d know that symbol anywhere,” she says, and there’s a knife in her other hand. “I see it even in my dreams. I guess she sent you?”\n\n"
                 + "“Nobody sent me here,” says the tall woman. “Not anymore.”\n\n"
                 + "Bramble gets up. He sits back down exactly between the two of them, and the log groans.\n\n"
                 + "“It’s raining,” he says. “Tomorrow.”\n\n"
@@ -731,7 +731,7 @@ namespace Pachari.Game
                 + "“So you’ll have a light when you come home,” he says."),
             ["quest.act2.ridge-watch"] = ("Bow and Spell on the Ridge",
                 "Hale has come out to the farm. “No riders for four days,” she says. “I don’t like it. They have to be somewhere. You can see the whole north road from the ridge. Will you go up and look?”\n\n"
-                + "“Up there everything stays out of reach of a sword,” she says. “So 25 wins with a bow, and 25 with a spell. Nothing below level 8, that’s just chasing crows. Learn to take a hit, and practice with the pickaxe. The path is full of rocks.”\n\n"
+                + "“Up there everything stays out of reach of a sword,” she says. “So twenty-five wins with a bow, and twenty-five with a spell. Nothing below level 8, that’s just chasing crows. Learn to take a hit, and practice with the pickaxe. The path is full of rocks.”\n\n"
                 + "From the top you can see the bridge. Black riders are standing on it, in a row. They aren’t looking for tracks. They’re waiting.\n\n"
                 + "“For what?” asks Wren.\n\n"
                 + "Ashe is already running."),
