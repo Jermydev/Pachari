@@ -419,5 +419,24 @@ namespace Pachari.Tests
             OnPanel("BuildRows");
             Assert.AreEqual(before, Signs());
         }
+
+        [Test]
+        public void AFindWaitsForTheWholeWindow()
+        {
+            const string small = "pachari.settings.small-window"; // the editor does not let the setting itself be changed
+            var session = Play(60, false);
+            int? was = PlayerPrefs.HasKey(small) ? PlayerPrefs.GetInt(small) : null;
+            try
+            {
+                PlayerPrefs.SetInt(small, 1);
+                session.GiveFoundGear(database.AllItems.First(i => i.GearRarity == GearRarity.Rare));
+                Call("ShowNextFind");
+                Assert.AreEqual(1, session.UnseenFinds.Count, "behind the small window nobody sees it");
+                PlayerPrefs.SetInt(small, 0);
+                Call("ShowNextFind");
+                Assert.AreEqual(0, session.UnseenFinds.Count);
+            }
+            finally { if (was is { } value) PlayerPrefs.SetInt(small, value); else PlayerPrefs.DeleteKey(small); }
+        }
     }
 }
