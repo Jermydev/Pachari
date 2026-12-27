@@ -138,6 +138,27 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ARefusedGiftIsNotTakenWhenItComesLateAfterAll()
+        {
+            var net = new Net();
+            Giver mira = JoinGiver(net, 1, oak: 0), robin = JoinGiver(net, 2), wren = JoinGiver(net, 3);
+            mira.Board.Ask(Oak, 60);
+            Pass(net, 1, mira, robin, wren);
+            string wish = mira.Board.Own.Single().id, asker = mira.Session.ProfileId;
+            // Wren's gift is just on its way when Robin's game wakes up, asks once more and hands over, all in one moment.
+            mira.Lobby.Receive(3, $"req:give|w1|{asker}|{wish}|{Oak}|60");
+            mira.Lobby.Receive(2, $"req:give|r1|{asker}|{wish}|{Oak}|60");
+            CollectionAssert.AreEqual(new[] { $"req:ok|w1|{asker}|60", $"req:took|r1|{asker}|0|gone" }, net.Mail.Select(m => m.text).ToArray());
+            net.Mail.Clear();
+            mira.Lobby.Receive(2, $"req:yours|r1|{asker}|{wish}|{Oak}|60");
+            CollectionAssert.AreEqual(new[] { $"req:took|r1|{asker}|0|gone" }, net.Mail.Select(m => m.text).ToArray(), "the same answer");
+            Assert.AreEqual((0L, 60), (mira.Session.Inventory.Count(Oak), mira.Board.Own.Single().Missing), "Robin has those back in the bank");
+            net.Mail.Clear();
+            mira.Lobby.Receive(3, $"req:yours|w1|{asker}|{wish}|{Oak}|60");
+            Assert.AreEqual(60, mira.Session.Inventory.Count(Oak), "the one she said yes to");
+        }
+
+        [Test]
         public void ValuableThingsCostTheAskerTheUsualFeeAndOnlyWhatTheyCanPayIsTaken()
         {
             var db = Database();

@@ -254,7 +254,7 @@ namespace Pachari.Online
             if (count < 1 || count > CampRequests.MostPieces) return;
             foreach (string old in coming.Where(c => c.Value.until <= clock).Select(c => c.Key).ToList()) coming.Remove(old);
             int take = board.WouldTake(requestId, item, count, coming.Where(c => c.Key != giftId && c.Value.request == requestId).Sum(c => c.Value.count), out string why);
-            if (take > 0) coming[giftId] = (requestId, take, clock + OnTheirWaySeconds);
+            if (take > 0) coming[giftId] = (requestId, take, clock + OnTheirWaySeconds); else { coming.Remove(giftId); board.Refuse(giftId, why); }
             lobby.SendTo(from, take > 0 ? $"{Prefix}ok|{giftId}|{profile}|{take}" : $"{Prefix}took|{giftId}|{profile}|0|{why}");
         }
 
