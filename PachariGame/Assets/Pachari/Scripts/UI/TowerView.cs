@@ -171,7 +171,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { SetDisplay(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); else foesAhead.LetGo(); }
         }
 
         public void Bind(GameSession newSession)

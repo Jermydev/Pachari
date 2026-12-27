@@ -22,8 +22,8 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// Loads the large pictures that a chosen place can bring, beside the running game, and holds them until another place is chosen. The next wave
-    /// or floor then stands there without a wait for the disk.
+    /// Loads the large pictures that a chosen place can bring, beside the running game, and holds them until another place is chosen or the page is left.
+    /// The next wave or floor then stands there without a wait for the disk.
     /// </summary>
     public sealed class PicturesAhead
     {
@@ -35,9 +35,17 @@ namespace Pachari.Game
         /// <param name="where">Whatever changes when other enemies come: nothing is asked twice for the same one.</param>
         public void Ask(object where, CombatEnemyDefinition first, CombatEnemyDefinition second) { if (IsNew(where)) Load(new[] { first, second }); }
 
+        /// <summary>The page is left, or the place: what is still shown somewhere stays all the same.</summary>
+        public void LetGo()
+        {
+            place = null;
+            held.Clear();
+        }
+
         private bool IsNew(object where)
         {
-            if (where == null || ReferenceEquals(place, where)) return false;
+            if (where == null) LetGo();
+            if (ReferenceEquals(place, where)) return false;
             place = where;
             return true;
         }

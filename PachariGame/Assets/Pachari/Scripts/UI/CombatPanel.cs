@@ -255,6 +255,7 @@ namespace Pachari.UI
 
         public void Hide()
         {
+            placeAhead.LetGo();
             combatStage.style.display = DisplayStyle.None;
             skillDetail.style.display = DisplayStyle.Flex;
             skillForecast.style.display = DisplayStyle.Flex;

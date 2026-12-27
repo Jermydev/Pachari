@@ -113,7 +113,7 @@ namespace Pachari.UI
 
         private void RefreshWaves(RaidBoss dungeon)
         {
-            wavesAhead.Ask(dungeon.Dungeon);
+            if (Visible) wavesAhead.Ask(dungeon.Dungeon);
             while (waveRows.Count < dungeon.Phases)
             {
                 var row = new WaveRow { Root = Box("raid-wave"), Icon = Picture("raid-wave__icon"), Name = Text("raid-supply__name"), Info = Text("raid-supply__own") };
@@ -194,7 +194,7 @@ namespace Pachari.UI
             fightHealth.text = $"{left:N0} / {full:N0}";
             SetBar(fightFill, full > 0 ? left / full : 0);
             fightTemper.text = "";
-            wavesAhead.Ask(dungeon.Dungeon); // a friend who comes back into the running fight has not seen the page before it
+            if (Visible) wavesAhead.Ask(dungeon.Dungeon); // a friend who comes back into the running fight has not seen the page before it
             fightPicture.image = (form != null ? form.Picture : null) ?? wave.Enemy.Picture;
             if (markedBoss == dungeon.Id + fight.phase) return;
             // A line between the enemies of one wave.
