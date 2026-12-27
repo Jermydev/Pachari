@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: Rare
   description: Who gave it to you? The owl keeps asking, too.
   baseValue: 7500
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 2445e926408d1680c1a16329124daa31, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 5
   skillXpBonusPercent: 5

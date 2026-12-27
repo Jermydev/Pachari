@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: Uncommon
   description: "You don't slip in them. You don't leave quickly either."
   baseValue: 500
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 8d0ae9531aeb284f7988555a908c8cec, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 3
   skillXpBonusPercent: 2

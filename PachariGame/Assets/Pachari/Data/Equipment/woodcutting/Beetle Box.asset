@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: Uncommon
   description: Eleven beetles live here. They vote on everything.
   baseValue: 500
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 11e3d6a0b40be32ca0db5e7c27dbd5e2, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 5
   skillXpBonusPercent: 3

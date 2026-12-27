@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: Legendary
   description: The sea was small then, and this is what it was afraid of.
   baseValue: 100000
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: aa701ecb08ced53b98329689a4b979ee, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 12
   skillXpBonusPercent: 8
