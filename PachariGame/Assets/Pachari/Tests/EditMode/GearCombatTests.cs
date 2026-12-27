@@ -186,6 +186,22 @@ namespace Pachari.Tests
             Assert.Greater(GoldPerKill(true), GoldPerKill(false) * 1.03);
         }
 
+        /// <summary>No enemy and no chest gives more for it, so no page promises more items for a sword or armour. The seven relics wait for a decision.</summary>
+        [Test]
+        public void GearForFightersPromisesNoMoreItems()
+        {
+            var db = Database();
+            bool ForFights(ItemDefinition i) => i.EquipmentSkillId == GearFinds.Fighters || CombatSkills.Contains(i.EquipmentSkillId);
+            string Said(ItemDefinition i) => string.Join(" | ", ItemCatalog.Stats(i), string.Join(" · ", GearPerks.Of(i).Select(p => GearPerks.Sentence(p.perk, p.amount, i.EquipmentSkillId))),
+                Pachari.UI.EquipmentCompare.Difference(default, Pachari.UI.GearStats.Of(i)));
+            var written = db.AllItems.Where(i => i.IsEquipment && i.YieldBonusPercent > 0).ToList();
+            var relics = written.Where(i => ForFights(i) && i.Id.StartsWith("elite_")).Select(i => i.Id).ToList();
+            CollectionAssert.AreEquivalent(new[] { "elite_boglight_wand", "elite_briarstring", "elite_cinderknife", "elite_nightthread", "elite_rimecaller", "elite_rootwall", "elite_wyrmshield" }, relics);
+            Assert.Greater(written.Count(i => ForFights(i)), 70, "they still carry the number");
+            foreach (var item in written)
+                Assert.AreEqual(!ForFights(item) || relics.Contains(item.Id), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
+        }
+
         [Test]
         public void AFallNeverTakesALegendaryPiece()
         {

@@ -60,7 +60,7 @@ namespace Pachari.UI
                 Say(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : database?.Get(item.EquipmentSkillId) is { } wearer ? $"Needs {wearer.DisplayName} level" : "Level", item.RequiredSkillLevel.ToString());
             Number("XP", i => i.SkillXpBonusPercent, "%");
             Number("Faster by", i => i.ActionSpeedBonusPercent, "%", "");
-            Number("More items", i => i.YieldBonusPercent, "%");
+            Number("More items", GearPerks.YieldShown, "%");
             Number("Tool tier", i => i.ToolTier, sign: "");
             if (item.BiteSeconds > 0) Say("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) Say("Bait", item.BaitEffectText);

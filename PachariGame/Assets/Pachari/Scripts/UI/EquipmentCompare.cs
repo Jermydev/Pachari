@@ -16,7 +16,7 @@ namespace Pachari.UI
         }
 
         public static GearStats Of(ItemDefinition item) => item == null ? default
-            : new GearStats(item.CombatPower, item.CombatGuard, item.SkillXpBonusPercent, item.ActionSpeedBonusPercent, item.YieldBonusPercent,
+            : new GearStats(item.CombatPower, item.CombatGuard, item.SkillXpBonusPercent, item.ActionSpeedBonusPercent, GearPerks.YieldShown(item),
                 ClassDefence.BlockOf(item), ClassDefence.EvasionOf(item), ClassDefence.BarrierOf(item));
     }
 
