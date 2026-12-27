@@ -1,4 +1,4 @@
-/* ===== The notice board on the square (TownBoard): only its picture, nothing of a button ===== */
+/* ===== The notice board at the edge of the road (TownBoard): only its picture, nothing of a button ===== */
 .town-stage .town-board.unity-button, .town-stage .town-board.unity-button:hover, .town-stage .town-board.unity-button:active, .town-stage .town-board.unity-button:focus { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .town-board__picture { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Its picture reaches this much over the board on each side, and further below, where the shadow lies on the ground. */

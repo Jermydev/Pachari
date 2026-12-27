@@ -68,7 +68,7 @@ namespace Pachari.UI
             if (!tags.TryGetValue(id, out var tag)) return;
             if (id == TownBoard.Id)
             {
-                tag.Text = isSmallPicture ? "Board" : boardTag.Length == 0 ? TownBoard.Title : $"{TownBoard.Title}\n<size=82%>{boardTag}</size>"; // on a phone there is no room for more
+                tag.Text = isSmallPicture ? "Board" : boardTag.Length == 0 ? TownBoard.Title : $"{TownBoard.Title}  ·  <size=82%>{boardTag}</size>"; // one line, or it reaches the name of the market; on a phone there is no room for more
                 return;
             }
             int level = LevelOf(id);
@@ -127,6 +127,20 @@ namespace Pachari.UI
                     {
                         var (a, b) = (placed[i].at, placed[k].at);
                         if (a.yMin >= b.yMax + gap || b.yMin >= a.yMax + gap) continue;
+                        // The board's name hangs on the road, right over the market's: that one moves down onto its roof, so both stay under and over what they name.
+                        if (placed[i].tag.IsBelow != placed[k].tag.IsBelow && a.xMin < b.xMax + gap && b.xMin < a.xMax + gap)
+                        {
+                            bool isFirst = placed[i].tag.IsBelow;
+                            var (sign, other) = isFirst ? (a, b) : (b, a);
+                            if (other.center.y > sign.center.y)
+                            {
+                                other.y = sign.yMax + gap;
+                                int at = isFirst ? k : i;
+                                placed[at] = (placed[at].tag, other);
+                                moved = true;
+                                continue;
+                            }
+                        }
                         bool aFirst = a.center.x < b.center.x;
                         float close = (aFirst ? a.xMax - b.xMin : b.xMax - a.xMin) + gap;
                         if (close <= 0.5f) continue;
