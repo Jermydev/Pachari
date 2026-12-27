@@ -28,7 +28,7 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            Assert.AreEqual((13, 2484178345u), (Pachari.Online.VersionSync.Current, sum), all);
+            Assert.AreEqual((14, 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
@@ -280,7 +280,7 @@ namespace Pachari.Tests
         public void TheItemLibrarySaysWhereRaidItemsComeFrom()
         {
             var db = Database();
-            Assert.AreEqual(30, RaidCatalog.RewardItems(db).Count());
+            Assert.AreEqual(43, RaidCatalog.RewardItems(db).Count());
             foreach (var item in RaidCatalog.RewardItems(db))
             {
                 Assert.IsNotNull(item.Icon, item.Id);

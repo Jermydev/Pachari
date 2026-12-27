@@ -147,7 +147,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.ItemSets.CanClaim(set.Id));
             Assert.IsFalse(session.ItemSets.HasItem("mirejaw_greatsword"), "nothing is found by it");
 
-            session = Load(session.ToSaveData(System.DateTime.UtcNow));
+            session = Load(Load(session.ToSaveData(System.DateTime.UtcNow)).ToSaveData(System.DateTime.UtcNow)); // also when it is saved again before anything was looked at
             session.ItemSets.Check();
             Assert.IsTrue(session.ItemSets.CanClaim(set.Id), "and once more");
             Assert.Greater(session.ItemSets.Claim(set.Id), 0);

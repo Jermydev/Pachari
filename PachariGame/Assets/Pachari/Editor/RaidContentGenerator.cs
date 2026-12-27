@@ -66,7 +66,7 @@ namespace Pachari.Editor
             ("cinderhorn_crossbow", "Cinderhorn Crossbow", "ranged", 70, 31, 0, 8, 6, 0),
             ("nightmaw_crossbow", "Nightmaw Crossbow", "ranged", 90, 36, 0, 10, 7, 0),
             ("nightmaw_shield", "Nightmaw Shield", "defence", 90, 0, 40, 6, 3, 0),
-            ("duskwyrm_spear", "Duskwyrm Spear", "melee", 99, 50, 0, 10, 7, 0),
+            ("duskwyrm_spear", "Duskwyrm Spear", "melee", 99, 54, 0, 10, 7, 0),
             ("duskwyrm_crossbow", "Duskwyrm Crossbow", "ranged", 99, 40, 0, 10, 7, 0),
             ("duskwyrm_wand", "Duskwyrm Wand", "magic", 99, 36, 0, 10, 7, 0),
         };

@@ -192,6 +192,8 @@ namespace Pachari.Game
         // What is claimed is saved; what is finished is seen again from what the player has found.
         private readonly HashSet<string> finished = new(StringComparer.Ordinal), claimed = new(StringComparer.Ordinal);
         private bool caughtUp;
+        // Finished in the save, with the reward still waiting: that stays so when a set grows later.
+        private readonly HashSet<string> ready = new(StringComparer.Ordinal);
         // The save is from before the second weapons: the first check does not ask for them.
         private bool withoutSecondWeapons;
 
@@ -230,6 +232,7 @@ namespace Pachari.Game
         // Asked every second for every unfinished set, so plain loops: nothing here may make garbage.
         private bool IsComplete(ItemSet set)
         {
+            if (ready.Contains(set.Id)) return true;
             for (int i = 0; i < set.Pieces.Count; i++)
                 if (!Has(set, set.Pieces[i]) && !(withoutSecondWeapons && SecondWeapons.Contains(set.Pieces[i]))) return false;
             return true;
@@ -272,7 +275,7 @@ namespace Pachari.Game
         {
             data.itemSetsDone = claimed.ToList();
             data.setRewardsRaised = true;
-            data.itemSetsReady = finished.Where(id => !claimed.Contains(id)).ToList();
+            data.itemSetsReady = finished.Union(ready).Where(id => !claimed.Contains(id)).ToList();
             data.setsKnowSecondWeapons = !withoutSecondWeapons;
         }
 
@@ -280,11 +283,13 @@ namespace Pachari.Game
         {
             finished.Clear();
             claimed.Clear();
+            ready.Clear();
             caughtUp = false;
             withoutSecondWeapons = data is { setsKnowSecondWeapons: false };
             if (data?.itemSetsDone == null) return;
             foreach (string id in data.itemSetsDone) if (Find(id) != null) claimed.Add(id);
             finished.UnionWith(claimed);
+            if (data.itemSetsReady != null) ready.UnionWith(data.itemSetsReady);
             if (!data.setRewardsRaised) PayTheDifference();
         }
 
