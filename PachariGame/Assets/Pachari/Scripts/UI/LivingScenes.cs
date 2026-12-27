@@ -218,44 +218,50 @@ namespace Pachari.UI
     }
 
     /// <summary>
-    /// Shooting stars: every 4 to 9 seconds one crosses a part of the sky in about a second, now and then a second one right after it.
+    /// What flies across a night sky. Over the lagoon a comet: every 5 to 9 seconds it crosses a good part of the sky, and some small shooting
+    /// stars fly in between. Elsewhere only the small ones, every 4 to 9 seconds, now and then a second one right after the first.
     /// They are seen only where SceneMasks.txt says "open". Nothing is kept about them: when and where they fly follows from the time alone.
     /// </summary>
     public readonly struct SceneStars
     {
         /// <summary>As many can fly at once.</summary>
         public const int Most = 2;
-        // Each has its share of the hour. It begins in the first seconds of it, so between two beginnings lie 4 to 9 seconds.
-        internal const float Share = 3600f / 554f, Loose = 2.49f;
 
         public readonly Rect From;
-        public readonly float Horizon, Mirrored;
+        public readonly float Horizon, Mirrored, Size;
         public readonly Color Colour;
+        public readonly bool IsComet;
 
-        /// <param name="from">Where they begin.</param>
-        /// <param name="horizon">The line at which the water mirrors them.</param>
-        public SceneStars(Rect from, float horizon, float mirrored, Color colour) { From = from; Horizon = horizon; Mirrored = mirrored; Colour = colour; }
+        /// <param name="from">Where they begin. They fly to the lower left.</param>
+        /// <param name="horizon">The line at which water mirrors them; the lower edge of the picture where there is none.</param>
+        /// <param name="colour">The comet's tail and glow; clear where only small white stars fly.</param>
+        /// <param name="size">1 in a picture 768 pixels wide.</param>
+        public SceneStars(Rect from, float horizon, float mirrored = 0f, Color colour = default, float size = 1f)
+        { From = from; Horizon = horizon; Mirrored = mirrored; Colour = colour; Size = size; IsComet = colour.a > 0f; }
 
-        /// <summary>How many fly now. For each: head and direction; length of the tail, light and size of the head.</summary>
+        /// <summary>How many fly now. For each: head and direction; length of the tail, light, size of the head and how much it glows.</summary>
         public int Now(float t, Vector4[] a, Vector4[] b)
         {
-            int share = Mathf.FloorToInt(t / Share), flying = 0;
-            float since = t - share * Share - Loose * SceneLife.Chance(share, 1, 201);
-            Fly(this, since, 0);
-            if (SceneLife.Chance(share, 2, 201) < .22f) Fly(this, since - .35f - .45f * SceneLife.Chance(share, 3, 201), 1);
+            // Each has its share of the hour and begins in the first seconds of it, so the time between two of them changes.
+            float share = IsComet ? 3600f / 514f : 3600f / 554f, loose = IsComet ? 1.99f : 2.49f;
+            int turn = Mathf.FloorToInt(t / share), flying = 0;
+            float since = t - turn * share, begin = loose * SceneLife.Chance(turn, 1, 201);
+            Fly(this, since - begin, IsComet, 0);
+            if (IsComet) { if (SceneLife.Chance(turn, 2, 201) < .6f) Fly(this, since - 4.6f - 1.3f * SceneLife.Chance(turn, 3, 201), false, 1); }
+            else if (SceneLife.Chance(turn, 2, 201) < .22f) Fly(this, since - begin - .35f - .45f * SceneLife.Chance(turn, 3, 201), false, 1);
             return flying;
 
-            void Fly(in SceneStars stars, float age, int second)
+            void Fly(in SceneStars sky, float age, bool comet, int second)
             {
-                float Any(int what, float least, float most) => Mathf.Lerp(least, most, SceneLife.Chance(share, what + 20 * second, 203));
-                float life = Any(1, .8f, 1.2f), way = age / life;
+                float Any(int what, float least, float most) => Mathf.Lerp(least, most, SceneLife.Chance(turn, what + 20 * second, 203));
+                float life = comet ? Any(1, 1.6f, 2f) : Any(1, .8f, 1.1f), way = age / life;
                 if (way <= 0f || way >= 1f) return;
-                float angle = Any(2, 23f, 31f) * Mathf.Deg2Rad, far = Any(3, 230f, 400f) * way;
+                float angle = (comet ? Any(2, 34f, 37f) : Any(2, 27f, 35f)) * Mathf.Deg2Rad, far = way * sky.Size * (comet ? Any(3, 270f, 340f) : Any(3, 170f, 300f));
                 var along = new Vector2(-Mathf.Cos(angle), Mathf.Sin(angle));
-                Vector2 head = new Vector2(Any(4, stars.From.xMin, stars.From.xMax), Any(5, stars.From.yMin, stars.From.yMax)) + along * far;
-                float light = Any(6, .7f, 1.25f) * (second > 0 ? .7f : 1f) * Mathf.SmoothStep(0f, 1f, way / .15f) * Mathf.SmoothStep(0f, 1f, (1f - way) / .4f);
+                Vector2 head = new Vector2(Any(4, sky.From.xMin, sky.From.xMax), Any(5, sky.From.yMin, sky.From.yMax)) + along * far;
+                float light = (comet ? 1f : Any(6, .4f, .8f)) * Mathf.SmoothStep(0f, 1f, way / .18f) * Mathf.SmoothStep(0f, 1f, (1f - way) / .35f);
                 a[flying] = new Vector4(head.x, head.y, along.x, along.y);
-                b[flying++] = new Vector4(Mathf.Min(far, Any(7, 60f, 125f)), light, Any(8, 1f, 1.4f), 0f);
+                b[flying++] = new Vector4(Mathf.Min(far, sky.Size * (comet ? Any(7, 78f, 90f) : Any(7, 40f, 75f))), light, comet ? 1.6f * sky.Size : Mathf.Max(.7f, sky.Size) * Any(8, .7f, 1f), comet ? 1f : 0f);
             }
         }
     }

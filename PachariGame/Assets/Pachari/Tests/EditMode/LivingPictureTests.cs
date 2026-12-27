@@ -351,36 +351,107 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AShootingStarCrossesTheSkyEveryFewSeconds()
+        public void TheCometCrossesTheSkyEveryFewSeconds()
         {
             var stars = LivingScenes.For("water_lagoon").Stars.Value;
             Vector4[] a = new Vector4[SceneStars.Most], b = new Vector4[SceneStars.Most];
-            float last = -99f, begin = 0f;
-            int before = 0, twice = 0, all = 0;
-            var places = new System.Collections.Generic.HashSet<int>();
+            float last = 0f, seen = 0f, from = 0f;
+            int comets = 0, small = 0;
+            var heights = new System.Collections.Generic.HashSet<int>();
+            for (float t = 10f; t < 610f; t += .02f)
+            {
+                bool now = false;
+                for (int i = stars.Now(t, a, b) - 1; i >= 0; i--)
+                {
+                    Assert.Less(a[i].z, -.75f, "all fly to the left");
+                    Assert.Greater(a[i].w, .4f, "and down");
+                    if (b[i].w == 0f) { small++; Assert.Less(b[i].z, 1.1f, "the others are small"); continue; }
+                    now = true;
+                    if (t - seen > .1f)
+                    {
+                        if (last > 0f) Assert.That(t - last, Is.InRange(4.9f, 9.1f), $"between two comets, at {t}");
+                        last = t;
+                        from = a[i].x;
+                        comets++;
+                        heights.Add(Mathf.FloorToInt(a[i].y / 12f));
+                    }
+                    seen = t;
+                    Assert.Less(t - last, 2.1f, "gone after two seconds");
+                }
+                if (!now && last > 0f && t - seen < .03f)
+                {
+                    Assert.Greater(seen - last, 1.4f, "long enough to enjoy it");
+                    Assert.Greater(from, 380f, "it begins on the right");
+                }
+            }
+            Assert.That(comets, Is.InRange(78, 92));
+            Assert.Greater(small, 0, "small ones in between");
+            Assert.Greater(heights.Count, 3, "at changing heights");
+        }
+
+        [Test]
+        public void SmallShootingStarsFlyWhereThereIsNoComet()
+        {
+            var stars = new SceneStars(new Rect(100f, 0f, 200f, 40f), 300f, size: .5f);
+            Vector4[] a = new Vector4[SceneStars.Most], b = new Vector4[SceneStars.Most];
+            float last = 0f, seen = 0f;
+            int twice = 0;
             for (float t = 10f; t < 610f; t += .02f)
             {
                 int now = stars.Now(t, a, b);
-                for (int i = 0; i < now; i++)
-                {
-                    Assert.Less(a[i].z, -.8f, "all fly to the left");
-                    Assert.Greater(a[i].w, .3f, "and down");
-                    Assert.That(b[i].y, Is.InRange(0f, 1.3f));
-                }
                 if (now > 1) twice++;
-                if (now > 0 && before == 0 && t - last > 2f)
+                for (int i = 0; i < now; i++) Assert.AreEqual(0f, b[i].w, "no comet");
+                if (now == 0) continue;
+                if (t - seen > 1.2f)
                 {
                     if (last > 0f) Assert.That(t - last, Is.InRange(3.9f, 9.1f), $"between two stars, at {t}");
-                    last = begin = t;
-                    all++;
-                    places.Add((int)a[0].x / 40);
+                    last = t;
                 }
-                if (now > 0) Assert.Less(t - begin, 2.1f, "gone after a moment");
-                before = now;
+                seen = t;
             }
-            Assert.That(all, Is.InRange(80, 105));
             Assert.Greater(twice, 0, "now and then two");
-            Assert.Greater(places.Count, 6, "not always at the same place");
+        }
+
+        // With an error in it every living picture of the game would be pink.
+        [Test]
+        public void TheShaderHasNoErrorInAnyOfItsParts()
+        {
+            foreach (string file in new[] { LivingPicture.ShaderFile, "Pachari/Scenes/LivingGear" })
+            {
+                var shader = Resources.Load<Shader>(file);
+                Assert.IsNotNull(shader, file);
+                foreach (bool sky in new[] { false, true })
+                {
+                    var material = new Material(shader);
+                    if (sky) material.EnableKeyword(LivingPicture.OpenSky);
+                    for (int pass = 0; pass < material.passCount; pass++) ShaderUtil.CompilePass(material, pass, true);
+                    Object.DestroyImmediate(material);
+                }
+                var errors = ShaderUtil.GetShaderMessages(shader).Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error).Select(m => $"{m.file} {m.line}: {m.message}").ToArray();
+                Assert.IsEmpty(errors, file);
+                Assert.IsFalse(ShaderUtil.ShaderHasError(shader), file);
+            }
+        }
+
+        [TestCase("water_kelp"), TestCase("water_sea"), TestCase("water_lagoon")]
+        public void ALivingPictureLooksLikeItsPainting(string name)
+        {
+            var picture = Picture(name);
+            var painted = Pixels(File.ReadAllBytes(AssetDatabase.GetAssetPath(picture)), out int width);
+            using var living = LivingPicture.For(picture);
+            living.WaitUntilReady();
+            Assert.IsTrue(living.Draw(5f));
+            var shown = Shown(living.Image);
+            int fine = living.Image.width / width, pink = 0;
+            double apart = 0;
+            for (int i = 0; i < painted.Length; i++)
+            {
+                var now = shown[i / width * fine * living.Image.width + i % width * fine];
+                if (now.r > 240 && now.g < 15 && now.b > 240) pink++;
+                apart += Apart(painted[i], now);
+            }
+            Assert.Less(pink, 5, "pink: the shader is broken");
+            Assert.Less(apart / painted.Length, 12.0, "far from what was painted");
         }
 
         [Test]

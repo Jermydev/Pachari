@@ -193,7 +193,7 @@ namespace Pachari.UI
                     ScenePiece.Hang(600f, 183f, 40f, 24f, 1.6f, 3.6f), ScenePiece.Hang(394f, 320f, 40f, 12f, 1.5f, 3.3f), ScenePiece.Hang(415f, 324f, 42f, 12f, 1.6f, 3.5f), // the net and the ropes
                 },
                 Lights = new[] { new SceneLight(LightKind.Glow, 72f, 112f, 170f, .3f, new Color(1f, .75f, .4f)) },
-                Rain = new SceneRain(514f, 840f, 126f, 233f, .22f, 95f, .42f, Rgb(150, 182, 218), 1), // out of the dark cloud on the right
+                Rain = new SceneRain(517f, 840f, 126f, 233f, .22f, 95f, .42f, Rgb(150, 182, 218), 1), // out of the dark cloud on the right
                 Veils = new[] { SceneVeil.Rays(1f, 44f, .25f, Rgb(190, 150, 100), .1f, 1f) },
             },
             ["water_reef"] = new LivingScene
@@ -235,7 +235,7 @@ namespace Pachari.UI
                     new SceneLight(LightKind.Glow, 487f, 208f, 50f, .6f, new Color(.6f, .75f, 1f), .012f), new SceneLight(LightKind.Glow, 366f, 97f, 50f, .5f, new Color(1f, .8f, .9f), .012f),
                     new SceneLight(LightKind.Glow, 654f, 206f, 60f, .6f, new Color(.8f, .7f, 1f), .012f), new SceneLight(LightKind.Glow, 690f, 380f, 60f, .6f, new Color(.5f, .85f, 1f), .01f),
                 },
-                Stars = new SceneStars(new Rect(330f, -12f, 420f, 70f), 231f, .42f, new Color(.84f, .82f, 1.1f)),
+                Stars = new SceneStars(new Rect(400f, -14f, 300f, 60f), 231f, .85f, Rgb(200, 110, 222)), // the comet, and small ones in between
                 Veils = new[] { SceneVeil.Mist(6f, 90f, .45f, Rgb(70, 96, 176), .42f, .8f, 1f) },
             },
         };

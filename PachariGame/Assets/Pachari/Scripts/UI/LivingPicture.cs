@@ -14,6 +14,8 @@ namespace Pachari.UI
     public sealed class LivingPicture : IDisposable
     {
         public const string ShaderFile = "Pachari/Scenes/LivingPicture", MaskFolder = "Pachari/Scenes/";
+        /// <summary>The part of the shader for rain and stars.</summary>
+        public const string OpenSky = "OPEN_SKY";
         // A small picture is shown twice as large, so it is drawn twice as fine: things in it glide in half pixels.
         private const int SmallPicture = 1000;
         // After an hour the movements begin again: a time that only grows would make them jerk.
@@ -112,7 +114,7 @@ namespace Pachari.UI
 
         private void Prepare()
         {
-            int finer = picture.width < SmallPicture && scene.Pieces.Length > 0 && !scene.HasHoles ? 2 : 1;
+            int finer = picture.width < SmallPicture && (scene.Pieces.Length > 0 || scene.Stars != null) && !scene.HasHoles ? 2 : 1;
             Image = new RenderTexture(picture.width * finer, picture.height * finer, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             { name = picture.name + " (living)", filterMode = picture.filterMode, wrapMode = TextureWrapMode.Clamp, useMipMap = false, hideFlags = HideFlags.HideAndDontSave };
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
@@ -128,6 +130,7 @@ namespace Pachari.UI
             material.SetVectorArray("_VeilA", veilA);
             material.SetVectorArray("_VeilB", veilB);
             material.SetVectorArray("_VeilC", veilC);
+            if (scene.Rain != null || scene.Stars != null) material.EnableKeyword(OpenSky);
             if (scene.Rain is { } rain)
             {
                 material.SetVector("_RainA", rain.A);
