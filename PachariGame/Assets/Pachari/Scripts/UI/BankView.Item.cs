@@ -183,27 +183,38 @@ namespace Pachari.UI
             if (canSell) BuildSellChoices(item, n);
         }
 
+        // While work goes on the numbers change every few seconds. The buttons stay and only get new words, so a click is never lost.
+        private readonly KeptRows sellButtons = new();
+        private readonly Dictionary<string, (long amount, bool all, string words, bool armed)> sellAmounts = new();
+
         /// <summary>One button per amount, each showing the gold it gives.</summary>
         private void BuildSellChoices(ItemDefinition item, long owned)
         {
-            sellChoices.Clear();
+            var rows = new List<KeptRows.Row>();
             foreach (var choice in BankListing.SellChoices(owned))
             {
                 long amount = choice.Amount;
                 bool all = amount == owned, armed = sellArmedFor == SellKey(amount, all);
-                string gold = SoldFor(amount, item.BaseValue).ToString("N0");
+                string gold = SoldFor(amount, item.BaseValue).ToString("N0"), name = choice.Label;
                 // Half, All but 1 and All name the number they stand for.
-                string label = !char.IsDigit(choice.Label[0]) ? $"{choice.Label} ({amount:N0})" : choice.Label;
-                var button = new Button(() => Sell(amount, all))
-                {
-                    text = armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold",
-                };
-                button.AddToClassList("button");
-                button.AddToClassList("bank__sell-button");
-                button.EnableInClassList("bank__sell-button--confirm", armed);
-                sellChoices.Add(button);
+                string label = !char.IsDigit(name[0]) ? $"{name} ({amount:N0})" : name;
+                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold", armed);
+                rows.Add(new KeptRows.Row(name, "", () => SellButton(name)));
             }
+            sellButtons.Show(sellChoices, rows);
             RefreshTypedSell();
+        }
+
+        private (VisualElement, Action) SellButton(string name)
+        {
+            var button = new Button(() => Sell(sellAmounts[name].amount, sellAmounts[name].all));
+            button.AddToClassList("button");
+            button.AddToClassList("bank__sell-button");
+            return (button, () =>
+            {
+                button.text = sellAmounts[name].words;
+                button.EnableInClassList("bank__sell-button--confirm", sellAmounts[name].armed);
+            });
         }
 
         // The typed amount's button names the gold it gives, and is off while the box has no usable number.

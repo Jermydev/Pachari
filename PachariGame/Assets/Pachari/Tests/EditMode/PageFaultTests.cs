@@ -469,5 +469,51 @@ namespace Pachari.Tests
             foreach (var flag in flags) Assert.IsFalse((bool)flag.GetValue(panel), flag.Name);
             panel.UpdateAnimation(1, .02f);
         }
+
+        /// <summary>A click is the press and the release on the same button. With another round of work in between it still has to be there.</summary>
+        [Test]
+        public void NoButtonIsTakenAwayUnderTheFingerWhileWorkGoesOn()
+        {
+            var session = Play(60, false);
+            // What sells: the numbers grow, the buttons stay.
+            var bank = (BankView)Get("bank");
+            session.Inventory.Set("pine_logs", 30);
+            Call("ShowBank");
+            bank.Select("pine_logs");
+            var choices = root.Q("bank-sell-choices").Children().Cast<Button>().ToList();
+            var half = choices.Single(b => b.text.StartsWith("Half"));
+            StringAssert.Contains("15", half.text);
+            session.Inventory.Add("pine_logs", 4);
+            bank.Refresh();
+            Assert.IsNotNull(half.panel);
+            StringAssert.Contains("17", half.text);
+            Click(half);
+            Assert.AreEqual(17, session.Inventory.Count("pine_logs"), "it sells what it says");
+
+            // What a recipe takes and makes.
+            var smithing = database.Get("smithing");
+            Call("Select", smithing);
+            var recipe = smithing.Actions.First(a => a != null && a.IsUnlocked(session.Skills) && a.Ingredients.Count > 0 && a.Item != null);
+            Look(recipe);
+            Call("RefreshCraftingPanels");
+            var rows = root.Query(className: "crafting-item-row").ToList();
+            var need = recipe.Ingredients[0];
+            session.Inventory.Set(need.item.Id, need.quantity + 5);
+            Call("RefreshCraftingPanels");
+            CollectionAssert.AreEqual(rows, root.Query(className: "crafting-item-row").ToList());
+            StringAssert.Contains($"You have {need.quantity + 5:N0}", rows[0].Q<Label>(className: "crafting-item-row__amount").text);
+            Assert.IsFalse(rows[0].ClassListContains("crafting-item-row--missing"));
+
+            // What can be worn.
+            Call("Select", database.Get("mining"));
+            var tool = database.AllItems.First(i => i.Fits("mining", EquipmentSlot.Tool) && i.RequiredSkillLevel <= 60 && i.Id != session.Equipment.GetItemId("mining", EquipmentSlot.Tool));
+            session.Inventory.Set(tool.Id, 1);
+            Call("OpenSkillEquipmentPicker", EquipmentSlot.Tool);
+            var choice = root.Q(className: "skill-equipment-choice");
+            session.Inventory.Set(tool.Id, 2);
+            Call("RefreshSkillEquipmentPicker");
+            Assert.AreSame(choice, root.Q(className: "skill-equipment-choice"));
+            Assert.AreEqual("×2", choice.Q<Label>(className: "skill-equipment-choice__count").text);
+        }
     }
 }
