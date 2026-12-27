@@ -183,7 +183,7 @@ namespace Pachari.UI
             // The night lies over houses and ground alike. Eyes, outlines and names are above it.
             stage.Add(veil);
             stage.Add(life);
-            stage.Add(board); // over the night and over the glow of the fire and the lanterns, which made it pale
+            stage.Add(board); // over the night and over the glow of the lanterns: it is small, and they made it pale
             stage.Add(eyes);
 
             // Outlines draw above every building, so a building behind another still shows its whole shape.
@@ -289,7 +289,7 @@ namespace Pachari.UI
             if (title != null) title.text = $"{owner} · level {TownLevel}";
         }
 
-        /// <summary>What hangs on the notice board: a few words under its name, and the whole of it for its card.</summary>
+        /// <summary>What hangs on the notice board: a few words beside its name, and the whole of it for its card.</summary>
         public void ShowBoard(string few, string whole)
         {
             if (few == boardTag && whole == boardNote) return;

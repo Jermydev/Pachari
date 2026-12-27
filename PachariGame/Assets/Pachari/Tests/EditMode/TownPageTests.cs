@@ -223,14 +223,17 @@ namespace Pachari.Tests
                 foreach (var level in house.levels)
                 {
                     var body = level.Body(layout.Cell);
-                    Assert.IsFalse(place.Overlaps(new Rect(body.x, body.y, body.width, body.height)), $"{house.id} {level.level}");
+                    // It stands in front of the flower pots of the library, but no higher up on a house than their feet.
+                    if (house.id == "library") Assert.Less(body.yMax - (place.y + place.height * .07f), 26, $"{house.id} {level.level}");
+                    else Assert.IsFalse(place.Overlaps(new Rect(body.x, body.y, body.width, body.height)), $"{house.id} {level.level}");
                 }
-                Assert.IsFalse(place.Contains(new Vector2(house.door[0], house.door[1])), house.id);
+                Assert.IsFalse(place.Overlaps(new Rect(house.door[0] - 24, house.door[1] - 60, 48, 60)), house.id);
             }
             foreach (var ground in layout.grounds)
                 for (int i = 0; i + 1 < ground.lamps.Length; i += 2)
                     Assert.IsFalse(place.Overlaps(new Rect(ground.lamps[i] - 8, ground.lamps[i + 1] - 20, 16, 40)), $"{ground.name}: the light of the lantern at {ground.lamps[i]}");
             Assert.IsFalse(place.Overlaps(new Rect(1177, 520, 100, 115)), "the fire");
+            Assert.IsFalse(place.Overlaps(new Rect(897, 430, 41, 34)), "the reading desk of the library");
         }
 
         [Test]

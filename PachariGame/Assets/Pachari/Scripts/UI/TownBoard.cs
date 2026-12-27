@@ -4,15 +4,16 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The notice board on the square by the fire: Garrick Thorn's contracts hang there. It is a Button, so the keyboard and the controller reach it like any
+    /// The notice board at the edge of the road, between the library and the town hall: Garrick Thorn's contracts hang there. It is a Button, so the keyboard and the controller reach it like any
     /// other. Its picture is square like every other, with the long board at the bottom: only that part of it is drawn. Under it lies a soft shadow, so that it
-    /// stands out from the paving.
+    /// stands out from the grass.
     /// </summary>
     public sealed class TownBoard : Button
     {
         public const string Id = "notice_board", Title = "Notice Board";
-        /// <summary>Where it stands, in pixels of the ground: on the square, just in front of the fire, which is free in every ground and at every level of the houses.</summary>
-        internal static readonly Rect Place = new(1200, 640, 200, 118);
+        /// <summary>Where it stands, in pixels of the ground: on the grass behind the curb, where in every ground and at every level of the
+        /// houses it covers no lantern, no door and not the reading desk of the library.</summary>
+        internal static readonly Rect Place = new(827, 464, 150, 88.5f);
         /// <summary>The part of the square picture that is drawn: its whole width, from the bottom up to the shape of <see cref="Place"/>.</summary>
         private static readonly Rect Part = new(0f, 0f, 1f, Place.height / Place.width);
         /// <summary>The board itself in that part, without the clear edge.</summary>
