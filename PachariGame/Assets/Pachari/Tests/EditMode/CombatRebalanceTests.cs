@@ -149,7 +149,8 @@ namespace Pachari.Tests
                 session.Combat.EnemyDefeated += _ => wins++;
                 Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
                 long xp = session.Skills.GetXp(style);
-                while (session.Inventory.Count(GameSession.StarterPotionId) > GameSession.StarterPotionCount - potions)
+                // Who needs hardly any potion is as good as this test can ask for.
+                for (int i = 0; i < 40000 && session.Inventory.Count(GameSession.StarterPotionId) > GameSession.StarterPotionCount - potions; i++)
                 {
                     Assert.IsTrue(session.Combat.IsActive, $"{style}, luck {seed}, fell with potions left");
                     session.Skills.SetXp(style, xp);

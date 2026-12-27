@@ -166,7 +166,7 @@ namespace Pachari.Tests
             {
                 // The long weapon of a knight can be the right kind of damage as well: only the rule is compared here.
                 var boss = DungeonOf(db, bossId).Waves.Select(w => w.Enemy).First(e => e.Id == bossId);
-                double Kind(bool ready) => 1 + Player(db, rule, style, ready).Combat.WeakBonus(boss, style) / 100.0;
+                double Kind(bool ready) => Player(db, rule, style, ready).Combat is var combat ? combat.HitChance(boss, style) * DamageTypes.DamageFactor(combat.MatchOf(boss, style)) : 0;
                 Assert.That(seconds[0] * Kind(false) / (seconds[1] * Kind(true)), Is.InRange(1.12, 1.6), all);
             }
             if (rule.Answer == RuleAnswer.Armour) return;
@@ -277,7 +277,7 @@ namespace Pachari.Tests
                 for (double t = 0; t < 1200; t += .25) me.Tick(.25f, now);
                 Assert.AreEqual(ready || me.IsDown, me.Rule == null || me.IsDown);
                 // The long weapon of a knight is another kind of damage than his sword: only the rule is compared here.
-                return (me.Damage / (1 + session.Combat.WeakBonus(now.Foe, style) / 100.0), me.PotionsUsed, me.Falls);
+                return (me.Damage / (session.Combat.HitChance(now.Foe, style) * DamageTypes.DamageFactor(session.Combat.MatchOf(now.Foe, style)) / 100), me.PotionsUsed, me.Falls);
             }
             var prepared = Play(true);
             var not = Play(false);

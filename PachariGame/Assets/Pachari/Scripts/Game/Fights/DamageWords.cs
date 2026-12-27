@@ -31,21 +31,18 @@ namespace Pachari.Game
         /// <summary>"Steel Arrows with Razor points"</summary>
         public static string WithPoints(ItemDefinition ammo, CombatDamageType points) => $"{ammo.DisplayName} with {Tips(points)}";
 
-        /// <summary>"Weak to slashing. A little weak to piercing and ice." Empty when it is weak to nothing.</summary>
-        public static string WeakTo(IReadOnlyList<DamageWeakness> weakTo)
-        {
-            string strong = Kinds(weakTo.Where(w => w.Percent >= DamageTypes.Strong)), small = Kinds(weakTo.Where(w => w.Percent < DamageTypes.Strong));
-            return strong.Length == 0 ? small.Length == 0 ? "" : $"A little weak to {small}." : $"Weak to {strong}.{(small.Length == 0 ? "" : $" A little weak to {small}.")}";
-        }
+        /// <summary>"Weak to slashing, piercing and ice." Empty when it is weak to nothing.</summary>
+        public static string WeakTo(IReadOnlyList<CombatDamageType> weakTo) => weakTo.Count == 0 ? "" : $"Weak to {Kinds(weakTo)}.";
 
-        /// <summary>"blunt, fire and earth": all of it alike, where there is no room for more.</summary>
-        public static string Kinds(IEnumerable<DamageWeakness> weakTo)
+        /// <summary>"blunt, fire and earth"; "slashing and any magic", "blunt and any magic but fire" where nearly all elements are right.</summary>
+        public static string Kinds(IEnumerable<CombatDamageType> weakTo)
         {
             var all = weakTo.ToList();
-            bool anyMagic = DamageTypes.IsAnyMagic(all);
-            if (anyMagic && DamageTypes.Hits.All(h => DamageTypes.Bonus(all, h) > 0)) return "everything";
-            var words = all.Where(w => !anyMagic || !DamageTypes.IsElement(w.Type)).Select(w => Of(w.Type)).ToList();
-            if (anyMagic) words.Add("any magic");
+            var missing = DamageTypes.Elements.Where(e => !all.Contains(e)).Select(Of).ToList();
+            bool anyMagic = missing.Count <= 1;
+            if (missing.Count == 0 && DamageTypes.Hits.All(all.Contains)) return "everything";
+            var words = all.Where(t => !anyMagic || !DamageTypes.IsElement(t)).Select(Of).ToList();
+            if (anyMagic) words.Add(missing.Count == 0 ? "any magic" : $"any magic but {missing[0]}");
             return List(words);
         }
 
@@ -53,20 +50,22 @@ namespace Pachari.Game
         public static string List(IReadOnlyList<string> words) =>
             words.Count < 2 ? string.Concat(words) : $"{string.Join(", ", words.Take(words.Count - 1))} and {words[words.Count - 1]}";
 
-        /// <summary>"Your fire is right for it: 20% more damage."</summary>
-        public static string Right(string style, CombatDamageType mine, IReadOnlyList<DamageWeakness> weakTo)
-        {
-            string what = style == "magic" ? DamageTypes.IsAnyMagic(weakTo) ? "Any element is right here" : $"Your {Of(mine)} is right for it"
-                : style == "ranged" ? $"Your {Tips(mine)} are right for it" : "Your weapon is right for it";
-            return $"{what}: {DamageTypes.Bonus(weakTo, mine)}% more damage.";
-        }
+        /// <summary>"Your fire is", "Your Razor points are", "Your weapon is": the beginning of a sentence.</summary>
+        public static string Mine(string style, CombatDamageType mine) =>
+            style == "magic" ? $"Your {Of(mine)} is" : style == "ranged" ? $"Your {Tips(mine)} are" : "Your weapon is";
 
-        /// <summary>"Nothing is lost. Water would do 20% more."</summary>
+        /// <summary>"Your fire is wrong for it: you hit less often and do 10% less damage."</summary>
+        /// <param name="mine">From <see cref="Mine"/>.</param>
+        public static string Matched(string mine, TypeMatch match) => match == TypeMatch.Right
+            ? $"{mine} right for it: you hit more often and do {DamageTypes.DamagePercent}% more damage."
+            : $"{mine} wrong for it: you hit less often and do {DamageTypes.DamagePercent}% less damage.";
+
+        /// <summary>"Water would be right for it."</summary>
         /// <param name="needed">"arrows" or "bolts" when the player has none, and points would do nothing.</param>
-        public static string Better(string style, DamageWeakness better, string needed = "")
+        public static string Better(string style, CombatDamageType better, TypeMatch match, string needed = "")
         {
-            string what = style == "magic" ? Name(better.Type) : style == "ranged" ? Upper(Tips(better.Type)) : $"A {Of(better.Type)} weapon";
-            return $"Nothing is lost. {what} would do {better.Percent}% more{(needed.Length > 0 ? $", but you need {needed} for that" : "")}.";
+            string what = style == "magic" ? Name(better) : style == "ranged" ? Upper(Tips(better)) : $"A {Of(better)} weapon";
+            return $"{what} would be {(match == TypeMatch.Right ? "right for it" : "better")}{(needed.Length > 0 ? $", but you need {needed} for that" : "")}.";
         }
 
         internal static string Upper(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);

@@ -239,7 +239,7 @@ namespace Pachari.Tests
             {
                 if (strike == RaidStrike.Blow) lost += amount;
                 if (strike == RaidStrike.Dodged) dodged++;
-                if (strike is RaidStrike.Hit) hits++;
+                if (strike is RaidStrike.Hit or RaidStrike.Missed) hits++;
             };
             const double seconds = 20000;
             // A new enemy every 15 seconds, so five or so blows each.

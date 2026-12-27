@@ -28,7 +28,7 @@ namespace Pachari.UI
         private void AddWeakSpots(CombatEnemyDefinition enemy)
         {
             enemyDetails.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
-            enemyDetails.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
+            enemyDetails.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
             enemyDetails.Add(cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));
@@ -40,7 +40,7 @@ namespace Pachari.UI
             var mine = combat.DamageTypeOf(style);
             string needed = style == "ranged" && !combat.UsesPoints ? combat.AmmoWord : "";
             var look = (enemy, style, mine, needed);
-            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, needed); shownSigns = look; }
+            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.Spot, style, mine, needed); shownSigns = look; }
             var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);

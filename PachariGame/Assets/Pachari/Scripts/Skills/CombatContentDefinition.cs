@@ -42,7 +42,7 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int armour;
         [SerializeField, Min(0)] private int magicWard;
         [SerializeField] private CombatDamageType attackType = CombatDamageType.Melee;
-        [System.NonSerialized] private DamageWeakness[] weakTo;
+        [System.NonSerialized] private WeakSpot spot;
         [SerializeField, Min(0.25f)] private float attackInterval = 2.5f;
         [SerializeField, Min(0)] private int experienceReward = 25;
         [SerializeField] private bool boss;
@@ -69,7 +69,7 @@ namespace Pachari.Skills
             float t = (level - 1) / (float)(EaseUntilLevel - 1);
             return floor + (1f - floor) * t * t * (3f - 2f * t);
         }
-        public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt((maximumHealth * LevelScale + 26f + level * 0.6f) * Ease(EarlyHealthFloor)));
+        public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt((maximumHealth * LevelScale + 26f + level * 0.6f) * Ease(EarlyHealthFloor) * DamageTypes.HealthShare(Spot.Dodge)));
         public int AttackDamage
         {
             get
@@ -83,8 +83,10 @@ namespace Pachari.Skills
         public int Armour => Mathf.Max(0, Mathf.CeilToInt(armour * LevelScale));
         public int MagicWard => Mathf.Max(0, Mathf.CeilToInt(magicWard * LevelScale));
         public CombatDamageType AttackType => attackType;
-        /// <summary>What does more damage here: its own for a raid boss or a floor of the tower, else that of its id (<see cref="WeakSpots"/>).</summary>
-        public IReadOnlyList<DamageWeakness> WeakTo => weakTo ?? WeakSpots.Of(id);
+        /// <summary>What is right and wrong here and how well it dodges: its own for a raid boss or a floor of the tower, else that of its id (<see cref="WeakSpots"/>).</summary>
+        public WeakSpot Spot => spot ?? WeakSpots.Of(id);
+        /// <summary>The kinds that are right.</summary>
+        public IReadOnlyList<CombatDamageType> WeakTo => Spot.Right;
         public float AttackInterval => attackInterval;
         public int BaseReward => Mathf.Max(0, Mathf.CeilToInt(experienceReward * LevelScale));
         public int ExperienceReward
@@ -132,11 +134,11 @@ namespace Pachari.Skills
 #endif
         public CombatEnemyDefinition(string id, string displayName, int level, int health, int attack, int armour, int ward,
             CombatDamageType attackType, float attackInterval,
-            int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false, DamageWeakness[] weakTo = null)
+            int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false, WeakSpot spot = null)
         {
             this.id = id; this.displayName = displayName; this.level = level; maximumHealth = health;
             attackDamage = attack; this.armour = armour; magicWard = ward; this.attackType = attackType;
-            this.attackInterval = attackInterval; this.weakTo = weakTo;
+            this.attackInterval = attackInterval; this.spot = spot;
             experienceReward = xp; this.icon = icon; this.drops = new List<CombatDropDefinition>(drops ?? System.Array.Empty<CombatDropDefinition>());
             this.boss = boss;
         }

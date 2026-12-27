@@ -17,7 +17,7 @@ namespace Pachari.Game
 
         /// <summary>The Hunter's part of a hit: only for the right kind of damage.</summary>
         private double WeakSpot(RaidMoment now) =>
-            Group.WeakSpot > 0 && combat.WeakBonus(now.Foe, Style) > 0 ? 1 + Group.WeakSpot : 1;
+            Group.WeakSpot > 0 && combat.IsRight(now.Foe, Style) ? 1 + Group.WeakSpot : 1;
 
         // The shield is worth its share of the blows until the next one, without those that miss or are blocked. It does not pile up.
         private void RaiseShield(float seconds, RaidMoment now)
@@ -32,7 +32,7 @@ namespace Pachari.Game
         private void WithstandBlow(RaidMoment now)
         {
             combat.TrainWithstood(now.Foe, Style);
-            bool back = SwitchSecondsLeft <= 0 && combat.CanFightWith(Style) && random.Next(100) < combat.StruckBackPercent(Style);
+            bool back = SwitchSecondsLeft <= 0 && combat.CanFightWith(Style) && random.Next(10000) < combat.StruckBackPercent(Style) * combat.HitChance(now.Foe, Style);
             if (back)
             {
                 LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now)));

@@ -18,7 +18,7 @@ namespace Pachari.Game
         /// <summary>How hard it hits, as a multiple of its normal blow at this level.</summary>
         public double BlowStrength;
         /// <summary>One kind of hit and two elements, as in a part of a raid.</summary>
-        public IReadOnlyList<DamageWeakness> WeakTo => Foe.WeakTo;
+        public IReadOnlyList<CombatDamageType> WeakTo => Foe.WeakTo;
     }
 
     /// <summary>
@@ -37,9 +37,9 @@ namespace Pachari.Game
         public const double PayShare = .8;
 
         // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
-        private const double FirstHealth = 1500, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
+        private const double FirstHealth = 1275, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
         private const double BossHealth = 1.6, BossStrength = 1.15;
-        // The same for every enemy; the floor's own numbers do the rest.
+        // The same for every enemy, and so is the dodge chance; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
 
         /// <summary>Not in the tower: whoever is met only once in the story.</summary>
@@ -72,7 +72,7 @@ namespace Pachari.Game
             var pool = new Dictionary<string, CombatEnemyDefinition>(StringComparer.Ordinal);
             if (database == null) return new List<CombatEnemyDefinition>();
             foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
-                if (enemy != null && !StoryPeople.Contains(enemy.Id) && enemy.WeakTo.Any(w => DamageTypes.IsHit(w.Type)))
+                if (enemy != null && !StoryPeople.Contains(enemy.Id) && enemy.WeakTo.Any(DamageTypes.IsHit))
                     pool[enemy.Id] = enemy;
             return pool.Values.OrderBy(e => e.Level).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
         }
@@ -83,15 +83,17 @@ namespace Pachari.Game
             bool boss = IsBossFloor(number);
             int level = LevelOf(number);
             uint dice = Dice(week, number);
-            var hit = DamageTypes.Hits[(int)(dice % 3)];
-            var (one, two) = ElementPairs[(int)(Dice(week, number + SecondThrow) % 3)];
+                        int hitNumber = (int)(dice % 3), pair = (int)(Dice(week, number + SecondThrow) % 3);
+            var (one, two) = ElementPairs[pair];
+            var (notOne, notTwo) = ElementPairs[(pair + 1) % 3];
+            var (hit, notHit) = (DamageTypes.Hits[hitNumber], DamageTypes.Hits[(hitNumber + 1) % 3]);
             var kind = pool.Where(e => e.IsBoss == boss).ToList();
-            var near = kind.Where(e => DamageTypes.Bonus(e.WeakTo, hit) > 0).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
+            var near = kind.Where(e => e.WeakTo.Contains(hit)).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
             if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
             var own = near[(int)(dice / 3 % near.Count)];
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
-                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, DamageTypes.Weak(DamageTypes.Strong, hit, one, two));
+                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }));
             return new TowerFloor
             {
                 Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),

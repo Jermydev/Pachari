@@ -67,7 +67,7 @@ namespace Pachari.Game
 
         private static double Seconds(CombatManager trial, string style, CombatEnemyDefinition foe, DungeonDefinition dungeon)
         {
-            double hit = trial.RaidHit(foe, style) * trial.LuckyHitsOnAverage(style), every = trial.RaidHitSeconds(style);
+            double hit = trial.RaidHitOnAverage(foe, style) * trial.LuckyHitsOnAverage(style), every = trial.RaidHitSeconds(style);
             var rule = dungeon == null ? null : trial.RuleBiting(dungeon, foe, style);
             if (rule?.Cost == RuleCost.WeakHits) hit *= BossRules.HitShare;
             if (rule?.Cost == RuleCost.SlowHits) every *= BossRules.SlowTimes;

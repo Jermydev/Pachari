@@ -336,7 +336,7 @@ namespace Pachari.Game
         /// <summary>About how many of this enemy the player beats in an hour with this style and the gear they wear.</summary>
         internal double KillsPerHour(CombatEnemyDefinition enemy, string style)
         {
-            var fight = SpecialForecast.PerEnemy(Specials, false, style, StyleLevel(style), RaidHit(enemy, style) * LuckyHitsOnAverage(style), RaidHitSeconds(style),
+            var fight = SpecialForecast.PerEnemy(Specials, false, style, StyleLevel(style), RaidHit(enemy, style) * LuckyHitsOnAverage(style), HitChance(enemy, style), RaidHitSeconds(style),
                 EvasionFor(style) / 100.0, new CombatEnemyFacts(enemy.MaximumHealth, enemy.AttackInterval, enemy.IsBoss), PlayerMaximumHealth);
             return 3600 / (fight.Seconds + EnemyRespawnDelaySeconds);
         }
