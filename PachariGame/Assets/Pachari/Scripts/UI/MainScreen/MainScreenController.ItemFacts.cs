@@ -71,7 +71,7 @@ namespace Pachari.UI
             else if (item.IsStaff() || item.IsWand()) Say("Type of damage", "The element you choose");
             // The same line for everything that decides the kind of a hit.
             if (EnemiesDodge.IsOn && facts.Count > 0 && facts[facts.Count - 1].Name == "Type of damage")
-                SayFull($"The right type: {DamageTypes.HitPoints}% more hits, {DamageTypes.DamagePercent}% more damage. The wrong type: as much less.", "");
+                SayFull($"Right type: {DamageTypes.HitPoints}% more hits, {DamageTypes.DamagePercent}% more damage. Wrong type: {DamageTypes.HitPoints}% fewer hits, {DamageTypes.DamagePercent}% less damage.", "");
             if (item.IsSpellBook()) SayFull("The book makes your spells stronger. The element is your choice.", "");
             if (item.IsCrossbow)
             {

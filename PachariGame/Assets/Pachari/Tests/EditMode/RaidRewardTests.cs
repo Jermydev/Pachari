@@ -28,8 +28,9 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            // Whoever switches the mauls on after a version went out without them raises the number as well.
-            Assert.AreEqual((15, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            // Whoever switches the mauls or the enemies that dodge on after a version went out without them raises the number as well.
+            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 313992746u : 3950053228u : NewMauls.IsOn ? 742241215u : 1777080073u;
+            Assert.AreEqual((15, now), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
