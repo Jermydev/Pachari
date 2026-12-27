@@ -101,10 +101,13 @@ namespace Pachari.Game
             foreach (var need in work.Recipe.Ingredients) Behind(need, rounds * need.quantity);
         }
 
-        private static Work? WorkFor(SkillDatabase database, string itemId)
+        private static Work? WorkFor(SkillDatabase database, string itemId) => itemId != null && WorksOf(database).TryGetValue(itemId, out var work) ? work : null;
+
+        // Made at the first question, whichever that is.
+        private static Dictionary<string, Work> WorksOf(SkillDatabase database)
         {
             if (known != database || works == null) { works = AllWork(database); known = database; }
-            return itemId != null && works.TryGetValue(itemId, out var work) ? work : null;
+            return works;
         }
 
         // The lowest level counts. What a job is for goes before what it brings now and then: rubies are dug, although a net can hold one.
@@ -132,7 +135,7 @@ namespace Pachari.Game
         }
 
         private static string EasiestFish(SkillDatabase database, int tier) =>
-            works.Where(w => database.FindItem(w.Key)?.FilletTier == tier).OrderBy(w => w.Value.Level).Select(w => w.Key).FirstOrDefault();
+            WorksOf(database).Where(w => database.FindItem(w.Key)?.FilletTier == tier).OrderBy(w => w.Value.Level).Select(w => w.Key).FirstOrDefault();
 
         // The rod that is made with the lowest level, not a tool kit from another skill.
         private static ItemDefinition RodFor(SkillDatabase database, int tier) =>
