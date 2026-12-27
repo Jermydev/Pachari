@@ -54,6 +54,7 @@ namespace Pachari.Steam
         private readonly List<(ulong from, string text)> arrived = new();
         private readonly Dictionary<ulong, float> goodbyes = new();
         private LobbyInbox inbox;
+        private readonly LineWatch line = new();
         private float waited;
         private CSteamID joining = CSteamID.Nil;
         private readonly HashSet<ulong> unreachable = new(); // said once in the log for each, not for every message
@@ -144,6 +145,7 @@ namespace Pachari.Steam
             ReceiveMessages();
             inbox.Tick(Time.unscaledDeltaTime);
             TickGoodbyes(Time.unscaledDeltaTime);
+            if (state == LobbyState.InLobby && line.IsLost(Time.unscaledDeltaTime, IsCampThere)) LoseCamp();
             if (state != LobbyState.Creating && state != LobbyState.Joining) return;
             // Without this the button would say "Opening..." for ever when Steam lost its connection just now.
             if ((waited += Time.unscaledDeltaTime) < LongestWait) return;
@@ -238,10 +240,30 @@ namespace Pachari.Steam
             SteamMatchmaking.JoinLobby(target);
         }
 
-        // The player lost their connection to Steam, so they are out of the camp.
+        // Steam says that the player lost their connection, so they are out of the camp.
         private void OnLobbyKicked(LobbyKicked_t kicked)
         {
             if (kicked.m_ulSteamIDLobby != lobby.m_SteamID || lobby == CSteamID.Nil) return;
+            LoseCamp();
+        }
+
+        // Steam need not say it (LobbyKicked_t is "currently unused" in its own words), so this looks: signed in, and both this
+        // player and the host still stand in the lobby. After a longer gap Steam is back, but without the player in the camp.
+        private bool IsCampThere()
+        {
+            if (!SteamUser.BLoggedOn()) return false;
+            bool isHere = false, isHostHere = false;
+            for (int i = SteamMatchmaking.GetNumLobbyMembers(lobby) - 1; i >= 0; i--)
+            {
+                var id = SteamMatchmaking.GetLobbyMemberByIndex(lobby, i);
+                isHere |= id == localId;
+                isHostHere |= id == hostId;
+            }
+            return isHere && isHostHere;
+        }
+
+        private void LoseCamp()
+        {
             Leave();
             status = "The connection to Steam was lost, so you left the camp.";
             Changed?.Invoke();
@@ -303,6 +325,7 @@ namespace Pachari.Steam
             }
             SteamMatchmaking.SetLobbyMemberData(lobby, NameKey, profileName);
             inbox.Clear();
+            line.Reset();
             state = LobbyState.InLobby;
             RefreshMembers();
             // A joining player says hello to the host, who answers: proof the two can talk.
