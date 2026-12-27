@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Burr Covered Boots
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: burr_covered_boots
-  displayName: Burr Covered Boots
+  displayName: Burr-Covered Boots
   rarity: Uncommon
   description: You started with clean boots. The meadow disagreed.
   baseValue: 500

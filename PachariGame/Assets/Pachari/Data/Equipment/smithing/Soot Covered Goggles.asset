@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Soot Covered Goggles
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: soot_covered_goggles
-  displayName: Soot Covered Goggles
+  displayName: Soot-Covered Goggles
   rarity: Uncommon
   description: You can't see much, so you learn to feel the metal.
   baseValue: 500

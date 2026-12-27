@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Iron Toed Boots
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: iron_toed_boots
-  displayName: Iron Toed Boots
+  displayName: Iron-Toed Boots
   rarity: Uncommon
   description: They kick the good scraps back under the hammer.
   baseValue: 500

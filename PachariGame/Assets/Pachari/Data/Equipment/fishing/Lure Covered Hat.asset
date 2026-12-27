@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lure Covered Hat
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: lure_covered_hat
-  displayName: Lure Covered Hat
+  displayName: Lure-Covered Hat
   rarity: Rare
   description: Forty lures, and each one has a story.
   baseValue: 7500
