@@ -34,13 +34,17 @@ namespace Pachari.UI
         public static Texture2D Of(MasteryOption option, string skillId, SkillDatabase database) =>
             option == null ? null : Named(option.Name, database, option.Perk == GearPerk.Save && Materials.TryGetValue(skillId ?? "", out string material) ? material : null);
 
-        /// <summary>The picture beside a bonus by its kind: the one of the choice that gives the same.</summary>
-        public static Texture2D Of(GearPerk perk, string skillId, SkillDatabase database) =>
-            Named(perk switch
-            {
-                GearPerk.Speed => "Quick Hands", GearPerk.Yield => "Full Baskets", GearPerk.EnemyGold or GearPerk.Gold => "Good Trader", GearPerk.Save => "Nothing Wasted",
-                GearPerk.Double => "Rich Soil", GearPerk.Again => "Second Wind", GearPerk.Insight => skillId == "farming" ? "Watchful Eye" : "Deep Focus", _ => "Good Student",
-            }, database, perk == GearPerk.Save && Materials.TryGetValue(skillId ?? "", out string material) ? material : null);
+        /// <summary>The picture beside a bonus that a step gives without a choice.</summary>
+        public static Texture2D Of(GearPerk perk, SkillDatabase database) =>
+            Named(perk switch { GearPerk.Speed => "Quick Hands", GearPerk.Yield => "Full Baskets", GearPerk.EnemyGold => "Good Trader", _ => "Good Student" }, database);
+
+        /// <summary>The picture of a sum in the list of bonuses. What only a choice can give has the sign of the one that was taken, as on the road.</summary>
+        public static Texture2D Of(GearPerk perk, string skillId, MasteryChoices choices, SkillDatabase database)
+        {
+            var taken = perk is GearPerk.Xp or GearPerk.Speed or GearPerk.Yield or GearPerk.EnemyGold ? null
+                : MasteryChoiceCatalog.ForSkill(skillId).Select(c => c.Option(choices.PickOf(c))).FirstOrDefault(o => o?.Perk == perk);
+            return taken != null ? Of(taken, skillId, database) : Of(perk, database);
+        }
 
         private static Texture2D Named(string name, SkillDatabase database, string standIn = null) =>
             Signs.TryGetValue(name, out var sign) ? Resources.Load<Texture2D>(Folder + sign.sign) ?? BossRuleCard.PictureOf(database, standIn ?? sign.standIn) : null;

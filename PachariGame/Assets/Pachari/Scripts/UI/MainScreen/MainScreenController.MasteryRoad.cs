@@ -52,6 +52,7 @@ namespace Pachari.UI
             if (skill == null || currentSession == null) return;
             masterySkill = skill;
             askedChange = null;
+            HideMasteryTip();
             masteryStepShown = MasteryRoad.ToShow(currentSession, database, masterySkill.Id)?.Level ?? 0;
             RefreshSkillMastery();
             SetDisplay(skillMasteryModal, true);
@@ -368,7 +369,7 @@ namespace Pachari.UI
                 if (made != null) { ItemHover.Mark(row, () => made); MakeItemLink(row, made); }
             }
             // The picture of the step, or that of the bonus when the step's own is beside its title or dye.
-            Row((box.childCount == 0 ? MasteryPictures.Of(database, step) : null) ?? MasterySigns.Of(step.Bonuses[0].perk, step.SkillId, database), step.BonusText, "mastery-reward__text--bonus");
+            Row((box.childCount == 0 ? MasteryPictures.Of(database, step) : null) ?? MasterySigns.Of(step.Bonuses[0].perk, database), step.BonusText, "mastery-reward__text--bonus");
             return box;
         }
 

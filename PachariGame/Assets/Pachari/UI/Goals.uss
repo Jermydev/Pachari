@@ -32,12 +32,13 @@
 .mastery-bonuses__note { margin: 8px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(206, 188, 156); }
 .mastery-bonus { flex-direction: row; align-items: center; min-height: 50px; padding: 3px 0; border-top-width: 1px; border-color: rgba(150, 116, 70, 0.4); }
 .mastery-bonus__picture { width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; }
-.mastery-bonus__number { min-width: 62px; margin: 0 8px 0 0; padding: 0; flex-shrink: 0; font-size: var(--text-24); color: rgb(158, 215, 136); -unity-font-style: bold; }
+.mastery-bonus__number { min-width: 66px; margin: 0 8px 0 0; padding: 0; flex-shrink: 0; font-size: var(--text-24); color: rgb(158, 215, 136); -unity-font-style: bold; }
 .mastery-bonus__words { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-17); white-space: normal; color: rgb(244, 230, 200); }
 
 /* The card over a step: the item card, with the rewards as its rows. */
-.mastery-tip { width: 400px; max-width: none; max-height: none; }
-.mastery-tip--choice { width: 470px; }
+.mastery-tip { width: 400px; max-width: none; max-height: none; border-radius: 6px; background-color: rgb(36, 13, 9); } /* the words below must not shine through */
+.mastery-tip--choice { width: 510px; }
+.mastery-tip--choice > .equipment-tooltip__header > .equipment-tooltip__icon { width: 72px; height: 72px; } /* so that it has room under the road */
 .mastery-tip .mastery-question { font-size: 60px; color: rgb(255, 226, 140); }
 .mastery-tip__row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 42px; padding: 3px 6px; }
 .mastery-tip__picture { width: 36px; height: 36px; margin-right: 11px; flex-shrink: 0; }

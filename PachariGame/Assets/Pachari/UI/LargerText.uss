@@ -120,7 +120,7 @@
 .larger-text .mastery-bonuses { width: 392px; padding: 10px 16px 8px 16px; }
 .larger-text .mastery-bonus { min-height: 40px; padding: 1px 0; }
 .larger-text .mastery-bonus__picture { width: 34px; height: 34px; }
-.larger-text .mastery-bonus__number { min-width: 78px; }
+.larger-text .mastery-bonus__number { min-width: 82px; }
 .larger-text .mastery-tip { width: 540px; max-width: none; }
 .larger-text .mastery-tip--choice { width: 640px; }
 .larger-text .mastery-tip > .equipment-tooltip__header > .equipment-tooltip__icon { width: 64px; height: 64px; }

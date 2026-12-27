@@ -32,7 +32,7 @@ namespace Pachari.UI
             foreach (var (perk, amount) in have)
             {
                 var row = Div("mastery-bonus");
-                row.Add(Picture(MasterySigns.Of(perk, masterySkill.Id, database), "mastery-bonus__picture"));
+                row.Add(Picture(MasterySigns.Of(perk, masterySkill.Id, currentSession.Choices, database), "mastery-bonus__picture"));
                 var (number, words) = MasteryRoad.Parts(perk, amount, masterySkill.Id);
                 row.Add(Words(number, "mastery-bonus__number"));
                 row.Add(Words(words, "mastery-bonus__words"));
@@ -143,7 +143,7 @@ namespace Pachari.UI
                 return row;
             }
             foreach (var (picture, text, more, _) in ThingsOf(step, reached)) Row(picture, more == null ? text : $"{text}\n{more}", "mastery-tip__text--thing");
-            foreach (var (perk, amount) in step.Bonuses) Row(MasterySigns.Of(perk, step.SkillId, database), GearPerks.Sentence(perk, amount, step.SkillId), "mastery-tip__text--bonus");
+            foreach (var (perk, amount) in step.Bonuses) Row(MasterySigns.Of(perk, database), GearPerks.Sentence(perk, amount, step.SkillId), "mastery-tip__text--bonus");
 
             if (step.Choice is { } choice)
             {

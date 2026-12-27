@@ -91,6 +91,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatWasChosenHasTheSamePictureAsOnTheRoad()
+        {
+            At("farming", 86, 2);
+            var road = Step(85).Q<Image>(className: "mastery-step__picture").image;
+            var row = Window.Query(className: "mastery-bonus").ToList().Single(r => WordsOf(r).Contains("double XP"));
+            Assert.AreSame(road, row.Q<Image>(className: "mastery-bonus__picture").image);
+        }
+
+        [Test]
         public void ANewPlayerReadsOneSentence()
         {
             At("cooking", 1, 0);
