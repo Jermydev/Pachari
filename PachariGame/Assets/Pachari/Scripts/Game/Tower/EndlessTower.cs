@@ -108,7 +108,7 @@ namespace Pachari.Game
             var climb = new TowerResult();
             Begin(1);
             stand ??= new RaidBoss("endless_tower", "The Endless Tower", "", TowerCatalog.MinimumLevel, 1, 1, 0, 0, 1,
-                new[] { Array.Empty<DamageWeakness>() }, 0, 0, "", Array.Empty<string>());
+                new[] { WeakSpot.None }, 0, 0, "", Array.Empty<string>());
             session.Combat.LeaveForAnotherFight();
             Fighter = new RaidFighter(session, database, stand, 0, Style, random, (session.Combat.HealthToGoIn(), 0)); // hurt as in any fight
             running = climb;
@@ -139,7 +139,7 @@ namespace Pachari.Game
             {
                 string crushed = session.Combat.CanBeCrushed(Next.Foe, Style) ? $"One blow can take all your health there: your {CombatManager.StyleName(Style)} armor is far too weak." : "";
                 string change = AdvisedStyle(Next) is { } better ? $"Change to {CombatManager.StyleName(better)} in the rest before it."
-                    : crushed.Length > 0 ? "" : session.Combat.WeakBonus(Next.Foe, Style) > 0 ? "What you bring is right for it." : $"Stay a {CombatManager.StyleName(Style)}.";
+                    : crushed.Length > 0 ? "" : session.Combat.IsRight(Next.Foe, Style) ? "What you bring is right for it." : $"Stay a {CombatManager.StyleName(Style)}.";
                 return $"{crushed} {change}".Trim();
             }
         }

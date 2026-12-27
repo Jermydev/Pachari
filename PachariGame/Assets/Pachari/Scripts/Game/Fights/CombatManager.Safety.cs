@@ -81,7 +81,7 @@ namespace Pachari.Game
             if (BossMoves.IsStrong(enemy))
             {
                 (kit.Heavy, kit.HeavyEvery) = (BossMoves.StrongBlow * HeavyThrough(style), BossMoves.RhythmOf(enemy.AttackInterval));
-                kit.StrikesBack = StruckBackPercent(style) / 100.0;
+                kit.StrikesBack = StruckBackPercent(style) * HitChance(enemy, style) / 10000.0;
                 kit.DrinkAt = Math.Max(kit.DrinkAt, Math.Min(PlayerMaximumHealth - 1, blow + 1)); // as in the fight: never at less than one blow
             }
             return kit;

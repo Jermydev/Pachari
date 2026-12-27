@@ -41,7 +41,8 @@ namespace Pachari.Tests
                 var book = database.AllItems.Where(i => i.IsSpellBook() && i.RequiredSkillLevel <= level && crafted.Contains(i.Id)).OrderByDescending(i => i.RequiredSkillLevel).First();
                 Assert.IsTrue(session.Equipment.Restore("magic", EquipmentSlot.Book, book.Id, database, level), book.Id);
             }
-            var foe = RaidCatalog.Bosses[0].With(1000000, 1).Foe(0, level);
+            // Neither the spear nor the sword is the right kind here.
+            var foe = new CombatEnemyDefinition("dummy", "Dummy", 30, 1000000, 1, 8, 8, CombatDamageType.Neutral, 4.5f, 0, null, null, true);
             return session.Combat.RaidHit(foe, style) / session.Combat.RaidHitSeconds(style);
         }
 

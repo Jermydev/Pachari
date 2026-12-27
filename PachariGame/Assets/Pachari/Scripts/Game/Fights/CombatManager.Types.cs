@@ -41,20 +41,31 @@ namespace Pachari.Game
         /// <summary>What the kinds of damage mean for this class: the right one, or that a better one is there and nothing is lost without it. Empty when there is nothing to say.</summary>
         public (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style)
         {
-            int more = WeakBonus(enemy, style);
-            if (more > 0) return (IsBare(style) ? $"{BareBow}. That is right for it: {more}% more damage." : DamageWords.Right(style, DamageTypeOf(style), enemy.WeakTo), true);
-            return BetterType(enemy, style) is { } better ? (DamageWords.Better(style, better, IsBare(style) ? AmmoWord : ""), false) : ("", false);
+            var match = MatchOf(enemy, style);
+            string mine = match == TypeMatch.Plain ? "" : IsBare(style) ? $"{BareBow}. {DamageWords.Matched("That is", match)}" : DamageWords.Matched(DamageWords.Mine(style, DamageTypeOf(style)), match);
+            string better = BetterType(enemy, style) is { } type ? DamageWords.Better(style, type, enemy.Spot.MatchOf(type), IsBare(style) ? AmmoWord : "") : "";
+            return ($"{mine} {better}".Trim(), match == TypeMatch.Right);
         }
 
-        /// <summary>How much more this class does to the enemy with what it has in its hands, in percent; 0 for the wrong kind.</summary>
-        public int WeakBonus(CombatEnemyDefinition enemy, string style) => enemy == null ? 0 : DamageTypes.Bonus(enemy.WeakTo, DamageTypeOf(style));
+        /// <summary>Whether what this class has in its hands is right or wrong for the enemy.</summary>
+        public TypeMatch MatchOf(CombatEnemyDefinition enemy, string style) => enemy == null ? TypeMatch.Plain : enemy.Spot.MatchOf(DamageTypeOf(style));
+        public bool IsRight(CombatEnemyDefinition enemy, string style) => MatchOf(enemy, style) == TypeMatch.Right;
+
+        /// <summary>Of a hundred hits of this class on the enemy so many hit; the others miss. The one place where it is worked out.</summary>
+        public int HitChance(CombatEnemyDefinition enemy, string style) => enemy == null ? 100 : enemy.Spot.HitChance(DamageTypeOf(style));
+
+        // The hits of the fight that runs. The worst luck there is misses as soon as it can.
+        private HitLuck hitLuck;
+        private HitLuck HitLuckNow => hitLuck ??= new HitLuck(unlucky ? () => 0 : () => UnityEngine.Random.value);
+
+        /// <summary>The player's hit went past the enemy.</summary>
+        public event Action Missed;
 
         /// <summary>The best kind for this enemy that the class can have, when it is better than the one it has now. A knight only hears of weapons that are in the game.</summary>
-        public DamageWeakness? BetterType(CombatEnemyDefinition enemy, string style)
+        public CombatDamageType? BetterType(CombatEnemyDefinition enemy, string style)
         {
-            var kinds = DamageTypes.Of(ValidStyle(style));
-            var best = enemy.WeakTo.Where(w => kinds.Contains(w.Type) && (ValidStyle(style) != "melee" || HasWeaponsOf(w.Type))).OrderByDescending(w => w.Percent).FirstOrDefault();
-            return best.Percent > WeakBonus(enemy, style) ? best : null;
+            var kinds = DamageTypes.Of(ValidStyle(style)).Where(t => ValidStyle(style) != "melee" || HasWeaponsOf(t)).OrderByDescending(enemy.Spot.MatchOf).ToList();
+            return kinds.Count > 0 && enemy.Spot.MatchOf(kinds[0]) > MatchOf(enemy, style) ? kinds[0] : null;
         }
 
         /// <summary>There are weapons of this kind for a knight.</summary>
@@ -68,8 +79,8 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             var foes = dungeon.Waves.Where(w => w?.Enemy != null).ToList();
             var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
-                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).First();
-            int right = foes.Count(w => DamageTypes.Bonus(w.Enemy.WeakTo, best) > 0);
+                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (double)w.Enemy.Spot.HitChance(t) / DamageTypes.DamageFactor(w.Enemy.Spot.MatchOf(t)))).First();
+            int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
             string many = $"Right for {right} of {foes.Count}.";
             return right == 0 ? "" : style != "ranged" ? $"Best here: {DamageWords.Of(best)}. {many}"
                 : UsesPoints ? $"Best here: {DamageWords.Tips(best)}. {many}"
@@ -85,7 +96,7 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             int parts = boss.IsGiant ? RaidCatalog.GiantParts.Length : boss.Phases;
             var mine = DamageTypeOf(style);
-            var right = Enumerable.Range(0, parts).Where(p => DamageTypes.Bonus(boss.WeakIn(p), mine) > 0).Select(p => (p + 1).ToString()).ToList();
+            var right = Enumerable.Range(0, parts).Where(p => boss.SpotIn(p).MatchOf(mine) == TypeMatch.Right).Select(p => (p + 1).ToString()).ToList();
             string what = IsBare(style) ? $"{BareBow}. That is" : style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
             return right.Count == 0 ? $"{what} right in no part of this fight."
                 : right.Count == parts ? $"{what} right in every part." : $"{what} right in {(right.Count == 1 ? "part" : "parts")} {DamageWords.List(right)} of {parts}.";
@@ -134,13 +145,14 @@ namespace Pachari.Game
         /// </summary>
         internal string BetterStyle(CombatEnemyDefinition foe, string now, Func<string, bool> isUsable)
         {
-            if (foe == null || WeakBonus(foe, now) > 0) return null;
+            if (foe == null) return null;
+            var match = MatchOf(foe, now);
             string best = null;
-            double most = RaidHit(foe, now) / RaidHitSeconds(now);
+            double most = RaidHitOnAverage(foe, now) / RaidHitSeconds(now);
             foreach (string style in RaidFighter.Styles)
             {
-                if (style == now || WeakBonus(foe, style) == 0 || !isUsable(style)) continue;
-                double hits = RaidHit(foe, style) / RaidHitSeconds(style);
+                if (style == now || MatchOf(foe, style) <= match || !isUsable(style)) continue;
+                double hits = RaidHitOnAverage(foe, style) / RaidHitSeconds(style);
                 if (hits > most) (best, most) = (style, hits);
             }
             return best;

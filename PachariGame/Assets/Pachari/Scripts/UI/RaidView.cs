@@ -443,7 +443,7 @@ namespace Pachari.UI
             {
                 var combat = view.session.Combat;
                 int Right(string style) => !view.raids.CanUse(style) || combat.CanBeCrushed(boss, style) ? -1
-                    : Enumerable.Range(0, boss.Phases).Count(p => combat.WeakBonus(boss.Foe(p, view.raids.BestLevel), style) > 0);
+                    : Enumerable.Range(0, boss.Phases).Count(p => combat.IsRight(boss.Foe(p, view.raids.BestLevel), style));
                 int most = RaidFighter.Styles.Max(Right), least = RaidFighter.Styles.Min(Right);
                 bool anyGreen = false;
                 for (int i = 0; i < buttons.Count; i++)
