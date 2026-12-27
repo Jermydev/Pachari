@@ -128,6 +128,8 @@ MonoBehaviour:
   secretActions:
   - {fileID: 11400000, guid: 022369a51c92b80469598334948a6395, type: 2}
   - {fileID: 11400000, guid: 36e170f060674d9499fbc8f9735e2abf, type: 2}
+  laterAnimals:
+  - {fileID: 11400000, guid: f74cd56740174916dd4de732c1d967a8, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: baa720804b597a84b8884d27b2d03b24, type: 2}
   - {fileID: 11400000, guid: d0f5b8d9fc4f2e843ba993664ba58e05, type: 2}

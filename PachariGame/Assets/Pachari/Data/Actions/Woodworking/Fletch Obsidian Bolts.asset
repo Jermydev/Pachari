@@ -27,6 +27,19 @@ MonoBehaviour:
     quantity: 15
   - item: {fileID: 11400000, guid: f3e93b3689272164e9cd9915276f2404, type: 2}
     quantity: 2
+  laterIngredients:
+  - item: {fileID: 11400000, guid: efaedd72c27edbb469209bd979d95d44, type: 2}
+    quantity: 2
+    fishTier: 0
+    burns: 0
+  - item: {fileID: 11400000, guid: fba326b064fb81c4fa1120dbfc8b3c64, type: 2}
+    quantity: 15
+    fishTier: 0
+    burns: 0
+  - item: {fileID: 11400000, guid: 12c89828e501e10489e9f0164ac25a8a, type: 2}
+    quantity: 2
+    fishTier: 0
+    burns: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Bolts
