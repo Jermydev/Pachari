@@ -143,13 +143,33 @@ namespace Pachari.Game
                 LoadNotes.Add("Potions need a bottle and a Bucket of Water now, and you have a cauldron that brews by itself while you do something else. See Alchemy.");
             if (action?.Skill?.Id != Game.Cauldrons.SkillId) return;
             var added = action.Ingredients.Where(i => i.item != null && IsBrewSupply(i.item.Id)).ToList();
-            long rounds = (long)Math.Ceiling(Math.Min(awaySeconds, OfflineProgress.MaxOfflineTime.TotalSeconds) / Math.Max(.1, Runner.DurationFor(action))) + 100;
+            long rounds = RoundsAway(action, awaySeconds);
             foreach (var herb in action.Ingredients.Except(added))
                 if (herb.item != null) rounds = Math.Min(rounds, Inventory.Count(herb.item.Id) / Math.Max(1, herb.quantity));
             if (rounds <= 0 || added.Count == 0) return;
             foreach (var supply in added) Inventory.PutBack(supply.item.Id, rounds * supply.quantity);
             LoadNotes.Add($"You were brewing when you left, so {(StorySwitch.IsOn ? "Ysolde lent you" : "you were lent")} {string.Join(" and ", added.Select(s => $"{rounds * s.quantity:N0} of {s.item.DisplayName}"))}.");
         }
+
+        /// <summary>
+        /// The same for a recipe that takes something else since <see cref="NewAnimals"/>: whoever left the game at that work gets what is missing once, for as
+        /// many rounds as the old recipe would have gone on. The goods it does not take any more stay in the bank.
+        /// </summary>
+        private void SupplyOldJob(SaveData data, SkillAction action, double awaySeconds)
+        {
+            if (data.version >= NewAnimals.FirstSaveVersion || action?.EarlierIngredients is not { } earlier) return;
+            long rounds = RoundsAway(action, awaySeconds);
+            foreach (var part in earlier) if (part.item != null) rounds = Math.Min(rounds, Inventory.Count(part.item.Id) / Math.Max(1, part.quantity));
+            foreach (var part in action.Ingredients)
+            {
+                if (part.item == null || earlier.Any(e => e.item == part.item)) continue;
+                long missing = rounds * Math.Max(1, part.quantity) - Inventory.Count(part.item.Id);
+                if (missing > 0) Inventory.PutBack(part.item.Id, missing);
+            }
+        }
+
+        private long RoundsAway(SkillAction action, double awaySeconds) =>
+            (long)Math.Ceiling(Math.Min(awaySeconds, OfflineProgress.MaxOfflineTime.TotalSeconds) / Math.Max(.1, Runner.DurationFor(action))) + 100;
 
         private static readonly HashSet<string> BrewSupplies = new(StringComparer.Ordinal)
             { "water_bucket", "small_empty_vial", "small_empty_bottle", "empty_bottle", "large_empty_bottle", "great_flask" };

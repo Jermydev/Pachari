@@ -161,6 +161,7 @@ namespace Pachari.Game
             if (data.statistics == null || data.version < SaveData.StatisticsVersion) session.SeedLegacyStatistics();
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             session.SupplyOldBrew(data, action, awaySeconds);
+            session.SupplyOldJob(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreHealth(data);

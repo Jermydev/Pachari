@@ -10,6 +10,9 @@ namespace Pachari.Skills
     public static class NewAnimals
     {
         internal const bool InThisVersion = false;
+        /// <summary>The first save version that is written with the switch on. A job in an older save may lack what its recipe takes now (GameSession.SupplyOldJob),
+        /// so this goes up together with the two numbers above.</summary>
+        internal const int FirstSaveVersion = 34;
 
         /// <summary>The tests of the new animals switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;
