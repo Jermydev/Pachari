@@ -102,7 +102,7 @@ namespace Pachari.Tests
             Click(Steps.Single(s => s.name == "mastery-step-60"));
             Click(Card(4, 1));
             Assert.AreEqual(DisplayStyle.None, ((Label)Get("masteryMark")).style.display.value);
-            StringAssert.Contains("+14% XP  ·  4% faster  ·  11% more items", Words);
+            CollectionAssert.AreEqual(new[] { "+14% XP", "4% faster", "11% more items" }, MasteryTipTests.ListIn(Window));
 
             Call("ShowSkillMastery");
             Assert.AreEqual("mastery-step-70", Shown);
@@ -311,6 +311,8 @@ namespace Pachari.Tests
                         if (label.worldBound.xMin < panel.xMin - 1f || label.worldBound.xMax > panel.xMax + 1f) wrong.Add($"{skill}, {step}: \"{label.text}\" is outside");
                     }
                 }
+                var bonuses = Window.Q("skill-mastery-bonuses");
+                if (!phone && bonuses.Children().Last().worldBound.yMax > bonuses.worldBound.yMax - 4f) wrong.Add($"{skill}: the list of bonuses needs {bonuses.Children().Last().worldBound.yMax - bonuses.worldBound.yMax} more");
                 var discs = Window.Query(className: "mastery-step__disc").ToList();
                 for (int i = 1; i < discs.Count; i++) if (discs[i].worldBound.Overlaps(discs[i - 1].worldBound)) wrong.Add($"{skill}: step {i} lies over the one before");
                 foreach (var you in Window.Query(className: "mastery-step__you").ToList().Where(y => y.resolvedStyle.display == DisplayStyle.Flex))

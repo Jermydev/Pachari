@@ -23,6 +23,42 @@
 .mastery-bar { height: 12px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(120, 84, 44); background-color: rgb(24, 12, 8); overflow: hidden; }
 .mastery-bar__fill { height: 100%; width: 0; background-color: rgb(240, 186, 80); }
 .goal-panel > .goal-panel__title { align-self: flex-start; } /* not under the question mark */
+/* The lower half: what the chosen step gives, and beside it every bonus of now. */
+.mastery-lower { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.mastery-lower > .skill-mastery-modal__list { flex-basis: 0; min-width: 0; }
+.mastery-bonuses { width: 348px; flex-shrink: 0; margin-left: 12px; padding: 16px 20px 12px 20px; overflow: hidden; background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled; }
+.mastery-bonuses__title { margin: 0 0 6px 0; padding: 0; font-size: var(--text-22); white-space: normal; color: rgb(250, 204, 112); -unity-font-style: bold; }
+.mastery-bonuses__none { margin: 4px 0 0 0; padding: 0; font-size: var(--text-18); white-space: normal; color: rgb(206, 188, 156); }
+.mastery-bonuses__note { margin: 8px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(206, 188, 156); }
+.mastery-bonus { flex-direction: row; align-items: center; min-height: 50px; padding: 3px 0; border-top-width: 1px; border-color: rgba(150, 116, 70, 0.4); }
+.mastery-bonus__picture { width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; }
+.mastery-bonus__number { min-width: 62px; margin: 0 8px 0 0; padding: 0; flex-shrink: 0; font-size: var(--text-24); color: rgb(158, 215, 136); -unity-font-style: bold; }
+.mastery-bonus__words { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-17); white-space: normal; color: rgb(244, 230, 200); }
+
+/* The card over a step: the item card, with the rewards as its rows. */
+.mastery-tip { width: 400px; max-width: none; max-height: none; }
+.mastery-tip--choice { width: 470px; }
+.mastery-tip .mastery-question { font-size: 60px; color: rgb(255, 226, 140); }
+.mastery-tip__row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 42px; padding: 3px 6px; }
+.mastery-tip__picture { width: 36px; height: 36px; margin-right: 11px; flex-shrink: 0; }
+.mastery-tip__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-16); white-space: normal; }
+.mastery-tip__text--thing { color: rgb(250, 226, 170); }
+.mastery-tip__text--bonus { color: rgb(158, 215, 136); }
+.mastery-tip__ask { margin: 6px 6px 5px 6px; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; }
+.mastery-tip__option { flex-direction: row; align-items: center; flex-shrink: 0; margin: 0 4px 6px 4px; padding: 6px 10px; border-width: 2px; border-radius: 5px; border-color: rgba(150, 116, 70, 0.5); background-color: rgba(62, 38, 28, 0.6); }
+.mastery-tip__option--picked { border-color: rgb(255, 214, 110); background-color: rgba(92, 60, 16, 0.6); }
+.mastery-tip__option--other { opacity: 0.6; }
+.mastery-tip__sign { width: 52px; height: 52px; margin-right: 12px; flex-shrink: 0; }
+.mastery-tip__words { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.mastery-tip__name { margin: 0; padding: 0; font-size: var(--text-18); white-space: normal; color: rgb(244, 230, 200); -unity-font-style: bold; }
+.mastery-tip__yours { margin: 1px 0 0 0; padding: 0; font-size: var(--text-15); color: rgb(255, 214, 110); -unity-font-style: bold; }
+.mastery-tip__tick { width: 30px; height: 30px; margin-left: 8px; flex-shrink: 0; border-radius: 15px; }
+.mastery-tip__state--reached { color: rgb(158, 215, 136); flex-shrink: 0; }
+.mastery-tip__state { flex-shrink: 0; }
+.mastery-tip .equipment-tooltip__value { flex-shrink: 1; min-width: 0; }
+.mastery-tip .equipment-tooltip__coin { flex-shrink: 0; }
+.mastery-tip .equipment-tooltip__value-label { flex-shrink: 1; white-space: normal; }
+
 .mastery-now { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; min-height: 48px; padding: 6px 20px; border-width: 1px; border-color: rgb(120, 100, 60); background-color: rgba(44, 38, 26, 0.8); }
 .mastery-now__caption { margin: 0 18px 0 0; padding: 0; font-size: var(--text-18); color: rgb(250, 204, 112); -unity-font-style: bold; }
 .mastery-now__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-20); white-space: normal; color: rgb(158, 215, 136); -unity-font-style: bold; }

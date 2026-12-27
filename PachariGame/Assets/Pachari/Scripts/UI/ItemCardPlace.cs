@@ -33,6 +33,21 @@ namespace Pachari.UI
             return OnScreen(left ? mouse.x - MouseGap - card.x : mouse.x + MouseGap, mouse.y + 16f, card, screen);
         }
 
+        /// <summary>Inside a window: under the thing, or beside it when there is no room below. It never lies over the thing itself.</summary>
+        public static Vector2 Under(Rect thing, Vector2 card, Rect window)
+        {
+            float x = thing.center.x - card.x / 2f, y = thing.yMax + 4f;
+            if (y + card.y > window.yMax - Edge)
+            {
+                x = thing.xMax + Gap;
+                if (x + card.x > window.xMax - Edge) x = thing.xMin - card.x - Gap;
+                y = thing.yMin;
+            }
+            return new Vector2(
+                Mathf.Round(Mathf.Clamp(x, window.xMin + Edge, Mathf.Max(window.xMin + Edge, window.xMax - card.x - Edge))),
+                Mathf.Round(Mathf.Clamp(y, window.yMin + Edge, Mathf.Max(window.yMin + Edge, window.yMax - card.y - Edge))));
+        }
+
         private static Vector2 OnScreen(float x, float y, Vector2 card, Vector2 screen) => new(
             Mathf.Round(Mathf.Clamp(x, Edge, Mathf.Max(Edge, screen.x - card.x - Edge))),
             Mathf.Round(Mathf.Clamp(y, Edge, Mathf.Max(Edge, screen.y - card.y - Edge))));

@@ -490,7 +490,10 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="skill-mastery-now" class="mastery-now" />
                 <ui:VisualElement name="skill-mastery-road" class="mastery-road-place" />
-                <ui:ScrollView name="skill-mastery-list" class="skill-mastery-modal__list" />
+                <ui:VisualElement class="mastery-lower">
+                    <ui:ScrollView name="skill-mastery-list" class="skill-mastery-modal__list" />
+                    <ui:VisualElement name="skill-mastery-bonuses" class="mastery-bonuses" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

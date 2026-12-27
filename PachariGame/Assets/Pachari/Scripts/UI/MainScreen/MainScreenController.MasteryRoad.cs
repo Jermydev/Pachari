@@ -34,6 +34,8 @@ namespace Pachari.UI
             masteryFill = root.Q("skill-mastery-fill");
             masteryNow = root.Q("skill-mastery-now");
             masteryRoadPlace = root.Q("skill-mastery-road");
+            masteryBonuses = root.Q("skill-mastery-bonuses");
+            SetupMasteryTip();
             masteryTimer?.Pause();
             masteryTimer = skillMasteryModal?.schedule.Execute(TickMastery).Every(MasteryBeat);
             masteryTimer?.Pause();
@@ -60,6 +62,7 @@ namespace Pachari.UI
         private void CloseSkillMastery()
         {
             SetDisplay(skillMasteryModal, false);
+            HideMasteryTip();
             masteryTimer?.Pause();
         }
 
@@ -87,6 +90,7 @@ namespace Pachari.UI
             if (!IsShown(skillMasteryModal) || currentSession == null || masterySkill == null) { masteryTimer?.Pause(); return; }
             if (currentSession.Skills.GetLevel(masterySkill.Id) != masteryLevelDrawn || GoldTooLow() != masteryGoldDrawn) RefreshSkillMasteryIfOpen();
             else { DrawMasteryLevel(); FillRoad(); }
+            LookAfterMasteryTip();
             masteryGlow?.EnableInClassList("mastery-step__glow--on", GameSettings.ScreenEffects && !masteryGlow.ClassListContains("mastery-step__glow--on"));
         }
 
@@ -107,6 +111,7 @@ namespace Pachari.UI
             DrawMasteryRoad();
             skillMasteryList.Add(masteryDetail = Div("mastery-detail"));
             DrawMasteryDetail();
+            RedrawMasteryTip();
         }
 
         private void DrawMasteryLevel()
@@ -124,13 +129,17 @@ namespace Pachari.UI
             if (masteryNow == null) return;
             masteryNow.Clear();
             var have = MasteryRoad.Have(currentSession, masterySkill.Id);
+            // A phone has only room for one line; everywhere else they are a list beside what the step gives.
+            SetDisplay(masteryNow, phoneLayout);
+            SetDisplay(masteryBonuses, !phoneLayout);
+            if (!phoneLayout) { DrawMasteryBonuses(have); return; }
             masteryNow.Add(Words("You have now:", "mastery-now__caption"));
-            string text = have.Count > 0 ? MasteryRoad.Text(have, masterySkill.Id) : $"Nothing yet. The first reward comes at level {masterySteps[0].Level}.";
+            string text = have.Count > 0 ? MasteryRoad.Text(have, masterySkill.Id) : NoBonusYet;
             var line = Words(text, "mastery-now__text");
             line.EnableInClassList("mastery-now__text--none", have.Count == 0);
             masteryNow.Add(line);
             // The other rewards of a skill are for this skill alone.
-            if (masterySkill.Id == "defence" && have.Any(b => b.perk == GearPerk.EnemyGold)) masteryNow.Add(Words("The gold comes in every fight.", "mastery-now__note"));
+            if (masterySkill.Id == "defence" && have.Any(b => b.perk == GearPerk.EnemyGold)) masteryNow.Add(Words(GoldInEveryFight, "mastery-now__note"));
         }
 
         // ---- The road ----
@@ -213,6 +222,7 @@ namespace Pachari.UI
             button.Add(spot);
             button.Add(Words(isNext ? LevelsToGo(step.Level - masteryLevelDrawn).TrimEnd('.') : NameOfStep(step, open), "mastery-step__name"));
             foreach (var part in button.Query().Where(e => e != button).ToList()) part.pickingMode = PickingMode.Ignore;
+            WatchStep(button, step.Level);
             return button;
         }
 
@@ -260,6 +270,7 @@ namespace Pachari.UI
         {
             masteryStepShown = level;
             askedChange = null;
+            HideMasteryTip(); // it would lie over the same words below
             foreach (var step in skillMasteryModal.Query<Button>(className: "mastery-step").ToList()) step.EnableInClassList("mastery-step--shown", step.name == "mastery-step-" + level);
             DrawMasteryDetail();
             if (skillMasteryList is not ScrollView list) return;
@@ -277,12 +288,11 @@ namespace Pachari.UI
             if (step == null) return;
             int pick = currentSession.Choices.PickOf(step.Choice);
             bool reached = step.IsReached(currentSession), open = currentSession.Choices.IsOpen(step.Choice);
-            bool isNext = !reached && step == masterySteps.FirstOrDefault(s => !s.IsReached(currentSession));
+            bool isNext = IsNextStep(step);
 
             var head = Div("mastery-detail__head");
-            head.Add(Words($"Level {step.Level}" + (open ? ": choose a bonus" : isNext ? ": your next reward" : !reached ? "" : step.Choice != null ? ": your bonus" : ": yours"), "mastery-detail__title"));
-            // Whoever had it already keeps it when it comes at a higher level now.
-            head.Add(Words(reached ? step.Level > masteryLevelDrawn ? "Yours already" : "Reached" : LevelsToGo(step.Level - masteryLevelDrawn).TrimEnd('.'), "mastery-detail__state", reached ? "mastery-detail__state--reached" : "mastery-detail__state--open"));
+            head.Add(Words(TitleOfStep(step), "mastery-detail__title"));
+            head.Add(Words(StateOfStep(step), "mastery-detail__state", reached ? "mastery-detail__state--reached" : "mastery-detail__state--open"));
             masteryDetail.Add(head);
             if (isNext) masteryDetail.Add(WayTo(step));
 
@@ -294,12 +304,12 @@ namespace Pachari.UI
             if (step.Choice is { } choice)
             {
                 var caption = Div("mastery-detail__choice");
-                caption.Add(Words(!reached ? "And one of these two. You choose when you get there." : open ? "Now choose one of these two. The first time is free." : "You chose one of these two:", "mastery-detail__caption"));
+                caption.Add(Words(AskOfStep(step), "mastery-detail__caption"));
                 if (pick == 0)
                 {
                     var later = Div("mastery-price");
                     later.Add(Div("mastery-coin"));
-                    later.Add(Words($"You can change it later for {choice.ChangeCost:N0} gold.", "mastery-price__text"));
+                    later.Add(Words(ChangeLater(choice), "mastery-price__text"));
                     caption.Add(later);
                 }
                 masteryDetail.Add(caption);
@@ -311,6 +321,20 @@ namespace Pachari.UI
             masteryDetail.Add(Words("Click any step of the road to see what it gives.", "mastery-detail__hint"));
             masteryGoldDrawn = GoldTooLow();
         }
+
+        private bool IsNextStep(MasteryStep step) => !step.IsReached(currentSession) && step == masterySteps.FirstOrDefault(s => !s.IsReached(currentSession));
+
+        private string TitleOfStep(MasteryStep step) =>
+            $"Level {step.Level}" + (currentSession.Choices.IsOpen(step.Choice) ? ": choose a bonus" : IsNextStep(step) ? ": your next reward" : !step.IsReached(currentSession) ? "" : step.Choice != null ? ": your bonus" : ": yours");
+
+        // Whoever had it already keeps it when it comes at a higher level now.
+        private string StateOfStep(MasteryStep step) =>
+            step.IsReached(currentSession) ? step.Level > masteryLevelDrawn ? "Yours already" : "Reached" : LevelsToGo(step.Level - masteryLevelDrawn).TrimEnd('.');
+
+        private string AskOfStep(MasteryStep step) =>
+            !step.IsReached(currentSession) ? "And one of these two. You choose when you get there." : currentSession.Choices.IsOpen(step.Choice) ? "Now choose one of these two. The first time is free." : "You chose one of these two:";
+
+        private static string ChangeLater(MasteryChoice choice) => $"You can change it later for {choice.ChangeCost:N0} gold.";
 
         /// <summary>The gold there is while it is too little to change the choice of the step that is shown, else -1.</summary>
         private long GoldTooLow() =>
@@ -329,30 +353,39 @@ namespace Pachari.UI
         private VisualElement RewardsOf(MasteryStep step, bool reached)
         {
             var box = Div("mastery-rewards");
-            VisualElement Row(VisualElement picture, string text, string look, string tooltip = null)
+            VisualElement Row(Texture2D picture, string text, string look, string tooltip = null)
             {
                 var row = Div("mastery-reward");
                 if (tooltip != null) row.tooltip = tooltip;
-                row.Add(picture);
+                row.Add(Picture(picture, "mastery-reward__picture"));
                 row.Add(Words(text, "mastery-reward__text", look));
                 box.Add(row);
                 return row;
             }
-            const string Look = "mastery-reward__picture";
+            foreach (var (picture, text, more, made) in ThingsOf(step, reached))
+            {
+                var row = Row(picture, text, "mastery-reward__text--thing", more);
+                if (made != null) { ItemHover.Mark(row, () => made); MakeItemLink(row, made); }
+            }
+            // The picture of the step, or that of the bonus when the step's own is beside its title or dye.
+            Row((box.childCount == 0 ? MasteryPictures.Of(database, step) : null) ?? MasterySigns.Of(step.Bonuses[0].perk, step.SkillId, database), step.BonusText, "mastery-reward__text--bonus");
+            return box;
+        }
+
+        /// <summary>What a step gives besides percentages: its title, dye and recipe.</summary>
+        private IEnumerable<(Texture2D picture, string text, string more, ItemDefinition made)> ThingsOf(MasteryStep step, bool reached)
+        {
+            bool isLast = step.Level == XpTable.MaxLevel;
             if (currentSession.Titles.Catalog.Find(step.Goal?.TitleId) is { } title)
-                Row(Picture(step.Level == XpTable.MaxLevel ? MasteryPictures.Of(database, step) : TitlePicture(title, database), Look), $"Title: {title.Name}. {WearTitleHint}", "mastery-reward__text--thing", step.Level == XpTable.MaxLevel ? "There is a party for you, too." : null);
+                yield return (isLast ? MasteryPictures.Of(database, step) : TitlePicture(title, database), $"Title: {title.Name}. {WearTitleHint}", isLast ? "There is a party for you, too." : null, null);
             if (Wardrobe.Find(step.Goal?.LookId) is { } dye)
-                Row(Picture(MasteryPictures.ClothOf(dye, database), Look), $"Dye: {dye.Name}. Put it on in the Shop, under Outfits.", "mastery-reward__text--thing");
+                yield return (MasteryPictures.ClothOf(dye, database), $"Dye: {dye.Name}. Put it on in the Shop, under Outfits.", null, null);
             if (step.Goal?.RecipeId is { } recipe)
             {
                 // What it makes stays a secret until the level is reached.
                 var made = reached ? database.FindAction(recipe)?.Item : null;
-                var row = Row(Picture(made != null ? made.Icon : JournalPicture("secret_recipe"), Look), made != null ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", "mastery-reward__text--thing");
-                if (made != null) { ItemHover.Mark(row, () => made); MakeItemLink(row, made); }
+                yield return (made != null ? made.Icon : JournalPicture("secret_recipe"), made != null ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", null, made);
             }
-            // The picture of the step, or that of the bonus when the step's own is beside its title or dye.
-            Row(Picture((box.childCount == 0 ? MasteryPictures.Of(database, step) : null) ?? MasterySigns.Of(step.Bonuses[0].perk, database), Look), step.BonusText, "mastery-reward__text--bonus");
-            return box;
         }
 
         // The whole card is the button: a large place to click, and the controller stays on it after a choice.

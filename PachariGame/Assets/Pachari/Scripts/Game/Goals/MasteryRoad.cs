@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Pachari.Items;
 using Pachari.Skills;
 
@@ -79,7 +80,7 @@ namespace Pachari.Game
             return road.FirstOrDefault(s => session.Choices.IsOpen(s.Choice)) ?? road.FirstOrDefault(s => !s.IsReached(session)) ?? road.LastOrDefault();
         }
 
-        // In the order of the line "You have now".
+        // In the order of the list "Your bonuses now".
         private static readonly GearPerk[] Kinds =
             { GearPerk.Xp, GearPerk.Speed, GearPerk.Yield, GearPerk.EnemyGold, GearPerk.Save, GearPerk.Double, GearPerk.Gold, GearPerk.Again, GearPerk.Insight };
 
@@ -90,6 +91,18 @@ namespace Pachari.Game
         /// <summary>"+2% XP  ·  1% faster".</summary>
         public static string Text(IEnumerable<(GearPerk perk, int amount)> bonuses, string skillId) =>
             string.Join("  ·  ", bonuses.Select(b => GearPerks.Describe(b.perk, b.amount, skillId)));
+
+        private static readonly Regex Percent = new(@"\+?\d+%");
+
+        /// <summary>The same in two parts for a list: "+14%" and "XP", or "4%" and "Fish bite sooner".</summary>
+        public static (string number, string words) Parts(GearPerk perk, int amount, string skillId)
+        {
+            if (perk == GearPerk.Gold) return ($"{amount}%", "of what your items are worth, in gold");
+            string text = GearPerks.Describe(perk, amount, skillId);
+            var number = Percent.Match(text);
+            string before = text[..number.Index].TrimEnd(), after = text[(number.Index + number.Length)..].TrimStart();
+            return (number.Value, before.Length == 0 ? after : $"{char.ToUpperInvariant(before[0])}{before[1..]} {after}");
+        }
     }
 
     public partial class GameSession

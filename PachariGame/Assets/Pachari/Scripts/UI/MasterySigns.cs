@@ -34,9 +34,13 @@ namespace Pachari.UI
         public static Texture2D Of(MasteryOption option, string skillId, SkillDatabase database) =>
             option == null ? null : Named(option.Name, database, option.Perk == GearPerk.Save && Materials.TryGetValue(skillId ?? "", out string material) ? material : null);
 
-        /// <summary>The picture beside a bonus that comes together with a title or a dye.</summary>
-        public static Texture2D Of(GearPerk perk, SkillDatabase database) =>
-            Named(perk switch { GearPerk.Speed => "Quick Hands", GearPerk.Yield => "Full Baskets", GearPerk.EnemyGold => "Good Trader", _ => "Good Student" }, database);
+        /// <summary>The picture beside a bonus by its kind: the one of the choice that gives the same.</summary>
+        public static Texture2D Of(GearPerk perk, string skillId, SkillDatabase database) =>
+            Named(perk switch
+            {
+                GearPerk.Speed => "Quick Hands", GearPerk.Yield => "Full Baskets", GearPerk.EnemyGold or GearPerk.Gold => "Good Trader", GearPerk.Save => "Nothing Wasted",
+                GearPerk.Double => "Rich Soil", GearPerk.Again => "Second Wind", GearPerk.Insight => skillId == "farming" ? "Watchful Eye" : "Deep Focus", _ => "Good Student",
+            }, database, perk == GearPerk.Save && Materials.TryGetValue(skillId ?? "", out string material) ? material : null);
 
         private static Texture2D Named(string name, SkillDatabase database, string standIn = null) =>
             Signs.TryGetValue(name, out var sign) ? Resources.Load<Texture2D>(Folder + sign.sign) ?? BossRuleCard.PictureOf(database, standIn ?? sign.standIn) : null;

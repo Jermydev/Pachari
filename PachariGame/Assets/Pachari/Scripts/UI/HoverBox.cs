@@ -57,6 +57,8 @@ namespace Pachari.UI
 
         public bool IsShown => shown;
         public string Text => label.text;
+        /// <summary>The player went on with the arrow keys or Tab, and not with the mouse.</summary>
+        public bool ByKeys => lastInputWasKeys;
 
         /// <summary>The nearest thing with a help text: itself or something it sits in.</summary>
         public static VisualElement OwnerOf(VisualElement element)
