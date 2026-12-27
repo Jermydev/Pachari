@@ -39,6 +39,7 @@ namespace Pachari.Tests
             if (pick > 0) foreach (var choice in MasteryChoiceCatalog.ForSkill(skill).Where(session.Choices.IsOpen)) Assert.IsTrue(session.Choices.Choose(choice, pick));
             Call("Select", database.Get(skill));
             Call("ShowMasteryOf", database.Get(skill));
+            Due(50); // or hundreds of pages stay in memory
             return session;
         }
 
@@ -71,6 +72,7 @@ namespace Pachari.Tests
                         session.Skills.SetXp(id, XpTable.XpForLevel(level));
                         if (pick > 0) foreach (var choice in MasteryChoiceCatalog.ForSkill(id).Where(session.Choices.IsOpen).ToList()) Assert.IsTrue(session.Choices.Choose(choice, pick));
                         Call("ShowMasteryOf", skill);
+                        Due(50);
                         var real = Real().Select(p => (perk: p.Key, amount: p.Value - before[p.Key])).Where(p => p.amount != 0).ToList();
                         var wanted = real.Select(p => { var (number, words) = MasteryRoad.Parts(p.perk, p.amount, id); return $"{number} {words}"; }).ToList();
                         CollectionAssert.AreEquivalent(wanted, ListIn(Window), $"{id} {level}, choice {pick}");
@@ -144,6 +146,7 @@ namespace Pachari.Tests
                         if (IsUp) wrong.Add($"{where}: the card stays");
                         // The panel below says it in the same words.
                         Call("ShowMasteryStep", step.Level);
+                        Due(20);
                         foreach (string kind in new[] { "mastery-detail__title", "mastery-detail__state", "mastery-detail__caption", "mastery-reward__text--thing", "mastery-card__name", "mastery-card__text" })
                             foreach (var words in Window.Query<Label>(className: kind).ToList())
                                 if (!card.Contains(words.text)) wrong.Add($"{where}: the panel says \"{words.text}\"");
