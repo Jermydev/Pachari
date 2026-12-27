@@ -112,7 +112,7 @@ namespace Pachari.Editor
                 // The door step on the path, and the house as near to the middle of its lot as the path allows.
                 float middle = lot.PathEnd.x + (body.center.x - lot.Doors[level]) * scale;
                 float door = lot.PathEnd.x + Mathf.Clamp(lot.Middle - middle, -TownPlan.DoorSlack, TownPlan.DoorSlack);
-                float left = door - lot.Doors[level] * scale, top = lot.PathEnd.y - TownPlan.Yards[level] - body.yMax * scale; // where the painting's corner lies on the ground
+                float left = door - lot.Doors[level] * scale, top = lot.PathEnd.y - lot.Yard(level) - body.yMax * scale; // where the painting's corner lies on the ground
 
                 var all = painting.Bounds(Faint);
                 var place = new RectInt(Mathf.FloorToInt(left + all.xMin * scale) - 4, Mathf.FloorToInt(top + all.yMin * scale) - 4, 0, 0);

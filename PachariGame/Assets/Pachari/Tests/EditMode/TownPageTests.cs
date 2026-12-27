@@ -229,8 +229,8 @@ namespace Pachari.Tests
                 foreach (var level in house.levels)
                 {
                     var body = level.Body(layout.Cell);
-                    // It stands in front of the flower pots of the library, but no higher up on a house than their feet.
-                    if (house.id == "library") Assert.Less(body.yMax - (place.y + place.height * .07f), 26, $"{house.id} {level.level}");
+                    // The posts begin a little below the top of its box: nothing painted of a house lies behind them, and a line of grass shows between.
+                    if (body.xMax > place.x && body.x < place.xMax && body.y < place.y) Assert.Less(body.yMax, place.y + place.height * .13f, $"{house.id} {level.level}");
                     else Assert.IsFalse(place.Overlaps(new Rect(body.x, body.y, body.width, body.height)), $"{house.id} {level.level}");
                 }
                 Assert.IsFalse(place.Overlaps(new Rect(house.door[0] - 24, house.door[1] - 60, 48, 60)), house.id);

@@ -12,7 +12,7 @@ namespace Pachari.UI
     {
         public const string Id = "notice_board", Title = "Notice Board";
         /// <summary>Where it stands, in pixels of the ground: on the grass behind the curb, where in every ground and at every level of the
-        /// houses it covers no lantern, no door and not the reading desk of the library.</summary>
+        /// houses it covers no lantern, no door and nothing of the library.</summary>
         internal static readonly Rect Place = new(827, 464, 150, 88.5f);
         /// <summary>The part of the square picture that is drawn: its whole width, from the bottom up to the shape of <see cref="Place"/>.</summary>
         private static readonly Rect Part = new(0f, 0f, 1f, Place.height / Place.width);
