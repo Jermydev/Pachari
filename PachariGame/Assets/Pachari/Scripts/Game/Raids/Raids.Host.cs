@@ -61,6 +61,13 @@ namespace Pachari.Game
 
         private void TickHost(float deltaSeconds)
         {
+            if (deltaSeconds >= HostNapSeconds && battle is { State: RaidState.Running, Boss: { IsGiant: false } })
+            {
+                // This game stood still for so long that the others have left the fight: it is cut short for everyone, as when the host leaves.
+                battle = null;
+                ReturnSupplies();
+                RefreshBoard();
+            }
             int weekend = RaidCalendar.WeekendOf(LocalNow);
             if (battle?.Boss.IsGiant == true && !IsOpenHere) battle.End(RaidState.Lost, "The weekend is over. The giant walks back to its hill.");
             bool newGiant = weekend > giantWeekend && battle?.Boss.IsGiant != true;
