@@ -29,7 +29,7 @@ namespace Pachari.Tests
         private static readonly HashSet<string> NoGoods = new()
         {
             "the", "and", "for", "two", "watch", "scouts", "line", "long", "last", "living", "tea", "wind", "pot", "lamps", "road", "black", "sun", "many", "pendulum",
-            "bramble", "idda", "tobin", "ysolde", "water", "first", "can", "field", "saws", "thorns", "eyes", "arrows", "four", "soup", "cauldron", "empty", "gold", "river", "stones", "thread", "iron", "marla", "thousand",
+            "bramble", "idda", "tobin", "ysolde", "water", "first", "can", "field", "saws", "thorns", "eyes", "arrows", "four", "soup", "cauldron", "empty", "gold", "river", "stones", "thread", "rope", "iron", "marla", "thousand",
         };
 
         private SkillDatabase database;
