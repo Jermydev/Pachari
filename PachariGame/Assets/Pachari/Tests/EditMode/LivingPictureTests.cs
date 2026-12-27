@@ -156,7 +156,8 @@ namespace Pachari.Tests
                 if (!there.SequenceEqual(Enumerable.Range(1, Scene.Zones.Length))) fault($"{Scene.Zones.Length} parts, but the mask has {string.Join(", ", there)}");
                 bool bends = Scene.Zones.Any(z => (SceneMove)(int)z.A.x == SceneMove.Bend); // then blue says which plant it is, and in a house where nothing is behind a lantern
                 if (!bends && !Scene.HasHoles && Scene.Veils.Length > 0 != fresh.Any(m => m.b % 128 > 0)) fault("mist or rays need a place too");
-                if (fresh.Length != mask.Length || fresh.Zip(mask, Apart).Any(d => d != 0)) fault("SceneMasks.txt was changed: Tools > Pachari > Paint scene masks");
+                if ((Scene.Rain != null || Scene.Stars != null) != fresh.Any(m => m.a == 0)) fault("rain and shooting stars need an open sky, and only they");
+                if (fresh.Length != mask.Length || fresh.Zip(mask, Apart).Any(d => d != 0) || fresh.Zip(mask, (a, b) => a.a != b.a).Any(other => other)) fault("SceneMasks.txt was changed: Tools > Pachari > Paint scene masks");
                 // The shader looks in each band only at what can reach it: whatever swings, it must stay in the bands that know it.
                 var (lights, pieces) = Scene.Reaches(picture.height);
                 for (int band = 0; band < LivingScene.Bands; band++)
@@ -211,7 +212,7 @@ namespace Pachari.Tests
                     var m = mask[y / step * across + x / step];
                     if (m.r == 0 && m.b % 128 == 0)
                     {
-                        if (lit[i]) continue;
+                        if (lit[i] || m.a == 0) continue; // in the open sky it rains, or a star flies
                         still++;
                         if (Apart(shown[i], late[at]) > 2 && wrong++ == 0) first = i;
                     }
@@ -330,6 +331,56 @@ namespace Pachari.Tests
                 Vector4 one = pond.PieceNow(pond.Pieces[mirror].MirrorOf - 1, t), other = pond.PieceNow(mirror, t);
                 Assert.AreEqual((one.x, one.z, one.w), (-other.x, other.z, -other.w));
             }
+        }
+
+        [Test]
+        public void RainFallsOnlyOutOfItsCloud()
+        {
+            var rain = LivingScenes.For("water_sea").Rain.Value;
+            using var file = SceneMaskFile.Unpack(File.ReadAllBytes(SceneMaskPainter.Packed("water_sea")));
+            int width = file.MaskSize.x, top = (int)rain.A.z;
+            var mask = Turned(file.Mask.Reinterpret<Color32>(1).ToArray(), width);
+            bool Open(int x, int y) => mask[y * width + x].a == 0;
+            Assert.AreEqual((float)SceneMove.Clouds, LivingScenes.For("water_sea").Zones[(int)rain.B.w - 1].A.x, "it drifts with a cloud");
+            int left = (int)rain.A.x;
+            for (int x = left; x < Mathf.Min(width, rain.A.y); x++) Assert.IsFalse(Open(x, top), $"at {x}, {top} the rain would begin in the open sky");
+            while (left > 0 && !Open(left - 1, top)) left--;
+            // Leaning, it must not come out beside the cloud: three quarters down it is all but gone.
+            Assert.GreaterOrEqual(rain.A.x - rain.B.x * .75f * (rain.A.w - rain.A.z), left, "beside the cloud");
+            Assert.IsTrue(Enumerable.Range((int)rain.A.x + 30, 60).All(x => Open(x, 190)), "it falls through the open sky");
+        }
+
+        [Test]
+        public void AShootingStarCrossesTheSkyEveryFewSeconds()
+        {
+            var stars = LivingScenes.For("water_lagoon").Stars.Value;
+            Vector4[] a = new Vector4[SceneStars.Most], b = new Vector4[SceneStars.Most];
+            float last = -99f, begin = 0f;
+            int before = 0, twice = 0, all = 0;
+            var places = new System.Collections.Generic.HashSet<int>();
+            for (float t = 10f; t < 610f; t += .02f)
+            {
+                int now = stars.Now(t, a, b);
+                for (int i = 0; i < now; i++)
+                {
+                    Assert.Less(a[i].z, -.8f, "all fly to the left");
+                    Assert.Greater(a[i].w, .3f, "and down");
+                    Assert.That(b[i].y, Is.InRange(0f, 1.3f));
+                }
+                if (now > 1) twice++;
+                if (now > 0 && before == 0 && t - last > 2f)
+                {
+                    if (last > 0f) Assert.That(t - last, Is.InRange(3.9f, 9.1f), $"between two stars, at {t}");
+                    last = begin = t;
+                    all++;
+                    places.Add((int)a[0].x / 40);
+                }
+                if (now > 0) Assert.Less(t - begin, 2.1f, "gone after a moment");
+                before = now;
+            }
+            Assert.That(all, Is.InRange(80, 105));
+            Assert.Greater(twice, 0, "now and then two");
+            Assert.Greater(places.Count, 6, "not always at the same place");
         }
 
         [Test]

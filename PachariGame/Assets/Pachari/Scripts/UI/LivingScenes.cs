@@ -200,6 +200,66 @@ namespace Pachari.UI
         public SceneVeil Stronger(float by) => new(new Vector4(A.x, A.y, A.z, A.w * by), B, C);
     }
 
+    /// <summary>Rain far away that falls out of a cloud. It is seen only where SceneMasks.txt says "open", so never before a thing.</summary>
+    public readonly struct SceneRain
+    {
+        public readonly Vector4 A, B, C;
+
+        /// <param name="left">Where it begins and ends across, along the cloud's lower edge.</param>
+        /// <param name="top">A line that lies inside of the cloud all the way: the cloud hides the beginning of the rain.</param>
+        /// <param name="slant">How far it leans to the left on its way, for each pixel it falls.</param>
+        /// <param name="cloud">Which zone the cloud is: the rain drifts with it.</param>
+        public SceneRain(float left, float right, float top, float horizon, float slant, float speed, float strength, Color colour, int cloud)
+        {
+            A = new Vector4(left, right, top, horizon);
+            B = new Vector4(slant, speed, strength, cloud);
+            C = colour;
+        }
+    }
+
+    /// <summary>
+    /// Shooting stars: every 4 to 9 seconds one crosses a part of the sky in about a second, now and then a second one right after it.
+    /// They are seen only where SceneMasks.txt says "open". Nothing is kept about them: when and where they fly follows from the time alone.
+    /// </summary>
+    public readonly struct SceneStars
+    {
+        /// <summary>As many can fly at once.</summary>
+        public const int Most = 2;
+        // Each has its share of the hour. It begins in the first seconds of it, so between two beginnings lie 4 to 9 seconds.
+        internal const float Share = 3600f / 554f, Loose = 2.49f;
+
+        public readonly Rect From;
+        public readonly float Horizon, Mirrored;
+        public readonly Color Colour;
+
+        /// <param name="from">Where they begin.</param>
+        /// <param name="horizon">The line at which the water mirrors them.</param>
+        public SceneStars(Rect from, float horizon, float mirrored, Color colour) { From = from; Horizon = horizon; Mirrored = mirrored; Colour = colour; }
+
+        /// <summary>How many fly now. For each: head and direction; length of the tail, light and size of the head.</summary>
+        public int Now(float t, Vector4[] a, Vector4[] b)
+        {
+            int share = Mathf.FloorToInt(t / Share), flying = 0;
+            float since = t - share * Share - Loose * SceneLife.Chance(share, 1, 201);
+            Fly(this, since, 0);
+            if (SceneLife.Chance(share, 2, 201) < .22f) Fly(this, since - .35f - .45f * SceneLife.Chance(share, 3, 201), 1);
+            return flying;
+
+            void Fly(in SceneStars stars, float age, int second)
+            {
+                float Any(int what, float least, float most) => Mathf.Lerp(least, most, SceneLife.Chance(share, what + 20 * second, 203));
+                float life = Any(1, .8f, 1.2f), way = age / life;
+                if (way <= 0f || way >= 1f) return;
+                float angle = Any(2, 23f, 31f) * Mathf.Deg2Rad, far = Any(3, 230f, 400f) * way;
+                var along = new Vector2(-Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 head = new Vector2(Any(4, stars.From.xMin, stars.From.xMax), Any(5, stars.From.yMin, stars.From.yMax)) + along * far;
+                float light = Any(6, .7f, 1.25f) * (second > 0 ? .7f : 1f) * Mathf.SmoothStep(0f, 1f, way / .15f) * Mathf.SmoothStep(0f, 1f, (1f - way) / .4f);
+                a[flying] = new Vector4(head.x, head.y, along.x, along.y);
+                b[flying++] = new Vector4(Mathf.Min(far, Any(7, 60f, 125f)), light, Any(8, 1f, 1.4f), 0f);
+            }
+        }
+    }
+
     /// <summary>All that moves inside one picture.</summary>
     public sealed class LivingScene
     {
@@ -217,6 +277,8 @@ namespace Pachari.UI
         public SceneLight[] Lights = System.Array.Empty<SceneLight>();
         /// <summary>One or two; the mask says where each passes.</summary>
         public SceneVeil[] Veils = System.Array.Empty<SceneVeil>();
+        public SceneRain? Rain;
+        public SceneStars? Stars;
 
         /// <summary>
         /// The picture in 16 bands from top to bottom, and what can reach into each: the first light and the one after the last, the same for the

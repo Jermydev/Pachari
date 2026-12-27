@@ -13,7 +13,7 @@ namespace Pachari.Editor
     /// Makes the masks that say which part of a background moves how (see LivingScenes) out of Editor/SceneMasks.txt. Run it again after
     /// a change there, or when a picture was painted anew. The pictures themselves are only read.
     /// A mask holds the part's number in red (times 17), how strongly it moves there in green, and where mist or rays pass in blue
-    /// (up to 127 the first veil, from 128 the second).
+    /// (up to 127 the first veil, from 128 the second). Where its alpha is 0 nothing lies before the sky: there it rains or stars fly.
     /// Things that swing or bend are cut out: a second picture holds what is seen when they are aside (filled in from around them), and in
     /// its alpha (times 8) which piece a pixel belongs to. Both lie packed in one file, Scenes/....bytes (SceneMaskFile). To look at them:
     /// Tools > Pachari > Show scene masks.
@@ -139,6 +139,7 @@ namespace Pachari.Editor
             var second = new bool[w * h];
             var near = new bool[w * h]; // "near": the mist passes behind it, up to its edge
             var plant = new byte[w * h]; // of a plant that bends: which one
+            var open = new bool[w * h]; // the open sky: rain and shooting stars are seen here
             byte plants = 0;
             var feather = Enumerable.Repeat(6f, 16).ToArray();
             float veilFeather = 10f;
@@ -155,6 +156,7 @@ namespace Pachari.Editor
                 var inside = Inside(line[(colon + 1)..], w, h);
                 int rule = Array.IndexOf(words, "if");
                 if (rule > 0) inside = Fits(words[(rule + 1)..], inside, picture, w, h);
+                if (words[0] is "open" or "closed") { for (int i = 0; i < inside.Length; i++) if (inside[i]) open[i] = words[0] == "open"; continue; }
                 if (words[0] == "near") { for (int i = 0; i < inside.Length; i++) near[i] |= inside[i]; continue; }
                 for (int i = 0; i < inside.Length; i++)
                 {
@@ -177,7 +179,7 @@ namespace Pachari.Editor
                     float thick = near[i] ? 0f : veil[i] * Mathf.Clamp01(veilEdge[i] / veilFeather);
                     byte blue = plant[i] > 0 ? plant[i] : (byte)((second[i] ? 128 : 0) + Mathf.RoundToInt(127f * thick));
                     if (behind != null && behind[i].a != 0 && behind[i].r == Nothing.r && behind[i].g == Nothing.g && behind[i].b == Nothing.b) blue = 255;
-                    mask[y * across + x] = new Color32((byte)(still ? 0 : zone[i] * 17), (byte)Mathf.RoundToInt(255f * strong), blue, 255);
+                    mask[y * across + x] = new Color32((byte)(still ? 0 : zone[i] * 17), (byte)Mathf.RoundToInt(255f * strong), blue, open[i] ? (byte)0 : (byte)255);
                 }
             return mask;
         }
