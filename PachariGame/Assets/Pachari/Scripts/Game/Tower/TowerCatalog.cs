@@ -37,9 +37,9 @@ namespace Pachari.Game
         public const double PayShare = .8;
 
         // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
-        private const double FirstHealth = 1500, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
+        private const double FirstHealth = 1275, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
         private const double BossHealth = 1.6, BossStrength = 1.15;
-        // The same for every enemy; the floor's own numbers do the rest.
+        // The same for every enemy, and so is the dodge chance; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
 
         /// <summary>Not in the tower: whoever is met only once in the story.</summary>
@@ -96,7 +96,7 @@ namespace Pachari.Game
                 own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }));
             return new TowerFloor
             {
-                Number = number, IsBoss = boss, Foe = foe, Health = (int)Math.Round(HealthOf(number) * DamageTypes.HealthShare(foe.Spot.Dodge)),
+                Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),
                 BlowStrength = StrengthOf(number) * foe.AttackInterval / foe.AttackDamage
             };
         }

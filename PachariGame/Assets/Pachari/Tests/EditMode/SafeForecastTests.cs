@@ -297,6 +297,7 @@ namespace Pachari.Tests
             {
                 var session = Fighter(30, 30, Minor);
                 session.Skills.SetXp("defence", XpTable.XpForLevel(10));
+                session.Combat.ChooseType(CombatDamageType.Blunt); // right for the ram
                 long had = session.Inventory.Count(Minor);
                 for (int night = 0; night < 6; night++)
                 {
@@ -335,7 +336,7 @@ namespace Pachari.Tests
         public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords()
         {
             var cellar = database.Dungeons.First(d => d.Id == "clockwork_cellar");
-            var knight = Fighter(54, 41, Tiny);
+            var knight = Fighter(48, 41, Minor);
             var (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out bool known);
             int looks = 1;
             for (; !known && looks < 1000; looks++)
@@ -344,7 +345,7 @@ namespace Pachari.Tests
                 (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out known);
             }
             Assert.Greater(looks, 1);
-            Assert.AreEqual(Fighter(54, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
+            Assert.AreEqual(Fighter(48, 41, Minor).Combat.WhatToBring(cellar, "melee"), (text, ready));
             StringAssert.EndsWith($"with very bad luck you can still fall. {GuardRules.WouldHelp}", text);
         }
 

@@ -28,7 +28,7 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            Assert.AreEqual((13, 2484178345u), (Pachari.Online.VersionSync.Current, sum), all);
+            Assert.AreEqual((14, 474940334u), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
