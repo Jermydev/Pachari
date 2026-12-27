@@ -5,6 +5,8 @@ What we made and do not use, or use less than we could. Nothing on this page is 
 ## No use yet
 
 - **portrait_veyra_monster.png** (`PachariGame/Assets/Pachari/Resources/Pachari/Faces`): Veyra with the crystal breaking out of her, painted on December 22. Good for the end of act 12, when she stops being a queen, or as a second picture on her page in the journal after the fight.
+- **mine.png** (`PachariGame/Assets/Pachari/Resources/Pachari/Frontier`): the mine from before each kind of ore had its own quarry. Painted again on December 27. Every ore has a quarry now, so it is never shown.
+- **18 pictures of fish** (the same folder): fishing_anglerfish, bass, catfish, cod, gloomfin, grouper, herring, marlin, moonray, pike, salmon, sardine, snapper, starscale, stormfin, sturgeon, trout and tuna. A fishing water shows the biggest fish it has for the rod, and that is never one of these.
 
 ## Used in one place, good for more
 
