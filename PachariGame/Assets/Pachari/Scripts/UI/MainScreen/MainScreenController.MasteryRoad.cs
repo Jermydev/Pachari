@@ -319,7 +319,7 @@ namespace Pachari.UI
                 pair.Add(CardOf(choice, 2, reached, pick));
                 masteryDetail.Add(pair);
             }
-            masteryDetail.Add(Words("Click any step of the road to see what it gives.", "mastery-detail__hint"));
+            masteryDetail.Add(Words(phoneLayout ? "Click any step of the road to see what it gives." : "Point at a step to see what it gives.", "mastery-detail__hint"));
             masteryGoldDrawn = GoldTooLow();
         }
 
