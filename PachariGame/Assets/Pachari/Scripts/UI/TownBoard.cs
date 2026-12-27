@@ -4,16 +4,20 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The notice board on the square by the fire: Garrick Thorn's contracts hang there. It is a Button, so the keyboard and the controller reach it like any
-    /// other. The picture is the board of the camp's requests until the town has one of its own (docs/ai_pictures.md).
+    /// The notice board at the edge of the road, between the library and the town hall: Garrick Thorn's contracts hang there. It is a Button, so the keyboard and the controller reach it like any
+    /// other. Its picture is square like every other, with the long board at the bottom: only that part of it is drawn. Under it lies a soft shadow, so that it
+    /// stands out from the grass.
     /// </summary>
     public sealed class TownBoard : Button
     {
         public const string Id = "notice_board", Title = "Notice Board";
-        /// <summary>Where it stands, in pixels of the ground: on the edge of the square, which is free in every ground and at every level of the houses.</summary>
-        internal static readonly Rect Place = new(1300, 632, 100, 100);
-        /// <summary>The board itself in its picture, without the clear edge.</summary>
-        private const float Edge = .07f;
+        /// <summary>Where it stands, in pixels of the ground: on the grass behind the curb, where in every ground and at every level of the
+        /// houses it covers no lantern, no door and not the reading desk of the library.</summary>
+        internal static readonly Rect Place = new(827, 464, 150, 88.5f);
+        /// <summary>The part of the square picture that is drawn: its whole width, from the bottom up to the shape of <see cref="Place"/>.</summary>
+        private static readonly Rect Part = new(0f, 0f, 1f, Place.height / Place.width);
+        /// <summary>The board itself in that part, without the clear edge.</summary>
+        private static readonly Rect Body = Rect.MinMaxRect(.026f, .14f, .976f, .93f);
 
         private readonly Image outline;
 
@@ -22,14 +26,18 @@ namespace Pachari.UI
             name = "town-board";
             AddToClassList("town-board");
             tooltip = "";
-            Add(Picture("Pachari/Friends/request_board"));
+            var shadow = new Image { name = "town-board-shadow", image = Resources.Load<Texture2D>("Pachari/Contracts/notice_board_shadow"), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            shadow.AddToClassList("town-board__shadow");
+            Add(shadow);
+            Add(Picture("Pachari/Contracts/notice_board"));
             Add(outline = Picture("Pachari/Contracts/notice_board_outline"));
+            outline.name = "town-board-outline";
             Tint = null;
         }
 
         private static Image Picture(string path)
         {
-            var image = new Image { image = Resources.Load<Texture2D>(path), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var image = new Image { image = Resources.Load<Texture2D>(path), scaleMode = ScaleMode.ScaleToFit, uv = Part, pickingMode = PickingMode.Ignore };
             image.AddToClassList("town-board__picture");
             return image;
         }
@@ -53,10 +61,7 @@ namespace Pachari.UI
             style.height = Length.Percent(Place.height / ground.y * 100f);
         }
 
-        internal static Rect BodyOn(Vector2 ground)
-        {
-            float cut = Place.width * Edge;
-            return new Rect((Place.x + cut) / ground.x, (Place.y + cut) / ground.y, (Place.width - 2f * cut) / ground.x, (Place.height - 2f * cut) / ground.y);
-        }
+        internal static Rect BodyOn(Vector2 ground) => new((Place.x + Body.x * Place.width) / ground.x, (Place.y + Body.y * Place.height) / ground.y,
+            Body.width * Place.width / ground.x, Body.height * Place.height / ground.y);
     }
 }

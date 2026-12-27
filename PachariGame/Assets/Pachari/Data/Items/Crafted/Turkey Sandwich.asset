@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Made for people who can't leave the loom, by people who gave up asking them to.
   baseValue: 46
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 0ecba49f90794c25a7be8a1379a14317, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

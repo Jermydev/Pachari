@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: The pot is for eight people. The moose had other plans.
   baseValue: 162
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 2b8d3d6d07d54f338e53025e8d054872, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

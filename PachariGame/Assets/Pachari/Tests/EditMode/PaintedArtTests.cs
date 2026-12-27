@@ -47,11 +47,32 @@ namespace Pachari.Tests
         /// <summary>They were pixel pictures of about 260 pixels, and blurred or jagged when they were drawn large.</summary>
         [TestCase("hobgoblin_chief")]
         [TestCase("direwolf")]
+        [TestCase("goblin_scout")]
+        [TestCase("veil_crow")]
         public void AFigureThatWasPaintedAgainIsLargeAndSmooth(string name)
         {
             var picture = Resources.Load<Texture2D>("Pachari/Frontier/" + name);
             Assert.AreEqual((1024, 1024, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode));
             Assert.Greater(picture.mipmapCount, 1, "or it shimmers on a card");
+        }
+
+        /// <summary>The monsters, animals and places of the pixel time that were painted again: every one of them is large enough for a 4K screen.</summary>
+        [Test]
+        public void WhatWasPaintedAgainIsSharpAtEverySize()
+        {
+            int found = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Pachari/Resources/Pachari/Frontier" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid), word = AssetImporter.GetAtPath(path)?.userData;
+                if (word != "smooth" && word != "smooth scene") continue;
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                found++;
+                Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, path);
+                Assert.Greater(picture.mipmapCount, 1, path + " would shimmer on a card");
+                Assert.GreaterOrEqual(picture.width, 512, path);
+                if (word == "smooth scene") Assert.GreaterOrEqual(picture.width, picture.height * 2 >= picture.width ? 800 : 1024, path);
+            }
+            Assert.GreaterOrEqual(found, 60);
         }
 
         [Test]

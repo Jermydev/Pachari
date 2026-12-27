@@ -7,7 +7,7 @@ namespace Pachari.Skills
     /// </summary>
     public static class NewJewelry
     {
-        internal const bool InThisVersion = false;
+        internal const bool InThisVersion = true;
 
         /// <summary>The tests of the jewelry switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;

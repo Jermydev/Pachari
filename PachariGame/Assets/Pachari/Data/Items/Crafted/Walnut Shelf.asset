@@ -15,4 +15,4 @@ MonoBehaviour:
   id: walnut_shelf
   displayName: Walnut Shelf
   baseValue: 359
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 82e1c8ee780244d590f00b80425af3ea, type: 3}

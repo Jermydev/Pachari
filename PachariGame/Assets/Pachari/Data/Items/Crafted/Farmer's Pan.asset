@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Everything that was ripe today, and a piece of somebody who ate it yesterday.
   baseValue: 98
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 83dcfc7fffd343aa98f2f0eb25f57105, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

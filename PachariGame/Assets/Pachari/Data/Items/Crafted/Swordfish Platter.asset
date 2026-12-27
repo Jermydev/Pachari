@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Served whole, so that everybody at the table sits a little straighter.
   baseValue: 244
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 096853ef93fc4f2387ad8ea7da6faf7c, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

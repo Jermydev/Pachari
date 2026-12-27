@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: Two things that argue all the way through the pot and make up on the plate.
   baseValue: 86
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 31bac3dfd1ef43bf88da68cbbde785d0, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0

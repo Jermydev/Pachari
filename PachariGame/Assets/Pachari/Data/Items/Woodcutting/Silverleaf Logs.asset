@@ -15,4 +15,4 @@ MonoBehaviour:
   id: silverleaf_logs
   displayName: Silverleaf Logs
   baseValue: 46
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 7c52dd8e81154cd399877630120e161e, type: 3}

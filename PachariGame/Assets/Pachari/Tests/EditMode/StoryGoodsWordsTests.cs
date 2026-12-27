@@ -28,7 +28,7 @@ namespace Pachari.Tests
         // Words that are also part of the name of some item, but ask for nothing where the texts use them.
         private static readonly HashSet<string> NoGoods = new()
         {
-            "the", "for", "two", "watch", "scouts", "line", "long", "last", "living", "tea", "wind", "pot", "lamps", "road", "black", "sun", "many", "pendulum",
+            "the", "and", "for", "two", "watch", "scouts", "line", "long", "last", "living", "tea", "wind", "pot", "lamps", "road", "black", "sun", "many", "pendulum",
             "bramble", "idda", "tobin", "ysolde", "water", "first", "can", "field", "saws", "thorns", "eyes", "arrows", "four", "soup", "cauldron", "empty", "gold", "river", "stones", "thread", "iron", "marla", "thousand",
         };
 

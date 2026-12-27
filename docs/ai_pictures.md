@@ -172,7 +172,6 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 
 ## Added with the friends features
 - Friends (4), Assets/Pachari/Resources/Pachari/Friends: together, request_board, gift, big_moment
-- request_board also stands in the town as its notice board (TownBoard), for as long as the town has no picture of its own for it. Wanted: a notice board in the painted style of the houses, seen from the front, with two posts, papers pinned to it and no text, transparent, at least 512 px; then Contracts/notice_board_outline.png (a plain white line around the board, drawn by filter from its shape) has to be made again.
 - Reactions (6), Assets/Pachari/Resources/Pachari/Reactions: wave, cheer, laugh, thanks, sorry, brb
 
 ## Added with the fighting features and the three new dungeons
@@ -295,3 +294,24 @@ The fight page moves the four pictures of each figure and turns the weapon in th
 - melee_swing, magic_swing (512 px): between the second and the third picture: sword or staff straight up, arms half stretched.
 - melee_hit, ranged_hit, magic_hit (512 px): the third picture once more WITHOUT the painted flash, the flying arrow and the star, and with the feet where they are in the first picture. The third pictures stand up to 7.6 parts of 64 further to the left to make room for the effect; the game moves them back.
 - melee_two_0 (512 px): the knight at rest with a greatsword in both hands, the blade up and forward. Today a knight with a greatsword or a spear is shown with the painted one-handed sword.
+
+## Added on December 26, 2026: maces, jewelry, trees, town parts, the Smoker and its food, and the notice board
+The owner has seen and approved all of them.
+- Assets/Pachari/Art/Icons, maces (11): item_stone_mace, item_copper_mace, item_iron_mace, item_steel_mace, item_silver_mace, item_obsidian_mace, item_bloodstone_mace, item_cobalt_mace, item_starmetal_mace, item_aetherite_mace, item_worldheart_mace
+- Assets/Pachari/Art/Icons, jewelry (6): item_jade_ring, item_jade_necklace, item_amethyst_ring, item_amethyst_necklace, item_topaz_ring, item_topaz_necklace
+- Assets/Pachari/Art/Icons, logs and town parts (12): item_alder_logs, item_linden_logs, item_cherry_logs, item_walnut_logs, item_silverleaf_logs, item_whisperwood_logs, item_alder_barrel, item_linden_awning, item_cherry_chair, item_walnut_shelf, item_silverleaf_tent, item_whisperwood_bench
+- Assets/Pachari/Art/Icons, smoked food (12): item_smoked_perch, item_smoked_turkey, item_smoked_trout, item_smoked_boar, item_smoked_salmon, item_smoked_pike, item_smoked_bear, item_smoked_moose, item_smoked_swordfish, item_smoked_wyvern, item_smoked_phoenix, item_smoked_thunderbird
+- Assets/Pachari/Art/Icons, meals (16): item_perch_bread, item_sage_bread, item_turkey_sandwich, item_trout_chowder, item_herb_bread, item_boar_and_cabbage, item_farmers_pan, item_salmon_soup, item_pike_pie, item_pumpkin_soup, item_bear_stew, item_moose_pot_pie, item_swordfish_platter, item_wyvern_roast, item_phoenix_pie, item_thunderbird_feast
+- Trees (6, 512 px), Assets/Pachari/Resources/Pachari/Frontier: woodcutting_alder, woodcutting_linden, woodcutting_cherry, woodcutting_walnut, woodcutting_silverleaf, woodcutting_whisperwood
+- Assets/Pachari/Resources/Pachari/Smoker: smoker (the sign of the Smoker tab)
+- Assets/Pachari/Resources/Pachari/Contracts: notice_board (512 px, the long board stands at the bottom of the square picture; see TownBoard). In the town it is only about 100 pixels wide, where the thin painted outline disappeared, so the small picture has a wider dark line around it, is a little sharper, and its wood is a little darker, because a fine grain gets paler when the game makes it small; nothing was painted new. notice_board_shadow is the soft shadow on the ground, drawn from the shape. notice_board_outline is not painted: it is a plain white line drawn around the finished shape. Both have to be made again when the board changes.
+- portrait_ashe_new and portrait_ashe_helmet (Faces, 512 px) were painted again.
+
+## Painted again on December 27, 2026: pixel pictures as smooth paintings
+
+The same creatures and places in the same pose, on the same ground line, in place of the small pixel pictures (same names, same .meta files). All in Assets/Pachari/Resources/Pachari/Frontier.
+
+- Monsters (1024 px, userData smooth): bristlecomb, duskcap, gloam_ox, goblin_scout, hobgoblin_brute, mind_goblin, moss_beetle, night_ram, pale_goose, thorn_boar, veil_crow
+- Animals of the hunt (512 px, userData smooth): boar, chicken, cow, deer, duck, goat, goose, pig, rabbit, turkey
+- Places behind the cards (1024 x 399, userData smooth scene): caldera, garden, lake, marsh, mine, oakwood, pasture, peaks
+- Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_rail, quarry_terraces

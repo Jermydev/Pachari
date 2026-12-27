@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: The field looks smaller after a plate of this. So does the plow.
   baseValue: 253
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 49546d4f5be24a2299fce8ff1c7f1d8a, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
