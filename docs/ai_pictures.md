@@ -306,3 +306,12 @@ The owner has seen and approved all of them.
 - Assets/Pachari/Resources/Pachari/Smoker: smoker (the sign of the Smoker tab)
 - Assets/Pachari/Resources/Pachari/Contracts: notice_board (512 px, the long board stands at the bottom of the square picture; see TownBoard). In the town it is only about 100 pixels wide, where the thin painted outline disappeared, so the small picture has a wider dark line around it, is a little sharper, and its wood is a little darker, because a fine grain gets paler when the game makes it small; nothing was painted new. notice_board_shadow is the soft shadow on the ground, drawn from the shape. notice_board_outline is not painted: it is a plain white line drawn around the finished shape. Both have to be made again when the board changes.
 - portrait_ashe_new and portrait_ashe_helmet (Faces, 512 px) were painted again.
+
+## Painted again on December 27, 2026: pixel pictures as smooth paintings
+
+The same creatures and places in the same pose, on the same ground line, in place of the small pixel pictures (same names, same .meta files). All in Assets/Pachari/Resources/Pachari/Frontier.
+
+- Monsters (1024 px, userData smooth): ancient_dragon, antler_saint, ash_drake, ash_elemental, ash_harpy, astral_hydra, bandit_scout, basalt_gargoyle, bell_crab, blackguard, blind_maw, bloodwing, boglurker, brass_bull, briar_ranger, bristlecomb, cave_troll, cinder_ram, crystal_golem, dawn_griffin, drowned_crown, dusk_bloom, dusk_wraith, duskcap, echo_bat, ember_wisp, frost_owl, garnet_sting, geode_warden, gloam_ox, goblin_scout, hobgoblin_brute, iron_hound, kiln_king, kilnback, marsh_wolf, mind_goblin, mire_toad, moon_stag, moss_beetle, night_drake, night_ram, obsidian_golem, pale_goose, reef_marauder, rift_eye, scarlet_duelist, star_sentinel, star_tyrant, stellar_colossus, thorn_boar, thorn_treant, tide_guard, tide_serpent, trail_archer, veil_crow, veil_jelly, veil_magus, void_stalker, void_weaver
+- Animals of the hunt (512 px, userData smooth): basilisk, bear, boar, chicken, cow, deer, duck, eagle, elk, fox, goat, goose, griffin, hawk, lynx, manticore, moose, owl, phoenix, pig, rabbit, thunderbird, turkey, wyvern
+- Places behind the cards (1024 x 399, userData smooth scene): caldera, garden, lake, marsh, mine, oakwood, pasture, peaks
+- Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_rail, quarry_terraces
