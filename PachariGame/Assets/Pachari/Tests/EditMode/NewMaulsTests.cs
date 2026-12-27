@@ -99,15 +99,19 @@ namespace Pachari.Tests
         [Test]
         public void TheSwitchStaysOffUntilEveryPictureIsThere()
         {
-            var missing = Ids.Where(id => db.FindItem(id).Icon == null || GearEffects.For(db.FindItem(id)) == null).ToList(); // the light comes with the painted picture
+            var missing = Ids.Where(id => db.FindItem(id).Icon == null).ToList();
             TestContext.WriteLine($"{missing.Count} pictures missing: {string.Join(", ", missing)}");
             if (NewMauls.InThisVersion) Assert.IsEmpty(missing);
         }
 
         [Test]
-        public void EveryGripIsThatOfAMaul()
+        public void EachHasItsGripAndItsLight()
         {
-            foreach (string id in Ids) Assert.AreEqual(WeaponKind.Maul, WeaponGrips.All["item_" + id].Kind, id);
+            foreach (string id in Ids)
+            {
+                Assert.AreEqual(WeaponKind.Maul, WeaponGrips.All["item_" + id].Kind, id);
+                Assert.AreEqual(db.FindItem(id).RequiredSkillLevel >= 65, GearEffects.For(db.FindItem(id))?.IsBig, id + ": two quiet ones and three big ones");
+            }
         }
 
         [Test]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Pachari.Items;
+using Pachari.Skills;
 using UnityEngine;
 
 namespace Pachari.UI
@@ -194,7 +195,7 @@ namespace Pachari.UI
         internal static Dictionary<string, GearEffect> Read(string text) =>
             text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').Select(GearEffect.Read).ToDictionary(e => Before + e.Item);
 
-        public static IReadOnlyCollection<GearEffect> Everyone => All.Values;
+        public static IReadOnlyCollection<GearEffect> Everyone => NewMauls.IsOn ? All.Values : All.Values.Where(e => !NewMauls.Hides(e.Item)).ToList();
 
         /// <summary>What lives in this picture; null for the many that are ordinary.</summary>
         public static GearEffect For(string picture) => picture != null && All.TryGetValue(picture, out var effect) ? effect : null;
