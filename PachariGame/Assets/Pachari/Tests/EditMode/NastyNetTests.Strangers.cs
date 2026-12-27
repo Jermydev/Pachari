@@ -48,7 +48,7 @@ namespace Pachari.Tests
             Assert.AreEqual((trades, 0), (evening.Ledger.Trades, fights), "nothing that could get lost between two different games");
             foreach (var p in evening.Players.Where(p => p != odd))
             {
-                StringAssert.Contains(kind == "newer" ? "You have an older version" : $"Player {odd.Id} has an older version", p.Problem);
+                StringAssert.Contains(kind == "newer" ? "You have an older version" : kind == "ancient" ? $"Player {odd.Id}'s game does not answer" : $"Player {odd.Id} has an older version", p.Problem);
                 Assert.IsFalse(p.Trade.Ask(odd.Id));
                 StringAssert.Contains("version", p.Raids.WhyNotDungeon(p.Raids.ChosenDungeon));
                 Assert.Greater(p.Lines.Count(l => l.StartsWith(odd.Id + ": ")), 0, "they can still talk");
