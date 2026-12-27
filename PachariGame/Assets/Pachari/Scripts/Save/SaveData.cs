@@ -171,6 +171,10 @@ namespace Pachari.Save
         // Sets whose reward was taken (see ItemSets), and whether that was the higher reward of today; false in older saves.
         public System.Collections.Generic.List<string> itemSetsDone = new();
         public bool setRewardsRaised;
+        /// <summary>Finished sets whose reward still waits. They stay finished when the set grows later.</summary>
+        public System.Collections.Generic.List<string> itemSetsReady = new();
+        /// <summary>False in a file from before the second weapons (SecondWeapons): what was finished without them counts.</summary>
+        public bool setsKnowSecondWeapons;
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive; // one companion was chosen by hand once; old saves still hold it and nothing uses it

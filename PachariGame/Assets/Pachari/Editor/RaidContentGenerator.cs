@@ -55,7 +55,7 @@ namespace Pachari.Editor
             ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 10, 7, 0),
             ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 10, 7, 0),
             ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 50, 6, 3, 0),
-            // The second weapons, so that every kind has its rare and legendary ones. Those without a picture wait (WaitingGear).
+            // The second weapons, so that every kind has its rare and legendary ones.
             ("mirejaw_greatsword", "Mirejaw Greatsword", "melee", 30, 18, 0, 6, 4, 0),
             ("mirejaw_crossbow", "Mirejaw Crossbow", "ranged", 30, 16, 0, 6, 4, 0),
             ("tidemother_wand", "Tidemother Wand", "magic", 50, 20, 0, 7, 5, 0),
@@ -95,7 +95,7 @@ namespace Pachari.Editor
                 shard.EditorInit(id, name, value);
                 PaintedIcons.Assign(shard);
             }
-            foreach (var piece in Gear.Where(p => !WaitingGear.Contains(p.id)))
+            foreach (var piece in Gear)
             {
                 var item = Asset($"{GearFolder}/{piece.skill}", piece.id, piece.name);
                 // Sells for what its shards sell for, so making gear never prints gold.

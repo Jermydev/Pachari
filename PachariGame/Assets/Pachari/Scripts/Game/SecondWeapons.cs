@@ -4,11 +4,10 @@ using System.Collections.Generic;
 namespace Pachari.Game
 {
     /// <summary>
-    /// The new weapons and shields (December 2026) that have no painted picture yet. What stands here is nowhere in the game: no raid, no chest,
-    /// no item. When the picture of one is in Art/Icons, with its lines in weapon_grips.txt and gear_effects.txt, take its id out and run
-    /// Pachari > Refresh New Weapons. Once the list is empty, this class can go.
+    /// The 30 weapons and shields that joined the raids and dungeon chests on December 27, 2026. Only a save from before needs to know them:
+    /// a set of raid gear or treasure that was finished without them stays finished (ItemSets).
     /// </summary>
-    public static class WaitingGear
+    public static class SecondWeapons
     {
         private static readonly HashSet<string> Ids = new(StringComparer.Ordinal)
         {

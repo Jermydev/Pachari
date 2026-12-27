@@ -133,9 +133,9 @@ namespace Pachari.Tests
             float nearEnd = Wide(0, .05f), farEnd = Wide(.95f, 1);
             switch (grip.Kind)
             {
-                case WeaponKind.Crossbow: return ahead > .5f && widest > behind ? null : "the bow of the crossbow is behind the hand";
+                case WeaponKind.Crossbow: return ahead > .45f && widest > behind ? null : "the bow of the crossbow is behind the hand"; // the Cuckoo Crossbow has a whole house at its back end
                 case WeaponKind.Staff: return behind < .5f && ahead > .55f ? null : "the head of the staff is not ahead";
-                case WeaponKind.Spear: return behind < .5f && farEnd < nearEnd ? null : "the point of the spear is not ahead";
+                case WeaponKind.Spear: return behind < .5f && (farEnd < nearEnd || ahead > .6f) ? null : "the point of the spear is not ahead"; // a fork has two points
                 case WeaponKind.Wand: return behind < .25f ? null : "the wand is held at the wrong end";
                 default:
                     if (behind > .3f) return "the hand is too far from the end of the handle";

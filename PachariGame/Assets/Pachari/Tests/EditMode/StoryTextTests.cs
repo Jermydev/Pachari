@@ -50,10 +50,9 @@ namespace Pachari.Tests
         public void TheListAndTheGoodsSayTheSame()
         {
             var list = ItemTexts.Read();
-            var all = ItemTexts.ReadAll();
-            Assert.AreEqual((51, 30, 81 - WaitingGear.All.Count), (all.Count(t => !SecondWeaponsTests.Has(t.Id)), all.Count(t => SecondWeaponsTests.Has(t.Id)), list.Count));
-            CollectionAssert.AllItemsAreUnique(all.Select(t => t.Id));
-            foreach (var (id, isArea, text) in all) IsReadable(text, isArea ? LongestArea : LongestItem, id);
+            Assert.AreEqual((51, 30), (list.Count(t => !SecondWeaponsTests.Has(t.Id)), list.Count(t => SecondWeaponsTests.Has(t.Id))));
+            CollectionAssert.AllItemsAreUnique(list.Select(t => t.Id));
+            foreach (var (id, isArea, text) in list) IsReadable(text, isArea ? LongestArea : LongestItem, id);
             foreach (var (id, isArea, text) in list)
             {
                 string now = isArea ? database.CombatAreas.SingleOrDefault(a => a.Id == id)?.Description : database.FindItem(id)?.Description;

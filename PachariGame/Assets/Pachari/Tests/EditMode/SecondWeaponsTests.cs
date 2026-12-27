@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pachari.Editor;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor;
@@ -12,8 +13,7 @@ using UnityEngine;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// The 30 second weapons and shields: whoever has no picture yet (WaitingGear) is nowhere in the game, whoever has one is complete, and no older piece
-    /// gets rarer through them.
+    /// The 30 second weapons and shields: each is complete and has one place, no older piece gets rarer through them, and an old save loses nothing.
     /// </summary>
     public class SecondWeaponsTests
     {
@@ -41,7 +41,7 @@ namespace Pachari.Tests
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
         internal static bool Has(string id) => All.Any(g => g.ids.Contains(id));
         private static IEnumerable<string> Ids => All.SelectMany(g => g.ids);
-        private static IEnumerable<string> Ready => Ids.Where(id => !WaitingGear.Contains(id));
+
 
         private static ItemDefinition Made(string id, string skill, int level, int power, int guard)
         {
@@ -56,7 +56,7 @@ namespace Pachari.Tests
         public void AllThirtyStandInTheTablesAndTheRulesKnowTheirKind()
         {
             Assert.AreEqual((30, 18), (Ids.Count(), All.Where(g => g.legendary).Sum(g => g.ids.Length)));
-            CollectionAssert.IsSubsetOf(WaitingGear.All, Ids);
+            CollectionAssert.AreEquivalent(SecondWeapons.All, Ids);
             var tables = RaidContentGenerator.Gear.Where(g => Has(g.id)).Select(g => (g.id, g.skill, g.level, g.power, g.guard))
                 .Concat(ChestWeaponsGenerator.Weapons.Select(w => (w.id, w.skill, w.level, w.power, w.guard))).ToDictionary(g => g.id);
             CollectionAssert.AreEquivalent(Ids, tables.Keys);
@@ -74,27 +74,20 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WhatHasNoPictureYetIsNowhere()
+        public void EachIsCompleteAndHasOnePlace()
         {
             var db = Database();
-            foreach (string id in WaitingGear.All)
-            {
-                Assert.IsNull(db.FindItem(id), id);
-                Assert.IsNull(RaidCatalog.ForGear(id), id);
-                Assert.IsFalse(db.Dungeons.Any(d => d.ChestDrops.Any(c => c.Item.Id == id)), id);
-            }
-        }
-
-        [Test]
-        public void WhatIsReadyIsCompleteAndHasOnePlace()
-        {
-            var db = Database();
+            var numbers = RaidContentGenerator.Gear.Where(g => Has(g.id)).Select(g => (g.id, g.name, g.skill, g.level, g.power, g.guard))
+                .Concat(ChestWeaponsGenerator.Weapons.Select(w => (w.id, w.name, w.skill, w.level, w.power, w.guard))).ToDictionary(g => g.id);
             foreach (var (kind, legendary, ids) in All)
-                foreach (string id in ids.Intersect(Ready))
+                foreach (string id in ids)
                 {
                     var item = db.FindItem(id);
                     Assert.IsNotNull(item, id + ": run Pachari > Refresh New Weapons");
-                    Assert.IsNotNull(item.Icon, id);
+                    Assert.AreEqual(numbers[id], (item.Id, item.DisplayName, item.EquipmentSkillId, item.RequiredSkillLevel, item.CombatPower, item.CombatGuard), "run Pachari > Refresh New Weapons");
+                    Assert.AreEqual("item_" + id, item.Icon != null ? item.Icon.name : null, id);
+                    if (item.EquipmentSkillId == "melee")
+                        Assert.AreEqual(kind == WeaponKind.Spear ? CombatDamageType.Piercing : CombatDamageType.Slashing, item.HitType(), id);
                     Assert.IsTrue(WeaponGrips.All.TryGetValue(item.Icon.name, out var grip) && grip.Kind == kind, id + ": its line in weapon_grips.txt");
                     Assert.AreEqual(legendary, GearEffects.For(item)?.IsBig, id + ": its line in gear_effects.txt");
                     var boss = RaidCatalog.ForGear(id);
@@ -114,7 +107,7 @@ namespace Pachari.Tests
             foreach (var dungeon in db.Dungeons)
             {
                 var names = ChestWeaponsGenerator.Weapons.Where(w => w.dungeon == dungeon.Id).ToList();
-                Assert.AreEqual(Common[dungeon.Id] - 3 * names.Count(w => Ready.Contains(w.id)), dungeon.ChestDrops[0].ChancePercent, dungeon.Id);
+                Assert.AreEqual(Common[dungeon.Id] - 3 * names.Count, dungeon.ChestDrops[0].ChancePercent, dungeon.Id);
 
                 // The same chest with all of them, and once more on top of that: nothing but the first line changes, and only once.
                 var weapons = names.Select(w => Made(w.id, w.skill, w.level, w.power, w.guard)).ToList();
@@ -131,6 +124,33 @@ namespace Pachari.Tests
                 }
                 foreach (var weapon in weapons) Object.DestroyImmediate(weapon);
             }
+        }
+
+        /// <summary>A set that was finished before, with its reward not yet taken, asks for none of the new pieces. A new save does.</summary>
+        [Test]
+        public void ASetFinishedInAnOlderSaveStaysFinished()
+        {
+            var db = Database();
+            var session = GameSession.CreateNew(0, "Reader", System.DateTime.UtcNow, db);
+            var set = session.ItemSets.Find("raid.mirejaw");
+            foreach (string piece in set.Pieces.Where(p => !Has(p))) session.Statistics.RecordFound(piece);
+            session.ItemSets.Check();
+            Assert.IsFalse(session.ItemSets.IsFinished(set.Id), "today the new pieces belong to it");
+
+            var old = session.ToSaveData(System.DateTime.UtcNow);
+            Assert.IsTrue(old.setsKnowSecondWeapons);
+            old.setsKnowSecondWeapons = false;
+            old.itemSetsReady = null;
+            GameSession Load(SaveData data) => GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), db);
+            session = Load(old);
+            session.ItemSets.Check();
+            Assert.IsTrue(session.ItemSets.CanClaim(set.Id));
+            Assert.IsFalse(session.ItemSets.HasItem("mirejaw_greatsword"), "nothing is found by it");
+
+            session = Load(session.ToSaveData(System.DateTime.UtcNow));
+            session.ItemSets.Check();
+            Assert.IsTrue(session.ItemSets.CanClaim(set.Id), "and once more");
+            Assert.Greater(session.ItemSets.Claim(set.Id), 0);
         }
     }
 }

@@ -22,7 +22,7 @@ namespace Pachari.Editor
         {
             ("hobgoblin_camp", "goblin_toasting_fork", "Goblin Toasting Fork", "melee", 10, 13, 0),
             ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 13, 0),
-            ("sunken_mine", "mine_door_shield", "Mine Door Shield", "defence", 15, 0, 4),
+            ("sunken_mine", "mine_door_shield", "Mine Door Shield", "defence", 16, 0, 4), // 16 as the Bulwark Shield, or it would block less than that one
             ("ashen_sanctum", "cinder_wand", "Karn's Cinder Wand", "magic", 30, 16, 0),
             ("tidal_court", "sea_court_trident", "Sea Court Trident", "melee", 45, 24, 0),
             ("clockwork_cellar", "minute_hand_greatsword", "Tock's Minute Hand", "melee", 45, 22, 0),
@@ -39,7 +39,7 @@ namespace Pachari.Editor
             ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 31, 0),
         };
 
-        /// <summary>What there is to do once new pictures are in and their ids are out of <see cref="WaitingGear"/>: the raid pieces, the chests, the texts.</summary>
+        /// <summary>After a change in the tables: the raid pieces, the chests, the texts.</summary>
         [MenuItem("Pachari/Refresh New Weapons")]
         public static void Refresh()
         {
@@ -48,7 +48,7 @@ namespace Pachari.Editor
             Apply(db);
             ItemTexts.Apply(db); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
-            Debug.Log($"New weapons ready. {WaitingGear.All.Count} still wait for their picture.");
+
         }
 
         public static void Apply(SkillDatabase db)
@@ -56,7 +56,7 @@ namespace Pachari.Editor
             var catalog = db.EditorCatalog.Where(i => i != null).ToList();
             foreach (var dungeon in db.Dungeons)
             {
-                var ready = Weapons.Where(w => w.dungeon == dungeon.Id && !WaitingGear.Contains(w.id)).Select(w => Item(w.id, w.name, w.skill, w.level, w.power, w.guard)).ToList();
+                var ready = Weapons.Where(w => w.dungeon == dungeon.Id).Select(w => Item(w.id, w.name, w.skill, w.level, w.power, w.guard)).ToList();
                 catalog.AddRange(ready.Where(i => !catalog.Contains(i)));
                 dungeon.EditorSetChestDrops(With(dungeon, ready));
             }

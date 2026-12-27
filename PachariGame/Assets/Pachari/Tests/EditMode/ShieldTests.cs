@@ -62,7 +62,7 @@ namespace Pachari.Tests
         [Test]
         public void ARareShieldBlocksLikeTheBestForgedOneOfItsLevelAndHoldsMore()
         {
-            foreach (var (id, block) in new[] { ("mirejaw_shield", 13), ("rootwall", 15), ("elite_rootwall", 15), ("galeshriek_shield", 16), ("cinderhorn_shield", 17), ("wyrmshield", 20), ("elite_wyrmshield", 20), ("duskwyrm_shield", 20) })
+            foreach (var (id, block) in new[] { ("mine_door_shield", 12), ("tidemother_shield", 15), ("nightmaw_shield", 19), ("mirejaw_shield", 13), ("rootwall", 15), ("elite_rootwall", 15), ("galeshriek_shield", 16), ("cinderhorn_shield", 17), ("wyrmshield", 20), ("elite_wyrmshield", 20), ("duskwyrm_shield", 20) })
             {
                 Assert.AreEqual(block, ClassDefence.BlockOf(Item(id)), id);
                 Assert.Greater(Item(id).CombatGuard, Shields.All.Last(s => s.Level <= Item(id).RequiredSkillLevel).Armour, id);

@@ -192,6 +192,8 @@ namespace Pachari.Game
         // What is claimed is saved; what is finished is seen again from what the player has found.
         private readonly HashSet<string> finished = new(StringComparer.Ordinal), claimed = new(StringComparer.Ordinal);
         private bool caughtUp;
+        // The save is from before the second weapons: the first check does not ask for them.
+        private bool withoutSecondWeapons;
 
         public IReadOnlyList<ItemSet> All { get; }
         public int FinishedCount => finished.Count;
@@ -228,7 +230,8 @@ namespace Pachari.Game
         // Asked every second for every unfinished set, so plain loops: nothing here may make garbage.
         private bool IsComplete(ItemSet set)
         {
-            for (int i = 0; i < set.Pieces.Count; i++) if (!Has(set, set.Pieces[i])) return false;
+            for (int i = 0; i < set.Pieces.Count; i++)
+                if (!Has(set, set.Pieces[i]) && !(withoutSecondWeapons && SecondWeapons.Contains(set.Pieces[i]))) return false;
             return true;
         }
 
@@ -239,6 +242,7 @@ namespace Pachari.Game
             List<ItemSet> fresh = null;
             for (int i = 0; i < All.Count; i++)
                 if (!finished.Contains(All[i].Id) && IsComplete(All[i])) (fresh ??= new List<ItemSet>()).Add(All[i]);
+            withoutSecondWeapons = false;
             bool quiet = !caughtUp;
             caughtUp = true;
             if (fresh == null) return;
@@ -246,7 +250,7 @@ namespace Pachari.Game
             {
                 finished.Add(set.Id);
                 // Noted for good, so selling a piece does not take the finished set away again.
-                if (set.Kind == SetKind.Items) foreach (string piece in set.Pieces) session.Statistics.RecordFound(piece);
+                if (set.Kind == SetKind.Items) foreach (string piece in set.Pieces) if (HasItem(piece)) session.Statistics.RecordFound(piece);
             }
             if (quiet) Waiting?.Invoke(ReadyCount);
             else Finished?.Invoke(fresh);
@@ -268,6 +272,8 @@ namespace Pachari.Game
         {
             data.itemSetsDone = claimed.ToList();
             data.setRewardsRaised = true;
+            data.itemSetsReady = finished.Where(id => !claimed.Contains(id)).ToList();
+            data.setsKnowSecondWeapons = !withoutSecondWeapons;
         }
 
         public void Restore(SaveData data)
@@ -275,6 +281,7 @@ namespace Pachari.Game
             finished.Clear();
             claimed.Clear();
             caughtUp = false;
+            withoutSecondWeapons = data is { setsKnowSecondWeapons: false };
             if (data?.itemSetsDone == null) return;
             foreach (string id in data.itemSetsDone) if (Find(id) != null) claimed.Add(id);
             finished.UnionWith(claimed);

@@ -57,7 +57,7 @@ namespace Pachari.Game
         {
             Id = id; this.name = name; this.description = description; Level = level; HealthPerPlayer = healthPerPlayer;
             this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
-            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear.Where(id => !WaitingGear.Contains(id)).ToArray(); Supplies = supplies;
+            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear; Supplies = supplies;
         }
 
         /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>

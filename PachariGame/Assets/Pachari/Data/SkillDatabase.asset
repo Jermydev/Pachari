@@ -1116,6 +1116,36 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2e2573a899534174fa8e98ae6cdb96d6, type: 2}
   - {fileID: 11400000, guid: 677c26017384dbd4e956b7755d4feb87, type: 2}
   - {fileID: 11400000, guid: 8e70913e54ff41848b380d2fa105ab3a, type: 2}
+  - {fileID: 11400000, guid: a112ef69873d5a778c73de3b2c45c9fe, type: 2}
+  - {fileID: 11400000, guid: 2f5abcb8d34d5802b3a9d162b0ea7556, type: 2}
+  - {fileID: 11400000, guid: 834ecfa5cc4e5deb8dc1e95fde68c36a, type: 2}
+  - {fileID: 11400000, guid: 7bc457aba15a54e1a19387dfd37424ed, type: 2}
+  - {fileID: 11400000, guid: f7795319bdf85ab9a53d038aad5808df, type: 2}
+  - {fileID: 11400000, guid: 6143ba942f8857ddb78cd66135fafe08, type: 2}
+  - {fileID: 11400000, guid: 9580a7c886a05ed28721c8cb700420b7, type: 2}
+  - {fileID: 11400000, guid: 7c461af951ec593095d04914a0a3fd2a, type: 2}
+  - {fileID: 11400000, guid: f21fc379141d55d3b1ecbdb1bb782529, type: 2}
+  - {fileID: 11400000, guid: 0125c6d1e7005765acdf31f941e9c81c, type: 2}
+  - {fileID: 11400000, guid: 7a10099b30cc5c3a98b041dc92c086a2, type: 2}
+  - {fileID: 11400000, guid: 9b1d342c220d53e2b849190faf2c5b69, type: 2}
+  - {fileID: 11400000, guid: e8b97d73fb5752b5b860a10f8c0b3c9e, type: 2}
+  - {fileID: 11400000, guid: bdbf59c29afe577ba66b097a27f2936e, type: 2}
+  - {fileID: 11400000, guid: b355270197b75afe9a2f64bae347dcae, type: 2}
+  - {fileID: 11400000, guid: 74151db5559f5025bf819ab5defddf7a, type: 2}
+  - {fileID: 11400000, guid: 9f970b6742dd5e9a982e80398090380a, type: 2}
+  - {fileID: 11400000, guid: 6ffce0c5936b5400aeaa42cc6f72b625, type: 2}
+  - {fileID: 11400000, guid: abe7afad509d511eb20dda44fdf31b82, type: 2}
+  - {fileID: 11400000, guid: 82ae16f69ccd51b8a042a461e34b5cca, type: 2}
+  - {fileID: 11400000, guid: a3713b54b0065422a20f8b579ad763ef, type: 2}
+  - {fileID: 11400000, guid: a7bf82b6a85052419d37d23321d5ea9a, type: 2}
+  - {fileID: 11400000, guid: 41b5f168b350522fab518a2cc42df084, type: 2}
+  - {fileID: 11400000, guid: 27a3ef950e635e96a24b1d97f6e9fde4, type: 2}
+  - {fileID: 11400000, guid: c2e811493c8e52c896fa9677c8fd99dc, type: 2}
+  - {fileID: 11400000, guid: f3a4b3352e2d5d0b9f1f090a832e0ba8, type: 2}
+  - {fileID: 11400000, guid: a43778b417ab5bf58c19809e6152fb06, type: 2}
+  - {fileID: 11400000, guid: bf8486e527935e0a8d71d3ecd4ff99a4, type: 2}
+  - {fileID: 11400000, guid: 945852a6e8a353a89dbc3618d2f60d01, type: 2}
+  - {fileID: 11400000, guid: ca4fd390cace5be4bb7a76d7e029aafc, type: 2}
   laterItems:
   - {fileID: 11400000, guid: c666682621d44250ac3e1c75c661f440, type: 2}
   - {fileID: 11400000, guid: 52d3ffb78abc485399cde7da541ae313, type: 2}
@@ -2659,7 +2689,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 585dff55ebc631f4c85f05cf1f66c0ba, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
-      chancePercent: 44
+      chancePercent: 41
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
@@ -2675,6 +2705,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: bdbf59c29afe577ba66b097a27f2936e, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -2753,7 +2787,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: e2329463975699d4abba2648e4120211, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
-      chancePercent: 44
+      chancePercent: 38
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
@@ -2769,6 +2803,14 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 77091e16f3c1c95468ff5d15dff04381, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: b355270197b75afe9a2f64bae347dcae, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 74151db5559f5025bf819ab5defddf7a, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -2847,7 +2889,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 7fee7200b3f9b014f95dbdb9ef711000, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
-      chancePercent: 41
+      chancePercent: 38
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 3ad0aaaba535815488e466904e1634b6, type: 2}
@@ -2867,6 +2909,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: 6e357fe9da2831f4cb1cd943b78f8d02, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 9f970b6742dd5e9a982e80398090380a, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -2945,7 +2991,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: fac933ddd191780449a7bec83ebb0d0c, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
-      chancePercent: 44
+      chancePercent: 41
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
@@ -2961,6 +3007,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 86791813289c18d4280a9ca601327de8, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 6ffce0c5936b5400aeaa42cc6f72b625, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3057,7 +3107,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: a4362d6173b62dd4f9e9faa30f558416, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
-      chancePercent: 39
+      chancePercent: 33
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: a1b927cebe3c69041a282c86306ef228, type: 2}
@@ -3081,6 +3131,14 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: d7685a2cabbae3046b2eeb2292ab4e62, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: abe7afad509d511eb20dda44fdf31b82, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 82ae16f69ccd51b8a042a461e34b5cca, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3159,7 +3217,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 9c59685a36f8e5543857d8fffc56fd36, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 46041f344bd235a4ba1e8c2baa132d6b, type: 2}
-      chancePercent: 44
+      chancePercent: 41
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 96aa8e625c2f9764e8ab84e92bcebc41, type: 2}
@@ -3175,6 +3233,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: cafdc1252f5084d47b5d8a54c901936f, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: a3713b54b0065422a20f8b579ad763ef, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3271,7 +3333,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 3fc912e6e206984419e1c9bfbc5a5bfe, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 2f4f29db564b97a4b97ed477f4a83ba2, type: 2}
-      chancePercent: 39
+      chancePercent: 36
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
@@ -3295,6 +3357,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: 94af65770d964ee4192ca939c8b31ed9, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: a7bf82b6a85052419d37d23321d5ea9a, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3398,7 +3464,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 528e2dac03db7c545af4046e6a6903cb, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
-      chancePercent: 44
+      chancePercent: 35
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 71027347833183b449251eacd7ac58b9, type: 2}
@@ -3414,6 +3480,18 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 9bb8b162f3c834648aca5531491cd15a, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 41b5f168b350522fab518a2cc42df084, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 27a3ef950e635e96a24b1d97f6e9fde4, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: c2e811493c8e52c896fa9677c8fd99dc, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3510,7 +3588,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: f53324f6c0ef24d489549ad1580f0951, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 789609b4a62b1f04a943fb880e2d3d76, type: 2}
-      chancePercent: 39
+      chancePercent: 36
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 71027347833183b449251eacd7ac58b9, type: 2}
@@ -3534,6 +3612,10 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: b97226dca83850344be669b5cb46ae15, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: f3a4b3352e2d5d0b9f1f090a832e0ba8, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3612,7 +3694,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 3f2b7ed4875f74c42b3548b767808160, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
-      chancePercent: 44
+      chancePercent: 38
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
@@ -3628,6 +3710,14 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e0bb5a1de9b9e6f4f94187bc0cb1daef, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: a43778b417ab5bf58c19809e6152fb06, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: bf8486e527935e0a8d71d3ecd4ff99a4, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3681,7 +3771,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: fac97cf4832180842894c240a6ec3913, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
-      chancePercent: 44
+      chancePercent: 38
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
@@ -3697,6 +3787,14 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e0bb5a1de9b9e6f4f94187bc0cb1daef, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 945852a6e8a353a89dbc3618d2f60d01, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: ca4fd390cace5be4bb7a76d7e029aafc, type: 2}
       chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1

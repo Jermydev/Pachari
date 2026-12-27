@@ -38,7 +38,7 @@ namespace Pachari.Items
         public static readonly Dictionary<string, int> ArmourOfRare = new()
         {
             ["mirejaw_shield"] = 10, ["rootwall"] = 10, ["elite_rootwall"] = 14, ["galeshriek_shield"] = 25, ["cinderhorn_shield"] = 31,
-            ["wyrmshield"] = 17, ["elite_wyrmshield"] = 21, ["duskwyrm_shield"] = 50,
+            ["wyrmshield"] = 17, ["elite_wyrmshield"] = 21, ["duskwyrm_shield"] = 50, ["mine_door_shield"] = 4, ["tidemother_shield"] = 18, ["nightmaw_shield"] = 40,
         };
 
         private static readonly Dictionary<string, int> blocks = new();
