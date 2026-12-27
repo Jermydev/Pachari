@@ -358,7 +358,7 @@ namespace Pachari.Tests
             float last = 0f, seen = 0f, from = 0f;
             int comets = 0, small = 0;
             var heights = new System.Collections.Generic.HashSet<int>();
-            for (float t = 10f; t < 610f; t += .02f)
+            for (float t = 14.02f; t < 614f; t += .02f)
             {
                 bool now = false;
                 for (int i = stars.Now(t, a, b) - 1; i >= 0; i--)
