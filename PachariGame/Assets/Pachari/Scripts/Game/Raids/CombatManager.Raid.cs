@@ -16,7 +16,7 @@ namespace Pachari.Game
         /// <summary>Seconds between the player's hits with that style, also without a surge.</summary>
         internal float RaidHitSeconds(string style) => As(CurrentEnemy, style, () =>
         {
-            int gear = Math.Clamp(equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0, 0, 80);
+            int gear = Math.Clamp(GearSpeed(ActiveSkillId), 0, 80);
             int all = Math.Clamp(gear + (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
             return PlayerAttackInterval * (100f - gear) / (100f - all);
         });

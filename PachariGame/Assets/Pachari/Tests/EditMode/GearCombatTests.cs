@@ -87,6 +87,43 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A charm is worn for all three classes, so its speed counts in all three, alone and in a raid, and the host knows it.</summary>
+        [Test] public void ACharmThatSaysItIsFasterMakesEveryClassFaster() => Cases.Run(this);
+        private void ACharmThatSaysItIsFasterMakesEveryClassFaster([ValueSource(nameof(Styles))] string style)
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses.First(b => !b.IsGiant);
+            var charms = db.AllItems.Where(i => i.EquipmentSlot == EquipmentSlot.Charm && i.IsEquipment && i.ActionSpeedBonusPercent > 0).ToList();
+            CollectionAssert.IsSupersetOf(charms.Select(c => c.Id), new[] { "sunstone_pendant", "sealkeepers_lantern" });
+            var area = db.CombatAreas[0];
+            (float alone, float raid, double most, double done) With(ItemDefinition charm)
+            {
+                var session = RaidSimulation.Crafted(db, 99);
+                session.Equipment.Unequip("combat", EquipmentSlot.Charm, session.Inventory);
+                if (charm != null) Wear(session, style, charm);
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], style), session.Combat.LastMessage);
+                float alone = session.Combat.AttackSeconds;
+                session.Combat.Stop();
+                var fighter = new RaidFighter(session, db, boss, 1, style, new Random(1));
+                for (float t = 0; t < 600; t += .25f) fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 99), 1, 0));
+                return (alone, session.Combat.RaidHitSeconds(style), RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(db, boss), fighter.Damage / fighter.SecondsStanding);
+            }
+            var bare = With(null);
+            foreach (var charm in charms)
+            {
+                var worn = With(charm);
+                var plain = RaidSimulation.Crafted(db, 99);
+                int gear = plain.Equipment.ActionSpeedBonusPercent(style, db), extra = plain.ExtraActionSpeedBonusPercent(style), more = charm.ActionSpeedBonusPercent;
+                // The percents of everything add up before they shorten the wait. In a raid only the gear counts.
+                Assert.AreEqual(bare.alone * (100 - gear - extra - more) / (100 - gear - extra), worn.alone, .001f, $"{charm.DisplayName}, alone");
+                Assert.AreEqual(bare.raid * (100 - gear - more) / (100 - gear), worn.raid, .001f, $"{charm.DisplayName}, in a raid");
+                Assert.Greater(worn.most, bare.most * (100 - gear) / (100 - gear - more) * .999, $"{charm.DisplayName}: the host lets it through");
+                Assert.Less(worn.done, worn.most, $"{charm.DisplayName}: an honest player is never cut");
+            }
+        }
+
+        private static readonly string[] Styles = { "melee", "ranged", "magic" };
+
         [Test]
         public void TheHostNeverCutsTheDamageOfLuckyRings()
         {
