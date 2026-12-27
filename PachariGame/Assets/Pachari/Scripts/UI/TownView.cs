@@ -182,8 +182,8 @@ namespace Pachari.UI
             stage.Add(repair);
             // The night lies over houses and ground alike. Eyes, outlines and names are above it.
             stage.Add(veil);
-            stage.Add(board); // over the night, so that it can always be found
             stage.Add(life);
+            stage.Add(board); // over the night and over the glow of the lanterns: it is small, and they made it pale
             stage.Add(eyes);
 
             // Outlines draw above every building, so a building behind another still shows its whole shape.
