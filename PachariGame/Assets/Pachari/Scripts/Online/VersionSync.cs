@@ -113,13 +113,13 @@ namespace Pachari.Online
         {
             string before = problem;
             problem = "";
-            const string closed = " Trading, gifts, raids and dungeons together are closed until everyone has the same one.";
+            const string closed = " Trading, gifts, raids and dungeons together are closed until ", same = closed + "everyone has the same one.";
             foreach (var member in others.Values)
             {
                 if (member.Version == version) continue;
-                if (member.Version > version) { problem = $"You have an older version of Pachari than {member.Name}." + closed; break; }
-                if (member.Version > 0) problem = $"{member.Name} has an older version of Pachari." + closed;
-                else if (member.Age >= SilentSeconds) problem = $"{member.Name}'s game does not answer. It may be an older version of Pachari, or the connection between you is bad." + closed;
+                if (member.Version > version) { problem = $"You have an older version of Pachari than {member.Name}." + same; break; }
+                if (member.Version > 0) problem = $"{member.Name} has an older version of Pachari." + same;
+                else if (member.Age >= SilentSeconds) problem = $"{member.Name}'s game does not answer. It may be an older version of Pachari, or the connection between you is bad." + closed + "it answers.";
                 else if (problem.Length == 0) problem = $"Checking that {member.Name} has the same version of Pachari.";
             }
             if (problem != before) Changed?.Invoke();
