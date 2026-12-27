@@ -104,7 +104,7 @@ namespace Pachari.UI
         {
             float picture = stage.layout.width, high = stage.layout.height, area = host.layout.width;
             if (!(picture > 0f) || !(area > 0f)) return;
-            const float edge = 7f, gap = 4f, fromTheBox = 8f; // a mark reaches a little over the tag
+            const float edge = 7f, gap = 4f, fromTheBox = 8f, aLittle = 24f; // a mark reaches a little over the tag
             float cropped = Mathf.Max(0f, picture - area) / 2f;
             var placed = new List<(Tag tag, Rect at)>();
             foreach (var tag in tags.Values)
@@ -153,7 +153,13 @@ namespace Pachari.UI
                 {
                     var at = placed[i].at;
                     at.x = Mathf.Clamp(at.x, cropped + edge, Mathf.Max(cropped + edge, picture - cropped - edge - at.width));
-                    if (at.x < boxRight + near && at.y < boxBottom + near) { at.y = boxBottom + fromTheBox; moved = true; }
+                    if (at.x < boxRight + near && at.y < boxBottom + near)
+                    {
+                        float aside = boxRight + near - at.x;
+                        if (aside <= aLittle) at.x += aside; // only its end reaches under the box: next to it the name covers nothing of the roof
+                        else at.y = boxBottom + fromTheBox;
+                        moved = true;
+                    }
                     placed[i] = (placed[i].tag, at);
                 }
                 if (!moved) break;
