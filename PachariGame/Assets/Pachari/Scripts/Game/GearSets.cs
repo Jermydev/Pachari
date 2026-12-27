@@ -216,7 +216,7 @@ namespace Pachari.Game
         {
             var item = database?.FindItem(itemId);
             if (item == null) return "One piece is no longer in the game.";
-            if (slot == EquipmentSlot.Potion ? item.HealingAmount <= 0 : !item.Fits(owner, slot)) return $"{item.DisplayName} does not fit there any more.";
+            if (slot == EquipmentSlot.Potion ? item.HealingAmount <= 0 : !item.Fits(owner, slot)) return $"{item.DisplayName} doesn't fit there anymore.";
             if (SelectsStack(slot)) return session.Inventory.Count(itemId) > 0 ? null : $"You have no {item.DisplayName} left.";
             if (session.Combat.EquipLevel(owner, item) < item.RequiredSkillLevel)
             {

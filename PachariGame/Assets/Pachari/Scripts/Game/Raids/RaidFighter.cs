@@ -282,7 +282,7 @@ namespace Pachari.Game
         /// <summary>The player asks for a potion now: the same potion and the same wait as the automatic one. Says what happened.</summary>
         public string DrinkNow()
         {
-            if (IsDown) return "You have fallen. A potion does not help any more.";
+            if (IsDown) return "You have fallen. A potion doesn't help anymore.";
             if (Health >= MaximumHealth) return "Your health is full.";
             if (potionWait > 0) return "Wait a moment before the next potion.";
             int used = PotionsUsed, before = (int)Health;

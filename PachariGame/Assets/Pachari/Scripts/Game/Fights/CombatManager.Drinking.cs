@@ -74,7 +74,7 @@ namespace Pachari.Game
 
         private string Drink(ItemDefinition potion)
         {
-            if (playerHealth <= 0) return "You can not drink now.";
+            if (playerHealth <= 0) return "You can't drink right now.";
             if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
             if (potionCooldown > 0) return "Wait a moment before the next potion.";
             int before = playerHealth;

@@ -212,7 +212,7 @@ namespace Pachari.Tests
             for (int i = 0; i < 40000 && combat.DungeonWave < 2; i++) combat.Tick(.1f);
             Assert.AreEqual(2, combat.DungeonWave);
             combat.Stop();
-            Assert.AreEqual((true, $"You ran away from {dungeon.DisplayName}."), (combat.ActiveDungeon == null, combat.LastMessage));
+            Assert.AreEqual((true, $"You ran away from {ItemCatalog.DungeonInText(dungeon.DisplayName)}."), (combat.ActiveDungeon == null, combat.LastMessage));
             now = now.AddSeconds(10);
             Assert.IsTrue(combat.FightAgain(), combat.LastMessage);
             Assert.AreEqual((dungeon, 1, dungeon.Waves[0].Count), (combat.ActiveDungeon, combat.DungeonWave, combat.EnemiesLeftInWave));

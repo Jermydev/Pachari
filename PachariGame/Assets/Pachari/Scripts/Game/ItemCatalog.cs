@@ -101,9 +101,23 @@ namespace Pachari.Game
         public const string CombatKey = "combat", ShopKey = "shop", OtherKey = "other", EquipmentKey = "equipment", ReviewKey = "review";
         public static string[] CombatSkillIds => CombatSkills.Ids;
 
-        /// <summary>"an Oak Rod", "a Willow Rod".</summary>
+        // Things of somebody the player knows: "Karn's Ember Staff", not "the Karn's Ember Staff".
+        private static readonly string[] Owners = { "Ansel's ", "Bram's ", "Bramble's ", "Garrick's ", "Hroth's ", "Idda's ", "Karn's ", "Marla's ", "Tobin's ", "Tock's ", "Veyra's ", "Wren's ", "Ysolde's " };
+        private static bool HasOwner(string name) => Array.Exists(Owners, owner => name.StartsWith(owner, StringComparison.Ordinal));
+
+        /// <summary>"an Oak Rod", "a Willow Rod", "Bramble's Moonlit Rod".</summary>
         public static string WithArticle(string name) =>
-            string.IsNullOrEmpty(name) ? name : ("AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an " : "a ") + name;
+            string.IsNullOrEmpty(name) || HasOwner(name) ? name : ("AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an " : "a ") + name;
+
+        /// <summary>"the Copper Helmet", "Karn's Ember Staff".</summary>
+        public static string WithThe(string name) => string.IsNullOrEmpty(name) || HasOwner(name) ? name : "the " + name;
+
+        /// <summary>A name in the middle of a sentence: "the Lantern Warden", "Galeshriek".</summary>
+        public static string InText(string name) => name != null && name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name.Substring(4) : name;
+
+        /// <summary>A dungeon in the middle of a sentence: "the Sunken Mine", "the Hollow Throne", "Ghelbak's Camp", "Spiritwood Hollow".</summary>
+        public static string DungeonInText(string name) => string.IsNullOrEmpty(name) || name.StartsWith("Ghelbak's ", StringComparison.Ordinal) || name.EndsWith(" Hollow", StringComparison.Ordinal) || name.EndsWith(" Summit", StringComparison.Ordinal)
+            ? name : name.StartsWith("The ", StringComparison.Ordinal) ? InText(name) : "the " + name;
 
         public static List<CatalogCategory> Build(SkillDatabase database, Texture2D shopIcon = null)
         {
@@ -368,7 +382,7 @@ namespace Pachari.Game
                         if (crop.ProduceItem == item)
                         {
                             origins.Add($"{skill.DisplayName}: grown as {crop.DisplayName} at level {crop.RequiredLevel} " +
-                                        $"({crop.GrowthHours:0.#} hour(s) per harvest).");
+                                        $"({crop.GrowthHours:0.#} {(crop.GrowthHours == 1 ? "hour" : "hours")} per harvest).");
                             producers.Add(skill.DisplayName);
                         }
                         if (crop.SeedItem == item)
@@ -389,7 +403,7 @@ namespace Pachari.Game
                 foreach (var (enemy, drop) in EnemyDrops(database).Where(entry => entry.Drop.Item == item))
                     combatDrops.Add($"{enemy.DisplayName} (level {enemy.Level}{(enemy.IsBoss ? ", boss" : "")}) — {drop.ChancePercent}% · {Range(drop)}");
                 if (database.DungeonForChest(item.Id) is { } cleared)
-                    combatDrops.Add($"{cleared.DisplayName} · defeat the final elite · 100%");
+                    combatDrops.Add($"{cleared.DisplayName} · from its boss, every time");
                 foreach (var dungeon in database.Dungeons)
                     foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
                         combatDrops.Add($"{dungeon.DisplayName} chest — {drop.ChancePercent}% · {Range(drop)}");
@@ -445,11 +459,11 @@ namespace Pachari.Game
                             AddVisual(found, skill.Icon, skill.DisplayName, $"{crop.DisplayName} harvest{via}");
                     }
                     foreach (var (enemy, _) in EnemyDrops(database).Where(entry => entry.Drop.Item == target))
-                        AddVisual(found, combatIcon, "Combat", $"Dropped by {enemy.DisplayName}{via}");
+                        AddVisual(found, combatIcon, "Combat", $"Dropped by {InText(enemy.DisplayName)}{via}");
                     foreach (var dungeon in database.Dungeons.Where(d => d.ChestDrops.Any(drop => drop?.Item == target)))
                         AddVisual(found, combatIcon, "Combat", $"{dungeon.DisplayName} chest{via}");
                     if (database.DungeonForChest(target.Id) is { } cleared)
-                        AddVisual(found, combatIcon, "Combat", $"Clearing {cleared.DisplayName}{via}");
+                        AddVisual(found, combatIcon, "Combat", $"Clearing {DungeonInText(cleared.DisplayName)}{via}");
                     foreach (string source in RaidCatalog.SourcesOf(target)) AddVisual(found, combatIcon, "Raids", source + via);
                 }
 
@@ -472,7 +486,7 @@ namespace Pachari.Game
                 if (item.HealingAmount > 0)
                     AddVisual(used, combatIcon, "Combat", $"Eaten in combat · heals {item.HealingAmount} HP.");
                 if (RaidCatalog.ForShard(item.Id) is { } raid)
-                    AddVisual(used, combatIcon, "Raid gear", $"{RaidCatalog.ShardsForGear} make a piece of {raid.Name}'s gear. Select them in the bank.");
+                    AddVisual(used, combatIcon, "Raid gear", $"{RaidCatalog.ShardsForGear} make a piece of {InText(raid.Name)}'s gear. Select them in the bank.");
                 if (item.HasSkillBuff && database.Get(item.SkillBuffSkillId) is { } boosted)
                     AddVisual(used, boosted.Icon, boosted.DisplayName, $"Boosts {boosted.DisplayName} for {GameSession.MealMinutesText(item)}.");
                 if (BrewCatalog.Of(item.Id) is { } brew)

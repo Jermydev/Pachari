@@ -15,7 +15,7 @@ MonoBehaviour:
   id: raw_wrasse
   displayName: Raw Wrasse
   rarity: 
-  description: A fish from Kelp Forest.
+  description: A catch from the Kelp Forest.
   baseValue: 57
   icon: {fileID: 2800000, guid: 604f8508d4beb464091f37b303ed2659, type: 3}
   equipmentSkillId: 

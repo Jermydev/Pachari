@@ -67,7 +67,7 @@ namespace Pachari.UI
             AddText(box, here ? "ON THIS PC" : "FROM ANOTHER PC", "slot__label");
             AddText(box, data.profileName, "slot__name");
             AddText(box, $"Total level {TotalLevel(data, out _):N0}   ·   {data.gold:N0} gold", "slot__stats");
-            AddText(box, $"Played {data.LastSavedUtc.ToLocalTime():d MMM yyyy, HH:mm}{(last && clash.InSlot != null ? "  (the last one)" : "")}", "slot__line");
+            AddText(box, $"Played {data.LastSavedUtc.ToLocalTime().ToString("MMM d, yyyy, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)}{(last && clash.InSlot != null ? "  (the last one)" : "")}", "slot__line");
             if (data.statistics != null) AddText(box, $"{PlayTime(data.statistics.playtimeSeconds)} played in all", "slot__line");
             foreach (string line in BestSkills(data, 4)) AddText(box, line, "slot__line");
             box.Add(SureButton("Keep this one", "Sure? Keep this one", true, () => Pick(slot, data == clash.Other)));

@@ -151,8 +151,8 @@ namespace Pachari.UI
                     xpPerHour = combat.EstimatedXpPerHour(selected.Id);
                     bool dungeon = combat.DungeonWaveCount > 0;
                     method = dungeon
-                        ? $"About what {combat.CurrentEnemy.DisplayName} gives. The reward chest comes on top."
-                        : $"About what {combat.CurrentEnemy.DisplayName} gives with the gear you wear.";
+                        ? $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives. The reward chest comes on top."
+                        : $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives with the gear you wear.";
                     method += " " + combat.SurvivalText;
                     // Dungeon enemies drop what their card lists too, on top of the chest.
                     if (combat.EstimatedKillsPerHour > 0)
@@ -213,7 +213,7 @@ namespace Pachari.UI
                 forecastCurrentAction.text = "Your plots";
             else if (IsCombatSkill(selected.Id))
                 forecastCurrentAction.text = combat?.CurrentEnemy != null
-                    ? $"Fighting {combat.EnemyName}"
+                    ? $"Fighting {ItemCatalog.InText(combat.EnemyName)}"
                     : selected.DisplayName;
             else
             {

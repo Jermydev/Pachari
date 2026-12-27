@@ -87,7 +87,7 @@ namespace Pachari.Tests
         public void EmptyPickerSaysWhatIsMissingAndWhereToGetIt()
         {
             StringAssert.Contains("Shop", EquipmentCompare.EmptyText("Ring", false, null));
-            StringAssert.Contains("Potions tab", EquipmentCompare.EmptyText("Potion", true, null));
+            StringAssert.Contains("under Health potions", EquipmentCompare.EmptyText("Potion", true, null));
         }
     }
 }

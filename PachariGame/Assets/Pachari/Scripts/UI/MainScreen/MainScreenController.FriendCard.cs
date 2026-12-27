@@ -159,7 +159,7 @@ namespace Pachari.UI
             }
             friendBody.Clear();
             if (shown.card == null)
-                RecordLabel(friendBody, shown.name == null ? "This friend is not in the camp any more." : $"Waiting for news from {shown.name}. This can take a minute, and needs the newest version of the game on both sides.", "empty");
+                RecordLabel(friendBody, shown.name == null ? "This friend is not in the camp anymore." : $"Waiting for news from {shown.name}. This can take a minute, and needs the newest version of the game on both sides.", "empty");
             else
             {
                 bool own = shown.id == 0 && shown.seen == null;

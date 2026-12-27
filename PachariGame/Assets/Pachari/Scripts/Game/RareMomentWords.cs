@@ -36,7 +36,7 @@ namespace Pachari.Game
 
         /// <summary>What a dungeon's chest is, for its tooltip and its window. Null for any other item.</summary>
         public static string DungeonChestText(DungeonDefinition dungeon) =>
-            dungeon == null ? null : $"The chest from the end of {dungeon.DisplayName}. Open it in the bank.";
+            dungeon == null ? null : $"The chest from the end of {ItemCatalog.DungeonInText(dungeon.DisplayName)}. Open it in the bank.";
 
         /// <summary>"4 Briar Chests", "2 Coral Reliquaries".</summary>
         public static string Several(string name, long count) => count == 1 ? $"1 {name}"

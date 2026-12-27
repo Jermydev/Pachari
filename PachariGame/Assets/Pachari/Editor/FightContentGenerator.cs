@@ -40,7 +40,7 @@ namespace Pachari.Editor
             const CombatDamageType Melee = CombatDamageType.Melee, Ranged = CombatDamageType.Ranged, Magic = CombatDamageType.Magic, Fire = CombatDamageType.Fire, Earth = CombatDamageType.Earth;
             var dungeons = new[]
             {
-                new DungeonDefinition("clockwork_cellar", "The Clockmaker's Cellar", 45, "Defeat Old Tock, the Clock King to win the Clockmaker's Strongbox.", new[]
+                new DungeonDefinition("clockwork_cellar", "The Clockmaker's Cellar", 45, "Defeat Old Tock, the Clock King, to win the Clockmaker's Strongbox.", new[]
                     {
                         new DungeonWaveDefinition(Foe("windup_mouse", "Wind-up Mouse", 42, 225, 15, 8, 6, Melee, 2.6f, 500), 2),
                         new DungeonWaveDefinition(Foe("tin_soldier", "Tin Soldier", 44, 265, 18, 11, 5, Ranged, 3.2f, 560), 2),
@@ -52,7 +52,7 @@ namespace Pachari.Editor
                         Weapon("mainspring_sabre", "Tock's Mainspring Saber", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
                         Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 21)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
 
-                new DungeonDefinition("frostbound_crypt", "The Frostbound Crypt", 65, "Defeat Hroth, the Winter King to win the Frozen Coffer.", new[]
+                new DungeonDefinition("frostbound_crypt", "The Frostbound Crypt", 65, "Defeat Hroth, the Winter King, to win the Frozen Coffer.", new[]
                     {
                         new DungeonWaveDefinition(Foe("snow_shade", "Snow Shade", 62, 385, 24, 8, 17, Magic, 3.0f, 900), 2),
                         new DungeonWaveDefinition(Foe("frozen_squire", "Frozen Squire", 64, 410, 23, 17, 9, Melee, 3.3f, 950), 1),
@@ -64,7 +64,7 @@ namespace Pachari.Editor
                         Weapon("winterbite", "Hroth's Winter Axe", 6400, "melee", 65, 32), Weapon("whitewind_bow", "Whitewind Bow", 6400, "ranged", 65, 28),
                         Weapon("rime_crosier", "Rime Crosier", 6400, "magic", 65, 29)), Chest("frostbound_crypt_chest", "Frozen Coffer")),
 
-                new DungeonDefinition("buried_sun", "Temple of the Buried Sun", 88, "Defeat Neferis, the Buried Sun to win the Sun Queen's Casket.", new[]
+                new DungeonDefinition("buried_sun", "Temple of the Buried Sun", 88, "Defeat Neferis, the Buried Sun, to win the Sun Queen's Casket.", new[]
                     {
                         new DungeonWaveDefinition(Foe("sun_scarab", "Sun Scarab", 84, 540, 32, 18, 14, Melee, 2.9f, 1500), 2),
                         new DungeonWaveDefinition(Foe("dune_viper", "Dune Viper", 86, 560, 34, 14, 17, Ranged, 3.0f, 1580), 1),

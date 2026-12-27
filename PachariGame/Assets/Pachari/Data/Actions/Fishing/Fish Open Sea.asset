@@ -265,7 +265,7 @@ MonoBehaviour:
       junk: 0
       rare: 1
   areaScene: water_sea
-  areaDescription: 'Deep blue water far from land. Big game fish, and wrecks on the sea floor. Wade in along the bank: the water''s smaller fish, and a little more junk.'
+  areaDescription: 'Deep blue water far from land. Big game fish, and wrecks on the sea floor. Fish near the surface: smaller fish, and a little more junk.'
   suitedRodTier: 9
   waterName: Open Sea
   deepSpot: 0

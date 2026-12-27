@@ -75,12 +75,12 @@ namespace Pachari.Game
                 if (dungeon.Waves.Select(w => w?.Enemy).LastOrDefault(e => e != null) is { } boss)
                 {
                     string id = dungeon.Id;
-                    all.Add(new Trophy("dungeon." + id, () => boss.DisplayName, $"Clear {dungeon.DisplayName}.", "enemy:" + boss.Id, s => s.Combat.DefeatedCount(id) > 0));
+                    all.Add(new Trophy("dungeon." + id, () => boss.DisplayName, $"Clear {ItemCatalog.DungeonInText(dungeon.DisplayName)}.", "enemy:" + boss.Id, s => s.Combat.DefeatedCount(id) > 0));
                 }
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
             {
                 string id = boss.Id;
-                all.Add(new Trophy("raid." + id, boss.Name, boss.IsGiant ? $"Beat {boss.Name}, the weekend giant." : $"Win the weekend raid against {boss.Name}.", "trophy:" + id, s => s.Raids.HasTrophy(id)));
+                all.Add(new Trophy("raid." + id, boss.Name, boss.IsGiant ? $"Beat {boss.Name}, the weekend giant." : $"Win the weekend raid against {ItemCatalog.InText(boss.Name)}.", "trophy:" + id, s => s.Raids.HasTrophy(id)));
             }
             var titles = TitleCatalog.For(database);
             void FromTitle(string titleId, string name, string picture)

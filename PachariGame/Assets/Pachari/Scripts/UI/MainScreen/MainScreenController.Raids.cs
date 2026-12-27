@@ -98,8 +98,8 @@ namespace Pachari.UI
         private void OnRaidFightEnded(RaidResult result)
         {
             if (result.Won && !result.Left) SoundEffects.PlayBoss(result.Boss.Id, BossSound.Fall);
-            string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {result.Boss.Name}"
-                : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
+            string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {ItemCatalog.DungeonInText(result.Boss.Name)}"
+                : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {ItemCatalog.InText(result.Boss.Name)} is over";
             notifications.AddEvent(message, DateTime.Now);
             if (raidView != null && raidView.Visible) PadToNewPage();
             // Someone who looked away in the meantime finds the result on the Party screen.

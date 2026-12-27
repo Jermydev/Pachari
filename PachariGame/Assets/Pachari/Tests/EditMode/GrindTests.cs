@@ -50,7 +50,7 @@ namespace Pachari.Tests
             Assert.AreEqual(1, session.Combat.DefeatedCount("ashen_sanctum_map"));
             Assert.IsEmpty(session.Combat.Gate("ashen_sanctum"));
             Assert.IsEmpty(session.Combat.MapHint(troll));
-            StringAssert.Contains("Discovered the Ashen Sanctum map!", session.Combat.LastMessage);
+            StringAssert.Contains("You found the map of the Ashen Sanctum!", session.Combat.LastMessage);
         }
 
         [Test]
