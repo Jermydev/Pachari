@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Pachari.Audio;
 using Pachari.Game;
@@ -398,6 +399,25 @@ namespace Pachari.Tests
                 badge.SendEvent(click);
             }
             Assert.IsNotNull(root.Query<Button>().Where(b => b.text == "Progress").First(), "a tab beside the skills");
+        }
+
+        private static readonly BindingFlags AnyKind = Hidden | BindingFlags.Public;
+        private object OnPanel(string name) => typeof(CombatPanel).GetMethod(name, AnyKind, null, Type.EmptyTypes, null).Invoke(Get("combatPanel"), null);
+
+        [Test]
+        public void TheWeakSpotsAreThereForAFighterWhoComesBackToTheSameEnemy()
+        {
+            var session = Play(60, false);
+            Call("ShowFightingPage", "melee");
+            int Signs() { OnPanel("RefreshEnemies"); return root.Q(className: "enemy-card__details").Query(className: "damage-sign").ToList().Count; }
+            OnPanel("BuildRows");
+            int before = Signs();
+            Assert.Greater(before, 0);
+            OnPanel("BuildRows"); // the same place once more
+            Assert.AreEqual(before, Signs());
+            ((CombatPanel)Get("combatPanel")).Bind(session.Combat, database); // and the profile opened again
+            OnPanel("BuildRows");
+            Assert.AreEqual(before, Signs());
         }
     }
 }
