@@ -103,7 +103,7 @@ namespace Pachari.UI
 
                 int inUse = journal.CanGiveInUse(quest, part);
                 bool enough = left == 0 || journal.CanGive(quest, part) >= left;
-                var way = running && !enough && inUse == 0 ? NextSteps.PartGoal(currentSession, database, part) : null;
+                var way = running && !enough && inUse == 0 ? NextSteps.PartGoal(currentSession, database, part, quest) : null;
                 go.style.visibility = inUse > 0 || way != null ? Visibility.Visible : Visibility.Hidden; // the columns stay in line
                 go.text = inUse > 0 ? GiveInUse : "Go there";
                 go.tooltip = inUse > 0 ? "You use these now, so Hand over leaves them. This asks you first." : way?.text ?? "";

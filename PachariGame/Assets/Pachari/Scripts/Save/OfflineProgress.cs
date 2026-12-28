@@ -122,6 +122,10 @@ namespace Pachari.Save
         public int LevelBefore;
         public int LevelAfter;
         public long SecondaryXpGained;
+        /// <summary>What the crops taught while away.</summary>
+        public long FarmingXpGained;
+        /// <summary>Gold that gear and Mastery made of the goods: of the work, and of the harvests.</summary>
+        public long WorkGold, HarvestGold;
         /// <summary>Everything the action put in the bank: its item and any byproducts.</summary>
         public readonly List<(ItemDefinition item, long quantity)> Produced = new();
         /// <summary>Ingredients it used up.</summary>
@@ -285,6 +289,7 @@ namespace Pachari.Save
                 // Bank counts before, for what was made and used.
                 // Its item, byproducts and, for a fishing cast, everything the rod can catch.
                 var outputs = new List<ItemDefinition>(runner.OutputsOf(action));
+                foreach (var extra in runner.ExtrasOf(action)) if (!outputs.Contains(extra)) outputs.Add(extra);
                 var inputs = new List<ItemDefinition>();
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null && !inputs.Contains(ingredient.item)) inputs.Add(ingredient.item);

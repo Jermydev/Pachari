@@ -290,7 +290,7 @@ namespace Pachari.Game
             if (Health >= MaximumHealth) return "Your health is full.";
             if (potionWait > 0) return "Wait a moment before the next potion.";
             int before = (int)Health;
-            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
+            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : CombatManager.NoPotionReadyText;
         }
 
         private bool Drink()

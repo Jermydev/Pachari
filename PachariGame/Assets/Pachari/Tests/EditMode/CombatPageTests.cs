@@ -66,6 +66,24 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The Shop is no help while potions lie in the bank and only none is ready. It is when the last one is gone.</summary>
+        [Test]
+        public void TheShopIsOfferedOnlyWhenNoPotionIsLeft()
+        {
+            var session = Play(99, true);
+            for (int i = 0; i < 60 && GearPath.Next(GearPath.For(session, database, "melee")) is { Step: GearStep.Wear } piece; i++) session.Combat.TryEquipItem("melee", piece.Slot, piece.Next);
+            session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            Call("Select", database.Get("melee"));
+            Call("RefreshNextGear");
+            Assert.IsNull(Get("nextGear"), "nothing better is left, so the box speaks of the potions");
+            var box = root.Q(className: "next-gear");
+            var buy = box.Query<Button>().ToList().Single(b => b.text == "Buy potions");
+            Assert.AreEqual(("No health potion ready", DisplayStyle.None), (box.Q<Label>(className: "next-gear__title").text, buy.style.display.value));
+            foreach (var potion in database.HealingItems.Where(i => i.Id.EndsWith("_health_potion"))) session.Inventory.Set(potion.Id, 0);
+            Call("RefreshNextGear");
+            Assert.AreEqual(("No health potions left", DisplayStyle.Flex), (box.Q<Label>(className: "next-gear__title").text, buy.style.display.value));
+        }
+
         /// <summary>The buttons under the gear come from several places, and some of them are made before the panel is.</summary>
         [Test]
         public void EveryButtonUnderTheGearIsThereAfterTheFirstStart()

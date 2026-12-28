@@ -65,7 +65,7 @@ namespace Pachari.Game
         /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>
         public string DrinkNow()
         {
-            if (NextPotion is not { } potion) return "You have no potion ready. Put one in the potion slot on the Combat page.";
+            if (NextPotion is not { } potion) return NoPotionReadyText;
             bool resting = !IsActive && !IsDead;
             if (resting) TakeHealthFromRest();
             try { return Drink(potion); }

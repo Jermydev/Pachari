@@ -278,6 +278,49 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// "Put it on" puts on one piece, and then the box names the next one. A set that lost a piece to a better tool and got it back for its
+        /// bonus went on like that without end. Now the advice only comes to an end at the outfit that was the best one from the start.
+        /// </summary>
+        [Test]
+        public void OnePieceAtATimeLeadsToTheBestOutfit()
+        {
+            void PutOn(GameSession session, SkillDefinition skill, string at)
+            {
+                var best = SkillGear.BestOutfit(session, database, skill);
+                int steps = 0;
+                while (SkillGear.Better(session, database, skill).FirstOrDefault() is { item: { } next } swap)
+                {
+                    Assert.Less(steps++, SkillGear.Slots.Length, $"{at}: the advice goes in circles, now with {next.DisplayName}");
+                    Assert.IsTrue(session.Equipment.TryEquip(skill.Id, swap.slot, next, session.Inventory, 99), $"{at}: {next.Id}");
+                }
+                CollectionAssert.AreEqual(best.Select(p => p?.Id), SkillGear.Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))?.Id), at);
+            }
+
+            var alchemy = NewSession();
+            alchemy.Skills.SetXp("alchemy", XpTable.XpForLevel(50));
+            foreach (string id in new[] { "bubbling_flask_stirrer", "bubbling_flask_coat", "bubbling_flask_shoes", "pointed_scholar_hat", "leggings_of_shifting_mist" })
+            {
+                alchemy.Inventory.Add(id, 1);
+                Assert.IsTrue(alchemy.Equipment.TryEquip("alchemy", database.FindItem(id).EquipmentSlot, database.FindItem(id), alchemy.Inventory, 50), id);
+            }
+            foreach (string id in new[] { "chipped_mortar", "bubbling_flask_goggles", "bottled_lightning" }) alchemy.Inventory.Add(id, 1);
+            PutOn(alchemy, database.Get("alchemy"), "three pieces of a set");
+
+            foreach (var skill in database.Skills.Where(s => s.Group != SkillGroup.Combat))
+            {
+                var gear = database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == skill.Id && !i.IsBait).ToList();
+                for (int seed = 0; seed < 60; seed++)
+                {
+                    var dice = new Random(seed);
+                    var session = NewSession();
+                    session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+                    for (int i = 0; i < 30; i++) session.Inventory.Add(gear[dice.Next(gear.Count)].Id, 1);
+                    PutOn(session, skill, $"{skill.Id}, bank {seed}");
+                }
+            }
+        }
+
         [Test]
         public void ASetNeverTakesARarerPieceOff()
         {

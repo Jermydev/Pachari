@@ -194,6 +194,29 @@ namespace Pachari.Tests
             CollectionAssert.Contains(root.Q("welcome-modal").Query<Label>().ToList().Select(l => l.text), "YOUR CAULDRONS ARE READY");
         }
 
+        /// <summary>What a Good Trader earned has its line also when all that was made is sold at once, and what the crops taught has one too.</summary>
+        [Test]
+        public void TheWelcomeWindowNamesTheGoldOfWorkAndWhatTheCropsTaught()
+        {
+            var now = DateTime.UtcNow;
+            var session = Play(90, false);
+            Assert.IsTrue(session.Choices.Choose(MasteryChoiceCatalog.ForSkill("mining").First(c => c.Second.Perk == Items.GearPerk.Gold), 2));
+            var ore = database.Get("mining").Actions.Where(a => a.RequiredLevel <= 40).OrderBy(a => a.RequiredLevel).Last();
+            foreach (var item in session.Runner.OutputsOf(ore).Concat(session.Runner.ExtrasOf(ore))) session.Inventory.Marks.SetAutoSell(item.Id, true);
+            Assert.IsTrue(session.Runner.TryStart(ore));
+            var crop = session.Farming.Crops.OrderBy(c => c.RequiredLevel).First();
+            session.Inventory.Set(crop.SeedItem.Id, 500);
+            Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, now.AddHours(-20)));
+            var report = session.ApplyOfflineProgress(now.AddHours(-20), now);
+            Assert.IsEmpty(report.Produced, "all of it was sold at once");
+            Assert.Greater(report.WorkGold, 0);
+            Assert.Greater(report.FarmingXpGained, 0);
+            Call("ShowWelcome", session, report);
+            var said = root.Q("welcome-modal").Query<Label>().ToList().Select(l => l.text).ToList();
+            CollectionAssert.Contains(said, $"+{report.WorkGold:N0} gold");
+            CollectionAssert.Contains(said, $"+{report.FarmingXpGained:N0} Farming XP");
+        }
+
         [Test]
         public void EveryOtherPageAndEveryTabOfTheShopOpens([Values(1, 99)] int level)
         {

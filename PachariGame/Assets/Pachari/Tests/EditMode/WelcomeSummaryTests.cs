@@ -94,5 +94,50 @@ namespace Pachari.Tests
             Assert.Greater(gain.To, gain.From);
             Assert.AreEqual(0, WelcomeSummary.For(null, session.Skills, database.FindItem).Finds.Count);
         }
+
+        /// <summary>Crops grow while the player is away, and they teach. A level that came this way was told nowhere.</summary>
+        [Test]
+        public void WhatTheCropsTaughtIsTold()
+        {
+            var now = DateTime.UtcNow;
+            var session = GameSession.CreateNew(0, "t", now, database).WithoutPetLuck();
+            var crop = session.Farming.Crops.OrderBy(c => c.RequiredLevel).First();
+            session.Inventory.Set(crop.SeedItem.Id, 500);
+            Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, now.AddHours(-20)));
+            long before = session.Skills.GetXp("farming");
+            int level = session.Skills.GetLevel("farming");
+            var report = session.ApplyOfflineProgress(now.AddHours(-20), now);
+            Assert.Greater(session.Skills.GetLevel("farming"), level, "the crops taught enough for a level");
+            var summary = WelcomeSummary.For(report, session.Skills, database.FindItem);
+            var gain = summary.Gains.Single();
+            Assert.AreEqual(("farming", session.Skills.GetXp("farming") - before, level, session.Skills.GetLevel("farming")), (gain.SkillId, gain.Xp, gain.From, gain.To));
+            var story = WelcomeStory.For(report, summary, new WelcomeStory.Facts { SkillName = id => database.Get(id).DisplayName });
+            Assert.AreEqual($"Farming {gain.From} to {gain.To}", story.Headline);
+        }
+
+        /// <summary>Gold that gear or Mastery makes of the goods lies in the purse, so the window counts it. And what they add to the goods is on the list.</summary>
+        [Test]
+        public void WhatMasteryAndGearAddToANightIsTold()
+        {
+            var now = DateTime.UtcNow;
+            var session = GameSession.CreateNew(0, "t", now, database).WithoutPetLuck();
+            session.Skills.SetXp("mining", XpTable.XpForLevel(90));
+            var trader = MasteryChoiceCatalog.ForSkill("mining").First(c => c.Second.Perk == GearPerk.Gold);
+            Assert.IsTrue(session.Choices.Choose(trader, 2), "every step of Mastery is earned at this level");
+            session.Runner.Luck = _ => new ActionLuck { BetterPercent = 5, GemPercent = 5, SeedPercent = 5 };
+            var ore = database.Get("mining").Actions.Where(a => a.RequiredLevel <= 40 && ActionRunner.NextBetter(a) != null).OrderBy(a => a.RequiredLevel).Last();
+            Assert.IsTrue(session.Runner.TryStart(ore));
+            long gold = session.Gold;
+            var had = database.AllItems.Where(i => i != null).ToDictionary(i => i, i => session.Inventory.Count(i.Id));
+            var report = session.ApplyOfflineProgress(now.AddHours(-8), now);
+            Assert.Greater(session.Gold, gold);
+            Assert.AreEqual(session.Gold - gold, WelcomeSummary.For(report, session.Skills, database.FindItem).Gold);
+            foreach (string extra in new[] { ActionRunner.NextBetter(ore).Item.Id, ActionRunner.GemFor(ore.RequiredLevel), ActionRunner.SeedFor(ore.RequiredLevel, database).Id })
+            {
+                var item = database.FindItem(extra);
+                Assert.Greater(session.Inventory.Count(extra), had[item], extra);
+                Assert.AreEqual(session.Inventory.Count(extra) - had[item], report.Produced.Where(p => p.item == item).Sum(p => p.quantity), extra);
+            }
+        }
     }
 }

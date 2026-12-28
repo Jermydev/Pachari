@@ -47,10 +47,11 @@ namespace Pachari.UI
             {
                 var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");
                 details.Add(action);
-                if (report.Produced.Count > 0)
+                if (report.Produced.Count > 0 || report.WorkGold > 0) // only the gold is left when all of it was sold at once
                 {
                     details.Add(WelcomeLine("MADE", "welcome__heading"));
                     foreach (var (item, quantity) in report.Produced) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
+                    if (report.WorkGold > 0) details.Add(WelcomeLine($"+{report.WorkGold:N0} gold", "welcome__xp"));
                 }
                 if (report.Used.Count > 0)
                 {
@@ -77,6 +78,13 @@ namespace Pachari.UI
                     var item = database?.FindItem(itemId);
                     details.Add(item != null ? WelcomeItem(item, $"+{quantity:N0}", false)
                         : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
+                }
+                if (report.HarvestGold > 0) details.Add(WelcomeLine($"+{report.HarvestGold:N0} gold", "welcome__xp"));
+                if (report.FarmingXpGained > 0)
+                {
+                    long now = session.Skills.GetXp("farming");
+                    int before = XpTable.LevelForXp(now - report.FarmingXpGained), after = XpTable.LevelForXp(now);
+                    details.Add(WelcomeLine($"+{report.FarmingXpGained:N0} {database.Get("farming").DisplayName} XP" + (after > before ? $"   ·   level {before} → {after}!" : ""), "welcome__xp"));
                 }
             }
             if (report.AutoSold.Count > 0)

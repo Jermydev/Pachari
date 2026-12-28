@@ -64,7 +64,7 @@ namespace Pachari.Game
         {
             foreach (var bounty in session.Bounties.Today)
                 if (bounty.SkillId == skill.Id && !bounty.Done)
-                    return skill.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= bounty.MinLevel).OrderBy(a => a.RequiredLevel).FirstOrDefault()?.Id ?? "";
+                    return skill.Actions.Where(a => a != null && !a.IsOneOff && a.RequiredLevel >= bounty.MinLevel).OrderBy(a => a.RequiredLevel).FirstOrDefault()?.Id ?? "";
             return "";
         }
 

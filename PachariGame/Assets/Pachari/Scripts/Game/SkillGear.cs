@@ -100,55 +100,66 @@ namespace Pachari.Game
             Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))).ToArray();
 
         /// <summary>
-        /// The best outfit from the bank, by slot: one better piece after the other until none is left, or a whole set where that is
-        /// worth more. A set that pays with its last piece is never found one piece at a time. Nothing is changed yet.
+        /// The best outfit there is from the bank and what is worn, by slot, with a set also where it pays only with its last piece. Every
+        /// choice is weighed, so it stays the same while it is put on: one piece after the other leads there and never turns around.
+        /// Nothing is changed yet.
         /// </summary>
         public static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
             var worn = Worn(session, database, skill);
             if (skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine) return worn;
-            return WithSet(session, worn, mine, skill) ?? OneByOne(session, worn, mine, skill);
-        }
+            var choices = Choices(worn, mine, skill);
+            var outfit = new ItemDefinition[Slots.Length];
+            var best = worn;
+            double most = worn.Sum(Worth) + SetWorth(worn);
+            Fill(0, 0);
+            return best;
 
-        private static double Total(ItemDefinition[] outfit) => outfit.Sum(Worth) + SetWorth(outfit);
-
-        private static ItemDefinition[] OneByOne(GameSession session, ItemDefinition[] from, List<ItemDefinition> bank, SkillDefinition skill)
-        {
-            var worn = (ItemDefinition[])from.Clone();
-            var mine = new List<ItemDefinition>(bank);
-            var used = new Dictionary<ItemDefinition, int>();
-            for (int changes = 0; changes < Slots.Length * 3; changes++)
+            void Fill(int slot, double pieces)
             {
-                var better = BetterThan(worn, mine, skill);
-                if (better.Count == 0) break;
-                var (slot, item) = better[0];
-                worn[Array.IndexOf(Slots, slot)] = item;
-                used[item] = used.GetValueOrDefault(item) + 1;
-                if (used[item] >= session.Inventory.Count(item.Id)) mine.Remove(item); // the same ring can lie there twice
-            }
-            return worn;
-        }
-
-        // The best outfit around a set that lies in the bank or is partly worn; null when no set beats the best single pieces.
-        private static ItemDefinition[] WithSet(GameSession session, ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
-        {
-            ItemDefinition[] best = null, single = null;
-            double most = 0;
-            foreach (var pieces in mine.Where(i => SkillSets.Of(i) != null).GroupBy(i => i.GearSetId))
-            {
-                var outfit = (ItemDefinition[])worn.Clone();
-                foreach (var piece in pieces)
+                if (slot < Slots.Length)
                 {
-                    int at = Array.FindIndex(Slots, s => piece.Fits(skill.Id, s));
-                    if (at >= 0 && MayReplace(worn[at], piece)) outfit[at] = piece;
+                    foreach (var piece in choices[slot])
+                    {
+                        outfit[slot] = piece;
+                        Fill(slot + 1, pieces + Worth(piece));
+                    }
+                    return;
                 }
-                if (outfit.Count(p => p?.GearSetId == pieces.Key) < SkillSet.FirstStep) continue;
-                outfit = OneByOne(session, outfit, mine, skill);
-                single ??= OneByOne(session, worn, mine, skill);
-                if (best == null) most = Total(single);
-                double worth = Total(outfit);
-                if (worth > most + Margin) { most = worth; best = outfit; }
+                double worth = pieces + SetWorth(outfit);
+                if (worth > most + Margin) (most, best) = (worth, (ItemDefinition[])outfit.Clone());
             }
+        }
+
+        // What can be part of the best outfit, by slot: the best piece, and the best one of every set that has enough pieces in reach.
+        // What is worn comes first, so equal pieces never trade places.
+        private static List<ItemDefinition>[] Choices(ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
+        {
+            mine.Sort((one, other) => string.CompareOrdinal(one.Id, other.Id));
+            var fits = new List<ItemDefinition>[Slots.Length];
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                fits[i] = new List<ItemDefinition>();
+                if (worn[i] != null) fits[i].Add(worn[i]);
+                foreach (var item in mine) if (item.Fits(skill.Id, Slots[i]) && MayReplace(worn[i], item)) fits[i].Add(item);
+            }
+            var sets = SkillSets.All.Where(s => s.SkillId == skill.Id && fits.Count(f => f.Exists(p => p.GearSetId == s.Id)) >= SkillSet.FirstStep).ToList();
+            var choices = new List<ItemDefinition>[Slots.Length];
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                choices[i] = new List<ItemDefinition> { Best(fits[i]) };
+                foreach (var set in sets)
+                    if (Best(fits[i], set.Id) is { } piece && !choices[i].Contains(piece)) choices[i].Insert(piece == worn[i] ? 0 : choices[i].Count, piece);
+            }
+            return choices;
+        }
+
+        // The piece that is worth the most, of all or of one set; the first of equal ones. Null when there is none.
+        private static ItemDefinition Best(List<ItemDefinition> pieces, string setId = null)
+        {
+            ItemDefinition best = null;
+            foreach (var piece in pieces)
+                if ((setId == null || piece.GearSetId == setId) && (best == null || Worth(piece) > Worth(best) + Margin)) best = piece;
             return best;
         }
 
@@ -159,31 +170,10 @@ namespace Pachari.Game
         /// <summary>What to put on now, by slot. The pieces of a whole set come together, also where one alone is no gain.</summary>
         public static List<(EquipmentSlot slot, ItemDefinition item)> Better(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
-            if (session == null || database == null || skill == null || skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine)
-                return new List<(EquipmentSlot, ItemDefinition)>();
-            var worn = Worn(session, database, skill);
-            if (WithSet(session, worn, mine, skill) is { } outfit)
-                return Slots.Select((s, i) => (s, outfit[i], worn[i])).Where(p => p.Item2 != null && p.Item2 != p.Item3).Select(p => (p.s, p.Item2)).ToList();
-            return BetterThan(worn, mine, skill);
-        }
-
-        private static List<(EquipmentSlot slot, ItemDefinition item)> BetterThan(ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
-        {
             var found = new List<(EquipmentSlot, ItemDefinition)>();
-            double sets = SetWorth(worn);
-            for (int i = 0; i < Slots.Length; i++)
-            {
-                ItemDefinition best = null;
-                double most = Margin;
-                foreach (var item in mine)
-                {
-                    if (!item.Fits(skill.Id, Slots[i])) continue;
-                    if (!MayReplace(worn[i], item)) continue;
-                    double gain = Change(worn, sets, i, item);
-                    if (gain > most) { most = gain; best = item; }
-                }
-                if (best != null) found.Add((Slots[i], best));
-            }
+            if (session == null || database == null || skill == null) return found;
+            var (worn, best) = (Worn(session, database, skill), BestOutfit(session, database, skill));
+            for (int i = 0; i < Slots.Length; i++) if (best[i] != null && best[i] != worn[i]) found.Add((Slots[i], best[i]));
             return found;
         }
     }

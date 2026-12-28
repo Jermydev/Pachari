@@ -36,6 +36,7 @@ namespace Pachari.Game
     public sealed class TravelingMerchant
     {
         internal const string RelicId = "gloamward_charm";
+        internal const int RelicLevel = 30, RelicPrice = 375_000;
         /// <summary>Long enough to catch him between two looks at a game that mostly runs by itself.</summary>
         public const float VisitDurationSeconds = 900f;
         /// <summary>From the end of one visit to the next. Seldom enough that each visit is an event.</summary>
@@ -44,6 +45,11 @@ namespace Pachari.Game
         public const float MinimumFirstArrivalSeconds = 600f, MaximumFirstArrivalSeconds = 1200f;
         /// <summary>How often his own charm is in the cart, as long as the player does not have it.</summary>
         public const float RelicChance = .4f;
+
+        /// <summary>His goods are of about the player's own level.</summary>
+        internal const int LevelRange = 5;
+        /// <summary>Whether his own charm can be in the cart of a player of this combat level.</summary>
+        internal static bool SellsRelicAt(int combatLevel) => Math.Abs(RelicLevel - combatLevel) <= LevelRange;
 
         private readonly GameSession player;
         private readonly SkillDatabase database;
@@ -151,12 +157,12 @@ namespace Pachari.Game
                 string skill = gear ? item.WearStyle ?? item.EquipmentSkillId : source; // armour goes by the level of its style
                 if (gear) level = item.RequiredSkillLevel;
                 int current = skill == "combat" ? player.Combat.CombatLevel : player.Skills.GetLevel(skill);
-                if (Math.Abs(level - current) > 5 || player.WhyNotSold(item).Length > 0) return;
+                bool relic = item.Id == RelicId;
+                if (!(relic ? SellsRelicAt(current) : Math.Abs(level - current) <= LevelRange) || player.WhyNotSold(item).Length > 0) return;
                 if (gear && (player.Inventory.Count(item.Id) > 0 || player.Equipment.Wears(item.Id))) return;
                 seen.Add(item.Id);
                 int quantity = gear ? 1 : item.HealingAmount > 0 || item.HasSkillBuff ? 3 : 12;
-                bool relic = item.Id == RelicId;
-                int price = relic ? 375000 : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
+                int price = relic ? RelicPrice : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
                     : ShopCatalog.PotionPrice(database, item) * quantity ?? Math.Max(1, item.BaseValue) * quantity * 3;
                 if (gear && shopGear.TryGetValue(item.Id, out int shopPrice)) price = Math.Max(price, shopPrice);
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;
@@ -191,7 +197,7 @@ namespace Pachari.Game
             Draw(pool.FindAll(o => !o.Item.IsEquipment));
             if (UnityEngine.Random.value < RelicChance)
             {
-                Consider(database.FindItem(RelicId), "combat", 30);
+                Consider(database.FindItem(RelicId), "combat", RelicLevel);
                 var charm = pool.Find(o => o.Item.Id == RelicId);
                 if (charm != null) { offers.Add(charm); return; }
             }
