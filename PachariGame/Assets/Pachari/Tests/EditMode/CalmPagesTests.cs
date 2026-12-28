@@ -623,6 +623,8 @@ namespace Pachari.Tests
             session.Farming.HarvestAll(later);
             Picture(50);
             Assert.IsTrue(Shown(dot), "no room for it, so it stays");
+            Assert.IsTrue(session.Farming.TryPlant(1, crop.Id, session.CropTimeUtc.AddHours(-crop.GrowthHours - 1)), "one that is ripe at the time the page shows");
+            Assert.IsFalse(session.Inventory.CanAdd(crop.ProduceItem.Id));
             Call("Select", database.Get("farming"));
             Show();
             Assert.IsTrue(root.Query<Label>(className: "farm-plot__supplies").ToList().Any(l => l.text == "Your bank is full. The crop waits here until you make room."), "the page says why");
