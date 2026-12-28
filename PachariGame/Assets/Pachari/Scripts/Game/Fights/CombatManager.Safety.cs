@@ -153,11 +153,23 @@ namespace Pachari.Game
                 // First the worst luck there is. Then every run has a luck of its own, and the same question gets the same answer.
                 if (trial.runs % RunsInARow == 1) trial.carried = StartOf(style, trial.runs / RunsInARow, quarters);
                 var run = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _, trial.runs == 0 ? null : trial.carried);
-                trial.isOver = trial.runs == 0 ? run.IsHarmless : run.CanFall || trial.runs == TriedRuns;
+                trial.isOver = trial.runs == 0 ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, quarters) : run.CanFall || trial.runs == TriedRuns;
                 trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
+        }
+
+        /// <summary>
+        /// One run that costs no potion says nothing about the next one: the health is not full again between two runs. Only who drinks nothing in a whole row of them
+        /// with the worst luck needs no potion there. All others are tried out like everybody, or the weakest potion would be called strong enough and fail an hour later.
+        /// </summary>
+        private bool LastsWithoutPotions(DungeonDefinition dungeon, string style, ItemDefinition potion, int quarters)
+        {
+            var row = StartOf(style, 0, quarters);
+            for (int i = 0; i < RunsInARow; i++)
+                if (!PlayOut(dungeon, style, potion, null, out _, row).IsHarmless) return false;
+            return true;
         }
 
         // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.

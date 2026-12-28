@@ -330,6 +330,25 @@ namespace Pachari.Tests
             }
         }
 
+        // One run with the worst luck cost this knight no potion, so the card called the smallest one strong enough. But the health is not full again before the next run.
+        [Test]
+        public void ARunThatCostsNoPotionSaysNothingAboutTheNextOne()
+        {
+            const string Tiny = "tiny_health_potion";
+            var hollow = database.Dungeons.First(d => d.Id == "spiritwood_hollow");
+            var knight = Fighter(63, 63, Tiny);
+            Assert.IsTrue(GreatswordTests.TakeUp(knight, database, 63), knight.Combat.LastMessage);
+            Assert.IsTrue(knight.Combat.PlayOut(hollow, "melee", Item(Tiny), null, out _).IsHarmless, "or he is no example any more");
+            var row = new RunStart { Health = knight.Combat.PlayerMaximumHealth };
+            int lost = Enumerable.Range(1, 200).Count(number => knight.Combat.PlayOut(hollow, "melee", Item(Tiny), number, out _, row).CanFall);
+            Assert.Greater(lost, 0, "or he is no example any more");
+            Assert.IsFalse(knight.Combat.IsStrongEnough(Item(Tiny), hollow, "melee"), $"{lost} of 200 runs are lost");
+            // The potion that is called strong enough now is.
+            var enough = Kinds.First(k => knight.Combat.IsStrongEnough(k, hollow, "melee"));
+            row = new RunStart { Health = knight.Combat.PlayerMaximumHealth };
+            Assert.AreEqual(0, Enumerable.Range(1, 200).Count(number => knight.Combat.PlayOut(hollow, "melee", enough, number, out _, row).CanFall), enough.Id);
+        }
+
         // The card on the screen does not wait for all the runs: it asks again with the next picture.
         [Test]
         public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords()
