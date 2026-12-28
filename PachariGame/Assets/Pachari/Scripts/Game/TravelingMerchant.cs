@@ -46,10 +46,10 @@ namespace Pachari.Game
         /// <summary>How often his own charm is in the cart, as long as the player does not have it.</summary>
         public const float RelicChance = .4f;
 
-        /// <summary>His goods are of about the player's own level.</summary>
+        /// <summary>His goods are of about the player's own level. Only his charm waits for a player who has grown past it.</summary>
         internal const int LevelRange = 5;
         /// <summary>Whether his own charm can be in the cart of a player of this combat level.</summary>
-        internal static bool SellsRelicAt(int combatLevel) => Math.Abs(RelicLevel - combatLevel) <= LevelRange;
+        internal static bool SellsRelicAt(int combatLevel) => combatLevel >= RelicLevel - LevelRange;
 
         private readonly GameSession player;
         private readonly SkillDatabase database;

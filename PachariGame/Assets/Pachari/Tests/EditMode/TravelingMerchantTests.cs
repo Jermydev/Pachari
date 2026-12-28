@@ -165,6 +165,31 @@ namespace Pachari.Tests
             Assert.IsFalse(PeddlerTold.Knows("Somebody else", 640));
         }
 
+        /// <summary>His charm was only in the cart from Combat level 25 to 35: whoever was past it could never have it, and the list of all items had a gap for good.</summary>
+        [Test]
+        public void HisCharmWaitsForEverybodyWhoDoesNotHaveIt()
+        {
+            var state = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(7);
+                foreach (var (level, sold) in new[] { (24, false), (25, true), (40, true), (99, true) })
+                {
+                    var session = Player();
+                    session.Skills.SetXp("melee", XpTable.XpForLevel(level));
+                    foreach (string id in new[] { "ranged", "magic", "defence" }) session.Skills.SetXp(id, 0);
+                    Assert.AreEqual(level, session.Combat.CombatLevel);
+                    int Seen() => Enumerable.Range(0, 40).Count(_ => { session.Merchant.ForceAppear(); return session.Merchant.Offers.Any(o => o.Item.Id == "gloamward_charm"); });
+                    Assert.AreEqual(sold, Seen() > 0, $"Combat level {level}");
+                    if (!sold) continue;
+                    while (session.Merchant.Offers.All(o => o.Item.Id != "gloamward_charm")) session.Merchant.ForceAppear();
+                    Assert.IsTrue(session.Merchant.TryPurchase("gloamward_charm", session));
+                    Assert.AreEqual(0, Seen(), "nobody needs a second one");
+                }
+            }
+            finally { UnityEngine.Random.state = state; }
+        }
+
         [Test]
         public void TheMessageNamesASpecialPieceOnlyWhileItIsInTheCart()
         {
