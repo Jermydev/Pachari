@@ -124,7 +124,7 @@
 .larger-text .mastery-tip { width: 540px; max-width: none; }
 .larger-text .mastery-tip--choice { width: 640px; }
 .larger-text .mastery-tip > .equipment-tooltip__header > .equipment-tooltip__icon { width: 64px; height: 64px; }
-.larger-text .mastery-tip .mastery-question { font-size: 44px; }
+.larger-text .mastery-tip .mastery-question { font-size: 44px; /* stays */ }
 .larger-text #combat-potion-caption { white-space: normal; }
 .larger-text .camp--narrow .fold-panel__title { font-size: var(--text-14); }
 /* The signs of the town stand close together, so they grow less, and the box beside them keeps only its name and its button. */
