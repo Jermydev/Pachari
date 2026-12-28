@@ -493,14 +493,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AGameThatNeverSaysItsVersionIsAnOlderOneAndALostWordIsSaidAgain()
+        public void AGameThatNeverSaysItsVersionClosesTradingButIsNotCalledOlderAndALostWordIsSaidAgain()
         {
             var net = new Net();
             var host = new VersionSync(net.Join(1).lobby);
             var silent = net.Join(2).lobby;
             StringAssert.StartsWith("Checking", host.Problem);
             host.Tick(VersionSync.SilentSeconds + 1);
-            StringAssert.StartsWith("Player 2 has an older version", host.Problem);
+            // A really old game sounds the same as a line that does not work: nobody can know which it is.
+            StringAssert.StartsWith("Player 2's game does not answer.", host.Problem);
+            StringAssert.Contains("are closed", host.Problem);
             net.Leave(silent);
             var late = new VersionSync(net.Join(3).lobby);
             net.Mail.Clear(); // the first words are lost

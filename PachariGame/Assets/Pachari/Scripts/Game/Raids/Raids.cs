@@ -17,6 +17,12 @@ namespace Pachari.Game
     public sealed partial class Raids
     {
         private const float AskAgainSeconds = 3f;
+        /// <summary>As a guest in a fight: without a word from the host's game for this long, it is over. A game that runs speaks every second.</summary>
+        public const float HostSilentSeconds = 45f;
+        // As the host: so long did this game stand still that the guests have ended the fight. A little less, so nobody is left alone in it.
+        private const float HostNapSeconds = HostSilentSeconds - 2f;
+        // A frame of this game that took longer says nothing about the host: their words wait to be read.
+        private const float LongestStep = 10f;
 
         private readonly GameSession session;
         private readonly SkillDatabase database;
@@ -38,6 +44,9 @@ namespace Pachari.Game
         // player, who may have opened another profile since: that one is not in the fight.
         private readonly HashSet<string> asked = new(StringComparer.Ordinal);
         private double sinceBoard, giantXp;
+        private float hostSilence;
+        // The player's part in a fight they left because the host was silent, until it is known how that fight ended.
+        private RaidFighter parted;
         private bool gearChanged;
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
@@ -129,6 +138,8 @@ namespace Pachari.Game
                 if (wasGiving) Told?.Invoke("The camp closed before it answered. The supplies you gave are held until you meet again.");
                 IsReady = false;
                 asked.Clear();
+                parted = null;
+                hostSilence = 0;
                 ForgetDungeon();
                 // As a guest the fight went with the host: no reward, no loss.
                 if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
@@ -161,6 +172,7 @@ namespace Pachari.Game
         {
             if (deltaSeconds <= 0) return;
             sinceBoard += deltaSeconds;
+            hostSilence += Math.Min(deltaSeconds, LongestStep);
             NoticeOpening();
             if (DecidesHere) TickHost(deltaSeconds);
             TickFight(deltaSeconds);
@@ -273,6 +285,7 @@ namespace Pachari.Game
                 }
                 Result = null;
                 IsReady = false;
+                parted = null;
                 FightStarted?.Invoke();
                 Changed?.Invoke();
             }
@@ -285,6 +298,7 @@ namespace Pachari.Game
             }
             if (line == null || fight.id != Fighter.FightId) { CutShort("The fight is over. You lost nothing."); return; }
             if (fight.State != RaidState.Running) { Settle(fight, line); return; }
+            if (!DecidesHere && hostSilence > HostSilentSeconds) { LeaveSilentHost(); return; }
             if (line.gone && !Fighter.IsDown)
             {
                 // The host didn't hear from this game for too long.
@@ -313,7 +327,25 @@ namespace Pachari.Game
         private void SettleIfOver()
         {
             var fight = Board.fight;
-            if (Fighter != null && fight.id == Fighter.FightId && fight.State != RaidState.Running && fight.Find(LocalKey) is { } line) Settle(fight, line);
+            if (parted != null && fight.id != parted.FightId) parted = null; // the host's game cut it short as well: nobody is paid
+            if (fight.State == RaidState.Running || fight.Find(LocalKey) is not { } line) return;
+            if (Fighter == null) (Fighter, parted) = (parted, null); // the host's game was only slow, and the fight had its end after all: once, like everyone else
+            if (Fighter != null && fight.id == Fighter.FightId) Settle(fight, line);
+        }
+
+        /// <summary>
+        /// As a guest: the host's game stands still, or the line to it is gone while the camp still looks whole. The fight is over for
+        /// this player as if the host had left: no reward, no loss, and their own work goes on. When the host is back they are not in
+        /// that fight any more; the giant they can join again.
+        /// </summary>
+        private void LeaveSilentHost()
+        {
+            var report = Report();
+            report.left = report.hostSilent = true;
+            Tell("hit", report, HearReport); // read when that game wakes up
+            if (Fighter.Boss.IsGiant) leftFight = Fighter.FightId; else (settledFight, parted) = (Fighter.FightId, Fighter);
+            Board.fight = new RaidFightLine(); // until the host's next word
+            CutShort($"{HostName}'s game does not answer, so the fight is over. You lost nothing.");
         }
 
         /// <summary>Seconds since the first blow of the fight on the board; below zero while everyone gets in place.</summary>
@@ -461,7 +493,7 @@ namespace Pachari.Game
             if (board.dungeon?.ready == null || board.dungeon.cannot == null) board.dungeon = new RaidDungeonLine();
             board.roles ??= new List<RaidRoleLine>();
             Board = board;
-            sinceBoard = 0;
+            sinceBoard = hostSilence = 0;
             SettleIfOver();
             HearDungeonLine(dungeonBefore);
             if (RoleOf(LocalKey) != Role) TellRole(); // the host doesn't know, or not yet

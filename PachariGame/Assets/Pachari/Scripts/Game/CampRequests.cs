@@ -173,6 +173,17 @@ namespace Pachari.Game
         }
 
         /// <summary>
+        /// The giver hears that nothing of this gift is taken, and gets it back. So it is never taken later, when their "here it is" was
+        /// on its way already: what others were just handing over counted for the refusal, and counts no more by then.
+        /// </summary>
+        public void Refuse(string giftId, string why)
+        {
+            if (HasTaken(giftId)) return;
+            taken.Add(new CampTakenGift { id = giftId, why = why });
+            Trim();
+        }
+
+        /// <summary>
         /// A friend hands this over. Returns the answer for them, or null when there can be none yet (the save failed: they
         /// send it again). The goods and the fee are dealt with here, once for each gift.
         /// </summary>
