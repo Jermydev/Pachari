@@ -129,7 +129,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>
-        /// A farmer with wheat on the first plot, at a PC whose clock is put where the test wants it. The game stays open all the while, or it is closed
+        /// A farmer with wheat on the first plot, who harvests it and plants it again at every look, at a PC whose clock is put where the test wants it. The game stays open all the while, or it is closed
         /// each time before the clock changes and opened again after it.
         /// </summary>
         private sealed class FarmPc
@@ -146,9 +146,9 @@ namespace Pachari.Tests
                 (this.tests, this.clock, this.closes) = (tests, clock, closes);
                 Session = tests.Player().WithoutPetLuck();
                 Session.TimeMark.Restore(0); // Player() lives in 2030
-                // A crop that plants itself again grows at the speed of now. At the highest level and without a new companion no harvest changes that speed, so two farmers can be compared.
+                // A new planting grows at the speed of now. At the highest level and without a new companion no harvest changes that speed, so two farmers can be compared.
                 Session.Skills.SetXp("farming", XpTable.XpForLevel(99));
-                Session.Inventory.Add("wheat_seed", 50);
+                Session.Inventory.Add("wheat_seed", 100_000);
                 Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", Session.TimeMark.Observe(clock)));
                 Session.TickFarming(clock); // the next frame
             }
@@ -165,6 +165,8 @@ namespace Pachari.Tests
                 }
                 clock = to;
                 Session.TickFarming(to);
+                var seen = Session.TimeMark.Observe(to);
+                if (Session.Farming.Harvest(0, seen).Harvested > 0) Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", seen));
             }
 
             public void PlantAgain()
@@ -180,7 +182,7 @@ namespace Pachari.Tests
         {
             DateTime right = DateTime.UtcNow, ahead = right.AddYears(1);
             var pc = new FarmPc(this, plantedThen ? ahead : right, closes);
-            pc.Go(ahead.AddMinutes(1)); // a crop from before is brought in many times here
+            pc.Go(ahead.AddMinutes(1)); // a crop from before is ripe here
             long harvests = pc.Harvests, growth = pc.Plot.growthDurationTicks;
             for (int hour = 0; hour <= 70; hour += 5)
             {
@@ -210,7 +212,7 @@ namespace Pachari.Tests
                 pc.Go(right.AddMinutes(5));
                 other.Go(right.AddMinutes(5));
                 Assert.AreEqual(other.Harvests, pc.Harvests, $"time {time}");
-                Assert.AreEqual(other.Plot.nextHarvestUtcTicks, pc.Plot.nextHarvestUtcTicks, $"time {time}");
+                Assert.AreEqual(other.Plot.nextHarvestUtcTicks, pc.Plot.nextHarvestUtcTicks, 6 * TimeSpan.TicksPerMinute, $"time {time}: this farmer looks up to five minutes sooner");
             }
             Assert.Greater(pc.Harvests, 5, "and the wheat did grow");
         }
@@ -244,13 +246,13 @@ namespace Pachari.Tests
                     bool wrong = look < 42;
                     pc.Go(wrong ? time.AddDays(-365) : time);
                     other.Go(time);
-                    if (!wrong) Assert.AreEqual(other.Harvests, pc.Harvests, 1, $"round {round}");
+                    if (!wrong) Assert.That(pc.Harvests, Is.InRange(other.Harvests - 11 * (round + 1), other.Harvests), $"round {round}: never more, and less only for the three days in which the clock is not believed");
                 }
-            Assert.Greater(pc.Harvests, 5 * 15 * 24);
+            Assert.Greater(pc.Harvests, 5 * 33, "one at nearly every look");
         }
 
-        [Test] public void AClockPutAYearAheadAndBackTenTimesPaysThatYearOnce() => Cases.Run(this);
-        private void AClockPutAYearAheadAndBackTenTimesPaysThatYearOnce([Values] bool closes, [Values(0, 4)] int daysBetween)
+        [Test] public void AClockPutAYearAheadAndBackTenTimesPaysOneCropATime() => Cases.Run(this);
+        private void AClockPutAYearAheadAndBackTenTimesPaysOneCropATime([Values] bool closes, [Values(0, 4)] int daysBetween)
         {
             var right = DateTime.UtcNow;
             var pc = new FarmPc(this, right, closes);
@@ -262,8 +264,8 @@ namespace Pachari.Tests
                 if (time == 0) year = pc.Harvests;
                 pc.Go(now);
             }
-            Assert.Greater(year, 365);
-            Assert.LessOrEqual(pc.Harvests, year + daysBetween * 9 * TimeSpan.TicksPerDay / pc.Plot.growthDurationTicks + 10, "the year once, and the time that really went by");
+            Assert.AreEqual(1, year, "a whole year ripens what stands there, once");
+            Assert.LessOrEqual(pc.Harvests, daysBetween == 0 ? 10 : 20);
         }
 
         /// <summary>Being away right after the clock was put right is paid, less the three days of waiting.</summary>
@@ -277,7 +279,7 @@ namespace Pachari.Tests
             long before = pc.Harvests;
             pc.Go(right.AddDays(10));
             other.Go(right.AddDays(10 - ClockMark.MaxWaitDays));
-            Assert.AreEqual(other.Harvests, pc.Harvests - before, 1);
+            Assert.AreEqual((1L, 1L), (other.Harvests, pc.Harvests - before));
         }
 
         /// <summary>Opened again and again within a few minutes, each second time on a clock that is far behind: hardly any time away, and the meal lasts.</summary>
@@ -323,17 +325,16 @@ namespace Pachari.Tests
             Assert.LessOrEqual(Left(now.AddDays(daysToWait).AddMinutes(1)), growth);
         }
 
-        /// <summary>Crops grow on while the player is away, but not for ever: one wrong clock would pay a year of them.</summary>
-        [Test] public void AYearAwayPaysThirtyDaysOfCrops() => Cases.Run(this);
-        private void AYearAwayPaysThirtyDaysOfCrops([Values] bool closes)
+        /// <summary>However long the player is away, or however wrong the clock was: a plot is ripe once.</summary>
+        [Test] public void AYearAwayGivesOneHarvest() => Cases.Run(this);
+        private void AYearAwayGivesOneHarvest([Values] bool closes)
         {
             var start = DateTime.UtcNow;
-            FarmPc month = new(this, start, closes), year = new(this, start, closes);
-            month.Go(start.AddDays(PassiveFarming.MostDaysAtOnce));
+            FarmPc hour = new(this, start, closes), year = new(this, start, closes);
+            hour.Go(start.AddHours(1));
             year.Go(start.AddYears(1));
-            Assert.Greater(month.Harvests, PassiveFarming.MostDaysAtOnce);
-            Assert.AreEqual(month.Harvests, year.Harvests, 1);
-            Assert.LessOrEqual(year.Plot.nextHarvestUtcTicks, start.AddYears(1).Ticks + year.Plot.growthDurationTicks, "and it goes on as always");
+            Assert.AreEqual((1L, 1L), (hour.Harvests, year.Harvests));
+            Assert.AreEqual(hour.Session.Skills.GetXp("farming"), year.Session.Skills.GetXp("farming"));
         }
 
         [Test]

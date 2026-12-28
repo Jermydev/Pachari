@@ -102,10 +102,12 @@ namespace Pachari.Tests
             session.ApplyOfflineProgress(now, after);
 
             var farming = session.Statistics.ForSkill("farming");
-            Assert.AreEqual(2, farming.ActionsCompleted);
+            Assert.AreEqual(0, farming.ActionsCompleted, "ripe, and it waits");
+            session.Farming.HarvestAll(after);
+            Assert.AreEqual(1, farming.ActionsCompleted);
             Assert.AreEqual(10, farming.OnlineSeconds);
             Assert.AreEqual(10, session.Statistics.ForSkill("woodcutting").OnlineSeconds);
-            Assert.That(farming.OfflineSeconds, Is.EqualTo((after - now).TotalSeconds).Within(.001));
+            Assert.That(farming.OfflineSeconds, Is.EqualTo(TimeSpan.FromTicks(session.Farming.GrowthTicks(crop)).TotalSeconds).Within(2), "the time it lay there ripe is no work");
             CollectionAssert.Contains(farming.FoundItemIds, crop.ProduceItem.Id);
         }
     }

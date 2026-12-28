@@ -237,7 +237,6 @@
 .phone .combat-other-potions { font-size: var(--text-16); }
 .phone .bank-slot__coin { font-size: var(--text-15); }
 .phone .skill-forecast__last { font-size: var(--text-15); }
-.phone .farm-plot__replant { font-size: var(--text-15); }
 .phone .guide-tip__text { font-size: var(--text-16); }
 .phone .guide-tip--bar .guide-tip__text { font-size: var(--text-15); }
 .phone .guide-tip__count { font-size: var(--text-15); }

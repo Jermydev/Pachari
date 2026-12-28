@@ -36,6 +36,9 @@ namespace Pachari.Game
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             StoryNames.For(session);
             session.TimeMark.Restore(data.lastSavedUtcTicks);
+            session.Farming.OldRule = !data.cropsWait;
+            if (!data.cropsWait && session.Farming.HasGrowingPlots) session.LoadNotes.Add(FarmingNotices.CropsWaitNow);
+            session.Farming.KeepForLater = session.Trade.GiveBack;
             session.Farming.RestoreTimes(data.lastSavedUtcTicks, data.clockMarkUtcTicks);
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
@@ -336,11 +339,13 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
+            data.cropsWait = !Farming.OldRule;
             Cauldrons.Save(data);
             Brews.Save(data);
             data.craftLevelsKnown = true;
             data.keptRecipes = Skills.KeptForTheSave.ToList();
-            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = data.arrowRuleTold = true;
+            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
+            data.arrowRuleTold = !Combat.OldArrowRule; // as the crops: the time away of an older save is still owed until it has been counted
             data.firstArrowsGiven = firstArrowsGiven;
             data.arrowsAreShots = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });

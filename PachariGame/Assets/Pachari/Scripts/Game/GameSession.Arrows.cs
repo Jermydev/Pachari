@@ -42,7 +42,8 @@ namespace Pachari.Game
         {
             firstArrowsGiven = data.firstArrowsGiven;
             if (data.arrowRuleTold) return;
-            bool wasArcher = firstArrowsGiven = Skills.GetXp("ranged") > 0; // whoever shot before has had a first bow
+            bool wasArcher = Skills.GetXp("ranged") > 0;
+            firstArrowsGiven |= wasArcher; // whoever shot before has had a first bow
             Combat.OldArrowRule = data.lastSavedUtcTicks > 0;
             if (wasArcher) LoadNotes.Add(ArrowsNote);
             else GiveFirstArrows(); // a bow that was never shot is in the hands already

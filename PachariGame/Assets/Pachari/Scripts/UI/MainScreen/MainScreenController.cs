@@ -178,9 +178,7 @@ namespace Pachari.UI
             public Image ArtImage;
             public Label State;
             public Label ArtName;
-            public Toggle Replant;
-            public bool NeedsSeeds;
-            public float ClearAskedUntil;
+            public float ClearAskedUntil, HarvestedAt = -1f;
             public Label GrowthCaption;
             public Label GrowthTime;
             public Label Heading;
@@ -189,10 +187,10 @@ namespace Pachari.UI
             public DropdownField Crop;
             public Image CropPicture;
             public ItemDefinition Picked => Crop.index >= 0 && Crop.index < Crops.Count ? Crops[Crop.index].ProduceItem : null;
-            public Button Plant, Next;
+            public Button Plant;
             public bool Chosen; // the player picked the crop of this empty plot by hand
             public List<FarmingCropDefinition> Crops = new();
-            public float LastProgress, BaseScale = 1f, BounceUntil; // the look of the growing crop (Farming.cs)
+            public float BaseScale = 1f; // the look of the growing crop (Farming.cs)
             public bool Ripe, Animating;
         }
 

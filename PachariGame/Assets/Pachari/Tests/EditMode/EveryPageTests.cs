@@ -207,6 +207,7 @@ namespace Pachari.Tests
             var crop = session.Farming.Crops.OrderBy(c => c.RequiredLevel).First();
             session.Inventory.Set(crop.SeedItem.Id, 500);
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, now.AddHours(-20)));
+            session.Farming.OldRule = true; // the first time away after the update pays the harvests of then
             var report = session.ApplyOfflineProgress(now.AddHours(-20), now);
             Assert.IsEmpty(report.Produced, "all of it was sold at once");
             Assert.Greater(report.WorkGold, 0);

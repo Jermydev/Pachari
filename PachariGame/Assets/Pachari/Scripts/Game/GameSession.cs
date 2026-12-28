@@ -125,11 +125,11 @@ namespace Pachari.Game
             Town.LevelChanged += (_, _) => Quests.CheckStanding();
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
-            Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
+            Farming.HarvestCompleted += (crop, cycles, _) =>
             {
                 Statistics.RecordActions("farming", cycles);
                 Statistics.RecordFound(crop.ProduceItem.Id, "farming");
-                if (seedsReturned) Statistics.RecordFound(crop.SeedItem.Id, "farming");
+                Statistics.RecordFound(crop.SeedItem.Id, "farming");
             };
             Runner.Completed += Quests.RecordAction;
             Runner.Completed += (action, count) => Statistics.RecordActions(action.Skill.Id, count);
@@ -168,7 +168,7 @@ namespace Pachari.Game
             string active = ActiveSkillId;
             Statistics.RecordTime(active, seconds, offline: false);
             if (Combat.IsActive) Statistics.RecordTime("defence", seconds, offline: false);
-            if (active != "farming" && Farming.HasPlantedPlots) Statistics.RecordTime("farming", seconds, offline: false);
+            if (active != "farming" && Farming.HasGrowingPlots) Statistics.RecordTime("farming", seconds, offline: false);
         }
 
         /// <summary>True if the player locked this item. Selling, trading and donating must check it.</summary>
@@ -181,7 +181,7 @@ namespace Pachari.Game
             {
                 string skillId = Runner.Current?.Skill?.Id;
                 if (string.IsNullOrEmpty(skillId) && Combat.IsActive) skillId = Combat.ActiveSkillId;
-                if (string.IsNullOrEmpty(skillId) && Farming.HasPlantedPlots) skillId = "farming";
+                if (string.IsNullOrEmpty(skillId) && Farming.HasGrowingPlots) skillId = "farming";
                 return skillId ?? "";
             }
         }

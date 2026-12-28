@@ -126,7 +126,9 @@ namespace Pachari.Save
         public int LevelBefore;
         public int LevelAfter;
         public long SecondaryXpGained;
-        /// <summary>What the crops taught while away.</summary>
+        /// <summary>How many plots are ripe now and wait for the player.</summary>
+        public int RipePlots;
+        /// <summary>What the crops taught while away. Only in the first time away after the update to save version 35: before it they were harvested by themselves.</summary>
         public long FarmingXpGained;
         /// <summary>Gold that gear and Mastery made of the goods: of the work, and of the harvests.</summary>
         public long WorkGold, HarvestGold;
@@ -134,7 +136,7 @@ namespace Pachari.Save
         public readonly List<(ItemDefinition item, long quantity)> Produced = new();
         /// <summary>Ingredients it used up.</summary>
         public readonly List<(ItemDefinition item, long quantity)> Used = new();
-        /// <summary>Farming harvests collected from the plots while away (item id, amount).</summary>
+        /// <summary>Farming harvests that came in by themselves while away (item id, amount); see FarmingXpGained.</summary>
         public readonly List<(string itemId, long quantity)> Harvests = new();
         /// <summary>The cauldrons that are ready: what is in them, how many, and whether they finished while the player was away.</summary>
         public readonly List<(ItemDefinition item, int potions, bool now)> CauldronsReady = new();
