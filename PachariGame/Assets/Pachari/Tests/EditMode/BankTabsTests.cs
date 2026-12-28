@@ -112,10 +112,11 @@ namespace Pachari.Tests
             Assert.AreEqual(Text(session), Text(loaded), "saving again changes nothing");
 
             var data = session.ToSaveData(DateTime.UtcNow);
-            data.bankTabs[0].items.Add("an_item_that_never_was");
+            data.bankTabs[0].items.Add("gold_sword"); // sold for good when the save is opened (RetiredItems)
+            data.bankTabs[0].items.Add("an_item_of_a_later_game"); // this one keeps its place (LaterGoodsTests)
             data.bankTabs[1].items.Add("pine_logs"); // twice: the first place counts
             loaded = GameSession.FromSave(0, data, database);
-            CollectionAssert.AreEqual(new[] { "pine_logs" }, loaded.BankTabs.All[0].items);
+            CollectionAssert.AreEqual(new[] { "pine_logs", "an_item_of_a_later_game" }, loaded.BankTabs.All[0].items);
             Assert.IsEmpty(loaded.BankTabs.All[1].items);
 
             Assert.IsEmpty(GameSession.FromSave(0, JsonUtility.FromJson<SaveData>("{\"profileName\":\"Old\",\"version\":12}"), database).BankTabs.All);

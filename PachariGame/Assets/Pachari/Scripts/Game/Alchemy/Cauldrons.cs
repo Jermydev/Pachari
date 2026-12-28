@@ -21,6 +21,8 @@ namespace Pachari.Game
         /// <summary>What was in it last, for "Again".</summary>
         public SkillAction LastRecipe { get; internal set; }
         public int LastPotions { get; internal set; }
+        // The name of that recipe while this game does not know it, for the save.
+        internal string LastFromLater = "";
 
         public CauldronState State => Recipe == null ? CauldronState.Empty : Done >= Rounds ? CauldronState.Ready : CauldronState.Brewing;
         public int Potions => Recipe == null ? 0 : Rounds * Math.Max(1, Recipe.Quantity);
@@ -50,6 +52,9 @@ namespace Pachari.Game
         private readonly Inventory bank;
         private readonly ToolUpgrades upgrades;
         private readonly List<Cauldron> all = new();
+        // Fillings of recipes this game does not know: the save is from a game that has more (GameSession.IsFromLater). Nobody can say what went into them, so they
+        // are not given back. They wait in the save behind the cauldrons, and each comes back once: into an empty cauldron, as soon as the game knows the recipe.
+        private readonly List<CauldronEntry> waiting = new();
 
         /// <summary>Banks what a filling gives and pays its XP and everything that counts brewing; set by the session.</summary>
         internal Action<SkillAction, int> Pay;
@@ -160,6 +165,7 @@ namespace Pachari.Game
         public void Tick(double seconds, bool tended)
         {
             if (seconds <= 0) return;
+            if (waiting.Count > 0 && BringBack()) Changed?.Invoke();
             for (int i = 0; i < all.Count; i++)
             {
                 var cauldron = all[i];
@@ -176,21 +182,54 @@ namespace Pachari.Game
         {
             data.cauldrons.Clear();
             foreach (var c in all)
-                data.cauldrons.Add(new CauldronEntry { recipe = c.Recipe?.Id ?? "", rounds = c.Rounds, done = c.Done, lastRecipe = c.LastRecipe?.Id ?? "", lastPotions = c.LastPotions });
+                data.cauldrons.Add(new CauldronEntry { recipe = c.Recipe?.Id ?? "", rounds = c.Rounds, done = c.Done, lastRecipe = c.LastRecipe?.Id ?? c.LastFromLater, lastPotions = c.LastPotions });
+            foreach (var entry in waiting) data.cauldrons.Add(new CauldronEntry { recipe = entry.recipe, rounds = entry.rounds, done = entry.done, lastPotions = entry.lastPotions });
         }
 
-        internal void Restore(SaveData data, SkillDatabase database)
+        internal void Restore(SaveData data, SkillDatabase recipes)
         {
-            SkillAction Find(string id) => !string.IsNullOrEmpty(id) && database?.FindAction(id) is { } found && CanBrew(found) ? found : null;
-            for (int i = 0; i < all.Count && i < (data.cauldrons?.Count ?? 0); i++)
+            database = recipes;
+            waiting.Clear();
+            for (int i = 0; i < (data.cauldrons?.Count ?? 0); i++)
             {
-                var (entry, cauldron) = (data.cauldrons[i], all[i]);
+                var entry = data.cauldrons[i];
+                bool isFilled = !string.IsNullOrEmpty(entry.recipe) && entry.rounds > 0;
+                if (isFilled && (i >= all.Count || Find(entry.recipe) == null)) waiting.Add(entry);
+                if (i >= all.Count) continue;
+                var cauldron = all[i];
                 cauldron.LastRecipe = Find(entry.lastRecipe);
+                cauldron.LastFromLater = cauldron.LastRecipe == null ? entry.lastRecipe ?? "" : "";
                 cauldron.LastPotions = Math.Max(0, entry.lastPotions);
-                if (Find(entry.recipe) is not { } recipe || entry.rounds <= 0) continue;
-                (cauldron.Recipe, cauldron.Rounds) = (recipe, entry.rounds);
-                cauldron.Done = double.IsNaN(entry.done) ? 0 : Math.Clamp(entry.done, 0, entry.rounds);
+                if (isFilled && Find(entry.recipe) is { } recipe) Put(cauldron, recipe, entry);
             }
+            BringBack();
+        }
+
+        private SkillDatabase database;
+        private SkillAction Find(string id) => !string.IsNullOrEmpty(id) && database?.FindAction(id) is { } found && CanBrew(found) ? found : null;
+
+        private static void Put(Cauldron cauldron, SkillAction recipe, CauldronEntry entry)
+        {
+            (cauldron.Recipe, cauldron.Rounds) = (recipe, entry.rounds);
+            cauldron.Done = double.IsNaN(entry.done) ? 0 : Math.Clamp(entry.done, 0, entry.rounds);
+        }
+
+        // A waiting filling whose recipe is known goes into the first empty cauldron and is off the list in the same moment. True when one did.
+        private bool BringBack()
+        {
+            bool any = false;
+            for (int i = 0; i < waiting.Count; i++)
+            {
+                if (Find(waiting[i].recipe) is not { } recipe) continue;
+                int empty = 0;
+                while (empty < Count && all[empty].State != CauldronState.Empty) empty++;
+                if (empty >= Count) return any;
+                Put(all[empty], recipe, waiting[i]);
+                (all[empty].LastRecipe, all[empty].LastPotions) = (recipe, Math.Max(0, waiting[i].lastPotions));
+                waiting.RemoveAt(i--);
+                any = true;
+            }
+            return any;
         }
     }
 }

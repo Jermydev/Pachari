@@ -92,11 +92,11 @@ namespace Pachari.Game
             Progress.Restore(data.progress, data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
         }
 
-        // What an item from an older save is called now; null for one the game no longer has.
+        // What an item from an older save is called now; null for one that was sold for good. One from a later game keeps its id (IsFromLater).
         private string KnownNow(string itemId)
         {
             string now = ReplacedItems.NameNow(itemId);
-            return skillDatabase == null || skillDatabase.FindItem(now) != null ? now : null;
+            return skillDatabase == null || skillDatabase.FindItem(now) != null || IsFromLater(now) ? now : null;
         }
 
         private void SaveComfort(SaveData data)

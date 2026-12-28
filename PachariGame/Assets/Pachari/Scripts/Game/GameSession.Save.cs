@@ -98,11 +98,17 @@ namespace Pachari.Game
                         session.AddGold(RetiredItems.ValueOf(itemId));
                         continue;
                     }
-                    if (entry.slot == EquipmentSlot.Potion || entry.slot == EquipmentSlot.Bait || entry.slot == EquipmentSlot.Ammo) continue; // a pick of which stack to use, not an item
+                    if (entry.slot == EquipmentSlot.Potion || entry.slot == EquipmentSlot.Bait || entry.slot == EquipmentSlot.Ammo) // a pick of which stack to use, not an item
+                    {
+                        if (session.IsFromLater(itemId)) session.laterPicks.Add(entry);
+                        continue;
+                    }
+                    if (string.IsNullOrEmpty(itemId)) continue;
+                    // What is worn is not in the bank. So whatever cannot be worn goes there, also a piece this game does not know: it waits there under its id.
+                    session.Inventory.Set(itemId, session.Inventory.Count(itemId) + 1);
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.
                     if (item != null && item.Fits(owner, entry.slot))
                     {
-                        session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
                         if (session.Equipment.WearsOnOtherFinger(owner, entry.slot, item.Id))
                         {
                             if (!secondRings.Contains(item.DisplayName)) secondRings.Add(item.DisplayName);
@@ -118,9 +124,9 @@ namespace Pachari.Game
             if (!data.stancesTold && session.Skills.GetLevel("defence") >= GuardRules.ToldFrom) session.LoadNotes.Add(GuardRules.Note);
             if (!data.damageTypesTold && CombatSkills.Ids.Any(id => session.Skills.GetXp(id) > 0)) session.LoadNotes.Add(CombatManager.TypesNote);
             session.LoadNotes.AddRange(session.Combat.TidyHands());
-            // A mark goes with the item when its name was replaced. Names nothing knows any more are dropped.
+            // A mark goes with the item when its name was replaced. Only the names of what was sold for good are dropped.
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
-                .Where(id => database == null || database.FindItem(id) != null).ToList();
+                .Where(id => database == null || database.FindItem(id) != null || session.IsFromLater(id)).ToList();
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
             session.Quests.Restore(data.quests, data.storyFrom, data.storyPlan);
@@ -155,6 +161,7 @@ namespace Pachari.Game
             if (data.statistics == null || data.version < SaveData.StatisticsVersion) session.SeedLegacyStatistics();
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             session.SupplyOldBrew(data, action, awaySeconds);
+            session.SupplyOldJob(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreHealth(data);
@@ -165,6 +172,15 @@ namespace Pachari.Game
             session.NoteWhatIsOwned(data);
             return session;
         }
+
+        /// <summary>
+        /// An id this game does not know and never had: the save was written by a game that has more, or by one where a switch was on. What has such an id
+        /// is never dropped. It stays in the save as it is, so that it is there again once the game knows it.
+        /// </summary>
+        internal bool IsFromLater(string itemId) => !string.IsNullOrEmpty(itemId) && skillDatabase?.FindItem(itemId) == null && !RetiredItems.Contains(itemId);
+
+        // Which potion, bait or arrows to use, where this game does not know them. Written back for as long as nothing else is picked there.
+        private readonly List<EquipmentEntry> laterPicks = new();
 
         /// <summary>
         /// Older versions did not write down everything the player found. What the save itself still tells of is noted now, so
@@ -313,6 +329,7 @@ namespace Pachari.Game
             foreach (var pending in Combat.PendingLoot)
                 data.pendingCombatLoot.Add(new ItemCountEntry { id = pending.item.Id, count = pending.quantity });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
+            foreach (var pick in laterPicks) if (string.IsNullOrEmpty(Equipment.GetItemId(pick.skillId, pick.slot))) data.equipment.Add(pick);
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
@@ -333,7 +350,7 @@ namespace Pachari.Game
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             data.potionLimitLess = Tools.PotionLimitLess;
-            data.ownedLooks.AddRange(Wardrobe.OwnedIds);
+            data.ownedLooks.AddRange(Wardrobe.IdsForSave);
             data.wornOutfit = Wardrobe.OutfitId;
             data.wornDye = Wardrobe.DyeId;
             data.lockedItemIds.AddRange(Inventory.Marks.LockedIds);

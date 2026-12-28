@@ -362,6 +362,8 @@ namespace Pachari.Game
             TotalPaid += bounty.Gold;
             awardGold?.Invoke(bounty.Gold);
             if (item != null) inventory.Add(item.Id, bounty.RewardItemCount);
+            // From the save of a later game: it goes to the bank under its id (GameSession.IsFromLater).
+            else if (database?.FindItem(bounty.RewardItemId) == null) keepUntilThereIsRoom?.Invoke(bounty.RewardItemId, bounty.RewardItemCount);
             LastMessage = "Reward claimed.";
             Claimed?.Invoke(bounty);
             if (AllClaimed)

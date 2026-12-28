@@ -192,6 +192,8 @@ namespace Pachari.Game
         // What is claimed is saved; what is finished is seen again from what the player has found.
         private readonly HashSet<string> finished = new(StringComparer.Ordinal), claimed = new(StringComparer.Ordinal);
         private bool caughtUp;
+        // Rewards that were taken for sets this game does not know. They stay noted, or a later game would pay them once more.
+        private readonly HashSet<string> claimedLater = new(StringComparer.Ordinal);
         // Finished in the save, with the reward still waiting: that stays so when a set grows later.
         private readonly HashSet<string> ready = new(StringComparer.Ordinal);
         // The save is from before finished sets were named in it: its first check asks for the treasure of that time only.
@@ -243,17 +245,20 @@ namespace Pachari.Game
             return hasOne;
         }
 
-        // What only the new animals bring (NewAnimals): their goods and what is made of them. An older recipe that takes one of them now is not new.
+        // What came with version 33 (NewTrees, NewJewelry, NewMaces) and what only the new animals bring (NewAnimals): the goods and what is made of them.
+        // An older recipe that takes one of them now is not new. A save from before version 33 does not say which of its sets were finished, so every list of
+        // goods that came after it belongs here, a later one as well.
         private HashSet<string> laterGoods;
         private bool IsLaterGood(string piece)
         {
             if (laterGoods == null)
             {
                 var skills = database?.Skills.Where(s => s != null).ToList() ?? new List<SkillDefinition>();
-                static IEnumerable<string> From(IEnumerable<SkillAction> actions) =>
-                    actions.Where(a => a != null).SelectMany(a => a.Byproducts.Select(b => b.item).Append(a.Item)).Where(i => i != null).Select(i => i.Id);
-                laterGoods = From(skills.SelectMany(s => s.LaterAnimals)).ToHashSet();
-                laterGoods.ExceptWith(From(skills.SelectMany(s => s.Actions.Except(s.LaterAnimals))));
+                static IEnumerable<string> From(IEnumerable<SkillAction> actions) => actions.Where(a => a != null)
+                    .SelectMany(a => a.Byproducts.Select(b => b.item).Concat(a.ChanceDrops.Select(d => d.item)).Append(a.Item)).Where(i => i != null).Select(i => i.Id);
+                var later = skills.SelectMany(s => s.LaterActions.Concat(s.LaterJewelry).Concat(s.LaterMaces).Concat(s.LaterAnimals)).ToHashSet();
+                laterGoods = From(later).ToHashSet();
+                laterGoods.ExceptWith(From(skills.SelectMany(s => s.Actions).Where(a => !later.Contains(a))));
             }
             return laterGoods.Contains(piece);
         }
@@ -297,7 +302,7 @@ namespace Pachari.Game
 
         public void Save(SaveData data)
         {
-            data.itemSetsDone = claimed.ToList();
+            data.itemSetsDone = claimed.Concat(claimedLater).ToList();
             data.setRewardsRaised = true;
             data.itemSetsReady = finished.Union(ready).Where(id => !claimed.Contains(id)).ToList();
             data.setsKnowSecondWeapons = !onlyFirstTreasure;
@@ -307,11 +312,12 @@ namespace Pachari.Game
         {
             finished.Clear();
             claimed.Clear();
+            claimedLater.Clear();
             ready.Clear();
             caughtUp = false;
             onlyFirstTreasure = data is { setsKnowSecondWeapons: false };
             if (data?.itemSetsDone == null) return;
-            foreach (string id in data.itemSetsDone) if (Find(id) != null) claimed.Add(id);
+            foreach (string id in data.itemSetsDone) if (!string.IsNullOrEmpty(id)) (Find(id) != null ? claimed : claimedLater).Add(id);
             finished.UnionWith(claimed);
             if (data.itemSetsReady != null) ready.UnionWith(data.itemSetsReady);
             if (!data.setRewardsRaised) PayTheDifference();
