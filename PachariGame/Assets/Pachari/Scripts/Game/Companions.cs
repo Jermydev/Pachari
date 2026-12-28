@@ -80,6 +80,7 @@ namespace Pachari.Game
         private readonly PlayerSkills skills;
         private readonly Func<double> roll;
         private readonly HashSet<string> found = new(StringComparer.Ordinal);
+        private readonly HashSet<string> foundLater = new(StringComparer.Ordinal); // companions this game does not know (GameSession.IsFromLater): they do nothing here, but the save keeps them
         // The level each skill had when it was last worked, so a long run can follow the level as it rose.
         private readonly Dictionary<string, int> lastLevel = new(StringComparer.Ordinal);
 
@@ -176,7 +177,7 @@ namespace Pachari.Game
 
         public void Save(SaveData data)
         {
-            data.companionsFound = found.ToList();
+            data.companionsFound = found.Concat(foundLater).ToList();
             SaveGrowth(data);
             SaveFree(data);
             SaveCamp(data);
@@ -185,11 +186,13 @@ namespace Pachari.Game
         public void Restore(SaveData data)
         {
             found.Clear();
+            foundLater.Clear();
             growth.Clear();
             lastLevel.Clear();
             foreach (var pet in CompanionCatalog.All) lastLevel[pet.SkillId] = skills.GetLevel(pet.SkillId);
             foreach (string id in data?.companionsFound ?? new List<string>())
                 if (CompanionCatalog.Find(id) != null) found.Add(id);
+                else if (!string.IsNullOrEmpty(id)) foundLater.Add(id);
             RestoreGrowth(data);
             RestoreFree(data);
             RestoreCamp(data);

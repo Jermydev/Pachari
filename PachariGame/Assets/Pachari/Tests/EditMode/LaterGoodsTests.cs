@@ -273,6 +273,22 @@ namespace Pachari.Tests
             Assert.AreEqual(1, File(back).cauldrons.Count(c => c.rounds > 0));
         }
 
+        [Test]
+        public void ACompanionAndATrophyThatAreNotKnownStayInTheSave()
+        {
+            var data = File(Player());
+            data.companionsFound = new() { "pet.mining", "pet.next_year" };
+            data.raidTrophies = new() { "mirejaw", "boss_of_next_year" };
+            for (int i = 0; i < 2; i++)
+            {
+                var session = Open(data);
+                Assert.AreEqual((1, 1), (session.Companions.FoundCount, session.Raids.TrophyCount), "they do nothing here");
+                data = File(session);
+                CollectionAssert.AreEquivalent(new[] { "pet.mining", "pet.next_year" }, data.companionsFound);
+                CollectionAssert.AreEquivalent(new[] { "mirejaw", "boss_of_next_year" }, data.raidTrophies);
+            }
+        }
+
         /// <summary>The second level of the inn asks for one good more with the new animals. What was given of it is still given afterwards, and is gone with the level.</summary>
         [Test]
         public void GiftsToTheTownThatAreNotAskedForStayGiven([Values(1, 30, 80)] int given)

@@ -33,6 +33,7 @@ namespace Pachari.Game
         private ulong hostId, localId;
 
         private readonly HashSet<string> trophies = new(StringComparer.Ordinal);
+        private readonly HashSet<string> trophiesLater = new(StringComparer.Ordinal); // of bosses this game does not know (GameSession.IsFromLater): they do nothing here, but the save keeps them
         // The player's state when they last stopped at the giant. After a minute's rest they are fit again.
         private (int health, float pause) wounds;
         private float rest;
@@ -508,7 +509,7 @@ namespace Pachari.Game
 
         public void Save(SaveData data)
         {
-            data.raidTrophies.AddRange(trophies);
+            data.raidTrophies.AddRange(trophies.Concat(trophiesLater));
             data.raidNoticedWeekend = noticedWeekend;
             data.raidRole = Role;
             data.raidFoughtGiants.AddRange(foughtGiants);
@@ -518,7 +519,7 @@ namespace Pachari.Game
 
         public void Restore(SaveData data)
         {
-            foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
+            foreach (string id in data.raidTrophies ?? new()) if (!string.IsNullOrEmpty(id)) (RaidCatalog.Find(id) != null ? trophies : trophiesLater).Add(id);
             Role = GroupRoles.Known(data.raidRole);
             // A weekend saved far ahead came from a wrong clock: take it as corrected.
             int thisWeekend = RaidCalendar.WeekendOf(LocalNow);
