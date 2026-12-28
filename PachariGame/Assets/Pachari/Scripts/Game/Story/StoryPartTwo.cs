@@ -25,7 +25,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 Goods("quest.act5.long-weave", 35, 1.2, "weaving", new[] { Brew(20, "large_health_potion") },
-                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather"), Level("mining", 32).AddedIn(7)),
+                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather"), Level("mining", 30).AddedIn(7)),
                 Goods("quest.act5.cold-ford", 35, 0.5, "alchemy", new[] { Brew(20, "greater_health_potion") },
                     Bring(100, "large_health_potion"), Bring(250, "rosemary"), Level("woodcutting", 32).AddedIn(7), Level("farming", 28).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act5.black-riders", TargetEnemyId = "tide_serpent", Goal = 35,

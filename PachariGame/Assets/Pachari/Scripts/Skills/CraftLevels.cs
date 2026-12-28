@@ -40,6 +40,7 @@ namespace Pachari.Skills
             }
             // Mining
             At(16, "mining", ("iron_ore", 20));
+            At(22, "mining", ("quartz", 27));
             // Smithing
             At(1, "smithing", ("stone_boots", 1), ("stone_sword", 1), ("stone_arrowheads", 1));
             At(2, "smithing", ("stone_helmet", 2), ("stone_mace", 0));

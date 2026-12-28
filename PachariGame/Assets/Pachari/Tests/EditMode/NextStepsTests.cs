@@ -204,7 +204,7 @@ namespace Pachari.Tests
         [Test]
         public void AMaterialPointsAtAPlaceThatIsOpenBeforeOneThatIsNot()
         {
-            Assert.AreEqual((false, "Mining, level 27"), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Text));
+            Assert.AreEqual((false, "Mining, level 22"), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Text));
             Level("mining", 30);
             Assert.AreEqual((true, SearchGroup.Recipes), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Link.Group));
             Level("melee", 20);
