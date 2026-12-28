@@ -206,7 +206,8 @@ namespace Pachari.UI
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
-                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}\n\n"
+                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}"
+                  + "\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
             RefreshSupplies(boss);
