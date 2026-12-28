@@ -19,7 +19,7 @@ TARGET = "TextSizes.uss"
 STEPS = [110, 125, 140]  # GameSettings.TextSizes has the same
 FULL = 16
 
-PLAIN = re.compile(r"font-size:\s*(\d+)px(\s*;?)(?!\s*/\* stays \*/)")
+PLAIN = re.compile(r"font-size:\s*(\d+)px(?!\s*;?\s*/\* stays \*/)(\s*;?)")
 USED = re.compile(r"var\(--text-(\d+)\)")
 
 

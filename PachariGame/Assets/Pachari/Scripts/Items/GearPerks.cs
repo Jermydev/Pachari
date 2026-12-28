@@ -113,7 +113,7 @@ namespace Pachari.Items
             GearPerk.HealAfterWin => $"heals {amount}% of your health after each win",
             GearPerk.LastGuard => $"{amount}% less damage taken below a third of your health",
             GearPerk.BossDamage => $"+{amount}% damage against bosses",
-            GearPerk.LastStand => "once per enemy, but only once per climb in the Endless Tower, a deadly hit leaves you with 1 health",
+            GearPerk.LastStand => "once per fight, a deadly hit leaves you with 1 health",
             GearPerk.StrikeTwice => $"{amount}% chance to strike twice",
             _ => "",
         };
@@ -126,11 +126,9 @@ namespace Pachari.Items
         }
 
         /// <summary>
-        /// "More items" as the pages say it. It belongs to work: no enemy and no chest asks for it, so gear for fighters keeps quiet about it. Only the
-        /// relic weapons and shields still say their 4%, until it is decided what they do instead.
+        /// "More items" as the pages say it. It belongs to work: no enemy and no chest asks for it, so gear for fighters keeps quiet about it.
         /// </summary>
-        public static int YieldShown(ItemDefinition item) =>
-            item == null || item.YieldBonusPercent <= 0 || IsForFights(item) && item.Id?.StartsWith("elite_", StringComparison.Ordinal) != true ? 0 : item.YieldBonusPercent;
+        public static int YieldShown(ItemDefinition item) => item == null || IsForFights(item) ? 0 : item.YieldBonusPercent;
         private static bool IsForFights(ItemDefinition item) => item.EquipmentSkillId == "combat" || Skills.CombatSkills.Contains(item.EquipmentSkillId);
 
         /// <summary>Everything a piece does, its XP, speed and yield first. Empty for plain materials.</summary>

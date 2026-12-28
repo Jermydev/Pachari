@@ -352,7 +352,8 @@ namespace Pachari.Game
             foreach (var g in data?.campHeldGifts ?? new())
                 if (g != null && g.count > 0 && !string.IsNullOrEmpty(g.id) && !string.IsNullOrEmpty(g.item)) held.Add(Copy(g));
             foreach (var t in data?.campTakenGifts ?? new())
-                if (t != null && t.count > 0 && !string.IsNullOrEmpty(t.id)) taken.Add(new CampTakenGift { id = t.id, count = t.count, heard = t.heard, saved = true, thanked = true });
+                // Not "saved": after a sleep this comes from memory, and the disk may never have had it. The next answer saves once more first.
+                if (t != null && t.count > 0 && !string.IsNullOrEmpty(t.id)) taken.Add(new CampTakenGift { id = t.id, count = t.count, heard = t.heard, thanked = true });
         }
 
         // ---- What to ask for ----

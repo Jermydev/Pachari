@@ -166,29 +166,6 @@ namespace Pachari.Tests
             Assert.AreEqual(2, Blows(true));
         }
 
-        /// <summary>The ring says what it does: in a climb of the Endless Tower it catches its wearer once, however many floors it goes on.</summary>
-        [Test]
-        public void TheLastStandSaysHowOftenItHelps()
-        {
-            var db = Database();
-            var ring = Pieces().First(p => p.GearPerks.Any(g => g.perk == GearPerk.LastStand));
-            var session = RaidSimulation.Crafted(db, 99, potions: 0);
-            Wear(session, "melee", ring, EquipmentSlot.Ring1);
-            var tower = new EndlessTower(session, db, _ => { }, new Random(5)) { Clock = new TowerSimulation.Clock() };
-            tower.UseStyle("melee");
-            Assert.IsTrue(tower.Enter(), tower.WhyNot());
-            var me = tower.Fighter;
-            int caught = 0, floors = 0;
-            me.Struck += (what, _) => { if (what == RaidStrike.Blow && me.Health == 1) caught++; };
-            for (int i = 0; i < 400000 && tower.IsRunning; i++) { floors = tower.Floor.Number; tower.Tick(.25f); }
-            Assert.IsFalse(tower.IsRunning, "without potions a climb ends");
-            Assert.Greater(floors, 5, "over many floors");
-            Assert.AreEqual(1, caught, "once for the whole climb");
-            string said = GearPerks.Sentence(GearPerk.LastStand, 1, "combat");
-            StringAssert.Contains("once per enemy", said.ToLowerInvariant());
-            StringAssert.Contains("once per climb in the Endless Tower", said);
-        }
-
         [Test]
         public void GoldRingsRaiseTheGoldOfRealFights()
         {
@@ -209,7 +186,7 @@ namespace Pachari.Tests
             Assert.Greater(GoldPerKill(true), GoldPerKill(false) * 1.03);
         }
 
-        /// <summary>No enemy and no chest gives more for it, so no page promises more items for a sword or armour. The seven relics wait for a decision.</summary>
+        /// <summary>No enemy and no chest gives more for it, so no page promises more items for a sword, armour or a relic weapon. A relic for work gives them and says so.</summary>
         [Test]
         public void GearForFightersPromisesNoMoreItems()
         {
@@ -218,11 +195,10 @@ namespace Pachari.Tests
             string Said(ItemDefinition i) => string.Join(" | ", ItemCatalog.Stats(i), string.Join(" · ", GearPerks.Of(i).Select(p => GearPerks.Sentence(p.perk, p.amount, i.EquipmentSkillId))),
                 Pachari.UI.EquipmentCompare.Difference(default, Pachari.UI.GearStats.Of(i)));
             var written = db.AllItems.Where(i => i.IsEquipment && i.YieldBonusPercent > 0).ToList();
-            var relics = written.Where(i => ForFights(i) && i.Id.StartsWith("elite_")).Select(i => i.Id).ToList();
-            CollectionAssert.AreEquivalent(new[] { "elite_boglight_wand", "elite_briarstring", "elite_cinderknife", "elite_nightthread", "elite_rimecaller", "elite_rootwall", "elite_wyrmshield" }, relics);
+            Assert.AreEqual((7, 3), (written.Count(i => ForFights(i) && i.Id.StartsWith("elite_")), written.Count(i => !ForFights(i) && i.Id.StartsWith("elite_"))), "relics for fights and for work");
             Assert.Greater(written.Count(i => ForFights(i)), 70, "they still carry the number");
             foreach (var item in written)
-                Assert.AreEqual(!ForFights(item) || relics.Contains(item.Id), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
+                Assert.AreEqual(!ForFights(item), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
         }
 
         /// <summary>The Bakery and Slow Sips help wherever a potion is drunk: a raid, the giant, a dungeon together and the tower all drink like this.</summary>

@@ -46,6 +46,10 @@ namespace Pachari.Tests
 
         private static void CountEverything(Evening evening, string who)
         {
+            // A window may still be open, with one of them waiting for the other: that ends here, with the host there to say so.
+            foreach (var p in evening.Players) if (p.Trade.Stage != TradeStage.None) p.Trade.Cancel();
+            evening.Pass(10);
+            foreach (var p in evening.Players) Assert.AreEqual((TradeStage.None, false), (p.Trade.Stage, p.Session.Trade.HasPending), $"{who}: {p.Id} is out of the trade");
             foreach (var p in evening.Players) p.Close();
             evening.Pass(2);
             foreach (var disk in evening.Disks)

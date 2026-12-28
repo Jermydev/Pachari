@@ -323,26 +323,12 @@ namespace Pachari.Game
             int waiting = 0;
             for (int i = 0; i < plots.Count; i++)
             {
-                changed |= NoLongerThanItGrows(i, nowTicks);
                 while (BringIn(i, nowTicks)) changed = true; // more than once when another crop was planted and is ripe as well
                 if (!string.IsNullOrEmpty(plots[i].cropId) && plots[i].nextHarvestUtcTicks > 0 && nowTicks >= plots[i].nextHarvestUtcTicks && GetCrop(plots[i].cropId) != null) waiting++;
             }
             changed |= waiting != WaitingPlots;
             WaitingPlots = waiting;
             if (changed) Changed?.Invoke();
-        }
-
-        // Planted or brought in while the clock was far ahead: the harvest would stand months away once the clock is right again. No crop takes longer from
-        // now on than it takes to grow. Runs every frame, so nothing here makes garbage.
-        private bool NoLongerThanItGrows(int i, long nowTicks)
-        {
-            var plot = plots[i];
-            if (string.IsNullOrEmpty(plot.cropId) || plot.nextHarvestUtcTicks <= nowTicks) return false;
-            long growth = plot.growthDurationTicks > 0 ? plot.growthDurationTicks : GetCrop(plot.cropId) is { } crop ? TimeSpan.FromHours(crop.GrowthHours).Ticks : 0;
-            if (growth <= 0 || plot.nextHarvestUtcTicks - nowTicks <= growth) return false;
-            plot.nextHarvestUtcTicks = nowTicks + growth;
-            plots[i] = plot;
-            return true;
         }
 
         /// <summary>Brings in everything ripe on one plot. False when there was nothing, or no room for it.</summary>

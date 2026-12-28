@@ -28,9 +28,7 @@ namespace Pachari.Tests
                 foreach (var card in page.Cards)
                 {
                     string where = $"{page.Id}: {card.Title}";
-                    // Two cards say it in three short sentences, as the texts were chosen.
-                    int sentences = card.Title == "Easy on your computer" || card.Title == "How it goes" ? 3 : 2;
-                    Assert.LessOrEqual(card.Text.Split(new[] { ". ", "? ", "! " }, StringSplitOptions.None).Length, sentences, where);
+                    Assert.LessOrEqual(card.Text.Split(new[] { ". ", "? ", "! " }, StringSplitOptions.None).Length, 2, where);
                     Assert.LessOrEqual(card.Text.Length, 190, where);
                     Assert.IsFalse((card.Title + card.Text).IndexOfAny(new[] { '\u2013', '\u2014' }) >= 0, where);
                     Assert.That(card.Pictures.Length, Is.InRange(1, 3), where);

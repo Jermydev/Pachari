@@ -570,6 +570,31 @@ namespace Pachari.Tests
             Assert.AreEqual((0L, 0L, 5L), (guest.Session.Inventory.Count(item), guest.Held(item), host.Session.Town.Given(House, 1)));
         }
 
+        /// <summary>
+        /// After a sleep the profile is opened again from memory, also when it could not be written down (GameManager.PlayTimeAsleep).
+        /// The request board keeps its gifts in the same way.
+        /// </summary>
+        [Test]
+        public void AfterASleepNobodyIsToldAboutAGiftThatIsNotOnTheDisk([Values] bool forAWish)
+        {
+            var session = NewHost(new Camp(), out string item, out _, out _).Session;
+            session.AddTestGold(1000);
+            Assert.IsTrue(session.Requests.Ask("oak_logs", 5));
+            string wish = session.Requests.Own[0].id;
+            bool diskFull = true;
+            CampTakenGift Receive(GameSession game)
+            {
+                game.TownGifts.SaveNow = game.Requests.SaveNow = () => !diskFull;
+                return forAWish ? game.Requests.Receive("gift1", wish, "oak_logs", 5) : game.TownGifts.Receive("gift1", "P2", House, 2, item, 5);
+            }
+            Assert.IsNull(Receive(session), "it is not written down");
+            var awake = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), Db());
+            Assert.IsNull(Receive(awake), "it still is not");
+            diskFull = false;
+            Assert.AreEqual(5, Receive(awake)?.count);
+            Assert.AreEqual(5, forAWish ? awake.Inventory.Count("oak_logs") : awake.Town.Given(House, 1), "and it counts once");
+        }
+
         [Test]
         public void AGiftWaitsForItsOwnHostAndGoesToNobodyElse()
         {

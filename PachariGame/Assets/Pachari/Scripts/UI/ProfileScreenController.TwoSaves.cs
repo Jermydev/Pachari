@@ -14,12 +14,14 @@ namespace Pachari.UI
     public partial class ProfileScreenController
     {
         private VisualElement twoSaves;
+        private int notWritten = -1; // the slot whose pick did not reach the disk just now
 
         private void FillClashCard(int slot, SaveClash clash, VisualElement top, VisualElement buttons)
         {
             AddText(top, clash.Other.profileName, "slot__name");
             AddText(top, clash.DeletedElsewhere ? "Deleted on another PC" : "Played on two PCs", "slot__stats");
-            AddText(top, clash.DeletedElsewhere ? "This PC still has it." : "The two saves do not match.", "slot__line");
+            if (slot == notWritten) AddText(top, "Your game cannot be saved right now. Check that your disk is not full.", "slot__note");
+            else AddText(top, clash.DeletedElsewhere ? "This PC still has it." : "The two saves do not match.", "slot__line");
             var choose = new Button(() => ShowTwoSaves(slot, clash)) { text = "Choose a save" };
             choose.AddToClassList("button");
             choose.AddToClassList("button--primary");
@@ -76,9 +78,13 @@ namespace Pachari.UI
 
         private void Pick(int slot, bool takeOther)
         {
+            notWritten = -1;
             try { game.Saves.Settle(slot, takeOther); }
             catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
-            { UnityEngine.Debug.LogError($"Could not settle the two saves of slot {slot + 1}: {e}"); }
+            {
+                notWritten = slot; // both saves are still there, and the card asks again
+                UnityEngine.Debug.LogError($"Could not settle the two saves of slot {slot + 1}: {e}");
+            }
             CloseTwoSaves();
             Refresh();
             slotList[slot].Q<Button>(className: "button--primary")?.Focus(); // not on Delete, for whoever presses A once more

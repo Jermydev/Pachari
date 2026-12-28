@@ -167,7 +167,7 @@ namespace Pachari.Game
             new HelpPage(BesideWork, "While you do something else",
                 new HelpCard("Windows messages", "When another window is in front, a small message tells you when your work stopped or something big was found. The switches are in the settings.", "nav:quests"),
                 new HelpCard("Your level on the taskbar", "The game's icon shows the level of the skill that runs, and the ring around it fills with XP until the next level. The settings have a switch for it.", "nav:camp"),
-                new HelpCard("Easy on your computer", "Behind other windows the game draws less. Minimized, it draws nothing. Your work, the clock and the music go on as always, and the settings can mute the game there.", "skill:mining")),
+                new HelpCard("Easy on your computer", "Behind other windows the game draws less, and minimized it draws nothing. Your work, the clock and the music go on as always, and the settings can mute the game there.", "skill:mining")),
             new HelpPage("town", "The town",
                 new HelpCard("Visit the people", "A small scroll at a building: somebody there has a quest for you. A golden check mark: you can hand something in there, or on the Quest Board as before.", "nav:town", "nav:quests")
                     .WithoutStory("The buildings", "Click a building to see what it does for you and what its next level needs. Your quests are all on the Quest Board."),
@@ -176,7 +176,7 @@ namespace Pachari.Game
                     .WithoutStory("The Town Hall leads", "No building can be higher than the Town Hall. A ruin with red question marks waits for something: point at it to see for what."),
                 new HelpCard("Library and notice board", "The Library tells you what every item you know does and where it comes from. The notice board beside it has the jobs of Garrick Thorn, the monster hunter.", "item:pine_logs", "item:hunters_compass")),
             new HelpPage("trade", "Trading",
-                new HelpCard("How it goes", "Ask a friend from your camp. They see it on any page. When both of you press Accept, you swap.", "nav:camp"),
+                new HelpCard("How it goes", "Ask a friend from your camp, and they see it on any page. When both of you press Accept, you swap.", "nav:camp"),
                 new HelpCard("The fee", "Whoever gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
                 new HelpCard("Strong potions", "If you can't brew a strong health potion yet, you pay the friend who gives it to you: at least 70% of the shop price. If you can brew it, it can be a gift.", "item:grand_health_potion"),
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),
