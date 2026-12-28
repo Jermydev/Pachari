@@ -37,23 +37,23 @@ namespace Pachari.Game
                         route.Link = route.Open ? new SearchEntry { Group = SearchGroup.Recipes, Id = waters[0].Id, Extra = "fishing", Name = waters[0].DisplayName } : Skill(database.Get("fishing"));
                         break;
                     case "Dungeon chests":
-                        (route.Text, route.Note, route.Link) = ("Dungeon chests", Chance(GearFinds.DungeonChest), DungeonLink(database));
+                        (route.Text, route.Note, route.Link) = ("Dungeon chests", Chance(Won(GearFinds.DungeonChest)), DungeonLink(database));
                         route.Icon = database.Dungeons.FirstOrDefault(d => d?.Chest != null)?.Chest.Icon ?? route.Icon;
                         break;
                     case "Golden enemies":
-                        (route.Text, route.Note, route.Link) = ("A golden enemy, now and then, at every place", Chance(GoldenEnemies.Gear), Page("fight"));
+                        (route.Text, route.Note, route.Link) = ("A golden enemy, now and then, at every place", Chance(Won(GoldenEnemies.Gear)), Page("fight"));
                         break;
                     case "Raid bosses":
-                        (route.Text, route.Note, route.Link) = ("Weekend raids", Chance(GearFinds.RaidBossWin), Page("party"));
+                        (route.Text, route.Note, route.Link) = ("Weekend raids", Chance(Won(GearFinds.RaidBossWin)), Page("party"));
                         route.Icon = null; // the screen knows the picture of the party page
                         break;
                     case "Endless Tower":
-                        (route.Text, route.Note) = ("Rewards of the Endless Tower", Chance(GearFinds.TowerReward));
+                        (route.Text, route.Note) = ("Rewards of the Endless Tower", Chance(Won(GearFinds.TowerReward)));
                         route.Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower", Name = "" };
                         route.Open = session.Skills.GetLevel(session.CampStyle) >= TowerCatalog.MinimumLevel;
                         break;
                     case "Treasure maps":
-                        (route.Text, route.Note, route.Link) = ("Treasure maps", Chance(TreasureMaps.Gear), Page("journal.map"));
+                        (route.Text, route.Note, route.Link) = ("Treasure maps", Chance(Won(TreasureMaps.Gear, false)), Page("journal.map"));
                         break;
                     case "Gloam Peddler":
                         (route.Text, route.Note) = ("The Gloam Peddler, now and then", $"{GearFinds.MerchantPrice(rarity):N0} gold");
@@ -67,8 +67,9 @@ namespace Pachari.Game
             }
 
             string Chance(GearOdds odds) => $"{Percent(odds.Of(rarity))} chance of a{(rarity == GearRarity.Uncommon ? "n" : "")} {GearPerks.RarityName(rarity).ToLowerInvariant()} piece";
+            GearOdds Won(GearOdds odds, bool fight = true) => GearFinds.WithLater(odds, GearFinds.AnyWork, database, fight, GearFinds.IsOnlyFromFights(item));
             void Opened(ItemRoute route, string text, string itemId, string skillId) => (route.Text, route.Note, route.Item) =
-                (text, Chance(GearFinds.Opening) + (item.EquipmentSkillId == skillId ? $", half for {database.Get(skillId)?.DisplayName}" : ""), database.FindItem(itemId));
+                (text, Chance(GearFinds.OpeningNow(skillId, database)) + (item.EquipmentSkillId == skillId ? $", half for {database.Get(skillId)?.DisplayName}" : ""), database.FindItem(itemId));
         }
 
         private static SearchEntry DungeonLink(SkillDatabase database) => database.Dungeons.FirstOrDefault(d => d != null) is { } first
@@ -79,7 +80,8 @@ namespace Pachari.Game
         {
             var inside = new List<ItemRoute>();
             var find = GearFinds.WorkFindOf(item?.Id);
-            var odds = find != null ? GearFinds.Opening : item != null && database.DungeonForChest(item.Id) != null ? GearFinds.DungeonChest : default;
+            var odds = find != null ? GearFinds.OpeningNow(find.SkillId, database)
+                : item != null && database.DungeonForChest(item.Id) != null ? GearFinds.WithLater(GearFinds.DungeonChest, GearFinds.AnyWork, database, fight: true) : default;
             if (find != null) inside.Add(new ItemRoute { Text = "Gold", Note = $"{find.LeastGold:N0} to {find.MostGold:N0}, every time" });
             foreach (var rarity in new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Legendary })
                 if (odds.Of(rarity) > 0)

@@ -45,6 +45,20 @@ namespace Pachari.Game
         private static long BoostXp(int amount, int bonusPercent) =>
             (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
 
+        /// <summary>The gold this player gets for an enemy, alone or in a dungeon with others: with the monster book, the upgrades and goals, the gear and its luck.</summary>
+        private int GoldOf(CombatEnemyDefinition enemy, string countedAs)
+        {
+            int gold = GoldFor(enemy);
+            int bonus = (GoldBonusPercent?.Invoke(countedAs) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0) + GearSum(GearPerk.EnemyGold);
+            if (bonus > 0)
+            {
+                goldCarry += gold * bonus;
+                gold += goldCarry / 100;
+                goldCarry %= 100;
+            }
+            return WithGoldLuck(gold);
+        }
+
         private void OnEnemyDefeated()
         {
             string defeatedEnemyId = CountsAs(CurrentEnemy.Id);
@@ -52,15 +66,7 @@ namespace Pachari.Game
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(StyleXpPerDefeat * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            int gold = GoldFor(CurrentEnemy);
-            int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0) + GearSum(GearPerk.EnemyGold);
-            if (goldBonus > 0)
-            {
-                goldCarry += gold * goldBonus;
-                gold += goldCarry / 100;
-                goldCarry %= 100;
-            }
-            gold = WithGoldLuck(gold);
+            int gold = GoldOf(CurrentEnemy, defeatedEnemyId);
             if (IsGolden) gold *= GoldenEnemies.GoldTimes;
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;

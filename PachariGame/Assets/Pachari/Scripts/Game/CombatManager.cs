@@ -189,8 +189,9 @@ namespace Pachari.Game
 
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
-        /// <summary>What a potion heals, with the Bakery's bonus: the one number for drinking and for the "you'd last" estimate.</summary>
-        private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearSum(GearPerk.PotionHeal)) / 100;
+        /// <summary>What a potion heals, with the Bakery's bonus and the gear of the style: the one number for drinking, alone and with others, and for every estimate.</summary>
+        internal int PotionHealing(ItemDefinition potion, string style) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearPerkFor(style, GearPerk.PotionHeal)) / 100;
+        private int PotionHealing(ItemDefinition potion) => PotionHealing(potion, ActiveSkillId);
 
         public void Tick(float deltaSeconds)
         {

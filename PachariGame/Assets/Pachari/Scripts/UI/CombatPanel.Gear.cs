@@ -320,7 +320,7 @@ namespace Pachari.UI
             if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
-            if (item.YieldBonusPercent > 0) parts.Add($"{item.YieldBonusPercent}% more items");
+            if (GearPerks.YieldShown(item) is > 0 and var more) parts.Add($"{more}% more items");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
             else if (MageWeapons.ShortText(item) is { Length: > 0 } hands) parts.Add(hands);

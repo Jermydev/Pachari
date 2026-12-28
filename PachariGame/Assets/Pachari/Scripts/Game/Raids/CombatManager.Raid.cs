@@ -17,7 +17,7 @@ namespace Pachari.Game
         /// <param name="withMeal">As the player hits now. What looks ahead or compares leaves the meal out: it can be over before the fight is.</param>
         internal float RaidHitSeconds(string style, bool withMeal = false) => As(CurrentEnemy, style, () =>
         {
-            int gear = Math.Clamp(equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0, 0, 80);
+            int gear = Math.Clamp(GearSpeed(ActiveSkillId), 0, 80);
             int all = Math.Clamp(gear + (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
             int kept = withMeal ? Math.Min(80, gear + MealSpeed(ActiveSkillId)) : gear;
             return PlayerAttackInterval * (100f - kept) / (100f - all);

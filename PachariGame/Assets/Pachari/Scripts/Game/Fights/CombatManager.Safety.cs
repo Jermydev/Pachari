@@ -339,7 +339,7 @@ namespace Pachari.Game
                 if (blow * BossMoves.HardestBlow(foe, HeavyThrough(style)) >= PlayerMaximumHealth) return double.PositiveInfinity; // no potion helps against that
                 var fight = new FallRisk
                 {
-                    Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = PotionHealing(potion), Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),
+                    Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = PotionHealing(potion, style), Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),
                     Barrier = MaximumBarrierFor(style), Avoid = Math.Min(1, (BlockChanceFor(style) + EvasionFor(style)) / 100.0),
                     Interval = foe.AttackInterval, Fights = LongFight,
                 };
