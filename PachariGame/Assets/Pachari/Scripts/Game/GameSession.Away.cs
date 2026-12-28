@@ -22,6 +22,8 @@ namespace Pachari.Game
             private readonly Action<OfflineReport, DateTime> maxed;
             private readonly Action<OfflineReport> closest;
             private readonly OfflineProgress.OfflineCount count;
+            private readonly MealLeft meal; // as it was when the time away began
+            private readonly DateTime leftUtc;
             private UnityEngine.Random.State dice;
             private bool hasDice;
 
@@ -34,8 +36,12 @@ namespace Pachari.Game
                 (this.session, beganUtc) = (session, nowUtc);
                 maxed = session.WatchMaxedWhileAway(lastSavedUtc);
                 closest = session.WatchClosestFight();
+                (meal, leftUtc) = (session.mealAtSave ?? session.MealNow, lastSavedUtc);
+                session.mealAtSave = null;
+                session.SetMeal(meal, meal.Seconds);
                 // At each midnight on the way the day's bounties and camp tasks change, so work counts for the day it was done.
                 count = new OfflineProgress.OfflineCount(session.Runner, session.Skills, session.Inventory, lastSavedUtc, nowUtc, session.Combat, session.NewDayAway);
+                if (meal.Seconds > 0) count.StopAt(meal.Seconds, () => session.SetMeal(meal, 0));
             }
 
             /// <summary>Counts on. False when the time for this piece was up first; the next call goes on from there.</summary>
@@ -77,15 +83,25 @@ namespace Pachari.Game
                 if (session.Farming.HasPlantedPlots && actionSkill != "farming")
                     session.Statistics.RecordTime("farming", report.TimeAway.TotalSeconds, offline: true);
                 void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
+                double mealLeft = meal.Seconds - Math.Max(0, (nowUtc - leftUtc).TotalSeconds);
                 session.Farming.Harvested += OnHarvest;
-                try { session.Farming.Tick(nowUtc); }
+                try
+                {
+                    if (meal.Seconds > 0 && mealLeft < 0)
+                    {
+                        // What was ripe before the meal ended is brought in with it.
+                        session.SetMeal(meal, meal.Seconds);
+                        session.Farming.Tick(leftUtc.AddSeconds(meal.Seconds));
+                    }
+                    session.SetMeal(meal, mealLeft);
+                    session.Farming.Tick(nowUtc);
+                }
                 finally { session.Farming.Harvested -= OnHarvest; }
                 maxed(report, nowUtc);
                 closest(report);
                 // What runs out by itself was set to the moment the profile was read.
                 float counted = (float)Math.Max(0, (nowUtc - beganUtc).TotalSeconds);
                 if (counted <= 0) return;
-                session.TickFoodBuff(counted);
                 session.Goals.Tick(counted, nowUtc);
                 session.Merchant.Tick(counted);
             }

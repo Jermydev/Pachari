@@ -9,12 +9,16 @@ namespace Pachari.Skills
     /// </summary>
     public static class NewAnimals
     {
-        internal const bool InThisVersion = false;
+        internal const bool InThisVersion = true;
         /// <summary>The first save version that is written with the switch on. A job in an older save may lack what its recipe takes now (GameSession.SupplyOldJob),
         /// so this goes up together with the two numbers above.</summary>
         internal const int FirstSaveVersion = 34;
 
         /// <summary>The tests of the new animals switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;
+
+        /// <summary>What the Hunting page says: the new animals also give wool, horn, shell, honeycomb and oil.</summary>
+        internal const string HuntBefore = "Hunt animals for leather, meat and feathers.", HuntNow = "Hunt animals for meat, leather, feathers and more.";
+        internal static string TextNow(string text) => IsOn && text == HuntBefore ? HuntNow : text;
     }
 }

@@ -330,7 +330,7 @@ namespace Pachari.UI
             {
                 var n = inventory.Count(id);
                 var item = database?.FindItem(id);
-                if (item != null) totalValue += item.BaseValue * n;
+                if (item != null) totalValue += SoldFor(n, item.BaseValue);
                 var skill = SkillOf(id, item);
                 string key = tabsNow?.TabOf(id) is { } own ? KeyOf(own) : skill?.Id ?? "other";
                 filled.Add(key);

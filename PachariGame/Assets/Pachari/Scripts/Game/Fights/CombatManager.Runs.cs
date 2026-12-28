@@ -43,7 +43,7 @@ namespace Pachari.Game
         // Live play and the long steps of the time away drink at slightly different moments.
         private const int SparePotionPercent = 10, SparePotions = 2;
 
-        /// <summary>The part of the speed bonus that can end in the middle of a run (a surge, friends at the fire), set by the session.</summary>
+        /// <summary>The part of the speed bonus that can end in the middle of a run (a surge, a meal, friends at the fire), set by the session.</summary>
         public Func<string, int> PassingSpeedBonus;
 
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>

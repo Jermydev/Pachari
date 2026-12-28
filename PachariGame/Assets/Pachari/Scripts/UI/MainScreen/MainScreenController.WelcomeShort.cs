@@ -143,7 +143,7 @@ namespace Pachari.UI
         {
             var (area, enemy) = combat.BestHeldFight(style);
             if (enemy == null) return ("Choose a fight", () => ShowFightingPage(style));
-            return ($"Fight {enemy.DisplayName}", () => { combat.StartAreaCombat(area, enemy, style); ShowFightingPage(style); });
+            return ($"Fight {ItemCatalog.InText(enemy.DisplayName)}", () => { combat.StartAreaCombat(area, enemy, style); ShowFightingPage(style); });
         }
 
         /// <summary>What the second button does: back to the same work, or to what stopped it.</summary>

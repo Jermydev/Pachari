@@ -200,6 +200,32 @@ namespace Pachari.Tests
             Assert.AreEqual(1, session.Inventory.Count("frostbound_tome"));
         }
 
+        /// <summary>The same for a book beside a staff: with a full bank, and when the wand of the set is gone.</summary>
+        [Test]
+        public void ASavedSetNeverLeavesTheBookBesideAStaff()
+        {
+            var session = WithBook("oak_wand", "frostbound_tome");
+            var light = session.GearSets.SaveNew("magic", "Light");
+            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, database.FindItem("oak_staff")));
+            var heavy = session.GearSets.SaveNew("magic", "Heavy");
+            (string, string) Hands() => (session.Equipment.GetItemId("magic", EquipmentSlot.Tool), session.Equipment.GetItemId("magic", EquipmentSlot.Book));
+
+            long wands = session.Inventory.Count("oak_wand");
+            session.Inventory.Set("oak_wand", 0);
+            var report = session.GearSets.Wear(light);
+            Assert.AreEqual(("oak_staff", (string)null), Hands(), report.Text);
+            Assert.AreEqual(1, session.Inventory.Count("frostbound_tome"));
+            StringAssert.EndsWith("A staff needs both hands. Put on a wand first.", report.Text);
+
+            session.Inventory.Set("oak_wand", wands);
+            Assert.IsTrue(session.GearSets.Wear(light).Complete);
+            foreach (var item in database.AllItems.Where(i => i != null && session.Inventory.Count(i.Id) == 0 && !session.Equipment.Wears(i.Id)))
+                if (session.Inventory.UsedSlots < session.Inventory.Capacity) session.Inventory.Add(item.Id, 1);
+            report = session.GearSets.Wear(heavy);
+            Assert.AreEqual(("oak_wand", "frostbound_tome"), Hands(), report.Text);
+            StringAssert.EndsWith("A staff needs both hands, and your bank has no room for your Frostbound Tome.", report.Text);
+        }
+
         public static string Table(SkillDatabase database)
         {
             var text = new StringBuilder();

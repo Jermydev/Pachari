@@ -51,6 +51,7 @@ namespace Pachari.Tests
             foreach (string gate in database.CombatAreas.Select(a => a.Id).Concat(database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id)).Concat(database.Dungeons.Select(d => d.Id)))
                 session.Combat.Records[gate] = 1000;
             session.Combat.Note("summit_map");
+            session.Combat.Note(LastAct.DungeonOpenRecord);
             return session;
         }
 

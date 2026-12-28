@@ -77,9 +77,6 @@ namespace Pachari.Game
 
         // Finds while working, in percent per hour of the action's own time. Faster work finds more.
         private static readonly GearOdds WorkPerHour = new(60, 9, 1.2);
-        // Where there are more kinds to find, each turns up as often as before (NewWorkGear). Mining and Woodcutting keep their geodes and logs.
-        private static readonly GearOdds MoreKindsPerHour = new(92, 10.4, 1.4), MoreKindsInWaterPerHour = new(107, 11.6, 1.5);
-        private static readonly HashSet<string> MoreKinds = new(StringComparer.Ordinal) { "hunting" };
         // Crops grow on six plots at once, day and night, so an hour of one plot counts for little.
         private static readonly GearOdds PlotPerHour = new(3, .4, .05);
         private static readonly GearOdds WaterPerHour = new(70, 10, 1.3);
@@ -90,13 +87,15 @@ namespace Pachari.Game
             { "herbalism", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
         public static bool FindsWhileWorking(string skillId) => skillId != null && WorkSkills.Contains(skillId);
 
+        // All chances here are written for the kinds there were in December 2026. Kinds that joined later (NewWorkGear) come on top: see WithLater.
+
         /// <summary>The chance, in percent, that one round of an action turns up a piece of that skill's gear.</summary>
         public static GearOdds ForAction(SkillAction action)
         {
             if (action?.Skill == null || action.IsOneOff) return default;
             if (action.CatchesFromTool) return ForWater(action);
             if (!FindsWhileWorking(action.Skill.Id)) return default;
-            return (NewWorkGear.IsOn && MoreKinds.Contains(action.Skill.Id) ? MoreKindsPerHour : WorkPerHour).Times(action.Duration / 3600.0);
+            return WorkPerHour.Times(action.Duration / 3600.0);
         }
 
         /// <summary>Only the deep spots bring up gear, better pieces in the higher ones.</summary>
@@ -104,9 +103,8 @@ namespace Pachari.Game
         {
             if (water == null || !water.CatchesFromTool || !water.IsDeepSpot) return default;
             int level = water.RequiredLevel;
-            var hour = NewWorkGear.IsOn ? MoreKindsInWaterPerHour : WaterPerHour;
-            return new GearOdds(hour.Uncommon, level >= RareWaterLevel ? hour.Rare : 0,
-                level >= LegendaryWaterLevel ? hour.Legendary : 0).Times(water.Duration / 3600.0);
+            return new GearOdds(WaterPerHour.Uncommon, level >= RareWaterLevel ? WaterPerHour.Rare : 0,
+                level >= LegendaryWaterLevel ? WaterPerHour.Legendary : 0).Times(water.Duration / 3600.0);
         }
 
         public static GearOdds ForHarvest(FarmingCropDefinition crop) => crop == null ? default : PlotPerHour.Times(crop.GrowthHours);
@@ -116,6 +114,7 @@ namespace Pachari.Game
         private static SkillDatabase builtFor;
         private static int builtItems;
         private static readonly Dictionary<(string owner, GearRarity rarity), List<ItemDefinition>> pools = new();
+        private static readonly Dictionary<(string owner, GearRarity rarity), int> laterKinds = new();
 
         /// <summary>The key for gear of any gathering or crafting skill; a skill's own id gives only that skill's.</summary>
         public const string AnyWork = "";
@@ -131,14 +130,37 @@ namespace Pachari.Game
         /// <summary>True for rare work gear that only comes from fights, treasure maps and the Gloam Peddler, and only to somebody who does not have it.</summary>
         public static bool IsOnlyFromFights(ItemDefinition item) => item != null && FightFinds.Contains(item.Id);
         private static List<ItemDefinition> MissingFightFinds(SkillDatabase database, Func<ItemDefinition, bool> has) =>
-            has == null || !NewWorkGear.IsOn ? new List<ItemDefinition>() : FightFinds.OrderBy(id => id, StringComparer.Ordinal).Select(database.FindItem).Where(i => i != null && !has(i)).ToList();
-        // Half of the rare work gear out there is one of these, as long as one is missing.
-        private static bool TryFightFind(SkillDatabase database, GearRarity rarity, Func<ItemDefinition, bool> has, Func<int, int> roll, out ItemDefinition piece)
+            has == null || !NewWorkGear.IsOn ? NothingMissing : FightFinds.OrderBy(id => id, StringComparer.Ordinal).Select(database.FindItem).Where(i => i != null && !has(i)).ToList();
+        private static readonly List<ItemDefinition> NothingMissing = new();
+
+        // ---- More kinds, and none gets rarer ----
+
+        // What one roll of a rarity brings, in parts of its written chance: gear for fighters, gear for work, and work gear that is only won. The first two
+        // were one whole together. Every later kind adds the part of an older one, as the pieces of a raid do, and what is only won adds half of what
+        // work gear had, as long as one of them is missing.
+        private static (double fighters, double work, double won) Parts(SkillDatabase database, string owner, GearRarity rarity, double fighters, bool misses)
         {
-            piece = null;
-            if (rarity != GearRarity.Rare || MissingFightFinds(database, has) is not { Count: > 0 } missing || roll(2) != 0) return false;
-            piece = missing[roll(missing.Count)];
-            return true;
+            int all = Pool(database, owner, rarity).Count, later = laterKinds.GetValueOrDefault((owner ?? AnyWork, rarity));
+            double work = 1 - fighters;
+            return (fighters, later > 0 && later < all ? work * all / (all - later) : work, misses && rarity == GearRarity.Rare && string.IsNullOrEmpty(owner) ? work / 2 : 0);
+        }
+
+        private static GearOdds WithLater(GearOdds odds, string owner, SkillDatabase database, double fighters, bool misses)
+        {
+            double Now(GearRarity rarity) => odds.Of(rarity) <= 0 ? 0 : Parts(database, owner, rarity, fighters, misses) is var (f, w, won) ? odds.Of(rarity) * (f + w + won) : 0;
+            return new GearOdds(Now(GearRarity.Uncommon), Now(GearRarity.Rare), Now(GearRarity.Legendary));
+        }
+
+        /// <summary>The chances as they are now, with the kinds that joined later: what is rolled and what the pages say.</summary>
+        /// <param name="misses">For somebody who misses a piece that is only won (<see cref="IsOnlyFromFights"/>).</param>
+        public static GearOdds WithLater(GearOdds odds, string owner, SkillDatabase database, bool fight = false, bool misses = false) =>
+            WithLater(odds, owner, database, fight ? .5 : 0, misses);
+
+        /// <summary>The same for one opened geode or hollow log, whose gear is half of the time for the skill that found it.</summary>
+        public static GearOdds OpeningNow(string skillId, SkillDatabase database)
+        {
+            GearOdds own = WithLater(Opening, skillId, database), any = WithLater(Opening, AnyWork, database);
+            return new GearOdds((own.Uncommon + any.Uncommon) / 2, (own.Rare + any.Rare) / 2, (own.Legendary + any.Legendary) / 2);
         }
 
         public static IReadOnlyList<ItemDefinition> Pool(SkillDatabase database, string owner, GearRarity rarity)
@@ -148,12 +170,15 @@ namespace Pachari.Game
             if (!ReferenceEquals(builtFor, database) || builtItems != count)
             {
                 pools.Clear();
+                laterKinds.Clear();
+                var later = NewWorkGear.IsOn ? new HashSet<ItemDefinition>(database.LaterItems) : new HashSet<ItemDefinition>();
                 foreach (var item in database.AllItems.Where(i => IsFound(i) && !IsOnlyFromFights(i)).OrderBy(i => i.Id, StringComparer.Ordinal))
                 {
                     void Put(string key)
                     {
                         if (!pools.TryGetValue((key, item.GearRarity), out var list)) pools[(key, item.GearRarity)] = list = new List<ItemDefinition>();
                         list.Add(item);
+                        if (later.Contains(item)) laterKinds[(key, item.GearRarity)] = laterKinds.GetValueOrDefault((key, item.GearRarity)) + 1;
                     }
                     Put(item.EquipmentSkillId);
                     if (item.EquipmentSkillId != Fighters) Put(AnyWork);
@@ -172,14 +197,22 @@ namespace Pachari.Game
         public static ItemDefinition Roll(GearOdds odds, string owner, SkillDatabase database, Random random, bool fight = false, Func<ItemDefinition, bool> has = null)
         {
             if (odds.IsNone) return null;
+            var missing = owner == AnyWork ? MissingFightFinds(database, has) : NothingMissing;
+            double fighters = fight ? .5 : 0;
+            odds = WithLater(odds, owner, database, fighters, missing.Count > 0);
             double ticket = random.NextDouble() * 100;
             GearRarity rarity;
             if (ticket < odds.Legendary) rarity = GearRarity.Legendary;
             else if (ticket < odds.Legendary + odds.Rare) rarity = GearRarity.Rare;
             else if (ticket < odds.Total) rarity = GearRarity.Uncommon;
             else return null;
-            if (fight && random.Next(2) == 0) owner = Fighters;
-            if (owner == AnyWork && TryFightFind(database, rarity, has, random.Next, out var won)) return won;
+            var parts = Parts(database, owner, rarity, fighters, missing.Count > 0);
+            if (fight || parts.won > 0)
+            {
+                double whose = random.NextDouble() * (parts.fighters + parts.work + parts.won);
+                if (whose < parts.fighters) owner = Fighters;
+                else if (whose >= parts.fighters + parts.work) return Pick(missing, random);
+            }
             return Pick(Pool(database, owner, rarity), random);
         }
 
@@ -206,8 +239,8 @@ namespace Pachari.Game
             string a = rarity == GearRarity.Uncommon ? "an" : "a";
             if (item.EquipmentSkillId != Fighters && !IsOnlyFromFights(item))
             {
-                places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Mining, the others for any skill."));
-                places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece. Half of them are for Woodcutting, the others for any skill."));
+                places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(OpeningNow("mining", database).Of(rarity))} chance of {a} {name} piece. Half of them are for Mining, the others for any skill."));
+                places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(OpeningNow("woodcutting", database).Of(rarity))} chance of {a} {name} piece. Half of them are for Woodcutting, the others for any skill."));
                 string skillId = item.EquipmentSkillId;
                 string skill = database.Get(skillId)?.DisplayName ?? skillId;
                 if (skillId == "fishing")
@@ -219,11 +252,12 @@ namespace Pachari.Game
                 else if (skillId == "farming") places.Add(("Farming", $"A small chance of {a} {name} Farming piece with every harvest."));
                 else if (FindsWhileWorking(skillId)) places.Add((skill, $"A tiny chance of {a} {name} {skill} piece while you work."));
             }
-            places.Add(("Dungeon chests", $"A dungeon chest has a {Percent(DungeonChest.Of(rarity))} chance of {a} {name} piece, less from a dungeon far below your level."));
-            places.Add(("Golden enemies", $"Now and then an enemy is golden, at every place but never in a dungeon. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
-            places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
-            places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));
-            if (IsOnlyFromFights(item)) places.Add(("Treasure maps", $"The chest at the end of a map has a {Percent(TreasureMaps.Gear.Of(rarity))} chance of {a} {name} piece."));
+            string Won(GearOdds odds, bool fight = true) => Percent(WithLater(odds, AnyWork, database, fight, IsOnlyFromFights(item)).Of(rarity));
+            places.Add(("Dungeon chests", $"A dungeon chest has a {Won(DungeonChest)} chance of {a} {name} piece, less from a dungeon far below your level."));
+            places.Add(("Golden enemies", $"Now and then an enemy is golden, at every place but never in a dungeon. It has a {Won(GoldenEnemies.Gear)} chance of {a} {name} piece."));
+            places.Add(("Raid bosses", $"A win has a {Won(RaidBossWin)} chance of {a} {name} piece, against the weekend giant {Won(GiantWin)}."));
+            places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Won(TowerReward)} chance of {a} {name} piece."));
+            if (IsOnlyFromFights(item)) places.Add(("Treasure maps", $"The chest at the end of a map has a {Won(TreasureMaps.Gear, false)} chance of {a} {name} piece."));
             if (rarity != GearRarity.Uncommon) places.Add(("Gloam Peddler", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
             return places;
         }
@@ -244,13 +278,17 @@ namespace Pachari.Game
         /// <summary>The special piece he brings on this visit, or null. <paramref name="roll"/> gives a whole number below its argument.</summary>
         public static ItemDefinition MerchantPiece(SkillDatabase database, Func<int, int> roll, Func<ItemDefinition, bool> has = null)
         {
-            int ticket = roll(100);
-            var rarity = ticket < MerchantLegendaryPercent ? GearRarity.Legendary
-                : ticket < MerchantLegendaryPercent + MerchantRarePercent ? GearRarity.Rare : GearRarity.None;
+            const double fighters = 1 / 4.0;
+            const int fine = 10_000;
+            double Part() => roll(fine) / (double)fine;
+            var missing = MissingFightFinds(database, has);
+            var odds = WithLater(new GearOdds(0, MerchantRarePercent, MerchantLegendaryPercent), AnyWork, database, fighters, missing.Count > 0);
+            double ticket = Part() * 100;
+            var rarity = ticket < odds.Legendary ? GearRarity.Legendary : ticket < odds.Legendary + odds.Rare ? GearRarity.Rare : GearRarity.None;
             if (rarity == GearRarity.None) return null;
-            bool fighters = roll(4) == 0;
-            if (!fighters && TryFightFind(database, rarity, has, roll, out var won)) return won;
-            var pool = Pool(database, fighters ? Fighters : AnyWork, rarity);
+            var parts = Parts(database, AnyWork, rarity, fighters, missing.Count > 0);
+            double whose = Part() * (parts.fighters + parts.work + parts.won);
+            IReadOnlyList<ItemDefinition> pool = whose >= parts.fighters + parts.work ? missing : Pool(database, whose < parts.fighters ? Fighters : AnyWork, rarity);
             return pool.Count == 0 ? null : pool[roll(pool.Count)];
         }
     }

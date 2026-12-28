@@ -80,7 +80,7 @@ namespace Pachari.Game
             foreach (var pet in report.PetsFound.Select(CompanionCatalog.Find).Where(p => p != null))
                 news.Add(new News("A new companion", $"{pet.Name} the {pet.Kind}", $"{pet.Name} the {pet.Kind} joined you.", petId: pet.Id));
             foreach (string map in report.Fight?.Maps ?? new List<string>())
-                news.Add(new News("A map", $"The map of {map}", $"You found the map of {map}.", journal: "map_piece"));
+                news.Add(new News("A map", $"The map of {ItemCatalog.DungeonInText(map)}", $"You found the map of {ItemCatalog.DungeonInText(map)}.", journal: "map_piece"));
             AddFinds(news, summary, 2, "Rare find", "rare");
             AddLevels(news, report, summary, facts);
             if (report.Fight is { Golden: > 0 } lucky)
@@ -192,7 +192,7 @@ namespace Pachari.Game
             if (report.Fight is { } fight)
                 return fight.Stop switch
                 {
-                    CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you{WhyBeaten(fight, facts)} You lost nothing.",
+                    CombatAwayStop.Defeated => $"Then {ItemCatalog.InText(fight.EnemyName)} beat you{WhyBeaten(fight, facts)} You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
                     CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. Turn on Run again in the fight, and it goes on by itself.",
                     CombatAwayStop.PotionsLow => fight.Goal?.why ?? "Then your potions ran low.",

@@ -92,7 +92,7 @@ namespace Pachari.Game
             foreach (var boss in RaidCatalog.Bosses)
             {
                 string id = boss.Id;
-                all.Add(new Title("raid." + id, $"Bane of {boss.Name}", $"Win the weekend raid against {boss.Name}.", "Fighting", "trophy:" + id, s => s.Raids.HasTrophy(id)));
+                all.Add(new Title("raid." + id, $"Bane of {ItemCatalog.InText(boss.Name)}", $"Win the weekend raid against {ItemCatalog.InText(boss.Name)}.", "Fighting", "trophy:" + id, s => s.Raids.HasTrophy(id)));
             }
             FromAchievement("raid_10", "Raid Veteran", "Fighting", "item:bandit_token");
             foreach (var (floor, name, picture) in new[] { (20, "Tower Climber", "item:stormglass_shard"), (40, "Above the Clouds", "item:chicken_feather") })

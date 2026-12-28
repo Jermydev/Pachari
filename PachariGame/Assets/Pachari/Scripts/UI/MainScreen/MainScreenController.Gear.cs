@@ -122,10 +122,10 @@ namespace Pachari.UI
 
         // ---- Finds ----
 
-        /// <summary>Shows rare and legendary finds one after the other, once nothing else asks for the player's eyes.</summary>
+        /// <summary>Shows rare and legendary finds one after the other, once nothing else asks for the player's eyes. Behind the small window nobody would see them.</summary>
         private void ShowNextFind()
         {
-            if (currentSession == null || currentSession.UnseenFinds.Count == 0 || !IsShown(mainScreen) || IsShortcutBlocked() || IsHelpOpen || IsItemInfoOpen || IsSearchOpen || IsChestWindowOpen) return;
+            if (currentSession == null || currentSession.UnseenFinds.Count == 0 || !IsShown(mainScreen) || GameSettings.SmallWindow || IsShortcutBlocked() || IsHelpOpen || IsItemInfoOpen || IsSearchOpen || IsChestWindowOpen) return;
             var item = currentSession.TakeUnseenFind();
             if (item == null) return;
             if (item.GearRarity == GearRarity.Legendary) ShowLegendary(item);

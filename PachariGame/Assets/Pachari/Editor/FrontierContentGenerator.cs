@@ -257,7 +257,7 @@ namespace Pachari.Editor
                     new CombatDropDefinition(items[supply], 30, 3, 6), new CombatDropDefinition(items[uncommon], 16, 2, 4),
                     new CombatDropDefinition(items[rare], 7, 1, 2), new CombatDropDefinition(relic, 3) };
                 dungeons.Add(new DungeonDefinition(id, original.DisplayName, original.RecommendedLevel,
-                    $"Defeat {bossName} to win the {title}.", waves, drops, chest));
+                    $"Defeat {Pachari.Game.ItemCatalog.InText(bossName)}{(bossName.Contains(", ") ? "," : "")} to win the {title}.", waves, drops, chest));
             }
             Vault("hobgoblin_camp", "Warband Chest", "hobgoblin_chief", "Ghelbak, the Hob Chief", 12, Melee,
                 "dungeon_coins", "iron_bar", "hobgoblin_crest", "hobgoblin_sigil", moon);

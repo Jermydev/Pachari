@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sap Stained Overalls
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: sap_stained_overalls
-  displayName: Sap Stained Overalls
+  displayName: Sap-Stained Overalls
   rarity: Uncommon
   description: Twigs stick to them. Useful twigs.
   baseValue: 500

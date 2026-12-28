@@ -57,7 +57,11 @@ namespace Pachari.UI
             PlaceContentToasts();
         }
 
-        private void InviteToCamp() => OnlineServices.Lobby.OpenInviteDialog();
+        private void InviteToCamp()
+        {
+            string anotherWay = OnlineServices.Lobby.InviteAnotherWay;
+            if (anotherWay.Length > 0) ShowNotice(anotherWay); else OnlineServices.Lobby.OpenInviteDialog();
+        }
 
         private (string style, int level) PartyClassOf(ulong id)
         {

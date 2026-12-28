@@ -73,7 +73,7 @@ namespace Pachari.Game
             foreach (var dungeon in database.Dungeons.Where(d => d != null && d.ChestDrops.Any(c => c?.Item == item)))
             {
                 bool open = string.IsNullOrEmpty(session.Combat.WhyNotDungeon(dungeon, style));
-                Consider(new ItemPlace { Open = open, Text = $"the chest of {dungeon.DisplayName}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
+                Consider(new ItemPlace { Open = open, Text = $"the chest of {ItemCatalog.DungeonInText(dungeon.DisplayName)}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
                     Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName } }, -dungeon.RecommendedLevel - .5);
             }
             return best;
@@ -102,7 +102,7 @@ namespace Pachari.Game
             foreach (var dungeon in database.Dungeons.Where(d => d != null))
             {
                 bool open = string.IsNullOrEmpty(session.Combat.WhyNotDungeon(dungeon, style));
-                consider(new ItemPlace { Open = open, Text = $"dungeon chests, such as {dungeon.DisplayName}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
+                consider(new ItemPlace { Open = open, Text = $"dungeon chests, such as {ItemCatalog.DungeonInText(dungeon.DisplayName)}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
                     Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName } }, open ? 100 + dungeon.RecommendedLevel : -dungeon.RecommendedLevel - .5);
             }
         }

@@ -74,6 +74,68 @@ namespace Pachari.Tests
             foreach (var rarity in Rarities) Assert.AreEqual(72, GearFinds.Pool(db, GearFinds.AnyWork, rarity).Count);
         }
 
+        /// <summary>
+        /// Every place that gives gear, played with the switch off and on: all pieces that were there before turn up as often as they did, the new ones come on top.
+        /// Somebody who misses the pieces that are only won meets those on top as well.
+        /// </summary>
+        [Test] public void NoOlderPieceGetsRarerThroughTheNewOnes() => Cases.Run(this);
+        [Case("a geode", "mining", 0, 1.33)]
+        [Case("a hollow log", "woodcutting", 0, 1.33)]
+        [Case("an animal", "hunting", 0, 1.5)]
+        [Case("deep water", "fishing", 0, 1.5)]
+        [Case("a win in a fight", GearFinds.AnyWork, 1, 1.08)]
+        [Case("a treasure map", GearFinds.AnyWork, 2, 1.17)]
+        [Case("the Gloam Peddler", GearFinds.AnyWork, 3, 0)]
+        private void NoOlderPieceGetsRarerThroughTheNewOnes(string place, string owner, int kind, double small)
+        {
+            const int tries = 600_000;
+            var odds = new GearOdds(30, 20, 10);
+            var newest = db.LaterItems.ToHashSet();
+            (Dictionary<GearRarity, int> old, Dictionary<GearRarity, int> all, int won) Play()
+            {
+                var dice = new Random(17);
+                Dictionary<GearRarity, int> old = Rarities.ToDictionary(r => r, _ => 0), all = Rarities.ToDictionary(r => r, _ => 0);
+                int won = 0;
+                var find = GearFinds.WorkFindFor(owner, 99);
+                for (int i = 0; i < tries; i++)
+                {
+                    var piece = kind == 3 ? GearFinds.MerchantPiece(db, dice.Next, _ => false)
+                        : GearFinds.Roll(odds, find != null ? GearFinds.OwnerIn(find, dice) : owner, db, dice, kind == 1, kind > 0 ? _ => false : null);
+                    if (piece == null) continue;
+                    all[piece.GearRarity]++;
+                    if (GearFinds.IsOnlyFromFights(piece)) won++;
+                    if (!newest.Contains(piece)) old[piece.GearRarity]++;
+                }
+                return (old, all, won);
+            }
+            var before = Off(Play);
+            var now = Play();
+            foreach (var rarity in Rarities.Where(r => before.old[r] > 0))
+            {
+                Assert.AreEqual(before.old[rarity], before.all[rarity]);
+                Assert.AreEqual(1, now.old[rarity] / (double)before.old[rarity], .03, $"{place}, {rarity}: {before.old[rarity]} before, {now.old[rarity]} now");
+                Assert.Greater(now.all[rarity], before.all[rarity], $"{place}, {rarity}: the new ones on top");
+            }
+            if (small > 0) Assert.AreEqual(small, now.all[GearRarity.Uncommon] / (double)before.all[GearRarity.Uncommon], .03, place);
+            Assert.AreEqual(kind > 0, now.won > 0, place);
+        }
+
+        /// <summary>The chance on the page of an item, a geode or a chest is the one that is rolled.</summary>
+        [Test]
+        public void ThePagesSayTheChancesThatAreRolled()
+        {
+            var geode = GearFinds.OpeningNow("mining", db);
+            Assert.AreEqual(8, geode.Uncommon, .01);
+            Assert.AreEqual(6, Off(() => GearFinds.OpeningNow("mining", db)).Uncommon, 1e-9);
+            var small = GearFinds.Pool(db, "mining", GearRarity.Uncommon)[0];
+            StringAssert.Contains("has a 8% chance", GearFinds.PlacesOf(small, db).Single(p => p.place == "Geodes").detail);
+            StringAssert.Contains("8% chance", ItemRoutes.GearInside(db, db.FindItem("starlit_geode")).Single(r => r.Rarity == GearRarity.Uncommon).Note);
+            var won = db.LaterItems.First(GearFinds.IsOnlyFromFights);
+            double inChest = GearFinds.WithLater(GearFinds.DungeonChest, GearFinds.AnyWork, db, fight: true, misses: true).Rare;
+            Assert.AreEqual(GearFinds.DungeonChest.Rare * (.5 + .5 * 76 / 72 + .25), inChest, 1e-9);
+            StringAssert.Contains($"{inChest:0.##}%", GearFinds.PlacesOf(won, db).Single(p => p.place == "Dungeon chests").detail);
+        }
+
         /// <summary>The same dice give the same finds as before, also when somebody asks what the player has.</summary>
         [Test]
         public void WhileTheSwitchIsOffTheDiceFallAsBefore()
@@ -261,19 +323,22 @@ namespace Pachari.Tests
         [Test]
         public void ADungeonGivesOneOfThemInTwentyFiveToEightyHours()
         {
-            double perChest = GearFinds.DungeonChest.Rare / 100 / 2 / 2; // half is for fighters, and half of the rest is one of these
+            double perChest = GearFinds.DungeonChest.Rare / 100 / 2 / 2; // half is for fighters, and half as much as the rest comes on top for one of these
             Assert.That(1 / (perChest * 65), Is.InRange(20, 30));
             Assert.That(1 / (perChest * 20), Is.InRange(70, 90));
         }
 
         // ---- How often ----
 
-        /// <summary>Plays 3,000 hours of each work and compares with the table of the plan: hours for a small, a rare and a legendary piece of that skill.</summary>
+        /// <summary>
+        /// Plays 3,000 hours of each work and compares with the table of the plan: hours for a small, a rare and a legendary piece of that skill. In Mining and
+        /// Woodcutting the plan said 2.6, 19 and 154: there the new kinds would have made the old ones rarer, so they come on top now.
+        /// </summary>
         [Test] public void ThreeThousandHoursOfWorkGiveWhatThePlanSays() => Cases.Run(this);
         [Case("hunting", 1.1, 9.5, 71)]
         [Case("fishing", .93, 8.6, 67)]
-        [Case("mining", 2.6, 19, 154)]
-        [Case("woodcutting", 2.6, 19, 154)]
+        [Case("mining", 1.8, 16.4, 133)]
+        [Case("woodcutting", 1.8, 16.4, 133)]
         private void ThreeThousandHoursOfWorkGiveWhatThePlanSays(string skill, double small, double rare, double legendary)
         {
             const int hours = 3000;

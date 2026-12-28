@@ -62,6 +62,10 @@ namespace Pachari.Game
 
         private int GearSum(GearPerk perk) => GearPerkFor(ActiveSkillId, perk);
 
+        /// <summary>How much faster the attacks come with the gear worn in a style, with the shared charm, in percent.</summary>
+        internal int GearSpeed(string style) => equipment == null ? 0
+            : equipment.ActionSpeedBonusPercent(ValidStyle(style), database) + equipment.ActionSpeedBonusPercent(GearFinds.Fighters, database);
+
         /// <summary>How many times one hit lands with luck: 2 for a critical hit, and the same again when it strikes twice.</summary>
         internal int LuckyHits(string style, Func<int, int> roll)
         {

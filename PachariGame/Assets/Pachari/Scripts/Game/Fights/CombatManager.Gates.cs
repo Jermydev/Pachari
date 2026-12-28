@@ -65,7 +65,7 @@ namespace Pachari.Game
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
         public string Gate(string id)
         {
-            string progressGate = GateNeeds.TryGetValue(id ?? "", out var need) ? Record(need.key) >= need.goal ? "" : need.goal == 1 ? $"Clear {need.names}" : $"Beat {need.goal} {need.names}: {Record(need.key)} done"
+            string progressGate = GateNeeds.TryGetValue(id ?? "", out var need) ? Record(need.key) >= need.goal ? "" : need.goal == 1 ? $"Clear {ItemCatalog.DungeonInText(need.names)}" : $"Beat {need.goal} {need.names}: {Record(need.key)} done"
             : id switch
             {
                 "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in the Citadel of the Black Sun: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
@@ -97,9 +97,9 @@ namespace Pachari.Game
                 if (Gate(id).Length == 0) return null;
                 (string text, string targetId) step;
                 if (GateNeeds.TryGetValue(id, out var need) && Record(need.key) < need.goal)
-                    step = (need.goal == 1 ? $"First clear {need.names}" : $"First beat {need.goal} {need.names}: {Record(need.key)} of {need.goal}", need.key);
+                    step = (need.goal == 1 ? $"First clear {ItemCatalog.DungeonInText(need.names)}" : $"First beat {need.goal} {need.names}: {Record(need.key)} of {need.goal}", need.key);
                 else if (System.Array.Find(DungeonMaps, m => m.DungeonId == id) is { DungeonId: not null } map)
-                    step = ($"Find the map of {map.DungeonName}: the {map.EnemyName} carries it, for sure after {MapForSure:N0} wins ({System.Math.Min(Record(map.EnemyId), MapForSure):N0} done)", map.EnemyId);
+                    step = ($"Find the map of {ItemCatalog.DungeonInText(map.DungeonName)}: the {map.EnemyName} carries it, for sure after {MapForSure:N0} wins ({System.Math.Min(Record(map.EnemyId), MapForSure):N0} done)", map.EnemyId);
                 else if (id == "starfall_summit") step = ("Find the map of the summit in the Citadel of the Black Sun", "void_citadel");
                 else return null;
                 string place = PlaceOf(step.targetId);
@@ -153,7 +153,7 @@ namespace Pachari.Game
                 if (Record(enemy.Id) < MapForSure && Random.Range(0, DungeonMapRollSize) != 0) break;
                 Records[MapRecordId(map.DungeonId)] = 1;
                 TellMap(map.DungeonId, map.DungeonName);
-                return $" Discovered the {map.DungeonName} map!";
+                return $" You found the map of {ItemCatalog.DungeonInText(map.DungeonName)}!";
             }
             return "";
         }

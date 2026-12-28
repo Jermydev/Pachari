@@ -184,17 +184,17 @@ namespace Pachari.Game
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
             Current.Raids.Settled += SaveNow;
             Current.Raids.IsTrading = () => trade.Stage != TradeStage.None;
-            Current.Raids.FightStarted -= CloseTradeForDungeon;
-            Current.Raids.FightStarted += CloseTradeForDungeon;
+            Current.Raids.FightStarted -= CloseTradeForFight;
+            Current.Raids.FightStarted += CloseTradeForFight;
             var campmates = new List<(string, int)>();
             foreach (var player in Camp.Players) if (!player.IsLocal) campmates.Add((player.SkillId, player.Level));
             Current.Camp.SetCampmates(campmates);
         }
 
-        /// <summary>Someone opened a trade in the moment the host started the dungeon: everything goes back to the banks.</summary>
-        private void CloseTradeForDungeon()
+        /// <summary>A trade was open when the host started the raid or the dungeon: nothing lies over a fight, and everything goes back to the banks.</summary>
+        private void CloseTradeForFight()
         {
-            if (Current?.Raids.Fighter?.Boss.IsDungeon == true && trade.Stage != TradeStage.None) trade.Cancel();
+            if (Current?.Raids.IsFighting == true && trade.Stage != TradeStage.None) trade.Cancel();
         }
 
         /// <summary>

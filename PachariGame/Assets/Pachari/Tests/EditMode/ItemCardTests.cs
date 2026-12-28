@@ -501,7 +501,7 @@ namespace Pachari.Tests
                     string Last(string line) => line.Split(new[] { " · " }, StringSplitOptions.None).Last();
                     Assert.AreEqual(length, Last((string)Call("BuffText", meal)), $"{meal.Id}: the card of the recipe");
                     var facts = (List<ItemFact>)Call("FactsOf", meal, false, null);
-                    Assert.AreEqual(length, Last(facts.Single(f => f.Name != null && f.Name.EndsWith(" buff")).Value), $"{meal.Id}: the card of the item");
+                    Assert.AreEqual(length, Last(facts.Single(f => f.Name != null && f.Name.EndsWith(" bonus")).Value), $"{meal.Id}: the card of the item");
                     Assert.IsTrue(ItemCatalog.GetVisualProvenance(meal, database).SelectMany(g => g.Entries).SelectMany(e => e.Details).Any(d => d.EndsWith($" for {length}.")), $"{meal.Id}: what it is used for");
                 }
                 foreach (var brew in BrewCatalog.All)

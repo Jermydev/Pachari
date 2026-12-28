@@ -60,7 +60,7 @@ namespace Pachari.UI
                 Say(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : database?.Get(item.EquipmentSkillId) is { } wearer ? $"Needs {wearer.DisplayName} level" : "Level", item.RequiredSkillLevel.ToString());
             Number("XP", i => i.SkillXpBonusPercent, "%");
             Number("Faster by", i => i.ActionSpeedBonusPercent, "%", "");
-            Number("More items", i => i.YieldBonusPercent, "%");
+            Number("More items", GearPerks.YieldShown, "%");
             Number("Tool tier", i => i.ToolTier, sign: "");
             if (item.BiteSeconds > 0) Say("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) Say("Bait", item.BaitEffectText);
@@ -86,7 +86,7 @@ namespace Pachari.UI
                 Say("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
                 Say("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
             }
-            if (item.AutoPotionThresholdBonus > 0) Say("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
+            if (item.AutoPotionThresholdBonus > 0) Say("You drink sooner", $"at {item.AutoPotionThresholdBonus}% more health");
             Number("Defense", i => i.CombatGuard);
             Number("Chance to block a hit", ClassDefence.BlockOf, "%");
             Number("Chance to dodge a hit", ClassDefence.EvasionOf, "%");
@@ -106,7 +106,7 @@ namespace Pachari.UI
                 string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
                 if (item.SkillBuffActionSpeedPercent > 0)
                     parts += (parts.Length > 0 ? " · " : "") + $"{item.SkillBuffActionSpeedPercent}% faster";
-                Say($"{SkillNameOf(item.SkillBuffSkillId)} buff", $"{parts} · {GameSession.MealMinutesText(item)}");
+                Say($"{SkillNameOf(item.SkillBuffSkillId)} bonus", $"{parts} · {GameSession.MealMinutesText(item)}");
             }
             AddChestFacts(facts, item);
             return facts;
@@ -120,14 +120,14 @@ namespace Pachari.UI
                     Say("From", dungeon.DisplayName);
                     SayFull("Open in bank", "One reward");
                     foreach (var drop in dungeon.ChestDrops) Drop(drop.Item, drop.MinimumQuantity, drop.MaximumQuantity, $"{drop.ChancePercent}%");
-                    AddGearChances(to, GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), null);
+                    AddGearChances(to, GearFinds.WithLater(GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), GearFinds.AnyWork, database, fight: true), null);
                 }
                 else if (chest.IsChest)
                 {
                     SayFull("Open in bank", chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds, each rolled" : "One find");
                     foreach (var drop in chest.ChestLoot.Where(d => d.item != null).OrderByDescending(d => d.chancePercent))
                         Drop(drop.item, drop.minimum, drop.maximum, $"{drop.chancePercent:0.#}%");
-                    if (GearFinds.WorkFindOf(chest.Id) is { } workFind) AddGearChances(to, GearFinds.Opening, workFind);
+                    if (GearFinds.WorkFindOf(chest.Id) is { } workFind) AddGearChances(to, GearFinds.OpeningNow(workFind.SkillId, database), workFind);
                 }
             }
         }
@@ -157,6 +157,9 @@ namespace Pachari.UI
                 if (odds.Of(rarity) > 0) facts.Add(new ItemFact { Name = $"{GearPerks.RarityName(rarity)} gear", Value = $"{odds.Of(rarity):0.##}%", Inside = true });
         }
 
+        /// <summary>The gold the bank pays for this many now, with the Market: every price the player reads is the one they get.</summary>
+        private long SellsFor(ItemDefinition item, long count = 1) => currentSession != null ? currentSession.SellPrice(count, item.BaseValue) : BankListing.GoldFor(count, item.BaseValue);
+
         /// <summary>How many there are, what they are worth and how one is made: the second part of the item window. Nothing that is unknown or empty.</summary>
         private List<ItemFact> MoreFactsOf(ItemDefinition item)
         {
@@ -164,8 +167,8 @@ namespace Pachari.UI
             void Say(string name, string value) { if (!string.IsNullOrWhiteSpace(value)) facts.Add(new ItemFact { Name = name, Value = value }); }
             long have = currentSession.Inventory.Count(item.Id);
             Say("In your bank", $"{have:N0}{(equipment != null && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
-            if (item.BaseValue > 0) Say("Worth", $"{item.BaseValue:N0} gold{(have > 1 ? " each" : "")}");
-            if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{currentSession.SellPrice(have, item.BaseValue):N0} gold");
+            if (item.BaseValue > 0) Say("Worth", $"{SellsFor(item):N0} gold{(have > 1 ? " each" : "")}");
+            if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{SellsFor(item, have):N0} gold");
             if (database.FindSourceAction(item.Id) is { } work && work.Item == item && work.Skill != null && !work.CatchesFromTool && (!work.IsSecret || currentSession.Secrets.Knows(work.Id)))
             {
                 Say(work.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with", $"{work.Skill.DisplayName} level {work.RequiredLevel}");

@@ -20,7 +20,7 @@ namespace Pachari.UI
         /// <summary>For the button in the bottom bar.</summary>
         private static string RunsText(WorkGoal goal) => goal.untilPotionsLow ? "Till potions low" : $"Run {goal.done + 1:N0} of {goal.amount:N0}";
 
-        private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {DungeonOf(goal)?.DisplayName ?? "the dungeon"} done";
+        private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {ItemCatalog.DungeonInText(DungeonOf(goal)?.DisplayName) ?? "the dungeon"} done";
 
         /// <summary>The kind in the slot is drunk first: one that is too weak makes room for a stronger one from the bank, and the player is told.</summary>
         private void TakeStrongPotions()
@@ -40,7 +40,7 @@ namespace Pachari.UI
             panel.Q<Label>(className: "records-title").text = "Run again";
             var goals = currentSession.WorkGoals;
             var need = combat.NeedOf(work.Dungeon);
-            panel.Add(Words($"{work.Name}: run it again by itself, also while you are away. Every run has its own chest.", "stop-panel__about"));
+            panel.Add(Words($"{work.Name}: runs again by itself, even while you are away. Every run has its own chest.", "stop-panel__about"));
             panel.Add(Words(now == null ? "Now it ends after this run." : now.untilPotionsLow ? $"Now it goes on until your potions run low. This is run {now.done + 1:N0}."
                 : $"Now it ends after {Runs(now.amount)}. This is run {now.done + 1:N0}.", "stop-panel__now"));
 

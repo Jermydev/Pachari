@@ -14,12 +14,14 @@ namespace Pachari.UI
     public partial class ProfileScreenController
     {
         private VisualElement twoSaves;
+        private int notWritten = -1; // the slot whose pick did not reach the disk just now
 
         private void FillClashCard(int slot, SaveClash clash, VisualElement top, VisualElement buttons)
         {
             AddText(top, clash.Other.profileName, "slot__name");
             AddText(top, clash.DeletedElsewhere ? "Deleted on another PC" : "Played on two PCs", "slot__stats");
-            AddText(top, clash.DeletedElsewhere ? "This PC still has it." : "The two saves do not match.", "slot__line");
+            if (slot == notWritten) AddText(top, "Your game cannot be saved right now. Check that your disk is not full.", "slot__note");
+            else AddText(top, clash.DeletedElsewhere ? "This PC still has it." : "The two saves do not match.", "slot__line");
             var choose = new Button(() => ShowTwoSaves(slot, clash)) { text = "Choose a save" };
             choose.AddToClassList("button");
             choose.AddToClassList("button--primary");
@@ -67,7 +69,7 @@ namespace Pachari.UI
             AddText(box, here ? "ON THIS PC" : "FROM ANOTHER PC", "slot__label");
             AddText(box, data.profileName, "slot__name");
             AddText(box, $"Total level {TotalLevel(data, out _):N0}   ·   {data.gold:N0} gold", "slot__stats");
-            AddText(box, $"Played {data.LastSavedUtc.ToLocalTime():d MMM yyyy, HH:mm}{(last && clash.InSlot != null ? "  (the last one)" : "")}", "slot__line");
+            AddText(box, $"Played {data.LastSavedUtc.ToLocalTime().ToString("MMM d, yyyy, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)}{(last && clash.InSlot != null ? "  (the last one)" : "")}", "slot__line");
             if (data.statistics != null) AddText(box, $"{PlayTime(data.statistics.playtimeSeconds)} played in all", "slot__line");
             foreach (string line in BestSkills(data, 4)) AddText(box, line, "slot__line");
             box.Add(SureButton("Keep this one", "Sure? Keep this one", true, () => Pick(slot, data == clash.Other)));
@@ -76,9 +78,13 @@ namespace Pachari.UI
 
         private void Pick(int slot, bool takeOther)
         {
+            notWritten = -1;
             try { game.Saves.Settle(slot, takeOther); }
             catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
-            { UnityEngine.Debug.LogError($"Could not settle the two saves of slot {slot + 1}: {e}"); }
+            {
+                notWritten = slot; // both saves are still there, and the card asks again
+                UnityEngine.Debug.LogError($"Could not settle the two saves of slot {slot + 1}: {e}");
+            }
             CloseTwoSaves();
             Refresh();
             slotList[slot].Q<Button>(className: "button--primary")?.Focus(); // not on Delete, for whoever presses A once more

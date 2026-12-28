@@ -13,7 +13,7 @@ namespace Pachari.Game
             {
                 CompanionGrowth.GrownHours => $"{pet.Name} is full grown",
                 30 => $"{pet.Name} is growing well",
-                _ => $"{pet.Name} is not small any more",
+                _ => $"{pet.Name} is not small anymore",
             };
             return $"{now}: +{step.Xp}% XP and {step.Speed}% faster now.";
         }

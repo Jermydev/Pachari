@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cork Soled Shoes
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cork_soled_shoes
-  displayName: Cork Soled Shoes
+  displayName: Cork-Soled Shoes
   rarity: Rare
   description: They bounce. A small friend may want to bounce too.
   baseValue: 7500

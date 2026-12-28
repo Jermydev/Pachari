@@ -65,6 +65,10 @@ namespace Pachari.Game
         // Where the piece for the other hand is worn: a mage's book in their own gear, a knight's shield in that of Defence.
         private static (string owner, EquipmentSlot slot) OtherHand(string style) => style == "magic" ? ("magic", EquipmentSlot.Book) : ("defence", EquipmentSlot.Tool);
         private ItemDefinition InOtherHand(string style) => OtherHand(style) is var (owner, slot) ? WornNow(owner, slot) : null;
+        /// <summary>Where a style holds its weapon and where the piece beside it.</summary>
+        internal static readonly (string style, string other, EquipmentSlot otherSlot)[] Hands = { ("melee", "defence", EquipmentSlot.Tool), ("magic", "magic", EquipmentSlot.Book) };
+        internal static string HandsFull(ItemDefinition worn) => $"{InBothHands(worn)} needs both hands. Put on a {(worn.IsStaff() ? "wand" : "sword")} first.";
+        internal static string NoRoomBeside(ItemDefinition weapon, ItemDefinition held) => $"{InBothHands(weapon)} needs both hands, and your bank has no room for your {held.DisplayName}.";
         private static string InBothHands(ItemDefinition weapon) => weapon.IsStaff() ? "A staff" : weapon.IsSpear() ? "A spear" : weapon.IsMaul() ? "A maul" : "A greatsword";
 
         // A book beside a staff or a shield beside a greatsword or a spear cannot be held: say so. Taking up one for both hands puts the other piece back in the bank first.
@@ -74,12 +78,12 @@ namespace Pachari.Game
             putAway = null;
             if (item.IsSpellBook() && BothHandsTaken("magic"))
             {
-                LastMessage = "A staff needs both hands. Put on a wand first.";
+                LastMessage = HandsFull(EquippedFocus);
                 return false;
             }
             if (item.IsShield && BothHandsTaken("melee"))
             {
-                LastMessage = $"{InBothHands(EquippedBlade)} needs both hands. Put on a sword first.";
+                LastMessage = HandsFull(EquippedBlade);
                 return false;
             }
             string style = item.IsStaff() ? "magic" : item.IsHeavy() || item.IsSpear() ? "melee" : null;
@@ -88,7 +92,7 @@ namespace Pachari.Game
             var (owner, slot) = OtherHand(style);
             if (!equipment.Unequip(owner, slot, inventory))
             {
-                LastMessage = $"{InBothHands(item)} needs both hands, and your bank has no room for your {held.DisplayName}.";
+                LastMessage = NoRoomBeside(item, held);
                 return false;
             }
             putAway = held;

@@ -127,7 +127,20 @@ namespace Pachari.Game
         public const string Wood = "Heartwood";
         public const string Metal = "Nightfall";
 
+        // Names that got another spelling (December 27, 2026). The generators and the files keep the old one, so no second item is made.
+        private static readonly (string old, string now)[] Spelled =
+        {
+            ("Hunt Dire Wolf", "Hunt Direwolf"), ("Carve Ash Staff", "Carve Ashen Staff"), ("Smelt Glass", "Melt Glass"), ("Miner's Handpie", "Miner's Hand Pie"), ("Philosopher Stone", "Philosopher's Stone"),
+            ("Acid Burned", "Acid-Burned"), ("Burr Covered", "Burr-Covered"), ("Cork Soled", "Cork-Soled"), ("Crystal Studded", "Crystal-Studded"), ("Flour Dusted", "Flour-Dusted"), ("Flour-dusted", "Flour-Dusted"),
+            ("Grass Stained", "Grass-Stained"), ("Iron Toed", "Iron-Toed"), ("Lure Covered", "Lure-Covered"), ("Sap Stained", "Sap-Stained"), ("Soot Covered", "Soot-Covered"), ("Tincture-stained", "Tincture-Stained"), ("Two Man", "Two-Man"),
+        };
+
         /// <summary>The old word of a name turned into the one shown: "Starwood Bar" -> "Heartwood Bar".</summary>
-        public static string Of(string name) => name?.Replace("Starwood", Wood).Replace("Worldheart", Metal);
+        public static string Of(string name)
+        {
+            if (name == null) return null;
+            foreach (var (old, now) in Spelled) name = name.Replace(old, now);
+            return name.Replace("Starwood", Wood).Replace("Worldheart", Metal);
+        }
     }
 }

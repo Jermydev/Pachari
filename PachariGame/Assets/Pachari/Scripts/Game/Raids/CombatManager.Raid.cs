@@ -14,11 +14,13 @@ namespace Pachari.Game
             As(boss, style, () => PlayerDamage() / (1.0 + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100.0));
 
         /// <summary>Seconds between the player's hits with that style, also without a surge.</summary>
-        internal float RaidHitSeconds(string style) => As(CurrentEnemy, style, () =>
+        /// <param name="withMeal">As the player hits now. What looks ahead or compares leaves the meal out: it can be over before the fight is.</param>
+        internal float RaidHitSeconds(string style, bool withMeal = false) => As(CurrentEnemy, style, () =>
         {
-            int gear = Math.Clamp(equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0, 0, 80);
+            int gear = Math.Clamp(GearSpeed(ActiveSkillId), 0, 80);
             int all = Math.Clamp(gear + (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
-            return PlayerAttackInterval * (100f - gear) / (100f - all);
+            int kept = withMeal ? Math.Min(80, gear + MealSpeed(ActiveSkillId)) : gear;
+            return PlayerAttackInterval * (100f - kept) / (100f - all);
         });
 
         /// <summary>The seconds this player needs for an own share of the boss with this style, when it is Hardened all the time: longer than that no luck makes it.</summary>

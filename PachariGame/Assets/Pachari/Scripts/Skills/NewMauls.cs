@@ -10,7 +10,7 @@ namespace Pachari.Skills
     /// </summary>
     public static class NewMauls
     {
-        internal const bool InThisVersion = false;
+        internal const bool InThisVersion = true;
 
         /// <summary>The tests and the generators switch it on for themselves.</summary>
         public static bool IsOn { get; set; } = InThisVersion;

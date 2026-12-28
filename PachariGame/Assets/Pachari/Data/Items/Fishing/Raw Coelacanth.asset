@@ -15,7 +15,7 @@ MonoBehaviour:
   id: raw_coelacanth
   displayName: Raw Coelacanth
   rarity: 
-  description: A fish from Abyssal Trench.
+  description: A catch from the Abyssal Trench.
   baseValue: 87
   icon: {fileID: 2800000, guid: 3b946c90416c9c64db55a49d1c4314f9, type: 3}
   equipmentSkillId: 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tincture-stained Leggings
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: alchemy_legs_kit
-  displayName: Tincture-stained Leggings
+  displayName: Tincture-Stained Leggings
   baseValue: 14
   icon: {fileID: 2800000, guid: a0f80f61418462a459f8c154d5c73130, type: 3}
   equipmentSkillId: alchemy

@@ -58,7 +58,7 @@ namespace Pachari.Game
             playerHealth += heal;
             Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
-            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP." + (uses > 1 ? " A second one boiled away." : "");
+            LastMessage = $"You drank {ItemCatalog.WithArticle(potion.DisplayName)}: +{heal} health." + (uses > 1 ? " A second one boiled away." : "");
             return true;
         }
 
@@ -74,7 +74,7 @@ namespace Pachari.Game
 
         private string Drink(ItemDefinition potion)
         {
-            if (playerHealth <= 0) return "You can not drink now.";
+            if (playerHealth <= 0) return "You can't drink right now.";
             if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
             if (potionCooldown > 0) return "Wait a moment before the next potion.";
             int before = playerHealth;

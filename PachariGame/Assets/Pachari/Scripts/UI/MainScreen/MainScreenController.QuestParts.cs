@@ -128,7 +128,7 @@ namespace Pachari.UI
             return (running ? $"{done:N0} of {part.Count:N0} given" : $"{part.Count:N0} needed") + $"\n{bank}";
         }
 
-        private const string HandOverTip = "Gives everything the quest still needs, as far as your bank has it. What you wear or locked stays with you, and so do the potions, arrows and bait in your slots.";
+        private const string HandOverTip = "Gives everything the quest still needs, as far as your bank has it. What you wear or have locked stays with you, and so do the potions, arrows and bait in your slots.";
 
         /// <summary>The bank is no news to the quests: the numbers on the board and beside its name are written again when goods for one came or went.</summary>
         private void TickQuestGoods(float deltaSeconds)

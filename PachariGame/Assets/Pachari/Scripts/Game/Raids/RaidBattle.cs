@@ -16,6 +16,8 @@ namespace Pachari.Game
         public float pause;
         /// <summary>They stopped fighting by choice.</summary>
         public bool left;
+        /// <summary>And that because they heard nothing from the host's game any more.</summary>
+        public bool hostSilent;
     }
 
     /// <summary>
@@ -174,6 +176,7 @@ namespace Pachari.Game
                 fighter.StintStart += fighter.Pause;
             }
             if (report.left || (fighter.Health <= 0 && !Boss.IsGiant)) fighter.IsOut = true;
+            if (report.hostSilent) return; // this game has just woken up: first it looks how long it stood still (Raids.TickHost)
             CheckEnd();
         }
 

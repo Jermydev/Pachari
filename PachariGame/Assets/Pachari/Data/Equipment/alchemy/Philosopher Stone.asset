@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Philosopher Stone
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: philosopher_stone
-  displayName: Philosopher Stone
+  displayName: Philosopher's Stone
   rarity: Legendary
   description: Lead, copper, old spoons. It doesn't mind what you give it.
   baseValue: 100000
