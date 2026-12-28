@@ -38,6 +38,11 @@ namespace Pachari.Game
             long potions = Runner.OutputQuantityFor(recipe, (int)Math.Min(int.MaxValue, paid * recipe.Quantity)) + (long)Lucky(luck.DoublePercent) * recipe.Quantity;
             Skills.AddXp(recipe.Skill.Id, xp);
             Inventory.Add(recipe.Item.Id, potions);
+            // The goods left the bank when the cauldron was filled: those of a round that needed none come back.
+            if (Lucky(luck.SavePercent) is > 0 and var free)
+                foreach (var input in recipe.Ingredients)
+                    if (input.item != null) Inventory.PutBack(input.item.Id, (long)free * Math.Max(1, input.quantity));
+            if (GearPerkOf(recipe.Skill.Id, GearPerk.Gold) is > 0 and var gold) EarnWithWork(potions * (double)recipe.Item.BaseValue * gold / 100);
             Statistics.RecordFound(recipe.Item.Id, recipe.Skill.Id);
             Stats.Add(GameStats.CauldronsEmptied, 1);
             Stats.Add(GameStats.PotionsBrewed, potions);

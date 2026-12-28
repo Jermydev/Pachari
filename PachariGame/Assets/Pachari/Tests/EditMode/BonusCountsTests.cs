@@ -73,5 +73,49 @@ namespace Pachari.Tests
             Assert.AreEqual(After(true).next, After(false).next);
             Assert.AreEqual(After(true).xp, After(false).xp, 25, "each harvest is rounded for itself");
         }
+
+        // ---- the cauldron ----
+
+        private (long gold, Dictionary<string, long> goods, long potions) Brewed(int tier, int option)
+        {
+            var session = New("alchemy", 99);
+            session.GearDice = new System.Random(7);
+            if (tier > 0) Choose(session, "alchemy", tier, option);
+            var recipe = database.FindAction("alchemy.minor_health_potion");
+            foreach (var input in recipe.Ingredients) session.Inventory.Set(input.item.Id, 0);
+            long gold = session.Gold, potions = session.Inventory.Count(recipe.Item.Id);
+            for (int filling = 0; filling < 40; filling++)
+            {
+                foreach (var input in recipe.Ingredients) session.Inventory.PutBack(input.item.Id, 120L * input.quantity);
+                Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Fill(0, recipe, 120));
+                session.Cauldrons.Tick(Cauldrons.SecondsPerPotion * 121, false);
+                Assert.AreEqual(CauldronAnswer.Done, session.Cauldrons.Collect(0));
+            }
+            return (session.Gold - gold, recipe.Ingredients.ToDictionary(i => i.item.Id, i => session.Inventory.Count(i.item.Id) / i.quantity), session.Inventory.Count(recipe.Item.Id) - potions);
+        }
+
+        [Test]
+        public void TheGoldOfAGoodTraderComesFromTheCauldronToo()
+        {
+            var trader = MasteryChoiceCatalog.Find("alchemy", 4);
+            int percent = trader.Second.Amount;
+            Assert.AreEqual(GearPerk.Gold, trader.Second.Perk);
+            var (gold, _, potions) = Brewed(4, 2);
+            int worth = database.FindAction("alchemy.minor_health_potion").Item.BaseValue;
+            Assert.AreEqual(potions * (double)worth * percent / 100, gold, 1);
+            Assert.AreEqual(0, Brewed(4, 1).gold, "and nobody else is paid");
+        }
+
+        [Test]
+        public void ARoundThatNeedsNoMaterialsGivesThemBackFromTheCauldron()
+        {
+            var saver = MasteryChoiceCatalog.Find("alchemy", 2);
+            Assert.AreEqual(GearPerk.Save, saver.First.Perk);
+            var goods = Brewed(2, 1).goods;
+            double expected = 40 * 120 * saver.First.Amount / 100.0;
+            Assert.AreEqual(1, goods.Values.Distinct().Count(), "all the goods of a round or none");
+            Assert.That(goods.Values.First(), Is.EqualTo(expected).Within(expected * .35));
+            Assert.IsTrue(Brewed(2, 2).goods.Values.All(n => n == 0), "without the bonus nothing comes back");
+        }
     }
 }
