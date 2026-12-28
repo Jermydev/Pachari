@@ -343,7 +343,8 @@ namespace Pachari.Game
             Brews.Save(data);
             data.craftLevelsKnown = true;
             data.keptRecipes = Skills.KeptForTheSave.ToList();
-            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = data.arrowRuleTold = true;
+            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
+            data.arrowRuleTold = !Combat.OldArrowRule; // as the crops: the time away of an older save is still owed until it has been counted
             data.firstArrowsGiven = firstArrowsGiven;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
