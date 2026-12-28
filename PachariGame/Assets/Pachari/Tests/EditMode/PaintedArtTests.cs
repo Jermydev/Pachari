@@ -91,7 +91,8 @@ namespace Pachari.Tests
         public void EveryLargePictureThatShouldBeCompressedIs()
         {
             // Four backgrounds with 941 rows, which stay as they were painted, and small things that need their smaller copies.
-            var known = new[] { "title_clearing", "contracts", "vault", "weaving", "trophy_stump", "notice_board_shadow", "camp_large_fire_front", "camp_large_fire_front_lit" };
+            var known = new[] { "title_clearing", "contracts", "vault", "weaving", "trophy_stump", "notice_board_shadow", "camp_large_fire_front", "camp_large_fire_front_lit",
+                "garrick_thorn", "TravelingMerchant" };
             var fat = new System.Collections.Generic.List<string>();
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Pachari" }))
             {
@@ -118,6 +119,17 @@ namespace Pachari.Tests
             }
             Assert.AreEqual((256, 0, 0, 0), (Pachari.Editor.PixelArtImporter.SizeIn("smooth 256"), Pachari.Editor.PixelArtImporter.SizeIn("smooth"),
                 Pachari.Editor.PixelArtImporter.SizeIn("smooth big"), Pachari.Editor.PixelArtImporter.SizeIn("town")));
+        }
+
+        /// <summary>Two large paintings that are only drawn small: without smaller copies of themselves they looked rough there.</summary>
+        [TestCase("Contracts/garrick_thorn", 256, 96)]
+        [TestCase("TravelingMerchant", 512, 136)]
+        public void GarrickAndThePeddlerAreSmoothWhenTheyAreDrawnSmall(string file, int height, int shown)
+        {
+            var picture = Resources.Load<Texture2D>("Pachari/" + file);
+            Assert.AreEqual((height, FilterMode.Bilinear), (picture.height, picture.filterMode));
+            Assert.Greater(picture.mipmapCount, 1);
+            Assert.Greater(picture.height, shown * 2.4f, "sharp on a 4K screen with 120 %");
         }
 
         [Test]
