@@ -299,6 +299,40 @@ namespace Pachari.Tests
             Assert.Greater(Enumerable.Range(0, 400).Average(_ => Together(lucky)), Together(Player(GearPerk.LastStand)) * 1.02, "a ring that sometimes doubles or triples it");
         }
 
+        /// <summary>The gear that softens blows for somebody who is nearly beaten softens the cloud of a boss as well, alone as in a raid.</summary>
+        [Test]
+        public void GearForTheNearlyBeatenHelpsAgainstACloudToo()
+        {
+            var db = Database();
+            var guard = db.AllItems.First(i => i.GearPerks.Any(p => p.perk == GearPerk.LastGuard));
+            int less = guard.GearPerks.First(p => p.perk == GearPerk.LastGuard).amount;
+            var (area, foe) = db.CombatAreas.SelectMany(a => a.Enemies.Select(e => (a, e))).First(p => BossMoves.Of(p.e.Id).Any(m => m.Kind == MoveKind.Cloud));
+            // The health a cloud takes with one bite, from a player with much health left and from one with little.
+            (int much, int little) Bites(bool worn)
+            {
+                int much = 0, little = 0;
+                for (int fight = 0; fight < 30; fight++)
+                {
+                    var session = FightClimb.Fighter(db, 99, 99); // somebody new each time, because a fall takes gear; no potions, and every place is open
+                    session.Equipment.DestroyEquipped("melee", EquipmentSlot.Tool); // with bare hands a fight goes on until the player falls
+                    if (worn) Wear(session, "melee", guard, ItemDefinition.IsRingSlot(guard.EquipmentSlot) ? EquipmentSlot.Ring1 : null);
+                    session.Combat.CloudHurt += hurt =>
+                    {
+                        if ((session.Combat.PlayerHealth + hurt) * 3 < session.Combat.PlayerMaximumHealth) little = Math.Max(little, hurt); else much = Math.Max(much, hurt);
+                    };
+                    Assert.IsTrue(session.Combat.StartAreaCombat(area, foe, "melee"), session.Combat.LastMessage);
+                    for (int i = 0; i < 4000 && session.Combat.IsActive; i++) session.Combat.Tick(.1f);
+                }
+                Assert.IsTrue(much > 0 && little > 0, $"{foe.DisplayName}: the cloud was met with much health ({much}) and with little ({little})");
+                return (much, little);
+            }
+            var bare = Bites(false);
+            Assert.AreEqual(bare.much, bare.little, "without it the cloud bites everybody alike");
+            var dressed = Bites(true);
+            Assert.AreEqual(Math.Max(1, dressed.much * (100 - less) / 100.0), dressed.little, 1.01, $"{guard.DisplayName}: {less}% less");
+            Assert.Less(dressed.little, dressed.much);
+        }
+
         [Test]
         public void AFallNeverTakesALegendaryPiece()
         {
