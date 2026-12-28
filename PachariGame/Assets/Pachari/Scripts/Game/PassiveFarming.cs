@@ -356,7 +356,8 @@ namespace Pachari.Game
             if (crop == null || crop.ProduceItem == null || crop.SeedItem == null)
                 return false;
 
-            long durationTicks = Math.Max(TimeSpan.TicksPerMinute, plot.growthDurationTicks > 0 ? plot.growthDurationTicks : TimeSpan.FromHours(crop.GrowthHours).Ticks);
+            // What is ripe now grew at the speed of the day it was planted. Every round after it is a new planting, with the gear and the Mastery of now.
+            long durationTicks = Math.Max(TimeSpan.TicksPerMinute, GrowthTicks(crop));
             long due = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
             long cycles = due;
             long seedsUsed = 0;
@@ -425,6 +426,7 @@ namespace Pachari.Game
             if (keepGrowing)
             {
                 plot.nextHarvestUtcTicks += durationTicks * due;
+                plot.growthDurationTicks = durationTicks;
                 plots[i] = plot;
             }
             // Ripe, then asked for: it does not grow in the time before.

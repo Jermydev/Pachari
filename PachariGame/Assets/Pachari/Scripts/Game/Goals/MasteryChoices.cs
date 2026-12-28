@@ -61,7 +61,7 @@ namespace Pachari.Game
             foreach (string id in Gathering) Add(id, new MasteryOption("Quick Hands", GearPerk.Speed, 2), new MasteryOption("Full Baskets", GearPerk.Yield, 5));
             // Most of a crafter's time goes into the materials, so saving those is what being fast is to a gatherer.
             foreach (string id in Crafting) Add(id, new MasteryOption("Nothing Wasted", GearPerk.Save, 2), new MasteryOption("Full Shelves", GearPerk.Yield, 4));
-            // Crops only take a new speed when they are planted by hand, so there is no choice for faster ones.
+            // What grows already keeps its speed, and a harvest takes hours, so there is no choice for faster crops: it would show late.
             Add("farming", new MasteryOption("Watchful Eye", GearPerk.Insight, 2), new MasteryOption("Rich Soil", GearPerk.Double, 2));
             return all;
         }

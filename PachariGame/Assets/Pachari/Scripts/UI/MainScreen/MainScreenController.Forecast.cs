@@ -124,7 +124,7 @@ namespace Pachari.UI
                     var crop = farming.GetCrop(plot.cropId);
                     if (crop?.ProduceItem == null) continue;
                     plantedPlots++;
-                    double hours = TimeSpan.FromTicks(plot.growthDurationTicks > 0 ? plot.growthDurationTicks : farming.GrowthTicks(crop)).TotalHours
+                    double hours = TimeSpan.FromTicks(farming.GrowthTicks(crop)).TotalHours // the rounds to come take the speed of now
                         / (currentSession?.CropGrowthRate ?? 1);
                     if (hours <= 0) continue;
                     xpPerHour += crop.Xp * (100.0 + xpBonus) / 100.0 / hours;
