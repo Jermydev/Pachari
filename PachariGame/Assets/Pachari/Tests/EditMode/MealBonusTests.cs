@@ -133,10 +133,11 @@ namespace Pachari.Tests
         {
             string mealId = skill == "mining" ? database.AllItems.First(i => i.HasSkillBuff && i.SkillBuffSkillId == "mining" && i.SkillBuffActionSpeedPercent > 0).Id : MealFor(skill);
             bool fights = skill != "mining";
+            var meal = database.FindItem(mealId);
             GameSession Start(bool eats)
             {
-                var session = fights ? Fighter(skill, 99) : GameSession.CreateNew(0, "Miner", T0, database).WithoutPetLuck();
-                if (!fights) { session.Skills.SetXp("mining", XpTable.XpForLevel(99)); Assert.IsTrue(session.Runner.TryStart(database.FindAction("mining.stone"))); }
+                var session = fights ? Fighter(skill) : GameSession.CreateNew(0, "Miner", T0, database).WithoutPetLuck();
+                if (!fights) { session.Skills.SetXp("mining", XpTable.XpForLevel(90)); Assert.IsTrue(session.Runner.TryStart(database.FindAction("mining.stone"))); }
                 if (eats) Eat(session, mealId);
                 return Reopened(session);
             }
@@ -150,7 +151,6 @@ namespace Pachari.Tests
                 Assert.AreEqual(Math.Max(0, meal.SkillBuffDurationSeconds - seconds) > 0, session.FoodBuffRemainingSeconds > 0, $"{seconds} s");
                 return session.Skills.GetXp(skill) - before;
             }
-            var meal = database.FindItem(mealId);
             double minutes = meal.SkillBuffDurationSeconds;
             // The first minutes with it, the rest without: that is all there is in three hours.
             double during = Gained(true, minutes, out double duringCount), whole = Gained(true, 3 * 3600, out double wholeCount), plain = Gained(false, 3 * 3600, out double plainCount);
