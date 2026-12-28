@@ -158,7 +158,8 @@ namespace Pachari.Tests
             {
                 var item = action.Item;
                 var dishes = database.Get("cooking").Actions.Where(a => a.Item != null && a.Item.HasSkillBuff && a.RequiredLevel <= action.RequiredLevel + 2).Select(a => a.Item).ToList();
-                Assert.LessOrEqual(item.SkillBuffXpPercent, dishes.Max(d => d.SkillBuffXpPercent), item.Id);
+                // Both together: a meal for the farm gives all of it as XP, because a crop cannot be made faster by it.
+                Assert.LessOrEqual(item.SkillBuffXpPercent + item.SkillBuffActionSpeedPercent, dishes.Max(d => d.SkillBuffXpPercent + d.SkillBuffActionSpeedPercent), item.Id);
                 Assert.LessOrEqual(item.SkillBuffActionSpeedPercent, dishes.Max(d => d.SkillBuffActionSpeedPercent), item.Id);
                 Assert.LessOrEqual(item.SkillBuffDurationSeconds, dishes.Max(d => d.SkillBuffDurationSeconds), item.Id);
                 Assert.AreEqual(0, item.HealingAmount, item.Id + " changes nothing about who wins a fight");

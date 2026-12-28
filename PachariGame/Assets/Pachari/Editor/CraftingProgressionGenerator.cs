@@ -489,7 +489,7 @@ namespace Pachari.Editor
                 need("cooked_pike", "Cooked Pike"), need("corn", "Corn"), need("lavender", "Lavender"));
             AddMeal("wayfarers_stew", "Wayfarer's Stew", 70, 420, "woodcutting", 7, 3, 600,
                 need("cooked_tuna", "Cooked Tuna"), need("cabbage", "Cabbage", 2), need("rosemary", "Rosemary"));
-            AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 4, 2, 360,
+            AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 6, 0, 360,
                 need("cooked_minnow", "Cooked Minnow"), need("wheat", "Wheat"), need("potato", "Potato"));
             AddMeal("starfall_banquet", "Banquet of the Free Sky", 99, 1550, "melee", 8, 3, 600,
                 need("cooked_swordfish", "Cooked Swordfish", 2), need("pumpkin", "Pumpkin"), need("starbloom", "Starbloom"));

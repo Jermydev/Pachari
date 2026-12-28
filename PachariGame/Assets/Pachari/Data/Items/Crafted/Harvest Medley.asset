@@ -27,8 +27,8 @@ MonoBehaviour:
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: farming
-  skillBuffXpPercent: 4
-  skillBuffActionSpeedPercent: 2
+  skillBuffXpPercent: 6
+  skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 360
   combatPower: 0
   combatGuard: 0

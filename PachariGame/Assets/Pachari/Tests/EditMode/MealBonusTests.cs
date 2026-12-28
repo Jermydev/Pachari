@@ -93,8 +93,16 @@ namespace Pachari.Tests
                 return session.Skills.GetXp("farming") - before;
             }
             double without = Harvest(false, 0), with = Harvest(true, 0);
-            Assert.That(with / without, Is.EqualTo(1.06).Within(1.1 / without));
+            Assert.That(with / without, Is.EqualTo(1 + database.FindItem("farmers_pan").SkillBuffXpPercent / 100.0).Within(1.1 / without));
             Assert.AreEqual(without, Harvest(true, 2000), "the meal is over");
+        }
+
+        [Test]
+        public void NoMealForTheFarmPromisesASpeedThatNoCropCanTake()
+        {
+            var meals = database.AllItems.Where(i => i != null && i.HasSkillBuff && i.SkillBuffSkillId == "farming").ToList();
+            Assert.AreEqual(5, meals.Count);
+            foreach (var meal in meals) Assert.AreEqual(0, meal.SkillBuffActionSpeedPercent, meal.Id);
         }
 
         // The profile as it is on the disk when the player leaves, and opened again.
@@ -123,7 +131,7 @@ namespace Pachari.Tests
                 return back.Skills.GetXp("farming") - before;
             }
             double without = Harvest(false, 400);
-            Assert.That(Harvest(true, 400) / without, Is.EqualTo(1.06).Within(1.1 / without), "ripe while it worked");
+            Assert.That(Harvest(true, 400) / without, Is.EqualTo(1 + database.FindItem("farmers_pan").SkillBuffXpPercent / 100.0).Within(1.1 / without), "ripe while it worked");
             Assert.AreEqual(without, Harvest(true, 480), "ripe a little after it");
         }
 
