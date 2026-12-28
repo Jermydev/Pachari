@@ -297,6 +297,7 @@ namespace Pachari.Items
         }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
+        public void EditorSetActionSpeed(int percent) => actionSpeedBonusPercent = Mathf.Max(0, percent);
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
         public void EditorSetFilletTier(int tier) => filletTier = Mathf.Clamp(tier, 0, 3);
         public void EditorSetRequiredSkillLevel(int level) => requiredSkillLevel = Mathf.Clamp(level, 1, XpTable.MaxLevel);
