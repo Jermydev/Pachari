@@ -47,10 +47,10 @@ namespace Pachari.Tests
             return session;
         }
 
-        // As version 34 wrote it: none of the three fields was there.
-        private SaveData From34(bool fights, bool farms)
+        // As version 34 wrote it: none of the four fields was there.
+        private SaveData From34(bool fights, bool farms, int arrows = 0)
         {
-            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Archer(fights, 0).ToSaveData(closed)));
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Archer(fights, arrows).ToSaveData(closed)));
             data.version = 34;
             data.lastSavedUtcTicks = data.clockMarkUtcTicks = closed.Ticks;
             if (farms)
@@ -60,7 +60,7 @@ namespace Pachari.Tests
                     new() { index = 1, cropId = "corn", nextHarvestUtcTicks = closed.AddHours(-3).Ticks, growthDurationTicks = TimeSpan.FromHours(3).Ticks },
                 };
             string json = JsonUtility.ToJson(data);
-            foreach (string field in new[] { "cropsWait", "arrowRuleTold", "firstArrowsGiven" })
+            foreach (string field in new[] { "cropsWait", "arrowRuleTold", "firstArrowsGiven", "arrowsAreShots" })
             {
                 StringAssert.Contains($"\"{field}\"", json);
                 json = json.Replace($"\"{field}\"", "\"unknown\"");
@@ -130,6 +130,25 @@ namespace Pachari.Tests
             OfflineReport a = Away(once, closed, 10), b = Away(copied, closed, 10);
             Assert.AreEqual((a.Fight.Kills, a.FarmingXpGained), (b.Fight.Kills, b.FarmingXpGained));
             Assert.AreEqual(0, database.GearFor("ranged", EquipmentSlot.Ammo).Sum(i => copied.Inventory.Count(i.Id)), "whoever shot before gets no first arrows");
+        }
+
+        /// <summary>50 arrows from before are 500 now, however often the file is read and written before its time away is counted. In that time each of the 50 is still good for five shots.</summary>
+        [Test]
+        public void ArrowsFromBeforeAreTenTimesAsManyOnceAndLastAsLongInTheTimeAway()
+        {
+            var data = From34(true, false, 50);
+            GameSession once = Open(data), copied = Open(Close(Open(Close(Open(data), closed)), closed));
+            foreach (var session in new[] { once, copied })
+            {
+                Assert.AreEqual((500L, true), (session.Inventory.Count("wood_arrow"), session.Combat.OldArrowRule));
+                int shots = 0;
+                session.Combat.Hit += mine => { if (mine && session.Inventory.Count("wood_arrow") > 0) shots++; };
+                var fight = Away(session, closed, 10).Fight;
+                Assert.AreEqual((250, 500L, 0L), (shots, fight.AmmoUsed.Single().quantity, session.Inventory.Count("wood_arrow")));
+                Assert.IsNull(fight.ArrowsOutAfter, "a bow without arrows shot as well as ever then");
+                var saved = Close(session, closed.AddHours(10));
+                Assert.AreEqual((true, true), (saved.arrowRuleTold, saved.arrowsAreShots));
+            }
         }
 
         [Test]

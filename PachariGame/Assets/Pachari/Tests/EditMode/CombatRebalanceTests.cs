@@ -461,7 +461,7 @@ namespace Pachari.Tests
             Assert.Greater(back.Gold, goldBefore);
             var used = fight.AmmoUsed.Single();
             Assert.AreEqual("yew_arrows", used.item.Id);
-            Assert.Greater(used.quantity, 1000, "an hour of shooting");
+            Assert.Greater(used.quantity, 500, "an hour of shooting, one for each shot");
             Assert.AreEqual(100000 - used.quantity, back.Inventory.Count("yew_arrows"));
             Assert.AreEqual(fight.SecondsFought, 3600, 3);
             Assert.AreEqual(Pachari.Save.CombatAwayStop.StillFighting, fight.Stop);
