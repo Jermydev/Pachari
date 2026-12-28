@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 34;
+        public const int CurrentVersion = 35;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -36,6 +36,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
         // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
         public int farmPlotsTold;
+        // Ripe crops wait for the player (save version 35). Missing in older saves: those are paid by the old rule once, see PassiveFarming.OldRule.cs.
+        public bool cropsWait;
         // Alchemy: what is in each cauldron (see Cauldrons), and the brews that work with their seconds left (see ActiveBrews). Missing in older saves: all empty.
         public System.Collections.Generic.List<CauldronEntry> cauldrons = new();
         public string fightBrew = "", workBrew = "";
@@ -314,7 +316,7 @@ namespace Pachari.Save
     [Serializable] public class GearSetEntry { public string name, style; /* the points or the element that go with it; empty in older saves: Needle or fire */ public string damageType; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; /* how many goods the level asked for then, and how much of the amount came from guests; 0 in older saves */ public int goods; public long guests; }
-    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; /* when that was asked for; 0 in older saves */ public long nextAskedUtcTicks; }
+    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the rest only counts in saves without cropsWait: the plot did not plant itself again, */ public bool noReplant; /* another crop was wanted here after the next harvest, */ public string nextCropId; /* and when that was asked for */ public long nextAskedUtcTicks; }
     /// <summary>What the runs of one dungeon brought since the player went in.</summary>
     [Serializable] public class RunHaul
     {

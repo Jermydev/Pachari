@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pachari.Desk;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,7 +18,7 @@ namespace Pachari.UI
         private static readonly (DeskNews kind, string name, string label, string tooltip)[] DeskSwitches =
         {
             (DeskNews.WorkStopped, "settings-message-work", "My work stopped", "No materials, goal reached, bank full, potions gone, or you fell."),
-            (DeskNews.CropsReady, "settings-message-crops", "Crops are in", "At most every half hour."),
+            (DeskNews.CropsReady, "settings-message-crops", "Crops are ripe", "At most every half hour."),
             (DeskNews.BigFind, "settings-message-finds", "A legendary find or a new companion", "A legendary find never waits."),
             (DeskNews.FriendsFight, "settings-message-friends", "Friends start a raid or dungeon", "Friends in your camp are ready or fighting."),
         };
@@ -80,7 +81,7 @@ namespace Pachari.UI
             UnbindDesk();
             deskSession = session;
             session.Combat.Died += OnDeskDied;
-            session.Farming.Harvested += OnDeskHarvest;
+            session.Farming.Ripened += OnDeskRipe;
             session.GearFound += OnDeskFind;
             session.Companions.Found += OnDeskCompanion;
             session.Inventory.Changed += OnDeskItem;
@@ -90,7 +91,7 @@ namespace Pachari.UI
         {
             if (deskSession == null) return;
             deskSession.Combat.Died -= OnDeskDied;
-            deskSession.Farming.Harvested -= OnDeskHarvest;
+            deskSession.Farming.Ripened -= OnDeskRipe;
             deskSession.GearFound -= OnDeskFind;
             deskSession.Companions.Found -= OnDeskCompanion;
             deskSession.Inventory.Changed -= OnDeskItem;
@@ -104,7 +105,8 @@ namespace Pachari.UI
         }
 
         private void OnDeskDied(long lost, string skill) => DeskSay(DeskNews.WorkStopped, $"You fell in the fight against {ItemCatalog.InText(deskSession.Combat.CurrentEnemy?.DisplayName) ?? "an enemy"}.");
-        private void OnDeskHarvest(string itemId, long amount) => DeskSay(DeskNews.CropsReady, $"{amount:N0} × {database.FindItem(itemId)?.DisplayName} harvested.");
+        private void OnDeskRipe(IReadOnlyList<FarmingCropDefinition> crops) =>
+            DeskSay(DeskNews.CropsReady, (crops.Count == 1 ? $"Your {crops[0].DisplayName} is ripe." : $"{crops.Count} plots are ripe.") + " Harvest and plant again.");
         private void OnDeskFind(ItemDefinition item) { if (item.GearRarity == GearRarity.Legendary) DeskSay(DeskNews.BigFind, $"Legendary: {item.DisplayName}.", legendary: true); }
         private static void OnDeskCompanion(Companion pet) => DeskSay(DeskNews.BigFind, $"{pet.Name} the {pet.Kind} joined you.", title: "A new companion");
 

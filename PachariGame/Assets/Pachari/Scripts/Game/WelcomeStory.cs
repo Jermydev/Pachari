@@ -62,6 +62,7 @@ namespace Pachari.Game
             if (Runs(report.Fight) is { } runs) sentences.Add(runs);
             sentences.AddRange(news.Where(n => n.Sentence != null).Take(MostNews).Select(n => n.Sentence));
             if (Ending(report, facts) is { } ending) sentences.Add(ending);
+            if (report.RipePlots > 0) sentences.Add(report.RipePlots == 1 ? "1 crop is ripe and waits for you." : $"{report.RipePlots} crops are ripe and wait for you.");
             return new WelcomeStory
             {
                 Above = top.Above, Headline = top.Headline, Item = top.Item, SkillId = top.SkillId, PetId = top.PetId, Journal = top.Journal,
@@ -148,6 +149,7 @@ namespace Pachari.Game
             if (report.StoppedFight is { } stopped) return new News("Your fight was stopped", $"{stopped.Name} is too hard for you now", null, skillId: stopped.Style);
             if (report.Fight is { Stop: CombatAwayStop.Defeated } fall) return new News("The fight is over", $"{fall.EnemyName} beat you", null, skillId: fall.Style);
             if (NeverStarted(report)) return new News("No work was done", $"{facts.SkillName(report.Action.Skill.Id)} never started", null, skillId: report.Action.Skill.Id);
+            if (report.RipePlots > 0) return new News("Farming", report.RipePlots == 1 ? "A crop is ripe" : "Your crops are ripe", null, skillId: "farming");
             return new News("", "All was quiet", null);
         }
 
@@ -182,13 +184,13 @@ namespace Pachari.Game
                 if (report.StopReason != OfflineStopReason.StillRunning) return $"{away}. Your {skill} went on for {Duration(report.TimeActive)}.";
                 return report.WasCapped ? $"{away}. Your {skill} went on for {counted}, and it still does." : $"{away}, and your {skill} went on the whole time.";
             }
-            return report.Harvests.Count > 0 ? $"{away}. No work was running, but your crops kept growing." : $"{away}. No work was running, so nothing was made.";
+            return report.Harvests.Count > 0 || report.RipePlots > 0 ? $"{away}. No work was running, but your crops kept growing." : $"{away}. No work was running, so nothing was made.";
         }
 
         /// <summary>Why the work or the fight stopped. Null when it still goes on, or when there was none.</summary>
         private static string Ending(OfflineReport report, Facts facts)
         {
-            if (report.StoppedFight != null) return "You lost nothing there, but you earned nothing either." + (report.Harvests.Count > 0 ? " Your crops kept growing." : "");
+            if (report.StoppedFight != null) return "You lost nothing there, but you earned nothing either." + (report.Harvests.Count > 0 || report.RipePlots > 0 ? " Your crops kept growing." : "");
             if (report.Fight is { } fight)
                 return fight.Stop switch
                 {
