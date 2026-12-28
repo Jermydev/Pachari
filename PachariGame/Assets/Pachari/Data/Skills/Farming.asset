@@ -64,7 +64,7 @@ MonoBehaviour:
     produceItem: {fileID: 11400000, guid: cef03e8dee803de4bb584f6e38595b23, type: 2}
   - id: corn
     displayName: Corn
-    requiredLevel: 35
+    requiredLevel: 30
     growthHours: 3
     xp: 4860
     harvestQuantity: 6
@@ -73,7 +73,7 @@ MonoBehaviour:
     produceItem: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
   - id: pumpkin
     displayName: Pumpkin
-    requiredLevel: 50
+    requiredLevel: 45
     growthHours: 4
     xp: 18500
     harvestQuantity: 8

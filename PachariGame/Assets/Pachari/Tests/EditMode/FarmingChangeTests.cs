@@ -84,7 +84,7 @@ namespace Pachari.Tests
             Assert.IsTrue(Farm.SetNextCrop(0, null, T0));
             Farm.Tick(T0.AddHours(Hours("carrot") + .01));
             Assert.AreEqual("carrot", Farm.GetPlot(0).cropId);
-            Assert.IsFalse(Farm.SetNextCrop(0, "pumpkin", T0), "level 50");
+            Assert.IsFalse(Farm.SetNextCrop(0, "pumpkin", T0), "level 45");
             Assert.IsFalse(Farm.SetNextCrop(3, "corn", T0), "an empty plot has no harvest to wait for");
         }
 

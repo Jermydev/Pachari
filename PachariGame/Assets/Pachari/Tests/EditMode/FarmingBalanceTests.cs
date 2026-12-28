@@ -46,7 +46,7 @@ namespace Pachari.Tests
         [Test] public void KeepingEveryPlotPlantedReachesTheLevelInTime() => Cases.Run(this);
         [Case(5, 8.0, 0.10)]
         [Case(10, 24.0, 0.10)]
-        [Case(50, 14 * 24.0, 0.10)]
+        [Case(50, 8.5 * 24.0, 0.10)] // 14 days before corn came at 30 and pumpkin at 45
         [Case(99, 90 * 24.0, 0.10)]
         private void KeepingEveryPlotPlantedReachesTheLevelInTime(int level, double targetHours, double tolerance)
         {
