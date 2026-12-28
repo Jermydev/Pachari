@@ -51,11 +51,12 @@ namespace Pachari.UI
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
             var shot = combat.AmmoFor("ranged");
+            if (combat.GetEquippedItemId("ranged", EquipmentSlot.Tool) is null or "") shot ??= database?.FindItem(ammoId); // no bow in hand yet: they wait for one
             if (style == "ranged") key.Append("~").Append(ammoId).Append('~').Append(shot?.Id).Append(combat.ArrowPoints);
             string slotsKey = key.ToString();
             key.Clear().Append(combat.AutoPotionPercent);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append('#').Append(combat.OtherPotionsHeld);
-            if (style == "ranged" && shot != null) key.Append('~').Append(combat.ArrowsHeld);
+            if (style == "ranged" && shot != null) key.Append('~').Append(combat.ArrowsHeld).Append('~').Append(combat.GetItemCount(shot.Id));
             string countsKey = key.ToString();
             if (slotsKey == shownSlotsKey)
             {
@@ -140,7 +141,7 @@ namespace Pachari.UI
             long count = combat.GetItemCount(item.Id);
             bool potion = slot == EquipmentSlot.Potion;
             button.tooltip = potion ? PotionTip(item, worn, count) : AmmoTip(item, worn, count);
-            button.EnableInClassList("combat-equipment-slot--low", !potion && combat.ArrowsHeld < CombatManager.FewArrows);
+            button.EnableInClassList("combat-equipment-slot--low", !potion && System.Math.Max(count, combat.ArrowsHeld) < CombatManager.FewArrows);
             name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
             shortName.text = $"{count:N0}";
             look.Count(count);
