@@ -148,7 +148,7 @@ namespace Pachari.Game
                 case QuestObjectiveKind.Parts:
                     if (session.Quests.HasGoodsFor(quest)) return ("Hand over what you have.", QuestLink(quest));
                     return quest.Parts.Where(p => session.Quests.LeftOf(quest, p) > session.Quests.CanGive(quest, p) + session.Quests.CanGiveInUse(quest, p))
-                        .Select(p => PartGoal(session, database, p)).FirstOrDefault(g => g != null)
+                        .Select(p => PartGoal(session, database, p, quest)).FirstOrDefault(g => g != null)
                         ?? (quest.Parts.Any(p => session.Quests.CanGiveInUse(quest, p) > 0) ? ("The quest wants what is in your slot. You can give it on the Quest Board.", QuestLink(quest)) : null);
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
@@ -187,10 +187,13 @@ namespace Pachari.Game
         }
 
         /// <summary>Where one part of a quest is done. Null when there is no such place.</summary>
-        public static (string text, SearchEntry link)? PartGoal(GameSession session, SkillDatabase database, QuestPart part)
+        /// <param name="quest">The quest it belongs to, when it runs: goods that lie locked in the bank are named then, and nobody is sent to get more of them.</param>
+        public static (string text, SearchEntry link)? PartGoal(GameSession session, SkillDatabase database, QuestPart part, QuestDefinition quest = null)
         {
             switch (part.Kind)
             {
+                case QuestPartKind.Bring when quest != null && session.IsLocked(part.TargetId) && session.Inventory.Count(part.TargetId) >= session.Quests.LeftOf(quest, part):
+                    return (TradeRules.LockedMessage(database.FindItem(part.TargetId)?.DisplayName), PageLink("bank"));
                 case QuestPartKind.Bring:
                     return database.FindItem(part.TargetId) is { } item && ItemPlaces.FindMany(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
                 case QuestPartKind.Defeat when part.TargetId.Length > 0:

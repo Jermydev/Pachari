@@ -159,6 +159,24 @@ namespace Pachari.Tests
             StringAssert.EndsWith("in Mining.", GoalOf("uncut_topaz"));
         }
 
+        /// <summary>Enough of it lies in the bank, but under a lock. More of it would not help: the lock is named, and the way leads to the bank.</summary>
+        [Test]
+        public void GoodsUnderALockAreNotGatheredOnceMore()
+        {
+            session.Quests.TakeNext();
+            var quest = session.Quests.Current;
+            var part = quest.Parts.First(p => p.Kind == QuestPartKind.Bring);
+            string name = database.FindItem(part.TargetId).DisplayName;
+            string Said() => NextSteps.For(session, database).First(s => s.Id == "quest").Detail;
+            session.Inventory.Set(part.TargetId, part.Count + 50);
+            StringAssert.EndsWith("Hand over what you have.", Said());
+            session.Inventory.Marks.SetLocked(part.TargetId, true);
+            StringAssert.EndsWith($"{name} is locked. Unlock it in the Bank first.", Said());
+            Assert.AreEqual("bank", NextSteps.For(session, database).First(s => s.Id == "quest").Link.Id);
+            session.Inventory.Set(part.TargetId, part.Count - 1);
+            StringAssert.StartsWith(name + ": ", NextSteps.Goal(session, database, quest).Value.text, "one is missing, so it is got first");
+        }
+
         /// <summary>When neither is open yet, the mine is named and not the water where a ruby comes up now and then. A fish still leads to its water.</summary>
         [Test]
         public void AGemPointsAtTheMineAndAFishAtItsWater()
