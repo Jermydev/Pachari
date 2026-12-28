@@ -325,4 +325,5 @@ The files keep the size they were painted in. The word in the userData of the .m
 - `smooth 256`: only ever drawn small: Events, the raid trophies, the shadow of the notice board.
 - `smooth scene`: a landscape behind a card, not compressed.
 - Every enemy has a second, small file (256 px) in Assets/Pachari/Art/Monsters. After painting one anew: Pachari/Make Small Monster Pictures.
+- The picture behind the page of a skill lies in Assets/Pachari/Resources/Pachari/Backdrops, named by the id of the skill (mining.png). It is loaded when its page opens. Only the pictures of the bank and the quests are still in Assets/Pachari/Art/SkillBackdrops.
 - Assets/Pachari/Resources/Pachari/Places: the pictures of the places to fight at, cut out of the treasure maps (PlacePictures.Cuts).
