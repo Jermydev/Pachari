@@ -79,6 +79,31 @@ namespace Pachari.Tests
                 }
         }
 
+        /// <summary>
+        /// No job asks for work that only opens later. At Fishing 4 to 7 only catches of level 4 or more counted once, and the
+        /// next water opens at 8. Six days in a row bring every skill.
+        /// </summary>
+        [Test]
+        public void EveryJobCanBeWorkedOnAtOnce()
+        {
+            var session = Player(1, Monday);
+            int day = 1;
+            for (int level = 1; level <= 99; level++)
+            {
+                foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
+                for (int i = 0; i < 6; i++)
+                {
+                    session.Bounties.Tick(Monday.AddDays(day++));
+                    foreach (var job in session.Bounties.Today.Skip(1))
+                    {
+                        var open = database.Get(job.SkillId).Actions.Where(a => a.RequiredLevel >= job.MinLevel && a.RequiredLevel <= level && !a.IsOneOff).OrderBy(a => a.RequiredLevel).ToList();
+                        Assert.IsNotEmpty(open, $"{job.SkillId} at level {level}: only work of level {job.MinLevel} counts, and none is open");
+                        StringAssert.Contains(open[0].DisplayName, BountyCalendar.Rule(job, database), $"{job.SkillId} at level {level} names work that is open");
+                    }
+                }
+            }
+        }
+
         [Test]
         public void JobsFitTheLevelsAndPayMoreAsTheyRise()
         {

@@ -235,6 +235,9 @@ namespace Pachari.Game
         {
             int level = LevelFor(kind, skillId);
             var bounty = new Bounty { Kind = kind, SkillId = skillId, MinLevel = Math.Max(1, level * 6 / 10), Gold = BountyCalendar.GoldFor(level, minutes) };
+            // Between two waters or two kinds of trees no work of that level may be open yet. Then the best there is counts.
+            if (kind != BountyKind.Fight && UsableActions(skillId, bounty.MinLevel, level).Count == 0)
+                bounty.MinLevel = UsableActions(skillId, 1, level).Select(a => a.RequiredLevel).DefaultIfEmpty(1).Max();
             if (kind == BountyKind.Fight)
                 bounty.Goal = RoundToFive(BountyCalendar.KillsPerHour(level) * minutes / 60.0);
             else
