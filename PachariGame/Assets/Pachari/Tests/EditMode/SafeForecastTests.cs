@@ -334,7 +334,6 @@ namespace Pachari.Tests
         [Test]
         public void ARunThatCostsNoPotionSaysNothingAboutTheNextOne()
         {
-            const string Tiny = "tiny_health_potion";
             var hollow = database.Dungeons.First(d => d.Id == "spiritwood_hollow");
             var knight = Fighter(63, 63, Tiny);
             Assert.IsTrue(GreatswordTests.TakeUp(knight, database, 63), knight.Combat.LastMessage);
@@ -349,12 +348,32 @@ namespace Pachari.Tests
             Assert.AreEqual(0, Enumerable.Range(1, 200).Count(number => knight.Combat.PlayOut(hollow, "melee", enough, number, out _, row).CanFall), enough.Id);
         }
 
+        // Of a hundred runs none is lost, and still nobody comes through a night: a prepared player never loses, so the card names the next potion.
+        [TestCase("frostbound_crypt", 65, Minor)]
+        [TestCase("starfall_raid", 93, Tiny)]
+        public void AKindThatFailsOnceInAThousandRunsIsNotStrongEnough(string id, int level, string weak)
+        {
+            var dungeon = database.Dungeons.First(d => d.Id == id);
+            var knight = Fighter(level, level, weak);
+            int Lost(ItemDefinition potion)
+            {
+                var row = new RunStart { Health = knight.Combat.PlayerMaximumHealth };
+                return Enumerable.Range(1000, 4000).Count(number => knight.Combat.PlayOut(dungeon, "melee", potion, number, out _, row).CanFall);
+            }
+            int lost = Lost(Item(weak));
+            Assert.That(lost, Is.InRange(1, 120), "or it is no example any more");
+            Assert.IsFalse(knight.Combat.IsStrongEnough(Item(weak), dungeon, "melee"), $"{lost} of 4,000 runs are lost");
+            var enough = Kinds.First(k => knight.Combat.IsStrongEnough(k, dungeon, "melee"));
+            Assert.AreEqual(0, Lost(enough), enough.Id);
+        }
+
         // The card on the screen does not wait for all the runs: it asks again with the next picture.
-        [Test]
-        public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords()
+        [TestCase(Tiny, "Tiny Health Potions are too weak here: you can fall at any time. Minor Health Potions are strong enough")] // 32 of 20,000 runs are lost
+        [TestCase(Minor, "You look well prepared.")]
+        public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords(string potion, string words)
         {
             var cellar = database.Dungeons.First(d => d.Id == "clockwork_cellar");
-            var knight = Fighter(54, 41, Tiny);
+            var knight = Fighter(54, 41, potion);
             var (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out bool known);
             int looks = 1;
             for (; !known && looks < 1000; looks++)
@@ -363,8 +382,8 @@ namespace Pachari.Tests
                 (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out known);
             }
             Assert.Greater(looks, 1);
-            Assert.AreEqual(Fighter(54, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
-            StringAssert.EndsWith($"with very bad luck you can still fall. {GuardRules.WouldHelp}", text);
+            Assert.AreEqual(Fighter(54, 41, potion).Combat.WhatToBring(cellar, "melee"), (text, ready));
+            StringAssert.StartsWith(words, text);
         }
 
         // ---- What is bought is also drunk ----

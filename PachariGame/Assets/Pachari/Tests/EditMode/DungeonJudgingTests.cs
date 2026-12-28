@@ -37,19 +37,19 @@ namespace Pachari.Tests
         private static int LevelOf(DungeonDefinition dungeon) => dungeon.Waves.Max(w => w.Enemy.Level);
 
         // Fights whose answer is not there with the first look, on any PC: those that are lost only now and then, or never.
-        private IEnumerable<(int level, int gear, string potion, DungeonDefinition dungeon)> Slow()
+        private IEnumerable<(int level, int gear, string potion, DungeonDefinition dungeon)> Slow(Func<CombatManager, DungeonDefinition, bool> isKnown = null)
         {
             foreach (var (level, gear) in new[] { (53, 41), (60, 50), (75, 60), (90, 75), (97, 90) })
                 foreach (string potion in Kinds)
                     foreach (var dungeon in database.Dungeons.Where(d => LevelOf(d) <= level && LevelOf(d) > level - 30))
-                        if (Fighter(level, gear, potion) is var session && session.Combat.StartDungeon(dungeon, "melee") && !session.Combat.KnowsRun(dungeon)) yield return (level, gear, potion, dungeon);
+                        if (Fighter(level, gear, potion) is var session && session.Combat.StartDungeon(dungeon, "melee") && !(isKnown?.Invoke(session.Combat, dungeon) ?? session.Combat.KnowsRun(dungeon))) yield return (level, gear, potion, dungeon);
         }
 
         /// <summary>After a fall and in the welcome window: worked out a little with every picture, and then the same answer.</summary>
         [Test]
         public void WhichPotionIsTooWeakIsWorkedOutInTheMeantimeToo()
         {
-            var slow = Slow().Take(2).ToList();
+            var slow = Slow((combat, _) => combat.KnowsOnlyWeakPotion).Take(2).ToList();
             Assert.IsNotEmpty(slow);
             foreach (var (level, gear, potion, dungeon) in slow)
             {
