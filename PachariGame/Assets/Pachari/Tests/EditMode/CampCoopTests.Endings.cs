@@ -118,12 +118,19 @@ namespace Pachari.Tests
         /// <summary>Fights until the host's game knows that the fight is won, and not a moment longer. False if it did not end that way.</summary>
         private static bool UntilWon(Net net, Raider host, Raider guest, HostGoes when)
         {
+            // A raid boss has far more health than a wave, and a guest leaves a host who is silent for Raids.HostSilentSeconds: so in a raid the host stops later.
+            double stop = host.Raids.Fighter.Boss.IsDungeon ? .1 : .02;
+            float still = 0;
             for (int i = 0; i < 8000; i++)
             {
                 foreach (var raider in new[] { host, guest })
                 {
-                    // For the guest's last hit the host's own frames stop just before the end: so late that the guest does not take the host for silent (Raids.HostSilentSeconds).
-                    if (raider == host && when == HostGoes.WhenTheLastHitArrives && host.Raids.Board.fight is var end && end.health < end.maximum * .04) continue;
+                    // For the guest's last hit the host's own frames stop just before the end.
+                    if (raider == host && when == HostGoes.WhenTheLastHitArrives && host.Raids.Board.fight is var end && end.health < end.maximum * stop)
+                    {
+                        Assert.Less(still += .25f, Raids.HostSilentSeconds, "the host stands still for less time than a guest waits");
+                        continue;
+                    }
                     raider.Clock.LocalNow = raider.Clock.LocalNow.AddSeconds(.25);
                     raider.Raids.Tick(.25f);
                     bool won = raider == host && host.Results.Count > 0;
