@@ -166,7 +166,7 @@ namespace Pachari.UI
             var facts = new List<ItemFact>();
             void Say(string name, string value) { if (!string.IsNullOrWhiteSpace(value)) facts.Add(new ItemFact { Name = name, Value = value }); }
             long have = currentSession.Inventory.Count(item.Id);
-            Say("In your bank", $"{have:N0}{(equipment != null && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
+            Say("In your bank", $"{have:N0}{(equipment != null && item.IsEquipment && !item.IsAmmo && !item.IsBait && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
             if (item.BaseValue > 0) Say("Worth", $"{SellsFor(item, item.PricedBy):N0} gold{(item.PricedBy > 1 ? $" for {item.PricedBy}" : have > 1 ? " each" : "")}");
             if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{SellsFor(item, have):N0} gold");
             if (database.FindSourceAction(item.Id) is { } work && work.Item == item && work.Skill != null && !work.CatchesFromTool && (!work.IsSecret || currentSession.Secrets.Knows(work.Id)))
