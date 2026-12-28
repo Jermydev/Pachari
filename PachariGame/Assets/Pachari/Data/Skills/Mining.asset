@@ -17,7 +17,6 @@ MonoBehaviour:
   group: 0
   description: Dig ore and stone for Smithing and the town, and gems.
   icon: {fileID: 2800000, guid: f58dda785f3e34d4cb0074d3fb659174, type: 3}
-  backdrop: {fileID: 2800000, guid: 43425d2545354754b6e5ce3933b54a0a, type: 3}
   actions:
   - {fileID: 11400000, guid: 74556f44fa9bef4439f3c7cab9c4a824, type: 2}
   - {fileID: 11400000, guid: df192b8b4927d804e96f8e498262e3ab, type: 2}

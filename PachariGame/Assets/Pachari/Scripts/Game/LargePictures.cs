@@ -65,6 +65,29 @@ namespace Pachari.Game
     }
 
     /// <summary>
+    /// Holds the backgrounds of the pages that are probably opened next, loaded beside the running game. Whatever page was not foreseen loads its own at once
+    /// (LargePictures.Of): then the click takes a moment longer, but no page ever stands there without its picture.
+    /// </summary>
+    public sealed class PagesAhead
+    {
+        private readonly Dictionary<string, Texture2D> held = new(); // null while it is on its way
+
+        /// <summary>From now on these, and no others. What is still shown somewhere stays all the same.</summary>
+        public void Ask(IEnumerable<string> files)
+        {
+            var wanted = new HashSet<string>(files);
+            foreach (string file in held.Keys.Where(f => !wanted.Contains(f)).ToList()) held.Remove(file);
+            if (!Application.isPlaying) return;
+            foreach (string file in wanted)
+            {
+                if (!held.TryAdd(file, null)) continue;
+                var request = Resources.LoadAsync<Texture2D>(file);
+                request.completed += _ => { if (held.ContainsKey(file)) held[file] = request.asset as Texture2D; };
+            }
+        }
+    }
+
+    /// <summary>
     /// Pictures that are loaded by name (enemies, landscapes, maps, stories) stay in memory until Unity is told to look for those that nobody holds
     /// any more. That look costs a moment, so it falls together with a change of the page, and only when a good deal has come since the last one.
     /// </summary>

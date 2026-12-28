@@ -16,7 +16,7 @@ namespace Pachari.Editor
         private static readonly string[] CropIds = { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin", "silverbeet", "emberroot", "frostmelon", "duskberry", "dawnfruit" };
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
         private const string GearRoot = "Assets/Pachari/Data/Equipment";
-        private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
+        private const string BackdropRoot = "Assets/Pachari/Resources/Pachari/Backdrops";
         private const string IconRoot = "Assets/Pachari/Art/Icons";
         private const string CombatRoot = "Assets/Pachari/Art/Combat";
         // Enemy portraits are the Frontier pictures, one per enemy id (the old Art/Enemies set is gone).
@@ -251,9 +251,7 @@ namespace Pachari.Editor
                 EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
                 kit.Add(CreateGearAsset(path, id, set[index].name, skill.Id, Slots[index], xp, speed, yield, itemIndex));
             }
-            var backdropPath = $"{BackdropRoot}/{skill.Id}.png";
-            EnsureBackdrop(backdropPath, skill.Id);
-            skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
+            EnsureBackdrop($"{BackdropRoot}/{skill.Id}.png", skill.Id); // the skill finds it by this name
             return kit;
         }
 

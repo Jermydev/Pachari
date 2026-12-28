@@ -17,7 +17,8 @@ namespace Pachari.Editor
 
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
-        private const string BackdropFolder = ArtFolder + "SkillBackdrops/";
+        // The pictures behind whole pages. Those of the skills are loaded by name when their page opens; those of the bank and the quests are named by the style sheet.
+        private const string SkillPageFolder = "Assets/Pachari/Resources/Pachari/Backdrops/", OtherPageFolder = ArtFolder + "SkillBackdrops/";
         private const string FrontierFolder = "Assets/Pachari/Resources/Pachari/Frontier/";
         private const string SlotFolder = "Assets/Pachari/Resources/Pachari/EquipmentSlots/";
 
@@ -135,14 +136,15 @@ namespace Pachari.Editor
                     Debug.LogWarning($"{assetPath} is {width}x{height}: sides that are not multiples of 4 stay uncompressed.");
                 return;
             }
-            if (!assetPath.StartsWith(ArtFolder) && !assetPath.StartsWith(SlotFolder)) return;
+            bool isPage = assetPath.StartsWith(SkillPageFolder) || assetPath.StartsWith(OtherPageFolder);
+            if (!isPage && !assetPath.StartsWith(ArtFolder) && !assetPath.StartsWith(SlotFolder)) return;
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Point;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = assetPath.StartsWith(BackdropFolder) || (IsLargePainting(importer) && !assetPath.StartsWith(CampFolder))
+            importer.textureCompression = isPage || (IsLargePainting(importer) && !assetPath.StartsWith(CampFolder))
                 ? TextureImporterCompression.CompressedHQ
                 : TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;

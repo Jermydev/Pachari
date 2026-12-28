@@ -806,7 +806,8 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            skillBackdrop.style.backgroundImage = SkillPicture(skill);
+            ShowBackdrop();
+            LoadPagesAhead();
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
@@ -842,6 +843,7 @@ namespace Pachari.UI
         private void OnCurrentActionChanged(SkillAction action)
         {
             RefreshBackToRecipe();
+            LoadPagesAhead();
             shownProgress = -1f;
             if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)
