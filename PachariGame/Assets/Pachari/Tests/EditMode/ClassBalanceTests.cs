@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -62,6 +63,63 @@ namespace Pachari.Tests
             RaidFighter.Styles.ToDictionary(s => s, s => Tiers.Select(level => Enumerable.Range(0, 3).Select(i => Fight(s, Math.Min(99, level + i * 3))).ToList()).Select(f => (f.Average(x => x.damage), f.Average(x => x.lost))).ToList());
 
         private static double Mean(IEnumerable<double> parts) => Math.Exp(parts.Average(Math.Log));
+
+        /// <summary>
+        /// Damage a second with the best crafted weapon of this kind, the arrows and the armour of the level: special attacks and luck counted, no weakness, a long fight against
+        /// the armour and the ward of the enemies of the last ten levels. 0 when there is no such weapon yet.
+        /// </summary>
+        private double DamagePerSecond(string style, int level, Func<ItemDefinition, bool> kind)
+        {
+            crafted ??= database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Category != "Relics" && !a.Item.Id.StartsWith("elite_")).Select(a => a.Item).Distinct().ToList();
+            ItemDefinition Best(Func<ItemDefinition, bool> which) => crafted.Where(i => i.RequiredSkillLevel <= level && which(i)).OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower).FirstOrDefault();
+            var weapon = Best(i => i.EquipmentSlot == EquipmentSlot.Tool && i.EquipmentSkillId == style && i.CombatPower > 0 && kind(i));
+            if (weapon == null) return 0;
+            var session = FightClimb.Fighter(database, level, level);
+            void Hold(EquipmentSlot slot, ItemDefinition item)
+            {
+                session.Equipment.Unequip(style, slot, session.Inventory);
+                if (item == null) return;
+                Assert.IsTrue(session.Equipment.Restore(style, slot, item.Id, database, level), item.Id);
+                if (item.IsAmmo) session.Inventory.Set(item.Id, 1_000_000);
+            }
+            Hold(EquipmentSlot.Tool, weapon);
+            if (style == "ranged") Hold(EquipmentSlot.Ammo, Best(i => i.AmmoFitsWeapon(weapon)));
+            if (style == "magic") Hold(EquipmentSlot.Book, weapon.IsWand() ? Best(i => i.IsSpellBook()) : null);
+            if (weapon.IsHeavy()) session.Equipment.Unequip("defence", EquipmentSlot.Tool, session.Inventory);
+            var all = database.CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss).Distinct().ToList();
+            var foes = all.Where(e => e.Level <= level && e.Level > level - 10).ToList();
+            if (foes.Count < 3) foes = all.OrderBy(e => Math.Abs(e.Level - level)).Take(3).ToList();
+            var combat = session.Combat;
+            return foes.Average(e =>
+            {
+                const int health = 1_000_000;
+                var foe = new CombatEnemyDefinition("even", "Even", e.Level, health, 10, e.Armour, e.MagicWard, CombatDamageType.Neutral, e.AttackInterval, 1, null);
+                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), combat.RaidHitSeconds(style),
+                    combat.EvasionFor(style) / 100.0, new CombatEnemyFacts(health, e.AttackInterval, false), combat.PlayerMaximumHealth).Seconds;
+            });
+        }
+
+        private List<ItemDefinition> crafted;
+
+        /// <summary>The owner's rule: with the bow or crossbow and the arrows or bolts of their level an archer is halfway between a knight and a mage. Both usual weapons of each class together.</summary>
+        [Test]
+        public void AnArcherWithTheArrowsOfTheLevelIsHalfwayBetweenAKnightAndAMage()
+        {
+            var far = new List<double>();
+            var table = new List<string>();
+            foreach (int level in Enumerable.Range(0, 20).Select(i => Math.Max(1, i * 5)).Append(99))
+            {
+                double Of(string style, Func<ItemDefinition, bool> one, Func<ItemDefinition, bool> other) => new[] { DamagePerSecond(style, level, one), DamagePerSecond(style, level, other) }.Where(d => d > 0).Average();
+                double knight = Of("melee", i => !i.IsHeavy() && !i.IsSpear(), i => i.IsGreatsword()), archer = Of("ranged", i => !i.IsCrossbow, i => i.IsCrossbow), mage = Of("magic", i => i.IsStaff(), i => i.IsWand());
+                double off = archer / ((knight + mage) / 2) - 1;
+                far.Add(off);
+                table.Add($"{level}: {knight:0.0} / {archer:0.0} / {mage:0.0}, {off:+0.0%;-0.0%} from the middle");
+                Assert.Less(Math.Abs(off), .05, table[^1]);
+            }
+            TestContext.WriteLine(string.Join("\n", table));
+            Assert.Less(Math.Abs(far.Average()), .01, string.Join("\n", table));
+            Assert.Less(far.Average(Math.Abs), .025, string.Join("\n", table));
+        }
 
         [Test]
         public void TheMageIsTheQuickestAndTheKnightTheSlowestOnAverageAndInEveryTier()

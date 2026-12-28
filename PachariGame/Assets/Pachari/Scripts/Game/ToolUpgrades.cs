@@ -116,7 +116,7 @@ namespace Pachari.Game
             ["woodcutting"] = Late("moose_leather_boots", 60, "ironwood_staff", 50),
             ["fishing"] = Late("spidersilk_string", 100, "starsilk_string", 120),
             ["herbalism"] = Late("spidersilk_cloth_shoes", 40, "voidweave_cloth", 150),
-            ["hunting"] = Late("cedar_bow", 30, "elderwood_arrows", 1200),
+            ["hunting"] = Late("cedar_bow", 30, "elderwood_arrows", 12000),
             ["farming"] = Late("cedar_staff", 40, "wyvern_supper", 60),
             ["smithing"] = Late("emerald_ring", 40, "aetherite_bar", 200),
             ["woodworking"] = Late("cedar_staff", 50, "elderwood_staff", 60),

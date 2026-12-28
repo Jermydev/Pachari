@@ -51,7 +51,7 @@ namespace Pachari.Game
             foreach (var (kind, count) in ArrowsInOrder())
             {
                 var of = WithArrows(kind, () => LossOf(null, fight));
-                if (of.shots > 0) seconds += count * (double)Shots / of.shots * of.time;
+                if (of.shots > 0) seconds += count / of.shots * of.time;
             }
             return seconds * SupplyClock.ArrowShare;
         }
@@ -65,7 +65,7 @@ namespace Pachari.Game
             (double loss, double lasts) In((ItemDefinition arrows, double count) phase, ItemDefinition potion) => WithArrows(phase.arrows, () =>
             {
                 var of = LossOf(potion, fight);
-                return (LossPerSecond(phase.arrows, potion, fight), double.IsInfinity(phase.count) || of.shots <= 0 ? double.PositiveInfinity : phase.count * Shots / of.shots * of.time);
+                return (LossPerSecond(phase.arrows, potion, fight), double.IsInfinity(phase.count) || of.shots <= 0 ? double.PositiveInfinity : phase.count / ArrowsPerShot / of.shots * of.time);
             });
             var potions = PotionsInOrder();
             if (potions.Count == 0) return phases.All(p => In(p, null).loss <= 0) ? double.PositiveInfinity : 0;
@@ -159,7 +159,7 @@ namespace Pachari.Game
                     Math.Max(0, (health ?? PlayerMaximumHealth) - AutoPotionHealth), 1, (_, _) => (loss, double.PositiveInfinity));
             else seconds = loss <= 0 ? double.PositiveInfinity : 0;
             var supplies = new List<Supply> { new(Supply.Potions, seconds) };
-            if (style == "ranged") supplies.Add(new Supply(HoldsCrossbow ? "Bolts" : "Arrows", ArrowsHeld * (double)Shots * every * SupplyClock.ArrowShare));
+            if (style == "ranged") supplies.Add(new Supply(HoldsCrossbow ? "Bolts" : "Arrows", ArrowsHeld * (double)every * SupplyClock.ArrowShare));
             return supplies;
         }
 

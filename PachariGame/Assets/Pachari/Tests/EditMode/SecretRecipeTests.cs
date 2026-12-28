@@ -167,7 +167,7 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(action.Xp, best, item.Id);
                 long materials = action.Ingredients.Sum(i => (long)i.quantity * i.item.BaseValue);
                 double usual = action.Skill.Actions.Where(a => a.Item != null && a.Item.BaseValue > 0 && a.Ingredients.Count > 0 && !a.IsOneOff)
-                    .Max(a => a.Quantity * (double)a.Item.BaseValue / Math.Max(1, a.Ingredients.Sum(i => i.quantity * i.item.BaseValue)));
+                    .Max(a => a.Item.ValueOf(a.Quantity) / (double)Math.Max(1, a.Ingredients.Sum(i => i.quantity * i.item.BaseValue)));
                 Debug.Log($"{item.Id}: {action.Xp} XP (best normal one {best}), {materials} gold in, {item.BaseValue} out, usual up to x{usual:0.0}");
                 Assert.LessOrEqual(item.BaseValue / (double)Math.Max(1, materials), usual, item.Id);
             }

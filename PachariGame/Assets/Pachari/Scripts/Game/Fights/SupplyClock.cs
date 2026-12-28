@@ -45,7 +45,7 @@ namespace Pachari.Game
         /// <summary>A difference of more than this part, and of this many seconds, is a change and not luck. After so long without a look it is just taken new.</summary>
         private const double Jump = .2, JumpSeconds = 45, LongAgo = 5;
         /// <summary>A fight takes at most this many potions and arrows between two looks.</summary>
-        private const int MostUsed = 4;
+        private const int MostUsed = 10;
         /// <summary>
         /// The estimates are a little on the careful side, because luck shares the blows out: in simulated fights this much was there to the end in nine of ten.
         /// With few potions luck counts for more than with many.

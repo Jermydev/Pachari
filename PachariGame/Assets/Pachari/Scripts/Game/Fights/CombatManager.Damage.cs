@@ -93,7 +93,7 @@ namespace Pachari.Game
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
             if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
-            damage *= ClassBalance.Damage(ActiveSkillId, OldArrowRule ? ClassBalance.ArcherRiseEnds : level);
+            damage *= OldArrowRule ? ClassBalance.OldArcher : ClassBalance.Damage(ActiveSkillId, level);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;

@@ -79,7 +79,7 @@ namespace Pachari.Tests
         public void TheNextStepLeadsToTheBoardWhenOnlyTheSlotHasWhatIsMissing()
         {
             ComeTo(Bows);
-            session.Inventory.Add(Arrows, 320);
+            session.Inventory.Add(Arrows, 3200);
             session.Inventory.Add("birch_bow", 10);
             session.Inventory.Add("hazel_rod", 6);
             session.Inventory.Add("turkey_leather", 150);
@@ -87,17 +87,17 @@ namespace Pachari.Tests
             Assert.IsTrue(Quests.HandOver(Bows));
             Assert.IsFalse(Quests.HasGoodsFor(Quest(Bows)), "no number on the Quests button for what is in use");
             StringAssert.Contains("in your slot", NextSteps.Goal(session, database, Quest(Bows))?.text);
-            StringAssert.StartsWith("These are the arrows", session.InUseQuestion(Arrows, 300));
+            StringAssert.StartsWith("These are the arrows", session.InUseQuestion(Arrows, 3000));
         }
 
         [Test]
         public void HandOverLeavesTheArrowsOfTheSlot()
         {
             ComeTo(Bows);
-            session.Inventory.Add(Arrows, 320);
+            session.Inventory.Add(Arrows, 3200);
             PutInSlot("ranged", EquipmentSlot.Ammo, Arrows);
             Assert.IsFalse(Quests.HandOver(Bows));
-            Assert.AreEqual(320, session.Inventory.Count(Arrows));
+            Assert.AreEqual(3200, session.Inventory.Count(Arrows));
         }
 
         [Test]

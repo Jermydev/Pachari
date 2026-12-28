@@ -93,7 +93,7 @@ namespace Pachari.Game
                 var item = database?.FindItem(pair.Key);
                 if (item == null) continue;
                 long each = FixedFee(item);
-                fee += each > 0 ? (double)each * pair.Value : (double)item.BaseValue * pair.Value * FeePercent(item) / 100.0;
+                fee += each > 0 ? (double)each * pair.Value : item.ValueEach * pair.Value * FeePercent(item) / 100.0;
             }
             if (!any) return 0;
             return Math.Max(1, (long)Math.Round(fee, MidpointRounding.AwayFromZero));

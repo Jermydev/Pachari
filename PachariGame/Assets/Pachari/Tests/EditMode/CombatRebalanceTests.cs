@@ -249,12 +249,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ABowWithoutArrowsDoesHalfAndOneArrowLastsTenShots()
+        public void ABowWithoutArrowsDoesHalfAndEveryShotTakesOne()
         {
             var makeshift = Damage(Ranger("elderwood_bow", null, 0));
             int stone = Damage(Ranger("elderwood_bow", "wood_arrow", 3));
             Assert.AreEqual(stone / 2f, makeshift, 1f, "half of what stone arrows do");
-            var session = Ranger("elderwood_bow", "elderwood_arrows", 3);
+            var session = Ranger("elderwood_bow", "elderwood_arrows", 30);
             Assert.AreEqual(1.18f, Damage(session) / (float)stone, .01f, "the ninth kind after stone");
 
             // Bolts do nothing for a bow, arrows nothing for a crossbow.
@@ -268,7 +268,7 @@ namespace Pachari.Tests
             int hits = 0;
             session.Combat.Hit += mine => { if (mine && session.Inventory.Count("elderwood_arrows") > 0) hits++; };
             for (int i = 0; i < 400 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(.5f);
-            Assert.AreEqual((0L, 30), (session.Inventory.Count("elderwood_arrows"), hits), "all three arrows were shot, ten times each");
+            Assert.AreEqual((0L, 30), (session.Inventory.Count("elderwood_arrows"), hits), "thirty arrows are thirty shots");
             // The slot keeps the choice, and with the stack gone the arrows are makeshift.
             Assert.AreEqual("elderwood_arrows", session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo));
             Assert.AreEqual(makeshift, session.Combat.PlayerDamage());
@@ -461,7 +461,7 @@ namespace Pachari.Tests
             Assert.Greater(back.Gold, goldBefore);
             var used = fight.AmmoUsed.Single();
             Assert.AreEqual("yew_arrows", used.item.Id);
-            Assert.Greater(used.quantity, 0);
+            Assert.Greater(used.quantity, 1000, "an hour of shooting");
             Assert.AreEqual(100000 - used.quantity, back.Inventory.Count("yew_arrows"));
             Assert.AreEqual(fight.SecondsFought, 3600, 3);
             Assert.AreEqual(Pachari.Save.CombatAwayStop.StillFighting, fight.Stop);

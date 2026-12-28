@@ -115,7 +115,7 @@ namespace Pachari.Game
             book.Act(3);
             book.Stop(
                 Goods("quest.act2.watch-bows", 15, 0.5, "woodworking", new[] { R(40, "oak_logs") },
-                    Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(300, "birch_arrows"), Bring(150, "turkey_leather")),
+                    Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(3000, "birch_arrows"), Bring(150, "turkey_leather")),
                 Goods("quest.act2.road-kits", 17, 0.3, "smithing", new[] { R(30, "iron_ore") },
                     Bring(3, "mining_tool_kit"), Bring(6, "pig_leather_body"), Bring(6, "linen_cloth_robe"), Bring(40, "small_health_potion")),
                 new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15), Level("mining", 17).AddedIn(7) },

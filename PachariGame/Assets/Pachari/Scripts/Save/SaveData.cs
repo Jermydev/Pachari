@@ -150,6 +150,8 @@ namespace Pachari.Save
         public bool arrowRuleTold;
         /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Arrows).</summary>
         public bool firstArrowsGiven;
+        /// <summary>Arrows are counted one for each shot here. False in older saves, where one was as good as ten: loading makes ten of each (see ArrowCount).</summary>
+        public bool arrowsAreShots;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

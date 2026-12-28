@@ -345,7 +345,7 @@ namespace Pachari.UI
             SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, item) => currentSession != null ? currentSession.SellPrice(quantity, item) : item.ValueOf(quantity) };
             SetupBankTabs();
             SetupSoldLately(root);
             SetupSpareGear(root);

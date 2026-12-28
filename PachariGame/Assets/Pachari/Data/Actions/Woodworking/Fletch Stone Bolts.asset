@@ -19,7 +19,7 @@ MonoBehaviour:
   duration: 3
   xp: 10
   item: {fileID: 11400000, guid: 610d33e824593e648a2294f8ef798747, type: 2}
-  quantity: 15
+  quantity: 150
   ingredients:
   - item: {fileID: 11400000, guid: b0095451d20ede346a92103111b2fcc1, type: 2}
     quantity: 2

@@ -13,19 +13,16 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class CombatManager
     {
-        /// <summary>Arrows and bolts are picked up again: one is used up for this many shots. So the ammo for an hour of fighting is about five minutes of work.</summary>
-        public const int ShotsPerAmmo = 10;
         /// <summary>What a shot without arrows or bolts still does.</summary>
         public const float MakeshiftDamage = .5f;
-        private int shotsWithAmmo;
 
         /// <summary>
-        /// For time away from before the game knew makeshift arrows, and only for that: a bow without arrows shoots as before, one lasts five shots, they add 10 to 15% and
-        /// only the kind in the slot is shot. See GameSession.Arrows.
+        /// For time away from before the game knew makeshift arrows, and only for that: a bow without arrows shoots as before, they add 10 to 15% and only the
+        /// kind in the slot is shot. One lasted five shots then and is ten arrows now, so a shot takes two. See GameSession.Arrows.
         /// </summary>
         internal bool OldArrowRule { get; set; }
-        private const int OldShotsPerAmmo = 5;
-        private int Shots => OldArrowRule ? OldShotsPerAmmo : ShotsPerAmmo;
+        // Every normal hit takes one arrow. What a special attack adds takes none.
+        private int ArrowsPerShot => OldArrowRule ? 2 : 1;
         /// <summary>What a kind added then: 10, 11, 11, 12, 12 and so on up to 15.</summary>
         private static int OldPercent(ItemDefinition ammo) => 10 + (ammo.AmmoDamagePercent / 2 + 1) / 2;
 
@@ -61,7 +58,7 @@ namespace Pachari.Game
         public ItemDefinition FirstAmmo => ArrowKinds.LastOrDefault(i => i.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) || WornNow("ranged", EquipmentSlot.Tool) == null && !i.IsBoltAmmo);
 
         /// <summary>With fewer the slot warns: less than about 20 minutes of shooting.</summary>
-        public const int FewArrows = 50;
+        public const int FewArrows = 500;
 
         // It fits the weapon, the level is high enough, and there is one.
         private bool IsShot(ItemDefinition ammo) => IsShotBy(WornNow("ranged", EquipmentSlot.Tool), ammo);
@@ -130,10 +127,10 @@ namespace Pachari.Game
         private void ConsumeAmmo()
         {
             var ammo = AmmoInUse;
-            if (ammo == null || ++shotsWithAmmo < Shots) return;
-            shotsWithAmmo = 0;
-            inventory.TryRemove(ammo.Id, 1);
-            if (away != null && !elsewhere) away.CountAmmo(ammo);
+            if (ammo == null) return;
+            long used = Math.Min(ArrowsPerShot, inventory.Count(ammo.Id));
+            inventory.TryRemove(ammo.Id, used);
+            if (away != null && !elsewhere) away.CountAmmo(ammo, used);
             if (!assumesArrows && !OldArrowRule && AmmoInUse == null) ArrowsOut?.Invoke(ammo);
         }
 
@@ -153,7 +150,7 @@ namespace Pachari.Game
 
         // So many of this kind against the current enemy, the waits between two enemies counted.
         private double SecondsWith(ItemDefinition kind, long count) => WithArrows(kind, () =>
-            count * (double)Shots * LastingAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds));
+            count / (double)ArrowsPerShot * LastingAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds));
 
         /// <summary>
         /// The weakest kind that is shot against the current enemy in this time, for a judgement that has to hold until its end. Null when the arrows are gone before.
@@ -174,7 +171,7 @@ namespace Pachari.Game
 
         /// <summary>The arrows one run takes at worst: some more than the unluckiest run shot.</summary>
         private const double SpareArrowsShare = 1.1;
-        private const int SpareArrows = 2;
+        private const int SpareArrows = 20;
 
         /// <summary>
         /// The arrows that a run of this dungeon is judged with: the weakest kind that is shot in it, when all of them together last to its end even with the worst luck. Null means

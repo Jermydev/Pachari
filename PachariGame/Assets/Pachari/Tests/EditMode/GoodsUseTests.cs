@@ -343,16 +343,16 @@ namespace Pachari.Tests
             const double shotsAnHour = 1266; // measured at level 30
             foreach (var ammo in database.AllItems.Where(i => i.IsAmmo && i.Id != "sunflare_arrows"))
             {
-                double minutes = shotsAnHour / CombatManager.ShotsPerAmmo * seconds[ammo.Id] / 60;
+                double minutes = shotsAnHour * seconds[ammo.Id] / 60;
                 TestContext.WriteLine($"{ammo.Id}: {minutes:0.0} minutes");
                 Assert.That(minutes, Is.InRange(2.5, 8.5), ammo.Id);
             }
         }
 
         [Test]
-        public void AQuiverSaysHowLongItLastsAndWhatABowDoesWithoutOne()
+        public void AQuiverSaysThatEveryShotTakesOneAndWhatABowDoesWithoutAny()
         {
-            StringAssert.Contains($"{CombatManager.ShotsPerAmmo} shots", Pachari.UI.CombatPanel.AmmoText(database.FindItem("yew_arrows")));
+            StringAssert.Contains("every shot takes one", Pachari.UI.CombatPanel.AmmoText(database.FindItem("yew_arrows")));
             StringAssert.Contains("Normal damage", Pachari.UI.CombatPanel.AmmoText(database.FindItem("wood_arrow")));
             StringAssert.Contains("Makeshift Arrows do half the damage", GameSession.CreateNew(-1, "Archer", DateTime.UtcNow, database).Combat.NoAmmoText);
             StringAssert.Contains("% damage", Pachari.UI.GearLook.Difference(null, database.FindItem("yew_arrows")));

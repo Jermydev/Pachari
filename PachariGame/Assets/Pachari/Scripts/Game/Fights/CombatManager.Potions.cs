@@ -161,7 +161,7 @@ namespace Pachari.Game
             {
                 var rate = WithArrows(kind, () => LossOf(potion, fight));
                 if (rate.shots <= 0) return 0;
-                double lasts = Math.Min(seconds, count * (double)Shots / rate.shots * rate.time);
+                double lasts = Math.Min(seconds, count / (double)ArrowsPerShot / rate.shots * rate.time);
                 potions += WithArrows(kind, () => PotionsNeeded(rate, lasts));
                 if ((seconds -= lasts) <= 0) return potions;
             }

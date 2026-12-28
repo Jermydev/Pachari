@@ -105,7 +105,7 @@ namespace Pachari.Tests
             Assert.Greater(Falls(archer, crypt, "ranged", 10), 0);
         }
 
-        // 100 arrows last about 35 minutes. He held out with them, and fell soon after the last one.
+        // 1,000 arrows last about 35 minutes. He held out with them, and fell soon after the last one.
         [Test]
         public void TheEstimateCountsThatTheArrowsRunOut()
         {
@@ -119,13 +119,13 @@ namespace Pachari.Tests
                 return session.Combat.EstimatedSecondsToFall;
             }
             Assert.IsTrue(double.IsInfinity(Lasts(1000000)));
-            double without = Lasts(0), few = Lasts(50);
+            double without = Lasts(0), few = Lasts(500);
             Assert.Less(without, 3600);
             Assert.That(few, Is.InRange(1500 + without * .9, 3600));
-            Assert.Greater(Lasts(200), few * 2);
+            Assert.Greater(Lasts(2000), few * 2);
             FightSafety InTheList(long arrows) => Archer(arrows).Combat.OutlookSoon(brute, "ranged", double.PositiveInfinity).Value.word;
             Assert.AreEqual(FightSafety.Calm, InTheList(1000000));
-            Assert.AreEqual(FightSafety.Dangerous, InTheList(50), "the list counts the arrows too");
+            Assert.AreEqual(FightSafety.Dangerous, InTheList(500), "the list counts the arrows too");
         }
 
         private const string Holds = "You can hold out here.";

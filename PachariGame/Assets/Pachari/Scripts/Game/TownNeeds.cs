@@ -102,7 +102,7 @@ namespace Pachari.Game
                 "iron_arrowheads 4000 oak_logs 2200",
                 "bear_leather 5000 cave_troll_hide 18 maple_logs 4500",
                 "ironwood_bow 700 moose_leather_body 1200 cave_troll_hide 60",
-                "elderwood_bow 900 elderwood_arrows 18000 hobgoblin_sigil 10"),
+                "elderwood_bow 900 elderwood_arrows 180000 hobgoblin_sigil 10"),
         };
 
         // With the new trees (NewTrees) these levels ask for something built of their wood, and for less of the rest, so that they take as

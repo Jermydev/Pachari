@@ -69,7 +69,7 @@ namespace Pachari.Tests
         {
             foreach (int level in new[] { 20, 80 })
             {
-                var (session, _, enemy, _) = Fight("ranged", level, 100_000, 60);
+                var (session, _, enemy, _) = Fight("ranged", level, 100_000, 600);
                 string ammo = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
                 var said = session.Combat.SuppliesNow[1];
                 Assert.AreEqual("Arrows", said.Name);

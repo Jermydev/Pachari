@@ -317,9 +317,9 @@ namespace Pachari.UI
             equipmentModal.BringToFront();
         }
 
-        /// <summary>What ammo does, in a few words: the damage it adds, which weapon it suits and how long it lasts.</summary>
+        /// <summary>What ammo does, in a few words: the damage it adds, which weapon it suits and that every shot takes one.</summary>
         public static string AmmoText(ItemDefinition ammo) =>
-            $"{(ammo.AmmoDamagePercent > 0 ? $"+{ammo.AmmoDamagePercent}% damage" : "Normal damage")} with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · one lasts {CombatManager.ShotsPerAmmo} shots";
+            $"{(ammo.AmmoDamagePercent > 0 ? $"+{ammo.AmmoDamagePercent}% damage" : "Normal damage")} with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · every shot takes one";
 
         private static string EquipmentInfo(ItemDefinition item)
         {

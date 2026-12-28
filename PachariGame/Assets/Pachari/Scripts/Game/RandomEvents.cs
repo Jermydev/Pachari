@@ -160,7 +160,7 @@ namespace Pachari.Game
                 case EventGift.Gold: addGold(prize.Amount); return prize.ToString();
             }
             if (session.Inventory.Add(prize.Item.Id, prize.Amount)) return prize.ToString();
-            long gold = Math.Max(1, session.SellPrice(prize.Amount, prize.Item.BaseValue));
+            long gold = Math.Max(1, session.SellPrice(prize.Amount, prize.Item));
             addGold(gold);
             return $"{prize} (no room in your bank, so you sold it for {gold:N0} gold)";
         }
@@ -182,7 +182,7 @@ namespace Pachari.Game
             double value = 0;
             if (during.CatchesFromTool)
                 for (int i = 0; i < table.Count; i++) value += (table[i].item?.BaseValue ?? 0) * CatchOdds.Percent(table, i, null) / 100.0 / cast;
-            else if (during.Item != null) value = during.Item.BaseValue / SecondsFor(during, 0);
+            else if (during.Item != null) value = during.Item.ValueEach / SecondsFor(during, 0);
             return new EventPrize(EventGift.Gold, Math.Max(1, (long)(value * seconds)));
         }
 

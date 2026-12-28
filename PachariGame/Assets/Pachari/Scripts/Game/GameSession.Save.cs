@@ -32,6 +32,7 @@ namespace Pachari.Game
 
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
+            ArrowCount.TenOfEach(data, database);
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             StoryNames.For(session);
             session.TimeMark.Restore(data.lastSavedUtcTicks);
@@ -341,6 +342,7 @@ namespace Pachari.Game
             data.keptRecipes = Skills.KeptForTheSave.ToList();
             data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = data.arrowRuleTold = true;
             data.firstArrowsGiven = firstArrowsGiven;
+            data.arrowsAreShots = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;

@@ -144,7 +144,7 @@ namespace Pachari.Game
             ["quest.act2.winter-coats"] = new[] { ("bring:pig_leather_body", 8), ("bring:cow_leather_boots", 12), ("bring:hemp_cloth", 30) },
             ["quest.act2.potions-for-the-watch"] = new[] { ("bring:small_health_potion", 12) },
             ["quest.act2.hot-meal"] = new[] { ("bring:miners_handpie", 15), ("bring:raw_bass", 30), ("bring:cabbage", 10) },
-            ["quest.act2.watch-bows"] = new[] { ("bring:oak_bow", 10), ("bring:oak_arrows", 300) },
+            ["quest.act2.watch-bows"] = new[] { ("bring:oak_bow", 10), ("bring:oak_arrows", 3000) },
             ["quest.act2.ridge-watch"] = new[] { ("defeat::ranged", 25), ("defeat::magic", 25), ("level:defence", 20) },
             ["quest.act2.steel-and-silk"] = new[] { ("bring:steel_shield", 6), ("bring:steel_bar", 60), ("bring:silk_cloth", 40), ("bring:deer_leather_boots", 20) },
             ["quest.act2.before-the-mine"] = new[] { ("bring:medium_health_potion", 60), ("bring:yew_staff", 15), ("bring:deer_supper", 20), ("bring:thyme", 180) },

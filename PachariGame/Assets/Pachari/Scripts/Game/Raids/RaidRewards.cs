@@ -71,7 +71,7 @@ namespace Pachari.Game
 
         /// <summary>What the supplies one player brings to this boss are worth, at their shop value.</summary>
         public static long SuppliesCost(RaidBoss boss, SkillDatabase database) =>
-            boss.Supplies.Sum(s => (long)s.PerPlayer * (database?.FindItem(s.ItemId)?.BaseValue ?? 0));
+            boss.Supplies.Sum(s => database?.FindItem(s.ItemId)?.ValueOf(s.PerPlayer) ?? 0);
 
         /// <param name="partStanding">The part of the damage with a style that the player did standing in a way, from 0 to 1: that decides how the XP is shared between the weapon and Defence. All of it in Attack without it.</param>
         /// <param name="xpBonus">What adds to the XP of a style or of Defense, in percent.</param>

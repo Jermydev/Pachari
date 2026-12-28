@@ -149,7 +149,7 @@ namespace Pachari.UI
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
-            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item).ToString("N0") : "Not for sale";
+            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item, item.PricedBy).ToString("N0") + (item.PricedBy > 1 ? $" for {item.PricedBy}" : "") : "Not for sale";
             equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
             equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
@@ -236,7 +236,7 @@ namespace Pachari.UI
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
             else if (item.IsAmmo)
-                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{(item.AmmoDamagePercent > 0 ? $" These add {item.AmmoDamagePercent}%." : "")} You pick most of them up again, so one lasts {CombatManager.ShotsPerAmmo} shots.");
+                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{(item.AmmoDamagePercent > 0 ? $" These add {item.AmmoDamagePercent}%." : "")} Every shot takes one.");
             else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
                 lines.Add(mage);
             else if (item.IsCrossbow)

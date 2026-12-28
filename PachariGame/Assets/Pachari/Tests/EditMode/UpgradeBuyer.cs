@@ -99,7 +99,7 @@ namespace Pachari.Tests
         }
 
         public static double ValueOf(SkillAction a) =>
-            (a.Item?.BaseValue ?? 0) * a.Quantity + a.Byproducts.Where(b => b.item != null).Sum(b => (double)b.item.BaseValue * b.quantity)
+            (a.Item?.ValueEach ?? 0) * a.Quantity + a.Byproducts.Where(b => b.item != null).Sum(b => (double)b.item.BaseValue * b.quantity)
             + a.ChanceDrops.Where(d => d.item != null).Sum(d => d.chancePercent / 100.0 * (d.Minimum + d.Maximum) / 2 * d.item.BaseValue);
     }
 }

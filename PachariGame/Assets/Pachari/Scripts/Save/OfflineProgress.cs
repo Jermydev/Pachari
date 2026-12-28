@@ -70,7 +70,7 @@ namespace Pachari.Save
         public readonly List<(ItemDefinition item, long quantity)> AmmoUsed = new();
         /// <summary>The seconds after which the last one was gone and the player shot makeshift ones; null when that did not happen.</summary>
         public double? ArrowsOutAfter;
-        internal void CountAmmo(ItemDefinition item) => AddTo(AmmoUsed, item, 1);
+        internal void CountAmmo(ItemDefinition item, long count) => AddTo(AmmoUsed, item, count);
         /// <summary>The health potions that were drunk, by kind, in the order they were begun.</summary>
         public readonly List<(ItemDefinition item, long quantity)> PotionsUsed = new();
         /// <summary>The kind in the potion slot when the time away began; null without one.</summary>

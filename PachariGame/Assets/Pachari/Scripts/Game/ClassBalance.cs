@@ -10,17 +10,25 @@ namespace Pachari.Game
     public static class ClassBalance
     {
         /// <summary>
-        /// What a hit does, as a multiple. Bows and staffs have less power than swords of the same tier, so more than one does not mean stronger: a knight
-        /// takes 8 to 10% longer for an enemy than an archer, a mage about 5% less.
+        /// What a hit does, as a multiple. Bows and staffs have less power than swords of the same tier, so more than one does not mean stronger.
         /// </summary>
-        public static float Damage(string style, int level) => style == "ranged" ? 1.07f * (1f + ArcherRise * Mathf.Max(0, ArcherRiseEnds - level)) : style == "magic" ? 1.14f : .95f;
+        public static float Damage(string style, int level) => style == "ranged" ? Archer(level) : style == "magic" ? 1.14f : .95f;
 
         /// <summary>
-        /// Stone arrows add nothing and each better kind 2%, where the first ones once added 10% and the last ones 15%. So that no archer with the arrows of their
-        /// level hits weaker than then, their own hits do a little more: 12.6% at level 1, and less with every level until it ends.
+        /// An archer with the bow and the arrows of their level is halfway between a knight and a mage with theirs, at every level: the damage a second, both usual
+        /// weapons of each class together. The bows, the swords and the staffs do not get better in the same steps, so this has a number for every ten levels and
+        /// goes evenly from one to the next. ClassBalanceTests measures it.
         /// </summary>
-        public const float ArcherRise = .0017f;
-        public const int ArcherRiseEnds = 75;
+        private static readonly float[] ArcherEveryTenLevels = { 1.22f, 1.21f, 1.15f, 1.235f, 1.14f, 1.055f, 1.095f, 1.065f, .99f, 1.03f, 1.02f };
+        private static float Archer(int level)
+        {
+            float at = Mathf.Clamp(level, 0, 100) / 10f;
+            int step = Mathf.Min((int)at, ArcherEveryTenLevels.Length - 2);
+            return Mathf.Lerp(ArcherEveryTenLevels[step], ArcherEveryTenLevels[step + 1], at - step);
+        }
+
+        /// <summary>For the time away from before the game knew makeshift arrows (CombatManager.OldArrowRule): the same at every level.</summary>
+        public const float OldArcher = 1.07f;
 
         /// <summary>
         /// A greatsword: each blow does this much more and takes this much longer than one with the sword of the same metal. Without a shield a knight takes clearly more,

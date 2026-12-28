@@ -56,7 +56,7 @@ namespace Pachari.Game
             {
                 if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
                 double seconds = WithArrows(weakest, () => SecondsForShare(boss, style));
-                if ((held += count) >= seconds / RaidHitSeconds(style) / Shots * SpareArrowsShare + SpareArrows) return seconds <= time;
+                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareArrowsShare + SpareArrows) return seconds <= time;
             }
             return WithArrows(null, () => SecondsForShare(boss, style)) <= time;
         }

@@ -1474,8 +1474,8 @@ MonoBehaviour:
         maximumQuantity: 3
       - item: {fileID: 11400000, guid: 0eb17f3f23da66d468fa6ea5b3cbdfbd, type: 2}
         chancePercent: 16
-        minimumQuantity: 1
-        maximumQuantity: 2
+        minimumQuantity: 10
+        maximumQuantity: 20
       - item: {fileID: 11400000, guid: 2484bdace38869142bf6f8903d976b6d, type: 2}
         chancePercent: 2
         minimumQuantity: 1
@@ -2153,8 +2153,8 @@ MonoBehaviour:
         maximumQuantity: 3
       - item: {fileID: 11400000, guid: e51e3524235057847a138c2db558c6cd, type: 2}
         chancePercent: 16
-        minimumQuantity: 1
-        maximumQuantity: 2
+        minimumQuantity: 10
+        maximumQuantity: 20
     - id: moon_stag
       displayName: Moonlit Stag
       level: 58

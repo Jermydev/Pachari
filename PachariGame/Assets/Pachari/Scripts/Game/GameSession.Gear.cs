@@ -29,7 +29,7 @@ namespace Pachari.Game
         /// <summary>Everything that was in it, the rarest and dearest first.</summary>
         public List<(ItemDefinition item, long count)> BestFirst() =>
             Gear.GroupBy(g => g).Select(g => (item: g.Key, count: (long)g.Count())).Concat(Finds)
-                .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.BaseValue * (double)f.count).ToList();
+                .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.ValueEach * f.count).ToList();
 
         /// <summary>"3 × Dusty Geode opened: Acorn Hood (Uncommon), 2× Uncut Jade, 250 gold". Of many chests only the best, and how much more there is.</summary>
         public string Summary()
@@ -128,7 +128,7 @@ namespace Pachari.Game
                 double worth = 0;
                 foreach (var change in deltas)
                     if (change.Value.Gained > 0 && skillDatabase.FindItem(change.Key) is { } item && item.GearRarity == GearRarity.None && !item.IsChest)
-                        worth += change.Value.Gained * (double)item.BaseValue;
+                        worth += change.Value.Gained * item.ValueEach;
                 EarnWithWork(worth * percent / 100);
             };
             Farming.Harvested += (itemId, amount) =>

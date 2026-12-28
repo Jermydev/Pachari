@@ -142,7 +142,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  worth {SoldFor(1, item.BaseValue):N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
+                info += $"  ·  worth {SoldFor(item.PricedBy, item):N0} gold {(item.PricedBy > 1 ? $"for {item.PricedBy}" : "each")}, {SoldFor(n, item):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -194,8 +194,9 @@ namespace Pachari.UI
             foreach (var choice in BankListing.SellChoices(owned))
             {
                 long amount = choice.Amount;
+                if (item.PricedBy > 1 && SoldFor(amount, item) == 0) continue; // too few for a coin
                 bool all = amount == owned, armed = sellArmedFor == SellKey(amount, all);
-                string gold = SoldFor(amount, item.BaseValue).ToString("N0"), name = choice.Label;
+                string gold = SoldFor(amount, item).ToString("N0"), name = choice.Label;
                 // Half, All but 1 and All name the number they stand for.
                 string label = !char.IsDigit(name[0]) ? $"{name} ({amount:N0})" : name;
                 sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold", armed);
@@ -223,9 +224,9 @@ namespace Pachari.UI
             if (inventory == null || selectedItemId == null) return;
             var item = database?.FindItem(selectedItemId);
             long amount = BankListing.ParseAmount(sellAmountField.value, inventory.Count(selectedItemId));
-            MainScreenController.Allow(sellTypedButton, amount > 0 && item != null ? null : "Type how many to sell in the box first.");
+            MainScreenController.Allow(sellTypedButton, amount <= 0 || item == null ? "Type how many to sell in the box first." : SoldFor(amount, item) <= 0 ? "That is too few to bring any gold." : null);
             sellTypedButton.text = amount > 0 && item != null
-                ? $"Sell {amount:N0} · {SoldFor(amount, item.BaseValue):N0} gold" : "Sell typed amount";
+                ? $"Sell {amount:N0} · {SoldFor(amount, item):N0} gold" : "Sell typed amount";
         }
 
         public void RefreshFoodBuffStatus()
@@ -298,7 +299,7 @@ namespace Pachari.UI
             autoSellButton.EnableInClassList("bank__mark-button--on", auto);
             autoSellButton.EnableInClassList("bank__sell-button--confirm", autoSellArmedFor == selectedItemId);
             autoSellButton.text = auto ? "Stop selling automatically"
-                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {SoldFor(1, item.BaseValue):N0} gold each"
+                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {SoldFor(item.PricedBy, item):N0} gold {(item.PricedBy > 1 ? $"for {item.PricedBy}" : "each")}"
                 : "Sell automatically";
         }
     }

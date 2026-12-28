@@ -278,7 +278,7 @@ namespace Pachari.Editor
             {
                 bool top = tier.head == "Worldheart";
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
-                int batch = top ? 25 : 15;
+                int heads = top ? 25 : 15, batch = heads * 10; // one arrow is one shot, so a craft makes a whole bundle
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
                 var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
@@ -288,8 +288,8 @@ namespace Pachari.Editor
                 var recipe = new List<RecipeIngredient>
                 {
                     need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", top ? 4 : 2),
-                    bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", batch)
-                        : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", batch),
+                    bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", heads)
+                        : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", heads),
                 };
                 if (feathered)
                 {

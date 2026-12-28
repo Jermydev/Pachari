@@ -94,7 +94,7 @@ namespace Pachari.Tests
                 {
                     if (!action.Ingredients.All(g => price.ContainsKey(g.item.Id))) continue; // something has to be gathered
                     double cost = action.Ingredients.Sum(g => price[g.item.Id] * g.quantity);
-                    double worth = action.Item.BaseValue * (double)action.Quantity + action.Byproducts.Sum(b => b.item.BaseValue * (double)b.quantity);
+                    double worth = action.Item.ValueOf(action.Quantity) + action.Byproducts.Sum(b => b.item.BaseValue * (double)b.quantity);
                     if (worth > cost) bad.Add($"{action.Id}: bought for {cost}g, sells for {worth}g");
                 }
             Assert.IsEmpty(bad);
@@ -136,7 +136,7 @@ namespace Pachari.Tests
         public void ShopItemsAlwaysCostMoreThanTheySellFor()
         {
             foreach (var offer in ShopCatalog.GetOffers(database))
-                Assert.Greater(offer.GoldCost, offer.Item.BaseValue * offer.UnitsPerPurchase, offer.Item.Id);
+                Assert.Greater(offer.GoldCost, offer.Item.ValueOf(offer.UnitsPerPurchase), offer.Item.Id);
         }
     }
 }

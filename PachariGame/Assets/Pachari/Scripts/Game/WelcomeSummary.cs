@@ -53,7 +53,7 @@ namespace Pachari.Game
             foreach (var (id, count) in report.Harvests) Add(findItem(id), count);
             summary.Product = ProductOf(report);
             // What the work was for, then rare finds, then what is worth most all together.
-            var best = found.OrderByDescending(f => f.Key == summary.Product).ThenByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.BaseValue * (double)f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
+            var best = found.OrderByDescending(f => f.Key == summary.Product).ThenByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.ValueEach * f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
             for (int i = 0; i < best.Count && (i < FindsShown || RankOf(best[i].Key) >= Rare); i++)
                 summary.Finds.Add(new Find(best[i].Key, best[i].Value, RankOf(best[i].Key) >= Rare));
 

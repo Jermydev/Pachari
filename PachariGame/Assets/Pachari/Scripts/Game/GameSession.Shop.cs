@@ -18,7 +18,8 @@ namespace Pachari.Game
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || item.BaseValue <= 0 || quantity <= 0 || Inventory.Count(itemId) < quantity) return false;
             if (Inventory.IsLocked(itemId)) return false; // a locked item never sells
-            long value = SellPrice(quantity, item.BaseValue);
+            long value = SellPrice(quantity, item);
+            if (value <= 0) return false; // too few arrows for a coin
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
             SoldLately.Record(itemId, quantity, value, DateTime.UtcNow);
@@ -64,7 +65,8 @@ namespace Pachari.Game
             if (missing > 0 && Inventory.IsFull && Inventory.Count(itemId) == 0) return 0; // no slot for what is kept: it all waits, as any other item does
             quantity -= missing;
             if (quantity <= 0) return 0;
-            long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
+            long gold = SellPrice(quantity, skillDatabase.FindItem(itemId)); // with the Market, like any other sale
+            if (gold <= 0) return 0;
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
             SoldLately.Record(itemId, quantity, gold, DateTime.UtcNow, auto: true);
@@ -72,9 +74,11 @@ namespace Pachari.Game
         }
 
         /// <summary>What selling this many of an item pays, with the Market's bonus. Never overflows.</summary>
-        public long SellPrice(long quantity, long baseValue)
+        public long SellPrice(long quantity, ItemDefinition item) => WithMarket(item.ValueOf(quantity));
+        public long SellPrice(long quantity, long baseValue) => WithMarket(quantity > long.MaxValue / Math.Max(1, baseValue) ? long.MaxValue : quantity * baseValue);
+
+        private long WithMarket(long value)
         {
-            long value = quantity > long.MaxValue / Math.Max(1, baseValue) ? long.MaxValue : quantity * baseValue;
             int percent = TownBonuses.SellPercent(Town);
             return percent <= 0 || value > long.MaxValue / 200 ? value : (value * (100 + percent) + 50) / 100;
         }
