@@ -45,6 +45,7 @@ namespace Pachari.Save
         {
             this.directory = directory;
             local = Path.Combine(directory, "thispc");
+            for (int slot = 0; slot < SlotCount; slot++) FinishMove(slot);
         }
 
         public static string DefaultDirectory => Path.Combine(Application.persistentDataPath, "saves");
@@ -178,12 +179,14 @@ namespace Pachari.Save
             return inSlot == null && files.IsNewer(path + ".bak", out _);
         }
 
-        public void Delete(int slot)
+        public void Delete(int slot) => Delete(slot, true);
+
+        private void Delete(int slot, bool notPickedToo)
         {
             Finish();
             string path = PathFor(slot);
             // The slot file goes last: if this is cut short, the profile is still there instead of looking half deleted.
-            foreach (var file in new[] { NotPickedPathFor(slot), FoundPathFor(slot), CopyPathFor(slot), path + ".tmp", path + ".bak", path })
+            foreach (var file in new[] { notPickedToo ? NotPickedPathFor(slot) : null, FoundPathFor(slot), CopyPathFor(slot), path + ".tmp", path + ".bak", path })
                 if (File.Exists(file))
                     File.Delete(file);
             seen[slot] = null;
@@ -224,17 +227,19 @@ namespace Pachari.Save
             var keep = takeOther ? clash.Other : clash.InSlot;
             var drop = takeOther ? clash.InSlot : clash.Other;
             var copy = TryRead(CopyPathFor(slot));
-            if (keep == null) Delete(slot); // deleted elsewhere, and here too now
+            // Three saves at once: this PC's own may be neither of the two on show. Looked at now, because saving the pick counts one up.
+            bool third = keep != null && copy != null && !Includes(keep, copy) && (drop == null || !Includes(drop, copy));
             Directory.CreateDirectory(local);
             if (drop != null) WriteWhole(NotPickedPathFor(slot), JsonUtility.ToJson(drop, true), null, false);
-            if (keep == null) return;
+            if (keep == null) { Delete(slot, false); return; } // deleted elsewhere, and here too now that it is set aside
             if (drop != null)
                 foreach (var entry in drop.writtenBy) SetCount(keep, entry.pc, Math.Max(entry.count, CountOf(keep, entry.pc)));
             seen[slot] = LookOf(PathFor(slot));
             Save(slot, keep); // when this fails, both saves still lie where they were and the player is asked again
-            File.Delete(FoundPathFor(slot));
-            // Three saves at once: this PC's own was neither of the two on show, so it is asked about next.
-            if (copy != null && !Includes(keep, copy) && (drop == null || !Includes(drop, copy))) WriteWhole(FoundPathFor(slot), JsonUtility.ToJson(copy, true), null, false);
+            if (!third) { File.Delete(FoundPathFor(slot)); return; }
+            // The third one is asked about next. With one write of this PC more, the pick could look as if it went on from it.
+            if (Includes(keep, copy)) SetCount(copy, DeviceId, CountOf(keep, DeviceId) + 1);
+            WriteWhole(FoundPathFor(slot), JsonUtility.ToJson(copy, true), null, false);
         }
 
         /// <summary>Whether a save was last written by this PC.</summary>
@@ -346,6 +351,23 @@ namespace Pachari.Save
                     Thread.Sleep(15);
                 }
             }
+        }
+
+        /// <summary>
+        /// The game ended between the two steps that put a save in its place: the old one is the backup already, and the new one lies beside it, whole.
+        /// The last step is done now. Otherwise the slot would look like a profile that was deleted on another PC.
+        /// </summary>
+        private void FinishMove(int slot)
+        {
+            string path = PathFor(slot), temp = path + ".tmp";
+            try
+            {
+                if (File.Exists(path) || !File.Exists(temp) || TryRead(path + ".bak") is not { } last || TryRead(temp) == null) return;
+                // A backup older than what this PC saved last: the slot still had its save when the game ended, and it was deleted since.
+                if (TryRead(CopyPathFor(slot)) is { } copy && !Includes(last, copy)) return;
+                File.Move(temp, path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Debug.LogWarning($"Could not finish a save that was cut short: {e.Message}"); }
         }
 
         // The version comes first in the file. It is read on its own, so it is known even if a newer game writes the rest differently.
