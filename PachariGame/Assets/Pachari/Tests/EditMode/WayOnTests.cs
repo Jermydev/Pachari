@@ -89,7 +89,7 @@ namespace Pachari.Tests
             foreach (var dungeon in database.Dungeons.Where(d => d.Chest != null))
             {
                 Assert.AreEqual(dungeon, database.DungeonForChest(dungeon.Chest.Id));
-                StringAssert.Contains(dungeon.DisplayName, RareMomentWords.DungeonChestText(dungeon));
+                StringAssert.Contains(ItemCatalog.DungeonInText(dungeon.DisplayName), RareMomentWords.DungeonChestText(dungeon));
             }
             Assert.IsNull(RareMomentWords.DungeonChestText(database.DungeonForChest("copper_bar")));
         }

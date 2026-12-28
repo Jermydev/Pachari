@@ -1,5 +1,5 @@
 #define NEW_WORK_GEAR
-// The line above is the switch: without its two slashes the new work gear is in this version.
+// The line above is the switch: with two slashes in front of it the new work gear is not in this version.
 using System;
 using System.Collections.Generic;
 using Pachari.Items;
