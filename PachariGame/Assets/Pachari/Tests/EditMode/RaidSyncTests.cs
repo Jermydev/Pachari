@@ -88,6 +88,13 @@ namespace Pachari.Tests
             return (net, host, guest);
         }
 
+        /// <summary>With potions without end the dice decide whether a weak group falls in time. With five each it falls for sure.</summary>
+        private static void FewPotions(params Raider[] raiders)
+        {
+            foreach (var raider in raiders)
+                raider.Session.Inventory.Set(raider.Session.Equipment.GetItemId("combat", EquipmentSlot.Potion), 5);
+        }
+
         [Test]
         public void GuestsFollowTheHostsClockAndSeeTheSameBoard()
         {
@@ -307,9 +314,7 @@ namespace Pachari.Tests
         public void AWeakGroupFallsAndLosesNothing()
         {
             var (net, host, guest) = StartedRaid(20);
-            // With potions without end the dice decided whether they fell in time. With five each they fall for sure.
-            foreach (var raider in new[] { host, guest })
-                raider.Session.Inventory.Set(raider.Session.Equipment.GetItemId("combat", EquipmentSlot.Potion), 5);
+            FewPotions(host, guest);
             var xp = guest.Session.Skills.All.ToDictionary(p => p.Key, p => p.Value);
             int gear = guest.Session.Equipment.All.Count();
             Pass(net, 900, host, guest);
@@ -343,6 +348,7 @@ namespace Pachari.Tests
             }
 
             (net, host, guest) = StartedRaid(20);
+            FewPotions(host, guest);
             Pass(net, 900, host, guest);
             Assert.IsFalse(guest.Results.Single().Left, "this one fell");
         }
