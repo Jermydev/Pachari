@@ -398,6 +398,7 @@ namespace Pachari.Online
             if (lastWord.Length > 0 && (lastWordAge += deltaSeconds) >= SayAgainSeconds && InCamp)
             {
                 lastWordAge = 0f;
+                if (MyAccepted) SendHost(MyOffer); // what was accepted: if the other one missed it, they see an older offer and can never accept
                 SendHost(lastWord);
                 Pump();
             }
