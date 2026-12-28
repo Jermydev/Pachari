@@ -155,19 +155,6 @@ namespace Pachari.Game
         private double SecondsWith(ItemDefinition kind, long count) => WithArrows(kind, () =>
             count * (double)Shots * LastingAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds));
 
-        /// <summary>The seconds until the arrows for the current enemy are gone; infinite for the other classes, 0 when none are left.</summary>
-        private double SecondsWithArrows
-        {
-            get
-            {
-                if (ActiveSkillId != "ranged" || OldArrowRule && AmmoInUse == null) return double.PositiveInfinity;
-                double seconds = 0;
-                foreach (var (kind, count) in ArrowsInOrder())
-                    seconds += SecondsWith(kind, count);
-                return seconds;
-            }
-        }
-
         /// <summary>
         /// The weakest kind that is shot against the current enemy in this time, for a judgement that has to hold until its end. Null when the arrows are gone before.
         /// </summary>

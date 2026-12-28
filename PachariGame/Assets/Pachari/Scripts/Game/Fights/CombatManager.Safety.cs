@@ -339,7 +339,8 @@ namespace Pachari.Game
             string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
             if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
             if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
-            return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{guard}" : "You look well prepared.", true);
+            string arrows = LacksArrows(dungeon, style) ? AmmoFor("ranged") == null ? $" But you have no {AmmoWord}, so you do half the damage." : $" But your {AmmoWord} will not last for all of it." : "";
+            return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{arrows}{guard}" : $"You look well prepared.{arrows}", true);
         }
 
         /// <summary>This archer has no arrows for a whole run of the dungeon.</summary>

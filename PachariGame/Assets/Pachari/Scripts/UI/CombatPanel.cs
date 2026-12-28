@@ -452,7 +452,11 @@ namespace Pachari.UI
         {
             string words = combat?.IsActive == true ? Supply.Lines(combat.SuppliesNow, "  ·  ") : "";
             string all = paceWords + (paceWords.Length > 0 && words.Length > 0 ? "\n" : "") + words;
-            if (stagePace.text != all) stagePace.text = all;
+            if (stagePace.text != all)
+            {
+                stagePace.text = all;
+                stagePace.parent.EnableInClassList("combat-scene--many-words", all.Split('\n').Length > 2); // the warning of a boss stands below them
+            }
             stagePace.style.display = all.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
@@ -595,7 +599,7 @@ namespace Pachari.UI
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
                 ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defense XP" : "")} an hour.", combat.SurvivalText)
-                : OneOrTwoLines(combat.SurvivalText, combat.SurvivalText.Length > 0 ? $"That is about {kills} and {xp}." : $"About {kills} and {xp} before you fall.");
+                : OneOrTwoLines(combat.SurvivalText, combat.SurvivalText.Contains("won't last") ? $"That is about {kills} and {xp}." : $"About {kills} and {xp} before you fall.");
         }
 
         /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>
