@@ -225,6 +225,43 @@ namespace Pachari.Tests
                 Assert.AreEqual(!ForFights(item) || relics.Contains(item.Id), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
         }
 
+        /// <summary>The Bakery and Slow Sips help wherever a potion is drunk: a raid, the giant, a dungeon together and the tower all drink like this.</summary>
+        [Test]
+        public void TheBakeryAndSlowSipsCountInARaidToo()
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses.First(b => !b.IsGiant);
+            var potion = db.FindItem("minor_health_potion"); // weak enough that none of it is wasted
+            (int heal, double used, int drunk) Drinks(int bakery, bool slowSips)
+            {
+                var session = RaidSimulation.Crafted(db, 99, 0);
+                session.Inventory.Set(potion.Id, 100000);
+                Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory));
+                if (bakery > 0) session.Town.SetLevel("bakery", bakery);
+                if (slowSips) foreach (var step in ToolUpgrades.All(db).Where(u => u.Effects.Any(e => e.kind == UpgradeKind.PotionSave))) session.Tools.Grant(step, db);
+                var dice = new Random(4);
+                int heal = 0, drunk = 0, used = 0;
+                for (int fight = 0; fight < 5000; fight++)
+                {
+                    // Comes in hurt, so the first thing is a potion.
+                    var fighter = new RaidFighter(session, db, boss, 1, "melee", dice, (session.Combat.PlayerMaximumHealth / 10, 0));
+                    fighter.Struck += (what, amount) => { if (what == RaidStrike.Healed) { heal = Math.Max(heal, amount); drunk++; } };
+                    fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 99), 1, 1));
+                    used += fighter.PotionsUsed;
+                }
+                Assert.AreEqual(5000, drunk);
+                Assert.AreEqual(100000 - session.Inventory.Count(potion.Id), used, "a potion that is not used up is not counted as used");
+                Assert.AreEqual(session.Combat.PotionHealing(potion, "melee"), heal, "the forecast reckons with what a potion really heals");
+                return (heal, (100000 - session.Inventory.Count(potion.Id)) / (double)drunk, drunk);
+            }
+            var plain = Drinks(0, false);
+            Assert.AreEqual((potion.HealingAmount, 1.0), (plain.heal, plain.used));
+            var baked = Drinks(5, false);
+            Assert.AreEqual(potion.HealingAmount * 110 / 100, baked.heal, "the Bakery at its last level");
+            var slow = Drinks(0, true);
+            Assert.AreEqual(.88, slow.used, .02, "12% of the potions are not used up");
+        }
+
         /// <summary>The same dungeon alone and as it is paid together: the gold of the ring, the upgrades and the goals of the player is in both.</summary>
         [Test]
         public void ADungeonTogetherPaysTheGoldBonusesOfThePlayerAsAlone()

@@ -285,23 +285,24 @@ namespace Pachari.Game
             if (IsDown) return "You have fallen. A potion does not help any more.";
             if (Health >= MaximumHealth) return "Your health is full.";
             if (potionWait > 0) return "Wait a moment before the next potion.";
-            int used = PotionsUsed, before = (int)Health;
-            Drink();
-            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
+            int before = (int)Health;
+            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
         }
 
-        private void Drink()
+        private bool Drink()
         {
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
-            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
-            int spare = combat.GearPerkFor(Style, GearPerk.PotionSave);
+            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
+            int spare = combat.PotionSavePercent(Style);
             int uses = rule?.Cost == RuleCost.PotionsBoil ? (int)Math.Min(BossRules.BoiledPotions, inventory.Count(potion.Id)) : 1;
-            if ((spare <= 0 || random.Next(100) >= spare) && !inventory.TryRemove(potion.Id, uses)) return;
+            if (spare > 0 && random.Next(100) < spare) uses = 0;
+            else if (!inventory.TryRemove(potion.Id, uses)) return false;
             int before = Health;
-            Health = Math.Min(MaximumHealth, Health + potion.HealingAmount + potion.HealingAmount * combat.GearPerkFor(Style, GearPerk.PotionHeal) / 100);
+            Health = Math.Min(MaximumHealth, Health + combat.PotionHealing(potion, Style));
             potionWait = CombatManager.PotionCooldownSeconds;
             PotionsUsed += uses;
             Struck?.Invoke(RaidStrike.Healed, Health - before);
+            return true;
         }
     }
 }
