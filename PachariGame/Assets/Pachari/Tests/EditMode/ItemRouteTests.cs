@@ -24,9 +24,20 @@ namespace Pachari.Tests
         [Test]
         public void EveryItemSaysWhereItComesFrom()
         {
-            // The traveller's relic is a gift of the merchant and has its own page.
-            var silent = database.AllItems.Where(i => i != null && i.Id != TravelingMerchant.RelicId && ItemRoutes.Sources(session, database, i).Count == 0).Select(i => i.Id).ToList();
+            var silent = database.AllItems.Where(i => i != null && ItemRoutes.Sources(session, database, i).Count == 0).Select(i => i.Id).ToList();
             CollectionAssert.IsEmpty(silent, string.Join(", ", silent));
+        }
+
+        /// <summary>The peddler's own charm: its window said that nothing gives it now. It names him, his price and from which level on he has it.</summary>
+        [Test]
+        public void ThePeddlersCharmNamesHim()
+        {
+            var charm = database.FindItem("gloamward_charm");
+            var line = ItemRoutes.Sources(session, database, charm).Single();
+            Assert.AreEqual(("The Gloam Peddler, now and then", "375,000 gold, from Combat level 25", false), (line.Text, line.Note, line.Open));
+            session.Skills.SetXp("melee", XpTable.XpForLevel(30));
+            line = ItemRoutes.Sources(session, database, charm).Single();
+            Assert.AreEqual(("375,000 gold", true), (line.Note, line.Open));
         }
 
         [Test]

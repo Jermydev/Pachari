@@ -58,6 +58,13 @@ namespace Pachari.Game
                 routes.Add(new ItemRoute { Text = "Buy it in the Shop", Open = session.WhyNotSold(offer.Item).Length == 0, Note = session.WhyNotSold(offer.Item).Length > 0 ? $"from Alchemy level {PotionPlaces.BrewLevel(database, offer.Item)}" : offer.UnitsPerPurchase > 1 ? $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold" : $"{offer.GoldCost:N0} gold", Order = 50,
                     Link = new SearchEntry { Group = SearchGroup.Shop, Id = item.Id, Name = item.DisplayName, Extra = ShopTabs.KeyFor(offer) } });
 
+            if (item.Id == TravelingMerchant.RelicId)
+            {
+                int from = TravelingMerchant.RelicLevel - TravelingMerchant.LevelRange;
+                routes.Add(new ItemRoute { Text = "The Gloam Peddler, now and then", Note = $"{TravelingMerchant.RelicPrice:N0} gold" + (session.Combat.CombatLevel < from ? $", from Combat level {from}" : ""),
+                    Open = TravelingMerchant.SellsRelicAt(session.Combat.CombatLevel) });
+            }
+
             string style = session.CampStyle;
             foreach (var area in database.CombatAreas.Where(a => a != null))
                 foreach (var enemy in area.Enemies.Where(e => e != null))
