@@ -255,6 +255,7 @@ namespace Pachari.UI
 
         public void Hide()
         {
+            placeAhead.LetGo();
             combatStage.style.display = DisplayStyle.None;
             skillDetail.style.display = DisplayStyle.Flex;
             skillForecast.style.display = DisplayStyle.Flex;
@@ -493,6 +494,7 @@ namespace Pachari.UI
             DressFigure(style);
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             if (combat.Form == null) formChange?.Stop();
+            fightAhead.Ask(combat.ActiveDungeon);
             enemyPortrait.image = hasEnemy ? EnemyShownPicture : null;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));

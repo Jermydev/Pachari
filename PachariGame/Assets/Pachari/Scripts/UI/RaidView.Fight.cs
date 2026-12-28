@@ -251,7 +251,7 @@ namespace Pachari.UI
             SetDisplay(resultWaits, waits.Length > 0);
             if (result == shownResult) return;
             shownResult = result;
-            resultPicture.image = PictureOf(result.Boss);
+            resultPicture.image = PictureOf(result.Boss, large: true);
             resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : result.Left ? "You left the raid" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
             string reason = result.Won && !result.Boss.IsGiant ? "" : result.Left ? "You gave up." : result.Reason;

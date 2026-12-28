@@ -16,11 +16,10 @@ namespace Pachari.Editor
         private static readonly string[] CropIds = { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin", "silverbeet", "emberroot", "frostmelon", "duskberry", "dawnfruit" };
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
         private const string GearRoot = "Assets/Pachari/Data/Equipment";
-        private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
+        private const string BackdropRoot = "Assets/Pachari/Resources/Pachari/Backdrops";
         private const string IconRoot = "Assets/Pachari/Art/Icons";
         private const string CombatRoot = "Assets/Pachari/Art/Combat";
         // Enemy portraits are the Frontier pictures, one per enemy id (the old Art/Enemies set is gone).
-        private const string EnemyRoot = "Assets/Pachari/Resources/Pachari/Frontier";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
 
         private static readonly (string id, string name)[][] KitNames =
@@ -252,9 +251,7 @@ namespace Pachari.Editor
                 EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
                 kit.Add(CreateGearAsset(path, id, set[index].name, skill.Id, Slots[index], xp, speed, yield, itemIndex));
             }
-            var backdropPath = $"{BackdropRoot}/{skill.Id}.png";
-            EnsureBackdrop(backdropPath, skill.Id);
-            skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
+            EnsureBackdrop($"{BackdropRoot}/{skill.Id}.png", skill.Id); // the skill finds it by this name
             return kit;
         }
 
@@ -358,7 +355,7 @@ namespace Pachari.Editor
             ItemDefinition dungeonCoin, ItemDefinition moonfang, ItemDefinition stormglass, ItemDefinition voidEssence,
             ItemDefinition starCore, ItemDefinition dragonScale)
         {
-            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{EnemyRoot}/{name}.png");
+            Texture2D Art(string name) => SmallMonsterPictures.Of(name);
             CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
                 CombatDamageType attackType, float interval,
                 int xp, string art, CombatDropDefinition[] drops = null, bool boss = false) =>

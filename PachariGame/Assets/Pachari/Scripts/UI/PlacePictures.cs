@@ -5,14 +5,15 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The picture of each place to fight at. It shows the place and never a monster that lives there. Until there are paintings it is a part of the
-    /// treasure map of that place. A painting Resources/Pachari/Places/(id of the place) is taken instead as soon as it is there; nothing else has to change.
+    /// The picture of each place to fight at. It shows the place and never a monster that lives there. It lies in Resources/Pachari/Places/(id of the place).
+    /// Until there are paintings these are the parts of the treasure maps that Cuts names, cut out beforehand (256 pixels): the page shows all places at once,
+    /// and with the whole maps it held 23 MB for that. A painting takes the place of its file; nothing else has to change. Without a file the map is used.
     /// </summary>
     public static class PlacePictures
     {
         public const float MapWidth = 768f, MapHeight = 512f;
 
-        /// <summary>The square part of each map, in its pixels from the top left. Never the red cross of the treasure.</summary>
+        /// <summary>The square part of each map, in its pixels from the top left. After a change here cut the file in Places again. Never the red cross of the treasure.</summary>
         public static readonly IReadOnlyDictionary<string, (int size, int x, int y)> Cuts = new Dictionary<string, (int, int, int)>
         {
             ["goblin_forest"] = (260, 60, 15),

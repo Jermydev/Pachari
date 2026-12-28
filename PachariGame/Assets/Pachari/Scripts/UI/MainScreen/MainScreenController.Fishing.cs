@@ -95,27 +95,32 @@ namespace Pachari.UI
             return FishingRods().FirstOrDefault();
         }
 
+        private static List<SkillAction> WatersOf(SkillDefinition fishing) => fishing.Actions.Where(a => a != null && a.CatchesFromTool)
+            .OrderBy(a => a.RequiredToolTier).ThenBy(a => a.IsDeepSpot).ToList();
+
+        // The picked spot (any spot in a water that is open), else the one being fished, else the best
+        // spot the equipped rod can fish.
+        private SkillAction CastNow(List<SkillAction> areas)
+        {
+            int fishingLevel = playerSkills.GetLevel("fishing");
+            int rodTier = EquippedFishingRod()?.ToolTier ?? 0;
+            return areas.FirstOrDefault(a => a.Id == fishingAreaId && a.RequiredLevel <= fishingLevel)
+                ?? (runner?.Current != null && areas.Contains(runner.Current) ? runner.Current : null)
+                ?? areas.Where(a => a.RequiredLevel <= fishingLevel && a.RequiredToolTier <= rodTier)
+                    .OrderBy(a => a.RequiredToolTier).ThenBy(a => !a.IsDeepSpot).LastOrDefault()
+                ?? areas.FirstOrDefault();
+        }
+
         private void BuildFishingWaters()
         {
             actionTabs.Clear();
             actionTabs.style.display = DisplayStyle.None;
             SetDisplay(actionsEmpty, false);
             SetDisplay(actionsHint, false);
-            var areas = selected.Actions.Where(a => a != null && a.CatchesFromTool)
-                .OrderBy(a => a.RequiredToolTier).ThenBy(a => a.IsDeepSpot).ToList();
+            var areas = WatersOf(selected);
             if (areas.Count == 0) return;
-            int fishingLevel = playerSkills.GetLevel("fishing");
-            int rodTier = EquippedFishingRod()?.ToolTier ?? 0;
-            // The picked spot (any spot in a water that is open), else the one being fished, else the best
-            // spot the equipped rod can fish.
-            fishingCast = areas.FirstOrDefault(a => a.Id == fishingAreaId && a.RequiredLevel <= fishingLevel)
-                ?? (runner?.Current != null && areas.Contains(runner.Current) ? runner.Current : null)
-                ?? areas.Where(a => a.RequiredLevel <= fishingLevel && a.RequiredToolTier <= rodTier)
-                    .OrderBy(a => a.RequiredToolTier).ThenBy(a => !a.IsDeepSpot).LastOrDefault()
-                ?? areas[0];
-
-            var sceneArt = Resources.Load<Texture2D>("Pachari/Frontier/" + fishingCast.AreaScene);
-            skillBackdrop.style.backgroundImage = new StyleBackground(sceneArt != null ? sceneArt : selected.Backdrop);
+            fishingCast = CastNow(areas);
+            ShowBackdrop();
 
             fishingPanel = new VisualElement();
             fishingPanel.AddToClassList("fishing");

@@ -37,6 +37,7 @@ namespace Pachari.UI
         private readonly Label floorName = Text("raid-fight__name"), floorClock = Text("raid-fight__clock"), foeHealth = Text("raid-bar__value"), foeWeak = Text("raid-fight__weak"), foeKind = Text("raid-fight__temper");
         private readonly VisualElement foeFill = Box("raid-bar__fill"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
         private readonly Image foePicture = Picture("raid-fight__picture");
+        private readonly PicturesAhead foesAhead = new(); // of this floor and the next
         private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly FloorRow nextFloor;
         private readonly VisualElement ownColumn, ownNoteBelow;
@@ -170,7 +171,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { SetDisplay(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); else foesAhead.LetGo(); }
         }
 
         public void Bind(GameSession newSession)
@@ -246,7 +247,8 @@ namespace Pachari.UI
             SetBar(foeFill, tower.FloorHealth / floor.Health);
             foeWeak.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
-            foePicture.image = floor.Foe.Icon;
+            foesAhead.Ask(floor, floor.Foe, tower.Next?.Foe);
+            foePicture.image = floor.Foe.Picture;
 
             ownName.text = session.ProfileName;
             barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");

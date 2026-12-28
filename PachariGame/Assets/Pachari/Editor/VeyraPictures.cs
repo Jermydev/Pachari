@@ -30,6 +30,8 @@ namespace Pachari.Editor
             var figure = Import(queen, Queen, turnQueen);
             Import(monster, Monster, turnMonster);
             if (figure == null) return;
+            SmallMonsterPictures.Make(Queen);
+            figure = SmallMonsterPictures.Of(Queen);
             // The queen is the picture of the enemy itself, so the trophy, the list of fights and the monster book show her as well.
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             foreach (var enemy in database.Dungeons.SelectMany(d => d.Waves).Select(w => w.Enemy).Where(e => e.Id == BossId)) enemy.EditorSetIcon(figure);

@@ -209,6 +209,8 @@ namespace Pachari.UI
             SetNavCount(campRowCount, camp.MemberCount > 1 ? $"{camp.MemberCount}/{CampView.SeatCount}" : "", $"Camp\n{camp.MemberCount} of {CampView.SeatCount} at the fire");
         }
 
+        private readonly PictureMemory pictureMemory = new();
+
         private void ClearNavSelection()
         {
             hoverBox?.Hide(); // it explained something on the page that closes now
@@ -222,6 +224,7 @@ namespace Pachari.UI
             RefreshHeader();
             combatRow?.RemoveFromClassList("skill-row--selected");
             bankRow?.RemoveFromClassList("skill-row--selected");
+            pictureMemory.PageChanged();
             campRow?.RemoveFromClassList("skill-row--selected");
             townRow?.RemoveFromClassList("skill-row--selected");
             questRow?.RemoveFromClassList("skill-row--selected");

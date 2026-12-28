@@ -38,7 +38,7 @@ namespace Pachari.Tests
                 var picture = Resources.Load<Texture2D>($"Pachari/Raids/{boss}");
                 var trophy = Resources.Load<Texture2D>($"Pachari/Raids/trophy_{boss}");
                 Assert.AreEqual(1024, picture.width, boss);
-                Assert.AreEqual(512, trophy.width, boss + " trophy");
+                Assert.AreEqual(256, trophy.width, boss + " trophy: 120 points beside the camp fire are its largest place");
                 Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, boss);
             }
             Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/veyra_queen").width);
@@ -83,6 +83,41 @@ namespace Pachari.Tests
             Assert.Greater(picture.height, 144 * 2.4f, "a card of Hunting on a 4K screen with 120 %");
             Assert.Greater(picture.mipmapCount, 1);
             Assert.IsFalse(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(picture.graphicsFormat), "no blocks in the evening sky");
+        }
+
+        /// <summary>A picture that should be compressed and is not takes four to six times the memory, and nobody sees why: sides that are no multiples of 4,
+        /// or smaller copies of itself with sides that are no powers of two ("smooth flat" in PixelArtImporter helps there).</summary>
+        [Test]
+        public void EveryLargePictureThatShouldBeCompressedIs()
+        {
+            // Four backgrounds with 941 rows, which stay as they were painted, and small things that need their smaller copies.
+            var known = new[] { "title_clearing", "contracts", "vault", "weaving", "trophy_stump", "notice_board_shadow", "camp_large_fire_front", "camp_large_fire_front_lit" };
+            var fat = new System.Collections.Generic.List<string>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Pachari" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetImporter.GetAtPath(path) is not TextureImporter importer || importer.textureCompression == TextureImporterCompression.Uncompressed) continue;
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (picture == null || UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(picture.graphicsFormat)) continue;
+                if (System.Array.IndexOf(known, picture.name) < 0) fat.Add($"{path} ({picture.width} x {picture.height})");
+            }
+            Assert.IsEmpty(fat);
+        }
+
+        [Test]
+        public void MapsAndStoriesAreCompressedAndWhatIsDrawnSmallIsSmall()
+        {
+            Texture2D Of(string file) => Resources.Load<Texture2D>("Pachari/" + file);
+            Assert.AreEqual((768, 512, 1), (Of("Maps/goblin_forest").width, Of("Maps/goblin_forest").height, Of("Maps/goblin_forest").mipmapCount));
+            Assert.AreEqual((1024, 576, 1), (Of("Stories/old_road").width, Of("Stories/old_road").height, Of("Stories/old_road").mipmapCount));
+            Assert.AreEqual(256, Of("Events/bees").width);
+            foreach (string place in Pachari.UI.PlacePictures.Cuts.Keys)
+            {
+                Assert.AreEqual(256, Of("Places/" + place)?.width, place);
+                Assert.Greater(Of("Places/" + place).mipmapCount, 1, place);
+            }
+            Assert.AreEqual((256, 0, 0, 0), (Pachari.Editor.PixelArtImporter.SizeIn("smooth 256"), Pachari.Editor.PixelArtImporter.SizeIn("smooth"),
+                Pachari.Editor.PixelArtImporter.SizeIn("smooth big"), Pachari.Editor.PixelArtImporter.SizeIn("town")));
         }
 
         [Test]

@@ -52,7 +52,7 @@ namespace Pachari.Tests
             StringAssert.StartsWith($"Fighting {ItemCatalog.InText(queen)} in ", ((Label)Get("nowText")).text);
             foreach (var move in BossMoves.Of("hollow_sovereign")) StringAssert.Contains(move.Name, Moves);
             foreach (var move in form.Moves) StringAssert.DoesNotContain(move.Name, Moves);
-            Assert.AreEqual(combat.CurrentEnemy.Icon, root.Q<Image>("combat-stage-enemy-portrait").image);
+            Assert.AreEqual(combat.CurrentEnemy.Picture, root.Q<Image>("combat-stage-enemy-portrait").image);
 
             root.Q("form-change").style.display = DisplayStyle.None; // its clock stands still in a test
             var panel = (CombatPanel)Get("combatPanel");

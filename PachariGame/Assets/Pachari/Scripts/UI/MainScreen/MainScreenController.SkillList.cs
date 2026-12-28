@@ -142,6 +142,7 @@ namespace Pachari.UI
             row.AddToClassList("skill-row");
             row.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, row));
             row.RegisterCallback<PointerLeaveEvent>(_ => LeaveSkillRow(skill));
+            LoadWhenPointedAt(row, () => skill);
 
             row.AddToClassList("skill-row--" + skill.Group.ToString().ToLowerInvariant());
             var badge = CreateBadge(skill);

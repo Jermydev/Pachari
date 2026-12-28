@@ -3583,7 +3583,7 @@
     -unity-background-scale-mode: scale-and-crop;
 }
 .shop-view {
-    background-image: url("../Art/SkillBackdrops/woodworking.png");
+    background-image: url("../Resources/Pachari/Backdrops/woodworking.png");
     -unity-background-scale-mode: scale-and-crop;
 }
 .shop-sign {

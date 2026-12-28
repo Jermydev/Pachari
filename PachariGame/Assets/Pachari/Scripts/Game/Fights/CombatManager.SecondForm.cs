@@ -14,7 +14,7 @@ namespace Pachari.Game
 
         /// <summary>The enemy's name and picture as it stands there now.</summary>
         public string EnemyName => Form?.Name ?? CurrentEnemy?.DisplayName;
-        public Texture2D EnemyPicture => (Form != null ? Form.Picture : null) ?? CurrentEnemy?.Icon;
+        public Texture2D EnemyPicture => (Form != null ? Form.Picture : null) ?? CurrentEnemy?.Picture;
 
         /// <summary>Nobody hits and nobody is hit for this long: every clock of the fight waits, so afterwards it goes on exactly where it was.</summary>
         public void StandStill(float seconds) => stillFor = IsActive && away == null ? seconds : 0;

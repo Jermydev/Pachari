@@ -127,11 +127,11 @@ namespace Pachari.Editor
         {
             var items = db.AllItems.ToDictionary(i => i.Id);
             var added = new List<ItemDefinition>();
-            // Items have their pictures in Art/Icons, enemies in Resources.
+            // Items have their pictures in Art/Icons, enemies the small ones in Art/Monsters.
             // Two bosses are somebody else since the story was written anew: the ids stayed, for the saves.
             var pictures = new Dictionary<string, string> { ["antler_saint"] = "kester", ["eclipse_queen"] = "ansel_burning" };
             Texture2D Art(string id) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png")
-                ?? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{pictures.GetValueOrDefault(id, id)}.png")
+                ?? SmallMonsterPictures.Of(pictures.GetValueOrDefault(id, id))
                 ?? throw new InvalidOperationException("Missing artwork: " + id);
 
             ItemDefinition Make(string id, string name, int value, string style = null, int level = 1, int power = 0)
@@ -240,7 +240,7 @@ namespace Pachari.Editor
             CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
                 blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
             // The white stag comes right before Kester. He is as strong as the Moonlit Stag that once stood there.
-            foes["white_stag"] = foes["moon_stag"].EditorAs("white_stag", "The White Stag", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Resources/Pachari/Frontier/antler_saint.png"));
+            foes["white_stag"] = foes["moon_stag"].EditorAs("white_stag", "The White Stag", SmallMonsterPictures.Of("antler_saint"));
             CombatEnemyDefinition InWave(string dungeon, string enemy) => foes[dungeon == "spiritwood_hollow" && enemy == "moon_stag" ? "white_stag" : enemy];
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,

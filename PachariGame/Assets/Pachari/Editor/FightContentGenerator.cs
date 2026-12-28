@@ -18,7 +18,6 @@ namespace Pachari.Editor
     {
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
-        private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
         public static readonly string[] DungeonIds = { "clockwork_cellar", "frostbound_crypt", "buried_sun" };
 
         private static SkillDatabase db;
@@ -124,6 +123,6 @@ namespace Pachari.Editor
         private static CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
             CombatDamageType type, float interval, int xp, bool boss = false) =>
             new(id, name, level, health, attack, armour, ward, type, interval, xp,
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{FrontierArt}/{id}.png") ?? throw new InvalidOperationException("Missing picture: " + id), null, boss);
+                SmallMonsterPictures.Of(id) ?? throw new InvalidOperationException("Missing picture: " + id), null, boss);
     }
 }

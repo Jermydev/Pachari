@@ -21,7 +21,7 @@ namespace Pachari.Editor
     public static class SceneMaskPainter
     {
         public const string Folder = "Assets/Pachari/Resources/Pachari/Scenes/", Recipes = "Assets/Pachari/Editor/SceneMasks.txt";
-        private static readonly string[] PictureFolders = { "Assets/Pachari/Art/SkillBackdrops/", "Assets/Pachari/Resources/Pachari/Frontier/", "Assets/Pachari/Resources/Pachari/Dungeons/", "Assets/Pachari/Resources/Pachari/Town/", "Assets/Pachari/TownArt/Houses/" };
+        private static readonly string[] PictureFolders = { "Assets/Pachari/Resources/Pachari/Backdrops/", "Assets/Pachari/Art/SkillBackdrops/", "Assets/Pachari/Resources/Pachari/Frontier/", "Assets/Pachari/Resources/Pachari/Dungeons/", "Assets/Pachari/Resources/Pachari/Town/", "Assets/Pachari/TownArt/Houses/" };
 
         /// <summary>What lies around a house while it is looked at here: as dark as the grass of the town.</summary>
         private static readonly Color32 Nothing = new(30, 45, 25, 255);

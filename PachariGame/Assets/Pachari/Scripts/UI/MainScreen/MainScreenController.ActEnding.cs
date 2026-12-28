@@ -332,7 +332,7 @@ namespace Pachari.UI
         {
             if (quest.Parts.FirstOrDefault(p => p.Kind == QuestPartKind.Building) is { } built && TownPicture(built.TargetId, built.Count) is { } house) return house;
             string boss = quest.TargetEnemyId;
-            return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Icon ?? JournalPicture("journal");
+            return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Picture ?? JournalPicture("journal");
         }
 
         private VisualElement LanternLine()
