@@ -263,7 +263,7 @@ namespace Pachari.Tests
                 pc.Go(now);
             }
             Assert.Greater(year, 365);
-            Assert.LessOrEqual(pc.Harvests, year * (1 + daysBetween * 9 / 365.0) + 9, "the year once, and the time that really went by");
+            Assert.LessOrEqual(pc.Harvests, year + daysBetween * 9 * TimeSpan.TicksPerDay / pc.Plot.growthDurationTicks + 10, "the year once, and the time that really went by");
         }
 
         /// <summary>Being away right after the clock was put right is paid, less the three days of waiting.</summary>
@@ -321,6 +321,19 @@ namespace Pachari.Tests
             }
             for (int day = 0; day < daysToWait; day++) Assert.Greater(Left(now.AddDays(day)), growth, "the clock is behind, so nobody knows which time was wrong");
             Assert.LessOrEqual(Left(now.AddDays(daysToWait).AddMinutes(1)), growth);
+        }
+
+        /// <summary>Crops grow on while the player is away, but not for ever: one wrong clock would pay a year of them.</summary>
+        [Test] public void AYearAwayPaysThirtyDaysOfCrops() => Cases.Run(this);
+        private void AYearAwayPaysThirtyDaysOfCrops([Values] bool closes)
+        {
+            var start = DateTime.UtcNow;
+            FarmPc month = new(this, start, closes), year = new(this, start, closes);
+            month.Go(start.AddDays(PassiveFarming.MostDaysAtOnce));
+            year.Go(start.AddYears(1));
+            Assert.Greater(month.Harvests, PassiveFarming.MostDaysAtOnce);
+            Assert.AreEqual(month.Harvests, year.Harvests, 1);
+            Assert.LessOrEqual(year.Plot.nextHarvestUtcTicks, start.AddYears(1).Ticks + year.Plot.growthDurationTicks, "and it goes on as always");
         }
 
         [Test]

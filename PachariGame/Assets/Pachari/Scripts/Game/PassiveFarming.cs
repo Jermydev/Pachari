@@ -11,6 +11,8 @@ namespace Pachari.Game
     public sealed class PassiveFarming
     {
         private static readonly int[] PlotUnlockLevels = { 1, 5, 10, 20, 35, 50 };
+        /// <summary>The most growing time a plot pays at once. Who plays once a month never notices it; a PC clock that was a year ahead does.</summary>
+        public const int MostDaysAtOnce = 30;
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
@@ -397,7 +399,8 @@ namespace Pachari.Game
             // What is ripe now grew at the speed of the day it was planted. Every round after it is a new planting, with the gear and the Mastery of now.
             long durationTicks = Math.Max(TimeSpan.TicksPerMinute, GrowthTicks(crop));
             long due = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
-            long cycles = due;
+            long most = Math.Min(due, Math.Max(1, MostDaysAtOnce * TimeSpan.TicksPerDay / durationTicks)); // the next harvest comes as if all of them had been paid
+            long cycles = most;
             long seedsUsed = 0;
             bool keepGrowing = true;
             long seedReturn = Math.Max(0, crop.SeedReturn);
@@ -409,7 +412,7 @@ namespace Pachari.Game
                 // The player asked for another crop: this is the last harvest of the old one. What it brought while the
                 // bank was full, up to the moment of asking, still counts.
                 long waited = plot.noReplant || seedReturn == 0 ? 0 : Math.Max(0, plot.nextAskedUtcTicks - plot.nextHarvestUtcTicks) / durationTicks;
-                cycles = Math.Min(due, 1 + waited);
+                cycles = Math.Min(most, 1 + waited);
                 seedsUsed = cycles - 1;
                 keepGrowing = false;
             }
@@ -423,7 +426,7 @@ namespace Pachari.Game
             {
                 // No seed comes back, so each new round needs one from the bank.
                 long have = inventory.Count(crop.SeedItem.Id);
-                cycles = Math.Min(due, 1 + have);
+                cycles = Math.Min(most, 1 + have);
                 seedsUsed = Math.Min(cycles, have);
                 keepGrowing = seedsUsed == cycles;
             }
