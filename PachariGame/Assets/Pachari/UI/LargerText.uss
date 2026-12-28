@@ -7,7 +7,7 @@
     --lt-card: 380px; --lt-found: 76px; --lt-card-chest: 560px;
     --lt-tab: 178px; --lt-tab-high: 48px; --lt-outfit: 150px; --lt-outfit-high: 122px;
     --lt-water: 168px; --lt-water-high: 114px; --lt-spot-name: 62px;
-    --lt-panel: 372px; --lt-search: 66px; --lt-go: 48px; --lt-sheet: 270px; --lt-gear: 290px; --lt-need: 90px; --lt-mastery: 102px; --lt-town: 320px; --lt-sign: 15px;
+    --lt-panel: 372px; --lt-search: 66px; --lt-go: 48px; --lt-sheet: 270px; --lt-gear: 290px; --lt-need: 90px; --lt-mastery: 102px; --lt-town: 320px; --lt-sign: 15px; --lt-save: 336px; --lt-save-high: 308px;
 }
 .text-125 {
     --lt-list: 290px; --lt-row: 54px; --lt-percent: 23px; --lt-percent-top: -8px; --lt-percent-width: 46px; --lt-level: 40px;
@@ -16,7 +16,7 @@
     --lt-card: 410px; --lt-found: 86px; --lt-card-chest: 620px;
     --lt-tab: 194px; --lt-tab-high: 52px; --lt-outfit: 166px; --lt-outfit-high: 136px;
     --lt-water: 186px; --lt-water-high: 124px; --lt-spot-name: 70px;
-    --lt-panel: 396px; --lt-search: 74px; --lt-go: 54px; --lt-sheet: 288px; --lt-gear: 312px; --lt-need: 110px; --lt-mastery: 116px; --lt-town: 350px; --lt-sign: 16px;
+    --lt-panel: 396px; --lt-search: 74px; --lt-go: 54px; --lt-sheet: 288px; --lt-gear: 312px; --lt-need: 110px; --lt-mastery: 116px; --lt-town: 350px; --lt-sign: 16px; --lt-save: 376px; --lt-save-high: 324px;
 }
 .text-140 {
     --lt-list: 306px; --lt-row: 60px; --lt-percent: 25px; --lt-percent-top: -8px; --lt-percent-width: 50px; --lt-level: 44px;
@@ -25,7 +25,7 @@
     --lt-card: 440px; --lt-found: 96px; --lt-card-chest: 680px;
     --lt-tab: 212px; --lt-tab-high: 58px; --lt-outfit: 184px; --lt-outfit-high: 152px;
     --lt-water: 206px; --lt-water-high: 136px; --lt-spot-name: 80px;
-    --lt-panel: 420px; --lt-search: 82px; --lt-go: 60px; --lt-sheet: 310px; --lt-gear: 324px; --lt-need: 140px; --lt-mastery: 128px; --lt-town: 384px; --lt-sign: 17px;
+    --lt-panel: 420px; --lt-search: 82px; --lt-go: 60px; --lt-sheet: 310px; --lt-gear: 324px; --lt-need: 140px; --lt-mastery: 128px; --lt-town: 384px; --lt-sign: 17px; --lt-save: 416px; --lt-save-high: 340px;
 }
 
 /* Letters without a size of their own, such as in search fields */
@@ -58,6 +58,10 @@
 .computer.text-140 .camp-goal__line { flex-shrink: 0; }
 .computer.text-140 .camp--narrow .camp-goal__name { width: 100%; }
 .larger-text .skill-list--collapsed > .what-next { height: 0; min-height: 0; }
+
+/* The saves on the title screen: all lines of a card stay above its buttons, and the level is not cut off */
+.computer.larger-text .slots { height: var(--lt-save-high); min-height: var(--lt-save-high); }
+.computer.larger-text .slot { width: var(--lt-save); height: var(--lt-save-high); min-height: var(--lt-save-high); }
 .larger-text .what-next { height: auto; min-height: 48px; }
 .larger-text .skill-row__camp--many { right: 60px; }
 .larger-text .skill-list--collapsed .skill-row__camp--many { right: -10px; }
