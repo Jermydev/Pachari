@@ -33,7 +33,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 49, ItemRewards = new[] { R(5, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.springs-and-oil", 36, 0.4, "smithing", new[] { Brew(20, "greater_health_potion") },
-                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore"), Level("mining", 39).AddedIn(7)),
+                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore"), Level("mining", 38).AddedIn(7)),
                 Goods("quest.act5.short-days", 35, 0.9, "woodcutting", new[] { R(40, "maple_logs") },
                     Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn"), Bring(10, "plant_food")));
             book.Stop(
