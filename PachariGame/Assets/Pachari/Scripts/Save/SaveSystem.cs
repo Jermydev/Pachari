@@ -230,9 +230,9 @@ namespace Pachari.Save
             if (keep == null) return;
             if (drop != null)
                 foreach (var entry in drop.writtenBy) SetCount(keep, entry.pc, Math.Max(entry.count, CountOf(keep, entry.pc)));
-            File.Delete(FoundPathFor(slot));
             seen[slot] = LookOf(PathFor(slot));
-            Save(slot, keep);
+            Save(slot, keep); // when this fails, both saves still lie where they were and the player is asked again
+            File.Delete(FoundPathFor(slot));
             // Three saves at once: this PC's own was neither of the two on show, so it is asked about next.
             if (copy != null && !Includes(keep, copy) && (drop == null || !Includes(drop, copy))) WriteWhole(FoundPathFor(slot), JsonUtility.ToJson(copy, true), null, false);
         }
