@@ -148,6 +148,7 @@ namespace Pachari.Game
 
         // Gold from work comes in parts of a coin; what is left over is kept for the next round.
         private double workGoldLeft;
+        private long workGoldAll; // since the profile was opened: the time away is told with it
 
         private void EarnWithWork(double gold)
         {
@@ -155,6 +156,7 @@ namespace Pachari.Game
             long whole = (long)workGoldLeft;
             if (whole <= 0) return;
             workGoldLeft -= whole;
+            workGoldAll += whole;
             AddGold(whole);
         }
 

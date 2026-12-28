@@ -24,6 +24,7 @@ namespace Pachari.Game
             private readonly OfflineProgress.OfflineCount count;
             private readonly MealLeft meal; // as it was when the time away began
             private readonly DateTime leftUtc;
+            private readonly long workGoldBefore;
             private UnityEngine.Random.State dice;
             private bool hasDice;
 
@@ -33,7 +34,7 @@ namespace Pachari.Game
 
             public AwayCount(GameSession session, DateTime lastSavedUtc, DateTime nowUtc)
             {
-                (this.session, beganUtc) = (session, nowUtc);
+                (this.session, beganUtc, workGoldBefore) = (session, nowUtc, session.workGoldAll);
                 maxed = session.WatchMaxedWhileAway(lastSavedUtc);
                 closest = session.WatchClosestFight();
                 (meal, leftUtc) = (session.mealAtSave ?? session.MealNow, lastSavedUtc);
@@ -82,6 +83,8 @@ namespace Pachari.Game
                 }
                 if (session.Farming.HasPlantedPlots && actionSkill != "farming")
                     session.Statistics.RecordTime("farming", report.TimeAway.TotalSeconds, offline: true);
+                report.WorkGold = session.workGoldAll - workGoldBefore;
+                long farmingXp = session.Skills.GetXp("farming");
                 void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
                 double mealLeft = meal.Seconds - Math.Max(0, (nowUtc - leftUtc).TotalSeconds);
                 session.Farming.Harvested += OnHarvest;
@@ -97,6 +100,8 @@ namespace Pachari.Game
                     session.Farming.Tick(nowUtc);
                 }
                 finally { session.Farming.Harvested -= OnHarvest; }
+                report.FarmingXpGained = session.Skills.GetXp("farming") - farmingXp;
+                report.HarvestGold = session.workGoldAll - workGoldBefore - report.WorkGold;
                 maxed(report, nowUtc);
                 closest(report);
                 // What runs out by itself was set to the moment the profile was read.

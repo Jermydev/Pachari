@@ -69,8 +69,9 @@ namespace Pachari.Game
                 if (report.Action.SecondaryXpSkill != null) Learn(report.Action.SecondaryXpSkill.Id, report.SecondaryXpGained);
             }
             if (report.Fight != null) { Learn(report.Fight.Style, report.Fight.StyleXp); Learn("defence", report.Fight.DefenceXp); }
+            Learn("farming", report.FarmingXpGained);
 
-            summary.Gold = (report.Fight?.Gold ?? 0) + report.AutoSoldGold + report.BountyGoldPaid;
+            summary.Gold = (report.Fight?.Gold ?? 0) + report.WorkGold + report.HarvestGold + report.AutoSoldGold + report.BountyGoldPaid;
             return summary;
         }
 
