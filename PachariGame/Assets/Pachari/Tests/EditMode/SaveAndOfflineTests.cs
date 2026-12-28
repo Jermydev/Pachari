@@ -131,6 +131,35 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void APickThatCannotBeWrittenLosesNeitherSaveAndIsAskedAboutAgain()
+        {
+            var other = new SaveSystem(Path.Combine(directory, "another PC"));
+            saves.Save(0, new SaveData { profileName = "Robin", profileId = "robin", gold = 1 });
+            Directory.CreateDirectory(Path.GetDirectoryName(other.PathFor(0))!);
+            File.Copy(saves.PathFor(0), other.PathFor(0));
+            var there = other.Load(0);
+            there.gold = 5000;
+            other.Save(0, there);
+            var here = saves.Load(0);
+            File.Copy(other.PathFor(0), saves.PathFor(0), true); // it turns up under the running game, which keeps it for the player
+            File.SetLastWriteTimeUtc(saves.PathFor(0), T0.AddDays(1));
+            here.gold = 20;
+            saves.Save(0, here);
+
+            using (new FileStream(saves.PathFor(0), FileMode.Open, FileAccess.Read, FileShare.Read)) // another program holds on to it
+                Assert.Catch(() => saves.Settle(0, true));
+            foreach (var look in new[] { saves, new SaveSystem(directory) }) // at once, and after the next start
+            {
+                var clash = look.FindClash(0);
+                Assert.IsNotNull(clash, "the player is asked again");
+                Assert.AreEqual((20L, 5000L), (clash.InSlot.gold, clash.Other.gold));
+            }
+            saves.Settle(0, true);
+            Assert.AreEqual(5000, saves.Load(0).gold);
+            Assert.IsNull(saves.FindClash(0));
+        }
+
+        [Test]
         public void OneLookAtASlotSaysTheSameAsAskingOneByOne()
         {
             Assert.IsTrue(saves.Look(0) is (false, null, null));
