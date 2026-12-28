@@ -498,7 +498,7 @@ namespace Pachari.Tests
                             Assert.IsNotNull(camp.Frozen, who);
                             camp.Wake(nap, messagesFirst);
                             camp.Play(25);
-                            Assert.AreEqual((5, 0), (host.Session.Town.Given(House, 1) + guest.Session.Inventory.Count(item), guest.Held(item)), who);
+                            Assert.AreEqual((5L, 0L), (host.Session.Town.Given(House, 1) + guest.Session.Inventory.Count(item), guest.Held(item)), who);
                         }
         }
 
