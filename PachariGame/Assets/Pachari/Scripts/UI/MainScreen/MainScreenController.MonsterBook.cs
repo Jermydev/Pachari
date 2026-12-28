@@ -46,7 +46,7 @@ namespace Pachari.UI
             }
             if (form != null)
             {
-                BookSection(list, $"{form.Name}, from half of the health on");
+                BookSection(list, $"{form.Name}, below half health");
                 foreach (var move in form.Moves) RecordRow(list, move.Name, move.Text, "");
             }
 

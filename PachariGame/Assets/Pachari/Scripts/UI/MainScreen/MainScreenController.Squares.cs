@@ -91,7 +91,7 @@ namespace Pachari.UI
                 yield return ("XP", $"{runner.ExperienceFor(action):N0}");
                 yield return ("Time", TimeText(action, runner.DurationFor(action)));
                 if (action.Quantity > 1) yield return ("Makes", action.Quantity.ToString());
-                if (action.Item != null && action.Item.HasSkillBuff) yield return ("Meal buff", BuffText(action.Item));
+                if (action.Item != null && action.Item.HasSkillBuff) yield return ("Meal bonus", BuffText(action.Item));
                 string uses = string.Join(", ", action.Ingredients.Where(i => i.item != null && !i.burns).Select(i => $"{i.quantity} × {i.DisplayName} (you have {database.Count(inventory, i):N0})"));
                 if (uses.Length > 0) yield return ("Uses", uses);
                 string burns = string.Join(", ", action.Ingredients.Where(i => i.item != null && i.burns).Select(i => $"{i.quantity} {i.DisplayName} (you have {database.Count(inventory, i):N0})"));

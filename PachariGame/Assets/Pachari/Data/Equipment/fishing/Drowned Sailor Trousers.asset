@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: Rare
   description: "He doesn't need them back. He was very clear about it."
   baseValue: 7500
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: d400692e786be4f4d1c9d8363e0dab71, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2
   skillXpBonusPercent: 3

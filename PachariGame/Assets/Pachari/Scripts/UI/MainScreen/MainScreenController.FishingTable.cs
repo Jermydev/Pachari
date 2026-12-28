@@ -74,7 +74,8 @@ namespace Pachari.UI
             if (tooWeak != null)
             {
                 // The rod on show may be one the player only looks at.
-                string whose = tooWeak == EquippedFishingRod() || inventory.Count(tooWeak.Id) > 0 ? $"Your {tooWeak.DisplayName}" : "A" + WithArticle(tooWeak.DisplayName).Substring(1);
+                string named = WithArticle(tooWeak.DisplayName);
+                string whose = tooWeak == EquippedFishingRod() || inventory.Count(tooWeak.Id) > 0 ? $"Your {tooWeak.DisplayName}" : char.ToUpperInvariant(named[0]) + named.Substring(1);
                 var weak = new Label($"{whose} can't reach {SpotName(fishingCast)}: it needs {SuitedRodName(fishingCast)} or better. This is what {(RodKnown(rod) ? WithArticle(rod.DisplayName) : "that rod")} would catch here.");
                 weak.AddToClassList("fishing-table__weak");
                 fishingTable.Add(weak);
@@ -91,7 +92,7 @@ namespace Pachari.UI
             float rareShare = Share(c => c.rare);
             var summary = new Label($"{Chance(Share(c => !c.junk && !c.rare))} fish  ·  {Chance(Share(c => c.junk))} junk" +
                                     (rareShare > 0 ? $"  ·  {Chance(rareShare)} rare" : "  ·  no rare finds with this rod"));
-            if (Pachari.Game.GearFinds.ForWater(fishingCast) is { IsNone: false } gear) summary.text += $"  ·  {gear.Total:0.##}% Fishing gear";
+            if (Pachari.Game.GearFinds.WithLater(Pachari.Game.GearFinds.ForWater(fishingCast), "fishing", database) is { IsNone: false } gear) summary.text += $"  ·  {gear.Total:0.##}% Fishing gear";
             summary.AddToClassList("fishing-table__summary");
             fishingTable.Add(summary);
         }

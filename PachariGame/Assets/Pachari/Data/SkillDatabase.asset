@@ -2597,7 +2597,7 @@ MonoBehaviour:
   - id: hobgoblin_camp
     displayName: Ghelbak's Camp
     recommendedLevel: 8
-    description: Defeat Ghelbak, the Hob Chief to win the Warband Chest.
+    description: Defeat Ghelbak, the Hob Chief, to win the Warband Chest.
     waves:
     - enemy:
         id: goblin_scout
@@ -2721,7 +2721,7 @@ MonoBehaviour:
   - id: sunken_mine
     displayName: Sunken Mine
     recommendedLevel: 15
-    description: Defeat The Lantern Warden to win the Geode Strongbox.
+    description: Defeat the Lantern Warden to win the Geode Strongbox.
     waves:
     - enemy:
         id: bandit_scout
@@ -2824,7 +2824,7 @@ MonoBehaviour:
   - id: ashen_sanctum
     displayName: Ashen Sanctum
     recommendedLevel: 30
-    description: Defeat Karn, King of Cinders to win the Furnace Chest.
+    description: Defeat Karn, King of Cinders, to win the Furnace Chest.
     waves:
     - enemy:
         id: ash_elemental
@@ -2931,7 +2931,7 @@ MonoBehaviour:
   - id: tidal_court
     displayName: Tidal Court
     recommendedLevel: 45
-    description: Defeat The Drowned Crown to win the Coral Reliquary.
+    description: Defeat the Drowned Crown to win the Coral Reliquary.
     waves:
     - enemy:
         id: reef_marauder
@@ -3030,7 +3030,7 @@ MonoBehaviour:
   - id: clockwork_cellar
     displayName: The Clockmaker's Cellar
     recommendedLevel: 45
-    description: Defeat Old Tock, the Clock King to win the Clockmaker's Strongbox.
+    description: Defeat Old Tock, the Clock King, to win the Clockmaker's Strongbox.
     waves:
     - enemy:
         id: windup_mouse
@@ -3258,7 +3258,7 @@ MonoBehaviour:
   - id: frostbound_crypt
     displayName: The Frostbound Crypt
     recommendedLevel: 65
-    description: Defeat Hroth, the Winter King to win the Frozen Coffer.
+    description: Defeat Hroth, the Winter King, to win the Frozen Coffer.
     waves:
     - enemy:
         id: snow_shade
@@ -3387,7 +3387,7 @@ MonoBehaviour:
   - id: void_citadel
     displayName: Citadel of the Black Sun
     recommendedLevel: 75
-    description: Defeat The Burning Man to win the Eclipse Coffer.
+    description: Defeat the Burning Man to win the Eclipse Coffer.
     waves:
     - enemy:
         id: blackguard
@@ -3523,7 +3523,7 @@ MonoBehaviour:
   - id: buried_sun
     displayName: Temple of the Buried Sun
     recommendedLevel: 88
-    description: Defeat Neferis, the Buried Sun to win the Sun Queen's Casket.
+    description: Defeat Neferis, the Buried Sun, to win the Sun Queen's Casket.
     waves:
     - enemy:
         id: sun_scarab
@@ -3648,7 +3648,7 @@ MonoBehaviour:
   - id: starfall_raid
     displayName: Starfall Nest
     recommendedLevel: 90
-    description: Defeat The Astral Hydra to win the Astral Treasury.
+    description: Defeat the Astral Hydra to win the Astral Treasury.
     waves:
     - enemy:
         id: night_drake

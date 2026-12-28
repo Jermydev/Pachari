@@ -20,7 +20,7 @@ namespace Pachari.UI
             specialsStyle = SpecialAttacks.Of(style).Count > 0 ? style : "melee";
             specialsBig = big && currentSession.Combat.Specials.HasSecondSet;
             var panel = OpenFightWindow("specials-window", "Special attacks", "specials");
-            RecordLabel(panel, "Bring two. They charge while you fight and go off by themselves, also in dungeons and while the game is closed.", "note").AddToClassList("fights-window__note");
+            RecordLabel(panel, "Bring two. They charge while you fight and go off by themselves, in dungeons too, and even while the game is closed.", "note").AddToClassList("fights-window__note");
             panel.Add(specialsBody = Div("specials"));
             DrawSpecials();
         }

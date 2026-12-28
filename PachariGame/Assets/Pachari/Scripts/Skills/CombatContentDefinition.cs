@@ -52,7 +52,13 @@ namespace Pachari.Skills
         public string Id => id;
         /// <summary>As the player may read it now (see StoryNames).</summary>
         public string DisplayName => Pachari.Game.StoryNames.Of(id, displayName);
-        internal string WithShownName(string text) => string.IsNullOrEmpty(text) || string.IsNullOrEmpty(displayName) || DisplayName == displayName ? text : text.Replace(displayName, Pachari.Game.StoryNames.IsHidden(id) ? "its master" : DisplayName);
+        internal string WithShownName(string text)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(displayName) || DisplayName == displayName) return text;
+            string written = Pachari.Game.ItemCatalog.InText(displayName), shown = Pachari.Game.StoryNames.IsHidden(id) ? "its master" : Pachari.Game.ItemCatalog.InText(DisplayName);
+            // "Ghelbak, the Hob Chief, to win": the second comma belongs to the title and goes with it.
+            return (written.Contains(", ") ? text.Replace(written + ",", shown) : text).Replace(written, shown);
+        }
         public int Level => level;
         // Authored enemy values are the level-one baseline for that creature. Higher-level
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.

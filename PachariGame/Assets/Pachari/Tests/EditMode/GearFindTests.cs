@@ -61,20 +61,21 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(places.Intersect(db.Skills.Select(s => s.DisplayName).Append("Geodes").Append("Hollow Logs")), piece.DisplayName);
         }
 
-        /// <summary>A hunter finds as much as a herbalist in the same time, and more once there are more kinds for him (NewWorkGear): 92, 10.4 and 1.4 percent an hour instead of 60, 9 and 1.2.</summary>
+        /// <summary>A hunter finds as much as a herbalist in the same time, and more once there are more kinds for him (NewWorkGear): nine small ones instead of six, and seven rare and legendary ones.</summary>
         [Test]
         public void HuntingFindsItsGearWhileWorking()
         {
             var db = Database();
-            GearOdds AnHour(string skill) { var action = db.Get(skill).Actions.First(a => a != null && !a.IsOneOff); return GearFinds.ForAction(action).Times(3600 / action.Duration); }
-            foreach (var (rarity, more) in new[] { (GearRarity.Uncommon, 92 / 60.0), (GearRarity.Rare, 10.4 / 9), (GearRarity.Legendary, 1.4 / 1.2) })
+            GearOdds AnHour(string skill) { var action = db.Get(skill).Actions.First(a => a != null && !a.IsOneOff); return GearFinds.WithLater(GearFinds.ForAction(action), skill, db).Times(3600 / action.Duration); }
+            foreach (var (rarity, more) in new[] { (GearRarity.Uncommon, 9 / 6.0), (GearRarity.Rare, 7 / 6.0), (GearRarity.Legendary, 7 / 6.0) })
             {
                 Assert.AreEqual(AnHour("herbalism").Of(rarity) * (NewWorkGear.IsOn ? more : 1), AnHour("hunting").Of(rarity), 1e-6, rarity.ToString());
                 CollectionAssert.Contains(GearFinds.PlacesOf(GearFinds.Pool(db, "hunting", rarity)[0], db).Select(p => p.place), "Hunting");
             }
         }
 
-        /// <summary>Half of the gear in a geode is for Mining and half of that in a hollow log for Woodcutting. The other half is for any skill, those two as well.</summary>
+        /// <summary>Half of the gear in a geode is for Mining and half of that in a hollow log for Woodcutting. The other half is for any skill, those two as well.
+        /// Later kinds come on top (NewWorkGear), and more of those are for their own skill.</summary>
         [Test]
         public void HalfOfTheGearInGeodesAndHollowLogsIsForTheirOwnSkill()
         {
@@ -86,9 +87,9 @@ namespace Pachari.Tests
                 Assert.AreEqual(20_000, opening.Count, id);
                 var gear = opening.Gear;
                 double own = gear.Count(g => g.EquipmentSkillId == GearFinds.WorkFindOf(id).SkillId) / (double)gear.Count;
-                Assert.AreEqual(.5 + .5 / 12, own, .05, id);
+                Assert.AreEqual(NewWorkGear.IsOn ? .61 : .5 + .5 / 12, own, .05, id);
                 Assert.AreEqual(12, gear.Select(g => g.EquipmentSkillId).Distinct().Count(), id);
-                Assert.AreEqual(GearFinds.Opening.Total * 200, gear.Count, 200, "as many as before");
+                Assert.AreEqual(GearFinds.OpeningNow(GearFinds.WorkFindOf(id).SkillId, Database()).Total * 200, gear.Count, 200, "as many as the page says");
             }
         }
 
@@ -165,7 +166,8 @@ namespace Pachari.Tests
                 Assert.That(1 / Math.Max(1e-9, rate[3]), Is.InRange(legendary * .65, legendary * 1.8), numbers);
                 return;
             }
-            Assert.That(1 / rate[1], Is.InRange(1.0, 2.2), numbers);
+            // Geodes and hollow logs hold the new kinds on top of the old ones (NewWorkGear), so a miner sees a third more small pieces.
+            Assert.That(1 / rate[1], Is.InRange(NewWorkGear.IsOn && skill is ("mining" or "woodcutting") ? .8 : 1.0, 2.2), numbers);
             Assert.That(1 / rate[2], Is.InRange(6, 15), numbers);
             Assert.That(1 / Math.Max(1e-9, rate[3]), Is.InRange(50, 140), numbers);
         }

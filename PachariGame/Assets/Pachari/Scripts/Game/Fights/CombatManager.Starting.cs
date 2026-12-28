@@ -25,7 +25,7 @@ namespace Pachari.Game
             float wait = TakeHealthAlong();
             Meet(enemy, wait);
             IsActive = true;
-            LastMessage = wait > 0 ? $"Waiting for {enemy.DisplayName} to return." : $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
+            LastMessage = wait > 0 ? $"Waiting for {ItemCatalog.InText(enemy.DisplayName)} to return." : $"Fighting {ItemCatalog.InText(enemy.DisplayName)} in {area.DisplayName}.";
             LastFight = (ActiveSkillId, enemy, null);
             Goals?.Started(WorkGoals.FightId(enemy.Id));
             Changed?.Invoke(); return true;
@@ -40,7 +40,7 @@ namespace Pachari.Game
             EnterDungeon(dungeon, skillId);
             Haul = NewHaul(dungeon);
             Goals?.Started(WorkGoals.DungeonId(dungeon.Id));
-            LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
+            LastMessage = $"You enter {ItemCatalog.DungeonInText(dungeon.DisplayName)} · wave 1 of {dungeon.Waves.Count}.";
             Changed?.Invoke(); return true;
         }
 
@@ -48,7 +48,7 @@ namespace Pachari.Game
         public void Stop()
         {
             if (!IsActive) return;
-            LastMessage = activeDungeon != null ? $"You ran away from {activeDungeon.DisplayName}." : enemyHealth > 0 ? $"You ran away from {EnemyName}." : "The fight is over.";
+            LastMessage = activeDungeon != null ? $"You ran away from {ItemCatalog.DungeonInText(activeDungeon.DisplayName)}." : enemyHealth > 0 ? $"You ran away from {ItemCatalog.InText(EnemyName)}." : "The fight is over.";
             EndFight();
             Changed?.Invoke();
         }
@@ -154,7 +154,7 @@ namespace Pachari.Game
             goldenNext = data.fightGolden ? enemy.Id : null;
             SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
             IsActive = true;
-            LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
+            LastMessage = $"Fighting {ItemCatalog.InText(enemy.DisplayName)} in {(activeDungeon != null ? ItemCatalog.DungeonInText(ActiveLocationName) : ActiveLocationName)}.";
             return true;
         }
 

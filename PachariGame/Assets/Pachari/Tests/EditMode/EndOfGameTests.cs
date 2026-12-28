@@ -78,7 +78,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { "buried_sun" }, found);
             CollectionAssert.AreEqual(new[] { "Temple of the Buried Sun" }, report.Fight.Maps);
             var story = WelcomeStory.For(report, WelcomeSummary.For(report, session.Skills, database.FindItem), new WelcomeStory.Facts());
-            StringAssert.Contains("You found the map of Temple of the Buried Sun.", string.Join(" ", story.Sentences));
+            StringAssert.Contains("You found the map of the Temple of the Buried Sun.", string.Join(" ", story.Sentences));
         }
 
         [Test]

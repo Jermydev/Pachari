@@ -205,7 +205,7 @@ namespace Pachari.UI
                 ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
-                ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
+                ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
@@ -254,9 +254,9 @@ namespace Pachari.UI
             if (session.Combat.CanBeCrushed(boss, raids.Style)) return warning;
             if (warning.Length > 0) warning = "\n" + warning;
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
-                return $"{potion.DisplayName}s may be too weak {(raid ? "for " + boss.Name : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
+                return $"{potion.DisplayName}s may be too weak {(raid ? "for " + ItemCatalog.InText(boss.Name) : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
             // Everyone has an own share of its health to do. So whoever can not do that in time is told, and "That should do." is only said when no luck can lose the raid.
-            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {boss.Name}: the time can run out first. A better weapon helps most.{warning}";
+            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {ItemCatalog.InText(boss.Name)}: the time can run out first. A better weapon helps most.{warning}";
             long held = potion == null ? 0 : session.Inventory.Count(potion.Id);
             string enough = !raid ? BringText(boss.Dungeon, held) : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
             return carried + enough + warning;
@@ -340,7 +340,7 @@ namespace Pachari.UI
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
             if (ShowOnlyLooks(readyButton, reason)) return;
             // The boss that is looked at is not the one the host chose.
-            if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = $"{raids.HostName} hosts the camp and has chosen {raids.Chosen.Name}.";
+            if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = $"{raids.HostName} hosts the camp and has chosen {ItemCatalog.InText(raids.Chosen.Name)}.";
             bool free = reason.Length == 0;
             if (free && !boss.IsGiant)
                 reason = raids.IsHost ? raids.WhyNotStart() : raids.IsReady ? $"Waiting for {raids.HostName} to start." : "";

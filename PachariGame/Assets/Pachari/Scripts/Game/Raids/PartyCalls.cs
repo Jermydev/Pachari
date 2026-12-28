@@ -25,7 +25,7 @@ namespace Pachari.Game
             {
                 string who = Callers.Count == 1 ? Callers[0] : string.Join(", ", Callers.Take(Callers.Count - 1)) + " and " + Callers[^1];
                 string are = Callers.Count == 1 ? "is" : "are";
-                return Kind == PartyCallKind.Invite ? $"{who} {are} fighting {Boss.Name}" : $"{who} {are} ready for {Boss.Name}";
+                return Kind == PartyCallKind.Invite ? $"{who} {are} fighting {ItemCatalog.InText(Boss.Name)}" : $"{who} {are} ready for {ItemCatalog.InText(Boss.Name)}";
             }
         }
 

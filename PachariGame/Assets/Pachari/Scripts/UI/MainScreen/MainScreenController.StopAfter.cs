@@ -116,7 +116,7 @@ namespace Pachari.UI
             if (stopAfterCaption.text != caption)
             {
                 stopAfterCaption.text = caption;
-                stopAfterButton.tooltip = runs ? "Run this dungeon again by itself, some times or until your potions run low" : "End the work by itself after an amount or at a level, also while you are away";
+                stopAfterButton.tooltip = runs ? "Run this dungeon again and again: a few times, or until your potions run low" : "The work ends by itself after an amount or at a level, even while you are away";
             }
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
@@ -165,7 +165,7 @@ namespace Pachari.UI
             var goals = currentSession.WorkGoals;
             var now = goals.For(work.Id);
             if (work.Dungeon != null) { FillRunsWindow(panel, work, now); return; }
-            panel.Add(Words($"{work.Name}: the work ends by itself, also while you are away.", "stop-panel__about"));
+            panel.Add(Words($"{work.Name}: the work ends by itself, even while you are away.", "stop-panel__about"));
             panel.Add(Words(now == null ? "Now it goes on without an end." : now.IsLevel ? $"Now it stops at level {now.level}." : $"Now it stops after {now.amount:N0}. {now.done:N0} {work.Unit} so far.", "stop-panel__now"));
 
             panel.Add(Words(work.Action == null ? "How many to beat" : work.Action.CatchesFromTool ? "How many fish to catch" : work.Action.Skill.Group == SkillGroup.Crafting ? "How many to make" : "How many to gather", "stop-panel__section"));
@@ -249,7 +249,7 @@ namespace Pachari.UI
             string done = GoalDoneText(goal);
             SoundEffects.PlayCue(Cue.Goal);
             nowWhy = done;
-            string title = goal.why == null ? "Goal reached" : "The dungeon runs ended", then = goal.why ?? "The work stopped.";
+            string title = goal.why == null ? "Goal reached" : "The dungeon runs are over", then = goal.why ?? "The work stopped.";
             notifications.AddMessage($"{title}: {done}. {then}", DateTime.Now);
             if (goal.IsRuns && !phoneLayout) TellRunsOver(goal.why == null ? $"{done}." : $"{done}. {then}", title, done);
             else ShowGoalDone(goal, title, $"{done}. {then}");

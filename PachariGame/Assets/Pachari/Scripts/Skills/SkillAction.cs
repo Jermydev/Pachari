@@ -186,6 +186,8 @@ namespace Pachari.Skills
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();
         public IReadOnlyList<RecipeIngredient> Ingredients => NewAnimals.IsOn && laterIngredients != null && laterIngredients.Count > 0 ? laterIngredients
             : ingredients != null ? (IReadOnlyList<RecipeIngredient>)ingredients : NoIngredients;
+        /// <summary>The recipe as it was before NewAnimals, where that is another one now. Null for every other recipe.</summary>
+        internal IReadOnlyList<RecipeIngredient> EarlierIngredients => NewAnimals.IsOn && laterIngredients != null && laterIngredients.Count > 0 ? ingredients : null;
         public IReadOnlyList<RecipeIngredient> Byproducts => byproducts != null ? (IReadOnlyList<RecipeIngredient>)byproducts : NoIngredients;
         public SkillDefinition SecondaryXpSkill => secondaryXpSkill;
         public int SecondaryXp => secondaryXp;

@@ -43,7 +43,7 @@ namespace Pachari.Game
                 + "It’s the voice from behind the gate.\n\n"
                 + "The blanket has slipped off her shoulder. There’s a sign on the steel, and somebody has tried to scratch it out. You can still see the thorns, and the flame in the middle.\n\n"
                 + "The young woman sees it, too. Her hand flies up to the scar.\n\n"
-                + "“I know that symbol anywhere,” she says, and there’s a knife in her other hand. “I see it even in my dreams. I guess she sent you?”\n\n"
+                + "“I’d know that symbol anywhere,” she says, and there’s a knife in her other hand. “I see it even in my dreams. I guess she sent you?”\n\n"
                 + "“Nobody sent me here,” says the tall woman. “Not anymore.”\n\n"
                 + "Bramble gets up. He sits back down exactly between the two of them, and the log groans.\n\n"
                 + "“It’s raining,” he says. “Tomorrow.”\n\n"
@@ -718,7 +718,7 @@ namespace Pachari.Game
                 + "A man is standing in black water up to his knees, and his lantern doesn’t shake. Behind him, on a ledge, sits the day shift, eight people in a row.\n\n"
                 + "“Not yet,” he says. “Two are still missing.”\n\n"
                 + "Hale looks for the small cloud in front of his mouth. There isn’t one. “He died a long time ago,” she says quietly. “He just hasn’t noticed.”\n\n"
-                + "He won’t let anybody out, not in a hundred years. So beat The Lantern Warden, and bring the eight home."),
+                + "He won’t let anybody out, not in a hundred years. So beat the Lantern Warden, and bring the eight home."),
             // Act 3
             ["quest.act2.watch-bows"] = ("How Deep It Is",
                 "The day shift has come out to the farm, all eight of them, with shovels. It’s because of the field, they say. None of them looks at Wren’s scar, and every one of them says good morning to her.\n\n"
@@ -731,7 +731,7 @@ namespace Pachari.Game
                 + "“So you’ll have a light when you come home,” he says."),
             ["quest.act2.ridge-watch"] = ("Bow and Spell on the Ridge",
                 "Hale has come out to the farm. “No riders for four days,” she says. “I don’t like it. They have to be somewhere. You can see the whole north road from the ridge. Will you go up and look?”\n\n"
-                + "“Up there everything stays out of reach of a sword,” she says. “So 25 wins with a bow, and 25 with a spell. Nothing below level 8, that’s just chasing crows. Learn to take a hit, and practice with the pickaxe. The path is full of rocks.”\n\n"
+                + "“Up there everything stays out of reach of a sword,” she says. “So twenty-five wins with a bow, and twenty-five with a spell. Nothing below level 8, that’s just chasing crows. Learn to take a hit, and practice with the pickaxe. The path is full of rocks.”\n\n"
                 + "From the top you can see the bridge. Black riders are standing on it, in a row. They aren’t looking for tracks. They’re waiting.\n\n"
                 + "“For what?” asks Wren.\n\n"
                 + "Ashe is already running."),

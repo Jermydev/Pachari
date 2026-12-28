@@ -199,6 +199,46 @@ namespace Pachari.Tests
             Assert.AreEqual(1, session.Inventory.Count("cobalt_shield"));
         }
 
+        private void FillTheBank(GameSession session)
+        {
+            foreach (var item in database.AllItems.Where(i => i != null && session.Inventory.Count(i.Id) == 0 && !session.Equipment.Wears(i.Id)))
+                if (session.Inventory.UsedSlots < session.Inventory.Capacity) session.Inventory.Add(item.Id, 1);
+            Assert.IsTrue(session.Inventory.IsFull);
+        }
+
+        /// <summary>The weapon would find room, the shield would not: so both stay as they are, and it says why.</summary>
+        [Test]
+        public void ASetWithASpearOrGreatswordNeverLeavesTheShieldOnBesideItInAFullBank([Values("cedar_spear", "cobalt_greatsword")] string weapon)
+        {
+            var session = Knight();
+            var safe = session.GearSets.SaveNew("melee", "Safe");
+            Assert.IsTrue(Wear(session, weapon));
+            var hard = session.GearSets.SaveNew("melee", "Hard");
+            Assert.IsTrue(session.GearSets.Wear(safe).Complete);
+            FillTheBank(session);
+            var report = session.GearSets.Wear(hard);
+            Assert.AreEqual(("cobalt_sword", "cobalt_shield"), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), ShieldOf(session)), report.Text);
+            Assert.AreEqual(1, session.Inventory.Count(weapon));
+            Assert.AreEqual($"You wear Hard, but not all of it. A {(weapon == "cedar_spear" ? "spear" : "greatsword")} needs both hands, and your bank has no room for your Cobalt Shield.", report.Text);
+            session.Inventory.TryRemove(session.Inventory.Slots.Last(id => id != weapon), 1);
+            Assert.IsTrue(session.GearSets.Wear(hard).Complete, "with one free slot it goes on");
+            Assert.AreEqual((weapon, (string)null, 1L), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), ShieldOf(session), session.Inventory.Count("cobalt_shield")));
+        }
+
+        [Test]
+        public void ASetWhoseSwordIsGoneLeavesTheShieldInTheBankBesideASpear()
+        {
+            var session = Knight();
+            var safe = session.GearSets.SaveNew("melee", "Safe");
+            Assert.IsTrue(Wear(session, "cedar_spear"));
+            session.Inventory.Set("cobalt_sword", 0); // sold
+            var report = session.GearSets.Wear(safe);
+            Assert.AreEqual(("cedar_spear", (string)null), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), ShieldOf(session)), report.Text);
+            Assert.AreEqual(1, session.Inventory.Count("cobalt_shield"), "it is where the player can see it");
+            Assert.AreEqual("You wear Safe, but not all of it. You have no Cobalt Sword. A spear needs both hands. Put on a sword first.", report.Text);
+            Assert.IsEmpty(session.Combat.TidyHands(), "nothing to put right at the next start");
+        }
+
         // ---- The advice ----
 
         [Test]

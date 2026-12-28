@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
 
@@ -64,13 +65,15 @@ namespace Pachari.Game
         public double MostDamagePerSecond(SkillDatabase database, RaidBoss boss)
         {
             var combat = Build(database);
+            var meals = RaidFighter.Styles.ToDictionary(style => style, style => CombatManager.MostMealSpeed(database, style));
+            combat.Meal = style => (0, meals.GetValueOrDefault(style)); // the kit does not say what the player ate
             double most = 0;
             for (int phase = 0; phase < boss.Phases; phase++)
                 foreach (string style in RaidFighter.Styles)
                     if (combat.CanFightWith(style))
                     {
                         var foe = boss.Foe(phase, BestLevel);
-                        double every = combat.RaidHitSeconds(style);
+                        double every = combat.RaidHitSeconds(style, true);
                         // An archer who dodges everything: each dodge brings the next shot closer.
                         double quick = combat.EvasionFor(style) > 0 ? ClassDefence.QuickShot * every / foe.AttackInterval : 0;
                         // Rings that sometimes hit harder: half as lucky again as they are on average.

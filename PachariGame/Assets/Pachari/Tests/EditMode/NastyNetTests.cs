@@ -77,8 +77,12 @@ namespace Pachari.Tests
                 return road;
             }
 
+            /// <summary>Between these two nothing gets through any more, while both still stand in the camp.</summary>
+            public (ulong a, ulong b) Dead;
+
             private void Send(Client from, ulong to, string text)
             {
+                if (Dead == (from.Id, to) || Dead == (to, from.Id)) { Lost++; return; }
                 int cut = text.IndexOfAny(new[] { ':', '|' });
                 string kind = cut < 0 ? text : text.Substring(0, cut + 1);
                 if (text.StartsWith("req:") || text.StartsWith("trade:") || text.StartsWith("chat:")) kind = text.Split('|')[0];
@@ -180,6 +184,9 @@ namespace Pachari.Tests
                 public bool IsDead { get; private set; }
                 /// <summary>What this game says is changed on its way out (a game of another version).</summary>
                 public Func<string, string> Speaks;
+                /// <summary>The game stands still: what comes waits for it.</summary>
+                public bool IsFrozen { get; private set; }
+                private readonly Queue<Action> unread = new();
 
                 public Client(Steam steam, ulong id)
                 {
@@ -241,6 +248,7 @@ namespace Pachari.Tests
 
                 public void HearMember(object from, ulong about, bool joined)
                 {
+                    if (IsFrozen) { unread.Enqueue(() => HearMember(from, about, joined)); return; }
                     if (IsDead || State != LobbyState.InLobby || from != room) return;
                     if (!joined && about == room.Host) { Leave(); return; } // the camp is the host's
                     bool known = members.Any(m => m.Id == about);
@@ -283,7 +291,17 @@ namespace Pachari.Tests
                     message = Speaks == null ? message : Speaks(message);
                     if (message != null) steam.Send(this, id, message);
                 }
-                public void Arrive(ulong from, string text) { if (State == LobbyState.InLobby) inbox.Receive(from, text); }
+                public void Arrive(ulong from, string text)
+                {
+                    if (IsFrozen) unread.Enqueue(() => Arrive(from, text));
+                    else if (State == LobbyState.InLobby) inbox.Receive(from, text);
+                }
+                public void Freeze() => IsFrozen = true;
+                public void Wake()
+                {
+                    IsFrozen = false;
+                    while (unread.Count > 0) unread.Dequeue()();
+                }
                 public void Tick(float seconds) => inbox.Tick(seconds);
             }
         }
@@ -387,7 +405,7 @@ namespace Pachari.Tests
                 raids.IsTrading = () => Trade.Stage != TradeStage.None;
                 raids.Settled += () => Save();
                 raids.Told += Told.Add;
-                raids.FightStarted += () => { if (raids.Fighter?.Boss.IsDungeon == true && Trade.Stage != TradeStage.None) Trade.Cancel(); };
+                raids.FightStarted += () => { if (Trade.Stage != TradeStage.None) Trade.Cancel(); };
                 raids.FightStarted += () =>
                 {
                     mostASecond = RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(Db, raids.Fighter.Boss);
@@ -399,7 +417,7 @@ namespace Pachari.Tests
                     if (result.CutShort) { ledger.CutShort++; return; }
                     if (!result.Boss.IsGiant && !paid.Add((Slot, raids.Board.fight.id))) Fail("paid twice for one fight");
                     // The last hits can still be on their way. More than that is only missing when the host did not count it.
-                    if (!result.Boss.IsGiant && result.Damage < hitSoFar - mostASecond * OnTheirWay) Fail($"did {hitSoFar:N0} damage and {result.Damage:N0} counted");
+                    if (!result.Boss.IsGiant && result.Damage < hitSoFar - mostASecond * (OnTheirWay + MayMiss)) Fail($"did {hitSoFar:N0} damage and {result.Damage:N0} counted");
                     if (result.Boss.IsDungeon) ledger.Dungeons++; else if (result.Boss.IsGiant) ledger.Giants++; else ledger.Raids++;
                     if (result.Boss.IsGiant) ledger.PaidForGiant[Id] = (ledger.PaidForGiant.TryGetValue(Id, out int paid) ? paid : 0) + 1;
                     ledger.Add("gold", result.Gold);
@@ -458,9 +476,45 @@ namespace Pachari.Tests
                 moments?.SetSession(session, Db);
             }
 
+            private double napLeft;
+            private float napped;
+            private bool readsFirst;
+            public bool IsFrozen => napLeft > 0;
+            /// <summary>So many seconds of hits may be missing because this player's camp stood still.</summary>
+            public double MayMiss;
+
+            /// <summary>The game stands still for so long, and then goes on with one long frame.</summary>
+            /// <param name="messagesFirst">Whether it reads what came meanwhile before that frame, or after it. Unity promises neither.</param>
+            public void Freeze(double seconds, bool messagesFirst)
+            {
+                (napLeft, napped, readsFirst) = (seconds, 0, messagesFirst);
+                Lobby.Freeze();
+                steam.Trace?.Invoke($"{steam.Now:0.00} {Id} STANDS STILL for {seconds}");
+            }
+
             public void Tick(float seconds, DateTime localNow)
             {
                 if (Session == null) return;
+                if (!IsFrozen) { TickAwake(seconds, localNow); return; }
+                napped += seconds;
+                if ((napLeft -= seconds) > 0) return;
+                steam.Trace?.Invoke($"{steam.Now:0.00} {Id} WAKES");
+                if (readsFirst) Lobby.Wake();
+                if (Session != null && napped < SleepWatch.ShortestSeconds) TickAwake(napped, localNow);
+                else if (Session != null)
+                {
+                    // GameManager.PlayTimeAsleep: the profile is closed and opened again, and the camp stays.
+                    clock.LocalNow = localNow + ClockOff;
+                    Link(null);
+                    Save();
+                    Session = null;
+                    Open(Slot);
+                }
+                if (!readsFirst) Lobby.Wake();
+            }
+
+            private void TickAwake(float seconds, DateTime localNow)
+            {
                 clock.LocalNow = localNow + ClockOff;
                 Lobby.Tick(seconds);
                 string style = Session.CampStyle;

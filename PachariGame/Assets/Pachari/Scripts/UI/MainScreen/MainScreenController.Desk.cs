@@ -103,7 +103,7 @@ namespace Pachari.UI
             if (GameSettings.Place != WindowPlace.Front) DeskHost.Instance?.Messages.Add(kind, text, Time.realtimeSinceStartupAsDouble, legendary, title);
         }
 
-        private void OnDeskDied(long lost, string skill) => DeskSay(DeskNews.WorkStopped, $"You fell in the fight against {deskSession.Combat.CurrentEnemy?.DisplayName ?? "an enemy"}.");
+        private void OnDeskDied(long lost, string skill) => DeskSay(DeskNews.WorkStopped, $"You fell in the fight against {ItemCatalog.InText(deskSession.Combat.CurrentEnemy?.DisplayName) ?? "an enemy"}.");
         private void OnDeskHarvest(string itemId, long amount) => DeskSay(DeskNews.CropsReady, $"{amount:N0} × {database.FindItem(itemId)?.DisplayName} harvested.");
         private void OnDeskFind(ItemDefinition item) { if (item.GearRarity == GearRarity.Legendary) DeskSay(DeskNews.BigFind, $"Legendary: {item.DisplayName}.", legendary: true); }
         private static void OnDeskCompanion(Companion pet) => DeskSay(DeskNews.BigFind, $"{pet.Name} the {pet.Kind} joined you.", title: "A new companion");

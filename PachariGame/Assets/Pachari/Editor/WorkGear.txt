@@ -101,12 +101,12 @@ golden_field_hat | Golden Field Hat | farming | helmet | crafted | xp 3, speed 1
 scarecrow_hat | Scarecrow Hat | farming | helmet | found | xp 2, speed 1, seeds 80 | The crows bring the seeds back now. They're sorry.
 sunflower_hat | Sunflower Hat | farming | helmet | rare | xp 3, speed 1, insight 4 | It turns to the sun, and you learn when to water.
 crown_of_golden_wheat | Crown of Golden Wheat | farming | helmet | legendary | xp 4, speed 2, again 8, double 10 | Every ear is ripe, all year round.
-golden_field_shirt | Golden Field Shirt | farming | chest | crafted | xp 3, speed 1 | Rolled up sleeves come with it.
+golden_field_shirt | Golden Field Shirt | farming | chest | crafted | xp 3, speed 1 | Rolled-up sleeves come with it.
 scarecrow_coat | Scarecrow Coat | farming | chest | found | xp 2, speed 1, double 4 | Somebody stuffed it with straw and good luck.
 pumpkin_vine_vest | Pumpkin Vine Vest | farming | chest | rare | xp 3, speed 1, double 7 | Don't stand still in it too long. It grows.
 mantle_of_the_harvest_moon | Mantle of the Harvest Moon | farming | chest | legendary | xp 4, speed 2, double 20 | On the night of the big moon, the fields fill twice.
 golden_field_overalls | Golden Field Overalls | farming | legs | crafted | xp 2, speed 1, yield 1 | Two straps, nine pockets, no holes yet.
-patched_denim_overalls | Patched Denim Overalls | farming | legs | found | xp 2, speed 1, gold 5 | Every patch was paid with a good market day.
+patched_denim_overalls | Patched Denim Overalls | farming | legs | found | xp 2, speed 1, gold 5 | Every patch was paid for with a good market day.
 ploughman_breeches | Plowman Breeches | farming | legs | rare | xp 3, speed 1, double 4, gold 3 | Straight rows make full baskets.
 leggings_of_fertile_earth | Leggings of Fertile Earth | farming | legs | legendary | xp 4, speed 2, yield 4, double 10 | Kneel in them and the soil turns dark and rich.
 golden_field_boots | Golden Field Boots | farming | boots | crafted | xp 2, speed 2, yield 1 | Mud slides off if you ask nicely.
@@ -144,7 +144,7 @@ horn_bow_of_the_wild_hunt | Horn Bow of the Wild Hunt | hunting | tool | legenda
 trail_finder_gloves | Trail Finder Gloves | hunting | accessory | crafted | xp 3, speed 1, yield 4 | Cut short so you feel the string.
 duck_call | Duck Call | hunting | accessory | found | xp 3, speed 1, yield 3, gold 4 | The ducks come. So do the cooks, with money.
 falconry_glove | Falconry Glove | hunting | accessory | rare | xp 5, speed 1, yield 3, spare 10, insight 2 | Hold out your arm and wait for the wings.
-fang_of_the_first_wolf | Fang of the First Wolf | hunting | accessory | legendary | xp 6, speed 2, yield 3, spare 30, gold 20 | Every wolf alive is its great grandchild.
+fang_of_the_first_wolf | Fang of the First Wolf | hunting | accessory | legendary | xp 6, speed 2, yield 3, spare 30, gold 20 | Every wolf alive is its great-grandchild.
 anvil_guild_bandana | Anvil Guild Bandana | smithing | helmet | crafted | xp 3, speed 1 | Red, so nobody sees the burns.
 soot_covered_goggles | Soot Covered Goggles | smithing | helmet | found | xp 2, speed 1, insight 2 | You can't see much, so you learn to feel the metal.
 emberglass_visor | Emberglass Visor | smithing | helmet | rare | xp 3, speed 1, double 6 | Look through it and you see the second blade in every bar.
@@ -233,7 +233,7 @@ bubbling_flask_shoes | Bubbling Flask Shoes | alchemy | boots | crafted | xp 2, 
 cracked_glass_shoes | Cracked Glass Shoes | alchemy | boots | found | xp 2, speed 2, gold 4 | Collectors pay well for strange colors.
 floating_slippers | Floating Slippers | alchemy | boots | rare | xp 3, speed 3, double 2 | You don't walk to the shelf anymore. You drift.
 boots_of_the_silver_river | Boots of the Silver River | alchemy | boots | legendary | xp 4, speed 5, double 8 | The river never runs dry, and neither does your kettle.
-bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 5, speed 3 | Left three times, right once. Or the other way round.
+bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 5, speed 3 | Left three times, right once. Or the other way around.
 chipped_mortar | Chipped Mortar | alchemy | tool | found | xp 4, speed 3, double 3 | The chip gives it a little extra of everything.
 crystal_distiller | Crystal Distiller | alchemy | tool | rare | xp 5, speed 4, again 2 | Drip, drip, and a drip that nobody can explain.
 philosopher_alembic | Philosopher Alembic | alchemy | tool | legendary | xp 8, speed 5, again 6, double 10 | It finishes the thought you had yesterday.
@@ -296,7 +296,7 @@ turtle_shell_ring | Turtle Shell Ring | combat | ring | found | guard 2 | Slow t
 herbal_band | Herbal Band | combat | ring | found | potionheal 6 | Woven from mint. Everything you drink tastes better. | 20 | 0 | 0
 brass_compass_necklace | Brass Compass Necklace | combat | charm | found | chestloot 10 | It doesn't point north. It points to the lid. | 25 | 8 | 8
 lucky_clover_pendant | Lucky Clover Pendant | combat | charm | found | raredrop 12 | Four leaves, pressed behind glass. | 25 | 8 | 8
-soldier_tag_necklace | Road Guard's Tag Necklace | combat | charm | found | xp 4 | The name is worn off. On the back: king's road, third watch. | 25 | 8 | 8
+soldier_tag_necklace | Road Guard's Tag Necklace | combat | charm | found | xp 4 | The name has worn off. On the back: king's road, third watch. | 25 | 8 | 8
 traveler_wool_cloak | Nine Carts Wool Cloak | combat | accessory | found | guard 2 | Nine carts, thirty people, one cloak too few. They took turns. | 20 | 0 | 0
 roadwarden_cloak | Roadwarden Cloak | combat | accessory | found | enemygold 6 | Bandits pay the toll too, once you explain it. | 20 | 0 | 0
 scout_leaf_cloak | Scout Leaf Cloak | combat | accessory | found | speed 2 | You are already past them when they look up. | 20 | 0 | 0

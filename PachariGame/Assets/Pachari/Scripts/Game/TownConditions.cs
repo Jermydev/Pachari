@@ -58,7 +58,7 @@ namespace Pachari.Game
                 case TownConditionKind.Skill: return $"Reach {NameIn(session)} level {Count} {goal}. You are level {session.Skills.GetLevel(Id)}.";
                 case TownConditionKind.Discoveries: return $"Find {Count:N0} different items {goal}. You have found {session.Statistics.FoundItemIds.Count:N0}.";
                 case TownConditionKind.Quests: return $"Finish {Count:N0} quests {goal}. You have finished {session.Quests.GetCompleted().Count():N0}.";
-                default: return $"Clear {NameIn(session)} once {goal}.";
+                default: return $"Clear {ItemCatalog.DungeonInText(NameIn(session))} once {goal}.";
             }
         }
 

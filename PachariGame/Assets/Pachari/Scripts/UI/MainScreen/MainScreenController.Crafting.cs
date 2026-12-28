@@ -422,7 +422,7 @@ namespace Pachari.UI
             string summary = $"Takes {ActionTime(runner.DurationFor(action))} · +{runner.ExperienceFor(action):N0} XP";
             if (primaryOutput != null)
             {
-                summary += $" · worth {primaryOutput.BaseValue * outputQuantity:N0} gold"; // how many it makes stands under MAKES
+                summary += $" · worth {SellsFor(primaryOutput, outputQuantity):N0} gold"; // how many it makes stands under MAKES
                 if (ItemRoutes.UsedInLine(database, primaryOutput) is { Length: > 0 } uses) summary += "\n" + uses;
             }
             if (action.Category == "Armor" && primaryOutput != null)
@@ -433,26 +433,28 @@ namespace Pachari.UI
             craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.Xp, runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
             SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.Xp ? currentSession?.XpBonusSources(action.Skill.Id) : null));
 
-            craftingInputs.Clear();
-            if (action.Ingredients.Count == 0) AddCraftingNote(craftingInputs, "No materials required.");
+            var rows = new List<KeptRows.Row>();
+            if (action.Ingredients.Count == 0) rows.Add(CraftingNote("No materials required."));
             else
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null)
-                        AddCraftingItemRow(craftingInputs, ingredient.item, ingredient.quantity,
+                        AddCraftingItemRow(rows, ingredient.item, ingredient.quantity,
                             database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier, LevelsFor(ingredient), ingredient.burns);
+            craftingInputRows.Show(craftingInputs, rows);
 
-            craftingOutputs.Clear();
+            rows.Clear();
             if (primaryOutput != null)
-                AddCraftingItemRow(craftingOutputs, primaryOutput, (int)Math.Min(int.MaxValue, outputQuantity),
+                AddCraftingItemRow(rows, primaryOutput, (int)Math.Min(int.MaxValue, outputQuantity),
                     inventory.Count(primaryOutput.Id), false);
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
                 {
                     long quantity = runner.OutputQuantityFor(action, Math.Max(1, drop.quantity));
-                    AddCraftingItemRow(craftingOutputs, drop.item, (int)Math.Min(int.MaxValue, quantity),
+                    AddCraftingItemRow(rows, drop.item, (int)Math.Min(int.MaxValue, quantity),
                         inventory.Count(drop.item.Id), false);
                 }
-            if (primaryOutput == null && action.Byproducts.Count == 0) AddCraftingNote(craftingOutputs, "No item output.");
+            if (primaryOutput == null && action.Byproducts.Count == 0) rows.Add(CraftingNote("No item output."));
+            craftingOutputRows.Show(craftingOutputs, rows);
 
             bool unlocked = action.IsUnlocked(playerSkills);
             bool hasTool = runner.HasTool(action);
@@ -481,12 +483,21 @@ namespace Pachari.UI
 
         internal const string SmokerPicture = "Pachari/Smoker/smoker";
 
-        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0, string levels = "", bool burns = false)
+        // While something is made the counts change with every round. The rows stay and only get new numbers, so a click on one is never lost.
+        private readonly KeptRows craftingInputRows = new(), craftingOutputRows = new();
+        private readonly Dictionary<string, long> craftingOwned = new();
+
+        private void AddCraftingItemRow(List<KeptRows.Row> rows, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0, string levels = "", bool burns = false)
+        {
+            string id = $"{(input ? "in" : "out")} {rows.Count}";
+            craftingOwned[id] = owned;
+            rows.Add(new KeptRows.Row(id, $"{item.Id} {quantity} {fishTier} {burns} {levels}", () => MakeCraftingItemRow(id, item, quantity, input, fishTier, levels, burns)));
+        }
+
+        private (VisualElement, Action) MakeCraftingItemRow(string id, ItemDefinition item, int quantity, bool input, int fishTier, string levels, bool burns)
         {
             var row = new VisualElement();
             row.AddToClassList("crafting-item-row");
-            bool missing = input && owned < quantity;
-            row.EnableInClassList("crafting-item-row--missing", missing);
             var icon = new Image { image = ItemImage(item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("crafting-item-row__icon");
             var details = new VisualElement();
@@ -494,8 +505,7 @@ namespace Pachari.UI
             var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : burns ? RecipeIngredient.Fuel(item, quantity).CardText : item.DisplayName);
             name.AddToClassList("crafting-item-row__name");
             GearLook.MarkName(name, item);
-            var quantityText = burns ? $"You have {owned:N0}" : input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
-            var amount = new Label(quantityText);
+            var amount = new Label();
             amount.AddToClassList("crafting-item-row__amount");
             details.Add(name);
             details.Add(amount);
@@ -504,15 +514,15 @@ namespace Pachari.UI
             row.Add(details);
             RegisterItemTooltip(row, item);
             MakeItemLink(row, item);
-            container.Add(row);
+            return (row, () =>
+            {
+                long owned = craftingOwned[id];
+                row.EnableInClassList("crafting-item-row--missing", input && owned < quantity);
+                amount.text = burns ? $"You have {owned:N0}" : input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
+            });
         }
 
-        private static void AddCraftingNote(VisualElement container, string message)
-        {
-            var note = new Label(message);
-            note.AddToClassList("crafting-panel__note");
-            container.Add(note);
-        }
+        private static KeptRows.Row CraftingNote(string message) => new("note", message, () => (Words(message, "crafting-panel__note"), null));
 
         // What the panel says now: its words are only made again when a number in them changes, not in every frame.
         private (SkillAction action, int tenths, int percent, float duration) shownCrafting;

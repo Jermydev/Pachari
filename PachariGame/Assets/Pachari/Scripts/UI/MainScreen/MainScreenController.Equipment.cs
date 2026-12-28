@@ -149,7 +149,7 @@ namespace Pachari.UI
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
-            equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "Not for sale";
+            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item).ToString("N0") : "Not for sale";
             equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
             equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
@@ -247,7 +247,7 @@ namespace Pachari.UI
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
                 lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {WearerOf(item.EquipmentSkillId)}.");
-            if (item.HealingAmount > 0) lines.Add($"{(item.Id.Contains("potion") ? "Potion: drunk" : "Food: eaten")} in combat, heals {item.HealingAmount} HP.");
+            if (item.HealingAmount > 0) lines.Add($"You {(item.Id.Contains("potion") ? "drink" : "eat")} it in a fight. It heals {item.HealingAmount} HP.");
             if (BrewCatalog.Of(item.Id) is { } brew) lines.Add($"Drink it from the bank: {brew.Line}");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for {WithArticle(database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId)} boost.");
@@ -258,7 +258,7 @@ namespace Pachari.UI
                 s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
             if (!isMaterial && !item.IsChest && dungeon == null && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
-                lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {item.BaseValue:N0} gold." : "A keepsake: it has no use yet.");
+                lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {SellsFor(item):N0} gold." : "A keepsake: it has no use yet.");
             return string.Join("\n", lines);
         }
 
@@ -537,7 +537,7 @@ namespace Pachari.UI
                 || skillEquipmentPickerItems == null) return;
 
             skillEquipmentPickerDirty = false;
-            skillEquipmentPickerItems.Clear();
+            var rows = new List<KeptRows.Row>();
             var candidates = new List<(ItemDefinition Item, long Count)>();
             foreach (var entry in inventory.All)
             {
@@ -560,9 +560,8 @@ namespace Pachari.UI
                 : "You wear nothing here. Click a piece to put it on.";
             if (candidates.Count == 0)
             {
-                var none = new Label(EquipmentCompare.EmptyText(PickerSlotName(slot), false, null));
-                none.AddToClassList("skill-equipment-empty");
-                skillEquipmentPickerItems.Add(none);
+                string none = EquipmentCompare.EmptyText(PickerSlotName(slot), false, null);
+                rows.Add(new KeptRows.Row("empty", none, () => (Words(none, "skill-equipment-empty"), null)));
             }
             string query = skillEquipmentSearch?.value?.Trim() ?? string.Empty;
             int level = playerSkills.GetLevel(selected.Id);
@@ -572,45 +571,57 @@ namespace Pachari.UI
                 var item = candidate.Item;
                 if (!string.IsNullOrEmpty(query) && item.DisplayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 shown++;
-                bool other = equipment?.WearsOnOtherFinger(selected.Id, slot, item.Id) == true;
-                var choice = new Button(() => EquipFromSkillEquipmentPicker(item));
-                choice.AddToClassList("skill-equipment-choice");
-                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                GearPicture.ShowSmall(icon, item.Icon);
-                icon.AddToClassList("skill-equipment-choice__icon");
-                var details = new VisualElement();
-                details.AddToClassList("skill-equipment-choice__details");
-                var name = new Label(item.DisplayName);
-                name.AddToClassList("skill-equipment-choice__name");
-                GearLook.Mark(choice, item);
-                // The level is only worth a word while it is missing.
-                string requirement = item.RequiredSkillLevel > level ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel} · "
-                    : item.GearRarity != GearRarity.None ? item.Rarity + " · " : "";
-                var info = new Label(requirement + BonusText(item));
-                info.AddToClassList("skill-equipment-choice__info");
-                var change = new Label(other ? GearLook.SameRingText : item == worn ? "Worn now" : GearLook.Difference(worn, item));
-                change.AddToClassList("skill-equipment-choice__change");
-                if (!other && item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
-                details.Add(name);
-                details.Add(info);
-                details.Add(change);
-                var count = new Label($"×{candidate.Count}");
-                count.AddToClassList("skill-equipment-choice__count");
-                choice.Add(icon);
-                choice.Add(details);
-                choice.Add(count);
-                RegisterItemTooltip(choice, item);
-                choice.tooltip = item.RequiredSkillLevel > level
-                    ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
-                    : other ? GearLook.SameRingText : $"Equip {item.DisplayName}";
-                choice.SetEnabled(!other && item.RequiredSkillLevel <= level);
-                skillEquipmentPickerItems.Add(choice);
+                skillEquipmentCounts[item.Id] = candidate.Count;
+                rows.Add(new KeptRows.Row(item.Id, $"{selected.Id} {slot} {equippedNow} {level >= item.RequiredSkillLevel} {equipment?.WearsOnOtherFinger(selected.Id, slot, item.Id)}",
+                    () => SkillEquipmentChoice(item, worn, slot, level)));
             }
+            skillEquipmentRows.Show(skillEquipmentPickerItems, rows);
 
             if (skillEquipmentCount != null)
                 skillEquipmentCount.text = $"{shown} {(shown == 1 ? "item" : "items")} in bank";
             string equippedId = equipment?.GetItemId(selected.Id, slot);
             if (skillEquipmentUnequip != null) Allow(skillEquipmentUnequip, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
+        }
+
+        // Every change in the bank looks at the list again. The rows stay and only get new counts, so a click is never lost.
+        private readonly KeptRows skillEquipmentRows = new();
+        private readonly Dictionary<string, long> skillEquipmentCounts = new();
+
+        private (VisualElement, Action) SkillEquipmentChoice(ItemDefinition item, ItemDefinition worn, EquipmentSlot slot, int level)
+        {
+            bool other = equipment?.WearsOnOtherFinger(selected.Id, slot, item.Id) == true;
+            var choice = new Button(() => EquipFromSkillEquipmentPicker(item));
+            choice.AddToClassList("skill-equipment-choice");
+            var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(icon, item.Icon);
+            icon.AddToClassList("skill-equipment-choice__icon");
+            var details = new VisualElement();
+            details.AddToClassList("skill-equipment-choice__details");
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("skill-equipment-choice__name");
+            GearLook.Mark(choice, item);
+            // The level is only worth a word while it is missing.
+            string requirement = item.RequiredSkillLevel > level ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel} · "
+                : item.GearRarity != GearRarity.None ? item.Rarity + " · " : "";
+            var info = new Label(requirement + BonusText(item));
+            info.AddToClassList("skill-equipment-choice__info");
+            var change = new Label(other ? GearLook.SameRingText : item == worn ? "Worn now" : GearLook.Difference(worn, item));
+            change.AddToClassList("skill-equipment-choice__change");
+            if (!other && item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
+            details.Add(name);
+            details.Add(info);
+            details.Add(change);
+            var count = new Label();
+            count.AddToClassList("skill-equipment-choice__count");
+            choice.Add(icon);
+            choice.Add(details);
+            choice.Add(count);
+            RegisterItemTooltip(choice, item);
+            choice.tooltip = item.RequiredSkillLevel > level
+                ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
+                : other ? GearLook.SameRingText : $"Equip {item.DisplayName}";
+            choice.SetEnabled(!other && item.RequiredSkillLevel <= level);
+            return (choice, () => count.text = $"×{skillEquipmentCounts[item.Id]}");
         }
 
         private void EquipFromSkillEquipmentPicker(ItemDefinition item)

@@ -92,7 +92,7 @@ namespace Pachari.Items
             GearPerk.Spare => $"{amount}% chance of double meat and feathers",
             GearPerk.Meals when skillId == "cooking" => $"every meal you eat lasts {amount}% longer",
             GearPerk.Meals => $"meals for this skill last {amount}% longer",
-            GearPerk.Gold => $"earns {amount}% of the worth of what you get in gold",
+            GearPerk.Gold => $"also pays gold: {amount}% of what your items are worth",
             GearPerk.Gems => $"{Tenths(amount)}% chance to find an uncut gem",
             GearPerk.BaitSave => $"{amount}% chance to keep the bait",
             GearPerk.LessJunk => $"{amount}% less junk",
@@ -125,13 +125,19 @@ namespace Pachari.Items
             return text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
 
+        /// <summary>
+        /// "More items" as the pages say it. It belongs to work: no enemy and no chest asks for it, so gear for fighters keeps quiet about it.
+        /// </summary>
+        public static int YieldShown(ItemDefinition item) => item == null || IsForFights(item) ? 0 : item.YieldBonusPercent;
+        private static bool IsForFights(ItemDefinition item) => item.EquipmentSkillId == "combat" || Skills.CombatSkills.Contains(item.EquipmentSkillId);
+
         /// <summary>Everything a piece does, its XP, speed and yield first. Empty for plain materials.</summary>
         public static IEnumerable<GearPerkAmount> Of(ItemDefinition item)
         {
             if (item == null) yield break;
             if (item.SkillXpBonusPercent > 0) yield return new GearPerkAmount(GearPerk.Xp, item.SkillXpBonusPercent);
             if (item.ActionSpeedBonusPercent > 0) yield return new GearPerkAmount(GearPerk.Speed, item.ActionSpeedBonusPercent);
-            if (item.YieldBonusPercent > 0) yield return new GearPerkAmount(GearPerk.Yield, item.YieldBonusPercent);
+            if (YieldShown(item) is > 0 and var more) yield return new GearPerkAmount(GearPerk.Yield, more);
             foreach (var perk in item.GearPerks) yield return perk;
         }
 

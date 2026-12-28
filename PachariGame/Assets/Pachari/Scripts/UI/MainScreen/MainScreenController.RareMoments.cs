@@ -170,6 +170,7 @@ namespace Pachari.UI
         private void OnMapFound(string dungeonId, string name)
         {
             if (currentSession == null) return;
+            name = ItemCatalog.DungeonInText(name);
             string gate = combat.Gate(dungeonId), text = gate.Length == 0 ? "The way in is open now." : $"Still to do: {gate}";
             var picture = JournalPicture("map_piece");
             notifications.AddEvent($"You found the map of {name}. {text}", DateTime.Now);
