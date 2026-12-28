@@ -66,7 +66,11 @@ namespace Pachari.Save
         public bool Crushed;
         /// <summary>The "stop after" goal that ended it. For a dungeon its "why" says what stopped the runs early, if anything did.</summary>
         public WorkGoal Goal;
-        public (ItemDefinition item, long quantity) AmmoUsed;
+        /// <summary>The arrows or bolts that were used up, by kind, in the order they were begun.</summary>
+        public readonly List<(ItemDefinition item, long quantity)> AmmoUsed = new();
+        /// <summary>The seconds after which the last one was gone and the player shot makeshift ones; null when that did not happen.</summary>
+        public double? ArrowsOutAfter;
+        internal void CountAmmo(ItemDefinition item) => AddTo(AmmoUsed, item, 1);
         /// <summary>The health potions that were drunk, by kind, in the order they were begun.</summary>
         public readonly List<(ItemDefinition item, long quantity)> PotionsUsed = new();
         /// <summary>The kind in the potion slot when the time away began; null without one.</summary>

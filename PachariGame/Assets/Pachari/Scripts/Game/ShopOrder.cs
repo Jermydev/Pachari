@@ -10,7 +10,7 @@ namespace Pachari.Game
     public enum ShopRank { Now, Soon, Later, Owned }
 
     /// <summary>The parts of a skill's shop tab.</summary>
-    public enum ShopPartKind { Gear, Seeds, Upgrades, BankSpace }
+    public enum ShopPartKind { Gear, Ammo, Seeds, Upgrades, BankSpace }
 
     /// <summary>
     /// Keeps every list of the shop as it stood when the player first saw it on this visit, so nothing slips away under the mouse
@@ -44,7 +44,7 @@ namespace Pachari.Game
         public static char StateOf(GameSession session, ShopOffer offer)
         {
             if (session.WhyNotSold(offer.Item).Length > 0) return 'l';
-            bool owned = offer.Item.IsEquipment && (session.Inventory.Count(offer.Item.Id) > 0 || session.Equipment.All.Any(e => e.itemId == offer.Item.Id));
+            bool owned = offer.Item.IsEquipment && !offer.Item.IsAmmo && (session.Inventory.Count(offer.Item.Id) > 0 || session.Equipment.All.Any(e => e.itemId == offer.Item.Id));
             if (owned) return 'o';
             if (!session.Inventory.CanAdd(offer.Item.Id)) return 'f';
             return session.Gold >= session.ShopPrice(offer.GoldCost) ? 'y' : 'n';
@@ -96,6 +96,7 @@ namespace Pachari.Game
                 if (all.Count > 0) parts.Add((kind, all.Min()));
             }
             Add(ShopPartKind.Gear, tab.Gear.Select(o => RankOf(session, database, o)));
+            Add(ShopPartKind.Ammo, tab.Ammo.Select(o => RankOf(session, database, o)));
             Add(ShopPartKind.Seeds, tab.Seeds.Select(o => RankOf(session, database, o)));
             Add(ShopPartKind.Upgrades, tab.Upgrades.Where(u => !u.IsBankSpace).Select(u => RankOf(session, u)));
             Add(ShopPartKind.BankSpace, tab.Upgrades.Where(u => u.IsBankSpace).Select(u => RankOf(session, u)));

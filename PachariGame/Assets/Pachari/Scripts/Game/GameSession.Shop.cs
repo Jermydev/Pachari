@@ -147,7 +147,7 @@ namespace Pachari.Game
         {
             if (purchaseCount <= 0 || offer?.Item == null || offer.GoldCost <= 0 || WhyNotSold(offer.Item).Length > 0) return false;
             string itemId = offer.Item.Id;
-            if (offer.Item.IsEquipment)
+            if (offer.Item.IsEquipment && !offer.Item.IsAmmo)
             {
                 if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId)) return false;
             }

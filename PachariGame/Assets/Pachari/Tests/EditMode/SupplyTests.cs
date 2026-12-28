@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>How long the potions and the arrows last: the time that is shown is about the time it really takes, and it runs down calmly.</summary>
+    public class SupplyTests
+    {
+        private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+        private static readonly string[] Styles = RaidFighter.Styles;
+
+        private UnityEngine.Random.State luck;
+        [SetUp] public void KeepLuck() { luck = UnityEngine.Random.state; UnityEngine.Random.InitState(11); }
+        [TearDown] public void GiveLuckBack() => UnityEngine.Random.state = luck;
+
+        // Somebody of this level with the hardest enemy of it, the weakest potion that is strong enough there, and so many of them.
+        private static (GameSession session, CombatAreaDefinition area, CombatEnemyDefinition enemy, ItemDefinition potion) Fight(string style, int level, long potions, long arrows = 100_000)
+        {
+            var db = Database();
+            var session = FightClimb.Fighter(db, level, level - 5);
+            var (area, enemy) = db.CombatAreas.Where(a => a.RequiredLevel <= level).SelectMany(a => a.Enemies.Select(e => (a, e))).Where(x => x.e.Level <= level).OrderByDescending(x => x.e.Level).First();
+            var kinds = db.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).ToList();
+            foreach (var kind in kinds) session.Inventory.Set(kind.Id, 0);
+            var potion = kinds.First(p => session.Combat.IsStrongEnough(p, enemy, style));
+            Assert.IsTrue(session.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, db, 99));
+            session.Inventory.Set(potion.Id, potions);
+            if (session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo) is { } ammo) session.Inventory.Set(ammo, arrows);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
+            return (session, area, enemy, potion);
+        }
+
+        private static void StayAt(GameSession session, int level)
+        {
+            foreach (string id in Styles) session.Skills.SetXp(id, XpTable.XpForLevel(level));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(level - 5));
+        }
+
+        [Test]
+        public void TheTimeIsAboutWhatTheyReallyLast()
+        {
+            var off = new List<string>();
+            foreach (int level in new[] { 20, 60, 99 })
+                foreach (string style in Styles)
+                {
+                    var (session, _, enemy, potion) = Fight(style, level, 120);
+                    var said = session.Combat.SuppliesNow[0];
+                    bool never = said.Seconds > 24 * 3600;
+                    int limit = never ? 3600 : (int)(said.Seconds * 3), t = 0;
+                    for (; t < limit && session.Combat.IsActive && session.Inventory.Count(potion.Id) > 0; t++)
+                    {
+                        session.Combat.Tick(1f);
+                        if (t % 60 == 0) StayAt(session, level);
+                    }
+                    string what = $"{level} {style}, {enemy.Id}: said {said.Line}, was {Supply.Time(t)}, {session.Inventory.Count(potion.Id)} left";
+                    if (never ? session.Inventory.Count(potion.Id) < 115 : t < said.Seconds * .75 || t > said.Seconds * 1.8) off.Add(what);
+                }
+            Assert.IsEmpty(off);
+        }
+
+        [Test]
+        public void ArrowsLastAsLongAsItSays()
+        {
+            foreach (int level in new[] { 20, 80 })
+            {
+                var (session, _, enemy, _) = Fight("ranged", level, 100_000, 60);
+                string ammo = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
+                var said = session.Combat.SuppliesNow[1];
+                Assert.AreEqual("Arrows", said.Name);
+                int t = 0;
+                for (; t < 7200 && session.Inventory.Count(ammo) > 0; t++) { session.Combat.Tick(1f); if (t % 60 == 0) StayAt(session, level); }
+                Assert.That(t, Is.InRange(said.Seconds * .9, said.Seconds * 1.3), $"{level}, {enemy.Id}: {said.Line}");
+                Assert.AreEqual("Arrows: none", session.Combat.SuppliesNow[1].Line);
+            }
+        }
+
+        [Test]
+        public void ItRunsDownCalmly()
+        {
+            foreach (string style in Styles)
+            {
+                var (session, _, enemy, potion) = Fight(style, 99, 100);
+                double before = session.Combat.SuppliesNow[0].Seconds;
+                int jumps = 0;
+                for (int t = 0; t < 900 && session.Combat.IsActive; t++)
+                {
+                    session.Combat.Tick(1f);
+                    if (t % 60 == 0) StayAt(session, 99);
+                    double now = session.Combat.SuppliesNow[0].Seconds;
+                    Assert.LessOrEqual(now, before + .01, $"{style}, {enemy.Id}: never up by itself, second {t}");
+                    if (before - now > 1.6) jumps++;
+                    before = now;
+                }
+                Assert.LessOrEqual(jumps, 3, style);
+                session.Inventory.Add(potion.Id, 50);
+                Assert.Greater(session.Combat.SuppliesNow[0].Seconds, before * 1.2, "and more potions are there at once");
+            }
+        }
+
+        [Test]
+        public void EveryKindThatWouldBeDrunkCounts()
+        {
+            var (session, _, enemy, potion) = Fight("melee", 99, 100);
+            var better = Database().HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i.HealingAmount > potion.HealingAmount).OrderBy(i => i.HealingAmount).First();
+            double One() => session.Combat.SuppliesFor(enemy, null, "melee")[0].Seconds;
+            double before = One();
+            session.Inventory.Set(better.Id, 100);
+            Assert.Greater(One(), before * 1.9);
+            session.Combat.UseOtherPotions(false); // "only the kind in the slot"
+            Assert.AreEqual(before, One(), 1);
+        }
+
+        [Test]
+        public void OneWordWhenNoneIsThereAndOneWhenNoneIsNeeded()
+        {
+            var (session, _, enemy, potion) = Fight("ranged", 80, 0, 0);
+            Assert.AreEqual("Potions: none\nArrows: none", Supply.Lines(session.Combat.SuppliesNow));
+            var easy = Database().CombatAreas.SelectMany(a => a.Enemies).OrderBy(e => e.Level).First();
+            session.Inventory.Set(potion.Id, 10);
+            foreach (string style in Styles) StringAssert.StartsWith("Potions: not needed here", Supply.Lines(session.Combat.SuppliesFor(easy, null, style)), style);
+            foreach (string style in new[] { "melee", "magic" }) Assert.AreEqual(1, session.Combat.SuppliesFor(enemy, null, style).Count, "arrows are only for an archer");
+        }
+
+        [Test]
+        public void TimesAreWrittenToTheSecond()
+        {
+            Assert.AreEqual("1h 23m 11s", Supply.Time(3600 + 23 * 60 + 11.4));
+            Assert.AreEqual("5m 0s", Supply.Time(300));
+            Assert.AreEqual("42s", Supply.Time(42));
+            Assert.AreEqual("2d 3h", Supply.Time(51 * 3600 + 59));
+            Assert.AreEqual("Potions: about 1s", new Supply("Potions", .2).Line);
+            Assert.AreEqual("Potions: over 30 days", new Supply("Potions", 1e8).Line);
+        }
+
+        [Test]
+        public void ARaidAndTheTowerSayItToo()
+        {
+            var (session, _, _, _) = Fight("ranged", 60, 100, 500);
+            var boss = RaidCatalog.Bosses.Last(b => b.Level <= 60);
+            var potion = Database().HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).First(p => session.Combat.IsStrongEnoughInGroup(p, boss, "ranged", 2));
+            session.Inventory.Set(potion.Id, 100);
+            if (session.Equipment.GetItemId("combat", EquipmentSlot.Potion) != potion.Id) Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, potion), session.Combat.LastMessage);
+            session.Inventory.Set(potion.Id, 100);
+            var before = session.Combat.SuppliesFor(boss, "ranged", 2);
+            CollectionAssert.AreEqual(new[] { "Potions", "Arrows" }, before.Select(s => s.Name));
+            Assert.That(before[0].Seconds, Is.InRange(60, 4 * 3600));
+            var me = new RaidFighter(session, Database(), boss, 1, "ranged", new Random(3));
+            Assert.IsEmpty(me.Supplies, "nothing has begun");
+            var now = new RaidMoment(boss.Foe(0, 60), 1, 1);
+            me.Tick(1f, now);
+            double said = me.Supplies[0].Seconds, t = 1;
+            for (; t < 4 * 3600 && !me.IsDown && session.Inventory.Count(potion.Id) > 0; t++) me.Tick(1f, now);
+            Assert.That(t, Is.InRange(said * .75, said * 1.8));
+        }
+    }
+}

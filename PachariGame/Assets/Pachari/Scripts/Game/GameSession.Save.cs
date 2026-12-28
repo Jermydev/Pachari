@@ -166,6 +166,7 @@ namespace Pachari.Game
             session.SupplyOldJob(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
+            session.RestoreArrows(data);
             session.Combat.RestoreHealth(data);
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
@@ -338,7 +339,8 @@ namespace Pachari.Game
             Brews.Save(data);
             data.craftLevelsKnown = true;
             data.keptRecipes = Skills.KeptForTheSave.ToList();
-            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
+            data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = data.arrowRuleTold = true;
+            data.firstArrowsGiven = firstArrowsGiven;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;

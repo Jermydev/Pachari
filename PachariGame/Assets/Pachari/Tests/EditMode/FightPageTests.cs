@@ -78,7 +78,7 @@ namespace Pachari.Tests
         [Test]
         public void ALongForecastStandsInTwoLines()
         {
-            const string low = "Your potions will soon run out here. Its heavy blows hurt. Guarding would help.", wins = "That is about 22 wins and 19,950,241 Mage XP.";
+            const string low = "You have no arrows, so you do half the damage. You won't last an hour here.", wins = "That is about 22 wins and 19,950,241 Mage XP.";
             Assert.AreEqual($"{low}\n{wins}", CombatPanel.OneOrTwoLines(low, wins));
             Assert.AreEqual("About 25 wins and 22,439,845 Knight XP an hour. You can hold out here.", CombatPanel.OneOrTwoLines("About 25 wins and 22,439,845 Knight XP an hour.", "You can hold out here."));
         }

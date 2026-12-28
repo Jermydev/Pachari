@@ -29,7 +29,7 @@ namespace Pachari.Tests
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
             // Whoever switches the mauls on after a version went out without them raises the number as well.
-            Assert.AreEqual((15, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            Assert.AreEqual((16, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;

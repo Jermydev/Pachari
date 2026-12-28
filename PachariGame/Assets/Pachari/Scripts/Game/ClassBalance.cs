@@ -13,7 +13,14 @@ namespace Pachari.Game
         /// What a hit does, as a multiple. Bows and staffs have less power than swords of the same tier, so more than one does not mean stronger: a knight
         /// takes 8 to 10% longer for an enemy than an archer, a mage about 5% less.
         /// </summary>
-        public static float Damage(string style) => style == "ranged" ? 1.07f : style == "magic" ? 1.14f : .95f;
+        public static float Damage(string style, int level) => style == "ranged" ? 1.07f * (1f + ArcherRise * Mathf.Max(0, ArcherRiseEnds - level)) : style == "magic" ? 1.14f : .95f;
+
+        /// <summary>
+        /// Stone arrows add nothing and each better kind 2%, where the first ones once added 10% and the last ones 15%. So that no archer with the arrows of their
+        /// level hits weaker than then, their own hits do a little more: 12.6% at level 1, and less with every level until it ends.
+        /// </summary>
+        public const float ArcherRise = .0017f;
+        public const int ArcherRiseEnds = 75;
 
         /// <summary>
         /// A greatsword: each blow does this much more and takes this much longer than one with the sword of the same metal. Without a shield a knight takes clearly more,

@@ -31,9 +31,7 @@ namespace Pachari.Game
         internal sealed class AwayFight
         {
             private readonly CombatManager combat;
-            private readonly string ammoId;
             private readonly long styleXpBefore, defenceXpBefore;
-            private long ammoBefore;
             private int nextStop;
             private const double SameMoment = .001;
 
@@ -49,22 +47,21 @@ namespace Pachari.Game
                     Style = combat.ActiveSkillId, Location = combat.ActiveLocationName, EnemyName = combat.CurrentEnemy.DisplayName,
                     IsDungeon = combat.activeDungeon != null, Chest = combat.activeDungeon?.Chest,
                 };
-                ammoId = combat.ActiveSkillId == "ranged" ? combat.equipment?.GetItemId("ranged", EquipmentSlot.Ammo) : null;
                 Report.WornPotion = combat.RunPotion;
-                ammoBefore = Ammo;
                 styleXpBefore = combat.skills.GetXp(combat.ActiveSkillId);
                 defenceXpBefore = combat.skills.GetXp("defence");
                 Report.StyleLevelBefore = combat.skills.GetLevel(combat.ActiveSkillId);
                 combat.EnemyDefeated += Kill;
+                combat.ArrowsOut += OutOfArrows;
                 if (combat.Goals != null) combat.Goals.Reached += AtGoal;
                 combat.away = Report;
                 combat.stillFor = 0; // nobody watches a boss change
                 combat.awayDied = combat.isCleared = false;
             }
 
-            private long Ammo => string.IsNullOrEmpty(ammoId) ? 0 : combat.inventory.Count(ammoId);
             private void Kill(string _) => Report.Kills++;
             private void AtGoal(WorkGoal goal) => Report.Goal = goal;
+            private void OutOfArrows(ItemDefinition _) => Report.ArrowsOutAfter = Fought;
 
             /// <summary>Counts on. False when the time for this piece was up first; the next call goes on from there.</summary>
             /// <param name="seconds">All the time away. It may have grown since the last piece.</param>
@@ -82,13 +79,7 @@ namespace Pachari.Game
                         if (isTimeUp != null && isTimeUp()) return false;
                         do
                         {
-                            while (stops != null && nextStop < stops.Count && Fought + SameMoment >= stops[nextStop].at)
-                            {
-                                // A new day may hand out ammunition: it was not saved by fighting less.
-                                long ammo = Ammo;
-                                stops[nextStop++].then();
-                                ammoBefore += Ammo - ammo;
-                            }
+                            while (stops != null && nextStop < stops.Count && Fought + SameMoment >= stops[nextStop].at) stops[nextStop++].then();
                             double until = stops != null && nextStop < stops.Count ? Math.Min(seconds, stops[nextStop].at) : seconds;
                             float step = (float)Math.Min(AwayStepSeconds, until - Fought);
                             combat.Tick(step);
@@ -107,6 +98,7 @@ namespace Pachari.Game
             private void Leave()
             {
                 combat.EnemyDefeated -= Kill;
+                combat.ArrowsOut -= OutOfArrows;
                 combat.away = null;
                 if (combat.Goals != null) combat.Goals.Reached -= AtGoal;
             }
@@ -124,7 +116,6 @@ namespace Pachari.Game
                 Report.DefenceXp = combat.skills.GetXp("defence") - defenceXpBefore;
                 Report.StyleLevelAfter = combat.skills.GetLevel(Report.Style);
 
-                if (!string.IsNullOrEmpty(ammoId)) Report.AmmoUsed = (combat.database.FindItem(ammoId), ammoBefore - Ammo);
                 if (Report.Stop != CombatAwayStop.StillFighting) Report.EnemyName = combat.CurrentEnemy?.DisplayName ?? Report.EnemyName;
             }
         }

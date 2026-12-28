@@ -48,7 +48,7 @@ namespace Pachari.Tests
             string loot = string.Join(", ", report.Loot.Select(l => l.ToString()));
             string potions = string.Join(", ", report.PotionsUsed.Select(p => $"{p.quantity} {p.item.Id}"));
             return $"{report.Kills} kills, {report.Gold} gold, {report.StyleXp} and {report.DefenceXp} XP, {report.Golden} golden, {report.Stop} after {report.SecondsFought} s, " +
-                   $"arrows {report.AmmoUsed.quantity}, potions {potions}, loot {loot}, health {combat.PlayerHealth}, damage {combat.DamageTaken}, dice {UnityEngine.Random.Range(0, 1000000)}";
+                   $"arrows {string.Join(", ", report.AmmoUsed.Select(a => $"{a.quantity} {a.item.Id}"))}, potions {potions}, loot {loot}, health {combat.PlayerHealth}, damage {combat.DamageTaken}, dice {UnityEngine.Random.Range(0, 1000000)}";
         }
 
         [Test] public void WhatIsKeptBetweenBlowsChangesNothing() => Cases.Run(this);

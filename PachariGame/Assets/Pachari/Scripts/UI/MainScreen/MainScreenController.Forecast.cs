@@ -153,7 +153,8 @@ namespace Pachari.UI
                     method = dungeon
                         ? $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives. The reward chest comes on top."
                         : $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives with the gear you wear.";
-                    method += " " + combat.SurvivalText;
+                    if (combat.SurvivalText is { Length: > 0 } wrong) method += " " + wrong;
+                    if (Supply.Lines(combat.SuppliesNow, ". ") is { Length: > 0 } lasts) method += $" {lasts}.";
                     // Dungeon enemies drop what their card lists too, on top of the chest.
                     if (combat.EstimatedKillsPerHour > 0)
                         foreach (var drop in combat.CurrentEnemy.Drops)

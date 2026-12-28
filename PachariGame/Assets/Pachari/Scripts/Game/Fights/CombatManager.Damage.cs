@@ -87,14 +87,13 @@ namespace Pachari.Game
             int level = skills.GetLevel(ActiveSkillId);
             int defence = ActiveSkillId == "magic" ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
-            var ammo = AmmoInUse;
-            if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
+            damage *= ArrowFactor;
             damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f; // the wrong kind costs nothing
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
             if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
-            damage *= ClassBalance.Damage(ActiveSkillId);
+            damage *= ClassBalance.Damage(ActiveSkillId, OldArrowRule ? ClassBalance.ArcherRiseEnds : level);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
@@ -137,34 +136,6 @@ namespace Pachari.Game
                 power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
                 return power;
             }
-        }
-
-        /// <summary>The ammo in the Ammo slot if this shot can use it: the right kind for the bow, a high enough
-        /// Ranged level, and some left in the bank. Without it the bow works at its normal strength.</summary>
-        public ItemDefinition AmmoInUse => AmmoFor(ActiveSkillId);
-
-        /// <summary>The same for any class: what an archer would shoot with now.</summary>
-        public ItemDefinition AmmoFor(string style)
-        {
-            if (style != "ranged" || inventory == null || withoutArrows) return null;
-            var ammo = WornNow("ranged", EquipmentSlot.Ammo);
-            if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
-            return ammo.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) ? ammo : null;
-        }
-
-        /// <summary>
-        /// Arrows and bolts are picked up again: one is used up for this many shots. So the ammo for an hour of fighting is about a
-        /// quarter of an hour of work; with one for every shot it was more than an hour, for a tenth more damage.
-        /// </summary>
-        public const int ShotsPerAmmo = 5;
-        private int shotsWithAmmo;
-
-        private void ConsumeAmmo()
-        {
-            var ammo = AmmoInUse;
-            if (ammo == null || ++shotsWithAmmo < ShotsPerAmmo) return;
-            shotsWithAmmo = 0;
-            inventory.TryRemove(ammo.Id, 1);
         }
 
         private static readonly EquipmentSlot[] ArmourSlots =

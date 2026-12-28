@@ -25,6 +25,21 @@ namespace Pachari.Game
 
         private static int Level(int level) => Math.Clamp(level, XpTable.MinLevel, XpTable.MaxLevel);
 
+        /// <summary>
+        /// For the others in a raid: with the best arrows this player really has, or with none, and then they do half the damage. The kind in the slot is
+        /// not enough to know, for it can be used up and another one goes on.
+        /// </summary>
+        public static RaidKit Of(GameSession session)
+        {
+            var kit = Of(session.Skills, session.Equipment);
+            string slot = $"ranged/{(int)EquipmentSlot.Ammo}/";
+            kit.worn.RemoveAll(w => w.StartsWith(slot, StringComparison.Ordinal));
+            if (session.Combat.BestArrows is { } arrows) kit.worn.Add(slot + arrows.Id);
+            kit.worn.Sort(StringComparer.Ordinal);
+            return kit;
+        }
+
+        /// <summary>The same with the arrows in the slot, as if there were enough of them.</summary>
         public static RaidKit Of(PlayerSkills skills, EquipmentLoadout equipment)
         {
             var kit = new RaidKit

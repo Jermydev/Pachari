@@ -110,7 +110,7 @@ namespace Pachari.Game
             Tell("dungeon", new DungeonReadyMessage
             {
                 dungeon = ChosenDungeon.Id, ready = IsReadyForDungeon, style = Style, why = why,
-                kit = IsReadyForDungeon ? RaidKit.Of(session.Skills, session.Equipment) : new RaidKit()
+                kit = IsReadyForDungeon ? RaidKit.Of(session) : new RaidKit()
             }, HearDungeon);
         }
 

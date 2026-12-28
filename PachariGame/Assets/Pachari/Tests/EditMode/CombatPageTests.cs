@@ -326,8 +326,9 @@ namespace Pachari.Tests
                             StringAssert.DoesNotContain("%", text, "no chances in numbers");
                             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
                             string fight = session.Combat.SurvivalText;
+                            // With potions there are no words for a night any more, but the time they last.
+                            bool holds = fight.Contains("You can hold out here.") || fight.EndsWith("for a night.") || (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
                             session.Combat.Stop();
-                            bool holds = fight.Contains("You can hold out here.") || fight.Contains("a night here.") || fight.EndsWith("for a night.") && !fight.Contains("but not");
                             Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
                         }
             }
@@ -373,7 +374,7 @@ namespace Pachari.Tests
             Call("Bind", session);
             Call("ShowCombatPage");
             var (area, hurt) = database.CombatAreas.Where(a => session.Combat.CanEnter(a.RequiredLevel, "melee")).SelectMany(a => a.Enemies.Where(e => session.Combat.CanEnter(e.Level, "melee")).Select(e => (a, e)))
-                .First(x => session.Combat.OutlookSoon(x.e, "melee", double.PositiveInfinity)?.text == CombatManager.HurtText);
+                .First(x => session.Combat.OutlookSoon(x.e, "melee", double.PositiveInfinity)?.text.StartsWith(CombatManager.HurtText) == true);
             Panel.ShowCombat();
             Panel.ShowArea(area.Id);
             Click(root.Q("enemy-row-" + hurt.Id));
@@ -432,8 +433,8 @@ namespace Pachari.Tests
                         combat.Stop();
                         string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
                         if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
-                        if (text != CombatManager.HurtText) continue;
-                        Assert.IsTrue(fight == text || fight.StartsWith("You won't last long here."), where);
+                        if (!text.StartsWith(CombatManager.HurtText)) continue;
+                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith("You won't last long here."), where);
                         hurt++;
                     }
             return hurt;

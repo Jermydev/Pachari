@@ -219,6 +219,16 @@ namespace Pachari.Game
         /// <summary>A running quest still asks for this item.</summary>
         public bool Wants(string itemId) => QuestDefinitions.Any(q => Runs(q) && q.Parts.Any(p => p.Kind == QuestPartKind.Bring && p.TargetId == itemId && LeftOf(q, p) > 0));
 
+        // What any quest of the game ever asks for: the fight asks about its arrows with every shot, and most kinds are none of these.
+        private static HashSet<string> everWanted;
+        private static object everWantedOf;
+        internal bool WantsArrows(string itemId)
+        {
+            if (!ReferenceEquals(everWantedOf, QuestDefinitions))
+                (everWantedOf, everWanted) = (QuestDefinitions, QuestDefinitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring).Select(p => p.TargetId).ToHashSet());
+            return everWanted.Contains(itemId) && Wants(itemId);
+        }
+
         /// <summary>
         /// How many the bank still lacks of an item for all quests that run. Quests from an earlier act do not count: they hold
         /// nothing up, and a save may have thirty of them.

@@ -177,9 +177,11 @@ namespace Pachari.UI
             if (!unlocked) return;
             var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
             isTryingOut = !known;
-            line.text = text;
+            // Below it how long everything lasts in there. Whoever can't do it at all falls before.
+            bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
+            line.text = lasts ? $"{text}\n{Supply.Lines(combat.SuppliesFor(null, dungeon, selectedCombatSkill))}" : text;
             line.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
         }
 
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

@@ -30,7 +30,7 @@ MonoBehaviour:
   baitBigFishPercent: 0
   baitRarePercent: 0
   baitBitePercent: 0
-  ammoDamagePercent: 12
+  ammoDamagePercent: 8
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

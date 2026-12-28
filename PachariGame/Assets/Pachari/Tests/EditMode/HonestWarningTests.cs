@@ -101,7 +101,7 @@ namespace Pachari.Tests
             for (int picture = 0; picture < 200; picture++) _ = archer.Combat.EstimatedSecondsToFall;
             Assert.Less(archer.Combat.EstimatedSecondsToFall, 3600);
             StringAssert.DoesNotContain("You can hold out here", archer.Combat.SurvivalText);
-            StringAssert.Contains("You have no potions ready.", archer.Combat.SurvivalText);
+            StringAssert.StartsWith("Potions: none", Supply.Lines(archer.Combat.SuppliesNow));
             Assert.Greater(Falls(archer, crypt, "ranged", 10), 0);
         }
 
@@ -119,13 +119,13 @@ namespace Pachari.Tests
                 return session.Combat.EstimatedSecondsToFall;
             }
             Assert.IsTrue(double.IsInfinity(Lasts(1000000)));
-            double without = Lasts(0), few = Lasts(100);
+            double without = Lasts(0), few = Lasts(50);
             Assert.Less(without, 3600);
             Assert.That(few, Is.InRange(1500 + without * .9, 3600));
-            Assert.Greater(Lasts(400), few * 2);
+            Assert.Greater(Lasts(200), few * 2);
             FightSafety InTheList(long arrows) => Archer(arrows).Combat.OutlookSoon(brute, "ranged", double.PositiveInfinity).Value.word;
             Assert.AreEqual(FightSafety.Calm, InTheList(1000000));
-            Assert.AreEqual(FightSafety.Dangerous, InTheList(100), "the list counts the arrows too");
+            Assert.AreEqual(FightSafety.Dangerous, InTheList(50), "the list counts the arrows too");
         }
 
         private const string Holds = "You can hold out here.";
@@ -146,7 +146,7 @@ namespace Pachari.Tests
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == enemyId));
             var enemy = area.Enemies.First(e => e.Id == enemyId);
-            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text;
+            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text.Split("\nPotions: ")[0]; // the words, without the times below them
             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
             return (session.Combat.SurvivalText, list);
         }
@@ -188,7 +188,7 @@ namespace Pachari.Tests
                 Assert.AreEqual((Holds, Holds), Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share, book: "stormcaller_codex"), "basalt_gargoyle", "magic"), $"{share:P0}");
         }
 
-        /// <summary>"Your potions should last you a night here": then there are as many as the shop says a night needs, and it is a night.</summary>
+        /// <summary>With as many potions as the shop says a night needs, the time that is shown is one of eight hours, and with fewer it is less.</summary>
         [Test]
         public void PotionsForANightLastANight()
         {
@@ -204,7 +204,8 @@ namespace Pachari.Tests
             {
                 knight.Inventory.Set(potion.Id, count);
                 knight.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99);
-                Assert.AreEqual(isNight, knight.Combat.SurvivalText == "Your potions should last you a night here.", $"{count} of {night}: {knight.Combat.SurvivalText}, {knight.Combat.EstimatedSecondsToFall / 3600:0.0} h");
+                var lasts = knight.Combat.SuppliesNow[0];
+                Assert.AreEqual((isNight, isNight), (lasts.Seconds >= 8 * 3600, knight.Combat.EstimatedSecondsToFall >= 9 * 3600), $"{count} of {night}: {lasts.Line}, {knight.Combat.EstimatedSecondsToFall / 3600:0.0} h");
             }
         }
     }
