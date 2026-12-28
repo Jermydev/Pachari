@@ -34,7 +34,8 @@ namespace Pachari.Game
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             StoryNames.For(session);
-            session.TimeMark.Restore(Math.Max(data.clockMarkUtcTicks, data.lastSavedUtcTicks));
+            session.TimeMark.Restore(data.lastSavedUtcTicks);
+            session.Farming.RestoreTimes(data.lastSavedUtcTicks, data.clockMarkUtcTicks);
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
             session.Gold = Math.Max(0, data.gold);
@@ -77,8 +78,8 @@ namespace Pachari.Game
                     else session.Trade.GiveBack(entry.id, entry.count); // not a loot item any more: paid out or banked like the rest
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
-            double awaySeconds = data.lastSavedUtcTicks > 0
-                ? Math.Max(0, (session.TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
+            var nowUtc = session.TimeMark.Observe(DateTime.UtcNow);
+            double awaySeconds = data.lastSavedUtcTicks > 0 ? Math.Max(0, (nowUtc - data.AwaySince(nowUtc)).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
             // Surges are session-only. Ignore legacy saved effects during offline catch-up.
             var secondRings = new List<string>();
@@ -301,7 +302,8 @@ namespace Pachari.Game
         private void RestoreFoodBuff(SaveData data)
         {
             if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
-            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
+            var nowUtc = TimeMark.Observe(DateTime.UtcNow);
+            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (nowUtc - data.AwaySince(nowUtc)).TotalSeconds) : 0;
             var meal = new MealLeft(data.foodBuffSkillId, Math.Max(0, data.foodBuffXpPercent), Math.Max(0, data.foodBuffActionSpeedPercent), data.foodBuffRemainingSeconds);
             mealAtSave = meal;
             SetMeal(meal, meal.Seconds - elapsed);
@@ -318,7 +320,7 @@ namespace Pachari.Game
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
-                lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = TimeMark.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
+                lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = Math.Max(TimeMark.Ticks, Farming.LatestUtcTicks), currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 writtenBy = writtenBy,
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
