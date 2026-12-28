@@ -23,6 +23,7 @@ namespace Pachari.Game
             private readonly Action<OfflineReport> closest;
             private readonly OfflineProgress.OfflineCount count;
             private readonly MealLeft meal; // as it was when the time away began
+            private readonly float taskBonus; // the same for the bonus of the camp's tasks
             private readonly DateTime leftUtc;
             private UnityEngine.Random.State dice;
             private bool hasDice;
@@ -42,6 +43,9 @@ namespace Pachari.Game
                 // At each midnight on the way the day's bounties and camp tasks change, so work counts for the day it was done.
                 count = new OfflineProgress.OfflineCount(session.Runner, session.Skills, session.Inventory, lastSavedUtc, nowUtc, session.Combat, session.NewDayAway);
                 if (meal.Seconds > 0) count.StopAt(meal.Seconds, () => session.SetMeal(meal, 0));
+                taskBonus = session.Goals.TakeBonusAtSave();
+                session.Goals.SetBonusAway(taskBonus);
+                if (taskBonus > 0) count.StopAt(taskBonus, () => session.Goals.SetBonusAway(0));
             }
 
             /// <summary>Counts on. False when the time for this piece was up first; the next call goes on from there.</summary>
@@ -69,6 +73,7 @@ namespace Pachari.Game
             private void Finish(OfflineReport report, DateTime nowUtc)
             {
                 session.BrewWhileAway(report);
+                session.Goals.SetBonusAway(taskBonus - Math.Max(0, (beganUtc - leftUtc).TotalSeconds)); // what went by since then is taken off below
                 report.StoppedFight = session.StoppedFight;
                 session.StoppedFight = null; // told once
                 session.Bounties.Tick(nowUtc.ToLocalTime());
