@@ -22,8 +22,7 @@ namespace Pachari.Game
             get
             {
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
-                int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
-                    (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
+                int speed = Mathf.Clamp(GearSpeed(ActiveSkillId) + (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (UsingWand) baseTime *= MageWeapons.WandInterval;
                 if (UsingHeavyWeapon) baseTime *= ClassBalance.GreatswordInterval;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;

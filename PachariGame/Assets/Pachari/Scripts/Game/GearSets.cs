@@ -216,7 +216,7 @@ namespace Pachari.Game
         {
             var item = database?.FindItem(itemId);
             if (item == null) return "One piece is no longer in the game.";
-            if (slot == EquipmentSlot.Potion ? item.HealingAmount <= 0 : !item.Fits(owner, slot)) return $"{item.DisplayName} does not fit there any more.";
+            if (slot == EquipmentSlot.Potion ? item.HealingAmount <= 0 : !item.Fits(owner, slot)) return $"{item.DisplayName} doesn't fit there anymore.";
             if (SelectsStack(slot)) return session.Inventory.Count(itemId) > 0 ? null : $"You have no {item.DisplayName} left.";
             if (session.Combat.EquipLevel(owner, item) < item.RequiredSkillLevel)
             {
@@ -247,14 +247,15 @@ namespace Pachari.Game
                     continue;
                 }
                 // Each ring is worn once: a change that puts the same one on both hands is left out, however the other one got there.
-                string Ends(Change c, EquipmentSlot slot) => changes.FirstOrDefault(o => o.Owner == c.Owner && o.Slot == slot)?.Wanted ?? session.Equipment.GetItemId(c.Owner, slot);
-                var second = changes.LastOrDefault(c => ItemDefinition.IsRingSlot(c.Slot) && c.Wanted.Length > 0 && Ends(c, EquipmentSlot.Ring1) == Ends(c, EquipmentSlot.Ring2));
+                string Ends(string owner, EquipmentSlot slot) => changes.FirstOrDefault(o => o.Owner == owner && o.Slot == slot)?.Wanted ?? session.Equipment.GetItemId(owner, slot);
+                var second = changes.LastOrDefault(c => ItemDefinition.IsRingSlot(c.Slot) && c.Wanted.Length > 0 && Ends(c.Owner, EquipmentSlot.Ring1) == Ends(c.Owner, EquipmentSlot.Ring2));
                 if (second != null)
                 {
                     changes.Remove(second);
                     report.Problems.Add($"You wear {ItemName(second.Wanted)} already. Each ring is worn once.");
                     continue;
                 }
+                if (FreeTheHands(changes, report, Ends)) continue;
                 // A bank that is over its limit already (an old save) must only not get fuller.
                 int slots = bank.UsedSlots + after.Count(a => a.Value > 0 && bank.Count(a.Key) == 0) - after.Count(a => a.Value == 0 && bank.Count(a.Key) > 0);
                 if (slots <= Math.Max(bank.Capacity, bank.UsedSlots)) return;
@@ -264,8 +265,35 @@ namespace Pachari.Game
                 var noRoom = needRoom.LastOrDefault(c => c.Wanted.Length == 0) ?? needRoom.LastOrDefault(c => after[c.Wanted] > 0) ?? needRoom.LastOrDefault();
                 if (noRoom == null) return; // cannot happen: every extra bank slot comes from a piece taken off
                 changes.Remove(noRoom);
-                report.Problems.Add($"Your bank is full, so you keep your {ItemName(noRoom.Worn)} on.");
+                report.Problems.Add(StaysOn(noRoom.Worn));
             }
+        }
+
+        private string StaysOn(string itemId) => $"Your bank is full, so you keep your {ItemName(itemId)} on.";
+
+        /// <summary>
+        /// No shield or book beside a weapon for both hands: it would count for nothing and be seen nowhere. When the set cannot go on whole, a
+        /// shield for a hand that is taken stays in the bank, and a shield that finds no room there keeps its weapon. True when a change was taken out.
+        /// </summary>
+        private bool FreeTheHands(List<Change> changes, GearSetReport report, Func<string, EquipmentSlot, string> ends)
+        {
+            foreach (var (style, other, slot) in CombatManager.Hands)
+            {
+                var weapon = database?.FindItem(ends(style, EquipmentSlot.Tool));
+                if (!weapon.IsTwoHanded() || database.FindItem(ends(other, slot)) is not { } held) continue;
+                if (changes.FirstOrDefault(c => c.Owner == other && c.Slot == slot) is { } beside)
+                {
+                    changes.Remove(beside);
+                    report.Problems.Add(CombatManager.HandsFull(weapon));
+                    return true;
+                }
+                if (changes.FirstOrDefault(c => c.Owner == style && c.Slot == EquipmentSlot.Tool) is not { } taken) continue;
+                changes.Remove(taken);
+                report.Problems.Remove(StaysOn(held.Id)); // the same said once
+                report.Problems.Add(CombatManager.NoRoomBeside(weapon, held));
+                return true;
+            }
+            return false;
         }
 
         private string WhyMissing(Change change)

@@ -142,7 +142,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  worth {item.BaseValue:N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
+                info += $"  ·  worth {SoldFor(1, item.BaseValue):N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -152,10 +152,10 @@ namespace Pachari.UI
             if (item != null && item.HasSkillBuff)
             {
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                info += $"\nMeal effect: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
+                info += $"\nMeal bonus: {GameSession.MealBonusText(skillName, item.SkillBuffXpPercent, item.SkillBuffActionSpeedPercent)} · {GameSession.MealMinutesText(item)}";
             }
             if (BrewCatalog.Of(selectedItemId) is { } bottle) info += $"\nWhen you drink it: {bottle.Line}";
-            if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
+            if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {ItemCatalog.InText(raidBoss.Name)}'s gear of your choice.";
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} in each. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";
@@ -171,7 +171,7 @@ namespace Pachari.UI
                 if (canUseFood)
                 {
                     string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
-                    useFoodButton.text = brew != null ? "Drink" : $"Eat · {skillName} buff";
+                    useFoodButton.text = brew != null ? "Drink" : $"Eat · {skillName} bonus";
                     MainScreenController.Allow(useFoodButton, inventory.IsLocked(selectedItemId) ? "This item is locked. Unlock it first." : null);
                 }
             }
@@ -183,27 +183,38 @@ namespace Pachari.UI
             if (canSell) BuildSellChoices(item, n);
         }
 
+        // While work goes on the numbers change every few seconds. The buttons stay and only get new words, so a click is never lost.
+        private readonly KeptRows sellButtons = new();
+        private readonly Dictionary<string, (long amount, bool all, string words, bool armed)> sellAmounts = new();
+
         /// <summary>One button per amount, each showing the gold it gives.</summary>
         private void BuildSellChoices(ItemDefinition item, long owned)
         {
-            sellChoices.Clear();
+            var rows = new List<KeptRows.Row>();
             foreach (var choice in BankListing.SellChoices(owned))
             {
                 long amount = choice.Amount;
                 bool all = amount == owned, armed = sellArmedFor == SellKey(amount, all);
-                string gold = SoldFor(amount, item.BaseValue).ToString("N0");
+                string gold = SoldFor(amount, item.BaseValue).ToString("N0"), name = choice.Label;
                 // Half, All but 1 and All name the number they stand for.
-                string label = !char.IsDigit(choice.Label[0]) ? $"{choice.Label} ({amount:N0})" : choice.Label;
-                var button = new Button(() => Sell(amount, all))
-                {
-                    text = armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold",
-                };
-                button.AddToClassList("button");
-                button.AddToClassList("bank__sell-button");
-                button.EnableInClassList("bank__sell-button--confirm", armed);
-                sellChoices.Add(button);
+                string label = !char.IsDigit(name[0]) ? $"{name} ({amount:N0})" : name;
+                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold", armed);
+                rows.Add(new KeptRows.Row(name, "", () => SellButton(name)));
             }
+            sellButtons.Show(sellChoices, rows);
             RefreshTypedSell();
+        }
+
+        private (VisualElement, Action) SellButton(string name)
+        {
+            var button = new Button(() => Sell(sellAmounts[name].amount, sellAmounts[name].all));
+            button.AddToClassList("button");
+            button.AddToClassList("bank__sell-button");
+            return (button, () =>
+            {
+                button.text = sellAmounts[name].words;
+                button.EnableInClassList("bank__sell-button--confirm", sellAmounts[name].armed);
+            });
         }
 
         // The typed amount's button names the gold it gives, and is off while the box has no usable number.
@@ -220,9 +231,9 @@ namespace Pachari.UI
         public void RefreshFoodBuffStatus()
         {
             if (foodBuffStatus == null) return;
-            string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : "No active meal buff";
+            string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : GameSession.NoMeal;
             foodBuffStatus.text = summary;
-            bool active = !string.IsNullOrEmpty(summary) && summary != "No active meal buff";
+            bool active = !string.IsNullOrEmpty(summary) && summary != GameSession.NoMeal;
             foodBuffStatus.EnableInClassList("bank__food-buff--active", active);
             foodBuffStatus.style.display = active ? DisplayStyle.Flex : DisplayStyle.None; // no line to say there is nothing to say
         }

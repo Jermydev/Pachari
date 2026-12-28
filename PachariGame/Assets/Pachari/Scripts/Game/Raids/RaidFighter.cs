@@ -44,6 +44,7 @@ namespace Pachari.Game
         private readonly Random random;
         private readonly Dictionary<string, double> damageByStyle = new();
         private readonly Dictionary<(string style, Stance stance), double> damageByStance = new();
+        private readonly Dictionary<string, double> mealByStyle = new(); // damage times the percent of the meal that worked then
         private readonly MagicBarrier barrier = new();
         private readonly SpecialFight special;
         private double hitTimer, blowTimer, potionWait;
@@ -108,6 +109,8 @@ namespace Pachari.Game
         public int Falls { get; private set; }
         public double SecondsStanding { get; private set; }
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
+        /// <summary>The XP a meal adds to what was done with this style, in percent: it counts for the hits it was there for.</summary>
+        public double MealXpWith(string style) => DamageWith(style) is > 0 and var all ? mealByStyle.GetValueOrDefault(style) / all : 0;
         /// <summary>The part of the damage with this style that was done standing like this, from 0 to 1: the XP is shared by it.</summary>
         public double PartStanding(string style, Stance stance) =>
             DamageWith(style) is > 0 and var all ? damageByStance.GetValueOrDefault((style, stance)) / all : stance == Stance.Attack ? 1 : 0;
@@ -192,7 +195,7 @@ namespace Pachari.Game
                 if (blow.Move != null)
                 {
                     if (!blow.Move.IsOfStrong) barrier.GetBack(BossMoves.WarnedBarrier);
-                    if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style) * BossMoves.DazeWait * through;
+                    if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style, true) * BossMoves.DazeWait * through;
                 }
                 for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
                 if (IsDown) return;
@@ -201,7 +204,7 @@ namespace Pachari.Game
             if (potionWait <= 0 && Health <= CombatManager.PotionLimit(UsualPotionLimit(now), Moves.Warning(blowTimer, combat.HeavyThrough(Style)), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
             if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
             hitTimer += seconds;
-            float every = combat.RaidHitSeconds(Style);
+            float every = combat.RaidHitSeconds(Style, true);
             if (hitTimer < every) return;
             hitTimer -= every;
             Hit(now);
@@ -221,14 +224,14 @@ namespace Pachari.Game
             if (!combat.CanFightWith(Style)) return;
             double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now);
             int chance = combat.HitChance(now.Foe, Style);
+            float every = combat.RaidHitSeconds(Style, true);
             hitLuck ??= new HitLuck(random.NextDouble);
             // A hit that a special attack goes off with never misses.
-            bool hits = hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), combat.RaidHitSeconds(Style)));
+            bool hits = hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), every));
             if (hits) LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
             if (hits) Count(LastHit);
             Struck?.Invoke(hits ? RaidStrike.Hit : RaidStrike.Missed, hits ? LastHit : 0);
-            float every = combat.RaidHitSeconds(Style);
             double perSecond = one * combat.LuckyHitsOnAverage(Style) / every * (chance / 100.0);
             Count(special.Strike(Style, combat.StyleLevel(Style), every, perSecond, now.Foe.IsBoss, int.MaxValue, MaximumHealth, 0, out int healed));
             Health = Math.Min(MaximumHealth, Health + healed);
@@ -238,6 +241,7 @@ namespace Pachari.Game
         {
             Damage += damage;
             damageByStyle[Style] = DamageWith(Style) + damage;
+            mealByStyle[Style] = mealByStyle.GetValueOrDefault(Style) + damage * combat.MealXp(Style);
             var standing = (Style, combat.StanceOf(Style));
             damageByStance[standing] = damageByStance.GetValueOrDefault(standing) + damage;
         }
@@ -251,7 +255,7 @@ namespace Pachari.Game
             if (random.Next(100) < combat.AvoidChance(Style, turn.Move))
             {
                 bool dodged = Style == "ranged";
-                if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style) * ClassDefence.QuickShot;
+                if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style, true) * ClassDefence.QuickShot;
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
                 return;
             }
@@ -288,26 +292,27 @@ namespace Pachari.Game
         /// <summary>The player asks for a potion now: the same potion and the same wait as the automatic one. Says what happened.</summary>
         public string DrinkNow()
         {
-            if (IsDown) return "You have fallen. A potion does not help any more.";
+            if (IsDown) return "You have fallen. A potion doesn't help anymore.";
             if (Health >= MaximumHealth) return "Your health is full.";
             if (potionWait > 0) return "Wait a moment before the next potion.";
-            int used = PotionsUsed, before = (int)Health;
-            Drink();
-            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
+            int before = (int)Health;
+            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
         }
 
-        private void Drink()
+        private bool Drink()
         {
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
-            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
-            int spare = combat.GearPerkFor(Style, GearPerk.PotionSave);
+            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
+            int spare = combat.PotionSavePercent(Style);
             int uses = rule?.Cost == RuleCost.PotionsBoil ? (int)Math.Min(BossRules.BoiledPotions, inventory.Count(potion.Id)) : 1;
-            if ((spare <= 0 || random.Next(100) >= spare) && !inventory.TryRemove(potion.Id, uses)) return;
+            if (spare > 0 && random.Next(100) < spare) uses = 0;
+            else if (!inventory.TryRemove(potion.Id, uses)) return false;
             int before = Health;
-            Health = Math.Min(MaximumHealth, Health + potion.HealingAmount + potion.HealingAmount * combat.GearPerkFor(Style, GearPerk.PotionHeal) / 100);
+            Health = Math.Min(MaximumHealth, Health + combat.PotionHealing(potion, Style));
             potionWait = CombatManager.PotionCooldownSeconds;
             PotionsUsed += uses;
             Struck?.Invoke(RaidStrike.Healed, Health - before);
+            return true;
         }
     }
 }

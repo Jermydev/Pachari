@@ -113,7 +113,7 @@ namespace Pachari.UI
             if (selected.Id == "farming")
             {
                 int xpBonus = Mathf.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
-                    (currentSession?.ExtraXpBonusPercent("farming") ?? 0), 0, 100);
+                    (currentSession?.FarmingXpBonusPercent ?? 0), 0, 100);
                 int yieldBonus = Mathf.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
                     (currentSession?.ExtraYieldBonusPercent("farming") ?? 0), 0, 100);
                 int plantedPlots = 0;
@@ -151,8 +151,8 @@ namespace Pachari.UI
                     xpPerHour = combat.EstimatedXpPerHour(selected.Id);
                     bool dungeon = combat.DungeonWaveCount > 0;
                     method = dungeon
-                        ? $"About what {combat.CurrentEnemy.DisplayName} gives. The reward chest comes on top."
-                        : $"About what {combat.CurrentEnemy.DisplayName} gives with the gear you wear.";
+                        ? $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives. The reward chest comes on top."
+                        : $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives with the gear you wear.";
                     method += " " + combat.SurvivalText;
                     // Dungeon enemies drop what their card lists too, on top of the chest.
                     if (combat.EstimatedKillsPerHour > 0)
@@ -175,23 +175,14 @@ namespace Pachari.UI
 
                 if (action != null)
                 {
-                    int speedBonus = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(selected.Id, database) ?? 0) +
-                        (currentSession?.ExtraActionSpeedBonusPercent(selected.Id) ?? 0), 0, 80);
-                    int xpBonus = (equipment?.SkillXpBonusPercent(selected.Id, database) ?? 0) +
-                        (currentSession?.ExtraXpBonusPercent(selected.Id) ?? 0);
                     int yieldBonus = (equipment?.YieldBonusPercent(selected.Id, database) ?? 0) +
                         (currentSession?.ExtraYieldBonusPercent(selected.Id) ?? 0);
+                    // The runner's own numbers, as in the panel above: with the meal, the brew and all else that works now.
+                    double seconds = Math.Max(0.1, runner?.DurationFor(action) ?? action.Duration);
+                    xpPerHour = BestXp.PerHour(runner, action);
                     // A fishing cast earns whatever it catches: the rod's average per cast, with the bait on.
-                    var catchTool = runner?.CatchToolFor(action);
                     var bait = runner?.BaitFor(action);
-                    double baseDuration = action.CatchesFromTool ? CatchOdds.BiteSeconds(catchTool, bait, action.Duration) : action.Duration;
-                    double seconds = Math.Max(0.1, baseDuration * (1.0 - speedBonus / 100.0));
                     var catchTable = runner?.CatchTableFor(action);
-                    double baseXp = action.CatchesFromTool ? CatchOdds.ExpectedXp(catchTable, bait) : action.Xp;
-                    double xpPerCompletion = action.CatchesFromTool
-                        ? baseXp * (100.0 + xpBonus) / 100.0
-                        : Math.Round(baseXp * (100.0 + xpBonus) / 100.0, MidpointRounding.AwayFromZero);
-                    xpPerHour = xpPerCompletion * 3600.0 / seconds;
                     if (catchTable != null)
                         for (int i = 0; i < catchTable.Count; i++)
                             if (catchTable[i].item != null)
@@ -213,7 +204,7 @@ namespace Pachari.UI
                 forecastCurrentAction.text = "Your plots";
             else if (IsCombatSkill(selected.Id))
                 forecastCurrentAction.text = combat?.CurrentEnemy != null
-                    ? $"Fighting {combat.EnemyName}"
+                    ? $"Fighting {ItemCatalog.InText(combat.EnemyName)}"
                     : selected.DisplayName;
             else
             {

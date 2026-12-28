@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Grass Stained Trousers
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: grass_stained_trousers
-  displayName: Grass Stained Trousers
+  displayName: Grass-Stained Trousers
   rarity: Uncommon
   description: They have seen many fine picnics.
   baseValue: 500

@@ -96,7 +96,7 @@ namespace Pachari.Game
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
             this.awardGold = awardGold; this.runner = runner; this.extraXpBonus = extraXpBonus;
-            this.extraActionSpeedBonus = extraActionSpeedBonus;
+            this.extraActionSpeedBonus = style => (extraActionSpeedBonus?.Invoke(style) ?? 0) + MealSpeed(style);
             this.rewardXpBonus = rewardXpBonus;
             this.extraDamageBonus = extraDamageBonus;
         }
@@ -170,8 +170,9 @@ namespace Pachari.Game
         {
             string owner = EquipmentOwner(slot, skillId);
             if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
+            string worn = database?.FindItem(GetEquippedItemId(owner, slot))?.DisplayName;
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
-            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
+            LastMessage = slot == EquipmentSlot.Potion ? "Your potion slot is empty, so you won't drink when your health gets low." : $"Back in your bank: {worn}.";
             Changed?.Invoke();
             return true;
         }
@@ -188,8 +189,9 @@ namespace Pachari.Game
 
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
-        /// <summary>What a potion heals, with the Bakery's bonus: the one number for drinking and for the "you'd last" estimate.</summary>
-        private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearSum(GearPerk.PotionHeal)) / 100;
+        /// <summary>What a potion heals, with the Bakery's bonus and the gear of the style: the one number for drinking, alone and with others, and for every estimate.</summary>
+        internal int PotionHealing(ItemDefinition potion, string style) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearPerkFor(style, GearPerk.PotionHeal)) / 100;
+        private int PotionHealing(ItemDefinition potion) => PotionHealing(potion, ActiveSkillId);
 
         public void Tick(float deltaSeconds)
         {

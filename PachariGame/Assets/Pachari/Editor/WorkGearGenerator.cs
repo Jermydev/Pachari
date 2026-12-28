@@ -169,7 +169,7 @@ namespace Pachari.Editor
                 var item = Asset<ItemDefinition>($"{GearFolder}/{row.Owner}", row.Name, row.Id);
                 int Sum(GearPerk perk) => row.Perks.Where(p => p.perk == perk).Sum(p => p.amount);
                 bool legendary = row.Rarity == GearRarity.Legendary, inSet = row.Owner != GearFinds.Fighters && (row.Crafted || legendary);
-                item.EditorInitEquipment(row.Id, row.Name, Values[row.Rarity], row.Owner, row.Slot, Sum(GearPerk.Xp), Sum(GearPerk.Speed), Sum(GearPerk.Yield));
+                item.EditorInitEquipment(row.Id, Pachari.Game.ShownNames.Of(row.Name), Values[row.Rarity], row.Owner, row.Slot, Sum(GearPerk.Xp), Sum(GearPerk.Speed), Sum(GearPerk.Yield));
                 item.EditorSetGear(row.Rarity, inSet ? SkillSet.IdOf(row.Owner, legendary) : "",
                     row.Perks.Where(p => p.perk is not (GearPerk.Xp or GearPerk.Speed or GearPerk.Yield)));
                 item.EditorSetRequiredSkillLevel(row.Level);

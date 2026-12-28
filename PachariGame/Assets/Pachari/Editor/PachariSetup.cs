@@ -31,14 +31,14 @@ namespace Pachari.Editor
             ("farming", "Farming", SkillGroup.Gathering, "Grow crops while you work on other skills."),
             ("hunting", "Hunting", SkillGroup.Gathering, "Hunt animals for leather, meat and feathers."),
             ("smithing", "Smithing", SkillGroup.Crafting, "Forge ore into bars, weapons, armor and tools."),
-            ("woodworking", "Woodworking", SkillGroup.Crafting, "Shape logs into bows, staffs, shields and fishing rods."),
+            ("woodworking", "Woodworking", SkillGroup.Crafting, "Shape logs into bows, arrows, staves and fishing rods."),
             ("cooking", "Cooking", SkillGroup.Crafting, "Cook fish, meat and crops into meals. Each gives a bonus for a while."),
             ("alchemy", "Alchemy", SkillGroup.Crafting, "Brew the potions that keep you alive in fights."),
             ("leatherworking", "Leatherworking", SkillGroup.Crafting, "Stitch leather into armor for rangers."),
             ("weaving", "Weaving", SkillGroup.Crafting, "Spin plants into thread and cloth, and sew robes for mages."),
-            ("melee", "Knight", SkillGroup.Combat, "Fight up close with swords, greatswords and spears. Strong against archers."),
-            ("ranged", "Ranger", SkillGroup.Combat, "Attack from a distance with bows and crossbows. Strong against casters."),
-            ("magic", "Mage", SkillGroup.Combat, "Cast spells with staves and wands. Strong against armored fighters."),
+            ("melee", "Knight", SkillGroup.Combat, "Fight up close with swords, greatswords, spears and maces."),
+            ("ranged", "Ranger", SkillGroup.Combat, "Attack from a distance with bows and crossbows."),
+            ("magic", "Mage", SkillGroup.Combat, "Cast spells with staves and wands. Every enemy has an element it can't stand."),
             ("defence", "Defense", SkillGroup.Combat, "Take less damage and have more health."),
         };
 

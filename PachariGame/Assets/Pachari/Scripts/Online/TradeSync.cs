@@ -37,6 +37,8 @@ namespace Pachari.Online
     public sealed partial class TradeSync : IDisposable
     {
         public const float AskSeconds = 60f, SayAgainSeconds = 8f, AskedWaitsLonger = 5f;
+        /// <summary>A player who has accepted and wants out waits this long for the host's word, not longer.</summary>
+        public const float HostSilentSeconds = 15f;
         private const string Prefix = "trade:";
 
         private ILobbyService lobby;
@@ -69,6 +71,8 @@ namespace Pachari.Online
         private string lastTid = ""; // the trade or request before this one
         private string lastWord = ""; // what the host was told last
         private float lastWordAge;
+        // Since anything came from the host's game, and since this player wanted out of a trade they had accepted (below zero: they do not).
+        private float hostSilence, cancelAge = -1f;
 
         /// <summary>Says whether this player has muted someone: their requests are turned down without a word.</summary>
         public Func<ulong, bool> IsMuted;
@@ -207,6 +211,7 @@ namespace Pachari.Online
 
         private void OnMessage(ulong from, string text)
         {
+            if (from == HostId) hostSilence = 0f; // whatever it says: that game is alive
             if (text == null || !text.StartsWith(Prefix, StringComparison.Ordinal) || session == null || !InCamp) return;
             string body = text.Substring(Prefix.Length);
             // Asking how a trade ended, and the answer, go between any two members: the one who decided it may not be the camp's host now.
@@ -332,6 +337,7 @@ namespace Pachari.Online
             MyAccepted = TheirAccepted = TheirOfferBad = false;
             Fee = 0; myRev = theirRev = acceptance = 0; askAge = 0f;
             lastWord = "";
+            cancelAge = -1f;
             Changed?.Invoke();
         }
 
@@ -392,9 +398,13 @@ namespace Pachari.Online
             if (lastWord.Length > 0 && (lastWordAge += deltaSeconds) >= SayAgainSeconds && InCamp)
             {
                 lastWordAge = 0f;
+                if (MyAccepted) SendHost(MyOffer); // what was accepted: if the other one missed it, they see an older offer and can never accept
                 SendHost(lastWord);
                 Pump();
             }
+            // This game's own standstill is no silence of the host.
+            hostSilence += Math.Min(deltaSeconds, LongestStep);
+            if (cancelAge >= 0f) { cancelAge += Math.Min(deltaSeconds, LongestStep); LeaveUnanswered(); }
             if (Stage != TradeStage.Asking && Stage != TradeStage.Asked) return;
             askAge += deltaSeconds;
             // Who was asked waits a little longer, so the one who asked ends it and knows why.
@@ -403,6 +413,18 @@ namespace Pachari.Online
             Cancel();
             // They may never have seen it: a request waits in line behind another one they have to answer.
             if (silent.Length > 0) Say($"No answer from {silent}. They may be busy.");
+        }
+
+        private const float LongestStep = 5f;
+
+        // The player wants out of a trade they accepted, and the host says nothing: it stands still, or the line is gone while the
+        // camp still looks whole. Nobody here knows whether the trade was decided, so it is the same as when the camp closes: the goods
+        // stay held and saved, and the host is asked until it says how the trade ended.
+        private void LeaveUnanswered()
+        {
+            if (Stage != TradeStage.Open || !MyAccepted) { cancelAge = -1f; return; } // the host has answered
+            if (cancelAge < 0f || !InCamp || lobby.IsHost || Math.Max(cancelAge, hostSilence) < HostSilentSeconds) return;
+            Leave($"No answer from {NameOf(HostId)}.");
         }
 
         // ---- What the player does ----
@@ -535,7 +557,7 @@ namespace Pachari.Online
 
         private const float TakeBackAgainSeconds = 5f; // one is enough, unless it got lost
 
-        /// <summary>Leaves the trade. Before accepting that is at once; after, when the host has answered.</summary>
+        /// <summary>Leaves the trade. Before accepting that is at once; after, when the host has answered or stays silent for too long.</summary>
         public void Cancel()
         {
             switch (Stage)
@@ -551,6 +573,7 @@ namespace Pachari.Online
                 case TradeStage.Open:
                     Tell("cancel|" + Tid);
                     if (!MyAccepted) { Reset(); Say("You canceled the trade. Your things are back in your bank."); }
+                    else { cancelAge = Math.Max(cancelAge, 0f); LeaveUnanswered(); }
                     break;
             }
             Pump();

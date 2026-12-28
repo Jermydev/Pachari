@@ -211,7 +211,7 @@ namespace Pachari.UI
             {
                 skillId = combat.ActiveSkillId;
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
-                stripTitle.text = $"Fighting {combat.EnemyName}{place}";
+                stripTitle.text = $"Fighting {ItemCatalog.InText(combat.EnemyName)}{place}";
                 SetStripFill(stripPlayerFill, combat.PlayerMaximumHealth > 0 ? (float)combat.PlayerHealth / combat.PlayerMaximumHealth : 0);
                 stripPlayerText.text = $"{combat.PlayerHealth:N0} / {combat.PlayerMaximumHealth:N0}";
                 SetStripFill(stripEnemyFill, combat.EnemyMaximumHealth > 0 ? (float)combat.EnemyHealth / combat.EnemyMaximumHealth : 0);

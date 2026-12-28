@@ -44,7 +44,7 @@ namespace Pachari.Game
 
         /// <summary>How long the arrows in the slot last in an area; infinite when none are shot.</summary>
         private double SecondsWithArrows => activeDungeon != null || AmmoInUse is not { } ammo ? double.PositiveInfinity
-            : inventory.Count(ammo.Id) * (double)ShotsPerAmmo * PlayerAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds);
+            : inventory.Count(ammo.Id) * (double)ShotsPerAmmo * LastingAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds);
 
         // The same without crushing blows.
         private double SecondsByPotions(int health)
@@ -130,7 +130,7 @@ namespace Pachari.Game
                 try
                 {
                     CurrentEnemy = activeDungeon.Waves[0].Enemy;
-                    var key = (activeDungeon, ActiveSkillId, (PlayerDamage(), HitChance(CurrentEnemy, ActiveSkillId)), PlayerAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
+                    var key = (activeDungeon, ActiveSkillId, (PlayerDamage(), HitChance(CurrentEnemy, ActiveSkillId)), LastingAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
                         Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null, StanceOf(ActiveSkillId));
                     if (key.Equals(paceFor)) return pace;
                     paceFor = key;

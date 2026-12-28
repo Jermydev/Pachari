@@ -30,7 +30,7 @@ namespace Pachari.UI
             tradeCallPicture = RaidView.Add(head, RaidView.Picture("party-call__picture"));
             var body = RaidView.Add(head, RaidView.Box("party-call__body"));
             tradeCallTitle = RaidView.Add(body, RaidView.Text("party-call__title"));
-            RaidView.Add(body, RaidView.Text("party-call__note")).text = "Look what they offer. Nothing changes hands until both of you accept.";
+            RaidView.Add(body, RaidView.Text("party-call__note")).text = "Look at what they offer. Nothing changes hands until both of you accept.";
             var buttons = RaidView.Add(tradeCall, RaidView.Box("party-call__buttons"));
             buttons.Add(RaidView.MakeButton("Open", OpenTradeCall, "trade-call-open", "button--primary"));
             buttons.Add(RaidView.MakeButton("Not now", RefuseTradeCall, "trade-call-later"));

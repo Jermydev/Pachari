@@ -28,6 +28,7 @@ namespace Pachari.UI
         private void AddWeakSpots(CombatEnemyDefinition enemy)
         {
             enemyDetails.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
+            shownSigns = default; // the new ones are empty, also for the enemy that was there before
             enemyDetails.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
             enemyDetails.Add(cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));

@@ -18,18 +18,38 @@ namespace Pachari.Game
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
             FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town) + Tools.SharedSum(UpgradeKind.MealLength) + MealGearPercent(FoodBuffSkillId)) / 100f;
+            mealAtSave = null;
             FoodBuffChanged?.Invoke();
             return true;
         }
 
+        // The meal as it was when the save was written: the first part of the time away is counted with it, however long ago it is over.
+        private MealLeft? mealAtSave;
+
+        private readonly struct MealLeft
+        {
+            public readonly string Skill;
+            public readonly int Xp, Speed;
+            public readonly float Seconds;
+            public MealLeft(string skill, int xp, int speed, float seconds) { Skill = skill; Xp = xp; Speed = speed; Seconds = seconds; }
+        }
+
+        private MealLeft MealNow => new(FoodBuffSkillId, FoodBuffXpPercent, FoodBuffActionSpeedPercent, FoodBuffRemainingSeconds);
+
+        private void SetMeal(MealLeft meal, double seconds)
+        {
+            bool works = seconds > 0 && !string.IsNullOrEmpty(meal.Skill);
+            FoodBuffRemainingSeconds = works ? (float)seconds : 0;
+            FoodBuffSkillId = works ? meal.Skill : "";
+            (FoodBuffXpPercent, FoodBuffActionSpeedPercent) = works ? (meal.Xp, meal.Speed) : (0, 0);
+        }
+
         public void TickFoodBuff(float deltaSeconds)
         {
+            mealAtSave = null;
             if (FoodBuffRemainingSeconds <= 0 || deltaSeconds <= 0) return;
-            FoodBuffRemainingSeconds = Math.Max(0, FoodBuffRemainingSeconds - deltaSeconds);
-            if (FoodBuffRemainingSeconds > 0) return;
-            FoodBuffSkillId = "";
-            FoodBuffXpPercent = FoodBuffActionSpeedPercent = 0;
-            FoodBuffChanged?.Invoke();
+            SetMeal(MealNow, FoodBuffRemainingSeconds - deltaSeconds);
+            if (FoodBuffRemainingSeconds <= 0) FoodBuffChanged?.Invoke();
         }
 
         /// <summary>"+6% Smithing XP · 3% faster". A snack from the Smoker makes nothing faster, so it does not speak of it.</summary>
@@ -39,9 +59,11 @@ namespace Pachari.Game
         /// <summary>"9 min" for a meal of 8 minutes 45 seconds. Every page that says how long a meal lasts asks here, so that no two of them say something else. A brew says it in <see cref="Brew.Line"/>.</summary>
         internal static string MealMinutesText(ItemDefinition meal) => $"{Math.Round(meal.SkillBuffDurationSeconds / 60.0, MidpointRounding.AwayFromZero):0} min";
 
+        internal const string NoMeal = "No meal bonus right now";
+
         public string FoodBuffSummary(SkillDatabase database)
         {
-            if (FoodBuffRemainingSeconds <= 0 || string.IsNullOrEmpty(FoodBuffSkillId)) return "No active meal buff";
+            if (FoodBuffRemainingSeconds <= 0 || string.IsNullOrEmpty(FoodBuffSkillId)) return NoMeal;
             string skillName = database?.Get(FoodBuffSkillId)?.DisplayName ?? FoodBuffSkillId;
             var remaining = TimeSpan.FromSeconds(Math.Ceiling(FoodBuffRemainingSeconds));
             return $"Active meal: {MealBonusText(skillName, FoodBuffXpPercent, FoodBuffActionSpeedPercent)} · {remaining.Minutes:D2}:{remaining.Seconds:D2} left";
@@ -57,6 +79,9 @@ namespace Pachari.Game
 
         private int FoodXpBonusPercent(string skillId) =>
             FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffXpPercent : 0;
+
+        /// <summary>What a harvest pays more in XP now, besides the gear: with the meal.</summary>
+        public int FarmingXpBonusPercent => ExtraXpBonusPercent("farming") + FoodXpBonusPercent("farming");
 
         private int FoodActionSpeedBonusPercent(string skillId) =>
             FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffActionSpeedPercent : 0;

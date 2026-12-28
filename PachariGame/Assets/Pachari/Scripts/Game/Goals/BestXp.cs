@@ -10,9 +10,15 @@ namespace Pachari.Game
         public static double PerHour(GameSession session, SkillAction action)
         {
             if (session == null || action?.Skill == null || !action.IsUnlocked(session.Skills) || !session.Runner.HasTool(action)) return 0;
-            double seconds = session.Runner.DurationFor(action);
+            return PerHour(session.Runner, action);
+        }
+
+        /// <summary>What an hour of it gives with everything that works now, whether it can be begun or not.</summary>
+        public static double PerHour(ActionRunner runner, SkillAction action)
+        {
+            double seconds = runner?.DurationFor(action) ?? 0;
             // Many rounds at once, so whole numbers of XP hide no small bonus.
-            return seconds <= 0 ? 0 : session.Runner.ExperienceFor(action, 1000) * 3.6 / seconds;
+            return seconds <= 0 ? 0 : runner.ExperienceFor(action, 1000) * 3.6 / seconds;
         }
 
         /// <summary>The best one, or null when there is nothing to compare yet. Making bait is crafting and does not count.</summary>

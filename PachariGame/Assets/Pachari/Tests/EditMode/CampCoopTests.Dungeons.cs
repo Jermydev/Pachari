@@ -240,6 +240,8 @@ namespace Pachari.Tests
             long raidsWon = guest.Session.Stats.Get(GameStats.RaidsWon), raids = guest.Session.Stats.Get(GameStats.RaidsJoined);
             int saves = 0;
             guest.Raids.Settled += () => saves++;
+            string style = guest.Raids.Fighter.Style;
+            int more = guest.Session.LevelGoals.EnemyGoldFor(style) + guest.Session.Tools.EnemyGoldFor(style) + guest.Session.Combat.GearPerkFor(style, Items.GearPerk.EnemyGold);
             Finish(net, host, guest);
             foreach (var raider in new[] { host, guest })
             {
@@ -252,7 +254,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(2, raider.Session.Combat.DefeatedCount("ash_elemental"));
                 Assert.AreEqual(0, raider.Raids.TrophyCount);
             }
-            Assert.AreEqual(gold + dungeon.Waves.Sum(w => (long)w.Count * CombatManager.GoldFor(w.Enemy)), guest.Session.Gold, "the same gold as alone");
+            Assert.AreEqual(dungeon.Waves.Sum(w => (long)w.Count * CombatManager.GoldFor(w.Enemy)) * (100 + more) / 100.0, guest.Session.Gold - gold, 1, $"the same gold as alone, with their own {more}% on top");
             Assert.GreaterOrEqual(RaidFighter.Styles.Sum(guest.Session.Skills.GetXp) - xp, dungeon.Waves.Sum(w => w.Count * w.Enemy.ExperienceReward) - 3);
             Assert.Greater(guest.Session.Skills.GetXp("defence"), defence);
             Assert.AreEqual((raidsWon, raids), (guest.Session.Stats.Get(GameStats.RaidsWon), guest.Session.Stats.Get(GameStats.RaidsJoined)), "it is not a raid");

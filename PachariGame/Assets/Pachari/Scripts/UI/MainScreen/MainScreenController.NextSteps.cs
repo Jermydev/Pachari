@@ -116,7 +116,7 @@ namespace Pachari.UI
             nextGearTitle.text = nextGear == null ? "No health potions left" : nextGearCount > 1 ? $"Better: {nextGearCount} pieces in your bank" : $"Better: {nextGear.Next.DisplayName}";
             nextGearPicture.image = ItemImage(nextGearCount > 1 ? null : nextGear?.Next);
             nextGearPicture.EnableInClassList("item-chip__picture--none", nextGearPicture.image == null);
-            nextGearText.text = nextGear == null ? "A potion in its slot is drunk when your health is low." : nextGearCount > 1 ? "They are better than what you wear." : nextGear.Text;
+            nextGearText.text = nextGear == null ? "Whenever your health gets low, you drink the potion in its slot." : nextGearCount > 1 ? "They are better than what you wear." : nextGear.Text;
             nextGearBox.tooltip = nextGearText.resolvedStyle.display == DisplayStyle.None ? nextGearText.text : ""; // a low window has no room for the words
             SetDisplay(nextGearButton, nextGear != null);
             if (nextGear != null) nextGearButton.text = ButtonFor(nextGear, nextGearCount);

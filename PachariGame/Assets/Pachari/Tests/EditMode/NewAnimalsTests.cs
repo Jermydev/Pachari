@@ -362,6 +362,40 @@ namespace Pachari.Tests
             Assert.AreEqual("masters_tonic", back.Brews.Work.ItemId);
         }
 
+        /// <summary>Obsidian Bolts take Hawk Feathers now. Whoever left the game making them has some the first time, and never again.</summary>
+        [Test]
+        public void ABoltsJobFromBeforeGoesOnAndIsHelpedOnce([Values(0, 30)] int hawkFeathers)
+        {
+            var bolts = db.FindAction(Bolts);
+            SaveData Saved(GameSession session, double hoursAgo)
+            {
+                var saved = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+                saved.lastSavedUtcTicks = saved.clockMarkUtcTicks = DateTime.UtcNow.AddHours(-hoursAgo).Ticks;
+                return saved;
+            }
+            var data = Off(() =>
+            {
+                var old = GameSession.CreateNew(0, "Fletcher", DateTime.UtcNow, db);
+                foreach (var skill in db.Skills) old.Skills.SetXp(skill.Id, XpTable.XpForLevel(70));
+                foreach (var part in bolts.Ingredients) old.Inventory.Set(part.item.Id, part.quantity * 500);
+                old.Inventory.Set("hawk_feather", hawkFeathers);
+                Assert.IsTrue(old.Runner.TryStart(bolts));
+                return Saved(old, 8);
+            });
+            data.version = 33;
+            long owls = data.items.Single(i => i.id == "owl_feather").count, had = data.items.FirstOrDefault(i => i.id == bolts.Item.Id).count;
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), db);
+            Assert.AreEqual(500 * 2, back.Inventory.Count("hawk_feather"), "for the 500 rounds the old recipe had the goods for, with what was there");
+            Assert.AreEqual(owls, back.Inventory.Count("owl_feather"));
+            back.ApplyOfflineProgress(data.LastSavedUtc, DateTime.UtcNow);
+            Assert.GreaterOrEqual(back.Inventory.Count(bolts.Item.Id) - had, 500 * bolts.Quantity);
+            Assert.Less(back.Inventory.Count("hawk_feather"), 100);
+
+            // A save of this version is never helped, whatever is missing.
+            data.version = NewAnimals.FirstSaveVersion;
+            Assert.AreEqual(hawkFeathers, GameSession.FromSave(0, data, db).Inventory.Count("hawk_feather"));
+        }
+
         /// <summary>A set that was finished with 25 animals is not taken away: it stays claimed, or waits to be claimed.</summary>
         [Test]
         public void AFinishedSetOfTheHuntStaysFinished([Values] bool claimed, [Values(32, 33)] int version)

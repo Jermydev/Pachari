@@ -159,7 +159,7 @@ namespace Pachari.UI
             }
             friendBody.Clear();
             if (shown.card == null)
-                RecordLabel(friendBody, shown.name == null ? "This friend is not in the camp any more." : $"Waiting for news from {shown.name}. This can take a minute, and needs the newest version of the game on both sides.", "empty");
+                RecordLabel(friendBody, shown.name == null ? "This friend is not in the camp anymore." : $"Waiting for news from {shown.name}. This can take a minute, and needs the newest version of the game on both sides.", "empty");
             else
             {
                 bool own = shown.id == 0 && shown.seen == null;
@@ -192,7 +192,7 @@ namespace Pachari.UI
                 // On their own page the title is the way to where titles are put on.
                 var choose = RecordButton(side, title?.Name ?? "Choose a title", () => { CloseFriend(); ShowRecords("titles"); });
                 choose.name = "friend-title";
-                choose.tooltip = "Choose the title that stands behind your name";
+                choose.tooltip = "Choose the title after your name";
                 choose.AddToClassList("friend__title-pick");
             }
             else if (title != null) side.Add(Words(title.Name, "friend__title"));

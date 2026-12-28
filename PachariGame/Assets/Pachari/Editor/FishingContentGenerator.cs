@@ -130,7 +130,7 @@ namespace Pachari.Editor
                 ShallowRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f) },
                 DeepRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f), ("pearl", 2f), ("rainbow_trout", 2f), ("message_in_a_bottle", 1f) } },
             new() { Id = "millpond", Name = "Mill Pond", Scene = "water_millpond",
-                Description = "A quiet pond behind the old water mill. Roach and rudd shoal under the wheel.",
+                Description = "A quiet pond behind the old water mill. Schools of roach and rudd swim under the wheel.",
                 Shallows = new[] { "raw_roach", "raw_chub", "raw_rudd" }, Deep = new[] { "raw_bluegill", "raw_bream", "raw_carp" },
                 Junk = new[] { "old_boot", "rusty_tin", "tangled_line" },
                 ShallowRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f) },
@@ -154,7 +154,7 @@ namespace Pachari.Editor
                 ShallowRares = new[] { ("waterlogged_crate", 4f), ("uncut_topaz", 3f), ("pearl", 2f) },
                 DeepRares = new[] { ("sunken_chest", 4f), ("uncut_topaz", 3f), ("uncut_sapphire", 2f), ("ghost_pike", 1.5f) } },
             new() { Id = "coast", Name = "Sunlit Coast", Scene = "water_coast",
-                Description = "Warm shallows off the beach. Shoals of sea fish, and whatever the tide brings in.",
+                Description = "Warm shallows off the beach. Schools of sea fish, and whatever the tide brings in.",
                 Shallows = new[] { "raw_sardine", "raw_herring", "raw_mackerel" }, Deep = new[] { "raw_cod", "raw_snapper", "raw_halibut" },
                 Junk = new[] { "seaweed", "rusty_tin", "old_boot" },
                 ShallowRares = new[] { ("pearl", 4f), ("message_in_a_bottle", 3f), ("uncut_topaz", 3f) },
@@ -166,7 +166,7 @@ namespace Pachari.Editor
                 ShallowRares = new[] { ("sunken_chest", 3f), ("uncut_sapphire", 3f) },
                 DeepRares = new[] { ("sunken_chest", 3f), ("uncut_emerald", 3f), ("albino_cavefish", 2f), ("abyssal_coffer", 1f) } },
             new() { Id = "kelp", Name = "Kelp Forest", Scene = "water_kelp",
-                Description = "Tall kelp sways under the waves off a rocky shore. Lobsters hide among the holdfasts.",
+                Description = "Tall kelp sways under the waves off a rocky shore. Lobsters hide among the stems.",
                 Shallows = new[] { "raw_kelp_bass", "raw_sea_bream", "raw_wrasse" }, Deep = new[] { "raw_lobster", "raw_sheepshead", "raw_lingcod" },
                 Junk = new[] { "seaweed", "rusty_tin", "tangled_line" },
                 ShallowRares = new[] { ("pearl", 4f), ("sunken_chest", 3f), ("uncut_emerald", 2f) },
@@ -208,9 +208,10 @@ namespace Pachari.Editor
             public string AssetName => Deep ? $"Fish {Water.Name} Deep" : $"Fish {Water.Name}";
             public string[] Fish => Deep ? Water.Deep : Water.Shallows;
             public (string id, float weight)[] Rares => Deep ? Water.DeepRares : Water.ShallowRares;
+            // Nobody wades far from land, and a shallow creek has no deep water.
             public string Description => Water.Description + (Deep
-                ? " Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests."
-                : " Wade in along the bank: the water's smaller fish, and a little more junk.");
+                ? $" Cast out to the {(Water.Id == "creek" ? "deepest spot" : "deep water")}: bigger fish, fewer snags, and more rare finds and chests."
+                : Water.Id is "sea" or "trench" ? " Fish near the surface: smaller fish, and a little more junk." : " Wade in along the bank: the water's smaller fish, and a little more junk.");
         }
 
         private static readonly Spot[] Spots = Waters.SelectMany((water, k) => new[]
@@ -531,7 +532,7 @@ namespace Pachari.Editor
             foreach (var fish in Fish.Where(f => f.name != null))
             {
                 int value = Mathf.Max(1, Mathf.RoundToInt(fish.level * .95f));
-                items[fish.id] = EnsureItem(fish.id, fish.name, value, "", $"A fish from {homes[fish.id].Name}.", items,
+                items[fish.id] = EnsureItem(fish.id, fish.name, value, "", $"A catch from {(homes[fish.id].Id == "creek" ? "" : "the ")}{homes[fish.id].Name}.", items,
                     () => EnsureFishIcon(fish.id, fish.hue, trophy: false));
             }
 

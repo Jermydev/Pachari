@@ -77,6 +77,9 @@ namespace Pachari.Game
         public string OutfitId { get; private set; } = "";
         public string DyeId { get; private set; } = "";
         public IEnumerable<string> OwnedIds => owned;
+        // Looks this game does not know (GameSession.IsFromLater). They were paid for, so the save keeps them.
+        private readonly List<string> later = new();
+        internal IEnumerable<string> IdsForSave => owned.Concat(later);
 
         public bool Owns(string id) => id != null && owned.Contains(id);
         public bool IsWorn(string id) => !string.IsNullOrEmpty(id) && (id == OutfitId || id == DyeId);
@@ -121,7 +124,10 @@ namespace Pachari.Game
 
         internal void Restore(IEnumerable<string> ids, string outfit, string dye)
         {
-            foreach (string id in ids ?? Array.Empty<string>()) Add(id);
+            later.Clear();
+            foreach (string id in ids ?? Array.Empty<string>())
+                if (Find(id) != null) Add(id);
+                else if (!string.IsNullOrEmpty(id) && !later.Contains(id)) later.Add(id);
             OutfitId = Owns(outfit) && !Find(outfit).IsDye ? outfit : "";
             DyeId = Owns(dye) && Find(dye).IsDye ? dye : "";
         }

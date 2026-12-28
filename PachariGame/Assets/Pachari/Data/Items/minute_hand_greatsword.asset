@@ -15,7 +15,7 @@ MonoBehaviour:
   id: minute_hand_greatsword
   displayName: Tock's Minute Hand
   rarity: 
-  description: It went round for years and never got anywhere. Now it does.
+  description: It went around for years and never got anywhere. Now it does.
   baseValue: 270
   icon: {fileID: 2800000, guid: 011f5e745197577b8283f355462acde8, type: 3}
   equipmentSkillId: melee

@@ -117,7 +117,7 @@ namespace Pachari.UI
             gatherPanel.Add(gatherCard.Root);
             var stop = new Button(() => runner?.Stop()) { name = "gather-stop", text = "Stop" };
             gatherStopAfter = new Button(() => { if (gatherCard != null) ShowStopAfter(WorkOf(gatherCard.Action)); })
-                { name = "gather-stop-after", tooltip = "End the work by itself after an amount or at a level, also while you are away" };
+                { name = "gather-stop-after", tooltip = "The work ends by itself after an amount or at a level, even while you are away" };
             foreach (var button in new[] { stop, gatherStopAfter })
             {
                 button.AddToClassList("button");

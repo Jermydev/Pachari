@@ -35,4 +35,4 @@ thunderbird_feast | Thunderbird Feast | 97 | weaving | 9 | 4 | 660 | 321 | 277 |
 # Meals without smoke.
 sage_bread | Sage Bread | 10 | alchemy | 3 | 1 | 345 | 30 | 21 | 20 | Hearty Recipes | wheat:1, sage:1 | Flat, green and good for thinking. It doesn't rise, and it has stopped apologizing.
 herb_bread | Herb Bread | 24 | weaving | 4 | 1 | 390 | 58 | 44 | 20 | Hearty Recipes | wheat:1, thyme:1 | Still warm, wrapped in cloth. The cloth smells of it for a week, and nobody minds.
-pumpkin_soup | Pumpkin Soup | 50 | farming | 6 | 2 | 495 | 110 | 105 | 20 | Hearty Recipes | pumpkin:1, sage:1 | It comes in its own bowl. That saves the washing up, and everybody hates the washing up.
+pumpkin_soup | Pumpkin Soup | 50 | farming | 6 | 2 | 495 | 110 | 105 | 20 | Hearty Recipes | pumpkin:1, sage:1 | It comes in its own bowl. That saves doing the dishes, and everybody hates doing the dishes.

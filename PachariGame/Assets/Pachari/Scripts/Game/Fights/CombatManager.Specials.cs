@@ -41,7 +41,7 @@ namespace Pachari.Game
         {
             get
             {
-                float every = PlayerAttackInterval;
+                float every = LastingAttackInterval;
                 int evasion = EvasionPercent;
                 float hit = PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId);
                 int chance = HitChance(CurrentEnemy, ActiveSkillId);
@@ -61,7 +61,7 @@ namespace Pachari.Game
         {
             get
             {
-                float every = PlayerAttackInterval, perSecond = HitsPerSecondDamage(every);
+                float every = LastingAttackInterval, perSecond = HitsPerSecondDamage(every);
                 int chance = HitChance(CurrentEnemy, ActiveSkillId);
                 var of = (PlayerDamage(), chance, perSecond, every, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(perSecond), PlayerMaximumHealth);
                 if (shapes.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fights;

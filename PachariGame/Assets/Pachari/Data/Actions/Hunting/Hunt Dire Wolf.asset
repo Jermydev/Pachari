@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hunt Dire Wolf
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: hunting.direwolf
-  displayName: Hunt Dire Wolf
+  displayName: Hunt Direwolf
   skill: {fileID: 11400000, guid: 1bd1ad981761c1545a7379ae2148d308, type: 2}
   requiredLevel: 65
   duration: 3

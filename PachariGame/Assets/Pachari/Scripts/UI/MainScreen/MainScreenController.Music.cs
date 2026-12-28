@@ -222,7 +222,7 @@ namespace Pachari.UI
             var song = MusicPlayer.NowPlaying;
             musicTitle.text = song?.Title ?? "No music";
             musicMood.text = song == null ? "Every song is switched off. Click one in the list to hear it."
-                : song.Place == SongPlace.Camp ? "The song of the camp fire" : song.Place == SongPlace.Title ? "The song of the title screen" : song.MoodName;
+                : song.Place == SongPlace.Camp ? "The song of the campfire" : song.Place == SongPlace.Title ? "The song of the title screen" : song.MoodName;
             musicPlaySign.Shown = IsMusicHeard ? MusicGlyph.Sign.Pause : MusicGlyph.Sign.Play;
             bool shuffle = MusicChoices.Shuffle;
             musicShuffle.tooltip = shuffle ? "Shuffle is on: songs come in a mixed order" : "Shuffle is off: songs come in the order of the list";

@@ -414,7 +414,7 @@ MonoBehaviour:
       junk: 0
       rare: 1
   areaScene: water_coast
-  areaDescription: 'Warm shallows off the beach. Shoals of sea fish, and whatever the tide brings in. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
+  areaDescription: 'Warm shallows off the beach. Schools of sea fish, and whatever the tide brings in. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 7
   waterName: Sunlit Coast
   deepSpot: 1

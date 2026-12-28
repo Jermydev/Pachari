@@ -87,6 +87,43 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A charm is worn for all three classes, so its speed counts in all three, alone and in a raid, and the host knows it.</summary>
+        [Test] public void ACharmThatSaysItIsFasterMakesEveryClassFaster() => Cases.Run(this);
+        private void ACharmThatSaysItIsFasterMakesEveryClassFaster([ValueSource(nameof(Styles))] string style)
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses.First(b => !b.IsGiant);
+            var charms = db.AllItems.Where(i => i.EquipmentSlot == EquipmentSlot.Charm && i.IsEquipment && i.ActionSpeedBonusPercent > 0).ToList();
+            CollectionAssert.IsSupersetOf(charms.Select(c => c.Id), new[] { "sunstone_pendant", "sealkeepers_lantern" });
+            var area = db.CombatAreas[0];
+            (float alone, float raid, double most, double done) With(ItemDefinition charm)
+            {
+                var session = RaidSimulation.Crafted(db, 99);
+                session.Equipment.Unequip("combat", EquipmentSlot.Charm, session.Inventory);
+                if (charm != null) Wear(session, style, charm);
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], style), session.Combat.LastMessage);
+                float alone = session.Combat.AttackSeconds;
+                session.Combat.Stop();
+                var fighter = new RaidFighter(session, db, boss, 1, style, new Random(1));
+                for (float t = 0; t < 600; t += .25f) fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 99), 1, 0));
+                return (alone, session.Combat.RaidHitSeconds(style), RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(db, boss), fighter.Damage / fighter.SecondsStanding);
+            }
+            var bare = With(null);
+            foreach (var charm in charms)
+            {
+                var worn = With(charm);
+                var plain = RaidSimulation.Crafted(db, 99);
+                int gear = plain.Equipment.ActionSpeedBonusPercent(style, db), extra = plain.ExtraActionSpeedBonusPercent(style), more = charm.ActionSpeedBonusPercent;
+                // The percents of everything add up before they shorten the wait. In a raid only the gear counts.
+                Assert.AreEqual(bare.alone * (100 - gear - extra - more) / (100 - gear - extra), worn.alone, .001f, $"{charm.DisplayName}, alone");
+                Assert.AreEqual(bare.raid * (100 - gear - more) / (100 - gear), worn.raid, .001f, $"{charm.DisplayName}, in a raid");
+                Assert.Greater(worn.most, bare.most * (100 - gear) / (100 - gear - more) * .999, $"{charm.DisplayName}: the host lets it through");
+                Assert.Less(worn.done, worn.most, $"{charm.DisplayName}: an honest player is never cut");
+            }
+        }
+
+        private static readonly string[] Styles = { "melee", "ranged", "magic" };
+
         [Test]
         public void TheHostNeverCutsTheDamageOfLuckyRings()
         {
@@ -147,6 +184,129 @@ namespace Pachari.Tests
                 return (session.Gold - before) / (double)kills;
             }
             Assert.Greater(GoldPerKill(true), GoldPerKill(false) * 1.03);
+        }
+
+        /// <summary>No enemy and no chest gives more for it, so no page promises more items for a sword, armour or a relic weapon. A relic for work gives them and says so.</summary>
+        [Test]
+        public void GearForFightersPromisesNoMoreItems()
+        {
+            var db = Database();
+            bool ForFights(ItemDefinition i) => i.EquipmentSkillId == GearFinds.Fighters || CombatSkills.Contains(i.EquipmentSkillId);
+            string Said(ItemDefinition i) => string.Join(" | ", ItemCatalog.Stats(i), string.Join(" · ", GearPerks.Of(i).Select(p => GearPerks.Sentence(p.perk, p.amount, i.EquipmentSkillId))),
+                Pachari.UI.EquipmentCompare.Difference(default, Pachari.UI.GearStats.Of(i)));
+            var written = db.AllItems.Where(i => i.IsEquipment && i.YieldBonusPercent > 0).ToList();
+            Assert.AreEqual((7, 3), (written.Count(i => ForFights(i) && i.Id.StartsWith("elite_")), written.Count(i => !ForFights(i) && i.Id.StartsWith("elite_"))), "relics for fights and for work");
+            Assert.Greater(written.Count(i => ForFights(i)), 70, "they still carry the number");
+            foreach (var item in written)
+                Assert.AreEqual(!ForFights(item), Said(item).Contains(" items"), $"{item.DisplayName}: {Said(item)}");
+        }
+
+        /// <summary>The Bakery and Slow Sips help wherever a potion is drunk: a raid, the giant, a dungeon together and the tower all drink like this.</summary>
+        [Test]
+        public void TheBakeryAndSlowSipsCountInARaidToo()
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses.First(b => !b.IsGiant);
+            var potion = db.FindItem("minor_health_potion"); // weak enough that none of it is wasted
+            (int heal, double used, int drunk) Drinks(int bakery, bool slowSips)
+            {
+                var session = RaidSimulation.Crafted(db, 99, 0);
+                session.Inventory.Set(potion.Id, 100000);
+                Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory));
+                if (bakery > 0) session.Town.SetLevel("bakery", bakery);
+                if (slowSips) foreach (var step in ToolUpgrades.All(db).Where(u => u.Effects.Any(e => e.kind == UpgradeKind.PotionSave))) session.Tools.Grant(step, db);
+                var dice = new Random(4);
+                int heal = 0, drunk = 0, used = 0;
+                for (int fight = 0; fight < 5000; fight++)
+                {
+                    // Comes in hurt, so the first thing is a potion.
+                    var fighter = new RaidFighter(session, db, boss, 1, "melee", dice, (session.Combat.PlayerMaximumHealth / 10, 0));
+                    fighter.Struck += (what, amount) => { if (what == RaidStrike.Healed) { heal = Math.Max(heal, amount); drunk++; } };
+                    fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 99), 1, 1));
+                    used += fighter.PotionsUsed;
+                }
+                Assert.AreEqual(5000, drunk);
+                Assert.AreEqual(100000 - session.Inventory.Count(potion.Id), used, "a potion that is not used up is not counted as used");
+                Assert.AreEqual(session.Combat.PotionHealing(potion, "melee"), heal, "the forecast reckons with what a potion really heals");
+                return (heal, (100000 - session.Inventory.Count(potion.Id)) / (double)drunk, drunk);
+            }
+            var plain = Drinks(0, false);
+            Assert.AreEqual((potion.HealingAmount, 1.0), (plain.heal, plain.used));
+            var baked = Drinks(5, false);
+            Assert.AreEqual(potion.HealingAmount * 110 / 100, baked.heal, "the Bakery at its last level");
+            var slow = Drinks(0, true);
+            Assert.AreEqual(.88, slow.used, .02, "12% of the potions are not used up");
+        }
+
+        /// <summary>The same dungeon alone and as it is paid together: the gold of the ring, the upgrades and the goals of the player is in both.</summary>
+        [Test]
+        public void ADungeonTogetherPaysTheGoldBonusesOfThePlayerAsAlone()
+        {
+            var db = Database();
+            var dungeon = db.Dungeons.OrderBy(d => d.RecommendedLevel).First();
+            GameSession Player(GearPerk perk)
+            {
+                var session = RaidSimulation.Crafted(db, 99);
+                if (Pieces().Where(i => ItemDefinition.IsRingSlot(i.EquipmentSlot) && i.GearPerks.Any(p => p.perk == perk) && (perk != GearPerk.EnemyGold || !i.GearPerks.Any(p => p.perk is GearPerk.DoubleGold or GearPerk.TripleGold)))
+                    .OrderByDescending(i => i.GearRarity).FirstOrDefault() is { } ring)
+                    Wear(session, "melee", ring, EquipmentSlot.Ring1);
+                return session;
+            }
+            long Together(GameSession session, double share = 1)
+            {
+                var result = new RaidResult { Won = true };
+                session.Combat.RollDungeon(result, dungeon, dungeon.Waves.Count, share, style => style == "melee" ? 1 : 0, (_, stance) => stance == Stance.Attack ? 1 : 0);
+                return result.Gold;
+            }
+            long plain = dungeon.Waves.Sum(w => (long)w.Count * CombatManager.GoldFor(w.Enemy));
+
+            var alone = Player(GearPerk.EnemyGold);
+            Assert.Greater(alone.Combat.GearPerkFor("melee", GearPerk.EnemyGold), 0, "it wears a ring with gold from enemies");
+            long before = alone.Gold;
+            Assert.IsTrue(alone.Combat.StartDungeon(dungeon, "melee"), alone.Combat.LastMessage);
+            for (int i = 0; i < 100000 && alone.Combat.IsActive; i++) alone.Combat.Tick(.25f);
+            long earned = alone.Gold - before;
+            Assert.Greater(earned, plain, "the bonus counts alone");
+            Assert.AreEqual(earned, Together(Player(GearPerk.EnemyGold)), "and together");
+            Assert.AreEqual(earned * .5, Together(Player(GearPerk.EnemyGold), .5), 1, "half of the part, half of the gold");
+
+            var lucky = Player(GearPerk.TripleGold);
+            if (lucky.Combat.GearPerkFor("melee", GearPerk.TripleGold) == 0) lucky = Player(GearPerk.DoubleGold);
+            Assert.Greater(Enumerable.Range(0, 400).Average(_ => Together(lucky)), Together(Player(GearPerk.LastStand)) * 1.02, "a ring that sometimes doubles or triples it");
+        }
+
+        /// <summary>The gear that softens blows for somebody who is nearly beaten softens the cloud of a boss as well, alone as in a raid.</summary>
+        [Test]
+        public void GearForTheNearlyBeatenHelpsAgainstACloudToo()
+        {
+            var db = Database();
+            var guard = db.AllItems.First(i => i.GearPerks.Any(p => p.perk == GearPerk.LastGuard));
+            int less = guard.GearPerks.First(p => p.perk == GearPerk.LastGuard).amount;
+            var (area, foe) = db.CombatAreas.SelectMany(a => a.Enemies.Select(e => (a, e))).First(p => BossMoves.Of(p.e.Id).Any(m => m.Kind == MoveKind.Cloud));
+            // The health a cloud takes with one bite, from a player with much health left and from one with little.
+            (int much, int little) Bites(bool worn)
+            {
+                int much = 0, little = 0;
+                for (int fight = 0; fight < 30; fight++)
+                {
+                    var session = FightClimb.Fighter(db, 99, 99); // somebody new each time, because a fall takes gear; no potions, and every place is open
+                    session.Equipment.DestroyEquipped("melee", EquipmentSlot.Tool); // with bare hands a fight goes on until the player falls
+                    if (worn) Wear(session, "melee", guard, ItemDefinition.IsRingSlot(guard.EquipmentSlot) ? EquipmentSlot.Ring1 : null);
+                    session.Combat.CloudHurt += hurt =>
+                    {
+                        if ((session.Combat.PlayerHealth + hurt) * 3 < session.Combat.PlayerMaximumHealth) little = Math.Max(little, hurt); else much = Math.Max(much, hurt);
+                    };
+                    Assert.IsTrue(session.Combat.StartAreaCombat(area, foe, "melee"), session.Combat.LastMessage);
+                    for (int i = 0; i < 4000 && session.Combat.IsActive; i++) session.Combat.Tick(.1f);
+                }
+                Assert.IsTrue(much > 0 && little > 0, $"{foe.DisplayName}: the cloud was met with much health ({much}) and with little ({little})");
+                return (much, little);
+            }
+            var bare = Bites(false);
+            Assert.AreEqual(bare.much, bare.little, "without it the cloud bites everybody alike");
+            var dressed = Bites(true);
+            Assert.AreEqual(Math.Max(1, dressed.much * (100 - less) / 100.0), dressed.little, 1.01, $"{guard.DisplayName}: {less}% less");
+            Assert.Less(dressed.little, dressed.much);
         }
 
         [Test]
