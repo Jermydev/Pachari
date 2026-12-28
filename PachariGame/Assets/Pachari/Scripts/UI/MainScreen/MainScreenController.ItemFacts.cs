@@ -157,6 +157,9 @@ namespace Pachari.UI
                 if (odds.Of(rarity) > 0) facts.Add(new ItemFact { Name = $"{GearPerks.RarityName(rarity)} gear", Value = $"{odds.Of(rarity):0.##}%", Inside = true });
         }
 
+        /// <summary>The gold the bank pays for this many now, with the Market: every price the player reads is the one they get.</summary>
+        private long SellsFor(ItemDefinition item, long count = 1) => currentSession != null ? currentSession.SellPrice(count, item.BaseValue) : BankListing.GoldFor(count, item.BaseValue);
+
         /// <summary>How many there are, what they are worth and how one is made: the second part of the item window. Nothing that is unknown or empty.</summary>
         private List<ItemFact> MoreFactsOf(ItemDefinition item)
         {
@@ -164,8 +167,8 @@ namespace Pachari.UI
             void Say(string name, string value) { if (!string.IsNullOrWhiteSpace(value)) facts.Add(new ItemFact { Name = name, Value = value }); }
             long have = currentSession.Inventory.Count(item.Id);
             Say("In your bank", $"{have:N0}{(equipment != null && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
-            if (item.BaseValue > 0) Say("Worth", $"{item.BaseValue:N0} gold{(have > 1 ? " each" : "")}");
-            if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{currentSession.SellPrice(have, item.BaseValue):N0} gold");
+            if (item.BaseValue > 0) Say("Worth", $"{SellsFor(item):N0} gold{(have > 1 ? " each" : "")}");
+            if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{SellsFor(item, have):N0} gold");
             if (database.FindSourceAction(item.Id) is { } work && work.Item == item && work.Skill != null && !work.CatchesFromTool && (!work.IsSecret || currentSession.Secrets.Knows(work.Id)))
             {
                 Say(work.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with", $"{work.Skill.DisplayName} level {work.RequiredLevel}");

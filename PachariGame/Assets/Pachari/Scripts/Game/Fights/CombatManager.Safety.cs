@@ -76,7 +76,7 @@ namespace Pachari.Game
                 Health = PlayerMaximumHealth, DrinkAt = Math.Max(AutoPotionHealth, SafeFromOneBlow), Heal = potion != null ? PotionHealing(potion) : 0,
                 Recovery = RecoveryAfterWin, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1), Barrier = MaximumBarrier,
                 Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
-                Interval = enemy.AttackInterval, Rest = RespawnDelaySeconds, HitSeconds = PlayerAttackInterval, DodgesHasten = EvasionPercent > 0, Fights = FightsOneByOne,
+                Interval = enemy.AttackInterval, Rest = RespawnDelaySeconds, HitSeconds = LastingAttackInterval, DodgesHasten = EvasionPercent > 0, Fights = FightsOneByOne,
             };
             if (BossMoves.IsStrong(enemy))
             {

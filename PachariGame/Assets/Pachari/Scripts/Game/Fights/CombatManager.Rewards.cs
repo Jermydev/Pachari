@@ -28,7 +28,7 @@ namespace Pachari.Game
         /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
         private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);
 
-        private int CombatXpBonusFor(string skillId, bool reward = false)
+        private int CombatXpBonusFor(string skillId, bool reward = false, bool withMeal = true)
         {
             int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
             // The shield's Defence XP goes with using it.
@@ -39,7 +39,7 @@ namespace Pachari.Game
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
             }
             var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
+            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0) + (withMeal ? MealXp(skillId) : 0);
         }
 
         private static long BoostXp(int amount, int bonusPercent) =>

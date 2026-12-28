@@ -302,11 +302,9 @@ namespace Pachari.Game
         {
             if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
             double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
-            FoodBuffRemainingSeconds = (float)Math.Max(0, data.foodBuffRemainingSeconds - elapsed);
-            if (FoodBuffRemainingSeconds <= 0) return;
-            FoodBuffSkillId = data.foodBuffSkillId;
-            FoodBuffXpPercent = Math.Max(0, data.foodBuffXpPercent);
-            FoodBuffActionSpeedPercent = Math.Max(0, data.foodBuffActionSpeedPercent);
+            var meal = new MealLeft(data.foodBuffSkillId, Math.Max(0, data.foodBuffXpPercent), Math.Max(0, data.foodBuffActionSpeedPercent), data.foodBuffRemainingSeconds);
+            mealAtSave = meal;
+            SetMeal(meal, meal.Seconds - elapsed);
         }
 
         /// <summary>A copy of everything, as if it had been saved at this time: opening it pays the time since then.</summary>

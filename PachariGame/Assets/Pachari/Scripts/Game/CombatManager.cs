@@ -96,7 +96,7 @@ namespace Pachari.Game
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
             this.awardGold = awardGold; this.runner = runner; this.extraXpBonus = extraXpBonus;
-            this.extraActionSpeedBonus = extraActionSpeedBonus;
+            this.extraActionSpeedBonus = style => (extraActionSpeedBonus?.Invoke(style) ?? 0) + MealSpeed(style);
             this.rewardXpBonus = rewardXpBonus;
             this.extraDamageBonus = extraDamageBonus;
         }
