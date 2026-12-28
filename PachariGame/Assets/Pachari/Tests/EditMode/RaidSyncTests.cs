@@ -456,7 +456,34 @@ namespace Pachari.Tests
             net.Leave(second.Lobby);
             net.Leave(late.Lobby);
             Pass(net, 2, host);
-            Assert.AreEqual("Everyone else has left the camp.", host.Results.Single().Reason);
+            Assert.AreEqual((true, "Everyone else has left the camp, so the fight is over. You lost nothing."), (host.Results.Single().CutShort, host.Results.Single().Reason));
+            AssertSupplies(host.Raids, 3, "back for the whole group");
+        }
+
+        [Test]
+        public void WhenTheOnlyGuestLeavesTheRaidEndsWithoutLoss()
+        {
+            var (net, host, guest) = StartedRaid();
+            Pass(net, 60, host, guest);
+            Assert.Greater(host.Raids.Fighter.Damage, 0);
+            AssertSupplies(host.Raids, 0, "in use");
+            var (gold, xp) = (host.Session.Gold, RaidFighter.Styles.Append("defence").Sum(s => host.Session.Skills.GetXp(s)));
+            net.Leave(guest.Lobby);
+            Pass(net, 2, host, guest);
+            Assert.IsFalse(host.Raids.IsFighting || host.Raids.IsFightOn);
+            Assert.IsTrue(host.Results.Single().CutShort && guest.Results.Single().CutShort);
+            AssertSupplies(host.Raids, 2, "as when the host leaves");
+            Assert.AreEqual(RaidCatalog.Bosses[0].Supplies.Count, host.Raids.Board.gifts.Count, "and it still says who gave them");
+            Assert.AreEqual((gold, xp), (host.Session.Gold, RaidFighter.Styles.Append("defence").Sum(s => host.Session.Skills.GetXp(s))), "nobody is paid for a raid whose supplies come back");
+            AssertSupplies(Reload(host.Session).Raids, 2, "once, not again on loading");
+
+            // The same two go again with them.
+            var back = JoinRaid(net, 3);
+            Pass(net, 2, host, back);
+            Assert.IsTrue(host.Raids.SetReady(true) && back.Raids.SetReady(true));
+            Pass(net, 1, host, back);
+            Assert.IsTrue(host.Raids.StartRaid(), host.Raids.WhyNotStart());
+            AssertSupplies(host.Raids, 0, "used for this one");
         }
 
         [Test]

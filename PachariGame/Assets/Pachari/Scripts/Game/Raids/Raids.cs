@@ -142,8 +142,9 @@ namespace Pachari.Game
                 parted = null;
                 hostSilence = 0;
                 ForgetDungeon();
-                // As a guest the fight went with the host: no reward, no loss.
-                if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
+                // As a guest the fight went with the host, and as the host of a raid with the last guest: no reward, no loss.
+                if (Fighter != null && battle == null)
+                    CutShort($"{(isHost ? "Everyone else has left the camp" : "The camp has closed")}, so the fight is over. You lost nothing.");
                 if (!DecidesHere) Board = new RaidBoard(); // the new host tells
             }
             if (DecidesHere) RefreshBoard();

@@ -47,9 +47,10 @@ namespace Pachari.Game
             foreach (ulong id in roles.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) roles.Remove(id);
             ForgetAbsentDungeoneers();
             if (battle == null) return;
-            // The host closed the camp or went to someone else's: a raid is cut short, nobody is paid and the supplies come back.
-            // (The giant's camp is supplied for the whole weekend, so there is nothing to give back.)
-            if (!own || (members.Count == 0 && !battle.Boss.IsGiant && battle.State == RaidState.Running))
+            // The host closed the camp or went to someone else's, or everyone else has left it: a raid is cut short, nobody is paid and the supplies
+            // come back. (The giant's camp is supplied for the whole weekend and a dungeon takes nothing, so there is nothing to give back.)
+            bool alone = !InCamp && !battle.Boss.IsDungeon;
+            if (!own || ((members.Count == 0 || alone) && !battle.Boss.IsGiant && battle.State == RaidState.Running))
             {
                 battle = null;
                 ReturnSupplies();
