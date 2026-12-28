@@ -122,8 +122,8 @@ namespace Pachari.Tests
             {
                 foreach (var raider in new[] { host, guest })
                 {
-                    // For the guest's last hit the host's own frames stop just before the end.
-                    if (raider == host && when == HostGoes.WhenTheLastHitArrives && host.Raids.Board.fight is var end && end.health < end.maximum * .1) continue;
+                    // For the guest's last hit the host's own frames stop just before the end: so late that the guest does not take the host for silent (Raids.HostSilentSeconds).
+                    if (raider == host && when == HostGoes.WhenTheLastHitArrives && host.Raids.Board.fight is var end && end.health < end.maximum * .04) continue;
                     raider.Clock.LocalNow = raider.Clock.LocalNow.AddSeconds(.25);
                     raider.Raids.Tick(.25f);
                     bool won = raider == host && host.Results.Count > 0;
