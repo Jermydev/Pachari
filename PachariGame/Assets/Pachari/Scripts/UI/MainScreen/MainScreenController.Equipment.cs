@@ -706,7 +706,7 @@ namespace Pachari.UI
             RefreshWornSets();
             var worn = new List<string>();
             if (xp > 0) worn.Add($"+{xp}% XP");
-            if (speed > 0) worn.Add($"{speed}% faster");
+            if (speed > 0) worn.Add(selected.Id == Cauldrons.SkillId ? $"your own brewing {speed}% faster" : $"{speed}% faster");
             if (yield > 0) worn.Add($"{yield}% more items");
             equipmentBonuses.text = worn.Count == 0 ? $"Only for {selected.DisplayName}. Rings fit every skill." : $"Your gear gives  {string.Join("  ·  ", worn)}";
         }

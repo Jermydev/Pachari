@@ -289,6 +289,16 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A cauldron has its own fire: gear makes nobody's cauldron faster and finds no gear beside one, so its words name the work it is for.</summary>
+        [Test]
+        public void AlchemyGearSaysThatItIsForBrewingByHand()
+        {
+            StringAssert.Contains("your own brewing 5% faster", GearPerks.Describe(GearPerk.Speed, 5, Cauldrons.SkillId));
+            StringAssert.Contains("by hand", GearPerks.Describe(GearPerk.Treasure, 25, Cauldrons.SkillId));
+            Assert.AreEqual("5% faster", GearPerks.Describe(GearPerk.Speed, 5, "smithing"));
+            StringAssert.Contains("while working", GearPerks.Describe(GearPerk.Treasure, 25, "smithing"));
+        }
+
         [Test]
         public void ABrewingCauldronBubblesInsideItsPictureAndNothingJumps()
         {

@@ -119,7 +119,7 @@ namespace Pachari.UI
         private string HelpOf(Companion pet)
         {
             var step = currentSession.Companions.StepOf(pet.Id);
-            return $"Helps in {SkillName(pet.SkillId)}: +{step.Xp}% XP, {step.Speed}% faster";
+            return $"Helps in {SkillName(pet.SkillId)}: +{step.Xp}% XP, {(pet.SkillId == Cauldrons.SkillId ? "your own brewing " : "")}{step.Speed}% faster";
         }
 
         // ---- In the bar at the bottom: the companion of the skill that is being worked ----
