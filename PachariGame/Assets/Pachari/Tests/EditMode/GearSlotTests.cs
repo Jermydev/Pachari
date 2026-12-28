@@ -76,6 +76,7 @@ namespace Pachari.Tests
         [Case("Two-Man Saw", "Saw")]
         [Case("Flour-Dusted Apron", "Apron")]
         [Case("Burr-Covered Boots", "Burr")]
+        [Case("Last Word Maul", "Maul")]
         private void TheWordInASlotSaysWhichPieceItIs(string name, string word) => Assert.AreEqual(word, CombatPanel.SlotWord(name));
 
         [Test]
