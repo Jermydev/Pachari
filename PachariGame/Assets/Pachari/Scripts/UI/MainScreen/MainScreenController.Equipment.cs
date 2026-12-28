@@ -149,7 +149,7 @@ namespace Pachari.UI
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
-            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item, item.PricedBy).ToString("N0") + (item.PricedBy > 1 ? $" for {item.PricedBy}" : "") : "Not for sale";
+            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item, item.PricedBy).ToString("N0") + (item.PricedBy > 1 ? $" {item.PricedWords}" : "") : "Not for sale";
             equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
             equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));

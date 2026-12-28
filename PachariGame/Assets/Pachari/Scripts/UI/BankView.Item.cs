@@ -142,7 +142,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  worth {SoldFor(item.PricedBy, item):N0} gold {(item.PricedBy > 1 ? $"for {item.PricedBy}" : "each")}, {SoldFor(n, item):N0} gold in all";
+                info += $"  ·  {(item.PricedBy > 1 ? "" : "worth ")}{SoldFor(item.PricedBy, item):N0} gold {item.PricedWords}, {SoldFor(n, item):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -299,7 +299,7 @@ namespace Pachari.UI
             autoSellButton.EnableInClassList("bank__mark-button--on", auto);
             autoSellButton.EnableInClassList("bank__sell-button--confirm", autoSellArmedFor == selectedItemId);
             autoSellButton.text = auto ? "Stop selling automatically"
-                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {SoldFor(item.PricedBy, item):N0} gold {(item.PricedBy > 1 ? $"for {item.PricedBy}" : "each")}"
+                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {SoldFor(item.PricedBy, item):N0} gold {item.PricedWords}"
                 : "Sell automatically";
         }
     }

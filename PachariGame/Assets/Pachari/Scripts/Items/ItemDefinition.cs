@@ -113,6 +113,8 @@ namespace Pachari.Items
         public int BaseValue => baseValue;
         /// <summary>The base value is for this many.</summary>
         public int PricedBy => IsAmmo ? 10 : 1;
+        /// <summary>After a price: "10 gold per 10" for arrows and bolts, "10 gold each" for all else.</summary>
+        public string PricedWords => PricedBy > 1 ? $"per {PricedBy}" : "each";
         public double ValueEach => baseValue / (double)PricedBy;
         /// <summary>The gold for so many, whole coins only: nobody gets more by selling in small lots. It stops at the largest number.</summary>
         public long ValueOf(long count)

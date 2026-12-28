@@ -530,5 +530,22 @@ namespace Pachari.Tests
             StringAssert.Contains($"worth {one:N0} gold each, {session.SellPrice(3, item.BaseValue):N0} gold in all", root.Q<Label>("bank-item-info").text);
             Assert.AreEqual($"{one:N0} gold each", ((System.Collections.Generic.List<ItemFact>)Call("MoreFactsOf", item)).Single(f => f.Name == "Worth").Value);
         }
+
+        /// <summary>Arrows and bolts have a price for ten: "10 gold for 10" read like a riddle.</summary>
+        [Test]
+        public void ThePriceOfArrowsIsPerTenEverywhere()
+        {
+            var session = Play(60, false);
+            var arrows = database.FindItem("maple_arrows");
+            session.Inventory.Set(arrows.Id, 12_498);
+            string ten = $"{session.SellPrice(10, arrows):N0} gold per 10";
+            Call("ShowBank");
+            var bank = (BankView)Get("bank");
+            bank.Select(arrows.Id);
+            StringAssert.StartsWith($"You have 12,498  ·  {ten}, {session.SellPrice(12_498, arrows):N0} gold in all", root.Q<Label>("bank-item-info").text);
+            Assert.AreEqual(ten, ((System.Collections.Generic.List<ItemFact>)Call("MoreFactsOf", arrows)).Single(f => f.Name == "Worth").Value);
+            Call("ShowEquipmentTooltip", arrows, root);
+            Assert.AreEqual(ten.Replace(" gold", ""), ((Label)Get("equipmentTooltipValue")).text);
+        }
     }
 }
