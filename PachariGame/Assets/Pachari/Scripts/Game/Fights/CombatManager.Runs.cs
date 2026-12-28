@@ -47,6 +47,8 @@ namespace Pachari.Game
 
         /// <summary>The part of the speed bonus that can end in the middle of a run (a surge, a meal, friends at the fire), set by the session.</summary>
         public Func<string, int> PassingSpeedBonus;
+        /// <summary>The XP bonus of a surge, set by the session. It is one player's luck, so raids and the tower leave it out.</summary>
+        public Func<string, int> SurgeXpBonus;
 
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
         private bool unlucky;

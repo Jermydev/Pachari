@@ -13,6 +13,11 @@ namespace Pachari.Game
         internal double RaidHit(CombatEnemyDefinition boss, string style) =>
             As(boss, style, () => PlayerDamage() / (1.0 + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100.0));
 
+        /// <summary>What adds to the XP of this style or of Defense in a raid, at the giant and in the tower, in percent: everything that does in the lands, only no surge.</summary>
+        /// <param name="style">The style the player fights with there.</param>
+        internal int XpBonusElsewhere(string skillId, string style, bool withMeal = true) =>
+            As(CurrentEnemy, style, () => CombatXpBonusFor(skillId, true, withMeal) - (SurgeXpBonus?.Invoke(skillId) ?? 0));
+
         /// <summary>Seconds between the player's hits with that style, also without a surge.</summary>
         /// <param name="withMeal">As the player hits now. What looks ahead or compares leaves the meal out: it can be over before the fight is.</param>
         internal float RaidHitSeconds(string style, bool withMeal = false) => As(CurrentEnemy, style, () =>

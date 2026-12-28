@@ -45,6 +45,7 @@ namespace Pachari.Game
         private readonly Dictionary<string, double> damageByStyle = new();
         private readonly Dictionary<(string style, Stance stance), double> damageByStance = new();
         private readonly Dictionary<string, double> mealByStyle = new(); // damage times the percent of the meal that worked then
+        private readonly Dictionary<string, double> xpBonus = new(); // the same with everything that adds XP, and for Defense
         private readonly MagicBarrier barrier = new();
         private readonly SpecialFight special;
         private double hitTimer, blowTimer, potionWait;
@@ -111,6 +112,9 @@ namespace Pachari.Game
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
         /// <summary>The XP a meal adds to what was done with this style, in percent: it counts for the hits it was there for.</summary>
         public double MealXpWith(string style) => DamageWith(style) is > 0 and var all ? mealByStyle.GetValueOrDefault(style) / all : 0;
+        /// <summary>Everything that adds to the XP of a style or of Defense, the meal too, in percent: it counts for the hits it was there for.</summary>
+        public double XpBonusWith(string skillId) =>
+            (skillId == "defence" ? Damage : DamageWith(skillId)) is > 0 and var all ? xpBonus.GetValueOrDefault(skillId) / all : 0;
         /// <summary>The part of the damage with this style that was done standing like this, from 0 to 1: the XP is shared by it.</summary>
         public double PartStanding(string style, Stance stance) =>
             DamageWith(style) is > 0 and var all ? damageByStance.GetValueOrDefault((style, stance)) / all : stance == Stance.Attack ? 1 : 0;
@@ -236,6 +240,7 @@ namespace Pachari.Game
             Damage += damage;
             damageByStyle[Style] = DamageWith(Style) + damage;
             mealByStyle[Style] = mealByStyle.GetValueOrDefault(Style) + damage * combat.MealXp(Style);
+            foreach (string skillId in new[] { Style, "defence" }) xpBonus[skillId] = xpBonus.GetValueOrDefault(skillId) + (double)damage * combat.XpBonusElsewhere(skillId, Style);
             var standing = (Style, combat.StanceOf(Style));
             damageByStance[standing] = damageByStance.GetValueOrDefault(standing) + damage;
         }

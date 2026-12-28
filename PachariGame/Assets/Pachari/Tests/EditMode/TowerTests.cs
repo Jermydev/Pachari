@@ -212,7 +212,8 @@ namespace Pachari.Tests
             long earned = session.Gold - gold;
             Assert.Greater(earned, 0);
             Assert.Greater(session.Skills.GetXp("magic"), magic);
-            Assert.AreEqual((session.Skills.GetXp("magic") - magic) * GuardRules.DefenceXpPercent(Stance.Attack) / 100.0, session.Skills.GetXp("defence") - defence, 3);
+            double Plain(string skillId, long before) => (session.Skills.GetXp(skillId) - before) * 100.0 / (100 + session.Combat.XpBonusElsewhere(skillId, "magic"));
+            Assert.AreEqual(Plain("magic", magic) * GuardRules.DefenceXpPercent(Stance.Attack) / 100.0, Plain("defence", defence), 3, "without the bonuses of each");
             tower.Leave();
             Assert.IsFalse(tower.IsRunning);
             Assert.IsFalse(tower.Result.Fell);

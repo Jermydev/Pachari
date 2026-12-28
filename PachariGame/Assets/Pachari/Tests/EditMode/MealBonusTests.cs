@@ -167,7 +167,7 @@ namespace Pachari.Tests
             Assert.That(extra, Is.EqualTo(during - duringCount * one).Within(Math.Max(one, during * .02)), $"{skill}: {during} in the first minutes, {whole} in three hours, {plain} without");
         }
 
-        /// <summary>In the tower a floor pays the same however long it takes, so the meal is all that is different.</summary>
+        /// <summary>In the tower a floor pays the same however long it takes, so the meal is all that is different. It is added to the other bonuses, as in the lands.</summary>
         [Test]
         public void AMealCountsInTheTower()
         {
@@ -186,7 +186,8 @@ namespace Pachari.Tests
             var plain = Climb(false);
             var fed = Climb(true);
             Assert.AreEqual(plain["floors"], fed["floors"]);
-            Assert.That(fed["melee"] / (double)plain["melee"], Is.EqualTo(1.07).Within(.002));
+            int others = RaidSimulation.Crafted(database, 80).Combat.XpBonusElsewhere("melee", "melee");
+            Assert.That(fed["melee"] / (double)plain["melee"], Is.EqualTo((107.0 + others) / (100 + others)).Within(.002));
         }
 
         [Test] public void AHostLetsTheHitsOfAGuestWithAMealPass() => Cases.Run(this);

@@ -206,7 +206,7 @@ namespace Pachari.UI
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
-                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}"
+                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
                   + "\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
@@ -224,10 +224,13 @@ namespace Pachari.UI
 
         /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
         /// <param name="stance">How the player stands: the XP is shared by it.</param>
-        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack)
+        /// <param name="weaponBonus">What adds to the combat XP, in percent, without a meal: that can be over before the raid is.</param>
+        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0)
         {
             var (gold, xp) = RaidRewards.WinPay(boss, level);
             var (weapon, defence) = GuardRules.Shared(stance, xp);
+            weapon *= 1 + weaponBonus / 100.0;
+            defence *= 1 + guardBonus / 100.0;
             int above = level - boss.Level;
             string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
                 : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";

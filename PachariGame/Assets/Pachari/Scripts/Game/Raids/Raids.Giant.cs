@@ -48,8 +48,8 @@ namespace Pachari.Game
             long whole = (long)giantXp;
             giantXp -= whole;
             var (weapon, guard) = GuardRules.Shared(session.Combat.StanceOf(Fighter.Style), whole);
-            session.Skills.AddXp(Fighter.Style, (long)(weapon * (100 + session.Combat.MealXp(Fighter.Style)) / 100));
-            session.Skills.AddXp("defence", (long)guard);
+            session.Skills.AddXp(Fighter.Style, (long)(weapon * (100 + session.Combat.XpBonusElsewhere(Fighter.Style, Fighter.Style)) / 100));
+            session.Skills.AddXp("defence", (long)(guard * (100 + session.Combat.XpBonusElsewhere("defence", Fighter.Style)) / 100));
         }
 
         /// <summary>The reward for a giant that fell, also if the player had gone by then: the host keeps it for them.</summary>
