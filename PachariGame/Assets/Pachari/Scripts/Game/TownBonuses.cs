@@ -93,7 +93,7 @@ namespace Pachari.Game
             {
                 "inn" => a > 0 ? $"Meals last {a}% longer" : "Meals last their usual time",
                 "town_hall" => a > 0 ? $"+{a}% gold from quests" : "No extra gold from quests",
-                "library" => a > 0 ? $"+{a}% XP in gathering and crafting skills" : "No extra XP yet",
+                "library" => a > 0 ? $"+{a}% XP in gathering and crafting skills (not Farming)" : "No extra XP yet",
                 "blacksmith" => a > 0 ? $"+{a}% Smithing and Mining XP" : "No extra XP yet",
                 "tavern" => a > 0 ? $"Skill surges last {a}% longer" : "Skill surges last their usual time",
                 "apothecary" => a > 0 ? $"+{a}% Alchemy and Herbalism XP, +{b}% potions from each brew" : "No extra XP or potions yet",

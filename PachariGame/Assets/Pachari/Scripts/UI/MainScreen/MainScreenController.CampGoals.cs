@@ -125,9 +125,9 @@ namespace Pachari.UI
 
             bool bonus = boundGoals.BonusSecondsLeft > 0f;
             campGoalsBonus.text = bonus
-                ? $"+{CampGoals.BonusXpPercent}% gathering and crafting XP for {FormatDuration(TimeSpan.FromSeconds(boundGoals.BonusSecondsLeft))}"
-                : !alone ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour"
-                : $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for {CampGoals.BonusSecondsAlone / 60:0} minutes. With friends here they are bigger and give an hour.";
+                ? $"+{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for {FormatDuration(TimeSpan.FromSeconds(boundGoals.BonusSecondsLeft))}"
+                : !alone ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for an hour"
+                : $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for {CampGoals.BonusSecondsAlone / 60:0} minutes. With friends here they are bigger and give an hour.";
             campGoalsBonus.EnableInClassList("camp-goals__bonus--on", bonus);
             campGoalsReset.text = $"New tasks in {FormatDuration(CampGoalCalendar.UntilNext(DateTime.UtcNow))}";
         }

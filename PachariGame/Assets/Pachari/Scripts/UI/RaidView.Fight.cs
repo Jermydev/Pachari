@@ -263,7 +263,7 @@ namespace Pachari.UI
             var pay = new List<string>();
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.xp:N0} {StyleName(x.skillId)} XP"));
-            if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP");
+            if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming)");
             if (result.FoundMap) pay.Add("The map to Starfall Summit");
             resultPay.text = string.Join("\n", pay);
             resultLoot.Clear();

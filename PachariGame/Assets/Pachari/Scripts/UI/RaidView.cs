@@ -208,7 +208,7 @@ namespace Pachari.UI
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
                   + "\n\n"
-                  + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
+                  + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming).");
             RefreshGear(boss);
             RefreshSupplies(boss);
             RefreshPlayers(boss);

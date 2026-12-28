@@ -53,7 +53,7 @@ namespace Pachari.UI
             var side = Add(header, Box("party-header__side"));
             side.Add(countdown);
             side.Add(trophyShelf);
-            trophyShelf.tooltip = "Your raid trophies. Each one gives more gathering and crafting XP.";
+            trophyShelf.tooltip = "Your raid trophies. Each one gives more gathering and crafting XP (not Farming).";
 
             Button MakeTab(string text, string name, Texture2D picture, bool dungeons)
             {

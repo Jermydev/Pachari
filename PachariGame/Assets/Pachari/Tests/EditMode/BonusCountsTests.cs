@@ -38,6 +38,19 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Choices.Choose(MasteryChoiceCatalog.Find(skill, tier), option), $"{skill} {tier}");
         }
 
+        // ---- the words ----
+
+        /// <summary>The library helps every gathering and crafting skill but Farming, so its card says so.</summary>
+        [Test]
+        public void TheLibrarySaysThatItIsNotForFarming()
+        {
+            var town = New("mining", 60).Town;
+            town.Restore(new[] { new TownBuildingEntry { id = "library", level = 5 } });
+            Assert.AreEqual(0, TownBonuses.SkillXpPercent(town, "farming"));
+            Assert.Greater(TownBonuses.SkillXpPercent(town, "mining"), 0);
+            StringAssert.Contains("not Farming", TownBonuses.Describe("library", 5));
+        }
+
         // ---- the farm ----
 
         private long Growth(GameSession session) => session.Farming.GetPlot(0).growthDurationTicks;
