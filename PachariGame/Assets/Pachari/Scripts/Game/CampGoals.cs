@@ -191,8 +191,22 @@ namespace Pachari.Game
             }
         }
 
+        // The bonus as it was when the save was written: the first part of the time away is counted with it, however long ago it is over.
+        private float? bonusAtSave;
+
+        /// <summary>For the time away: the bonus as it was when it began.</summary>
+        internal float TakeBonusAtSave()
+        {
+            float seconds = bonusAtSave ?? BonusSecondsLeft;
+            bonusAtSave = null;
+            return seconds;
+        }
+
+        internal void SetBonusAway(double seconds) => BonusSecondsLeft = (float)Math.Max(0, seconds);
+
         public void Tick(float deltaSeconds, DateTime nowUtc)
         {
+            bonusAtSave = null;
             PayOwed();
             long today = CampGoalCalendar.DayOf(Mark.Observe(nowUtc));
             if (today > Day || today < Day - ClockSlackDays)
@@ -352,10 +366,12 @@ namespace Pachari.Game
                 data.campGoalHelpers.Add(new CampGoalHelperEntry { playerId = id.ToString(), done = new List<int>(amounts) });
         }
 
-        /// <summary>The bonus runs on while the game is closed, as meals and surges do.</summary>
+        /// <summary>The bonus runs on while the game is closed, as meals do, and helps the work of that time.</summary>
         public void Restore(SaveData data, double awaySeconds)
         {
-            BonusSecondsLeft = (float)Math.Max(0, Math.Min(MaximumBonusSeconds, data.campGoalBonusSeconds) - Math.Max(0, awaySeconds));
+            float saved = Math.Max(0, Math.Min(MaximumBonusSeconds, data.campGoalBonusSeconds));
+            bonusAtSave = saved;
+            BonusSecondsLeft = (float)Math.Max(0, saved - Math.Max(0, awaySeconds));
             // A day that has passed is kept, too: the time away is played out from there, or Tick starts the new day. One saved ahead of the clock is kept by Tick's rule.
             if (data.campGoalDay <= 0 || data.campGoalDay > Day + ClockSlackDays || data.campGoals == null || data.campGoals.Count != Count) return;
             StartDay(data.campGoalDay);

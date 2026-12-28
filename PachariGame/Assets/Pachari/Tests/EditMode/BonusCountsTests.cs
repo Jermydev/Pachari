@@ -117,5 +117,33 @@ namespace Pachari.Tests
             Assert.That(goods.Values.First(), Is.EqualTo(expected).Within(expected * .35));
             Assert.IsTrue(Brewed(2, 2).goods.Values.All(n => n == 0), "without the bonus nothing comes back");
         }
+
+        // ---- the game closed ----
+
+        /// <summary>The bonus of the camp's tasks runs on while the game is closed. So it helps the work of that time, exactly as long as it lasts.</summary>
+        [Test]
+        public void TheCampBonusHelpsAwayForExactlyItsMinutes()
+        {
+            const double Bonus = 1800;
+            long Mined(bool bonus, double seconds)
+            {
+                var session = New("mining", 60);
+                Assert.IsTrue(session.Runner.TryStart(database.FindAction("mining.stone")));
+                var data = session.ToSaveData(T0);
+                data.lastSavedUtcTicks = data.clockMarkUtcTicks = T0.Ticks;
+                data.campGoalBonusSeconds = bonus ? (float)Bonus : 0;
+                var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), database).WithoutPetLuck();
+                long before = back.Skills.GetXp("mining");
+                back.ApplyOfflineProgress(T0, T0.AddSeconds(seconds));
+                Assert.AreEqual(bonus ? Math.Max(0, Bonus - seconds) : 0, back.Goals.BonusSecondsLeft, 1);
+                return back.Skills.GetXp("mining") - before;
+            }
+            int others = New("mining", 60).XpBonusSources("mining").Sum(s => s.percent);
+            double more = CampGoals.BonusXpPercent / (100.0 + others);
+            Assert.That(Mined(true, 900) / (double)Mined(false, 900), Is.EqualTo(1 + more).Within(.005), "all of it with the bonus");
+            long half = Mined(true, 1800) - Mined(false, 1800), later = Mined(true, 6000) - Mined(false, 6000);
+            Assert.Greater(half, 0);
+            Assert.That(later, Is.EqualTo(half).Within(half * .02 + 20), "nothing more after it is over");
+        }
     }
 }
