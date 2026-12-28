@@ -56,7 +56,7 @@ namespace Pachari.Tests
         private long Growth(GameSession session) => session.Farming.GetPlot(0).growthDurationTicks;
 
         [Test]
-        public void ACropThatPlantsItselfAgainTakesTheSpeedOfNow()
+        public void WhatGrowsKeepsItsTimeAndTheNextPlantingTakesTheSpeedOfNow()
         {
             var session = New("farming", 9);
             Assert.IsTrue(session.Farming.TryPlant(0, "wheat", T0));
@@ -64,27 +64,11 @@ namespace Pachari.Tests
             session.Skills.SetXp("farming", XpTable.XpForLevel(90)); // four steps of Mastery make crops faster
             long fast = session.Farming.GrowthTicks(session.Farming.GetCrop("wheat"));
             Assert.Less(fast, slow);
-            Assert.AreEqual(slow, Growth(session), "what grows already keeps its time");
-            long ripe = session.Farming.GetPlot(0).nextHarvestUtcTicks;
-            session.Farming.Tick(new DateTime(ripe, DateTimeKind.Utc));
-            Assert.AreEqual((fast, ripe + fast), (Growth(session), session.Farming.GetPlot(0).nextHarvestUtcTicks));
-        }
-
-        [Test]
-        public void TheFarmBringsAsMuchAwayAsWithTheGameOpen()
-        {
-            (long xp, long next) After(bool open)
-            {
-                var session = New("farming", 9);
-                Assert.IsTrue(session.Farming.TryPlant(0, "wheat", T0));
-                session.Skills.SetXp("farming", XpTable.XpForLevel(90));
-                long before = session.Skills.GetXp("farming");
-                if (open) for (int minute = 1; minute <= 600; minute++) session.Farming.Tick(T0.AddMinutes(minute));
-                else session.Farming.Tick(T0.AddMinutes(600));
-                return (session.Skills.GetXp("farming") - before, session.Farming.GetPlot(0).nextHarvestUtcTicks);
-            }
-            Assert.AreEqual(After(true).next, After(false).next);
-            Assert.AreEqual(After(true).xp, After(false).xp, 25, "each harvest is rounded for itself");
+            Assert.AreEqual(slow, Growth(session));
+            var ripe = new DateTime(session.Farming.GetPlot(0).nextHarvestUtcTicks, DateTimeKind.Utc);
+            Assert.AreEqual(1, session.Farming.Harvest(0, ripe).Harvested);
+            Assert.IsTrue(session.Farming.TryPlant(0, "wheat", ripe));
+            Assert.AreEqual((fast, ripe.Ticks + fast), (Growth(session), session.Farming.GetPlot(0).nextHarvestUtcTicks));
         }
 
         // ---- the cauldron ----

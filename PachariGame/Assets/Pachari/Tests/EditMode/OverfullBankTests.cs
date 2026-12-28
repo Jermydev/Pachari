@@ -42,19 +42,7 @@ namespace Pachari.Tests
             var planted = DateTime.UtcNow;
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, planted));
             long before = session.Inventory.Count(crop.ProduceItem.Id);
-            session.Farming.Tick(planted.AddHours(crop.GrowthHours + 1));
-            Assert.Greater(session.Inventory.Count(crop.ProduceItem.Id), before);
-        }
-
-        [Test]
-        public void TheLastHarvestOfAPlotComesInWithItsSeed()
-        {
-            var crop = session.Farming.Crops.First(c => c.SeedReturn > 0);
-            var planted = DateTime.UtcNow;
-            session.Farming.SetReplant(0, false);
-            Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, planted));
-            long before = session.Inventory.Count(crop.ProduceItem.Id);
-            session.Farming.Tick(planted.AddHours(crop.GrowthHours + 1));
+            session.Farming.HarvestAll(planted.AddHours(crop.GrowthHours + 1));
             Assert.Greater(session.Inventory.Count(crop.ProduceItem.Id), before);
         }
 
@@ -113,7 +101,7 @@ namespace Pachari.Tests
             session.Inventory.Set(crop.ProduceItem.Id, 0);
             var planted = DateTime.UtcNow;
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, planted));
-            session.Farming.Tick(planted.AddHours(crop.GrowthHours + 1));
+            session.Farming.HarvestAll(planted.AddHours(crop.GrowthHours + 1));
             Assert.AreEqual(0, session.Inventory.Count(crop.ProduceItem.Id));
         }
     }

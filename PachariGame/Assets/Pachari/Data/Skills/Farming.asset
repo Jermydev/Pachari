@@ -63,7 +63,7 @@ MonoBehaviour:
     requiredLevel: 30
     growthHours: 3
     xp: 10000
-    harvestQuantity: 12
+    harvestQuantity: 15
     seedItem: {fileID: 11400000, guid: 2209a1706df30fc40bce2e3dbd0d089f, type: 2}
     produceItem: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
   - id: pumpkin
@@ -71,7 +71,7 @@ MonoBehaviour:
     requiredLevel: 45
     growthHours: 4
     xp: 29000
-    harvestQuantity: 12
+    harvestQuantity: 15
     seedItem: {fileID: 11400000, guid: be4c2373226253b41beda83bf31e2831, type: 2}
     produceItem: {fileID: 11400000, guid: b3db33730e38afc47ac469825a267ed1, type: 2}
   - id: silverbeet

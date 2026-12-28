@@ -38,7 +38,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AFarmingAbsenceCountsEveryRound()
+        public void TheFarmingPetComesWithTheHoursOfTheHarvests()
         {
             var session = New();
             var crop = session.Farming.Crops.First(c => c?.ProduceItem != null);
@@ -47,9 +47,9 @@ namespace Pachari.Tests
             double manyRounds = Companions.ChanceFor(level, 24 * crop.GrowthHours * 3600.0 * Companions.FarmingWorkMultiplier / Math.Max(1, session.Farming.UnlockedPlotCount));
             double dice = (oneRound + manyRounds) / 2;
             session.Companions = new Companions(session.Skills, () => dice);
-            session.RecordFarmRounds(crop.ProduceItem.Id, 1);
+            session.RecordFarmHours(crop.GrowthHours);
             Assert.AreEqual(0, session.Companions.FoundCount, "one round is not enough for this roll");
-            session.RecordFarmRounds(crop.ProduceItem.Id, 24);
+            session.RecordFarmHours(24 * crop.GrowthHours);
             Assert.AreEqual(1, session.Companions.FoundCount, "24 rounds are");
         }
 

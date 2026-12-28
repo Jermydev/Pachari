@@ -600,9 +600,9 @@ namespace Pachari.Tests
             Assert.IsFalse(Shown(dot) || Shown(hover), "all are empty");
         }
 
-        /// <summary>A harvest comes in by itself. Only when the bank has no room it waits, and then Farming says so.</summary>
+        /// <summary>A ripe crop waits for the player, and Farming says so in the list.</summary>
         [Test]
-        public void AGreenDotSaysThatRipeCropsWaitForRoom()
+        public void AGreenDotSaysThatCropsAreRipe()
         {
             var session = Play(99, true);
             Show();
@@ -619,9 +619,12 @@ namespace Pachari.Tests
             Picture(50);
             Assert.IsTrue(Shown(dot));
             Call("ShowSkillHoverTooltip", database.Get("farming"), ListRow("farming"));
-            Assert.AreEqual("1 crop is ripe. Make room in your bank.", root.Q<Label>("skill-hover-ready").text);
+            Assert.AreEqual("1 crop is ripe", root.Q<Label>("skill-hover-ready").text);
+            session.Farming.HarvestAll(later);
+            Picture(50);
+            Assert.IsTrue(Shown(dot), "no room for it, so it stays");
             session.Inventory.Set(crop.ProduceItem.Id, 1);
-            session.Farming.Tick(later);
+            session.Farming.HarvestAll(later);
             Picture(50);
             Assert.IsFalse(Shown(dot), "it is in the bank");
         }
