@@ -7682,10 +7682,10 @@
 .shop-tabgroup__tabs { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
 .shop-tabgroup--apart { margin-top: 6px; padding-top: 8px; border-top-width: 2px; border-top-color: rgba(181, 143, 72, 0.7); }
 .shop-part { flex-shrink: 0; margin-bottom: 14px; padding: 0 10px 6px 10px; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.7); background-color: rgba(22, 13, 9, 0.55); }
-.shop-part--gear, .shop-part--seeds { border-color: rgba(96, 140, 150, 0.8); }
+.shop-part--gear, .shop-part--seeds, .shop-part--ammo { border-color: rgba(96, 140, 150, 0.8); }
 .shop-part--upgrades { border-color: rgba(214, 170, 96, 0.8); }
 .shop-part__heading { margin: 0 -10px 8px -10px; padding: 5px 12px; font-size: var(--text-18); letter-spacing: 2px; -unity-font-style: bold; color: rgb(246, 228, 184); background-color: rgba(70, 52, 34, 0.96); }
-.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { background-color: rgba(68, 42, 30, 0.96); color: rgb(196, 232, 238); }
+.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading, .shop-part--ammo .shop-part__heading { background-color: rgba(68, 42, 30, 0.96); color: rgb(196, 232, 238); }
 .upgrade-group--ready .upgrade-group__count { color: rgb(150, 220, 140); }
 .shop-tabgroup .upgrade-group { height: 58px; padding: 1px 4px; margin-bottom: 4px; }
 .shop-tabgroup .upgrade-group__icon { width: 20px; height: 20px; }

@@ -261,6 +261,7 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             string arrows = session.Combat.ArrowLine(me.Style);
             if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0 || session.Combat.IsMakeshift(me.Style));
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);

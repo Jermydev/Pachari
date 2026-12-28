@@ -213,6 +213,7 @@ namespace Pachari.Game
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
             if (IsStandingStill(ref deltaSeconds)) return;
             foughtSeconds += deltaSeconds;
+            supplySeconds += deltaSeconds;
             // Counted to the end of this step: below zero means that the wait ended that long before it.
             potionCooldown = System.Math.Max(0, potionCooldown) - deltaSeconds;
             if (enemyHealth <= 0)

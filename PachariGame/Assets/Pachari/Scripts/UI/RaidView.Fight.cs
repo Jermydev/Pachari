@@ -213,6 +213,7 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             string arrows = session.Combat.ArrowLine(me.Style);
             if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
             ownPotions.EnableInClassList("raid__copy--bad", left == 0 || session.Combat.IsMakeshift(me.Style));
             var type = session.Combat.DamageTypeOf(me.Style);
             int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);

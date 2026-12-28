@@ -248,7 +248,10 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private string PotionLine(RaidBoss boss)
+        private string PotionLine(RaidBoss boss) => session.Combat.CanBeCrushed(boss, raids.Style) ? BringLine(boss)
+            : $"{BringLine(boss)}\n{Supply.Lines(session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))}";
+
+        private string BringLine(RaidBoss boss)
         {
             bool raid = !boss.IsDungeon;
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);

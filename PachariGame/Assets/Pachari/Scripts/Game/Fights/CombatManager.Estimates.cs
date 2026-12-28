@@ -74,10 +74,10 @@ namespace Pachari.Game
         private double EstimatedRecoveryPerFight =>
             RecoveryAfterWin + Forecast.Healed;
 
-        /// <summary>The words for how long potions last here: about a night, some hours, and hardly any time.</summary>
+        /// <summary>The words for how long a player holds out here: about a night, some hours, and hardly any time.</summary>
         private const double NightHeld = 9 * 3600, AWhile = 3600, NotLong = 300;
 
-        /// <summary>A short plain line on how long the player would last here, for the pace estimate. In words: how many potions a fight takes is for the player to find out.</summary>
+        /// <summary>A short plain line on what is wrong here, for the pace estimate. Empty when nothing is: how long the potions and the arrows last stands beside it (<see cref="SuppliesNow"/>).</summary>
         public string SurvivalText
         {
             get
@@ -88,7 +88,7 @@ namespace Pachari.Game
                 double seconds = EstimatedSecondsToFall;
                 if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 bool withPotions = NextPotion != null;
-                if (makeshift) return $"{MakeshiftText} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}";
+                if (makeshift) return $"{MakeshiftText} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}".TrimEnd();
                 if (IsActive && activeDungeon != null && ActiveSkillId == "ranged" && !OldArrowRule && RunArrows(activeDungeon, "ranged", true) == null) return $"Your {AmmoWord} will not last for this run. {ThenHalf}";
                 bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);
