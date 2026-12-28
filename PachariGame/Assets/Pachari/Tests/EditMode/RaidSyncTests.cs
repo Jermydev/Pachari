@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Online;
 using Pachari.Save;
 using Pachari.Skills;
@@ -306,6 +307,9 @@ namespace Pachari.Tests
         public void AWeakGroupFallsAndLosesNothing()
         {
             var (net, host, guest) = StartedRaid(20);
+            // With potions without end the dice decided whether they fell in time. With five each they fall for sure.
+            foreach (var raider in new[] { host, guest })
+                raider.Session.Inventory.Set(raider.Session.Equipment.GetItemId("combat", EquipmentSlot.Potion), 5);
             var xp = guest.Session.Skills.All.ToDictionary(p => p.Key, p => p.Value);
             int gear = guest.Session.Equipment.All.Count();
             Pass(net, 900, host, guest);
