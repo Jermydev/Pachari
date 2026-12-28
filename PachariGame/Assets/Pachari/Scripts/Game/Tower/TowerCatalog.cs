@@ -94,7 +94,7 @@ namespace Pachari.Game
             var own = near[(int)(dice / 3 % near.Count)];
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
-                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss, 
+                own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss,
                 EnemiesDodge.IsOn ? new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }) : WeakSpots.StrongTo(hit, one, two));
             return new TowerFloor
             {
