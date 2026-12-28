@@ -166,6 +166,28 @@ namespace Pachari.Tests
             Assert.AreEqual(2, Blows(true));
         }
 
+        /// <summary>The ring says what it does: in a climb of the Endless Tower it catches its wearer once, however many floors it goes on.</summary>
+        [Test]
+        public void TheLastStandSaysHowOftenItHelps()
+        {
+            var db = Database();
+            var ring = Pieces().First(p => p.GearPerks.Any(g => g.perk == GearPerk.LastStand));
+            var session = RaidSimulation.Crafted(db, 99, potions: 0);
+            Wear(session, "melee", ring, EquipmentSlot.Ring1);
+            var tower = new EndlessTower(session, db, _ => { }, new Random(5)) { Clock = new TowerSimulation.Clock() };
+            tower.UseStyle("melee");
+            Assert.IsTrue(tower.Enter(), tower.WhyNot());
+            var me = tower.Fighter;
+            int caught = 0, floors = 0;
+            me.Struck += (what, _) => { if (what == RaidStrike.Blow && me.Health == 1) caught++; };
+            for (int i = 0; i < 400000 && tower.IsRunning; i++) { floors = tower.Floor.Number; tower.Tick(.25f); }
+            Assert.IsFalse(tower.IsRunning, "without potions a climb ends");
+            Assert.Greater(floors, 5, "over many floors");
+            Assert.AreEqual(1, caught, "once for the whole climb");
+            string said = GearPerks.Sentence(GearPerk.LastStand, 1, "combat");
+            Assert.AreEqual("Once per fight, a deadly hit leaves you with 1 health. A climb in the Endless Tower counts as one fight", said);
+        }
+
         [Test]
         public void GoldRingsRaiseTheGoldOfRealFights()
         {

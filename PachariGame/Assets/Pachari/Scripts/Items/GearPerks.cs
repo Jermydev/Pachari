@@ -115,7 +115,7 @@ namespace Pachari.Items
             GearPerk.HealAfterWin => $"heals {amount}% of your health after each win",
             GearPerk.LastGuard => $"{amount}% less damage taken below a third of your health",
             GearPerk.BossDamage => $"+{amount}% damage against bosses",
-            GearPerk.LastStand => "once per fight, a deadly hit leaves you with 1 health",
+            GearPerk.LastStand => "once per fight, a deadly hit leaves you with 1 health. A climb in the Endless Tower counts as one fight",
             GearPerk.StrikeTwice => $"{amount}% chance to strike twice",
             _ => "",
         };
