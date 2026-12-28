@@ -16,6 +16,8 @@ namespace Pachari.Game
         private readonly Dictionary<string, Dictionary<int, long>> given = new();
         // How much of that came from guests in the player's camp.
         private readonly Dictionary<string, Dictionary<int, long>> byGuests = new();
+        // Gifts for a good that the next level doesn't ask for in this game, but in the one that wrote the save (GameSession.IsFromLater).
+        private readonly List<TownDonationEntry> later = new();
         // The host's levels while in their camp (only the buildings that help skills), else empty.
         private readonly Dictionary<string, int> shared = new();
 
@@ -48,6 +50,7 @@ namespace Pachari.Game
             levels[id] = level;
             given.Remove(id); // what was given belonged to the next level of the old one
             byGuests.Remove(id);
+            later.RemoveAll(g => g.building == id);
             LevelChanged?.Invoke(id, level);
             return true;
         }
@@ -179,6 +182,7 @@ namespace Pachari.Game
                             if (pair.Value > 0 && pair.Key < needs.Count)
                                 yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value, of = needs[pair.Key].Count, goods = needs.Count - 1, guests = GivenByGuests(building.Id, pair.Key) };
                     }
+                foreach (var gift in later) yield return gift; // behind the others: they say how many goods were asked for
             }
         }
 
@@ -191,13 +195,18 @@ namespace Pachari.Game
         {
             long sigilsBack = 0;
             GiftsConverted = false;
+            later.Clear();
             if (entries == null) return 0;
             var goodsThen = new Dictionary<string, int>(); // how many goods the level of a building asked for when they were given
             foreach (var entry in entries)
             {
                 if (entry.building == null || !levels.ContainsKey(entry.building)) continue;
                 var needs = NextNeeds(entry.building);
-                if (entry.need < 0 || entry.need >= needs.Count) continue;
+                if (entry.need < 0 || entry.need >= needs.Count)
+                {
+                    if (entry.need > 0 && entry.amount > 0 && needs.Count > 0) later.Add(entry);
+                    continue;
+                }
                 if (!given.TryGetValue(entry.building, out var row)) given[entry.building] = row = new Dictionary<int, long>();
                 var need = needs[entry.need];
                 bool sigils = need.ItemId == TownNeeds.Sigil;
@@ -221,6 +230,7 @@ namespace Pachari.Game
                     levels[building.Id]++;
                     given.Remove(building.Id);
                     byGuests.Remove(building.Id);
+                    later.RemoveAll(g => g.building == building.Id);
                 }
             return sigilsBack;
         }
