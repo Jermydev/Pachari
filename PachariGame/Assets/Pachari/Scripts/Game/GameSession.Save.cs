@@ -53,6 +53,7 @@ namespace Pachari.Game
             // Before anything asks what is open: the job that ran must go on, and the time away with it.
             if (!data.craftLevelsKnown) session.Skills.KeepOpenRecipes();
             foreach (string id in data.keptRecipes ?? new List<string>()) session.Skills.KeepRecipe(id);
+            session.Skills.KeepOpenWaters();
             if (data.items != null)
             {
                 foreach (var entry in data.items)
@@ -336,7 +337,7 @@ namespace Pachari.Game
             Cauldrons.Save(data);
             Brews.Save(data);
             data.craftLevelsKnown = true;
-            data.keptRecipes = Skills.KeptRecipes.ToList();
+            data.keptRecipes = Skills.KeptForTheSave.ToList();
             data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);

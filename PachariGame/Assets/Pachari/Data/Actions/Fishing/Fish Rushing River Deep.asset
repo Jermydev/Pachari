@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fishing.river.deep
   displayName: Rushing River Deep
   skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
-  requiredLevel: 31
+  requiredLevel: 35
   duration: 6.6
   xp: 0
   item: {fileID: 0}

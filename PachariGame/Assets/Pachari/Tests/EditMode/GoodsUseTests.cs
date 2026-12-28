@@ -68,7 +68,8 @@ namespace Pachari.Tests
         public void NothingFromLevelSeventyUpCanOnlyBeSold()
         {
             var idle = Levels().Where(l => l.Value.level >= Late).Select(l => database.FindItem(l.Key)).Where(i => UsesOf(i).Count == 0).Select(i => i.Id).ToList();
-            Assert.IsEmpty(idle, "give these a use in the town, an upgrade, a raid or a recipe: " + string.Join(", ", idle));
+            // The tentacle was always a catch to sell. It counts here since the deep Open Sea opens at 72 instead of 68. As soon as it has a use this fails, and it comes off.
+            CollectionAssert.AreEqual(new[] { "kraken_tentacle" }, idle, "give the others a use in the town, an upgrade, a raid or a recipe: " + string.Join(", ", idle));
         }
 
         [Test]

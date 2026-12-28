@@ -112,7 +112,8 @@ namespace Pachari.Editor
         // --- Waters and spots ---------------------------------------------------------------------
 
         // Twelve waters, each with two spots. The rods form a chain: rod N fishes water N's shallows and
-        // water N-1's deep spot, so every new rod opens two spots (the Wooden Rod only the first shallows).
+        // water N-1's deep spot, so every new rod opens two spots (the Wooden Rod only the first shallows): the shallows of
+        // the new water at once and the deep spot a few levels later (WaterLevels).
         // Shallows: smaller fish and more junk. Deep: bigger fish, fewer snags, more rare finds and chests.
         private sealed class Water
         {
@@ -201,7 +202,7 @@ namespace Pachari.Editor
         private sealed class Spot
         {
             public Water Water; public bool Deep; public int Tier;
-            public int Level => Rods[Tier - 1].Level;
+            public int Level => WaterLevels.Of(Id, Rods[Tier - 1].Level);
             // The shallows keep the water's old action id, so saves that were fishing there still resume.
             public string Id => Deep ? $"fishing.{Water.Id}.deep" : $"fishing.{Water.Id}";
             public string Name => $"{Water.Name} {(Deep ? "Deep" : "Shallows")}";

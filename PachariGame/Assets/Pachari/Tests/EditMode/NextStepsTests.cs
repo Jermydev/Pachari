@@ -184,7 +184,7 @@ namespace Pachari.Tests
             foreach (var skill in database.Skills) Level(skill.Id, 60);
             ItemPlace ruby = ItemPlaces.Find(session, database, "uncut_ruby"), marlin = ItemPlaces.Find(session, database, "raw_marlin");
             Assert.AreEqual((false, "Mining, level 76"), (ruby.Open, ruby.Text));
-            Assert.AreEqual((false, "Fishing, level 68"), (marlin.Open, marlin.Text));
+            Assert.AreEqual((false, "Fishing, level 72"), (marlin.Open, marlin.Text));
         }
 
         // ---- Gold ----

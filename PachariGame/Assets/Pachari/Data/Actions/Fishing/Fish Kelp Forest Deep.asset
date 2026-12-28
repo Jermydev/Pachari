@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fishing.kelp.deep
   displayName: Kelp Forest Deep
   skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
-  requiredLevel: 61
+  requiredLevel: 65
   duration: 8.2
   xp: 0
   item: {fileID: 0}

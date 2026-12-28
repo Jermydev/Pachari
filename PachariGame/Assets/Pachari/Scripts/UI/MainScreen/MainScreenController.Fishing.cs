@@ -102,11 +102,10 @@ namespace Pachari.UI
         // spot the equipped rod can fish.
         private SkillAction CastNow(List<SkillAction> areas)
         {
-            int fishingLevel = playerSkills.GetLevel("fishing");
             int rodTier = EquippedFishingRod()?.ToolTier ?? 0;
-            return areas.FirstOrDefault(a => a.Id == fishingAreaId && a.RequiredLevel <= fishingLevel)
+            return areas.FirstOrDefault(a => a.Id == fishingAreaId && !a.IsAhead(playerSkills))
                 ?? (runner?.Current != null && areas.Contains(runner.Current) ? runner.Current : null)
-                ?? areas.Where(a => a.RequiredLevel <= fishingLevel && a.RequiredToolTier <= rodTier)
+                ?? areas.Where(a => !a.IsAhead(playerSkills) && a.RequiredToolTier <= rodTier)
                     .OrderBy(a => a.RequiredToolTier).ThenBy(a => !a.IsDeepSpot).LastOrDefault()
                 ?? areas.FirstOrDefault();
         }
@@ -187,7 +186,7 @@ namespace Pachari.UI
                 // Clicking the water (not a spot row) shows the best spot there the equipped rod can fish.
                 tile.RegisterCallback<ClickEvent>(_ =>
                 {
-                    if (shallows.RequiredLevel > playerSkills.GetLevel("fishing")) return;
+                    if (shallows.IsAhead(playerSkills)) return;
                     if (deep != null && CanFishSpot(deep, notify: false)) ShowFishingSpot(deep);
                     else ShowFishingSpot(shallows);
                 });
@@ -218,7 +217,7 @@ namespace Pachari.UI
                     // Nothing to fish with: to the recipe of the rod, or to the rods in the bank.
                     if (RodToMake() is { } recipe) OpenFound(Pachari.Game.NextSteps.RecipeLink(recipe));
                     else if (RodToPutOn() is { } rod) PutOnRod(rod);
-                    else if (fishingCast.RequiredLevel <= playerSkills.GetLevel("fishing") && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
+                    else if (!fishingCast.IsAhead(playerSkills) && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
                     else CanFishSpot(fishingCast, notify: true);
                     return;
                 }
@@ -273,7 +272,7 @@ namespace Pachari.UI
                 about.AddToClassList("fishing__about");
                 castColumn.Add(about);
             }
-            var castHint = new Label("Each new rod opens the deep water here and the shallows of the next water. Better rods catch bigger fish, less junk and more treasure.");
+            var castHint = new Label("Each new rod opens the shallows of the next water, and a few levels later the deep water here. Better rods catch bigger fish, less junk and more treasure.");
             castHint.AddToClassList("fishing__hint");
             castColumn.Add(castHint);
             fishingTable = new VisualElement();
@@ -334,7 +333,7 @@ namespace Pachari.UI
             chip.RegisterCallback<ClickEvent>(evt =>
             {
                 evt.StopPropagation();
-                if (spot.RequiredLevel <= playerSkills.GetLevel("fishing")) ShowFishingSpot(spot);
+                if (!spot.IsAhead(playerSkills)) ShowFishingSpot(spot);
                 else CanFishSpot(spot, notify: true);
             });
             row.Add(chip);
@@ -344,9 +343,8 @@ namespace Pachari.UI
         // True when the equipped rod and the Fishing level both reach a spot. With notify, says what is missing.
         private bool CanFishSpot(SkillAction spot, bool notify)
         {
-            int level = playerSkills.GetLevel("fishing");
             var rod = EquippedFishingRod();
-            if (spot.RequiredLevel > level)
+            if (spot.IsAhead(playerSkills))
             {
                 if (notify) ShowNotice($"{SpotName(spot)} needs Fishing level {spot.RequiredLevel} and {SuitedRodName(spot)}");
                 return false;
@@ -380,7 +378,7 @@ namespace Pachari.UI
             int ownedTier = Mathf.Max(rodTier, FishingRods().Where(r => inventory.Count(r.Id) > 0).Select(r => r.ToolTier).DefaultIfEmpty(0).Max());
             foreach (var water in fishingWaterTiles)
             {
-                bool locked = water.Shallows.RequiredLevel > level;
+                bool locked = water.Shallows.IsAhead(playerSkills);
                 bool isShown = water.Shallows == fishingCast || water.Deep == fishingCast;
                 water.Tile.EnableInClassList("fishing-area--shown", isShown);
                 water.Tile.EnableInClassList("fishing-area--active", runner?.Current == water.Shallows || runner?.Current == water.Deep);
@@ -396,7 +394,7 @@ namespace Pachari.UI
                 foreach (var (spot, chip) in new[] { (water.Shallows, water.ShallowChip), (water.Deep, water.DeepChip) })
                 {
                     if (spot == null || chip == null) continue;
-                    bool ready = spot.RequiredToolTier <= rodTier && spot.RequiredLevel <= level;
+                    bool ready = spot.RequiredToolTier <= rodTier && !spot.IsAhead(playerSkills);
                     chip.EnableInClassList("fishing-spot--on", spot == fishingCast);
                     chip.EnableInClassList("fishing-spot--ready", ready);
                     chip.EnableInClassList("fishing-spot--active", runner?.Current == spot);
