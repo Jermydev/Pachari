@@ -85,6 +85,7 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(card.width, 1024);
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"), session.Combat.LastMessage);
             panel.Refresh();
+            panel.UpdateAnimation(0, .1f); // it draws with the next picture of the game
             Assert.AreEqual(area.Enemies[0].Picture, root.Q<Image>("combat-stage-enemy-portrait").image);
         }
 
