@@ -144,8 +144,10 @@ namespace Pachari.Tests
             public FarmPc(ClockMarkTests tests, DateTime clock, bool closes)
             {
                 (this.tests, this.clock, this.closes) = (tests, clock, closes);
-                Session = tests.Player();
+                Session = tests.Player().WithoutPetLuck();
                 Session.TimeMark.Restore(0); // Player() lives in 2030
+                // A crop that plants itself again grows at the speed of now. At the highest level and without a new companion no harvest changes that speed, so two farmers can be compared.
+                Session.Skills.SetXp("farming", XpTable.XpForLevel(99));
                 Session.Inventory.Add("wheat_seed", 50);
                 Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", Session.TimeMark.Observe(clock)));
                 Session.TickFarming(clock); // the next frame
@@ -156,7 +158,7 @@ namespace Pachari.Tests
                 if (closes)
                 {
                     var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Session.ToSaveData(clock)));
-                    Session = GameSession.FromSave(0, data, tests.database);
+                    Session = GameSession.FromSave(0, data, tests.database).WithoutPetLuck();
                     Session.TimeMark.Restore(data.lastSavedUtcTicks); // FromSave looked at the real clock
                     var now = Session.TimeMark.Observe(to);
                     Session.ApplyOfflineProgress(data.AwaySince(now), now);
