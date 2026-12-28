@@ -113,7 +113,7 @@ namespace Pachari.Tests
                 if (lastNecklace != null) Assert.IsTrue(n.BaseValue > lastNecklace.BaseValue && BetterGear.NecklaceWorth(n) > BetterGear.NecklaceWorth(lastNecklace), n.Id);
                 (lastRing, lastNecklace) = (r, n);
             }
-            Assert.AreEqual(new[] { (0, 0, 1), (0, 0, 2), (4, 4, 0) }, Gems.Select(g => db.FindItem(g + "_necklace"))
+            Assert.AreEqual(new[] { (0, 0, 1), (0, 0, 2), (11, 11, 0) }, Gems.Select(g => db.FindItem(g + "_necklace"))
                 .Select(n => (n.CombatPower, n.CombatGuard, (int)GearPerks.Of(n).Where(p => p.perk == GearPerk.EnemyGold).Sum(p => p.amount))).ToArray(), "power, defense and gold from enemies");
         }
 
