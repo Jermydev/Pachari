@@ -28,6 +28,8 @@ namespace Pachari.Game
         public SpecialFight Special;
         /// <summary>The seconds until the next potion can be drunk.</summary>
         public double PotionWait;
+        /// <summary>How long the last run took.</summary>
+        public double Seconds;
     }
 
     /// <summary>
@@ -48,6 +50,8 @@ namespace Pachari.Game
 
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
         private bool unlucky;
+        /// <summary>In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>). 1 in every real fight.</summary>
+        private double luckShare = 1;
         /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
         private bool trial;
         private int trialFalls;
@@ -102,7 +106,8 @@ namespace Pachari.Game
         // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
         /// <param name="luckNumber">Null: with the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall: another number, another run.</param>
         /// <param name="carried">The health and the special attacks the run begins with, and afterwards what it left of them for the next one; full health and empty ones when left out.</param>
-        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed, RunStart carried = null)
+        /// <param name="luckShare">Which part of the blocks and dodges comes; 1 for a run as it is really played.</param>
+        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed, RunStart carried = null, double luckShare = 1)
         {
             const long plenty = 1_000_000;
             bool worstLuck = luckNumber == null;
@@ -114,21 +119,22 @@ namespace Pachari.Game
             if (potion != null) bag.Set(potion.Id, plenty);
             if (arrows != null) bag.Set(arrows.Id, arrowsHad);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
-                { unlucky = worstLuck, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
+                { unlucky = worstLuck, luckShare = luckShare, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
             if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
+            double seconds = 0;
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {
                 if (luckNumber is { } number) Random.InitState(number);
                 run.EnterDungeon(dungeon, style);
-                for (double t = 0; run.IsActive && (worstLuck || run.trialFalls == 0) && t < LongestRunSeconds; t += TrialStepSeconds) run.Tick(TrialStepSeconds);
+                for (; run.IsActive && (worstLuck || run.trialFalls == 0) && seconds < LongestRunSeconds; seconds += TrialStepSeconds) run.Tick(TrialStepSeconds);
             }
             finally { Random.state = luck; }
 
-            if (carried != null) (carried.Health, carried.PotionWait) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds));
+            if (carried != null) (carried.Health, carried.PotionWait, carried.Seconds) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds);
             arrowsUsed = arrows != null ? arrowsHad - bag.Count(arrows.Id) : 0;
             bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.trialFalls > 0;
             if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);

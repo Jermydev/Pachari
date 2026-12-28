@@ -18,6 +18,18 @@ namespace Pachari.Game
         /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
         /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
         private const int TriedRuns = 300;
+        /// <summary>
+        /// In the tried runs only this part of the blocks and dodges comes. So many runs with a real luck would only find what goes wrong once in a hundred runs, and that is
+        /// a fall every few hours. Who never falls with this much bad luck is safe.
+        /// </summary>
+        internal const double TrialLuck = .4;
+        /// <summary>
+        /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
+        /// <see cref="RiskAnHour"/> means in the lands.
+        /// </summary>
+        private const double FairerHours = 50;
+        /// <summary>In a run of a minute and a half a quarter of the blocks and dodges is missing then, in a longer one less: the more blows, the more the luck evens out.</summary>
+        internal static double FairerLuck(double runSeconds) => 1 - .25 * Math.Sqrt(Math.Min(1, 90 / runSeconds));
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
@@ -30,6 +42,11 @@ namespace Pachari.Game
         {
             public int gear, styleLevel, defenceLevel, runs, quarters;
             public bool isOver, holds;
+            /// <summary>There was a fall with <see cref="TrialLuck"/>: now the runs have <see cref="FairerLuck"/>, for so many seconds up to now.</summary>
+            public bool again;
+            public double seconds;
+            /// <summary>How long one run takes.</summary>
+            public double length;
             public RunStart carried;
             /// <summary>The answer before the last change of gear or level.</summary>
             public bool? before;
@@ -126,7 +143,7 @@ namespace Pachari.Game
         private bool MakesUpForBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
             HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsByBlows(potion, enemy, style) <= RiskAnHour;
 
-        /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs.</summary>
+        /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs with bad luck.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
             potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), double.PositiveInfinity).holds;
 
@@ -150,14 +167,32 @@ namespace Pachari.Game
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
-                // First the worst luck there is. Then every run has a luck of its own, and the same question gets the same answer.
-                if (trial.runs % RunsInARow == 1) trial.carried = StartOf(style, trial.runs / RunsInARow, quarters);
-                var run = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _, trial.runs == 0 ? null : trial.carried);
-                trial.isOver = trial.runs == 0 ? run.IsHarmless : run.CanFall || trial.runs == TriedRuns;
+                // First the worst luck there is. Then every run has a luck of its own, worse than a real one, and the same question gets the same answer.
+                bool worst = trial.runs == 0;
+                if (worst) trial.carried = new RunStart { Health = PlayerMaximumHealth };
+                else if (trial.runs % RunsInARow == 1) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
+                var run = PlayOut(dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : TrialLuck);
+                if (worst) trial.length = trial.carried.Seconds;
+                if (trial.again) trial.seconds += trial.carried.Seconds;
+                if (run.CanFall && !worst && !trial.again) (trial.again, trial.runs) = (true, 0);
+                else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, quarters)
+                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == TriedRuns);
                 trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
+        }
+
+        /// <summary>
+        /// One run that costs no potion says nothing about the next one: the health is not full again between two runs. Only who drinks nothing in a whole row of them
+        /// with the worst luck needs no potion there. All others are tried out like everybody, or the weakest potion would be called strong enough and fail an hour later.
+        /// </summary>
+        private bool LastsWithoutPotions(DungeonDefinition dungeon, string style, ItemDefinition potion, int quarters)
+        {
+            var row = StartOf(style, 0, quarters);
+            for (int i = 0; i < RunsInARow; i++)
+                if (!PlayOut(dungeon, style, potion, null, out _, row).IsHarmless) return false;
+            return true;
         }
 
         // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.
