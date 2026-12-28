@@ -8,7 +8,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The farming page: plant all, the best crop, buying its seeds through the shop, how a crop looks as it grows, and the goal line.</summary>
+    /// <summary>The farming page: plant all, the best crop, buying its seeds through the shop, how a crop looks as it grows, and the way to a level.</summary>
     public class FarmingPageTests
     {
         private SkillDatabase database;
@@ -26,43 +26,29 @@ namespace Pachari.Tests
         [Test]
         public void PlantAllPlantsEveryFreePlotWhenThereAreSeeds()
         {
-            session.Inventory.Add("wheat_seed", 20);
-            var result = session.Farming.PlantAll(_ => "wheat", T0);
-            Assert.AreEqual(session.Farming.PlotCount, result.Free);
-            Assert.AreEqual(result.Free, result.Planted);
-            Assert.AreEqual(0, session.Farming.FreePlotCount);
+            session.Inventory.Set("wheat_seed", 30);
+            var result = session.PlantAllPlots(_ => "wheat", T0);
+            Assert.AreEqual((session.Farming.PlotCount, session.Farming.PlotCount), (result.Free, result.Planted));
+            Assert.AreEqual((0, 0L), (session.Farming.FreePlotCount, session.Inventory.Count("wheat_seed")));
             Assert.IsNull(result.ShortOf);
-        }
-
-        [Test]
-        public void PlantAllWithTooFewSeedsPlantsWhatThereIsAndNamesTheMissingSeeds()
-        {
-            session.Inventory.TryRemove("wheat_seed", session.Inventory.Count("wheat_seed"));
-            session.Inventory.Add("wheat_seed", 4);
-            var result = session.Farming.PlantAll(_ => "wheat", T0);
-            Assert.AreEqual(6, result.Free);
-            Assert.AreEqual(4, result.Planted);
-            Assert.AreEqual("Wheat Seeds", result.ShortOf);
-            Assert.AreEqual(2, session.Farming.FreePlotCount);
-            Assert.AreEqual(0, session.Inventory.Count("wheat_seed"));
         }
 
         [Test]
         public void PlantAllLeavesPlantedPlotsAloneAndUsesTheCropChosenForEachPlot()
         {
-            session.Inventory.Add("wheat_seed", 20);
+            session.GiveGold(100000);
+            session.Inventory.Set("wheat_seed", 20);
             Assert.IsTrue(session.Farming.TryPlant(0, "wheat", T0));
-            var result = session.Farming.PlantAll(i => i == 1 ? "wheat" : null, T0);
-            Assert.AreEqual(5, result.Free);
-            Assert.AreEqual(1, result.Planted);
-            Assert.AreEqual(4, session.Farming.FreePlotCount);
+            var result = session.PlantAllPlots(i => i == 1 ? "wheat" : null, T0);
+            Assert.AreEqual((5, 5), (result.Free, result.Planted));
+            CollectionAssert.AreEqual(new[] { "wheat", "wheat", "silverbeet", "silverbeet", "silverbeet", "silverbeet" }, session.Farming.AllPlots.Select(p => p.cropId));
         }
 
         [Test]
         public void TheBestCropIsTheHighestOneOpenToTheLevel()
         {
             var farming = session.Farming;
-            Assert.AreEqual("wheat", farming.BestCropFor(1).Id);
+            Assert.AreEqual("potato", farming.BestCropFor(1).Id, "as easy to grow as wheat, with more XP");
             foreach (int level in new[] { 20, 60, 95, 99 })
             {
                 var best = farming.BestCropFor(level);
@@ -86,15 +72,6 @@ namespace Pachari.Tests
             Assert.AreEqual(gold - 2L * session.ShopPrice(offer.GoldCost), session.Gold);
         }
 
-        [Test] public void SeedPacksCoverTheEmptyPlotsWithAtLeastOnePack() => Cases.Run(this);
-        [Case(6, 0, 5, 2)]
-        [Case(6, 10, 5, 1)]
-        [Case(1, 0, 5, 1)]
-        [Case(6, 6, 5, 1)]
-        [Case(1000, 0, 5, 99)]
-        private void SeedPacksCoverTheEmptyPlotsWithAtLeastOnePack(long wanted, long owned, int perPack, int expected) =>
-            Assert.AreEqual(expected, PassiveFarming.PacksToCover(wanted, owned, perPack));
-
         [Test]
         public void ACropGrowsThroughThreeStagesFromOneIcon()
         {
@@ -106,26 +83,19 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ASlowGoalNamesWhatAFullFieldWouldDoInsteadOfOver100Years()
+        public void TheWayToALevelIsCountedInFullHarvests()
         {
-            // One wheat plot: 125 XP an hour for 3 million XP; a full field of the best crop does 40 times as much.
-            string text = ForecastGoal.FarmingEta(3_000_000, 125, 5000, "Moonbloom", 6, 99, out string detail);
-            StringAssert.DoesNotContain("over 100 years", text);
-            StringAssert.Contains("full field", text);
-            StringAssert.Contains("Moonbloom", detail);
-            StringAssert.Contains("years", detail);
-        }
-
-        [Test]
-        public void AGoalThatIsCloseStaysAPlainEstimate()
-        {
-            string text = ForecastGoal.FarmingEta(10_000, 1000, 5000, "Moonbloom", 6, 20, out string detail);
-            Assert.AreEqual("~10h 0m to level 20", text);
-            Assert.IsNull(detail);
-            // A field that is already the best one has nothing better to offer.
-            text = ForecastGoal.FarmingEta(3_000_000, 5000, 5000, "Moonbloom", 6, 99, out detail);
-            StringAssert.Contains("to level 99", text);
-            Assert.IsNull(detail);
+            var farming = session.Farming;
+            session.Skills.SetXp("farming", XpTable.XpForLevel(98));
+            var crop = farming.BestCropFor(98);
+            double each = crop.Xp * 6.0, left = XpTable.XpForLevel(99) - XpTable.XpForLevel(98);
+            Assert.AreEqual((int)Math.Ceiling(left / each), farming.HarvestsTo(99, 0));
+            Assert.AreEqual((int)Math.Ceiling(left / each / 1.5), farming.HarvestsTo(99, 50));
+            Assert.AreEqual(0, farming.HarvestsTo(50, 0));
+            session.Skills.SetXp("farming", 0);
+            Assert.That(farming.HarvestsTo(99, 0), Is.InRange(120, 220), "better crops and new plots on the way are counted");
+            Assert.AreEqual("~150 full harvests to level 99", ForecastGoal.HarvestsText(150, 99));
+            Assert.AreEqual("1 full harvest to level 5", ForecastGoal.HarvestsText(1, 5));
         }
 
         [Test] public void LongWaitsAreToldInYears() => Cases.Run(this);

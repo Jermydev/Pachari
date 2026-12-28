@@ -200,7 +200,7 @@ namespace Pachari.Tests
             var now = DateTime.UtcNow;
             var session = Farmer(now, out _);
             var wheat = session.Farming.GetCrop("potato"); // an hour to grow: wheat now ripens inside a ten minute surge
-            session.Inventory.Add("potato_seed", 2);
+            session.Inventory.Add("potato_seed", 15);
             Assert.IsTrue(session.Farming.TryPlant(0, "potato", now), "planted before the surge");
             long normal = session.Farming.GetPlot(0).growthDurationTicks;
             TripleSpeedSurge(session, 600f);
@@ -217,7 +217,8 @@ namespace Pachari.Tests
 
             // The crop after this one takes the full normal time again.
             var ripe = now + session.TimeUntilRipe(0, now);
-            session.Farming.Tick(ripe.AddSeconds(1));
+            Assert.AreEqual(1, session.Farming.Harvest(0, ripe.AddSeconds(1)).Harvested);
+            Assert.IsTrue(session.Farming.TryPlant(0, "potato", ripe));
             Assert.AreEqual(TimeSpan.FromTicks(normal).TotalSeconds, session.TimeUntilRipe(0, ripe).TotalSeconds, 2);
         }
 

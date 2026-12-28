@@ -95,7 +95,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, WelcomeSummary.For(null, session.Skills, database.FindItem).Finds.Count);
         }
 
-        /// <summary>Crops grow while the player is away, and they teach. A level that came this way was told nowhere.</summary>
+        /// <summary>What the crops of a save from before version 35 taught until it was opened is told, also the level that came with it.</summary>
         [Test]
         public void WhatTheCropsTaughtIsTold()
         {
@@ -104,6 +104,7 @@ namespace Pachari.Tests
             var crop = session.Farming.Crops.OrderBy(c => c.RequiredLevel).First();
             session.Inventory.Set(crop.SeedItem.Id, 500);
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, now.AddHours(-20)));
+            session.Farming.OldRule = true;
             long before = session.Skills.GetXp("farming");
             int level = session.Skills.GetLevel("farming");
             var report = session.ApplyOfflineProgress(now.AddHours(-20), now);

@@ -136,9 +136,9 @@ namespace Pachari.Game
                 int percent = GearPerkOf("farming", GearPerk.Gold);
                 if (percent > 0) EarnWithWork(amount * (double)(skillDatabase.FindItem(itemId)?.BaseValue ?? 0) * percent / 100);
             };
-            Farming.HarvestCompleted += (crop, cycles, _) =>
+            Farming.HarvestCompleted += (crop, cycles, hours) =>
             {
-                FindWhileWorking(GearFinds.ForHarvest(crop), "farming", cycles);
+                FindWhileWorking(GearFinds.ForHarvest(hours), "farming", cycles);
                 long seeds = 0;
                 float chance = GearPerkOf("farming", GearPerk.Seeds) / 10f;
                 if (chance > 0) for (long n = 0; n < cycles; n++) if (GearDice.NextDouble() * 100 < chance) seeds++;

@@ -150,12 +150,15 @@ namespace Pachari.Tests
             BuyAll(session, "farming");
             Assert.Less(session.Farming.GrowthTicks(crop), plainGrowth);
             var start = DateTime.UtcNow;
-            session.Inventory.Set(crop.SeedItem.Id, 5);
+            session.Inventory.Set(crop.SeedItem.Id, 5 * 2880);
             session.Farming.Random = new Random(3);
             long got = 0;
             session.Farming.Harvested += (_, n) => got += n;
-            Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, start));
-            session.Farming.Tick(start.AddDays(60));
+            for (int time = 0; time < 2880; time++)
+            {
+                Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, start.AddHours(time)));
+                Assert.AreEqual(1, session.Farming.Harvest(0, start.AddHours(time + 1)).Harvested);
+            }
             long rounds = session.Statistics.ForSkill("farming").ActionsCompleted;
             Assert.That(got / (double)(rounds * crop.HarvestQuantity), Is.EqualTo(1.27 + .08 + .12).Within(.04), "upgrades and Mastery, the level goals, double harvests");
         }

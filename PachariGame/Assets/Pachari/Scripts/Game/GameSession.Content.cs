@@ -77,8 +77,8 @@ namespace Pachari.Game
             Bounties.Tick(DateTime.Now);
 
             Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), WorkedHours = id => WorkedSeconds(id) / 3600 };
-            // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
-            Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
+            // Crops count as work: a harvest stands for its time on the plot, shared by the plots.
+            Farming.HarvestCompleted += (_, rounds, hours) => RecordFarmHours(rounds * hours);
 
             Achievements = new Achievements(this, amount => AddGold(amount));
             ItemSets = new ItemSets(this, database, amount => AddGold(amount));
@@ -183,15 +183,11 @@ namespace Pachari.Game
             return bossIds.Contains(enemyId);
         }
 
-        /// <summary>
-        /// Crops left growing count as work for the farming pet: every finished round stands for its growing time, shared
-        /// by the plots. Hook the farming harvest event (crop, rounds) to this; a long time away is many rounds.
-        /// </summary>
-        public void RecordFarmRounds(string produceItemId, long rounds)
+        /// <summary>Work for the farming pet: the hours of all harvests together, shared by the plots.</summary>
+        public void RecordFarmHours(double hours)
         {
-            var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
-            if (crop == null || rounds <= 0) return;
-            double seconds = crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount);
+            if (hours <= 0) return;
+            double seconds = hours * 3600.0 / Math.Max(1, Farming.UnlockedPlotCount);
             Companions.Grow("farming", seconds);
             Companions.Work("farming", seconds);
         }

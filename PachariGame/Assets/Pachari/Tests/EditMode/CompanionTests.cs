@@ -207,6 +207,8 @@ namespace Pachari.Tests
             session.Inventory.Add(crop.SeedItem.Id, 5);
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, DateTime.UtcNow));
             session.Farming.Tick(DateTime.UtcNow.AddHours(crop.GrowthHours + 1));
+            Assert.IsFalse(session.Companions.Has("pet.farming"), "not harvested yet");
+            session.Farming.HarvestAll(DateTime.UtcNow.AddHours(crop.GrowthHours + 1));
             Assert.IsTrue(session.Companions.Has("pet.farming"));
         }
 

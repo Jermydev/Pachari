@@ -115,7 +115,7 @@ namespace Pachari.UI
             feel.Settle();
         }
 
-        // Things that also happen by themselves (a plot that plants itself again) only sound when the player did them.
+        // Things that also happen by themselves only sound when the player did them.
         private bool PlayerJustActed => feel != null && Time.unscaledTime - feel.LastInput < 0.4f;
 
         private void OnClickSettled(ClickKind kind, VisualElement target, int windows)

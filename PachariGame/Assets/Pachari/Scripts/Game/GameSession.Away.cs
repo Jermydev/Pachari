@@ -87,8 +87,8 @@ namespace Pachari.Game
                     session.Statistics.RecordTime(fight.Style, fight.SecondsFought, offline: true);
                     session.Statistics.RecordTime("defence", fight.SecondsFought, offline: true);
                 }
-                if (session.Farming.HasPlantedPlots && actionSkill != "farming")
-                    session.Statistics.RecordTime("farming", report.TimeAway.TotalSeconds, offline: true);
+                // By the old rule a planted farm never stood still.
+                session.Statistics.RecordTime("farming", session.Farming.OldRule ? session.Farming.HasGrowingPlots ? report.TimeAway.TotalSeconds : 0 : session.Farming.GrowingSeconds(leftUtc, nowUtc), offline: true);
                 report.WorkGold = session.workGoldAll - workGoldBefore;
                 long farmingXp = session.Skills.GetXp("farming");
                 void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
@@ -96,16 +96,17 @@ namespace Pachari.Game
                 session.Farming.Harvested += OnHarvest;
                 try
                 {
-                    if (meal.Seconds > 0 && mealLeft < 0)
+                    if (meal.Seconds > 0 && mealLeft < 0 && session.Farming.OldRule)
                     {
-                        // What was ripe before the meal ended is brought in with it.
+                        // What came in by itself before the meal ended came in with it.
                         session.SetMeal(meal, meal.Seconds);
-                        session.Farming.Tick(leftUtc.AddSeconds(meal.Seconds));
+                        session.Farming.PayOldRule(leftUtc.AddSeconds(meal.Seconds));
                     }
                     session.SetMeal(meal, mealLeft);
                     session.Farming.Tick(nowUtc);
                 }
                 finally { session.Farming.Harvested -= OnHarvest; }
+                report.RipePlots = session.Farming.RipePlots;
                 report.FarmingXpGained = session.Skills.GetXp("farming") - farmingXp;
                 report.HarvestGold = session.workGoldAll - workGoldBefore - report.WorkGold;
                 maxed(report, nowUtc);

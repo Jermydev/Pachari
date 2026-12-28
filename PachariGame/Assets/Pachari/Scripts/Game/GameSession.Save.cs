@@ -35,6 +35,9 @@ namespace Pachari.Game
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             StoryNames.For(session);
             session.TimeMark.Restore(data.lastSavedUtcTicks);
+            session.Farming.OldRule = !data.cropsWait;
+            if (!data.cropsWait && session.Farming.HasGrowingPlots) session.LoadNotes.Add(FarmingNotices.CropsWaitNow);
+            session.Farming.KeepForLater = session.Trade.GiveBack;
             session.Farming.RestoreTimes(data.lastSavedUtcTicks, data.clockMarkUtcTicks);
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
@@ -335,6 +338,7 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
+            data.cropsWait = !Farming.OldRule;
             Cauldrons.Save(data);
             Brews.Save(data);
             data.craftLevelsKnown = true;

@@ -58,19 +58,7 @@ namespace Pachari.UI
             return fits;
         }
 
-        /// <summary>
-        /// The goal line of the farming page. Farming XP comes only from harvests, so one wheat plot at level 95 truly needs
-        /// a lifetime. When the plots could do much better, the line says what a full field of the best crop would do.
-        /// </summary>
-        public static string FarmingEta(double xpRemaining, double xpPerHour, double fullFieldXpPerHour, string bestCrop, int openPlots, int goal, out string detail)
-        {
-            detail = null;
-            double now = xpPerHour > 0 ? xpRemaining * 3600.0 / xpPerHour : double.PositiveInfinity;
-            double full = fullFieldXpPerHour > 0 ? xpRemaining * 3600.0 / fullFieldXpPerHour : double.PositiveInfinity;
-            string plain = $"~{Duration(now)} to level {goal}";
-            if (now <= 60.0 * 60 * 24 * 30 || full > now * 0.8) return plain;
-            detail = $"To level {goal} at the rate of your plots now: {Duration(now)}. With all {openPlots} plots on {bestCrop}: {Duration(full)}.";
-            return $"~{Duration(full)} with a full field";
-        }
+        /// <summary>The goal line of the farming page. A crop waits until the player harvests it, so the way is counted in harvests and not in hours.</summary>
+        public static string HarvestsText(int harvests, int goal) => harvests == 1 ? $"1 full harvest to level {goal}" : $"~{harvests:N0} full harvests to level {goal}";
     }
 }
