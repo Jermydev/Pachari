@@ -31,14 +31,20 @@ namespace Pachari.Game
 
         private (FightSafety word, string text) OutlookOf(CombatEnemyDefinition enemy, string style)
         {
-            if (IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)));
+            bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows
+            if (!makeshift && IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)));
             double seconds = InArea(enemy, style, () => SecondsWithAllThere(PlayerMaximumHealth));
             var word = seconds >= NightHeld ? FightSafety.Calm : seconds >= AWhile ? FightSafety.Careful : FightSafety.Dangerous;
+            if (makeshift) return (word, $"{MakeshiftText} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}");
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
                 return (word == FightSafety.Calm ? FightSafety.Careful : word, TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false));
             if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, HurtText);
             return (word, SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy)));
         }
+
+        /// <summary>What an archer without arrows is told first.</summary>
+        public string MakeshiftText => $"You have no {AmmoWord}, so you do half the damage.";
+        private const string ThenHalf = "After that you do half the damage.";
 
         /// <summary>" About 2 wins before you fall."; nothing when that is an hour away or more.</summary>
         internal static string BeforeFall(double? wins) => wins is not { } count ? "" : count < 1 ? " Less than 1 win before you fall."

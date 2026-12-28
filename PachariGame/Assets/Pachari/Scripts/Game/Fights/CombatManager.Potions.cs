@@ -154,10 +154,37 @@ namespace Pachari.Game
         {
             var (style, enemy, dungeon) = fight;
             if (potion == null || potion.HealingAmount <= 0 || (enemy == null && dungeon == null)) return 0;
-            double time = 0, lost = 0;
+            if (style != "ranged") return PotionsNeeded(LossOf(potion, fight), seconds);
+            // One kind of arrows after the other, then makeshift ones: with those a fight takes longer and costs more.
+            long potions = 0;
+            foreach (var (kind, count) in ArrowsInOrder())
+            {
+                var rate = WithArrows(kind, () => LossOf(potion, fight));
+                if (rate.shots <= 0) return 0;
+                double lasts = Math.Min(seconds, count * (double)Shots / rate.shots * rate.time);
+                potions += WithArrows(kind, () => PotionsNeeded(rate, lasts));
+                if ((seconds -= lasts) <= 0) return potions;
+            }
+            return potions + WithArrows(null, () => PotionsNeeded(LossOf(potion, fight), seconds));
+
+            long PotionsNeeded((double time, double lost, double shots) of, double within)
+            {
+                if (of.time <= 0) return 0;
+                if (of.lost <= 0) return enemy != null && FallsPerHour(null, enemy, style) > RiskAnHour ? ForBadLuck : 0;
+                double drinks = of.lost / of.time * within / PotionHealing(potion) * (100 - PotionSavePercent(style)) / 100.0;
+                return (long)Math.Ceiling(drinks * SpareForLuck);
+            }
+        }
+
+        // One win here or one whole run: how long it takes, the health it costs and the shots.
+        private (double time, double lost, double shots) LossOf(ItemDefinition potion, (string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight)
+        {
+            var (style, enemy, dungeon) = fight;
+            double time = 0, lost = 0, shots = 0;
             void Count(CombatEnemyDefinition foe, int times, int potionsADrink) => As(foe, style, () =>
             {
                 time += times * (EstimatedFightSeconds + RespawnDelaySeconds);
+                shots += times * EstimatedFightSeconds / LastingAttackInterval;
                 lost += times * Math.Max(0, EstimatedDamagePerFight - EstimatedRecoveryPerFight) * potionsADrink;
                 return 0;
             });
@@ -168,10 +195,7 @@ namespace Pachari.Game
                 bool boils = rule?.Cost == RuleCost.PotionsBoil && potion.HealingAmount < rule.Needs;
                 foreach (var wave in dungeon.Waves) Count(wave.Enemy, wave.Count, boils && wave.Enemy == BossOf(dungeon) ? BossRules.BoiledPotions : 1);
             }
-            if (time <= 0) return 0;
-            if (lost <= 0) return enemy != null && FallsPerHour(null, enemy, style) > RiskAnHour ? ForBadLuck : 0;
-            double drinks = lost / time * seconds / PotionHealing(potion) * (100 - PotionSavePercent(style)) / 100.0;
-            return (long)Math.Ceiling(drinks * SpareForLuck);
+            return (time, lost, shots);
         }
 
         /// <summary>Whether this kind is strong enough for the last fight; true before the first.</summary>

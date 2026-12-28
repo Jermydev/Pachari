@@ -37,7 +37,7 @@ namespace Pachari.Game
             var kit = RaidKit.Of(session.Skills, session.Equipment);
             string hand = $"{style}/{(int)EquipmentSlot.Tool}/";
             string ammo = $"ranged/{(int)EquipmentSlot.Ammo}/";
-            kit.worn.RemoveAll(w => w.StartsWith(hand, StringComparison.Ordinal) || w.StartsWith(ammo, StringComparison.Ordinal) && session.Inventory.Count(w.Substring(ammo.Length)) < 1);
+            kit.worn.RemoveAll(w => w.StartsWith(hand, StringComparison.Ordinal) || w.StartsWith(ammo, StringComparison.Ordinal));
             var worn = database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool));
             var types = style == "melee" ? null : DamageTypes.Of(style);
             var mine = style == "magic" ? combat.Element : combat.ArrowPoints;
@@ -49,9 +49,11 @@ namespace Pachari.Game
                          && combat.EquipLevel(style, i) >= i.RequiredSkillLevel).Prepend(worn))
             {
                 if (weapon == null && style != "melee") continue;
+                int others = kit.worn.Count;
                 if (weapon != null) kit.worn.Add(hand + weapon.Id);
+                if (style == "ranged" && combat.ArrowsFor(weapon) is { } arrows) kit.worn.Add(ammo + arrows.Id); // a crossbow without bolts is no better than it is
                 var trial = kit.Build(database);
-                if (weapon != null) kit.worn.RemoveAt(kit.worn.Count - 1);
+                kit.worn.RemoveRange(others, kit.worn.Count - others);
                 foreach (var type in types == null ? new[] { weapon.HitType() } : types.OrderByDescending(t => t == mine).ToArray())
                 {
                     trial.TakeType(type);

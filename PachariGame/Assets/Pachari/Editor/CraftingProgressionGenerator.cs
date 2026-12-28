@@ -282,8 +282,8 @@ namespace Pachari.Editor
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
                 var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
-                // Real ammo goes in the ranger's Ammo slot: about 10 percent more damage at the first tier, 15 at the last.
-                ammo.EditorSetAmmo(bolt ? BoltLevel(tier.level) : tier.level, 10 + (i + 1) / 2);
+                // Real ammo goes in the ranger's Ammo slot. Stone is what a bow does, each kind after it 2 percent more: 20 at the last.
+                ammo.EditorSetAmmo(tier.level, 2 * i);
                 EditorUtility.SetDirty(ammo);
                 var recipe = new List<RecipeIngredient>
                 {

@@ -1,4 +1,5 @@
 using System;
+using Pachari.Items;
 using Pachari.Skills;
 
 namespace Pachari.Game
@@ -42,8 +43,23 @@ namespace Pachari.Game
         }
 
         /// <summary>This player's hits are strong enough for the boss's time. When everyone can say that of themselves, no raid is lost by the clock.</summary>
-        public bool CanDoAShare(RaidBoss boss, string style) =>
-            boss.IsDungeon || boss.IsGiant || SecondsForShare(boss, ValidStyle(style)) <= boss.Minutes * 60 * ShareInTime;
+        public bool CanDoAShare(RaidBoss boss, string styleId)
+        {
+            if (boss.IsDungeon || boss.IsGiant) return true;
+            string style = ValidStyle(styleId);
+            double time = boss.Minutes * 60 * ShareInTime;
+            if (style != "ranged") return SecondsForShare(boss, style) <= time;
+            // With the weakest kind of arrows that is shot until the own share is done, and with makeshift ones when they are gone before.
+            ItemDefinition weakest = null;
+            long held = 0;
+            foreach (var (kind, count) in ArrowsInOrder())
+            {
+                if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
+                double seconds = WithArrows(weakest, () => SecondsForShare(boss, style));
+                if ((held += count) >= seconds / RaidHitSeconds(style) / Shots * SpareArrowsShare + SpareArrows) return seconds <= time;
+            }
+            return WithArrows(null, () => SecondsForShare(boss, style)) <= time;
+        }
         private const double ShareInTime = .97; // the moves of a boss cost a few hits more
 
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>

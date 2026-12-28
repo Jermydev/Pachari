@@ -262,7 +262,7 @@ namespace Pachari.Tests
             {
                 combat.TakeType(points);
                 Assert.AreEqual(($"Without {ammo} your {bow} pierces. That is right for it: 30% more damage.", true), combat.MatchupText(Foe(CombatDamageType.Piercing), "ranged"));
-                Assert.AreEqual(($"Nothing is lost. Blunt tips would do 30% more, but you need {ammo} for that.", false), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
+                Assert.AreEqual(($"Blunt tips would do 30% more, but you need {ammo} for that.", false), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
                 Assert.AreEqual($"Without {ammo} your {bow} pierces. That is right in part 3 of 3.", combat.RightPartsText(mirejaw, "ranged"));
                 foreach (var dungeon in database.Dungeons)
                 {

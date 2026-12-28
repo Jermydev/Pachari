@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 34;
+        public const int CurrentVersion = 35;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -146,6 +146,10 @@ namespace Pachari.Save
         public string arrowPoints, element;
         /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
         public bool damageTypesTold;
+        /// <summary>The game that wrote this knew that a bow without arrows does half the damage. False in older saves: the time away from then is paid by the old rule, and the player is told.</summary>
+        public bool arrowRuleTold;
+        /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Arrows).</summary>
+        public bool firstArrowsGiven;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

@@ -28,23 +28,19 @@ namespace Pachari.Game
         /// <summary>How long the potions and the arrows of now last, for the fight itself and for the list of enemies.</summary>
         private double SecondsWithAllThere(int health)
         {
-            double byPotions = SecondsByPotions(health);
-            if (SecondsWithArrows is var shooting && shooting < System.Math.Min(byPotions, HeldSeconds))
+            if (ActiveSkillId != "ranged" || OldArrowRule && AmmoInUse == null) return SecondsByPotions(health);
+            // One kind of arrows after the other, and then makeshift ones. The potions that are left when a kind is gone have to do for the longer fights without it.
+            double seconds = 0, left = 1;
+            foreach (var (kind, count) in ArrowsInOrder())
             {
-                // The arrows run out first. The potions that are left then have to do for the longer fights without them.
-                double left = 1 - shooting / byPotions;
-                withoutArrows = true;
-                try { byPotions = shooting + left * SecondsByPotions(PlayerMaximumHealth); }
-                finally { withoutArrows = false; }
+                double shooting = SecondsWith(kind, count), byPotions = WithArrows(kind, () => SecondsByPotions(health));
+                if (shooting >= System.Math.Min(left * byPotions, HeldSeconds - seconds)) return seconds + left * byPotions;
+                seconds += shooting;
+                left -= shooting / byPotions;
+                health = PlayerMaximumHealth;
             }
-            return byPotions;
+            return seconds + left * WithArrows(null, () => SecondsByPotions(health));
         }
-
-        private bool withoutArrows;
-
-        /// <summary>How long the arrows in the slot last in an area; infinite when none are shot.</summary>
-        private double SecondsWithArrows => activeDungeon != null || AmmoInUse is not { } ammo ? double.PositiveInfinity
-            : inventory.Count(ammo.Id) * (double)ShotsPerAmmo * LastingAttackInterval * (1 + RespawnDelaySeconds / EstimatedFightSeconds);
 
         // The same without crushing blows.
         private double SecondsByPotions(int health)
@@ -87,10 +83,13 @@ namespace Pachari.Game
             get
             {
                 if (CanBeCrushedHere) return CrushingText;
-                if (PotionTooWeak) return TooWeakNow();
+                bool makeshift = IsActive && IsMakeshift(ActiveSkillId); // then the first thing that is missing are arrows
+                if (!makeshift && PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 bool withPotions = NextPotion != null;
+                if (makeshift) return $"{MakeshiftText} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}";
+                if (IsActive && activeDungeon != null && ActiveSkillId == "ranged" && !OldArrowRule && RunArrows(activeDungeon, "ranged", true) == null) return $"Your {AmmoWord} will not last for this run. {ThenHalf}";
                 bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);
             }

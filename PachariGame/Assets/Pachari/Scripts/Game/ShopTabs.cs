@@ -15,19 +15,22 @@ namespace Pachari.Game
         public ShopTabKind Kind { get; }
         public SkillDefinition Skill { get; }
         public IReadOnlyList<ShopOffer> Gear { get; }
+        /// <summary>The first arrows and bolts, on the Ranger's tab.</summary>
+        public IReadOnlyList<ShopOffer> Ammo { get; }
         public IReadOnlyList<ShopOffer> Seeds { get; }
         public IReadOnlyList<ShopOffer> Potions { get; }
         public IReadOnlyList<ToolUpgrade> Upgrades { get; }
 
         public ShopTab(string key, string name, ShopTabKind kind, SkillDefinition skill, IReadOnlyList<ShopOffer> gear,
-            IReadOnlyList<ShopOffer> seeds, IReadOnlyList<ShopOffer> potions, IReadOnlyList<ToolUpgrade> upgrades)
+            IReadOnlyList<ShopOffer> seeds, IReadOnlyList<ShopOffer> potions, IReadOnlyList<ToolUpgrade> upgrades, IReadOnlyList<ShopOffer> ammo = null)
         {
+            Ammo = ammo ?? Array.Empty<ShopOffer>();
             Key = key; Name = name; Kind = kind; Skill = skill; Gear = gear; Seeds = seeds; Potions = potions; Upgrades = upgrades;
         }
 
         public bool IsSkill => Kind == ShopTabKind.Skill;
         /// <summary>The offers this tab sells, gear and seeds and potions together.</summary>
-        public IEnumerable<ShopOffer> Offers => Gear.Concat(Seeds).Concat(Potions);
+        public IEnumerable<ShopOffer> Offers => Gear.Concat(Ammo).Concat(Seeds).Concat(Potions);
     }
 
     /// <summary>
@@ -57,11 +60,12 @@ namespace Pachari.Game
             var none = Array.Empty<ShopOffer>();
             foreach (var skill in database.Skills.Where(s => s != null).OrderBy(s => (int)s.Group))
             {
-                var gear = offers.Where(o => o.SkillId == skill.Id && !o.IsSeed).ToList();
+                var gear = offers.Where(o => o.SkillId == skill.Id && !o.IsSeed && !o.Item.IsAmmo).ToList();
+                var ammo = offers.Where(o => o.SkillId == skill.Id && o.Item.IsAmmo).ToList();
                 var seeds = offers.Where(o => o.SkillId == skill.Id && o.IsSeed).ToList();
                 var upgrades = ToolUpgrades.ForSkill(database, skill.Id);
-                if (gear.Count + seeds.Count + upgrades.Count == 0) continue;
-                tabs.Add(new ShopTab(skill.Id, skill.DisplayName, ShopTabKind.Skill, skill, gear, seeds, none, upgrades));
+                if (gear.Count + ammo.Count + seeds.Count + upgrades.Count == 0) continue;
+                tabs.Add(new ShopTab(skill.Id, skill.DisplayName, ShopTabKind.Skill, skill, gear, seeds, none, upgrades, ammo));
             }
             tabs.Add(new ShopTab(EverythingKey, "Everything", ShopTabKind.Everything, null, none, none, none, ToolUpgrades.ForSkill(database, EverythingKey)));
             tabs.Add(new ShopTab(PotionsKey, "Health potions", ShopTabKind.Potions, null, none, none, offers.Where(o => o.SkillId == null).ToList(), Array.Empty<ToolUpgrade>()));

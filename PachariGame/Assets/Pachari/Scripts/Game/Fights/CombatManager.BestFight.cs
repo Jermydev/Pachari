@@ -19,7 +19,7 @@ namespace Pachari.Game
                 // Strong potions that run out pay until then.
                 if (activeDungeon != null ? !FallsMostRuns() : EstimatedSecondsToFall >= SoonSeconds || !none && !PotionTooWeak) return null;
                 bool old = activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId);
-                return old ? "your armor is too old for it now" : none ? "you have no health potion ready and would fall there" : $"{NextPotion.DisplayName}s are too weak for it now";
+                return IsMakeshift(ActiveSkillId) ? $"you have no {AmmoWord} left and would fall there" : old ? "your armor is too old for it now" : none ? "you have no health potion ready and would fall there" : $"{NextPotion.DisplayName}s are too weak for it now";
             }
         }
 
@@ -58,7 +58,9 @@ namespace Pachari.Game
         }
 
         // The kinds that would be drunk one after the other are strong enough until the night is over.
-        private bool CanHold(CombatEnemyDefinition enemy, string style) => InArea(enemy, style, () =>
+        private bool CanHold(CombatEnemyDefinition enemy, string style) => InArea(enemy, style, () => WithArrows(style == "ranged" ? ArrowsForTime(NightSeconds) : null, () => HoldsNow(enemy, style)));
+
+        private bool HoldsNow(CombatEnemyDefinition enemy, string style)
         {
             if (NextPotion == null) return FallsPerHour(null, enemy, style) <= RiskAnHour;
             double night = 0; // the part of it that has its potions
@@ -69,7 +71,7 @@ namespace Pachari.Game
                 if (need <= 0 || (night += count / (double)need) >= 1) return true;
             }
             return false;
-        });
+        }
         private const double NightSeconds = 10 * 3600;
     }
 }

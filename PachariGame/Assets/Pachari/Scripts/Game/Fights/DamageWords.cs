@@ -66,7 +66,7 @@ namespace Pachari.Game
         public static string Better(string style, DamageWeakness better, string needed = "")
         {
             string what = style == "magic" ? Name(better.Type) : style == "ranged" ? Upper(Tips(better.Type)) : $"A {Of(better.Type)} weapon";
-            return $"Nothing is lost. {what} would do {better.Percent}% more{(needed.Length > 0 ? $", but you need {needed} for that" : "")}.";
+            return needed.Length > 0 ? $"{what} would do {better.Percent}% more, but you need {needed} for that." : $"Nothing is lost. {what} would do {better.Percent}% more.";
         }
 
         internal static string Upper(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);

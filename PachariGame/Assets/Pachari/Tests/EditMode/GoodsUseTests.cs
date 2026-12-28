@@ -335,9 +335,9 @@ namespace Pachari.Tests
 
         // ---- Arrows ----
 
-        /// <summary>The arrows of an hour of shooting are about a quarter of an hour of work, from the tree and the ore on.</summary>
+        /// <summary>The arrows of an hour of shooting are about five minutes of work, from the tree and the ore on: every archer needs them.</summary>
         [Test]
-        public void AnHourOfShootingIsAboutAQuarterOfAnHourOfFletching()
+        public void AnHourOfShootingIsAboutFiveMinutesOfFletching()
         {
             var seconds = BalanceTests.SecondsPerItem(database);
             const double shotsAnHour = 1266; // measured at level 30
@@ -345,15 +345,16 @@ namespace Pachari.Tests
             {
                 double minutes = shotsAnHour / CombatManager.ShotsPerAmmo * seconds[ammo.Id] / 60;
                 TestContext.WriteLine($"{ammo.Id}: {minutes:0.0} minutes");
-                Assert.That(minutes, Is.InRange(5, 17), ammo.Id);
+                Assert.That(minutes, Is.InRange(2.5, 8.5), ammo.Id);
             }
         }
 
         [Test]
-        public void AQuiverSaysHowLongItLastsAndThatTheBowNeedsNone()
+        public void AQuiverSaysHowLongItLastsAndWhatABowDoesWithoutOne()
         {
             StringAssert.Contains($"{CombatManager.ShotsPerAmmo} shots", Pachari.UI.CombatPanel.AmmoText(database.FindItem("yew_arrows")));
-            StringAssert.Contains("without arrows", Pachari.UI.CombatPanel.NoAmmoText);
+            StringAssert.Contains("Normal damage", Pachari.UI.CombatPanel.AmmoText(database.FindItem("wood_arrow")));
+            StringAssert.Contains("Makeshift Arrows do half the damage", GameSession.CreateNew(-1, "Archer", DateTime.UtcNow, database).Combat.NoAmmoText);
             StringAssert.Contains("% damage", Pachari.UI.GearLook.Difference(null, database.FindItem("yew_arrows")));
         }
     }

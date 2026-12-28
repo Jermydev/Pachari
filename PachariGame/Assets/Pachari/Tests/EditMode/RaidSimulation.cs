@@ -60,7 +60,7 @@ namespace Pachari.Tests
                 foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
                     Wear(style, slot, i => i.CombatGuard + i.CombatPower);
             }
-            Wear("ranged", EquipmentSlot.Ammo, i => i.AmmoDamagePercent);
+            Wear("ranged", EquipmentSlot.Ammo, i => 1 + i.AmmoDamagePercent); // stone ones add nothing, but a bow needs them
             Wear("defence", EquipmentSlot.Tool, i => i.CombatGuard);
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
             var potion = craftable.Where(i => i.HealingAmount > 0 && database.Get("alchemy").Actions.Any(a => a.Item == i && a.RequiredLevel <= level))

@@ -199,6 +199,7 @@ namespace Pachari.Game
                     CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",
                     CombatAwayStop.Stopped => "Then the fight stopped. Look at your weapon in Combat.",
+                    CombatAwayStop.StillFighting when fight.ArrowsOutAfter is { } after => $"Your {ArrowWord(fight)} ran out after {Duration(TimeSpan.FromSeconds(after))}. You go on with half the damage.",
                     CombatAwayStop.StillFighting when fight.DrankOthers && fight.WornPotion != null => $"Your {fight.WornPotion.DisplayName}s were used up, so you're drinking your other health potions now.",
                     _ => null,
                 };
@@ -215,9 +216,12 @@ namespace Pachari.Game
             };
         }
 
+        private static string ArrowWord(CombatAwayReport fight) => fight.AmmoUsed.Count > 0 && fight.AmmoUsed[0].item.IsBoltAmmo ? "bolts" : "arrows";
+
         private static string WhyBeaten(CombatAwayReport fight, Facts facts)
         {
             if (fight.Crushed) return " with one crushing blow. Your armor is far too weak there.";
+            if (fight.ArrowsOutAfter is { } after) return $". Your {ArrowWord(fight)} had run out after {Duration(TimeSpan.FromSeconds(after))}, so you did half the damage.{(facts.NoPotions && !facts.KeepsOtherPotions ? " You have no health potions left either." : "")}";
             string worn = fight.WornPotion?.DisplayName;
             if (facts.NoPotions) return !facts.KeepsOtherPotions ? ": you have no health potions left."
                 : worn == null ? ": your potion slot was empty." : $": your {worn}s were used up. You keep your other health potions out of fights.";

@@ -179,7 +179,7 @@ namespace Pachari.UI
             isTryingOut = !known;
             line.text = text;
             line.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
         }
 
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

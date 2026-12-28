@@ -78,7 +78,14 @@ namespace Pachari.UI
             }
             // Gear and seeds: whether each can be bought, is owned, or the bank is full.
             foreach (var tab in ShopTabs.All(database).Where(t => t.IsSkill))
+            {
                 foreach (var offer in tab.Gear.Concat(tab.Seeds)) key.Append(OfferState(offer));
+                foreach (var offer in tab.Ammo) // in packs, as the potions
+                {
+                    key.Append(OfferState(offer));
+                    foreach (int packs in PackChoices) key.Append(currentSession.Gold >= currentSession.ShopPrice(offer.GoldCost) * packs ? 'y' : 'n');
+                }
+            }
             return key.ToString();
         }
 

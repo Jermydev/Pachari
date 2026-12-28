@@ -259,7 +259,9 @@ namespace Pachari.UI
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
-            ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
+            string arrows = session.Combat.ArrowLine(me.Style);
+            if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            ownPotions.EnableInClassList("raid__copy--bad", potions == 0 || session.Combat.IsMakeshift(me.Style));
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor, style => session.Combat.CanBeCrushed(floor.Foe, style));
