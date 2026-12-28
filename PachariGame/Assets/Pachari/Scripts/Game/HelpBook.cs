@@ -67,7 +67,7 @@ namespace Pachari.Game
             new HelpPage("farming", "Farming",
                 new HelpCard("It grows by itself", "Plant seeds on a free plot. The crop grows while you do anything else, even with the game closed.", "skill:farming"),
                 new HelpCard("Harvest and plant again", "A ripe crop waits for you and never goes bad. Harvest it, then plant the empty plot again with new seeds.", "nav:bank"),
-                new HelpCard("Seeds", "A plot takes 5 seeds. When you plant, missing seeds are bought from the Shop. Higher farming levels open more plots and better crops.", "nav:shop"),
+                new HelpCard("Seeds", "A plot takes 5 seeds, and missing ones are bought from the Shop when you plant. Higher farming levels open more plots and better crops.", "nav:shop"),
                 new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:farming")),
             new HelpPage("combat", "How fighting works",
                 new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic"),
