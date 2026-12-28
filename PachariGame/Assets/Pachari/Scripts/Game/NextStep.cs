@@ -65,8 +65,11 @@ namespace Pachari.Game
 
             // What moves the story on, and what gold can do.
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
-                Add("potions", "Get health potions", "You're all out, and fights are won with them. The Shop sells them.",
+            {
+                if (session.Combat.KeepsOtherPotions) Add("potions", "Get a health potion ready", CombatManager.NoPotionReadyText, SkillLink(database, style));
+                else Add("potions", "Get health potions", "You're all out, and fights are won with them. The Shop sells them.",
                     new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
+            }
             foreach (var quest in session.Quests.GetActiveOrAvailable()) // the one of the story comes first
                 if (session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal && Goal(session, database, quest) is { } where)
                 {

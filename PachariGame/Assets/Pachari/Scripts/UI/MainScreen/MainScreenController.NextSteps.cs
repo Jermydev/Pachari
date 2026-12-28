@@ -107,20 +107,20 @@ namespace Pachari.UI
         {
             if (nextGearBox == null || currentSession == null || selected == null || !IsCombatSkill(selected.Id)) return;
             nextGear = NextGearFor(ShownStyle, out nextGearCount);
-            bool potions = FallAdvice.NoPotions(currentSession);
+            bool potions = FallAdvice.NoPotions(currentSession), kept = potions && currentSession.Combat.KeepsOtherPotions;
             bool shown = nextGear != null || potions;
             SetDisplay(nextGearBox, shown);
             if (nextGearBox.parent.Q(className: "combat-panel-caption") is { } caption) SetDisplay(caption, !shown);
             if (!shown) return;
             // One button: the slots under the box need the room, and pieces of one set belong on together.
-            nextGearTitle.text = nextGear == null ? "No health potions left" : nextGearCount > 1 ? $"Better: {nextGearCount} pieces in your bank" : $"Better: {nextGear.Next.DisplayName}";
+            nextGearTitle.text = nextGear == null ? kept ? "No health potion ready" : "No health potions left" : nextGearCount > 1 ? $"Better: {nextGearCount} pieces in your bank" : $"Better: {nextGear.Next.DisplayName}";
             nextGearPicture.image = ItemImage(nextGearCount > 1 ? null : nextGear?.Next);
             nextGearPicture.EnableInClassList("item-chip__picture--none", nextGearPicture.image == null);
             nextGearText.text = nextGear == null ? "Whenever your health gets low, you drink the potion in its slot." : nextGearCount > 1 ? "They are better than what you wear." : nextGear.Text;
             nextGearBox.tooltip = nextGearText.resolvedStyle.display == DisplayStyle.None ? nextGearText.text : ""; // a low window has no room for the words
             SetDisplay(nextGearButton, nextGear != null);
             if (nextGear != null) nextGearButton.text = ButtonFor(nextGear, nextGearCount);
-            SetDisplay(nextGearPotions, potions);
+            SetDisplay(nextGearPotions, potions && !kept); // with some in the bank the slot above this box helps, and not the Shop
         }
 
         private GearPiece NextGearFor(string style, out int inBank)
@@ -168,7 +168,7 @@ namespace Pachari.UI
             var path = GearPath.For(currentSession, database, style);
             fallGearCount = path.Count(p => p.Step == GearStep.Wear);
             fallGear = lines.Count == 0 ? null : FallAdvice.Gear(path, currentSession, judged);
-            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession, judged);
+            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession, judged) && !fallen.KeepsOtherPotions;
             SetDisplay(deathShow, fallGear != null || potions);
             deathShow.text = fallGear != null ? ButtonFor(fallGear, fallGearCount) : "Buy potions";
         }

@@ -24,7 +24,7 @@ namespace Pachari.Game
             public bool NoPotions;
             /// <summary>The kind that is left, when it is too weak for the fight; null when it is strong enough or none is left.</summary>
             public ItemDefinition WeakPotion;
-            /// <summary>Other kinds are left, but the player does not want them drunk.</summary>
+            /// <summary>Some lie in the bank, but none was drunk: the player keeps them out of fights, or the slot was empty.</summary>
             public bool KeepsOtherPotions;
             /// <summary>All pieces of a treasure map are there.</summary>
             public bool MapWhole;
@@ -219,7 +219,8 @@ namespace Pachari.Game
         {
             if (fight.Crushed) return " with one crushing blow. Your armor is far too weak there.";
             string worn = fight.WornPotion?.DisplayName;
-            if (facts.NoPotions) return facts.KeepsOtherPotions ? $": your {worn ?? "potion"}s were used up. You keep your other health potions out of fights." : ": you have no health potions left.";
+            if (facts.NoPotions) return !facts.KeepsOtherPotions ? ": you have no health potions left."
+                : worn == null ? ": your potion slot was empty." : $": your {worn}s were used up. You keep your other health potions out of fights.";
             if (facts.WeakPotion is not { } weak) return ".";
             return worn != null && fight.WornPotion != weak ? $": your {worn}s were used up, and the {weak.DisplayName}s you have left are too weak there."
                 : $": {weak.DisplayName}s are too weak there. Better armor or a stronger potion helps.";

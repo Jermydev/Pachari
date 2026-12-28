@@ -69,8 +69,11 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>There are other kinds in the bank, but the player does not want them drunk.</summary>
-        public bool KeepsOtherPotions => !OtherPotions && inventory != null && RunPotion is { } worn && PotionKinds.Any(p => p != worn && inventory.Count(p.Id) > 0);
+        /// <summary>Health potions lie in the bank, but none would be drunk: the others are kept out of fights or locked, or the slot is empty.</summary>
+        public bool KeepsOtherPotions => NextPotion == null && inventory != null && PotionKinds.Any(p => inventory.Count(p.Id) > 0);
+
+        /// <summary>What helps then, and buying more does not.</summary>
+        public const string NoPotionReadyText = "You have no potion ready. Put one in the potion slot on the Combat page.";
 
         // Locked ones are being kept for something.
         private bool IsSpare(ItemDefinition potion, ItemDefinition worn) =>

@@ -155,6 +155,7 @@ namespace Pachari.UI
             if (report.Fight?.Stop == CombatAwayStop.Defeated && combat.CanBeCrushedInLastFight) return InsteadOf(report.Fight.Style);
             if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
                 return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
+            if (report.Fight?.Stop == CombatAwayStop.Defeated && combat.KeepsOtherPotions) return ("Choose a fight", () => ShowFightingPage(report.Fight.Style)); // the potion slot is there
             // Straight back into the same fight without a potion, or with one that is too weak, would end the same way.
             if (report.Fight?.Stop == CombatAwayStop.Defeated && FallAdvice.NeedsPotions(currentSession, welcomeJudged)) return ("Get potions", OpenPotionShop);
             if (report.Fight?.Stop == CombatAwayStop.Defeated) return ("Fight on", () => { TakeStrongPotions(); ShowFightingPage(); });
