@@ -104,6 +104,30 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// The recipe in the middle fills most of the time of a crafting job. A relic takes a hundred shards and is made only once:
+        /// with the ten of them in the average, the job of a smith was done in a third of the 20 to 40 minutes.
+        /// </summary>
+        [Test]
+        public void PiecesThatAreMadeOnlyOnceDoNotMakeAJobSmaller()
+        {
+            var session = Player(1, Monday);
+            var effort = new ItemEffort(database);
+            int day = 1;
+            foreach (int level in new[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 })
+            {
+                foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
+                for (int i = 0; i < 6; i++)
+                {
+                    session.Bounties.Tick(Monday.AddDays(day++));
+                    var job = session.Bounties.Today[2];
+                    var seconds = database.Get(job.SkillId).Actions.Where(a => a.RequiredLevel >= job.MinLevel && a.RequiredLevel <= level && !a.IsOneOff).Select(a => effort.CraftSeconds(a)).OrderBy(s => s).ToList();
+                    double part = job.Goal * seconds[seconds.Count / 2] / 60 / BountyCalendar.Minutes(session.Bounties.Day, 2);
+                    Assert.That(part, Is.InRange(.65, 1.5), $"{job.SkillId} at level {level}: {job.Goal} pieces");
+                }
+            }
+        }
+
         [Test]
         public void JobsFitTheLevelsAndPayMoreAsTheyRise()
         {

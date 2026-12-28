@@ -87,7 +87,7 @@ namespace Pachari.Game
                         if (enemy != null && enemy.Level >= bounty.MinLevel && enemy.Level < bestLevel) { best = area; bestLevel = enemy.Level; }
                 return best == null ? "" : $"for example in {best.DisplayName}";
             }
-            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= bounty.MinLevel)
+            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && !a.IsOneOff && a.RequiredLevel >= bounty.MinLevel)
                 .OrderBy(a => a.RequiredLevel).FirstOrDefault();
             return action == null ? "" : $"for example {action.DisplayName}";
         }
@@ -265,8 +265,9 @@ namespace Pachari.Game
                 .GroupBy(a => a.Ingredients[0].fishTier > 0 ? "fish" + a.Ingredients[0].fishTier : a.Ingredients[0].item.Id)
                 .Sum(g => g.Max(a => a.Ingredients.Min(i => i.item == null ? 0 : (long)database.Count(inventory, i) / Math.Max(1, i.quantity))));
 
+        // Without what is made only once: a relic takes a hundred shards, and with the ten of them in the average a Smithing job was three times too small.
         private List<SkillAction> UsableActions(string skillId, int minLevel, int level) =>
-            database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList() ?? new List<SkillAction>();
+            database?.Get(skillId)?.Actions.Where(a => a != null && !a.IsOneOff && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList() ?? new List<SkillAction>();
 
         private static int RoundToFive(double value) => value < 25 ? Math.Max(1, (int)Math.Round(value)) : (int)Math.Round(value / 5.0) * 5;
 
