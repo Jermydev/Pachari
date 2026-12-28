@@ -192,7 +192,7 @@ namespace Pachari.Game
             else
             {
                 var rule = BossRules.Of(dungeon);
-                bool boils = rule?.Cost == RuleCost.PotionsBoil && potion.HealingAmount < rule.Needs;
+                bool boils = rule?.Cost == RuleCost.PotionsBoil && potion?.HealingAmount < rule.Needs;
                 foreach (var wave in dungeon.Waves) Count(wave.Enemy, wave.Count, boils && wave.Enemy == BossOf(dungeon) ? BossRules.BoiledPotions : 1);
             }
             return (time, lost, shots);

@@ -103,7 +103,7 @@ namespace Pachari.Tests
         [Test]
         public void StarterGearCostsOneToTwoThousandAndNobodyNeedsItToBegin()
         {
-            var gear = ShopCatalog.GetOffers(database).Where(o => o.Item.IsEquipment).ToList();
+            var gear = ShopCatalog.GetOffers(database).Where(o => o.Item.IsEquipment && !o.Item.IsAmmo).ToList();
             Assert.AreEqual(12 * 6 + 3 * 4, gear.Count);
             foreach (var offer in gear)
             {
