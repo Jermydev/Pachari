@@ -95,7 +95,7 @@ namespace Pachari.Tests
         /// <summary>
         /// An older game leaves a save alone only when its version is higher than its own. So whoever changes what is saved, or the plan of
         /// the story, counts SaveData.CurrentVersion up and then writes the new numbers here.
-        /// The three switches stand here for the same reason. Whoever switches one on after save version 34 or online version 15 was published raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods; as long as neither was ever published, 34 and 15 stay right.
+        /// The three switches stand here for the same reason. All three were published on, with save version 34 and online version 15. Whoever turns one off or adds goods from now on raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods. The last 34 here stays (NewAnimals.FirstSaveVersion).
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldOrASwitchComesWithANewVersion() =>
