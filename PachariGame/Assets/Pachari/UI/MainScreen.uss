@@ -7645,7 +7645,7 @@
 .records-note.leave-question__text { margin: 12px 0 18px 0; white-space: normal; font-size: var(--text-16); }
 .leave-question__buttons { flex-direction: row; justify-content: flex-end; }
 .leave-question__buttons > .records-button { margin: 0 0 0 10px; padding: 8px 18px; font-size: var(--text-16); }
-.leave-question__buttons > .button--primary { background-color: rgb(214, 186, 112); color: rgb(37, 23, 17); }
+.leave-question__buttons > .button--primary { color: rgb(37, 23, 17); }
 
 /* ===== Pointers to the next step: gear to get, the level a quest waits for, good uses for gold (MainScreenController.NextSteps) ===== */
 .next-gear { flex-shrink: 0; margin: 2px 0 6px 0; padding: 7px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 138, 78); background-color: rgba(48, 38, 26, 0.92); }
