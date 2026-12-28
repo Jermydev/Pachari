@@ -57,7 +57,7 @@ namespace Pachari.Editor
             var portrait = BossPortrait();
             var sentinel = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
             var boss = new CombatEnemyDefinition(BossId, "Veyra", 99, BossHealth, BossAttack, BossArmour, BossWard,
-                BossType, BossInterval, 90000, portrait, null, true);
+                BossType, BossInterval, 40000, portrait, null, true);
             var drops = new[]
             {
                 new CombatDropDefinition(items["starfall_core"], 44, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
