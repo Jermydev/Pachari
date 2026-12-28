@@ -178,8 +178,8 @@ namespace Pachari.Tests
                 if (misses > before && hits == struck && !session.Combat.IsEnemyDefeated) Assert.Less(health - session.Combat.EnemyHealth, session.Combat.PlayerDamage() / 2, "only an older wound can hurt it now");
             }
             Assert.Greater(misses, 100);
-            // The hits with a special attack never miss, so it is a little less than 40 of 100.
-            Assert.That(misses / (double)(hits + misses), Is.InRange(.33, .4));
+            // A hit with a special attack never misses, but the miss that was due comes with a later one: so it is what the card says.
+            Assert.AreEqual(.4, misses / (double)(hits + misses), .02);
 
             var mirejaw = RaidCatalog.Find("mirejaw");
             var raider = Fighter(30);
