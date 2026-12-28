@@ -192,7 +192,7 @@ namespace Pachari.Game
             switch (part.Kind)
             {
                 case QuestPartKind.Bring:
-                    return database.FindItem(part.TargetId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
+                    return database.FindItem(part.TargetId) is { } item && ItemPlaces.FindMany(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
                 case QuestPartKind.Defeat when part.TargetId.Length > 0:
                     return EnemyOf(database, part.TargetId) is { enemy: { } foe } found ? StepFirst(session, database, found.area.Id) ?? ($"Fight {ItemCatalog.InText(foe.DisplayName)} in {found.area.DisplayName}.", FightLink(database, foe.Id)) : null;
                 case QuestPartKind.Defeat:
