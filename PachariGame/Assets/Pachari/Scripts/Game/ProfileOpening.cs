@@ -42,7 +42,7 @@ namespace Pachari.Game
             // Pets found and bounties finished while away are listed in the summary: nobody listens yet when they happen.
             notes = new AwayNotes(session);
             last = session.TimeMark.Observe(nowUtc); // a clock put back pays no time twice
-            count = session.BeginAway(data.LastSavedUtc, last);
+            count = session.BeginAway(data.AwaySince(last), last);
         }
 
         /// <summary>Counts on. True when it is over and the session is ready to be played and saved.</summary>

@@ -310,6 +310,37 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The disk is full while the giant falls: if the game ends now, the player has nothing, so the host must still have the reward for them.</summary>
+        [Test]
+        public void TheHostOnlyHearsThatAGiantIsPaidOnceTheRewardIsOnTheDisk()
+        {
+            var data = RaidSimulation.Crafted(Database(), 30).ToSaveData(DateTime.UtcNow);
+            data.raidFoughtGiants.Add(new RaidFoughtGiant { giant = 111, damage = RaidCatalog.GiantPool(30) });
+            var session = GameSession.FromSave(0, data, Database());
+            var raids = session.Raids;
+            bool diskFull = true;
+            int told = 0;
+            raids.SaveNow = () => !diskFull;
+            raids.Send = (_, kind, _) => { if (kind == "paid") told++; };
+            raids.SetCamp(false, 2, 1, new[] { (1UL, "Host"), (2UL, "Guest") });
+            long gold = session.Gold;
+            void HostSays() // every few seconds, for as long as the reward stands in its book
+            {
+                raids.HearBoard(new RaidBoard { boss = RaidCatalog.Bosses[0].Id, owed = { new RaidOwedLine { player = "2", giant = 111, level = 30 } } });
+                raids.Tick(1);
+                raids.CloseResult();
+                raids.Tick(1);
+            }
+
+            for (int i = 0; i < 3; i++) HostSays();
+            Assert.AreEqual(gold + RaidCatalog.GiantGold(30), session.Gold, "paid at once, and once");
+            Assert.AreEqual(0, told);
+            diskFull = false;
+            HostSays();
+            Assert.AreEqual(1, told);
+            Assert.AreEqual(gold + RaidCatalog.GiantGold(30), session.Gold);
+        }
+
         [Test]
         public void AMealPaysMoreXpForTheHitsItWasThereFor()
         {

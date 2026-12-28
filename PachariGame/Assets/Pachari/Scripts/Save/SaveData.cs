@@ -18,7 +18,8 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
-        // The latest time ever seen on the clock (see ClockMark). 0 in older saves.
+        // The latest time ever seen on the clock. Later than the time of the save only when the clock was more than three days
+        // behind since (see ClockMark and PassiveFarming.FollowTheClock). 0 in older saves.
         public long clockMarkUtcTicks;
         // How often each PC has written this save, and which did so last (random names, see SaveSystem). With Steam Cloud this
         // tells a save that goes on from another one from two that went separate ways. Empty in older saves.
@@ -270,6 +271,11 @@ namespace Pachari.Save
         public int merchantArrivalIn, merchantVisitLeft;
         public System.Collections.Generic.List<MerchantOfferEntry> merchantOffers = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
+        /// <summary>
+        /// From when on time counts as time away. A save written on a clock that was far behind begins where the time had been before that: the years in between
+        /// are no time away, and would be paid again at every change of the clock.
+        /// </summary>
+        public DateTime AwaySince(DateTime nowUtc) => clockMarkUtcTicks > lastSavedUtcTicks && nowUtc.Ticks >= clockMarkUtcTicks ? new DateTime(clockMarkUtcTicks, DateTimeKind.Utc) : LastSavedUtc;
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
 

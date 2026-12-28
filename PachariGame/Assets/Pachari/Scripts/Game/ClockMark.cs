@@ -9,13 +9,14 @@ namespace Pachari.Game
     ///
     /// The wait is limited to <see cref="MaxWaitDays"/> days. A clock that was once set years ahead by mistake
     /// (or a trip across the world) holds things back for three days at most, then carries on as normal.
-    /// The price of that limit is that a jump of more than three days forward, repeated again and again,
-    /// pays once per jump, each time followed by a few days of waiting. That costs more than it earns.
+    /// The price of that limit: a clock put forward again and again pays for every jump, and the waiting comes
+    /// only once, when it is right again. Nothing in the game can tell that from time that really went by, and it
+    /// only touches the player's own profile.
     /// </summary>
     public sealed class ClockMark
     {
         public const int MaxWaitDays = 3;
-        private static readonly long MaxWaitTicks = TimeSpan.FromDays(MaxWaitDays).Ticks;
+        internal static readonly long MaxWaitTicks = TimeSpan.FromDays(MaxWaitDays).Ticks;
 
         private long markTicks;
 

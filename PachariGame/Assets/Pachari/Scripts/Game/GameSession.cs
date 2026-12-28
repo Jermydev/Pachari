@@ -231,10 +231,24 @@ namespace Pachari.Game
         /// <summary>How many times as fast crops are growing right now (1 without a farming surge).</summary>
         public double CropGrowthRate => SkillEvents.IsActive && SkillEvents.Current.SkillId == "farming" ? SkillEvents.Current.GrowthRate : 1;
 
-        /// <summary>Real time until a plot is ripe, allowing for the surge ending first.</summary>
+        /// <summary>
+        /// Moves the crops on in the open game. While the clock is behind the latest time seen they stand still. Once it has caught up, after three days at most
+        /// (<see cref="ClockMark"/>), it is believed: only then do crops come closer that an older version of the game left months away. Any sooner, and a clock
+        /// that is years behind for five minutes would pay the harvests of all those years.
+        /// </summary>
+        public void TickFarming(DateTime nowUtc)
+        {
+            var now = TimeMark.Observe(nowUtc);
+            if (now <= nowUtc.ToUniversalTime()) Farming.NoneLongerThanItGrows(now);
+            Farming.Tick(now);
+        }
+
+        /// <summary>Real time until a plot is ripe, allowing for the surge ending first. Never more than the crop takes to grow, also with a wrong clock.</summary>
         public TimeSpan TimeUntilRipe(int plotIndex, DateTime nowUtc)
         {
-            double growth = TimeSpan.FromTicks(Farming.GetPlot(plotIndex).nextHarvestUtcTicks - nowUtc.ToUniversalTime().Ticks).TotalSeconds;
+            var plot = Farming.GetPlot(plotIndex);
+            long left = plot.nextHarvestUtcTicks - nowUtc.ToUniversalTime().Ticks;
+            double growth = TimeSpan.FromTicks(plot.growthDurationTicks > 0 ? Math.Min(left, plot.growthDurationTicks) : left).TotalSeconds;
             double rate = CropGrowthRate;
             if (growth <= 0 || rate <= 1) return TimeSpan.FromSeconds(Math.Max(0, growth));
             double surge = SkillEvents.Current.RemainingSeconds;

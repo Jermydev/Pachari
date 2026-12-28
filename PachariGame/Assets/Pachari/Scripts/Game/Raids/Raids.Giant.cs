@@ -69,7 +69,8 @@ namespace Pachari.Game
                 Pay(result, true);
             }
             if (!DecidesHere) Board.owed.Remove(mine); // until the host's next word
-            Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
+            // The host forgets the reward at this word, so it must be on this player's disk first. If it cannot be written, the host's next board asks again.
+            if (DecidesHere || SaveFirst()) Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
         }
 
         private int OwedLevel(RaidOwedLine line) => Math.Clamp(line.level, 1, BestLevel);

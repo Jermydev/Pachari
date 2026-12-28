@@ -319,6 +319,7 @@ namespace Pachari.Game
         public void Tick(DateTime nowUtc)
         {
             long nowTicks = nowUtc.ToUniversalTime().Ticks;
+            FollowTheClock(nowTicks);
             bool changed = false;
             int waiting = 0;
             for (int i = 0; i < plots.Count; i++)
@@ -329,6 +330,57 @@ namespace Pachari.Game
             changed |= waiting != WaitingPlots;
             WaitingPlots = waiting;
             if (changed) Changed?.Invoke();
+        }
+
+        private long lastUtcTicks; // the time the crops went by last
+
+        /// <summary>The latest time the crops ever went by, and what went by on a clock far behind it since. All the time up to there is paid.</summary>
+        internal long LatestUtcTicks { get; private set; }
+
+        internal void RestoreTimes(long lastTicks, long latestTicks) => (lastUtcTicks, LatestUtcTicks) = (lastTicks, Math.Max(lastTicks, latestTicks));
+
+        /// <summary>
+        /// The time falls back only when the clock is more than three days behind (<see cref="ClockMark"/>), and nobody can tell if it was wrong then or is wrong now.
+        /// The crops come along and keep what they still need: so none stands still for months. And once the time is back where it had been, they go on from there:
+        /// so nobody is paid the years in between.
+        /// </summary>
+        private void FollowTheClock(long nowTicks)
+        {
+            long step = nowTicks - lastUtcTicks, skipped = LatestUtcTicks - lastUtcTicks;
+            bool back = skipped > 0 && nowTicks >= LatestUtcTicks;
+            if (lastUtcTicks > 0 && (step < 0 || back))
+                for (int i = 0; i < plots.Count; i++)
+                {
+                    var plot = plots[i];
+                    // Planted since the clock changed, a crop goes by the new time already.
+                    if (string.IsNullOrEmpty(plot.cropId) || (back ? plot.nextHarvestUtcTicks >= LatestUtcTicks : plot.nextHarvestUtcTicks - nowTicks <= GrowthOf(plot))) continue;
+                    plot.nextHarvestUtcTicks += back ? skipped : step;
+                    if (plot.nextAskedUtcTicks > 0) plot.nextAskedUtcTicks += back ? skipped : step;
+                    plots[i] = plot;
+                }
+            else if (skipped > 0 && step <= ClockMark.MaxWaitTicks) LatestUtcTicks += step; // more at once is a clock that was changed again, not time that went by
+            lastUtcTicks = nowTicks;
+            LatestUtcTicks = Math.Max(LatestUtcTicks, nowTicks);
+        }
+
+        private long GrowthOf(FarmingPlotEntry plot) => plot.growthDurationTicks > 0 ? plot.growthDurationTicks : GetCrop(plot.cropId) is { } crop ? TimeSpan.FromHours(crop.GrowthHours).Ticks : 0;
+
+        /// <summary>
+        /// In a save from before <see cref="FollowTheClock"/>, crops can stand months away: planted or brought in while the clock was far ahead. From now on none
+        /// takes longer than it takes to grow. Only for a clock that is believed: see <see cref="GameSession.TickFarming"/>.
+        /// </summary>
+        internal void NoneLongerThanItGrows(DateTime nowUtc)
+        {
+            long nowTicks = nowUtc.ToUniversalTime().Ticks;
+            for (int i = 0; i < plots.Count; i++) // every frame, so nothing here makes garbage
+            {
+                var plot = plots[i];
+                if (string.IsNullOrEmpty(plot.cropId) || plot.nextHarvestUtcTicks <= nowTicks) continue;
+                long growth = GrowthOf(plot);
+                if (growth <= 0 || plot.nextHarvestUtcTicks - nowTicks <= growth) continue;
+                plot.nextHarvestUtcTicks = nowTicks + growth;
+                plots[i] = plot;
+            }
         }
 
         /// <summary>Brings in everything ripe on one plot. False when there was nothing, or no room for it.</summary>

@@ -409,7 +409,7 @@ namespace Pachari.Game
             Current.TickContent(Time.deltaTime);
             Current.Events.Tick(Time.deltaTime, inRaid || Current.Combat.IsActive || !GameSettings.RandomEvents);
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
-            Current.Farming.Tick(Current.CropTimeUtc);
+            Current.TickFarming(DateTime.UtcNow);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);
             if (!inRaid) Current.Combat.JudgeNextRun(Time.unscaledDeltaTime);
             if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
