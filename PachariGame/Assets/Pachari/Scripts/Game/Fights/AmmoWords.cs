@@ -47,6 +47,9 @@ namespace Pachari.Game
                 : $"Ammo: put it in the Ammo slot of a Ranger. {(ammo.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{adds} Every shot takes one.";
         }
 
+        /// <summary>In the window of a rune: what it is for, and the line of its bonus.</summary>
+        public const string CastWith = "Cast spells with it as a Mage", RuneDamage = "Spell damage";
+
         /// <summary>On the slot: "Lesser Fire Runes · 1,240 left, then 300 weaker ones · +4% damage · every spell takes one".</summary>
         public static string RuneTip(ItemDefinition rune, long count, long weaker) =>
             $"{rune.DisplayName}s · {count:N0} left{(weaker > 0 ? $", then {weaker:N0} weaker ones" : "")} · {Effect(rune)}";

@@ -572,6 +572,11 @@ namespace Pachari.Tests
             var helmet = database.AllItems.First(i => i.ArmourStyle == "melee" && i.EquipmentSlot == EquipmentSlot.Helmet);
             Call("ShowItemInfo", helmet, false);
             StringAssert.Contains("You wear nothing here now", Text());
+            // Runes are used up, but not worn.
+            Call("ShowItemInfo", database.FindItem("rune_ice_3"), false);
+            StringAssert.Contains(AmmoWords.CastWith, Text());
+            StringAssert.Contains(AmmoWords.RuneDamage, Text());
+            StringAssert.DoesNotContain("wear", Text().ToLowerInvariant());
         }
     }
 }

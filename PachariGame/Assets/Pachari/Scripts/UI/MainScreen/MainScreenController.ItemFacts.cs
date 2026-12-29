@@ -64,7 +64,7 @@ namespace Pachari.UI
             Number("Tool tier", i => i.ToolTier, sign: "");
             if (item.BiteSeconds > 0) Say("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) Say("Bait", item.BaitEffectText);
-            Number("Ammo damage", i => i.IsAmmo ? i.AmmoDamagePercent : 0, "%");
+            Number(item.IsRune ? AmmoWords.RuneDamage : "Ammo damage", i => i.IsAmmo ? i.AmmoDamagePercent : 0, "%");
             Number("Combat power", i => i.CombatPower);
             if (item.IsKnightsWeapon()) Say("Type of damage", DamageWords.Name(item.HitType()));
             else if (item.IsRune) Say("Type of damage", DamageWords.Name(item.RuneElement));
@@ -208,7 +208,7 @@ namespace Pachari.UI
         private ItemDefinition WornInsteadOf(ItemDefinition item, out bool known)
         {
             known = false;
-            if (equipment == null || !item.IsEquipment || item.EquipmentSlot == EquipmentSlot.Potion || item.IsBait) return null;
+            if (equipment == null || !item.IsEquipment || item.EquipmentSlot == EquipmentSlot.Potion || item.IsBait || item.IsRune) return null; // runes stay in the bank
             string page = selected?.Id;
             string owner = item.IsForAnySkill ? page != null && !IsCombatSkill(page) ? page : null
                 : item.IsFighterGear ? page is "melee" or "ranged" or "magic" ? page : currentSession.CampStyle
