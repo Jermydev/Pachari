@@ -261,6 +261,7 @@ namespace Pachari.Tests
             var dungeon = database.Dungeons.Single(d => d.Id == id);
             int level = Math.Min(99, dungeon.RecommendedLevel + 2);
             var session = Fighter(level);
+            DungeonSimulation.Open(session, id);
             var combat = session.Combat;
             if (style != "melee")
             {
@@ -270,10 +271,11 @@ namespace Pachari.Tests
             }
             else if (!best) return; // the sword is what it is
             var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).ToList();
-            foreach (var kind in kinds) session.Inventory.Set(kind.Id, 0);
             var potion = kinds.First(p => combat.IsStrongEnough(p, dungeon, style));
-            Assert.IsTrue(session.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99));
             session.Inventory.Set(potion.Id, 1000);
+            if (session.Equipment.GetItemId("combat", EquipmentSlot.Potion) != potion.Id)
+                Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory, 99), potion.Id);
+            foreach (var kind in kinds) session.Inventory.Set(kind.Id, kind == potion ? 1000 : 0);
             string arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
             session.Inventory.Set(arrows, 1_000_000);
             int need = combat.NeedOf(dungeon, style).Potions;

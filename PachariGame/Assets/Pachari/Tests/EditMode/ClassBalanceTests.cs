@@ -68,7 +68,8 @@ namespace Pachari.Tests
         /// Damage a second with the best crafted weapon of this kind, the arrows and the armour of the level: special attacks and luck counted, no weakness, a long fight against
         /// the armour and the ward of the enemies of the last ten levels. 0 when there is no such weapon yet.
         /// </summary>
-        private double DamagePerSecond(string style, int level, Func<ItemDefinition, bool> kind)
+        /// <param name="chance">So many of a hundred hits hit. Special attacks never miss.</param>
+        private double DamagePerSecond(string style, int level, Func<ItemDefinition, bool> kind, int chance)
         {
             crafted ??= database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Category != "Relics" && !a.Item.Id.StartsWith("elite_")).Select(a => a.Item).Distinct().ToList();
             ItemDefinition Best(Func<ItemDefinition, bool> which) => crafted.Where(i => i.RequiredSkillLevel <= level && which(i)).OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower).FirstOrDefault();
@@ -94,7 +95,7 @@ namespace Pachari.Tests
             {
                 const int health = 1_000_000;
                 var foe = new CombatEnemyDefinition("even", "Even", e.Level, health, 10, e.Armour, e.MagicWard, CombatDamageType.Neutral, e.AttackInterval, 1, null);
-                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), 100, combat.RaidHitSeconds(style),
+                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), chance, combat.RaidHitSeconds(style),
                     combat.EvasionFor(style) / 100.0, new CombatEnemyFacts(health, e.AttackInterval, false), combat.PlayerMaximumHealth).Seconds;
             });
         }
@@ -102,14 +103,15 @@ namespace Pachari.Tests
         private List<ItemDefinition> crafted;
 
         /// <summary>The owner's rule: with the bow or crossbow and the arrows or bolts of their level an archer is halfway between a knight and a mage. Both usual weapons of each class together.</summary>
-        [Test]
-        public void AnArcherWithTheArrowsOfTheLevelIsHalfwayBetweenAKnightAndAMage()
+        [TestCase(100)]
+        [TestCase(85)] // an enemy that dodges
+        public void AnArcherWithTheArrowsOfTheLevelIsHalfwayBetweenAKnightAndAMage(int chance)
         {
             var far = new List<double>();
             var table = new List<string>();
             foreach (int level in Enumerable.Range(0, 20).Select(i => Math.Max(1, i * 5)).Append(99))
             {
-                double Of(string style, Func<ItemDefinition, bool> one, Func<ItemDefinition, bool> other) => new[] { DamagePerSecond(style, level, one), DamagePerSecond(style, level, other) }.Where(d => d > 0).Average();
+                double Of(string style, Func<ItemDefinition, bool> one, Func<ItemDefinition, bool> other) => new[] { DamagePerSecond(style, level, one, chance), DamagePerSecond(style, level, other, chance) }.Where(d => d > 0).Average();
                 double knight = Of("melee", i => !i.IsHeavy() && !i.IsSpear(), i => i.IsGreatsword()), archer = Of("ranged", i => !i.IsCrossbow, i => i.IsCrossbow), mage = Of("magic", i => i.IsStaff(), i => i.IsWand());
                 double off = archer / ((knight + mage) / 2) - 1;
                 far.Add(off);
