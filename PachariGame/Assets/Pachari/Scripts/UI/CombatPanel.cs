@@ -492,7 +492,7 @@ namespace Pachari.UI
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
             // Written once, with the times below it: a text that changes twice is laid out twice.
-            paceWords = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
+            paceWords = hasEnemy && combat.IsActive ? combat.ReadAtOnce(() => PaceText(style)) : string.Empty;
             if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
                 paceWords += (paceWords.Length > 0 ? "\n" : "") + bare;
             ShowSupplies();

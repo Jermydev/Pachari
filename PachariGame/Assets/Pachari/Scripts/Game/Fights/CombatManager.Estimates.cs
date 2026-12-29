@@ -19,10 +19,30 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
+                var fight = (CurrentEnemy, activeDungeon, ActiveSkillId, playerHealth, assumesArrows, assumedArrows, elsewhere);
+                if (readsAtOnce && fallAtOnce is { } known && fight.Equals(fallFor)) return known;
                 double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId, activeDungeon);
                 double byPotions = SecondsWithAllThere(playerHealth);
-                return crushes > 0 ? System.Math.Min(byPotions, 3600 / crushes) : byPotions;
+                double seconds = crushes > 0 ? System.Math.Min(byPotions, 3600 / crushes) : byPotions;
+                if (readsAtOnce) (fallFor, fallAtOnce) = (fight, seconds);
+                return seconds;
             }
+        }
+
+        private bool readsAtOnce;
+        private double? fallAtOnce;
+        private (CombatEnemyDefinition, DungeonDefinition, string, int, bool, ItemDefinition, bool) fallFor;
+
+        /// <summary>
+        /// For a line that needs several of these numbers: wins, XP and words all go by the time to the fall, and in here it is worked out once and not for each of them.
+        /// Nothing may change in the fight meanwhile.
+        /// </summary>
+        public T ReadAtOnce<T>(System.Func<T> read)
+        {
+            if (readsAtOnce) return read();
+            (readsAtOnce, fallAtOnce) = (true, null);
+            try { return read(); }
+            finally { readsAtOnce = false; }
         }
 
         /// <summary>How long the potions and the arrows of now last, for the fight itself and for the list of enemies.</summary>

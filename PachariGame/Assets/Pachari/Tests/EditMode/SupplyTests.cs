@@ -64,6 +64,47 @@ namespace Pachari.Tests
             Assert.IsEmpty(off);
         }
 
+        /// <summary>The page asks with every picture. Within a second it gets the same answer without a new count, but more potions are seen at once.</summary>
+        [Test]
+        public void BetweenTwoLooksNothingIsCountedAgain()
+        {
+            foreach (string style in Styles)
+            {
+                var (session, _, _, potion) = Fight(style, 60, 120);
+                var combat = session.Combat;
+                var first = combat.SuppliesNow;
+                combat.Tick(.02f);
+                Assert.AreSame(first, combat.SuppliesNow, style);
+                session.Inventory.Add(potion.Id, 5000);
+                Assert.AreNotSame(first, combat.SuppliesNow, style);
+                Assert.GreaterOrEqual(combat.SuppliesNow[0].Seconds, first[0].Seconds, style);
+                var more = combat.SuppliesNow;
+                for (int i = 0; i < 12; i++) combat.Tick(.1f);
+                Assert.AreNotSame(more, combat.SuppliesNow, style + " a second later");
+            }
+        }
+
+        /// <summary>A line that works out the time to the fall once says the same as one that works it out for each of its numbers.</summary>
+        [Test]
+        public void NumbersReadAtOnceAreTheSame()
+        {
+            foreach (int level in new[] { 20, 60, 99 })
+                foreach (string style in Styles)
+                    foreach (int potions in new[] { 0, 3, 500 })
+                    {
+                        var (session, _, _, _) = Fight(style, level, potions, potions * 4);
+                        var combat = session.Combat;
+                        for (int round = 0; round < 6 && combat.IsActive; round++)
+                        {
+                            string Read() => $"{combat.EstimatedSecondsToFall:R} {combat.EstimatedKillsPerHour:R} {combat.EstimatedXpPerHour(style):R} {combat.EstimatedXpPerHour("defence"):R} {combat.SurvivalText} {combat.EstimatedSecondsToFall:R}";
+                            string each = Read(), once = combat.ReadAtOnce(Read), again = combat.ReadAtOnce(() => combat.ReadAtOnce(Read));
+                            Assert.AreEqual(each, once, $"{level} {style} {potions} potions, round {round}");
+                            Assert.AreEqual(each, again);
+                            combat.Tick(2f); // other health, other numbers
+                        }
+                    }
+        }
+
         [Test]
         public void ArrowsLastAsLongAsItSays()
         {
