@@ -402,7 +402,7 @@ namespace Pachari.Tests
             Assert.AreEqual(BestWeapon.AlreadyText, Take(Mage(60, ("rune_fire_3", 9), ("rune_ice_2", 9))), "no water runes: the best fire is stronger than the lesser ice");
             Assert.AreEqual("You take ice. It does the most damage here.", Take(Mage(60, ("rune_ice_2", 9))));
             Assert.AreEqual(BestWeapon.AlreadyText, Take(Mage(60)), "without any runes the element makes no difference");
-            Assert.AreEqual("Water would do 30% more, but you need water runes for that.", Mage(60, ("rune_fire_3", 9)).Combat.MatchupText(watery, "magic").text);
+            Assert.AreEqual($"Water would {(EnemiesDodge.IsOn ? "be right for it" : "do 30% more")}, but you need water runes for that.", Mage(60, ("rune_fire_3", 9)).Combat.MatchupText(watery, "magic").text);
         }
 
         [Test]
