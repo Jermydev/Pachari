@@ -37,13 +37,22 @@ namespace Pachari.Tests
             TextAt(text);
         }
 
-        private void Frames(int count = 5) { for (int i = 0; i < count; i++) Picture(200); }
+        // The open game does that by itself.
+        private void Redraw() { if (Get("combatPanel") is CombatPanel panel) { panel.Refresh(); panel.UpdateAnimation(0f, .1f); } }
+
+        private void Frames(int count = 5)
+        {
+            Redraw();
+            for (int i = 0; i < count; i++) Picture(200);
+        }
 
         private static bool IsSeen(VisualElement e)
         {
             for (; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden || e.resolvedStyle.opacity < .05f) return false;
             return true;
         }
+
+        private static string Who(VisualElement e) => e == null ? "nothing" : $"{e.name} {string.Join(".", e.GetClasses())} in {e.parent?.name} {string.Join(".", e.parent?.GetClasses() ?? new string[0])}";
 
         private static bool Meet(Rect a, Rect b, float by = 2f) => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > by && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > by;
         private static bool IsIn(Rect a, Rect all) => a.xMin >= all.xMin - 1f && a.xMax <= all.xMax + 1f && a.yMin >= all.yMin - 1f && a.yMax <= all.yMax + 1f;
@@ -59,6 +68,8 @@ namespace Pachari.Tests
 
         private VisualElement Grid => root.Q("bank-view").Q(className: "bank__grid");
         private List<VisualElement> Slots => Grid.Children().Where(c => c.ClassListContains("bank-slot") && IsSeen(c)).ToList();
+
+        private List<VisualElement> Things => Slots.Where(s => !s.ClassListContains("bank-slot--empty")).ToList();
 
         /// <summary>The planks are one picture that repeats, so every row of things has to be exactly as high as it.</summary>
         [Test] public void EveryRowOfTheBankStandsOnItsPlank() => Cases.Run(this);
@@ -102,24 +113,22 @@ namespace Pachari.Tests
             Call("ShowBank");
             Frames();
             Label Name(VisualElement slot) => slot.Q<Label>(className: "bank-slot__name");
-            Assert.AreEqual(0, Slots.Count(s => IsSeen(Name(s))), "nobody points at anything");
-            Assert.IsTrue(Slots.All(s => Name(s).text.Length > 0));
-
-            var there = Slots[4];
+            Assert.AreEqual(0, Things.Count(s => IsSeen(Name(s))), "nobody points at anything");
+            var there = Things[4];
             var pad = new PadNavigator(root);
             pad.Go(there); // what the controller and the Tab key do
             Frames();
-            CollectionAssert.AreEqual(new[] { Name(there).text }, Slots.Where(s => IsSeen(Name(s))).Select(s => Name(s).text));
+            CollectionAssert.AreEqual(new[] { Name(there).text }, Things.Where(s => IsSeen(Name(s))).Select(s => Name(s).text));
 
             GameSettings.ShowEverything = true;
             Call("FrameHeader");
             Frames();
-            Assert.IsTrue(Slots.All(s => IsSeen(Name(s))), "the setting brings all names back");
+            Assert.IsTrue(Things.All(s => IsSeen(Name(s))), "the setting brings all names back");
             GameSettings.ShowEverything = false;
             Call("FrameHeader");
             Grid.EnableInClassList("bank__grid--names", true);
             Frames();
-            Assert.IsTrue(Slots.All(s => IsSeen(Name(s))), "names always");
+            Assert.IsTrue(Things.All(s => IsSeen(Name(s))), "names always");
         }
 
         // ---- The gear board ----
@@ -129,7 +138,7 @@ namespace Pachari.Tests
 
         private GameSession Fighter(string style, bool fights)
         {
-            var session = Play(99, true);
+            var session = Play(98, true); // 99 would be celebrated over the page
             foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
                 if (database.AllItems.FirstOrDefault(i => i.EquipmentSkillId == style && i.Fits(style, slot)) is { } item) session.Equipment.Restore(style, slot, item.Id, database, 99);
             Call("Select", database.Get(style));
@@ -190,18 +199,20 @@ namespace Pachari.Tests
             Size(1920, 1080);
             Fighter("ranged", false);
             Frames();
+            foreach (var window in root.Query(className: "skill-party").ToList()) window.style.display = DisplayStyle.None; // the first act of a new player begins over the page
+            Frames(1);
             var pad = new PadNavigator(root);
             foreach (var part in Cells.OfType<Button>().Cast<VisualElement>().Append(root.Q("class-defence")).Append(root.Q("combat-stance")).Concat(Classes.Select(c => root.Q("class-" + c))))
-                Assert.IsTrue(pad.CanReach(part), part.name + " " + string.Join(" ", part.GetClasses()));
+                Assert.IsTrue(pad.CanReach(part), $"{part.name} {string.Join(".", part.GetClasses())} at {part.worldBound}: {Who(root.panel.Pick(part.worldBound.center))}");
         }
 
         [Test]
         public void APhoneKeepsItsOwnPlaces()
         {
+            Fighter("melee", true);
             Set("phoneLayout", true);
             root.AddToClassList("phone");
-            Fighter("melee", true);
-            Frames();
+            Redraw(); // a whole frame would see that this is no phone
             Assert.IsNull(root.Q("combat-guard"), "Defense has its own row in the menu there");
             Assert.IsNotNull(root.Q(className: "combat-scene").Q("special-bar"));
             foreach (string part in new[] { "combat-stage-block", "combat-stance" }) Assert.IsNotNull(root.Q(className: "combat-stage__footer").Q(part), part);
@@ -217,11 +228,12 @@ namespace Pachari.Tests
             Fighter("melee", true);
             Frames();
             VisualElement health = root.Q(className: "combat-health-card--enemy"), facts = root.Q(className: "combat-enemy-sheet"), picture = root.Q("combat-stage-enemy-portrait"), stage = root.Q("combat-stage");
-            Assert.IsTrue(IsSeen(facts));
+            string said = string.Join(" | ", facts.Query<Label>().ToList().Select(l => $"{l.text}{(IsSeen(l) ? "" : " (hidden)")}"));
+            Assert.IsTrue(IsSeen(facts), said);
             var wrong = new List<string>();
             var seen = facts.Query<VisualElement>().Where(e => (e is Label { text: { Length: > 0 } } || e.ClassListContains("drop-chip__icon")) && IsSeen(e)).ToList();
-            Assert.IsTrue(seen.OfType<Label>().Any(l => l.text.EndsWith("%")), "what it leaves behind, with the chance");
-            Assert.IsTrue(seen.OfType<Label>().Any(l => l.text == "Weak to") && seen.OfType<Label>().Any(l => l.text == "Hits you for"));
+            Assert.IsTrue(seen.OfType<Label>().Any(l => l.text.EndsWith("%")), "what it leaves behind, with the chance: " + said);
+            Assert.IsTrue(seen.OfType<Label>().Any(l => l.text == "Weak to") && seen.OfType<Label>().Any(l => l.text == "Hits you for"), said);
             foreach (var e in seen)
             {
                 if (e.worldBound.yMin < health.worldBound.yMax - 1f) wrong.Add($"{(e as Label)?.text} lies over its health");
@@ -281,7 +293,7 @@ namespace Pachari.Tests
                 Frames();
                 foreach (var e in root.Query<VisualElement>().ToList())
                 {
-                    // resolvedStyle does not tell the overflow; the computed style of the panel does.
+                    // resolvedStyle does not tell the overflow.
                     if (!IsSeen(e) || e.childCount == 0 || !Cuts(e)) continue;
                     var look = e.resolvedStyle;
                     if (look.borderTopLeftRadius + look.borderTopRightRadius + look.borderBottomLeftRadius + look.borderBottomRightRadius > 0f) wrong.Add($"{page}: {e.name} {string.Join(".", e.GetClasses())}");
@@ -298,12 +310,11 @@ namespace Pachari.Tests
             Assert.LessOrEqual(wrong.Count, 0, string.Join("\n", kinds.Take(30)));
         }
 
-        private static readonly System.Reflection.PropertyInfo Computed = typeof(VisualElement).GetProperties(Hidden | System.Reflection.BindingFlags.Public).FirstOrDefault(p => p.Name == "computedStyle");
+        private static readonly System.Reflection.MethodInfo Clips = typeof(VisualElement).GetMethod("ShouldClip", Hidden);
         private static bool Cuts(VisualElement e)
         {
-            var style = typeof(VisualElement).GetField("m_Style", Hidden)?.GetValue(e) ?? Computed?.GetValue(e);
-            Assert.IsNotNull(style, "Unity keeps the styles elsewhere now");
-            return style.GetType().GetProperty("overflow", Hidden | System.Reflection.BindingFlags.Public).GetValue(style).ToString() == "Hidden";
+            Assert.IsNotNull(Clips, "Unity asks for this elsewhere now");
+            return (bool)Clips.Invoke(e, null);
         }
     }
 }

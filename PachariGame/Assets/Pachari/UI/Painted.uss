@@ -43,14 +43,14 @@
 .computer.text-140 .skill-list .group-title { height: 6px; }
 .computer.text-140 .what-next, .computer.text-140 .what-next:hover { height: 54px; padding-top: 2px; }
 .computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; }
-.computer .what-next, .computer .what-next:hover { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
+.computer .what-next, .computer .what-next:hover { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
 .computer .what-next:hover .what-next__title { color: rgb(255, 246, 222); }
 .computer .what-next__caption { letter-spacing: 0; color: rgb(214, 185, 138); font-size: var(--text-16); }
 .computer .what-next__title { font-size: var(--text-17); -unity-font-style: bold; color: rgb(246, 229, 192); }
 
 /* What runs: no board, the words stand on the dark ground under the page. */
 .computer .resource-change-bar, .computer .resource-change-bar .skill-forecast { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.computer .resource-change-bar .skill-forecast__picker, .computer .resource-change-bar .skill-forecast__metric, .computer .resource-change-bar .skill-forecast__item { background-color: rgba(0, 0, 0, 0); border-width: 0; padding-left: 0; padding-right: 0; margin-right: 26px; min-width: 0; }
+.computer .resource-change-bar .skill-forecast__picker, .computer .resource-change-bar .skill-forecast__metric, .computer .resource-change-bar .skill-forecast__item { border-radius: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; padding-left: 0; padding-right: 0; margin-right: 26px; min-width: 0; }
 .computer .resource-change-bar .skill-forecast__metric-caption, .computer .resource-change-bar .skill-forecast__picker > .unity-base-field__label, .computer .resource-change-bar .skill-forecast__item-name { display: none; }
 .computer .resource-change-bar .skill-forecast__metric.skill-forecast__metric--eta { padding-right: 88px; }
 .computer .skill-forecast__metric--eta .button.goal-pin { right: 0; top: 12px; margin: 0; }
@@ -104,6 +104,8 @@
 .computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .section-title { display: none; }
 .computer .skill-detail-host--place .detail__heading { justify-content: flex-end; margin-bottom: 6px; }
 .computer .skill-detail-host--place .equipment-toggle { margin-left: auto; }
+/* The far row ends where the front begins (its margin, from SizeFront). */
+.computer .skill-detail-host--place > .skill-detail-scroll { height: auto; }
 .computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
 .computer .actions--places { position: relative; }
 .computer .actions--places > .action-card--small { overflow: visible; }
@@ -123,7 +125,7 @@
 .computer .actions--places .action-card--small > .bar { display: none; }
 .computer .actions--places .action-card--small.action-card--active { scale: 1; }
 .computer .actions--places .action-card--active .action-card__top { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 2px; background-repeat: no-repeat; }
-.computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: auto; bottom: -15px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: 100%; bottom: auto; margin-top: -4px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .actions--places > .low-cards { left: 0; right: auto; top: -42px; }
 .computer .scene-herbalism .actions--places > .low-cards, .computer .scene-hunting .actions--places > .low-cards { left: auto; right: 0; }
 /* The places of herbalism and hunting are words like every tab, with their small painting beside them. */
@@ -176,7 +178,7 @@
 .computer .bank__search { width: 230px; margin: 0 14px 0 0; }
 .computer .bank__sort { width: 210px; }
 .computer .bank__sort > .unity-base-field__label { display: none; }
-.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-width: 0; min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
+.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-radius: 0; border-width: 0; min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
 .computer .bank__search > .unity-base-text-field__input:focus, .computer .bank__sell-amount > .unity-base-text-field__input:focus { border-width: 0; background-color: rgba(10, 5, 4, 0.987); }
 .computer .bank__tools > .button, .computer .bank__tools > .button:hover:enabled, .computer .bank__tools > .button:active:enabled, .computer .bank__tools > .button:disabled,
 .computer .bank__stats > .button, .computer .bank__stats > .button:hover:enabled, .computer .bank__stats > .button:active:enabled,
@@ -223,12 +225,11 @@
 .computer .bank-slot__lock { left: 14%; top: auto; bottom: 30px; }
 .computer .bank-slot__autosell { right: 12%; top: auto; bottom: 28px; }
 /* The names over the things: always (BankView.NamesAlways, or "Show everything"), or only over the one that is pointed at. */
-.computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: 0; right: 0; top: 0; height: 34px; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
+.computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: -2px; right: -2px; top: auto; bottom: 98px; height: auto; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
 .computer .screen--everything .bank-slot .bank-slot__icon, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__icon { width: 74px; height: 74px; margin-left: -37px; }
-/* Large letters: the search and the buttons get a row of their own, and a name of two lines fits. */
+/* Large letters: the search and the buttons get a row of their own. A name grows upward from its thing, so three lines fit as well. */
 .computer.larger-text .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
-.computer.text-125 .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name, .computer.text-125 .screen--everything .bank-slot .bank-slot__name { height: 42px; }
-.computer.text-140 .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name, .computer.text-140 .screen--everything .bank-slot .bank-slot__name { height: 48px; }
+.computer.text-140 .bank-slot .bank-slot__count { height: 32px; bottom: -1px; }
 .computer.text-125 .bank__grid { background-size: 100% 150px; }
 .computer.text-125 .bank__grid > .bank-slot { height: 150px; }
 .computer.text-140 .bank__grid { background-size: 100% 158px; }
@@ -297,6 +298,10 @@
 .computer .shop-view .shop-card .shop-price { margin: 12px 0 0 0; font-size: var(--text-18); -unity-text-align: middle-center; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-view .shop-card.shop-card--owned .shop-price { color: rgb(169, 216, 124); }
 .computer .shop-view .shop-card__packs { align-items: center; margin: 0; }
+/* Several buttons under each other, up to "50 packs for 11,250 gold". */
+.computer .shop-view .shop-card.shop-card--packs { min-width: 236px; }
+.computer.text-125 .shop-view .shop-card.shop-card--packs { min-width: 288px; }
+.computer.text-140 .shop-view .shop-card.shop-card--packs { min-width: 322px; }
 .computer.text-125 .shop-view .shop-card { width: 20%; }
 .computer.text-140 .shop-view .shop-card { width: 25%; }
 
@@ -361,6 +366,7 @@
 .computer.larger-text .combat-stage > .combat-stage__health-row { margin-left: 408px; }
 .computer.larger-text .combat-stage__footer { left: 426px; }
 .computer .combat-loadout-panel > .combat-panel-heading { display: none; }
+.computer .special-slot, .computer .special-slot:hover { border-radius: 0; }
 .computer .combat-worn-set { top: 58px; right: 28px; font-size: var(--text-16); color: rgb(214, 185, 138); }
 /* The gear hangs like a body on the board. The small things lie on the shelf below. */
 .computer .combat-loadout-panel > .combat-equipment-slots { margin: 0; padding: 0; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 16px; background-position-x: left; background-position-y: bottom; background-repeat: no-repeat; }
