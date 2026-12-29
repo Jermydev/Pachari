@@ -68,6 +68,7 @@ namespace Pachari.UI
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
         private readonly List<Label> dungeonBrings = new();  // the same
         private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
+        private readonly List<Button> dungeonSlots = new(); // the same: puts the potion of the bank that is strong enough into the slot
         /// <summary>The player wants to see the health potions of the shop.</summary>
         public event System.Action PotionsWanted;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture

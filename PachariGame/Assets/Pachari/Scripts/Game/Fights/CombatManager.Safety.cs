@@ -247,9 +247,16 @@ namespace Pachari.Game
             activeDungeon != null ? IsStrongEnoughSoon(p, activeDungeon, ActiveSkillId, true) == true : IsStrongEnough(p, CurrentEnemy, ActiveSkillId),
             activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId), activeDungeon != null);
 
+        // The weakest kind of the bank that is strong enough. Locked ones are being kept for something, so they are only named when no other would do.
+        private ItemDefinition StrongInBank(ItemDefinition inSlot, Func<ItemDefinition, bool> isStrong)
+        {
+            var held = PotionKinds.Where(p => p != inSlot && inventory.Count(p.Id) > 0).ToList();
+            return held.FirstOrDefault(p => !inventory.IsLocked(p.Id) && isStrong(p)) ?? held.FirstOrDefault(p => inventory.IsLocked(p.Id) && isStrong(p));
+        }
+
         private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour, bool inDungeon)
         {
-            var better = PotionKinds.FirstOrDefault(p => p != potion && inventory.Count(p.Id) > 0 && isStrong(p));
+            var better = StrongInBank(potion, isStrong);
             // Where a kind that the player does not have would do, new armour is not the shortest way.
             if (better == null && inDungeon && PotionKinds.FirstOrDefault(p => p.HealingAmount > potion.HealingAmount && isStrong(p)) is { } other)
                 return $"{potion.DisplayName}s are too weak here: you can fall at any time. {other.DisplayName}s are strong enough{WaysTo(other)}.";
@@ -315,10 +322,31 @@ namespace Pachari.Game
         public (string text, bool isReady) WhatToBringSoon(DungeonDefinition dungeon, string styleId, out bool isKnown)
         {
             string style = ValidStyle(styleId);
+            var bring = AskSoon(dungeon, style, isStrong => WhatToBring(dungeon, style, isStrong), out isKnown);
+            return isKnown ? bring : (TryingOutText, true);
+        }
+
+        /// <summary>
+        /// The kind that the button of a dungeon's card puts into the slot: the one of the bank that the card names, when the slot is empty or holds one that is
+        /// too weak there. Null when the slot is fine, when no kind of the bank would do, and until it is known: ask again with the next picture.
+        /// </summary>
+        public ItemDefinition PotionToPutIn(DungeonDefinition dungeon, string styleId, out bool isKnown)
+        {
+            string style = ValidStyle(styleId);
+            isKnown = true;
+            if (dungeon == null || inventory == null) return null;
+            var inSlot = RunPotion;
+            var strong = AskSoon(dungeon, style, isStrong => inSlot != null && isStrong(inSlot) ? null : StrongInBank(inSlot, isStrong), out isKnown);
+            return isKnown ? strong : null;
+        }
+
+        // Asks with what is known by now, and tries out a little more. The answer only counts when all that it needed was known.
+        private T AskSoon<T>(DungeonDefinition dungeon, string style, Func<Func<ItemDefinition, bool>, T> question, out bool isKnown)
+        {
             bool known = true;
-            var bring = WhatToBring(dungeon, style, p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false));
+            var answer = question(p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false));
             isKnown = known;
-            return known ? bring : (TryingOutText, true);
+            return answer;
         }
 
         private (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string style, Func<ItemDefinition, bool> isStrong)

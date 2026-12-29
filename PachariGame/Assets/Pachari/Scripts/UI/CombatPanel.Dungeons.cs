@@ -22,6 +22,7 @@ namespace Pachari.UI
             dungeonRules.Clear();
             dungeonBrings.Clear();
             dungeonPotions.Clear();
+            dungeonSlots.Clear();
             dungeonKinds.Clear();
             dungeonTaken.Clear();
             dungeonStartButtons.Clear();
@@ -70,12 +71,11 @@ namespace Pachari.UI
                 bring.AddToClassList("dungeon-bring");
                 dungeonBrings.Add(bring);
                 card.Add(bring);
-                var potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
-                potions.AddToClassList("button");
-                potions.style.alignSelf = Align.FlexStart;
-                potions.style.display = DisplayStyle.None;
-                dungeonPotions.Add(potions);
-                card.Add(potions);
+                dungeonPotions.Add(ButtonBelow(card, "dungeon-potions", () => PotionsWanted?.Invoke()));
+                dungeonPotions[^1].text = "Get potions";
+                Button slot = null;
+                slot = ButtonBelow(card, "dungeon-slot", () => PutPotionIn(slot, start));
+                dungeonSlots.Add(slot);
                 AddBestForDungeon(card, dungeon);
                 var description = new Label(dungeon.Description);
                 description.AddToClassList("combat-region__description");
@@ -130,6 +130,25 @@ namespace Pachari.UI
             SelectDungeon(selectedDungeon);
         }
 
+        // Below the line that says how well prepared the player is. Hidden until that line needs it.
+        private static Button ButtonBelow(VisualElement card, string name, System.Action clicked)
+        {
+            var button = new Button(clicked) { name = name };
+            button.AddToClassList("button");
+            button.style.alignSelf = Align.FlexStart;
+            button.style.display = DisplayStyle.None;
+            card.Add(button);
+            return button;
+        }
+
+        // Only what stands on the button goes in. Then it is gone, so the controller goes on to the way in.
+        private void PutPotionIn(Button button, Button start)
+        {
+            if (combat == null || button.userData is not ItemDefinition potion || !combat.TryEquipItem("combat", EquipmentSlot.Potion, potion)) return;
+            if (start.enabledSelf) start.Focus();
+            RefreshDungeonGates();
+        }
+
         private void SelectDungeon(int index)
         {
             if (dungeonTabs.Count == 0) return;
@@ -167,12 +186,14 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>Under "Enter the dungeon": how well prepared the player is, in words, and the way to the shop when it is the potions.</summary>
+        /// <summary>Under "Enter the dungeon": how well prepared the player is, in words. When it is the potions, a button puts in the ones of the bank that will do, or leads to the shop.</summary>
         private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
         {
             line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
-            var toShop = dungeonPotions[dungeonBrings.IndexOf(line)];
-            toShop.style.display = DisplayStyle.None;
+            int card = dungeonBrings.IndexOf(line);
+            var toShop = dungeonPotions[card];
+            var toSlot = dungeonSlots[card];
+            toShop.style.display = toSlot.style.display = DisplayStyle.None;
             isTryingOut = false;
             if (!unlocked) return;
             var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
@@ -181,7 +202,13 @@ namespace Pachari.UI
             bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
             line.text = BringText(combat, dungeon, selectedCombatSkill, text, ready, lasts);
             line.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
+            if (!known || ready || !combat.LacksPotions(dungeon, selectedCombatSkill) || combat.LacksArrows(dungeon, selectedCombatSkill)) return;
+            var better = combat.PotionToPutIn(dungeon, selectedCombatSkill, out bool isFound);
+            isTryingOut = !isFound; // with an empty slot the line is there at once, and the kinds of the bank are still tried out
+            if (!isFound) return;
+            toSlot.userData = better;
+            toSlot.text = better == null ? "" : $"Put {better.DisplayName}s in the slot";
+            (better == null ? toShop : toSlot).style.display = DisplayStyle.Flex;
         }
 
         // Somebody who is prepared reads it in green. But what runs out before the end of the dungeon stands in the colour of a card that is not ready (dungeon-bring--bad).
