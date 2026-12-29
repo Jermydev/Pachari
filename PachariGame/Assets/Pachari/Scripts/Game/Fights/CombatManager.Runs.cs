@@ -126,7 +126,7 @@ namespace Pachari.Game
             if (arrows != null) bag.Set(arrows.Id, plenty);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, luckShare = luckShare, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades,
-                  assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule };
+                  assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule, ArrowPoints = ArrowPoints, Element = Element };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
