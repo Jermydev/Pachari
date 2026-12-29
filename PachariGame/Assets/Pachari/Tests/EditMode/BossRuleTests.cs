@@ -67,7 +67,7 @@ namespace Pachari.Tests
                     break;
                 case RuleAnswer.Armour:
                     foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
-                        Wear(session, style, slot, Best(style, slot, i => ready || i.RequiredSkillLevel < rule.Needs));
+                        Wear(session, style, slot, Best(style, slot, i => ready || i.GearLevel < rule.Needs));
                     break;
                 case RuleAnswer.Charm: Wear(session, "combat", EquipmentSlot.Charm, ready ? Best("combat", EquipmentSlot.Charm, _ => true) : null); break;
                 default:

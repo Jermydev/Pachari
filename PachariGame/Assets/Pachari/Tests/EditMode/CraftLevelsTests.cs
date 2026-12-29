@@ -74,7 +74,7 @@ namespace Pachari.Tests
             Assert.AreEqual("defence_tool_kit", shields[1].Item.Id, "the Bulwark Shield");
             var armor = Gear("smithing").Where(a => a.Category == "Armor").ToList();
             CollectionAssert.IsEmpty(armor.Select(a => a.RequiredLevel).Intersect(shields.Select(a => a.RequiredLevel)));
-            CollectionAssert.IsEmpty(armor.Select(a => a.Item.RequiredSkillLevel).Intersect(WornAfter));
+            CollectionAssert.IsEmpty(armor.Select(a => a.Item.GearLevel).Intersect(WornAfter));
             for (int i = 0; i < shields.Count; i++)
             {
                 Assert.Contains(shields[i].Item.RequiredSkillLevel, new[] { WornBefore[i], WornAfter[i] }, shields[i].Id);
@@ -137,7 +137,7 @@ namespace Pachari.Tests
         public void WhatWasOpenStaysOpenForGoodAndNothingElseOpens([Values(1, 7, 20, 30, 46, 60, 69, 83, 95)] int level)
         {
             var old = GameSession.CreateNew(0, "Before", DateTime.UtcNow, db);
-            foreach (string skill in new[] { "smithing", "woodworking", "mining" }) old.Skills.SetXp(skill, XpTable.XpForLevel(level));
+            foreach (string skill in CraftLevels.All.Keys.Select(id => id.Substring(0, id.IndexOf('.'))).Distinct()) old.Skills.SetXp(skill, XpTable.XpForLevel(level));
             var data = Copy(old.ToSaveData(DateTime.UtcNow));
             (data.craftLevelsKnown, data.keptRecipes) = (false, null);
             var session = GameSession.FromSave(0, data, db);

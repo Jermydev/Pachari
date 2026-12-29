@@ -55,7 +55,7 @@ namespace Pachari.Tests
         [Test]
         public void EachForgedShieldIsBetterAndNoneComesWithNewArmour()
         {
-            var metal = database.AllItems.Where(i => i != null && i.ArmourStyle == "melee").Select(i => i.RequiredSkillLevel).ToHashSet();
+            var metal = database.AllItems.Where(i => i != null && i.ArmourStyle == "melee").Select(i => i.GearLevel).ToHashSet();
             for (int i = 0; i < Shields.All.Length; i++)
             {
                 var shield = Shields.All[i];

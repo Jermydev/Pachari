@@ -73,6 +73,7 @@ namespace Pachari.UI
         {
             heldNews.Clear();
             heldNotices.Clear();
+            levelNotes.Clear();
             for (int i = (contentToastStack?.childCount ?? 0) - 1; i >= 0; i--)
                 if (contentToastStack[i].ClassListContains("content-toast")) contentToastStack.RemoveAt(i);
             statusText?.RemoveFromClassList(NoticeShown);

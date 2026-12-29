@@ -156,13 +156,14 @@ namespace Pachari.Game
                 bool gear = item.IsEquipment;
                 string skill = gear ? item.WearStyle ?? item.EquipmentSkillId : source; // armour goes by the level of its style
                 if (gear) level = item.RequiredSkillLevel;
+                int made = gear ? item.GearLevel : level; // the price goes by what it is, not by when it can be worn
                 int current = skill == "combat" ? player.Combat.CombatLevel : player.Skills.GetLevel(skill);
                 bool relic = item.Id == RelicId;
                 if (!(relic ? SellsRelicAt(current) : Math.Abs(level - current) <= LevelRange) || player.WhyNotSold(item).Length > 0) return;
                 if (gear && (player.Inventory.Count(item.Id) > 0 || player.Equipment.Wears(item.Id))) return;
                 seen.Add(item.Id);
                 int quantity = gear ? 1 : item.HealingAmount > 0 || item.HasSkillBuff ? 3 : 12;
-                int price = relic ? RelicPrice : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
+                int price = relic ? RelicPrice : gear ? Math.Max(item.BaseValue * 5, 25 + made * made * 2)
                     : ShopCatalog.PotionPrice(database, item) * quantity ?? Math.Max(1, item.BaseValue) * quantity * 3;
                 if (gear && shopGear.TryGetValue(item.Id, out int shopPrice)) price = Math.Max(price, shopPrice);
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;

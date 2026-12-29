@@ -43,27 +43,32 @@ namespace Pachari.UI
             if (cards.TryGetValue(action, out var card)) lively.Glow(card.BarFill?.parent);
         }
 
-        // A level that opens something says what it is. A click goes there.
+        // The messages of each skill's last level and the level they began at. While they are on the screen the next level goes on with them.
+        private readonly Dictionary<string, (List<VisualElement> toasts, int from)> levelNotes = new();
+
+        // A level that opens something says what it is, in one or two messages of one short line (see NewThings). A click goes there. Only while the
+        // game is played: what happened in the time away is told by the summary, before this page hears of levels.
         private void TellNewThings(SkillDefinition skill, int oldLevel, int newLevel)
         {
             if (skill == null || currentSession == null) return;
-            bool Opened(int level) => level > oldLevel && level <= newLevel;
-            var names = new List<string>();
-            SearchEntry link = null;
-            if (!IsCombatSkill(skill.Id))
-                foreach (var action in skill.Actions.Where(a => a != null && Opened(a.RequiredLevel) && !playerSkills.KeepsRecipe(a.Id)).OrderByDescending(a => a.RequiredLevel))
+            var found = NewThings.At(currentSession, database, skill, oldLevel, newLevel);
+            if (!found.Any) return;
+            string title = $"{skill.DisplayName} level {newLevel}";
+            notifications.AddEvent($"{title}. {found.Text}", System.DateTime.Now);
+            // The first levels take seconds: one message for a skill at a time, and it tells everything since the one before it came.
+            if (levelNotes.TryGetValue(skill.Id, out var last) && last.toasts.Any(toast => toast.parent != null || heldNews.Contains(toast)))
+            {
+                oldLevel = System.Math.Min(oldLevel, last.from);
+                found = NewThings.At(currentSession, database, skill, oldLevel, newLevel);
+                foreach (var toast in last.toasts)
                 {
-                    string name = action.CatchesFromTool ? action.WaterName : action.Item != null && skill.Id != "hunting" ? action.Item.DisplayName : action.DisplayName;
-                    if (names.Contains(name)) continue;
-                    names.Add(name);
-                    link ??= skill.Id == "fishing" ? null : NextSteps.RecipeLink(action);
+                    heldNews.Remove(toast);
+                    toast.RemoveFromHierarchy();
                 }
-            if (skill.Id == "farming")
-                names.AddRange(skill.Crops.Where(c => c != null && Opened(c.RequiredLevel)).OrderByDescending(c => c.RequiredLevel).Select(c => c.DisplayName)); // a new plot has its own message
-            if (names.Count == 0) return;
-            string text = names.Count <= 2 ? string.Join(" and ", names) : $"{names[0]}, {names[1]} and {names.Count - 2} more";
-            ShowContentToast(skill.Icon, $"{skill.DisplayName} level {newLevel}", "New: " + text, () => { if (link != null) OpenFound(link); else Select(skill); });
-            notifications.AddEvent($"{skill.DisplayName} level {newLevel}. New: {text}", System.DateTime.Now);
+            }
+            var link = found.Link;
+            levelNotes[skill.Id] = (found.Lines.Select(line => ShowContentToast(skill.Icon, title, line, () => { if (link != null) OpenFound(link); else Select(skill); }))
+                .Where(toast => toast != null).ToList(), oldLevel);
         }
 
         private void ShowLevelUp(string skillId, int level)
