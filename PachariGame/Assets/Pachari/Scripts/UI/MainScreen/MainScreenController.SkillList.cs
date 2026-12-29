@@ -315,7 +315,7 @@ namespace Pachari.UI
             if (left + tooltipWidth > rootBounds.width - 8f)
                 left = rowBounds.xMin - rootBounds.xMin - tooltipWidth - 10f;
             float top = rowBounds.yMin - rootBounds.yMin;
-            if (rowRoot.ClassListContains("class-button")) (left, top) = (rowBounds.xMin - rootBounds.xMin, rowBounds.yMax - rootBounds.yMin + 6f); // under a class
+            if (rowRoot.ClassListContains("class-button") && !rowRoot.ClassListContains("class-button--defence")) (left, top) = (rowBounds.xMin - rootBounds.xMin, rowBounds.yMax - rootBounds.yMin + 6f); // under a class
             skillHoverTooltip.style.left = Mathf.Clamp(left, 8f + CardsBegin, Mathf.Max(8f + CardsBegin, rootBounds.width - tooltipWidth - 8f));
             skillHoverTooltip.style.top = Mathf.Clamp(top, 8f, Mathf.Max(8f, rootBounds.height - tooltipHeight - 8f));
         }

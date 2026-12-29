@@ -124,12 +124,14 @@ namespace Pachari.UI
             {
                 float half = evt.newRect.width * .5f;
                 playerPortrait.parent.EnableInClassList("combat-scene--narrow", evt.newRect.width < 700f);
-                float size = Mathf.Min(half * .98f, evt.newRect.height * 1.055f);
+                // On a computer what one knows about the enemy stands above it.
+                float high = OnPhone() ? evt.newRect.height : Mathf.Max(evt.newRect.height * .7f, evt.newRect.height - EnemyFactsHeight);
+                float size = Mathf.Min(half * .98f, high * 1.055f);
                 float inset = (half - size) * .5f;
                 playerPortrait.style.width = playerPortrait.style.height = size;
                 playerPortrait.style.left = inset;
                 enemyAt = size > 0 ? (half / size + .5f) * 64f - 6f : 0f; // in squares of the figure
-                float foeSize = Mathf.Min(half * .95f, evt.newRect.height * .915f);
+                float foeSize = Mathf.Min(half * .95f, high * .95f);
                 enemyPortrait.style.width = enemyPortrait.style.height = foeSize;
                 enemyPortrait.style.right = (half - foeSize) * .5f;
             });
@@ -201,7 +203,7 @@ namespace Pachari.UI
         /// <summary>Under the level of Defense: the health, and when it is whole again.</summary>
         public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
-        private const float NarrowStage = 1400f;
+        private const float NarrowStage = 1400f, EnemyFactsHeight = 104f;
 
         /// <summary>The line under the Defense level. What the health does between two fights is added by the part that knows it.</summary>
         private void RefreshHealthLine()

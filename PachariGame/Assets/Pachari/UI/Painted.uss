@@ -3,6 +3,7 @@
    - At most one wooden board on a page. Never a board in a board.
    - Amber is money and the one main button. Chalk is the player's own mark: the open tab, what is chosen, what runs.
    - Three sizes of letters: 40 for the one large thing, 22 for numbers and names, 17 for the rest.
+   - A part with round corners never hides what stands out of it (overflow): that needs a mask, and a mask ends the batch.
    Loaded last. Only for the computer (class "computer"); the phone keeps its own look. */
 
 /* ===== The frame of the game: top beam, skill board, and what runs on the dark ground ===== */
@@ -20,7 +21,7 @@
 .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-color: rgba(228, 156, 84, 0.20); }
 .computer .skill-list .skill-row .badge--icon { background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .skill-list .skill-row .badge__icon { width: 38px; height: 38px; }
-.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.75); border-radius: 2px; }
+.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.75); border-radius: 2px; overflow: visible; }
 .computer .skill-list .skill-row .bar__fill { background-image: none; border-radius: 2px; background-color: rgb(228, 156, 84); }
 .computer .skill-list .skill-row--gathering .bar .bar__fill { background-color: rgb(127, 174, 78); }
 .computer .skill-list .skill-row__percent { display: none; }
@@ -111,8 +112,8 @@
 .gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
 .gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
 .gather-panel .gather-card .action-card__need-name { font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.gather-panel .gather-card > .bar { position: relative; left: 0; bottom: 0; width: 340px; max-width: 100%; height: 14px; margin: 14px 0 0 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.72); border-radius: 4px; overflow: hidden; visibility: visible; }
-.gather-panel .gather-card > .bar > .bar__fill { background-image: none; background-color: rgb(228, 156, 84); }
+.gather-panel .gather-card > .bar { position: relative; left: 0; bottom: 0; width: 340px; max-width: 100%; height: 14px; margin: 14px 0 0 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.72); border-radius: 4px; overflow: visible; visibility: visible; }
+.gather-panel .gather-card > .bar > .bar__fill { background-image: none; border-radius: 4px; background-color: rgb(228, 156, 84); }
 .gather-panel__buttons { flex-direction: row; align-items: center; margin-top: 18px; }
 .button.gather-panel__button { min-width: 128px; min-height: 48px; margin: 0; font-size: var(--text-19); }
 .computer .gather-panel__button.word-button { min-height: 0; margin-left: 24px; font-size: var(--text-17); }
@@ -289,7 +290,7 @@
 .computer .combat-scene { margin-top: 66px; margin-bottom: 58px; }
 .computer .combat-health-card, .computer .screen--low .combat-health-card { width: 48.8%; padding: 0; border-width: 0; background-image: none; }
 .computer .combat-health-card__name { margin: 0 0 4px 0; padding: 0; font-size: var(--text-20); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .combat-health-card__bar { height: 28px; padding: 0; background-image: none; background-color: rgba(10, 4, 4, 0.74); border-radius: 4px; }
+.computer .combat-health-card__bar { height: 28px; padding: 0; background-image: none; background-color: rgba(10, 4, 4, 0.74); border-width: 0; border-radius: 4px; overflow: visible; }
 .computer .combat-health-card__fill { background-image: none; border-radius: 4px; background-color: rgb(184, 64, 44); }
 .computer .combat-health-card__fill.combat-health-card__fill--player { background-color: rgb(109, 154, 63); }
 .computer .combat-health-card__fill.barrier-fill { background-color: rgb(74, 114, 176); }
@@ -303,7 +304,7 @@
 /* The gear hangs like a body on the board. The small things lie on the shelf below. */
 .computer .combat-loadout-panel > .combat-equipment-slots { margin: 0; padding: 0; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 16px; background-position-x: left; background-position-y: bottom; background-repeat: no-repeat; }
 .computer .combat-equipment-slots .combat-equipment-spacer { display: none; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { position: absolute; max-height: none; margin: 0; padding: 0; border-width: 0; border-radius: 4px; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-slot, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { position: absolute; max-height: none; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { background-color: rgba(228, 156, 84, 0.16); }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-cell--helmet { left: 33%; top: 0%; width: 34%; height: 18.5%; }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-cell--weapon { left: 0%; top: 17%; width: 31%; height: 24%; }
@@ -360,7 +361,8 @@
 .computer .combat-loadout-panel > .combat-gear-row > .button { margin: 0 0 0 16px; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
-.computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; background-color: rgba(10, 4, 4, 0.74); }
+.computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgba(10, 4, 4, 0.74); }
+.computer .combat-scene > .move-warning > .move-warning__fill { border-radius: 4px; }
 .computer .combat-scene > .combat-enemy-sheet { position: absolute; left: 51.2%; right: 0; top: 30px; bottom: auto; width: auto; height: 130px; margin: 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-enemy-sheet > .combat-panel-heading, .computer .combat-enemy-sheet .combat-enemy-sheet__drop-heading { display: none; }
 .computer .combat-enemy-sheet .combat-enemy-sheet__stats { flex-direction: row; flex-wrap: wrap; margin: 0; }
