@@ -222,7 +222,8 @@ namespace Pachari.Tests
             var combat = session.Combat;
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             Assert.IsTrue(combat.IsStrongEnough(potion, dungeon, "magic"), potion.Id);
-            long held = combat.NeedOf(dungeon, "magic").Potions * 4;
+            const int runs = 4;
+            long held = combat.NeedOf(dungeon, "magic").Potions * runs;
             session.Inventory.Set(potion.Id, held);
             UnityEngine.Random.InitState(9);
             Assert.IsTrue(combat.StartDungeon(dungeon, "magic"), combat.LastMessage);
@@ -241,6 +242,7 @@ namespace Pachari.Tests
             Live(() => session.Inventory.Count(potion.Id) > 0, said.Seconds * 3);
             Assert.IsTrue(combat.IsActive, $"second {t}, {session.Inventory.Count(potion.Id)} of {held} potions left: {said.Line}");
             Assert.That(t, Is.InRange(said.Seconds * .75, said.Seconds * 1.8), $"{held} {potion.Id}: {said.Line}"); // as in EnemiesDodgeTests
+            Assert.GreaterOrEqual(combat.DefeatedCount(id) - 1000, runs, "potions for so many runs, as the need of one says"); // 1,000 were in the book before
             Live(() => true, 24 * 3600);
             Assert.IsTrue(combat.IsDead, "without potions he falls");
         }
