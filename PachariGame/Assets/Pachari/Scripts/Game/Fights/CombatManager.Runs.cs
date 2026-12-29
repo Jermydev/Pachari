@@ -30,6 +30,8 @@ namespace Pachari.Game
         public double PotionWait;
         /// <summary>How long the last run took.</summary>
         public double Seconds;
+        /// <summary>The next run after one that has just ended: it goes on at once, and nobody drinks before it as at the door.</summary>
+        public bool GoesOn;
     }
 
     /// <summary>
@@ -138,7 +140,7 @@ namespace Pachari.Game
             try
             {
                 if (luckNumber is { } number) Random.InitState(number);
-                run.EnterDungeon(dungeon, style);
+                run.EnterDungeon(dungeon, style, carried is { GoesOn: true });
                 for (; run.IsActive && (worstLuck || run.trialFalls == 0) && seconds < LongestRunSeconds; seconds += TrialStepSeconds)
                 {
                     run.Tick(TrialStepSeconds);
@@ -147,7 +149,8 @@ namespace Pachari.Game
             }
             finally { Random.state = luck; }
 
-            if (carried != null) (carried.Health, carried.PotionWait, carried.Seconds) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds);
+            if (carried != null)
+                (carried.Health, carried.PotionWait, carried.Seconds, carried.GoesOn) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, true);
             if (arrows != null)
             {
                 arrowsFrom[0] = plenty;
@@ -204,12 +207,12 @@ namespace Pachari.Game
             Haul.defenceXp = Math.Max(0, skills.GetXp("defence") - Haul.defenceXpFrom);
         }
 
-        private void EnterDungeon(DungeonDefinition dungeon, string styleId)
+        private void EnterDungeon(DungeonDefinition dungeon, string styleId, bool goesOn = false)
         {
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(styleId);
             float wait = TakeHealthAlong();
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
-            Meet(dungeon.Waves[0].Enemy, wait);
+            Meet(dungeon.Waves[0].Enemy, wait, !goesOn);
             IsActive = true;
             LastFight = (ActiveSkillId, null, dungeon);
         }
