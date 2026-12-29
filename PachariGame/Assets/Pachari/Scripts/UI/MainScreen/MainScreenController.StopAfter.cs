@@ -116,7 +116,7 @@ namespace Pachari.UI
             if (stopAfterCaption.text != caption)
             {
                 stopAfterCaption.text = caption;
-                stopAfterButton.tooltip = runs ? "Run this dungeon again and again: a few times, or until your potions run low" : "The work ends by itself after an amount or at a level, even while you are away";
+                stopAfterButton.tooltip = runs ? "Run this dungeon again and again: a few times, or until you fall" : "The work ends by itself after an amount or at a level, even while you are away";
             }
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
@@ -280,7 +280,7 @@ namespace Pachari.UI
             if (next != null) goalDoneCard.Add(Words($"Next idea: {next.Title}.", "goal-done__next"));
             var buttons = Div("goal-done__buttons");
             if (next != null) buttons.Add(Small("Show me", () => { CloseGoalDone(); OpenFound(next.Link); }));
-            if (goal.why == null) buttons.Add(Small("Same again", () => { CloseGoalDone(); StartAgain(goal); })); // not into a run that could be lost
+            if (goal.why == null) buttons.Add(Small("Same again", () => { CloseGoalDone(); StartAgain(goal); })); // not into a run that never ends
             buttons.Add(Small("Close", CloseGoalDone));
             goalDoneCard.Add(buttons);
             mainScreen.Add(goalDoneCard);

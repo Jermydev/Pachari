@@ -458,8 +458,9 @@ namespace Pachari.Tests
             Wear(session, Large, 5000);
             StringAssert.StartsWith("Large Health Potions are too weak here", session.Combat.WhatToBring(throne, "melee").text);
             StringAssert.EndsWith("Put your Divine Health Potions in the potion slot.", session.Combat.WhatToBring(throne, "melee").text);
-            Assert.IsFalse(session.Combat.HasEnoughForARun(throne), "no run starts by itself with a kind that is too weak");
-            StringAssert.Contains("too weak", session.Combat.WhyNoOtherRun(throne));
+            Assert.IsTrue(session.Combat.StartDungeon(throne, "melee"));
+            Assert.IsEmpty(session.Combat.WhyNoOtherRun(throne), "the card warns, but a kind that is too weak stops no run");
+            session.Combat.Stop();
             Assert.AreEqual(("You are stronger than everything in there.", true), session.Combat.WhatToBring(database.Dungeons[0], "melee"));
         }
 

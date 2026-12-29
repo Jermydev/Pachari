@@ -48,7 +48,7 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>The runs the player asked for are over, or no other one could start.</summary>
+        /// <summary>The runs the player asked for are over, or another one would never end.</summary>
         private void TellRunsOver(string text, string title, string done)
         {
             if (dungeonDone == null) return;
@@ -106,24 +106,16 @@ namespace Pachari.UI
             }
             dungeonDoneCard.Add(words);
 
-            // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when none can be lost.
-            var more = new List<Button>();
+            // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when they can end, with a win or a fall.
+            string never = combat.WhyNoOtherRun(dungeon) is { Length: > 0 } why ? why : null;
             var again = Div("dungeon-done__again");
             again.Add(Words($"Run {ItemCatalog.DungeonInText(dungeon.DisplayName)} again", "dungeon-done__caption"));
             var row = Div("dungeon-done__row");
             row.Add(Run("Once", () => { }, null));
-            foreach (int times in RunsAgainChoices) more.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), CombatManager.TryingOutText));
-            foreach (var button in more) row.Add(button);
+            foreach (int times in RunsAgainChoices) row.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), never));
             again.Add(row);
-            more.Add(Run("Until the potions run low", () => stopGoals.SetRunsUntilPotionsLow(WorkGoals.DungeonId(dungeon.Id), style), CombatManager.TryingOutText));
-            again.Add(more[^1]);
+            again.Add(Run("Until you fall", () => stopGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), style), never));
             dungeonDoneCard.Add(again);
-            void AllowMore()
-            {
-                string why = combat.WhyNoOtherRun(dungeon);
-                foreach (var button in more) Allow(button, why.Length == 0 ? null : why);
-            }
-            if (IsKnownOr("again", () => combat.KnowsRun(dungeon), AllowMore)) AllowMore();
 
             var close = new Button(ForgetDungeonDone) { text = "×", name = "dungeon-done-close" };
             close.AddToClassList("event-card__close");

@@ -109,7 +109,7 @@ namespace Pachari.Game
                 Report.Stop = combat.awayDied ? CombatAwayStop.Defeated
                     : combat.IsActive ? CombatAwayStop.StillFighting
                     : combat.pendingLoot.Count > 0 ? CombatAwayStop.BankFull
-                    : Report.Goal != null ? Report.Goal.why != null ? CombatAwayStop.PotionsLow : CombatAwayStop.GoalReached
+                    : Report.Goal != null ? Report.Goal.why != null ? CombatAwayStop.TooWeakToWin : CombatAwayStop.GoalReached
                     : combat.isCleared ? CombatAwayStop.DungeonCleared
                     : CombatAwayStop.Stopped;
                 Report.StyleXp = combat.skills.GetXp(Report.Style) - styleXpBefore;

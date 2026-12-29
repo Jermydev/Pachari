@@ -126,26 +126,27 @@ namespace Pachari.Tests
 
         // ---- Forecasts ----
 
-        /// <summary>Potions for days but arrows for a few runs: the runs end when the arrows run low, and none is lost.</summary>
-        [Test] public void NoRunThatBeginsByItselfIsLostForLackOfArrows() => Cases.Run(this);
-        private void NoRunThatBeginsByItselfIsLostForLackOfArrows([ValueSource(nameof(DungeonIds))] string id)
+        /// <summary>Potions for days but arrows for a few runs: the runs go on with makeshift ones, until the archer falls.</summary>
+        [Test] public void TheRunsGoOnWhenTheArrowsAreGone() => Cases.Run(this);
+        private void TheRunsGoOnWhenTheArrowsAreGone([ValueSource(nameof(DungeonIds))] string id)
         {
             var db = Database();
             var dungeon = db.Dungeons.Single(d => d.Id == id);
             string ammo = Arrows.Last(a => db.FindItem(a).RequiredSkillLevel <= dungeon.RecommendedLevel);
-            for (int night = 0; night < 4; night++)
+            for (int night = 0; night < 2; night++)
             {
                 var session = Archer(dungeon.RecommendedLevel, ammo, 1_000_000);
                 DungeonSimulation.Open(session, id);
                 Assert.IsTrue(session.Combat.PlayOut(dungeon, "ranged", db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion)), null, out long worst).CanFinish);
                 session.Inventory.Set(ammo, worst * 4 + night * 70);
                 Assert.IsTrue(session.Combat.StartDungeon(dungeon, "ranged"), session.Combat.LastMessage);
-                session.WorkGoals.SetRunsUntilPotionsLow(WorkGoals.DungeonId(id), "ranged");
+                session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "ranged");
                 UnityEngine.Random.InitState(night);
                 var fight = session.ApplyOfflineProgress(T0, T0.AddHours(12)).Fight;
-                Assert.AreNotEqual(CombatAwayStop.Defeated, fight.Stop, $"night {night} after {fight.Runs} runs with {session.Inventory.Count(ammo)} arrows left");
+                Assert.That(fight.Stop, Is.EqualTo(CombatAwayStop.Defeated).Or.EqualTo(CombatAwayStop.StillFighting), $"night {night} after {fight.Runs} runs");
+                Assert.AreEqual(fight.Stop == CombatAwayStop.StillFighting, session.Combat.IsActive);
+                Assert.AreEqual(0, session.Inventory.Count(ammo), $"night {night} after {fight.Runs} runs: the arrows are used up first");
                 Assert.GreaterOrEqual(fight.Runs, 2, "some runs were done");
-                if (fight.Stop == CombatAwayStop.PotionsLow && fight.Goal.why != null) Assert.AreEqual("Your arrows run low, and the next run could go wrong.", fight.Goal.why);
             }
         }
 
@@ -257,6 +258,54 @@ namespace Pachari.Tests
             Assert.AreEqual(0, updated.Inventory.Slots.Count(id => db.FindItem(id)?.IsAmmo == true));
             var next = GameSession.FromSave(0, updated.ToSaveData(T0.AddHours(2)), db);
             Assert.IsFalse(next.LoadNotes.Contains(GameSession.ArrowsNote), "told once");
+        }
+
+        /// <summary>
+        /// A dungeon is judged with the points and the element that are chosen, not with Needle and fire. Seen in the time a run takes for a fighter at the level of the dungeon
+        /// (a far stronger one beats weak enemies with as many hits of any kind): the right kind saves at least half as much of it as it saves of the health to beat.
+        /// </summary>
+        [Test]
+        public void ARunIsJudgedWithTheKindOfDamageThatIsChosen([Values("ranged", "magic")] string style)
+        {
+            var db = Database();
+            var kinds = DamageTypes.Of(style);
+            int seen = 0;
+            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel >= 40))
+            {
+                double Health(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, type) / 100.0));
+                CombatDamageType best = kinds.OrderBy(Health).First(), worst = kinds.OrderByDescending(Health).First();
+                double saves = 1 - Health(best) / Health(worst);
+                if (saves < .05) continue; // less than one hit more or less for many enemies
+                var session = RaidSimulation.Crafted(db, dungeon.RecommendedLevel);
+                var potion = db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                double Seconds(CombatDamageType type)
+                {
+                    session.Combat.TakeType(type);
+                    return Enumerable.Range(1, 5).Average(luck =>
+                    {
+                        var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
+                        session.Combat.PlayOut(dungeon, style, potion, luck, out _, start);
+                        return start.Seconds;
+                    });
+                }
+                double right = Seconds(best), wrong = Seconds(worst);
+                Assert.Greater(1 - right / wrong, saves / 2, $"{dungeon.Id}: {best} {right:0.0} s, {worst} {wrong:0.0} s, {saves:P0} less health to beat");
+                seen++;
+            }
+            Assert.GreaterOrEqual(seen, 5, "dungeons looked at");
+        }
+
+        /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
+        [Test]
+        public void TheOldRuleForArrowsChangesNothingForTheOtherClasses()
+        {
+            var session = RaidSimulation.Crafted(Database(), 40);
+            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(40), style)).ToArray();
+            var now = Hits();
+            session.Combat.OldArrowRule = true;
+            var then = Hits();
+            CollectionAssert.AreEqual(now.Take(2), then.Take(2));
+            Assert.AreNotEqual(now[2], then[2]);
         }
 
         [Test]

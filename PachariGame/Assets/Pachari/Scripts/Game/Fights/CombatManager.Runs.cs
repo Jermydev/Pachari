@@ -10,7 +10,7 @@ namespace Pachari.Game
     /// <summary>What one run of a dungeon can cost when the luck is as bad as it can be.</summary>
     public readonly struct RunNeed
     {
-        /// <summary>The boss falls in the end. Without it no run is started again.</summary>
+        /// <summary>The boss falls in the end.</summary>
         public readonly bool CanFinish;
         /// <summary>With this many potions no run is lost because they ran out.</summary>
         public readonly int Potions;
@@ -33,9 +33,8 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// "Run it again" for dungeons: the "stop after" goal of a dungeon counts its runs, or goes on until the potions run
-    /// low. The next run only starts when the player holds what the unluckiest run could cost, so a run that began by itself
-    /// is never lost for lack of potions.
+    /// "Run it again" for dungeons: the "stop after" goal of a dungeon counts its runs, or goes on until the player falls. Nothing that runs out
+    /// stops it, neither potions nor arrows: the player falls then, and after a fall nothing begins again by itself.
     /// </summary>
     public sealed partial class CombatManager
     {
@@ -79,10 +78,6 @@ namespace Pachari.Game
         private ItemDefinition RunPotion => trialPotion != null ? trialPotion : WornNow("combat", EquipmentSlot.Potion) is { HealingAmount: > 0 } potion ? potion : null;
         /// <summary>How many of the potion in the slot are in the bank.</summary>
         public long PotionsHeld => RunPotion is { } potion ? inventory?.Count(potion.Id) ?? 0 : 0;
-
-        /// <summary>True when the player can't lose a whole run of this dungeon because the potions run out or are too weak.</summary>
-        public bool HasEnoughForARun(DungeonDefinition dungeon) =>
-            !ArrowsRunLowFor(dungeon) && NeedOf(dungeon) is var need && need.CanFinish && PotionsFor(dungeon) >= need.Potions && !IsTooWeakFor(dungeon, need);
 
         /// <summary>What one run costs at worst, with the gear, the levels and the stance of now.</summary>
         /// <param name="styleId">The fighting style; the one of now when left out.</param>
@@ -131,7 +126,7 @@ namespace Pachari.Game
             if (arrows != null) bag.Set(arrows.Id, plenty);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, luckShare = luckShare, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades,
-                  assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule };
+                  assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule, ArrowPoints = ArrowPoints, Element = Element };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
@@ -177,30 +172,23 @@ namespace Pachari.Game
             if (Goals?.For(id) is not { } goal) return false;
             if (!Goals.Count(id, 1))
             {
-                if (HasEnoughForARun(dungeon)) return true;
-                goal.why = WhyNoOtherRun(dungeon);
+                if (WhyNoOtherRun(dungeon) is not { Length: > 0 } why) return true;
+                goal.why = why;
             }
             over = goal;
             return false;
         }
 
-        /// <summary>The run that ends now is not the last one the player asked for, and the next can start.</summary>
+        /// <summary>The run that ends now is not the last one the player asked for, and the next will start.</summary>
         public bool AnotherRunFollows(DungeonDefinition dungeon) =>
-            dungeon != null && Goals?.For(WorkGoals.DungeonId(dungeon.Id)) is { } goal && goal.done + 1 < goal.amount && HasEnoughForARun(dungeon);
+            dungeon != null && Goals?.For(WorkGoals.DungeonId(dungeon.Id)) is { } goal && goal.done + 1 < goal.amount && !NeverEnds(dungeon);
 
-        /// <summary>Why no other run starts by itself, in one sentence; empty when one can.</summary>
-        public string WhyNoOtherRun(DungeonDefinition dungeon)
-        {
-            if (ArrowsRunLowFor(dungeon)) return $"Your {AmmoWord} run low, and the next run could go wrong.";
-            var need = NeedOf(dungeon);
-            long held = PotionsFor(dungeon);
-            if (!need.CanFinish) return IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.";
-            if (CanBeCrushed(dungeon, ActiveSkillId)) return CrushingTextFor(dungeon, ActiveSkillId);
-            if (IsTooWeakFor(dungeon, need)) return TooWeakWith(RunPotion, p => IsStrongEnough(p, dungeon, ActiveSkillId), IsArmourTooOld(dungeon, ActiveSkillId), true);
-            if (held >= need.Potions) return "";
-            if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";
-            return "Your potions run low, and the next run could go wrong.";
-        }
+        // The hits are too weak to win and nothing in there can end it with a fall either: the player would stand there for ever.
+        private bool NeverEnds(DungeonDefinition dungeon) => NeedOf(dungeon) is { CanFinish: false, IsHarmless: true };
+
+        /// <summary>Why no other run starts by itself, in one sentence; empty when one does. Whoever can fall in it goes on, and falls.</summary>
+        public string WhyNoOtherRun(DungeonDefinition dungeon) => !NeverEnds(dungeon) ? ""
+            : IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.";
 
         /// <summary>What the runs that go on now brought, or the last ones: from going in until the last boss fell.</summary>
         public RunHaul Haul { get; private set; }
