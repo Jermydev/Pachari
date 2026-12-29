@@ -28,7 +28,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = RaidSimulation.Crafted(db, level);
-            foreach (string old in session.Inventory.Slots.Where(id => db.FindItem(id)?.IsAmmo == true).ToList()) session.Inventory.Set(old, 0);
+            foreach (string old in session.Inventory.Slots.Where(id => db.FindItem(id) is { IsAmmo: true, IsRune: false }).ToList()) session.Inventory.Set(old, 0);
             session.Equipment.Unequip("ranged", EquipmentSlot.Ammo, session.Inventory);
             if (crossbow)
             {
@@ -255,7 +255,7 @@ namespace Pachari.Tests
             Assert.Greater(before, now * 1.4, "a bow without arrows shot at full strength then");
             Assert.IsFalse(updated.Combat.OldArrowRule, "from now on it is the new rule");
             Assert.IsTrue(updated.Combat.IsMakeshift("ranged"), "and nothing is given");
-            Assert.AreEqual(0, updated.Inventory.Slots.Count(id => db.FindItem(id)?.IsAmmo == true));
+            Assert.AreEqual(0, updated.Inventory.Slots.Count(id => db.FindItem(id) is { IsAmmo: true, IsRune: false }));
             var next = GameSession.FromSave(0, updated.ToSaveData(T0.AddHours(2)), db);
             Assert.IsFalse(next.LoadNotes.Contains(GameSession.ArrowsNote), "told once");
         }

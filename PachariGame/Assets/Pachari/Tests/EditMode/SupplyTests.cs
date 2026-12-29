@@ -124,7 +124,8 @@ namespace Pachari.Tests
             var easy = Database().CombatAreas.SelectMany(a => a.Enemies).OrderBy(e => e.Level).First();
             session.Inventory.Set(potion.Id, 10);
             foreach (string style in Styles) StringAssert.StartsWith("Potions: not needed here", Supply.Lines(session.Combat.SuppliesFor(easy, null, style)), style);
-            foreach (string style in new[] { "melee", "magic" }) Assert.AreEqual(1, session.Combat.SuppliesFor(enemy, null, style).Count, "arrows are only for an archer");
+            CollectionAssert.AreEqual(new[] { "Potions" }, session.Combat.SuppliesFor(enemy, null, "melee").Select(s => s.Name), "a knight uses nothing else up");
+            CollectionAssert.AreEqual(new[] { "Potions", "Runes" }, session.Combat.SuppliesFor(enemy, null, "magic").Select(s => s.Name));
         }
 
         [Test]

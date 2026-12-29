@@ -32,7 +32,7 @@ namespace Pachari.Tests
             var session = RaidSimulation.Crafted(db, level);
             foreach (string old in session.Inventory.Slots.Where(id => db.FindItem(id)?.IsRune == true).ToList()) session.Inventory.Set(old, 0);
             foreach (var (id, count) in runes) session.Inventory.Set(id, count);
-            foreach (var place in db.CombatAreas) session.Combat.Records[place.Id] = 1000;
+            foreach (string id in db.CombatAreas.Select(a => a.Id).Concat(db.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id))) session.Combat.Records[id] = 1000;
             foreach (var dungeon in db.Dungeons) session.Combat.Records[dungeon.Id] = 1000;
             return session;
         }
@@ -79,6 +79,26 @@ namespace Pachari.Tests
             CollectionAssert.AllItemsAreUnique(better);
             Assert.That(better.Max(), Is.LessThan(99));
             for (int grade = 1; grade < 5; grade++) Assert.Less(levels.Max(l => l[grade]), levels.Min(l => l[grade + 1]), $"grade {grade + 1}");
+        }
+
+        /// <summary>With the same staff or wand and the same runes a level more is never a weaker hit, although the mage's own part grows smaller while the runes grow better.</summary>
+        [Test]
+        public void ALevelMoreNeverMakesAMageWeaker()
+        {
+            var db = Database();
+            foreach (bool wand in new[] { false, true })
+                for (int level = wand ? 10 : 1; level < 99; level++)
+                {
+                    var session = MageWeaponTests.Mage(db, level, wand);
+                    foreach (int armour in new[] { 0, 3, 10, 30 })
+                    {
+                        var foe = new CombatEnemyDefinition("even", "Even", level, 1000, 10, armour, armour, CombatDamageType.Neutral, 3, 1, null);
+                        double now = session.Combat.RaidHit(foe, "magic");
+                        session.Skills.SetXp("magic", XpTable.XpForLevel(level + 1));
+                        Assert.GreaterOrEqual(session.Combat.RaidHit(foe, "magic"), now, $"from level {level} to the next, ward {armour}, {(wand ? "wand" : "staff")}");
+                        session.Skills.SetXp("magic", XpTable.XpForLevel(level));
+                    }
+                }
         }
 
         // ---- One spell, one rune ----
@@ -213,7 +233,11 @@ namespace Pachari.Tests
                 double said = session.Combat.SuppliesNow[1].Seconds;
                 UnityEngine.Random.InitState(4);
                 double t = 0;
-                for (; t < said * 3 && session.Combat.IsActive && session.Inventory.Count("rune_fire_1") > 0; t += .5) session.Combat.Tick(.5f);
+                for (; t < said * 3 && session.Combat.IsActive && session.Inventory.Count("rune_fire_1") > 0; t += .5)
+                {
+                    session.Combat.Tick(.5f);
+                    foreach (string id in new[] { "magic", "defence" }) session.Skills.SetXp(id, XpTable.XpForLevel(level)); // stronger, they would last longer
+                }
                 Assert.IsTrue(session.Combat.IsActive, session.Combat.LastMessage);
                 Assert.That(t / said, Is.InRange(.9, 1.2), $"level {level}, {enemy.Id}: said {said:0}, lasted {t:0}");
             }
@@ -286,8 +310,10 @@ namespace Pachari.Tests
             var next = GameSession.FromSave(0, updated.ToSaveData(T0.AddHours(2)), db);
             Assert.IsFalse(next.LoadNotes.Contains(AmmoWords.RunesNote), "told once");
             Assert.IsFalse(next.Combat.OldRuneRule);
+            next.Combat.Stop();
             Assert.IsTrue(next.Combat.TryUnequipItem("magic", EquipmentSlot.Tool));
-            Assert.IsTrue(next.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")) || next.Inventory.Count("pine_staff") == 0);
+            next.Inventory.Add("pine_staff", 1);
+            Assert.IsTrue(next.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")));
             Assert.AreEqual(0, next.Combat.AmmoHeld("magic"), "had a first staff already");
         }
 
@@ -347,7 +373,7 @@ namespace Pachari.Tests
             Assert.AreEqual(BestWeapon.AlreadyText, Take(Mage(60, ("rune_fire_3", 9), ("rune_ice_2", 9))), "no water runes: the best fire is stronger than the lesser ice");
             Assert.AreEqual("You take ice. It does the most damage here.", Take(Mage(60, ("rune_ice_2", 9))));
             Assert.AreEqual(BestWeapon.AlreadyText, Take(Mage(60)), "without any runes the element makes no difference");
-            Assert.AreEqual("Nothing is lost. Water would do 30% more, but you need water runes for that.", Mage(60, ("rune_fire_3", 9)).Combat.MatchupText(watery, "magic").text);
+            Assert.AreEqual("Water would do 30% more, but you need water runes for that.", Mage(60, ("rune_fire_3", 9)).Combat.MatchupText(watery, "magic").text);
         }
 
         [Test]
