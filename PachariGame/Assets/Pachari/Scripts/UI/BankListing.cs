@@ -81,10 +81,6 @@ namespace Pachari.UI
             return result;
         }
 
-        /// <summary>Gold for selling an amount, which stops at the largest number instead of wrapping around.</summary>
-        public static long GoldFor(long amount, long unitValue) =>
-            amount <= 0 || unitValue <= 0 ? 0 : amount > long.MaxValue / unitValue ? long.MaxValue : amount * unitValue;
-
         /// <summary>
         /// Reads a typed amount: digits only (commas and spaces are ignored), at least 1, at most what is owned.
         /// Returns 0 when there is nothing usable to sell.

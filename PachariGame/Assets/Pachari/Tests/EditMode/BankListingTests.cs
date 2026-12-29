@@ -86,14 +86,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void GoldForAmountDoesNotWrapAround()
-        {
-            Assert.AreEqual(222, BankListing.GoldFor(37, 6));
-            Assert.AreEqual(long.MaxValue, BankListing.GoldFor(long.MaxValue / 2, 10));
-            Assert.AreEqual(0, BankListing.GoldFor(5, 0));
-        }
-
-        [Test]
         public void TypedAmountIsClampedToWhatIsOwned()
         {
             Assert.AreEqual(37, BankListing.ParseAmount("37", 100));

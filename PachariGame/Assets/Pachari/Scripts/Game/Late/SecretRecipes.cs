@@ -79,10 +79,6 @@ namespace Pachari.Game
             return true;
         }
 
-        /// <summary>True for an item that only a recipe makes which the player has not found, and that they never had.</summary>
-        public bool IsHidden(ItemDefinition item) =>
-            item != null && MakerOf(database, item) is { } action && !Knows(action.Id) && !session.Statistics.HasFound(item.Id) && session.Inventory.Count(item.Id) == 0;
-
         public static SkillAction MakerOf(SkillDatabase database, ItemDefinition item) =>
             item != null && database?.FindSourceAction(item.Id) is { IsSecret: true } action ? action : null;
 
