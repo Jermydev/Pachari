@@ -67,6 +67,52 @@ namespace Pachari.Tests
             session.Inventory.Set(session.Equipment.GetItemId("combat", EquipmentSlot.Potion), 1_000_000);
         }
 
+        // ---- The potion that the card names ----
+
+        /// <summary>
+        /// Run after run really played with a potion that fails in the end: the card must not call it strong enough. In the Sanctum the tried runs drank at the door every time,
+        /// which only the first one does. Before the Sun Queen it is the length of the fight: with all the misses of a bad luck the mage came past the bad moment, with a real one not.
+        /// </summary>
+        [TestCase("ashen_sanctum", 33, CombatDamageType.Water, "tiny_health_potion", true)]
+        [TestCase("buried_sun", 88, CombatDamageType.Fire, "small_health_potion", false)]
+        public void APotionThatFailsInTheEndIsNotCalledStrongEnough(string id, int level, CombatDamageType element, string weak, bool withRunes)
+        {
+            EnemiesDodge.IsOn = true;
+            var dungeon = database.Dungeons.Single(d => d.Id == id);
+            var potion = database.FindItem(weak);
+            int Falls(ItemDefinition drunk, int hours, out bool isStrong)
+            {
+                int falls = 0;
+                GameSession session = null;
+                UnityEngine.Random.InitState(5);
+                for (int t = 0; t < hours * 3600; t++)
+                {
+                    if (session?.Combat.IsActive != true)
+                    {
+                        if (session != null) falls++;
+                        session = FightClimb.Fighter(database, level, level);
+                        DungeonSimulation.Open(session, id);
+                        session.Combat.TakeType(element);
+                        foreach (string rune in session.Inventory.Slots.Where(i => database.FindItem(i)?.IsAmmo == true).ToList()) session.Inventory.Set(rune, withRunes ? 1_000_000 : 0);
+                        session.Inventory.Set(drunk.Id, 1_000_000);
+                        session.Equipment.TryEquip("combat", EquipmentSlot.Potion, drunk, session.Inventory);
+                        Assert.IsTrue(session.Combat.StartDungeon(dungeon, "magic"), session.Combat.LastMessage);
+                        session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "magic");
+                    }
+                    session.Combat.Tick(1);
+                    if (t % 60 == 0) foreach (string skill in CombatSkills.Ids) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+                }
+                isStrong = session.Combat.IsStrongEnough(drunk, dungeon, "magic");
+                return falls;
+            }
+            Assert.Greater(Falls(potion, 30, out bool strong), 0, "or there is no example any more");
+            Assert.IsFalse(strong, potion.Id);
+            // The next kind is, and it is.
+            var next = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i.HealingAmount > potion.HealingAmount).OrderBy(i => i.HealingAmount).First();
+            Assert.AreEqual(0, Falls(next, 30, out strong), next.Id);
+            Assert.IsTrue(strong, next.Id);
+        }
+
         // ---- One hit, one arrow or rune ----
 
         /// <summary>Every spell and every shot takes one, whether it hits or is dodged. A special attack takes none of its own and is never dodged. Alone and in a group.</summary>

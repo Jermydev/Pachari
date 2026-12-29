@@ -28,6 +28,9 @@ namespace Pachari.Game
         /// potion that really fails once in a hundred runs fails in about ten of a hundred tried ones, and one that never fails still never does.
         /// </summary>
         private const int TriedMisses = 30;
+        // With misses more bad luck is not always more danger: a fight that takes longer can go past the one moment at which two blows of a boss come together. So whoever can
+        // miss in there is tried as often again with a real luck.
+        private bool CanMiss(DungeonDefinition dungeon, string style, ItemDefinition ammo) => WithAmmo(ammo, () => dungeon.Waves.Any(w => HitChance(w.Enemy, style) < 100));
         /// <summary>
         /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
         /// <see cref="RiskAnHour"/> means in the lands.
@@ -180,12 +183,12 @@ namespace Pachari.Game
                 bool worst = trial.runs == 0;
                 if (worst) trial.carried = new RunStart { Health = PlayerMaximumHealth };
                 else if (trial.runs % RunsInARow == 1) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
-                var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : TrialLuck);
+                var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : trial.runs > TriedRuns ? 1 : TrialLuck);
                 if (worst) trial.length = trial.carried.Seconds;
                 if (trial.again) trial.seconds += trial.carried.Seconds;
                 if (run.CanFall && !worst && !trial.again) (trial.again, trial.runs) = (true, 0);
                 else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, ammo, quarters)
-                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == TriedRuns);
+                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == (CanMiss(dungeon, style, ammo) ? 2 * TriedRuns : TriedRuns));
                 trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
