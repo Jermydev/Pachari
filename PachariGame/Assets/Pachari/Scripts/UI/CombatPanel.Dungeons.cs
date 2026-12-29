@@ -136,6 +136,7 @@ namespace Pachari.UI
             var button = new Button(clicked) { name = name };
             button.AddToClassList("button");
             button.style.alignSelf = Align.FlexStart;
+            button.style.marginBottom = 8; // the line "Best here" below it belongs to the next button
             button.style.display = DisplayStyle.None;
             card.Add(button);
             return button;
