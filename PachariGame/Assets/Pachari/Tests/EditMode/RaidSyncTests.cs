@@ -310,6 +310,31 @@ namespace Pachari.Tests
             Assert.AreEqual(guest.Raids.Board.fight.Find("2").damage, guest.Results[0].Damage, 1);
         }
 
+        /// <summary>
+        /// A guest whose game still has the XP of before next to a host with the new one: nothing about pay goes from game to game, only who did how much
+        /// and whether the boss fell. So each gets exactly what their own page promised, nobody gets less than before, and it takes no other online version.
+        /// </summary>
+        [Test]
+        public void EachGameWorksOutItsOwnXpFromTheSameWin()
+        {
+            var (net, host, guest) = StartedRaid(84, 3);
+            var boss = RaidCatalog.Find("cinderhorn");
+            foreach (string style in RaidFighter.Styles) guest.Session.Skills.SetXp(style, XpTable.XpForLevel(74)); // another level than the host's
+            string sent = JsonUtility.ToJson(host.Raids.Board.For("2")).ToLowerInvariant();
+            foreach (string word in new[] { "xp", "gold", "pay" }) StringAssert.DoesNotContain(word, sent);
+            Pass(net, 900, host, guest);
+            foreach (var (raider, level) in new[] { (host, 84), (guest, 74) })
+            {
+                var result = raider.Results.Single();
+                Assert.IsTrue(result.Won, result.Reason);
+                Assert.IsFalse(result.SmallPart);
+                var (style, xp) = result.Xp.Single(x => x.skillId != "defence");
+                double bonus = 1 + raider.Session.Combat.XpBonusElsewhere(style, style, false) / 100.0, before = boss.Xp * RaidRewards.LevelShare(level, boss.Level) * bonus;
+                Assert.AreEqual(before * System.Math.Pow(1.13, level - 70), xp, xp * .01, $"level {level}");
+                Assert.Greater(xp, before, "what a game of before pays for the same win");
+            }
+        }
+
         [Test]
         public void AWeakGroupFallsAndLosesNothing()
         {
