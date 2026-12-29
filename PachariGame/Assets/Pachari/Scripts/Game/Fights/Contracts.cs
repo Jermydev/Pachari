@@ -42,6 +42,8 @@ namespace Pachari.Game
         public const double GoldShare = .15, XpShare = .10;
         /// <summary>Marks for an hour of fighting enemies of a level, whatever gear the player wears.</summary>
         public const int MarksPerHour = 12;
+        /// <summary>Enemies from this part of the player's level on, in percent. XP grows so fast with the level that a much easier one would cost most of the XP of those hours.</summary>
+        public const int NearPercent = 90;
         /// <summary>The most potions he gives at once.</summary>
         public const int MostPotions = 25;
 
@@ -123,14 +125,18 @@ namespace Pachari.Game
 
         // ---- The three offers ----
 
+        // Near the player's own level, and only when there are too few of those also the hardest of the easier ones: so there is always one more than he offers.
+        private List<CombatEnemyDefinition> Pool()
+        {
+            var all = Fightable();
+            int near = Level * NearPercent / 100;
+            return all.Where((e, i) => e.Level >= near || i <= Offers).ToList();
+        }
+
         private void MakeOffers()
         {
             offers.Clear();
-            var all = Fightable();
-            int level = Level;
-            // Near the player's own level, and only when there are too few of those also easier ones.
-            var pool = all.Where(e => e.Level >= level * 6 / 10).ToList();
-            foreach (var easier in all.Where(e => !pool.Contains(e))) { if (pool.Count >= Offers + 1) break; pool.Add(easier); }
+            var pool = Pool();
             string last = Current?.EnemyId ?? lastHunted;
             if (pool.Count > Offers) pool.RemoveAll(e => e.Id == last);
             foreach (int minutes in Minutes)
@@ -164,8 +170,9 @@ namespace Pachari.Game
         public void Look()
         {
             if (!IsOpen || database == null || Current != null) return;
-            // Offers the player has outgrown by far make room for new ones.
-            if (offers.Count == 0 || offers.All(o => EnemyOf(o).Level < Level * 6 / 10) && Fightable().Any(e => e.Level >= Level * 6 / 10)) MakeOffers();
+            var pool = Pool();
+            // Once the player has outgrown one of them, there are three new ones. The same for offers from before December 29, 2026, when they began at 60% of the level.
+            if (offers.Count == 0 || offers.Any(o => !pool.Contains(EnemyOf(o)))) MakeOffers();
         }
 
         /// <summary>Gold for three other offers.</summary>

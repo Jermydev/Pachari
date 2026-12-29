@@ -201,7 +201,74 @@ namespace Pachari.Tests
             session.Skills.SetXp("melee", XpTable.XpForLevel(80));
             session.Contracts.Look();
             Assert.AreEqual(3, session.Contracts.Offered.Count);
-            foreach (var job in session.Contracts.Offered) Assert.GreaterOrEqual(session.Contracts.EnemyOf(job).Level, 48);
+            foreach (var job in session.Contracts.Offered) Assert.GreaterOrEqual(session.Contracts.EnemyOf(job).Level, 72);
+        }
+
+        /// <summary>From 90% of the level on, and with too few of those the hardest of the others. Whoever is ready for their level can beat each of them.</summary>
+        [Test]
+        public void TheJobsAreNearTheLevelAndHaveAChoiceOfFourEnemies()
+        {
+            var db = Database();
+            var enemies = db.CombatAreas.SelectMany(a => a.Enemies.Select(e => (enemy: e, needs: Math.Max(a.RequiredLevel, e.Level)))).Where(e => !e.enemy.IsBoss)
+                .GroupBy(e => e.enemy.Id).Select(g => g.OrderBy(e => e.needs).First()).ToList();
+            for (int level = Contracts.MinimumLevel; level <= 99; level += level < 30 ? 1 : 3)
+            {
+                UnityEngine.Random.InitState(level);
+                var session = Hunter(level);
+                var contracts = session.Contracts;
+                var open = enemies.Where(e => e.needs <= level).Select(e => e.enemy.Level).OrderByDescending(l => l).ToList();
+                int least = Math.Min(level * 9 / 10, open[Contracts.Offers]);
+                session.AddTestGold(contracts.RerollCost * 12);
+                for (int round = 0; round < 12; round++)
+                {
+                    Assert.AreEqual(Contracts.Offers, contracts.Offered.Count, $"level {level}");
+                    foreach (var job in contracts.Offered)
+                    {
+                        var enemy = contracts.EnemyOf(job);
+                        Assert.GreaterOrEqual(enemy.Level, least, $"level {level}: {enemy.Id}");
+                        var potion = db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                        Assert.IsTrue(session.Combat.IsStrongEnough(potion, enemy, contracts.BestStyle), $"level {level}: {enemy.Id} with {potion.Id}");
+                    }
+                    Assert.IsTrue(contracts.Reroll());
+                }
+            }
+        }
+
+        /// <summary>A save from before: what is only offered and pays too little is replaced once, the job that was taken goes on for the pay that was agreed.</summary>
+        [Test]
+        public void OldOffersThatAreTooEasyAreReplacedOnceAndTheJobThatWasTakenGoesOn()
+        {
+            var easy = Database().CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss && e.Level is >= 48 and < 70).Take(3).ToList();
+            var data = Hunter(80).ToSaveData(DateTime.UtcNow);
+            data.contractJobs = easy.Select((e, i) => new ContractEntry { enemyId = e.Id, goal = 200, marks = 7 * (i + 1), gold = 1000, xp = 5000, taken = i == 1, progress = i == 1 ? 90 : 0 }).ToList();
+            var contracts = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), Database()).Contracts;
+            contracts.Look();
+            Assert.AreEqual((easy[1].Id, 200, 90, 14, 1000L, 5000L), (contracts.Current.EnemyId, contracts.Current.Goal, contracts.Current.Progress, contracts.Current.Marks, contracts.Current.Gold, contracts.Current.Xp));
+            Assert.IsTrue(contracts.GiveBack());
+            contracts.Look();
+            var offers = contracts.Offered.ToList();
+            Assert.AreEqual(3, offers.Count);
+            foreach (var job in offers) Assert.GreaterOrEqual(contracts.EnemyOf(job).Level, 72);
+            for (int i = 0; i < 20; i++) contracts.Look();
+            CollectionAssert.AreEqual(offers, contracts.Offered, "looking again is no free roll");
+        }
+
+        /// <summary>With only the first places open there are fewer enemies: the jobs are the hardest of them, and looking again changes nothing.</summary>
+        [Test]
+        public void WithFewPlacesOpenThereAreStillJobs()
+        {
+            foreach (int level in new[] { 10, 15, 30, 60 })
+            {
+                UnityEngine.Random.InitState(level);
+                var session = RaidSimulation.Crafted(Database(), level); // no kills, so most places are closed
+                var contracts = session.Contracts;
+                contracts.Look();
+                Assert.AreEqual(3, contracts.Offered.Count, $"level {level}");
+                Assert.AreEqual(3, contracts.Offered.Select(o => o.EnemyId).Distinct().Count());
+                var offers = contracts.Offered.ToList();
+                for (int i = 0; i < 20; i++) contracts.Look();
+                CollectionAssert.AreEqual(offers, contracts.Offered, $"level {level}");
+            }
         }
 
         [Test]
