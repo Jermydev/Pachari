@@ -9,7 +9,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>No picture waits until hundreds of dungeon runs are tried out: the shop, "Run again" and the end of a run ask step by step, and get the same answer.</summary>
+    /// <summary>No picture waits until hundreds of dungeon runs are tried out: the shop and what is said about a run ask step by step, and get the same answer.</summary>
     public class DungeonJudgingTests
     {
         private static readonly string[] Kinds = { "tiny_health_potion", "minor_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion", "greater_health_potion", "superior_health_potion", "grand_health_potion" };
@@ -77,18 +77,11 @@ namespace Pachari.Tests
                 var patient = Fighter(level, gear, potion);
                 Assert.IsTrue(patient.Combat.StartDungeon(dungeon, "melee"), where);
                 int pictures = 0;
-                while (!KnownNow(patient, dungeon)) Assert.Less(++pictures, 2000, where);
+                while (!patient.Combat.KnowsRun(dungeon)) Assert.Less(++pictures, 20000, where);
                 var straight = Fighter(level, gear, potion);
                 Assert.IsTrue(straight.Combat.StartDungeon(dungeon, "melee"));
-                Assert.AreEqual(straight.Combat.WhyNoOtherRun(dungeon), patient.Combat.WhyNoOtherRun(dungeon), where);
-                Assert.AreEqual(straight.Combat.HasEnoughForARun(dungeon), patient.Combat.HasEnoughForARun(dungeon), where);
+                Assert.AreEqual(straight.Combat.WhatToBring(dungeon, "melee"), patient.Combat.WhatToBring(dungeon, "melee"), where);
             }
-        }
-
-        private static bool KnownNow(GameSession session, DungeonDefinition dungeon)
-        {
-            for (int i = 0; i < 10; i++) session.Combat.JudgeNextRun(1f);
-            return session.Combat.KnowsRun(dungeon);
         }
 
         [Test]
@@ -120,7 +113,6 @@ namespace Pachari.Tests
             var area = database.CombatAreas.First(a => a.RequiredLevel <= 60);
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
             Assert.IsTrue(session.Combat.KnowsLastFight(database.FindItem(Kinds[0])));
-            session.Combat.JudgeNextRun(1f);
         }
     }
 }

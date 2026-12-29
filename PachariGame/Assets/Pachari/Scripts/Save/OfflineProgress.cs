@@ -37,8 +37,8 @@ namespace Pachari.Save
         Stopped,
         /// <summary>The player's "stop after" goal was reached. For a dungeon: all the runs were made.</summary>
         GoalReached,
-        /// <summary>No other run of the dungeon began, because it could have been lost (<see cref="WorkGoal.why"/>).</summary>
-        PotionsLow,
+        /// <summary>No other run of the dungeon began, because it could never have ended (<see cref="WorkGoal.why"/>).</summary>
+        TooWeakToWin,
     }
 
     /// <summary>What an area or dungeon fight did while the player was away.</summary>
