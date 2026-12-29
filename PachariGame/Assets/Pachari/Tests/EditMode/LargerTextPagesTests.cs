@@ -189,7 +189,8 @@ namespace Pachari.Tests
                 for (int j = i + 1; j < seen.Count; j++)
                 {
                     var (a, b) = (seen[i], seen[j]);
-                    float wide = Mathf.Min(a.Drawn.xMax, b.Drawn.xMax) - Mathf.Max(a.Drawn.xMin, b.Drawn.xMin), high = Mathf.Min(a.Drawn.yMax, b.Drawn.yMax) - Mathf.Max(a.Drawn.yMin, b.Drawn.yMin);
+                    Rect one = InItsLists(a.Element, a.Drawn), two = InItsLists(b.Element, b.Drawn); // a list ends at the bar at the bottom, and so do its words
+                    float wide = Mathf.Min(one.xMax, two.xMax) - Mathf.Max(one.xMin, two.xMin), high = Mathf.Min(one.yMax, two.yMax) - Mathf.Max(one.yMin, two.yMin);
                     if (wide > 3 && high > 0.3f * Mathf.Min(a.Element.resolvedStyle.fontSize, b.Element.resolvedStyle.fontSize) && !IsBehind(a.Element, b.Element)) Add("over each other", a, " and " + Say(b));
                 }
             return faults;

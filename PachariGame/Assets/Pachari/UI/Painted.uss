@@ -42,13 +42,13 @@
 .computer .skill-list .skill-row__percent { display: none; }
 .computer .skill-list .skill-row__level { font-size: var(--text-21); }
 /* The two groups are a gap apart. Their names said what one sees. */
-.computer .skill-list .group-title { height: 14px; margin: 0; color: rgba(0, 0, 0, 0); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.computer .skill-list .group-title { height: 14px; margin: 0; visibility: hidden; }
 .computer.text-140 .skill-list { padding-top: 12px; padding-bottom: 8px; }
 .computer.text-140 .skill-list .group-title { height: 6px; }
 .computer.larger-text .what-next, .computer.larger-text .what-next:hover { height: auto; min-height: 58px; padding-top: 2px; }
 .computer.larger-text .what-next .what-next__title { white-space: normal; overflow: visible; }
 .computer.text-140 .skill-list .skill-row { height: 57px; }
-.computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; }
+.computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; visibility: visible; }
 .computer .what-next, .computer .what-next:hover { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
 .computer .what-next:hover .what-next__title { color: rgb(255, 246, 222); }
 .computer .what-next__caption { letter-spacing: 0; color: rgb(214, 185, 138); font-size: var(--text-16); }
@@ -119,6 +119,8 @@
 .computer .button.help-mark, .computer .button.eye-mark { padding: 0; }
 .computer .button.equipment-toggle--better { color: rgb(169, 216, 124); }
 
+/* As wide as the panel, not as its own longest line, or it needs a line more than it has. */
+.computer .camp-panels .camp-goals__bonus { align-self: stretch; }
 /* The town is a little larger without the frame of the page; its head must not touch the name of the library. */
 .computer .town .town__header { padding-top: 6px; padding-bottom: 5px; }
 .computer .town .town__note { margin-top: 1px; }
@@ -257,7 +259,7 @@
 .computer .bank-slot__lock { left: 14%; top: auto; bottom: 30px; }
 .computer .bank-slot__autosell { right: 12%; top: auto; bottom: 28px; }
 /* The names over the things: always (BankView.NamesAlways, or "Show everything"), or only over the one that is pointed at. */
-.computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: -2px; right: -2px; top: auto; bottom: 98px; height: auto; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
+.computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: 2px; right: 2px; top: auto; bottom: 98px; height: auto; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
 .computer .screen--everything .bank-slot .bank-slot__icon, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__icon { width: 74px; height: 74px; margin-left: -37px; }
 /* Large letters: the search and the buttons get a row of their own. A name grows upward from its thing, so three lines fit as well. */
 .computer.larger-text .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
@@ -350,6 +352,8 @@
 .computer .shop-view .upgrade-row__effect { font-size: var(--text-17); color: rgb(169, 216, 124); }
 .computer .shop-view .upgrade-row.upgrade-row--locked { opacity: 0.72; }
 .computer .shop-view .upgrade-row__side { width: 210px; align-items: flex-end; }
+.computer.text-125 .shop-view .upgrade-row__side { width: 246px; }
+.computer.text-140 .shop-view .upgrade-row__side { width: 268px; }
 .computer .shop-view .upgrade-row__buy, .computer .shop-view .space-state__buy { width: auto; min-height: 42px; padding: 4px 18px; font-size: var(--text-17); }
 .computer .shop-view .upgrade-row__why { font-size: var(--text-16); -unity-text-align: middle-right; }
 .computer .shop-view .upgrade-row__side > .goal-pin { align-self: flex-end; }
