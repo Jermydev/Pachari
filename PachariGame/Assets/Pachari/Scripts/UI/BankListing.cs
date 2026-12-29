@@ -10,16 +10,16 @@ namespace Pachari.UI
     /// <summary>One bank row as the sorter sees it: no Unity objects, so it can be tested.</summary>
     public readonly struct BankEntry
     {
-        public readonly string Id, Name, TypeName;
+        public readonly string Id, Name;
         public readonly long Count;
         /// <summary>The gold for one. Of arrows ten are a price, so it can be less than a coin.</summary>
         public readonly double Value;
         /// <summary>Position of the item's skill in the skill list; items with no skill come last.</summary>
         public readonly int TypeOrder;
 
-        public BankEntry(string id, string name, long count, double value, int typeOrder, string typeName)
+        public BankEntry(string id, string name, long count, double value, int typeOrder)
         {
-            Id = id; Name = name; Count = count; Value = value; TypeOrder = typeOrder; TypeName = typeName;
+            Id = id; Name = name; Count = count; Value = value; TypeOrder = typeOrder;
         }
 
         public double StackValue => Count * Value;

@@ -10,8 +10,8 @@ namespace Pachari.Online
     public readonly struct FriendMoment
     {
         public readonly ulong Who;
-        public readonly string Name, Kind, Id, Text;
-        public FriendMoment(ulong who, string name, string kind, string id, string text) { Who = who; Name = name; Kind = kind; Id = id; Text = text; }
+        public readonly string Kind, Id, Text;
+        public FriendMoment(ulong who, string kind, string id, string text) { Who = who; Kind = kind; Id = id; Text = text; }
     }
 
     /// <summary>
@@ -173,14 +173,14 @@ namespace Pachari.Online
                 raidsSeen[f[2]] = clock;
             }
             News?.Invoke(from, words);
-            Wait(new FriendMoment(from, name, f[1], f[2], $"{name} {words}"), f[1] == "raid" ? RaidWait : 0f);
+            Wait(new FriendMoment(from, f[1], f[2], $"{name} {words}"), f[1] == "raid" ? RaidWait : 0f);
         }
 
         /// <summary>A legendary find, which FindSync has told and checked already.</summary>
         public void HearLegendary(ulong who, string words)
         {
             if (session == null || !InCamp) return;
-            foreach (var m in lobby.Members) if (m.Id == who && !m.IsLocal) Wait(new FriendMoment(who, m.Name, "legendary", "", $"{m.Name} {words}"), 0f);
+            foreach (var m in lobby.Members) if (m.Id == who && !m.IsLocal) Wait(new FriendMoment(who, "legendary", "", $"{m.Name} {words}"), 0f);
         }
 
         private void Wait(FriendMoment moment, float seconds)

@@ -82,8 +82,6 @@ namespace Pachari.Game
         public int EnemiesLeftInWave => enemiesLeftInWave;
         public string ActiveDungeonId => activeDungeon?.Id ?? "";
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
-        /// <summary>The id of the land the fight is in; null in a dungeon or with no fight.</summary>
-        public string ActiveAreaId => activeDungeon != null ? null : activeArea?.Id;
         public const string NothingYet = "Choose a fight to begin.";
         public string LastMessage { get; private set; } = NothingYet;
 

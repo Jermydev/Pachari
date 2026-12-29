@@ -8,7 +8,7 @@ namespace Pachari.Tests
     public class BankListingTests
     {
         private static BankEntry E(string id, string name, long count, long value, int type = 0) =>
-            new BankEntry(id, name, count, value, type, "T" + type);
+            new BankEntry(id, name, count, value, type);
 
         private static BankEntry[] Sample() => new[]
         {

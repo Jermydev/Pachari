@@ -8,35 +8,24 @@ namespace Pachari.Skills
     {
         public string Id { get; }
         public string SkillId { get; }
-        public string SkillName { get; }
-        public string DisplayName { get; }
         public int Tier { get; }
         public int RequiredLevel { get; }
         public int XpBonusPercent { get; }
         public int SpeedBonusPercent { get; }
         public int YieldBonusPercent { get; }
 
-        internal SkillMasteryMilestone(string skillId, string skillName, int tier, int requiredLevel,
+        internal SkillMasteryMilestone(string skillId, int tier, int requiredLevel,
             int xpBonus, int speedBonus, int yieldBonus)
         {
             SkillId = skillId;
-            SkillName = skillName;
             Tier = tier;
             // Keep the old IDs so milestones already saved by earlier builds remain earned.
             Id = $"upgrade.{skillId}.{tier}";
-            DisplayName = $"{skillName} Mastery {Roman(tier)}";
             RequiredLevel = requiredLevel;
             XpBonusPercent = xpBonus;
             SpeedBonusPercent = speedBonus;
             YieldBonusPercent = yieldBonus;
         }
-
-        public string EffectSummary => $"+{XpBonusPercent}% XP · {SpeedBonusPercent}% faster · {YieldBonusPercent}% more items";
-
-        private static string Roman(int tier) => tier switch
-        {
-            1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => "V"
-        };
     }
 
     /// <summary>Shared milestone definitions for the existing skill database.</summary>
@@ -54,7 +43,7 @@ namespace Pachari.Skills
 
             var milestones = new List<SkillMasteryMilestone>(Levels.Length);
             for (int index = 0; index < Levels.Length; index++)
-                milestones.Add(new SkillMasteryMilestone(skill.Id, skill.DisplayName, index + 1, Levels[index], 2, 1, 1));
+                milestones.Add(new SkillMasteryMilestone(skill.Id, index + 1, Levels[index], 2, 1, 1));
             return milestones;
         }
 

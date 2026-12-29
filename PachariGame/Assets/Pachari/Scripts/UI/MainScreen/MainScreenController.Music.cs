@@ -13,7 +13,7 @@ namespace Pachari.UI
         private Slider musicPlace;
         private SliderTip musicPlaceTip;
         private Label musicTitle, musicMood, musicTime, songLineText;
-        private MusicGlyph musicPlaySign, musicShuffleSign;
+        private MusicGlyph musicPlaySign;
         private Button musicShuffle;
         private readonly List<(Song song, VisualElement row)> musicRows = new();
         private IVisualElementScheduledItem songLineHide;
@@ -104,7 +104,7 @@ namespace Pachari.UI
             musicTime = Text(now, "music-now__time");
 
             var buttons = Part(now, "music-buttons");
-            (musicShuffle, musicShuffleSign) = SignButton(buttons, "music-shuffle", MusicGlyph.Sign.Shuffle, "", () => { MusicChoices.Shuffle = !MusicChoices.Shuffle; RefreshMusic(); });
+            (musicShuffle, _) = SignButton(buttons, "music-shuffle", MusicGlyph.Sign.Shuffle, "", () => { MusicChoices.Shuffle = !MusicChoices.Shuffle; RefreshMusic(); });
             SignButton(buttons, "music-back", MusicGlyph.Sign.Back, "Back", () => { MusicPlayer.PreviousSong(); RefreshMusic(); });
             (_, musicPlaySign) = SignButton(buttons, "music-play", MusicGlyph.Sign.Pause, "Play or pause", ToggleMusicPlaying);
             SignButton(buttons, "music-next", MusicGlyph.Sign.Next, "Next", () => { MusicPlayer.NextSong(); RefreshMusic(); });

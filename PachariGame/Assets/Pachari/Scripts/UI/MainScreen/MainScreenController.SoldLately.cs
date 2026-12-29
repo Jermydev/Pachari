@@ -13,7 +13,6 @@ namespace Pachari.UI
 
         private VisualElement soldWindow, soldList;
         private SoldLately boundSales;
-        private Button soldInBank;
         private long buyBackAmount = long.MaxValue;
         private bool IsSoldLatelyOpen => soldWindow != null;
 
@@ -29,7 +28,7 @@ namespace Pachari.UI
         {
             CloseSoldLately();
             var tools = root.Q("bank-view")?.Q(className: "bank__tools");
-            if (tools != null && tools.Q("bank-sold-lately") == null) tools.Add(soldInBank = SoldLatelyButton("bank-sold-lately"));
+            if (tools != null && tools.Q("bank-sold-lately") == null) tools.Add(SoldLatelyButton("bank-sold-lately"));
         }
 
         private void CloseSoldLately()

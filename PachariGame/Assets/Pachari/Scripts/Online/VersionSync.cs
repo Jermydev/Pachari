@@ -29,7 +29,6 @@ namespace Pachari.Online
 
         /// <summary>Why trading, raids and dungeons together are closed, in plain words; empty while everyone has the same version.</summary>
         public string Problem => problem;
-        public event Action Changed;
 
         public VersionSync(ILobbyService lobby, int version = Current)
         {
@@ -111,7 +110,6 @@ namespace Pachari.Online
 
         private void Judge()
         {
-            string before = problem;
             problem = "";
             const string closed = " Trading, gifts, raids and dungeons together are closed until ", same = closed + "everyone has the same one.";
             foreach (var member in others.Values)
@@ -122,7 +120,6 @@ namespace Pachari.Online
                 else if (member.Age >= SilentSeconds) problem = $"{member.Name}'s game does not answer. It may be an older version of Pachari, or the connection between you is bad." + closed + "it answers.";
                 else if (problem.Length == 0) problem = $"Checking that {member.Name} has the same version of Pachari.";
             }
-            if (problem != before) Changed?.Invoke();
         }
     }
 }

@@ -16,7 +16,6 @@ namespace Pachari.UI
         private DamageTypePicker typePicker;
         private DamageSigns cardSigns;
         private Label cardWhy, cardTaken;
-        private Button cardBest;
 
         private void BuildTypes()
         {
@@ -31,7 +30,7 @@ namespace Pachari.UI
             shownSigns = default; // the new ones are empty, also for the enemy that was there before
             enemyDetails.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
-            enemyDetails.Add(cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));
+            enemyDetails.Add(BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));
         }
 

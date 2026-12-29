@@ -221,15 +221,6 @@ namespace Pachari.Game
 
         private static string Percent(double percent) => $"{percent:0.##}%";
 
-        /// <summary>"about 1 in 2,000" for a chance in percent.</summary>
-        public static string OneIn(double percent)
-        {
-            if (percent <= 0) return "never";
-            double one = 100 / percent;
-            double step = Math.Pow(10, Math.Max(0, Math.Floor(Math.Log10(one)) - 1));
-            return $"about 1 in {Math.Round(one / step) * step:N0}";
-        }
-
         /// <summary>Every place a found piece can come from. Empty for anything else (the crafted sets have a recipe).</summary>
         public static List<(string place, string detail)> PlacesOf(ItemDefinition item, SkillDatabase database)
         {
