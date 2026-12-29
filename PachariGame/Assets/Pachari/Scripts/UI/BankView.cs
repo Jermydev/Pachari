@@ -109,6 +109,7 @@ namespace Pachari.UI
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
             SetUpTabs();
             grid.RegisterCallback<GeometryChangedEvent>(_ => FitShelves());
+            grid.EnableInClassList("bank__grid--names", NamesAlways);
             infoButton = MarkButton(root, "Where from, what for", "Where this item comes from and what it is used for, with the way there.", () => { if (selectedItemId != null) ShowInfo?.Invoke(selectedItemId); });
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
@@ -225,6 +226,9 @@ namespace Pachari.UI
         private const float ThingWidth = 106f;
         private const int FewestOnAShelf = 8, MostOnAShelf = 18;
         private int onAShelf;
+
+        /// <summary>Whether the names stand over all things in the bank, or only over the one that is pointed at.</summary>
+        internal static bool NamesAlways = true;
 
         private void FitShelves()
         {

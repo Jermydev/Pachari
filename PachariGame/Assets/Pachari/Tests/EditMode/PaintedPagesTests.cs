@@ -88,7 +88,7 @@ namespace Pachari.Tests
                 for (int i = 1; i < side.Count; i++) if (side[i].layout.x < side[i - 1].layout.xMax - 1.5f) wrong.Add("two things stand in each other");
                 if (side[^1].layout.xMax > Grid.contentRect.xMax + 1.5f) wrong.Add("a thing stands beside the shelf");
             }
-            foreach (var count in slots.Select(s => s.Q<Label>(className: "bank-slot__count")).Where(c => c != null && c.text.Length > 0)) if (!IsWhole(count)) wrong.Add($"the number {count.text} is cut off");
+            foreach (var words in slots.SelectMany(s => new[] { s.Q<Label>(className: "bank-slot__count"), s.Q<Label>(className: "bank-slot__name") }).Where(c => c != null && c.text.Length > 0 && IsSeen(c))) if (!IsWhole(words)) wrong.Add($"{words.text} is cut off");
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
@@ -97,6 +97,7 @@ namespace Pachari.Tests
         {
             var session = Play(60, false);
             foreach (var item in database.AllItems.Take(30)) session.Inventory.Set(item.Id, 3);
+            Grid.EnableInClassList("bank__grid--names", false);
             Size(1920, 1080);
             Call("ShowBank");
             Frames();
@@ -114,6 +115,11 @@ namespace Pachari.Tests
             Call("FrameHeader");
             Frames();
             Assert.IsTrue(Slots.All(s => IsSeen(Name(s))), "the setting brings all names back");
+            GameSettings.ShowEverything = false;
+            Call("FrameHeader");
+            Grid.EnableInClassList("bank__grid--names", true);
+            Frames();
+            Assert.IsTrue(Slots.All(s => IsSeen(Name(s))), "names always");
         }
 
         // ---- The gear board ----

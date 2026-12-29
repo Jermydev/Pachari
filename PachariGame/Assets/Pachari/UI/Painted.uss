@@ -179,9 +179,9 @@
 .computer .bank-slot.gear--legendary .bank-slot__count { border-color: rgb(255, 190, 62); }
 .computer .bank-slot__lock { left: 14%; top: auto; bottom: 30px; }
 .computer .bank-slot__autosell { right: 12%; top: auto; bottom: 28px; }
-/* "Show everything" writes the names on, as they were. */
-.computer .screen--everything .bank-slot .bank-slot__name { visibility: visible; left: 0; right: 0; top: 0; height: 34px; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
-.computer .screen--everything .bank-slot .bank-slot__icon { width: 74px; height: 74px; margin-left: -37px; }
+/* The names over the things: always (BankView.NamesAlways, or "Show everything"), or only over the one that is pointed at. */
+.computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: 0; right: 0; top: 0; height: 34px; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
+.computer .screen--everything .bank-slot .bank-slot__icon, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__icon { width: 74px; height: 74px; margin-left: -37px; }
 .computer.text-125 .bank__grid { background-size: 100% 150px; }
 .computer.text-125 .bank__grid > .bank-slot { height: 150px; }
 .computer.text-140 .bank__grid { background-size: 100% 158px; }
