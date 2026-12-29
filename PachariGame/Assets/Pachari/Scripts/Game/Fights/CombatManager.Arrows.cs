@@ -206,9 +206,5 @@ namespace Pachari.Game
             }
             return (long)Math.Ceiling(shot * SpareArrowsShare) + SpareArrows;
         }
-
-        /// <summary>Some arrows or bolts are there, but too few for a run, and without them it could go wrong.</summary>
-        private bool ArrowsRunLowFor(DungeonDefinition dungeon) =>
-            !OldArrowRule && ActiveSkillId == "ranged" && AmmoInUse != null && RunArrows(dungeon, "ranged") == null && !NeedOf(dungeon).IsHarmless;
     }
 }

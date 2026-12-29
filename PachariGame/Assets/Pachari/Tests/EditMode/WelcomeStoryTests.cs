@@ -173,6 +173,14 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void RunsThatCouldNeverEndSayWhyTheyStopped()
+        {
+            var report = Fight(8, CombatAwayStop.TooWeakToWin, 5, fought: 1);
+            report.Fight.Goal = new WorkGoal { id = WorkGoals.DungeonId("ashen_sanctum"), skill = "melee", why = "Your hits are too weak for another run." };
+            Assert.AreEqual("Your hits are too weak for another run.", Tell(report).Sentences.Last());
+        }
+
+        [Test]
         public void GoldenEnemiesACloseFightAndACompanion()
         {
             var report = Fight(8, CombatAwayStop.StillFighting, 900);
