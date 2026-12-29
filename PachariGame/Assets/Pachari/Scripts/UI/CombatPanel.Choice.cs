@@ -54,6 +54,7 @@ namespace Pachari.UI
         private void PlaceChoice()
         {
             bool onStage = combat.CurrentEnemy == null && !OnPhone();
+            PlaceEnemyFacts();
             combatStage.EnableInClassList("combat-stage--choosing", onStage);
             if (onStage != ChoiceOnStage)
             {

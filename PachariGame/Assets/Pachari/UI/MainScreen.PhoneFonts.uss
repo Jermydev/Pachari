@@ -63,6 +63,7 @@
 .phone .enemy-card__stats { font-size: var(--text-15); }
 .phone .enemy-card__matchup { font-size: var(--text-15); }
 .phone .drop-chip__text { font-size: var(--text-15); }
+.phone .drop-chip__chance { font-size: var(--text-15); }
 .phone .dungeon-wave__name { font-size: var(--text-15); }
 .phone .dungeon-wave__info { font-size: var(--text-15); }
 .phone .combat-panel-caption { font-size: var(--text-15); }

@@ -118,7 +118,7 @@ namespace Pachari.UI
             GearLook.Mark(view.Root, item);
             view.Root.EnableInClassList("bank-slot--selected", state.Selected);
             view.Name.text = state.Name;
-            view.Count.text = ShortCount(state.Count);
+            view.Count.text = state.Count == 1 && item?.IsEquipment == true ? "" : ShortCount(state.Count); // one sword needs no "1"
             SetIcon(view.Icon, item != null ? ImageFor(item) : null);
             ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", state.Locked);
             ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", state.AutoSell);

@@ -35,6 +35,16 @@ namespace Pachari.UI
             moreButton.text = open ? "Less" : "More";
         }
 
+        /// <summary>What there is to know about the enemy. On the computer it stands under its health, in the painting; a phone has a column for it.</summary>
+        private void PlaceEnemyFacts()
+        {
+            VisualElement scene = playerPortrait.parent, facts = enemyStatRows;
+            while (facts != null && !facts.ClassListContains("combat-enemy-sheet")) facts = facts.parent;
+            var home = OnPhone() ? scene.parent : scene;
+            scene.parent.pickingMode = PickingMode.Ignore; // it reaches up to the health of both
+            if (facts != null && facts.parent != home) home.Add(facts);
+        }
+
         private void PlaceGearFoot(bool choosing)
         {
             var specials = effects.Specials.Root;
@@ -47,7 +57,9 @@ namespace Pachari.UI
             }
             else
             {
-                encounterOpenButton.parent.Insert(0, stageBlock);
+                // On the computer the protection stays on the board with the gear: a phone has no room for it there.
+                if (OnPhone()) encounterOpenButton.parent.Insert(0, stageBlock);
+                else gearPair.parent.Insert(gearPair.parent.IndexOf(gearPair), stageBlock);
                 encounterOpenButton.parent.Add(stanceButton);
                 playerPortrait.parent.Add(specials);
                 gearPair.Add(moreButton);

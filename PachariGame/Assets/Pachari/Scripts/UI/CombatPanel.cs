@@ -466,7 +466,7 @@ namespace Pachari.UI
             bool hasEnemy = enemy != null;
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
-            playerName.text = $"{CombatManager.StyleName(style)} · Level {combat.StyleLevel(style)}";
+            playerName.text = $"{CombatManager.StyleName(style)}, level {combat.StyleLevel(style)}";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
             potionCaption.text = $"You drink a potion at {combat.DrinksBelow:N0} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
             RefreshHealthLine();
@@ -475,7 +475,7 @@ namespace Pachari.UI
             ShowPlayerHealth(style);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"With a potion in the slot, you drink when your health falls to {combat.DrinksBelow:N0}." +
                 (combat.NextPotionMilestone > 0 ? $" From Defense {combat.NextPotionMilestone} on, you drink a little sooner." : " That is as early as Defense can make it.");
-            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{EnemyShownName} · Lv {enemy.Level}";
+            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName}, level {enemy.Level}. 10 times the gold" : $"{EnemyShownName}, level {enemy.Level}";
             enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth):N0} / {combat.EnemyMaximumHealth:N0} HP" : "";
             // The gold button is for the next step: choosing a fight, and not any more while one goes on.
@@ -552,12 +552,12 @@ namespace Pachari.UI
             enemyDropRows.Clear();
             if (enemy == null) return;
             // Its level and health stand above its picture already.
-            enemyAttackStat = AddEnemyStat("ATTACK", AttackStatText(enemy));
-            AddEnemyStat("ARMOR", enemy.Armour.ToString());
-            AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
-            AddEnemyStat("WEAK TO", MonsterBook.WeaknessText(enemy)).parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {WeakSpots.WhyOf(enemy.Id)}".Trim();
-            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
-            AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
+            enemyAttackStat = AddEnemyStat("Hits you for", AttackStatText(enemy), "attack");
+            AddEnemyStat("Armor", enemy.Armour.ToString(), "quiet");
+            AddEnemyStat("Magic ward", enemy.MagicWard.ToString(), "quiet");
+            AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {WeakSpots.WhyOf(enemy.Id)}".Trim();
+            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("Boss move", move.Name, "move").parent.tooltip = $"{move.Name}: {move.Text}";
+            AddEnemyStat("XP a win", enemy.ExperienceReward.ToString("N0"), "xp");
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));
@@ -570,10 +570,11 @@ namespace Pachari.UI
             enemyDropRows.Add(none);
         }
 
-        private Label AddEnemyStat(string name, string value)
+        private Label AddEnemyStat(string name, string value, string kind)
         {
             var row = new VisualElement();
             row.AddToClassList("combat-stat-row");
+            row.AddToClassList("combat-stat-row--" + kind);
             var nameLabel = new Label(name);
             nameLabel.AddToClassList("combat-stat-row__name");
             var valueLabel = new Label(value);

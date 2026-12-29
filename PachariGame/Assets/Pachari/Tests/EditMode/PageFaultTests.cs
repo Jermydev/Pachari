@@ -542,7 +542,7 @@ namespace Pachari.Tests
             Call("ShowBank");
             var bank = (BankView)Get("bank");
             bank.Select(arrows.Id);
-            StringAssert.StartsWith($"You have 12,498  ·  {ten}, {session.SellPrice(12_498, arrows):N0} gold in all", root.Q<Label>("bank-item-info").text);
+            StringAssert.StartsWith($"You have 12,498, {ten}, {session.SellPrice(12_498, arrows):N0} gold in all", root.Q<Label>("bank-item-info").text);
             Assert.AreEqual(ten, ((System.Collections.Generic.List<ItemFact>)Call("MoreFactsOf", arrows)).Single(f => f.Name == "Worth").Value);
             Call("ShowEquipmentTooltip", arrows, root);
             Assert.AreEqual(ten.Replace(" gold", ""), ((Label)Get("equipmentTooltipValue")).text);

@@ -57,7 +57,7 @@ namespace Pachari.UI
             if (IsSpaceOpen(step) && GoldShort(step.GoldCost) is { } why) holder.Add(PlainPrice(step.GoldCost, why));
             else if (IsSpaceOpen(step))
             {
-                var button = new Button(() => BuyToolUpgrade(step)) { text = $"Buy · {step.GoldCost:N0} gold" };
+                var button = new Button(() => BuyToolUpgrade(step)) { text = $"Buy for {step.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("space-state__buy");

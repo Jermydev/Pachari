@@ -95,7 +95,7 @@ namespace Pachari.UI
             if (missing.Count > 0) side.Add(PlainPrice(upgrade.GoldCost, GoldShort(upgrade.GoldCost)));
             else
             {
-                var button = new Button(() => BuyToolUpgrade(upgrade)) { text = IsBigBuyAsked(upgrade.Id) ? "Click again to buy" : $"Buy · {upgrade.GoldCost:N0} gold" };
+                var button = new Button(() => BuyToolUpgrade(upgrade)) { text = IsBigBuyAsked(upgrade.Id) ? "Click again to buy" : $"Buy for {upgrade.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("upgrade-row__buy");

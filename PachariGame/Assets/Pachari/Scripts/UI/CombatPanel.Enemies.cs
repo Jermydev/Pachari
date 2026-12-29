@@ -216,10 +216,13 @@ namespace Pachari.UI
             var icon = new Image { image = drop.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("drop-chip__icon");
             GearPicture.ShowSmall(icon, drop.Item.Icon);
-            var text = new Label($"{drop.Item.DisplayName} · {drop.ChancePercent}%");
+            var text = new Label(drop.Item.DisplayName);
             text.AddToClassList("drop-chip__text");
+            var chance = new Label($"{drop.ChancePercent}%");
+            chance.AddToClassList("drop-chip__chance");
             chip.Add(icon);
             chip.Add(text);
+            chip.Add(chance);
             ItemHover.Mark(chip, () => drop.Item);
             chip.AddToClassList(UiFeel.ItemLinkClass);
             chip.RegisterCallback<ClickEvent>(_ => ItemClicked?.Invoke(drop.Item));
@@ -233,7 +236,7 @@ namespace Pachari.UI
         /// (level gap, armour, shield, stance), not the enemy's raw attack number.
         /// </summary>
         private string AttackStatText(CombatEnemyDefinition enemy) =>
-            combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
+            combat == null ? DamageWords.Of(enemy.AttackType) : $"{combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}{(DamageWords.Of(enemy.AttackType) is { Length: > 0 } word ? $" with {word.ToLowerInvariant()}" : "")}";
 
         private string BeforeFallNow => CombatManager.BeforeFall(combat.EstimatedSecondsToFall < 3600 ? combat.EstimatedKillsPerHour : null);
 

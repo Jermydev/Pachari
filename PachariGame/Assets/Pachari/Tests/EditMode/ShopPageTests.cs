@@ -123,7 +123,7 @@ namespace Pachari.Tests
             var offer = ShopTabs.Find(database, "woodcutting").Gear[0];
             long price = session.ShopPrice(offer.GoldCost), before = session.Gold;
             VisualElement Card() => List.Query(className: "shop-card").Where(c => c.Q<Label>(className: "shop-card__name").text == offer.Item.DisplayName).First();
-            Assert.AreEqual($"Buy \u00b7 {price:N0} gold", Card().Q<Button>().text);
+            Assert.AreEqual($"Buy for {price:N0} gold", Card().Q<Button>().text);
             Press(Card().Q<Button>());
             Assert.AreEqual(1, session.Inventory.Count(offer.Item.Id));
             Assert.AreEqual(before - price, session.Gold);

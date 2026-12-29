@@ -142,7 +142,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  {(item.PricedBy > 1 ? "" : "worth ")}{SoldFor(item.PricedBy, item):N0} gold {item.PricedWords}, {SoldFor(n, item):N0} gold in all";
+                info += $", {(item.PricedBy > 1 ? "" : "worth ")}{SoldFor(item.PricedBy, item):N0} gold {item.PricedWords}, {SoldFor(n, item):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -198,8 +198,8 @@ namespace Pachari.UI
                 bool all = amount == owned, armed = sellArmedFor == SellKey(amount, all);
                 string gold = SoldFor(amount, item).ToString("N0"), name = choice.Label;
                 // Half, All but 1 and All name the number they stand for.
-                string label = !char.IsDigit(name[0]) ? $"{name} ({amount:N0})" : name;
-                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold", armed);
+                string label = !char.IsDigit(name[0]) ? $"{name}, {amount:N0}" : name;
+                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} for {gold} gold", armed);
                 rows.Add(new KeptRows.Row(name, "", () => SellButton(name)));
             }
             sellButtons.Show(sellChoices, rows);
@@ -226,7 +226,7 @@ namespace Pachari.UI
             long amount = BankListing.ParseAmount(sellAmountField.value, inventory.Count(selectedItemId));
             MainScreenController.Allow(sellTypedButton, amount <= 0 || item == null ? "Type how many to sell in the box first." : SoldFor(amount, item) <= 0 ? "That is too few to bring any gold." : null);
             sellTypedButton.text = amount > 0 && item != null
-                ? $"Sell {amount:N0} · {SoldFor(amount, item):N0} gold" : "Sell typed amount";
+                ? $"Sell {amount:N0} for {SoldFor(amount, item):N0} gold" : "Sell this many";
         }
 
         public void RefreshFoodBuffStatus()

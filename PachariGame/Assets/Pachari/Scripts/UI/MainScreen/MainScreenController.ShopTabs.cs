@@ -26,7 +26,7 @@ namespace Pachari.UI
                 {
                     case ShopPartKind.Gear:
                         var gear = AddShopPart("gear", tab.Gear.All(IsTooEarly) ? $"{tab.Name} gear for later" : $"Gear for {ShopNameOf(tab)}", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard));
-                        if (gear != null && ShopSetButton(tab) is { } all) gear.Insert(1, all); // under the heading
+                        if (gear != null && ShopSetButton(tab) is { } all) { gear.Insert(1, all); gear.AddToClassList("shop-part--set"); } // under the heading
                         break;
                     case ShopPartKind.Ammo: AddShopPart("ammo", "Arrows and bolts", InOrder(tab.Key + ".ammo", tab.Ammo).Select(PotionCard)); break;
                     case ShopPartKind.Seeds: AddShopPart("seeds", "Seeds", InOrder(tab.Key + ".seeds", tab.Seeds).Select(OfferCard)); break;
@@ -76,9 +76,8 @@ namespace Pachari.UI
             long price = currentSession.ShopPrice(offer.GoldCost);
             card.EnableInClassList("shop-card--owned", state == 'o');
             if (state != 'y') { card.Add(NotNow(state, price)); return card; }
-            var button = new Button(() => BuyShopOffer(offer)) { text = $"Buy · {price:N0} gold" };
+            var button = new Button(() => BuyShopOffer(offer)) { text = $"Buy for {price:N0} gold" };
             button.AddToClassList("button");
-            button.EnableInClassList("button--primary", !early);
             button.AddToClassList("shop-card__button");
             card.Add(button);
             return card;
@@ -123,7 +122,7 @@ namespace Pachari.UI
             if (state == 'f') { packs.Add(NotNow(state, price)); return card; }
             foreach (int count in PackChoices)
             {
-                string text = $"{count} {(count == 1 ? "pack" : "packs")} · {price * count:N0} gold";
+                string text = $"{count} {(count == 1 ? "pack" : "packs")} for {price * count:N0} gold";
                 if (locked.Length > 0 || currentSession.Gold < price * count)
                 {
                     packs.Add(QuietWord(text, locked.Length > 0 ? locked : GoldShort(price * count)));
@@ -131,7 +130,6 @@ namespace Pachari.UI
                 }
                 var pack = new Button(() => BuyShopOffer(offer, count)) { text = text };
                 pack.AddToClassList("button");
-                pack.AddToClassList("button--primary");
                 pack.AddToClassList("shop-card__button");
                 packs.Add(pack);
             }

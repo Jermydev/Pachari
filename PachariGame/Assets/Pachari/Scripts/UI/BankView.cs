@@ -108,6 +108,7 @@ namespace Pachari.UI
             raidGear.AddToClassList("bank__raid-gear");
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
             SetUpTabs();
+            grid.RegisterCallback<GeometryChangedEvent>(_ => FitShelves());
             infoButton = MarkButton(root, "Where from, what for", "Where this item comes from and what it is used for, with the way there.", () => { if (selectedItemId != null) ShowInfo?.Invoke(selectedItemId); });
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
@@ -218,6 +219,21 @@ namespace Pachari.UI
                 grid.Add(view.Root);
                 slotViews.Add(view);
             }
+        }
+
+        // On the computer the things stand on shelves (Painted.uss), as many side by side as there is room for: 8 to 18, and a shelf is always full from end to end.
+        private const float ThingWidth = 106f;
+        private const int FewestOnAShelf = 8, MostOnAShelf = 18;
+        private int onAShelf;
+
+        private void FitShelves()
+        {
+            float width = grid.contentRect.width;
+            if (float.IsNaN(width) || width <= 0f) return;
+            int fit = Math.Clamp((int)(width / (ThingWidth * GameSettings.TextPercent / 100f)), FewestOnAShelf, MostOnAShelf);
+            if (fit == onAShelf) return;
+            grid.RemoveFromClassList($"bank__grid--{onAShelf}");
+            grid.AddToClassList($"bank__grid--{onAShelf = fit}");
         }
 
         public void Unbind()
