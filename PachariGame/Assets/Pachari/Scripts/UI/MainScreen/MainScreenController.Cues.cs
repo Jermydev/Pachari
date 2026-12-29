@@ -6,7 +6,7 @@ using Pachari.Skills;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Plays the small placeholder sounds (PlaceholderCues) for moments in the game: a rare find, a finished
+    /// Plays the small sounds (Cues) for moments in the game: a rare find, a finished
     /// contract, buying and selling, blows and blocks in a fight, falling, a harvested plot and an error.
     /// </summary>
     public partial class MainScreenController
