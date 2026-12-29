@@ -119,7 +119,7 @@ namespace Pachari.Tests
 
         // ---- Forecasts, with the switch on and off ----
 
-        /// <summary>The time that is said for the runes is the time they last, with an element that is right and with one that is wrong.</summary>
+        /// <summary>The runes last as long as it is said, and so many enemies are beaten in an hour: with an element that is right and with one that is wrong.</summary>
         [Test] public void RunesLastAsLongAsItSays() => Cases.Run(this);
         private void RunesLastAsLongAsItSays([Values(false, true)] bool dodge, [Values("frost_owl", "cave_troll", "tide_guard")] string id, [Values(true, false)] bool best)
         {
@@ -133,9 +133,12 @@ namespace Pachari.Tests
             UnityEngine.Random.InitState(5);
             Assert.IsTrue(combat.StartAreaCombat(area, enemy, "magic"), combat.LastMessage);
             var said = combat.SuppliesNow[1];
-            int t = 0;
+            double wins = combat.EstimatedKillsPerHour;
+            int t = 0, beaten = 0;
+            combat.EnemyDefeated += _ => beaten++;
             for (; t < 4 * 3600 && combat.IsActive && combat.AmmoHeld("magic") > 0; t++) { combat.Tick(1f); if (t % 60 == 0) Stay(session, level); }
             Assert.That(t, Is.InRange(said.Seconds * .9, said.Seconds * 1.2), $"{combat.Element}: {said.Line}");
+            Assert.That(beaten * 3600.0 / t, Is.InRange(wins * .95, wins * 1.05), $"{combat.Element}: wins an hour");
         }
 
         // The number of a run has spare potions in it: so many were drunk.
