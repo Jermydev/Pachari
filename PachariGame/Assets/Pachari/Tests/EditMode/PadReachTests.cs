@@ -343,11 +343,11 @@ namespace Pachari.Tests
                 pad.Move(Vector2.right);
                 Assert.IsTrue(root.Q("skill-detail").Contains(pad.Current), $"{id}: {Name(pad.Current)}");
             }
-            pad.Go(root.Q("next-goal"));
+            pad.Go(root.Q("equipment-toggle"));
             pad.Move(Vector2.down); // up on the screen
             Assert.IsTrue(root.Q("header").Contains(pad.Current), "the way up still leads there");
             var before = pad.Current;
-            pad.Move(Vector2.right);
+            pad.Move(Vector2.left);
             Assert.IsTrue(root.Q("header").Contains(pad.Current) && pad.Current != before, "and in the bar one goes from button to button");
         }
 

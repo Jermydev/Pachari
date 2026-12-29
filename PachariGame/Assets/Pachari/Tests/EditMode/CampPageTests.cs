@@ -305,13 +305,14 @@ namespace Pachari.Tests
             var marks = new[] { Mark, root.Q("eye-mark") };
             float[] Heights() => marks.Select(m => m.worldBound.center.y - root.Q("skill-bonus-button").worldBound.center.y).ToArray();
             void Scroll(float to) { page.scrollOffset = new Vector2(0f, to); LayOut(); } // no time goes by: what moves slowly has not begun
+            Assert.Greater(page.verticalScroller.highValue, 60f, "there is something to scroll");
             Scroll(0f);
             var before = Heights();
             float top = Mark.worldBound.center.y;
             foreach (float to in new[] { 40f, 200f, 20f, 0f })
             {
                 Scroll(to);
-                Assert.AreEqual(top - to, Mark.worldBound.center.y, 1f, "it goes with the page");
+                Assert.AreEqual(top - Mathf.Min(to, page.verticalScroller.highValue), Mark.worldBound.center.y, 1f, "it goes with the page");
                 for (int i = 0; i < marks.Length; i++)
                 {
                     Assert.AreEqual(before[i], Heights()[i], 1f, $"{Name(marks[i])} at {to}");

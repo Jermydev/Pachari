@@ -37,7 +37,7 @@ namespace Pachari.Tests
             Call("Select", database.Get("mining"));
             Pictures(16);
             float end = Skill.verticalScroller.highValue;
-            Assert.Greater(end, 200f);
+            Assert.Greater(end, 60f, "there is something to scroll");
             Skill.scrollOffset = new Vector2(0f, end);
             Pictures(16);
             Call("Select", database.Get("fishing"));

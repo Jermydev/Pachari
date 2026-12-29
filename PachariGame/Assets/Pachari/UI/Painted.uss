@@ -105,9 +105,10 @@
 .computer .button.help-mark, .computer .button.help-mark:hover:enabled, .computer .button.help-mark:active:enabled,
 .computer .button.eye-mark, .computer .button.eye-mark:hover:enabled, .computer .button.eye-mark:active:enabled,
 .computer .button.goal-pin, .computer .button.goal-pin:hover:enabled, .computer .button.goal-pin:active:enabled {
-    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px;
+    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192);
 }
-/* Only here, never with :hover or :active, or the word jumps away from under the mouse. */
+/* All sizes only here, never with :hover or :active, or the word jumps away from under the mouse. */
+.computer .button.word-button, .computer .button.equipment-toggle, .computer .button.skill-mastery-button, .computer #skill-bonus-button, .computer .button.help-mark, .computer .button.eye-mark, .computer .button.goal-pin { min-width: 0; padding: 5px 8px 6px 8px; }
 .computer .button.word-button, .computer .button.equipment-toggle, .computer .button.skill-mastery-button, .computer #skill-bonus-button, .computer .button.goal-pin { margin-left: 14px; }
 .computer .button.word-button:hover:enabled, .computer .button.equipment-toggle:hover:enabled, .computer .button.skill-mastery-button:hover:enabled, .computer #skill-bonus-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
 /* Their mark is inside them, so they no longer measure their own words. */
@@ -115,8 +116,12 @@
 .computer #skill-mastery-button { min-width: 82px; }
 .computer.larger-text .button.equipment-toggle { min-width: 136px; }
 .computer.larger-text #skill-mastery-button { min-width: 112px; }
-.computer .button.help-mark, .computer .button.eye-mark, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled { padding: 0; }
+.computer .button.help-mark, .computer .button.eye-mark { padding: 0; }
 .computer .button.equipment-toggle--better { color: rgb(169, 216, 124); }
+
+/* The town is a little larger without the frame of the page; its head must not touch the name of the library. */
+.computer .town .town__header { padding-top: 6px; padding-bottom: 5px; }
+.computer .town .town__note { margin-top: 1px; }
 
 /* ===== Gathering and hunting: things on a ridge, the chosen one large in front ===== */
 .computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .section-title { display: none; }
@@ -177,6 +182,7 @@
 .gather-panel .gather-card .action-card__info { margin: 0 7px 0 0; padding: 0; font-size: var(--text-22); -unity-font-style: bold; color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .gather-panel .gather-card .action-card__time { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: normal; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 /* 390: news come and go to the right of it. */
+.gather-panel .gather-card.gather-card--many > .action-card__needs { max-width: 620px; }
 .gather-panel .gather-card > .action-card__needs { flex-direction: row; flex-wrap: wrap; max-width: 390px; margin: 8px 0 0 0; padding: 0; border-width: 0; }
 .gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
 .gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
@@ -444,7 +450,7 @@
     background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; flex-grow: 0; flex-basis: auto; width: auto; margin: 4px 14px 0 0; padding: 4px 6px 5px 6px;
 }
 .computer .combat-loadout-panel > .gear-bonus-pair > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-more > .button:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
-.computer .combat-loadout-panel > .combat-gear-row > .button { margin: 0 0 0 16px; }
+.computer .combat-loadout-panel > .combat-gear-row > .button, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:active:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:disabled { margin: 0 0 0 16px; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
 .computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgba(10, 4, 4, 0.948); }

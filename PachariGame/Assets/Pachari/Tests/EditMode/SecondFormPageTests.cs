@@ -48,7 +48,7 @@ namespace Pachari.Tests
             Redraw();
             string queen = combat.CurrentEnemy.DisplayName;
             Assert.AreNotEqual(queen, form.Name);
-            StringAssert.StartsWith(queen + " ", Shown("combat-stage-enemy-name"));
+            StringAssert.StartsWith(queen + ", level ", Shown("combat-stage-enemy-name"));
             StringAssert.StartsWith($"Fighting {ItemCatalog.InText(queen)} in ", ((Label)Get("nowText")).text);
             foreach (var move in BossMoves.Of("hollow_sovereign")) StringAssert.Contains(move.Name, Moves);
             foreach (var move in form.Moves) StringAssert.DoesNotContain(move.Name, Moves);
@@ -58,7 +58,7 @@ namespace Pachari.Tests
             var panel = (CombatPanel)Get("combatPanel");
             ((FormChangeFx)typeof(CombatPanel).GetField("formChange", Hidden).GetValue(panel)).Stop();
             Redraw();
-            StringAssert.StartsWith(form.Name + " ", Shown("combat-stage-enemy-name"));
+            StringAssert.StartsWith(form.Name + ", level ", Shown("combat-stage-enemy-name"));
             StringAssert.StartsWith($"Fighting {ItemCatalog.InText(form.Name)} in ", ((Label)Get("nowText")).text);
             foreach (var move in form.Moves) StringAssert.Contains(move.Name, Moves);
             Assert.AreEqual(form.Picture, root.Q<Image>("combat-stage-enemy-portrait").image);

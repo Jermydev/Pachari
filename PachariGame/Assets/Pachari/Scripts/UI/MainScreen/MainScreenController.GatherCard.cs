@@ -131,6 +131,8 @@ namespace Pachari.UI
             // It is no button: a click on it must not stop the work.
             gatherCard.Root.RemoveFromClassList("action-card");
             gatherCard.Root.AddToClassList("gather-card");
+            // Two finds stand under each other, more of them side by side, or the card is higher than its place.
+            gatherCard.Root.EnableInClassList("gather-card--many", gatherCard.Root.Query(className: "action-card__need").ToList().Count > 2);
             if (gatherCard.Root.Q(className: "landscape") is { } picture) gatherPanel.Add(picture);
             var side = Div("gather-panel__side");
             side.pickingMode = PickingMode.Ignore;

@@ -60,6 +60,7 @@ namespace Pachari.Tests
         private void NoNameCoversADoorOrAnotherName(int width, int height, params int[] texts)
         {
             Begin(width, height);
+            root.EnableInClassList("computer", height >= 600);
             if (height < 600)
             {
                 Set("phoneLayout", true);
