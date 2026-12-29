@@ -112,7 +112,7 @@ namespace Pachari.UI
             string words = goal == null ? "" : goal.IsLevel ? $"Stops at level {goal.level}" : $"Stops after {goal.amount:N0} ({goal.done:N0} so far)";
             if (stopAfterWords.text != words) stopAfterWords.text = words;
             bool runs = runner?.Current == null && combat?.ActiveDungeon != null;
-            string caption = runs ? "RUN AGAIN" : "STOP AFTER", state = GoalText(goal) ?? "Off";
+            string caption = runs ? "Run again" : "Stop after", state = GoalText(goal) ?? "Off";
             if (stopAfterCaption.text != caption)
             {
                 stopAfterCaption.text = caption;

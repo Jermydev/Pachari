@@ -30,7 +30,7 @@ namespace Pachari.UI
         {
             whatNextBox = new Button(() => FollowNextStep(whatNext.FirstOrDefault())) { name = "what-next" };
             whatNextBox.AddToClassList("what-next");
-            whatNextBox.Add(Words("WHAT NEXT", "what-next__caption"));
+            whatNextBox.Add(Words("What next", "what-next__caption"));
             whatNextTitle = Words("", "what-next__title");
             whatNextBox.Add(whatNextTitle);
 

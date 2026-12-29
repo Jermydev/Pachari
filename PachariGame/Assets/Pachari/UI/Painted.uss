@@ -24,7 +24,8 @@
 .computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
 
 .computer .skill-list { background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; padding: 22px 8px 22px 10px; }
-.computer .skill-list .skill-list__head { top: -20px; right: 4px; }
+.computer .skill-list .skill-list__head { top: 0; right: 0; }
+.computer .skill-list .skill-list__chevron { width: 7px; height: 7px; margin-bottom: 12px; }
 .computer .skill-list .skill-list__toggle, .computer .skill-list .skill-list__toggle:hover:enabled, .computer .skill-list .skill-list__toggle:active:enabled { background-image: none; }
 .computer .skill-list .skill-row, .computer .skill-list .skill-row:hover, .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-image: none; border-left-width: 0; padding-left: 8px; }
 .computer .skill-list .skill-row:hover { background-color: rgba(228, 156, 84, 0.006); }
@@ -38,6 +39,9 @@
 .computer .skill-list .skill-row__level { font-size: var(--text-21); }
 /* The two groups are a gap apart. Their names said what one sees. */
 .computer .skill-list .group-title { height: 14px; margin: 0; color: rgba(0, 0, 0, 0); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.computer.text-140 .skill-list { padding-top: 12px; padding-bottom: 8px; }
+.computer.text-140 .skill-list .group-title { height: 6px; }
+.computer.text-140 .what-next, .computer.text-140 .what-next:hover { height: 54px; padding-top: 2px; }
 .computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; }
 .computer .what-next, .computer .what-next:hover { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
 .computer .what-next:hover .what-next__title { color: rgb(255, 246, 222); }
@@ -57,6 +61,20 @@
 .computer .resource-change-bar .skill-forecast__picker { width: 116px; }
 .computer .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 34px; padding: 0 2px; border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.218); background-color: rgba(0, 0, 0, 0); }
 .computer .resource-change-bar .skill-forecast__picker .unity-base-popup-field__text { font-size: var(--text-17); }
+
+/* "Stop after" in the bottom bar is a word like on the pages. */
+.computer .button.stop-after, .computer .button.stop-after:hover:enabled, .computer .button.stop-after:active:enabled { flex-direction: row; width: auto; height: auto; min-width: 0; padding: 6px 8px 7px 8px; background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); }
+.computer.text-140 .button.stop-after { width: auto; height: auto; }
+.computer .button.stop-after:hover:enabled { border-color: rgb(246, 229, 192); }
+.computer .stop-after__caption { margin: 0 8px 0 0; font-size: var(--text-17); color: rgb(246, 229, 192); }
+.computer .stop-after__state { font-size: var(--text-17); color: rgb(214, 185, 138); }
+
+/* News: a picture and two lines on dark ground, no frame. */
+.computer .content-toast, .computer .content-toast.content-toast--framed:hover, .computer .item-toast { border-width: 0; border-radius: 0; background-image: none; background-color: rgba(16, 9, 8, 0.97); }
+.computer .content-toast.content-toast--framed:hover { background-color: rgb(48, 27, 17); }
+.computer .content-toast .content-toast__title { font-size: var(--text-17); color: rgb(246, 229, 192); }
+.computer .content-toast .content-toast__text { font-size: var(--text-16); color: rgb(214, 185, 138); }
+.computer .content-toast.content-toast--gold .content-toast__title, .computer .content-toast.friend-moment .content-toast__title { color: rgb(243, 182, 80); }
 
 /* ===== Buttons ===== */
 .computer .button, .computer .records-button { background-image: url("../Art/UI/Painted/button.png"); -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.34px; color: rgb(246, 229, 192); }
@@ -88,6 +106,7 @@
 .computer .skill-detail-host--place .equipment-toggle { margin-left: auto; }
 .computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
 .computer .actions--places { position: relative; }
+.computer .actions--places > .action-card--small { overflow: visible; }
 .computer .actions--places > .action-card--small, .computer .actions--places > .action-card--small:hover, .computer .actions--places > .action-card--small.action-card--active, .computer .actions--places > .action-card--small.action-card--active:hover { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; align-items: center; }
 .computer .actions--places .action-card--small > .landscape { width: 100%; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); overflow: visible; -unity-background-image-tint-color: white; }
 .computer .actions--places .action-card--small > .landscape > .landscape__subject { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.16s; }
@@ -104,7 +123,7 @@
 .computer .actions--places .action-card--small > .bar { display: none; }
 .computer .actions--places .action-card--small.action-card--active { scale: 1; }
 .computer .actions--places .action-card--active .action-card__top { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 2px; background-repeat: no-repeat; }
-.computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: -20px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: auto; bottom: -15px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .actions--places > .low-cards { left: 0; right: auto; top: -42px; }
 .computer .scene-herbalism .actions--places > .low-cards, .computer .scene-hunting .actions--places > .low-cards { left: auto; right: 0; }
 /* The places of herbalism and hunting are words like every tab, with their small painting beside them. */
@@ -178,17 +197,18 @@
 .computer .bank__grid { background-image: url("../Art/UI/Painted/shelf_row.png"); background-size: 100% 142px; background-repeat: no-repeat repeat; background-position-y: top 0; padding: 0 14px; min-height: 142px; flex-shrink: 0; }
 .computer .bank__scroll { flex-grow: 1; margin: 6px 0 0 0; }
 .computer .bank-slot, .computer .bank-slot:hover, .computer .bank-slot.bank-slot--empty, .computer .bank-slot.bank-slot--selected, .computer .bank-slot.gear--uncommon, .computer .bank-slot.gear--rare, .computer .bank-slot.gear--legendary { width: 7.14%; height: 142px; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); }
+/* Never rounded up: one hair too much and the last one falls to the next shelf. */
 .computer .bank__grid--8 > .bank-slot { width: 12.500%; }
 .computer .bank__grid--9 > .bank-slot { width: 11.111%; }
 .computer .bank__grid--10 > .bank-slot { width: 10.000%; }
-.computer .bank__grid--11 > .bank-slot { width: 9.091%; }
+.computer .bank__grid--11 > .bank-slot { width: 9.090%; }
 .computer .bank__grid--12 > .bank-slot { width: 8.333%; }
 .computer .bank__grid--13 > .bank-slot { width: 7.692%; }
-.computer .bank__grid--14 > .bank-slot { width: 7.143%; }
-.computer .bank__grid--15 > .bank-slot { width: 6.667%; }
+.computer .bank__grid--14 > .bank-slot { width: 7.142%; }
+.computer .bank__grid--15 > .bank-slot { width: 6.666%; }
 .computer .bank__grid--16 > .bank-slot { width: 6.250%; }
 .computer .bank__grid--17 > .bank-slot { width: 5.882%; }
-.computer .bank__grid--18 > .bank-slot { width: 5.556%; }
+.computer .bank__grid--18 > .bank-slot { width: 5.555%; }
 .computer .bank-slot .bank-slot__icon { left: 50%; top: auto; bottom: 24px; width: 82px; height: 82px; margin-left: -41px; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .computer .bank-slot:hover .bank-slot__icon, .computer .bank-slot.bank-slot--selected .bank-slot__icon { scale: 1.12; }
 .computer .bank-slot .bank-slot__count { left: 0; right: 0; bottom: 3px; height: 24px; padding: 0; margin: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 2px rgb(0, 0, 0); }
@@ -205,6 +225,10 @@
 /* The names over the things: always (BankView.NamesAlways, or "Show everything"), or only over the one that is pointed at. */
 .computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: 0; right: 0; top: 0; height: 34px; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
 .computer .screen--everything .bank-slot .bank-slot__icon, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__icon { width: 74px; height: 74px; margin-left: -37px; }
+/* Large letters: the search and the buttons get a row of their own, and a name of two lines fits. */
+.computer.larger-text .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
+.computer.text-125 .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name, .computer.text-125 .screen--everything .bank-slot .bank-slot__name { height: 42px; }
+.computer.text-140 .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name, .computer.text-140 .screen--everything .bank-slot .bank-slot__name { height: 48px; }
 .computer.text-125 .bank__grid { background-size: 100% 150px; }
 .computer.text-125 .bank__grid > .bank-slot { height: 150px; }
 .computer.text-140 .bank__grid { background-size: 100% 158px; }
@@ -248,6 +272,7 @@
 .computer .shop-category.shop-category--selected, .computer .shop-category.shop-category--selected:hover { color: rgb(255, 246, 222); background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .shop-tabgroup.shop-skills { background-image: none; padding: 2px 0 0 0; margin: 0; }
 .computer .shop-tabgroup .upgrade-group, .computer .shop-tabgroup .upgrade-group:hover, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected { width: auto; min-width: 0; height: 52px; margin: 0 22px 0 0; padding: 0 6px 10px 4px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer.larger-text .shop-categories .shop-tabgroup .upgrade-group { width: auto; }
 .computer .shop-tabgroup .upgrade-group.upgrade-group--selected { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .shop-tabgroup .upgrade-group__icon { width: 38px; height: 38px; margin-right: 4px; }
 .computer .shop-tabgroup .upgrade-group__name { font-size: var(--text-18); -unity-font-style: bold; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -330,6 +355,11 @@
 .computer #combat-potion-caption { display: none; }
 
 .computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 92px 16px 0 0; padding: 52px 26px 24px 26px; border-width: 0; background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+/* Large letters: a wider board, or "Defense" and its numbers do not fit side by side. */
+.computer.larger-text .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel { width: 392px; }
+.computer.larger-text .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { width: 380px; }
+.computer.larger-text .combat-stage > .combat-stage__health-row { margin-left: 408px; }
+.computer.larger-text .combat-stage__footer { left: 426px; }
 .computer .combat-loadout-panel > .combat-panel-heading { display: none; }
 .computer .combat-worn-set { top: 58px; right: 28px; font-size: var(--text-16); color: rgb(214, 185, 138); }
 /* The gear hangs like a body on the board. The small things lie on the shelf below. */

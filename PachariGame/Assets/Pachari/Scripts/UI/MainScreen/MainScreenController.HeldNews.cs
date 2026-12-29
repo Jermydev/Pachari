@@ -87,6 +87,7 @@ namespace Pachari.UI
             selectedCraftingRecipeIds.Clear();
             willLastAction = null;
             forecastActionBySkill.Clear();
+            lastPlaceBySkill.Clear();
             boardTab = BoardTab.Story;
             questViewMode = Pachari.Game.QuestJournalView.Active;
         }

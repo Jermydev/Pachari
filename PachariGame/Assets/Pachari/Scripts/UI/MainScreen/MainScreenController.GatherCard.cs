@@ -93,17 +93,21 @@ namespace Pachari.UI
                 return;
             }
             var runs = runner?.Current?.Skill == selected ? runner.Current : null;
+            if (runs != null) lastPlaceBySkill[selected.Id] = runs.Id;
             var shown = runs ?? PlaceToShow();
             if (gatherSkillId != selected.Id || gatherCard?.Action != shown || gatherRuns != (runs != null)) FillGatherPanel(shown, runs != null);
             if (gatherCard != null) RefreshCard(shown, gatherCard);
             RefreshGatherStopAfter();
         }
 
+        // Its own memory: the forecast also writes down things the player never did (the first of the list).
+        private readonly Dictionary<string, string> lastPlaceBySkill = new();
+
         /// <summary>While nothing runs: what the player did last here, or the best that can be done here.</summary>
         private SkillAction PlaceToShow()
         {
             var open = cards.Keys.Where(a => a.Skill == selected && a.IsUnlocked(playerSkills)).ToList();
-            return forecastActionBySkill.TryGetValue(selected.Id, out string last) && open.FirstOrDefault(a => a.Id == last) is { } same
+            return lastPlaceBySkill.TryGetValue(selected.Id, out string last) && open.FirstOrDefault(a => a.Id == last) is { } same
                 ? same : open.OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
         }
 
