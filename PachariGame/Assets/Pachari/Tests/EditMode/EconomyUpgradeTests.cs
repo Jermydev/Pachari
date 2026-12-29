@@ -58,8 +58,8 @@ namespace Pachari.Tests
                 Assert.Less(before.GoldCost, upgrade.GoldCost, upgrade.Id);
             }
             Assert.GreaterOrEqual(all.Min(u => u.GoldCost), 5_000, "nothing on the Upgrades page is small change");
-            foreach (var upgrade in all.Where(u => !u.IsForEverything && !u.IsBankSpace && u.RequiredLevel <= 10))
-                Assert.That(upgrade.GoldCost, upgrade.RequiredLevel <= 5 ? Is.InRange(5_000, 10_000) : Is.InRange(10_000, 20_000), upgrade.Id);
+            foreach (var upgrade in all.Where(u => !u.IsForEverything && !u.IsBankSpace && u.MadeFor <= 10))
+                Assert.That(upgrade.GoldCost, upgrade.MadeFor <= 5 ? Is.InRange(5_000, 10_000) : Is.InRange(10_000, 20_000), upgrade.Id);
             foreach (var skill in database.Skills.Where(s => s.Id != Cauldrons.SkillId)) // Alchemy has its own: CauldronTests
             {
                 var dear = ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.IsDear).ToList();
@@ -189,9 +189,9 @@ namespace Pachari.Tests
                 }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear && !u.IsBankSpace && u.SkillId != Cauldrons.SkillId))
             {
-                double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.RequiredLevel);
+                double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.MadeFor);
                 if (CombatSkills.Contains(upgrade.SkillId)) hours /= 2; // fewer upgrades, and none asks for loot
-                if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(24, 34), upgrade.Id);
+                if (upgrade.MadeFor >= 80) Assert.That(hours, Is.InRange(24, 34), upgrade.Id);
                 else Assert.That(hours, Is.LessThan(25), upgrade.Id);
             }
         }
