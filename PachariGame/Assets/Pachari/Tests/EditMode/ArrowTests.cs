@@ -260,31 +260,39 @@ namespace Pachari.Tests
             Assert.IsFalse(next.LoadNotes.Contains(GameSession.ArrowsNote), "told once");
         }
 
-        /// <summary>A run is judged with the points and the element that are chosen, not with the first ones.</summary>
+        /// <summary>
+        /// A dungeon is judged with the points and the element that are chosen, not with Needle and fire. Seen in the time a run takes for a fighter at the level of the dungeon
+        /// (a far stronger one beats weak enemies with as many hits of any kind): the right kind saves at least half as much of it as it saves of the health to beat.
+        /// </summary>
         [Test]
         public void ARunIsJudgedWithTheKindOfDamageThatIsChosen([Values("ranged", "magic")] string style)
         {
             var db = Database();
-            var session = RaidSimulation.Crafted(db, 60);
-            // In the first ones all falls with two or three hits of any kind.
-            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel is >= 25 and <= 60))
+            var kinds = DamageTypes.Of(style);
+            int seen = 0;
+            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel >= 40))
             {
+                double Health(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(type) / 100.0) / (w.Enemy.Spot.HitChance(type) / 100.0));
+                CombatDamageType best = kinds.OrderBy(Health).First(), worst = kinds.OrderByDescending(Health).First();
+                double saves = 1 - Health(best) / Health(worst);
+                if (saves < .05) continue; // less than one hit more or less for many enemies
+                var session = RaidSimulation.Crafted(db, dungeon.RecommendedLevel);
+                var potion = db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
                 double Seconds(CombatDamageType type)
                 {
                     session.Combat.TakeType(type);
-                    return Enumerable.Range(1, 10).Sum(number =>
+                    return Enumerable.Range(1, 5).Average(luck =>
                     {
                         var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
-                        session.Combat.PlayOut(dungeon, style, db.FindItem("large_health_potion"), number, out _, start);
+                        session.Combat.PlayOut(dungeon, style, potion, luck, out _, start);
                         return start.Seconds;
                     });
                 }
-                // What helps against the most of them, and what helps against none.
-                double Hits(DungeonWaveDefinition w, CombatDamageType t) => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0);
-                var kinds = DamageTypes.Of(style).OrderBy(t => dungeon.Waves.Sum(w => Hits(w, t))).ToList();
-                if (dungeon.Waves.All(w => Hits(w, kinds[0]) == Hits(w, kinds[^1]))) continue;
-                Assert.Less(Seconds(kinds[0]), Seconds(kinds[^1]), $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}");
+                double right = Seconds(best), wrong = Seconds(worst);
+                Assert.Greater(1 - right / wrong, saves / 2, $"{dungeon.Id}: {best} {right:0.0} s, {worst} {wrong:0.0} s, {saves:P0} less health to beat");
+                seen++;
             }
+            Assert.GreaterOrEqual(seen, 5, "dungeons looked at");
         }
 
         /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
