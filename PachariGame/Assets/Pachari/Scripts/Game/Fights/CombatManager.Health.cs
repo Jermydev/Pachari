@@ -106,7 +106,7 @@ namespace Pachari.Game
         }
 
         // The first enemy of a fight: at once, or when the wait after the last win is over.
-        private void Meet(CombatEnemyDefinition enemy, float wait)
+        private void Meet(CombatEnemyDefinition enemy, float wait, bool drinksFirst = true)
         {
             if (wait <= 0) SpawnEnemy(enemy);
             else
@@ -115,7 +115,7 @@ namespace Pachari.Game
                 (CurrentEnemy, queuedRespawnEnemy, enemyHealth, enemyRespawnRemaining) = (enemy, enemy, 0, wait);
                 playerAttackTimer = enemyAttackTimer = 0;
             }
-            DrinkFirst(Math.Max(AutoPotionHealth, SafeFromOneBlow)); // the fight is not on yet, so DrinksBelow does not know the blow
+            if (drinksFirst) DrinkFirst(Math.Max(AutoPotionHealth, SafeFromOneBlow)); // the fight is not on yet, so DrinksBelow does not know the blow
         }
 
         /// <summary>Whoever is hurt drinks before the first blow, until no more potion would be drunk in the fight either.</summary>
