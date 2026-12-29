@@ -259,6 +259,41 @@ namespace Pachari.Tests
             Assert.IsFalse(next.LoadNotes.Contains(GameSession.ArrowsNote), "told once");
         }
 
+        /// <summary>A run is judged with the points and the element that are chosen, not with the first ones.</summary>
+        [Test]
+        public void ARunIsJudgedWithTheKindOfDamageThatIsChosen([Values("ranged", "magic")] string style)
+        {
+            var db = Database();
+            var session = RaidSimulation.Crafted(db, 60);
+            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel <= 60))
+            {
+                double Seconds(CombatDamageType type)
+                {
+                    session.Combat.TakeType(type);
+                    var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
+                    session.Combat.PlayOut(dungeon, style, db.FindItem("large_health_potion"), 1, out _, start);
+                    return start.Seconds;
+                }
+                // What helps against the most of them, and what helps against none.
+                var kinds = DamageTypes.Of(style).OrderBy(t => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).ToList();
+                if (dungeon.Waves.All(w => DamageTypes.Bonus(w.Enemy.WeakTo, kinds[0]) == DamageTypes.Bonus(w.Enemy.WeakTo, kinds[^1]))) continue;
+                Assert.Less(Seconds(kinds[0]), Seconds(kinds[^1]), $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}");
+            }
+        }
+
+        /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
+        [Test]
+        public void TheOldRuleForArrowsChangesNothingForTheOtherClasses()
+        {
+            var session = RaidSimulation.Crafted(Database(), 40);
+            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(40), style)).ToArray();
+            var now = Hits();
+            session.Combat.OldArrowRule = true;
+            var then = Hits();
+            CollectionAssert.AreEqual(now.Take(2), then.Take(2));
+            Assert.AreNotEqual(now[2], then[2]);
+        }
+
         [Test]
         public void WhoNeverShotIsNotToldAndStillGetsTheFirstArrows()
         {
