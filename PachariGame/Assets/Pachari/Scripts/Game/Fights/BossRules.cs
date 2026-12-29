@@ -56,7 +56,7 @@ namespace Pachari.Game
             RuleAnswer.Stance => $"the {GuardRules.Name(style, Stance.Guard)} stance",
             RuleAnswer.Potion => $"a potion or food that heals {Needs} or more",
             RuleAnswer.LongWeapon => style == "ranged" ? "a crossbow" : style == "magic" ? "a staff" : "a spear",
-            RuleAnswer.Armour => $"{BossRules.WarmPieces} pieces of armor of level {Needs} or better",
+            RuleAnswer.Armour => $"{BossRules.WarmPieces} pieces of {SmithingArmourSet.At(style, Needs)?.Name} armor or better",
             RuleAnswer.Charm => "any charm or necklace",
             _ => $"the special attack {SpecialFor(style)?.Name}"
         };

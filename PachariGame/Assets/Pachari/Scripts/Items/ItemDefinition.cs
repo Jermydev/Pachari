@@ -141,8 +141,8 @@ namespace Pachari.Items
         // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
         public int GearLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
-        /// <summary>From this level on it can be worn.</summary>
-        public int RequiredSkillLevel => GearLevel;
+        /// <summary>From this level on it can be worn. The boots, legs and helmet of a set come a little before its body (see <see cref="ArmourSteps"/>).</summary>
+        public int RequiredSkillLevel => equipmentSkillId == "defence" && IsBodyArmour(equipmentSlot) ? ArmourSteps.WornFrom(equipmentSlot, GearLevel) : GearLevel;
         public int ToolTier => Mathf.Max(0, toolTier);
         /// <summary>A fishing rod: a tool with a tier and a wait between bites.</summary>
         public bool IsFishingRod => equipmentSlot == EquipmentSlot.Tool && toolTier > 0 && biteSeconds > 0;

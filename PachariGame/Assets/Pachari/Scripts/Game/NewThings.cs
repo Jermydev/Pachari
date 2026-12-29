@@ -22,6 +22,8 @@ namespace Pachari.Game
         internal const string TowerWords = "the Endless Tower", ContractWords = "contracts", GearWords = "more gear to wear";
         internal static string PieceWords(ItemDefinition item) =>
             $"{item.DisplayName} to {(ItemDefinition.IsBodyArmour(item.EquipmentSlot) || item.IsShield || ItemDefinition.IsRingSlot(item.EquipmentSlot) || item.EquipmentSlot is EquipmentSlot.Accessory or EquipmentSlot.Charm ? "wear" : "use")}";
+        /// <summary>A piece of armor for somebody whose whole set is worth more until its other pieces are there: the game does not send them to put it on.</summary>
+        internal static string SetPieceWords(ItemDefinition item) => $"{item.DisplayName} for your next set";
         internal static string UpgradeWords(string name) => $"{name} in the Shop";
         internal static string UpgradesWords(int count) => $"{count} upgrades in the Shop";
         internal static string GuardWords(int health, int percent) => $"{health} health now. Guarding stops {percent}% of a heavy blow.";
@@ -122,7 +124,7 @@ namespace Pachari.Game
             }
             if (pieces.Count == 0) return;
             var first = pieces.OrderByDescending(p => p.owned).ThenByDescending(p => p.item.RequiredSkillLevel).First().item;
-            Add(pieces.Count == 1 ? PieceWords(first) : GearWords);
+            Add(pieces.Count > 1 ? GearWords : first.ArmourStyle is { } style && session.Combat.BetterSetThan(style, first) != null ? SetPieceWords(first) : PieceWords(first));
         }
 
         // Armor asks for its class, a weapon for its own skill, and what every fighter can wear for the best fighting level: that one only counts when it rose.

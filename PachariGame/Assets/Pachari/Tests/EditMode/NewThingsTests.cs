@@ -116,6 +116,19 @@ namespace Pachari.Tests
             CollectionAssert.DoesNotContain(before, NewThings.PieceWords(raid));
         }
 
+        /// <summary>From the set of 50 on a whole set is worth more than the first pieces of the next one. The message does not send anybody to break it.</summary>
+        [Test]
+        public void APieceThatWouldBreakAWholeSetIsForTheNextOne()
+        {
+            var session = Player();
+            var boots = database.FindItem("wyvern_leather_boots");
+            int level = boots.RequiredSkillLevel;
+            CollectionAssert.Contains(At(session, "ranged", level - 1, level).Names, NewThings.PieceWords(boots), "without a set it helps at once");
+            foreach (string id in SmithingArmourSet.ForPiece("moose_leather_boots").Pieces)
+                Assert.IsTrue(session.Equipment.Restore("ranged", database.FindItem(id).EquipmentSlot, id, database, level), id);
+            CollectionAssert.Contains(At(session, "ranged", level - 1, level).Names, "Wyvern Leather Boots for your next set");
+        }
+
         [Test]
         public void AnUpgradeIsToldWhenItCanBeBought()
         {

@@ -121,6 +121,7 @@ namespace Pachari.Online
             Wear("ranged", EquipmentSlot.Ammo, i => 1 + i.AmmoDamagePercent); // stone ones add nothing, but a bow needs them
             Wear("defence", EquipmentSlot.Tool, i => Shields.WorthOf(i));
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
+            foreach (string style in RaidFighter.Styles) GearPath.KeepWholeSet(session, database, style, craftable);
 
             var potion = database.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= level)
                 .Select(a => a.Item).OrderByDescending(i => i.HealingAmount).FirstOrDefault();
