@@ -24,7 +24,7 @@ namespace Pachari.Game
             public bool NoPotions;
             /// <summary>The kind that is left, when it is too weak for the fight; null when it is strong enough or none is left.</summary>
             public ItemDefinition WeakPotion;
-            /// <summary>Other kinds are left, but the player does not want them drunk.</summary>
+            /// <summary>Some lie in the bank, but none was drunk: the player keeps them out of fights, or the slot was empty.</summary>
             public bool KeepsOtherPotions;
             /// <summary>All pieces of a treasure map are there.</summary>
             public bool MapWhole;
@@ -62,6 +62,7 @@ namespace Pachari.Game
             if (Runs(report.Fight) is { } runs) sentences.Add(runs);
             sentences.AddRange(news.Where(n => n.Sentence != null).Take(MostNews).Select(n => n.Sentence));
             if (Ending(report, facts) is { } ending) sentences.Add(ending);
+            if (report.RipePlots > 0) sentences.Add(report.RipePlots == 1 ? "1 crop is ripe and waits for you." : $"{report.RipePlots} crops are ripe and wait for you.");
             return new WelcomeStory
             {
                 Above = top.Above, Headline = top.Headline, Item = top.Item, SkillId = top.SkillId, PetId = top.PetId, Journal = top.Journal,
@@ -148,6 +149,7 @@ namespace Pachari.Game
             if (report.StoppedFight is { } stopped) return new News("Your fight was stopped", $"{stopped.Name} is too hard for you now", null, skillId: stopped.Style);
             if (report.Fight is { Stop: CombatAwayStop.Defeated } fall) return new News("The fight is over", $"{fall.EnemyName} beat you", null, skillId: fall.Style);
             if (NeverStarted(report)) return new News("No work was done", $"{facts.SkillName(report.Action.Skill.Id)} never started", null, skillId: report.Action.Skill.Id);
+            if (report.RipePlots > 0) return new News("Farming", report.RipePlots == 1 ? "A crop is ripe" : "Your crops are ripe", null, skillId: "farming");
             return new News("", "All was quiet", null);
         }
 
@@ -182,13 +184,13 @@ namespace Pachari.Game
                 if (report.StopReason != OfflineStopReason.StillRunning) return $"{away}. Your {skill} went on for {Duration(report.TimeActive)}.";
                 return report.WasCapped ? $"{away}. Your {skill} went on for {counted}, and it still does." : $"{away}, and your {skill} went on the whole time.";
             }
-            return report.Harvests.Count > 0 ? $"{away}. No work was running, but your crops kept growing." : $"{away}. No work was running, so nothing was made.";
+            return report.Harvests.Count > 0 || report.RipePlots > 0 ? $"{away}. No work was running, but your crops kept growing." : $"{away}. No work was running, so nothing was made.";
         }
 
         /// <summary>Why the work or the fight stopped. Null when it still goes on, or when there was none.</summary>
         private static string Ending(OfflineReport report, Facts facts)
         {
-            if (report.StoppedFight != null) return "You lost nothing there, but you earned nothing either." + (report.Harvests.Count > 0 ? " Your crops kept growing." : "");
+            if (report.StoppedFight != null) return "You lost nothing there, but you earned nothing either." + (report.Harvests.Count > 0 || report.RipePlots > 0 ? " Your crops kept growing." : "");
             if (report.Fight is { } fight)
                 return fight.Stop switch
                 {
@@ -199,6 +201,7 @@ namespace Pachari.Game
                     CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",
                     CombatAwayStop.Stopped => "Then the fight stopped. Look at your weapon in Combat.",
+                    CombatAwayStop.StillFighting when fight.ArrowsOutAfter is { } after => $"Your {ArrowWord(fight)} ran out after {Duration(TimeSpan.FromSeconds(after))}. You go on with half the damage.",
                     CombatAwayStop.StillFighting when fight.DrankOthers && fight.WornPotion != null => $"Your {fight.WornPotion.DisplayName}s were used up, so you're drinking your other health potions now.",
                     _ => null,
                 };
@@ -215,11 +218,15 @@ namespace Pachari.Game
             };
         }
 
+        private static string ArrowWord(CombatAwayReport fight) => fight.AmmoUsed.Count > 0 && fight.AmmoUsed[0].item.IsBoltAmmo ? "bolts" : "arrows";
+
         private static string WhyBeaten(CombatAwayReport fight, Facts facts)
         {
             if (fight.Crushed) return " with one crushing blow. Your armor is far too weak there.";
+            if (fight.ArrowsOutAfter is { } after) return $". Your {ArrowWord(fight)} had run out after {Duration(TimeSpan.FromSeconds(after))}, so you did half the damage.{(facts.NoPotions && !facts.KeepsOtherPotions ? " You have no health potions left either." : "")}";
             string worn = fight.WornPotion?.DisplayName;
-            if (facts.NoPotions) return facts.KeepsOtherPotions ? $": your {worn ?? "potion"}s were used up. You keep your other health potions out of fights." : ": you have no health potions left.";
+            if (facts.NoPotions) return !facts.KeepsOtherPotions ? ": you have no health potions left."
+                : worn == null ? ": your potion slot was empty." : $": your {worn}s were used up. You keep your other health potions out of fights.";
             if (facts.WeakPotion is not { } weak) return ".";
             return worn != null && fight.WornPotion != weak ? $": your {worn}s were used up, and the {weak.DisplayName}s you have left are too weak there."
                 : $": {weak.DisplayName}s are too weak there. Better armor or a stronger potion helps.";

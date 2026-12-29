@@ -273,6 +273,42 @@ namespace Pachari.Tests
             Assert.AreEqual(1, File(back).cauldrons.Count(c => c.rounds > 0));
         }
 
+        [Test]
+        public void ACompanionAndATrophyThatAreNotKnownStayInTheSave()
+        {
+            var data = File(Player());
+            data.companionsFound = new() { "pet.mining", "pet.next_year" };
+            data.raidTrophies = new() { "mirejaw", "boss_of_next_year" };
+            for (int i = 0; i < 2; i++)
+            {
+                var session = Open(data);
+                Assert.AreEqual((1, 1), (session.Companions.FoundCount, session.Raids.TrophyCount), "they do nothing here");
+                data = File(session);
+                CollectionAssert.AreEquivalent(new[] { "pet.mining", "pet.next_year" }, data.companionsFound);
+                CollectionAssert.AreEquivalent(new[] { "mirejaw", "boss_of_next_year" }, data.raidTrophies);
+            }
+        }
+
+        /// <summary>The second level of the inn asks for one good more with the new animals. What was given of it is still given afterwards, and is gone with the level.</summary>
+        [Test]
+        public void GiftsToTheTownThatAreNotAskedForStayGiven([Values(1, 30, 80)] int given)
+        {
+            var session = Player();
+            session.Town.SetLevel("inn", 1);
+            int last = session.Town.NextNeeds("inn").Count - 1;
+            Assert.AreEqual(given, session.Town.Give("inn", last, given));
+            var data = File(session);
+            var town = ThereAndBack(data, small => Assert.AreEqual(last, small.Town.NextNeeds("inn").Count)).Town;
+            Assert.AreEqual(given, town.Given("inn", last));
+            for (int i = 0; i < last; i++) Assert.AreEqual(0, town.Given("inn", i), "nothing was given of the others");
+
+            Later(false);
+            var done = Open(data);
+            for (int i = 0; i < last; i++) done.Town.Give("inn", i, done.Town.NextNeeds("inn")[i].Count);
+            Assert.AreEqual(2, done.Town.GetLevel("inn"));
+            Assert.IsEmpty(File(done).townDonations, "it belonged to the level that is reached now");
+        }
+
         /// <summary>What was taken out of the game for good is not kept: it was sold when the save was opened.</summary>
         [Test]
         public void WhatIsRetiredIsStillSold()

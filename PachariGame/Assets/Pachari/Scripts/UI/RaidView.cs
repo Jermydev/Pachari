@@ -121,7 +121,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { SetDisplay(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); else wavesAhead.LetGo(); }
         }
 
         public void Bind(GameSession newSession)
@@ -207,8 +207,9 @@ namespace Pachari.UI
                 : $"{order}. {WhenItChanges(boss.Phases)}{dodges} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
-                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style))}\n\n"
-                  + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
+                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
+                  + "\n\n"
+                  + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming).");
             RefreshGear(boss);
             RefreshSupplies(boss);
             RefreshPlayers(boss);
@@ -224,10 +225,13 @@ namespace Pachari.UI
 
         /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
         /// <param name="stance">How the player stands: the XP is shared by it.</param>
-        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack)
+        /// <param name="weaponBonus">What adds to the combat XP, in percent, without a meal: that can be over before the raid is.</param>
+        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0)
         {
             var (gold, xp) = RaidRewards.WinPay(boss, level);
             var (weapon, defence) = GuardRules.Shared(stance, xp);
+            weapon *= 1 + weaponBonus / 100.0;
+            defence *= 1 + guardBonus / 100.0;
             int above = level - boss.Level;
             string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
                 : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
@@ -245,7 +249,10 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private string PotionLine(RaidBoss boss)
+        private string PotionLine(RaidBoss boss) => session.Combat.CanBeCrushed(boss, raids.Style) ? BringLine(boss)
+            : $"{BringLine(boss)}\n{Supply.Lines(session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))}";
+
+        private string BringLine(RaidBoss boss)
         {
             bool raid = !boss.IsDungeon;
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
@@ -257,7 +264,7 @@ namespace Pachari.UI
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
                 return $"{potion.DisplayName}s may be too weak {(raid ? "for " + ItemCatalog.InText(boss.Name) : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
             // Everyone has an own share of its health to do. So whoever can not do that in time is told, and "That should do." is only said when no luck can lose the raid.
-            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {ItemCatalog.InText(boss.Name)}: the time can run out first. A better weapon helps most.{warning}";
+            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {ItemCatalog.InText(boss.Name)}: the time can run out first. {(raids.Style == "ranged" && session.Combat.ArrowsHeld < CombatManager.FewArrows ? $"Bring more {session.Combat.AmmoWord}: without them you do half the damage." : "A better weapon helps most.")}{warning}";
             long held = potion == null ? 0 : session.Inventory.Count(potion.Id);
             string enough = !raid ? BringText(boss.Dungeon, held) : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
             return carried + enough + warning;

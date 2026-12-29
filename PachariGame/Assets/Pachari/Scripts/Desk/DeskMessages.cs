@@ -38,7 +38,7 @@ namespace Pachari.Desk
     public sealed class DeskMessages
     {
         public const double SecondsBetween = 60;
-        /// <summary>Plots bring in crops all day long: once in a while is enough.</summary>
+        /// <summary>Plots ripen one after the other: once in a while is enough.</summary>
         public const double SecondsBetweenCrops = 1800;
 
         private readonly Dictionary<DeskNews, (string title, string text)> waiting = new();
@@ -76,7 +76,7 @@ namespace Pachari.Desk
 
         public static string Title(DeskNews kind) => kind switch
         {
-            DeskNews.BigFind => "What a find!", DeskNews.FriendsFight => "Your friends call you", DeskNews.WorkStopped => "Your work stopped", _ => "Your crops are in",
+            DeskNews.BigFind => "What a find!", DeskNews.FriendsFight => "Your friends call you", DeskNews.WorkStopped => "Your work stopped", _ => "Your crops are ripe",
         };
 
         private static int Order(DeskNews kind) => kind switch { DeskNews.BigFind => 0, DeskNews.FriendsFight => 1, DeskNews.WorkStopped => 2, _ => 3 };

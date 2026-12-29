@@ -1,4 +1,5 @@
 using System;
+using Pachari.Items;
 using Pachari.Skills;
 
 namespace Pachari.Game
@@ -15,6 +16,11 @@ namespace Pachari.Game
         /// <summary>One hit on this boss with that style's gear. A skill surge is one player's luck, so it doesn't count in a raid.</summary>
         internal double RaidHit(CombatEnemyDefinition boss, string style) =>
             As(boss, style, () => PlayerDamage() / (1.0 + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100.0));
+
+        /// <summary>What adds to the XP of this style or of Defense in a raid, at the giant and in the tower, in percent: everything that does in the lands, only no surge.</summary>
+        /// <param name="style">The style the player fights with there.</param>
+        internal int XpBonusElsewhere(string skillId, string style, bool withMeal = true) =>
+            As(CurrentEnemy, style, () => CombatXpBonusFor(skillId, true, withMeal) - (SurgeXpBonus?.Invoke(skillId) ?? 0));
 
         /// <summary>Seconds between the player's hits with that style, also without a surge.</summary>
         /// <param name="withMeal">As the player hits now. What looks ahead or compares leaves the meal out: it can be over before the fight is.</param>
@@ -40,8 +46,23 @@ namespace Pachari.Game
         }
 
         /// <summary>This player's hits are strong enough for the boss's time. When everyone can say that of themselves, no raid is lost by the clock.</summary>
-        public bool CanDoAShare(RaidBoss boss, string style) =>
-            boss.IsDungeon || boss.IsGiant || SecondsForShare(boss, ValidStyle(style)) <= boss.Minutes * 60 * ShareInTime;
+        public bool CanDoAShare(RaidBoss boss, string styleId)
+        {
+            if (boss.IsDungeon || boss.IsGiant) return true;
+            string style = ValidStyle(styleId);
+            double time = boss.Minutes * 60 * ShareInTime;
+            if (style != "ranged") return SecondsForShare(boss, style) <= time;
+            // With the weakest kind of arrows that is shot until the own share is done, and with makeshift ones when they are gone before.
+            ItemDefinition weakest = null;
+            long held = 0;
+            foreach (var (kind, count) in ArrowsInOrder())
+            {
+                if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
+                double seconds = WithArrows(weakest, () => SecondsForShare(boss, style));
+                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareArrowsShare + SpareArrows) return seconds <= time;
+            }
+            return WithArrows(null, () => SecondsForShare(boss, style)) <= time;
+        }
         private const double ShareInTime = .97; // the moves of a boss cost a few hits more
 
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>

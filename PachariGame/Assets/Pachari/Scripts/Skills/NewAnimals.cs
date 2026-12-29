@@ -5,13 +5,13 @@ namespace Pachari.Skills
     /// (AnimalContent.txt), the Inn that asks for the blankets, and the Hawk Feather in Obsidian Bolts. While it is off nobody meets any of it: the actions rest
     /// in SkillDefinition's list of later animals, and the bolts and the Inn take what they always did.
     /// It may only be on in a version once every picture is there; NewAnimalsTests watches over that.
-    /// Whoever switches it on after save version 34 or online version 15 was published raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods; as long as neither was ever published, 34 and 15 stay right.
+    /// Published on, with save version 34 and online version 15. Whoever turns it off or adds goods from now on raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods.
     /// </summary>
     public static class NewAnimals
     {
         internal const bool InThisVersion = true;
         /// <summary>The first save version that is written with the switch on. A job in an older save may lack what its recipe takes now (GameSession.SupplyOldJob),
-        /// so this goes up together with the two numbers above.</summary>
+        /// so this stays 34 when the two numbers above go up: a save of version 34 has had that help.</summary>
         internal const int FirstSaveVersion = 34;
 
         /// <summary>The tests of the new animals switch it on for themselves.</summary>

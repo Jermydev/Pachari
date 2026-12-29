@@ -16,11 +16,10 @@ namespace Pachari.Editor
         private static readonly string[] CropIds = { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin", "silverbeet", "emberroot", "frostmelon", "duskberry", "dawnfruit" };
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
         private const string GearRoot = "Assets/Pachari/Data/Equipment";
-        private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
+        private const string BackdropRoot = "Assets/Pachari/Resources/Pachari/Backdrops";
         private const string IconRoot = "Assets/Pachari/Art/Icons";
         private const string CombatRoot = "Assets/Pachari/Art/Combat";
         // Enemy portraits are the Frontier pictures, one per enemy id (the old Art/Enemies set is gone).
-        private const string EnemyRoot = "Assets/Pachari/Resources/Pachari/Frontier";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
 
         private static readonly (string id, string name)[][] KitNames =
@@ -128,17 +127,17 @@ namespace Pachari.Editor
             // (FarmingTests checks this). Growth is short early and long late.
             farming.EditorSetCrops(new[]
             {
-                new FarmingCropDefinition("wheat", "Wheat", 1, 0.5f, 50, 5, 1, wheatSeed, wheat),
-                new FarmingCropDefinition("potato", "Potato", 1, 1f, 150, 5, 1, potatoSeed, potato),
-                new FarmingCropDefinition("carrot", "Carrot", 10, 1.5f, 420, 5, 1, carrotSeed, carrot),
-                new FarmingCropDefinition("cabbage", "Cabbage", 20, 2f, 1130, 5, 1, cabbageSeed, cabbage),
-                new FarmingCropDefinition("corn", "Corn", 35, 3f, 4860, 6, 1, cornSeed, corn),
-                new FarmingCropDefinition("pumpkin", "Pumpkin", 50, 4f, 18500, 8, 1, pumpkinSeed, pumpkin),
-                new FarmingCropDefinition("silverbeet", "Silverbeet", 60, 6f, 92000, 8, 1, silverbeetSeed, silverbeet),
-                new FarmingCropDefinition("emberroot", "Emberroot", 70, 8f, 408000, 8, 1, emberrootSeed, emberroot),
-                new FarmingCropDefinition("frostmelon", "Frostmelon", 80, 10f, 1700000, 10, 1, frostmelonSeed, frostmelon),
-                new FarmingCropDefinition("duskberry", "Duskberry", 90, 12f, 6750000, 10, 1, duskberrySeed, duskberry),
-                new FarmingCropDefinition("dawnfruit", "Dawnfruit", 95, 16f, 16400000, 12, 1, dawnfruitSeed, dawnfruit),
+                new FarmingCropDefinition("wheat", "Wheat", 1, 0.5f, 150, 60, wheatSeed, wheat),
+                new FarmingCropDefinition("potato", "Potato", 1, 1f, 450, 30, potatoSeed, potato),
+                new FarmingCropDefinition("carrot", "Carrot", 10, 1.5f, 2300, 20, carrotSeed, carrot),
+                new FarmingCropDefinition("cabbage", "Cabbage", 20, 2f, 3500, 15, cabbageSeed, cabbage),
+                new FarmingCropDefinition("corn", "Corn", 30, 3f, 10000, 15, cornSeed, corn),
+                new FarmingCropDefinition("pumpkin", "Pumpkin", 45, 4f, 29000, 15, pumpkinSeed, pumpkin),
+                new FarmingCropDefinition("silverbeet", "Silverbeet", 60, 6f, 170000, 16, silverbeetSeed, silverbeet),
+                new FarmingCropDefinition("emberroot", "Emberroot", 70, 7f, 660000, 12, emberrootSeed, emberroot),
+                new FarmingCropDefinition("frostmelon", "Frostmelon", 80, 7.5f, 2150000, 12, frostmelonSeed, frostmelon),
+                new FarmingCropDefinition("duskberry", "Duskberry", 90, 7.5f, 7200000, 12, duskberrySeed, duskberry),
+                new FarmingCropDefinition("dawnfruit", "Dawnfruit", 95, 14f, 19500000, 16, dawnfruitSeed, dawnfruit),
             });
 
             var cooking = skills["cooking"];
@@ -252,9 +251,7 @@ namespace Pachari.Editor
                 EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
                 kit.Add(CreateGearAsset(path, id, set[index].name, skill.Id, Slots[index], xp, speed, yield, itemIndex));
             }
-            var backdropPath = $"{BackdropRoot}/{skill.Id}.png";
-            EnsureBackdrop(backdropPath, skill.Id);
-            skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
+            EnsureBackdrop($"{BackdropRoot}/{skill.Id}.png", skill.Id); // the skill finds it by this name
             return kit;
         }
 
@@ -358,7 +355,7 @@ namespace Pachari.Editor
             ItemDefinition dungeonCoin, ItemDefinition moonfang, ItemDefinition stormglass, ItemDefinition voidEssence,
             ItemDefinition starCore, ItemDefinition dragonScale)
         {
-            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{EnemyRoot}/{name}.png");
+            Texture2D Art(string name) => SmallMonsterPictures.Of(name);
             CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
                 CombatDamageType attackType, float interval,
                 int xp, string art, CombatDropDefinition[] drops = null, bool boss = false) =>

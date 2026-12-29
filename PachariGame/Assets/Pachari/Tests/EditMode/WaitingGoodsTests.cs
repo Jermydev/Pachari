@@ -148,6 +148,7 @@ namespace Pachari.Tests
                 void Change(string id, long by) { owned[id] = (owned.TryGetValue(id, out long n) ? n : 0) + by; if (owned[id] == 0) owned.Remove(id); }
                 // Things from outside, as a trade or a bounty brings them.
                 void Bring(string id, int count) { session.Trade.GiveBack(id, count); Change(id, count); }
+                bool firstBow = false;
                 for (int step = 0; step < 500; step++)
                 {
                     string style = RaidFighter.Styles[random.Next(3)], what = "";
@@ -206,6 +207,12 @@ namespace Pachari.Tests
                             long all = session.Inventory.Count(spare);
                             if (random.Next(3) == 0 && session.Inventory.TryRemove(spare, all)) Change(spare, -all);
                             break;
+                    }
+                    // The first bow or crossbow brings its arrows or bolts, once.
+                    if (!firstBow && database.FindItem(session.Equipment.GetItemId("ranged", EquipmentSlot.Tool)) is { } bow)
+                    {
+                        firstBow = true;
+                        Change(database.GearFor("ranged", EquipmentSlot.Ammo).First(i => i.RequiredSkillLevel <= 1 && i.AmmoFitsWeapon(bow)).Id, GameSession.FirstArrows);
                     }
                     if (random.Next(3) == 0) session.TickContent(.02f);
                     var now = Owned(session);

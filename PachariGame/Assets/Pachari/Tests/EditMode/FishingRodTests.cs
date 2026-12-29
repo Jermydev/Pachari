@@ -84,7 +84,10 @@ namespace Pachari.Tests
                 foreach (var spot in new[] { shallows, deep })
                 {
                     var rod = rods[spot.RequiredToolTier - 1];
-                    Assert.AreEqual(rod.RequiredSkillLevel, spot.RequiredLevel, $"{spot.DisplayName} opens with the {rod.DisplayName}");
+                    // The shallows of a new water open with the rod, the deep spot of the water before four levels later: something new twice as often.
+                    int later = spot == deep && k < waters.Count - 1 ? 4 : 0;
+                    Assert.AreEqual(rod.RequiredSkillLevel + later, spot.RequiredLevel, $"{spot.DisplayName} opens {later} levels after the {rod.DisplayName}");
+                    Assert.AreEqual(WaterLevels.Of(spot.Id, rod.RequiredSkillLevel), spot.RequiredLevel, spot.DisplayName);
                     Assert.IsFalse(string.IsNullOrEmpty(spot.AreaDescription), spot.DisplayName);
                 }
             }

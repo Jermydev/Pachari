@@ -31,7 +31,7 @@ namespace Pachari.Game
                 if (!IsWorkGear(database, database.FindItem(id), out var item) || IsKeptWhole(session, database, item)) continue;
                 // One that is worn is the one to keep: then all in the bank are spare.
                 long count = session.Inventory.Count(id) - (one.Contains(id) && !session.Equipment.Wears(id) ? 1 : 0);
-                if (count > 0) spare.Add(new Stack { Item = item, Count = count, Gold = session.SellPrice(count, item.BaseValue) });
+                if (count > 0) spare.Add(new Stack { Item = item, Count = count, Gold = session.SellPrice(count, item) });
             }
             return spare.OrderByDescending(s => s.Gold).ThenBy(s => s.Item.Id, System.StringComparer.Ordinal).ToList();
         }
@@ -44,7 +44,7 @@ namespace Pachari.Game
             foreach (var stack in chosen.OrderBy(s => s.Gold))
             {
                 if (!now.TryGetValue(stack.Item.Id, out var left)) continue;
-                long count = System.Math.Min(stack.Count, left.Count), price = session.SellPrice(count, stack.Item.BaseValue);
+                long count = System.Math.Min(stack.Count, left.Count), price = session.SellPrice(count, stack.Item);
                 if (!session.SellItem(stack.Item.Id, count, database)) continue;
                 pieces += count;
                 gold += price;

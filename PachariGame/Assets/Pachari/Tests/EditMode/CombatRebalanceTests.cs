@@ -223,6 +223,7 @@ namespace Pachari.Tests
             var weapon = database.FindItem(weaponId);
             session.Inventory.Add(weaponId, 1);
             Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, weapon));
+            session.Inventory.Set(weapon.IsCrossbow ? "pine_bolts" : "wood_arrow", 0); // the ones that come with the first bow
             if (ammoId != null)
             {
                 session.Inventory.Add(ammoId, ammoCount);
@@ -249,25 +250,29 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MatchingAmmoAddsDamageAndOneLastsFiveShots()
+        public void ABowWithoutArrowsDoesHalfAndEveryShotTakesOne()
         {
-            var plain = Damage(Ranger("elderwood_bow", null, 0));
-            var session = Ranger("elderwood_bow", "elderwood_arrows", 3);
-            int boosted = Damage(session);
-            Assert.That(boosted / (float)plain, Is.InRange(1.09f, 1.17f));
+            var makeshift = Damage(Ranger("elderwood_bow", null, 0));
+            int stone = Damage(Ranger("elderwood_bow", "wood_arrow", 3));
+            Assert.AreEqual(stone / 2f, makeshift, 1f, "half of what stone arrows do");
+            var session = Ranger("elderwood_bow", "elderwood_arrows", 30);
+            Assert.AreEqual(1.18f, Damage(session) / (float)stone, .01f, "the ninth kind after stone");
 
             // Bolts do nothing for a bow, arrows nothing for a crossbow.
-            Assert.AreEqual(plain, Damage(Ranger("elderwood_bow", "elderwood_bolts", 3)));
+            Assert.AreEqual(makeshift, Damage(Ranger("elderwood_bow", "elderwood_bolts", 3)));
             Assert.AreEqual(Damage(Ranger("elderwood_crossbow", null, 0)),
                 Damage(Ranger("elderwood_crossbow", "elderwood_arrows", 3)));
 
             // Without armour a crushing blow would end it. Three pieces: no set bonus.
             foreach (var (slot, piece) in new[] { (EquipmentSlot.Helmet, "hood"), (EquipmentSlot.Chest, "body"), (EquipmentSlot.Legs, "chaps") })
                 session.Equipment.Restore("ranged", slot, "thunderbird_leather_" + piece, database, 99);
-            for (int i = 0; i < 100 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
-            Assert.AreEqual(0, session.Inventory.Count("elderwood_arrows"), "all three arrows were shot");
-            // The slot keeps the choice, and with the stack gone the bow works at normal strength.
-            Assert.AreEqual(plain, session.Combat.PlayerDamage());
+            int hits = 0;
+            session.Combat.Hit += mine => { if (mine && session.Inventory.Count("elderwood_arrows") > 0) hits++; };
+            for (int i = 0; i < 400 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(.5f);
+            Assert.AreEqual((0L, 30), (session.Inventory.Count("elderwood_arrows"), hits), "thirty arrows are thirty shots");
+            // The slot keeps the choice, and with the stack gone the arrows are makeshift.
+            Assert.AreEqual("elderwood_arrows", session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo));
+            Assert.AreEqual(makeshift, session.Combat.PlayerDamage());
         }
 
         [Test]
@@ -455,8 +460,10 @@ namespace Pachari.Tests
             Assert.AreEqual(fight.Kills, quest, "quests hear every kill");
             Assert.AreEqual(back.Skills.GetXp("ranged") - xpBefore, fight.StyleXp);
             Assert.Greater(back.Gold, goldBefore);
-            Assert.Greater(fight.AmmoUsed.quantity, 0);
-            Assert.AreEqual(100000 - fight.AmmoUsed.quantity, back.Inventory.Count("yew_arrows"));
+            var used = fight.AmmoUsed.Single();
+            Assert.AreEqual("yew_arrows", used.item.Id);
+            Assert.Greater(used.quantity, 500, "an hour of shooting, one for each shot");
+            Assert.AreEqual(100000 - used.quantity, back.Inventory.Count("yew_arrows"));
             Assert.AreEqual(fight.SecondsFought, 3600, 3);
             Assert.AreEqual(Pachari.Save.CombatAwayStop.StillFighting, fight.Stop);
             Assert.IsTrue(back.Combat.IsActive, "a fight that can go on resumes");
@@ -651,12 +658,12 @@ namespace Pachari.Tests
             double without = bare.Combat.EstimatedSecondsToFall;
             Assert.Less(without, 600, "minutes, not hours");
             StringAssert.Contains("You won't last", bare.Combat.SurvivalText);
-            StringAssert.Contains("no potions ready", bare.Combat.SurvivalText);
+            Assert.AreEqual("Potions: none", Supply.Lines(bare.Combat.SuppliesNow));
 
             var stocked = Knight("superior_health_potion", 150);
             Assert.IsTrue(stocked.Combat.StartAreaCombat(area, hard, "melee"));
             Assert.Greater(stocked.Combat.EstimatedSecondsToFall, without * 5);
-            StringAssert.StartsWith("Your potions", stocked.Combat.SurvivalText);
+            StringAssert.StartsWith("Potions: about ", Supply.Lines(stocked.Combat.SuppliesNow));
             // Kills per hour only count the time you stand, so the bare knight is told a smaller number.
             double ideal = 3600.0 / (System.Math.Ceiling(hard.MaximumHealth / (double)bare.Combat.PlayerDamage()) * 2.1 + CombatManager.EnemyRespawnDelaySeconds);
             Assert.Less(bare.Combat.EstimatedKillsPerHour, ideal * .5);

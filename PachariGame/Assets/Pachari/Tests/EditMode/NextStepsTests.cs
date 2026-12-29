@@ -132,6 +132,61 @@ namespace Pachari.Tests
             Assert.AreEqual(("magic", 5), quests.WaitingFor(quests.WaitingForLevel));
         }
 
+        // ---- The goods of a quest ----
+
+        private string GoalOf(string itemId) =>
+            NextSteps.PartGoal(session, database, session.Quests.Definitions.SelectMany(q => q.Parts).First(p => p.Kind == QuestPartKind.Bring && p.TargetId == itemId))?.text;
+
+        /// <summary>
+        /// A quest wants dozens. The chest of a dungeon (7 of 100 have a potion or two) and a gem among the fish (1 of 100 catches)
+        /// are open to the player, but no way there. The line names the work that makes them, also before its level.
+        /// </summary>
+        [Test]
+        public void AQuestIsNotSentToAChestOrToAGemAmongTheFish()
+        {
+            foreach (var skill in database.Skills) Level(skill.Id, 33);
+            Level("melee", 60); Level("defence", 60); Level("fishing", 45);
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 200;
+            foreach (var dungeon in database.Dungeons) session.Combat.Records[dungeon.Id] = 5;
+            var potion = ItemPlaces.Find(session, database, "large_health_potion");
+            Assert.AreEqual((true, SearchGroup.Dungeons), (potion.Open, potion.Link.Group), "one potion may come out of a chest");
+            Assert.AreEqual("Large Health Potion: Alchemy, level 35.", GoalOf("large_health_potion"));
+            var gem = ItemPlaces.Find(session, database, "uncut_topaz");
+            Assert.AreEqual((true, "fishing"), (gem.Open, gem.Link.Extra), "and one gem out of the river");
+            Assert.AreEqual("Uncut Topaz: Mining, level 46.", GoalOf("uncut_topaz"));
+            Level("alchemy", 35); Level("mining", 46);
+            StringAssert.EndsWith("in Alchemy.", GoalOf("large_health_potion"));
+            StringAssert.EndsWith("in Mining.", GoalOf("uncut_topaz"));
+        }
+
+        /// <summary>Enough of it lies in the bank, but under a lock. More of it would not help: the lock is named, and the way leads to the bank.</summary>
+        [Test]
+        public void GoodsUnderALockAreNotGatheredOnceMore()
+        {
+            session.Quests.TakeNext();
+            var quest = session.Quests.Current;
+            var part = quest.Parts.First(p => p.Kind == QuestPartKind.Bring);
+            string name = database.FindItem(part.TargetId).DisplayName;
+            string Said() => NextSteps.For(session, database).First(s => s.Id == "quest").Detail;
+            session.Inventory.Set(part.TargetId, part.Count + 50);
+            StringAssert.EndsWith("Hand over what you have.", Said());
+            session.Inventory.Marks.SetLocked(part.TargetId, true);
+            StringAssert.EndsWith($"{name} is locked. Unlock it in the Bank first.", Said());
+            Assert.AreEqual("bank", NextSteps.For(session, database).First(s => s.Id == "quest").Link.Id);
+            session.Inventory.Set(part.TargetId, part.Count - 1);
+            StringAssert.StartsWith(name + ": ", NextSteps.Goal(session, database, quest).Value.text, "one is missing, so it is got first");
+        }
+
+        /// <summary>When neither is open yet, the mine is named and not the water where a ruby comes up now and then. A fish still leads to its water.</summary>
+        [Test]
+        public void AGemPointsAtTheMineAndAFishAtItsWater()
+        {
+            foreach (var skill in database.Skills) Level(skill.Id, 60);
+            ItemPlace ruby = ItemPlaces.Find(session, database, "uncut_ruby"), marlin = ItemPlaces.Find(session, database, "raw_marlin");
+            Assert.AreEqual((false, "Mining, level 76"), (ruby.Open, ruby.Text));
+            Assert.AreEqual((false, "Fishing, level 72"), (marlin.Open, marlin.Text));
+        }
+
         // ---- Gold ----
 
         [Test]
@@ -149,7 +204,7 @@ namespace Pachari.Tests
         [Test]
         public void AMaterialPointsAtAPlaceThatIsOpenBeforeOneThatIsNot()
         {
-            Assert.AreEqual((false, "Mining, level 27"), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Text));
+            Assert.AreEqual((false, "Mining, level 22"), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Text));
             Level("mining", 30);
             Assert.AreEqual((true, SearchGroup.Recipes), (ItemPlaces.Find(session, database, "quartz").Open, ItemPlaces.Find(session, database, "quartz").Link.Group));
             Level("melee", 20);

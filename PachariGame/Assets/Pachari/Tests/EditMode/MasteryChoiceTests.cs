@@ -103,7 +103,7 @@ namespace Pachari.Tests
             var action = database.Get("mining").Actions.Where(a => a.RequiredLevel <= 55).OrderBy(a => a.RequiredLevel).Last();
             Assert.IsTrue(session.Runner.TryStart(action));
             session.Runner.Tick(session.Runner.DurationFor(action) * 2000.5);
-            double worth = session.Inventory.Count(action.Item.Id) * (double)action.Item.BaseValue;
+            double worth = session.Inventory.Count(action.Item.Id) * action.Item.ValueEach;
             Assert.Greater(worth, 0);
             Assert.That(session.Gold, Is.InRange(worth * .0295, worth * .0305));
         }

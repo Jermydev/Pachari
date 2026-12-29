@@ -144,7 +144,7 @@ namespace Pachari.UI
         }
 
         /// <summary>What selling pays (quantity, value each); null means value times quantity. The town's Market raises it.</summary>
-        public Func<long, long, long> SellValue;
+        public Func<long, ItemDefinition, long> SellValue;
         /// <summary>The player's raids, which turn shards into gear.</summary>
         public Func<Raids> RaidsOf;
         /// <summary>Opens the window that says where an item comes from and what it is for.</summary>
@@ -153,7 +153,7 @@ namespace Pachari.UI
         public Action<string, long> TogglePin;
         public Func<string, bool> IsPinned;
 
-        private long SoldFor(long amount, long unitValue) => SellValue != null ? SellValue(amount, unitValue) : BankListing.GoldFor(amount, unitValue);
+        private long SoldFor(long amount, ItemDefinition item) => SellValue != null ? SellValue(amount, item) : item.ValueOf(amount);
 
         public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null,
             Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null,
@@ -330,12 +330,12 @@ namespace Pachari.UI
             {
                 var n = inventory.Count(id);
                 var item = database?.FindItem(id);
-                if (item != null) totalValue += SoldFor(n, item.BaseValue);
+                if (item != null) totalValue += SoldFor(n, item);
                 var skill = SkillOf(id, item);
                 string key = tabsNow?.TabOf(id) is { } own ? KeyOf(own) : skill?.Id ?? "other";
                 filled.Add(key);
                 if (!everywhere && activeTab != null && activeTab != key) continue;
-                entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.BaseValue : 0,
+                entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.ValueEach : 0,
                     skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue, skill?.DisplayName ?? "Other"));
             }
             // Only what is shown is ordered: the bank itself keeps the order items were gained.

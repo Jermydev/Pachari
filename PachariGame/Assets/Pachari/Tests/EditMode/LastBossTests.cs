@@ -46,7 +46,7 @@ namespace Pachari.Tests
             if (style == "melee") Assert.IsTrue(session.Combat.TryEquipItem("defence", EquipmentSlot.Tool, database.FindItem("cobalt_shield")), session.Combat.LastMessage);
             if (style == "ranged")
             {
-                session.Inventory.Add("cedar_arrows", 5000);
+                session.Inventory.Add("cedar_arrows", 50000);
                 session.Combat.TryEquipItem(style, EquipmentSlot.Ammo, database.FindItem("cedar_arrows"));
             }
             session.Inventory.Add(potion, potions);

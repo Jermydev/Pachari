@@ -59,7 +59,7 @@ namespace Pachari.UI
             if (asksLevel)
                 Say(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : database?.Get(item.EquipmentSkillId) is { } wearer ? $"Needs {wearer.DisplayName} level" : "Level", item.RequiredSkillLevel.ToString());
             Number("XP", i => i.SkillXpBonusPercent, "%");
-            Number("Faster by", i => i.ActionSpeedBonusPercent, "%", "");
+            Number(item.EquipmentSkillId == "alchemy" ? "Own brewing faster by" : "Faster by", i => i.ActionSpeedBonusPercent, "%", "");
             Number("More items", GearPerks.YieldShown, "%");
             Number("Tool tier", i => i.ToolTier, sign: "");
             if (item.BiteSeconds > 0) Say("Bite every", $"{item.BiteSeconds:0.#}s");
@@ -161,7 +161,7 @@ namespace Pachari.UI
         }
 
         /// <summary>The gold the bank pays for this many now, with the Market: every price the player reads is the one they get.</summary>
-        private long SellsFor(ItemDefinition item, long count = 1) => currentSession != null ? currentSession.SellPrice(count, item.BaseValue) : BankListing.GoldFor(count, item.BaseValue);
+        private long SellsFor(ItemDefinition item, long count = 1) => currentSession != null ? currentSession.SellPrice(count, item) : item.ValueOf(count);
 
         /// <summary>How many there are, what they are worth and how one is made: the second part of the item window. Nothing that is unknown or empty.</summary>
         private List<ItemFact> MoreFactsOf(ItemDefinition item)
@@ -169,8 +169,8 @@ namespace Pachari.UI
             var facts = new List<ItemFact>();
             void Say(string name, string value) { if (!string.IsNullOrWhiteSpace(value)) facts.Add(new ItemFact { Name = name, Value = value }); }
             long have = currentSession.Inventory.Count(item.Id);
-            Say("In your bank", $"{have:N0}{(equipment != null && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
-            if (item.BaseValue > 0) Say("Worth", $"{SellsFor(item):N0} gold{(have > 1 ? " each" : "")}");
+            Say("In your bank", $"{have:N0}{(equipment != null && item.IsEquipment && !item.IsAmmo && !item.IsBait && equipment.Wears(item.Id) ? ", and you wear one" : "")}");
+            if (item.BaseValue > 0) Say("Worth", $"{SellsFor(item, item.PricedBy):N0} gold{(item.PricedBy > 1 || have > 1 ? $" {item.PricedWords}" : "")}");
             if (item.BaseValue > 0 && have > 1) Say($"All {have:N0} sell for", $"{SellsFor(item, have):N0} gold");
             if (database.FindSourceAction(item.Id) is { } work && work.Item == item && work.Skill != null && !work.CatchesFromTool && (!work.IsSecret || currentSession.Secrets.Knows(work.Id)))
             {

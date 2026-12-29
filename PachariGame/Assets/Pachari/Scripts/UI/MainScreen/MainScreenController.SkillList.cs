@@ -142,6 +142,7 @@ namespace Pachari.UI
             row.AddToClassList("skill-row");
             row.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, row));
             row.RegisterCallback<PointerLeaveEvent>(_ => LeaveSkillRow(skill));
+            LoadWhenPointedAt(row, () => skill);
 
             row.AddToClassList("skill-row--" + skill.Group.ToString().ToLowerInvariant());
             var badge = CreateBadge(skill);
@@ -235,9 +236,9 @@ namespace Pachari.UI
         /// <summary>What is finished in a skill and waits for the player, or nothing. Not for what could only be started.</summary>
         private string ReadyText(string skillId)
         {
-            int count = currentSession == null ? 0 : skillId == Cauldrons.SkillId ? currentSession.Cauldrons.ReadyCount : skillId == "farming" ? currentSession.Farming.WaitingPlots : 0;
+            int count = currentSession == null ? 0 : skillId == Cauldrons.SkillId ? currentSession.Cauldrons.ReadyCount : skillId == "farming" ? currentSession.Farming.RipePlots : 0;
             if (count == 0) return "";
-            if (skillId == "farming") return (count == 1 ? "1 crop is ripe." : $"{count} crops are ripe.") + " Make room in your bank.";
+            if (skillId == "farming") return count == 1 ? "1 crop is ripe" : $"{count} crops are ripe";
             return count == 1 ? "1 cauldron is ready" : $"{count} cauldrons are ready";
         }
 

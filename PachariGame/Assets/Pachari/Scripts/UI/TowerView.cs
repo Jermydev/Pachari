@@ -37,6 +37,7 @@ namespace Pachari.UI
         private readonly Label floorName = Text("raid-fight__name"), floorClock = Text("raid-fight__clock"), foeHealth = Text("raid-bar__value"), foeWeak = Text("raid-fight__weak"), foeKind = Text("raid-fight__temper");
         private readonly VisualElement foeFill = Box("raid-bar__fill"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
         private readonly Image foePicture = Picture("raid-fight__picture");
+        private readonly PicturesAhead foesAhead = new(); // of this floor and the next
         private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly FloorRow nextFloor;
         private readonly VisualElement ownColumn, ownNoteBelow;
@@ -170,7 +171,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { SetDisplay(Element, value); if (value) Refresh(); }
+            set { SetDisplay(Element, value); if (value) Refresh(); else foesAhead.LetGo(); }
         }
 
         public void Bind(GameSession newSession)
@@ -247,7 +248,8 @@ namespace Pachari.UI
             foeWeak.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
             foeWeak.tooltip = DamageWords.DodgeAndWrong(floor.Foe.Spot);
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
-            foePicture.image = floor.Foe.Icon;
+            foesAhead.Ask(floor, floor.Foe, tower.Next?.Foe);
+            foePicture.image = floor.Foe.Picture;
 
             ownName.text = session.ProfileName;
             barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");
@@ -258,7 +260,10 @@ namespace Pachari.UI
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
-            ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
+            string arrows = session.Combat.ArrowLine(me.Style);
+            if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
+            ownPotions.EnableInClassList("raid__copy--bad", potions == 0 || session.Combat.IsMakeshift(me.Style));
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor, style => session.Combat.CanBeCrushed(floor.Foe, style));

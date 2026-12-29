@@ -213,7 +213,10 @@ namespace Pachari.UI
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
-            ownPotions.EnableInClassList("raid__copy--bad", left == 0);
+            string arrows = session.Combat.ArrowLine(me.Style);
+            if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
+            ownPotions.EnableInClassList("raid__copy--bad", left == 0 || session.Combat.IsMakeshift(me.Style));
             var type = session.Combat.DamageTypeOf(me.Style);
             var foe = boss.Foe(raids.Board.fight.phase, raids.BestLevel);
             var (spot, match) = (foe.Spot, session.Combat.MatchOf(foe, me.Style));
@@ -256,7 +259,7 @@ namespace Pachari.UI
             SetDisplay(resultWaits, waits.Length > 0);
             if (result == shownResult) return;
             shownResult = result;
-            resultPicture.image = PictureOf(result.Boss);
+            resultPicture.image = PictureOf(result.Boss, large: true);
             resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : result.Left ? "You left the raid" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
             string reason = result.Won && !result.Boss.IsGiant ? "" : result.Left ? "You gave up." : result.Reason;
@@ -268,7 +271,7 @@ namespace Pachari.UI
             var pay = new List<string>();
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.xp:N0} {StyleName(x.skillId)} XP"));
-            if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP");
+            if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming)");
             if (result.FoundMap) pay.Add("The map to Starfall Summit");
             resultPay.text = string.Join("\n", pay);
             resultLoot.Clear();

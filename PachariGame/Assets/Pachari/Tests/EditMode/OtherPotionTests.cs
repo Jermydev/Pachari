@@ -96,6 +96,45 @@ namespace Pachari.Tests
             Assert.IsNull(session.Combat.NextPotion, "an empty slot means no potions at all");
         }
 
+        /// <summary>
+        /// The bank is full of potions, but none is ready: the slot is empty, or the kind in it is used up and the others are kept or locked.
+        /// Nobody is sent to the Shop then, for buying more changes nothing.
+        /// </summary>
+        [Test]
+        public void WithPotionsInTheBankNobodyIsSentToBuyMore([Values("slot empty", "kept", "locked", "none")] string why)
+        {
+            var session = Fighter(60, Large, (Medium, why == "none" ? 0 : 500));
+            var troll = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "cave_troll");
+            if (why == "slot empty") session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            else if (why == "kept") session.Combat.UseOtherPotions(false);
+            else if (why == "locked") session.Inventory.Marks.SetLocked(Medium, true);
+            Assert.IsTrue(FallAdvice.NoPotions(session));
+            session.Stats.Add(GameStats.Deaths, FallAdvice.FromFall);
+            var step = NextSteps.For(session, database).Single(s => s.Id == "potions");
+            string advice = string.Join(" ", FallAdvice.For(session, database, "melee", troll)), said = Beaten(session, why == "slot empty" ? null : Large);
+            if (why == "none")
+            {
+                Assert.AreEqual((SearchGroup.Shop, "Get health potions"), (step.Link.Group, step.Title));
+                StringAssert.Contains("You have no health potions left. The Shop sells them.", advice);
+                StringAssert.Contains("beat you: you have no health potions left.", said);
+                return;
+            }
+            const string ready = "You have no potion ready. Put one in the potion slot on the Combat page.";
+            Assert.AreEqual((SearchGroup.Skills, ready), (step.Link.Group, step.Detail));
+            StringAssert.Contains(ready, advice);
+            StringAssert.DoesNotContain("Shop", step.Title + step.Detail + advice);
+            StringAssert.Contains(why == "slot empty" ? "beat you: your potion slot was empty." : "beat you: your Large Health Potions were used up. You keep your other health potions out of fights.", said);
+        }
+
+        // The sentence of the welcome window for a night that ended with a fall.
+        private string Beaten(GameSession session, string worn)
+        {
+            var report = new OfflineReport { TimeAway = TimeSpan.FromHours(2), TimeApplied = TimeSpan.FromHours(2) };
+            report.Fight = new CombatAwayReport { Style = "melee", Location = "Goblin Forest", EnemyName = "Goblin Chief", Kills = 5, Stop = CombatAwayStop.Defeated, SecondsFought = 600, WornPotion = worn == null ? null : database.FindItem(worn) };
+            var facts = new WelcomeStory.Facts { NoPotions = FallAdvice.NoPotions(session), KeepsOtherPotions = session.Combat.KeepsOtherPotions };
+            return string.Join(" ", WelcomeStory.For(report, WelcomeSummary.For(report, session.Skills, database.FindItem), facts).Sentences);
+        }
+
         [Test]
         public void TheForecastCountsThem()
         {

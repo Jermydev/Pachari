@@ -43,6 +43,15 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(Shields.All.Select(s => s.Id).Concat(Shields.ArmourOfRare.Keys), All.Select(i => i.Id), "every shield is in the table");
         }
 
+        /// <summary>The knight is the slowest because nobody stops as much. So no shield makes him faster, and no card says that one does.</summary>
+        [Test]
+        public void NoShieldPromisesThatItIsFaster()
+        {
+            var shields = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset").AllItems.Where(i => i != null && i.IsShield).ToList();
+            Assert.Greater(shields.Count, 20);
+            foreach (var shield in shields) Assert.AreEqual(0, shield.ActionSpeedBonusPercent, shield.Id);
+        }
+
         [Test]
         public void EachForgedShieldIsBetterAndNoneComesWithNewArmour()
         {

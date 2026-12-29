@@ -45,6 +45,7 @@ namespace Pachari.Game
         private readonly Dictionary<string, double> damageByStyle = new();
         private readonly Dictionary<(string style, Stance stance), double> damageByStance = new();
         private readonly Dictionary<string, double> mealByStyle = new(); // damage times the percent of the meal that worked then
+        private readonly Dictionary<string, double> xpBonus = new(); // the same with everything that adds XP, and for Defense
         private readonly MagicBarrier barrier = new();
         private readonly SpecialFight special;
         private double hitTimer, blowTimer, potionWait;
@@ -111,6 +112,9 @@ namespace Pachari.Game
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
         /// <summary>The XP a meal adds to what was done with this style, in percent: it counts for the hits it was there for.</summary>
         public double MealXpWith(string style) => DamageWith(style) is > 0 and var all ? mealByStyle.GetValueOrDefault(style) / all : 0;
+        /// <summary>Everything that adds to the XP of a style or of Defense, the meal too, in percent: it counts for the hits it was there for.</summary>
+        public double XpBonusWith(string skillId) =>
+            (skillId == "defence" ? Damage : DamageWith(skillId)) is > 0 and var all ? xpBonus.GetValueOrDefault(skillId) / all : 0;
         /// <summary>The part of the damage with this style that was done standing like this, from 0 to 1: the XP is shared by it.</summary>
         public double PartStanding(string style, Stance stance) =>
             DamageWith(style) is > 0 and var all ? damageByStance.GetValueOrDefault((style, stance)) / all : stance == Stance.Attack ? 1 : 0;
@@ -142,6 +146,13 @@ namespace Pachari.Game
             return true;
         }
 
+        private readonly SupplyClock supplyClock = new();
+        private RaidMoment moment;
+
+        /// <summary>How long the potions and the arrows last against the enemy of now.</summary>
+        public IReadOnlyList<Supply> Supplies => IsDown || moment.Foe == null ? Array.Empty<Supply>()
+            : supplyClock.Read(SecondsStanding, (moment.Foe.Id, Style), combat.StockOf(Style), () => combat.SuppliesInGroup(moment.Foe, Style, moment.BlowStrength * (1 - Group.Guard), Health, rule?.Cost == RuleCost.PotionsBoil));
+
         /// <summary>Stops fighting a raid: the same as falling.</summary>
         public void GiveUp() => Health = 0;
         /// <summary>The player chose to stop: the result says so, not that they fell.</summary>
@@ -155,6 +166,7 @@ namespace Pachari.Game
             deltaSeconds -= waited;
             if (enemy != now.Enemy) { barrier.Fill(); lastStandUsed = false; special.NewEnemy(); foeId = null; }
             enemy = now.Enemy;
+            moment = now;
             if (foeId != now.Foe.Id) { foeId = now.Foe.Id; Form = null; Moves.Start(now.Foe); } // a raid boss changes its weakness, but it is the same one
             if (Form == null && SecondForms.With(foeId, now.FoeHealth) is { } form) { Form = form; Moves.Become(form); }
             for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
@@ -242,6 +254,7 @@ namespace Pachari.Game
             Damage += damage;
             damageByStyle[Style] = DamageWith(Style) + damage;
             mealByStyle[Style] = mealByStyle.GetValueOrDefault(Style) + damage * combat.MealXp(Style);
+            foreach (string skillId in new[] { Style, "defence" }) xpBonus[skillId] = xpBonus.GetValueOrDefault(skillId) + (double)damage * combat.XpBonusElsewhere(skillId, Style);
             var standing = (Style, combat.StanceOf(Style));
             damageByStance[standing] = damageByStance.GetValueOrDefault(standing) + damage;
         }
@@ -296,7 +309,7 @@ namespace Pachari.Game
             if (Health >= MaximumHealth) return "Your health is full.";
             if (potionWait > 0) return "Wait a moment before the next potion.";
             int before = (int)Health;
-            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on the Combat page.";
+            return Drink() ? $"You drank a potion and got {(int)Health - before} health." : CombatManager.NoPotionReadyText;
         }
 
         private bool Drink()

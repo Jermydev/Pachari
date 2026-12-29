@@ -722,7 +722,7 @@ namespace Pachari.Game
             // Act 3
             ["quest.act2.watch-bows"] = ("How Deep It Is",
                 "The day shift has come out to the farm, all eight of them, with shovels. It’s because of the field, they say. None of them looks at Wren’s scar, and every one of them says good morning to her.\n\n"
-                + "“Something came out of the mine with the water,” says Joren, the farmer. “It lives in my ditch now. Nobody digs there alone. I need eight birch bows, one for each of them, and three hundred copper arrows. Six long hazel rods, so we can feel how deep it is. And a hundred and fifty turkey hides for boots. That water is ice.”\n\n"
+                + "“Something came out of the mine with the water,” says Joren, the farmer. “It lives in my ditch now. Nobody digs there alone. I need eight birch bows, one for each of them, and three thousand copper arrows. Six long hazel rods, so we can feel how deep it is. And a hundred and fifty turkey hides for boots. That water is ice.”\n\n"
                 + "In the morning Ashe’s wet boots are standing on a dry stone. Somebody put them there. Bramble looks at the sky."),
             ["quest.act2.road-kits"] = ("A Light for the Door",
                 "“There are six of us in this house now,” says Hild. She’s counting Joren and herself, and the four of you. “So that’s six pig leather coats, and six linen robes to wear under them. Three geode picks, the kind Wren thought up. The old ones went down the valley with the hens. And forty small health potions, because you’re standing in ice water all day long.”\n\n"

@@ -89,7 +89,7 @@ namespace Pachari.Tests
                     string style = RightType.StyleFor(session.Combat, enemy);
                     if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                     double kills = session.Combat.EstimatedKillsPerHour;
-                    double xp = kills * enemy.ExperienceReward;
+                    double xp = kills * enemy.ExperienceReward * (100 + session.Combat.XpBonusElsewhere(style, style)) / 100; // the tower pays the bonuses too
                     if (xp > best.xp) best = (xp, kills * CombatManager.GoldFor(enemy), enemy.DisplayName);
                 }
             return best;

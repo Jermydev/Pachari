@@ -177,7 +177,7 @@ namespace Pachari.Tests
                         }
                         if (action.Item == null) continue;
                         var gold = Events.PrizeFor(action, EventGift.Gold, seconds);
-                        Assert.That(gold.Amount, Is.GreaterThan(0).And.LessThanOrEqualTo(Math.Max(1, rounds * action.Quantity * action.Item.BaseValue)), action.Id + " gold");
+                        Assert.That(gold.Amount, Is.GreaterThan(0).And.LessThanOrEqualTo(Math.Max(1, rounds * action.Quantity * action.Item.ValueEach)), action.Id + " gold");
                     }
         }
 

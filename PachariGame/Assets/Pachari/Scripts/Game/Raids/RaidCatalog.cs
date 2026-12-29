@@ -174,7 +174,7 @@ namespace Pachari.Game
                 Parts(Part(Slashing, Water, Lightning), Part(Blunt, Ice, Earth), Part(Piercing, Fire, Wind)), 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield", "cinderhorn_spear", "cinderhorn_crossbow" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
-                new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
+                new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 1500)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 66000, 52500, 58, 15, 15, 4.5f,
                 Parts(Part(Piercing, Fire, Earth), Part(Slashing, Ice, Wind), Part(Blunt, Water, Lightning)), 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm", "nightmaw_crossbow", "nightmaw_shield" },
@@ -184,7 +184,7 @@ namespace Pachari.Game
                 Parts(Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), Everything), 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield", "duskwyrm_spear", "duskwyrm_crossbow", "duskwyrm_wand" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
-                new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 150)),
+                new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 1500)),
         };
 
         // What the late bosses asked for until 21 December 2026, for each player, and what they ask for now.

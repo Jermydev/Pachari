@@ -149,7 +149,7 @@ namespace Pachari.UI
             GearLook.Mark(equipmentTooltip, item);
             equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, equipmentTooltipRarity.text.Length > 0);
-            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item).ToString("N0") : "Not for sale";
+            equipmentTooltipValue.text = item.BaseValue > 0 ? SellsFor(item, item.PricedBy).ToString("N0") + (item.PricedBy > 1 ? $" {item.PricedWords}" : "") : "Not for sale";
             equipmentTooltipValue.parent.EnableInClassList("equipment-tooltip__value--none", item.BaseValue <= 0);
             equipmentTooltipUse.text = UseWithoutKind(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
@@ -236,7 +236,7 @@ namespace Pachari.UI
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
             else if (item.IsAmmo)
-                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it for {item.AmmoDamagePercent}% more damage. You pick most of it up again, so one lasts {CombatManager.ShotsPerAmmo} shots. Without it the weapon still shoots at normal strength.");
+                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{(item.AmmoDamagePercent > 0 ? $" These add {item.AmmoDamagePercent}%." : "")} Every shot takes one.");
             else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
                 lines.Add(mage);
             else if (item.IsCrossbow)
@@ -706,7 +706,7 @@ namespace Pachari.UI
             RefreshWornSets();
             var worn = new List<string>();
             if (xp > 0) worn.Add($"+{xp}% XP");
-            if (speed > 0) worn.Add($"{speed}% faster");
+            if (speed > 0) worn.Add(selected.Id == Cauldrons.SkillId ? $"your own brewing {speed}% faster" : $"{speed}% faster");
             if (yield > 0) worn.Add($"{yield}% more items");
             equipmentBonuses.text = worn.Count == 0 ? $"Only for {selected.DisplayName}. Rings fit every skill." : $"Your gear gives  {string.Join("  ·  ", worn)}";
         }

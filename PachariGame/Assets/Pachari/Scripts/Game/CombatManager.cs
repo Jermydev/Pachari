@@ -160,9 +160,13 @@ namespace Pachari.Game
                 : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
+            if (equippedItem && owner == "ranged" && slot == EquipmentSlot.Tool) TookBow?.Invoke();
             Changed?.Invoke();
             return equippedItem;
         }
+
+        /// <summary>A bow or a crossbow was put on: the first one comes with arrows (GameSession.Arrows).</summary>
+        internal System.Action TookBow;
 
         private string LevelName(string skillId) => skillId == "combat" ? "Combat" : database?.Get(skillId)?.DisplayName ?? skillId;
 
@@ -209,6 +213,7 @@ namespace Pachari.Game
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
             if (IsStandingStill(ref deltaSeconds)) return;
             foughtSeconds += deltaSeconds;
+            supplySeconds += deltaSeconds;
             // Counted to the end of this step: below zero means that the wait ended that long before it.
             potionCooldown = System.Math.Max(0, potionCooldown) - deltaSeconds;
             if (enemyHealth <= 0)

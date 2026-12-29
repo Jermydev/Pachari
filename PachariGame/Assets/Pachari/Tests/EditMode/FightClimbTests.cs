@@ -75,34 +75,13 @@ namespace Pachari.Tests
         private static double Good(SkillDatabase db, int level) => new[] { "mining", "woodcutting", "fishing", "herbalism", "hunting" }
             .Select(id => 3600 * UpgradeBuyer.Gathering(db.Get(id), level).Max(w => w.Gold / w.OwnSeconds)).OrderByDescending(g => g).Take(2).Average();
 
-        // The one dungeon that waits for a decision about its reward (Veyra gives 90,000 written XP, the other late bosses 1,830 to 4,300).
-        // TheRewardOfTheHollowThroneWaitsForADecision says so in every run, with the numbers. When it is decided, both go.
-        private const string WaitsForADecision = "hollow_throne";
-
-        [Test]
-        public void TheRewardOfTheHollowThroneWaitsForADecision()
-        {
-            var db = Database();
-            var told = new System.Collections.Generic.List<string>();
-            foreach (string style in Styles)
-            {
-                var session = FightClimb.Fighter(db, 98, 98);
-                double area = FightClimb.Fights(db, session, style, true).First().Xp;
-                var throne = FightClimb.Dungeons(db, session, style, true).FirstOrDefault(d => d.Name == WaitsForADecision);
-                Assert.IsNotNull(throne.Name, $"{style}: a prepared fighter can hold it, so it is measured");
-                if (throne.Xp >= area * 1.15) told.Add($"{style} {throne.Xp / area:0.0} times the XP of the best area ({throne.Xp:N0} against {area:N0} an hour)");
-            }
-            Assert.IsNotEmpty(told, "it pays like any other place now: take it out of WaitsForADecision and delete this test");
-            Assert.Ignore("The Hollow Throne waits for a decision about its reward: " + string.Join(", ", told));
-        }
-
         [Test] public void NoDungeonIsClearlyBetterThanTheBestArea() => Cases.Run(this);
         private void NoDungeonIsClearlyBetterThanTheBestArea([ValueSource(nameof(Styles))] string style, [Values(15, 30, 45, 60, 75, 90, 98)] int level)
         {
             var db = Database();
             var session = FightClimb.Fighter(db, level, level);
             double area = FightClimb.Fights(db, session, style, true).First().Xp;
-            foreach (var dungeon in FightClimb.Dungeons(db, session, style, true).Where(d => d.Name != WaitsForADecision))
+            foreach (var dungeon in FightClimb.Dungeons(db, session, style, true))
                 Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.15), dungeon.Name); // the Night Drake is weak to arrows
         }
 
@@ -122,7 +101,8 @@ namespace Pachari.Tests
                     xp += now.xp / before.xp; oldXp++;
                     lost += now.lost; oldLost += before.lost; armourLost += armour.lost;
                 }
-            Assert.Greater(xp / oldXp, 1.06, $"XP an hour, {100 * xp / oldXp - 100:0}% more");
+            // The steel bow is the smallest step of all bows, and most enemies near 30 still take as many hits as with the iron one.
+            Assert.Greater(xp / oldXp, style == "ranged" && tier == 30 ? 1.03 : 1.06, $"XP an hour, {100 * xp / oldXp - 100:0}% more");
             // Cobalt attacks faster and starmetal does not, so there a knight saves only a little with the armour alone.
             Assert.Less(lost, armourLost * (style == "melee" && tier == 80 ? .98 : .92), "the armour alone takes away damage");
             Assert.Less(lost, oldLost * .9, "health lost");

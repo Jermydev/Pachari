@@ -125,7 +125,7 @@ namespace Pachari.Tests
         [Test]
         public void TheQueenHasAPictureOfHerOwn()
         {
-            var queen = Boss.Icon;
+            var queen = Boss.Picture;
             Assert.AreEqual((1024, 1024, FilterMode.Bilinear), (queen.width, queen.height, queen.filterMode));
             Assert.Greater(queen.mipmapCount, 1);
             Assert.AreNotEqual(queen, SecondForms.Of(Veyra).Picture);
@@ -249,7 +249,7 @@ namespace Pachari.Tests
             var area = database.CombatAreas[0];
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"), session.Combat.LastMessage);
             Assert.IsNull(session.Combat.Form);
-            Assert.AreEqual((area.Enemies[0].DisplayName, area.Enemies[0].Icon), (session.Combat.EnemyName, session.Combat.EnemyPicture));
+            Assert.AreEqual((area.Enemies[0].DisplayName, area.Enemies[0].Picture), (session.Combat.EnemyName, session.Combat.EnemyPicture));
             CollectionAssert.DoesNotContain(SecondForms.Of(Veyra).Moves, session.Combat.Moves.Coming(0).move);
         }
 
@@ -278,7 +278,7 @@ namespace Pachari.Tests
             Assert.IsTrue(combat.FightAgain(), combat.LastMessage);
             Assert.IsTrue(Until(combat, .1f, () => combat.CurrentEnemy?.Id == Veyra), combat.LastMessage);
             Assert.IsNull(combat.Form, "with all of her health she is the queen");
-            Assert.AreEqual((combat.CurrentEnemy.DisplayName, combat.CurrentEnemy.Icon), (combat.EnemyName, combat.EnemyPicture));
+            Assert.AreEqual((combat.CurrentEnemy.DisplayName, combat.CurrentEnemy.Picture), (combat.EnemyName, combat.EnemyPicture));
             CollectionAssert.Contains(BossMoves.Of(Veyra), combat.Moves.Coming(0).move);
             Assert.IsTrue(Until(combat, .1f, () => combat.Form != null), combat.LastMessage);
             Assert.AreEqual(1, told.Count, "and she changes again, once");

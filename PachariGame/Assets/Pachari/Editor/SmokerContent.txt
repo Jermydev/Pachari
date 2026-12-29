@@ -22,17 +22,17 @@ perch_bread | Perch Bread | 8 | smithing | 3 | 1 | 360 | 26 | 19 | 20 | Hearty R
 turkey_sandwich | Turkey Sandwich | 18 | weaving | 4 | 1 | 360 | 46 | 34 | 20 | Hearty Recipes | smoked_turkey:1, wheat:1 | Made for people who can't leave the loom, by people who gave up asking them to.
 trout_chowder | Trout Chowder | 24 | smithing | 4 | 1 | 390 | 58 | 44 | 20 | Hearty Recipes | smoked_trout:1, potato:2 | Thick enough to stand a spoon in. Somebody tried it with a hammer.
 boar_and_cabbage | Boar and Cabbage | 38 | weaving | 6 | 2 | 450 | 86 | 74 | 20 | Hearty Recipes | smoked_boar:1, cabbage:1 | Two things that argue all the way through the pot and make up on the plate.
-farmers_pan | Farmer's Pan | 44 | farming | 6 | 2 | 465 | 98 | 89 | 20 | Hearty Recipes | smoked_boar:1, corn:1, cabbage:1 | Everything that was ripe today, and a piece of somebody who ate it yesterday.
+farmers_pan | Farmer's Pan | 44 | farming | 8 | 0 | 465 | 98 | 89 | 20 | Hearty Recipes | smoked_boar:1, corn:1, cabbage:1 | Everything that was ripe today, and a piece of somebody who ate it yesterday.
 salmon_soup | Salmon Soup | 46 | alchemy | 6 | 2 | 480 | 102 | 94 | 20 | Hearty Recipes | smoked_salmon:1, potato:1, thyme:1 | It boils beside the cauldrons. Label the pots.
 pike_pie | Pike Pie | 50 | smithing | 6 | 3 | 495 | 110 | 105 | 20 | Hearty Recipes | smoked_pike:1, wheat:1, corn:1 | The crust is there to keep the pike in. You will understand when you see the pike.
 bear_stew | Bear Stew | 55 | weaving | 6 | 3 | 510 | 120 | 120 | 20 | Hearty Recipes | smoked_bear:1, potato:1, carrot:1 | It takes all day to cook and all night to forget how much you had.
 moose_pot_pie | Moose Pot Pie | 76 | weaving | 8 | 3 | 600 | 162 | 191 | 20 | Hearty Recipes | smoked_moose:1, wheat:1, pumpkin:1 | The pot is for eight people. The moose had other plans.
 swordfish_platter | Swordfish Platter | 84 | smithing | 8 | 3 | 615 | 244 | 222 | -30 | Hearty Recipes | smoked_swordfish:1, silverbeet:1, rosemary:1 | Served whole, so that everybody at the table sits a little straighter.
-wyvern_roast | Wyvern Roast | 88 | farming | 8 | 3 | 630 | 253 | 239 | -10 | Hearty Recipes | smoked_wyvern:1, emberroot:1, corn:1 | The field looks smaller after a plate of this. So does the plow.
+wyvern_roast | Wyvern Roast | 88 | farming | 11 | 0 | 630 | 253 | 239 | -10 | Hearty Recipes | smoked_wyvern:1, emberroot:1, corn:1 | The field looks smaller after a plate of this. So does the plow.
 phoenix_pie | Phoenix Pie | 93 | alchemy | 8 | 3 | 645 | 278 | 260 | 0 | Hearty Recipes | smoked_phoenix:1, wheat:1, duskberry:1 | Eat it while it's hot. It will be hot tomorrow as well.
 thunderbird_feast | Thunderbird Feast | 97 | weaving | 9 | 4 | 660 | 321 | 277 | 20 | Hearty Recipes | smoked_thunderbird:1, dawnfruit:1 | The whole hall smells of rain and dinner.
 #
 # Meals without smoke.
 sage_bread | Sage Bread | 10 | alchemy | 3 | 1 | 345 | 30 | 21 | 20 | Hearty Recipes | wheat:1, sage:1 | Flat, green and good for thinking. It doesn't rise, and it has stopped apologizing.
 herb_bread | Herb Bread | 24 | weaving | 4 | 1 | 390 | 58 | 44 | 20 | Hearty Recipes | wheat:1, thyme:1 | Still warm, wrapped in cloth. The cloth smells of it for a week, and nobody minds.
-pumpkin_soup | Pumpkin Soup | 50 | farming | 6 | 2 | 495 | 110 | 105 | 20 | Hearty Recipes | pumpkin:1, sage:1 | It comes in its own bowl. That saves doing the dishes, and everybody hates doing the dishes.
+pumpkin_soup | Pumpkin Soup | 50 | farming | 8 | 0 | 495 | 110 | 105 | 20 | Hearty Recipes | pumpkin:1, sage:1 | It comes in its own bowl. That saves doing the dishes, and everybody hates doing the dishes.

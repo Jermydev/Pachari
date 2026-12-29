@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Pachari.Skills
 {
@@ -22,7 +23,8 @@ namespace Pachari.Skills
         // Recipes the player could make before their level went up (see CraftLevels). They stay open for good.
         private readonly HashSet<string> keptRecipes = new(StringComparer.Ordinal);
         public bool KeepsRecipe(string actionId) => actionId != null && keptRecipes.Contains(actionId);
-        internal IEnumerable<string> KeptRecipes => keptRecipes;
+        internal IEnumerable<string> KeptRecipes => keptRecipes.Where(id => id != WatersKnown);
+        internal IEnumerable<string> KeptForTheSave => KeptRecipes.Append(WatersKnown);
         internal void KeepRecipe(string actionId) { if (!string.IsNullOrEmpty(actionId)) keptRecipes.Add(actionId); }
 
         // In the same list: gear the player wore before its level went up, and may put on again for good. "wear:" stands before its id.
@@ -35,6 +37,14 @@ namespace Pachari.Skills
         {
             foreach (var recipe in CraftLevels.All)
                 if (CraftLevels.WasOpen(recipe.Key, GetLevel(recipe.Key.Substring(0, recipe.Key.IndexOf('.'))))) keptRecipes.Add(recipe.Key);
+        }
+
+        // In the same list: this save knows that the second water of a rod opens later now (WaterLevels). So a save needs no new field for it.
+        private const string WatersKnown = "known:waters";
+        /// <summary>For a save from before that: a water that was open stays open, and so does the bait made of its fish.</summary>
+        internal void KeepOpenWaters()
+        {
+            if (keptRecipes.Add(WatersKnown)) keptRecipes.UnionWith(WaterLevels.WereOpenAt(GetLevel("fishing")).Concat(WaterLevels.ChumWasOpenAt(GetLevel("cooking"))));
         }
 
         /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>

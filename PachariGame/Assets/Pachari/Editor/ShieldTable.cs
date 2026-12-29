@@ -4,7 +4,7 @@ using UnityEditor;
 
 namespace Pachari.Editor
 {
-    /// <summary>Writes level and armour of every shield from the table in Shields.cs into the items.</summary>
+    /// <summary>Writes level and armour of every shield from the table in Shields.cs into the items, and takes the speed off them. Run it after anything that makes shields.</summary>
     public static class ShieldTable
     {
         [MenuItem("Pachari/Shields From The Table")]
@@ -17,6 +17,9 @@ namespace Pachari.Editor
                 Armour(database.FindItem(forged.Id), forged.Armour);
             }
             foreach (var (id, armour) in Shields.ArmourOfRare) Armour(database.FindItem(id), armour);
+            // The makers of the gear give everything the same speed. A shield is there to block: it makes nobody faster.
+            foreach (var shield in database.AllItems)
+                if (shield != null && shield.IsShield) { shield.EditorSetActionSpeed(0); EditorUtility.SetDirty(shield); }
             AssetDatabase.SaveAssets();
         }
 

@@ -382,13 +382,13 @@ namespace Pachari.Tests
             guest.Work(1, 33);
             Talk(net, host, guest);
             var saved = host.Session.ToSaveData(DateTime.UtcNow);
-            saved.lastSavedUtcTicks -= TimeSpan.FromMinutes(20).Ticks; // saved twenty minutes ago
+            saved.lastSavedUtcTicks = saved.clockMarkUtcTicks = saved.lastSavedUtcTicks - TimeSpan.FromMinutes(20).Ticks; // saved twenty minutes ago
             var loaded = GameSession.FromSave(0, saved, Database());
             Assert.AreEqual(2400, loaded.Goals.BonusSecondsLeft, 5);
             Assert.AreEqual(5000, loaded.Goals.Own(0));
             Assert.AreEqual(33, loaded.Goals.Total(1), "the guest's help is remembered");
             Assert.IsTrue(loaded.Goals.IsRewarded(0));
-            saved.lastSavedUtcTicks -= TimeSpan.FromHours(2).Ticks - TimeSpan.FromMinutes(20).Ticks; // now saved two hours ago
+            saved.lastSavedUtcTicks = saved.clockMarkUtcTicks = saved.lastSavedUtcTicks - (TimeSpan.FromHours(2) - TimeSpan.FromMinutes(20)).Ticks; // now saved two hours ago
             Assert.AreEqual(0, GameSession.FromSave(0, saved, Database()).Goals.BonusSecondsLeft);
 
             // Saves from before camp goals start the day fresh.

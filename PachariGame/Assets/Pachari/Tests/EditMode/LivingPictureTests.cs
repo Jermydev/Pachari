@@ -14,7 +14,7 @@ namespace Pachari.Tests
         private static string[] Pictures => LivingScenes.Pictures.ToArray();
 
         private static Texture2D Picture(string name) =>
-            new[] { "Assets/Pachari/Art/SkillBackdrops/", "Assets/Pachari/Resources/Pachari/Frontier/", "Assets/Pachari/Resources/Pachari/Dungeons/", "Assets/Pachari/Resources/Pachari/Town/", "Assets/Pachari/TownArt/Houses/" }
+            new[] { "Assets/Pachari/Resources/Pachari/Backdrops/", "Assets/Pachari/Art/SkillBackdrops/", "Assets/Pachari/Resources/Pachari/Frontier/", "Assets/Pachari/Resources/Pachari/Dungeons/", "Assets/Pachari/Resources/Pachari/Town/", "Assets/Pachari/TownArt/Houses/" }
                 .Select(folder => AssetDatabase.LoadAssetAtPath<Texture2D>(folder + name + ".png")).First(t => t != null);
 
         // The saved mask or what is behind the pieces (null when there is none), rows from the top.

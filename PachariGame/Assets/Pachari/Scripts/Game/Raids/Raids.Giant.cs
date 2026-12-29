@@ -48,8 +48,8 @@ namespace Pachari.Game
             long whole = (long)giantXp;
             giantXp -= whole;
             var (weapon, guard) = GuardRules.Shared(session.Combat.StanceOf(Fighter.Style), whole);
-            session.Skills.AddXp(Fighter.Style, (long)(weapon * (100 + session.Combat.MealXp(Fighter.Style)) / 100));
-            session.Skills.AddXp("defence", (long)guard);
+            session.Skills.AddXp(Fighter.Style, (long)(weapon * (100 + session.Combat.XpBonusElsewhere(Fighter.Style, Fighter.Style)) / 100));
+            session.Skills.AddXp("defence", (long)(guard * (100 + session.Combat.XpBonusElsewhere("defence", Fighter.Style)) / 100));
         }
 
         /// <summary>The reward for a giant that fell, also if the player had gone by then: the host keeps it for them.</summary>
@@ -69,7 +69,8 @@ namespace Pachari.Game
                 Pay(result, true);
             }
             if (!DecidesHere) Board.owed.Remove(mine); // until the host's next word
-            Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
+            // The host forgets the reward at this word, so it must be on this player's disk first. If it cannot be written, the host's next board asks again.
+            if (DecidesHere || SaveFirst()) Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
         }
 
         private int OwedLevel(RaidOwedLine line) => Math.Clamp(line.level, 1, BestLevel);

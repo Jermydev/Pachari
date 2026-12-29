@@ -15,7 +15,6 @@ namespace Pachari.Skills
         [SerializeField] private SkillGroup group;
         [SerializeField, TextArea] private string description;
         [SerializeField] private Texture2D icon;
-        [SerializeField] private Texture2D backdrop;
         [SerializeField] private List<SkillAction> actions = new();
         [Tooltip("Recipes no list shows until the player has found them (see SecretRecipes).")]
         [SerializeField] private List<SkillAction> secretActions = new();
@@ -35,7 +34,10 @@ namespace Pachari.Skills
         public SkillGroup Group => group;
         public string Description => PachariLocalization.Get($"skill.{id}.description", NewAnimals.TextNow(description));
         public Texture2D Icon => icon;
-        public Texture2D Backdrop => backdrop;
+        /// <summary>The picture behind the skill's page. It is 1.5 to 6 MB, so it is not in memory the whole time: it comes from Resources when it is asked for,
+        /// at once, and goes again when no page holds it any more (PictureMemory). PagesAhead loads the ones that probably come next.</summary>
+        public Texture2D Backdrop => Pachari.Game.LargePictures.Of(BackdropFile);
+        internal string BackdropFile => "Pachari/Backdrops/" + id;
         public IReadOnlyList<SkillAction> Actions
         {
             get
@@ -88,7 +90,6 @@ namespace Pachari.Skills
         public void EditorInit(string newId, string newName, SkillGroup newGroup, string newDescription)
         { id = newId; displayName = newName; group = newGroup; description = newDescription; }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
-        public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
         public void EditorSetActions(IEnumerable<SkillAction> newActions) { actions = new List<SkillAction>(newActions); withLater = null; }
         public void EditorSetLaterActions(IEnumerable<SkillAction> newActions) { laterActions = new List<SkillAction>(newActions); withLater = null; }
         public void EditorSetLaterMaces(IEnumerable<SkillAction> newActions) { laterMaces = new List<SkillAction>(newActions); withLater = null; }

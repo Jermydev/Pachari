@@ -66,6 +66,24 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The Shop is no help while potions lie in the bank and only none is ready. It is when the last one is gone.</summary>
+        [Test]
+        public void TheShopIsOfferedOnlyWhenNoPotionIsLeft()
+        {
+            var session = Play(99, true);
+            for (int i = 0; i < 60 && GearPath.Next(GearPath.For(session, database, "melee")) is { Step: GearStep.Wear } piece; i++) session.Combat.TryEquipItem("melee", piece.Slot, piece.Next);
+            session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            Call("Select", database.Get("melee"));
+            Call("RefreshNextGear");
+            Assert.IsNull(Get("nextGear"), "nothing better is left, so the box speaks of the potions");
+            var box = root.Q(className: "next-gear");
+            var buy = box.Query<Button>().ToList().Single(b => b.text == "Buy potions");
+            Assert.AreEqual(("No health potion ready", DisplayStyle.None), (box.Q<Label>(className: "next-gear__title").text, buy.style.display.value));
+            foreach (var potion in database.HealingItems.Where(i => i.Id.EndsWith("_health_potion"))) session.Inventory.Set(potion.Id, 0);
+            Call("RefreshNextGear");
+            Assert.AreEqual(("No health potions left", DisplayStyle.Flex), (box.Q<Label>(className: "next-gear__title").text, buy.style.display.value));
+        }
+
         /// <summary>The buttons under the gear come from several places, and some of them are made before the panel is.</summary>
         [Test]
         public void EveryButtonUnderTheGearIsThereAfterTheFirstStart()
@@ -308,8 +326,9 @@ namespace Pachari.Tests
                             StringAssert.DoesNotContain("%", text, "no chances in numbers");
                             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
                             string fight = session.Combat.SurvivalText;
+                            // With potions there are no words for a night any more, but the time they last.
+                            bool holds = fight.Contains("You can hold out here.") || fight.EndsWith("for a night.") || (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
                             session.Combat.Stop();
-                            bool holds = fight.Contains("You can hold out here.") || fight.Contains("a night here.") || fight.EndsWith("for a night.") && !fight.Contains("but not");
                             Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
                         }
             }
@@ -355,7 +374,7 @@ namespace Pachari.Tests
             Call("Bind", session);
             Call("ShowCombatPage");
             var (area, hurt) = database.CombatAreas.Where(a => session.Combat.CanEnter(a.RequiredLevel, "melee")).SelectMany(a => a.Enemies.Where(e => session.Combat.CanEnter(e.Level, "melee")).Select(e => (a, e)))
-                .First(x => session.Combat.OutlookSoon(x.e, "melee", double.PositiveInfinity)?.text == CombatManager.HurtText);
+                .First(x => session.Combat.OutlookSoon(x.e, "melee", double.PositiveInfinity)?.text.StartsWith(CombatManager.HurtText) == true);
             Panel.ShowCombat();
             Panel.ShowArea(area.Id);
             Click(root.Q("enemy-row-" + hurt.Id));
@@ -414,8 +433,8 @@ namespace Pachari.Tests
                         combat.Stop();
                         string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
                         if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
-                        if (text != CombatManager.HurtText) continue;
-                        Assert.IsTrue(fight == text || fight.StartsWith("You won't last long here."), where);
+                        if (!text.StartsWith(CombatManager.HurtText)) continue;
+                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith("You won't last long here."), where);
                         hurt++;
                     }
             return hurt;

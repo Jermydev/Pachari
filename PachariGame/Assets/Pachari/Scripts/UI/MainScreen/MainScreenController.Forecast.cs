@@ -106,14 +106,12 @@ namespace Pachari.UI
             if (selected == null || playerSkills == null || forecastOutputList == null || !IsForecastShown) return;
             var outputs = forecastOutputs;
             outputs.Clear();
-            double xpPerHour = 0, fullFieldXpPerHour = 0;
-            string bestCropName = null;
+            double xpPerHour = 0; // on the farm: the XP of one harvest of all that is planted
             string method = "";
 
             if (selected.Id == "farming")
             {
-                int xpBonus = Mathf.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
-                    (currentSession?.FarmingXpBonusPercent ?? 0), 0, 100);
+                int xpBonus = currentSession?.FarmingXpPercent ?? 0;
                 int yieldBonus = Mathf.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
                     (currentSession?.ExtraYieldBonusPercent("farming") ?? 0), 0, 100);
                 int plantedPlots = 0;
@@ -124,25 +122,12 @@ namespace Pachari.UI
                     var crop = farming.GetCrop(plot.cropId);
                     if (crop?.ProduceItem == null) continue;
                     plantedPlots++;
-                    double hours = TimeSpan.FromTicks(plot.growthDurationTicks > 0 ? plot.growthDurationTicks : farming.GrowthTicks(crop)).TotalHours
-                        / (currentSession?.CropGrowthRate ?? 1);
-                    if (hours <= 0) continue;
-                    xpPerHour += crop.Xp * (100.0 + xpBonus) / 100.0 / hours;
-                    double producePerHarvest = crop.HarvestQuantity * (100.0 + yieldBonus) / 100.0;
-                    AddForecastOutput(outputs, crop.ProduceItem, producePerHarvest / hours);
-                    if (crop.SeedItem != null && crop.SeedReturn > 0)
-                        AddForecastOutput(outputs, crop.SeedItem, crop.SeedReturn / hours);
-                }
-                var bestCrop = farming?.BestCropFor(playerSkills.GetLevel("farming"));
-                if (bestCrop != null)
-                {
-                    bestCropName = bestCrop.DisplayName;
-                    double bestHours = TimeSpan.FromTicks(farming.GrowthTicks(bestCrop)).TotalHours / (currentSession?.CropGrowthRate ?? 1);
-                    if (bestHours > 0) fullFieldXpPerHour = farming.UnlockedPlotCount * bestCrop.Xp * (100.0 + xpBonus) / 100.0 / bestHours;
+                    xpPerHour += crop.Xp * (100.0 + xpBonus) / 100.0;
+                    AddForecastOutput(outputs, crop.ProduceItem, crop.HarvestQuantity * (100.0 + yieldBonus) / 100.0);
                 }
                 method = plantedPlots > 0
-                    ? $"What your {plantedPlots} planted plot{(plantedPlots == 1 ? " gives" : "s give")} while the bank has room."
-                    : "Plant a crop to see its XP and harvest per hour.";
+                    ? $"What your {plantedPlots} planted plot{(plantedPlots == 1 ? " gives" : "s give")} at the harvest."
+                    : "Plant a crop to see what its harvest gives.";
             }
             else if (IsCombatSkill(selected.Id))
             {
@@ -153,7 +138,8 @@ namespace Pachari.UI
                     method = dungeon
                         ? $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives. The reward chest comes on top."
                         : $"About what {ItemCatalog.InText(combat.CurrentEnemy.DisplayName)} gives with the gear you wear.";
-                    method += " " + combat.SurvivalText;
+                    if (combat.SurvivalText is { Length: > 0 } wrong) method += " " + wrong;
+                    if (Supply.Lines(combat.SuppliesNow, ". ") is { Length: > 0 } lasts) method += $" {lasts}.";
                     // Dungeon enemies drop what their card lists too, on top of the chest.
                     if (combat.EstimatedKillsPerHour > 0)
                         foreach (var drop in combat.CurrentEnemy.Drops)
@@ -211,7 +197,10 @@ namespace Pachari.UI
                 SkillAction running = runner?.Current;
                 forecastCurrentAction.text = running?.Skill?.Id == selected.Id ? running.DisplayName : selected.DisplayName;
             }
-            forecastXpRate.text = xpPerHour > 0 ? $"{FormatForecastRate(xpPerHour)} XP / hr" : "— XP / hr";
+            bool isFarm = selected.Id == "farming";
+            forecastXpRate.parent.Q<Label>(className: "skill-forecast__metric-caption").text = isFarm ? "NEXT HARVEST" : "XP RATE";
+            forecastEta.parent.Q<Label>(className: "skill-forecast__metric-caption").text = isFarm ? "WAY TO GOAL" : "TIME TO GOAL";
+            forecastXpRate.text = isFarm ? xpPerHour > 0 ? $"{FormatForecastRate(xpPerHour)} XP" : "0 XP" : xpPerHour > 0 ? $"{FormatForecastRate(xpPerHour)} XP / hr" : "— XP / hr";
             int goalLevel = forecastTargetPicker.index >= 0 && forecastTargetPicker.index < forecastGoalLevels.Count
                 ? forecastGoalLevels[forecastTargetPicker.index]
                 : XpTable.MaxLevel;
@@ -232,10 +221,13 @@ namespace Pachari.UI
             string doneText = ForecastGoal.DoneText(playerSkills.GetLevel(selected.Id), goalLevel, xpRemaining);
             if (doneText != null)
                 forecastEta.text = doneText;
+            else if (isFarm)
+            {
+                forecastEta.text = ForecastGoal.HarvestsText(farming.HarvestsTo(goalLevel, currentSession?.FarmingXpPercent ?? 0), goalLevel);
+                etaDetail = "All open plots planted with the best crop, again and again. Better crops and new plots on the way are counted.";
+            }
             else if (xpPerHour <= 0)
-                forecastEta.text = selected.Id == "farming" ? "Plant a crop to estimate" : "Start an activity to estimate";
-            else if (selected.Id == "farming" && bestCropName != null)
-                forecastEta.text = ForecastGoal.FarmingEta(xpRemaining, xpPerHour, fullFieldXpPerHour, bestCropName, farming.UnlockedPlotCount, goalLevel, out etaDetail);
+                forecastEta.text = "Start an activity to estimate";
             else
                 forecastEta.text = $"~{FormatForecastDuration(xpRemaining * 3600.0 / xpPerHour)} to level {goalLevel}";
             forecastEta.tooltip = etaDetail ?? "";
@@ -289,7 +281,7 @@ namespace Pachari.UI
             if (fits == count) return;
             forecastMore.style.left = fits == 0 ? 0 : ends[fits - 1] + 6;
             forecastMore.text = $"+{count - fits} more";
-            forecastMore.tooltip = string.Join("\n", sortedForecastOutputs.Skip(fits).Select(o => $"{o.item.DisplayName}: {FormatForecastRate(o.rate)} / hr"));
+            forecastMore.tooltip = string.Join("\n", sortedForecastOutputs.Skip(fits).Select(o => $"{o.item.DisplayName}: {ForecastRateText(o.rate)}"));
         }
 
         private const float ForecastMoreWidth = 78;
@@ -354,8 +346,11 @@ namespace Pachari.UI
             SetDisplay(row.Fallback, !hasIcon);
             if (!hasIcon) row.Fallback.text = string.IsNullOrEmpty(item.DisplayName) ? "?" : item.DisplayName.Substring(0, 1);
             row.Name.text = item.DisplayName;
-            row.Rate.text = $"{FormatForecastRate(rate)} / hr";
+            row.Rate.text = ForecastRateText(rate);
         }
+
+        // A harvest comes when the player wants it, so the farm counts by harvests and all else by the hour.
+        private string ForecastRateText(double rate) => FormatForecastRate(rate) + (IsFarmingShown ? "" : " / hr");
 
         private static string FormatForecastRate(double rate)
         {

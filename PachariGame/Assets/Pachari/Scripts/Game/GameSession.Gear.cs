@@ -29,7 +29,7 @@ namespace Pachari.Game
         /// <summary>Everything that was in it, the rarest and dearest first.</summary>
         public List<(ItemDefinition item, long count)> BestFirst() =>
             Gear.GroupBy(g => g).Select(g => (item: g.Key, count: (long)g.Count())).Concat(Finds)
-                .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.BaseValue * (double)f.count).ToList();
+                .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.ValueEach * f.count).ToList();
 
         /// <summary>"3 × Dusty Geode opened: Acorn Hood (Uncommon), 2× Uncut Jade, 250 gold". Of many chests only the best, and how much more there is.</summary>
         public string Summary()
@@ -128,7 +128,7 @@ namespace Pachari.Game
                 double worth = 0;
                 foreach (var change in deltas)
                     if (change.Value.Gained > 0 && skillDatabase.FindItem(change.Key) is { } item && item.GearRarity == GearRarity.None && !item.IsChest)
-                        worth += change.Value.Gained * (double)item.BaseValue;
+                        worth += change.Value.Gained * item.ValueEach;
                 EarnWithWork(worth * percent / 100);
             };
             Farming.Harvested += (itemId, amount) =>
@@ -136,9 +136,9 @@ namespace Pachari.Game
                 int percent = GearPerkOf("farming", GearPerk.Gold);
                 if (percent > 0) EarnWithWork(amount * (double)(skillDatabase.FindItem(itemId)?.BaseValue ?? 0) * percent / 100);
             };
-            Farming.HarvestCompleted += (crop, cycles, _) =>
+            Farming.HarvestCompleted += (crop, cycles, hours) =>
             {
-                FindWhileWorking(GearFinds.ForHarvest(crop), "farming", cycles);
+                FindWhileWorking(GearFinds.ForHarvest(hours), "farming", cycles);
                 long seeds = 0;
                 float chance = GearPerkOf("farming", GearPerk.Seeds) / 10f;
                 if (chance > 0) for (long n = 0; n < cycles; n++) if (GearDice.NextDouble() * 100 < chance) seeds++;
@@ -148,6 +148,7 @@ namespace Pachari.Game
 
         // Gold from work comes in parts of a coin; what is left over is kept for the next round.
         private double workGoldLeft;
+        private long workGoldAll; // since the profile was opened: the time away is told with it
 
         private void EarnWithWork(double gold)
         {
@@ -155,6 +156,7 @@ namespace Pachari.Game
             long whole = (long)workGoldLeft;
             if (whole <= 0) return;
             workGoldLeft -= whole;
+            workGoldAll += whole;
             AddGold(whole);
         }
 

@@ -132,10 +132,10 @@ namespace Pachari.Tests
                     Assert.Greater(rates[i], rates[i - 1], $"{skillId} tier {i + 1}");
             }
 
-            // Fishing: every better rod and every new water raises the best rate the day it unlocks.
+            // Fishing: every better rod and every new water raises the best rate the day it unlocks. A deep spot comes later than its rod, for its fish and treasure.
             var fishing = database.Get("fishing");
             var unlocks = fishing.EquipmentItems.Where(i => i != null && i.IsFishingRod && !i.Id.EndsWith("_kit")).Select(i => i.RequiredSkillLevel)
-                .Concat(fishing.Actions.Where(a => a != null && a.CatchesFromTool).Select(a => a.RequiredLevel))
+                .Concat(fishing.Actions.Where(a => a != null && a.CatchesFromTool && !a.IsDeepSpot).Select(a => a.RequiredLevel))
                 .Where(level => level > 1).Distinct();
             foreach (int level in unlocks)
                 Assert.Greater(BestRate(fishing, level), BestRate(fishing, level - 1), $"fishing level {level}");

@@ -11,6 +11,9 @@ namespace Pachari.UI
     /// <summary>The list of dungeons: their cards, what opens them and what to bring.</summary>
     public sealed partial class CombatPanel
     {
+        // The large pictures of the place that is looked at, and of the waves of the dungeon that is fought.
+        private readonly PicturesAhead placeAhead = new(), fightAhead = new();
+
         private void BuildDungeonView()
         {
             dungeonView.Clear();
@@ -133,6 +136,7 @@ namespace Pachari.UI
             if (dungeonTabs.Count == 0) return;
             selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
+            if (shownList == FightList.Dungeons) placeAhead.Ask(dungeonChoices[selectedDungeon]);
             dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
             if (combat != null) RefreshDungeonGates();
         }
@@ -174,9 +178,11 @@ namespace Pachari.UI
             if (!unlocked) return;
             var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
             isTryingOut = !known;
-            line.text = text;
+            // Below it how long everything lasts in there. Whoever can't do it at all falls before.
+            bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
+            line.text = lasts ? $"{text}\n{Supply.Lines(combat.SuppliesFor(null, dungeon, selectedCombatSkill))}" : text;
             line.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
         }
 
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

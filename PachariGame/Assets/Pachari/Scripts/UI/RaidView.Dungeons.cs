@@ -109,8 +109,11 @@ namespace Pachari.UI
             RefreshDungeonPlayers(dungeon, chosen);
         }
 
+        private readonly PicturesAhead wavesAhead = new();
+
         private void RefreshWaves(RaidBoss dungeon)
         {
+            if (Visible) wavesAhead.Ask(dungeon.Dungeon);
             while (waveRows.Count < dungeon.Phases)
             {
                 var row = new WaveRow { Root = Box("raid-wave"), Icon = Picture("raid-wave__icon"), Name = Text("raid-supply__name"), Info = Text("raid-supply__own") };
@@ -192,7 +195,8 @@ namespace Pachari.UI
             fightHealth.text = $"{left:N0} / {full:N0}";
             SetBar(fightFill, full > 0 ? left / full : 0);
             fightTemper.text = "";
-            fightPicture.image = (form != null ? form.Picture : null) ?? wave.Enemy.Icon;
+            if (Visible) wavesAhead.Ask(dungeon.Dungeon); // a friend who comes back into the running fight has not seen the page before it
+            fightPicture.image = (form != null ? form.Picture : null) ?? wave.Enemy.Picture;
             if (markedBoss == dungeon.Id + fight.phase) return;
             // A line between the enemies of one wave.
             markedBoss = dungeon.Id + fight.phase;
@@ -221,7 +225,7 @@ namespace Pachari.UI
 
         private static string DungeonResultTitle(RaidResult result) => result.Won ? $"{result.Boss.Name} is cleared" : result.Left ? "You left the dungeon" : "The dungeon was too strong";
 
-        internal static Texture2D PictureOf(RaidBoss boss) =>
-            boss.IsDungeon ? boss.Wave(boss.Phases - 1).Enemy.Icon : Resources.Load<Texture2D>(PicturePath + boss.Id);
+        internal static Texture2D PictureOf(RaidBoss boss, bool large = false) =>
+            boss.IsDungeon ? large ? boss.Wave(boss.Phases - 1).Enemy.Picture : boss.Wave(boss.Phases - 1).Enemy.Icon : Resources.Load<Texture2D>(PicturePath + boss.Id);
     }
 }

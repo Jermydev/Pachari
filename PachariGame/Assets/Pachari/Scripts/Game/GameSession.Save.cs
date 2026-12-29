@@ -32,9 +32,14 @@ namespace Pachari.Game
 
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
+            ArrowCount.TenOfEach(data, database);
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             StoryNames.For(session);
-            session.TimeMark.Restore(Math.Max(data.clockMarkUtcTicks, data.lastSavedUtcTicks));
+            session.TimeMark.Restore(data.lastSavedUtcTicks);
+            session.Farming.OldRule = !data.cropsWait;
+            if (!data.cropsWait && session.Farming.HasGrowingPlots) session.LoadNotes.Add(FarmingNotices.CropsWaitNow);
+            session.Farming.KeepForLater = session.Trade.GiveBack;
+            session.Farming.RestoreTimes(data.lastSavedUtcTicks, data.clockMarkUtcTicks);
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
             session.Gold = Math.Max(0, data.gold);
@@ -52,6 +57,7 @@ namespace Pachari.Game
             // Before anything asks what is open: the job that ran must go on, and the time away with it.
             if (!data.craftLevelsKnown) session.Skills.KeepOpenRecipes();
             foreach (string id in data.keptRecipes ?? new List<string>()) session.Skills.KeepRecipe(id);
+            session.Skills.KeepOpenWaters();
             if (data.items != null)
             {
                 foreach (var entry in data.items)
@@ -77,8 +83,8 @@ namespace Pachari.Game
                     else session.Trade.GiveBack(entry.id, entry.count); // not a loot item any more: paid out or banked like the rest
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
-            double awaySeconds = data.lastSavedUtcTicks > 0
-                ? Math.Max(0, (session.TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
+            var nowUtc = session.TimeMark.Observe(DateTime.UtcNow);
+            double awaySeconds = data.lastSavedUtcTicks > 0 ? Math.Max(0, (nowUtc - data.AwaySince(nowUtc)).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
             // Surges are session-only. Ignore legacy saved effects during offline catch-up.
             var secondRings = new List<string>();
@@ -165,6 +171,7 @@ namespace Pachari.Game
             session.SupplyOldJob(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
+            session.RestoreArrows(data);
             session.Combat.RestoreHealth(data);
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
@@ -302,7 +309,8 @@ namespace Pachari.Game
         private void RestoreFoodBuff(SaveData data)
         {
             if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
-            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
+            var nowUtc = TimeMark.Observe(DateTime.UtcNow);
+            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (nowUtc - data.AwaySince(nowUtc)).TotalSeconds) : 0;
             var meal = new MealLeft(data.foodBuffSkillId, Math.Max(0, data.foodBuffXpPercent), Math.Max(0, data.foodBuffActionSpeedPercent), data.foodBuffRemainingSeconds);
             mealAtSave = meal;
             SetMeal(meal, meal.Seconds - elapsed);
@@ -319,7 +327,7 @@ namespace Pachari.Game
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
-                lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = TimeMark.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
+                lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = Math.Max(TimeMark.Ticks, Farming.LatestUtcTicks), currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 writtenBy = writtenBy,
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
@@ -332,12 +340,16 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
+            data.cropsWait = !Farming.OldRule;
             Cauldrons.Save(data);
             Brews.Save(data);
             data.craftLevelsKnown = true;
-            data.keptRecipes = Skills.KeptRecipes.ToList();
+            data.keptRecipes = Skills.KeptForTheSave.ToList();
             data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
             data.dodgeTold = EnemiesDodge.IsOn;
+            data.arrowRuleTold = !Combat.OldArrowRule; // as the crops: the time away of an older save is still owed until it has been counted
+            data.firstArrowsGiven = firstArrowsGiven;
+            data.arrowsAreShots = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;

@@ -18,7 +18,8 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
-        // The latest time ever seen on the clock (see ClockMark). 0 in older saves.
+        // The latest time ever seen on the clock. Later than the time of the save only when the clock was more than three days
+        // behind since (see ClockMark and PassiveFarming.FollowTheClock). 0 in older saves.
         public long clockMarkUtcTicks;
         // How often each PC has written this save, and which did so last (random names, see SaveSystem). With Steam Cloud this
         // tells a save that goes on from another one from two that went separate ways. Empty in older saves.
@@ -35,6 +36,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
         // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
         public int farmPlotsTold;
+        // Ripe crops wait for the player (save version 35). Missing in older saves: those are paid by the old rule once, see PassiveFarming.OldRule.cs.
+        public bool cropsWait;
         // Alchemy: what is in each cauldron (see Cauldrons), and the brews that work with their seconds left (see ActiveBrews). Missing in older saves: all empty.
         public System.Collections.Generic.List<CauldronEntry> cauldrons = new();
         public string fightBrew = "", workBrew = "";
@@ -147,6 +150,12 @@ namespace Pachari.Save
         public bool damageTypesTold;
         /// <summary>The player was told that enemies dodge (false in older saves, and as long as they do not).</summary>
         public bool dodgeTold;
+        /// <summary>The game that wrote this knew that a bow without arrows does half the damage. False in older saves: the time away from then is paid by the old rule, and the player is told.</summary>
+        public bool arrowRuleTold;
+        /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Arrows).</summary>
+        public bool firstArrowsGiven;
+        /// <summary>Arrows are counted one for each shot here. False in older saves, where one was as good as ten: loading makes ten of each (see ArrowCount).</summary>
+        public bool arrowsAreShots;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.
@@ -272,6 +281,11 @@ namespace Pachari.Save
         public int merchantArrivalIn, merchantVisitLeft;
         public System.Collections.Generic.List<MerchantOfferEntry> merchantOffers = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
+        /// <summary>
+        /// From when on time counts as time away. A save written on a clock that was far behind begins where the time had been before that: the years in between
+        /// are no time away, and would be paid again at every change of the clock.
+        /// </summary>
+        public DateTime AwaySince(DateTime nowUtc) => clockMarkUtcTicks > lastSavedUtcTicks && nowUtc.Ticks >= clockMarkUtcTicks ? new DateTime(clockMarkUtcTicks, DateTimeKind.Utc) : LastSavedUtc;
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
 
@@ -310,7 +324,7 @@ namespace Pachari.Save
     [Serializable] public class GearSetEntry { public string name, style; /* the points or the element that go with it; empty in older saves: Needle or fire */ public string damageType; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; /* how many goods the level asked for then, and how much of the amount came from guests; 0 in older saves */ public int goods; public long guests; }
-    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; /* when that was asked for; 0 in older saves */ public long nextAskedUtcTicks; }
+    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the rest only counts in saves without cropsWait: the plot did not plant itself again, */ public bool noReplant; /* another crop was wanted here after the next harvest, */ public string nextCropId; /* and when that was asked for */ public long nextAskedUtcTicks; }
     /// <summary>What the runs of one dungeon brought since the player went in.</summary>
     [Serializable] public class RunHaul
     {

@@ -75,6 +75,7 @@ namespace Pachari.Items
             GearPerk.Speed when skillId == "farming" => $"crops grow {amount}% faster",
             GearPerk.Speed when skillId == "fishing" => $"fish bite {amount}% sooner",
             GearPerk.Speed when skillId is "combat" or "melee" or "ranged" or "magic" => $"attacks {amount}% faster",
+            GearPerk.Speed when skillId == "alchemy" => $"your own brewing {amount}% faster", // as the shop says it: a cauldron has its own fire
             GearPerk.Speed => $"{amount}% faster",
             GearPerk.Yield => $"{amount}% more items",
             GearPerk.Double when skillId == "farming" => $"{amount}% chance of a double harvest",
@@ -85,6 +86,7 @@ namespace Pachari.Items
             GearPerk.LuckyFinds => $"lucky finds turn up {amount}% more often",
             GearPerk.Treasure when skillId == "mining" => $"geodes turn up {amount}% more often",
             GearPerk.Treasure when skillId == "woodcutting" => $"hollow logs turn up {amount}% more often",
+            GearPerk.Treasure when skillId == "alchemy" => $"you find gear {amount}% more often while you brew by hand",
             GearPerk.Treasure => $"you find gear {amount}% more often while working",
             GearPerk.RareTwice => $"{amount}% chance that a rare catch comes twice",
             GearPerk.Seeds when skillId == "farming" => $"{Tenths(amount)}% chance of an extra seed with a harvest",
@@ -113,7 +115,7 @@ namespace Pachari.Items
             GearPerk.HealAfterWin => $"heals {amount}% of your health after each win",
             GearPerk.LastGuard => $"{amount}% less damage taken below a third of your health",
             GearPerk.BossDamage => $"+{amount}% damage against bosses",
-            GearPerk.LastStand => "once per fight, a deadly hit leaves you with 1 health",
+            GearPerk.LastStand => "once per fight, a deadly hit leaves you with 1 health. A climb in the Endless Tower counts as one fight",
             GearPerk.StrikeTwice => $"{amount}% chance to strike twice",
             _ => "",
         };

@@ -36,7 +36,7 @@ namespace Pachari.Editor
             Meal("weavers_honey_cakes", "Weaver's Honey Cakes", "cooking", 25, 44, "weaving", 5, 2, 420, "Sweet, sticky, and kept far away from the silk. Idda pretends she can still see how many are left.", ("wheat", 2), ("chamomile", 1));
             Meal("night_watch_pie", "Night Watch Pie", "cooking", 58, 126, "ranged", 6, 2, 525, "Keeps hands steady and eyes open until morning.", ("raw_elk_meat", 1), ("wheat", 1), ("potato", 1));
             Meal("stargazer_tea", "Stargazer Tea", "alchemy", 42, 26, "magic", 6, 2, 480, "Best at midnight, with the window open.", ("moonpetal", 1), ("lavender", 1), ("mint", 1), ("water_bucket", 1), ("empty_bottle", 1));
-            Meal("everbloom_tonic", "Everbloom Tonic", "alchemy", 62, 100, "farming", 7, 2, 540, "It wakes up tired soil, and tired farmers.", ("foxglove", 1), ("moonpetal", 1), ("cabbage", 1), ("water_bucket", 1), ("large_empty_bottle", 1));
+            Meal("everbloom_tonic", "Everbloom Tonic", "alchemy", 62, 100, "farming", 9, 0, 540, "It wakes up tired soil, and tired farmers.", ("foxglove", 1), ("moonpetal", 1), ("cabbage", 1), ("water_bucket", 1), ("large_empty_bottle", 1));
 
             // Work gear, made once for hours of materials: between the uncommon and the rare pieces that can be found.
             Gear("ashkeepers_tongs", "Ashkeeper's Tongs", "smithing", 35, "smithing", EquipmentSlot.Accessory, 4, 1, 3, GearPerk.Save, 3, "Karn made them for the hot work. He doesn't need them anymore.", ("silver_bar", 500), ("coal", 500));

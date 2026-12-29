@@ -80,6 +80,8 @@ namespace Pachari.Game
         private int FoodXpBonusPercent(string skillId) =>
             FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffXpPercent : 0;
 
+        /// <summary>What a harvest pays more in XP now, all together, as <see cref="PassiveFarming"/> pays it.</summary>
+        public int FarmingXpPercent => Math.Clamp(Equipment.SkillXpBonusPercent("farming", skillDatabase) + FarmingXpBonusPercent, 0, 100);
         /// <summary>What a harvest pays more in XP now, besides the gear: with the meal.</summary>
         public int FarmingXpBonusPercent => ExtraXpBonusPercent("farming") + FoodXpBonusPercent("farming");
 

@@ -67,9 +67,9 @@ namespace Pachari.Game
                 new HelpCard("Brews that help", "Some brews make you faster at work or stronger in fights for an hour or more. Drink one for work and one for fights from your bank; in raids, the tower and dungeons with friends they wait.", "item:miners_brew", "item:brew_of_strength"),
                 new HelpCard("More and bigger", "The Shop sells more cauldrons, bigger ones and a better fire. Each step opens the next.", "nav:shop")),
             new HelpPage("farming", "Farming",
-                new HelpCard("It grows by itself", "Plant seeds on a free plot. Crops grow while you do anything else, even with the game closed.", "skill:farming"),
-                new HelpCard("Again and again", "A plot plants the same crop again after each harvest, as long as you have seeds. You can switch that off on the plot.", "nav:bank"),
-                new HelpCard("Seeds", "The Shop sells seeds. Higher farming levels open more plots and better crops.", "nav:shop"),
+                new HelpCard("It grows by itself", "Plant seeds on a free plot. The crop grows while you do anything else, even with the game closed.", "skill:farming"),
+                new HelpCard("Harvest and plant again", "A ripe crop waits for you and never goes bad. Harvest it, then plant the empty plot again with new seeds.", "nav:bank"),
+                new HelpCard("Seeds", "A plot takes 5 seeds, and missing ones are bought from the Shop when you plant. Higher farming levels open more plots and better crops.", "nav:shop"),
                 new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:farming")),
             new HelpPage("combat", "How fighting works",
                 new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic")
@@ -83,6 +83,7 @@ namespace Pachari.Game
                     .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.")
                     .WithMauls("Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. It costs nothing, but do it before the fight.", "item:oak_bow", "item:oak_staff"),
+                new HelpCard("Arrows and bolts", "A bow needs arrows and a crossbow needs bolts, and better ones add damage. When you run out, you shoot makeshift ones for half the damage.", "item:wood_arrow", "item:pine_bolts"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")),
             new HelpPage("specials", "Special attacks and heavy blows",

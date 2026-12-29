@@ -269,10 +269,15 @@ namespace Pachari.Tests
         {
             var story = StoryQuests.Build();
             var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
-            var poor = fighter.Ready(1);
-            Assert.IsTrue(poor.Combat.StartDungeon(fighter.Dungeon, "melee"));
-            for (double t = 0; t < 7200 && poor.Combat.IsActive; t += .25) poor.Combat.Tick(.25f);
-            if (!poor.Combat.IsDead) Assert.Inconclusive("a lucky run");
+            GameSession poor = null;
+            for (int luck = 1; luck <= 40 && poor?.Combat.IsDead != true; luck++) // about one run in twelve is a lucky one, forty in a row are not
+            {
+                poor = fighter.Ready(1);
+                UnityEngine.Random.InitState(luck);
+                Assert.IsTrue(poor.Combat.StartDungeon(fighter.Dungeon, "melee"));
+                for (double t = 0; t < 7200 && poor.Combat.IsActive; t += .25) poor.Combat.Tick(.25f);
+            }
+            Assert.IsTrue(poor.Combat.IsDead, "one potion is not enough for the Winter King");
             StringAssert.Contains("You had no potions left, and the fight was not over.", poor.Combat.LastMessage);
         }
     }

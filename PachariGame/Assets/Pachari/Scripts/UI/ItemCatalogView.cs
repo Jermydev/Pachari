@@ -267,7 +267,7 @@ namespace Pachari.UI
 #endif
             }
             popupStats.text = ItemCatalog.Stats(item);
-            popupValue.text = item.BaseValue > 0 ? $"{item.BaseValue:N0} gold each" : "No sale value";
+            popupValue.text = item.BaseValue > 0 ? $"{item.BaseValue:N0} gold {item.PricedWords}" : "No sale value";
             if (entry.Offer != null)
                 popupValue.text += $"  ·  shop: {entry.Offer.UnitsPerPurchase} for {entry.Offer.GoldCost:N0} gold";
             popup.style.display = DisplayStyle.Flex;

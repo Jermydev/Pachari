@@ -66,7 +66,11 @@ namespace Pachari.Save
         public bool Crushed;
         /// <summary>The "stop after" goal that ended it. For a dungeon its "why" says what stopped the runs early, if anything did.</summary>
         public WorkGoal Goal;
-        public (ItemDefinition item, long quantity) AmmoUsed;
+        /// <summary>The arrows or bolts that were used up, by kind, in the order they were begun.</summary>
+        public readonly List<(ItemDefinition item, long quantity)> AmmoUsed = new();
+        /// <summary>The seconds after which the last one was gone and the player shot makeshift ones; null when that did not happen.</summary>
+        public double? ArrowsOutAfter;
+        internal void CountAmmo(ItemDefinition item, long count) => AddTo(AmmoUsed, item, count);
         /// <summary>The health potions that were drunk, by kind, in the order they were begun.</summary>
         public readonly List<(ItemDefinition item, long quantity)> PotionsUsed = new();
         /// <summary>The kind in the potion slot when the time away began; null without one.</summary>
@@ -122,11 +126,17 @@ namespace Pachari.Save
         public int LevelBefore;
         public int LevelAfter;
         public long SecondaryXpGained;
+        /// <summary>How many plots are ripe now and wait for the player.</summary>
+        public int RipePlots;
+        /// <summary>What the crops taught while away. Only in the first time away after the update to save version 35: before it they were harvested by themselves.</summary>
+        public long FarmingXpGained;
+        /// <summary>Gold that gear and Mastery made of the goods: of the work, and of the harvests.</summary>
+        public long WorkGold, HarvestGold;
         /// <summary>Everything the action put in the bank: its item and any byproducts.</summary>
         public readonly List<(ItemDefinition item, long quantity)> Produced = new();
         /// <summary>Ingredients it used up.</summary>
         public readonly List<(ItemDefinition item, long quantity)> Used = new();
-        /// <summary>Farming harvests collected from the plots while away (item id, amount).</summary>
+        /// <summary>Farming harvests that came in by themselves while away (item id, amount); see FarmingXpGained.</summary>
         public readonly List<(string itemId, long quantity)> Harvests = new();
         /// <summary>The cauldrons that are ready: what is in them, how many, and whether they finished while the player was away.</summary>
         public readonly List<(ItemDefinition item, int potions, bool now)> CauldronsReady = new();
@@ -285,6 +295,7 @@ namespace Pachari.Save
                 // Bank counts before, for what was made and used.
                 // Its item, byproducts and, for a fishing cast, everything the rod can catch.
                 var outputs = new List<ItemDefinition>(runner.OutputsOf(action));
+                foreach (var extra in runner.ExtrasOf(action)) if (!outputs.Contains(extra)) outputs.Add(extra);
                 var inputs = new List<ItemDefinition>();
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null && !inputs.Contains(ingredient.item)) inputs.Add(ingredient.item);

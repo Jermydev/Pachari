@@ -30,6 +30,7 @@ namespace Pachari.Game
         /// <summary>The name as this player may read it, by the same rule as the name of the boss (StoryNames).</summary>
         public string Name => StoryNames.IsNamed(BossId) ? PachariLocalization.Get($"form.{BossId}", name) : PachariLocalization.Get($"form.{BossId}.hidden", untilNamed);
         public Texture2D Picture => Resources.Load<Texture2D>(picture);
+        internal string PictureFile => picture;
         /// <summary>What is said at the moment of the change, large over the fight.</summary>
         public string Cry => StoryNames.IsNamed(BossId) ? PachariLocalization.Get($"form.{BossId}.cry", cry) : PachariLocalization.Get($"form.{BossId}.cry.hidden", cryUntilNamed);
         /// <summary>The line in the log of the fight.</summary>

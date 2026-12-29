@@ -21,6 +21,6 @@ namespace Pachari.UI
         private SecondForm ShownForm => IsFirstFormShown ? null : combat?.Form;
         /// <summary>The name of the enemy as the player sees it now.</summary>
         public string EnemyShownName => IsFirstFormShown ? combat?.CurrentEnemy?.DisplayName : combat?.EnemyName;
-        private Texture2D EnemyShownPicture => IsFirstFormShown ? combat.CurrentEnemy.Icon : combat.EnemyPicture;
+        private Texture2D EnemyShownPicture => IsFirstFormShown ? combat.CurrentEnemy.Picture : combat.EnemyPicture;
     }
 }

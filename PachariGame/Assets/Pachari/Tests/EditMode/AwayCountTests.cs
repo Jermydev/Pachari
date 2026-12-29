@@ -56,7 +56,7 @@ namespace Pachari.Tests
         {
             var fight = report.Fight;
             return $"{report.TimeAway}, {report.TimeApplied}, {fight.Kills} kills, {fight.Runs} runs, {fight.Gold} gold, {fight.StyleXp} and {fight.DefenceXp} XP, {fight.Stop} after {fight.SecondsFought} s, " +
-                   $"closest {fight.ClosestHealth}, arrows {fight.AmmoUsed.quantity}, potions {string.Join(", ", fight.PotionsUsed.Select(p => $"{p.quantity} {p.item.Id}"))}, " +
+                   $"closest {fight.ClosestHealth}, arrows {string.Join(", ", fight.AmmoUsed.Select(a => $"{a.quantity} {a.item.Id}"))}, potions {string.Join(", ", fight.PotionsUsed.Select(p => $"{p.quantity} {p.item.Id}"))}, " +
                    $"loot {string.Join(", ", fight.Loot.Select(l => $"{l.quantity} {l.item.Id}"))}, health {session.Combat.PlayerHealth}";
         }
 

@@ -84,7 +84,7 @@ namespace Pachari.Game
         {
             string what = style == "magic" ? Name(better) : style == "ranged" ? Upper(Tips(better)) : $"A {Of(better)} weapon";
             string but = needed.Length > 0 ? $", but you need {needed} for that" : "";
-            return !EnemiesDodge.IsOn ? $"Nothing is lost. {what} would do {spot.Bonus(better)}% more{but}."
+            return !EnemiesDodge.IsOn ? $"{(needed.Length > 0 ? "" : "Nothing is lost. ")}{what} would do {spot.Bonus(better)}% more{but}."
                 : $"{what} would be {(spot.MatchOf(better) == TypeMatch.Right ? "right for it" : "better")}{but}.";
         }
 

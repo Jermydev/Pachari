@@ -484,6 +484,49 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>"Woodworking level 62" broke into two lines in a row that was one line high, and lay over the line below.</summary>
+        [Test]
+        public void NoLineOfTheItemWindowLiesOverAnother()
+        {
+            Begin();
+            var wrong = new List<string>();
+            var setSize = typeof(VisualElement).GetMethod("SetSize", Hidden);
+            var before = root.panel.visualTree.layout.size;
+            foreach (var item in database.AllItems.Where(i => i != null)) session.Inventory.Set(item.Id, 1_234_567_890);
+            try
+            {
+                foreach (var (text, size, shape) in new[] { (100, new Vector2(1920, 1080), "1920x1080"), (100, new Vector2(1516, 947), "1280x800"), (140, new Vector2(1920, 1080), "1920x1080"), (140, new Vector2(1516, 947), "1280x800") })
+                {
+                    TextAt(text);
+                    setSize.Invoke(root.panel.visualTree, new object[] { size });
+                    foreach (var item in database.AllItems.Where(i => i != null))
+                    {
+                        Call("ShowItemInfo", item, false);
+                        Picture(10);
+                        foreach (var box in root.Q("item-window").Query(className: "item-facts").ToList())
+                        {
+                            var rows = box.Query(className: "item-fact").ToList();
+                            foreach (var row in rows)
+                            {
+                                string where = $"{item.Id} at {text}% in {shape}: {string.Join(" = ", row.Query<Label>().ToList().Select(l => l.text))}";
+                                foreach (var label in row.Query<Label>().ToList())
+                                {
+                                    var needs = label.MeasureTextSize(label.text, label.contentRect.width + .5f, VisualElement.MeasureMode.AtMost, 0, VisualElement.MeasureMode.Undefined);
+                                    if (needs.y > label.contentRect.height + 1.5f || label.worldBound.yMin < row.worldBound.yMin - 1f || label.worldBound.yMax > row.worldBound.yMax + 1f) wrong.Add($"{where}: does not fit in its row");
+                                    if (label.worldBound.xMin < row.worldBound.xMin - 1f || label.worldBound.xMax > row.worldBound.xMax + 1f) wrong.Add($"{where}: beside its row");
+                                }
+                                if (row.childCount > 1 && row[0].worldBound.xMax > row[1].worldBound.xMin + 1f) wrong.Add($"{where}: name and value lie over each other");
+                                if (rows.Any(other => other != row && other.worldBound.Overlaps(new Rect(row.worldBound.x + 1, row.worldBound.y + 1, row.worldBound.width - 2, row.worldBound.height - 2)))) wrong.Add($"{where}: lies over another");
+                                if (row.worldBound.yMax > box.worldBound.yMax + 1f) wrong.Add($"{where}: under its box");
+                            }
+                        }
+                    }
+                }
+            }
+            finally { TextAt(100); setSize.Invoke(root.panel.visualTree, new object[] { before }); }
+            Assert.IsEmpty(wrong, $"{wrong.Count}:\n" + string.Join("\n", wrong.Take(40)));
+        }
+
         /// <summary>A meal of 8 minutes 45 seconds said "8 min" in one line of its card and "9 min" in the other.</summary>
         [Test]
         public void EveryLineSaysTheSameLengthOfAMealAndOfABrew()

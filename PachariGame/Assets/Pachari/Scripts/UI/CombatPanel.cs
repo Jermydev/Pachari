@@ -255,6 +255,7 @@ namespace Pachari.UI
 
         public void Hide()
         {
+            placeAhead.LetGo();
             combatStage.style.display = DisplayStyle.None;
             skillDetail.style.display = DisplayStyle.Flex;
             skillForecast.style.display = DisplayStyle.Flex;
@@ -380,6 +381,7 @@ namespace Pachari.UI
             if (combatStage.style.display == DisplayStyle.Flex) ShowMoves();
             bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
             if (!shown) return;
+            ShowSupplies();
             if (stageRespawn != null)
             {
                 // Only touch the label when what it says changes (once a second while counting down):
@@ -443,6 +445,20 @@ namespace Pachari.UI
         }
 
         private int shownHealth;
+        private string paceWords = "";
+
+        // How long the potions and the arrows last runs down every second, also when nothing else changes.
+        private void ShowSupplies()
+        {
+            string words = combat?.IsActive == true ? Supply.Lines(combat.SuppliesNow, "  ·  ") : "";
+            string all = paceWords + (paceWords.Length > 0 && words.Length > 0 ? "\n" : "") + words;
+            if (stagePace.text != all)
+            {
+                stagePace.text = all;
+                stagePace.parent.EnableInClassList("combat-scene--many-words", all.Split('\n').Length > 2); // the warning of a boss stands below them
+            }
+            stagePace.style.display = all.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
 
         private void RefreshCombatStage()
         {
@@ -474,7 +490,8 @@ namespace Pachari.UI
             stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
             if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
                 stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
-            stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
+            paceWords = stagePace.text;
+            ShowSupplies();
             stageBlock.text = $"Defense {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
@@ -493,6 +510,7 @@ namespace Pachari.UI
             DressFigure(style);
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             if (combat.Form == null) formChange?.Stop();
+            fightAhead.Ask(combat.ActiveDungeon);
             enemyPortrait.image = hasEnemy ? EnemyShownPicture : null;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
@@ -589,12 +607,12 @@ namespace Pachari.UI
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
                 ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defense XP" : "")} an hour.", combat.SurvivalText)
-                : OneOrTwoLines(combat.SurvivalText, $"That is about {kills} and {xp}.");
+                : OneOrTwoLines(combat.SurvivalText, combat.SurvivalText.Contains("won't last") ? $"That is about {kills} and {xp}." : $"About {kills} and {xp} before you fall.");
         }
 
         /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>
         internal const int PaceLetters = 100;
-        internal static string OneOrTwoLines(string first, string second) => first + (first.Length + second.Length >= PaceLetters ? "\n" : " ") + second;
+        internal static string OneOrTwoLines(string first, string second) => first.Length == 0 || second.Length == 0 ? first + second : first + (first.Length + second.Length >= PaceLetters ? "\n" : " ") + second;
 
         internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";
 

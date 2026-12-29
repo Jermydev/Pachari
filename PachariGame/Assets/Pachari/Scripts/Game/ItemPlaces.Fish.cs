@@ -24,13 +24,28 @@ namespace Pachari.Game
             return best;
         }
 
+        /// <summary>
+        /// The place for dozens of an item, as a quest wants them. A chest, or a gem among the fish, has one now and then: that is no
+        /// way there. Then it is the work that makes it, also before the player has its level.
+        /// </summary>
+        public static ItemPlace FindMany(GameSession session, SkillDatabase database, string itemId)
+        {
+            var place = Find(session, database, itemId);
+            if (place == null || place.Link.Group != SearchGroup.Dungeons && place.Link.Extra != "fishing") return place;
+            if (QuestGoods.MakerOf(database, itemId) is not { } maker || maker.skill.Id == "fishing") return place;
+            string skill = maker.skill.DisplayName;
+            return new ItemPlace { Text = $"{skill}, level {maker.level}", Link = new SearchEntry { Group = SearchGroup.Skills, Id = maker.skill.Id, Extra = maker.skill.Id, Name = skill } };
+        }
+
         private static void ConsiderWater(GameSession session, SkillDatabase database, SkillAction water, Func<ItemDefinition, bool> wanted, Action<ItemPlace, double> consider)
         {
             if (!water.RodTables.Any(t => t?.catches != null && t.catches.Any(c => c.item != null && wanted(c.item)))) return;
             string skill = water.Skill.DisplayName;
             if (!water.IsUnlocked(session.Skills))
             {
-                consider(new ItemPlace { Text = $"{skill}, level {water.RequiredLevel}", Link = new SearchEntry { Group = SearchGroup.Skills, Id = water.Skill.Id, Extra = water.Skill.Id, Name = skill } }, 5000 - water.RequiredLevel);
+                // What comes up beside the fish, such as a gem, has its own work somewhere else.
+                bool fish = water.RodTables.Any(t => t?.catches != null && t.catches.Any(c => c.item != null && c.item.FilletTier > 0 && wanted(c.item)));
+                consider(new ItemPlace { Text = $"{skill}, level {water.RequiredLevel}", Link = new SearchEntry { Group = SearchGroup.Skills, Id = water.Skill.Id, Extra = water.Skill.Id, Name = skill } }, (fish ? 5000 : 1000) - water.RequiredLevel);
                 return;
             }
             var link = new SearchEntry { Group = SearchGroup.Recipes, Id = water.Id, Extra = water.Skill.Id, Name = water.DisplayName };

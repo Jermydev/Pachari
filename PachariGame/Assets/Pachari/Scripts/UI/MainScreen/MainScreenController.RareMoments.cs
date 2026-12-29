@@ -185,7 +185,7 @@ namespace Pachari.UI
             var chest = dungeon.Chest;
             TellRareMoment(new RareMoment
             {
-                Picture = boss.Icon, Above = "Dungeon cleared", Title = $"{boss.DisplayName} is beaten", Text = dungeon.DisplayName, Look = "rare-moment--boss",
+                Picture = boss.Picture, Above = "Dungeon cleared", Title = $"{boss.DisplayName} is beaten", Text = dungeon.DisplayName, Look = "rare-moment--boss",
                 GiftPicture = chest != null ? ItemImage(chest) : null,
                 Gift = chest == null ? null : () => RareMomentWords.ChestLine(chest, currentSession.Combat.PendingLoot.Any(l => l.item == chest)),
                 Sound = Cue.QuestDone, Seconds = 5f, Open = chest == null ? null : () => { if (currentSession.Inventory.Count(chest.Id) > 0) ShowBankItem(chest.Id); else ShowFightingPage(); },

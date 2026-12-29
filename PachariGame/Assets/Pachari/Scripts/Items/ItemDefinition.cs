@@ -109,7 +109,20 @@ namespace Pachari.Items
         public string DisplayName => PachariLocalization.Get($"item.{id}", NewTrees.NameNow(displayName));
         public string Rarity => rarity ?? "";
         public string Description => PachariLocalization.Get($"item.{id}.description", description ?? "");
+        /// <summary>The gold for one; for arrows and bolts, of which every shot takes one, for ten (see <see cref="PricedBy"/>).</summary>
         public int BaseValue => baseValue;
+        /// <summary>The base value is for this many.</summary>
+        public int PricedBy => IsAmmo ? 10 : 1;
+        /// <summary>After a price: "10 gold per 10" for arrows and bolts, "10 gold each" for all else.</summary>
+        public string PricedWords => PricedBy > 1 ? $"per {PricedBy}" : "each";
+        public double ValueEach => baseValue / (double)PricedBy;
+        /// <summary>The gold for so many, whole coins only: nobody gets more by selling in small lots. It stops at the largest number.</summary>
+        public long ValueOf(long count)
+        {
+            if (count <= 0 || baseValue <= 0) return 0;
+            if (count / PricedBy > long.MaxValue / baseValue - 1) return long.MaxValue;
+            return count / PricedBy * baseValue + count % PricedBy * baseValue / PricedBy;
+        }
         public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;
         public EquipmentSlot EquipmentSlot => equipmentSlot;
@@ -204,7 +217,7 @@ namespace Pachari.Items
         // Each bolt hits 36% harder and takes 40% longer. That keeps a crossbow's damage per second within a few
         // percent of a bow of the same tier (its power is one higher).
         public const float CrossbowDamageMultiplier = 1.36f;
-        /// <summary>Ammo for the ranger: arrows for bows, bolts for crossbows. One lasts CombatManager.ShotsPerAmmo shots.</summary>
+        /// <summary>Ammo for the ranger: arrows for bows, bolts for crossbows. Every shot takes one.</summary>
         public bool IsAmmo => equipmentSlot == EquipmentSlot.Ammo && IsEquipment;
         public bool IsBoltAmmo => IsAmmo && id.Contains("bolt");
         public int AmmoDamagePercent => Mathf.Max(0, ammoDamagePercent);
@@ -297,6 +310,7 @@ namespace Pachari.Items
         }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
+        public void EditorSetActionSpeed(int percent) => actionSpeedBonusPercent = Mathf.Max(0, percent);
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
         public void EditorSetFilletTier(int tier) => filletTier = Mathf.Clamp(tier, 0, 3);
         public void EditorSetRequiredSkillLevel(int level) => requiredSkillLevel = Mathf.Clamp(level, 1, XpTable.MaxLevel);

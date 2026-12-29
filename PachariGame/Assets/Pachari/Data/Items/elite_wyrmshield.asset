@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: defence
   equipmentSlot: 4
   skillXpBonusPercent: 10
-  actionSpeedBonusPercent: 7
+  actionSpeedBonusPercent: 0
   yieldBonusPercent: 4
   requiredSkillLevel: 99
   toolTier: 0

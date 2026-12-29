@@ -80,7 +80,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AFarmingMealPaysItsXpForWhatIsBroughtInWhileItWorks()
+        public void AFarmingMealPaysItsXpForWhatIsHarvestedWhileItWorks()
         {
             long Harvest(bool eats, double seconds)
             {
@@ -89,12 +89,20 @@ namespace Pachari.Tests
                 if (eats) Eat(session, "farmers_pan");
                 session.TickFoodBuff((float)seconds);
                 long before = session.Skills.GetXp("farming");
-                session.Farming.Tick(new DateTime(session.Farming.GetPlot(0).nextHarvestUtcTicks, DateTimeKind.Utc).AddSeconds(1));
+                session.Farming.HarvestAll(new DateTime(session.Farming.GetPlot(0).nextHarvestUtcTicks, DateTimeKind.Utc).AddSeconds(1));
                 return session.Skills.GetXp("farming") - before;
             }
             double without = Harvest(false, 0), with = Harvest(true, 0);
-            Assert.That(with / without, Is.EqualTo(1.06).Within(1.1 / without));
+            Assert.That(with / without, Is.EqualTo(1 + database.FindItem("farmers_pan").SkillBuffXpPercent / 100.0).Within(1.1 / without));
             Assert.AreEqual(without, Harvest(true, 2000), "the meal is over");
+        }
+
+        [Test]
+        public void NoMealForTheFarmPromisesASpeedThatNoCropCanTake()
+        {
+            var meals = database.AllItems.Where(i => i != null && i.HasSkillBuff && i.SkillBuffSkillId == "farming").ToList();
+            Assert.AreEqual(5, meals.Count);
+            foreach (var meal in meals) Assert.AreEqual(0, meal.SkillBuffActionSpeedPercent, meal.Id);
         }
 
         // The profile as it is on the disk when the player leaves, and opened again.
@@ -105,17 +113,23 @@ namespace Pachari.Tests
             return GameSession.FromSave(0, data, database).WithoutPetLuck();
         }
 
+        /// <summary>In the last time away before the update to save version 35 crops still came in by themselves.</summary>
         [Test]
-        public void ACropThatRipensAwayGetsTheMealOnlyWhileItLasts()
+        public void AnOldCropThatRipenedAwayGetsTheMealOnlyWhileItLasted()
         {
             long Harvest(bool eats, double ripeAfter)
             {
                 var session = GameSession.CreateNew(0, "Farmer", T0, database).WithoutPetLuck();
                 double grows = TimeSpan.FromTicks(session.Farming.GrowthTicks(session.Farming.GetCrop("wheat"))).TotalSeconds;
                 Assert.IsTrue(session.Farming.TryPlant(0, "wheat", T0.AddSeconds(ripeAfter - grows)));
-                session.Farming.SetReplant(0, false);
                 if (eats) Eat(session, "farmers_pan");
-                var back = Reopened(session);
+                session.Farming.OldRule = true;
+                var data = session.ToSaveData(T0);
+                data.lastSavedUtcTicks = data.clockMarkUtcTicks = T0.Ticks;
+                var plot = data.farmingPlots[0];
+                plot.noReplant = true;
+                data.farmingPlots[0] = plot;
+                var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), database).WithoutPetLuck();
                 long before = back.Skills.GetXp("farming");
                 back.ApplyOfflineProgress(T0, T0.AddHours(9));
                 Assert.AreEqual(0, back.FoodBuffRemainingSeconds, "it is over by now");
@@ -123,7 +137,7 @@ namespace Pachari.Tests
                 return back.Skills.GetXp("farming") - before;
             }
             double without = Harvest(false, 400);
-            Assert.That(Harvest(true, 400) / without, Is.EqualTo(1.06).Within(1.1 / without), "ripe while it worked");
+            Assert.That(Harvest(true, 400) / without, Is.EqualTo(1 + database.FindItem("farmers_pan").SkillBuffXpPercent / 100.0).Within(1.1 / without), "ripe while it worked");
             Assert.AreEqual(without, Harvest(true, 480), "ripe a little after it");
         }
 
@@ -159,7 +173,7 @@ namespace Pachari.Tests
             Assert.That(extra, Is.EqualTo(during - duringCount * one).Within(Math.Max(one, during * .02)), $"{skill}: {during} in the first minutes, {whole} in three hours, {plain} without");
         }
 
-        /// <summary>In the tower a floor pays the same however long it takes, so the meal is all that is different.</summary>
+        /// <summary>In the tower a floor pays the same however long it takes, so the meal is all that is different. It is added to the other bonuses, as in the lands.</summary>
         [Test]
         public void AMealCountsInTheTower()
         {
@@ -178,7 +192,8 @@ namespace Pachari.Tests
             var plain = Climb(false);
             var fed = Climb(true);
             Assert.AreEqual(plain["floors"], fed["floors"]);
-            Assert.That(fed["melee"] / (double)plain["melee"], Is.EqualTo(1.07).Within(.002));
+            int others = RaidSimulation.Crafted(database, 80).Combat.XpBonusElsewhere("melee", "melee");
+            Assert.That(fed["melee"] / (double)plain["melee"], Is.EqualTo((107.0 + others) / (100 + others)).Within(.002));
         }
 
         [Test] public void AHostLetsTheHitsOfAGuestWithAMealPass() => Cases.Run(this);

@@ -235,7 +235,7 @@
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-copy">
                                 <ui:Label text="A field that grows while you roam" class="farming-panel__title" />
-                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, even with the game closed, and lands in your bank." class="farming-panel__intro" />
+                                <ui:Label text="Plant seeds and go on with your work. The crop grows by itself, even with the game closed, and waits until you harvest it." class="farming-panel__intro" />
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-stats">
                                 <ui:Label name="farming-overview" text="1 of 6 plots open" class="farming-panel__overview" />

@@ -83,6 +83,16 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void RipeCropsAreTold()
+        {
+            var report = Away(1);
+            report.RipePlots = 3;
+            Reads(Tell(report), "Your crops are ripe", "You were away for 1 hour. No work was running, but your crops kept growing.", "3 crops are ripe and wait for you.");
+            report.RipePlots = 1;
+            Reads(Tell(report), "A crop is ripe", "You were away for 1 hour. No work was running, but your crops kept growing.", "1 crop is ripe and waits for you.");
+        }
+
+        [Test]
         public void WorkThatWentOnWithoutNews()
         {
             var report = Work(8.5);

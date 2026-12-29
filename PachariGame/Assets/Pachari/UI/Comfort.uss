@@ -226,8 +226,11 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .item-facts { background-color: rgba(20, 11, 7, 0.55); border-width: 1px; border-color: rgb(112, 84, 52); border-radius: 3px; padding: 4px 12px; margin: 0 4px 10px 4px; flex-shrink: 0; }
 .item-fact { flex-direction: row; align-items: center; min-height: 28px; padding: 3px 0; border-bottom-width: 1px; border-bottom-color: rgba(112, 84, 52, 0.35); }
 .item-fact--last { border-bottom-width: 0; }
-.item-fact__name { font-size: var(--text-16); color: rgb(206, 188, 154); margin: 0 12px 0 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
-.item-fact__value { font-size: var(--text-17); color: rgb(250, 220, 150); margin: 0; padding: 0; flex-shrink: 1; max-width: 72%; white-space: normal; -unity-font-style: bold; -unity-text-align: middle-right; }
+/* The value has all the width that the name leaves, and its row grows with it. A sentence that fills the line is the name, with a short value at most. */
+.item-fact__name { font-size: var(--text-16); color: rgb(206, 188, 154); margin: 0 12px 0 0; padding: 0; flex-grow: 0; flex-shrink: 0; flex-basis: auto; white-space: normal; }
+.item-fact__value { font-size: var(--text-17); color: rgb(250, 220, 150); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; -unity-font-style: bold; -unity-text-align: middle-right; }
+.item-fact--full > .item-fact__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.item-fact--full > .item-fact__value { flex-grow: 0; flex-basis: auto; max-width: 72%; }
 .item-fact__change { font-size: var(--text-16); color: rgb(176, 160, 134); margin: 0 0 0 14px; padding: 0; width: 112px; flex-shrink: 0; -unity-text-align: middle-right; }
 .item-fact__change--up { color: rgb(150, 214, 138); -unity-font-style: bold; }
 .item-fact__change--down { color: rgb(240, 138, 116); -unity-font-style: bold; }
@@ -236,4 +239,3 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .item-facts__change-line { font-size: var(--text-15); color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
 .item-facts--two { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .item-facts--two > .item-fact { width: 48%; border-bottom-width: 0; }
-.item-facts--two > .item-fact > .item-fact__name { flex-shrink: 0; flex-basis: auto; }

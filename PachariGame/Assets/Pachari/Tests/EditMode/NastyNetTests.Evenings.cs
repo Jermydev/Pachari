@@ -450,6 +450,8 @@ namespace Pachari.Tests
             var before = evening.Players.ToDictionary(p => p, XpOf);
             evening.Pass(6);
             var saw = new Dictionary<Player, double>();
+            // What a player wears adds to the XP of the weapon and to that of Defense, not always the same.
+            var adds = evening.Players.ToDictionary(p => p, p => (weapon: More(p, p.Raids.Fighter.Style), guard: More(p, "defence")));
             for (int second = 0; second < 1200 && evening.Players.Any(p => p.Raids.IsFighting); second++)
             {
                 if (second % 40 == 7) evening.Steam.Break(1, (ulong)evening.Steam.Random.Next(2, players + 1));
@@ -470,7 +472,7 @@ namespace Pachari.Tests
                 foreach (string style in RaidFighter.Styles) Assert.AreEqual(paid[style], p.Session.Skills.GetXp(style) - before[p][style], $"{who}: {style}, once");
                 long guard = p.Session.Skills.GetXp("defence") - before[p]["defence"];
                 if (StanceIn(p) == Stance.Attack) Assert.AreEqual(paid["defence"], guard, who); else Assert.Greater(guard, paid["defence"], who + ": something for every blow withstood");
-                if (!boss.IsDungeon) Assert.That(paid["defence"] / (double)RaidFighter.Styles.Sum(s => paid[s]), Is.EqualTo(GuardRules.DefenceXpPercent(StanceIn(p)) / (double)GuardRules.StyleXpPercent(StanceIn(p))).Within(1).Percent, who);
+                if (!boss.IsDungeon) Assert.That(paid["defence"] / (double)RaidFighter.Styles.Sum(s => paid[s]), Is.EqualTo(GuardRules.DefenceXpPercent(StanceIn(p)) * adds[p].guard / (GuardRules.StyleXpPercent(StanceIn(p)) * adds[p].weapon)).Within(1).Percent, who);
                 p.Close();
             }
             CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct(), evening.Name);
@@ -508,8 +510,8 @@ namespace Pachari.Tests
                         double damage = me.Damage - had.GetValueOrDefault(p);
                         had[p] = me.Damage;
                         var stance = p.Session.Combat.StanceOf(me.Style);
-                        did[p][me.Style] = did[p].GetValueOrDefault(me.Style) + damage * GuardRules.StyleXpPercent(stance);
-                        did[p]["defence"] = did[p].GetValueOrDefault("defence") + damage * GuardRules.DefenceXpPercent(stance);
+                        did[p][me.Style] = did[p].GetValueOrDefault(me.Style) + damage * GuardRules.StyleXpPercent(stance) * More(p, me.Style);
+                        did[p]["defence"] = did[p].GetValueOrDefault("defence") + damage * GuardRules.DefenceXpPercent(stance) * More(p, "defence");
                     }
                 });
             }
@@ -602,6 +604,9 @@ namespace Pachari.Tests
             Assert.IsTrue(boss.IsDungeon ? host.Raids.StartDungeon() : host.StartRaid(), evening.Name + host.Raids.WhyNotStart());
             return (evening, boss);
         }
+
+        /// <summary>What the XP of a skill is multiplied by in the fight this player is in.</summary>
+        private static double More(Player p, string skill) => 1 + p.Session.Combat.XpBonusElsewhere(skill, p.Raids.Fighter.Style) / 100.0;
 
         private static Dictionary<string, long> XpOf(Player p) => CombatSkills.Ids.ToDictionary(id => id, id => p.Session.Skills.GetXp(id));
 

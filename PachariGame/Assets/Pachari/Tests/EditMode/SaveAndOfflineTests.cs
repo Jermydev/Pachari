@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using Pachari.Game;
@@ -157,6 +158,94 @@ namespace Pachari.Tests
             saves.Settle(0, true);
             Assert.AreEqual(5000, saves.Load(0).gold);
             Assert.IsNull(saves.FindClash(0));
+        }
+
+        /// <summary>The power goes out between the two steps that put a save in its place: the old save is the backup already, the slot is empty.</summary>
+        [Test]
+        public void ASaveCutShortBetweenItsTwoStepsIsFinishedAtTheNextStart()
+        {
+            var data = new SaveData { profileName = "Robin" };
+            void SaveWith(long gold) { data.gold = gold; saves.Save(0, data); }
+            SaveWith(100);
+            SaveWith(200);
+            byte[] copy = File.ReadAllBytes(saves.CopyPathFor(0));
+            SaveWith(300);
+            File.Move(saves.PathFor(0), saves.PathFor(0) + ".tmp");
+            File.WriteAllBytes(saves.CopyPathFor(0), copy); // it is written after the slot, so it is still the one before
+
+            var next = new SaveSystem(directory);
+            Assert.IsNull(next.FindClash(0), "nobody deleted this profile");
+            Assert.AreEqual(300, next.Load(0).gold);
+            Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp", SearchOption.AllDirectories));
+        }
+
+        /// <summary>The game ended before the first of the two steps, and then the profile was deleted on another PC.</summary>
+        [Test]
+        public void ASaveThatNeverTookItsPlaceDoesNotBringBackADeletedProfile()
+        {
+            var data = new SaveData { profileName = "Robin", gold = 100 };
+            saves.Save(0, data);
+            data.gold = 200;
+            saves.Save(0, data);
+            File.Move(saves.PathFor(0), saves.PathFor(0) + ".tmp"); // as good as the save after it
+            var clash = new SaveSystem(directory).FindClash(0);
+            Assert.IsNotNull(clash, "the player is asked");
+            Assert.AreEqual((true, 200L), (clash.DeletedElsewhere, clash.Other.gold));
+        }
+
+        [Test]
+        public void AProfileDeletedOnAnotherPcOnlyGoesHereOnceItIsSetAside()
+        {
+            saves.Save(0, new SaveData { profileName = "Robin", gold = 200 });
+            File.Delete(saves.PathFor(0)); // Steam carries the deletion over
+            using (new FileStream(saves.NotPickedPathFor(0) + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None)) // nothing can be written there now
+                Assert.Catch(() => saves.Settle(0, false));
+            var clash = new SaveSystem(directory).FindClash(0);
+            Assert.IsNotNull(clash, "the player is asked again");
+            Assert.AreEqual((true, 200L), (clash.DeletedElsewhere, clash.Other.gold));
+
+            saves.Settle(0, false);
+            Assert.IsFalse(saves.HasSave(0));
+            Assert.IsNull(saves.FindClash(0));
+            File.Copy(saves.NotPickedPathFor(0), saves.PathFor(0)); // in case they regret it: put back by hand, it is there again
+            var back = new SaveSystem(directory);
+            Assert.IsNull(back.FindClash(0));
+            Assert.AreEqual(200, back.Load(0).gold);
+        }
+
+        /// <summary>One save turned up while this PC was playing, and Steam brought another one afterwards.</summary>
+        [Test]
+        public void AThirdSaveIsAskedAboutTooAlsoWhenThisPcWroteItOnlyOnce()
+        {
+            saves.Save(0, new SaveData { profileName = "Robin", profileId = "robin", gold = 1 });
+            var here = saves.Load(0);
+            SaveSystem Elsewhere(string name, long gold)
+            {
+                var pc = new SaveSystem(Path.Combine(directory, name));
+                Directory.CreateDirectory(Path.GetDirectoryName(pc.PathFor(0))!);
+                File.Copy(saves.PathFor(0), pc.PathFor(0));
+                var there = pc.Load(0);
+                there.gold = gold;
+                pc.Save(0, there);
+                return pc;
+            }
+            SaveSystem second = Elsewhere("second PC", 2), third = Elsewhere("third PC", 3);
+            File.Copy(second.PathFor(0), saves.PathFor(0), true);
+            File.SetLastWriteTimeUtc(saves.PathFor(0), T0.AddDays(1));
+            here.gold = 12;
+            saves.Save(0, here);
+            File.Copy(third.PathFor(0), saves.PathFor(0), true);
+
+            var next = new SaveSystem(directory);
+            var asked = new List<long>();
+            while (asked.Count < 4 && next.FindClash(0) is { } clash)
+            {
+                Assert.AreEqual(3, clash.InSlot.gold);
+                asked.Add(clash.Other.gold);
+                next.Settle(0, false);
+            }
+            CollectionAssert.AreEqual(new[] { 2L, 12L }, asked, "each of the others once");
+            Assert.AreEqual(3, next.Load(0).gold);
         }
 
         [Test]

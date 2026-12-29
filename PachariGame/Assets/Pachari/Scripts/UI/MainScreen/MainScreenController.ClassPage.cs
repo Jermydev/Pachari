@@ -47,7 +47,7 @@ namespace Pachari.UI
             card.AddToClassList("class-card");
             card.EnableInClassList("class-card--mine", isMine);
             var place = Still(Div("class-card__place", "class-card__place--" + skill.Id));
-            if (skill.Backdrop != null) place.style.backgroundImage = skill.Backdrop;
+            if (skill.Backdrop is { } picture) place.style.backgroundImage = picture;
             var light = new VisualElement { pickingMode = PickingMode.Ignore };
             light.AddToClassList("class-card__light");
             light.generateVisualContent += DrawLightFromBelow;

@@ -29,6 +29,9 @@ namespace Pachari.Game
     {
         public const string PotionsCategory = "Health Potions";
         public const int PotionPackSize = 5;
+        public const string AmmoCategory = "Arrows and bolts";
+        /// <summary>A pack is about 20 minutes of fighting. Arrows cost this many times what they sell for.</summary>
+        public const int AmmoPackSize = 500, AmmoPriceFactor = 2;
         // " · +3% XP", and nothing at all for a bonus the item does not have.
         private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
 
@@ -74,6 +77,11 @@ namespace Pachari.Game
                     offers.Add(new ShopOffer(item, 1, StarterPrice(item.EquipmentSlot), category, detail, skill.Id));
                 }
             }
+
+            // The first arrows and bolts, for whoever can't make them yet. Better kinds are only made.
+            foreach (var ammo in database.GearFor("ranged", EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.RequiredSkillLevel <= 1 && i.BaseValue > 0))
+                offers.Add(new ShopOffer(ammo, AmmoPackSize, (int)ammo.ValueOf(AmmoPackSize) * AmmoPriceFactor, AmmoCategory,
+                    $"{AmmoPackSize} {(ammo.IsBoltAmmo ? "bolts" : "arrows")} · every shot takes one", "ranged"));
 
             var seedIds = new HashSet<string>(StringComparer.Ordinal);
             var farming = database.Get("farming");

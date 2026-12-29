@@ -111,6 +111,7 @@ namespace Pachari.Game
             // What this says holds for weapon, points and element alike. In a raid only the class changes on the way; in the tower the rest between two floors is open.
             Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower?.IsFixed == true;
             Combat.PotionWays = potion => PotionPlaces.Ways(this, database, potion);
+            Combat.SurgeXpBonus = SkillEvents.XpBonusFor;
             Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill) + FoodActionSpeedBonusPercent(skill);
             WireGear();
             WireMaxedSkills();
@@ -119,15 +120,16 @@ namespace Pachari.Game
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
                 countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, FullCauldrons = () => Cauldrons.All.Count(c => c.State != CauldronState.Empty), IsInUse = IsInUse, TownLevel = Town.GetLevel };
+            WireArrows();
             Cauldrons.Filled += Quests.CheckStanding;
             Town.LevelChanged += (_, _) => Quests.CheckStanding();
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
-            Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
+            Farming.HarvestCompleted += (crop, cycles, _) =>
             {
                 Statistics.RecordActions("farming", cycles);
                 Statistics.RecordFound(crop.ProduceItem.Id, "farming");
-                if (seedsReturned) Statistics.RecordFound(crop.SeedItem.Id, "farming");
+                Statistics.RecordFound(crop.SeedItem.Id, "farming");
             };
             Runner.Completed += Quests.RecordAction;
             Runner.Completed += (action, count) => Statistics.RecordActions(action.Skill.Id, count);
@@ -166,7 +168,7 @@ namespace Pachari.Game
             string active = ActiveSkillId;
             Statistics.RecordTime(active, seconds, offline: false);
             if (Combat.IsActive) Statistics.RecordTime("defence", seconds, offline: false);
-            if (active != "farming" && Farming.HasPlantedPlots) Statistics.RecordTime("farming", seconds, offline: false);
+            if (active != "farming" && Farming.HasGrowingPlots) Statistics.RecordTime("farming", seconds, offline: false);
         }
 
         /// <summary>True if the player locked this item. Selling, trading and donating must check it.</summary>
@@ -179,7 +181,7 @@ namespace Pachari.Game
             {
                 string skillId = Runner.Current?.Skill?.Id;
                 if (string.IsNullOrEmpty(skillId) && Combat.IsActive) skillId = Combat.ActiveSkillId;
-                if (string.IsNullOrEmpty(skillId) && Farming.HasPlantedPlots) skillId = "farming";
+                if (string.IsNullOrEmpty(skillId) && Farming.HasGrowingPlots) skillId = "farming";
                 return skillId ?? "";
             }
         }
@@ -231,10 +233,24 @@ namespace Pachari.Game
         /// <summary>How many times as fast crops are growing right now (1 without a farming surge).</summary>
         public double CropGrowthRate => SkillEvents.IsActive && SkillEvents.Current.SkillId == "farming" ? SkillEvents.Current.GrowthRate : 1;
 
-        /// <summary>Real time until a plot is ripe, allowing for the surge ending first.</summary>
+        /// <summary>
+        /// Moves the crops on in the open game. While the clock is behind the latest time seen they stand still. Once it has caught up, after three days at most
+        /// (<see cref="ClockMark"/>), it is believed: only then do crops come closer that an older version of the game left months away. Any sooner, and a clock
+        /// that is years behind for five minutes would pay the harvests of all those years.
+        /// </summary>
+        public void TickFarming(DateTime nowUtc)
+        {
+            var now = TimeMark.Observe(nowUtc);
+            if (now <= nowUtc.ToUniversalTime()) Farming.NoneLongerThanItGrows(now);
+            Farming.Tick(now);
+        }
+
+        /// <summary>Real time until a plot is ripe, allowing for the surge ending first. Never more than the crop takes to grow, also with a wrong clock.</summary>
         public TimeSpan TimeUntilRipe(int plotIndex, DateTime nowUtc)
         {
-            double growth = TimeSpan.FromTicks(Farming.GetPlot(plotIndex).nextHarvestUtcTicks - nowUtc.ToUniversalTime().Ticks).TotalSeconds;
+            var plot = Farming.GetPlot(plotIndex);
+            long left = plot.nextHarvestUtcTicks - nowUtc.ToUniversalTime().Ticks;
+            double growth = TimeSpan.FromTicks(plot.growthDurationTicks > 0 ? Math.Min(left, plot.growthDurationTicks) : left).TotalSeconds;
             double rate = CropGrowthRate;
             if (growth <= 0 || rate <= 1) return TimeSpan.FromSeconds(Math.Max(0, growth));
             double surge = SkillEvents.Current.RemainingSeconds;

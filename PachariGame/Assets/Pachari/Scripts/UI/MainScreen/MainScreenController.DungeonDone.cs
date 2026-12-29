@@ -84,7 +84,7 @@ namespace Pachari.UI
             var glow = Div("dungeon-done__glow");
             glow.style.backgroundImage = CombatPanel.Glow();
             stage.Add(glow);
-            stage.Add(ContractImage(boss.Icon, "dungeon-done__picture"));
+            stage.Add(ContractImage(boss.Picture, "dungeon-done__picture"));
             dungeonDoneCard.Add(stage);
 
             var words = Div("dungeon-done__words");

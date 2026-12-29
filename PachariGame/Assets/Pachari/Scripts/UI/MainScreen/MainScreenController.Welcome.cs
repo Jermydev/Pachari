@@ -47,10 +47,11 @@ namespace Pachari.UI
             {
                 var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");
                 details.Add(action);
-                if (report.Produced.Count > 0)
+                if (report.Produced.Count > 0 || report.WorkGold > 0) // only the gold is left when all of it was sold at once
                 {
                     details.Add(WelcomeLine("MADE", "welcome__heading"));
                     foreach (var (item, quantity) in report.Produced) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
+                    if (report.WorkGold > 0) details.Add(WelcomeLine($"+{report.WorkGold:N0} gold", "welcome__xp"));
                 }
                 if (report.Used.Count > 0)
                 {
@@ -77,6 +78,13 @@ namespace Pachari.UI
                     var item = database?.FindItem(itemId);
                     details.Add(item != null ? WelcomeItem(item, $"+{quantity:N0}", false)
                         : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
+                }
+                if (report.HarvestGold > 0) details.Add(WelcomeLine($"+{report.HarvestGold:N0} gold", "welcome__xp"));
+                if (report.FarmingXpGained > 0)
+                {
+                    long now = session.Skills.GetXp("farming");
+                    int before = XpTable.LevelForXp(now - report.FarmingXpGained), after = XpTable.LevelForXp(now);
+                    details.Add(WelcomeLine($"+{report.FarmingXpGained:N0} {database.Get("farming").DisplayName} XP" + (after > before ? $"   ·   level {before} → {after}!" : ""), "welcome__xp"));
                 }
             }
             if (report.AutoSold.Count > 0)
@@ -122,7 +130,7 @@ namespace Pachari.UI
 
         /// <summary>A short break with nothing running has nothing to tell: no window to click away.</summary>
         private static bool IsWorthTelling(OfflineReport report) =>
-            report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0 || report.CauldronsReady.Exists(c => c.now)
+            report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0 || report.RipePlots > 0 || report.CauldronsReady.Exists(c => c.now)
                 || report.BountiesPaid > 0 || report.BountiesFinished.Count > 0 || report.TimeAway >= TimeSpan.FromMinutes(30));
 
         private void AddWelcomeTimes(VisualElement details, OfflineReport report)
@@ -157,12 +165,11 @@ namespace Pachari.UI
                 foreach (var (item, quantity) in fight.Loot) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
             }
             bool potions = fight.PotionsUsed.Count > 0;
-            bool ammo = fight.AmmoUsed.item != null && fight.AmmoUsed.quantity > 0;
-            if (potions || ammo)
+            if (potions || fight.AmmoUsed.Count > 0)
             {
                 details.Add(WelcomeLine("USED", "welcome__heading"));
                 foreach (var (item, quantity) in fight.PotionsUsed) details.Add(WelcomeItem(item, $"−{quantity:N0}", true));
-                if (ammo) details.Add(WelcomeItem(fight.AmmoUsed.item, $"−{fight.AmmoUsed.quantity:N0}", true));
+                foreach (var (item, quantity) in fight.AmmoUsed) details.Add(WelcomeItem(item, $"−{quantity:N0}", true));
             }
         }
 

@@ -121,6 +121,11 @@
 .big-slots .gear-slot.gear--uncommon, .big-slots .gear-slot.gear--uncommon:hover { border-width: 2px; border-color: rgb(104, 178, 98); }
 .big-slots .gear-slot.gear--rare, .big-slots .gear-slot.gear--rare:hover { border-width: 2px; border-color: rgb(88, 156, 232); }
 .big-slots .gear-slot.gear--legendary, .big-slots .gear-slot.gear--legendary:hover { border-width: 2px; border-color: rgb(255, 190, 62); }
+/* An archer's arrows: none, so makeshift ones are shot, or only a few left (CombatPanel.Gear). */
+.big-slots .combat-equipment-slot--makeshift.gear-slot .gear-slot__word { color: rgb(255, 170, 120); }
+.big-slots .combat-equipment-slot--makeshift.gear-slot, .big-slots .combat-equipment-slot--makeshift.gear-slot:hover,
+.big-slots .combat-equipment-slot--low.gear-slot, .big-slots .combat-equipment-slot--low.gear-slot:hover { border-color: rgb(214, 120, 70); }
+.big-slots .combat-equipment-slot--low.gear-slot .gear-slot__count { color: rgb(255, 170, 120); }
 /* A fight: five rows share the height there is. */
 .big-slots .combat-equipment-slots .combat-equipment-slot, .big-slots .combat-equipment-slots .combat-equipment-spacer { height: 18.9%; max-height: 92px; margin-bottom: 3px; }
 .big-slots .combat-equipment-slots .combat-equipment-slot__name, .big-slots .combat-equipment-slots .combat-equipment-slot__item { display: none; }

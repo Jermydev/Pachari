@@ -148,6 +148,15 @@ namespace Pachari.Skills
                     if (entry.item != null && seen.Add(entry.item)) yield return entry.item;
         }
 
+        /// <summary>What gear, upgrades or Mastery can add to a round beside that: the next better kind, a gem and a seed.</summary>
+        public IEnumerable<ItemDefinition> ExtrasOf(SkillAction action)
+        {
+            if (action == null) yield break;
+            if (NextBetter(action)?.Item is { } better) yield return better;
+            if (database?.FindItem(GemFor(action.RequiredLevel)) is { } gem) yield return gem;
+            if (SeedFor(action.RequiredLevel, database) is { } seed) yield return seed;
+        }
+
         /// <summary>Output quantity for one action, including the currently equipped yield bonus.</summary>
         public long OutputQuantityFor(SkillAction action, int quantity)
         {

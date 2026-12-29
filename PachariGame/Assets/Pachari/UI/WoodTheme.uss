@@ -663,8 +663,8 @@
 .shop-tabgroup .upgrade-group { width: 168px; padding: 2px 8px 2px 9px; } /* Leatherworking and its picture, clear of the frame */
 .shop-tabgroup, .shop-tabgroup__tabs { flex-shrink: 0; flex-wrap: nowrap; }
 .shop-tabgroup--line { width: 100%; margin-right: 0; }
-.shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
-.shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
+.shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--ammo, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
+.shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading, .shop-part--ammo .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
 
 /* ===== Fishing ===== */
 .fishing__areas--header .fishing-area { border-width: 2px; border-radius: 4px; border-color: rgb(116, 76, 36); }

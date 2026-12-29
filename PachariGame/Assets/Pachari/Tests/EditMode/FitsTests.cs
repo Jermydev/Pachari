@@ -371,7 +371,7 @@ namespace Pachari.Tests
                 var page = Of<VisualElement>(view, "resultPage");
                 page.style.display = DisplayStyle.Flex;
                 foreach (var (name, text) in new[] { ("resultTitle", "The Walking Mountain is beaten"), ("resultReason", "You did less than 50% of an even part, so you get a part of the reward."),
-                             ("resultPay", "1,248,000 gold\n1,284,000 Knight XP\n240,000 Defence XP\nA trophy for your camp: +2% gathering and crafting XP\nThe map to Starfall Summit"),
+                             ("resultPay", "1,248,000 gold\n1,284,000 Knight XP\n240,000 Defence XP\nA trophy for your camp: +2% gathering and crafting XP (not Farming)\nThe map to Starfall Summit"),
                              ("resultWaits", "1 × Worldheart Chestplate waits until a slot in your bank is free."),
                              ("resultGroup", "Wanderer of the North: 12,480,000 damage\nMorwenna the Brave: 11,480,000 damage\nSoot: 9,480,000 damage\nTobin the Quick: 2,480,000 damage, gave up") })
                     Of<Label>(view, name).text = text;

@@ -104,11 +104,19 @@ namespace Pachari.Skills
             }
         }
         public bool IsBoss => boss;
+        /// <summary>The small picture (256 pixels), for lists, tiles and cards: those of all enemies are in memory the whole time.</summary>
         public Texture2D Icon => Pachari.Game.StoryNames.Picture(id, icon);
+        /// <summary>The large picture of the same name, for places that show it larger than about 120 points. It is loaded when it is asked for and gives its
+        /// memory back when no page holds it any more (PictureMemory). Whoever knows beforehand what comes says so to PicturesAhead.</summary>
+        public Texture2D Picture => icon == null || Pachari.Game.StoryNames.IsHidden(id) ? Icon : Pachari.Game.LargePictures.Of(PictureFile) is { } large ? large : icon;
+        /// <summary>Where the large picture lies in Resources; null without a picture.</summary>
+        internal string PictureFile => pictureFile ??= icon == null ? null : Pachari.Game.LargePictures.Folder + icon.name;
+        [System.NonSerialized] private string pictureFile;
         public IReadOnlyList<CombatDropDefinition> Drops => drops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
 
 #if UNITY_EDITOR
-        public void EditorSetIcon(Texture2D art) => icon = art;
+        /// <summary>Its small picture (Art/Monsters); the large one is found by the same name.</summary>
+        public void EditorSetIcon(Texture2D art) => (icon, pictureFile) = (art, null);
         /// <summary>The same enemy with other blows, for one place only.</summary>
         public CombatEnemyDefinition EditorWithBlows(int attack, float interval)
         {
@@ -121,7 +129,7 @@ namespace Pachari.Skills
         public CombatEnemyDefinition EditorAs(string newId, string newName, Texture2D art)
         {
             var copy = (CombatEnemyDefinition)MemberwiseClone();
-            (copy.id, copy.displayName, copy.icon) = (newId, newName, art);
+            (copy.id, copy.displayName, copy.icon, copy.pictureFile) = (newId, newName, art, null);
             return copy;
         }
         /// <summary>The same enemy with another reward, which its XP and its gold are worked out from.</summary>

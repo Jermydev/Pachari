@@ -173,7 +173,7 @@ namespace Pachari.UI
         {
             var enemy = contracts.EnemyOf(job);
             var card = Div("contract-now");
-            card.Add(ContractImage(enemy.Icon, "contract-now__picture"));
+            card.Add(ContractImage(enemy.Picture, "contract-now__picture"));
             var words = Div("contract-now__words");
             words.Add(Words($"Defeat {job.Goal:N0} × {enemy.DisplayName}", "contract-card__name"));
             words.Add(Words($"Level {enemy.Level}, {contracts.AreaOf(job).DisplayName}", "contract-card__text"));

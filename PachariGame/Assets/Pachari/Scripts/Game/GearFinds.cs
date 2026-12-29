@@ -107,7 +107,8 @@ namespace Pachari.Game
                 level >= LegendaryWaterLevel ? WaterPerHour.Legendary : 0).Times(water.Duration / 3600.0);
         }
 
-        public static GearOdds ForHarvest(FarmingCropDefinition crop) => crop == null ? default : PlotPerHour.Times(crop.GrowthHours);
+        /// <param name="hours">How long the crop was on its plot.</param>
+        public static GearOdds ForHarvest(double hours) => PlotPerHour.Times(hours);
 
         // ---- What can come up ----
 

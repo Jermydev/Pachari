@@ -128,6 +128,215 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// A farmer with wheat on the first plot, who harvests it and plants it again at every look, at a PC whose clock is put where the test wants it. The game stays open all the while, or it is closed
+        /// each time before the clock changes and opened again after it.
+        /// </summary>
+        private sealed class FarmPc
+        {
+            private readonly ClockMarkTests tests;
+            private readonly bool closes;
+            private DateTime clock;
+            public GameSession Session { get; private set; }
+            public long Harvests => Session.Statistics.ForSkill("farming").ActionsCompleted;
+            public FarmingPlotEntry Plot => Session.Farming.GetPlot(0);
+
+            public FarmPc(ClockMarkTests tests, DateTime clock, bool closes)
+            {
+                (this.tests, this.clock, this.closes) = (tests, clock, closes);
+                Session = tests.Player().WithoutPetLuck();
+                Session.TimeMark.Restore(0); // Player() lives in 2030
+                // A new planting grows at the speed of now. At the highest level and without a new companion no harvest changes that speed, so two farmers can be compared.
+                Session.Skills.SetXp("farming", XpTable.XpForLevel(99));
+                Session.Inventory.Add("wheat_seed", 100_000);
+                Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", Session.TimeMark.Observe(clock)));
+                Session.TickFarming(clock); // the next frame
+            }
+
+            public void Go(DateTime to)
+            {
+                if (closes)
+                {
+                    var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Session.ToSaveData(clock)));
+                    Session = GameSession.FromSave(0, data, tests.database).WithoutPetLuck();
+                    Session.TimeMark.Restore(data.lastSavedUtcTicks); // FromSave looked at the real clock
+                    var now = Session.TimeMark.Observe(to);
+                    Session.ApplyOfflineProgress(data.AwaySince(now), now);
+                }
+                clock = to;
+                Session.TickFarming(to);
+                var seen = Session.TimeMark.Observe(to);
+                if (Session.Farming.Harvest(0, seen).Harvested > 0) Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", seen));
+            }
+
+            public void PlantAgain()
+            {
+                Assert.IsTrue(Session.Farming.ClearPlot(0));
+                Assert.IsTrue(Session.Farming.TryPlant(0, "wheat", Session.TimeMark.Observe(clock)));
+            }
+        }
+
+        /// <summary>The clock was a year ahead, by mistake or by a trick, and is right again: nobody waits a year for the wheat.</summary>
+        [Test] public void AfterAClockThatWasFarAheadTheCropsAreRipeInThreeDaysAndTheTimeTheyGrow() => Cases.Run(this);
+        private void AfterAClockThatWasFarAheadTheCropsAreRipeInThreeDaysAndTheTimeTheyGrow([Values] bool closes, [Values] bool plantedThen)
+        {
+            DateTime right = DateTime.UtcNow, ahead = right.AddYears(1);
+            var pc = new FarmPc(this, plantedThen ? ahead : right, closes);
+            pc.Go(ahead.AddMinutes(1)); // a crop from before is ripe here
+            long harvests = pc.Harvests, growth = pc.Plot.growthDurationTicks;
+            for (int hour = 0; hour <= 70; hour += 5)
+            {
+                pc.Go(right.AddHours(hour));
+                Assert.AreEqual(harvests, pc.Harvests, "no time went by, so nothing grew");
+                Assert.LessOrEqual(pc.Session.TimeUntilRipe(0, pc.Session.TimeMark.Observe(right.AddHours(hour))).Ticks, growth, "what the page says");
+            }
+            var believed = right.AddDays(ClockMark.MaxWaitDays).AddMinutes(10);
+            pc.Go(believed);
+            Assert.AreEqual(harvests, pc.Harvests);
+            Assert.AreEqual("wheat", pc.Plot.cropId);
+            Assert.LessOrEqual(pc.Plot.nextHarvestUtcTicks, believed.Ticks + growth);
+            pc.Go(believed.AddTicks(growth).AddMinutes(1));
+            Assert.AreEqual(harvests + 1, pc.Harvests);
+        }
+
+        /// <summary>A PC with an empty battery starts in an old year and has the right time a few minutes later, ten times.</summary>
+        [Test] public void AClockThatIsFarBehindForAWhilePaysNoHarvestOfThoseYears() => Cases.Run(this);
+        private void AClockThatIsFarBehindForAWhilePaysNoHarvestOfThoseYears([Values] bool closes, [Values(2, 40, 2200)] int daysBehind)
+        {
+            var start = DateTime.UtcNow;
+            FarmPc pc = new(this, start, closes), other = new(this, start, false); // the other one's clock is never wrong
+            for (int time = 1; time <= 10; time++)
+            {
+                var right = start.AddMinutes(47 * time);
+                for (int minute = 0; minute < 5; minute++) pc.Go(right.AddDays(-daysBehind).AddMinutes(minute));
+                pc.Go(right.AddMinutes(5));
+                other.Go(right.AddMinutes(5));
+                Assert.AreEqual(other.Harvests, pc.Harvests, $"time {time}");
+                Assert.AreEqual(other.Plot.nextHarvestUtcTicks, pc.Plot.nextHarvestUtcTicks, 6 * TimeSpan.TicksPerMinute, $"time {time}: this farmer looks up to five minutes sooner");
+            }
+            Assert.Greater(pc.Harvests, 5, "and the wheat did grow");
+        }
+
+        [Test] public void ACropPlantedWhileTheClockIsFarBehindGrowsLikeAnyOther() => Cases.Run(this);
+        private void ACropPlantedWhileTheClockIsFarBehindGrowsLikeAnyOther([Values] bool closes, [Values(4, 40, 2200)] int daysBehind)
+        {
+            var start = DateTime.UtcNow;
+            FarmPc pc = new(this, start, closes), other = new(this, start, false);
+            foreach (var one in new[] { pc, other }) one.Go(start.AddMinutes(1));
+            pc.Go(start.AddMinutes(2).AddDays(-daysBehind));
+            foreach (var one in new[] { pc, other }) one.PlantAgain();
+            for (int minute = 3; minute <= 300; minute += 9)
+            {
+                foreach (var one in new[] { pc, other }) one.Go(start.AddMinutes(minute));
+                Assert.AreEqual(other.Harvests, pc.Harvests, 1, $"minute {minute}");
+            }
+            Assert.Greater(pc.Harvests, 5);
+        }
+
+        /// <summary>Two weeks on a PC whose clock is a year behind, then a day at the right one, five times: every day is paid once.</summary>
+        [Test] public void WeeksOnAClockThatIsFarBehindArePaidOnce() => Cases.Run(this);
+        private void WeeksOnAClockThatIsFarBehindArePaidOnce([Values] bool closes)
+        {
+            var time = DateTime.UtcNow;
+            FarmPc pc = new(this, time, closes), other = new(this, time, false);
+            for (int round = 0; round < 5; round++)
+                for (int look = 0; look < 45; look++)
+                {
+                    time = time.AddHours(8);
+                    bool wrong = look < 42;
+                    pc.Go(wrong ? time.AddDays(-365) : time);
+                    other.Go(time);
+                    if (!wrong) Assert.That(pc.Harvests, Is.InRange(other.Harvests - 11 * (round + 1), other.Harvests), $"round {round}: never more, and less only for the three days in which the clock is not believed");
+                }
+            Assert.Greater(pc.Harvests, 5 * 33, "one at nearly every look");
+        }
+
+        [Test] public void AClockPutAYearAheadAndBackTenTimesPaysOneCropATime() => Cases.Run(this);
+        private void AClockPutAYearAheadAndBackTenTimesPaysOneCropATime([Values] bool closes, [Values(0, 4)] int daysBetween)
+        {
+            var right = DateTime.UtcNow;
+            var pc = new FarmPc(this, right, closes);
+            long year = 0;
+            for (int time = 0; time < 10; time++)
+            {
+                var now = right.AddDays(daysBetween * time).AddMinutes(time);
+                pc.Go(now.AddYears(1));
+                if (time == 0) year = pc.Harvests;
+                pc.Go(now);
+            }
+            Assert.AreEqual(1, year, "a whole year ripens what stands there, once");
+            Assert.LessOrEqual(pc.Harvests, daysBetween == 0 ? 10 : 20);
+        }
+
+        /// <summary>Being away right after the clock was put right is paid, less the three days of waiting.</summary>
+        [Test] public void TimeAwayAfterAClockThatWasFarAheadIsPaid() => Cases.Run(this);
+        private void TimeAwayAfterAClockThatWasFarAheadIsPaid([Values] bool closes)
+        {
+            var right = DateTime.UtcNow;
+            FarmPc pc = new(this, right, closes), other = new(this, right, false);
+            pc.Go(right.AddYears(1));
+            pc.Go(right);
+            long before = pc.Harvests;
+            pc.Go(right.AddDays(10));
+            other.Go(right.AddDays(10 - ClockMark.MaxWaitDays));
+            Assert.AreEqual((1L, 1L), (other.Harvests, pc.Harvests - before));
+        }
+
+        /// <summary>Opened again and again within a few minutes, each second time on a clock that is far behind: hardly any time away, and the meal lasts.</summary>
+        [Test] public void EachChangeToAClockFarBehindAndBackPaysNoTimeAway() => Cases.Run(this);
+        private void EachChangeToAClockFarBehindAndBackPaysNoTimeAway([Values(4, 10, 2200)] int daysBehind)
+        {
+            var start = DateTime.UtcNow;
+            var session = GameSession.CreateNew(0, "Clock", start, database);
+            Assert.IsTrue(session.Runner.TryStart(database.Get("mining").Actions.First(a => a != null && a.RequiredLevel == 1)));
+            var data = session.ToSaveData(start);
+            (data.foodBuffSkillId, data.foodBuffXpPercent, data.foodBuffRemainingSeconds) = ("mining", 10, 1800);
+            double paid = 0;
+            for (int time = 1; time <= 20; time++)
+            {
+                var clock = start.AddSeconds(20 * time).AddDays(time % 2 == 1 ? -daysBehind : 0);
+                var opening = new ProfileOpening(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), database, clock, null);
+                Assert.IsTrue(opening.Count(clock, null));
+                paid += opening.Report.TimeApplied.TotalMinutes;
+                data = opening.Session.ToSaveData(clock);
+            }
+            Assert.LessOrEqual(paid, 7);
+            Assert.Greater(data.foodBuffRemainingSeconds, 1200);
+        }
+
+        /// <summary>Older versions left crops months away when the clock had been far ahead. They come closer once the clock has caught up.</summary>
+        [Test] public void ACropThatAnOlderVersionLeftMonthsAwayComesCloser() => Cases.Run(this);
+        private void ACropThatAnOlderVersionLeftMonthsAwayComesCloser([Values(0, 2)] int daysToWait)
+        {
+            var now = DateTime.UtcNow;
+            var data = new FarmPc(this, now, false).Session.ToSaveData(now);
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = now.AddDays(daysToWait).Ticks;
+            var plot = data.farmingPlots[0];
+            long growth = plot.growthDurationTicks;
+            plot.nextHarvestUtcTicks = now.AddDays(300).Ticks;
+            data.farmingPlots[0] = plot;
+            var session = GameSession.FromSave(0, data, database);
+            long Left(DateTime at)
+            {
+                session.TickFarming(at);
+                return session.Farming.GetPlot(0).nextHarvestUtcTicks - at.Ticks;
+            }
+            for (int day = 0; day < daysToWait; day++) Assert.Greater(Left(now.AddDays(day)), growth, "the clock is behind, so nobody knows which time was wrong");
+            Assert.LessOrEqual(Left(now.AddDays(daysToWait).AddMinutes(1)), growth);
+        }
+
+        /// <summary>However long the player is away, or however wrong the clock was: a plot is ripe once.</summary>
+        [Test] public void AYearAwayGivesOneHarvest() => Cases.Run(this);
+        private void AYearAwayGivesOneHarvest([Values] bool closes)
+        {
+            var start = DateTime.UtcNow;
+            FarmPc hour = new(this, start, closes), year = new(this, start, closes);
+            hour.Go(start.AddHours(1));
+            year.Go(start.AddYears(1));
+            Assert.AreEqual((1L, 1L), (hour.Harvests, year.Harvests));
+            Assert.AreEqual(hour.Session.Skills.GetXp("farming"), year.Session.Skills.GetXp("farming"));
+        }
+
         [Test]
         public void AWeekSavedFarAheadByAWrongClockIsTakenAsCorrectedWithoutPaying()
         {

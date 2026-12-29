@@ -226,7 +226,7 @@ namespace Pachari.Tests
             var restored = GameSession.FromSave(-1, save, database);
             Assert.AreEqual("worldheart_sword", restored.Equipment.GetItemId("melee", EquipmentSlot.Tool));
             Assert.AreEqual(2, restored.Inventory.Count("worldheart_sword"));
-            Assert.AreEqual(50, restored.Inventory.Count("worldheart_arrows"));
+            Assert.AreEqual(50, restored.Inventory.Count("worldheart_arrows"), "written by this game: they were ten times as many before");
             Assert.AreEqual(9, restored.Inventory.Count("worldheart_bar"));
             Assert.AreEqual(3, restored.ToSaveData(now).pendingCombatLoot.Single(e => e.id == "worldheart_bar").count);
             Assert.AreEqual(save.gold, restored.Gold);

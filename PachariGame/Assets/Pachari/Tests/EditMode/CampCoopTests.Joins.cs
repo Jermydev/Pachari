@@ -60,7 +60,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ALongFarmingAbsenceIsManyRoundsForThePet()
+        public void EveryHarvestCountsForThePet()
         {
             var session = Fresh();
             var start = DateTime.UtcNow;
@@ -70,10 +70,11 @@ namespace Pachari.Tests
             double dice = (Chance(1) + Chance(20)) / 2;
             session.Companions = new Companions(session.Skills, () => dice);
             Assert.IsTrue(session.Farming.TryPlant(0, "wheat", start));
-            session.Farming.Tick(start.AddHours(hours * 1.01));
+            session.Farming.HarvestAll(start.AddHours(hours * 1.01));
             Assert.AreEqual(0, session.Companions.FoundCount, "one round is not enough for this roll");
-            session.Farming.Tick(start.AddHours(hours * 21.01));
-            Assert.AreEqual(1, session.Companions.FoundCount, "20 rounds are");
+            Assert.IsTrue(session.Farming.TryPlant(0, "wheat", start));
+            session.Farming.HarvestAll(start.AddHours(hours * 20.01));
+            Assert.AreEqual(1, session.Companions.FoundCount, "20 times as long on the plot is");
         }
 
         [Test]

@@ -278,18 +278,18 @@ namespace Pachari.Editor
             {
                 bool top = tier.head == "Worldheart";
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
-                int batch = top ? 25 : 15;
+                int heads = top ? 25 : 15, batch = heads * 10; // one arrow is one shot, so a craft makes a whole bundle
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
                 var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
-                // Real ammo goes in the ranger's Ammo slot: about 10 percent more damage at the first tier, 15 at the last.
-                ammo.EditorSetAmmo(bolt ? BoltLevel(tier.level) : tier.level, 10 + (i + 1) / 2);
+                // Real ammo goes in the ranger's Ammo slot. Stone is what a bow does, each kind after it 2 percent more: 20 at the last.
+                ammo.EditorSetAmmo(tier.level, 2 * i);
                 EditorUtility.SetDirty(ammo);
                 var recipe = new List<RecipeIngredient>
                 {
                     need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", top ? 4 : 2),
-                    bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", batch)
-                        : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", batch),
+                    bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", heads)
+                        : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", heads),
                 };
                 if (feathered)
                 {
@@ -489,7 +489,7 @@ namespace Pachari.Editor
                 need("cooked_pike", "Cooked Pike"), need("corn", "Corn"), need("lavender", "Lavender"));
             AddMeal("wayfarers_stew", "Wayfarer's Stew", 70, 420, "woodcutting", 7, 3, 600,
                 need("cooked_tuna", "Cooked Tuna"), need("cabbage", "Cabbage", 2), need("rosemary", "Rosemary"));
-            AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 4, 2, 360,
+            AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 6, 0, 360,
                 need("cooked_minnow", "Cooked Minnow"), need("wheat", "Wheat"), need("potato", "Potato"));
             AddMeal("starfall_banquet", "Banquet of the Free Sky", 99, 1550, "melee", 8, 3, 600,
                 need("cooked_swordfish", "Cooked Swordfish", 2), need("pumpkin", "Pumpkin"), need("starbloom", "Starbloom"));

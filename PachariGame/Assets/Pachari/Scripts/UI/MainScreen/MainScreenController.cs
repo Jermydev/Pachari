@@ -178,9 +178,7 @@ namespace Pachari.UI
             public Image ArtImage;
             public Label State;
             public Label ArtName;
-            public Toggle Replant;
-            public bool NeedsSeeds;
-            public float ClearAskedUntil;
+            public float ClearAskedUntil, HarvestedAt = -1f;
             public Label GrowthCaption;
             public Label GrowthTime;
             public Label Heading;
@@ -189,10 +187,10 @@ namespace Pachari.UI
             public DropdownField Crop;
             public Image CropPicture;
             public ItemDefinition Picked => Crop.index >= 0 && Crop.index < Crops.Count ? Crops[Crop.index].ProduceItem : null;
-            public Button Plant, Next;
+            public Button Plant;
             public bool Chosen; // the player picked the crop of this empty plot by hand
             public List<FarmingCropDefinition> Crops = new();
-            public float LastProgress, BaseScale = 1f, BounceUntil; // the look of the growing crop (Farming.cs)
+            public float BaseScale = 1f; // the look of the growing crop (Farming.cs)
             public bool Ripe, Animating;
         }
 
@@ -345,7 +343,7 @@ namespace Pachari.UI
             SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, item) => currentSession != null ? currentSession.SellPrice(quantity, item) : item.ValueOf(quantity) };
             SetupBankTabs();
             SetupSoldLately(root);
             SetupSpareGear(root);
@@ -496,6 +494,7 @@ namespace Pachari.UI
 
         private void Update()
         {
+            pictureMemory.Tick(Time.unscaledTime);
             UpdatePhoneLayout();
             TickGuide();
             TickMusic();
@@ -805,7 +804,8 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            skillBackdrop.style.backgroundImage = SkillPicture(skill);
+            ShowBackdrop();
+            LoadPagesAhead();
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
@@ -841,6 +841,7 @@ namespace Pachari.UI
         private void OnCurrentActionChanged(SkillAction action)
         {
             RefreshBackToRecipe();
+            LoadPagesAhead();
             shownProgress = -1f;
             if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)

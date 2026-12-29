@@ -25,7 +25,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 Goods("quest.act5.long-weave", 35, 1.2, "weaving", new[] { Brew(20, "large_health_potion") },
-                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather"), Level("mining", 32).AddedIn(7)),
+                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather"), Level("mining", 30).AddedIn(7)),
                 Goods("quest.act5.cold-ford", 35, 0.5, "alchemy", new[] { Brew(20, "greater_health_potion") },
                     Bring(100, "large_health_potion"), Bring(250, "rosemary"), Level("woodcutting", 32).AddedIn(7), Level("farming", 28).AddedIn(7)),
                 new QuestDefinition { Id = "quest.act5.black-riders", TargetEnemyId = "tide_serpent", Goal = 35,
@@ -33,7 +33,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 49, ItemRewards = new[] { R(5, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.springs-and-oil", 36, 0.4, "smithing", new[] { Brew(20, "greater_health_potion") },
-                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore"), Level("mining", 39).AddedIn(7)),
+                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore"), Level("mining", 38).AddedIn(7)),
                 Goods("quest.act5.short-days", 35, 0.9, "woodcutting", new[] { R(40, "maple_logs") },
                     Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn"), Bring(10, "plant_food")));
             book.Stop(

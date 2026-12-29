@@ -158,7 +158,8 @@ namespace Pachari.Tests
             {
                 var item = action.Item;
                 var dishes = database.Get("cooking").Actions.Where(a => a.Item != null && a.Item.HasSkillBuff && a.RequiredLevel <= action.RequiredLevel + 2).Select(a => a.Item).ToList();
-                Assert.LessOrEqual(item.SkillBuffXpPercent, dishes.Max(d => d.SkillBuffXpPercent), item.Id);
+                // Both together: a meal for the farm gives all of it as XP, because a crop cannot be made faster by it.
+                Assert.LessOrEqual(item.SkillBuffXpPercent + item.SkillBuffActionSpeedPercent, dishes.Max(d => d.SkillBuffXpPercent + d.SkillBuffActionSpeedPercent), item.Id);
                 Assert.LessOrEqual(item.SkillBuffActionSpeedPercent, dishes.Max(d => d.SkillBuffActionSpeedPercent), item.Id);
                 Assert.LessOrEqual(item.SkillBuffDurationSeconds, dishes.Max(d => d.SkillBuffDurationSeconds), item.Id);
                 Assert.AreEqual(0, item.HealingAmount, item.Id + " changes nothing about who wins a fight");
@@ -166,7 +167,7 @@ namespace Pachari.Tests
                 Assert.LessOrEqual(action.Xp, best, item.Id);
                 long materials = action.Ingredients.Sum(i => (long)i.quantity * i.item.BaseValue);
                 double usual = action.Skill.Actions.Where(a => a.Item != null && a.Item.BaseValue > 0 && a.Ingredients.Count > 0 && !a.IsOneOff)
-                    .Max(a => a.Quantity * (double)a.Item.BaseValue / Math.Max(1, a.Ingredients.Sum(i => i.quantity * i.item.BaseValue)));
+                    .Max(a => a.Item.ValueOf(a.Quantity) / (double)Math.Max(1, a.Ingredients.Sum(i => i.quantity * i.item.BaseValue)));
                 Debug.Log($"{item.Id}: {action.Xp} XP (best normal one {best}), {materials} gold in, {item.BaseValue} out, usual up to x{usual:0.0}");
                 Assert.LessOrEqual(item.BaseValue / (double)Math.Max(1, materials), usual, item.Id);
             }

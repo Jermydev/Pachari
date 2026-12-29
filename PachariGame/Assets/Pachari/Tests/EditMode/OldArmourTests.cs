@@ -215,7 +215,7 @@ namespace Pachari.Tests
         [Test]
         public void TheCardAlsoWarnsWhileAnotherFightOrADungeonGoesOn()
         {
-            var session = Fighter(49, 2, Large, (Large, 2000));
+            var session = Fighter(49, 2, Medium, (Medium, 2000));
             var enemy = Hardest(49);
             var root = Page(session, "melee");
             panel.ShowArea(AreaOf(enemy).Id, enemy.Id);

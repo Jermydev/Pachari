@@ -50,11 +50,13 @@ namespace Pachari.UI
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.NextPotion?.Id);
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
-            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.ArrowPoints);
+            var shot = combat.AmmoFor("ranged");
+            if (combat.GetEquippedItemId("ranged", EquipmentSlot.Tool) is null or "") shot ??= database?.FindItem(ammoId); // no bow in hand yet: they wait for one
+            if (style == "ranged") key.Append("~").Append(ammoId).Append('~').Append(shot?.Id).Append(combat.ArrowPoints);
             string slotsKey = key.ToString();
             key.Clear().Append(combat.AutoPotionPercent);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append('#').Append(combat.OtherPotionsHeld);
-            if (!string.IsNullOrEmpty(ammoId)) key.Append('~').Append(combat.GetItemCount(ammoId));
+            if (style == "ranged" && shot != null) key.Append('~').Append(combat.ArrowsHeld).Append('~').Append(combat.GetItemCount(shot.Id));
             string countsKey = key.ToString();
             if (slotsKey == shownSlotsKey)
             {
@@ -91,13 +93,15 @@ namespace Pachari.UI
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var worn = item;
                 if (slot == EquipmentSlot.Potion) item = combat.NextPotion ?? item; // the kind in the slot is used up: this one is drunk now
+                bool makeshift = slot == EquipmentSlot.Ammo && shot == null;
+                if (slot == EquipmentSlot.Ammo) item = shot; // the same for arrows, and with none the slot says what is shot instead
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
-                button.tooltip = item != null ? $"{(slot == EquipmentSlot.Ammo ? combat.UsesPoints ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName + " · not in use" : item.DisplayName)} · click to change"
-                    : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
-                var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
+                button.tooltip = makeshift ? combat.NoAmmoText : item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"
+                    : $"Choose a {slotLabel} from your bank";
+                var marker = makeshift && combat.FirstAmmo?.Icon is { } stone ? stone : shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 GearPicture.Show(icon, item?.Icon ?? marker, GearEffects.LivesWorn(item, wornNow));
                 icon.AddToClassList("combat-equipment-slot__icon");
@@ -106,7 +110,7 @@ namespace Pachari.UI
                 var slotName = new Label(slot == EquipmentSlot.Potion && item != null ? (item != worn ? "Now: " : "") + PotionKind(item) : slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null ? SlotItemName(item.DisplayName, false)
-                    : slot == EquipmentSlot.Ammo ? "Optional" : "Empty");
+                    : makeshift ? "Makeshift" : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
                 button.Add(slotName);
@@ -118,7 +122,8 @@ namespace Pachari.UI
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
                 var look = new GearSlot(button, icon);
-                look.Say(item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotWord(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName), empty: item == null);
+                button.EnableInClassList("combat-equipment-slot--makeshift", makeshift);
+                look.Say(makeshift ? "Makeshift" : item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotWord(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName), empty: item == null);
                 if (item != null && isCount)
                 {
                     countedSlots.Add((button, look, itemName, shortName, slot, item, worn));
@@ -135,8 +140,8 @@ namespace Pachari.UI
             var (button, look, name, shortName, slot, item, worn) = counted;
             long count = combat.GetItemCount(item.Id);
             bool potion = slot == EquipmentSlot.Potion;
-            button.tooltip = potion ? PotionTip(item, worn, count)
-                : $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · without any the bow still shoots · click to change";
+            button.tooltip = potion ? PotionTip(item, worn, count) : AmmoTip(item, worn, count);
+            button.EnableInClassList("combat-equipment-slot--low", !potion && System.Math.Max(count, combat.ArrowsHeld) < CombatManager.FewArrows);
             name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
             shortName.text = $"{count:N0}";
             look.Count(count);
@@ -182,7 +187,7 @@ namespace Pachari.UI
         // First words that tell nobody which piece it is: such a piece is called by what it is.
         private static readonly HashSet<string> EmptyWords = new(("Old Two Nine Deep Long Hot Checked Checkered Dusty Mossy Muddy Spiked Silent Carved Living Padded Yellow Glass Grass Pressed Humming Patched " +
             "Lucky White Wild Scorched Riveted Molten Magnifying Canvas Varnished Wood Many Dancing Bent Ivory Folding Grand Striped Slippery Worn Rainbow Pointed Acid Cracked Floating Chipped " +
-            "Bottled Stitched Fringed Laced Rusty Waxed Knitted Feathered Colorful Ribboned Woolen Felt Drowned Sunken Flour Tincture Soot Pocket Everburning Lure Road Antlered").Split(' '));
+            "Bottled Stitched Fringed Laced Rusty Waxed Knitted Feathered Colorful Ribboned Woolen Felt Drowned Sunken Flour Tincture Soot Pocket Everburning Lure Road Antlered Last").Split(' '));
 
         /// <summary>The one word in a slot: the set or the material ("Harbor", "Silver"), or the thing itself where the first word says nothing ("Cloak" for a Cloak of Falling Stars).</summary>
         public static string SlotWord(string name)
@@ -202,6 +207,13 @@ namespace Pachari.UI
             string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
             long others = combat.OtherPotionsHeld - (now != worn ? count : 0);
             return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · you drink at {combat.AutoPotionPercent}% health · click to change";
+        }
+
+        private string AmmoTip(ItemDefinition now, ItemDefinition worn, long count)
+        {
+            string first = now != worn && worn != null ? $"Your {worn.DisplayName} are not in use. Now {DamageWords.WithPoints(now, combat.ArrowPoints)}" : DamageWords.WithPoints(now, combat.ArrowPoints);
+            long others = combat.ArrowsHeld - count;
+            return $"{first} · {count:N0} left{(others > 0 ? $", then {others:N0} others" : "")} · {AmmoText(now)} · without any you do half the damage · click to change";
         }
 
         // Under the potions to choose from: what happens when the chosen kind runs out.
@@ -306,12 +318,9 @@ namespace Pachari.UI
             equipmentModal.BringToFront();
         }
 
-        /// <summary>What ammo does, in a few words: the damage it adds, which weapon it suits and how long it lasts.</summary>
+        /// <summary>What ammo does, in a few words: the damage it adds, which weapon it suits and that every shot takes one.</summary>
         public static string AmmoText(ItemDefinition ammo) =>
-            $"+{ammo.AmmoDamagePercent}% damage with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · one lasts {CombatManager.ShotsPerAmmo} shots";
-
-        /// <summary>On the empty ammo slot: nobody has to have arrows.</summary>
-        public const string NoAmmoText = "Your bow shoots without arrows too. Arrows or bolts from your bank add damage.";
+            $"{(ammo.AmmoDamagePercent > 0 ? $"+{ammo.AmmoDamagePercent}% damage" : "Normal damage")} with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · every shot takes one";
 
         private static string EquipmentInfo(ItemDefinition item)
         {

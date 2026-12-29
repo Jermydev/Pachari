@@ -3583,7 +3583,7 @@
     -unity-background-scale-mode: scale-and-crop;
 }
 .shop-view {
-    background-image: url("../Art/SkillBackdrops/woodworking.png");
+    background-image: url("../Resources/Pachari/Backdrops/woodworking.png");
     -unity-background-scale-mode: scale-and-crop;
 }
 .shop-sign {
@@ -7103,13 +7103,10 @@
 .resource-change-bar .skill-forecast__action-box .skill-forecast__action { margin-right: 0; max-height: 32px; }
 .skill-forecast__last { font-size: var(--text-14); color: rgb(176, 214, 160); white-space: normal; max-height: 30px; margin: 0; padding: 0; }
 .skill-forecast__last--low { color: rgb(240, 160, 110); }
-/* Farming: an empty plot is bare soil, and each plot has a switch to replant by itself. */
+/* Farming: an empty plot is bare soil. */
 .farm-plot--empty .farm-plot__soil { height: 56px; flex-wrap: wrap; align-content: center; padding: 6px 10px; background-color: rgb(58, 38, 22); }
 .farm-plot--empty .farm-plot__soil-tile { height: 14px; margin-bottom: 4px; }
 .farm-plot--empty .farm-plot__crop-name { bottom: 60px; background-color: rgba(18, 11, 7, 0.5); color: rgb(190, 180, 150); }
-.farm-plot__replant { margin: 4px 0 2px 0; color: rgb(214, 206, 180); font-size: var(--text-14); }
-.farm-plot__supplies--better { color: rgb(240, 206, 123); }
-.farm-plot__next { margin-bottom: 6px; white-space: normal; }
 .farm-tools { flex-direction: row; flex-wrap: wrap; margin-bottom: 12px; }
 .farm-tools__button { flex-grow: 1; flex-basis: 260px; margin: 0 10px 8px 0; }
 /* Beginner tips: a small box beside the thing it is about. Only its two buttons take clicks. */
@@ -7645,7 +7642,7 @@
 .records-note.leave-question__text { margin: 12px 0 18px 0; white-space: normal; font-size: var(--text-16); }
 .leave-question__buttons { flex-direction: row; justify-content: flex-end; }
 .leave-question__buttons > .records-button { margin: 0 0 0 10px; padding: 8px 18px; font-size: var(--text-16); }
-.leave-question__buttons > .button--primary { background-color: rgb(214, 186, 112); color: rgb(37, 23, 17); }
+.leave-question__buttons > .button--primary { color: rgb(37, 23, 17); }
 
 /* ===== Pointers to the next step: gear to get, the level a quest waits for, good uses for gold (MainScreenController.NextSteps) ===== */
 .next-gear { flex-shrink: 0; margin: 2px 0 6px 0; padding: 7px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 138, 78); background-color: rgba(48, 38, 26, 0.92); }
@@ -7682,10 +7679,10 @@
 .shop-tabgroup__tabs { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
 .shop-tabgroup--apart { margin-top: 6px; padding-top: 8px; border-top-width: 2px; border-top-color: rgba(181, 143, 72, 0.7); }
 .shop-part { flex-shrink: 0; margin-bottom: 14px; padding: 0 10px 6px 10px; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.7); background-color: rgba(22, 13, 9, 0.55); }
-.shop-part--gear, .shop-part--seeds { border-color: rgba(96, 140, 150, 0.8); }
+.shop-part--gear, .shop-part--seeds, .shop-part--ammo { border-color: rgba(96, 140, 150, 0.8); }
 .shop-part--upgrades { border-color: rgba(214, 170, 96, 0.8); }
 .shop-part__heading { margin: 0 -10px 8px -10px; padding: 5px 12px; font-size: var(--text-18); letter-spacing: 2px; -unity-font-style: bold; color: rgb(246, 228, 184); background-color: rgba(70, 52, 34, 0.96); }
-.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { background-color: rgba(68, 42, 30, 0.96); color: rgb(196, 232, 238); }
+.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading, .shop-part--ammo .shop-part__heading { background-color: rgba(68, 42, 30, 0.96); color: rgb(196, 232, 238); }
 .upgrade-group--ready .upgrade-group__count { color: rgb(150, 220, 140); }
 .shop-tabgroup .upgrade-group { height: 58px; padding: 1px 4px; margin-bottom: 4px; }
 .shop-tabgroup .upgrade-group__icon { width: 20px; height: 20px; }

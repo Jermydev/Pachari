@@ -22,7 +22,6 @@ namespace Pachari.Editor
         public const string CharmId = "sealkeepers_lantern";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
-        private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
         // Boss numbers. She hits as hard as Royal Health Potions can hold, the last ones the story leads Alchemy to: in the armour that the
         // story asked for nobody falls, whatever the luck, and what it costs is potions, about 70 for a knight, 180 for an archer and 200
@@ -58,7 +57,7 @@ namespace Pachari.Editor
             var portrait = BossPortrait();
             var sentinel = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
             var boss = new CombatEnemyDefinition(BossId, "Veyra", 99, BossHealth, BossAttack, BossArmour, BossWard,
-                BossType, BossInterval, 90000, portrait, null, true);
+                BossType, BossInterval, 40000, portrait, null, true);
             var drops = new[]
             {
                 new CombatDropDefinition(items["starfall_core"], 44, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
@@ -78,8 +77,7 @@ namespace Pachari.Editor
             Debug.Log("Act 4 content generated.");
         }
 
-        // The painted picture (1024 px) is a file in Resources/Pachari/Frontier; nothing is drawn here any more.
-        private static Texture2D BossPortrait() =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>($"{FrontierArt}/{BossPicture}.png");
+        // The painted picture (1024 px) is a file in Resources/Pachari/Frontier, and the enemy holds its small one; nothing is drawn here any more.
+        private static Texture2D BossPortrait() => SmallMonsterPictures.Of(BossPicture);
     }
 }

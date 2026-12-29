@@ -51,8 +51,11 @@ namespace Pachari.Tests
             var news = LevelsWithSomethingNew();
             var asked = new Dictionary<string, int>();
             var jumps = new List<string>();
-            // It may be the next level with something new, however far that is.
-            bool Jumps(string skill, int before, int level) => level > Math.Max(FirstLevels, before) + Step && news.TryGetValue(skill, out var levels) && levels.Any(l => l > before && l < level);
+            // It may be the next level with something new, however far that is. A deep spot opens a few levels after its rod (WaterLevels): it is no step of its
+            // own on the way to the next rod, and its fish may ask for as many levels more.
+            bool Deep(string skill, int level) => skill == "fishing" && database.Get(skill).Actions.Any(a => a != null && a.IsDeepSpot && a.RequiredLevel == level);
+            bool Jumps(string skill, int before, int level) => level > Math.Max(FirstLevels, before) + Step + (Deep(skill, level) ? WaterLevels.Later : 0)
+                && news.TryGetValue(skill, out var levels) && levels.Any(l => l > before && l < level && !Deep(skill, l));
             foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
             {
                 var now = new List<(string skill, int level)>();

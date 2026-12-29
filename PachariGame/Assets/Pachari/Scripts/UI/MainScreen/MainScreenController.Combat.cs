@@ -25,6 +25,7 @@ namespace Pachari.UI
             combatRow.AddToClassList("nav-half");
             combatRow.name = "nav-combat";
             combatRow.RegisterCallback<ClickEvent>(_ => ShowCombatPage());
+            LoadWhenPointedAt(combatRow, () => database.Get(ClassNow) ?? database.Get("melee"));
             combatRow.Add(combatMates = Still(Div("nav-combat__mates")));
             RefreshCombatMates();
             MarkCombatSurge();
@@ -71,6 +72,7 @@ namespace Pachari.UI
             button.EnableInClassList("class-button--defence", !isClass);
             button.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, button));
             button.RegisterCallback<PointerLeaveEvent>(_ => LeaveSkillRow(skill));
+            if (isClass) LoadWhenPointedAt(button, () => skill);
 
             var picture = new Image { image = isClass ? ClassPicture(skill.Id) : skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("class-button__picture");

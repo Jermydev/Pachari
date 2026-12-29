@@ -70,7 +70,7 @@ namespace Pachari.Tests
         }
 
         private static double LootOf(CombatEnemyDefinition enemy) =>
-            enemy.Drops.Where(d => d?.Item != null).Sum(d => d.ChancePercent / 100.0 * (d.MinimumQuantity + d.MaximumQuantity) / 2 * d.Item.BaseValue);
+            enemy.Drops.Where(d => d?.Item != null).Sum(d => d.ChancePercent / 100.0 * (d.MinimumQuantity + d.MaximumQuantity) / 2 * d.Item.ValueEach);
 
         private static double ChestOf(DungeonDefinition dungeon) =>
             dungeon.ChestDrops.Where(d => d?.Item != null).Sum(d => d.ChancePercent / 100.0 * (d.MinimumQuantity + d.MaximumQuantity) / 2 * d.Item.BaseValue);

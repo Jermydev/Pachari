@@ -33,6 +33,7 @@ namespace Pachari.Game
         private ulong hostId, localId;
 
         private readonly HashSet<string> trophies = new(StringComparer.Ordinal);
+        private readonly HashSet<string> trophiesLater = new(StringComparer.Ordinal); // of bosses this game does not know (GameSession.IsFromLater): they do nothing here, but the save keeps them
         // The player's state when they last stopped at the giant. After a minute's rest they are fit again.
         private (int health, float pause) wounds;
         private float rest;
@@ -48,6 +49,7 @@ namespace Pachari.Game
         // The player's part in a fight they left because the host was silent, until it is known how that fight ended.
         private RaidFighter parted;
         private bool gearChanged;
+        private Items.ItemDefinition toldArrows;
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
 
@@ -141,8 +143,9 @@ namespace Pachari.Game
                 parted = null;
                 hostSilence = 0;
                 ForgetDungeon();
-                // As a guest the fight went with the host: no reward, no loss.
-                if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
+                // As a guest the fight went with the host, and as the host of a raid with the last guest: no reward, no loss.
+                if (Fighter != null && battle == null)
+                    CutShort($"{(isHost ? "Everyone else has left the camp" : "The camp has closed")}, so the fight is over. You lost nothing.");
                 if (!DecidesHere) Board = new RaidBoard(); // the new host tells
             }
             if (DecidesHere) RefreshBoard();
@@ -178,6 +181,8 @@ namespace Pachari.Game
             TickFight(deltaSeconds);
             TickHeldGifts(deltaSeconds);
             TickDungeon(deltaSeconds);
+            // Another kind of arrows, or the last one shot, is other gear too.
+            if ((IsReady || IsReadyForDungeon || Fighter != null) && session.Combat.BestArrows != toldArrows) (toldArrows, gearChanged) = (session.Combat.BestArrows, true);
             if (!gearChanged) return;
             gearChanged = false;
             if (IsReadyForDungeon) TellDungeon();
@@ -256,7 +261,7 @@ namespace Pachari.Game
 
         private RaidReadyMessage Card(string boss, bool ready) => new()
         {
-            boss = boss, ready = ready, style = Style, kit = RaidKit.Of(session.Skills, session.Equipment)
+            boss = boss, ready = ready, style = Style, kit = RaidKit.Of(session)
         };
 
         // The fight, as this player ---------------------------------------------------------------
@@ -408,7 +413,7 @@ namespace Pachari.Game
                 Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);
-            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, me.PartStanding, me.MealXpWith);
+            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, me.PartStanding, me.XpBonusWith);
             Pay(result, won && share >= 1);
         }
 
@@ -508,7 +513,7 @@ namespace Pachari.Game
 
         public void Save(SaveData data)
         {
-            data.raidTrophies.AddRange(trophies);
+            data.raidTrophies.AddRange(trophies.Concat(trophiesLater));
             data.raidNoticedWeekend = noticedWeekend;
             data.raidRole = Role;
             data.raidFoughtGiants.AddRange(foughtGiants);
@@ -518,7 +523,7 @@ namespace Pachari.Game
 
         public void Restore(SaveData data)
         {
-            foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
+            foreach (string id in data.raidTrophies ?? new()) if (!string.IsNullOrEmpty(id)) (RaidCatalog.Find(id) != null ? trophies : trophiesLater).Add(id);
             Role = GroupRoles.Known(data.raidRole);
             // A weekend saved far ahead came from a wrong clock: take it as corrected.
             int thisWeekend = RaidCalendar.WeekendOf(LocalNow);

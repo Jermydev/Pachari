@@ -100,8 +100,18 @@ namespace Pachari.Tests
             for (int plot = 0; plot < session.Farming.UnlockedPlotCount; plot++) Assert.IsTrue(session.Farming.TryPlant(plot, crop.Id, now));
             Assert.IsTrue(session.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
             double hours = crop.GrowthHours;
-            session.Farming.Tick(now.AddHours(hours));
+            session.Farming.HarvestAll(now.AddHours(hours));
             Assert.AreEqual(hours, session.Companions.GrowthSeconds("pet.farming") / 3600, hours * .05);
+            // A field that is looked after every five hours counts all day long, and one that is forgotten only half a day.
+            var time = now.AddHours(hours);
+            foreach (var (away, counts) in new[] { (5.0, 5.0), (8.0, 8.0), (900.0, PassiveFarming.MostHoursAPlotCounts) })
+            {
+                double before = session.Companions.GrowthSeconds("pet.farming") / 3600;
+                for (int plot = 0; plot < session.Farming.UnlockedPlotCount; plot++) Assert.IsTrue(session.Farming.TryPlant(plot, crop.Id, time));
+                time = time.AddHours(away);
+                session.Farming.HarvestAll(time);
+                Assert.AreEqual(counts, session.Companions.GrowthSeconds("pet.farming") / 3600 - before, counts * .05);
+            }
         }
 
         [Test]

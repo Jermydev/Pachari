@@ -34,8 +34,8 @@ MonoBehaviour:
   filletTier: 0
   healingAmount: 0
   skillBuffSkillId: farming
-  skillBuffXpPercent: 8
-  skillBuffActionSpeedPercent: 3
+  skillBuffXpPercent: 11
+  skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 630
   combatPower: 0
   combatGuard: 0
