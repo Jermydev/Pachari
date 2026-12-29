@@ -59,7 +59,7 @@ sunfang_khopesh legendary light wide 40 line 100 160 118 143 173 126 213 86 237 
 dunewind_bow legendary wind wide 70 line 19 198 194 23 wells 96 97 glints 144 43 39 154 strong 1.6 climbs 1.1
 sun_scepter legendary fire wide 56 line 190 56 204 56 strong 1.5
 eclipse_fang legendary eclipse wide 26 line 60 186 84 177 158 123 213 71 238 16 wells 69 164 glints 238 17 69 164 rim 74 163 84 168 100 160 177 103 209 67 238 14 231 59 201 107 159 144 95 182 strong 1.4 smoke 1.8
-winterbite legendary ice wide 34 line 164 137 200 125 228 106 243 74 runs 243 100 163 73 rim 177 92 192 75 217 89 239 83 244 66 246 84 243 100 225 125 206 136 183 141 156 135 175 127 184 111 177 92 strong 1.4 glints 174 69 245 71 234 119 35 207 climbs 1
+winterbite legendary ice wide 34 line 218 15 218 45 208 80 195 108 172 136 runs 238 75 165 60 rim 218 14 236 35 240 50 238 80 222 108 200 118 170 138 strong 1.4 glints 170 45 232 40 226 98 186 124 climbs 1
 whitewind_bow legendary snowwind wide 26 line 121 74 144 41 185 26 235 25 line 74 120 41 143 26 184 25 234 runs 229 28 60 126 string 233 33 33 233
 rime_crosier legendary frost loose snow strong 1.4 wide 40 line 179 75 177 35 212 22 238 37 230 73 runs 206 55 37 220 glints 206 55 169 83 110 137 36 219
 elite_wyrmshield legendary blood wide 90 runs 128 106 128 225
