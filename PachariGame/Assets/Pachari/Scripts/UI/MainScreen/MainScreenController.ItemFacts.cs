@@ -103,6 +103,7 @@ namespace Pachari.UI
                 int worn = armourSet.CountWorn(equipment);
                 Say($"{armourSet.Name} set", $"{worn}/4 equipped");
                 Say(worn == 4 ? "Active bonus" : "Full set bonus", armourSet.Effect);
+                SayFull("Newer armor counts for this set too.", "");
             }
             if (item.HealingAmount > 0) Say("Healing", $"{item.HealingAmount} HP");
             if (item.HasSkillBuff)

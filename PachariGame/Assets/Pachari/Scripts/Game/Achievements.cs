@@ -87,7 +87,7 @@ namespace Pachari.Game
             return kinds;
         }
         // All four pieces of one crafted set of any fighting style: only crafting makes the pieces of these sets, and the set is known from what is worn.
-        private static long WearsMadeArmour(GameSession s) => RaidFighter.Styles.Any(style => s.Equipment.ArmourSetFor(style) != null) ? 1 : 0;
+        private static long WearsMadeArmour(GameSession s) => RaidFighter.Styles.Any(style => s.Equipment.ArmourSetFor(style)?.IsWornWhole(s.Equipment) == true) ? 1 : 0;
 
         public static readonly IReadOnlyList<Achievement> All = new List<Achievement>
         {

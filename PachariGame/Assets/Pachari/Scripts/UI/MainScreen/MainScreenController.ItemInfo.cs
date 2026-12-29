@@ -134,14 +134,12 @@ namespace Pachari.UI
             foreach (var fact in facts) box.Add(FactRow(fact, compare));
             box[box.childCount - 1].AddToClassList("item-fact--last");
             if (compare)
-                foreach (string change in new[] { GearLook.EffectChange(item, worn, false).Replace("You gain:", "You lose:"), GearLook.HandsChange(worn, item), SetLostFor(item) })
+                foreach (string change in new[] { GearLook.EffectChange(item, worn, false).Replace("You gain:", "You lose:"), GearLook.HandsChange(worn, item), SetChangeFor(item) })
                     if (!string.IsNullOrEmpty(change)) box.Add(Words(char.ToUpperInvariant(change[0]) + change.Substring(1), "item-facts__change-line"));
             list.Add(box);
         }
 
-        // One piece of another kind breaks a whole set of armor that is worn.
-        private string SetLostFor(ItemDefinition item) => item.ArmourStyle is { } style && equipment.ArmourSetFor(style) is { } set && SmithingArmourSet.ForPiece(item.Id) != set
-            ? $"You lose your {set.Name} set: {set.Effect}" : "";
+        private string SetChangeFor(ItemDefinition item) => item.ArmourStyle is { } style ? GearLook.SetChange(equipment.ArmourSetFor(style), equipment.ArmourSetWith(item)) : "";
 
         private static VisualElement FactRow(ItemFact fact, bool compare)
         {

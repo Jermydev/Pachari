@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Skills;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -67,6 +68,12 @@ namespace Pachari.UI
             if (effects.Length == 0) return numbers;
             return numbers == "No change" ? effects : $"{numbers}. {effects}";
         }
+
+        /// <summary>What putting on a piece of armor does to the bonus of the set: it stays with a newer piece, goes with an older one, or a new one begins. Empty without any.</summary>
+        public static string SetChange(SmithingArmourSet before, SmithingArmourSet after) =>
+            before == after ? before == null ? "" : $"Your {before.Name} set bonus stays."
+            : after != null && (before == null || after.Place > before.Place) ? $"You get the {after.Name} set bonus: {after.Effect}"
+            : $"You lose your {before.Name} set: {before.Effect}";
 
         /// <summary>A weapon for one hand and a heavy one have the same power in one metal: what they do with it is said in words.</summary>
         public static string HandsChange(ItemDefinition worn, ItemDefinition candidate)
