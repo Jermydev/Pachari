@@ -29,19 +29,19 @@ namespace Pachari.Tests
             foreach (var skill in skills)
             {
                 var ranks = ToolsOf(skill.Id);
-                Assert.AreEqual(new[] { 30, 50, 70, 90 }, ranks.Select(r => r.RequiredLevel).ToArray(), skill.Id);
+                Assert.AreEqual(new[] { 30, 50, 70, 90 }, ranks.Select(r => r.MadeFor).ToArray(), skill.Id);
                 var most = new[] { (72_000L, 7.2), (450_000L, 18.0), (2_200_000L, 36.0), (5_400_000L, 45.0) };
                 for (int i = 0; i < ranks.Count; i++)
                 {
                     Assert.LessOrEqual(ranks[i].GoldCost, most[i].Item1, ranks[i].Id);
-                    double hours = ranks[i].GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, ranks[i].RequiredLevel);
+                    double hours = ranks[i].GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, ranks[i].MadeFor);
                     Assert.LessOrEqual(hours, most[i].Item2 * 1.05, $"{ranks[i].Id}: hours of the skill's own work");
                     if (i > 0) Assert.Greater(ranks[i].GoldCost, ranks[i - 1].GoldCost * 1.2, ranks[i].Id);
                 }
                 foreach (var rank in ranks)
                 {
                     Assert.AreEqual(new[] { (UpgradeKind.Xp, 4), (UpgradeKind.Speed, 2), (UpgradeKind.Yield, 1) }, rank.Effects);
-                    bool late = rank.RequiredLevel >= 70;
+                    bool late = rank.MadeFor >= 70;
                     Assert.AreEqual(late ? 3 : 2, rank.Materials.Count, $"{rank.Id}: two kinds of loot, and late something crafted");
                     foreach (var cost in rank.Materials)
                     {
