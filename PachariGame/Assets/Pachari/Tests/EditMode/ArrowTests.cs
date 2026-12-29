@@ -265,6 +265,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = RaidSimulation.Crafted(db, 60);
+            double right = 0, wrong = 0;
             foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel <= 60))
             {
                 double Seconds(CombatDamageType type)
@@ -276,9 +277,12 @@ namespace Pachari.Tests
                 }
                 // What helps against the most of them, and what helps against none.
                 var kinds = DamageTypes.Of(style).OrderBy(t => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).ToList();
-                if (dungeon.Waves.All(w => DamageTypes.Bonus(w.Enemy.WeakTo, kinds[0]) == DamageTypes.Bonus(w.Enemy.WeakTo, kinds[^1]))) continue;
-                Assert.Less(Seconds(kinds[0]), Seconds(kinds[^1]), $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}");
+                double best = Seconds(kinds[0]), worst = Seconds(kinds[^1]);
+                Assert.LessOrEqual(best, worst, $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}"); // the weakest enemies fall to as many hits of any kind
+                right += best;
+                wrong += worst;
             }
+            Assert.Less(right, wrong * .97, "all of them together");
         }
 
         /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
