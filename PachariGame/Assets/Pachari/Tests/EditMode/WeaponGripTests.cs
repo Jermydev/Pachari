@@ -136,7 +136,10 @@ namespace Pachari.Tests
                 case WeaponKind.Crossbow: return (ahead > .5f || widest > .55f) && widest > behind ? null : "the bow of the crossbow is behind the hand";
                 case WeaponKind.Staff: return behind < .5f && ahead > .55f ? null : "the head of the staff is not ahead";
                 case WeaponKind.Spear: return behind < .5f && (farEnd < nearEnd || ahead > .6f) ? null : "the point of the spear is not ahead"; // a fork has two points
-                case WeaponKind.Wand: return behind < .25f ? null : "the wand is held at the wrong end";
+                case WeaponKind.Wand:
+                    // Two halves that weigh the same do not tell a picture that was turned around. Then the widest place does: it is the head.
+                    bool even = Mathf.Abs(grip.Share - 50) <= .75f;
+                    return behind < .25f && (!even || widest > .5f) ? null : "the wand is held at the wrong end";
                 default:
                     if (behind > .3f) return "the hand is too far from the end of the handle";
                     if (widest <= behind) return "the guard or the head is behind the hand";
