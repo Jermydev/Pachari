@@ -94,7 +94,7 @@ namespace Pachari.Tests
             {
                 const int health = 1_000_000;
                 var foe = new CombatEnemyDefinition("even", "Even", e.Level, health, 10, e.Armour, e.MagicWard, CombatDamageType.Neutral, e.AttackInterval, 1, null);
-                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), combat.RaidHitSeconds(style),
+                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), 100, combat.RaidHitSeconds(style),
                     combat.EvasionFor(style) / 100.0, new CombatEnemyFacts(health, e.AttackInterval, false), combat.PlayerMaximumHealth).Seconds;
             });
         }

@@ -190,6 +190,75 @@ namespace Pachari.Tests
             Assert.That(raidMisses / (double)(raidHits + raidMisses), Is.InRange(.18, .26), "slashing is wrong in its first part: 25 of 100 miss, and none with a special attack");
         }
 
+        // ---- Arrows ----
+
+        /// <summary>A shot that is dodged takes its arrow too: the times that are shown count that, with the right points and with the wrong ones.</summary>
+        [TestCase(CombatDamageType.Slashing)]
+        [TestCase(CombatDamageType.Blunt)]
+        public void ArrowsLastAsLongAsItSaysAlsoWhenManyMiss(CombatDamageType points)
+        {
+            var session = Fighter();
+            session.Combat.TakeType(points);
+            string potion = session.Equipment.GetItemId("combat", EquipmentSlot.Potion), arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
+            void Stay() { session.Skills.SetXp("ranged", XpTable.XpForLevel(60)); session.Skills.SetXp("defence", XpTable.XpForLevel(60)); session.Inventory.Set(potion, 100_000); }
+            Stay();
+            session.Inventory.Set(arrows, 1500);
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "frost_owl"));
+            UnityEngine.Random.InitState(5);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == "frost_owl"), "ranged"), session.Combat.LastMessage);
+            int shots = 0, t = 0;
+            session.Combat.Hit += mine => { if (mine) shots++; };
+            session.Combat.Missed += () => shots++;
+            var said = session.Combat.SuppliesNow[1];
+            for (; t < 4 * 3600 && session.Combat.IsActive && session.Inventory.Count(arrows) > 0; t++) { session.Combat.Tick(1f); if (t % 60 == 0) Stay(); }
+            Assert.That(shots, Is.InRange(1500, 1502), "one arrow for each shot, hit or miss");
+            Assert.That(t, Is.InRange(said.Seconds * .9, said.Seconds * 1.2), $"{points}: {said.Line}");
+        }
+
+        /// <summary>What a run is said to need is enough for every real one, and in a raid the arrows last as long as it says.</summary>
+        [Test]
+        public void ARunNeverShootsMoreArrowsThanItIsSaidToNeed()
+        {
+            foreach (string id in new[] { "sunken_mine", "frostbound_crypt", "hollow_throne" })
+            {
+                var dungeon = database.Dungeons.Single(d => d.Id == id);
+                foreach (var points in DamageTypes.Hits)
+                {
+                    var session = Fighter(Math.Min(99, dungeon.RecommendedLevel + 2));
+                    session.Combat.TakeType(points);
+                    var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                    session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 100_000);
+                    session.Combat.PlayOut(dungeon, "ranged", potion, null, out long worst);
+                    for (int number = 1; number <= 40; number++)
+                    {
+                        session.Combat.PlayOut(dungeon, "ranged", potion, number, out long used);
+                        Assert.LessOrEqual(used, worst * 1.1 + 20, $"{id}, {points}, run {number}: the worst one took {worst}");
+                    }
+                }
+            }
+            var raider = Fighter(60);
+            raider.Combat.TakeType(CombatDamageType.Piercing); // wrong in its first part
+            string arrows = raider.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), drink = raider.Equipment.GetItemId("combat", EquipmentSlot.Potion);
+            raider.Inventory.Set(arrows, 300);
+            raider.Inventory.Set(drink, 100_000);
+            var storm = RaidCatalog.Find("galeshriek");
+            Assert.AreEqual(75, raider.Combat.HitChance(storm.Foe(0, 60), "ranged"));
+            var me = new RaidFighter(raider, database, storm, 1, "ranged", new System.Random(3));
+            var now = new RaidMoment(storm.Foe(0, 60), 1, 1);
+            me.Tick(1f, now);
+            double said = me.Supplies[1].Seconds, t = 1;
+            for (; t < 4 * 3600 && !me.IsDown && raider.Inventory.Count(arrows) > 0; t++) me.Tick(1f, now);
+            Assert.That(t, Is.InRange(said * .9, said * 1.2), "in a raid");
+        }
+
+        /// <summary>A hit without any kind, as a spell without its element, is never right and never wrong.</summary>
+        [Test]
+        public void AHitWithoutAKindMeetsThePlainDodgeChance()
+        {
+            foreach (var spot in Enemies.Select(e => e.Spot))
+                Assert.AreEqual((TypeMatch.Plain, 100 - spot.Dodge, 0), (spot.MatchOf(CombatDamageType.Neutral), spot.HitChance(CombatDamageType.Neutral), spot.Bonus(CombatDamageType.Neutral)));
+        }
+
         // ---- What the player reads ----
 
         [Test]
