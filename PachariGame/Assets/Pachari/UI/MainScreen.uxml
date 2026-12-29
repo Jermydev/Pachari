@@ -159,7 +159,7 @@
                             <ui:Button name="combat-stage-run" text="Run Away" class="button combat-stage__run" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:ScrollView name="skill-detail" class="detail skill-detail-scroll">
+                    <ui:ScrollView horizontal-scroller-visibility="Hidden" name="skill-detail" class="detail skill-detail-scroll">
                     <ui:VisualElement class="detail__heading">
                         <!-- The icon and name, with the skill's description right under them. -->
                         <ui:VisualElement class="detail__identity">

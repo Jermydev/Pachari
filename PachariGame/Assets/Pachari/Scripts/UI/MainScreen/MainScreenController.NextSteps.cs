@@ -109,7 +109,8 @@ namespace Pachari.UI
             nextGear = NextGearFor(ShownStyle, out nextGearCount);
             bool potions = FallAdvice.NoPotions(currentSession), kept = potions && currentSession.Combat.KeepsOtherPotions;
             bool shown = nextGear != null || potions;
-            SetDisplay(nextGearBox, shown);
+            // On a computer the empty slot itself says "No potion". The box only comes when it has something to do.
+            SetDisplay(nextGearBox, shown && (phoneLayout || nextGear != null || !kept));
             if (nextGearBox.parent.Q(className: "combat-panel-caption") is { } caption) SetDisplay(caption, !shown);
             if (!shown) return;
             // One button: the slots under the box need the room, and pieces of one set belong on together.

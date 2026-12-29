@@ -76,7 +76,11 @@ namespace Pachari.UI
         {
             if (gatherPanel == null) return;
             bool has = HasGatherCard;
-            skillDetailHost.EnableInClassList("skill-detail-host--place", has);
+            if (has != skillDetailHost.ClassListContains("skill-detail-host--place"))
+            {
+                skillDetailHost.EnableInClassList("skill-detail-host--place", has);
+                RefreshNextGoal(true); // it stands elsewhere on these pages
+            }
             SetDisplay(gatherPanel, has);
             RefreshAreaDots();
             if (!has)

@@ -6,27 +6,32 @@
    - A part with round corners never hides what stands out of it (overflow): that needs a mask, and a mask ends the batch.
    Loaded last. Only for the computer (class "computer"); the phone keeps its own look. */
 
+/* The painting is the page: no gold line around it (and without round corners it needs no mask). */
+.computer .skill-detail-host, .computer .side-view, .computer .bank, .computer .combat-view, .computer .detail.camp, .computer .detail.town, .computer .detail { border-width: 0; border-radius: 0; }
+
 /* ===== The frame of the game: top beam, skill board, and what runs on the dark ground ===== */
 .computer .screen { background-color: rgb(20, 11, 10); }
 .computer .header { background-image: url("../Art/UI/Painted/beam.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.8px; -unity-slice-type: sliced; padding-left: 26px; padding-right: 30px; }
-.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: rgba(228, 156, 84, 0.14); }
+.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: rgba(228, 156, 84, 0.013); }
 .computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 66px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
 .computer .header-nav .skill-row.nav-tile.skill-row--selected .nav-tile__name { color: rgb(255, 246, 222); }
 /* The keyboard and the controller have a ring of their own (UiFeel), so a place needs no other picture under them. */
-.computer.feel-keys .header-nav .skill-row.nav-tile:focus, .feel-keys .computer .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: rgba(228, 156, 84, 0.14); }
+.computer.feel-keys .header-nav .skill-row.nav-tile:focus, .feel-keys .computer .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: rgba(228, 156, 84, 0.013); }
 .computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus, .feel-keys .computer .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-image: url("../Art/UI/Painted/chalk.png"); }
 .computer .header .header__right .header-new-button:hover, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover, .computer .header .total-badge.total-badge--open,
-.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: rgba(228, 156, 84, 0.14); border-radius: 4px; }
+.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: rgba(228, 156, 84, 0.013); border-radius: 4px; }
 .computer .header-nav .nav-tile .nav-tile__count { border-width: 0; border-radius: 11px; height: 22px; color: rgb(43, 22, 12); background-color: rgb(246, 229, 192); }
 .computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
 
 .computer .skill-list { background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; padding: 22px 8px 22px 10px; }
+.computer .skill-list .skill-list__head { top: -20px; right: 4px; }
+.computer .skill-list .skill-list__toggle, .computer .skill-list .skill-list__toggle:hover:enabled, .computer .skill-list .skill-list__toggle:active:enabled { background-image: none; }
 .computer .skill-list .skill-row, .computer .skill-list .skill-row:hover, .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-image: none; border-left-width: 0; padding-left: 8px; }
-.computer .skill-list .skill-row:hover { background-color: rgba(228, 156, 84, 0.10); }
-.computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-color: rgba(228, 156, 84, 0.20); }
+.computer .skill-list .skill-row:hover { background-color: rgba(228, 156, 84, 0.006); }
+.computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-color: rgba(228, 156, 84, 0.029); }
 .computer .skill-list .skill-row .badge--icon { background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .skill-list .skill-row .badge__icon { width: 38px; height: 38px; }
-.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.75); border-radius: 2px; overflow: visible; }
+.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.953); border-radius: 2px; overflow: visible; }
 .computer .skill-list .skill-row .bar__fill { background-image: none; border-radius: 2px; background-color: rgb(228, 156, 84); }
 .computer .skill-list .skill-row--gathering .bar .bar__fill { background-color: rgb(127, 174, 78); }
 .computer .skill-list .skill-row__percent { display: none; }
@@ -43,11 +48,14 @@
 .computer .resource-change-bar, .computer .resource-change-bar .skill-forecast { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .resource-change-bar .skill-forecast__picker, .computer .resource-change-bar .skill-forecast__metric, .computer .resource-change-bar .skill-forecast__item { background-color: rgba(0, 0, 0, 0); border-width: 0; padding-left: 0; padding-right: 0; margin-right: 26px; min-width: 0; }
 .computer .resource-change-bar .skill-forecast__metric-caption, .computer .resource-change-bar .skill-forecast__picker > .unity-base-field__label, .computer .resource-change-bar .skill-forecast__item-name { display: none; }
+.computer .resource-change-bar .skill-forecast__metric.skill-forecast__metric--eta { padding-right: 88px; }
+.computer .skill-forecast__metric--eta .button.goal-pin { right: 0; top: 12px; margin: 0; }
+.computer.larger-text .resource-change-bar .skill-forecast__metric.skill-forecast__metric--eta { padding-right: 116px; }
 .computer .resource-change-bar .skill-forecast__action { font-size: var(--text-20); }
 .computer .resource-change-bar .skill-forecast__metric-value, .computer .resource-change-bar .skill-forecast__item-rate, .computer .resource-change-bar .skill-forecast__metric--eta .skill-forecast__metric-value { font-size: var(--text-19); -unity-font-style: bold; color: rgb(246, 229, 192); }
 .computer .resource-change-bar .skill-forecast__item-icon { width: 36px; height: 36px; }
 .computer .resource-change-bar .skill-forecast__picker { width: 116px; }
-.computer .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 36px; border-width: 0; background-color: rgba(246, 229, 192, 0.07); }
+.computer .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 34px; padding: 0 2px; border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.218); background-color: rgba(0, 0, 0, 0); }
 .computer .resource-change-bar .skill-forecast__picker .unity-base-popup-field__text { font-size: var(--text-17); }
 
 /* ===== Buttons ===== */
@@ -64,13 +72,18 @@
 .computer .button.help-mark, .computer .button.help-mark:hover:enabled, .computer .button.help-mark:active:enabled,
 .computer .button.eye-mark, .computer .button.eye-mark:hover:enabled, .computer .button.eye-mark:active:enabled,
 .computer .button.goal-pin, .computer .button.goal-pin:hover:enabled, .computer .button.goal-pin:active:enabled {
-    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.5); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px; margin-left: 14px;
+    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px; margin-left: 14px;
 }
 .computer .button.word-button:hover:enabled, .computer .button.equipment-toggle:hover:enabled, .computer .button.skill-mastery-button:hover:enabled, .computer #skill-bonus-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
+/* Their mark is inside them, so they no longer measure their own words. */
+.computer .button.equipment-toggle { min-width: 100px; }
+.computer #skill-mastery-button { min-width: 82px; }
+.computer.larger-text .button.equipment-toggle { min-width: 136px; }
+.computer.larger-text #skill-mastery-button { min-width: 112px; }
 .computer .button.equipment-toggle--better { color: rgb(169, 216, 124); }
 
 /* ===== Gathering and hunting: things on a ridge, the chosen one large in front ===== */
-.computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .next-goal, .computer .skill-detail-host--place .section-title { display: none; }
+.computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .section-title { display: none; }
 .computer .skill-detail-host--place .detail__heading { justify-content: flex-end; margin-bottom: 6px; }
 .computer .skill-detail-host--place .equipment-toggle { margin-left: auto; }
 .computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
@@ -84,7 +97,7 @@
 .computer .actions--places .action-card--small > .action-card__heading { width: 100%; height: auto; }
 .computer .actions--places .action-card--small .action-card__top { flex-wrap: wrap; justify-content: center; align-items: center; padding: 8px 2px 12px 2px; }
 .computer .actions--places .action-card--small .action-card__name { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .actions--places .action-card--small.action-card--mystery > .action-card__name { padding: 8px 0 0 0; height: 42px; color: rgb(214, 185, 138); }
+.computer .actions--places .action-card--small.action-card--mystery > .action-card__name { padding: 3px 0 0 0; height: 42px; color: rgb(214, 185, 138); }
 .computer .actions--places .action-card__corner { position: relative; right: 0; top: 0; padding: 0; margin: 0 0 0 7px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .computer .actions--places .action-card__corner > .action-card__bank-symbol { display: none; }
 .computer .actions--places .action-card__corner-count { font-size: var(--text-17); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -93,6 +106,12 @@
 .computer .actions--places .action-card--active .action-card__top { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 2px; background-repeat: no-repeat; }
 .computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: -20px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .actions--places > .low-cards { left: 0; right: auto; top: -42px; }
+.computer .scene-herbalism .actions--places > .low-cards, .computer .scene-hunting .actions--places > .low-cards { left: auto; right: 0; }
+/* The places of herbalism and hunting are words like every tab, with their small painting beside them. */
+.computer .skill-detail-host--place .station-tab, .computer .skill-detail-host--place .station-tab:hover, .computer .skill-detail-host--place .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tab.station-tab--selected:hover { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0 18px 0 0; padding: 0 4px 9px 0; }
+.computer .skill-detail-host--place .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tab.station-tab--selected:hover { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
+.computer .skill-detail-host--place .station-tab .station-tab__name { font-size: var(--text-18); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .station-tab:hover .station-tab__name, .computer .skill-detail-host--place .station-tab.station-tab--selected .station-tab__name { color: rgb(255, 246, 222); }
 .computer .low-cards__button, .computer .low-cards__button:hover, .computer .low-cards__button:focus { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 5px 4px; font-size: var(--text-16); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .low-cards__button:hover, .computer .low-cards__button:focus { color: rgb(255, 246, 222); }
 .ridge { background-image: url("../Art/UI/Painted/ridge_forest.png"); -unity-background-scale-mode: stretch-to-fill; }
@@ -107,7 +126,9 @@
 .skill-detail-host .gather-panel > .landscape > .landscape__subject { width: 100%; height: 100%; margin: 0; }
 .gather-panel__side { position: absolute; left: 54%; right: 16px; top: 0; bottom: 30px; justify-content: center; }
 .gather-panel .gather-card { max-width: 440px; }
-.gather-panel .gather-card .action-card__icon-frame, .gather-panel .gather-card .action-card__owned, .gather-panel .gather-card .action-card__needs-caption, .gather-panel .gather-card .action-card__need .action-card__bank-pill { display: none; }
+.gather-panel .gather-card .action-card__icon-frame, .gather-panel .gather-card .action-card__needs-caption, .gather-panel .gather-card .action-card__need .action-card__bank-pill { display: none; }
+/* The amount stands under the thing on the ridge. */
+.gather-panel .gather-card .action-card__owned { position: absolute; visibility: hidden; }
 .gather-panel .gather-card .action-card__labels { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 .gather-panel .gather-card .action-card__top { width: 100%; margin-bottom: 8px; }
 .gather-panel .gather-card .action-card__name { margin: 0; padding: 0; font-size: var(--text-38); color: rgb(246, 229, 192); text-shadow: 0 2px 4px rgb(0, 0, 0); }
@@ -117,7 +138,7 @@
 .gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
 .gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
 .gather-panel .gather-card .action-card__need-name { font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.gather-panel .gather-card > .bar { position: relative; left: 0; bottom: 0; width: 340px; max-width: 100%; height: 14px; margin: 14px 0 0 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.72); border-radius: 4px; overflow: visible; visibility: visible; }
+.gather-panel .gather-card > .bar { position: relative; left: 0; bottom: 0; width: 340px; max-width: 100%; height: 14px; margin: 14px 0 0 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.939); border-radius: 4px; overflow: visible; visibility: visible; }
 .gather-panel .gather-card > .bar > .bar__fill { background-image: none; border-radius: 4px; background-color: rgb(228, 156, 84); }
 .gather-panel__buttons { flex-direction: row; align-items: center; margin-top: 18px; }
 .button.gather-panel__button { min-width: 128px; min-height: 48px; margin: 0; font-size: var(--text-19); }
@@ -127,20 +148,22 @@
 
 /* ===== The bank: everything stands on shelves. The number is written on the edge of the plank, the name comes to the thing one points at ===== */
 .computer #bank-view .detail__name { display: none; }
-.computer .bank__header { background-image: none; margin: 0 0 4px 0; padding: 0 48px 0 0; min-height: 44px; justify-content: flex-end; align-items: center; }
+.bank__shade { display: none; }
+.computer .bank__shade { display: flex; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: url("../Art/UI/Painted/shade.png"); -unity-slice-left: 90; -unity-slice-right: 90; -unity-slice-top: 90; -unity-slice-bottom: 90; -unity-slice-scale: 1px; -unity-slice-type: sliced; }
+.computer .bank__header { background-image: none; margin: -8px 0 4px 0; padding: 0 48px 0 0; min-height: 44px; justify-content: flex-end; align-items: center; }
 .computer .bank__stat { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer #bank-slots { font-size: var(--text-20); -unity-font-style: bold; }
 .computer .bank__tools { position: absolute; left: 26px; top: 24px; margin: 0; }
 .computer .bank__search { width: 230px; margin: 0 14px 0 0; }
 .computer .bank__sort { width: 210px; }
 .computer .bank__sort > .unity-base-field__label { display: none; }
-.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-width: 0; min-height: 36px; background-color: rgba(10, 5, 4, 0.66); }
-.computer .bank__search > .unity-base-text-field__input:focus, .computer .bank__sell-amount > .unity-base-text-field__input:focus { border-width: 0; background-color: rgba(10, 5, 4, 0.86); }
+.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-width: 0; min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
+.computer .bank__search > .unity-base-text-field__input:focus, .computer .bank__sell-amount > .unity-base-text-field__input:focus { border-width: 0; background-color: rgba(10, 5, 4, 0.987); }
 .computer .bank__tools > .button, .computer .bank__tools > .button:hover:enabled, .computer .bank__tools > .button:active:enabled, .computer .bank__tools > .button:disabled,
 .computer .bank__stats > .button, .computer .bank__stats > .button:hover:enabled, .computer .bank__stats > .button:active:enabled,
 .computer .bank__mark-button, .computer .bank__mark-button:hover:enabled, .computer .bank__mark-button:active:enabled, .computer .bank__mark-button:disabled,
 .computer .button.bank__item-close, .computer .button.bank__item-close:hover:enabled, .computer .button.bank__item-close:active:enabled {
-    background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.5); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; padding: 5px 6px; margin: 0 0 0 18px;
+    background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; padding: 5px 6px; margin: 0 0 0 18px;
 }
 .computer .bank__tools > .button:hover:enabled, .computer .bank__stats > .button:hover:enabled, .computer .bank__mark-button:hover:enabled, .computer .button.bank__item-close:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
 .computer .bank__mark-button:disabled { opacity: 0.5; }
@@ -153,7 +176,7 @@
 .computer .bank__tabs-scroll { margin-bottom: 0; }
 
 .computer .bank__grid { background-image: url("../Art/UI/Painted/shelf_row.png"); background-size: 100% 142px; background-repeat: no-repeat repeat; background-position-y: top 0; padding: 0 14px; min-height: 142px; flex-shrink: 0; }
-.computer .bank__scroll { flex-grow: 1; margin-bottom: 0; }
+.computer .bank__scroll { flex-grow: 1; margin: 6px 0 0 0; }
 .computer .bank-slot, .computer .bank-slot:hover, .computer .bank-slot.bank-slot--empty, .computer .bank-slot.bank-slot--selected, .computer .bank-slot.gear--uncommon, .computer .bank-slot.gear--rare, .computer .bank-slot.gear--legendary { width: 7.14%; height: 142px; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); }
 .computer .bank__grid--8 > .bank-slot { width: 12.500%; }
 .computer .bank__grid--9 > .bank-slot { width: 11.111%; }
@@ -188,7 +211,7 @@
 .computer.text-140 .bank__grid > .bank-slot { height: 158px; }
 
 /* The chosen thing lies on the counter: the one board of the page. */
-.computer .bank__item { background-image: url("../Art/UI/Painted/board_wide.png"); -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 52; -unity-slice-bottom: 52; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; min-height: 236px; margin: 10px 0 0 0; padding: 30px 660px 26px 220px; -unity-background-image-tint-color: white; }
+.computer .bank__item { background-image: url("../Art/UI/Painted/board_wide.png"); -unity-slice-left: 220; -unity-slice-right: 220; -unity-slice-top: 126; -unity-slice-bottom: 130; -unity-slice-scale: 0.48px; -unity-slice-type: sliced; min-height: 236px; margin: 10px 0 0 0; padding: 30px 660px 26px 220px; -unity-background-image-tint-color: white; }
 .computer .bank__item.bank__item--none { display: none; }
 .computer .bank__item-head { margin: 0; }
 .computer .bank__item-icon { position: absolute; left: -176px; top: 6px; width: 144px; height: 144px; margin: 0; }
@@ -216,8 +239,11 @@
 .computer .shop-view .side-view__status.shop-status { position: absolute; right: 52px; top: 6px; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-view .shop-merchant-button { position: absolute; right: 52px; top: 36px; }
 .computer .shop-view .shop-categories { margin: 0; }
+.computer .button.sold-lately-button, .computer .button.sold-lately-button:hover:enabled, .computer .button.sold-lately-button:active:enabled, .computer .button.sold-lately-button:disabled { background-image: none; min-width: 0; height: auto; padding: 5px 8px 6px 8px; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); color: rgb(246, 229, 192); font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-groups { margin: 0; padding: 0; }
 .computer .shop-category, .computer .shop-category:hover, .computer .shop-category.shop-group, .computer .shop-category.shop-group:hover { width: auto; min-width: 0; min-height: 44px; margin: 0 22px 0 0; padding: 2px 6px 10px 6px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); font-size: var(--text-20); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .shop-category.shop-group, .computer .shop-category.shop-group:hover { min-width: 104px; }
+.computer.larger-text .shop-category.shop-group, .computer.larger-text .shop-category.shop-group:hover { min-width: 140px; }
 .computer .shop-category:hover { color: rgb(255, 246, 222); }
 .computer .shop-category.shop-category--selected, .computer .shop-category.shop-category--selected:hover { color: rgb(255, 246, 222); background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .shop-tabgroup.shop-skills { background-image: none; padding: 2px 0 0 0; margin: 0; }
@@ -234,13 +260,13 @@
 .computer .shop-view .shop-part > .button--primary { position: absolute; left: 0; top: 4px; min-height: 52px; margin: 0; padding: 4px 26px; font-size: var(--text-18); }
 .computer .shop-view .shop-cards { margin-top: 12px; }
 .computer .shop-view .shop-part--set .shop-cards { margin-top: 64px; }
-.computer .shop-view .shop-card { flex-direction: column; align-items: center; width: 16.66%; min-height: 0; margin: 0 0 22px 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .shop-view .shop-card__top { flex-direction: column; align-items: center; flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 0; }
+.computer .shop-view .shop-card { flex-direction: column; align-items: center; width: 16.66%; flex-grow: 1; min-height: 0; margin: 0 0 22px 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .shop-view .shop-card__top { flex-direction: column; align-items: center; flex-grow: 1; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 0; }
 .computer .shop-view .shop-card__icon { width: 108px; height: 108px; margin: 0 0 -5px 0; }
-.computer .shop-view .shop-card__body { width: 100%; align-items: center; padding: 36px 10px 0 10px; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 28px; background-position-x: left; background-position-y: top; background-repeat: no-repeat; }
+.computer .shop-view .shop-card__body { width: 100%; align-items: center; flex-grow: 1; padding: 36px 4px 0 4px; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 28px; background-position-x: left; background-position-y: top; background-repeat: no-repeat; }
 .computer .shop-view .shop-card__name { font-size: var(--text-19); color: rgb(246, 229, 192); -unity-text-align: upper-center; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .game-fonts.computer .shop-view .shop-card__name, .game-fonts.computer .shop-view .upgrade-row__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
-.computer .shop-view .shop-card__detail { font-size: var(--text-17); color: rgb(214, 185, 138); -unity-text-align: upper-center; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .shop-view .shop-card__detail { flex-grow: 1; font-size: var(--text-17); color: rgb(214, 185, 138); -unity-text-align: upper-center; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-view .shop-card__early { color: rgb(240, 146, 122); }
 .computer .shop-view .shop-card__button, .computer .shop-view .shop-card__packs > .shop-card__button { margin: 8px 0 0 0; min-height: 42px; padding: 4px 18px; font-size: var(--text-17); }
 .computer .shop-view .shop-card .shop-price { margin: 12px 0 0 0; font-size: var(--text-18); -unity-text-align: middle-center; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -251,7 +277,7 @@
 
 .computer .shop-view .shop-part.shop-fold { margin-bottom: 14px; }
 .computer .shop-view .shop-part.shop-fold--open { background-color: rgba(0, 0, 0, 0); }
-.computer .shop-view .shop-part.shop-fold { background-image: url("../Art/UI/Painted/board_wide.png"); -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 52; -unity-slice-bottom: 52; -unity-slice-scale: 0.42px; -unity-slice-type: sliced; padding: 8px 34px 10px 34px; }
+.computer .shop-view .shop-part.shop-fold { background-image: url("../Art/UI/Painted/board_wide.png"); -unity-slice-left: 220; -unity-slice-right: 220; -unity-slice-top: 126; -unity-slice-bottom: 130; -unity-slice-scale: 0.5px; -unity-slice-type: tiled; padding: 8px 34px 10px 34px; }
 .computer .shop-view .shop-part.shop-fold--open { padding-bottom: 26px; }
 .computer .shop-fold__head, .computer .shop-fold__head:hover { background-image: none; padding: 6px 4px; }
 .computer .shop-fold__title { font-size: var(--text-22); color: rgb(246, 229, 192); }
@@ -260,7 +286,7 @@
 .computer .shop-fold__arrow, .computer .shop-fold__head:hover .shop-fold__arrow { border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-24); }
 .computer .shop-fold__body { padding: 0 4px; }
 .computer .shop-view .upgrade-heading { background-color: rgba(0, 0, 0, 0); padding: 0; margin: 0 0 4px 0; font-size: var(--text-17); color: rgb(214, 185, 138); -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
-.computer .shop-view .upgrade-list .upgrade-row { width: 48.6%; min-height: 84px; margin: 0; padding: 8px 2px; border-width: 0; border-bottom-width: 1px; border-color: rgba(214, 185, 138, 0.2); border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .shop-view .upgrade-list .upgrade-row { width: 48.6%; min-height: 84px; margin: 0; padding: 8px 2px; border-width: 0; border-bottom-width: 1px; border-color: rgba(214, 185, 138, 0.029); border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .shop-view .upgrade-row__mark { width: 40px; margin-right: 8px; border-width: 0; align-items: flex-start; font-size: var(--text-19); -unity-font-style: bold; color: rgb(214, 185, 138); }
 .computer .shop-view .upgrade-row__name { font-size: var(--text-18); color: rgb(246, 229, 192); }
 .computer .shop-view .upgrade-row__effect { font-size: var(--text-17); color: rgb(169, 216, 124); }
@@ -270,10 +296,10 @@
 .computer .shop-view .upgrade-row__why { font-size: var(--text-16); -unity-text-align: middle-right; }
 .computer .shop-view .upgrade-row__side > .goal-pin { align-self: flex-end; }
 /* One amber button on the page at most: "Buy all and put them on". */
-.computer .shop-view .upgrade-row__buy.button--primary, .computer .shop-view .upgrade-row__buy.button--primary:hover:enabled, .computer .shop-view .upgrade-row__buy.button--primary:active:enabled, .computer .shop-view .space-state__buy.button--primary, .computer .shop-view .space-state__buy.button--primary:hover:enabled, .computer .shop-view .space-state__buy.button--primary:active:enabled { background-image: url("../Art/UI/Painted/button.png"); color: rgb(246, 229, 192); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9); }
+.computer .shop-view .upgrade-row__buy.button--primary, .computer .shop-view .upgrade-row__buy.button--primary:hover:enabled, .computer .shop-view .upgrade-row__buy.button--primary:active:enabled, .computer .shop-view .space-state__buy.button--primary, .computer .shop-view .space-state__buy.button--primary:hover:enabled, .computer .shop-view .space-state__buy.button--primary:active:enabled { background-image: url("../Art/UI/Painted/button.png"); color: rgb(246, 229, 192); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.994); }
 
 /* ===== The fight: the painting is free for the two who fight. The gear hangs on the one board, health and warnings are plain bars ===== */
-.computer .combat-stage { padding: 10px 24px 12px 18px; background-color: rgba(8, 8, 20, 0.22); }
+.computer .combat-stage { padding: 10px 24px 12px 18px; background-color: rgba(8, 8, 20, 0.421); }
 /* The three stand on the upper edge of the board, their names are written on it. */
 .computer .combat-stage > .combat-classes, .computer .screen--low .combat-stage > .combat-classes, .computer .screen--low .combat-stage.combat-stage--choosing > .combat-classes { position: absolute; left: 24px; top: 4px; width: 332px; height: 142px; margin: 0; }
 .computer .combat-classes > .class-button, .computer .combat-classes > .class-button:hover, .computer .combat-classes > .class-button.skill-row--selected, .computer .combat-classes > .class-button.skill-row--selected:hover { flex-direction: column; align-items: center; justify-content: flex-end; width: 33.33%; min-width: 0; height: 100%; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 0 0 12px 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
@@ -289,13 +315,13 @@
 .computer .combat-classes .class-button__bar { display: none; }
 .computer .combat-classes .class-button__camp { position: absolute; left: 0; bottom: 26px; margin: 0; }
 
-.computer .combat-stage > .combat-stage__health-row { height: 66px; margin: 0 0 0 360px; }
+.computer .combat-stage > .combat-stage__health-row { height: 66px; margin: 0 104px 0 360px; }
 .computer .combat-stage__main { margin-top: -66px; }
 .computer .combat-stage--choosing .combat-stage__main { margin-top: 0; }
 .computer .combat-scene { margin-top: 66px; margin-bottom: 58px; }
 .computer .combat-health-card, .computer .screen--low .combat-health-card { width: 48.8%; padding: 0; border-width: 0; background-image: none; }
 .computer .combat-health-card__name { margin: 0 0 4px 0; padding: 0; font-size: var(--text-20); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .combat-health-card__bar { height: 28px; padding: 0; background-image: none; background-color: rgba(10, 4, 4, 0.74); border-width: 0; border-radius: 4px; overflow: visible; }
+.computer .combat-health-card__bar { height: 28px; padding: 0; background-image: none; background-color: rgba(10, 4, 4, 0.948); border-width: 0; border-radius: 4px; overflow: visible; }
 .computer .combat-health-card__fill { background-image: none; border-radius: 4px; background-color: rgb(184, 64, 44); }
 .computer .combat-health-card__fill.combat-health-card__fill--player { background-color: rgb(109, 154, 63); }
 .computer .combat-health-card__fill.barrier-fill { background-color: rgb(74, 114, 176); }
@@ -310,7 +336,7 @@
 .computer .combat-loadout-panel > .combat-equipment-slots { margin: 0; padding: 0; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 16px; background-position-x: left; background-position-y: bottom; background-repeat: no-repeat; }
 .computer .combat-equipment-slots .combat-equipment-spacer { display: none; }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-slot, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { position: absolute; max-height: none; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { background-color: rgba(228, 156, 84, 0.16); }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { background-color: rgba(228, 156, 84, 0.018); }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-cell--helmet { left: 33%; top: 0%; width: 34%; height: 18.5%; }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-cell--weapon { left: 0%; top: 17%; width: 31%; height: 24%; }
 .computer .combat-equipment-slots .combat-equipment-slot.gear-cell--chest { left: 31%; top: 18.5%; width: 38%; height: 25.5%; }
@@ -335,7 +361,7 @@
 .combat-guard { display: none; }
 .computer .combat-guard { display: flex; flex-direction: row; align-items: center; flex-shrink: 0; min-height: 48px; margin: 8px 0 0 0; }
 .computer .combat-guard > .class-button--defence, .computer .combat-guard > .class-button--defence:hover { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-width: 0; margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .combat-guard > .class-button--defence:hover { background-color: rgba(228, 156, 84, 0.16); }
+.computer .combat-guard > .class-button--defence:hover { background-color: rgba(228, 156, 84, 0.018); }
 .computer .combat-guard .class-button__picture { width: 42px; height: 42px; margin: 0 8px 0 2px; }
 .computer .combat-guard .class-button__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .computer .combat-guard .class-button__name { flex-grow: 0; margin: 0 7px 0 0; font-size: var(--text-18); color: rgb(246, 229, 192); }
@@ -360,15 +386,15 @@
 .computer .combat-loadout-panel > .combat-gear-more > .button:hover:enabled,
 .computer .combat-loadout-panel > .combat-gear-more > .button:active:enabled,
 .computer .combat-loadout-panel > .combat-gear-more > .button:disabled {
-    background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.5); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; flex-grow: 0; flex-basis: auto; width: auto; margin: 4px 14px 0 0; padding: 4px 6px 5px 6px;
+    background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; flex-grow: 0; flex-basis: auto; width: auto; margin: 4px 14px 0 0; padding: 4px 6px 5px 6px;
 }
 .computer .combat-loadout-panel > .gear-bonus-pair > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-more > .button:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
 .computer .combat-loadout-panel > .combat-gear-row > .button { margin: 0 0 0 16px; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
-.computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgba(10, 4, 4, 0.74); }
+.computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgba(10, 4, 4, 0.948); }
 .computer .combat-scene > .move-warning > .move-warning__fill { border-radius: 4px; }
-.computer .combat-scene > .combat-enemy-sheet { position: absolute; left: 51.2%; right: 0; top: 30px; bottom: auto; width: auto; height: 130px; margin: 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .combat-scene > .combat-enemy-sheet { position: absolute; left: 46.8%; right: 0; top: 30px; bottom: auto; width: auto; height: 130px; margin: 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-enemy-sheet > .combat-panel-heading, .computer .combat-enemy-sheet .combat-enemy-sheet__drop-heading { display: none; }
 .computer .combat-enemy-sheet .combat-enemy-sheet__stats { flex-direction: row; flex-wrap: wrap; margin: 0; }
 .computer .combat-enemy-sheet .combat-stat-row { flex-direction: row; justify-content: flex-start; align-items: center; margin: 0 26px 0 0; padding: 0; border-width: 0; }
@@ -383,8 +409,8 @@
 .computer .combat-enemy-sheet .drop-chip__chance { font-size: var(--text-18); -unity-font-style: bold; color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .drop-chip__chance { margin: 0 0 0 6px; padding: 0; flex-shrink: 0; font-size: var(--text-14); color: rgb(235, 221, 201); }
 
-.computer .combat-scene > .combat-scene__location { display: none; }
-.computer .combat-scene > .combat-scene__pace { left: 0; right: 51.2%; margin-top: 48px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: upper-left; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .combat-scene > .combat-scene__location { left: 46.8%; right: 0; top: 2px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-left; font-size: var(--text-17); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .combat-scene > .combat-scene__pace { left: 0; right: 55.4%; margin-top: 48px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: upper-left; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .combat-scene > .combat-scene__message { background-color: rgba(0, 0, 0, 0); font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .combat-stage__footer { position: absolute; left: 378px; right: 24px; bottom: 12px; min-height: 50px; padding: 0; }
 .computer .combat-stage__footer > .button { min-height: 48px; min-width: 150px; margin: 0 8px; font-size: var(--text-18); padding: 4px 22px; }

@@ -497,7 +497,9 @@ namespace Pachari.UI
             stageRun.SetEnabled(combat.IsActive);
             stageRun.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             stageLocation.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
-            stageMessage.style.display = !string.IsNullOrEmpty(combat.LastMessage) ? DisplayStyle.Flex : DisplayStyle.None;
+            // "Fighting ..." stands in the bar below already. On a computer only news come into the painting.
+            bool isNews = !string.IsNullOrEmpty(combat.LastMessage) && (OnPhone() || !combat.LastMessage.StartsWith("Fighting ", System.StringComparison.Ordinal));
+            stageMessage.style.display = isNews ? DisplayStyle.Flex : DisplayStyle.None;
             if (!hasEnemy && stageRespawn != null)
             {
                 stageRespawn.style.display = DisplayStyle.None;

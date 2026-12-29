@@ -95,7 +95,11 @@ namespace Pachari.UI
             else if (narrow) nextGoalButton.BringToFront(); // the rod and bait buttons are made anew: it stays below them
             nextGoalButton.EnableInClassList("next-goal--under", narrow);
             var next = MasteryRoad.NextFor(currentSession, database, selected.Id);
-            SetDisplay(nextGoalButton, next != null);
+            // On the pages where the painting is the ground (gathering), Mastery says it when one points at it.
+            bool quiet = skillDetailHost != null && skillDetailHost.ClassListContains("skill-detail-host--place");
+            if (quiet && next != null && skillMasteryButton != null)
+                skillMasteryButton.tooltip += $"\nNext at level {next.Level}: {next.RewardText(currentSession.Titles.Catalog)}";
+            SetDisplay(nextGoalButton, next != null && !quiet);
             if (next == null) return;
             nextGoalCaption.text = $"NEXT REWARD: LEVEL {next.Level}";
             nextGoalText.text = next.RewardText(currentSession.Titles.Catalog);

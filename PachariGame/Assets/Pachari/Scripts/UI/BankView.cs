@@ -69,6 +69,11 @@ namespace Pachari.UI
         {
             this.root = root;
             grid = root.Q("bank-grid");
+            // It takes the light out of the painting behind the shelves, so that every name can be read.
+            root.Q(className: "bank__shade")?.RemoveFromHierarchy();
+            var shade = new VisualElement { pickingMode = PickingMode.Ignore };
+            shade.AddToClassList("bank__shade");
+            root.Insert(0, shade);
             tabs = root.Q("bank-tabs");
             if (root.Q<Button>("bank-item-close") is { } close) close.clicked += () => CloseItem();
             emptyTab = root.Q("bank-tab-empty");
