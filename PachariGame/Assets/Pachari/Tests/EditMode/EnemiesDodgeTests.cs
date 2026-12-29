@@ -251,6 +251,84 @@ namespace Pachari.Tests
             Assert.That(t, Is.InRange(said * .9, said * 1.2), "in a raid");
         }
 
+        /// <summary>
+        /// Runs until the player falls: the time that was shown is about the time until the last potion is drunk, whether the kind of damage is right or wrong. Before that nobody
+        /// falls, and afterwards the player does and nothing begins again.
+        /// </summary>
+        [Test] public void RunsUntilTheFallLastAboutAsLongAsItSays() => Cases.Run(this);
+        private void RunsUntilTheFallLastAboutAsLongAsItSays([Values("clockwork_cellar", "frostbound_crypt", "hollow_throne")] string id, [Values("melee", "ranged", "magic")] string style, [Values(true, false)] bool best)
+        {
+            var dungeon = database.Dungeons.Single(d => d.Id == id);
+            int level = Math.Min(99, dungeon.RecommendedLevel + 2);
+            var session = Fighter(level);
+            var combat = session.Combat;
+            if (style != "melee")
+            {
+                // The one that is right for most of the dungeon, or wrong for most.
+                int Worth(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * (w.Enemy.Spot.MatchOf(type) switch { TypeMatch.Right => 1, TypeMatch.Wrong => -1, _ => 0 }));
+                combat.TakeType((style == "magic" ? DamageTypes.Elements : DamageTypes.Hits).OrderByDescending(t => best ? Worth(t) : -Worth(t)).First());
+            }
+            else if (!best) return; // the sword is what it is
+            var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).ToList();
+            foreach (var kind in kinds) session.Inventory.Set(kind.Id, 0);
+            var potion = kinds.First(p => combat.IsStrongEnough(p, dungeon, style));
+            Assert.IsTrue(session.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99));
+            session.Inventory.Set(potion.Id, 1000);
+            string arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
+            session.Inventory.Set(arrows, 1_000_000);
+            int need = combat.NeedOf(dungeon, style).Potions;
+            long held = Math.Max(60, need * 6);
+            session.Inventory.Set(potion.Id, held);
+            UnityEngine.Random.InitState(9);
+            Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), style);
+            var said = combat.SuppliesNow[0];
+            string what = $"{id} {style} {combat.DamageTypeOf(style)} at {level}, {held} {potion.Id}: {said.Line}";
+            int t = 0;
+            void Live(Func<bool> goesOn, double most)
+            {
+                for (double end = t + most; t < end && combat.IsActive && goesOn(); t++)
+                {
+                    combat.Tick(1f);
+                    if (t % 60 == 0) foreach (string skill in CombatSkills.Ids) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+                }
+            }
+            Live(() => session.Inventory.Count(potion.Id) > 0, said.Seconds * 3);
+            Assert.IsTrue(combat.IsActive, $"{what}: nobody falls while potions are there, second {t}");
+            Assert.That(t, Is.InRange(said.Seconds * .75, said.Seconds * 1.8), what);
+            long runs = combat.DefeatedCount(id);
+            Assert.Greater(runs, 1, what);
+            Live(() => true, 24 * 3600);
+            Assert.IsTrue(combat.IsDead, $"{what}: without potions the player falls");
+            Assert.IsEmpty(session.WorkGoals.All, what);
+        }
+
+        /// <summary>Arrows that run out stop no run either. The time that is shown for them is right, and makeshift ones miss as often.</summary>
+        [Test]
+        public void TheRunsGoOnWithoutArrowsAndTheTimeWasRight()
+        {
+            var dungeon = database.Dungeons.Single(d => d.Id == "frostbound_crypt");
+            var session = Fighter(Math.Min(99, dungeon.RecommendedLevel + 2));
+            var combat = session.Combat;
+            combat.TakeType(CombatDamageType.Slashing);
+            string arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), potion = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
+            session.Inventory.Set(potion, 1_000_000);
+            session.Inventory.Set(arrows, 1200);
+            UnityEngine.Random.InitState(4);
+            Assert.IsTrue(combat.StartDungeon(dungeon, "ranged"), combat.LastMessage);
+            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), "ranged");
+            var said = combat.SuppliesNow[1];
+            int t = 0, shots = 0;
+            combat.Hit += mine => { if (mine) shots++; };
+            combat.Missed += () => shots++;
+            for (; t < 4 * 3600 && combat.IsActive && session.Inventory.Count(arrows) > 0; t++) combat.Tick(1f);
+            Assert.That(shots, Is.InRange(1200, 1202), "one arrow for each shot, hit or miss");
+            Assert.That(t, Is.InRange(said.Seconds * .9, said.Seconds * 1.3), said.Line);
+            long runs = combat.DefeatedCount(dungeon.Id);
+            for (int i = 0; i < 3600 && combat.IsActive; i++) combat.Tick(1f);
+            Assert.Greater(combat.DefeatedCount(dungeon.Id), runs, "the next runs begin without arrows");
+        }
+
         /// <summary>A hit without any kind, as a spell without its element, is never right and never wrong.</summary>
         [Test]
         public void AHitWithoutAKindMeetsThePlainDodgeChance()
