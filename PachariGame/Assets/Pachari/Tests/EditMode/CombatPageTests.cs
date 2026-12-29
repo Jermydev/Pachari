@@ -111,13 +111,14 @@ namespace Pachari.Tests
             for (int i = 0; i < 5; i++) Picture(50);
             var strip = Panel.ClassStrip;
             var row = strip.Children().Select(b => b.worldBound).ToList();
-            Assert.AreEqual(4, row.Count);
-            for (int i = 1; i < 4; i++)
+            Assert.AreEqual(3, row.Count);
+            for (int i = 1; i < 3; i++)
             {
                 Assert.AreEqual(row[0].y, row[i].y, .5f);
                 Assert.GreaterOrEqual(row[i].x, row[i - 1].xMax);
             }
-            Assert.LessOrEqual(row[3].yMax, root.Q(className: "combat-stage__main").worldBound.yMin + 1f);
+            Assert.LessOrEqual(row[2].yMax, root.Q(className: "gear-cell--helmet").worldBound.yMin + 1f, "they stand on top of the gear");
+            Assert.GreaterOrEqual(root.Q("class-defence").worldBound.yMin, root.Q(className: "gear-cell--ring1").worldBound.yMax - 1f, "Defense stands under it");
             Call("ShowClassPage", true);
             for (int i = 0; i < 3; i++) Picture(50);
             Assert.IsFalse(LivelyTouches.IsShown(strip));

@@ -55,6 +55,8 @@ namespace Pachari.UI
         {
             bool onStage = combat.CurrentEnemy == null && !OnPhone();
             PlaceEnemyFacts();
+            bool onBoard = !OnPhone();
+            if (gearFootOnBoard != onBoard) { gearFootOnBoard = onBoard; PlaceGearFoot(onBoard); }
             combatStage.EnableInClassList("combat-stage--choosing", onStage);
             if (onStage != ChoiceOnStage)
             {
@@ -62,7 +64,6 @@ namespace Pachari.UI
                 home.Add(combatView);
                 home.Add(dungeonView);
                 combatView.style.backgroundImage = onStage || database.CombatBackdrop == null ? StyleKeyword.Null : new StyleBackground(database.CombatBackdrop);
-                PlaceGearFoot(onStage);
                 startProblem = false;
                 if (onStage)
                 {

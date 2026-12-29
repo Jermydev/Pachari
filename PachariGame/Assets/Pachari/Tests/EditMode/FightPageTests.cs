@@ -67,7 +67,7 @@ namespace Pachari.Tests
             Redraw();
             Assert.IsFalse(Choosing);
             foreach (var name in new[] { "combat-view", "dungeon-view" }) Assert.IsNotNull(Window.Q(name), name);
-            Assert.IsNotNull(root.Q(className: "combat-scene").Q("special-bar"), "the special attacks are back beside the fight");
+            Assert.IsNotNull(root.Q(className: "combat-loadout-panel").Q("special-bar"), "the board stays as it was");
             Assert.IsFalse(IsOpen(Window));
             panel.ShowDungeons();
             Assert.IsTrue(IsOpen(Window), "during a fight the window opens");

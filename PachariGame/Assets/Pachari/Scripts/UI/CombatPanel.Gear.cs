@@ -32,6 +32,9 @@ namespace Pachari.UI
         // "Both hands" for a staff, a greatsword, a spear or a bow. An archer's ammo is at the bottom right.
         private const int OffHandCell = 8, AmmoCell = 14;
 
+        // What the cells are called in the styles: on a computer they hang like a body on the board, the small things lie on a shelf below (Painted.uss).
+        private static readonly string[] CellNames = { "", "helmet", "", "ring1", "charm", "accessory", "weapon", "chest", "offhand", "potion", "legs", "ring2", "", "boots", "ammo" };
+
         /// <summary>The fifteen cells of a fighter's gear, three beside each other: which slot each is, or the shield; neither is an empty cell.</summary>
         internal static IEnumerable<(EquipmentSlot? slot, bool shield)> CellsFor(string style) => CombatSlotLayout.Select((_, i) => CellAt(i, style));
 
@@ -77,7 +80,7 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
+                if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { var taken = BothHandsCell(style); taken.AddToClassList("gear-cell--offhand"); combatEquipmentSlots.Add(taken); continue; }
                 var (position, shield) = CellAt(i, style);
                 if (!position.HasValue && !shield)
                 {
@@ -97,6 +100,7 @@ namespace Pachari.UI
                 if (slot == EquipmentSlot.Ammo) item = shot; // the same for arrows, and with none the slot says what is shot instead
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
+                button.AddToClassList("gear-cell--" + CellNames[i]);
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 button.tooltip = makeshift ? combat.NoAmmoText : item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"
@@ -123,7 +127,7 @@ namespace Pachari.UI
                 button.Add(shortName);
                 var look = new GearSlot(button, icon);
                 button.EnableInClassList("combat-equipment-slot--makeshift", makeshift);
-                look.Say(makeshift ? "Makeshift" : item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slotLabel : SlotWord(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName), empty: item == null);
+                look.Say(makeshift ? "Makeshift" : item == null ? ItemDefinition.IsRingSlot(slot) ? "Ring" : slot == EquipmentSlot.Potion ? "No potion" : slotLabel : SlotWord(slot == EquipmentSlot.Potion ? PotionKind(item) : item.DisplayName), empty: item == null);
                 if (item != null && isCount)
                 {
                     countedSlots.Add((button, look, itemName, shortName, slot, item, worn));

@@ -4,15 +4,19 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// What stands under the gear. While a fight is chosen that is everything about how the player fights: the stance, Mastery, what protects them and the
-    /// special attacks. In a fight the stance, the protection and the special attacks go back to their places around the scene. The buttons that are needed
-    /// now and then are folded away behind "More".
+    /// What stands under the gear: everything about how the player fights. Defense and what protects them, the special attacks, the stance and Mastery.
+    /// The buttons that are needed now and then are folded away behind "More".
     /// </summary>
     public sealed partial class CombatPanel
     {
         private VisualElement gearPair, gearRow, gearMore;
         private Button moreButton;
         private Label wornSet;
+        private VisualElement guardRow;
+        private bool? gearFootOnBoard;
+
+        /// <summary>The row under the gear for Defense (made by the screen, which knows its level) and what protects the player. Not on a phone.</summary>
+        public VisualElement GuardRow => guardRow;
 
         private void BuildGearFoot()
         {
@@ -26,6 +30,8 @@ namespace Pachari.UI
             moreButton.AddToClassList("gear-bonus-button");
             gearPair.Add(moreButton);
             SetGearMore(false);
+            guardRow = gear.Q("combat-guard") ?? new VisualElement { name = "combat-guard" };
+            guardRow.AddToClassList("combat-guard");
             BuildTypes();
         }
 
@@ -45,25 +51,31 @@ namespace Pachari.UI
             if (facts != null && facts.parent != home) home.Add(facts);
         }
 
-        private void PlaceGearFoot(bool choosing)
+        /// <summary>On a computer the board is the same while a fight is chosen and during it, so nothing is looked for twice. On a phone the stance, the protection
+        /// and the special attacks stand around the scene.</summary>
+        private void PlaceGearFoot(bool onBoard)
         {
             var specials = effects.Specials.Root;
-            if (choosing)
+            var board = gearPair.parent;
+            if (onBoard)
             {
-                gearPair.Insert(0, stanceButton);
+                board.Insert(board.IndexOf(gearPair), guardRow);
+                guardRow.Add(stageBlock);
+                board.Insert(board.IndexOf(gearPair), typePicker);
+                board.Insert(board.IndexOf(gearPair), gearRow);
                 gearRow.Add(specials);
-                gearRow.Add(moreButton);
-                gearPair.parent.Insert(gearPair.parent.IndexOf(gearRow), stageBlock);
+                gearRow.Add(stanceButton);
             }
             else
             {
-                // On the computer the protection stays on the board with the gear: a phone has no room for it there.
-                if (OnPhone()) encounterOpenButton.parent.Insert(0, stageBlock);
-                else gearPair.parent.Insert(gearPair.parent.IndexOf(gearPair), stageBlock);
+                encounterOpenButton.parent.Insert(0, stageBlock);
                 encounterOpenButton.parent.Add(stanceButton);
                 playerPortrait.parent.Add(specials);
-                gearPair.Add(moreButton);
+                board.Insert(board.IndexOf(gearPair) + 1, gearRow);
+                board.Insert(board.IndexOf(gearRow) + 1, typePicker);
+                guardRow.RemoveFromHierarchy();
             }
+            gearPair.Add(moreButton);
         }
     }
 }

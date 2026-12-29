@@ -50,14 +50,16 @@ namespace Pachari.UI
 
         private string ClassNow => combat?.CurrentEnemy != null ? combat.ActiveSkillId : lastClass ?? combat?.LastFight.style ?? currentSession.CampStyle;
 
-        /// <summary>The three classes and Defense on top of the page. They take the place of the four rows in the list of skills, with every sign those had.</summary>
+        /// <summary>The three classes on top of the board with the gear, and Defense under the gear. They take the place of the four rows in the list of skills, with every sign those had.</summary>
         private void BuildClassStrip()
         {
             if (combatPanel?.ClassStrip is not { } strip) return;
             strip.Clear();
             foreach (var skill in database.Skills)
                 if (skill != null && RaidFighter.Styles.Contains(skill.Id)) strip.Add(CreateClassButton(skill));
-            if (database.Get("defence") is { } defence) strip.Add(CreateClassButton(defence));
+            var guard = combatPanel.GuardRow;
+            guard.Q("class-defence")?.RemoveFromHierarchy();
+            if (database.Get("defence") is { } defence) guard.Insert(0, CreateClassButton(defence));
         }
 
         private Button CreateClassButton(SkillDefinition skill)
@@ -76,7 +78,6 @@ namespace Pachari.UI
 
             var picture = new Image { image = isClass ? ClassPicture(skill.Id) : skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("class-button__picture");
-            if (isClass) picture.uv = ClassHead;
             button.Add(picture);
             var words = Still(Div("class-button__words"));
             var top = Still(Div("class-button__top"));
@@ -92,7 +93,7 @@ namespace Pachari.UI
             bar.Add(fill);
             words.Add(bar);
             button.Add(words);
-            if (!isClass && combatPanel.HealthLine is { } health) button.Add(health);
+            if (!isClass && combatPanel.HealthLine is { } health) words.Add(health);
 
             var percent = new Label(); // how far the next level is stands on the card under the mouse
             rows[skill.Id] = new SkillRow { Skill = skill, Root = button, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = tags };
@@ -119,8 +120,6 @@ namespace Pachari.UI
 
         /// <summary>The figure of a class as it stands in a fight.</summary>
         private static Texture2D ClassPicture(string style) => Resources.Load<Texture2D>($"Pachari/Frontier/{style}_1");
-        // Head and shoulders of it: the whole figure is too small to know on a button.
-        private static readonly Rect ClassHead = new(.32f, .45f, .42f, .42f);
 
         // The button is pressed, not the things on it.
         private static T Still<T>(T element) where T : VisualElement { element.pickingMode = PickingMode.Ignore; return element; }

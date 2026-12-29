@@ -100,9 +100,9 @@ namespace Pachari.UI
                 bool narrow = evt.newRect.width < NarrowStage;
                 if (evt.target != combatStage || narrow == combatStage.ClassListContains("combat-stage--narrow")) return;
                 combatStage.EnableInClassList("combat-stage--narrow", narrow);
-                if (combat != null) RefreshHealthLine();
             });
-            combatStage.Insert(0, ClassStrip);
+            ClassStrip.pickingMode = PickingMode.Ignore;
+            combatStage.Add(ClassStrip); // the three stand on the board with the gear, so they are drawn after it
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");
             combatEquipmentHeading = root.Q<Label>("combat-equipment-heading");
@@ -152,6 +152,7 @@ namespace Pachari.UI
             stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
             BuildChoice();
             stageBlock = root.Q<Label>("combat-stage-block");
+            root.Q("combat-stance")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
             stanceButton.name = "combat-stance";
             stanceButton.AddToClassList("button");
@@ -197,25 +198,18 @@ namespace Pachari.UI
 
         /// <summary>The place on top of the page for the three classes and Defense (MainScreenController.Combat.cs).</summary>
         public VisualElement ClassStrip { get; } = new() { name = "combat-classes" };
-        /// <summary>One line in the box of Defense: the health, and the potion that is drunk by itself.</summary>
+        /// <summary>Under the level of Defense: the health, and when it is whole again.</summary>
         public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
-        // Below this width there is room for two short lines beside the Defense level, not for the name of the potion.
         private const float NarrowStage = 1400f;
 
-        /// <summary>The line beside the Defense level. What the health does between two fights is added by the part that knows it.</summary>
+        /// <summary>The line under the Defense level. What the health does between two fights is added by the part that knows it.</summary>
         private void RefreshHealthLine()
         {
             string line = combat.PlayerHealth < combat.PlayerMaximumHealth ? $"{combat.PlayerHealth:N0} of {combat.PlayerMaximumHealth:N0} health" : $"{combat.PlayerHealth:N0} health";
             string note = "";
             AddHealthNote(ref note);
-            bool narrow = combatStage.ClassListContains("combat-stage--narrow");
-            if (note.Length > 0 && !narrow) line += "  ·  " + note;
-            HealthLine.text = line + (narrow ? "\n" : "  ·  ")
-                + (note.Length > 0 && narrow ? note
-                    : combat.NextPotion is not { } drunk ? "no potion ready"
-                    : narrow ? $"Next potion at {combat.DrinksBelow:N0}"
-                    : $"Next: {drunk.DisplayName} at {combat.DrinksBelow:N0} health ({combat.GetItemCount(drunk.Id):N0} left)");
+            HealthLine.text = note.Length > 0 ? $"{line}\n{note}" : line; // the potion and when it is drunk are told by its slot
         }
 
         partial void AddHealthNote(ref string note);
@@ -492,7 +486,7 @@ namespace Pachari.UI
                 stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
             paceWords = stagePace.text;
             ShowSupplies();
-            stageBlock.text = $"Defense {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
+            stageBlock.text = $"{combat.EquippedGuardFor(style)} defense" + (gearFootOnBoard == true ? "\n" : " · ") + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
