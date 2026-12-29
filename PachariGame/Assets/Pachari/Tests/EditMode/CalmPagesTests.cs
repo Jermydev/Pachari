@@ -118,14 +118,17 @@ namespace Pachari.Tests
         public void TheMessagesMoveWhenTheCardAtTheRightComesOrGoes()
         {
             Play(40, true);
-            Call("Select", database.Get("mining"));
+            Call("Select", database.Get("smithing"));
             Show();
             bool Beside() => ((VisualElement)Get("itemToastStack")).ClassListContains("item-toast-stack--beside");
-            Assert.IsTrue(Beside(), "the large card stands at the right");
+            Assert.IsTrue(Beside(), "the panel stands at the right");
             root.Q<Toggle>("settings-show-everything").value = true;
             Show();
-            Assert.IsFalse(Beside(), "no card there any more");
+            Call("Select", database.Get("mining"));
             root.Q<Toggle>("settings-show-everything").value = false;
+            Show();
+            Assert.IsFalse(Beside(), "a gathering page has no panel at the right");
+            Call("Select", database.Get("smithing"));
             Show();
             Assert.IsTrue(Beside());
         }
@@ -248,7 +251,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--small")));
         }
 
-        // ---- Gathering and hunting: squares in even rows, and one large card at the right ----
+        // ---- Gathering and hunting: everything far away on the ridge, and one thing large in front ----
 
         private static readonly string[] Places = { "woodcutting", "mining", "herbalism", "hunting" };
         private static int InAnArea => NewAnimals.IsOn ? 6 : 5; // animals
@@ -295,9 +298,11 @@ namespace Pachari.Tests
             Call("Select", database.Get("mining"));
             Show();
             Assert.IsTrue(Shown(Side));
-            Assert.AreEqual("Click an ore to start mining.", Side.Q<Label>(className: "gather-panel__line").text);
+            Assert.AreEqual("Mine", Side.Q<Button>("gather-start").text, "nothing runs: the best ore stands in front, and one button starts it");
+            Assert.AreEqual(Name(Cards.Last(c => !c.ClassListContains("action-card--mystery"))), Side.Q<Label>(className: "action-card__name").text);
             Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--active")));
-            Assert.AreEqual(6, Cards.Count(c => Mathf.Abs(c.layout.y - Cards[0].layout.y) < 1f), "six in a row");
+            var rows = Cards.GroupBy(c => Mathf.Round(c.layout.y)).Select(r => r.Count()).ToList();
+            Assert.IsTrue(rows.Count <= 2 && rows.All(r => r <= 9), "one or two even rows: " + string.Join(", ", rows));
             Assert.AreEqual("Level 42", Name(Cards.First(c => c.ClassListContains("action-card--mystery"))));
             var before = Cards.Select(c => (Name(c), c.layout.position)).ToList();
 
@@ -314,7 +319,12 @@ namespace Pachari.Tests
             Click(Side.Q<Button>("gather-stop"));
             Show();
             Assert.IsNull(session.Runner.Current);
-            Assert.IsNotNull(Side.Q(className: "gather-panel__line"));
+            Assert.AreEqual("Silver Ore", Side.Q<Label>(className: "action-card__name").text, "what was done last stays in front");
+            Click(Side.Q<Button>("gather-start"));
+            Show();
+            Assert.AreEqual("Silver Ore", session.Runner.Current?.Item.DisplayName, "one click goes on");
+            session.Runner.Stop();
+            Show();
             Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--active")));
 
             Call("Select", database.Get("smithing"));
@@ -339,7 +349,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Runner.TryStart(Of("hunting", "eagle")));
             Click(Area("Pasture"));
             Assert.IsTrue(Dot("Highlands") && !Dot("Pasture"));
-            Assert.AreEqual("Hunt Eagle", Side.Q<Label>(className: "action-card__name").text, "it still runs, so the large card still shows it");
+            Assert.AreEqual("Eagle", Side.Q<Label>(className: "action-card__name").text, "it still runs, so the large card still shows it");
             Call("Select", database.Get("mining"));
             Call("Select", hunting);
             Assert.AreEqual("Highlands", Open(), "back to what runs");
@@ -393,7 +403,7 @@ namespace Pachari.Tests
                     if (skill == "alchemy" && at == 0f) continue; // its cauldrons come first, brewing by hand is below them
                     scroll.scrollOffset = new Vector2(0f, at);
                     for (int i = 0; i < 3; i++) Picture(100);
-                    var view = scroll.contentViewport.worldBound;
+                    var view = place ? scroll.parent.worldBound : scroll.contentViewport.worldBound; // the front of a gathering page does not scroll
                     foreach (string name in place ? new[] { "gather-stop", "gather-stop-after" } : new[] { "crafting-create", "crafting-stop-after" })
                     {
                         var box = root.Q<Button>(name).worldBound;
@@ -447,7 +457,7 @@ namespace Pachari.Tests
             Assert.IsTrue(Shown(Bar()), "every card is large: the page has no button of its own");
         }
 
-        /// <summary>Every tab of the gathering pages at level 99 with one card at work: nothing is covered, every name fits, six in a row at most.</summary>
+        /// <summary>Every tab of the gathering pages at level 99 with one card at work: nothing is covered, every name fits, nine in a row at most.</summary>
         [Test] public void ThePlacesFit() => Cases.Run(this);
         [Case(1920, 1080, 100)]
         [Case(1920, 1080, 140)]
@@ -480,7 +490,10 @@ namespace Pachari.Tests
                     Assert.IsTrue(session.Runner.TryStart(shown[shown.Count / 2]));
                     Show(width, height);
                     var cards = Cards;
-                    if (cards.Count(c => Mathf.Abs(c.layout.y - cards[0].layout.y) < 1f) > 6) wrong.Add($"{skill}: more than six in a row");
+                    if (cards.Count(c => Mathf.Abs(c.layout.y - cards[0].layout.y) < 1f) > 9) wrong.Add($"{skill}: more than nine in a row");
+                    var ridge = root.Q<ScrollView>("skill-detail").contentViewport.worldBound;
+                    if (ridge.yMax > Side.worldBound.yMin + 1f) wrong.Add($"{skill}: the front covers the ridge");
+                    if (width >= 1900 && text == 100 && cards.Any(c => c.worldBound.yMax > ridge.yMax + 1f)) wrong.Add($"{skill}: one has to scroll to see all");
                     // Two rows of tabs are fine on a small screen, as long as nothing is cut off or covered.
                     if (GatherAreas.Of(skill).Count > 0 && Areas.Select(a => Mathf.Round(a.worldBound.y)).Distinct().Count() > (width < 1900 ? 2 : 1)) wrong.Add($"{skill}: too many rows of tabs");
                     foreach (var tab in Areas.Where(_ => GatherAreas.Of(skill).Count > 0))
@@ -493,7 +506,7 @@ namespace Pachari.Tests
                     {
                         var box = cards[i].worldBound;
                         var name = cards[i].Q<Label>(className: "action-card__name");
-                        if (box.xMax > Side.worldBound.xMin) wrong.Add($"{skill}: {name.text} lies under the large card");
+                        if (box.xMin < ridge.xMin - 1f || box.xMax > ridge.xMax + 1f) wrong.Add($"{skill}: {name.text} stands outside the page");
                         for (int k = 0; k < i; k++) if (cards[k].worldBound.Overlaps(box)) wrong.Add($"{skill}: {name.text} touches {Name(cards[k])}");
                         float widest = name.text.Split(' ').Max(word => name.MeasureTextSize(word, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x);
                         if (widest > name.contentRect.width + 1.5f || name.worldBound.yMax > box.yMax - 2f) wrong.Add($"{skill}: the name {name.text} does not fit");

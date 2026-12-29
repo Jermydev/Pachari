@@ -432,7 +432,7 @@ namespace Pachari.Tests
                     Frames();
                     var card = root.Q("gather-panel");
                     LookOver($"{where}, {id}", card);
-                    if (card.worldBound.yMax > root.Q<ScrollView>("skill-detail").contentViewport.worldBound.yMax + 1f) wrong.Add($"{where}, {id}: the card ends below the page");
+                    if (card.worldBound.yMax > card.parent.worldBound.yMax + 1f) wrong.Add($"{where}, {id}: the card ends below the page");
                 }
             AllFits();
         }
