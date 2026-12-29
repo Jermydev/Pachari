@@ -36,6 +36,8 @@ namespace Pachari.Game
         private const int RunsInARow = 10;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
+        /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
+        internal double Patience { get; set; } = PatienceMilliseconds;
         private const int KeptRisks = 400;
 
         private sealed class Trial
@@ -150,7 +152,7 @@ namespace Pachari.Game
         /// <summary>The same for a screen: tries a few runs on, and answers null as long as it is not known.</summary>
         /// <param name="rest">For the run that goes on now: the arrows only have to last to its end.</param>
         private bool? IsStrongEnoughSoon(ItemDefinition potion, DungeonDefinition dungeon, string style, bool rest = false) =>
-            CanBeCrushed(dungeon, style) ? false : Try(potion, dungeon, style, RunArrows(dungeon, style, rest), PatienceMilliseconds) is { isOver: true } trial ? trial.holds : null;
+            CanBeCrushed(dungeon, style) ? false : Try(potion, dungeon, style, RunArrows(dungeon, style, rest), Patience) is { isOver: true } trial ? trial.holds : null;
 
         private Trial Try(ItemDefinition potion, DungeonDefinition dungeon, string style, ItemDefinition arrows, double milliseconds)
         {
@@ -224,7 +226,7 @@ namespace Pachari.Game
             if (!bareRuns.TryGetValue(key, out var tried) || tried.kit != kit)
                 bareRuns[key] = tried = new BareRuns { kit = kit, carried = new RunStart { Special = StartOf(ActiveSkillId, 0).Special, Health = PlayerHealth } };
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            while (tried.runs < TriedBareRuns && (tried.runs == 0 || watch.Elapsed.TotalMilliseconds < PatienceMilliseconds))
+            while (tried.runs < TriedBareRuns && (tried.runs == 0 || watch.Elapsed.TotalMilliseconds < Patience))
                 if (PlayWith(arrows, activeDungeon, ActiveSkillId, null, ++tried.runs, out _, tried.carried).CanFall) tried.falls++;
             return tried.falls == 0 ? double.PositiveInfinity : Pace.seconds * tried.runs / tried.falls;
         }
