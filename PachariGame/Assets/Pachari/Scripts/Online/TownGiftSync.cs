@@ -36,14 +36,16 @@ namespace Pachari.Online
     /// game will take, "yours" hands them over, "took" says they are counted and saved, "done" ends it. What gets no answer
     /// is said again.
     /// Games that do not know these messages ignore them: their guests see their own town as before, and with such a host
-    /// nobody sees another town. A town with another number at the front is not understood either.
+    /// nobody sees another town. Of a game that says another number with "who" and "town" nothing at all is counted, and what
+    /// is held for its town waits until both say the same one. The number goes up when a piece is worth something else: at 2 an
+    /// arrow became one shot, a tenth of what it was.
     /// </summary>
     public sealed class TownGiftSync : IDisposable
     {
         public const float RepeatSeconds = 10f, SendAgainSeconds = 4f, QuietSeconds = 45f;
         private const float OnTheirWaySeconds = 15f, SoonSeconds = .5f;
         private const int MostTries = 4;
-        private const string Prefix = "build:", Edition = "1";
+        private const string Prefix = "build:", Edition = "2";
 
         private sealed class Offer { public string Id, Building, Item; public int Level, Tries; public long Count; public float SinceSent; }
 
@@ -284,10 +286,17 @@ namespace Pachari.Online
         {
             if (session == null || text == null || !text.StartsWith(Prefix, StringComparison.Ordinal) || !InCamp || lobby.Members.All(m => m.Id != from)) return;
             var f = text.Substring(Prefix.Length).Split('|');
+            if (f[0] is "who" or "town" && (f.Length < 2 || f[1] != Edition)) // another version
+            {
+                profiles.Remove(from);
+                if (host?.Id == from) LoseHost();
+                return;
+            }
+            if (f[0] is not ("who" or "town") && !profiles.ContainsKey(from)) return; // another version, or not heard yet: then they say it again
             switch (f[0])
             {
-                case "who": if (f.Length == 3 && f[1] == Edition && IsPlain(f[2])) HearWho(from, f[2]); break;
-                case "town": if (f.Length == 5 && f[1] == Edition && IsPlain(f[2]) && !lobby.IsHost && IsHost(from)) HearTown(from, f[2], f[3], f[4]); break;
+                case "who": if (f.Length == 3 && IsPlain(f[2])) HearWho(from, f[2]); break;
+                case "town": if (f.Length == 5 && IsPlain(f[2]) && !lobby.IsHost && IsHost(from)) HearTown(from, f[2], f[3], f[4]); break;
                 case "give":
                     if (f.Length == 7 && f[2] == profile && IsPlain(f[1]) && lobby.IsHost && int.TryParse(f[4], out int wantedLevel) && long.TryParse(f[6], out long offered)) HearOffer(from, f[1], f[3], wantedLevel, f[5], offered);
                     break;
