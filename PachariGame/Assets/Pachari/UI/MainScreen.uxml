@@ -30,6 +30,7 @@
     <Style src="project://database/Assets/Pachari/UI/LargerText.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
+    <Style src="project://database/Assets/Pachari/UI/LookWood.uss" />
     <Style src="project://database/Assets/Pachari/UI/Painted.uss" />
     <ui:VisualElement name="root" class="root">
 
