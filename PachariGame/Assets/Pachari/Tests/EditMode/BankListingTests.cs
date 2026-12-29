@@ -8,7 +8,7 @@ namespace Pachari.Tests
     public class BankListingTests
     {
         private static BankEntry E(string id, string name, long count, long value, int type = 0) =>
-            new BankEntry(id, name, count, value, type, "T" + type);
+            new BankEntry(id, name, count, value, type);
 
         private static BankEntry[] Sample() => new[]
         {
@@ -83,14 +83,6 @@ namespace Pachari.Tests
                 "3 owned: 1, all but 1 (2) and all; half (1) repeats 1");
             CollectionAssert.AreEqual(new long[] { 1 }, BankListing.SellChoices(1).Select(c => c.Amount).ToArray());
             Assert.IsEmpty(BankListing.SellChoices(0));
-        }
-
-        [Test]
-        public void GoldForAmountDoesNotWrapAround()
-        {
-            Assert.AreEqual(222, BankListing.GoldFor(37, 6));
-            Assert.AreEqual(long.MaxValue, BankListing.GoldFor(long.MaxValue / 2, 10));
-            Assert.AreEqual(0, BankListing.GoldFor(5, 0));
         }
 
         [Test]

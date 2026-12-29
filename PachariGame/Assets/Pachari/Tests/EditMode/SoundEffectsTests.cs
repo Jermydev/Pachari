@@ -106,7 +106,7 @@ namespace Pachari.Tests
             }
         }
 
-        /// <summary>Every moment and click has recorded takes now; the tones made by code are only the net under them.</summary>
+        /// <summary>Every moment and click has recorded takes: one without any would be silent.</summary>
         [Test]
         public void EverySmallSoundHasRecordedTakes()
         {

@@ -43,8 +43,6 @@ namespace Pachari.Online
         private bool unsent;
 
         public Func<ulong, bool> IsMuted;
-        /// <summary>What the others ask for changed.</summary>
-        public event Action Changed;
         /// <summary>A friend asks for something new.</summary>
         public event Action<string, IReadOnlyList<CampRequest>> Asked;
         /// <summary>A friend's gift arrived: who gave it, the item and how many.</summary>
@@ -84,9 +82,7 @@ namespace Pachari.Online
             thanks.Clear();
             lastThanks.Clear();
             coming.Clear();
-            if (friends.Count == 0) return;
             friends.Clear();
-            Changed?.Invoke();
         }
 
         /// <summary>The open profile; null when none is open.</summary>
@@ -132,7 +128,6 @@ namespace Pachari.Online
                 if (!member.IsLocal && !friends.ContainsKey(member.Id)) { friends[member.Id] = new Friend(); changed = true; }
             if (!changed) return;
             unsent = true;
-            Changed?.Invoke();
         }
 
         public void Tick(float deltaSeconds)
@@ -243,7 +238,6 @@ namespace Pachari.Online
             friend.Requests = Parse(list, database);
             if (friend.Seen.Count > 200) friend.Seen.Clear();
             var fresh = friend.Requests.Where(r => friend.Seen.Add(r.id)).ToList();
-            Changed?.Invoke();
             if (fresh.Count > 0 && IsMuted?.Invoke(from) != true) Asked?.Invoke(NameOf(from), fresh);
         }
 

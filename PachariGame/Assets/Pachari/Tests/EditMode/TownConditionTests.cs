@@ -112,24 +112,6 @@ namespace Pachari.Tests
             Assert.IsFalse(hall.IsMet(game));
             game.Town.SetLevel("town_hall", 2);
             Assert.IsTrue(hall.IsMet(game));
-
-            var quests = TownCondition.Quests(500);
-            Assert.AreEqual($"Finish 500 quests to rebuild this. You have finished {game.Quests.GetCompleted().Count()}.", quests.Describe(game, 1));
-            Assert.IsFalse(quests.IsMet(game));
-            Assert.IsTrue(TownCondition.Quests(game.Quests.GetCompleted().Count()).IsMet(game));
-
-            int found = game.Statistics.FoundItemIds.Count;
-            var finds = TownCondition.Discoveries(found + 1);
-            StringAssert.EndsWith($"You have found {found}.", finds.Describe(game, 1));
-            Assert.IsFalse(finds.IsMet(game));
-            game.Statistics.RecordFound(database.AllItems.First(i => !game.Statistics.HasFound(i.Id)).Id);
-            Assert.IsTrue(finds.IsMet(game));
-
-            var dungeon = TownCondition.Dungeon(database.Dungeons[0].Id);
-            Assert.AreEqual($"Clear {database.Dungeons[0].DisplayName} once to rebuild this.", dungeon.Describe(game, 1));
-            Assert.IsFalse(dungeon.IsMet(game));
-            game.Combat.Note(database.Dungeons[0].Id);
-            Assert.IsTrue(dungeon.IsMet(game));
         }
 
         [Test]

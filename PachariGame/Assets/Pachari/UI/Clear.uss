@@ -54,7 +54,6 @@
 /* ===== Fights ===== */
 .enemy-card__matchup { color: rgb(246, 222, 160); }
 .enemy-card__matchup--good { color: rgb(158, 222, 136); }
-.enemy-card__matchup--bad { color: rgb(255, 160, 120); }
 .enemy-card__gate { color: rgb(255, 160, 120); }
 
 /* ===== Bank space: four steps on a skill's tab, and the page with all skills ===== */
@@ -144,7 +143,6 @@
 .big-slots .friend__gear .equipment-doll__slot, .big-slots .friend__gear .equipment-doll__gap { width: 72px; height: 72px; }
 /* A narrow arena: the line starts beside the special attacks, not under them. */
 .combat-scene--narrow .combat-scene__pace { left: 134px; right: 8px; }
-.skill-mastery-modal__panel { height: auto; }
 
 /* The tower: few words, in a size that reads well, with air between the parts. */
 #tower-view .raid__copy { font-size: var(--text-17); margin-top: 8px; }
