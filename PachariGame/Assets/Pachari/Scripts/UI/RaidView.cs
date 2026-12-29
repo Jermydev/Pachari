@@ -206,7 +206,7 @@ namespace Pachari.UI
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
-                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
+                : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false), session.Skills.GetLevel(raids.Style))}"
                   + "\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming).");
             RefreshGear(boss);
@@ -222,18 +222,22 @@ namespace Pachari.UI
             _ => $"This changes {parts - 1} times, after each equal part of its health."
         };
 
-        /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
+        /// <summary>What a win pays this player, and why it is less than at the level of the boss, or more.</summary>
         /// <param name="stance">How the player stands: the XP is shared by it.</param>
         /// <param name="weaponBonus">What adds to the combat XP, in percent, without a meal: that can be over before the raid is.</param>
-        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0)
+        /// <param name="classLevel">The level of the class they fight as; their best one when left out.</param>
+        internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0, int? classLevel = null)
         {
-            var (gold, xp) = RaidRewards.WinPay(boss, level);
+            var (gold, xp) = RaidRewards.WinPay(boss, level, classLevel);
             var (weapon, defence) = GuardRules.Shared(stance, xp);
             weapon *= 1 + weaponBonus / 100.0;
             defence *= 1 + guardBonus / 100.0;
+            bool grows = RaidRewards.XpGrowth(boss, classLevel ?? level) > 1;
             int above = level - boss.Level;
-            string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
-                : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
+            if (grows && above <= RaidRewards.FreeLevelsAbove) above = (classLevel ?? level) - boss.Level;
+            string you = $" You are {(Math.Abs(above) == 1 ? "1 level" : $"{Math.Abs(above)} levels")} {(above < 0 ? "below" : "above")} it, so you get", ofXp = $"{100 * xp / boss.Xp:0}% of the XP";
+            string why = above > RaidRewards.FreeLevelsAbove ? $"{you} {100 * gold / boss.Gold:0}% of the gold and {(grows ? ofXp : "XP")}. The shards and the gear stay the same."
+                : above < 0 || grows ? $"{you} {ofXp}." : "";
             return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear.{why}"
                 + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
