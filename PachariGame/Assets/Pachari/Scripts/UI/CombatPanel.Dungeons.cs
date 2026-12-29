@@ -205,7 +205,7 @@ namespace Pachari.UI
             if (!known || ready || !combat.LacksPotions(dungeon, selectedCombatSkill) || combat.LacksArrows(dungeon, selectedCombatSkill)) return;
             var better = combat.PotionToPutIn(dungeon, selectedCombatSkill, out bool isFound);
             isTryingOut = !isFound; // with an empty slot the line is there at once, and the kinds of the bank are still tried out
-            if (!isFound) return;
+            if (!isFound || better == null && text.Contains(CombatManager.OldArmourText)) return; // then no potion that can be bought now makes up for the armour
             toSlot.userData = better;
             toSlot.text = better == null ? "" : $"Put {better.DisplayName}s in the slot";
             (better == null ? toShop : toSlot).style.display = DisplayStyle.Flex;

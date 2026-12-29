@@ -243,7 +243,7 @@ namespace Pachari.Game
             : IsStrongEnoughSoon(potion, activeDungeon, ActiveSkillId, true) ?? trials[(activeDungeon, ActiveSkillId, potion.Id, RunArrows(activeDungeon, ActiveSkillId, true)?.Id ?? "")].before ?? true);
 
         /// <summary>For the fight that runs. A better kind that lies in the bank is named.</summary>
-        private string TooWeakNow() => TooWeakWith(NextPotion, p =>
+        private string TooWeakNow() => TooWeakWith(NextPotion, ActiveSkillId, p =>
             activeDungeon != null ? IsStrongEnoughSoon(p, activeDungeon, ActiveSkillId, true) == true : IsStrongEnough(p, CurrentEnemy, ActiveSkillId),
             activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId), activeDungeon != null);
 
@@ -254,11 +254,12 @@ namespace Pachari.Game
             return held.FirstOrDefault(p => !inventory.IsLocked(p.Id) && isStrong(p)) ?? held.FirstOrDefault(p => inventory.IsLocked(p.Id) && isStrong(p));
         }
 
-        private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour, bool inDungeon)
+        private string TooWeakWith(ItemDefinition potion, string style, Func<ItemDefinition, bool> isStrong, bool oldArmour, bool inDungeon)
         {
             var better = StrongInBank(potion, isStrong);
-            // Where a kind that the player does not have would do, new armour is not the shortest way.
-            if (better == null && inDungeon && PotionKinds.FirstOrDefault(p => p.HealingAmount > potion.HealingAmount && isStrong(p)) is { } other)
+            // Where a kind that the player does not have would do, new armour is not the shortest way. It is when the armour is too old, there is better to put on or to make, and that kind can neither be brewed nor bought yet.
+            if (better == null && inDungeon && PotionKinds.FirstOrDefault(p => p.HealingAmount > potion.HealingAmount && isStrong(p)) is { } other
+                && !(oldArmour && PotionInReach?.Invoke(other) == false && ArmourInReach?.Invoke(style) == true))
                 return $"{potion.DisplayName}s are too weak here: you can fall at any time. {other.DisplayName}s are strong enough{WaysTo(other)}.";
             return better == null ? oldArmour ? $"{potion.DisplayName}s are too weak here: you can fall at any time. {OldArmourText} {NewSetText}" : TooWeakText(potion)
                 : $"{potion.DisplayName}s are too weak here: you can fall at any time. Put your {better.DisplayName}s in the potion slot.";
@@ -266,6 +267,10 @@ namespace Pachari.Game
 
         /// <summary>Where a potion comes from, in words: "brew them at Alchemy 88, or trade marks with Garrick".</summary>
         internal Func<ItemDefinition, string> PotionWays;
+        /// <summary>The player can brew or buy this potion now.</summary>
+        internal Func<ItemDefinition, bool> PotionInReach;
+        /// <summary>For this class a better piece of armour lies in the bank, or the player has the level to make one.</summary>
+        internal Func<string, bool> ArmourInReach;
         private string WaysTo(ItemDefinition potion) => PotionWays?.Invoke(potion) is { Length: > 0 } ways ? $": {ways}" : "";
 
         public const string OldArmourText = "Your armor is too old for this fight.", NewSetText = "A set for your own level helps most.";
@@ -362,7 +367,7 @@ namespace Pachari.Game
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (need.IsHarmless) return ("You are stronger than everything in there.", true);
             if (RunPotion is not { } potion) return (IsHarmlessWhenWhole(dungeon, style) ? TooHurtText : "Do not go in there like this: your potion slot is empty.", false);
-            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
+            if (!isStrong(potion)) return (TooWeakWith(potion, style, isStrong, IsArmourTooOld(dungeon, style), true), false);
             long held = PotionsFor(dungeon);
             string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
             if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);

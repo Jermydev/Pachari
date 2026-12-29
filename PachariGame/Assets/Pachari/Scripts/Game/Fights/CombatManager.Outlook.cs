@@ -40,7 +40,7 @@ namespace Pachari.Game
             string With(string words) => (words.Length > 0 ? words + "\n" : "") + Supply.Lines(SuppliesFor(enemy, null, style));
             if (makeshift) return (word, With($"{MakeshiftText} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}".TrimEnd()));
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
-                return (word == FightSafety.Calm ? FightSafety.Careful : word, With(TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false)));
+                return (word == FightSafety.Calm ? FightSafety.Careful : word, With(TooWeakWith(potion, style, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false)));
             if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, With(HurtText));
             return (word, With(SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))));
         }

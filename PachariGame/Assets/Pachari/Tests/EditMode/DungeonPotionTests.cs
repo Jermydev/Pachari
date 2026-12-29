@@ -143,6 +143,36 @@ namespace Pachari.Tests
             Assert.IsTrue(known);
         }
 
+        /// <summary>In armour that is too old a far stronger potion would do too. But for whoever can neither brew nor buy that one yet, a new set is the shorter way: with it the potion in the slot is enough.</summary>
+        [Test] public void WhoseArmourIsTooOldIsSentToANewSetAndNotToAPotionOutOfReach() => Cases.Run(this);
+        private void WhoseArmourIsTooOldIsSentToANewSetAndNotToAPotionOutOfReach([ValueSource(nameof(Styles))] string style)
+        {
+            const string small = "small_health_potion", large = "large_health_potion";
+            var dungeon = database.Dungeons.Single(d => d.Id == "ashen_sanctum");
+            GameSession Player(int alchemy, int olderArmour, int crafts = 24)
+            {
+                var session = FightClimb.Fighter(database, dungeon.RecommendedLevel, 24, olderArmour);
+                foreach (string craft in new[] { "smithing", "leatherworking", "weaving" }) session.Skills.SetXp(craft, XpTable.XpForLevel(crafts));
+                foreach (string id in session.Inventory.Slots.Where(id => database.FindItem(id) is { } item && ItemDefinition.IsBodyArmour(item.EquipmentSlot)).ToList()) session.Inventory.Set(id, 0); // the newer set does not lie in the bank
+                session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+                foreach (var kind in Kinds(database)) session.Inventory.Set(kind.Id, 0);
+                session.Inventory.Set(small, 5000);
+                Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(small), session.Inventory));
+                session.Skills.SetXp("alchemy", XpTable.XpForLevel(alchemy));
+                session.Combat.FillHealth();
+                return session;
+            }
+            string Card(GameSession session) => session.Combat.WhatToBring(dungeon, style).text;
+
+            int brews = PotionPlaces.BrewLevel(database, database.FindItem(large));
+            string text = Card(Player(brews - 1, 2));
+            StringAssert.Contains($"{CombatManager.OldArmourText} {CombatManager.NewSetText}", text);
+            StringAssert.DoesNotContain("strong enough", text);
+            StringAssert.Contains("Large Health Potions are strong enough", Card(Player(brews, 2)), "they can brew them");
+            StringAssert.Contains("Large Health Potions are strong enough", Card(Player(brews - 1, 2, 1)), "they can make no better armour");
+            Assert.IsTrue(Player(brews - 1, 0).Combat.WhatToBring(dungeon, style).isReady, "the way that the card names is one");
+        }
+
         /// <summary>A game saved before there was the button: it works there as in a new one, and the next save keeps what was put in.</summary>
         [Test]
         public void AnOldSaveOffersTheSameAndKeepsIt()
