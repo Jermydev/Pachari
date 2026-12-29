@@ -220,6 +220,27 @@ namespace Pachari.Tests
             Assert.AreEqual(Runes(("rune_fire_1", 1000)).Seconds, Runes(("rune_fire_1", 1000), ("rune_wind_2", 1000)).Seconds, .01, "no other element does");
         }
 
+        /// <summary>As with arrows (ArrowTests): whoever is prepared all the same reads in the colour of a warning that the runes run out.</summary>
+        [Test]
+        public void RunesThatRunOutStandAsAWarningOnAGreenCard()
+        {
+            var dungeon = Database().Dungeons.Single(d => d.Id == "frostbound_crypt");
+            string[] Card(params (string, long)[] runes)
+            {
+                var session = Mage(dungeon.RecommendedLevel, runes);
+                DungeonSimulation.Open(session, dungeon.Id);
+                var (text, isReady) = session.Combat.WhatToBring(dungeon, "magic");
+                Assert.IsTrue(isReady, text);
+                return CombatPanel.BringText(session.Combat, dungeon, "magic", text, true, true).Split('\n');
+            }
+            Assert.IsFalse(Card(("rune_fire_1", 1_000_000)).Any(line => line.Contains("<color")));
+            var few = Card(("rune_fire_1", 30));
+            Assert.AreEqual("You look well prepared. <color=#ffb278>But your fire runes will not last for all of it.</color>", few[0]);
+            StringAssert.StartsWith("Potions: ", few[1]);
+            StringAssert.IsMatch("^<color=#ffb278>Runes: about .*</color>$", few[2]);
+            Assert.AreEqual("<color=#ffb278>Runes: none</color>", Card(("rune_water_1", 1_000_000))[2], "of the element that is chosen");
+        }
+
         /// <summary>Said before and really counted: runes for some time against an enemy of the level.</summary>
         [Test]
         public void TheRunesLastAsLongAsItSays()

@@ -347,9 +347,15 @@ namespace Pachari.Game
             string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
             if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
             if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
-            string ammo = LacksAmmo(dungeon, style) ? AmmoFor(style) == null ? $" But you have no {AmmoWord(style)}, so you do half the damage." : $" But your {AmmoWord(style)} will not last for all of it." : "";
+            string ammo = AmmoWarning(dungeon, style) is { Length: > 0 } warning ? " " + warning : "";
             return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{ammo}{guard}" : $"You look well prepared.{ammo}", true);
         }
+
+        /// <summary>
+        /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows or runes. The card shows it as a warning. Empty when they last.
+        /// </summary>
+        public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksAmmo(dungeon, styleId) ? ""
+            : AmmoFor(ValidStyle(styleId)) == null ? $"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage." : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
 
         /// <summary>This archer or mage has not enough arrows or runes for a whole run of the dungeon.</summary>
         public bool LacksAmmo(DungeonDefinition dungeon, string styleId) =>
