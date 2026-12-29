@@ -341,6 +341,14 @@ namespace Pachari.Tests
             session.Inventory.Add("pine_staff", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")));
             Assert.AreEqual(GameSession.FirstRunes, session.Inventory.Count("rune_fire_1"));
+
+            // With the staff in the hands already, and another element chosen.
+            knight.Inventory.Add("pine_staff", 1);
+            Assert.IsTrue(knight.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")));
+            knight.Inventory.Set("rune_fire_1", 0);
+            Assert.IsTrue(knight.Combat.ChooseType(CombatDamageType.Water));
+            session = GameSession.FromSave(0, From35(knight), db);
+            Assert.AreEqual((CombatDamageType.Water, (long)GameSession.FirstRunes, 0L), (session.Combat.Element, session.Inventory.Count("rune_water_1"), session.Inventory.Count("rune_fire_1")));
         }
 
         // ---- The shop ----

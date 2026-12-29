@@ -55,8 +55,9 @@ namespace Pachari.Game
             bool wasMage = Skills.GetXp("magic") > 0;
             firstRunesGiven |= wasMage;
             Combat.OldRuneRule = data.lastSavedUtcTicks > 0;
-            if (wasMage) LoadNotes.Add(AmmoWords.RunesNote);
-            else GiveFirstRunes();
+            if (wasMage) { LoadNotes.Add(AmmoWords.RunesNote); return; }
+            Combat.TakeType(CombatManager.SavedType(data.element, "magic")); // the runes are of the chosen element, and that is only read with the fight
+            GiveFirstRunes(); // a staff that no spell was cast with is in the hands already
         }
 
         private void RestoreArrows(SaveData data)
