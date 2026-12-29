@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Skills;
 using UnityEngine.UIElements;
 
 namespace Pachari.Tests
@@ -48,6 +49,38 @@ namespace Pachari.Tests
             Call("Select", database.Get("woodcutting"));
             Assert.AreNotSame(Stack, News.parent);
             Assert.IsFalse(News.ClassListContains("content-toast-stack--bar"));
+        }
+
+        // ---- What a new level brings (NewThings) ----
+
+        private string[] LevelNotes(string skill) => News == null ? new string[0] : News.Query(className: "content-toast").ToList()
+            .Select(c => c.Q<Label>(className: "content-toast__title").text + ": " + c.Q<Label>(className: "content-toast__text").text).Where(t => t.StartsWith(skill + " level ")).ToArray();
+
+        [Test]
+        public void QuickLevelsOfASkillAreOneMessageAndNotARow()
+        {
+            Begin();
+            var session = (GameSession)Get("currentSession");
+            for (int level = 2; level <= 8; level++) session.Skills.SetXp("smithing", XpTable.XpForLevel(level));
+            var told = LevelNotes("Smithing");
+            Assert.AreEqual(1, told.Length, string.Join(" | ", told));
+            StringAssert.StartsWith("Smithing level 8: New: ", told[0]);
+            StringAssert.EndsWith(" more", told[0], "what the levels before brought is counted");
+            session.Skills.SetXp("melee", XpTable.XpForLevel(5));
+            Assert.AreEqual(1, LevelNotes("Smithing").Length, "another skill leaves it alone");
+            StringAssert.Contains(NewThings.AttackWords("Heavy Blow"), LevelNotes("Knight").Single());
+            Due(10000);
+            Assert.IsEmpty(LevelNotes("Smithing"), "it goes by itself");
+            session.Skills.SetXp("smithing", XpTable.XpForLevel(9));
+            StringAssert.DoesNotContain(" more", LevelNotes("Smithing").Single(), "the next message tells only of its own level");
+        }
+
+        /// <summary>Loading and the time away give their levels before this page hears of them, and the summary tells about those.</summary>
+        [Test]
+        public void ALoadedGameTellsOfNoLevels()
+        {
+            Play(60, withGoods: false);
+            foreach (var skill in database.Skills) Assert.IsEmpty(LevelNotes(skill.DisplayName));
         }
     }
 }
