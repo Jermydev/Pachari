@@ -18,10 +18,10 @@ namespace Pachari.Tests
         private DungeonDefinition dungeon;
         private ItemDefinition enough;
         private string style;
-        private VisualElement card;
-        private Button ToSlot => card.Q<Button>("dungeon-slot");
-        private Button ToShop => card.Q<Button>("dungeon-potions");
-        private Label Bring => card.Q<Label>("dungeon-bring");
+        private VisualElement Card => root.Query(className: "dungeon-card").ToList().Single(Shows); // looked up each time: a new level builds the cards anew
+        private Button ToSlot => Card.Q<Button>("dungeon-slot");
+        private Button ToShop => Card.Q<Button>("dungeon-potions");
+        private Label Bring => Card.Q<Label>("dungeon-bring");
         private static bool Shows(VisualElement element) => element.style.display != DisplayStyle.None;
         private string InSlot => session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
 
@@ -43,7 +43,6 @@ namespace Pachari.Tests
             Call("Select", database.Get(style));
             Panel.ShowDungeons();
             Click(root.Query<Button>(className: "dungeon-tab").ToList()[database.Dungeons.Where(d => d != null).ToList().IndexOf(dungeon)]);
-            card = root.Query(className: "dungeon-card").ToList().Single(Shows);
             Wait();
         }
 
