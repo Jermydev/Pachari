@@ -12,6 +12,11 @@
 .computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: rgba(228, 156, 84, 0.14); }
 .computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 66px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
 .computer .header-nav .skill-row.nav-tile.skill-row--selected .nav-tile__name { color: rgb(255, 246, 222); }
+/* The keyboard and the controller have a ring of their own (UiFeel), so a place needs no other picture under them. */
+.computer.feel-keys .header-nav .skill-row.nav-tile:focus, .feel-keys .computer .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: rgba(228, 156, 84, 0.14); }
+.computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus, .feel-keys .computer .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-image: url("../Art/UI/Painted/chalk.png"); }
+.computer .header .header__right .header-new-button:hover, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover, .computer .header .total-badge.total-badge--open,
+.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: rgba(228, 156, 84, 0.14); border-radius: 4px; }
 .computer .header-nav .nav-tile .nav-tile__count { border-width: 0; border-radius: 11px; height: 22px; color: rgb(43, 22, 12); background-color: rgb(246, 229, 192); }
 .computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
 
