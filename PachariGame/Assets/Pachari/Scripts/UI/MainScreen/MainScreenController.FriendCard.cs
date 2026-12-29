@@ -302,7 +302,8 @@ namespace Pachari.UI
             var doll = Div("equipment-doll");
             string style = skillId == "defence" ? "melee" : skillId;
             bool fights = skill?.Group == SkillGroup.Combat;
-            var cells = fights ? CombatPanel.CellsFor(style).ToList() : (skillId == "fishing" ? FishingEquipmentLayout : EquipmentLayout).SelectMany(row => row).Select(slot => (slot, shield: false)).ToList();
+            // A mage's runes are not worn, so a friend's card does not know them: no cell for them.
+            var cells = fights ? CombatPanel.CellsFor(style).Select(c => c.slot == EquipmentSlot.Ammo && style != "ranged" ? (null, false) : c).ToList() : (skillId == "fishing" ? FishingEquipmentLayout : EquipmentLayout).SelectMany(row => row).Select(slot => (slot, shield: false)).ToList();
             gear.TryGetValue(nameof(EquipmentSlot.Tool), out var weapon);
             for (int i = 0; i < cells.Count; i += 3)
             {

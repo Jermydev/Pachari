@@ -90,8 +90,8 @@ namespace Pachari.Tests
                 combat.TakeType(CombatDamageType.Slashing);
                 Assert.AreEqual(full / 2, combat.RaidHit(Foe(40), "ranged"), 1, what);
                 Assert.IsTrue(combat.IsMakeshift("ranged"), what);
-                Assert.AreEqual((name, CombatDamageType.Piercing, false), (combat.MakeshiftName, combat.DamageTypeOf("ranged"), combat.UsesPoints), what);
-                Assert.IsFalse(combat.IsMakeshift("melee") || combat.IsMakeshift("magic"), "only an archer needs them");
+                Assert.AreEqual((name, CombatDamageType.Piercing, false), (combat.MakeshiftName("ranged"), combat.DamageTypeOf("ranged"), combat.UsesChoice("ranged")), what);
+                Assert.IsFalse(combat.IsMakeshift("melee") || combat.IsMakeshift("magic"), "a knight needs nothing, and the mage has runes");
             }
         }
 
@@ -101,9 +101,9 @@ namespace Pachari.Tests
             var session = Archer(40, "oak_arrows", 5);
             var combat = session.Combat;
             foreach (string id in new[] { "wood_arrow", "yew_arrows", "maple_arrows", "maple_bolts", "worldheart_arrows" }) session.Inventory.Set(id, 7);
-            string InOrder() => string.Join(" ", combat.ArrowsInOrder().Select(a => a.ammo.Id));
+            string InOrder() => string.Join(" ", combat.AmmoInOrder("ranged").Select(a => a.ammo.Id));
             Assert.AreEqual("oak_arrows maple_arrows yew_arrows wood_arrow", InOrder(), "the slot first, then the best, and none that does not fit");
-            Assert.AreEqual(26, combat.ArrowsHeld);
+            Assert.AreEqual(26, combat.AmmoHeld("ranged"));
             session.Inventory.Set("oak_arrows", 0);
             Assert.AreEqual("maple_arrows", combat.AmmoFor("ranged").Id);
             session.Inventory.Marks.SetLocked("maple_arrows", true);
@@ -201,7 +201,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == "goblin_scout"), "ranged"));
             var report = session.ApplyOfflineProgress(T0, T0.AddHours(6));
             CollectionAssert.AreEqual(new[] { ("redwood_arrows", 1000L), ("oak_arrows", 600L) }, report.Fight.AmmoUsed.Select(a => (a.item.Id, a.quantity)));
-            Assert.That(report.Fight.ArrowsOutAfter, Is.InRange(1600 * 2, 1600 * 8), "1,600 shots");
+            Assert.That(report.Fight.AmmoOutAfter, Is.InRange(1600 * 2, 1600 * 8), "1,600 shots");
             Assert.AreEqual(CombatAwayStop.StillFighting, report.Fight.Stop, "a weak enemy is beaten without them too");
             Assert.IsTrue(session.Combat.IsMakeshift("ranged"));
         }
@@ -266,6 +266,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = RaidSimulation.Crafted(db, 60);
+            double right = 0, wrong = 0;
             foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel <= 60))
             {
                 double Seconds(CombatDamageType type)
@@ -277,9 +278,12 @@ namespace Pachari.Tests
                 }
                 // What helps against the most of them, and what helps against none.
                 var kinds = DamageTypes.Of(style).OrderBy(t => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).ToList();
-                if (dungeon.Waves.All(w => DamageTypes.Bonus(w.Enemy.WeakTo, kinds[0]) == DamageTypes.Bonus(w.Enemy.WeakTo, kinds[^1]))) continue;
-                Assert.Less(Seconds(kinds[0]), Seconds(kinds[^1]), $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}");
+                double best = Seconds(kinds[0]), worst = Seconds(kinds[^1]);
+                Assert.LessOrEqual(best, worst, $"{dungeon.Id}: {kinds[0]} and {kinds[^1]}"); // the weakest enemies fall to as many hits of any kind
+                right += best;
+                wrong += worst;
             }
+            Assert.Less(right, wrong * .97, "all of them together");
         }
 
         /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
@@ -317,7 +321,7 @@ namespace Pachari.Tests
             var db = Database();
             int[] ranged = { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 };
             int[][] woodworking = { new[] { 1, 12, 22, 32, 42, 52, 62, 72, 82, 91, 96 }, new[] { 6, 17, 27, 37, 48, 57, 67, 77, 87, 94, 99 } };
-            Assert.AreEqual(Arrows.Length + Bolts.Length, db.AllItems.Count(i => i.IsAmmo), "a new kind belongs here too");
+            Assert.AreEqual(Arrows.Length + Bolts.Length, db.AllItems.Count(i => i.IsAmmo && !i.IsRune), "a new kind belongs here too");
             foreach (bool bolts in new[] { false, true })
                 for (int i = 0; i < ranged.Length; i++)
                 {
@@ -329,7 +333,7 @@ namespace Pachari.Tests
                     var session = Archer(ranged[i] - 1, (bolts ? Bolts : Arrows)[i - 1], 5, bolts);
                     session.Inventory.Set(ammo.Id, 100);
                     Assert.IsFalse(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, ammo), ammo.Id);
-                    CollectionAssert.DoesNotContain(session.Combat.ArrowsInOrder().Select(a => a.ammo), ammo);
+                    CollectionAssert.DoesNotContain(session.Combat.AmmoInOrder("ranged").Select(a => a.ammo), ammo);
                     session.Skills.SetXp("ranged", XpTable.XpForLevel(ranged[i]));
                     Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, ammo), ammo.Id);
                     session.Skills.SetXp("woodworking", XpTable.XpForLevel(recipe.RequiredLevel - 1));

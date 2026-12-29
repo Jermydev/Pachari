@@ -211,13 +211,12 @@ namespace Pachari.UI
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
-            string arrows = session.Combat.ArrowLine(me.Style);
-            if (arrows.Length > 0) ownPotions.text += "\n" + arrows;
+            string ammo = session.Combat.AmmoLine(me.Style);
+            if (ammo.Length > 0) ownPotions.text += "\n" + ammo;
             if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
             ownPotions.EnableInClassList("raid__copy--bad", left == 0 || session.Combat.IsMakeshift(me.Style));
-            var type = session.Combat.DamageTypeOf(me.Style);
             int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
-            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
+            ownType.text = $"{StyleName(me.Style)} · {session.Combat.HitText(me.Style)}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
             string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

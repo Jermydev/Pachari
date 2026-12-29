@@ -49,6 +49,7 @@ namespace Pachari.Tests
                 session.Inventory.Add("cedar_arrows", 50000);
                 session.Combat.TryEquipItem(style, EquipmentSlot.Ammo, database.FindItem("cedar_arrows"));
             }
+            if (style == "magic") RaidSimulation.GiveRunes(session, database, 95, 50000);
             session.Inventory.Add(potion, potions);
             session.Combat.TryEquipItem(style, EquipmentSlot.Potion, database.FindItem(potion));
             return session;

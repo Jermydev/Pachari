@@ -7,20 +7,20 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>The arrows of a new archer, and what a save from before makeshift arrows is told.</summary>
+    /// <summary>The arrows of a new archer and the runes of a new mage, and what a save from before them is told.</summary>
     public partial class GameSession
     {
-        /// <summary>So many stone arrows or bolts come with the first bow or crossbow: about the first hour of fighting.</summary>
-        public const int FirstArrows = 1500;
-        private bool firstArrowsGiven;
+        /// <summary>So many stone arrows or bolts come with the first bow or crossbow, and weak runes with the first staff or wand: about the first hour of fighting.</summary>
+        public const int FirstArrows = 1500, FirstRunes = 1500;
+        private bool firstArrowsGiven, firstRunesGiven;
 
         /// <summary>Told once to every archer from before the update.</summary>
         public const string ArrowsNote = "New: bows need arrows now, and crossbows need bolts. Without them you do only half the damage and can lose fights you used to win. Make them with Woodworking or buy the first ones in the Shop, and put them in the Ammo slot. Every shot takes one arrow now. So one craft makes a big bundle, and you have ten times as many arrows as before.";
 
-        private void WireArrows()
+        private void WireAmmo()
         {
             Combat.IsAskedFor = Quests.WantsArrows;
-            Combat.TookBow = GiveFirstArrows;
+            Combat.TookWeapon = style => { if (style == "magic") GiveFirstRunes(); else GiveFirstArrows(); };
         }
 
         private void GiveFirstArrows()
@@ -37,7 +37,28 @@ namespace Pachari.Game
             }
         }
 
-        // Before the fight is restored: the time away from before the update is paid as it was played.
+        // Of the element that is chosen: that is fire, unless the player took another one before there was a staff.
+        private void GiveFirstRunes()
+        {
+            if (firstRunesGiven || string.IsNullOrEmpty(Equipment.GetItemId("magic", EquipmentSlot.Tool)) || Combat.FirstAmmo("magic") is not { RequiredSkillLevel: <= 1 } runes) return;
+            firstRunesGiven = true;
+            Inventory.PutBack(runes.Id, FirstRunes);
+            Statistics.RecordFound(runes.Id);
+        }
+
+        // Before the fight is restored: the time away from before the update is paid as it was played. The runes came one version after the arrows, so each has marks of its own.
+        private void RestoreAmmo(SaveData data)
+        {
+            RestoreArrows(data);
+            firstRunesGiven = data.firstRunesGiven;
+            if (data.runeRuleTold) return;
+            bool wasMage = Skills.GetXp("magic") > 0;
+            firstRunesGiven |= wasMage;
+            Combat.OldRuneRule = data.lastSavedUtcTicks > 0;
+            if (wasMage) LoadNotes.Add(AmmoWords.RunesNote);
+            else GiveFirstRunes();
+        }
+
         private void RestoreArrows(SaveData data)
         {
             firstArrowsGiven = data.firstArrowsGiven;

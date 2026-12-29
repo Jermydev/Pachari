@@ -1,0 +1,74 @@
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// Arrows, bolts and runes in words: the names of the runes and every sentence about what a class shoots or casts with. The names and sentences about the runes are first
+    /// proposals. They all stand here, so that they can be changed in one place; RuneGenerator writes the names into the items.
+    /// </summary>
+    public static class AmmoWords
+    {
+        // ---- Names of the runes ----
+
+        /// <summary>What stands before "Fire Rune" for each grade, from the weakest on. The third has nothing.</summary>
+        public static readonly string[] Grades = { "Weak", "Lesser", "", "Strong", "Greater", "Ancient" };
+
+        /// <summary>"Weak Fire Rune", "Fire Rune".</summary>
+        public static string RuneName(CombatDamageType element, int grade) => $"{Grades[grade - 1]} {DamageWords.Name(element)} Rune".TrimStart();
+
+        /// <summary>What a mage casts without runes.</summary>
+        public const string WeakSpell = "Weak spell";
+
+        // ---- What it is ----
+
+        /// <summary>"fire runes", in a sentence.</summary>
+        public static string Runes(CombatDamageType element) => $"{DamageWords.Of(element)} runes";
+
+        /// <summary>"arrows", "bolts" or "fire runes".</summary>
+        public static string Of(ItemDefinition ammo) => ammo == null ? "arrows" : ammo.IsRune ? Runes(ammo.RuneElement) : ammo.IsBoltAmmo ? "bolts" : "arrows";
+
+        /// <summary>What a kind does, in a few words: the damage it adds, what it goes with and that every hit takes one.</summary>
+        public static string Effect(ItemDefinition ammo)
+        {
+            string damage = ammo.AmmoDamagePercent > 0 ? $"+{ammo.AmmoDamagePercent}% damage" : "Normal damage";
+            return ammo.IsRune ? $"{damage} · {EverySpell}" : $"{damage} with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · {EveryShot}";
+        }
+
+        /// <summary>How it is used up.</summary>
+        public static string TakesOne(ItemDefinition ammo) => ammo.IsRune ? EverySpell : EveryShot;
+        private const string EveryShot = "every shot takes one", EverySpell = "every spell takes one";
+
+        /// <summary>For the window and the card of the item.</summary>
+        public static string Use(ItemDefinition ammo)
+        {
+            string adds = ammo.AmmoDamagePercent > 0 ? $" These add {ammo.AmmoDamagePercent}%." : "";
+            return ammo.IsRune ? $"Runes: a Mage's spells need them. Without any you do half the damage.{adds} Every spell takes one."
+                : $"Ammo: put it in the Ammo slot of a Ranger. {(ammo.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{adds} Every shot takes one.";
+        }
+
+        /// <summary>On the slot: "Lesser Fire Runes · 1,240 left, then 300 weaker ones · +4% damage · every spell takes one".</summary>
+        public static string RuneTip(ItemDefinition rune, long count, long weaker) =>
+            $"{rune.DisplayName}s · {count:N0} left{(weaker > 0 ? $", then {weaker:N0} weaker ones" : "")} · {Effect(rune)}";
+
+        /// <summary>On the slot while there are none.</summary>
+        public const string WeakSpellsText = "Weak spells do half the damage and have no element. The Shop sells the first runes.";
+
+        // ---- The element ----
+
+        public const string ElementHelp = "Every spell takes one rune of it.";
+        /// <summary>On the button of an element without runes.</summary>
+        public static string NoRunes(CombatDamageType element) => $"You have no {Runes(element)}.";
+
+        // ---- News ----
+
+        /// <summary>Told once to every mage from before the update.</summary>
+        public const string RunesNote = "New: spells need runes now. Without them you do only half the damage and can lose fights you used to win. Buy the first ones in the Shop. Every spell takes one, and the element you choose decides which.";
+
+        /// <summary>The help book.</summary>
+        public const string HelpTitle = "Runes", Help = "Every spell of a Mage takes one rune of the chosen element, and better runes add damage. When you run out, you cast weak spells for half the damage.";
+
+        /// <summary>The group of the shop.</summary>
+        public const string ShopCategory = "Runes";
+    }
+}

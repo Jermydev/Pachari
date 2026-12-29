@@ -32,13 +32,13 @@ namespace Pachari.Game
 
         private (FightSafety word, string text) OutlookOf(CombatEnemyDefinition enemy, string style)
         {
-            bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows
+            bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows or runes
             if (!makeshift && IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)));
             double seconds = InArea(enemy, style, () => SecondsWithAllThere(PlayerMaximumHealth));
             var word = seconds >= NightHeld ? FightSafety.Calm : seconds >= AWhile ? FightSafety.Careful : FightSafety.Dangerous;
             // What is wrong comes first, and then how long everything lasts.
             string With(string words) => (words.Length > 0 ? words + "\n" : "") + Supply.Lines(SuppliesFor(enemy, null, style));
-            if (makeshift) return (word, With($"{MakeshiftText} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}".TrimEnd()));
+            if (makeshift) return (word, With($"{MakeshiftText(style)} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}".TrimEnd()));
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
                 return (word == FightSafety.Calm ? FightSafety.Careful : word, With(TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false)));
             if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, With(HurtText));
@@ -46,7 +46,7 @@ namespace Pachari.Game
         }
 
         /// <summary>What an archer without arrows is told first.</summary>
-        public string MakeshiftText => $"You have no {AmmoWord}, so you do half the damage.";
+        public string MakeshiftText(string style) => $"You have no {AmmoWord(style)}, so you do half the damage.";
         private const string ThenHalf = "After that you do half the damage.";
 
         /// <summary>" About 2 wins before you fall."; nothing when that is an hour away or more.</summary>

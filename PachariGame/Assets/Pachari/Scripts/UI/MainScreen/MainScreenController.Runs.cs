@@ -54,7 +54,7 @@ namespace Pachari.UI
 
             string never = combat.WhyNoOtherRun(work.Dungeon);
             panel.Add(Words(never.Length > 0 ? $"{never} So it ends after this one."
-                : $"The runs go on when your potions {(work.SkillId == "ranged" ? $"or {combat.AmmoWord} " : "")}run out. They only end early if you fall.", "stop-panel__note"));
+                : $"The runs go on when your potions {(CombatManager.UsesAmmo(work.SkillId) ? $"or {combat.AmmoWord(work.SkillId)} " : "")}run out. They only end early if you fall.", "stop-panel__note"));
             if (combat.SurvivalText is { Length: > 0 } warning) panel.Add(Words(warning, "stop-panel__note"));
 
             if (now == null) return;

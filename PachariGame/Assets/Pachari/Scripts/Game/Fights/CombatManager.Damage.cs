@@ -87,13 +87,13 @@ namespace Pachari.Game
             int level = skills.GetLevel(ActiveSkillId);
             int defence = ActiveSkillId == "magic" ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
-            damage *= ArrowFactor;
+            damage *= AmmoFactor;
             damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f; // the wrong kind costs nothing
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
             if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
-            damage *= ActiveSkillId == "ranged" && OldArrowRule ? ClassBalance.OldArcher : ClassBalance.Damage(ActiveSkillId, level);
+            damage *= IsOldRule(ActiveSkillId) ? ClassBalance.Old(ActiveSkillId) : ClassBalance.Damage(ActiveSkillId, level);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;

@@ -48,27 +48,26 @@ namespace Pachari.Game
             if (boss.IsDungeon || boss.IsGiant) return true;
             string style = ValidStyle(styleId);
             double time = boss.Minutes * 60 * ShareInTime;
-            if (style != "ranged") return SecondsForShare(boss, style) <= time;
-            // With the weakest kind of arrows that is shot until the own share is done, and with makeshift ones when they are gone before.
+            // With the weakest kind of arrows or runes that is used until the own share is done, and with makeshift ones when they are gone before.
             ItemDefinition weakest = null;
             long held = 0;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(style))
             {
                 if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
-                double seconds = WithArrows(weakest, () => SecondsForShare(boss, style));
-                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareArrowsShare + SpareArrows) return seconds <= time;
+                double seconds = WithAmmo(weakest, () => SecondsForShare(boss, style));
+                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareAmmoShare + SpareAmmo) return seconds <= time;
             }
-            return WithArrows(null, () => SecondsForShare(boss, style)) <= time;
+            return WithAmmo(null, () => SecondsForShare(boss, style)) <= time;
         }
         private const double ShareInTime = .97; // the moves of a boss cost a few hits more
 
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>
         internal bool CanFightWith(string style) => HasRequiredWeapon(ValidStyle(style));
 
-        /// <summary>Uses one arrow or bolt, if the loaded ammo suits the bow.</summary>
+        /// <summary>Uses one arrow, bolt or rune, if this class has one.</summary>
         internal void UseRaidAmmo(string style)
         {
-            if (style == "ranged") As(CurrentEnemy, style, () => { ConsumeAmmo(); return 0; });
+            if (UsesAmmo(style)) As(CurrentEnemy, style, () => { ConsumeAmmo(); return 0; });
         }
 
         // The formulas read the fight's enemy and style, so they are swapped in for one question and put back.

@@ -111,7 +111,7 @@ namespace Pachari.Tests
             // Opened a second time: the new rules, and nothing is told or paid again.
             farmingXp = both.Skills.GetXp("farming");
             var saved = Close(both, closed.AddHours(10));
-            Assert.AreEqual((35, true, true), (saved.version, saved.cropsWait, saved.arrowRuleTold));
+            Assert.AreEqual((36, true, true), (saved.version, saved.cropsWait, saved.arrowRuleTold));
             var again = Open(saved);
             Assert.IsFalse(again.LoadNotes.Any(n => n == GameSession.ArrowsNote || n == FarmingNotices.CropsWaitNow), "told once");
             var second = Away(again, closed.AddHours(10), 10);
@@ -145,7 +145,7 @@ namespace Pachari.Tests
                 session.Combat.Hit += mine => { if (mine && session.Inventory.Count("wood_arrow") > 0) shots++; };
                 var fight = Away(session, closed, 10).Fight;
                 Assert.AreEqual((250, 500L, 0L), (shots, fight.AmmoUsed.Single().quantity, session.Inventory.Count("wood_arrow")));
-                Assert.IsNull(fight.ArrowsOutAfter, "a bow without arrows shot as well as ever then");
+                Assert.IsNull(fight.AmmoOutAfter, "a bow without arrows shot as well as ever then");
                 var saved = Close(session, closed.AddHours(10));
                 Assert.AreEqual((true, true), (saved.arrowRuleTold, saved.arrowsAreShots));
             }
@@ -158,7 +158,7 @@ namespace Pachari.Tests
             session.Inventory.Set("wheat_seed", PassiveFarming.SeedsPerPlot);
             Assert.IsTrue(session.Farming.TryPlant(0, "wheat", closed));
             var report = Away(session, closed, 10);
-            Assert.IsNotNull(report.Fight.ArrowsOutAfter);
+            Assert.IsNotNull(report.Fight.AmmoOutAfter);
             var story = Tell(report, session).Sentences;
             Assert.AreEqual(1, story.Count(s => s.StartsWith("Your arrows ran out after ")), string.Join("\n", story));
             Assert.AreEqual("1 crop is ripe and waits for you.", story.Last());

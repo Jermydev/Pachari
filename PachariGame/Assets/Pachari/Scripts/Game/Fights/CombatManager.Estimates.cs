@@ -28,18 +28,18 @@ namespace Pachari.Game
         /// <summary>How long the potions and the arrows of now last, for the fight itself and for the list of enemies.</summary>
         private double SecondsWithAllThere(int health)
         {
-            if (ActiveSkillId != "ranged" || OldArrowRule && AmmoInUse == null) return SecondsByPotions(health);
-            // One kind of arrows after the other, and then makeshift ones. The potions that are left when a kind is gone have to do for the longer fights without it.
+            if (!UsesAmmo(ActiveSkillId) || IsOldRule(ActiveSkillId) && AmmoInUse == null) return SecondsByPotions(health);
+            // One kind of arrows or runes after the other, and then makeshift ones. The potions that are left when a kind is gone have to do for the longer fights without it.
             double seconds = 0, left = 1;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(ActiveSkillId))
             {
-                double shooting = SecondsWith(kind, count), byPotions = WithArrows(kind, () => SecondsByPotions(health));
+                double shooting = SecondsWith(kind, count), byPotions = WithAmmo(kind, () => SecondsByPotions(health));
                 if (shooting >= System.Math.Min(left * byPotions, HeldSeconds - seconds)) return seconds + left * byPotions;
                 seconds += shooting;
                 left -= shooting / byPotions;
                 health = PlayerMaximumHealth;
             }
-            return seconds + left * WithArrows(null, () => SecondsByPotions(health));
+            return seconds + left * WithAmmo(null, () => SecondsByPotions(health));
         }
 
         // The same without crushing blows.
@@ -83,13 +83,13 @@ namespace Pachari.Game
             get
             {
                 if (CanBeCrushedHere) return CrushingText;
-                bool makeshift = IsActive && IsMakeshift(ActiveSkillId); // then the first thing that is missing are arrows
+                bool makeshift = IsActive && IsMakeshift(ActiveSkillId); // then the first thing that is missing are arrows or runes
                 if (!makeshift && PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 bool withPotions = NextPotion != null;
-                if (makeshift) return $"{MakeshiftText} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}".TrimEnd();
-                if (IsActive && activeDungeon != null && ActiveSkillId == "ranged" && !OldArrowRule && RunArrows(activeDungeon, "ranged", true) == null) return $"Your {AmmoWord} will not last for this run. {ThenHalf}";
+                if (makeshift) return $"{MakeshiftText(ActiveSkillId)} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}".TrimEnd();
+                if (IsActive && activeDungeon != null && UsesAmmo(ActiveSkillId) && !IsOldRule(ActiveSkillId) && RunAmmo(activeDungeon, ActiveSkillId, true) == null) return $"Your {AmmoWord(ActiveSkillId)} will not last for this run. {ThenHalf}";
                 bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);
             }

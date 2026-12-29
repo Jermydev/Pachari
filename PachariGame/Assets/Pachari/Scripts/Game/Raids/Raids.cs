@@ -49,7 +49,7 @@ namespace Pachari.Game
         // The player's part in a fight they left because the host was silent, until it is known how that fight ended.
         private RaidFighter parted;
         private bool gearChanged;
-        private Items.ItemDefinition toldArrows;
+        private (Items.ItemDefinition arrows, Items.ItemDefinition runes) toldAmmo;
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
 
@@ -181,8 +181,8 @@ namespace Pachari.Game
             TickFight(deltaSeconds);
             TickHeldGifts(deltaSeconds);
             TickDungeon(deltaSeconds);
-            // Another kind of arrows, or the last one shot, is other gear too.
-            if ((IsReady || IsReadyForDungeon || Fighter != null) && session.Combat.BestArrows != toldArrows) (toldArrows, gearChanged) = (session.Combat.BestArrows, true);
+            // Another kind of arrows or runes, or the last one used, is other gear too.
+            if ((IsReady || IsReadyForDungeon || Fighter != null) && (session.Combat.BestAmmo("ranged"), session.Combat.BestAmmo("magic")) is var ammo && ammo != toldAmmo) (toldAmmo, gearChanged) = (ammo, true);
             if (!gearChanged) return;
             gearChanged = false;
             if (IsReadyForDungeon) TellDungeon();

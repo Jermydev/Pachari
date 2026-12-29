@@ -37,6 +37,13 @@ namespace Pachari.Tests
         /// <summary>Noon on the next Saturday from today on: a profile knows the real time by its saves and never goes back before it, so a fixed date would only work until it is over.</summary>
         public static DateTime ComingSaturday => DateTime.Today.AddDays((DayOfWeek.Saturday - DateTime.Today.DayOfWeek + 7) % 7).AddHours(12);
 
+        /// <summary>The best runes of this Magic level for every element: a mage without any casts weak spells.</summary>
+        public static void GiveRunes(GameSession session, SkillDatabase database, int level, long count = 1000000)
+        {
+            foreach (var kinds in database.GearFor("magic", EquipmentSlot.Ammo).Where(i => i.RequiredSkillLevel <= level).GroupBy(i => i.RuneElement))
+                session.Inventory.Set(kinds.OrderByDescending(i => i.AmmoDamagePercent).First().Id, count);
+        }
+
         /// <summary>A player of this level in all four combat skills, in the best gear a crafter makes for it, with stocked potions.</summary>
         public static GameSession Crafted(SkillDatabase database, int level, int potions = 1000000)
         {
@@ -61,6 +68,7 @@ namespace Pachari.Tests
                     Wear(style, slot, i => i.CombatGuard + i.CombatPower);
             }
             Wear("ranged", EquipmentSlot.Ammo, i => 1 + i.AmmoDamagePercent); // stone ones add nothing, but a bow needs them
+            GiveRunes(session, database, level);
             Wear("defence", EquipmentSlot.Tool, i => i.CombatGuard);
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
             var potion = craftable.Where(i => i.HealingAmount > 0 && database.Get("alchemy").Actions.Any(a => a.Item == i && a.RequiredLevel <= level))

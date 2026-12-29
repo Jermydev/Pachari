@@ -7,7 +7,7 @@ using Pachari.Skills;
 namespace Pachari.Game
 {
     /// <summary>
-    /// How long the things last that a fight uses up: the health potions, and an archer's arrows. The list of enemies, the dungeon cards, the tower, the raid page and the
+    /// How long the things last that a fight uses up: the health potions, an archer's arrows and a mage's runes. The list of enemies, the dungeon cards, the tower, the raid page and the
     /// fight itself all ask here. Another supply is one more line in <see cref="SuppliesIn"/> and in <see cref="SuppliesInGroup"/>.
     /// </summary>
     public sealed partial class CombatManager
@@ -35,37 +35,38 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>All potions and arrows together: when more of them are gone than a fight can take, some were sold or put away.</summary>
-        internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + (style == "ranged" ? ArrowsHeld : 0);
+        /// <summary>All potions and arrows or runes together: when more of them are gone than a fight can take, some were sold or put away.</summary>
+        internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + AmmoHeld(style);
+        private string AmmoSupply(string style) => style == "magic" ? "Runes" : HoldsCrossbow ? "Bolts" : "Arrows";
 
         private List<Supply> SuppliesIn((string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight, int health)
         {
             var supplies = new List<Supply> { new(Supply.Potions, SecondsOfPotions(fight, health)) };
-            if (fight.style == "ranged" && !OldArrowRule) supplies.Add(new Supply(HoldsCrossbow ? "Bolts" : "Arrows", SecondsOfArrows(fight)));
+            if (UsesAmmo(fight.style) && !IsOldRule(fight.style)) supplies.Add(new Supply(AmmoSupply(fight.style), SecondsOfAmmo(fight)));
             return supplies;
         }
 
-        private double SecondsOfArrows((string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight)
+        private double SecondsOfAmmo((string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight)
         {
             double seconds = 0;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(fight.style))
             {
-                var of = WithArrows(kind, () => LossOf(null, fight));
+                var of = WithAmmo(kind, () => LossOf(null, fight));
                 if (of.shots > 0) seconds += count / of.shots * of.time;
             }
-            return seconds * SupplyClock.ArrowShare;
+            return seconds * SupplyClock.AmmoShare;
         }
 
         private double SecondsOfPotions((string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight, int health)
         {
-            // One kind of arrows after the other, because a stronger one makes the fight shorter, and makeshift ones at the end.
-            var phases = new List<(ItemDefinition arrows, double count)>();
-            if (fight.style == "ranged") phases.AddRange(ArrowsInOrder().Select(a => (a.ammo, (double)a.count)));
+            // One kind of arrows or runes after the other, because a stronger one makes the fight shorter, and makeshift ones at the end.
+            var phases = new List<(ItemDefinition ammo, double count)>();
+            phases.AddRange(AmmoInOrder(fight.style).Select(a => (a.ammo, (double)a.count)));
             phases.Add((null, double.PositiveInfinity));
-            (double loss, double lasts) In((ItemDefinition arrows, double count) phase, ItemDefinition potion) => WithArrows(phase.arrows, () =>
+            (double loss, double lasts) In((ItemDefinition ammo, double count) phase, ItemDefinition potion) => WithAmmo(phase.ammo, () =>
             {
                 var of = LossOf(potion, fight);
-                return (LossPerSecond(phase.arrows, potion, fight), double.IsInfinity(phase.count) || of.shots <= 0 ? double.PositiveInfinity : phase.count / ArrowsPerShot / of.shots * of.time);
+                return (LossPerSecond(phase.ammo, potion, fight), double.IsInfinity(phase.count) || of.shots <= 0 ? double.PositiveInfinity : phase.count / AmmoPerHit(fight.style) / of.shots * of.time);
             });
             var potions = PotionsInOrder();
             if (potions.Count == 0) return phases.All(p => In(p, null).loss <= 0) ? double.PositiveInfinity : 0;
@@ -159,7 +160,7 @@ namespace Pachari.Game
                     Math.Max(0, (health ?? PlayerMaximumHealth) - AutoPotionHealth), 1, (_, _) => (loss, double.PositiveInfinity));
             else seconds = loss <= 0 ? double.PositiveInfinity : 0;
             var supplies = new List<Supply> { new(Supply.Potions, seconds) };
-            if (style == "ranged") supplies.Add(new Supply(HoldsCrossbow ? "Bolts" : "Arrows", ArrowsHeld * (double)every * SupplyClock.ArrowShare));
+            if (UsesAmmo(style)) supplies.Add(new Supply(AmmoSupply(style), AmmoHeld(style) * (double)every * SupplyClock.AmmoShare));
             return supplies;
         }
 

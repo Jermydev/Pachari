@@ -12,7 +12,7 @@ namespace Pachari.Game
         /// <summary>
         /// What a hit does, as a multiple. Bows and staffs have less power than swords of the same tier, so more than one does not mean stronger.
         /// </summary>
-        public static float Damage(string style, int level) => style == "ranged" ? Archer(level) : style == "magic" ? 1.14f : .95f;
+        public static float Damage(string style, int level) => style == "ranged" ? Archer(level) : style == "magic" ? Mage(level) : .95f;
 
         /// <summary>
         /// An archer with the bow and the arrows of their level is halfway between a knight and a mage with theirs, at every level: the damage a second, both usual
@@ -27,8 +27,15 @@ namespace Pachari.Game
             return Mathf.Lerp(ArcherEveryTenLevels[step], ArcherEveryTenLevels[step + 1], at - step);
         }
 
-        /// <summary>For the time away from before the game knew makeshift arrows (CombatManager.OldArrowRule): the same at every level.</summary>
-        public const float OldArcher = 1.07f;
+        /// <summary>
+        /// A mage with the runes of their level hits as hard as before there were runes: what the best runes of the six elements add on average at a level, this takes away. The
+        /// elements open their grades one after the other, so that average grows evenly from level 9 on. It is met within half a percent, and one element alone within four.
+        /// </summary>
+        private static float Mage(int level) => MageBeforeRunes / (1f + BestRunesAdd * Mathf.InverseLerp(9, 99, level));
+        private const float MageBeforeRunes = 1.14f, BestRunesAdd = .20f;
+
+        /// <summary>For the time away from before the game knew that arrows and runes run out (CombatManager.OldArrowRule and OldRuneRule): the same at every level.</summary>
+        public static float Old(string style) => style == "magic" ? MageBeforeRunes : 1.07f;
 
         /// <summary>
         /// A greatsword: each blow does this much more and takes this much longer than one with the sword of the same metal. Without a shield a knight takes clearly more,

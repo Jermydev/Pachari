@@ -28,7 +28,7 @@ namespace Pachari.UI
                         var gear = AddShopPart("gear", tab.Gear.All(IsTooEarly) ? $"{tab.Name} gear for later" : $"Gear for {ShopNameOf(tab)}", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard));
                         if (gear != null && ShopSetButton(tab) is { } all) gear.Insert(1, all); // under the heading
                         break;
-                    case ShopPartKind.Ammo: AddShopPart("ammo", "Arrows and bolts", InOrder(tab.Key + ".ammo", tab.Ammo).Select(PotionCard)); break;
+                    case ShopPartKind.Ammo: AddShopPart("ammo", tab.Ammo[0].Category, InOrder(tab.Key + ".ammo", tab.Ammo).Select(PotionCard)); break;
                     case ShopPartKind.Seeds: AddShopPart("seeds", "Seeds", InOrder(tab.Key + ".seeds", tab.Seeds).Select(OfferCard)); break;
                     case ShopPartKind.Upgrades: AddToolUpgradeRows(tab); break;
                     case ShopPartKind.BankSpace: AddBankSpacePart(tab); break;

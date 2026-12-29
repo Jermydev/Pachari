@@ -30,6 +30,7 @@ namespace Pachari.Tests
             var slots = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             for (int i = 0; i < 4; i++) Wear(style, slots[i], parts[i]);
             if (book != null) Wear("magic", EquipmentSlot.Book, book);
+            if (style == "magic") RaidSimulation.GiveRunes(session, database, level);
             if (arrows != null) { Wear("ranged", EquipmentSlot.Ammo, arrows); session.Inventory.Set(arrows, arrowCount); }
             if (potion != null) { session.Inventory.Set(potion, potions); Wear("combat", EquipmentSlot.Potion, potion); }
             return session;

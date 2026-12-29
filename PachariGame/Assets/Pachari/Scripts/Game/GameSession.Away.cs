@@ -73,7 +73,7 @@ namespace Pachari.Game
 
             private void Finish(OfflineReport report, DateTime nowUtc)
             {
-                session.Combat.OldArrowRule = false; // from here on the time is played with this game
+                session.Combat.OldArrowRule = session.Combat.OldRuneRule = false; // from here on the time is played with this game
                 session.BrewWhileAway(report);
                 session.Goals.SetBonusAway(taskBonus - Math.Max(0, (beganUtc - leftUtc).TotalSeconds)); // what went by since then is taken off below
                 report.StoppedFight = session.StoppedFight;

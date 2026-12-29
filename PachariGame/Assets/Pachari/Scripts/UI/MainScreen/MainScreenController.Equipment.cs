@@ -236,7 +236,7 @@ namespace Pachari.UI
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
             else if (item.IsAmmo)
-                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows need bolts" : "Bows need arrows")}: without any you do half the damage.{(item.AmmoDamagePercent > 0 ? $" These add {item.AmmoDamagePercent}%." : "")} Every shot takes one.");
+                lines.Add(AmmoWords.Use(item));
             else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
                 lines.Add(mage);
             else if (item.IsCrossbow)
@@ -397,7 +397,7 @@ namespace Pachari.UI
         private void OnCardGearChanged(string skillId) => RefreshCardCount();
         private void RefreshCardCount() { cardCount.text = cardCountOf != null ? CountText(cardCountOf, cardCountItem) : ""; }
 
-        /// <summary>What the bank holds, and the piece that is worn, which is not in it. Arrows, bait and potions stay in the bank while they are in their slot.</summary>
+        /// <summary>What the bank holds, and the piece that is worn, which is not in it. Arrows, runes, bait and potions stay in the bank while they are used.</summary>
         internal static string CountText(GameSession session, ItemDefinition item)
         {
             long have = session.Inventory.Count(item.Id);

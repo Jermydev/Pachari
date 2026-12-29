@@ -154,18 +154,17 @@ namespace Pachari.Game
         {
             var (style, enemy, dungeon) = fight;
             if (potion == null || potion.HealingAmount <= 0 || (enemy == null && dungeon == null)) return 0;
-            if (style != "ranged") return PotionsNeeded(LossOf(potion, fight), seconds);
-            // One kind of arrows after the other, then makeshift ones: with those a fight takes longer and costs more.
+            // One kind of arrows or runes after the other, then makeshift ones: with those a fight takes longer and costs more.
             long potions = 0;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(style))
             {
-                var rate = WithArrows(kind, () => LossOf(potion, fight));
+                var rate = WithAmmo(kind, () => LossOf(potion, fight));
                 if (rate.shots <= 0) return 0;
-                double lasts = Math.Min(seconds, count / (double)ArrowsPerShot / rate.shots * rate.time);
-                potions += WithArrows(kind, () => PotionsNeeded(rate, lasts));
+                double lasts = Math.Min(seconds, count / (double)AmmoPerHit(style) / rate.shots * rate.time);
+                potions += WithAmmo(kind, () => PotionsNeeded(rate, lasts));
                 if ((seconds -= lasts) <= 0) return potions;
             }
-            return potions + WithArrows(null, () => PotionsNeeded(LossOf(potion, fight), seconds));
+            return potions + WithAmmo(null, () => PotionsNeeded(LossOf(potion, fight), seconds));
 
             long PotionsNeeded((double time, double lost, double shots) of, double within)
             {

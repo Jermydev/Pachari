@@ -20,30 +20,42 @@ namespace Pachari.Game
         /// <summary>The element of all spells, whatever staff, wand or book is worn.</summary>
         public CombatDamageType Element { get; private set; } = FirstElement;
 
-        /// <summary>What this class hits with now. Without arrows a bow pierces.</summary>
+        /// <summary>What this class hits with now. Without arrows a bow pierces, and without runes a spell has no element.</summary>
         public CombatDamageType DamageTypeOf(string style) => ValidStyle(style) switch
         {
-            "magic" => Element,
-            "ranged" => UsesPoints ? ArrowPoints : CombatDamageType.Piercing,
+            "magic" => UsesChoice("magic") ? Element : CombatDamageType.Neutral,
+            "ranged" => UsesChoice("ranged") ? ArrowPoints : CombatDamageType.Piercing,
             _ => EquippedBlade.HitType(),
         };
 
-        /// <summary>There is an arrow or a bolt for the weapon in hand. Without one the chosen points do nothing, and no sentence may praise them.</summary>
-        public bool UsesPoints => AmmoFor("ranged") != null;
+        /// <summary>There is an arrow or a bolt for the weapon in hand, or a rune of the element. Without one the choice does nothing, and no sentence may praise it.</summary>
+        public bool UsesChoice(string style) => AmmoFor(style) != null || style == "magic" && OldRuneRule;
 
         private bool HoldsCrossbow => WornNow("ranged", EquipmentSlot.Tool)?.IsCrossbow == true;
-        /// <summary>"arrows", or "bolts" with a crossbow in hand.</summary>
-        public string AmmoWord => HoldsCrossbow ? "bolts" : "arrows";
-        /// <summary>"Without arrows your bow pierces", for a sentence.</summary>
-        public string BareBow => $"Without {AmmoWord} your {(HoldsCrossbow ? "crossbow" : "bow")} pierces";
-        private bool IsBare(string style) => ValidStyle(style) == "ranged" && !UsesPoints;
+        /// <summary>"arrows", "bolts" with a crossbow in hand, or "fire runes" for a mage.</summary>
+        public string AmmoWord(string style) => style == "magic" ? AmmoWords.Runes(Element) : HoldsCrossbow ? "bolts" : "arrows";
+        /// <summary>"Without arrows your bow pierces" or "Without fire runes your spells have no element", for a sentence.</summary>
+        public string BareText(string style) => $"Without {AmmoWord(style)} your {(style == "magic" ? "spells have no element" : HoldsCrossbow ? "crossbow pierces" : "bow pierces")}";
+        /// <summary>This class would use arrows or runes and has none.</summary>
+        public bool IsBare(string style) => UsesAmmo(ValidStyle(style)) && !UsesChoice(ValidStyle(style));
+
+        /// <summary>What this class hits with, on the page of a fight: "Fire", "Needle points", "Piercing, without arrows" or "No element, without fire runes".</summary>
+        public string HitText(string style)
+        {
+            var type = DamageTypeOf(style);
+            if (IsBare(style)) return $"{(type == CombatDamageType.Neutral ? "No element" : DamageWords.Name(type))}, without {AmmoWord(style)}";
+            return ValidStyle(style) == "ranged" ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type);
+        }
+
+        /// <summary>What this class has to get first for this kind: "arrows", or the runes of that element. Empty when it is there.</summary>
+        public string NeededFor(string style, CombatDamageType type) => style == "magic" ? OldRuneRule || RunesHeld(type) > 0 ? "" : AmmoWords.Runes(type) : IsBare(style) ? AmmoWord(style) : "";
 
         /// <summary>What the kinds of damage mean for this class: the right one, or that a better one is there and nothing is lost without it. Empty when there is nothing to say.</summary>
         public (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style)
         {
             int more = WeakBonus(enemy, style);
-            if (more > 0) return (IsBare(style) ? $"{BareBow}. That is right for it: {more}% more damage." : DamageWords.Right(style, DamageTypeOf(style), enemy.WeakTo), true);
-            return BetterType(enemy, style) is { } better ? (DamageWords.Better(style, better, IsBare(style) ? AmmoWord : ""), false) : ("", false);
+            if (more > 0) return (IsBare(style) ? $"{BareText(style)}. That is right for it: {more}% more damage." : DamageWords.Right(style, DamageTypeOf(style), enemy.WeakTo), true);
+            return BetterType(enemy, style) is { } better ? (DamageWords.Better(style, better, NeededFor(ValidStyle(style), better.Type)), false) : ("", false);
         }
 
         /// <summary>How much more this class does to the enemy with what it has in its hands, in percent; 0 for the wrong kind.</summary>
@@ -71,9 +83,10 @@ namespace Pachari.Game
                 .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).First();
             int right = foes.Count(w => DamageTypes.Bonus(w.Enemy.WeakTo, best) > 0);
             string many = $"Right for {right} of {foes.Count}.";
-            return right == 0 ? "" : style != "ranged" ? $"Best here: {DamageWords.Of(best)}. {many}"
-                : UsesPoints ? $"Best here: {DamageWords.Tips(best)}. {many}"
-                : best == CombatDamageType.Piercing ? $"{BareBow}. That is best here. {many}" : $"Best here: {DamageWords.Tips(best)}, but you need {AmmoWord} for that. {many}";
+            if (right == 0) return "";
+            if (style == "ranged" && IsBare(style) && best == CombatDamageType.Piercing) return $"{BareText(style)}. That is best here. {many}";
+            string needed = NeededFor(style, best);
+            return $"Best here: {(style == "ranged" ? DamageWords.Tips(best) : DamageWords.Of(best))}{(needed.Length > 0 ? $", but you need {needed} for that" : "")}. {many}";
         }
 
         /// <summary>
@@ -86,7 +99,7 @@ namespace Pachari.Game
             int parts = boss.IsGiant ? RaidCatalog.GiantParts.Length : boss.Phases;
             var mine = DamageTypeOf(style);
             var right = Enumerable.Range(0, parts).Where(p => DamageTypes.Bonus(boss.WeakIn(p), mine) > 0).Select(p => (p + 1).ToString()).ToList();
-            string what = IsBare(style) ? $"{BareBow}. That is" : style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
+            string what = IsBare(style) ? $"{BareText(style)}. That is" : style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
             return right.Count == 0 ? $"{what} right in no part of this fight."
                 : right.Count == parts ? $"{what} right in every part." : $"{what} right in {(right.Count == 1 ? "part" : "parts")} {DamageWords.List(right)} of {parts}.";
         }
@@ -115,7 +128,7 @@ namespace Pachari.Game
             if (Chosen(style) == type) return true;
             if (IsTypeFixed(style)) { LastMessage = TypeStaysText(style); Changed?.Invoke(); return false; }
             TakeType(type);
-            LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now." : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
+            LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now.{(NeededFor(style, type).Length > 0 ? " " + AmmoWords.NoRunes(type) : "")}" : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
             Changed?.Invoke();
             return true;
         }

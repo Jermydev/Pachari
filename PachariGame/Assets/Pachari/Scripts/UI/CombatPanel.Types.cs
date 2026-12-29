@@ -39,9 +39,9 @@ namespace Pachari.UI
         {
             string style = selectedCombatSkill;
             var mine = combat.DamageTypeOf(style);
-            string needed = style == "ranged" && !combat.UsesPoints ? combat.AmmoWord : "";
+            string needed = string.Join("|", enemy.WeakTo.Select(w => combat.NeededFor(style, w.Type)));
             var look = (enemy, style, mine, needed);
-            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, needed); shownSigns = look; }
+            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, type => combat.NeededFor(style, type)); shownSigns = look; }
             var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);

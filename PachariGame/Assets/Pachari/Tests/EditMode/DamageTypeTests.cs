@@ -255,7 +255,7 @@ namespace Pachari.Tests
             session.Inventory.Set(before, 0);
             Assert.IsTrue(session.Equipment.Restore("ranged", EquipmentSlot.Tool, weapon.Id, database, 60));
             session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 0);
-            Assert.IsFalse(combat.UsesPoints);
+            Assert.IsFalse(combat.UsesChoice("ranged"));
             CombatEnemyDefinition Foe(CombatDamageType weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new[] { new DamageWeakness(weak, 30) });
             var mirejaw = RaidCatalog.Find("mirejaw"); // piercing is right in its third part
             foreach (var points in DamageTypes.Hits)

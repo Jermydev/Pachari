@@ -14,7 +14,7 @@ namespace Pachari.UI
     /// </summary>
     internal sealed class DamageTypePicker : VisualElement
     {
-        public const string PointsHelp = "Every arrow and bolt can have them. Changing costs nothing.", ElementHelp = "All your spells use it. Changing costs nothing.";
+        public const string PointsHelp = "Every arrow and bolt can have them. Changing costs nothing.";
 
         private readonly Label line, note;
         private readonly VisualElement points = new(), elements = new();
@@ -42,6 +42,15 @@ namespace Pachari.UI
             note.AddToClassList("damage-type__note");
         }
 
+        // The element, and how many runes of it there are.
+        private void ShowRunes(Button button, CombatDamageType type)
+        {
+            long held = combat.RunesHeld(type);
+            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? held.ToString("N0") : "none")}</size>";
+            if (button.text != text) button.text = text;
+            button.EnableInClassList("damage-type__none", held == 0);
+        }
+
         private Button MakeButton(VisualElement row, List<Button> buttons, CombatDamageType type, string name, string text)
         {
             var button = new Button(() => { combat?.ChooseType(type); chosen?.Invoke(); }) { name = name + DamageWords.Of(type), text = text, userData = type };
@@ -57,17 +66,19 @@ namespace Pachari.UI
             bool isMage = style == "magic", isArcher = style == "ranged", isFixed = combat.IsTypeFixed(style);
             var now = combat.DamageTypeOf(style);
             line.text = isArcher ? "Arrow points" : isMage ? "Element" : $"Type of damage: {DamageWords.Name(now)}";
-            line.tooltip = isArcher ? PointsHelp : isMage ? ElementHelp : "It comes from the weapon you hold.";
+            line.tooltip = isArcher ? PointsHelp : isMage ? AmmoWords.ElementHelp : "It comes from the weapon you hold.";
             SetDisplay(points, isArcher);
             SetDisplay(elements, isMage);
             foreach (var button in isMage ? elementButtons : pointButtons)
             {
-                button.EnableInClassList("damage-type__chosen", (CombatDamageType)button.userData == (isMage ? combat.Element : combat.ArrowPoints));
+                var type = (CombatDamageType)button.userData;
+                button.EnableInClassList("damage-type__chosen", type == (isMage ? combat.Element : combat.ArrowPoints));
                 button.SetEnabled(!isFixed);
-                button.tooltip = isFixed ? combat.TypeStaysText(style) : isMage ? ElementHelp : PointsHelp;
+                button.tooltip = isFixed ? combat.TypeStaysText(style) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
+                if (isMage) ShowRunes(button, type);
             }
-            note.text = $"{combat.BareBow}, whatever you choose here.";
-            SetDisplay(note, isArcher && now != combat.ArrowPoints);
+            note.text = isMage ? $"{combat.BareText(style)}." : $"{combat.BareText(style)}, whatever you choose here.";
+            SetDisplay(note, isArcher ? now != combat.ArrowPoints : combat.IsBare(style));
         }
     }
 }

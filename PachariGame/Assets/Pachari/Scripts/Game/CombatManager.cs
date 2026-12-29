@@ -107,7 +107,7 @@ namespace Pachari.Game
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
             slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
-            slot == EquipmentSlot.Ammo ? "ranged" :
+            slot == EquipmentSlot.Ammo ? style == "magic" ? "magic" : "ranged" :
             style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
 
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
@@ -145,6 +145,7 @@ namespace Pachari.Game
 
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
+            if (item is { IsRune: true }) return ChooseType(item.RuneElement); // runes are not put on: the element says which are used
             string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
@@ -160,13 +161,13 @@ namespace Pachari.Game
                 : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
-            if (equippedItem && owner == "ranged" && slot == EquipmentSlot.Tool) TookBow?.Invoke();
+            if (equippedItem && UsesAmmo(owner) && slot == EquipmentSlot.Tool) TookWeapon?.Invoke(owner);
             Changed?.Invoke();
             return equippedItem;
         }
 
-        /// <summary>A bow or a crossbow was put on: the first one comes with arrows (GameSession.Arrows).</summary>
-        internal System.Action TookBow;
+        /// <summary>An archer or a mage took a weapon: the first one comes with arrows or runes (GameSession.Ammo).</summary>
+        internal System.Action<string> TookWeapon;
 
         private string LevelName(string skillId) => skillId == "combat" ? "Combat" : database?.Get(skillId)?.DisplayName ?? skillId;
 

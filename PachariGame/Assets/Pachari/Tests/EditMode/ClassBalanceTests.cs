@@ -90,13 +90,16 @@ namespace Pachari.Tests
             var foes = all.Where(e => e.Level <= level && e.Level > level - 10).ToList();
             if (foes.Count < 3) foes = all.OrderBy(e => Math.Abs(e.Level - level)).Take(3).ToList();
             var combat = session.Combat;
-            return foes.Average(e =>
+            double Against(CombatEnemyDefinition e)
             {
                 const int health = 1_000_000;
                 var foe = new CombatEnemyDefinition("even", "Even", e.Level, health, 10, e.Armour, e.MagicWard, CombatDamageType.Neutral, e.AttackInterval, 1, null);
                 return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), combat.RaidHitSeconds(style),
                     combat.EvasionFor(style) / 100.0, new CombatEnemyFacts(health, e.AttackInterval, false), combat.PlayerMaximumHealth).Seconds;
-            });
+            }
+            if (style != "magic") return foes.Average(Against);
+            // The elements open their grades one after the other: a mage is what all six do on average.
+            return DamageTypes.Elements.Average(element => { combat.TakeType(element); return foes.Average(Against); });
         }
 
         private List<ItemDefinition> crafted;

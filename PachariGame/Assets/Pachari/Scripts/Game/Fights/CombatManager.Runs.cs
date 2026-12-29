@@ -58,8 +58,8 @@ namespace Pachari.Game
         private int trialFalls;
         private static readonly Func<int, int> neverLucky = most => most;
 
-        // What was worked out for each dungeon, style and kind of arrows ("" for makeshift ones).
-        private readonly Dictionary<(DungeonDefinition, string, string), (int kit, RunNeed need, long[] arrowsFrom)> runNeeds = new();
+        // What was worked out for each dungeon, style and kind of arrows or runes ("" for makeshift ones).
+        private readonly Dictionary<(DungeonDefinition, string, string), (int kit, RunNeed need, long[] ammoFrom)> runNeeds = new();
 
         /// <summary>The dungeon the player is in alone; null outside of one.</summary>
         public DungeonDefinition ActiveDungeon => activeDungeon;
@@ -85,19 +85,19 @@ namespace Pachari.Game
         {
             if (dungeon == null || dungeon.Waves.Count == 0) return default;
             string style = styleId != null ? ValidStyle(styleId) : ActiveSkillId;
-            return NeedWith(dungeon, style, RunArrows(dungeon, style)).need;
+            return NeedWith(dungeon, style, RunAmmo(dungeon, style)).need;
         }
 
-        // The same when only these arrows are shot, and how many of them from the beginning of each wave to the end of the run.
-        private (RunNeed need, long[] arrowsFrom) NeedWith(DungeonDefinition dungeon, string style, ItemDefinition arrows)
+        // The same when only these arrows or runes are used, and how many of them from the beginning of each wave to the end of the run.
+        private (RunNeed need, long[] ammoFrom) NeedWith(DungeonDefinition dungeon, string style, ItemDefinition ammo)
         {
             // In tenths, so that not every blow asks anew.
             int full = PlayerMaximumHealth, tenths = PlayerHealth * 10 / full, kit = HashCode.Combine(KitOf(style, RunPotion), tenths);
-            var key = (dungeon, style, arrows?.Id ?? "");
-            if (runNeeds.TryGetValue(key, out var known) && known.kit == kit) return (known.need, known.arrowsFrom);
-            var need = PlayWith(arrows, dungeon, style, RunPotion, null, out var arrowsFrom, new RunStart { Health = Math.Max(1, tenths * full / 10) });
-            runNeeds[key] = (kit, need, arrowsFrom);
-            return (need, arrowsFrom);
+            var key = (dungeon, style, ammo?.Id ?? "");
+            if (runNeeds.TryGetValue(key, out var known) && known.kit == kit) return (known.need, known.ammoFrom);
+            var need = PlayWith(ammo, dungeon, style, RunPotion, null, out var ammoFrom, new RunStart { Health = Math.Max(1, tenths * full / 10) });
+            runNeeds[key] = (kit, need, ammoFrom);
+            return (need, ammoFrom);
         }
 
         private int SteadySpeed(string style) => (extraActionSpeedBonus?.Invoke(style) ?? 0) - (PassingSpeedBonus?.Invoke(style) ?? 0);
@@ -106,16 +106,16 @@ namespace Pachari.Game
         /// <param name="luckNumber">Null: with the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall: another number, another run.</param>
         /// <param name="carried">The health and the special attacks the run begins with, and afterwards what it left of them for the next one; full health and empty ones when left out.</param>
         /// <param name="luckShare">Which part of the blocks and dodges comes; 1 for a run as it is really played.</param>
-        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed, RunStart carried = null, double luckShare = 1)
+        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long ammoUsed, RunStart carried = null, double luckShare = 1)
         {
-            var run = PlayWith(RunArrows(dungeon, style), dungeon, style, potion, luckNumber, out var arrowsFrom, carried, luckShare);
-            arrowsUsed = arrowsFrom[0];
+            var run = PlayWith(RunAmmo(dungeon, style), dungeon, style, potion, luckNumber, out var ammoFrom, carried, luckShare);
+            ammoUsed = ammoFrom[0];
             return run;
         }
 
-        /// <param name="arrows">What is shot in it, and always enough of them; null for makeshift ones.</param>
-        /// <param name="arrowsFrom">How many of them were shot from the beginning of each wave on.</param>
-        private RunNeed PlayWith(ItemDefinition arrows, DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long[] arrowsFrom, RunStart carried = null, double luckShare = 1)
+        /// <param name="ammo">The arrows or runes that are used in it, and always enough of them; null for makeshift ones.</param>
+        /// <param name="ammoFrom">How many of them were used from the beginning of each wave on.</param>
+        private RunNeed PlayWith(ItemDefinition ammo, DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long[] ammoFrom, RunStart carried = null, double luckShare = 1)
         {
             const long plenty = Plenty;
             bool worstLuck = luckNumber == null;
@@ -123,16 +123,16 @@ namespace Pachari.Game
             foreach (string id in CombatSkills.Ids) levels.SetXp(id, XpTable.XpForLevel(skills.GetLevel(id)));
             var bag = new Inventory();
             if (potion != null) bag.Set(potion.Id, plenty);
-            if (arrows != null) bag.Set(arrows.Id, plenty);
+            if (ammo != null) bag.Set(ammo.Id, plenty);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
                 { unlucky = worstLuck, luckShare = luckShare, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades,
-                  assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule, ArrowPoints = ArrowPoints, Element = Element };
+                  assumesAmmo = true, assumedAmmo = ammo, OldArrowRule = OldArrowRule, OldRuneRule = OldRuneRule, ArrowPoints = ArrowPoints, Element = Element };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
             if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
             double seconds = 0;
-            arrowsFrom = new long[dungeon.Waves.Count];
+            ammoFrom = new long[dungeon.Waves.Count];
             int wave = 0;
             var luck = Random.state; // the real fight's luck must not hang on this
             try
@@ -142,16 +142,16 @@ namespace Pachari.Game
                 for (; run.IsActive && (worstLuck || run.trialFalls == 0) && seconds < LongestRunSeconds; seconds += TrialStepSeconds)
                 {
                     run.Tick(TrialStepSeconds);
-                    if (arrows != null && run.IsActive && run.waveIndex > wave) arrowsFrom[wave = run.waveIndex] = bag.Count(arrows.Id); // how many are left, for now
+                    if (ammo != null && run.IsActive && run.waveIndex > wave) ammoFrom[wave = run.waveIndex] = bag.Count(ammo.Id); // how many are left, for now
                 }
             }
             finally { Random.state = luck; }
 
             if (carried != null) (carried.Health, carried.PotionWait, carried.Seconds) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds);
-            if (arrows != null)
+            if (ammo != null)
             {
-                arrowsFrom[0] = plenty;
-                for (int i = 0; i < arrowsFrom.Length; i++) arrowsFrom[i] = Math.Max(0, arrowsFrom[i] - bag.Count(arrows.Id));
+                ammoFrom[0] = plenty;
+                for (int i = 0; i < ammoFrom.Length; i++) ammoFrom[i] = Math.Max(0, ammoFrom[i] - bag.Count(ammo.Id));
             }
             bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.trialFalls > 0;
             if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);
@@ -188,7 +188,7 @@ namespace Pachari.Game
 
         /// <summary>Why no other run starts by itself, in one sentence; empty when one does. Whoever can fall in it goes on, and falls.</summary>
         public string WhyNoOtherRun(DungeonDefinition dungeon) => !NeverEnds(dungeon) ? ""
-            : IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.";
+            : IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord(ActiveSkillId)} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.";
 
         /// <summary>What the runs that go on now brought, or the last ones: from going in until the last boss fell.</summary>
         public RunHaul Haul { get; private set; }

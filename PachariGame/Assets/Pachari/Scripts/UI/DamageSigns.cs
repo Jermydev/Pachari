@@ -15,7 +15,7 @@ namespace Pachari.UI
     internal sealed class DamageSigns : VisualElement
     {
         private readonly Action<CombatDamageType> pick;
-        private string needed = "";
+        private Func<CombatDamageType, string> needed;
 
         public DamageSigns(Action<CombatDamageType> pick)
         {
@@ -24,8 +24,8 @@ namespace Pachari.UI
         }
 
         /// <param name="mine">What this class hits with now: its sign has the gold edge.</param>
-        /// <param name="needed">"arrows" or "bolts" when a ranger has none: points do nothing then.</param>
-        public void Show(IReadOnlyList<DamageWeakness> weakTo, string style, CombatDamageType mine, string needed = "")
+        /// <param name="needed">What the player has to get first for a kind: arrows, or the runes of that element. Without them the choice does nothing.</param>
+        public void Show(IReadOnlyList<DamageWeakness> weakTo, string style, CombatDamageType mine, Func<CombatDamageType, string> needed = null)
         {
             this.needed = needed;
             Clear();
@@ -51,7 +51,8 @@ namespace Pachari.UI
             sign.focusable = canPick;
             sign.pickingMode = canPick ? PickingMode.Position : PickingMode.Ignore;
             if (!canPick) return sign;
-            sign.tooltip = style == "magic" ? $"Click to take {DamageWords.Of(weak.Type)}." : $"Click to take {DamageWords.Tips(weak.Type)}.{(needed.Length > 0 ? $" You need {needed} for that." : "")}";
+            string first = needed?.Invoke(weak.Type) ?? "";
+            sign.tooltip = $"Click to take {(style == "magic" ? DamageWords.Of(weak.Type) : DamageWords.Tips(weak.Type))}.{(first.Length > 0 ? $" You need {first} for that." : "")}";
             sign.clicked += () => pick(weak.Type);
             return sign;
         }
