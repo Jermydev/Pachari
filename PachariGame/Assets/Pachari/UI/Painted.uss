@@ -124,7 +124,7 @@
 .computer .bank__header { background-image: none; margin: 0 0 4px 0; padding: 0 48px 0 0; min-height: 44px; justify-content: flex-end; align-items: center; }
 .computer .bank__stat { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer #bank-slots { font-size: var(--text-20); -unity-font-style: bold; }
-.computer .bank__tools { position: absolute; left: 26px; top: 24px; margin: 0; z-index: 0; }
+.computer .bank__tools { position: absolute; left: 26px; top: 24px; margin: 0; }
 .computer .bank__search { width: 230px; margin: 0 14px 0 0; }
 .computer .bank__sort { width: 210px; }
 .computer .bank__sort > .unity-base-field__label { display: none; }
@@ -164,7 +164,7 @@
 .computer .bank-slot:hover .bank-slot__icon, .computer .bank-slot.bank-slot--selected .bank-slot__icon { scale: 1.12; }
 .computer .bank-slot .bank-slot__count { left: 0; right: 0; bottom: 3px; height: 24px; padding: 0; margin: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 2px rgb(0, 0, 0); }
 .computer .bank-slot .bank-slot__name { position: absolute; left: -50px; right: -50px; top: 4px; margin: 0; height: 24px; min-height: 0; max-height: none; font-size: var(--text-17); white-space: nowrap; -unity-text-align: middle-center; color: rgb(255, 246, 222); text-shadow: 0 1px 3px rgb(0, 0, 0); visibility: hidden; }
-.computer .bank-slot:hover .bank-slot__name, .computer .bank-slot:focus .bank-slot__name, .computer .bank-slot.bank-slot--selected .bank-slot__name, .computer .bank-slot.pad-here .bank-slot__name { visibility: visible; }
+.computer .bank-slot:hover .bank-slot__name, .computer .bank-slot:focus .bank-slot__name, .computer .bank-slot.bank-slot--selected .bank-slot__name { visibility: visible; }
 .computer .bank-slot.bank-slot--selected { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 74px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; background-position-y: bottom -2px; }
 /* Better gear: a ribbon in its colour hangs on the edge of the plank below it. */
 .computer .bank-slot.gear--uncommon .bank-slot__count, .computer .bank-slot.gear--rare .bank-slot__count, .computer .bank-slot.gear--legendary .bank-slot__count { left: 28%; right: 28%; border-top-width: 4px; }
