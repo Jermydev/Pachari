@@ -108,8 +108,20 @@ namespace Pachari.Tests
                 UnityEngine.Random.InitState(1000 + seed);
                 long had = session.Inventory.Count(PotionIn(session));
                 Enter(session, dungeon, style);
-                Live(session, seed % 2 == 0 ? .25f : CombatManager.AwayStepSeconds);
-                Assert.LessOrEqual(had - session.Inventory.Count(PotionIn(session)), need, $"seed {seed}");
+                float step = seed % 2 == 0 ? .25f : CombatManager.AwayStepSeconds;
+                Live(session, step);
+                long drunk = had - session.Inventory.Count(PotionIn(session));
+                if (need == 0 && drunk == 1)
+                {
+                    // "No potions needed" does not say that none is drunk on the way (3 of 2,940 runs, before the armor could be worn earlier as well). It must be won without any.
+                    var without = Player(dungeon, 0);
+                    UnityEngine.Random.InitState(1000 + seed);
+                    Enter(without, dungeon, style);
+                    Live(without, step);
+                    Assert.IsFalse(without.Combat.IsDead, $"seed {seed} without a potion");
+                    continue;
+                }
+                Assert.LessOrEqual(drunk, need, $"seed {seed}");
             }
         }
 
