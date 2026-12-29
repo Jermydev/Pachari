@@ -18,9 +18,13 @@
 /* The keyboard and the controller have a ring of their own (UiFeel), so a place needs no other picture under them. */
 .computer.feel-keys .header-nav .skill-row.nav-tile:focus, .feel-keys .computer .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: rgba(228, 156, 84, 0.013); }
 .computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus, .feel-keys .computer .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-image: url("../Art/UI/Painted/chalk.png"); }
+.computer .header-picture--more { width: 50px; height: 33px; background-image: url("../Art/UI/Painted/more.png"); }
+.computer .header .header__right .header-picture-button, .computer .header .header__right .header-picture-button:active { background-image: none; }
 .computer .header .header__right .header-new-button:hover, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover, .computer .header .total-badge.total-badge--open,
 .computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: rgba(228, 156, 84, 0.013); border-radius: 4px; }
 .computer .header-nav .nav-tile .nav-tile__count { border-width: 0; border-radius: 11px; height: 22px; color: rgb(43, 22, 12); background-color: rgb(246, 229, 192); }
+/* "110/120" is wide: it begins beside the picture instead of lying on it. */
+.computer .header-nav .nav-bank .nav-tile__count { left: 58px; right: auto; padding: 0 4px; font-size: var(--text-13); }
 .computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
 
 .computer .skill-list { background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; padding: 22px 8px 22px 10px; }
@@ -41,7 +45,9 @@
 .computer .skill-list .group-title { height: 14px; margin: 0; color: rgba(0, 0, 0, 0); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .computer.text-140 .skill-list { padding-top: 12px; padding-bottom: 8px; }
 .computer.text-140 .skill-list .group-title { height: 6px; }
-.computer.text-140 .what-next, .computer.text-140 .what-next:hover { height: 54px; padding-top: 2px; }
+.computer.larger-text .what-next, .computer.larger-text .what-next:hover { height: auto; min-height: 58px; padding-top: 2px; }
+.computer.larger-text .what-next .what-next__title { white-space: normal; overflow: visible; }
+.computer.text-140 .skill-list .skill-row { height: 57px; }
 .computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; }
 .computer .what-next, .computer .what-next:hover { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
 .computer .what-next:hover .what-next__title { color: rgb(255, 246, 222); }
@@ -71,7 +77,16 @@
 
 /* News: a picture and two lines on dark ground, no frame. */
 .computer .content-toast, .computer .content-toast.content-toast--framed:hover, .computer .item-toast { border-width: 0; border-radius: 0; background-image: none; background-color: rgba(16, 9, 8, 0.97); }
-.computer .content-toast.content-toast--framed:hover { background-color: rgb(48, 27, 17); }
+/* News one can click is a small board, pop-ups of finds stay plain. */
+.computer .content-toast, .computer .content-toast.content-toast--framed:hover { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/Painted/button.png"); -unity-slice-left: 23; -unity-slice-right: 23; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.68px; -unity-slice-type: sliced; -unity-background-image-tint-color: rgb(176, 160, 154); padding-left: 22px; padding-right: 22px; }
+.computer .content-toast.content-toast--framed:hover { -unity-background-image-tint-color: rgb(236, 214, 198); }
+/* In the bar at the bottom both lines stand in the middle of the board. */
+.computer .content-toast-stack--bar .content-toast { height: 62px; padding-top: 0; padding-bottom: 3px; }
+.computer.larger-text .content-toast-stack--bar .content-toast { height: 72px; padding-top: 0; padding-bottom: 3px; }
+.computer .content-toast-stack--bar .content-toast .content-toast__title { font-size: var(--text-16); margin: 0; padding: 0; }
+.computer .content-toast-stack--bar .content-toast .content-toast__text { font-size: var(--text-15); margin: -1px 0 0 0; padding: 0; }
+.computer .shop-view .potion-hours { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; margin-bottom: 6px; }
+.computer .shop-view .potion-hours__text { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .content-toast .content-toast__title { font-size: var(--text-17); color: rgb(246, 229, 192); }
 .computer .content-toast .content-toast__text { font-size: var(--text-16); color: rgb(214, 185, 138); }
 .computer .content-toast.content-toast--gold .content-toast__title, .computer .content-toast.friend-moment .content-toast__title { color: rgb(243, 182, 80); }
@@ -90,8 +105,10 @@
 .computer .button.help-mark, .computer .button.help-mark:hover:enabled, .computer .button.help-mark:active:enabled,
 .computer .button.eye-mark, .computer .button.eye-mark:hover:enabled, .computer .button.eye-mark:active:enabled,
 .computer .button.goal-pin, .computer .button.goal-pin:hover:enabled, .computer .button.goal-pin:active:enabled {
-    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px; margin-left: 14px;
+    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px;
 }
+/* Only here, never with :hover or :active, or the word jumps away from under the mouse. */
+.computer .button.word-button, .computer .button.equipment-toggle, .computer .button.skill-mastery-button, .computer #skill-bonus-button, .computer .button.goal-pin { margin-left: 14px; }
 .computer .button.word-button:hover:enabled, .computer .button.equipment-toggle:hover:enabled, .computer .button.skill-mastery-button:hover:enabled, .computer #skill-bonus-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
 /* Their mark is inside them, so they no longer measure their own words. */
 .computer .button.equipment-toggle { min-width: 100px; }
@@ -146,6 +163,8 @@
 .scene-herbalism .gather-panel__ground { background-image: url("../Art/UI/Painted/bed_garden.png"); }
 .skill-detail-host .gather-panel > .landscape { position: absolute; right: 47%; bottom: 22px; margin: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); overflow: visible; }
 .skill-detail-host .gather-panel > .landscape > .landscape__subject { width: 100%; height: 100%; margin: 0; }
+/* It takes the light out of the painting behind the words. */
+.gather-panel__side > .soft-shade { left: -150px; right: auto; width: 920px; max-width: 132%; top: -120px; bottom: -120px; -unity-slice-scale: 1.8px; opacity: 0.74; }
 .gather-panel__side { position: absolute; left: 54%; right: 16px; top: 0; bottom: 22px; justify-content: center; }
 .gather-panel .gather-card { max-width: 620px; }
 .gather-panel .gather-card, .gather-panel .gather-card > .bar, .gather-panel__buttons, .gather-panel .gather-card > .action-card__heading, .gather-panel .gather-card > .action-card__needs { flex-shrink: 0; }
@@ -157,7 +176,8 @@
 .gather-panel .gather-card .action-card__name { margin: 0; padding: 0; font-size: var(--text-38); color: rgb(246, 229, 192); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .gather-panel .gather-card .action-card__info { margin: 0 7px 0 0; padding: 0; font-size: var(--text-22); -unity-font-style: bold; color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .gather-panel .gather-card .action-card__time { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: normal; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.gather-panel .gather-card > .action-card__needs { flex-direction: row; flex-wrap: wrap; margin: 8px 0 0 0; padding: 0; border-width: 0; }
+/* 390: news come and go to the right of it. */
+.gather-panel .gather-card > .action-card__needs { flex-direction: row; flex-wrap: wrap; max-width: 390px; margin: 8px 0 0 0; padding: 0; border-width: 0; }
 .gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
 .gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
 .gather-panel .gather-card .action-card__need-name { font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -171,8 +191,8 @@
 
 /* ===== The bank: everything stands on shelves. The number is written on the edge of the plank, the name comes to the thing one points at ===== */
 .computer #bank-view .detail__name { display: none; }
-.bank__shade { display: none; }
-.computer .bank__shade { display: flex; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: url("../Art/UI/Painted/shade.png"); -unity-slice-left: 90; -unity-slice-right: 90; -unity-slice-top: 90; -unity-slice-bottom: 90; -unity-slice-scale: 1px; -unity-slice-type: sliced; }
+.soft-shade { display: none; }
+.computer .soft-shade { display: flex; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: url("../Art/UI/Painted/shade.png"); -unity-slice-left: 90; -unity-slice-right: 90; -unity-slice-top: 90; -unity-slice-bottom: 90; -unity-slice-scale: 1px; -unity-slice-type: sliced; }
 .computer .bank__header { background-image: none; margin: -8px 0 4px 0; padding: 0 48px 0 0; min-height: 44px; justify-content: flex-end; align-items: center; }
 .computer .bank__stat { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer #bank-slots { font-size: var(--text-20); -unity-font-style: bold; }
@@ -259,9 +279,8 @@
 .computer .bank__mark-button.bank__sell-button--confirm, .computer .bank__mark-button.bank__sell-button--confirm:hover:enabled { background-image: none; color: rgb(243, 182, 80); }
 
 /* ===== The shop: the goods stand on one long shelf, name and price under them. What is bought once is a calm list on the one board ===== */
-.computer .shop-view { -unity-background-image-tint-color: rgb(150, 138, 146); }
 /* What one has and the peddler stand at the top right, beside the words of the tabs. */
-.computer .shop-view .side-view__header { position: absolute; left: 46%; right: 52px; top: 24px; flex-direction: column; align-items: flex-end; justify-content: flex-start; background-image: none; margin: 0; padding: 0; min-height: 0; }
+.computer .shop-view .side-view__header { position: absolute; left: 44%; right: 92px; top: 24px; flex-direction: column; align-items: flex-end; justify-content: flex-start; background-image: none; margin: 0; padding: 0; min-height: 0; }
 .computer .shop-view .side-view__header > .detail__name { display: none; }
 .computer .shop-line { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-view .side-view__status.shop-status { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -289,7 +308,7 @@
 .computer .shop-view .shop-part > .button--primary { position: absolute; left: 0; top: 4px; min-height: 52px; margin: 0; padding: 4px 26px; font-size: var(--text-18); }
 .computer .shop-view .shop-cards { margin-top: 12px; }
 .computer .shop-view .shop-part--set .shop-cards { margin-top: 64px; }
-.computer .shop-view .shop-card { flex-direction: column; align-items: center; width: 16.66%; flex-grow: 1; min-height: 0; margin: 0 0 22px 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .shop-view .shop-card { flex-direction: column; align-items: center; width: 16.66%; min-height: 0; margin: 0 0 22px 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .shop-view .shop-card__top { flex-direction: column; align-items: center; flex-grow: 1; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 0; }
 .computer .shop-view .shop-card__icon { width: 108px; height: 108px; margin: 0 0 -5px 0; }
 .computer .shop-view .shop-card__body { width: 100%; align-items: center; flex-grow: 1; padding: 36px 4px 0 4px; background-image: url("../Art/UI/Painted/shelf_piece.png"); background-size: 100% 28px; background-position-x: left; background-position-y: top; background-repeat: no-repeat; }
@@ -301,12 +320,6 @@
 .computer .shop-view .shop-card .shop-price { margin: 12px 0 0 0; font-size: var(--text-18); -unity-text-align: middle-center; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-view .shop-card.shop-card--owned .shop-price { color: rgb(169, 216, 124); }
 .computer .shop-view .shop-card__packs { align-items: center; margin: 0; }
-/* Several buttons under each other, up to "50 packs for 11,250 gold". */
-.computer .shop-view .shop-card.shop-card--packs { min-width: 236px; }
-.computer.text-125 .shop-view .shop-card.shop-card--packs { min-width: 288px; }
-.computer.text-140 .shop-view .shop-card.shop-card--packs { min-width: 322px; }
-.computer.text-125 .shop-view .shop-card { width: 20%; }
-.computer.text-140 .shop-view .shop-card { width: 25%; }
 
 .computer .shop-view .shop-part.shop-fold { margin-bottom: 14px; }
 .computer .shop-view .shop-part.shop-fold--open { background-color: rgba(0, 0, 0, 0); }
@@ -363,6 +376,9 @@
 .computer #combat-potion-caption { display: none; }
 
 .computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 92px 16px 0 0; padding: 52px 26px 24px 26px; border-width: 0; background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+/* The eye and the question mark stand at the right of the first line. */
+.computer .combat-choice .choice-title, .computer .combat-choice > .combat-choice__no-armour { margin-right: 112px; }
+.computer .combat-stage--choosing .combat-choice { padding-top: 14px; }
 /* Large letters: a wider board, or "Defense" and its numbers do not fit side by side. */
 .computer.larger-text .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel { width: 392px; }
 .computer.larger-text .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { width: 380px; }

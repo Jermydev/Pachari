@@ -45,9 +45,24 @@ namespace Pachari.UI
             part.Add(Words(title, "shop-part__heading"));
             var holder = Div("shop-cards");
             foreach (var card in cards) holder.Add(card);
+            holder.RegisterCallback<GeometryChangedEvent>(_ => FitCards(holder));
             part.Add(holder);
             shopList.Add(part);
             return part;
+        }
+
+        private const int MostOnAShopShelf = 6;
+
+        /// <summary>On a computer all rows of a shelf have the same steps from the left, and nothing stands alone in a last row when the rows can share.</summary>
+        private void FitCards(VisualElement shelf)
+        {
+            float room = shelf.contentRect.width;
+            if (phoneLayout || shelf.childCount == 0 || float.IsNaN(room) || room <= 0f) return;
+            float least = (shelf[0].ClassListContains("shop-card--packs") ? 236f : 190f) * (1f + LettersLarger * .9f); // "50 packs for 11,250 gold" is the longest
+            int fit = Mathf.Clamp(Mathf.FloorToInt(room / least), 1, MostOnAShopShelf), rows = Mathf.CeilToInt(shelf.childCount / (float)fit);
+            int inARow = Mathf.Max(Mathf.CeilToInt(shelf.childCount / (float)rows), Mathf.Min(fit, 3));
+            var step = Length.Percent(Mathf.Floor(10000f / inARow) / 100f); // never rounded up, or the last one falls into the next row
+            foreach (var card in shelf.Children()) if (card.style.width != step) card.style.width = step;
         }
 
         private char OfferState(ShopOffer offer) => ShopOrder.StateOf(currentSession, offer);

@@ -89,11 +89,11 @@ namespace Pachari.Tests
             Begin(true);
             var card = (VisualElement)Call("ShowContentToast", null, "A message", "Click it.", null);
             for (int i = 0; i < 20; i++) Picture(50);
-            var (place, before) = (card.worldBound, card.resolvedStyle.backgroundColor);
+            var (place, before) = (card.worldBound, card.resolvedStyle.unityBackgroundImageTintColor);
             Mark(card, "Hover", true);
             Mouse<PointerEnterEvent>(card);
             Picture(50);
-            Assert.AreNotEqual(before, card.resolvedStyle.backgroundColor);
+            Assert.AreNotEqual(before, card.resolvedStyle.unityBackgroundImageTintColor);
             Assert.AreEqual(place, card.worldBound);
             for (int i = 0; i < 16; i++) Picture(500);
             Assert.IsNull(card.panel, "nine seconds, also under the mouse");

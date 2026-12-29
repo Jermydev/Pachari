@@ -135,6 +135,7 @@ namespace Pachari.UI
             var side = Div("gather-panel__side");
             side.pickingMode = PickingMode.Ignore;
             gatherPanel.Add(side);
+            SoftShade.Behind(side);
             side.Add(gatherCard.Root);
             var row = Div("gather-panel__buttons");
             side.Add(row);

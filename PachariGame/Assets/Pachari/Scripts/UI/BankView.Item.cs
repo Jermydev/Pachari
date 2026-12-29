@@ -199,10 +199,12 @@ namespace Pachari.UI
                 string gold = SoldFor(amount, item).ToString("N0"), name = choice.Label;
                 // Half, All but 1 and All name the number they stand for.
                 string label = !char.IsDigit(name[0]) ? $"{name}, {amount:N0}" : name;
-                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} for {gold} gold", armed);
+                sellAmounts[name] = (amount, all, armed ? $"Click again: sell {amount:N0} for {gold} gold" : owned == 1 ? $"Sell for {gold} gold" : $"{label} for {gold} gold", armed);
                 rows.Add(new KeptRows.Row(name, "", () => SellButton(name)));
             }
             sellButtons.Show(sellChoices, rows);
+            // Of a single thing there is no amount to type.
+            if (sellAmountField.parent is { } typed) typed.style.display = owned > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshTypedSell();
         }
 

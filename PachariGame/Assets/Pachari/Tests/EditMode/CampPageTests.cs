@@ -299,7 +299,7 @@ namespace Pachari.Tests
         {
             Begin(new Vector2Int(1600, 900), 99);
             ((UiFeel)Get("feel")).Moving = true;
-            Call("Select", database.Get("mining"));
+            Call("Select", database.Get("smithing")); // long enough to scroll
             for (int i = 0; i < 40; i++) Picture(16);
             var page = root.Q<ScrollView>("skill-detail");
             var marks = new[] { Mark, root.Q("eye-mark") };

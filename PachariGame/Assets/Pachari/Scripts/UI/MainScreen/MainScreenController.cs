@@ -296,6 +296,7 @@ namespace Pachari.UI
             questAllButton = root.Q<Button>("quest-tab-all");
             questCompletedButton = root.Q<Button>("quest-tab-completed");
             shopView = root.Q("shop-view");
+            if (shopView != null) SoftShade.Behind(shopView);
             shopList = root.Q("shop-list");
             shopCategories = root.Q("shop-categories");
             shopStatus = root.Q<Label>("shop-status");

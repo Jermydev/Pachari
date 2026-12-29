@@ -58,7 +58,8 @@ namespace Pachari.UI
         private void AddLowCardsLine(int low)
         {
             if (low <= 0) return;
-            string skillId = selected.Id, what = (IsCraftingSkill(selected) ? "recipe" : "card") + (low == 1 ? "" : "s");
+            // On a computer the trees and rocks stand on the ground there, and are no cards.
+            string skillId = selected.Id, one = IsCraftingSkill(selected) ? "recipe" : HasGatherCard ? "one" : "card", what = one + (low == 1 ? "" : "s");
             bool hidden = currentSession.LowCards.AreHidden(skillId);
             var line = Div("low-cards");
             var button = new Button(() =>
