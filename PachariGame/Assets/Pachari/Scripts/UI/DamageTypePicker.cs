@@ -46,7 +46,7 @@ namespace Pachari.UI
         private void ShowRunes(Button button, CombatDamageType type)
         {
             long held = combat.RunesHeld(type);
-            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? held.ToString("N0") : "none")}</size>";
+            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? BankView.ShortCount(held) : "none")}</size>";
             if (button.text != text) button.text = text;
             button.EnableInClassList("damage-type__none", held == 0);
         }

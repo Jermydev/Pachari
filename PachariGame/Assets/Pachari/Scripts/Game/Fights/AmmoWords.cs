@@ -65,8 +65,9 @@ namespace Pachari.Game
         /// <summary>Told once to every mage from before the update.</summary>
         public const string RunesNote = "New: spells need runes now. Without them you do only half the damage and can lose fights you used to win. Buy the first ones in the Shop. Every spell takes one, and the element you choose decides which.";
 
-        /// <summary>The help book.</summary>
-        public const string HelpTitle = "Runes", Help = "Every spell of a Mage takes one rune of the chosen element, and better runes add damage. When you run out, you cast weak spells for half the damage.";
+        /// <summary>The help book. One card for all three, in place of the one about arrows and bolts.</summary>
+        public const string HelpTitle = "Arrows, bolts and runes",
+            Help = "Bows need arrows, crossbows need bolts, and a Mage's spells need runes of the chosen element. Better ones add damage, and when you run out, you do half the damage.";
 
         /// <summary>The group of the shop.</summary>
         public const string ShopCategory = "Runes";

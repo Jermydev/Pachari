@@ -80,8 +80,7 @@ namespace Pachari.Game
                     .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.")
                     .WithMauls("Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. Do it before the fight.", "item:oak_bow", "item:oak_staff"),
-                new HelpCard("Arrows and bolts", "A bow needs arrows and a crossbow needs bolts, and better ones add damage. When you run out, you shoot makeshift ones for half the damage.", "item:wood_arrow", "item:pine_bolts"),
-                new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:rune_fire_1", "item:rune_water_1"),
+                new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")),
             new HelpPage("specials", "Special attacks and heavy blows",

@@ -296,10 +296,11 @@ namespace Pachari.Tests
             picker.Refresh(session.Combat, "magic");
             var buttons = DamageTypes.Elements.Select(e => picker.Q<UnityEngine.UIElements.Button>("element-" + DamageWords.Of(e))).ToList();
             Assert.AreEqual(6, buttons.Count(b => b != null));
-            CollectionAssert.AreEqual(DamageTypes.Elements.Select(DamageWords.Name), buttons.Select(b => b.text));
+            string Named(UnityEngine.UIElements.Button button) => button.text.Split('\n')[0];
+            CollectionAssert.AreEqual(DamageTypes.Elements.Select(DamageWords.Name), buttons.Select(Named), "and below it how many runes there are (RuneTests)");
             session.Combat.ChooseType(CombatDamageType.Ice);
             picker.Refresh(session.Combat, "magic");
-            Assert.AreEqual("Ice", buttons.Single(b => b.ClassListContains("damage-type__chosen")).text);
+            Assert.AreEqual("Ice", Named(buttons.Single(b => b.ClassListContains("damage-type__chosen"))));
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
             picker.Refresh(session.Combat, "magic");
             Assert.IsTrue(buttons.All(b => !b.enabledSelf), "not in a fight");
