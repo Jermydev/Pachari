@@ -24,7 +24,8 @@ namespace Pachari.Tests
         [Test]
         public void EveryItemSaysWhereItComesFrom()
         {
-            var silent = database.AllItems.Where(i => i != null && ItemRoutes.Sources(session, database, i).Count == 0).Select(i => i.Id).ToList();
+            // The better runes can't be made before it is decided where in Alchemy (RuneTests.NoRecipeMakesRunesYet).
+            var silent = database.AllItems.Where(i => i != null && !(i.IsRune && i.AmmoDamagePercent > 0) && ItemRoutes.Sources(session, database, i).Count == 0).Select(i => i.Id).ToList();
             CollectionAssert.IsEmpty(silent, string.Join(", ", silent));
         }
 

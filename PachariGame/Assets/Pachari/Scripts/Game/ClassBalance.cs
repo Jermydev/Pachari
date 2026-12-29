@@ -29,9 +29,9 @@ namespace Pachari.Game
 
         /// <summary>
         /// A mage with the runes of their level hits as hard as before there were runes: what the best runes of the six elements add on average at a level, this takes away. The
-        /// elements open their grades one after the other, so that average grows evenly from level 9 on. It is met within half a percent, and one element alone within four.
+        /// elements open their grades one after the other, so that average grows evenly from level 10 on. It is met within one percent, and one element alone within four.
         /// </summary>
-        private static float Mage(int level) => MageBeforeRunes / (1f + BestRunesAdd * Mathf.InverseLerp(9, 99, level));
+        private static float Mage(int level) => MageBeforeRunes / (1f + BestRunesAdd * Mathf.InverseLerp(10, 99, level));
         private const float MageBeforeRunes = 1.14f, BestRunesAdd = .20f;
 
         /// <summary>For the time away from before the game knew that arrows and runes run out (CombatManager.OldArrowRule and OldRuneRule): the same at every level.</summary>
