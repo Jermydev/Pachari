@@ -81,7 +81,7 @@ item_deepstrike sword 20 179 68 31 234 37.7
 item_iron_greatsword greatsword 34 66 190 231 22 52.9
 item_iron_sword sword 26 52 203 230 24 49.2
 item_iron_mace sword 19 64 195 217 41 76.1
-item_oak_spear spear 40 108 148 228 21 54.7
+item_oak_spear spear 40 108 146 231 23 54.4
 item_kilnblade sword 26 52 202 231 23 52.6
 item_mirejaw_cleaver sword 22 61 185 227 28 61.6
 item_steel_greatsword greatsword 34 64 193 231 22 53.0
@@ -96,20 +96,20 @@ item_maple_spear spear 40 106 147 230 23 60.0
 item_sea_court_trident spear 40 107 146 246 8 59.7
 item_silver_greatsword greatsword 34 64 193 231 22 53.0
 item_minute_hand_greatsword greatsword 34 48 204 249 6 51.3
-item_silver_sword sword 26 58 202 223 22 44.4
-item_silver_mace sword 19 71 189 219 24 74.6
+item_silver_sword sword 26 52 202 231 23 43.9
+item_silver_mace sword 19 69 189 237 22 66.5
 item_mainspring_sabre sword 26 76 189 242 15 41.6
 item_ash_spear spear 40 106 148 231 23 54.0
 item_obsidian_greatsword greatsword 34 66 190 230 21 54.5
 item_tidemother_maul maul 34 64 189 187 40 76.1
-item_obsidian_sword sword 26 58 202 223 22 44.4
+item_obsidian_sword sword 26 52 202 231 24 43.0
 item_obsidian_mace sword 19 67 193 230 31 79.8
 item_tidemother_sabre sword 26 58 196 243 14 47.6
 item_bloodstone_greatsword greatsword 34 66 190 230 21 54.4
 item_antler_greatsword greatsword 34 46 205 251 5 45.4
 item_long_winter_greatsword greatsword 34 46 205 249 8 52.1
 item_icebreaker_maul maul 34 68 187 205 49 79.1
-item_bloodstone_sword sword 26 58 203 223 22 44.6
+item_bloodstone_sword sword 26 52 203 231 24 43.1
 item_bloodstone_mace sword 19 64 191 222 33 75.5
 item_galeshriek_spear spear 40 103 151 244 10 67.0
 item_redwood_spear spear 40 106 147 231 23 52.4
@@ -121,17 +121,17 @@ item_black_sun_spear spear 40 108 148 251 4 66.9
 item_cinderhorn_greatsword greatsword 34 44 211 247 11 49.6
 item_cobalt_greatsword greatsword 34 65 190 230 21 54.2
 item_gatekeepers_maul maul 34 62 195 197 61 80.0
-item_cobalt_sword sword 26 58 202 223 22 44.4
+item_cobalt_sword sword 26 52 202 231 23 43.7
 item_cobalt_mace sword 19 67 191 231 28 77.2
 item_eclipse_fang sword 26 39 215 239 18 44.0
 item_ironwood_spear spear 40 108 146 231 23 50.3
 item_starmetal_greatsword greatsword 34 66 190 232 21 52.3
 item_noonday_greatsword greatsword 34 55 204 250 7 48.2
-item_starmetal_sword sword 26 58 201 226 21 43.7
+item_starmetal_sword sword 26 54 200 231 23 42.1
 item_starmetal_mace sword 19 64 192 217 39 72.7
 item_sunfang_khopesh sword 26 52 203 238 19 48.3
 item_aetherite_greatsword greatsword 34 68 187 230 21 54.2
-item_aetherite_sword sword 26 58 201 226 21 43.7
+item_aetherite_sword sword 26 53 200 231 23 43.7
 item_aetherite_mace sword 19 67 193 228 33 79.4
 item_elderwood_spear spear 40 106 148 231 23 54.4
 item_ninefold_spear spear 40 109 147 251 5 73.3
@@ -162,7 +162,7 @@ item_maple_bow bow 34 96 95 62 61 70.7 219 33 33 218 2 f8db8e
 item_maple_crossbow crossbow 25 155 77 16 216 54.2
 item_cuckoo_crossbow crossbow 25 150 107 26 226 47.6
 item_coilspring_bow bow 34 99 98 64 63 75.5 239 39 40 238 2 d6a338
-item_coral_bow bow 34 98 111 56 68 48.4 206 54 79 200 3 c88e33
+item_coral_bow bow 34 89 89 58 58 67.6 222 54 54 222 2 f6c86e
 item_ash_bow bow 34 92 92 58 58 70.0 222 36 36 222 2 d9c19e
 item_ash_crossbow crossbow 25 154 79 17 216 53.6
 item_tidemother_bow bow 34 100 99 62 61 70.1 234 30 32 232 3 e1b338
@@ -170,7 +170,7 @@ item_galeshriek_bow bow 34 102 102 68 68 75.5 233 40 40 233 2 4ab1f7
 item_redwood_bow bow 34 101 101 66 66 72.6 220 36 36 220 3 f5dfb9
 item_redwood_crossbow crossbow 25 160 82 19 223 54.0
 item_galeshriek_crossbow crossbow 25 155 103 32 223 56.4
-item_whitewind_bow bow 34 108 108 66 66 60.1 223 40 48 226 2 b7d6e6
+item_whitewind_bow bow 34 97 97 61 60 72.3 233 33 33 233 2 9ec6dc
 item_cedar_bow bow 34 89 89 54 54 65.6 222 35 35 222 3 e7c593
 item_cedar_crossbow crossbow 25 154 79 17 216 53.6
 item_cinderhorn_crossbow crossbow 25 155 103 32 223 54.0
@@ -181,7 +181,7 @@ item_nightthread bow 34 86 85 52 51 70.4 245 44 45 243 2 ca9de7
 item_ironwood_bow bow 34 92 92 58 58 73.0 222 37 36 222 2 dabf8e
 item_ironwood_crossbow crossbow 25 155 79 18 216 53.9
 item_dunewind_bow bow 34 96 97 60 60 70.4 234 32 32 235 2 ebc27d
-item_elderwood_bow bow 34 96 112 54 70 49.2 206 54 73 208 3 c58b30
+item_elderwood_bow bow 34 92 92 59 59 63.7 225 38 39 225 3 f1cf7e
 item_elderwood_crossbow crossbow 25 162 82 22 222 53.2
 item_nightmaw_crossbow crossbow 25 155 98 41 214 56.7
 item_nightmaw_bow bow 34 99 100 63 64 66.0 236 40 39 237 3 f9effd
