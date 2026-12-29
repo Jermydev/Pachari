@@ -142,20 +142,23 @@ namespace Pachari.Tests
         {
             var boss = RaidCatalog.Find("cinderhorn");
             StringAssert.DoesNotContain("so you get", Pachari.UI.RaidView.WinText(boss, 70));
-            StringAssert.Contains("You are 1 level above it, so you get 113% of the XP.", Pachari.UI.RaidView.WinText(boss, 71));
+            StringAssert.Contains("You are 1 level above it, so you get more XP.", Pachari.UI.RaidView.WinText(boss, 71));
             string text = Pachari.UI.RaidView.WinText(boss, 80);
             StringAssert.Contains("33,000 gold", text);
             StringAssert.Contains("814,696 combat XP", text);
-            StringAssert.Contains("You are 10 levels above it, so you get 339% of the XP.", text);
-            StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and 533% of the XP. The shards and the gear stay the same.", Pachari.UI.RaidView.WinText(boss, 84));
+            StringAssert.Contains("You are 10 levels above it, so you get more XP.", text);
+            StringAssert.Contains("You are 14 levels above it, so you get more XP and less gold. The shards and the gear stay the same.", Pachari.UI.RaidView.WinText(boss, 84));
             StringAssert.Contains("You are 3 levels below it, so you get 80% of the XP.", Pachari.UI.RaidView.WinText(boss, 67));
 
             string Mage(int best, int mage) => Pachari.UI.RaidView.WinText(boss, best, classLevel: mage);
-            StringAssert.Contains("You are 2 levels above it, so you get 128% of the XP.", Mage(80, 72));
+            StringAssert.Contains("You are 2 levels above it, so you get more XP.", Mage(80, 72));
             StringAssert.Contains("240,000 combat XP", Mage(80, 50));
             StringAssert.DoesNotContain("so you get", Mage(80, 50));
             StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and XP. The shards and the gear stay the same.", Mage(84, 50));
-            StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and 123% of the XP.", Mage(84, 72));
+            StringAssert.Contains("You are 14 levels above it, so you get more XP and less gold.", Mage(84, 72));
+            // So far above it that the growth of a class that is hardly over its level does not make up for it.
+            Assert.Less(RaidRewards.WinPay(boss, 99, 71).xp, boss.Xp);
+            StringAssert.DoesNotContain("more XP", Mage(99, 71));
         }
 
         /// <summary>Between two bosses no weekend at a raid is a waste of time any more: Cinderhorn stays near the best area, and never pays more than about twice as much.</summary>
