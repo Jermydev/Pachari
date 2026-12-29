@@ -47,7 +47,7 @@ item_tidemother_wand wand 19 58 196 213 41 49.8
 item_tidemother_staff staff 36 103 152 225 30 68.9
 item_elite_rimecaller staff 36 109 148 235 8 64.9
 item_rimecaller staff 36 110 149 232 10 65.3
-item_galeshriek_staff staff 36 107 146 231 23 66.8
+item_galeshriek_staff staff 36 102 148 213 36 68.9
 item_redwood_staff staff 36 109 146 223 33 62.4
 item_redwood_wand wand 19 61 199 230 22 36.7
 item_galeshriek_wand wand 19 58 196 227 18 51.8
@@ -140,11 +140,11 @@ item_solstice sword 17 127 205 127 25 54.5
 item_starwood_spear spear 40 106 148 232 22 57.2
 item_duskwyrm_spear spear 40 110 149 249 8 65.7
 item_worldheart_greatsword greatsword 34 58 196 240 14 59.7
-item_high_table_greatsword greatsword 34 50 202 247 9 51.5
+item_high_table_greatsword greatsword 34 51 205 243 13 53.5
 item_last_word_maul maul 34 70 185 207 48 81.2
 item_worldheart_sword sword 26 48 206 240 14 47.8
 item_worldheart_mace sword 19 61 197 212 45 78.5
-item_duskwyrm_greatsword greatsword 34 44 206 249 8 47.4
+item_duskwyrm_greatsword greatsword 34 46 208 244 10 48.1
 item_pine_crossbow crossbow 25 156 78 16 218 54.0
 item_rough_bow bow 34 80 81 48 48 68.1 224 42 42 225 3 f8d993
 item_briarstring bow 34 85 83 51 49 66.4 233 43 45 231 3 969f01
