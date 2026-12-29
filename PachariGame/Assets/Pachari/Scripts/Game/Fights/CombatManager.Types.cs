@@ -80,13 +80,15 @@ namespace Pachari.Game
         /// <summary>The player's hit went past the enemy.</summary>
         public event Action Missed;
 
-        /// <summary>The best kind for this enemy that the class can have, when it is better than the one it has now. A knight only hears of weapons that are in the game.</summary>
+        /// <summary>A kind that is better for this enemy than the one the class has now: a right one, and of those one that the player has runes for. A knight only hears of
+        /// weapons that are in the game.</summary>
         public CombatDamageType? BetterType(CombatEnemyDefinition enemy, string style)
         {
             var spot = enemy.Spot;
             var kinds = DamageTypes.Of(ValidStyle(style)).Where(t => ValidStyle(style) != "melee" || HasWeaponsOf(t)).ToList();
-            var best = spot.Right.Where(kinds.Contains).Concat(kinds).OrderByDescending(spot.Bonus).ToList();
-            return best.Count > 0 && spot.Bonus(best[0]) > WeakBonus(enemy, style) ? best[0] : null;
+            int now = WeakBonus(enemy, style);
+            return spot.Right.Where(kinds.Contains).Concat(kinds).Where(t => spot.Bonus(t) > now).OrderByDescending(t => spot.MatchOf(t) == TypeMatch.Right)
+                .ThenBy(t => NeededFor(ValidStyle(style), t).Length > 0).ThenByDescending(spot.Bonus).Select(t => (CombatDamageType?)t).FirstOrDefault();
         }
 
         /// <summary>There are weapons of this kind for a knight.</summary>
@@ -100,7 +102,7 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             var foes = dungeon.Waves.Where(w => w?.Enemy != null).ToList();
             var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
-                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0))).First();
+                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0))).ThenBy(t => NeededFor(style, t).Length > 0).First();
             int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
             int wrong = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Wrong);
             string many = $"Right for {right} of {foes.Count}{(wrong > 0 ? $", wrong for {wrong}" : "")}.";

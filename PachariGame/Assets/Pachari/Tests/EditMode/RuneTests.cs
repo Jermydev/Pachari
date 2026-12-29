@@ -405,6 +405,33 @@ namespace Pachari.Tests
             Assert.AreEqual($"Water would {(EnemiesDodge.IsOn ? "be right for it" : "do 30% more")}, but you need water runes for that.", Mage(60, ("rune_fire_3", 9)).Combat.MatchupText(watery, "magic").text);
         }
 
+        /// <summary>Of several right elements the hint names one that there are runes of, even when another one does more. Only without any it names the best one.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheHintNamesAnElementThatThereAreRunesOf(bool dodge)
+        {
+            bool wasOn = EnemiesDodge.IsOn;
+            EnemiesDodge.IsOn = dodge;
+            try
+            {
+                var foe = !dodge ? Foe(60, (CombatDamageType.Fire, 30), (CombatDamageType.Water, 30), (CombatDamageType.Ice, 20))
+                    : new CombatEnemyDefinition("even", "Even", 60, 1000, 10, 5, 10, CombatDamageType.Neutral, 3, 1, null, null, false,
+                        new WeakSpot(15, new[] { CombatDamageType.Fire, CombatDamageType.Water, CombatDamageType.Ice }, Array.Empty<CombatDamageType>()));
+                string Hint(params (string, long)[] runes)
+                {
+                    var combat = Mage(60, runes).Combat;
+                    combat.TakeType(CombatDamageType.Wind);
+                    return combat.MatchupText(foe, "magic").text;
+                }
+                string Would(int percent) => dodge ? "would be right for it" : $"would do {percent}% more";
+                StringAssert.EndsWith($"Ice {Would(20)}.", Hint(("rune_wind_3", 9), ("rune_ice_1", 9)));
+                StringAssert.EndsWith($"Water {Would(30)}.", Hint(("rune_wind_3", 9), ("rune_ice_1", 9), ("rune_water_1", 9)));
+                StringAssert.EndsWith($"Fire {Would(30)}, but you need fire runes for that.", Hint(("rune_wind_3", 9)));
+                StringAssert.EndsWith($"Fire {Would(30)}, but you need fire runes for that.", Hint(("rune_wind_3", 9), ("rune_earth_3", 9)));
+            }
+            finally { EnemiesDodge.IsOn = wasOn; }
+        }
+
         [Test]
         public void TheButtonsSayHowManyRunesThereAre()
         {
