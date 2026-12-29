@@ -127,7 +127,7 @@ namespace Pachari.UI
             }
         }
 
-        private static void GatherLandscape(VisualElement card, SkillAction action, bool undiscovered = false)
+        private void GatherLandscape(VisualElement card, SkillAction action, bool undiscovered = false)
         {
             string id = action.Skill.Id;
             string place = id switch
@@ -155,15 +155,16 @@ namespace Pachari.UI
             {
                 var scene = card.Q(className: "landscape");
                 scene.style.unityBackgroundImageTintColor = new Color(.52f, .56f, .65f);
-                scene.Q<Image>().tintColor = new Color(.07f, .09f, .13f);
+                scene.Q<Image>().tintColor = HasGatherCard ? new Color(.2f, .18f, .2f) : new Color(.07f, .09f, .13f);
             }
         }
 
-        private static void Landscape(VisualElement card, string landscape, string caption, Texture2D art)
+        private void Landscape(VisualElement card, string landscape, string caption, Texture2D art)
         {
             var view = new VisualElement { pickingMode = PickingMode.Ignore };
             view.AddToClassList("landscape");
-            var background = Resources.Load<Texture2D>("Pachari/Frontier/" + landscape);
+            // On its own page it stands in the painting of the page and needs no second one behind it.
+            var background = HasGatherCard ? null : Resources.Load<Texture2D>("Pachari/Frontier/" + landscape);
             if (background != null) view.style.backgroundImage = new StyleBackground(background);
             var shade = new VisualElement { pickingMode = PickingMode.Ignore };
             shade.AddToClassList("landscape__ground");

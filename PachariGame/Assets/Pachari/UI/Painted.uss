@@ -1,0 +1,120 @@
+/* Painted.uss: the handmade look (Dec 29). The painting is the page, and things stand in it.
+   - A thing stands on ground, on a shelf or on the counter. It gets no box of its own.
+   - At most one wooden board on a page. Never a board in a board.
+   - Amber is money and the one main button. Chalk is the player's own mark: the open tab, what is chosen, what runs.
+   - Three sizes of letters: 40 for the one large thing, 22 for numbers and names, 17 for the rest.
+   Loaded last. Only for the computer (class "computer"); the phone keeps its own look. */
+
+/* ===== The frame of the game: top beam, skill board, and what runs on the dark ground ===== */
+.computer .screen { background-color: rgb(20, 11, 10); }
+.computer .header { background-image: url("../Art/UI/Painted/beam.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.8px; -unity-slice-type: sliced; padding-left: 26px; padding-right: 30px; }
+.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: rgba(228, 156, 84, 0.14); }
+.computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 66px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
+.computer .header-nav .skill-row.nav-tile.skill-row--selected .nav-tile__name { color: rgb(255, 246, 222); }
+.computer .header-nav .nav-tile .nav-tile__count { border-width: 0; border-radius: 11px; height: 22px; color: rgb(43, 22, 12); background-color: rgb(246, 229, 192); }
+.computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
+
+.computer .skill-list { background-image: url("../Art/UI/Painted/board_tall.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; padding: 22px 8px 22px 10px; }
+.computer .skill-list .skill-row, .computer .skill-list .skill-row:hover, .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-image: none; border-left-width: 0; padding-left: 8px; }
+.computer .skill-list .skill-row:hover { background-color: rgba(228, 156, 84, 0.10); }
+.computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-color: rgba(228, 156, 84, 0.20); }
+.computer .skill-list .skill-row .badge--icon { background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .skill-list .skill-row .badge__icon { width: 38px; height: 38px; }
+.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.75); border-radius: 2px; }
+.computer .skill-list .skill-row .bar__fill { background-image: none; border-radius: 2px; background-color: rgb(228, 156, 84); }
+.computer .skill-list .skill-row--gathering .bar .bar__fill { background-color: rgb(127, 174, 78); }
+.computer .skill-list .skill-row__percent { display: none; }
+.computer .skill-list .skill-row__level { font-size: var(--text-21); }
+/* The two groups are a gap apart. Their names said what one sees. */
+.computer .skill-list .group-title { height: 14px; margin: 0; color: rgba(0, 0, 0, 0); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.computer .skill-list--collapsed .group-title { height: 2px; margin: 4px 12px; }
+.computer .what-next, .computer .what-next:hover { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 8px 8px 0 12px; height: 58px; }
+.computer .what-next:hover .what-next__title { color: rgb(255, 246, 222); }
+.computer .what-next__caption { letter-spacing: 0; color: rgb(214, 185, 138); font-size: var(--text-16); }
+.computer .what-next__title { font-size: var(--text-17); -unity-font-style: bold; color: rgb(246, 229, 192); }
+
+/* What runs: no board, the words stand on the dark ground under the page. */
+.computer .resource-change-bar, .computer .resource-change-bar .skill-forecast { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .resource-change-bar .skill-forecast__picker, .computer .resource-change-bar .skill-forecast__metric, .computer .resource-change-bar .skill-forecast__item { background-color: rgba(0, 0, 0, 0); border-width: 0; padding-left: 0; padding-right: 0; margin-right: 26px; min-width: 0; }
+.computer .resource-change-bar .skill-forecast__metric-caption, .computer .resource-change-bar .skill-forecast__picker > .unity-base-field__label, .computer .resource-change-bar .skill-forecast__item-name { display: none; }
+.computer .resource-change-bar .skill-forecast__action { font-size: var(--text-20); }
+.computer .resource-change-bar .skill-forecast__metric-value, .computer .resource-change-bar .skill-forecast__item-rate, .computer .resource-change-bar .skill-forecast__metric--eta .skill-forecast__metric-value { font-size: var(--text-19); -unity-font-style: bold; color: rgb(246, 229, 192); }
+.computer .resource-change-bar .skill-forecast__item-icon { width: 36px; height: 36px; }
+.computer .resource-change-bar .skill-forecast__picker { width: 116px; }
+.computer .resource-change-bar .skill-forecast__picker > .unity-base-field__input { height: 36px; border-width: 0; background-color: rgba(246, 229, 192, 0.07); }
+.computer .resource-change-bar .skill-forecast__picker .unity-base-popup-field__text { font-size: var(--text-17); }
+
+/* ===== Buttons ===== */
+.computer .button, .computer .records-button { background-image: url("../Art/UI/Painted/button.png"); -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.34px; color: rgb(246, 229, 192); }
+.computer .button:hover:enabled, .computer .records-button:hover:enabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgb(255, 232, 206); color: rgb(255, 250, 236); }
+.computer .button:active:enabled, .computer .records-button:active:enabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgb(186, 164, 150); }
+.computer .button:disabled, .computer .records-button:disabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgba(150, 140, 136, 0.6); color: rgb(176, 164, 150); }
+.computer .button.button--primary, .computer .button.button--primary:hover:enabled, .computer .button.button--primary:active:enabled { background-image: url("../Art/UI/Painted/button_main.png"); color: rgb(43, 22, 12); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+/* A word one can press, for what is seldom needed: no wood, one thin line under it. */
+.computer .button.word-button, .computer .button.word-button:hover:enabled, .computer .button.word-button:active:enabled, .computer .button.word-button:disabled,
+.computer .button.equipment-toggle, .computer .button.equipment-toggle:hover:enabled, .computer .button.equipment-toggle:active:enabled,
+.computer .button.skill-mastery-button, .computer .button.skill-mastery-button:hover:enabled, .computer .button.skill-mastery-button:active:enabled,
+.computer #skill-bonus-button, .computer #skill-bonus-button:hover:enabled, .computer #skill-bonus-button:active:enabled,
+.computer .button.help-mark, .computer .button.help-mark:hover:enabled, .computer .button.help-mark:active:enabled,
+.computer .button.eye-mark, .computer .button.eye-mark:hover:enabled, .computer .button.eye-mark:active:enabled,
+.computer .button.goal-pin, .computer .button.goal-pin:hover:enabled, .computer .button.goal-pin:active:enabled {
+    background-image: none; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.5); text-shadow: 0 1px 3px rgb(0, 0, 0); color: rgb(246, 229, 192); min-width: 0; padding: 5px 8px 6px 8px; margin-left: 14px;
+}
+.computer .button.word-button:hover:enabled, .computer .button.equipment-toggle:hover:enabled, .computer .button.skill-mastery-button:hover:enabled, .computer #skill-bonus-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: rgb(246, 229, 192); color: rgb(255, 250, 236); }
+.computer .button.equipment-toggle--better { color: rgb(169, 216, 124); }
+
+/* ===== Gathering and hunting: things on a ridge, the chosen one large in front ===== */
+.computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .next-goal, .computer .skill-detail-host--place .section-title { display: none; }
+.computer .skill-detail-host--place .detail__heading { justify-content: flex-end; margin-bottom: 6px; }
+.computer .skill-detail-host--place .equipment-toggle { margin-left: auto; }
+.computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
+.computer .actions--places { position: relative; }
+.computer .actions--places > .action-card--small, .computer .actions--places > .action-card--small:hover, .computer .actions--places > .action-card--small.action-card--active, .computer .actions--places > .action-card--small.action-card--active:hover { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; align-items: center; }
+.computer .actions--places .action-card--small > .landscape { width: 100%; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); overflow: visible; -unity-background-image-tint-color: white; }
+.computer .actions--places .action-card--small > .landscape > .landscape__subject { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.16s; }
+.computer .actions--places .action-card--small:hover > .landscape > .landscape__subject { scale: 1.06; }
+.computer .actions--places .action-card--small.action-card--mystery:hover > .landscape > .landscape__subject { scale: 1; }
+.computer .landscape__ground { display: none; }
+.computer .actions--places .action-card--small > .action-card__heading { width: 100%; height: auto; }
+.computer .actions--places .action-card--small .action-card__top { flex-wrap: wrap; justify-content: center; align-items: center; padding: 8px 2px 12px 2px; }
+.computer .actions--places .action-card--small .action-card__name { font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .actions--places .action-card--small.action-card--mystery > .action-card__name { padding: 8px 0 0 0; height: 42px; color: rgb(214, 185, 138); }
+.computer .actions--places .action-card__corner { position: relative; right: 0; top: 0; padding: 0; margin: 0 0 0 7px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.computer .actions--places .action-card__corner > .action-card__bank-symbol { display: none; }
+.computer .actions--places .action-card__corner-count { font-size: var(--text-17); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .actions--places .action-card--small > .bar { display: none; }
+.computer .actions--places .action-card--small.action-card--active { scale: 1; }
+.computer .actions--places .action-card--active .action-card__top { background-image: url("../Art/UI/Painted/chalk.png"); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 2px; background-repeat: no-repeat; }
+.computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: -20px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: rgb(169, 216, 124); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .actions--places > .low-cards { left: 0; right: auto; top: -42px; }
+.computer .low-cards__button, .computer .low-cards__button:hover, .computer .low-cards__button:focus { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 5px 4px; font-size: var(--text-16); color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .low-cards__button:hover, .computer .low-cards__button:focus { color: rgb(255, 246, 222); }
+.ridge { background-image: url("../Art/UI/Painted/ridge_forest.png"); -unity-background-scale-mode: stretch-to-fill; }
+.scene-mining .ridge { background-image: url("../Art/UI/Painted/ledge_rock.png"); }
+.scene-herbalism .ridge { background-image: url("../Art/UI/Painted/bed_garden.png"); }
+
+.gather-panel { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; padding: 0; background-image: none; }
+.gather-panel__ground { position: absolute; right: 45%; width: 36%; bottom: 0; height: 46px; background-image: url("../Art/UI/Painted/ridge_forest.png"); -unity-background-scale-mode: stretch-to-fill; }
+.scene-mining .gather-panel__ground { background-image: url("../Art/UI/Painted/ledge_rock.png"); }
+.scene-herbalism .gather-panel__ground { background-image: url("../Art/UI/Painted/bed_garden.png"); }
+.skill-detail-host .gather-panel > .landscape { position: absolute; right: 47%; bottom: 22px; margin: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); overflow: visible; }
+.skill-detail-host .gather-panel > .landscape > .landscape__subject { width: 100%; height: 100%; margin: 0; }
+.gather-panel__side { position: absolute; left: 54%; right: 16px; top: 0; bottom: 30px; justify-content: center; }
+.gather-panel .gather-card { max-width: 440px; }
+.gather-panel .gather-card .action-card__icon-frame, .gather-panel .gather-card .action-card__owned, .gather-panel .gather-card .action-card__needs-caption, .gather-panel .gather-card .action-card__need .action-card__bank-pill { display: none; }
+.gather-panel .gather-card .action-card__labels { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
+.gather-panel .gather-card .action-card__top { width: 100%; margin-bottom: 8px; }
+.gather-panel .gather-card .action-card__name { margin: 0; padding: 0; font-size: var(--text-38); color: rgb(246, 229, 192); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.gather-panel .gather-card .action-card__info { margin: 0 7px 0 0; padding: 0; font-size: var(--text-22); -unity-font-style: bold; color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.gather-panel .gather-card .action-card__time { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: normal; color: rgb(214, 185, 138); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.gather-panel .gather-card > .action-card__needs { flex-direction: row; flex-wrap: wrap; margin: 8px 0 0 0; padding: 0; border-width: 0; }
+.gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
+.gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
+.gather-panel .gather-card .action-card__need-name { font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.gather-panel .gather-card > .bar { position: relative; left: 0; bottom: 0; width: 340px; max-width: 100%; height: 14px; margin: 14px 0 0 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.72); border-radius: 4px; overflow: hidden; visibility: visible; }
+.gather-panel .gather-card > .bar > .bar__fill { background-image: none; background-color: rgb(228, 156, 84); }
+.gather-panel__buttons { flex-direction: row; align-items: center; margin-top: 18px; }
+.button.gather-panel__button { min-width: 128px; min-height: 48px; margin: 0; font-size: var(--text-19); }
+.computer .gather-panel__button.word-button { min-height: 0; margin-left: 24px; font-size: var(--text-17); }
+.gather-panel__line { position: absolute; left: 0; right: 0; bottom: 40%; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.skill-detail-host--bare > .gather-panel { display: none; }

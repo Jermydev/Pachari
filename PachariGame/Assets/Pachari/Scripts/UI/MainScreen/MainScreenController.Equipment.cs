@@ -420,7 +420,7 @@ namespace Pachari.UI
                 HideEquipmentTooltip();
             }
             // Beside the recipe panel, not on top of it, so Create and the ingredients stay visible.
-            bool sidePanelShown = IsShown(craftingPanels) || IsShown(gatherPanel);
+            bool sidePanelShown = IsShown(craftingPanels);
             equipmentDrawer.style.right = sidePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide" : "Equipment";

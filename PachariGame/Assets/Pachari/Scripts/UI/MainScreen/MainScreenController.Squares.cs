@@ -11,13 +11,13 @@ namespace Pachari.UI
     /// <summary>
     /// The small cards: a square with a picture, a name and in its corner how many are in the bank (Cards.uss). What it leaves out stands in its
     /// item card, and in the panel beside them for the chosen one. All recipes are squares except the
-    /// pieces of an armor set, and so is all that is gathered and hunted: six in a row at most. With "Show everything" and on the phone the cards
-    /// are as large as their words.
+    /// pieces of an armor set: six in a row at most. What is gathered and hunted has no square, it stands on the ground of its page (GatherCard).
+    /// With "Show everything" and on the phone the cards are as large as their words.
     /// </summary>
     public partial class MainScreenController
     {
         private const string SquaresClass = "actions--squares", SmallCard = "action-card--small";
-        private const float SquareWidth = 176f, SquareGap = 12f, RecipeHeight = 146f, PlaceHeight = 160f;
+        private const float SquareWidth = 176f, SquareGap = 12f, RecipeHeight = 146f;
         private const int MostInARow = 6;
 
         private bool AllCardsLarge => phoneLayout || GameSettings.ShowEverything;
@@ -44,8 +44,10 @@ namespace Pachari.UI
 
         private void LayOutSquares(VisualElement container, float width)
         {
+            if (HasGatherCard) { LayOutRidges(container, width); return; }
+            if (container.style.height != StyleKeyword.Null) container.style.height = StyleKeyword.Null; // a ridge says its own
             var (_, step) = SquareColumns(width);
-            float height = Mathf.Ceil((HasGatherCard ? PlaceHeight : RecipeHeight) * (1f + LettersLarger * .4f));
+            float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .4f));
             LayOutArmorSets(container, width, step, height);
             foreach (var child in container.Children())
                 if (child.ClassListContains("action-card")) SetSize(child, step - SquareGap, height);

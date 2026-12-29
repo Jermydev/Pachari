@@ -39,6 +39,7 @@ namespace Pachari.UI
             public (int tenths, float seconds) ShownTime;   // what Time says now, so it is only written again when that changes
             public Label Info;
             public SkillAction Action;
+            public bool IsFront;     // the large one of a gathering page: its numbers in plain words, the bar says how far it is
         }
 
         private sealed class NeedRow
@@ -234,7 +235,7 @@ namespace Pachari.UI
             return card.Root;
         }
 
-        private ActionCard MakeCard(SkillAction action, bool square)
+        private ActionCard MakeCard(SkillAction action, bool square, bool front = false)
         {
             var card = new VisualElement { pickingMode = PickingMode.Position };
             card.AddToClassList("action-card");
@@ -249,8 +250,10 @@ namespace Pachari.UI
             // An action with several drops (a hunt) is named after itself: "Hunt Chicken", not its leather.
             string cardName = action.Item != null && action.Skill != null && action.Skill.Group != SkillGroup.Combat
                 && action.Byproducts.Count == 0 ? action.Item.DisplayName : action.DisplayName;
-            const string hunt = "Hunt ";
-            if (square && cardName.StartsWith(hunt, System.StringComparison.Ordinal)) cardName = cardName.Substring(hunt.Length); // the page says the rest
+            // The page says the rest.
+            const string hunt = "Hunt ", logs = " Logs";
+            if ((square || front) && cardName.StartsWith(hunt, System.StringComparison.Ordinal)) cardName = cardName.Substring(hunt.Length);
+            if ((square || front) && HasGatherCard && cardName.EndsWith(logs, System.StringComparison.Ordinal)) cardName = cardName.Substring(0, cardName.Length - logs.Length);
             var name = new Label(cardName) { tooltip = action.DisplayName };
             name.AddToClassList("action-card__name");
             top.Add(name);
@@ -405,10 +408,11 @@ namespace Pachari.UI
             card.Add(lockLabel);
             card.Add(bar);
             Label cornerCount = null;
-            if (square) card.Add(BankCorner(out cornerCount));
+            // On the ridge the number stands behind the name.
+            if (square) (HasGatherCard ? top : card).Add(BankCorner(out cornerCount));
 
             var made = new ActionCard { Root = card, Name = name, FullName = cardName, Icon = icon, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
-                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action };
+                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action, IsFront = front };
             RefreshCardXp(made);
             RefreshCardTime(action, made);
             return made;
@@ -504,7 +508,7 @@ namespace Pachari.UI
         {
             if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
             long boosted = runner.ExperienceFor(card.Action);
-            string text = CardInfoText(card.Action);
+            string text = card.IsFront ? $"{boosted:N0} XP" : CardInfoText(card.Action);
             if (card.Info.text != text) card.Info.text = text;
             sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
             parts ??= XpBonusText.Parts(sources);
@@ -516,12 +520,13 @@ namespace Pachari.UI
         {
             if (card?.Time == null || runner == null || currentSession == null) return;
             float seconds = runner.DurationFor(action);
-            bool running = runner.Current == action;
+            bool running = runner.Current == action && !card.IsFront;
             float left = running ? Mathf.Max(0f, seconds - (float)runner.Elapsed) : 0f;
             var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
             if (card.ShownTime == shown) return;
             card.ShownTime = shown;
-            string text = running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
+            string text = card.IsFront ? $"every {ActionTime(seconds)}" : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
+            if (card.IsFront) card.Time.tooltip = TimeText(action, seconds);
             if (card.Time.text != text) card.Time.text = text;
         }
 
