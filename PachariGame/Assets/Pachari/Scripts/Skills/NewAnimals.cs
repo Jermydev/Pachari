@@ -16,9 +16,5 @@ namespace Pachari.Skills
 
         /// <summary>The tests of the new animals switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;
-
-        /// <summary>What the Hunting page says: the new animals also give wool, horn, shell, honeycomb and oil.</summary>
-        internal const string HuntBefore = "Hunt animals for leather, meat and feathers.", HuntNow = "Hunt animals for meat, leather, feathers and more.";
-        internal static string TextNow(string text) => IsOn && text == HuntBefore ? HuntNow : text;
     }
 }

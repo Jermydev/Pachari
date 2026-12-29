@@ -5,7 +5,7 @@ namespace Pachari.Skills
     /// <summary>
     /// The one switch for the five mauls, the heavy blunt weapons of a knight for both hands: four in dungeon chests and the anchor of the Tidemother.
     /// While it is off nobody meets them: the chests keep their old table (DungeonDefinition.ChestDrops), the raid its old pieces (RaidBoss.GearIds),
-    /// the database does not know the items, and no text names a maul. It may only be on in a version once every picture is there; NewMaulsTests watches over that.
+    /// and the database does not know the items. It may only be on in a version once every picture is there; NewMaulsTests watches over that.
     /// Published on, with save version 34 and online version 15. Whoever turns it off or adds goods from now on raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods.
     /// </summary>
     public static class NewMauls

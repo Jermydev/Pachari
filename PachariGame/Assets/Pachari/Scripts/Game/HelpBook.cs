@@ -9,18 +9,13 @@ namespace Pachari.Game
     public sealed class HelpCard
     {
         public string Title => Now.title;
-        public string Text => mauls != null && Skills.NewMauls.IsOn && Skills.NewMaces.IsOn ? mauls : maces != null && Skills.NewMaces.IsOn ? maces : Now.text;
+        public string Text => Now.text;
         private readonly (string title, string text) told;
         private (string title, string text)? plain;
-        private string maces, mauls;
         private (string title, string text) Now => StorySwitch.IsOn || plain == null ? told : plain.Value;
         /// <summary>What to draw, as "item:pine_logs", "skill:mining", "nav:bank" or "boss:mirejaw". The screen finds the pictures.</summary>
         public readonly string[] Pictures;
         public HelpCard(string title, string text, params string[] pictures) { told = (title, text); Pictures = pictures; }
-        /// <summary>What it says once there are maces (see <see cref="Skills.NewMaces"/>).</summary>
-        internal HelpCard WithMaces(string text) { maces = text; return this; }
-        /// <summary>What it says once there are mauls as well (see <see cref="Skills.NewMauls"/>).</summary>
-        internal HelpCard WithMauls(string text) { mauls = text; return this; }
         /// <summary>What it says while the story is switched off.</summary>
         internal HelpCard WithoutStory(string title, string text) { plain = (title, text); return this; }
     }
@@ -76,9 +71,7 @@ namespace Pachari.Game
                 new HelpCard("Why did I lose?", "Your potions ran out, your armor is too weak, or the enemy is far above your Defense. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence"),
                 new HelpCard("Running away", "Press Run Away and you keep the health you have left, but the enemy is back at full health next time. After a fall you stand up with a quarter of your health.", "item:minor_health_potion")),
             new HelpPage("damage", "Kinds of damage",
-                new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear")
-                    .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.")
-                    .WithMauls("Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
+                new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear"),
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. It costs nothing, but do it before the fight.", "item:oak_bow", "item:oak_staff"),
                 new HelpCard("Arrows and bolts", "A bow needs arrows and a crossbow needs bolts, and better ones add damage. When you run out, you shoot makeshift ones for half the damage.", "item:wood_arrow", "item:pine_bolts"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
@@ -115,9 +108,7 @@ namespace Pachari.Game
                 new HelpCard("Sets", "You can craft a set for every skill: 3 pieces give a bonus and all 6 a bigger one. Legendary sets give a bonus at 3 pieces and a big one at 5.", "slot:Helmet", "slot:Legs", "slot:Boots"),
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
-                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. Sword and shield is safest: greatswords and spears hit harder, but you block less.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book")
-                    .WithMaces("Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.")
-                    .WithMauls("Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest."),
+                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
                 new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),

@@ -29,7 +29,7 @@ namespace Pachari.Editor
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into meals."),
             ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs for potions, and fiber plants to spin into thread."),
             ("farming", "Farming", SkillGroup.Gathering, "Grow crops while you work on other skills."),
-            ("hunting", "Hunting", SkillGroup.Gathering, "Hunt animals for leather, meat and feathers."),
+            ("hunting", "Hunting", SkillGroup.Gathering, "Hunt animals for meat, leather, feathers and more."),
             ("smithing", "Smithing", SkillGroup.Crafting, "Forge ore into bars, weapons, armor and tools."),
             ("woodworking", "Woodworking", SkillGroup.Crafting, "Shape logs into bows, arrows, staves and fishing rods."),
             ("cooking", "Cooking", SkillGroup.Crafting, "Cook fish, meat and crops into meals. Each gives a bonus for a while."),

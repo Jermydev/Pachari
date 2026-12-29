@@ -119,7 +119,7 @@ namespace Pachari.Skills
         public bool MakesSpecialGear => item != null && item.GearRarity != GearRarity.None;
         /// <summary>A bucket of sand or water: goods for Alchemy, quick to get, without a price and with next to no XP.</summary>
         public bool IsSupply => id != null && id.EndsWith("_bucket", StringComparison.Ordinal);
-        public string DisplayName => PachariLocalization.Get($"action.{id}", NewTrees.NameNow(displayName));
+        public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
         public int RequiredToolTier => Mathf.Max(0, requiredToolTier);

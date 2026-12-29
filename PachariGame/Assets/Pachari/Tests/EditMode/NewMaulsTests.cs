@@ -48,7 +48,6 @@ namespace Pachari.Tests
             Assert.IsEmpty(db.Dungeons.SelectMany(d => d.ChestDrops).Where(d => d.Item.IsMaul()));
             Assert.IsEmpty(RaidCatalog.Bosses.SelectMany(b => b.GearIds).Where(id => id.Contains("maul")));
             Assert.IsEmpty(ItemSetCatalog.Build(db).SelectMany(s => s.Pieces).Where(id => id.EndsWith("_maul")));
-            Assert.IsEmpty(Texts().Where(t => t.Contains("maul")));
             Assert.AreEqual(7.5, RaidCatalog.Find("tidemother").GearDropPercent);
             foreach (var dungeon in db.Dungeons) Assert.AreEqual(100, dungeon.ChestDrops.Sum(d => d.ChancePercent), dungeon.Id);
         }
