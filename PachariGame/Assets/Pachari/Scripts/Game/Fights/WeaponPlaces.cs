@@ -16,7 +16,7 @@ namespace Pachari.Game
         /// <summary>"To fight as a Ranger you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1, from 5 × Pine Logs), then start the fight again."</summary>
         public static string Needed(SkillDatabase database, string style)
         {
-            string need = $"{NeededStart}{CombatManager.StyleName(style)} you need {(style == "ranged" ? "a bow or a crossbow" : style == "magic" ? "a staff or a wand" : NewMaces.IsOn ? "a sword, a spear or a mace" : "a sword or a spear")}.";
+            string need = $"{NeededStart}{CombatManager.StyleName(style)} you need {(style == "ranged" ? "a bow or a crossbow" : style == "magic" ? "a staff or a wand" : "a sword, a spear or a mace")}.";
             return First(database, style) is { } first ? $"{need} Make {first}, then start the fight again." : need;
         }
 

@@ -225,10 +225,6 @@ namespace Pachari.Game
             set => potionLimitLess = Math.Clamp(value, 0, PotionLimitMost);
         }
 
-        /// <summary>The next upgrade to buy in a skill: the first one not owned, or null when all are bought.</summary>
-        public ToolUpgrade NextFor(SkillDatabase database, string skillId) =>
-            ForSkill(database, skillId).FirstOrDefault(u => !Owns(u.Id));
-
         internal void Restore(IEnumerable<string> ids, SkillDatabase database, int potionLimitLess = 0)
         {
             foreach (var id in ids ?? Array.Empty<string>())

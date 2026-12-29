@@ -44,7 +44,7 @@ namespace Pachari.UI
             Rect.MinMaxRect(60, 380, 420, 560), Rect.MinMaxRect(640, 180, 1000, 420), Rect.MinMaxRect(1880, 200, 2440, 400), Rect.MinMaxRect(180, 1100, 1100, 1300), Rect.MinMaxRect(1450, 1100, 2350, 1300),
         };
 
-        private readonly IVisualElementScheduledItem step, look;
+        private readonly IVisualElementScheduledItem step;
         private readonly List<Glow> glows = new();
         private readonly List<LifeSpot> moving = new();
         private readonly List<Vector2> chimneys = new();
@@ -56,7 +56,6 @@ namespace Pachari.UI
 
         internal IReadOnlyList<Glow> Glows => glows;
         internal IReadOnlyList<LifeSpot> Moving => moving;
-        internal int Wanderers => wanderers;
         internal int Chimneys => chimneys.Count;
         internal int Drawn { get; private set; }
         public bool IsMoving { get; private set; }
@@ -69,7 +68,7 @@ namespace Pachari.UI
             generateVisualContent += Draw;
             step = schedule.Execute(Step).Every(StepMs);
             step.Pause();
-            look = schedule.Execute(Look).Every(LookMs);
+            schedule.Execute(Look).Every(LookMs);
         }
 
         /// <summary>The town as it is now.</summary>

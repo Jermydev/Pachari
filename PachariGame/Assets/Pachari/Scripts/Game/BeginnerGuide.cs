@@ -60,8 +60,6 @@ namespace Pachari.Game
         /// <summary>The tip the player is up to (Tips.Length when they are all done).</summary>
         public int Step { get; private set; }
 
-        public event Action Changed;
-
         public bool Finished => Step >= Tips.Length;
         public GuideTip Current => Active && !Finished ? Tips[Step] : null;
         /// <summary>"Tip 3 of 10": every tip counts, also one that was done before it could show.</summary>
@@ -74,7 +72,6 @@ namespace Pachari.Game
         {
             Active = true;
             Step = 0;
-            Changed?.Invoke();
         }
 
         /// <summary>The player did what the current tip asked, or dismissed it.</summary>
@@ -83,7 +80,6 @@ namespace Pachari.Game
             if (!Active || Finished) return;
             Step++;
             if (Finished) Active = false;
-            Changed?.Invoke();
         }
 
         /// <summary>"Skip tips": nothing more is shown until they are started again from Settings.</summary>
@@ -91,7 +87,6 @@ namespace Pachari.Game
         {
             if (!Active) return;
             Active = false;
-            Changed?.Invoke();
         }
 
         /// <summary>

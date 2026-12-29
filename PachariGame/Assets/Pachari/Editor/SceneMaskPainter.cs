@@ -362,11 +362,6 @@ namespace Pachari.Editor
                         for (int x = columns[c]; x < columns[c + 1]; x++) if (what(y * w + x)) return true;
                     return false;
                 }
-                int First(int c, int r)
-                {
-                    for (int y = rows[r]; y < rows[r + 1]; y++) for (int x = columns[c]; x < columns[c + 1]; x++) if (piece[y * w + x] == number) return y * w + x;
-                    return 0;
-                }
                 int wide = columns.Count - 1, high = rows.Count - 1;
                 var free = new bool[wide, high];
                 for (int r = 0; r < high; r++) for (int c = 0; c < wide; c++) free[c, r] = !Is(c, r, i => soiled[i]);

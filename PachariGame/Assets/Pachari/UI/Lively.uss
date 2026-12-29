@@ -7,11 +7,8 @@
     left: 290px;
     bottom: 82px;
     width: 330px;
-    background-color: rgb(35, 22, 16);
-    border-width: 1px;
     border-color: rgb(178, 142, 78);
     border-left-width: 4px;
-    border-radius: 4px;
 }
 .event-card--wide { width: 430px; }
 .event-card--top { left: 890px; top: 82px; bottom: auto; }
@@ -36,7 +33,7 @@
 .event-card__choice-name { margin: 0; padding: 0; font-size: var(--text-15); color: rgb(244, 236, 218); }
 .event-card__choice-gives { margin: 1px 0 0 0; padding: 0; font-size: var(--text-14); color: rgb(150, 214, 140); white-space: normal; -unity-text-align: middle-left; }
 .event-card__choice-gives--risky { color: rgb(236, 190, 110); }
-.event-card__close { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; margin: 0; padding: 0; font-size: var(--text-16); color: rgb(203, 187, 158); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.event-card__close { position: absolute; right: 3px; top: 3px; margin: 0; }
 .feel .event-card { opacity: 0; translate: 0 12px; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; }
 .feel .event-card--in { opacity: 1; translate: 0 0; }
 

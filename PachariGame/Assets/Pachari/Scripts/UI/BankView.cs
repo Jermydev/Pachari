@@ -336,7 +336,7 @@ namespace Pachari.UI
                 filled.Add(key);
                 if (!everywhere && activeTab != null && activeTab != key) continue;
                 entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.ValueEach : 0,
-                    skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue, skill?.DisplayName ?? "Other"));
+                    skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue));
             }
             // Only what is shown is ordered: the bank itself keeps the order items were gained.
             int matching = 0;

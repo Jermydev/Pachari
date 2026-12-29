@@ -12,11 +12,5 @@ namespace Pachari.Skills
 
         /// <summary>The tests of the new trees switch it on for themselves.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;
-
-        /// <summary>The old meal boar_supper, "Smoked Boar Ribs", sounds like the new Smoked Boar and never saw a smoker. Once the Smoker is there it is called
-        /// "Honeyed Boar Ribs", in every name and in the one quest that speaks of it. Its id stays, so nobody loses one.</summary>
-        internal const string RibsBefore = "Smoked Boar Ribs", RibsNow = "Honeyed Boar Ribs";
-        internal static string NameNow(string name) => IsOn && name == RibsBefore ? RibsNow : name;
-        internal static string TextNow(string text) => IsOn && text != null ? text.Replace("smoked boar ribs", "honeyed boar ribs") : text;
     }
 }

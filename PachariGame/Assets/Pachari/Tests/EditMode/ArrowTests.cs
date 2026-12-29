@@ -170,6 +170,31 @@ namespace Pachari.Tests
             Assert.AreEqual(("Do not go in there like this: you have no arrows, so you do half the damage.", false), Card(0));
         }
 
+        /// <summary>Potions enough for makeshift arrows too: the card is green, but the arrows that run out are a warning in it, the sentence and the time.</summary>
+        [Test]
+        public void ArrowsThatRunOutStandAsAWarningOnAGreenCard()
+        {
+            var db = Database();
+            var dungeon = db.Dungeons.Single(d => d.Id == "frostbound_crypt");
+            string ammo = Arrows.Last(a => db.FindItem(a).RequiredSkillLevel <= dungeon.RecommendedLevel);
+            string[] Card(long arrows)
+            {
+                var session = Archer(dungeon.RecommendedLevel, ammo, arrows);
+                DungeonSimulation.Open(session, dungeon.Id);
+                var (text, isReady) = session.Combat.WhatToBring(dungeon, "ranged");
+                Assert.IsTrue(isReady, text);
+                return Pachari.UI.CombatPanel.BringText(session.Combat, dungeon, "ranged", text, true, true).Split('\n');
+            }
+            Assert.IsFalse(Card(1_000_000).Any(line => line.Contains("<color")));
+            var few = Card(30);
+            Assert.AreEqual("You look well prepared. <color=#ffb278>But your arrows will not last for all of it.</color>", few[0]);
+            StringAssert.StartsWith("Potions: ", few[1]);
+            StringAssert.IsMatch("^<color=#ffb278>Arrows: about .*</color>$", few[2]);
+            var none = Card(0);
+            Assert.AreEqual("You look well prepared. <color=#ffb278>But you have no arrows, so you do half the damage.</color>", none[0]);
+            Assert.AreEqual("<color=#ffb278>Arrows: none</color>", none[2]);
+        }
+
         [Test]
         public void ARunOnTheWayOnlyNeedsArrowsForItsRest()
         {
@@ -258,6 +283,54 @@ namespace Pachari.Tests
             Assert.AreEqual(0, updated.Inventory.Slots.Count(id => db.FindItem(id)?.IsAmmo == true));
             var next = GameSession.FromSave(0, updated.ToSaveData(T0.AddHours(2)), db);
             Assert.IsFalse(next.LoadNotes.Contains(GameSession.ArrowsNote), "told once");
+        }
+
+        /// <summary>
+        /// A dungeon is judged with the points and the element that are chosen, not with Needle and fire. Seen in the time a run takes for a fighter at the level of the dungeon
+        /// (a far stronger one beats weak enemies with as many hits of any kind): the right kind saves at least half as much of it as it saves of the health to beat.
+        /// </summary>
+        [Test]
+        public void ARunIsJudgedWithTheKindOfDamageThatIsChosen([Values("ranged", "magic")] string style)
+        {
+            var db = Database();
+            var kinds = DamageTypes.Of(style);
+            int seen = 0;
+            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel >= 40))
+            {
+                double Health(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, type) / 100.0));
+                CombatDamageType best = kinds.OrderBy(Health).First(), worst = kinds.OrderByDescending(Health).First();
+                double saves = 1 - Health(best) / Health(worst);
+                if (saves < .05) continue; // less than one hit more or less for many enemies
+                var session = RaidSimulation.Crafted(db, dungeon.RecommendedLevel);
+                var potion = db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+                double Seconds(CombatDamageType type)
+                {
+                    session.Combat.TakeType(type);
+                    return Enumerable.Range(1, 5).Average(luck =>
+                    {
+                        var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
+                        session.Combat.PlayOut(dungeon, style, potion, luck, out _, start);
+                        return start.Seconds;
+                    });
+                }
+                double right = Seconds(best), wrong = Seconds(worst);
+                Assert.Greater(1 - right / wrong, saves / 2, $"{dungeon.Id}: {best} {right:0.0} s, {worst} {wrong:0.0} s, {saves:P0} less health to beat");
+                seen++;
+            }
+            Assert.GreaterOrEqual(seen, 5, "dungeons looked at");
+        }
+
+        /// <summary>The old rule is about bows. A knight and a mage do then what they always do.</summary>
+        [Test]
+        public void TheOldRuleForArrowsChangesNothingForTheOtherClasses()
+        {
+            var session = RaidSimulation.Crafted(Database(), 40);
+            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(40), style)).ToArray();
+            var now = Hits();
+            session.Combat.OldArrowRule = true;
+            var then = Hits();
+            CollectionAssert.AreEqual(now.Take(2), then.Take(2));
+            Assert.AreNotEqual(now[2], then[2]);
         }
 
         [Test]

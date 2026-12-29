@@ -64,6 +64,70 @@ namespace Pachari.Tests
             Assert.IsEmpty(off);
         }
 
+        /// <summary>The page asks with every picture. Within a second it gets the same answer without a new count, but more potions are seen at once.</summary>
+        [Test]
+        public void BetweenTwoLooksNothingIsCountedAgain()
+        {
+            foreach (string style in Styles)
+            {
+                var (session, _, _, potion) = Fight(style, 60, 120);
+                var combat = session.Combat;
+                var first = combat.SuppliesNow;
+                combat.Tick(.02f);
+                Assert.AreSame(first, combat.SuppliesNow, style);
+                session.Inventory.Add(potion.Id, 5000);
+                Assert.AreNotSame(first, combat.SuppliesNow, style);
+                Assert.GreaterOrEqual(combat.SuppliesNow[0].Seconds, first[0].Seconds, style);
+                var more = combat.SuppliesNow;
+                for (int i = 0; i < 12; i++) combat.Tick(.1f);
+                Assert.AreNotSame(more, combat.SuppliesNow, style + " a second later");
+            }
+        }
+
+        /// <summary>New gear in the middle of a fight: the times stay for a moment and then they are the new ones. There is never no line at all.</summary>
+        [Test]
+        public void NewGearInAFightIsCountedAfterAMoment()
+        {
+            foreach (string style in Styles)
+            {
+                var (session, _, enemy, _) = Fight(style, 99, 400);
+                var combat = session.Combat;
+                foreach (var kind in Database().HealingItems.Where(i => i.Id.EndsWith("_health_potion"))) session.Inventory.Add(kind.Id, 50); // all of them have to be worked out
+                combat.Tick(.02f);
+                double before = combat.SuppliesNow[0].Seconds;
+                Assert.IsTrue(combat.TryUnequipItem(style, EquipmentSlot.Chest), style);
+                for (int i = 0; i < 120; i++)
+                {
+                    combat.Tick(1 / 60f);
+                    Assert.IsNotEmpty(combat.SuppliesNow, $"{style}, picture {i}");
+                }
+                double shown = combat.SuppliesNow[0].Seconds, right = combat.SuppliesFor(enemy, null, style, Math.Max(1, combat.PlayerHealth))[0].Seconds;
+                Assert.Less(shown, before * .95, style);
+                Assert.AreEqual(right, shown, Math.Max(60, right * .25), style);
+            }
+        }
+
+        /// <summary>A line that works out the time to the fall once says the same as one that works it out for each of its numbers.</summary>
+        [Test]
+        public void NumbersReadAtOnceAreTheSame()
+        {
+            foreach (int level in new[] { 20, 60, 99 })
+                foreach (string style in Styles)
+                    foreach (int potions in new[] { 0, 3, 500 })
+                    {
+                        var (session, _, _, _) = Fight(style, level, potions, potions * 4);
+                        var combat = session.Combat;
+                        for (int round = 0; round < 6 && combat.IsActive; round++)
+                        {
+                            string Read() => $"{combat.EstimatedSecondsToFall:R} {combat.EstimatedKillsPerHour:R} {combat.EstimatedXpPerHour(style):R} {combat.EstimatedXpPerHour("defence"):R} {combat.SurvivalText} {combat.EstimatedSecondsToFall:R}";
+                            string each = Read(), once = combat.ReadAtOnce(Read), again = combat.ReadAtOnce(() => combat.ReadAtOnce(Read));
+                            Assert.AreEqual(each, once, $"{level} {style} {potions} potions, round {round}");
+                            Assert.AreEqual(each, again);
+                            combat.Tick(2f); // other health, other numbers
+                        }
+                    }
+        }
+
         [Test]
         public void ArrowsLastAsLongAsItSays()
         {

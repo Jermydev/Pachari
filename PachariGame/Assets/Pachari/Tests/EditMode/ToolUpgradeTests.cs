@@ -124,7 +124,6 @@ namespace Pachari.Tests
             Assert.IsTrue(skipper.BuyToolUpgrade(ranks[0].Id));
             Assert.IsTrue(skipper.BuyToolUpgrade(ranks[1].Id));
             Assert.AreEqual(8, skipper.Tools.XpBonusFor("smithing"));
-            Assert.AreEqual("up.smithing.speed.1", skipper.Tools.NextFor(database, "smithing").Id, "the first one not owned, tools or not");
         }
 
         [Test]

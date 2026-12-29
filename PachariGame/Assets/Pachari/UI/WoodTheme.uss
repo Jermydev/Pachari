@@ -13,7 +13,7 @@
 .game-fonts .encounter-modal__title, .game-fonts .merchant-modal__title, .game-fonts .settings-panel__title, .game-fonts .settings-panel__section,
 .game-fonts .completion-panel__rank, .game-fonts .notifications-panel__title, .game-fonts .equipment-drawer__title,
 .game-fonts .action-card__name, .game-fonts .crafting-panel__heading, .game-fonts .crafting-panel__item-name,
-.game-fonts .quest-card__title, .game-fonts .shop-offer__name, .game-fonts .shop-categories__heading,
+.game-fonts .quest-card__title,
 .game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name,
 .game-fonts .town-info__name, .game-fonts .farming-panel__title, .game-fonts .farm-plot__heading, .game-fonts .fishing-table__title,
 .game-fonts .equipment-tooltip__name, .game-fonts .skill-hover-tooltip__name, .game-fonts .raid__title, .game-fonts .goal-panel__title,
@@ -148,7 +148,7 @@
     -unity-slice-scale: 0.42px;
     -unity-slice-type: tiled;
 }
-.action-card, .actions .action-card, .quest-card, .shop-offer, .farm-plot, .crafting-panel, .enemy-card, .dungeon-card, .achievement-card, .pet-card, .bounty-card, .merchant-offer, .combat-health-card, .combat-loadout-panel, .combat-enemy-sheet, .upgrade-group {
+.action-card, .actions .action-card, .quest-card, .farm-plot, .crafting-panel, .enemy-card, .dungeon-card, .achievement-card, .pet-card, .bounty-card, .merchant-offer, .combat-health-card, .combat-loadout-panel, .combat-enemy-sheet, .upgrade-group {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -271,7 +271,7 @@
 .header__clock-date { font-size: var(--text-14); }
 .header--compact .header__clock .header__profile { display: flex; }
 .header--compact .header__brand { width: 92px; margin-right: 6px; }
-.header--compact .header-nav .nav-half { width: 76px; margin: 0; }
+.header--compact .header-nav .nav-half { margin: 0; }
 .header.header--stack { height: 152px; }
 .header.header--stack .header__left { height: 84px; }
 .header--stack .header__clock-date { display: none; }
@@ -408,7 +408,6 @@
 .actions .action-card:hover, .actions .action-card--selected, .actions .action-card--active { background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: white; }
 .action-card .landscape { margin: 0 0 8px 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 104, 48); }
 .action-card__bank-pill { border-color: rgba(190, 136, 64, 0.55); background-color: rgba(14, 6, 3, 0.75); border-radius: 3px; }
-.actions .action-card--active { background-image: url("../Art/UI/card.png"); }
 
 /* ===== Boxes on a painted background: the same frame as the cards ===== */
 .quest-view .side-view__header, .shop-view .side-view__header, .shop-categories, .shop-card, .upgrade-row, .fishing__table, .fishing-picker, .fishing-menu,
@@ -422,7 +421,6 @@
     -unity-slice-type: tiled;
     -unity-background-image-tint-color: rgb(206, 190, 176);
 }
-.quest-view .side-view__header, .shop-view .side-view__header, .bank__header { padding: 12px 20px; }
 .skill-detail-scroll .detail__description { padding: 9px 16px; color: rgb(240, 226, 198); }
 .shop-card, .upgrade-row { -unity-slice-scale: 0.3px; }
 .quest-board-frame { border-width: 0; background-color: rgba(14, 7, 4, 0.55); border-radius: 4px; }
@@ -642,7 +640,7 @@
 }
 .town .town__header .detail__name { font-size: var(--text-24); color: rgb(250, 204, 112); margin: 0; padding: 0; }
 .town .town__note { font-size: var(--text-15); color: rgb(232, 216, 186); margin: 9px 0 0 0; padding: 0; white-space: normal; }
-.town .town__header .button { position: relative; left: auto; right: auto; top: auto; align-self: flex-start; margin: 0; }
+.town .town__header .button { align-self: flex-start; margin: 0; }
 .town-tag { border-color: rgb(176, 122, 54); background-color: rgba(30, 13, 7, 0.94); color: rgb(246, 228, 192); border-radius: 3px; padding: 3px 10px; }
 .town-tag--active { color: rgb(48, 20, 6); background-color: rgb(244, 196, 96); border-color: rgb(255, 226, 150); }
 .town-info, .town-rebuild {
@@ -655,8 +653,8 @@
     -unity-slice-scale: 0.36px;
     -unity-slice-type: tiled;
 }
-.town-rebuild { position: absolute; right: 12px; top: 12px; width: 360px; margin: 0; max-height: 96%; }
-.town-rebuild--left { right: auto; left: 12px; top: 196px; }
+.town-rebuild { position: absolute; right: 12px; width: 360px; margin: 0; }
+.town-rebuild--left { right: auto; left: 12px; }
 
 /* ===== Shop ===== */
 .shop-categories { flex-shrink: 0; height: auto; max-height: none; }
