@@ -851,7 +851,7 @@ namespace Pachari.Game
                 + "“I need eighty silver bars for new cogs,” she says to you. “A hundred silver ore for the weights. And it takes eight people to hold the pendulum. It swings at head height, so eight silver helmets. Silver lies deep. Practice with your pickaxe.”\n\n"
                 + "Then she puts his supper in front of the door, as she’s done every evening since she was small. “I had the fever,” she says. “He asked the queen for one more hour with me. She gave it to him.” She straightens the spoon. “I’m eighteen now. He hasn’t noticed yet.”"),
             ["quest.act5.short-days"] = ("Three Nights Without a Lamp",
-                "“The old ones can’t walk through that river,” says Oakes. “I’m building rafts, out of a thousand yew logs. And Tobin wants twenty-five smoked boar ribs and thirty corn, for the last evening in the cellar. The ten Plant Food are for his empty field.”\n\n"
+                "“The old ones can’t walk through that river,” says Oakes. “I’m building rafts, out of a thousand yew logs. And Tobin wants twenty-five honeyed boar ribs and thirty corn, for the last evening in the cellar. The ten Plant Food are for his empty field.”\n\n"
                 + "Ansel has a fever. For three nights nobody hangs up a lamp, and nobody gives it a thought. They’re quiet nights. No boots, no frost. Even Ashe sleeps, sitting up, with her mouth open.\n\n"
                 + "On the fourth evening he’s standing at the old tree again, as white as a sheet. “You have to keep going,” he says.\n\n"
                 + "“Go to bed!” says Wren. “Anybody would think they were paying you for it.” Everybody laughs, and so does Ansel."),

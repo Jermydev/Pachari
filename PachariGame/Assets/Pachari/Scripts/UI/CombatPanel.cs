@@ -441,12 +441,16 @@ namespace Pachari.UI
         }
 
         private int shownHealth;
-        private string paceWords = "";
+        private string paceWords = "", shownPaceWords;
+        private IReadOnlyList<Supply> shownSupplies;
 
         // How long the potions and the arrows last runs down every second, also when nothing else changes.
         private void ShowSupplies()
         {
-            string words = combat?.IsActive == true ? Supply.Lines(combat.SuppliesNow, "  ·  ") : "";
+            var supplies = combat?.IsActive == true ? combat.SuppliesNow : null;
+            if (supplies == shownSupplies && paceWords == shownPaceWords) return; // the same list as long as nothing in it changes
+            (shownSupplies, shownPaceWords) = (supplies, paceWords);
+            string words = supplies != null ? Supply.Lines(supplies, "  ·  ") : "";
             string all = paceWords + (paceWords.Length > 0 && words.Length > 0 ? "\n" : "") + words;
             if (stagePace.text != all)
             {
@@ -483,10 +487,10 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
-            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
+            // Written once, with the times below it: a text that changes twice is laid out twice.
+            paceWords = hasEnemy && combat.IsActive ? combat.ReadAtOnce(() => PaceText(style)) : string.Empty;
             if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
-                stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
-            paceWords = stagePace.text;
+                paceWords += (paceWords.Length > 0 ? "\n" : "") + bare;
             ShowSupplies();
             stageBlock.text = $"{combat.EquippedGuardFor(style)} defense" + (gearFootOnBoard == true ? "\n" : " · ") + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");

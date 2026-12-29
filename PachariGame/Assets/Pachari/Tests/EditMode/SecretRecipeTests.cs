@@ -54,7 +54,6 @@ namespace Pachari.Tests
                 CollectionAssert.DoesNotContain(action.Skill.Actions, action, "no list of recipes has it");
                 Assert.IsFalse(action.IsUnlocked(session.Skills), action.Id);
                 Assert.IsFalse(session.Runner.TryStart(action), action.Id);
-                Assert.IsTrue(session.Secrets.IsHidden(action.Item), action.Id);
                 var route = ItemRoutes.Sources(session, database, action.Item).Single();
                 Assert.AreEqual("journal.recipes", route.Link.Id);
             }

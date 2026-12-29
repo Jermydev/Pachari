@@ -170,6 +170,31 @@ namespace Pachari.Tests
             Assert.AreEqual(("Do not go in there like this: you have no arrows, so you do half the damage.", false), Card(0));
         }
 
+        /// <summary>Potions enough for makeshift arrows too: the card is green, but the arrows that run out are a warning in it, the sentence and the time.</summary>
+        [Test]
+        public void ArrowsThatRunOutStandAsAWarningOnAGreenCard()
+        {
+            var db = Database();
+            var dungeon = db.Dungeons.Single(d => d.Id == "frostbound_crypt");
+            string ammo = Arrows.Last(a => db.FindItem(a).RequiredSkillLevel <= dungeon.RecommendedLevel);
+            string[] Card(long arrows)
+            {
+                var session = Archer(dungeon.RecommendedLevel, ammo, arrows);
+                DungeonSimulation.Open(session, dungeon.Id);
+                var (text, isReady) = session.Combat.WhatToBring(dungeon, "ranged");
+                Assert.IsTrue(isReady, text);
+                return Pachari.UI.CombatPanel.BringText(session.Combat, dungeon, "ranged", text, true, true).Split('\n');
+            }
+            Assert.IsFalse(Card(1_000_000).Any(line => line.Contains("<color")));
+            var few = Card(30);
+            Assert.AreEqual("You look well prepared. <color=#ffb278>But your arrows will not last for all of it.</color>", few[0]);
+            StringAssert.StartsWith("Potions: ", few[1]);
+            StringAssert.IsMatch("^<color=#ffb278>Arrows: about .*</color>$", few[2]);
+            var none = Card(0);
+            Assert.AreEqual("You look well prepared. <color=#ffb278>But you have no arrows, so you do half the damage.</color>", none[0]);
+            Assert.AreEqual("<color=#ffb278>Arrows: none</color>", none[2]);
+        }
+
         [Test]
         public void ARunOnTheWayOnlyNeedsArrowsForItsRest()
         {

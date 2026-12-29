@@ -142,7 +142,6 @@ namespace Pachari.Game
 
         /// <summary>The player has a set of their own for dungeons, raids and the tower.</summary>
         public bool HasSecondSet { get; internal set; }
-        public event Action Changed;
         /// <summary>Goes up with every change, so a running fight knows when to look again.</summary>
         public int Version { get; private set; }
 
@@ -181,7 +180,7 @@ namespace Pachari.Game
             if (picks.Remove(Key(style, big))) Tell();
         }
 
-        internal void Tell() { Version++; Changed?.Invoke(); }
+        internal void Tell() => Version++;
 
         // "melee:heavy_blow,deep_cut", with a ! in front for the second set.
         public void Save(SaveData data)

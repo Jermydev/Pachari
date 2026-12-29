@@ -13,9 +13,11 @@ namespace Pachari.Game
         private const double Hour = 3600, Soon = 300;
 
         /// <param name="number">Writes an amount the way the bar writes its other numbers.</param>
-        public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number)
+        public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number) =>
+            combat == null || !combat.IsActive || combat.CurrentEnemy == null ? "" : combat.ReadAtOnce(() => LineOf(combat, database, number));
+
+        private static string LineOf(CombatManager combat, SkillDatabase database, Func<double, string> number)
         {
-            if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return "";
             // The game's own estimate: the XP of the next hour, counting only the time the player still stands.
             string trained = combat.IsGuarded(combat.ActiveSkillId) ? "defence" : combat.ActiveSkillId; // behind the guard most of it goes there
             double xp = combat.EstimatedXpPerHour(trained), standing = combat.EstimatedSecondsToFall;
@@ -34,8 +36,11 @@ namespace Pachari.Game
         public static bool IsLosing(CombatManager combat, SkillDatabase database)
         {
             if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return false;
-            double run = RunSeconds(combat, database);
-            return combat.CanBeCrushedHere || combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
+            return combat.ReadAtOnce(() =>
+            {
+                double run = RunSeconds(combat, database);
+                return combat.CanBeCrushedHere || combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
+            });
         }
 
         // How long a whole dungeon run takes at the pace of the estimate; 0 in a combat area, where a fight never ends by itself.

@@ -10,16 +10,16 @@ namespace Pachari.UI
     /// <summary>One bank row as the sorter sees it: no Unity objects, so it can be tested.</summary>
     public readonly struct BankEntry
     {
-        public readonly string Id, Name, TypeName;
+        public readonly string Id, Name;
         public readonly long Count;
         /// <summary>The gold for one. Of arrows ten are a price, so it can be less than a coin.</summary>
         public readonly double Value;
         /// <summary>Position of the item's skill in the skill list; items with no skill come last.</summary>
         public readonly int TypeOrder;
 
-        public BankEntry(string id, string name, long count, double value, int typeOrder, string typeName)
+        public BankEntry(string id, string name, long count, double value, int typeOrder)
         {
-            Id = id; Name = name; Count = count; Value = value; TypeOrder = typeOrder; TypeName = typeName;
+            Id = id; Name = name; Count = count; Value = value; TypeOrder = typeOrder;
         }
 
         public double StackValue => Count * Value;
@@ -80,10 +80,6 @@ namespace Pachari.UI
             result.Add(new SellChoice("All", owned));
             return result;
         }
-
-        /// <summary>Gold for selling an amount, which stops at the largest number instead of wrapping around.</summary>
-        public static long GoldFor(long amount, long unitValue) =>
-            amount <= 0 || unitValue <= 0 ? 0 : amount > long.MaxValue / unitValue ? long.MaxValue : amount * unitValue;
 
         /// <summary>
         /// Reads a typed amount: digits only (commas and spaces are ignored), at least 1, at most what is owned.

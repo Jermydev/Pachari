@@ -62,7 +62,6 @@ namespace Pachari.Online
         public bool TheirAccepted { get; private set; }
         /// <summary>The other side's offer could not be read, or has an item that does not exist. It cannot be accepted.</summary>
         public bool TheirOfferBad { get; private set; }
-        public long Fee { get; private set; }
         /// <summary>The level in Alchemy of both sides when the trade began: who cannot brew a strong potion has to pay for it.</summary>
         public int MyAlchemy { get; private set; } = 1;
         public int TheirAlchemy { get; private set; } = 1;
@@ -313,7 +312,6 @@ namespace Pachari.Online
             if (session == null) return;
             session.Trade.SetFee(0);
             session.Trade.ClearPending();
-            Fee = 0;
         }
 
         private void Finish()
@@ -335,7 +333,7 @@ namespace Pachari.Online
             Tid = ""; PartnerId = 0; PartnerName = "";
             Mine = new TradeOffer(); Theirs = new TradeOffer();
             MyAccepted = TheirAccepted = TheirOfferBad = false;
-            Fee = 0; myRev = theirRev = acceptance = 0; askAge = 0f;
+            myRev = theirRev = acceptance = 0; askAge = 0f;
             lastWord = "";
             cancelAge = -1f;
             Changed?.Invoke();
@@ -527,7 +525,6 @@ namespace Pachari.Online
             if (why != null) { if (Stage == TradeStage.Open && !MyAccepted) Say(why); return false; }
             long fee = TradeRules.Fee(Theirs.Items, database);
             if (!session.Trade.SetFee(fee)) { Say($"You need {fee:N0} gold for the trading fee."); return false; }
-            Fee = fee;
             MyAccepted = true;
             // From here, quitting must not hand the goods back: the other side may be given them in the next moment.
             session.Trade.SetPending(Tid, HostId.ToString(), Theirs.ToString(), NameOf(HostId), PartnerName);

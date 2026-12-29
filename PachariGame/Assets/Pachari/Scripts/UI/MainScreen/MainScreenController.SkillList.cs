@@ -24,7 +24,7 @@ namespace Pachari.UI
         {
             public SkillDefinition Skill;
             public VisualElement Root;
-            public Label Name, Level;
+            public Label Level;
             public VisualElement BarFill;
             public Label Percent;
             public VisualElement CampTags;
@@ -186,7 +186,7 @@ namespace Pachari.UI
 
             row.RegisterCallback<ClickEvent>(_ => { Select(skill); HideSkillHoverTooltip(skill); }); // the box would lie over the first card
 
-            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = campTags, Ready = ready };
+            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Level = level, BarFill = fill, Percent = percent, CampTags = campTags, Ready = ready };
             RefreshRow(skill);
             RefreshCampTags(rows[skill.Id]);
             return row;

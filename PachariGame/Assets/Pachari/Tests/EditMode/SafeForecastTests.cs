@@ -330,6 +330,38 @@ namespace Pachari.Tests
             }
         }
 
+        // At the door whoever is hurt drinks until the health is safe, but nobody does between two runs. Every tried run began at the door, so the card called this mage safe,
+        // who fell in the third run each time.
+        [Test]
+        public void TheNextRunIsTriedAsItIsPlayed()
+        {
+            var hollow = database.Dungeons.First(d => d.Id == "spiritwood_hollow");
+            GameSession Mage(string potion)
+            {
+                var session = Fighter(63, 63, potion);
+                session.Combat.TakeType(CombatDamageType.Water);
+                return session;
+            }
+            // Ten hours at most.
+            bool Falls(string potion)
+            {
+                var session = Mage(potion);
+                UnityEngine.Random.InitState(5);
+                Assert.IsTrue(session.Combat.StartDungeon(hollow, "magic"), session.Combat.LastMessage);
+                session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(hollow.Id), "magic");
+                for (int t = 0; t < 36000 && session.Combat.IsActive; t++)
+                {
+                    session.Combat.Tick(1);
+                    foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(63));
+                }
+                return !session.Combat.IsActive;
+            }
+            Assert.IsTrue(Falls(Tiny), "or there is no example any more");
+            Assert.IsFalse(Mage(Tiny).Combat.IsStrongEnough(Item(Tiny), hollow, "magic"));
+            Assert.IsTrue(Mage(Minor).Combat.IsStrongEnough(Item(Minor), hollow, "magic"));
+            Assert.IsFalse(Falls(Minor));
+        }
+
         // One run with the worst luck cost this knight no potion, so the card called the smallest one strong enough. But the health is not full again before the next run.
         [Test]
         public void ARunThatCostsNoPotionSaysNothingAboutTheNextOne()

@@ -53,11 +53,11 @@ namespace Pachari.Game
             double given = drunk + begins - health, share = Math.Clamp((given + luckier) / Math.Max(1, given), .3, 3);
             return potions * share / time;
 
-            static int Healing(FallRisk kit) => kit.Heal > 0 ? kit.Heal : kit.Health;
+            static int Healing(in FallRisk kit) => kit.Heal > 0 ? kit.Heal : kit.Health;
 
-            void Drink(WalkPart part, double now, int below)
+            void Drink(in WalkPart part, double now, int below)
             {
-                var kit = part.Kit;
+                ref readonly var kit = ref part.Kit;
                 if (health > below || health >= kit.Health || now < ready) return;
                 int heal = Math.Min(Healing(kit), kit.Health - health);
                 health += heal;
@@ -65,12 +65,12 @@ namespace Pachari.Game
                 ready = now + CombatManager.PotionCooldownSeconds;
             }
 
-            void Count(WalkPart part, double some, double heal) { drinks += some; potions += some * part.PotionsADrink; drunk += heal; }
+            void Count(in WalkPart part, double some, double heal) { drinks += some; potions += some * part.PotionsADrink; drunk += heal; }
 
             // Returns true when it was avoided.
-            bool Suffer(WalkPart part, double strength, double avoid)
+            bool Suffer(in WalkPart part, double strength, double avoid)
             {
-                var kit = part.Kit;
+                ref readonly var kit = ref part.Kit;
                 int hurt = Math.Max(1, (int)Math.Round((health < kit.Health * CombatManager.LowHealth ? kit.BlowWhenLow : kit.Blow) * strength));
                 bool avoided = avoid > 0 && luck.NextDouble() < avoid;
                 if (avoided) { luckier += hurt * (1 - avoid); return true; }
@@ -84,9 +84,9 @@ namespace Pachari.Game
                 return false;
             }
 
-            void Fight(WalkPart part, FightShape shape)
+            void Fight(in WalkPart part, FightShape shape)
             {
-                var kit = part.Kit;
+                ref readonly var kit = ref part.Kit;
                 shield.Fill();
                 moves.Start(part.Foe);
                 double end = shape.Seconds;

@@ -133,7 +133,7 @@ namespace Pachari.Tests
             Assert.AreEqual(free.Skills.GetXp("farming"), full.Skills.GetXp("farming"));
             Assert.AreEqual(0, full.Inventory.Count("wheat"));
             full = Open(Close(full, closed.AddHours(5))); // what waits is in the save
-            for (int i = 0; i < 8; i++) full.Inventory.Set("filler" + i, 0);
+            for (int i = 0; i < 40; i++) full.Inventory.Set("filler" + i, 0); // room for everything that waits: work gear is found by chance and waits first
             full.Trade.Deliver();
             foreach (string item in new[] { "wheat", "carrot", "wheat_seed", "carrot_seed" })
             {

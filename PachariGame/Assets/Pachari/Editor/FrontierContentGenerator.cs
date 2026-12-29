@@ -302,7 +302,7 @@ namespace Pachari.Editor
 
             string[] meals = {
                 "Hearth Chicken", "Rabbit Pot Pie", "Honey Duck", "Crisp Pork Belly", "Homecoming Turkey",
-                "Seared Steak", "Goat Curry", "Venison Skewers", "Old Road Goose Stew", "Smoked Boar Ribs",
+                "Seared Steak", "Goat Curry", "Venison Skewers", "Old Road Goose Stew", "Honeyed Boar Ribs",
                 "Pepper Sausage", "Herb-Roasted Hawk", "Midnight Broth", "Bear Roast", "Elk Dumplings",
                 "Golden Wings", "Lynx Trail Chili", "Wolf Jerky", "Moose Pie", "Griffin Satay",
                 "Basilisk Stew", "Wyvern Steak", "Manticore Kebab", "Phoenix Roast", "Thunder Wings"

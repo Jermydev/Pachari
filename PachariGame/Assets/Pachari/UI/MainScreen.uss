@@ -12,7 +12,6 @@
     bottom: 0;
     flex-grow: 1;
     background-color: rgb(37, 23, 17);
-    padding: 10px 20px 16px 20px;
 }
 
 /* Header ---------------------------------------------------------------- */
@@ -23,7 +22,6 @@
     padding-bottom: 6px;
     margin-bottom: 6px;
     border-bottom-width: 1px;
-    border-bottom-color: rgb(80, 50, 36);
 }
 /* Game completion: a journal icon and the percent complete, styled like the gold wallet beside
    it. The rank, total level and per-skill progress are in its tooltip and drop-down menu. */
@@ -73,11 +71,7 @@
     right: 500px;
     width: 440px;
     max-height: 80%;
-    padding: 14px 16px 10px 16px;
     display: none;
-    background-color: rgba(33, 20, 14, 0.98);
-    border-width: 1px;
-    border-radius: 6px;
     border-color: rgb(128, 103, 52);
 }
 .completion-panel--open {
@@ -191,9 +185,6 @@
     color: rgb(244, 226, 180);
     -unity-text-align: middle-center;
     white-space: normal;
-    background-color: rgba(32, 19, 13, 0.96);
-    border-width: 1px;
-    border-radius: 6px;
     border-color: rgb(160, 128, 62);
     opacity: 0;
     transition-property: opacity;
@@ -209,11 +200,7 @@
     top: 82px;
     right: 220px;
     width: 360px;
-    padding: 12px 14px;
     display: none;
-    background-color: rgba(33, 20, 14, 0.98);
-    border-width: 1px;
-    border-radius: 6px;
     border-color: rgb(92, 72, 108);
 }
 .debug-skills-panel--open {
@@ -230,10 +217,7 @@
     align-items: center;
 }
 .header__brand {
-    width: 112px;
-    height: 52px;
     flex-shrink: 0;
-    margin-right: 16px;
     background-image: url("../Art/Logo/pachari_campfire_logo.png");
     -unity-background-scale-mode: scale-to-fit;
 }
@@ -252,8 +236,6 @@
     flex-grow: 0;
     flex-shrink: 0;
     flex-basis: auto;
-    width: 56px;
-    margin: 0 12px 0 0;
 }
 .header__right {
     flex-grow: 1;
@@ -275,13 +257,7 @@
     position: absolute;
     top: 72px;
     right: 120px;
-    width: 300px;
-    padding: 12px 14px 10px 14px;
     display: none;
-    background-color: rgba(33, 20, 14, 0.98);
-    border-width: 1px;
-    border-radius: 6px;
-    border-color: rgb(100, 76, 58);
 }
 .sound-panel--open {
     display: flex;
@@ -292,13 +268,11 @@
     margin-bottom: 8px;
 }
 .sound-panel__label {
-    width: 64px;
     font-size: var(--text-16);
     color: rgb(231, 215, 191);
 }
 .sound-panel__toggle {
     width: 56px;
-    padding: 6px 0;
     -unity-text-align: middle-center;
 }
 .sound-panel__toggle--off {
@@ -359,7 +333,6 @@
 }
 .gold-wallet__text {
     flex-direction: column;
-    min-width: 122px;
 }
 .gold-wallet__caption {
     margin: 0;
@@ -384,14 +357,8 @@
 
 /* Buttons ---------------------------------------------------------------- */
 .button {
-    font-size: var(--text-16);
-    padding: 8px 16px;
     margin: 0;
-    border-width: 1px;
-    border-radius: 6px;
     border-color: rgb(100, 76, 58);
-    background-color: rgb(68, 42, 30);
-    color: rgb(241, 231, 217);
 }
 .button:hover {
     background-color: rgb(86, 54, 39);
@@ -402,7 +369,6 @@
 .button--primary {
     background-color: rgb(214, 186, 112);
     border-color: rgb(214, 186, 112);
-    color: rgb(37, 23, 17);
     -unity-font-style: bold;
 }
 .button--primary:hover {
@@ -411,7 +377,6 @@
 .button--danger {
     background-color: rgb(160, 60, 55);
     border-color: rgb(190, 80, 72);
-    color: rgb(250, 240, 238);
 }
 .button--danger:hover {
     background-color: rgb(180, 70, 64);
@@ -419,7 +384,6 @@
 
 /* Profile select --------------------------------------------------------- */
 .profile-screen {
-    padding: 0;
     overflow: hidden;
     align-items: stretch;
     justify-content: center;
@@ -626,20 +590,14 @@
     justify-content: center;
     align-items: stretch;
     width: 100%;
-    height: 240px;
-    min-height: 240px;
     flex-shrink: 0;
     margin-top: 13px;
 }
 .slot {
     width: 308px;
     min-width: 240px;
-    height: 240px;
-    padding: 12px;
     margin: 0 6px;
     border-radius: 0;
-    background-color: rgba(27, 16, 11, 0.94);
-    border-width: 2px;
     border-color: rgb(104, 79, 60);
     border-bottom-width: 4px;
     border-bottom-color: rgb(143, 103, 48);
@@ -647,7 +605,6 @@
 }
 .slot:hover {
     border-color: rgb(168, 137, 72);
-    background-color: rgba(35, 22, 16, 0.98);
 }
 .slot__label {
     padding: 5px 8px;
@@ -672,7 +629,6 @@
     margin: 7px 0 12px 0;
 }
 .slot__line {
-    font-size: var(--text-14);
     color: rgb(204, 191, 171);
     margin-bottom: 5px;
 }
@@ -682,10 +638,9 @@
 }
 .slot__buttons .button {
     flex-grow: 1;
-    min-height: 36px;
     margin-right: 7px;
 }
-.slot__stats { color: rgb(238, 195, 118); -unity-font-style: bold; font-size: var(--text-14); margin-bottom: 4px; }
+.slot__stats { color: rgb(238, 195, 118); -unity-font-style: bold; margin-bottom: 4px; }
 .slot__name, .slot__line, .slot__stats { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .slot__field {
     margin: 0 0 10px 0;
@@ -693,9 +648,6 @@
 }
 .slot__field > .unity-base-text-field__input {
     padding: 8px 10px;
-    background-color: rgb(19, 11, 8);
-    border-color: rgb(98, 75, 57);
-    color: rgb(236, 228, 205);
 }
 
 /* Welcome-back modal ----------------------------------------------------- */
@@ -712,9 +664,6 @@
 .modal__panel {
     width: 620px;
     padding: 32px;
-    border-radius: 14px;
-    background-color: rgb(53, 33, 24);
-    border-width: 2px;
     border-color: rgb(214, 186, 112);
 }
 .modal__title {
@@ -812,10 +761,7 @@
     color: rgb(236, 223, 204);
 }
 .welcome__note {
-    font-size: var(--text-15);
-    white-space: normal;
     color: rgb(185, 168, 141);
-    margin-top: 12px;
 }
 
 .body {
@@ -826,15 +772,10 @@
 
 /* Skill list ------------------------------------------------------------- */
 .skill-list {
-    width: 240px;
     flex-shrink: 0;
-    margin-right: 14px;
 }
 .group-title {
-    font-size: var(--text-16);
     -unity-font-style: bold;
-    color: rgb(185, 168, 141);
-    margin: 6px 4px 3px 4px;
     letter-spacing: 2px;
 }
 .skill-row {
@@ -856,7 +797,6 @@
 }
 .skill-row__text {
     flex-grow: 1;
-    margin-left: 10px;
 }
 .skill-row__top {
     flex-direction: row;
@@ -872,8 +812,6 @@
 .skill-row__bar-row {
     flex-direction: row;
     align-items: center;
-    height: 3px;
-    padding-right: 42px;
 }
 .skill-row__bar-row .bar {
     flex-grow: 1;
@@ -893,28 +831,14 @@
 }
 /* The level sits in the same 36px column as the percent, centred over it. */
 .skill-list .skill-row__top .skill-row__level {
-    width: 36px;
     flex-shrink: 0;
     margin: 0;
     padding: 0;
-    -unity-text-align: middle-center;
 }
 /* Bigger skill icons in the list. */
-.skill-list .skill-row .badge--icon {
-    width: 40px;
-    height: 40px;
-}
-.skill-list .skill-row .badge__icon {
-    width: 36px;
-    height: 36px;
-}
 .skill-row__percent--max {
     color: rgb(214, 186, 112);
     -unity-font-style: bold;
-}
-.skill-row__name {
-    font-size: var(--text-16);
-    color: rgb(248, 243, 237);
 }
 .skill-row__level {
     font-size: var(--text-16);
@@ -930,7 +854,6 @@
 .skill-row__camp {
     flex-direction: row;
     margin-top: 2px;
-    height: 15px;
 }
 .skill-row__camp-tag {
     width: 26px;
@@ -949,13 +872,11 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin: 0 2px 2px 4px;
 }
 .skill-list__title {
     font-size: var(--text-14);
     -unity-font-style: bold;
     letter-spacing: 2px;
-    color: rgb(162, 139, 104);
     margin: 0;
     padding: 0;
 }
@@ -963,7 +884,6 @@
     width: 26px;
     height: 22px;
     margin: 0;
-    padding: 0;
     align-items: center;
     justify-content: center;
     border-radius: 4px;
@@ -991,39 +911,23 @@
    corner, the percent to the next level in a chip at the bottom-right, and a thin XP bar along the
    bottom edge. The chips are small and dark so the icon's middle stays clear. Names and group
    titles give way (the hover card still names the skill). */
-.skill-list.skill-list--collapsed {
-    width: 78px;
-}
 .skill-list--collapsed .skill-list__head {
     justify-content: center;
-    margin: 0 0 2px 0;
 }
 .skill-list--collapsed .skill-list__title {
     display: none;
 }
 .skill-list--collapsed .group-title {
-    height: 1px;
-    margin: 5px 10px;
     padding: 0;
     overflow: hidden;
-    color: rgba(0, 0, 0, 0);
-    background-color: rgb(88, 55, 39);
 }
 .skill-list--collapsed .skill-row {
     align-self: center;
-    padding: 0;
-    margin-bottom: 3px;
     border-radius: 8px;
     background-color: rgba(0, 0, 0, 0);
 }
 .skill-list--collapsed .skill-row .badge--icon {
-    width: 50px;
-    height: 50px;
     border-radius: 6px;
-}
-.skill-list--collapsed .skill-row .badge__icon {
-    width: 46px;
-    height: 46px;
 }
 /* The level, bar and percent lie over the icon instead of beside it. */
 .skill-list--collapsed .skill-row__text {
@@ -1044,32 +948,17 @@
     margin: 0;
 }
 .skill-list--collapsed .skill-row__top .skill-row__level {
-    width: auto;
     min-width: 20px;
-    height: 19px;
     padding: 0 4px;
-    font-size: var(--text-15);
     color: rgb(255, 255, 255);
     -unity-text-align: middle-center;
     border-width: 1px;
-    border-color: rgb(130, 98, 74);
     border-radius: 4px;
-    background-color: rgb(27, 16, 11);
 }
 /* Collapsed: the tags stack down the icon's right edge, clear of the level and percent chips. */
 .skill-list--collapsed .skill-row__camp {
     position: absolute;
-    right: -12px;
-    top: -6px;
-    height: auto;
     margin: 0;
-    flex-direction: column;
-}
-.skill-list--collapsed .skill-row__camp-tag {
-    width: 20px;
-    height: 13px;
-    margin: 0 0 1px 0;
-    font-size: var(--text-14);
 }
 .skill-list--collapsed .skill-row__bar-row {
     position: absolute;
@@ -1077,16 +966,12 @@
     right: 4px;
     bottom: 2px;
     height: 3px;
-    padding-right: 0;
 }
 .skill-list--collapsed .skill-row__bar-row .bar {
     height: 3px;
     background-color: rgba(18, 11, 7, 0.8);
 }
 .skill-list--collapsed .skill-row__percent {
-    top: -9px;
-    right: -10px;
-    width: auto;
     height: 17px;
     padding: 0 4px;
     font-size: var(--text-14);
@@ -1169,16 +1054,8 @@
 }
 
 /* Detail panel ----------------------------------------------------------- */
-.detail {
-    flex-grow: 1;
-    padding: 28px 32px;
-    border-radius: 12px;
-    background-color: rgb(53, 33, 24);
-}
 .detail__heading {
     flex-direction: row;
-    align-items: center;
-    margin-bottom: 18px;
 }
 .detail__name {
     font-size: var(--text-34);
@@ -1198,9 +1075,7 @@
 
 /* Action cards ----------------------------------------------------------- */
 .section-title {
-    font-size: var(--text-16);
     -unity-font-style: bold;
-    color: rgb(185, 168, 141);
     letter-spacing: 2px;
     margin: 24px 0 10px 0;
 }
@@ -1254,21 +1129,13 @@
 }
 .action-card {
     width: 240px;
-    padding: 7px 9px 6px 9px;
     margin: 0 10px 10px 0;
-    border-radius: 8px;
-    background-color: rgb(68, 42, 30);
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
 }
 .action-card:hover {
     background-color: rgb(80, 50, 36);
 }
 .action-card--active {
     border-color: rgb(214, 186, 112);
-}
-.action-card--locked {
-    opacity: 0.45;
 }
 .action-card--locked:hover {
     background-color: rgb(68, 42, 30);
@@ -1305,12 +1172,9 @@
 }
 /* The item name wraps onto a second line rather than being cut short. */
 .action-card__name {
-    flex-shrink: 1;
     min-width: 0;
-    white-space: normal;
     font-size: var(--text-16);
     -unity-font-style: bold;
-    color: rgb(240, 236, 226);
 }
 /* "Lv 8 Â· 3s Â· 10 XP" with the banked count at its right; the count drops below if it can't fit. */
 .action-card__info-row {
@@ -1321,7 +1185,6 @@
 }
 .action-card__info {
     font-size: var(--text-14);
-    color: rgb(200, 187, 166);
     margin-right: 6px;
 }
 /* How long one takes, and how long is left while it runs. */
@@ -1355,9 +1218,6 @@
     padding: 1px 7px 1px 4px;
     margin-left: 6px;
     border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(214, 186, 112, 0.35);
-    background-color: rgba(22, 13, 9, 0.78);
 }
 .action-card__bank-pill .action-card__owned-count,
 .action-card__bank-pill .action-card__need-have {
@@ -1369,10 +1229,8 @@
     min-width: 0;
 }
 .action-card__owned-count {
-    flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
-    white-space: nowrap;
     text-overflow: ellipsis;
     font-size: var(--text-14);
     -unity-font-style: bold;
@@ -1387,7 +1245,6 @@
 .action-card__lock {
     font-size: var(--text-14);
     -unity-font-style: bold;
-    color: rgb(220, 120, 110);
     margin: 2px 0 4px 0;
 }
 .skill-row--active .skill-row__name {
@@ -1450,31 +1307,21 @@
     height: 118px;
     margin: 0 8px 8px 0;
     padding: 8px;
-    border-radius: 8px;
-    background-color: rgb(68, 42, 30);
     border-width: 2px;
     border-color: rgba(0, 0, 0, 0);
     border-top-width: 4px;
     justify-content: space-between;
 }
-.bank-slot:hover {
-    background-color: rgb(80, 50, 36);
-}
 .bank-slot--empty {
-    background-color: rgb(46, 29, 21);
     border-top-width: 2px;
 }
 .bank-slot--empty:hover {
     background-color: rgb(46, 29, 21);
 }
-.bank-slot--selected {
-    border-color: rgb(214, 186, 112);
-}
 .bank-slot--gathering { border-top-color: rgb(110, 190, 120); }
 .bank-slot--crafting  { border-top-color: rgb(230, 170, 80); }
 .bank-slot--combat    { border-top-color: rgb(220, 100, 95); }
 .bank-slot__name {
-    height: 32px;
     flex-shrink: 0;
     overflow: hidden;
     font-size: var(--text-14);
@@ -1631,23 +1478,12 @@
     flex-direction: row;
 }
 .camp-goal {
-    flex-grow: 1;
-    flex-basis: 0;
     flex-direction: row;
     align-items: center;
-    padding: 8px 12px;
     margin-right: 10px;
-    background-color: rgb(40, 25, 18);
-    border-width: 1px;
-    border-color: rgb(92, 57, 41);
-    border-radius: 4px;
 }
 .camp-goal--last {
     margin-right: 0;
-}
-.camp-goal--done {
-    border-color: rgb(214, 170, 77);
-    background-color: rgb(40, 33, 20);
 }
 .camp-goal__icon {
     width: 36px;
@@ -1664,35 +1500,27 @@
     justify-content: space-between;
 }
 .camp-goal__name {
-    font-size: var(--text-15);
     -unity-font-style: bold;
-    color: rgb(226, 224, 216);
     margin: 0;
     padding: 0;
 }
 .camp-goal__total {
-    font-size: var(--text-14);
-    color: rgb(226, 224, 216);
     margin: 0;
     padding: 0;
 }
 .camp-goal__track {
-    height: 7px;
     margin: 5px 0;
-    background-color: rgb(20, 12, 8);
     border-radius: 3px;
     overflow: hidden;
 }
 .camp-goal__fill {
     height: 100%;
-    background-color: rgb(179, 86, 31);
 }
 .camp-goal--done .camp-goal__fill {
     background-color: rgb(214, 186, 112);
 }
 .camp-goal__own {
     font-size: var(--text-14);
-    color: rgb(186, 168, 142);
     margin: 0;
     padding: 0;
 }
@@ -1716,9 +1544,6 @@
 }
 /* Front row: the tag hangs below the player, so it never covers the back row. */
 .camp-empty {
-    font-size: var(--text-15);
-    color: rgb(144, 109, 83);
-    -unity-font-style: italic;
     translate: -50% -100%;
 }
 
@@ -1780,19 +1605,10 @@
     position: absolute;
     translate: -50% -100%;
     margin-top: -4px;
-    padding: 2px 8px;
     font-size: var(--text-14);
     -unity-font-style: bold;
-    color: rgb(255, 224, 171);
-    background-color: rgba(29, 17, 12, 0.90);
     border-width: 1px;
-    border-color: rgba(216, 158, 83, 0.7);
-    border-radius: 2px;
     white-space: nowrap;
-}
-.town-tag--active {
-    color: rgb(245, 207, 120);
-    border-color: rgb(245, 207, 120);
 }
 
 /* The card for the building under the pointer (or the selected one). */
@@ -1801,11 +1617,7 @@
     left: 0;
     top: 0;
     width: 280px;
-    padding: 14px 16px;
-    border-width: 1px;
     border-color: rgba(216, 158, 83, 0.7);
-    border-radius: 3px;
-    background-color: rgb(32, 19, 13);
 }
 .town-info__hint {
     font-size: var(--text-16);
@@ -1868,8 +1680,6 @@
 }
 .town-info__soon {
     font-size: var(--text-14);
-    color: rgb(162, 139, 104);
-    -unity-font-style: italic;
     margin-top: 16px;
 }
 
@@ -1950,13 +1760,11 @@
     font-size: var(--text-14);
     letter-spacing: 1px;
     -unity-font-style: bold;
-    color: rgb(185, 168, 141);
     margin: 2px 0 0 0;
 }
 .action-card__need {
     flex-direction: row;
     align-items: center;
-    min-height: 23px;
     margin: 0;
 }
 .action-card__need-icon {
@@ -1967,10 +1775,8 @@
 }
 .action-card__need-name {
     flex-grow: 1;
-    flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
-    white-space: nowrap;
     text-overflow: ellipsis;
     font-size: var(--text-14);
     color: rgb(235, 221, 201);
@@ -2005,21 +1811,15 @@
 /* Equipment drawer: only opens when requested from the selected skill. */
 .equipment-toggle {
     margin-left: auto;
-    align-self: flex-start;
     flex-shrink: 0;
 }
 .equipment-drawer {
     position: absolute;
-    top: 0;
     right: 0;
     width: 254px;
-    padding: 10px 12px 12px 12px;
     display: none;
     overflow: hidden;
-    background-color: rgb(33, 20, 14);
-    border-width: 1px;
     border-color: rgb(123, 94, 71);
-    border-radius: 8px;
 }
 .equipment-drawer__header {
     flex-direction: row;
@@ -2031,12 +1831,6 @@
     font-size: var(--text-16);
     -unity-font-style: bold;
     color: rgb(238, 232, 212);
-}
-.equipment-drawer__close {
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    font-size: var(--text-20);
 }
 .equipment-drawer .equipment__summary {
     font-size: var(--text-14);
@@ -2062,10 +1856,7 @@
     padding: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
-    background-color: rgb(36, 22, 16);
     border-width: 1px;
-    border-color: rgb(102, 78, 59);
     border-bottom-width: 3px;
     border-bottom-color: rgb(59, 37, 26);
 }
@@ -2112,8 +1903,6 @@
     min-height: 124px;
     padding: 14px 16px;
     margin-bottom: 18px;
-    background-color: rgba(41, 26, 19, 0.98);
-    border-width: 1px;
     border-color: rgb(77, 135, 83);
     border-bottom-width: 4px;
     border-bottom-color: rgb(87, 54, 39);
@@ -2187,8 +1976,6 @@
     min-height: 380px;
     padding: 10px;
     margin: 0 0 14px 0;
-    background-color: rgba(37, 23, 17, 0.97);
-    border-width: 1px;
     border-color: rgba(92, 130, 83, 0.88);
     border-bottom-width: 5px;
     border-bottom-color: rgb(70, 43, 31);
@@ -2207,9 +1994,6 @@
     background-color: rgba(49, 31, 22, 0.98);
     border-color: rgb(220, 182, 82);
     border-bottom-color: rgb(109, 78, 38);
-}
-.farm-plot--locked {
-    opacity: 0.63;
 }
 .farm-plot__header {
     min-height: 34px;
@@ -2236,7 +2020,6 @@
     letter-spacing: 1px;
 }
 .farm-plot__state--locked {
-    color: rgb(232, 146, 88);
     background-color: rgba(72, 37, 26, 0.95);
     border-color: rgb(139, 76, 44);
 }
@@ -2318,14 +2101,10 @@
 .farm-plot__progress-track {
     height: 11px;
     margin-bottom: 9px;
-    background-color: rgb(17, 10, 7);
-    border-width: 1px;
     border-color: rgb(95, 72, 55);
 }
 .farm-plot__progress-fill {
     width: 0%;
-    height: 100%;
-    background-color: rgb(91, 184, 91);
     border-right-width: 2px;
     border-right-color: rgb(190, 233, 123);
     transition-property: width, background-color;
@@ -2367,7 +2146,6 @@
 }
 
 .bank__sell-button {
-    align-self: flex-start;
     margin-top: 10px;
 }
 /* Armed for a second click: selling can't be undone. */
@@ -2383,16 +2161,11 @@
 /* Combat and dungeon encounter screens ---------------------------------- */
 .combat-view,
 .dungeon-view {
-    width: 100%;
     flex-shrink: 0;
-    padding: 20px 24px;
-    background-color: rgb(31, 18, 13);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    border-width: 1px;
     border-color: rgb(91, 57, 41);
-    border-radius: 5px;
 }
 /* The "Fighting style" label only takes the room it needs (Unity's default label width
    squeezed the chosen style to nothing), and the dropdowns are dark fields like the panels
@@ -2424,8 +2197,6 @@
 .dungeon-card {
     padding: 13px 15px;
     margin-bottom: 12px;
-    background-color: rgba(30, 18, 12, 0.91);
-    border-width: 1px;
     border-color: rgba(159, 134, 98, 0.57);
     border-bottom-width: 3px;
     border-bottom-color: rgba(160, 116, 62, 0.73);
@@ -2452,44 +2223,17 @@
     white-space: normal;
     margin: 2px 0 10px 0;
 }
-.combat-area-picker {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin: 0 -5px 12px 0;
-}
 .combat-area-choice {
-    width: 19%;
-    min-width: 150px;
-    min-height: 48px;
-    margin: 0 5px 6px 0;
-    padding: 6px 9px;
     color: rgb(218, 215, 196);
-    background-color: rgba(45, 28, 20, 0.96);
-    border-width: 1px;
-    border-color: rgb(113, 86, 65);
     white-space: normal;
     -unity-text-align: middle-left;
 }
 .combat-area-choice--selected {
     color: rgb(248, 228, 178);
-    background-color: rgb(86, 54, 39);
-    border-color: rgb(198, 157, 78);
-}
-.combat-area-choice--locked {
-    color: rgb(170, 149, 117);
-    background-color: rgba(35, 22, 16, 0.9);
 }
 .combat-enemy-browser {
-    padding: 12px;
     margin-bottom: 14px;
-    background-color: rgba(24, 15, 10, 0.92);
-    border-width: 1px;
     border-color: rgb(123, 94, 71);
-}
-.combat-enemy-browser__header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
 }
 .enemy-card__details {
     flex-grow: 1;
@@ -2497,7 +2241,6 @@
 }
 .town-tag__name { margin: 0; padding: 0; }
 .enemy-card__gate {
-    color: rgb(220, 177, 94);
     font-size: var(--text-14);
     -unity-font-style: bold;
     margin-top: 6px;
@@ -2507,8 +2250,6 @@
     min-width: 285px;
     padding: 11px;
     margin: 0 1.5% 10px 0;
-    background-color: rgba(46, 29, 21, 0.95);
-    border-width: 1px;
     border-color: rgb(96, 73, 55);
     border-bottom-width: 3px;
     border-bottom-color: rgb(105, 83, 56);
@@ -2532,7 +2273,6 @@
     margin-top: 2px;
 }
 .enemy-card__matchup {
-    color: rgb(170, 202, 160);
     font-size: var(--text-14);
     -unity-font-style: bold;
     margin-top: 6px;
@@ -2644,8 +2384,6 @@
 .combat-health-card {
     width: 49%;
     padding: 8px 12px 11px 12px;
-    background-color: rgba(22, 13, 9, 0.94);
-    border-width: 2px;
     border-color: rgb(91, 84, 66);
     border-bottom-width: 4px;
     border-bottom-color: rgb(47, 43, 35);
@@ -2666,9 +2404,6 @@
     flex-shrink: 0;
     justify-content: center;
     overflow: hidden;
-    background-color: rgb(42, 26, 19);
-    border-width: 1px;
-    border-color: rgb(127, 96, 73);
 }
 .combat-health-card__bar--player {
     border-color: rgb(96, 131, 75);
@@ -2678,21 +2413,9 @@
 }
 .combat-potion-threshold {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background-color: rgb(255, 208, 111);
 }
 .combat-potion-caption {
-    position: absolute;
-    left: 4px;
-    top: 0;
-    bottom: 0;
-    -unity-text-align: middle-left;
     -unity-font-style: bold;
-    font-size: var(--text-14);
-    color: rgb(255, 222, 150);
-    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(28, 19, 12);
 }
 .combat-health-card__fill {
@@ -2715,10 +2438,7 @@
     top: 0;
     bottom: 0;
     -unity-text-align: middle-center;
-    color: rgb(255, 244, 218);
-    font-size: var(--text-15);
     -unity-font-style: bold;
-    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(17, 10, 7);
 }
 .combat-stage__main {
@@ -2731,8 +2451,6 @@
 .combat-enemy-sheet {
     flex-shrink: 0;
     padding: 14px 13px;
-    background-color: rgba(22, 13, 9, 0.95);
-    border-width: 2px;
     border-color: rgb(90, 89, 78);
     border-bottom-width: 4px;
     border-bottom-color: rgb(55, 34, 25);
@@ -2763,33 +2481,23 @@
 .combat-equipment-slots {
     min-width: 0;
     flex-grow: 1;
-    margin-left: 8px;
-    margin-right: 8px;
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
     justify-content: space-between;
 }
 .combat-equipment-slot {
-    width: 31%;
-    max-width: 31%;
     min-width: 0;
-    height: 82px;
     margin: 0 0 4px 0;
     padding: 0;
     flex-shrink: 0;
     overflow: hidden;
-    background-color: rgb(36, 22, 16);
     border-width: 1px;
-    border-color: rgb(126, 96, 73);
     border-bottom-width: 3px;
     border-bottom-color: rgb(59, 37, 26);
 }
 .combat-equipment-spacer {
-    width: 31%;
-    max-width: 31%;
     min-width: 0;
-    height: 82px;
     margin: 0 0 4px 0;
 }
 .combat-equipment-slot:hover {
@@ -2816,8 +2524,6 @@
 .combat-equipment-slot__name,
 .combat-equipment-slot__item {
     position: absolute;
-    left: 2px;
-    right: 2px;
     margin: 0;
     padding: 0;
     height: 15px;
@@ -2827,13 +2533,10 @@
     text-overflow: ellipsis;
 }
 .combat-equipment-slot__name {
-    top: 43px;
     color: rgb(223, 204, 166);
     font-size: var(--text-14);
-    -unity-font-style: bold;
 }
 .combat-equipment-slot__item {
-    top: 59px;
     font-size: var(--text-14);
     color: rgb(206, 193, 175);
 }
@@ -2879,14 +2582,7 @@
 }
 .combat-scene__respawn {
     position: absolute;
-    left: 12%;
-    right: 12%;
-    top: 42%;
     padding: 10px 12px;
-    background-color: rgba(19, 11, 8, 0.88);
-    border-width: 2px;
-    border-color: rgb(110, 107, 91);
-    color: rgb(207, 202, 181);
     font-size: var(--text-15);
     letter-spacing: 1px;
     -unity-font-style: bold;
@@ -2898,9 +2594,7 @@
     right: 8%;
     bottom: 4px;
     padding: 4px 7px;
-    background-color: rgba(16, 10, 7, 0.62);
     color: rgb(224, 218, 195);
-    font-size: var(--text-14);
     white-space: normal;
     -unity-text-align: middle-center;
 }
@@ -2952,8 +2646,6 @@
 .combat-stage__block {
     position: absolute;
     left: 0;
-    color: rgb(210, 190, 139);
-    font-size: var(--text-14);
     -unity-font-style: bold;
 }
 .combat-stage__encounters {
@@ -3003,11 +2695,6 @@
     margin-top: 2px;
 }
 .encounter-modal__close {
-    width: 42px;
-    height: 40px;
-    color: rgb(239, 221, 187);
-    font-size: var(--text-23);
-    background-color: rgb(75, 34, 29);
     border-color: rgb(148, 77, 55);
 }
 .combat-view,
@@ -3019,10 +2706,6 @@
     background-color: rgba(22, 13, 9, 0.95);
     border-width: 0;
     border-radius: 0;
-}
-.combat-view {
-    flex-direction: row;
-    align-items: flex-start;
 }
 .combat-area-picker {
     flex-direction: column;
@@ -3040,14 +2723,8 @@
     min-height: 50px;
     margin: 0 0 7px 0;
     padding: 8px 10px;
-    background-color: rgb(48, 30, 22);
-    border-color: rgb(95, 72, 54);
     border-bottom-width: 3px;
     border-bottom-color: rgb(39, 24, 17);
-}
-.combat-area-choice--selected {
-    background-color: rgb(72, 45, 33);
-    border-color: rgb(156, 139, 77);
 }
 .combat-enemy-browser {
     flex-grow: 1;
@@ -3055,9 +2732,6 @@
     padding: 0;
     background-color: rgba(22, 13, 9, 0);
     border-width: 0;
-}
-.combat-enemy-browser__header {
-    margin-bottom: 5px;
 }
 .dungeon-view .dungeon-card {
     width: 100%;
@@ -3149,9 +2823,7 @@
     min-height: 68px;
     margin: 6px;
     padding: 8px 10px;
-    background-color: rgb(48, 30, 22);
     border-width: 1px;
-    border-color: rgb(104, 79, 60);
     border-bottom-width: 3px;
     border-bottom-color: rgb(55, 34, 25);
 }
@@ -3290,7 +2962,6 @@
 .action-card__labels {
     flex-grow: 1;
     flex-shrink: 1;
-    min-width: 0;
 }
 .action-card__icon-frame {
     position: relative;
@@ -3329,8 +3000,6 @@
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    border-radius: 12px;
-    background-color: rgb(22, 13, 9);
 }
 .skill-detail-host__backdrop {
     position: absolute;
@@ -3379,20 +3048,10 @@
 .screen .unity-scroller--vertical .unity-base-slider__input {
     margin: 0;
 }
-.screen .unity-scroller--vertical .unity-base-slider__tracker {
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
-}
 .screen .unity-scroller--vertical .unity-base-slider__dragger {
     left: 2px;
     width: 6px;
     margin: 0;
-    border-width: 0;
-    border-radius: 3px;
-    background-color: rgb(120, 104, 70);
-}
-.screen .unity-scroller--vertical .unity-base-slider__dragger:hover {
-    background-color: rgb(214, 186, 112);
 }
 .screen .unity-scroller--vertical .unity-base-slider__dragger-border {
     display: none;
@@ -3442,9 +3101,7 @@
     height: 78px;
     flex-direction: row;
     align-items: center;
-    padding: 7px 10px;
     margin: 0;
-    background-color: rgba(20, 12, 8, 0.96);
     border-top-width: 1px;
     border-top-color: rgb(92, 83, 61);
     border-bottom-width: 2px;
@@ -3453,7 +3110,6 @@
     border-right-width: 1px;
     border-left-color: rgb(91, 69, 53);
     border-right-color: rgb(91, 69, 53);
-    border-radius: 0;
 }
 .skill-forecast__action {
     width: 150px;
@@ -3589,22 +3245,15 @@
 .shop-sign {
     align-items: center;
     align-self: center;
-    padding: 9px 24px;
-    margin-bottom: 12px;
     border-width: 3px;
-    border-color: rgb(116, 73, 38);
-    background-color: rgba(42, 25, 16, 0.97);
 }
 .shop-sign__title {
     color: rgb(244, 207, 126);
-    font-size: var(--text-16);
-    letter-spacing: 2px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 .shop-sign__subtitle {
     margin-top: 3px;
-    color: rgb(193, 157, 99);
     font-size: var(--text-14);
     letter-spacing: 1px;
     -unity-text-align: middle-center;
@@ -3614,9 +3263,7 @@
     min-height: 0;
     flex-direction: column;
     padding: 11px;
-    border-width: 5px;
     border-color: rgb(86, 53, 31);
-    background-color: rgba(31, 22, 17, 0.92);
 }
 .quest-board-list { min-height: 0; }
 .shop-sign {
@@ -3632,11 +3279,8 @@
 }
 .shop-sign__subtitle { color: rgb(223, 170, 85); }
 .shop-view .side-view__header {
-    padding: 12px 14px;
     margin-bottom: 10px;
-    border-width: 2px;
     border-color: rgba(142, 93, 48, 0.85);
-    background-color: rgba(24, 14, 10, 0.93);
 }
 .side-view__header {
     flex-direction: row;
@@ -3654,25 +3298,20 @@
 .side-view__status {
     min-height: 20px;
     margin-bottom: 8px;
-    color: rgb(220, 198, 137);
-    font-size: var(--text-14);
 }
 .side-view__list {
     flex-grow: 1;
     min-height: 0;
     padding-right: 6px;
 }
-.quest-card, .shop-offer {
+.quest-card {
     flex-direction: row;
     align-items: center;
     padding: 14px 16px;
     margin-bottom: 9px;
-    border-width: 1px;
     border-color: rgba(220, 177, 104, 0.34);
-    border-radius: 2px;
-    background-color: rgba(32, 26, 22, 0.96);
 }
-.quest-card__body, .shop-offer__body {
+.quest-card__body {
     flex-grow: 1;
     min-width: 0;
 }
@@ -3689,25 +3328,14 @@
 .quest-tab {
     min-width: 94px;
     margin-left: 6px;
-    padding: 7px 10px;
-    border-width: 1px;
     border-color: rgb(97, 73, 55);
-    border-radius: 2px;
-    color: rgb(207, 191, 159);
-    background-color: rgb(39, 31, 25);
-    font-size: var(--text-14);
     -unity-font-style: bold;
 }
 .quest-tab--selected {
-    color: rgb(244, 225, 174);
     border-color: rgb(195, 143, 63);
-    background-color: rgb(80, 50, 24);
 }
 .quest-board-status {
     min-height: 24px;
-    padding: 3px 2px 7px 2px;
-    color: rgb(174, 171, 154);
-    font-size: var(--text-14);
     white-space: normal;
 }
 .quest-card__title {
@@ -3722,32 +3350,20 @@
     letter-spacing: 1px;
     -unity-font-style: bold;
 }
-.quest-card__description, .quest-card__progress, .shop-offer__detail {
-    color: rgb(198, 184, 162);
-    font-size: var(--text-14);
+.quest-card__description, .quest-card__progress {
     margin-top: 4px;
     white-space: normal;
 }
-.quest-card__progress { color: rgb(210, 190, 129); }
-.quest-card__progress--complete { color: rgb(151, 203, 126); }
 .quest-card__rewards {
     margin-top: 8px;
     color: rgb(220, 190, 115);
-    font-size: var(--text-14);
     letter-spacing: 0.5px;
     -unity-font-style: bold;
 }
 .quest-card__bar {
-    height: 5px;
     margin-top: 7px;
     margin-right: 20px;
-    border-width: 1px;
     border-color: rgb(69, 67, 55);
-    background-color: rgb(40, 25, 18);
-}
-.quest-card__bar-fill {
-    height: 100%;
-    background-color: rgb(176, 130, 55);
 }
 .quest-card--locked {
     border-color: rgba(138, 105, 79, 0.42);
@@ -3795,40 +3411,29 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
-.quest-card__action { min-width: 122px; margin-left: 14px; }
+.quest-card__action { margin-left: 14px; }
 .shop-categories {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     padding: 7px 8px 2px 8px;
     margin-bottom: 10px;
-    border-width: 2px;
     border-color: rgb(105, 72, 43);
-    border-radius: 2px;
-    background-color: rgba(32, 19, 13, 0.94);
 }
 .shop-category {
     min-height: 34px;
     padding: 5px 11px;
     margin-right: 6px;
     margin-bottom: 5px;
-    color: rgb(190, 190, 174);
     font-size: var(--text-14);
     -unity-font-style: bold;
-    border-width: 2px;
     border-color: rgb(90, 68, 52);
-    border-radius: 2px;
-    background-color: rgb(47, 29, 21);
 }
 .shop-category:hover {
-    color: rgb(246, 227, 183);
     border-color: rgb(156, 128, 69);
-    background-color: rgb(66, 41, 29);
 }
 .shop-category--selected {
-    color: rgb(246, 228, 184);
     border-color: rgb(181, 143, 72);
-    background-color: rgb(75, 47, 34);
 }
 
 .combat-view {
@@ -3870,7 +3475,6 @@
 .item-toast-stack {
     position: absolute;
     right: 22px;
-    bottom: 122px;
     width: 282px;
     flex-direction: column;
     align-items: flex-end;
@@ -3878,7 +3482,6 @@
 /* On the town screen the pop-ups sit at the top right, over the forest, clear of the buildings. */
 .item-toast-stack--top {
     top: 300px;
-    bottom: auto;
 }
 .item-toast {
     flex-direction: row;
@@ -3887,8 +3490,6 @@
     min-height: 52px;
     margin-top: 6px;
     padding: 5px 9px;
-    background-color: rgba(28, 17, 11, 0.97);
-    border-width: 1px;
     border-color: rgba(169, 143, 91, 0.8);
     border-bottom-width: 3px;
     border-bottom-color: rgb(75, 62, 40);
@@ -3972,34 +3573,15 @@
 
 .merchant-toast {
     position: absolute;
-    right: 22px;
-    bottom: 22px;
     width: 390px;
-    min-height: 86px;
     flex-direction: row;
-    align-items: center;
-    padding: 8px 42px 8px 10px;
-    background-color: rgba(24, 15, 10, 0.98);
-    border-width: 2px;
-    border-color: rgb(174, 131, 65);
     border-bottom-width: 5px;
-    border-bottom-color: rgb(80, 55, 31);
 }
 .merchant-toast__message {
     color: rgb(239, 221, 183);
-    font-size: var(--text-14);
-    white-space: normal;
-    -unity-font-style: bold;
 }
 .merchant-toast__close {
     position: absolute;
-    right: 5px;
-    top: 5px;
-    width: 27px;
-    height: 27px;
-    color: rgb(203, 187, 158);
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
 }
 .merchant-modal__panel {
     width: 760px;
@@ -4063,7 +3645,6 @@
 .merchant-modal__goods {
     flex-grow: 1;
     min-height: 180px;
-    max-height: 460px;
     background-color: rgba(14, 8, 6, 0.72);
 }
 .merchant-offer {
@@ -4072,8 +3653,6 @@
     min-height: 106px;
     margin: 7px;
     padding: 10px;
-    background-color: rgb(39, 24, 18);
-    border-width: 1px;
     border-color: rgb(87, 77, 57);
     border-bottom-width: 3px;
     border-bottom-color: rgb(53, 45, 34);
@@ -4138,15 +3717,7 @@
     padding: 10px 8px;
     align-items: center;
     justify-content: space-between;
-    border-radius: 8px;
-    border-width: 2px;
     border-top-width: 4px;
-    border-color: rgba(0, 0, 0, 0);
-    background-color: rgb(47, 30, 21);
-}
-.catalog-category:hover {
-    background-color: rgb(80, 50, 36);
-    border-color: rgb(214, 186, 112);
 }
 .catalog-category__icon {
     width: 44px;
@@ -4186,7 +3757,6 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(11, 7, 5, 0.66);
 }
 .catalog-popup__card {
     width: 480px;
@@ -4256,69 +3826,49 @@
 .header-nav .skill-row.nav-tile.skill-row--selected {
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
     min-height: 0;
-    padding: 0;
     margin-bottom: 0;
     border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
 }
 .header-nav .nav-tile .nav-tile__name {
-    font-size: var(--text-14);
     -unity-text-align: middle-center;
     margin: 0;
     padding: 0;
 }
 .header-nav .nav-tile .badge.nav-tile__badge {
-    width: 44px;
-    height: 44px;
     margin: 0;
-    border-width: 2px;
     border-radius: 6px;
     border-color: rgba(0, 0, 0, 0);
-    background-color: rgba(0, 0, 0, 0);
 }
 .header-nav .nav-tile .badge.nav-tile__badge:hover {
     border-color: rgba(214, 186, 112, 0.45);
-    background-color: rgba(214, 186, 112, 0.08);
 }
 .header-nav .nav-tile.skill-row--selected .badge.nav-tile__badge {
     border-color: rgb(214, 186, 112);
-}
-.header-nav .nav-tile .nav-tile__icon {
-    width: 40px;
-    height: 40px;
 }
 .header-nav .nav-tile .nav-tile__count {
     flex-shrink: 0;
     white-space: nowrap;
     align-self: center;
-    font-size: var(--text-14);
-    color: rgb(200, 187, 166);
     -unity-text-align: middle-center;
     margin: 0;
-    padding: 0;
 }
 .header-nav .nav-tile .nav-tile__count--ready {
-    color: rgb(255, 214, 120);
     -unity-font-style: bold;
 }
 
 /* Header clock: local time with the date underneath, at the far right of the header. */
 .header__clock {
     margin-left: 14px;
-    align-items: flex-end;
     flex-shrink: 0;
 }
 .header__clock-time {
-    font-size: var(--text-20);
     -unity-font-style: bold;
     color: rgb(248, 243, 237);
     margin: 0;
     padding: 0;
 }
 .header__clock-date {
-    font-size: var(--text-14);
     color: rgb(185, 168, 141);
     margin: 0;
     padding: 0;
@@ -4342,11 +3892,7 @@
     right: 8px;
     width: 400px;
     max-height: 70%;
-    padding: 14px 12px 10px 16px;
     display: none;
-    background-color: rgb(33, 20, 14);
-    border-width: 1px;
-    border-radius: 6px;
     border-color: rgb(128, 103, 52);
 }
 .notifications-panel--open {
@@ -4362,8 +3908,6 @@
 .notifications-panel__clear {
     height: 26px;
     margin: 0;
-    padding: 0 10px;
-    font-size: var(--text-14);
 }
 .notifications-panel__clear:disabled {
     opacity: 0.45;
@@ -4465,8 +4009,6 @@
 .crafting-panel {
     padding: 12px;
     margin-bottom: 10px;
-    background-color: rgba(35, 22, 16, 0.96);
-    border-width: 1px;
     border-color: rgb(92, 78, 55);
     border-bottom-width: 3px;
     border-bottom-color: rgb(55, 44, 31);
@@ -4498,13 +4040,11 @@
 }
 .crafting-panel__item-copy {
     flex-grow: 1;
-    min-width: 0;
 }
 .crafting-panel__item-name {
     color: rgb(242, 232, 207);
     font-size: var(--text-16);
     -unity-font-style: bold;
-    white-space: normal;
 }
 .crafting-panel__summary {
     margin-top: 3px;
@@ -4537,7 +4077,6 @@
 .crafting-item-row {
     flex-direction: row;
     align-items: center;
-    min-height: 38px;
     padding: 3px 5px;
     margin-bottom: 3px;
     background-color: rgba(14, 8, 6, 0.62);
@@ -4554,7 +4093,6 @@
 }
 .crafting-item-row__details {
     flex-grow: 1;
-    min-width: 0;
 }
 .crafting-item-row__name {
     color: rgb(228, 224, 207);
@@ -4594,9 +4132,6 @@
     flex-shrink: 0;
     flex-direction: row;
     align-items: center;
-    padding: 3px 10px 3px 10px;
-    margin-top: 6px;
-    background-color: rgba(18, 11, 7, 0.96);
     border-top-width: 1px;
     border-top-color: rgb(96, 83, 57);
     border-bottom-width: 2px;
@@ -4612,7 +4147,6 @@
     flex-grow: 1;
     flex-shrink: 1;
     min-width: 0;
-    height: 52px;
     margin: 0;
     padding: 0;
     background-color: transparent;
@@ -4620,7 +4154,6 @@
     border-radius: 0;
 }
 .resource-change-bar__row {
-    flex-shrink: 1;
     min-width: 0;
     max-width: 40%;
     overflow: hidden;
@@ -4633,7 +4166,6 @@
 }
 .resource-change-bar__title {
     min-width: 0;
-    max-width: 150px;
     margin-right: 9px;
     color: rgb(202, 181, 132);
     font-size: var(--text-14);
@@ -4650,7 +4182,6 @@
 .resource-change-bar .skill-forecast__action {
     width: auto;
     min-width: 80px;
-    max-width: 150px;
     max-height: 40px;
     flex-shrink: 1;
     margin-right: 10px;
@@ -4658,7 +4189,6 @@
 .resource-change-bar .skill-forecast__picker,
 .resource-change-bar .skill-forecast__metric,
 .resource-change-bar .skill-forecast__item {
-    height: 44px;
     min-height: 0;
     margin: 0 6px 0 0;
     justify-content: center;
@@ -4718,7 +4248,6 @@
     margin: 0 0 1px 0;
 }
 .resource-change-bar .skill-forecast__items {
-    height: 44px;
     flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
@@ -4743,7 +4272,6 @@
 }
 .resource-change-bar__items {
     flex-direction: row;
-    flex-wrap: nowrap;
     overflow: hidden;
     align-items: center;
     min-width: 0;
@@ -4783,8 +4311,6 @@
     max-width: 390px;
     max-height: 680px; /* late gear has a dozen facts; a lower limit pressed them into each other */
     padding: 7px 9px;
-    background-color: rgb(25, 15, 10);
-    border-width: 2px;
     border-color: rgb(105, 91, 66);
     border-bottom-width: 3px;
     border-bottom-color: rgb(62, 49, 34);
@@ -4799,8 +4325,6 @@
     border-bottom-color: rgb(88, 67, 50);
 }
 .equipment-tooltip__icon {
-    width: 35px;
-    height: 35px;
     margin-right: 7px;
 }
 .equipment-tooltip__title {
@@ -4809,7 +4333,6 @@
 }
 .equipment-tooltip__name {
     color: rgb(239, 226, 194);
-    font-size: var(--text-14);
     -unity-font-style: bold;
     white-space: normal;
 }
@@ -4863,15 +4386,12 @@
 .equipment-tooltip__stat-name {
     margin-right: 4px;
     color: rgb(175, 174, 162);
-    font-size: var(--text-14);
 }
 .equipment-tooltip__stat-value {
     color: rgb(232, 209, 150);
-    font-size: var(--text-14);
     -unity-font-style: bold;
 }
 .equipment-tooltip__details {
-    max-height: 150px;
     flex-grow: 0;
     flex-shrink: 1;
     margin-top: 1px;
@@ -4887,11 +4407,9 @@
     border-top-color: rgba(91, 91, 79, 0.4);
 }
 .equipment-tooltip__section-title {
-    width: 74px;
     flex-shrink: 0;
     padding-top: 4px;
     color: rgb(167, 162, 147);
-    font-size: var(--text-14);
     -unity-font-style: bold;
 }
 .equipment-tooltip__section-icons {
@@ -4927,44 +4445,28 @@
     white-space: normal;
     max-width: 100%;
     color: rgb(159, 135, 98);
-    font-size: var(--text-14);
 }
 
 /* Skill mastery is earned automatically at its milestone levels. */
 /* Beside Equipment, top-aligned the same way so the two buttons sit level. */
 .skill-mastery-button {
     margin-left: 7px;
-    align-self: flex-start;
     flex-shrink: 0;
     color: rgb(239, 202, 117);
     border-color: rgb(132, 102, 52);
 }
 .skill-mastery-modal__panel {
-    width: 620px;
-    max-width: 90%;
-    max-height: 82%;
-    padding: 18px 20px 14px 20px;
     background-color: rgba(31, 19, 13, 0.99);
     border-color: rgb(128, 103, 59);
 }
 .skill-mastery-modal__header {
     flex-direction: row;
     justify-content: space-between;
-    align-items: flex-start;
     margin-bottom: 11px;
 }
 .skill-mastery-modal__summary {
     color: rgb(187, 169, 144);
     font-size: var(--text-14);
-}
-.skill-mastery-modal__close {
-    min-width: 36px;
-    color: rgb(223, 195, 135);
-}
-.skill-mastery-modal__list {
-    flex-grow: 1;
-    min-height: 120px;
-    max-height: 58%;
 }
 
 /* A skill surge on this skill's page (MainScreenController.EventFx.cs): no dimming, the scene
@@ -5081,7 +4583,6 @@
     position: absolute;
     left: 312px;
     right: 290px;
-    top: 154px;
     margin: 0;
 }
 .event-banner__shine {
@@ -5132,12 +4633,9 @@
     min-height: 154px;
     padding: 13px 16px;
     flex-direction: column;
-    background-color: rgb(25, 15, 10);
-    border-width: 1px;
     border-color: rgb(116, 96, 54);
     border-left-width: 4px;
     border-left-color: rgb(214, 186, 112);
-    border-radius: 4px;
 }
 .skill-hover-tooltip__header {
     flex-direction: row;
@@ -5188,41 +4686,28 @@
 }
 .skill-hover-tooltip__ready { color: rgb(150, 232, 140); }
 .skill-hover-tooltip__track {
-    height: 9px;
     margin: 5px 3px 7px 3px;
     flex-shrink: 0;
-    background-color: rgb(75, 47, 34);
-    border-radius: 3px;
     overflow: hidden;
 }
 .skill-hover-tooltip__fill {
     width: 0%;
-    height: 100%;
-    background-color: rgb(63, 201, 174);
-    border-radius: 3px;
 }
 /* Settings remain in the same header popover and scroll on shorter windows. */
 .sound-panel {
     width: 352px;
     max-height: 84%;
-    padding: 0;
 }
 .settings-panel__scroll {
     flex-grow: 1;
-    max-height: 80%;
-    padding: 12px 14px 10px 14px;
 }
 .settings-panel__title {
     margin-bottom: 7px;
-    color: rgb(239, 221, 184);
-    font-size: var(--text-17);
     -unity-font-style: bold;
 }
 .settings-panel__section {
     margin: 10px 0 5px 0;
     padding-top: 7px;
-    color: rgb(190, 158, 98);
-    font-size: var(--text-14);
     -unity-font-style: bold;
     letter-spacing: 1px;
     border-top-width: 1px;
@@ -5241,8 +4726,6 @@
     min-width: 0;
     flex-shrink: 1;
     margin-bottom: 4px;
-    color: rgb(192, 176, 152);
-    font-size: var(--text-14);
     white-space: normal;
 }
 .settings-language-field > .unity-base-field__label {
@@ -5250,24 +4733,16 @@
 }
 .settings-panel__field > .unity-base-field__input {
     flex-grow: 0;
-    flex-shrink: 1;
     width: 100%;
-    min-height: 28px;
     min-width: 0;
     padding-left: 7px;
-    background-color: rgb(45, 28, 20);
-    border-color: rgb(110, 84, 64);
-    border-width: 1px;
-    border-radius: 3px;
 }
 .settings-panel__field .unity-base-popup-field__text {
     display: flex;
     flex-grow: 1;
     flex-shrink: 1;
-    height: 100%;
     min-width: 0;
     color: rgb(224, 219, 202);
-    font-size: var(--text-14);
     -unity-text-align: middle-left;
 }
 .settings-panel__field .unity-base-popup-field__arrow {
@@ -5275,7 +4750,6 @@
     -unity-background-image-tint-color: rgb(214, 186, 112);
 }
 .settings-panel__toggle {
-    margin: 3px 0;
     color: rgb(213, 202, 186);
     font-size: var(--text-14);
 }
@@ -5341,7 +4815,6 @@
     margin-bottom: 14px;
 }
 .skill-detail-scroll .detail__description {
-    color: rgb(215, 211, 194);
     font-size: var(--text-15);
     margin-bottom: 5px;
     -unity-text-outline-width: 1px;
@@ -5353,18 +4826,12 @@
     align-self: flex-start;
     border-left-width: 3px;
     border-left-color: rgb(211, 166, 84);
-    background-color: rgba(19, 12, 8, 0.90);
-    color: rgb(237, 207, 143);
-    font-size: var(--text-14);
     -unity-font-style: bold;
     letter-spacing: 2px;
 }
 .action-card {
     flex-shrink: 0;
     min-width: 0;
-    border-radius: 3px;
-    background-color: rgba(29, 17, 12, .96);
-    border-width: 1px;
     border-bottom-width: 3px;
     border-color: rgb(90, 68, 52);
     border-bottom-color: rgb(17, 10, 7);
@@ -5393,7 +4860,6 @@
     margin: 0;
 }
 .action-card__info { color: rgb(208, 196, 178); }
-.action-card--locked { opacity: .68; }
 .action-card--locked .landscape { -unity-background-image-tint-color: rgb(148, 154, 167); }
 .action-card--locked .landscape__subject { opacity: .75; }
 .landscape {
@@ -5436,18 +4902,16 @@
     border-left-width: 2px;
     border-left-color: rgb(231, 179, 86);
 }
-.scene-hunting .action-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 7px; }
+.scene-hunting .action-tabs { margin-bottom: 7px; }
 .scene-hunting .shop-category { width: auto; min-width: 94px; padding: 6px 14px; margin: 0 5px 4px 0; }
 .scene-hunting .landscape { height: 144px; }
 .scene-hunting .action-card__icon-frame { width: 46px; height: 46px; margin-right: 9px; }
 .scene-hunting .action-card__icon-frame .action-card__icon { width: 40px; height: 40px; }
 .scene-hunting .action-card__needs-caption { color: rgb(184, 155, 100); }
-.scene-woodcutting .landscape { height: 106px; border-bottom-color: rgb(93, 126, 76); }
-.scene-woodcutting .landscape__subject { height: 68%; }
+.scene-woodcutting .landscape { border-bottom-color: rgb(93, 126, 76); }
 .scene-woodcutting .action-card { background-color: rgba(36, 22, 16, .96); border-radius: 12px 2px 12px 2px; }
 .scene-mining .action-card { background-color: rgb(38, 24, 17); }
-.scene-mining .landscape { height: 80px; border-bottom-color: rgb(164, 141, 106); }
-.scene-mining .landscape__subject { width: 100px; }
+.scene-mining .landscape { border-bottom-color: rgb(164, 141, 106); }
 .scene-mining .landscape__ground { left: 32%; width: 36%; }
 .scene-fishing .action-card { border-radius: 3px 15px 3px 15px; background-color: rgb(36, 22, 16); }
 .scene-fishing .landscape { height: 125px; border-bottom-color: rgb(68, 141, 155); }
@@ -5475,33 +4939,26 @@
 .scene-alchemy .action-card { background-color: rgb(44, 27, 20); border-radius: 18px 2px; }
 .scene-alchemy .action-card__icon-frame { border-radius: 40px; border-color: rgb(115, 84, 158); }
 .scene-alchemy .action-card__name { color: rgb(207, 179, 240); }
-.actions .action-card:hover { border-color: rgb(225, 183, 101); background-color: rgb(50, 44, 35); }
-.actions .action-card--selected { border-color: rgb(232, 186, 92); background-color: rgb(48, 40, 28); }
-.actions .action-card--active { border-color: rgb(126, 216, 164); background-color: rgb(47, 30, 21); }
+.actions .action-card:hover { border-color: rgb(225, 183, 101); }
+.actions .action-card--selected { border-color: rgb(232, 186, 92); }
+.actions .action-card--active { border-color: rgb(126, 216, 164); }
 .actions .action-card--active .bar__fill { background-color: rgb(109, 209, 157); }
 .combat-equipment-slots { min-height: 0; flex-basis: 0; }
 .combat-loadout-panel { overflow: hidden; }
-.combat-equipment-slots--compact .combat-equipment-slot,
-.combat-equipment-slots--compact .combat-equipment-spacer { height: 65px; }
 .combat-equipment-slots--compact .combat-equipment-slot__icon { width: 29px; height: 29px; padding: 0; margin-left: -14px; top: 3px; }
-.combat-equipment-slots--compact .combat-equipment-slot__name { top: 32px; height: 13px; }
-.combat-equipment-slots--compact .combat-equipment-slot__item { top: 45px; height: 13px; }
 .combat-equipment-slots--small .combat-equipment-spacer,
-.combat-equipment-slots--small .combat-equipment-slot { height: 19%; margin-bottom: 0; }
-.combat-equipment-slots--small .combat-equipment-slot__icon { top: 10%; height: 80%; }
+.combat-equipment-slots--small .combat-equipment-slot { margin-bottom: 0; }
 .combat-equipment-slots--small .combat-equipment-slot__item,
 .combat-equipment-slots--small .combat-equipment-slot__name { display: none; }
 .equipment-tooltip__stat--drop {
     width: 100%;
     justify-content: space-between;
     margin-right: 0;
-    padding: 2px 7px;
-    height: 30px;
     flex-shrink: 0;
 }
-.equipment-tooltip__drop-icon { width: 21px; height: 21px; margin-right: 7px; flex-shrink: 0; }
-.equipment-tooltip__stat--drop .equipment-tooltip__stat-value { color: rgb(243, 201, 104); font-size: var(--text-14); }
-.equipment-tooltip__stat--drop .equipment-tooltip__stat-name { flex-grow: 1; font-size: var(--text-14); white-space: normal; flex-shrink: 1; }
+.equipment-tooltip__drop-icon { flex-shrink: 0; }
+.equipment-tooltip__stat--drop .equipment-tooltip__stat-value { color: rgb(243, 201, 104); }
+.equipment-tooltip__stat--drop .equipment-tooltip__stat-name { flex-grow: 1; white-space: normal; flex-shrink: 1; }
 
 /* Skill workbenches. Smithing has a vertical material index. Other stations
    use illustrated tabs and only lay out the open recipe group. */
@@ -5518,11 +4975,8 @@
     justify-content: flex-start;
     margin: 0 5px 5px 0;
     padding: 4px 11px 4px 6px;
-    background-color: rgba(24, 15, 10, .96);
-    border-width: 1px;
     border-color: rgb(91, 81, 65);
     border-bottom-width: 3px;
-    border-radius: 3px;
     overflow: hidden;
 }
 .station-tab__art { width: 30px; height: 30px; flex-shrink: 0; margin-right: 8px; }
@@ -5593,7 +5047,6 @@
 .scene-weaving .station-tab { border-radius: 4px 12px; }
 .scene-leatherworking .armor-recipes .action-card__icon-frame { background-color: rgb(58, 37, 24); }
 .scene-alchemy .station-tab { border-radius: 16px 2px; }
-.station-tab:hover { background-color: rgb(57, 51, 41); }
 .station-tab--selected { border-color: rgb(216, 164, 81); background-color: rgb(71, 51, 28); }
 .scene-alchemy .station-tab--selected { background-color: rgb(79, 49, 36); border-color: rgb(177, 127, 221); }
 .scene-woodworking .station-tab--selected { background-color: rgb(69, 43, 31); border-color: rgb(159, 177, 95); }
@@ -5602,7 +5055,6 @@
 .scene-smithing .station-tab--selected { border-color: rgb(236, 116, 51); }
 .actions-browser--crafting .actions { flex-basis: 0; align-content: flex-start; }
 .action-card__name, .crafting-panel__heading { -unity-text-align: middle-left; }
-.equipment-toggle, .skill-mastery-button { align-self: center; }
 .scene-woodcutting .landscape { height: 136px; -unity-background-image-tint-color: rgb(78, 86, 88); }
 .scene-woodcutting .landscape__subject { height: 97%; margin-bottom: 0; }
 .scene-mining .landscape { height: 136px; -unity-background-image-tint-color: rgb(128, 134, 148); }
@@ -5622,9 +5074,7 @@
     align-items: flex-start;
 }
 .fishing__cast {
-    width: 330px;
     flex-shrink: 0;
-    margin-right: 16px;
 }
 .fishing__cast .action-card {
     width: 100%;
@@ -5633,20 +5083,13 @@
 .fishing__hint {
     margin-top: 8px;
     padding: 6px 10px;
-    font-size: var(--text-14);
     white-space: normal;
-    border-radius: 6px;
     color: rgb(215, 205, 189);
-    background-color: rgba(22, 13, 9, 0.78);
 }
 .fishing__table {
     flex-grow: 1;
     max-width: 660px;
-    padding: 12px 14px;
-    border-width: 1px;
-    border-radius: 8px;
     border-color: rgba(214, 186, 112, 0.35);
-    background-color: rgba(22, 13, 9, 0.86);
 }
 .fishing-table__header {
     flex-direction: row;
@@ -5654,8 +5097,6 @@
     margin-bottom: 4px;
 }
 .fishing-table__rod-icon {
-    width: 52px;
-    height: 52px;
     flex-shrink: 0;
 }
 .fishing-table__titles {
@@ -5665,19 +5106,15 @@
 .fishing-table__title {
     margin: 0;
     padding: 0;
-    font-size: var(--text-20);
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
 .fishing-table__sub {
     margin: 2px 0 0 0;
     padding: 0;
-    font-size: var(--text-14);
     color: rgb(200, 187, 166);
 }
 .fishing-table__state {
-    padding: 4px 10px;
-    font-size: var(--text-14);
     border-width: 1px;
     border-radius: 6px;
     border-color: rgb(100, 76, 58);
@@ -5691,11 +5128,9 @@
 }
 .fishing-table__equip {
     padding: 6px 18px;
-    font-size: var(--text-15);
 }
 .fishing-catch__caption {
     flex-direction: row;
-    margin-top: 10px;
     padding: 0 4px 3px 4px;
     border-bottom-width: 1px;
     border-color: rgb(88, 55, 39);
@@ -5703,7 +5138,6 @@
 .fishing-catch__caption > Label {
     margin: 0;
     padding: 0;
-    font-size: var(--text-14);
     -unity-font-style: bold;
     letter-spacing: 1px;
     color: rgb(170, 148, 116);
@@ -5711,7 +5145,6 @@
 .fishing-catch {
     flex-direction: row;
     align-items: center;
-    height: 27px;
     padding: 0 4px;
     border-radius: 4px;
 }
@@ -5723,36 +5156,27 @@
     flex-direction: row;
     align-items: center;
 }
-.fishing-catch__icon {
-    width: 22px;
-    height: 22px;
-}
 .fishing-catch__label {
     margin: 0 0 0 7px;
     padding: 0;
-    font-size: var(--text-15);
     color: rgb(248, 243, 237);
 }
 .fishing-catch__chance,
 .fishing-catch__xp,
 .fishing-catch__bank {
-    width: 76px;
     flex-shrink: 0;
     margin: 0;
     padding: 0;
     -unity-text-align: middle-right;
 }
 .fishing-catch__chance {
-    font-size: var(--text-15);
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
 .fishing-catch__xp {
-    font-size: var(--text-14);
     color: rgb(150, 206, 140);
 }
 .fishing-catch__bank {
-    font-size: var(--text-14);
     color: rgb(185, 168, 141);
 }
 .fishing-catch--junk .fishing-catch__label,
@@ -5764,8 +5188,6 @@
     color: rgb(232, 196, 104);
 }
 .fishing-table__summary {
-    margin-top: 10px;
-    font-size: var(--text-14);
     color: rgb(200, 187, 166);
     -unity-text-align: middle-right;
 }
@@ -5789,7 +5211,6 @@
 .fishing-table__bait {
     margin: 2px 0 0 0;
     padding: 0;
-    font-size: var(--text-14);
     white-space: normal;
     color: rgb(150, 206, 140);
 }
@@ -5902,14 +5323,9 @@
     background-color: rgba(18, 11, 7, 0.7);
 }
 .fishing-area--locked {
-    -unity-background-image-tint-color: rgb(78, 86, 112);
     border-color: rgba(255, 255, 255, 0.06);
 }
-.fishing-area--locked .fishing-area__name {
-    color: rgb(183, 165, 137);
-}
 .fishing-area--locked .fishing-area__need {
-    color: rgb(200, 184, 130);
     -unity-font-style: normal;
 }
 .fishing-area--locked:hover .fishing-area__shade {
@@ -5918,17 +5334,13 @@
 .fishing__about {
     margin-top: 8px;
     padding: 6px 10px;
-    font-size: var(--text-14);
     -unity-font-style: italic;
     white-space: normal;
-    border-radius: 6px;
     color: rgb(239, 228, 212);
-    background-color: rgba(22, 13, 9, 0.78);
 }
 .fishing-table__weak {
     margin: 4px 0 6px 0;
     padding: 6px 10px;
-    font-size: var(--text-14);
     white-space: normal;
     border-radius: 6px;
     color: rgb(244, 200, 150);
@@ -5950,10 +5362,7 @@
     align-items: center;
     margin: 0 5px;
     padding: 8px 12px;
-    border-width: 2px;
-    border-radius: 8px;
     border-color: rgba(122, 209, 229, 0.35);
-    background-color: rgba(36, 22, 16, 0.94);
 }
 .fishing-picker:hover {
     border-color: rgba(122, 209, 229, 0.8);
@@ -6011,10 +5420,7 @@
     position: absolute;
     width: 480px;
     padding: 8px;
-    border-width: 2px;
-    border-radius: 8px;
     border-color: rgb(244, 214, 132);
-    background-color: rgb(31, 18, 13);
 }
 .fishing-menu__title {
     margin: 0 0 6px 4px;
@@ -6101,25 +5507,15 @@
     color: rgb(231, 179, 86);
 }
 .fishing__areas--header {
-    flex-wrap: nowrap;
     margin: 0;
 }
 .fishing__areas--header .fishing-area {
     flex-grow: 0;
     flex-basis: auto;
-    width: 134px;
     min-width: 0;
-    height: 96px;
-    margin: 0 3px;
-}
-.fishing__areas--header .fishing-area__name {
-    font-size: var(--text-14);
 }
 .fishing__areas--header .fishing-area__need {
     font-size: var(--text-14);
-}
-.fishing__areas--header .fishing-area__lock {
-    top: 12px;
 }
 
 /* The cast card and catch table, larger: same width (the table stops short of the dock in the
@@ -6259,51 +5655,32 @@
     border-radius: 4px;
     background-color: rgba(18, 11, 7, 0.85);
 }
-.fishing__areas--header .fishing-area {
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.16);
-}
 .fishing__areas--header .fishing-area:hover {
     border-color: rgba(255, 255, 255, 0.5);
 }
 .fishing__areas--header .fishing-area__shade {
-    padding: 5px 8px 6px 8px;
     background-color: rgba(14, 8, 6, 0.92);
 }
 .fishing__areas--header .fishing-area__name {
-    font-size: var(--text-15);
     color: rgb(250, 246, 236);
 }
 .fishing__areas--header .fishing-area--shown {
     border-width: 3px;
-    border-color: rgb(255, 255, 255);
 }
 .fishing__areas--header .fishing-area--locked {
     border-color: rgba(255, 255, 255, 0.08);
-}
-.fishing__areas--header .fishing-area {
-    width: 144px;
 }
 
 /* Spots: each water tile has a Shallows chip and a Deep chip, each with the icon of the rod it needs.
    Chips the equipped rod can fish are bright with a green edge; the others are dimmed; the shown
    spot is outlined in white. */
-.fishing-spots {
-    flex-direction: row;
-    margin: 3px -2px 0 -2px;
-}
 .fishing-spot {
     flex-direction: row;
     align-items: center;
-    flex-grow: 1;
-    flex-basis: 0;
-    margin: 0 2px;
-    padding: 1px 4px;
     border-width: 1px;
     border-radius: 4px;
     border-color: rgba(255, 255, 255, 0.12);
     background-color: rgba(255, 255, 255, 0.04);
-    opacity: 0.5;
 }
 .fishing-spot:hover {
     background-color: rgba(255, 255, 255, 0.14);
@@ -6314,19 +5691,13 @@
 }
 .fishing-spot--on {
     opacity: 1;
-    border-color: rgb(255, 255, 255);
-    background-color: rgba(255, 255, 255, 0.2);
 }
 .fishing-spot__icon {
-    width: 14px;
-    height: 14px;
     flex-shrink: 0;
-    margin-right: 3px;
 }
 .fishing-spot__name {
     margin: 0;
     padding: 0;
-    font-size: var(--text-14);
     -unity-font-style: bold;
     color: rgb(248, 243, 237);
 }
@@ -6337,10 +5708,8 @@
 .fishing__areas--header {
     flex-wrap: wrap;
     justify-content: center;
-    max-width: 924px;
 }
 .fishing__areas--header .fishing-area {
-    height: 92px;
     margin: 3px;
 }
 .fishing__areas--header .fishing-area__shade {
@@ -6349,13 +5718,7 @@
 .fishing__areas--header .fishing-area__lock {
     top: 10px;
 }
-.fishing-spot {
-    justify-content: center;
-    padding: 1px 2px;
-}
 .fishing-spot__icon {
-    width: 12px;
-    height: 12px;
     margin-right: 2px;
 }
 
@@ -6374,7 +5737,6 @@
     opacity: 1;
 }
 .fishing-spot__name {
-    width: 46px;
     flex-shrink: 0;
     font-size: var(--text-14);
 }
@@ -6386,7 +5748,6 @@
 .fishing-spot__rod {
     margin: 0;
     padding: 0;
-    font-size: var(--text-14);
     -unity-font-style: bold;
     color: rgb(150, 220, 130);
     overflow: hidden;
@@ -6503,9 +5864,6 @@
     max-height: none;
     flex-shrink: 1;
 }
-.settings-panel__section {
-    font-size: var(--text-14);
-}
 .settings-panel__field > .unity-base-field__label {
     font-size: var(--text-14);
     color: rgb(211, 200, 183);
@@ -6566,24 +5924,13 @@
     background-color: rgba(0, 0, 0, 0.35);
 }
 .fishing-area--locked .fishing-area__name {
-    color: rgb(222, 64, 56);
     -unity-font-style: bold;
-    letter-spacing: 2px;
-}
-.fishing-area--locked .fishing-area__need {
-    color: rgb(140, 120, 120);
 }
 .fishing-area--locked .fishing-area__lock-level {
     background-color: rgba(0, 0, 0, 0.6);
 }
 .fishing-area--locked .fishing-area__name {
     font-size: var(--text-19);
-    letter-spacing: 3px;
-}
-/* A rod you haven't discovered yet (Woodworking too low to carve it): red question marks. */
-.fishing-spot--unknown .fishing-spot__rod {
-    color: rgb(222, 64, 56);
-    letter-spacing: 2px;
 }
 
 /* Each chest find stays on one line (a long name is shortened with "..."; its icon shows what it is). */
@@ -6683,7 +6030,6 @@
 .fishing-side .fishing__cast .action-card > * { display: none; }
 .fishing-side .fishing__cast .action-card--active > .bar {
     display: flex;
-    height: 5px;
     margin: 4px 2px 0 2px;
 }
 .actions--fishing-header .section-title { display: none; }
@@ -6765,25 +6111,24 @@
     color: rgb(244, 240, 230);
 }
 .fishing-table__header--stacked .fishing-table__bait { margin-top: 6px; }
-.bank__tabs-scroll { height: 58px; flex-shrink: 0; }
+.bank__tabs-scroll { flex-shrink: 0; }
 .bank__tabs { flex-direction: row; align-items: center; }
 /* Narrow enough for a tab per skill to fit beside the skill list. */
 .bank__tab { flex-shrink: 0; height: 32px; margin-right: 3px; padding-left: 8px; padding-right: 8px; }
-.bank__tab--active { background-color: rgb(67, 51, 32); border-color: rgb(213, 166, 83); color: rgb(255, 222, 162); }
+.bank__tab--active { border-color: rgb(213, 166, 83); }
 
 
 
 .archives {
     position: absolute; top: 3%; bottom: 3%; left: 3%; right: 3%;
-    background-color: rgb(33, 19, 13); border-width: 2px; border-color: rgb(150, 114, 62);
-    padding: 16px; color: rgb(225, 216, 197);
+    border-color: rgb(150, 114, 62);
+    color: rgb(225, 216, 197);
 }
 .archives-row { flex-direction: row; margin-bottom: 8px; }
 .archives-row > .unity-label { color: rgb(236, 192, 106); -unity-text-align: middle-left; }
 .archives-title { font-size: var(--text-18); color: rgb(245, 198, 105); margin-top: 12px; -unity-font-style: bold; white-space: normal; }
-.archives-copy { white-space: normal; margin-top: 6px; padding: 5px; background-color: rgb(45, 28, 20); }
-.archives-link { background-color: rgb(53, 33, 24); color: rgb(233, 222, 196); padding-left: 42px; min-height: 38px; white-space: normal; -unity-text-align: middle-left; }
-.archives-link:hover { background-color: rgb(86, 54, 39); }
+.archives-copy { white-space: normal; margin-top: 6px; padding: 5px; }
+.archives-link { color: rgb(233, 222, 196); padding-left: 42px; min-height: 38px; white-space: normal; -unity-text-align: middle-left; }
 .archives-link > .unity-image { position: absolute; left: 3px; top: 2px; width: 32px; height: 32px; }
 #library-search { margin-left: 12px; margin-right: 12px; }
 #library-search .unity-text-field__input { background-color: rgb(51, 32, 23); color: rgb(247, 226, 182); padding: 5px; }
@@ -6793,12 +6138,11 @@
 .bank__search { width: 320px; margin: 0 20px 0 0; }
 .bank__search > .unity-base-text-field__input {
     padding: 4px 10px; min-height: 30px;
-    background-color: rgb(19, 11, 8); border-color: rgb(98, 75, 57); color: rgb(236, 228, 205);
 }
 .bank__sort { width: 280px; margin: 0; }
-.bank__sort > .unity-base-field__label { min-width: 44px; width: 44px; color: rgb(204, 191, 171); -unity-text-align: middle-left; }
+.bank__sort > .unity-base-field__label { min-width: 44px; width: 44px; -unity-text-align: middle-left; }
 .bank__sort > .unity-base-field__input {
-    background-color: rgb(45, 28, 20); border-color: rgb(110, 84, 64); border-width: 1px; border-radius: 3px; min-height: 30px;
+    min-height: 30px;
 }
 .bank__sort .unity-base-popup-field__text { color: rgb(224, 219, 202); }
 .bank__sort .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(214, 186, 112); }
@@ -6816,11 +6160,8 @@
 /* Settings panel: fully solid so nothing from the screen behind shows through, and the audio
    labels are wide enough for "UI sounds" to sit clear of its slider. */
 .sound-panel {
-    background-color: rgb(33, 20, 14);
     border-color: rgb(214, 186, 112);
-    border-width: 1px;
 }
-.settings-panel__scroll { background-color: rgb(33, 20, 14); }
 .sound-panel__label { width: 92px; flex-shrink: 0; white-space: nowrap; }
 .sound-panel__volume { min-width: 60px; }
 
@@ -6862,10 +6203,6 @@
 
 /* Item pop-ups on the shop and quest screens sit just under the header (the goal box is in its free space), clear of Buy and Accept buttons. */
 .item-toast-stack--header {
-    top: 66px;
-    bottom: auto;
-    right: auto;
-    left: 596px;
     width: 282px;
 }
 
@@ -6873,7 +6210,7 @@
 .archives-recipe { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .archives-recipe__sign { color: rgb(190, 158, 98); font-size: var(--text-15); margin: 0 6px; -unity-font-style: bold; }
 .archives-chip {
-    margin: 2px 0; padding: 3px 9px; min-height: 26px;
+    margin: 2px 0; 
     background-color: rgb(68, 42, 30); border-color: rgb(120, 104, 62); border-width: 1px; border-radius: 3px;
     color: rgb(247, 226, 182);
 }
@@ -6900,20 +6237,10 @@
 .root .unity-scroller--vertical .unity-base-slider__input {
     margin: 0;
 }
-.root .unity-scroller--vertical .unity-base-slider__tracker {
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
-}
 .root .unity-scroller--vertical .unity-base-slider__dragger {
     left: 2px;
     width: 6px;
     margin: 0;
-    border-width: 0;
-    border-radius: 3px;
-    background-color: rgb(120, 104, 70);
-}
-.root .unity-scroller--vertical .unity-base-slider__dragger:hover {
-    background-color: rgb(214, 186, 112);
 }
 .root .unity-scroller--vertical .unity-base-slider__dragger-border {
     display: none;
@@ -6956,7 +6283,6 @@
 }
 
 /* Mastery window: the list takes the whole height left in the window instead of stopping at 58%. */
-.skill-mastery-modal__panel { height: 82%; }
 .skill-mastery-modal__list { max-height: none; flex-shrink: 1; min-height: 0; }
 
 /* Equipment pickers: the change a choice makes against what is worn now. */
@@ -6966,19 +6292,19 @@
 .combat-equipment-choice__change--up { color: rgb(126, 214, 130); }
 .skill-equipment-empty { color: rgb(236, 226, 198); font-size: var(--text-14); white-space: normal; padding: 14px 10px; }
 /* Encounter requirements and town interiors */
-.combat-area-choice--locked:disabled { opacity: 1; color: rgb(198, 183, 162); background-color: rgb(37, 23, 17); min-height: 68px; }
+.combat-area-choice--locked:disabled { min-height: 68px; }
 .dungeon-card--locked { background-color: rgb(47, 30, 21); border-color: rgb(89, 55, 40); }
 .dungeon-card--locked .combat-region__level { color: rgb(255, 135, 117); white-space: normal; flex-shrink: 1; }
 .dungeon-card--locked .dungeon-card__title { color: rgb(192, 176, 152); white-space: normal; }
 .dungeon-card--locked .dungeon-start { background-color: rgb(76, 48, 34); }
 .dungeon-card__header { flex-wrap: wrap; }
 #bank-view { background-image: url("../Art/SkillBackdrops/vault.png"); -unity-background-scale-mode: scale-and-crop; }
-.bank__header, .bank__item { background-color: rgba(26, 16, 11,.92); padding: 8px; border-bottom-width: 2px; border-bottom-color: rgb(154, 110, 56); }
-.bank-slot { border-radius: 3px; background-color: rgba(43, 27, 19,.94); border-bottom-color: rgb(117, 83, 52); }
+.bank__header, .bank__item { padding: 8px; border-bottom-width: 2px; border-bottom-color: rgb(154, 110, 56); }
+.bank-slot { border-bottom-color: rgb(117, 83, 52); }
 .bank-slot--empty { background-color: rgba(24, 15, 10,.65); border-width: 1px; border-color: rgba(185, 143, 84,.32); }
 .bank-slot--selected, .bank-slot:hover { background-color: rgba(75, 55, 35,.95); border-color: rgb(232, 183, 97); }
-.quest-card { background-color: rgba(28, 21, 18,.92); border-left-width: 4px; border-left-color: rgb(188, 126, 64); }
-.merchant-toast { background-color: rgb(41, 25, 18); border-color: rgb(218, 163, 86); border-left-width: 5px; border-bottom-color: rgb(92, 55, 47); border-radius: 5px; }
+.quest-card { border-left-width: 4px; border-left-color: rgb(188, 126, 64); }
+.merchant-toast { border-color: rgb(218, 163, 86); border-left-width: 5px; border-bottom-color: rgb(92, 55, 47); }
 
 .dungeon-view .dungeon-tab {
     height: auto;
@@ -7013,41 +6339,30 @@
 /* Potion packs: three buttons stacked, one per pack size. */
 
 /* Compact header actions and More menu. */
-.header-more-menu { position: absolute; top: 58px; right: 116px; width: 180px; padding: 6px; background-color: rgb(39, 24, 18); border-width: 1px; border-color: rgb(154, 110, 56); border-radius: 5px; }
-.header-more-menu .button { width: auto; margin: 2px; min-height: 32px; }
+.header-more-menu { position: absolute; top: 58px; right: 116px; }
+.header-more-menu .button { width: auto; }
 .header-new-button { flex-shrink: 0; }
 
 .header {
-    background-color: rgb(33, 19, 13);
     border-bottom-color: rgb(111, 84, 46);
-    padding: 5px 10px 6px 10px;
 }
 .header .header__left { width: auto; flex-shrink: 0; }
 .header .header__profile { max-width: 122px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .header .header__right .header-new-button, .header .total-badge, .header .gold-wallet {
-    height: 48px;
-    margin: 0 0 0 7px;
-    padding: 4px 11px;
-    border-radius: 4px;
-    border-width: 1px;
     border-color: rgb(83, 77, 61);
-    background-color: rgb(45, 28, 20);
-    color: rgb(235, 221, 191);
-    font-size: var(--text-14);
     -unity-font-style: bold;
 }
-.header .header__right #header-pachari { width: 158px; min-width: 158px; padding-left: 46px; color: rgb(255, 207, 123); border-color: rgb(160, 100, 43); background-color: rgb(48, 33, 21); }
-.relic-gem { position: absolute; left: 4px; top: 3px; width: 40px; height: 40px; }
-.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover { background-color: rgb(70, 54, 34); border-color: rgb(220, 173, 87); }
+.header .header__right #header-pachari { border-color: rgb(160, 100, 43); }
+.relic-gem { position: absolute; }
+.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover { border-color: rgb(220, 173, 87); }
 .header--compact .header__profile { display: none; }
-.header--compact .header-nav .nav-half { margin-right: 3px; width: 52px; }
-.header--compact .header__brand { width: 88px; margin-right: 6px; }
-.header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { margin-left: 4px; padding-left: 6px; padding-right: 6px; font-size: var(--text-14); }
+.header--compact .header-nav .nav-half { margin-right: 3px; }
+.header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { padding-left: 6px; padding-right: 6px; }
 .header--compact .header__clock { margin-left: 6px; }
 .header.header--stack { flex-direction: column; align-items: stretch; }
 .header--stack .header__left { justify-content: center; }
 .header--stack .header__right { flex-wrap: wrap; justify-content: center; }
-.header-more-menu { border-color: rgb(157, 116, 58); padding: 8px; }
+.header-more-menu { border-color: rgb(157, 116, 58); }
 .header-more-menu .button { margin: 2px 0; }
 /* Content tabs on the Quest Board (daily bounties, companions, achievements) */
 .quest-tab--extra { min-width: 0; padding: 7px 8px; margin-left: 4px; }
@@ -7055,16 +6370,16 @@
 .bounty-bonus { border-color: rgba(220, 177, 104, 0.5); }
 /* Companions: a grid of pet cards */
 .pet-grid { flex-direction: row; flex-wrap: wrap; }
-.pet-card { width: 32.4%; min-width: 280px; min-height: 168px; margin-right: 6px; align-items: flex-start; padding: 12px 12px; }
+.pet-card { width: 32.4%; min-width: 280px; margin-right: 6px; align-items: flex-start; padding: 12px 12px; }
 .pet-card__icon { width: 96px; height: 96px; margin-right: 12px; flex-shrink: 0; }
 .pet-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .pet-card__name { font-size: var(--text-17); }
 .pet-card__text { font-size: var(--text-14); min-height: 32px; }
 .pet-card__camp { align-self: flex-start; margin: 8px 0 0 0; padding: 4px 14px; font-size: var(--text-15); }
 /* The card that slides in when a pet is found or an achievement is done */
-.content-toast-stack { position: absolute; bottom: 90px; right: 24px; width: 330px; flex-direction: column; }
-.content-toast { flex-direction: row; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-width: 2px; border-color: rgb(195, 143, 63);
-    background-color: rgba(40, 27, 18, 0.97); opacity: 0; translate: 40px 0; transition-property: opacity, translate; transition-duration: 0.3s; }
+.content-toast-stack { position: absolute; right: 24px; width: 330px; flex-direction: column; }
+.content-toast { flex-direction: row; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-color: rgb(195, 143, 63);
+    opacity: 0; translate: 40px 0; transition-property: opacity, translate; transition-duration: 0.3s; }
 .content-toast--shown { opacity: 1; translate: 0 0; }
 .content-toast__icon { width: 56px; height: 56px; margin-right: 12px; flex-shrink: 0; }
 .content-toast__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -7079,15 +6394,12 @@
 .achievement-card__text { font-size: var(--text-14); }
 
 /* ===== Comfort and screens (lock, will last, tips, small window, library buttons) ===== */
-.combat-equipment-choice__clear:disabled { opacity: 0.4; }
 .potion-hours { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 14px 0; padding: 6px 12px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 122, 54); background-color: rgba(30, 13, 7, 0.94); }
 .potion-hours__text { flex-grow: 1; flex-shrink: 1; flex-basis: 300px; color: rgb(240, 222, 178); font-size: var(--text-15); white-space: normal; margin-right: 12px; }
 .combat-other-potions { margin: 2px 4px 10px 4px; color: rgb(240, 222, 178); font-size: var(--text-15); }
 /* When the skill list is taller than its space, every row gets a little tighter so nothing hides under the bottom bar. */
-.skill-list--tight .skill-row { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }
-.skill-list--tighter .skill-row { padding-top: 0; padding-bottom: 0; margin-bottom: 1px; }
-.skill-list--tighter .skill-row .badge--icon { width: 32px; height: 32px; }
-.skill-list--tighter .skill-row .badge__icon { width: 28px; height: 28px; }
+.skill-list--tight .skill-row { padding-top: 1px; padding-bottom: 1px; }
+.skill-list--tighter .skill-row { padding-top: 0; padding-bottom: 0; }
 .skill-list--tight .group-title { margin-top: 2px; margin-bottom: 1px; }
 .archives-chips { flex-direction: row; flex-wrap: wrap; margin-top: 2px; }
 /* Bank marks: Lock and Sell automatically buttons, and the small pictures on a slot. */
@@ -7099,7 +6411,7 @@
 .bank-slot__autosell { position: absolute; right: 4px; top: 6px; width: 20px; height: 20px; border-radius: 10px; background-color: rgb(214, 170, 64); border-width: 1px; border-color: rgb(110, 76, 24); align-items: center; justify-content: center; }
 .bank-slot__coin { font-size: var(--text-14); -unity-font-style: bold; color: rgb(80, 52, 12); margin: 0; padding: 0; -unity-text-align: middle-center; }
 /* Will last: the running action's name with, under it, how long the bank's materials let it run. */
-.resource-change-bar .skill-forecast__action-box { flex-direction: column; justify-content: center; max-width: 220px; min-width: 120px; flex-shrink: 1; margin-right: 12px; }
+.resource-change-bar .skill-forecast__action-box { flex-direction: column; justify-content: center; flex-shrink: 1; margin-right: 12px; }
 .resource-change-bar .skill-forecast__action-box .skill-forecast__action { margin-right: 0; max-height: 32px; }
 .skill-forecast__last { font-size: var(--text-14); color: rgb(176, 214, 160); white-space: normal; max-height: 30px; margin: 0; padding: 0; }
 .skill-forecast__last--low { color: rgb(240, 160, 110); }
@@ -7110,7 +6422,7 @@
 .farm-tools { flex-direction: row; flex-wrap: wrap; margin-bottom: 12px; }
 .farm-tools__button { flex-grow: 1; flex-basis: 260px; margin: 0 10px 8px 0; }
 /* Beginner tips: a small box beside the thing it is about. Only its two buttons take clicks. */
-.guide-tip { position: absolute; width: 300px; padding: 10px 12px; background-color: rgba(30, 26, 20, 0.97); border-width: 2px; border-color: rgb(214, 186, 112); border-radius: 6px; }
+.guide-tip { position: absolute; width: 300px; padding: 10px 12px; border-color: rgb(214, 186, 112); }
 .guide-tip__text { color: rgb(246, 232, 190); font-size: var(--text-15); white-space: normal; margin-bottom: 8px; }
 .guide-tip__row { flex-direction: row; align-items: center; }
 /* In the free part of the top bar: narrow, and as low as the bar. */
@@ -7165,12 +6477,7 @@
     flex-shrink: 0;
     align-self: flex-start;
     margin-left: 12px;
-    width: 340px;
-    padding: 12px 14px;
-    border-width: 1px;
     border-color: rgba(216, 158, 83, 0.7);
-    border-radius: 3px;
-    background-color: rgb(32, 19, 13);
 }
 .town-rebuild__head {
     flex-direction: row;
@@ -7242,15 +6549,7 @@
     color: rgb(210, 190, 129);
 }
 .town-need__track {
-    height: 8px;
     margin: 4px 0;
-    border-radius: 2px;
-    background-color: rgb(20, 12, 8);
-}
-.town-need__fill {
-    height: 8px;
-    border-radius: 2px;
-    background-color: rgb(210, 170, 80);
 }
 .town-need--done .town-need__fill {
     background-color: rgb(110, 170, 110);
@@ -7276,20 +6575,16 @@
     width: 1100px;
     max-width: 94%;
     max-height: 92%;
-    padding: 16px 18px;
-    border-width: 1px;
     border-color: rgba(216, 158, 83, 0.7);
-    border-radius: 3px;
-    background-color: rgb(32, 19, 13);
 }
 .camp-trade__title { font-size: var(--text-24); color: rgb(238, 228, 199); -unity-font-style: bold; }
 .camp-trade__status { font-size: var(--text-15); color: rgb(214, 196, 140); margin-bottom: 8px; white-space: normal; }
 .camp-trade__card > * { flex-shrink: 0; }
 .camp-trade__card > .camp-trade__columns { flex-direction: row; height: 620px; min-height: 0; flex-shrink: 1; } /* as much as the screen has */
 .camp-trade__column { flex-grow: 1; flex-basis: 0; margin-right: 10px; }
-.camp-trade__column--bank { flex-grow: 1.6; } /* its rows have four buttons */
+ /* its rows have four buttons */
 .camp-trade__heading { font-size: var(--text-14); color: rgb(214, 196, 140); margin-bottom: 4px; }
-.camp-trade__list { flex-grow: 1; border-width: 1px; border-color: rgba(216, 158, 83, 0.35); background-color: rgba(0, 0, 0, 0.25); }
+.camp-trade__list { flex-grow: 1; border-width: 1px; }
 .camp-trade__filter { margin-bottom: 4px; }
 .camp-trade__row { flex-direction: row; align-items: center; padding: 2px 6px; }
 .camp-trade__row-text { flex-grow: 1; flex-shrink: 1; font-size: var(--text-14); color: rgb(238, 228, 199); overflow: hidden; }
@@ -7326,7 +6621,7 @@
 .raid__caption { margin: 10px 0 4px 0; padding: 0; font-size: var(--text-14); letter-spacing: 1px; -unity-font-style: bold; color: rgb(214, 186, 112); }
 .raid__copy { margin: 4px 0 0 0; padding: 0; font-size: var(--text-15); white-space: normal; color: rgb(206, 198, 171); }
 .raid__copy--bad { color: rgb(240, 130, 118); -unity-font-style: bold; }
-.raid__why { margin: 12px 0 0 0; padding: 8px 10px; font-size: var(--text-15); white-space: normal; color: rgb(245, 205, 140); background-color: rgb(52, 38, 26); }
+.raid__why { margin: 12px 0 0 0; padding: 8px 10px; font-size: var(--text-15); white-space: normal; }
 .raid__space { flex-grow: 1; }
 .raid__buttons { flex-direction: row; margin-top: 12px; }
 .raid__button { margin: 0 8px 0 0; }
@@ -7369,8 +6664,8 @@
 .raid-supply__name { margin: 0; padding: 0; font-size: var(--text-15); -unity-font-style: bold; color: rgb(233, 222, 196); }
 .raid-supply__count { margin: 0; padding: 0; font-size: var(--text-15); color: rgb(240, 170, 120); }
 .raid-supply__count--done { color: rgb(146, 208, 120); }
-.raid-supply__track { height: 8px; margin: 4px 0; overflow: hidden; background-color: rgb(20, 12, 8); }
-.raid-supply__fill { height: 100%; background-color: rgb(179, 86, 31); }
+.raid-supply__track { margin: 4px 0; }
+.raid-supply__fill { height: 100%; }
 .raid-supply__own { margin: 0; padding: 0; font-size: var(--text-14); color: rgb(186, 168, 142); }
 .raid-gifts { margin: 0; }
 
@@ -7384,11 +6679,11 @@
 .raid-styles__button--weak { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
 .raid-styles__button--on { background-color: rgb(92, 74, 40); -unity-font-style: bold; }
 
-.raid-bar { position: relative; height: 29px; margin-top: 6px; overflow: hidden; background-color: rgb(42, 26, 19); border-width: 1px; border-color: rgb(150, 74, 56); flex-shrink: 0; }
+.raid-bar { position: relative; height: 29px; margin-top: 6px; overflow: hidden; flex-shrink: 0; }
 .raid-bar--boss { height: 42px; }
 .raid-bar--own { border-color: rgb(96, 131, 75); }
-.raid-bar--small { width: 100%; height: 12px; border-color: rgb(96, 131, 75); }
-.raid-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background-color: rgb(166, 42, 38); }
+.raid-bar--small { width: 100%; border-color: rgb(96, 131, 75); }
+.raid-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
 .raid-bar__fill--own { background-color: rgb(68, 142, 57); }
 .raid-bar__value {
     position: absolute;
@@ -7399,10 +6694,7 @@
     margin: 0;
     padding: 0;
     -unity-text-align: middle-center;
-    font-size: var(--text-16);
     -unity-font-style: bold;
-    color: rgb(255, 244, 218);
-    -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(17, 10, 7);
 }
 
@@ -7446,20 +6738,16 @@
 }
 .camp-chat__log { min-height: 96px; max-height: 214px; }
 .camp-chat__line { flex-direction: row; }
-.camp-chat__name { font-size: var(--text-14); -unity-font-style: bold; margin-right: 6px; }
-.camp-chat__text { font-size: var(--text-14); color: rgb(226, 224, 216); white-space: normal; flex-shrink: 1; }
+.camp-chat__name { -unity-font-style: bold; margin-right: 6px; }
+.camp-chat__text { color: rgb(226, 224, 216); white-space: normal; flex-shrink: 1; }
 .camp-chat__input { flex-direction: row; margin-top: 6px; }
 .camp-chat__field { flex-grow: 1; margin-right: 6px; }
 .camp-chat__reactions { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
 .camp-chat__reaction { margin: 0 6px 4px 0; padding: 2px 10px; font-size: var(--text-14); }
 .camp-bubble {
     position: absolute;
-    font-size: var(--text-16);
     -unity-font-style: bold;
-    color: rgb(35, 22, 16);
-    padding: 2px 8px;
     border-radius: 8px;
-    background-color: rgb(238, 228, 199);
     translate: -50% -100%;
 }
 
@@ -7483,14 +6771,13 @@
 .town-need__source { font-size: var(--text-14); color: rgb(160, 152, 134); white-space: normal; margin-top: 2px; }
 
 /* Screen fixes (comfort, round two): readable quest header, bank panel clear of the grid, shop heading, crafting panels that scroll. */
-.quest-view .side-view__header { padding: 10px 14px; margin-bottom: 10px; border-width: 2px; border-color: rgba(142, 93, 48, 0.85); background-color: rgba(24, 14, 10, 0.93); }
+.quest-view .side-view__header { margin-bottom: 10px; border-color: rgba(142, 93, 48, 0.85); }
 .bank__scroll { margin-bottom: 8px; }
-.bank__item { background-color: rgba(26, 16, 11, 0.98); }
 .actions-browser--crafting .crafting-panels { max-height: 100%; }
 .crafting-panels .unity-scroll-view__content-container { padding-right: 2px; }
 
 /* Held goods: the line on the camp screen about a trade or supplies whose end is not known yet. */
-.camp-held-goods { font-size: var(--text-14); color: rgb(232, 196, 120); white-space: normal; margin-bottom: 8px; padding: 4px 10px; background-color: rgba(24, 14, 10, 0.9); border-radius: 2px; }
+.camp-held-goods { font-size: var(--text-14); white-space: normal; margin-bottom: 8px; padding: 4px 10px; border-radius: 2px; }
 /* Water names in the fishing header are long ("Glowmoss Grotto"): a little smaller so none is cut off. */
 .fishing__areas--header .fishing-area__name { font-size: var(--text-14); white-space: nowrap; }
 .fishing__areas--header .fishing-area__shade { padding-left: 4px; padding-right: 4px; }
@@ -7502,7 +6789,7 @@
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
 
 /* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
-.upgrade-group { width: 118px; height: 66px; margin: 0 6px 6px 0; padding: 4px; align-items: center; justify-content: center; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.6); background-color: rgba(35, 21, 14, 0.94); }
+.upgrade-group { width: 118px; height: 66px; margin: 0 6px 6px 0; padding: 4px; align-items: center; justify-content: center; border-color: rgba(120, 92, 56, 0.6); }
 .upgrade-group:hover { border-color: rgb(214, 170, 96); }
 .upgrade-group--ready { border-color: rgb(112, 168, 108); }
 .upgrade-group--selected { border-color: rgb(240, 200, 120); background-color: rgba(70, 52, 34, 0.96); }
@@ -7510,7 +6797,7 @@
 .upgrade-group__name { font-size: var(--text-14); color: rgb(232, 224, 206); margin: 0; padding: 0; }
 .upgrade-group__count { font-size: var(--text-14); color: rgb(197, 183, 161); margin: 0; padding: 0; }
 .upgrade-heading { font-size: var(--text-17); color: rgb(240, 214, 156); margin: 2px 0 6px 0; flex-shrink: 0; }
-.upgrade-row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 54px; padding: 6px 12px; margin-bottom: 5px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(31, 19, 13, 0.94); }
+.upgrade-row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 54px; padding: 6px 12px; margin-bottom: 5px; border-color: rgba(150, 116, 70, 0.45); }
 .upgrade-list { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .upgrade-list .upgrade-row { width: 49.7%; }
 .upgrade-row--owned { background-color: rgba(45, 28, 20, 0.94); border-color: rgba(160, 136, 100, 0.5); }
@@ -7542,7 +6829,7 @@
 .outfits__note { font-size: var(--text-14); color: rgb(205, 192, 173); white-space: normal; -unity-text-align: upper-center; margin-bottom: 8px; }
 .outfits__lists { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .outfits__grid { flex-direction: row; flex-wrap: wrap; }
-.outfits__tile { width: 138px; height: 92px; }
+.outfits__tile { width: 138px; }
 .outfits__icon { width: 48px; height: 48px; }
 .outfits__swatch { width: 44px; height: 26px; margin: 8px 0 12px 0; border-width: 1px; border-color: rgb(31, 18, 13); border-radius: 3px; }
 /* ===== The Endless Tower and dungeons together (TowerView, RaidView.Dungeons): parts the raid page does not have ===== */
@@ -7575,19 +6862,18 @@
 .gear-sets { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 6px; }
 .gear-sets__button { margin: 0 4px 4px 0; padding: 4px 8px; min-height: 26px; font-size: var(--text-14); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gear-sets__button--on { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
-.combat-loadout-panel > .gear-sets .gear-sets__button { width: 48%; margin: 0 1% 4px 1%; }
 .dungeon-extras > .gear-sets { margin: 0; flex-shrink: 1; align-items: center; }
 .records-panel.gear-window { height: auto; max-height: 90%; }
 .records-note.gear-window__note { white-space: normal; margin: 8px 6px 4px 6px; min-height: 38px; }
 .records-row.gear-window__row { flex-direction: column; align-items: stretch; }
 .gear-window__line { flex-direction: row; align-items: center; flex-shrink: 0; }
 .gear-window__name { width: 210px; margin: 0 10px 0 0; flex-shrink: 0; }
-.gear-window__name > .unity-base-text-field__input { padding: 4px 8px; min-height: 30px; font-size: var(--text-16); background-color: rgb(27, 16, 11); border-color: rgb(108, 82, 62); color: rgb(240, 238, 221); }
+.gear-window__name > .unity-base-text-field__input { padding: 4px 8px; min-height: 30px; font-size: var(--text-16); }
 .gear-window__style { flex-grow: 1; }
 .gear-window__icon { width: 34px; height: 34px; margin: 5px 5px 0 0; background-color: rgb(37, 23, 17); }
 .gear-window__icon--gone { opacity: 0.35; }
 .search-field { flex-grow: 1; margin: 0 8px 0 0; }
-.search-field > .unity-base-text-field__input { padding: 6px 10px; min-height: 38px; font-size: var(--text-18); background-color: rgb(27, 16, 11); border-color: rgb(108, 82, 62); color: rgb(240, 238, 221); }
+.search-field > .unity-base-text-field__input { padding: 6px 10px; min-height: 38px; font-size: var(--text-18); }
 .records-list Button.records-row.search-row { padding: 4px 12px; min-height: 36px; margin: 0 3px 2px 3px; border-left-color: rgb(92, 70, 53); }
 .records-list Button.records-row.search-row--chosen { background-color: rgb(75, 58, 34); border-left-color: rgb(209, 164, 83); }
 .search-row__icon { width: 28px; height: 28px; }
@@ -7630,7 +6916,7 @@
 .combat-equipment-slots { margin-left: 0; margin-right: 0; }
 .combat-equipment-slot, .combat-equipment-spacer { height: 97px; width: 32.6%; max-width: 32.6%; }
 .combat-equipment-slot__name, .combat-equipment-slot__item { left: 0; right: 0; }
-.combat-equipment-slot__item { height: 32px; white-space: pre; -unity-text-align: upper-center; }
+.combat-equipment-slot__item { white-space: pre; -unity-text-align: upper-center; }
 .combat-equipment-slot__item--short { display: none; }
 .combat-equipment-slots--compact .combat-equipment-slot__item { display: none; }
 .combat-equipment-slots--compact .combat-equipment-slot__item--short { display: flex; white-space: nowrap; }
@@ -7659,7 +6945,7 @@
 .better-gear__lost { margin: 1px 0 0 0; padding: 0; font-size: var(--text-14); white-space: normal; color: rgb(255, 160, 120); }
 .better-gear__buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; flex-shrink: 0; margin-top: 8px; }
 .better-gear__buttons .button { margin: 0 8px; padding: 6px 20px; }
-.next-gear__button { margin: 5px 6px 0 0; padding: 3px 10px; font-size: var(--text-14); }
+.next-gear__button { margin: 5px 6px 0 0; }
 .death-show { margin-top: 8px; }
 .death-advice { color: rgb(246, 222, 160); white-space: normal; }
 .goal-box__row--quest { border-left-width: 3px; border-color: rgb(209, 164, 83); }
@@ -7674,18 +6960,15 @@
 .upgrade-row__place { margin: 2px 10px 2px 0; padding: 2px 8px; font-size: var(--text-14); white-space: normal; }
 
 /* ===== Shop by skill (MainScreenController.ShopTabs): a tab per skill, each page split into GEAR, SEEDS and UPGRADES ===== */
-.shop-tabgroup { flex-direction: row; align-items: flex-start; width: 100%; margin-bottom: 2px; }
-.shop-tabgroup__label { width: 104px; flex-shrink: 0; margin: 20px 8px 0 0; font-size: var(--text-14); color: rgb(183, 165, 138); -unity-font-style: bold; letter-spacing: 1px; }
-.shop-tabgroup__tabs { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
-.shop-tabgroup--apart { margin-top: 6px; padding-top: 8px; border-top-width: 2px; border-top-color: rgba(181, 143, 72, 0.7); }
-.shop-part { flex-shrink: 0; margin-bottom: 14px; padding: 0 10px 6px 10px; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.7); background-color: rgba(22, 13, 9, 0.55); }
+.shop-tabgroup { flex-direction: row; margin-bottom: 2px; }
+.shop-tabgroup__label { flex-shrink: 0; font-size: var(--text-14); color: rgb(183, 165, 138); -unity-font-style: bold; letter-spacing: 1px; }
+.shop-tabgroup__tabs { flex-direction: row; }
+.shop-tabgroup--apart { border-top-color: rgba(181, 143, 72, 0.7); }
+.shop-part { flex-shrink: 0; margin-bottom: 14px; padding: 0 10px 6px 10px; border-color: rgba(120, 92, 56, 0.7); }
 .shop-part--gear, .shop-part--seeds, .shop-part--ammo { border-color: rgba(96, 140, 150, 0.8); }
 .shop-part--upgrades { border-color: rgba(214, 170, 96, 0.8); }
 .shop-part__heading { margin: 0 -10px 8px -10px; padding: 5px 12px; font-size: var(--text-18); letter-spacing: 2px; -unity-font-style: bold; color: rgb(246, 228, 184); background-color: rgba(70, 52, 34, 0.96); }
-.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading, .shop-part--ammo .shop-part__heading { background-color: rgba(68, 42, 30, 0.96); color: rgb(196, 232, 238); }
 .upgrade-group--ready .upgrade-group__count { color: rgb(150, 220, 140); }
-.shop-tabgroup .upgrade-group { height: 58px; padding: 1px 4px; margin-bottom: 4px; }
-.shop-tabgroup .upgrade-group__icon { width: 20px; height: 20px; }
 .shop-tabgroup__label { margin-top: 18px; }
 
 /* Shop by skill, second pass: low tabs with the picture beside the name, gear and seeds as cards in a grid. */
@@ -7693,17 +6976,16 @@
 .shop-tabgroup__label { width: auto; min-width: 96px; margin: 0 8px 0 0; }
 .shop-tabgroup__tabs { flex-grow: 0; flex-basis: auto; }
 .shop-tabgroup--apart { margin-top: 0; padding-top: 0; border-top-width: 0; padding-left: 14px; border-left-width: 2px; border-left-color: rgba(181, 143, 72, 0.7); }
-.shop-tabgroup .upgrade-group { flex-direction: row; width: 146px; height: 46px; padding: 2px 6px; justify-content: flex-start; align-items: center; margin-bottom: 4px; }
+.shop-tabgroup .upgrade-group { flex-direction: row; height: 46px; justify-content: flex-start; align-items: center; margin-bottom: 4px; }
 .shop-tabgroup .upgrade-group__icon { width: 30px; height: 30px; margin-right: 6px; flex-shrink: 0; }
 .upgrade-group__text { flex-shrink: 1; min-width: 0; align-items: flex-start; }
 .shop-cards { flex-direction: row; flex-wrap: wrap; }
-.shop-card { width: 24.2%; margin: 0 0.4% 8px 0.4%; padding: 8px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(31, 19, 13, 0.94); }
+.shop-card { width: 24.2%; margin: 0 0.4% 8px 0.4%; padding: 8px; border-color: rgba(150, 116, 70, 0.45); }
 .shop-card__top { flex-direction: row; flex-grow: 1; margin-bottom: 6px; }
 .shop-card__icon { width: 48px; height: 48px; margin-right: 8px; flex-shrink: 0; }
 .shop-card__body { flex-shrink: 1; flex-grow: 1; min-width: 0; }
-.shop-card__name { font-size: var(--text-16); color: rgb(244, 236, 218); white-space: normal; }
-.shop-card__detail { font-size: var(--text-14); color: rgb(202, 188, 168); white-space: normal; }
-.shop-card__button { margin: 0; padding: 5px 4px; font-size: var(--text-14); }
+.shop-card__name { color: rgb(244, 236, 218); white-space: normal; }
+.shop-card__detail { color: rgb(202, 188, 168); white-space: normal; }
 
 /* ===== Uncommon, rare and legendary gear (GearLook, MainScreenController.Gear): names, frames, sets, the big moment, all bonuses ===== */
 .bank-slot.gear--uncommon, .equipment-doll__slot.gear--uncommon, .combat-equipment-slot.gear--uncommon, .skill-equipment-choice.gear--uncommon, .combat-equipment-choice.gear--uncommon, .merchant-offer.gear--uncommon { border-width: 2px; border-color: rgb(104, 178, 98); }

@@ -45,8 +45,6 @@ namespace Pachari.Game
         private readonly Dictionary<string, long> waiting = new(StringComparer.Ordinal);
         private bool bankMoved;
 
-        /// <summary>Raised when what the vault holds changes.</summary>
-        public event Action Changed;
         /// <summary>A trade finished for this player: what they received. One event for everything that counts trades or found items.</summary>
         public event Action<TradeOffer> TradeFinished;
 
@@ -95,7 +93,6 @@ namespace Pachari.Game
             offered.Clear();
             OfferedGold = FeeGold = 0;
             ClearPending();
-            Changed?.Invoke();
             return true;
         }
 
@@ -116,7 +113,6 @@ namespace Pachari.Game
                 if (held.gold + held.fee > 0) session.GiveGold(held.gold + held.fee);
                 foreach (var item in held.items) GiveBack(item.id, item.count);
             }
-            Changed?.Invoke();
             if (received != null) TradeFinished?.Invoke(received);
             return true;
         }
@@ -224,7 +220,6 @@ namespace Pachari.Game
                 if (count == 0) offered.Remove(itemId); else offered[itemId] = count;
                 GiveBack(itemId, -delta);
             }
-            Changed?.Invoke();
             return true;
         }
 
@@ -236,7 +231,6 @@ namespace Pachari.Game
             if (delta > 0 && !session.TakeGold(delta)) return false;
             if (delta < 0) session.GiveGold(-delta);
             OfferedGold = gold;
-            Changed?.Invoke();
             return true;
         }
 
@@ -248,7 +242,6 @@ namespace Pachari.Game
             if (delta > 0 && !session.TakeGold(delta)) return false;
             if (delta < 0) session.GiveGold(-delta);
             FeeGold = fee;
-            Changed?.Invoke();
             return true;
         }
 
@@ -263,7 +256,6 @@ namespace Pachari.Game
             var items = new List<KeyValuePair<string, long>>(offered);
             offered.Clear();
             foreach (var pair in items) GiveBack(pair.Key, pair.Value);
-            Changed?.Invoke();
         }
 
         /// <summary>
@@ -278,7 +270,6 @@ namespace Pachari.Game
             offered.Clear();
             if (received != null) Receive(received);
             ClearPending();
-            Changed?.Invoke();
             if (received != null) TradeFinished?.Invoke(received);
             return fee;
         }
@@ -307,10 +298,8 @@ namespace Pachari.Game
         public void Deliver()
         {
             if (waiting.Count == 0) return;
-            bool moved = false;
             foreach (var id in new List<string>(waiting.Keys))
-                if (session.Inventory.AddSilently(id, waiting[id])) moved |= waiting.Remove(id);
-            if (moved) Changed?.Invoke();
+                if (session.Inventory.AddSilently(id, waiting[id])) waiting.Remove(id);
         }
 
         // ---- Saving ----

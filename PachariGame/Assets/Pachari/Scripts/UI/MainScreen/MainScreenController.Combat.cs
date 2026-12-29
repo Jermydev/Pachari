@@ -96,7 +96,7 @@ namespace Pachari.UI
             if (!isClass && combatPanel.HealthLine is { } health) words.Add(health);
 
             var percent = new Label(); // how far the next level is stands on the card under the mouse
-            rows[skill.Id] = new SkillRow { Skill = skill, Root = button, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = tags };
+            rows[skill.Id] = new SkillRow { Skill = skill, Root = button, Level = level, BarFill = fill, Percent = percent, CampTags = tags };
             RefreshRow(skill);
             RefreshCampTags(rows[skill.Id]);
             return button;

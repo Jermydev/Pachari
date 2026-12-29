@@ -106,7 +106,7 @@ namespace Pachari.Items
         [SerializeField] private System.Collections.Generic.List<GearPerkAmount> gearPerks = new();
 
         public string Id => id;
-        public string DisplayName => PachariLocalization.Get($"item.{id}", NewTrees.NameNow(displayName));
+        public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
         public string Rarity => rarity ?? "";
         public string Description => PachariLocalization.Get($"item.{id}.description", description ?? "");
         /// <summary>The gold for one; for arrows and bolts, of which every shot takes one, for ten (see <see cref="PricedBy"/>).</summary>

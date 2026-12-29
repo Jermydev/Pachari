@@ -13,9 +13,7 @@
     max-width: 850px;
     max-height: 890px;
     padding: 12px;
-    border-width: 2px;
     border-color: rgb(154, 128, 76);
-    background-color: rgb(37, 23, 17);
 }
 .records-header, .records-tabs, .records-summary, .records-controls {
     flex-direction: row;
@@ -38,19 +36,11 @@
 .records-tabs { margin-top: 8px; flex-wrap: wrap; }
 .records-button {
     margin: 2px;
-    padding: 5px 10px;
-    min-height: 32px;
-    border-width: 1px;
-    border-radius: 3px;
     border-color: rgb(108, 82, 62);
     border-bottom-width: 3px;
-    background-color: rgb(70, 43, 31);
-    color: rgb(245, 239, 229);
-    font-size: var(--text-15);
     -unity-font-style: bold;
 }
 .records-tabs .records-button { flex-grow: 1; }
-.records-button:hover, .records-list Button.records-row:hover { background-color: rgb(88, 55, 39); }
 .records-button.records-selected {
     border-color: rgb(209, 164, 83);
     background-color: rgb(75, 58, 34);
@@ -64,8 +54,7 @@
     -unity-text-align: middle-right;
     flex-shrink: 0;
 }
-.records-bar { height: 5px; flex-shrink: 0; background-color: rgb(79, 49, 36); margin: 0 4px 6px; }
-.records-fill { height: 100%; background-color: rgb(105, 191, 153); }
+.records-bar { flex-shrink: 0; margin: 0 4px 6px; }
 .records-controls { margin: 2px 0 4px; }
 .records-search { flex-grow: 1; min-width: 120px; margin-right: 8px; }
 .records-search .unity-base-field__label { min-width: 0; width: 58px; color: rgb(218, 208, 194); }
@@ -83,11 +72,9 @@
     padding: 7px 12px;
     min-height: 41px;
     margin: 0 3px 3px;
-    background-color: rgb(54, 34, 24);
     border-radius: 2px;
     border-width: 0;
     border-left-width: 3px;
-    border-left-color: rgb(73, 124, 105);
     -unity-text-align: middle-left;
 }
 .records-list Button.records-row { border-left-color: rgb(176, 142, 82); }
@@ -105,12 +92,12 @@
 /* Monster book, item sets and goal tracker (feat/collect) */
 .records-monster-picture { flex-direction: row; justify-content: center; align-items: center; height: 120px; margin: 4px 0; flex-shrink: 0; }
 .records-monster-image { width: 112px; height: 112px; }
-.goal-box { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 340px; height: 56px; margin: 0 12px 0 14px; padding: 2px 4px; border-width: 1px; border-radius: 4px; border-color: rgb(108, 82, 62); background-color: rgba(48, 30, 22, 0.85); }
+.goal-box { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 12px 0 14px; padding: 2px 4px; border-width: 1px; border-radius: 4px; border-color: rgb(108, 82, 62); background-color: rgba(48, 30, 22, 0.85); }
 .goal-box__rows { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
-.goal-box__row { position: relative; flex-direction: row; align-items: center; height: 15px; margin-bottom: 1px; background-color: rgb(63, 39, 28); }
-.goal-box__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgba(209, 164, 83, 0.35); }
+.goal-box__row { position: relative; flex-direction: row; align-items: center; margin-bottom: 1px; background-color: rgb(63, 39, 28); }
+.goal-box__fill { position: absolute; left: 0; top: 0; bottom: 0; }
 .goal-box__fill--done { background-color: rgba(95, 190, 130, 0.4); }
 .goal-box__title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 0 0 3px; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(233, 231, 218); font-size: var(--text-14); }
-.goal-box__eta { flex-shrink: 0; margin: 0 2px 0 6px; padding: 0; color: rgb(216, 207, 192); font-size: var(--text-14); white-space: nowrap; }
-.goal-box__drop { width: 14px; height: 14px; margin: 0; padding: 0; min-height: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(195, 179, 157); font-size: var(--text-14); }
-.goal-pin { margin: 4px 0; padding: 2px 8px; min-height: 24px; font-size: var(--text-14); align-self: flex-start; }
+.goal-box__eta { flex-shrink: 0; margin: 0 2px 0 6px; padding: 0; font-size: var(--text-14); white-space: nowrap; }
+.goal-box__drop { margin: 0; padding: 0; min-height: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(195, 179, 157); font-size: var(--text-14); }
+.goal-pin { margin: 4px 0; align-self: flex-start; }

@@ -25,7 +25,6 @@ namespace Pachari.UI
         private sealed class ActionCard
         {
             public VisualElement Root;
-            public Image Icon;
             public Label Owned;
             public Label CornerCount; // only on a square
             public VisualElement OwnedRow;
@@ -80,6 +79,11 @@ namespace Pachari.UI
             }
             selectedCraftingRecipe = null;
             SetDisplay(craftingPanels, false);
+            if (IsCombatSkill(selected.Id))
+            {
+                RefreshCards(); // the page of a class shows its fight and no cards (see Select)
+                return;
+            }
             if (selected.Id == "hunting")
             {
                 BuildTrails();
@@ -130,9 +134,7 @@ namespace Pachari.UI
             hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             AddLowCardsLine(low);
             MarkSquares();
-            if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
-                actionsEmpty.text = "You earn combat XP by fighting. Open the Combat page.";
-            else actionsEmpty.text = "Coming soon.";
+            actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             if (actionsHint != null)
             {
@@ -411,7 +413,7 @@ namespace Pachari.UI
             // On the ridge the number stands behind the name.
             if (square) (HasGatherCard ? top : card).Add(BankCorner(out cornerCount));
 
-            var made = new ActionCard { Root = card, Name = name, FullName = cardName, Icon = icon, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
+            var made = new ActionCard { Root = card, Name = name, FullName = cardName, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
                 Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action, IsFront = front };
             RefreshCardXp(made);
             RefreshCardTime(action, made);
