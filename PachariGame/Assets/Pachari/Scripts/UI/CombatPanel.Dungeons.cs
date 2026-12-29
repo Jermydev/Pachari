@@ -1,187 +1,265 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
-using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Pachari.UI.ElementDisplay;
 
 namespace Pachari.UI
 {
-    /// <summary>The list of dungeons: their cards, what opens them and what to bring.</summary>
+    /// <summary>
+    /// The dungeons. On the computer their chests stand on a shelf, and below it the waves of the chosen one stand in a row toward the boss and the chest. On a
+    /// phone they are a list with a card beside it.
+    /// </summary>
     public sealed partial class CombatPanel
     {
+        private sealed class DungeonCard
+        {
+            public DungeonDefinition Dungeon;
+            public Button Tab, Start, Potions, Best;
+            public VisualElement Root, Head, Waves, ChestAtTheEnd, Chest;
+            public VisualElement Foot, Help, Go; // only on the computer
+            public Label Title, Level, Bring, Kind, Taken, Description, ChestHeading;
+            public BossRuleCard Rule;
+            public readonly List<(CombatEnemyDefinition enemy, int count, bool isBoss, Image picture, Label name, Label info, VisualElement root)> Wave = new();
+        }
+
         // The large pictures of the place that is looked at, and of the waves of the dungeon that is fought.
         private readonly PicturesAhead placeAhead = new(), fightAhead = new();
+        private readonly List<DungeonCard> dungeonCards = new(); // in the order of dungeonChoices
+        private VisualElement dungeonHead;
+        private bool? dungeonsOnPhone;
+
+        /// <summary>The dungeon whose card is open on the page, so that its picture can stand behind the whole page. Null in a fight, on another list, and on a phone.</summary>
+        public DungeonDefinition DungeonInSight => ChoiceOnStage && shownList == FightList.Dungeons && selectedDungeon < dungeonChoices.Count ? dungeonChoices[selectedDungeon] : null;
 
         private void BuildDungeonView()
         {
             dungeonView.Clear();
             dungeonChoices.Clear();
-            dungeonLevelLabels.Clear();
-            dungeonRules.Clear();
-            dungeonBrings.Clear();
-            dungeonPotions.Clear();
-            dungeonKinds.Clear();
-            dungeonTaken.Clear();
-            dungeonStartButtons.Clear();
-            if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
-            var head = Box("enemies__head");
-            head.Add(BackToPlaces("dungeons-back"));
-            head.Add(Text("Dungeons", "combat-region__title"));
-            dungeonView.Add(head);
+            dungeonCards.Clear();
+            dungeonsOnPhone = null;
+            dungeonView.Add(dungeonHead = Box("enemies__head"));
+            dungeonHead.Add(BackToPlaces("dungeons-back"));
+            dungeonHead.Add(Text("Dungeons", "combat-region__title"));
             dungeonView.Add(DungeonExtras);
 
-            dungeonTabs.Clear();
-            var layout = new VisualElement();
-            layout.AddToClassList("combat-browser-layout");
-            var picker = dungeonPicker = new ScrollView(ScrollViewMode.Vertical);
-            picker.AddToClassList("combat-area-picker");
-            dungeonDetails = new ScrollView(ScrollViewMode.Vertical);
+            var layout = Box("combat-browser-layout");
+            layout.Add(dungeonPicker = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            dungeonPicker.AddToClassList("combat-area-picker");
+            layout.Add(dungeonDetails = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             dungeonDetails.AddToClassList("combat-enemy-browser");
-            layout.Add(picker);
-            layout.Add(dungeonDetails);
             dungeonView.Add(layout);
             foreach (var dungeon in database.Dungeons)
             {
                 if (dungeon == null) continue;
-                var card = new VisualElement();
-                card.AddToClassList("dungeon-card");
-                var top = new VisualElement();
-                top.AddToClassList("dungeon-card__header");
-                var title = new Label(dungeon.DisplayName);
-                title.AddToClassList("dungeon-card__title");
-                var level = new Label(DungeonLevelText(dungeon));
-                dungeonLevelLabels.Add(level);
-                level.AddToClassList("combat-region__level");
-                top.Add(title);
-                top.Add(level);
-                card.Add(top);
-                var start = new Button(() =>
-                {
-                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
-                }) { text = "Enter Dungeon" };
-                start.AddToClassList("button");
-                start.AddToClassList("button--primary");
-                start.AddToClassList("dungeon-start");
-                card.Add(start);
-                // Before everything that has to be scrolled to: how safe it is belongs to the click.
-                var bring = new Label { name = "dungeon-bring" };
-                bring.AddToClassList("dungeon-bring");
-                dungeonBrings.Add(bring);
-                card.Add(bring);
-                var potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
-                potions.AddToClassList("button");
-                potions.style.alignSelf = Align.FlexStart;
-                potions.style.display = DisplayStyle.None;
-                dungeonPotions.Add(potions);
-                card.Add(potions);
-                AddBestForDungeon(card, dungeon);
-                var description = new Label(dungeon.Description);
-                description.AddToClassList("combat-region__description");
-                card.Add(description);
-                var waveList = new VisualElement();
-                waveList.AddToClassList("dungeon-waves");
-                int waveIndex = 0;
-                foreach (var wave in dungeon.Waves)
-                {
-                    waveIndex++;
-                    var waveRow = new VisualElement();
-                    waveRow.AddToClassList("dungeon-wave");
-                    var image = new Image { image = wave?.Enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    image.AddToClassList("dungeon-wave__icon");
-                    var waveText = new VisualElement();
-                    waveText.style.flexShrink = 1;
-                    waveText.style.minWidth = 0;
-                    var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "BOSS" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
-                    waveName.AddToClassList("dungeon-wave__name");
-                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Level {wave.Enemy.Level} · {wave.Enemy.MaximumHealth:N0} health · {(wave.Enemy.WeakTo.Count > 0 ? "weak to " + DamageWords.Kinds(wave.Enemy.WeakTo) : "no weakness")}");
-                    waveInfo.AddToClassList("dungeon-wave__info");
-                    if (wave?.Enemy != null && !StoryNames.IsHidden(wave.Enemy.Id) && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
-                        waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
-                    waveText.Add(waveName);
-                    waveText.Add(waveInfo);
-                    waveRow.Add(image);
-                    waveRow.Add(waveText);
-                    waveList.Add(waveRow);
-                }
-                card.Add(waveList);
-                var rule = new BossRuleCard();
-                dungeonRules.Add(rule);
-                card.Add(rule);
-                var chestPreview = new VisualElement();
-                chestPreview.AddToClassList("dungeon-preview");
-                var chestHeading = new Label($"{dungeon.Chest?.DisplayName ?? "Sealed chest"}  ·  you get one of these");
-                chestHeading.AddToClassList("encounter-kicker");
-                chestPreview.Add(chestHeading);
-                foreach (var drop in dungeon.ChestDrops)
-                    if (drop?.Item != null) chestPreview.Add(CreateDropChip(drop));
-                card.Add(chestPreview);
+                var card = CreateDungeonCard(dungeon, dungeonCards.Count);
                 dungeonChoices.Add(dungeon);
-                dungeonStartButtons.Add(start);
-                int index = dungeonTabs.Count;
-                var tab = new Button(() => SelectDungeon(index));
-                tab.AddToClassList("combat-area-choice");
-                tab.AddToClassList("dungeon-tab");
-                picker.Add(tab);
-                dungeonTabs.Add(tab);
-                dungeonDetails.Add(card);
+                dungeonCards.Add(card);
+                dungeonPicker.Add(card.Tab);
+                dungeonDetails.Add(card.Root);
             }
+            PlaceDungeons();
             SelectDungeon(selectedDungeon);
+        }
+
+        private DungeonCard CreateDungeonCard(DungeonDefinition dungeon, int index)
+        {
+            var card = new DungeonCard { Dungeon = dungeon, Root = Box("dungeon-card"), Head = Box("dungeon-card__header") };
+            card.Tab = new Button(() => SelectDungeon(index)) { name = "dungeon-tab-" + dungeon.Id };
+            card.Tab.AddToClassList("combat-area-choice");
+            card.Tab.AddToClassList("dungeon-tab");
+            var chest = new Image { image = dungeon.Chest?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            chest.AddToClassList("dungeon-tab__chest");
+            card.Tab.Add(chest);
+            var level = Box("dungeon-tab__level");
+            level.pickingMode = PickingMode.Ignore;
+            level.Add(Text("Level", "dungeon-tab__word"));
+            level.Add(Text(dungeon.RecommendedLevel.ToString()));
+            card.Tab.Add(level);
+
+            card.Head.Add(card.Title = new Label(dungeon.DisplayName));
+            card.Title.AddToClassList("dungeon-card__title");
+            card.Head.Add(card.Level = Text(DungeonLevelText(dungeon), "combat-region__level"));
+            card.Start = new Button(() =>
+            {
+                if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
+            }) { text = "Enter Dungeon" };
+            foreach (string look in new[] { "button", "button--primary", "dungeon-start" }) card.Start.AddToClassList(look);
+            card.Bring = new Label { name = "dungeon-bring" };
+            card.Bring.AddToClassList("dungeon-bring");
+            card.Potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
+            card.Potions.AddToClassList("button");
+            card.Potions.style.alignSelf = Align.FlexStart;
+            card.Potions.style.display = DisplayStyle.None;
+            card.Kind = Text("", "dungeon-kind");
+            card.Taken = Text("", "dungeon-kind");
+            card.Best = BestButton("dungeon-best", () => card.Taken.text = TakeBest?.Invoke(selectedCombatSkill, null, dungeon));
+            card.Description = Text(dungeon.Description, "combat-region__description");
+
+            card.Waves = Box("dungeon-waves");
+            foreach (var wave in dungeon.Waves) AddWave(card, wave?.Enemy, wave?.Count ?? 0);
+            var end = Box("dungeon-wave", "dungeon-wave--chest");
+            var closed = new Image { image = dungeon.Chest?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            closed.AddToClassList("dungeon-wave__icon");
+            end.Add(closed);
+            card.Waves.Add(card.ChestAtTheEnd = end);
+
+            card.Rule = new BossRuleCard();
+            card.Chest = Box("dungeon-preview");
+            card.Chest.Add(card.ChestHeading = Text("", "encounter-kicker"));
+            var drops = Box("dungeon-preview__drops");
+            card.Chest.Add(drops);
+            foreach (var drop in dungeon.ChestDrops)
+                if (drop?.Item != null) drops.Add(CreateDropChip(drop, withoutName: true));
+            (card.Foot, card.Help, card.Go) = (Box("dungeon-foot"), Box("dungeon-foot__help"), Box("dungeon-foot__go"));
+            SoftShade.Behind(card.Foot);
+            foreach (var part in new[] { card.Help, card.Chest, card.Go }) card.Foot.Add(part);
+            return card;
+        }
+
+        private static void AddWave(DungeonCard card, CombatEnemyDefinition enemy, int count)
+        {
+            var root = Box("dungeon-wave");
+            var picture = new Image { image = enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            picture.AddToClassList("dungeon-wave__icon");
+            root.Add(picture);
+            // As many as come at once. They stand behind the first one.
+            for (int i = 1; i < count; i++)
+            {
+                var another = new Image { image = enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                another.AddToClassList("dungeon-wave__another");
+                root.Insert(0, another);
+            }
+            var words = Box("dungeon-wave__words");
+            var name = new Label();
+            name.AddToClassList("dungeon-wave__name");
+            var info = new Label();
+            info.AddToClassList("dungeon-wave__info");
+            words.Add(name);
+            words.Add(info);
+            root.Add(words);
+            card.Waves.Add(root);
+            bool isBoss = enemy?.IsBoss == true && card.Wave.Count == card.Dungeon.Waves.Count - 1;
+            root.EnableInClassList("dungeon-wave--boss", isBoss);
+            card.Wave.Add((enemy, count, isBoss, picture, name, info, root));
+        }
+
+        /// <summary>The same parts for both: on the computer the way through the dungeon in the middle and what to do about it below, on a phone one long card.</summary>
+        private void PlaceDungeons()
+        {
+            bool phone = OnPhone();
+            if (dungeonsOnPhone == phone || dungeonHead == null) return;
+            dungeonsOnPhone = phone;
+            NameTheWayBack(phone);
+            if (phone) dungeonView.Insert(1, DungeonExtras); else dungeonHead.Add(DungeonExtras);
+            foreach (var card in dungeonCards)
+            {
+                foreach (var part in new VisualElement[] { card.Head, card.Start, card.Bring, card.Potions, card.Kind, card.Best, card.Taken, card.Description, card.Waves, card.Rule, card.Chest, card.Foot })
+                    part.RemoveFromHierarchy();
+                if (phone)
+                    foreach (var part in new VisualElement[] { card.Head, card.Start, card.Bring, card.Potions, card.Kind, card.Best, card.Taken, card.Description, card.Waves, card.Rule, card.Chest })
+                        card.Root.Add(part);
+                else
+                {
+                    foreach (var part in new VisualElement[] { card.Head, card.Bring, card.Potions, card.Waves, card.Foot }) card.Root.Add(part);
+                    foreach (var part in new VisualElement[] { card.Rule, card.Kind }) card.Help.Add(part);
+                    foreach (var part in new VisualElement[] { card.Taken, card.Best, card.Start }) card.Go.Add(part);
+                    card.Foot.Insert(card.Foot.IndexOf(card.Go), card.Chest);
+                }
+                card.Title.tooltip = phone ? "" : card.Dungeon.Description;
+                string chest = card.Dungeon.Chest?.DisplayName ?? "Sealed chest";
+                card.ChestHeading.text = phone ? $"{chest}  ·  you get one of these" : "One of these is in the chest";
+                card.ChestAtTheEnd.tooltip = phone ? "" : chest;
+                WriteWaves(card, phone);
+            }
+        }
+
+        private static void WriteWaves(DungeonCard card, bool phone)
+        {
+            for (int i = 0; i < card.Wave.Count; i++)
+            {
+                var (enemy, count, isBoss, _, name, info, root) = card.Wave[i];
+                string who = enemy?.DisplayName ?? "Unknown";
+                string weak = enemy == null ? "" : enemy.WeakTo.Count > 0 ? "weak to " + DamageWords.Kinds(enemy.WeakTo) : "no weakness";
+                string moves = enemy != null && !StoryNames.IsHidden(enemy.Id) && BossMoves.Of(enemy.Id) is { Count: > 0 } known
+                    ? "Its moves:\n" + string.Join("\n", known.Select(m => $"{m.Name}: {m.Text}")) : "";
+                root.EnableInClassList("dungeon-wave--unknown", enemy != null && StoryNames.IsHidden(enemy.Id));
+                name.text = phone ? $"{(isBoss ? "BOSS" : $"WAVE {i + 1}")}  ·  {count} × {who}" : count > 1 ? $"{count} × {who}" : who;
+                info.text = enemy == null ? "" : phone ? $"Level {enemy.Level} · {enemy.MaximumHealth:N0} health · {weak}" : $"Level {enemy.Level}";
+                root.tooltip = phone || enemy == null ? moves : $"{enemy.MaximumHealth:N0} health, {weak}.{(moves.Length > 0 ? "\n" : "")}{moves}";
+            }
         }
 
         private void SelectDungeon(int index)
         {
-            if (dungeonTabs.Count == 0) return;
-            selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
+            if (dungeonCards.Count == 0) return;
+            selectedDungeon = Mathf.Clamp(index, 0, dungeonCards.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
             if (shownList == FightList.Dungeons) placeAhead.Ask(dungeonChoices[selectedDungeon]);
-            dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
+            ShowDungeonScene();
             if (combat != null) RefreshDungeonGates();
         }
 
+        /// <summary>The dungeon's own picture: behind the whole page, or in the window only behind the list.</summary>
+        private void ShowDungeonScene()
+        {
+            dungeonView.style.backgroundImage = ChoiceOnStage ? StyleKeyword.Null : DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
+            if (DungeonInSight == toldInSight) return;
+            toldInSight = DungeonInSight;
+            DungeonSceneChanged?.Invoke();
+        }
+        private DungeonDefinition toldInSight;
+
         private void RefreshDungeonGates()
         {
-            for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
+            for (int i = 0; i < dungeonCards.Count; i++)
             {
-                var dungeon = dungeonChoices[i];
+                var card = dungeonCards[i];
+                var dungeon = card.Dungeon;
                 bool levelMet = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
                 bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
-                var tab = dungeonTabs[i];
                 bool selected = i == selectedDungeon;
                 var gate = (combat?.Gate(dungeon.Id) ?? "").Replace(" · ", "\n"); // one thing to do on each line
                 string level = levelMet ? "" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
-                var status = unlocked ? $"<color=#9ed788>Level {dungeon.RecommendedLevel} and up</color>"
-                    : $"<color=#ff9186>{level}{(level.Length > 0 && gate.Length > 0 ? "\n" : "")}{gate}</color>";
-                tab.text = $"{dungeon.DisplayName}\n{status}";
-                tab.EnableInClassList("dungeon-tab--locked", !unlocked);
-                tab.EnableInClassList("combat-area-choice--selected", selected);
-                dungeonStartButtons[i].parent.style.display = selected ? DisplayStyle.Flex : DisplayStyle.None;
-                dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
-                dungeonStartButtons[i].SetEnabled(unlocked);
-                dungeonRules[i].Show(BossRules.ToShow(dungeon, combat), selectedCombatSkill, combat, database);
-                if (selected) { ShowWhatToBring(dungeonBrings[i], dungeon, unlocked); RefreshBestForDungeon(i, dungeon); }
-                if (i < dungeonLevelLabels.Count)
-                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
-                dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
+                string missing = $"{level}{(level.Length > 0 && gate.Length > 0 ? "\n" : "")}{gate}";
+                if (dungeonsOnPhone == true) card.Tab.text = $"{dungeon.DisplayName}\n{(unlocked ? $"<color=#9ed788>Level {dungeon.RecommendedLevel} and up</color>" : $"<color=#ff9186>{missing}</color>")}";
+                else
+                {
+                    card.Tab.text = "";
+                    card.Tab.tooltip = unlocked ? dungeon.DisplayName : $"{dungeon.DisplayName}\n{missing}";
+                }
+                card.Tab.EnableInClassList("dungeon-tab--locked", !unlocked);
+                card.Tab.EnableInClassList("combat-area-choice--selected", selected);
+                SetDisplay(card.Root, selected);
+                card.Root.EnableInClassList("dungeon-card--locked", !unlocked);
+                card.Start.SetEnabled(unlocked);
+                card.Rule.Show(BossRules.ToShow(dungeon, combat), selectedCombatSkill, combat, database);
+                if (selected) { ShowWhatToBring(card, unlocked); RefreshBestForDungeon(card); }
+                // On the page the boss stands there large. Only the chosen one: these pictures are loaded when they are asked for.
+                var boss = card.Wave[^1];
+                boss.picture.image = selected && ChoiceOnStage && shownList == FightList.Dungeons ? boss.enemy?.Picture : boss.enemy?.Icon;
+                card.Level.text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
+                card.Start.text = unlocked ? "Enter the dungeon" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
         }
 
-        /// <summary>Under "Enter the dungeon": how well prepared the player is, in words, and the way to the shop when it is the potions.</summary>
-        private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
+        /// <summary>How well prepared the player is, in words, and the way to the shop when it is the potions.</summary>
+        private void ShowWhatToBring(DungeonCard card, bool unlocked)
         {
-            line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
-            var toShop = dungeonPotions[dungeonBrings.IndexOf(line)];
-            toShop.style.display = DisplayStyle.None;
+            SetDisplay(card.Bring, unlocked);
+            SetDisplay(card.Potions, false);
             isTryingOut = false;
             if (!unlocked) return;
+            var dungeon = card.Dungeon;
             var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
             isTryingOut = !known;
             // Below it how long everything lasts in there. Whoever can't do it at all falls before.
             bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
-            line.text = BringText(combat, dungeon, selectedCombatSkill, text, ready, lasts);
-            line.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
+            card.Bring.text = BringText(combat, dungeon, selectedCombatSkill, text, ready, lasts);
+            card.Bring.EnableInClassList("dungeon-bring--bad", !ready);
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) SetDisplay(card.Potions, true);
         }
 
         // Somebody who is prepared reads it in green. But what runs out before the end of the dungeon stands in the colour of a card that is not ready (dungeon-bring--bad).

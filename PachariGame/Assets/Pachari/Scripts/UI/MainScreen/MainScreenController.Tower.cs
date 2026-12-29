@@ -52,6 +52,7 @@ namespace Pachari.UI
             {
                 button.AddToClassList("button");
                 button.AddToClassList("dungeon-extras__button");
+                button.AddToClassList("word-button");
                 extras.Add(button);
             }
         }

@@ -26,11 +26,15 @@ namespace Pachari.UI
         // Below the outlook of the chosen enemy: its signs, one line why, what that means for the player, and the button.
         private void AddWeakSpots(CombatEnemyDefinition enemy)
         {
-            enemyDetails.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
+            var weak = Box("enemy-card__weak");
+            weak.Add(Text("Weak to", "enemy-card__weak-to"));
+            weak.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
             shownSigns = default; // the new ones are empty, also for the enemy that was there before
-            enemyDetails.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
+            weak.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
+            weak.EnableInClassList("enemy-card__weak--none", enemy.WeakTo.Count == 0);
+            enemyDetails.Add(weak);
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
-            enemyDetails.Add(BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));
+            cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));
         }
 
@@ -66,24 +70,11 @@ namespace Pachari.UI
 
         // ---- A whole dungeon ----
 
-        private readonly List<Label> dungeonKinds = new(), dungeonTaken = new();
-
-        private void AddBestForDungeon(VisualElement card, DungeonDefinition dungeon)
+        private void RefreshBestForDungeon(DungeonCard card)
         {
-            var kind = Text("", "dungeon-kind");
-            var taken = Text("", "dungeon-kind");
-            dungeonKinds.Add(kind);
-            dungeonTaken.Add(taken);
-            card.Add(kind);
-            card.Add(BestButton("dungeon-best", () => taken.text = TakeBest?.Invoke(selectedCombatSkill, null, dungeon)));
-            card.Add(taken);
-        }
-
-        private void RefreshBestForDungeon(int index, DungeonDefinition dungeon)
-        {
-            dungeonKinds[index].text = combat.BestTypeText(dungeon, selectedCombatSkill);
-            SetDisplay(dungeonKinds[index], dungeonKinds[index].text.Length > 0);
-            SetDisplay(dungeonTaken[index], dungeonTaken[index].text.Length > 0);
+            card.Kind.text = combat.BestTypeText(card.Dungeon, selectedCombatSkill);
+            SetDisplay(card.Kind, card.Kind.text.Length > 0);
+            SetDisplay(card.Taken, card.Taken.text.Length > 0);
         }
     }
 }

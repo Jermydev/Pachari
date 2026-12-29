@@ -29,15 +29,18 @@ namespace Pachari.UI
         private void ShowBackdrop()
         {
             if (skillShown != selected) (skillBefore, skillShown) = (skillShown, selected);
-            skillBackdrop.style.backgroundImage = DungeonScenes.Style(LargePictures.Of(PlaceFile(selected)) ?? selected.Backdrop);
+            var usual = IsCombatSkill(selected.Id) && combatPanel?.DungeonInSight != null ? database.DungeonBackdrop : selected.Backdrop;
+            skillBackdrop.style.backgroundImage = DungeonScenes.Style(LargePictures.Of(PlaceFile(selected)) ?? usual);
             pageLife?.Look(); // or the moving picture of the last page would lie over it for another quarter of a second
         }
 
-        // Shown instead of the skill's own picture: the water that is fished, and in a fight in a dungeon that dungeon. Not every dungeon has one.
+        // Shown instead of the skill's own picture: the water that is fished, and in a fight in a dungeon or on its card that dungeon. Not every dungeon has one.
         private string PlaceFile(SkillDefinition skill)
         {
             if (skill.Id == "fishing") return CastNow(WatersOf(skill))?.AreaScene is { Length: > 0 } water ? LargePictures.Folder + water : null;
-            return IsCombatSkill(skill.Id) && currentSession?.Combat.ActiveDungeonId is { Length: > 0 } dungeon ? DungeonScenes.Folder + dungeon : null;
+            if (!IsCombatSkill(skill.Id)) return null;
+            string dungeon = currentSession?.Combat.ActiveDungeonId is { Length: > 0 } fought ? fought : combatPanel?.DungeonInSight?.Id;
+            return dungeon == null ? null : DungeonScenes.Folder + dungeon;
         }
 
         private void LoadPagesAhead() => pagesAhead.Ask(BackdropsAhead());

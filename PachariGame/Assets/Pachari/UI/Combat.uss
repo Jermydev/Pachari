@@ -164,6 +164,9 @@
 .enemies__head > .combat-region__level { flex-shrink: 0; margin: 0 14px 0 0; padding: 0; font-size: var(--text-16); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .enemies__head > .combat-region__description { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0; font-size: var(--text-15); color: rgb(226, 212, 188); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .back-to-places { flex-shrink: 0; margin: 0 8px 0 0; }
+/* These are only on the computer (Painted.uss). */
+.pin, .enemies__map, .enemy-card__stand, .enemy-card__weak-to, .dungeon-tab__chest, .dungeon-tab__level, .dungeon-wave--chest, .dungeon-wave__another { display: none; }
+.dungeon-preview__drops { flex-direction: row; flex-wrap: wrap; }
 .enemies__body { flex-grow: 1; flex-basis: 0; min-height: 0; flex-direction: row; }
 .enemies__list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 12px 0 0; }
 .enemy-row, .enemy-row:hover {
@@ -198,7 +201,8 @@
 .enemy-row__safety.safety--dangerous, .enemy-card__outlook.safety--dangerous { color: rgb(255, 146, 124); }
 
 .enemy-card.enemy-card--chosen { width: 38%; min-width: 340px; max-width: 520px; flex-shrink: 0; margin: 0; padding: 14px 18px 14px 18px; }
-.enemy-card--chosen > .enemy-card__details { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.enemy-card__side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.enemy-card--chosen .enemy-card__details { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
 .enemy-card--chosen .enemy-card__portrait { width: 100%; height: 210px; margin: 0 0 6px 0; }
 .enemy-card--chosen .enemy-card__title { margin: 0; padding: 0; font-size: var(--text-24); white-space: normal; -unity-text-align: middle-center; }
 .enemy-card--chosen .enemy-card__identity { margin: 2px 0 8px 0; font-size: var(--text-16); -unity-text-align: middle-center; }
@@ -206,7 +210,7 @@
 .enemy-card--chosen .enemy-card__stats, .enemy-card--chosen .enemy-card__matchup { margin: 0 0 5px 0; padding: 0; font-size: var(--text-16); white-space: normal; }
 .enemy-card--chosen .enemy-card__gate { font-size: var(--text-16); white-space: normal; }
 .enemy-card__leaves { margin: 8px 0 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: rgb(240, 190, 96); }
-.enemy-card--chosen > .enemy-card__fight { align-self: stretch; flex-shrink: 0; margin: 10px 0 0 0; min-height: 50px; font-size: var(--text-20); }
+.enemy-card--chosen .enemy-card__fight { align-self: stretch; flex-shrink: 0; margin: 10px 0 0 0; min-height: 50px; font-size: var(--text-20); }
 
 /* ===== Kinds of damage: the signs of an enemy, the choice under the gear, the six elements (CombatPanel.Types.cs) ===== */
 .damage-signs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 2px 0 4px 0; }
@@ -254,7 +258,7 @@
 .phone .enemy-card--chosen .enemy-card__title { font-size: var(--text-18); margin-right: 80px; -unity-text-align: middle-left; }
 .phone .enemy-card--chosen .enemy-card__identity { margin: 0 80px 4px 0; font-size: var(--text-15); -unity-text-align: middle-left; }
 .phone .enemy-card__outlook, .phone .enemy-card--chosen .enemy-card__stats, .phone .enemy-card--chosen .enemy-card__matchup, .phone .enemy-card--chosen .enemy-card__gate { font-size: var(--text-15); margin-bottom: 3px; }
-.phone .enemy-card--chosen > .enemy-card__fight { min-height: 44px; margin-top: 4px; font-size: var(--text-17); }
+.phone .enemy-card--chosen .enemy-card__fight { min-height: 44px; margin-top: 4px; font-size: var(--text-17); }
 
 /* ===== Before the first fight: the three classes, large (MainScreenController.ClassPage.cs) ===== */
 .class-page { display: none; }

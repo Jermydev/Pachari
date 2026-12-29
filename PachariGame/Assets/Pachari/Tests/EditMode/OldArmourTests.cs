@@ -229,16 +229,24 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void HowSafeADungeonIsStandsDirectlyUnderTheButtonThatEntersIt()
+        public void HowSafeADungeonIsStandsDirectlyUnderItsNameAndOnAPhoneUnderTheButtonThatEntersIt()
         {
             var session = Fighter(50, 0, Large, (Large, 2000));
             var root = Page(session, "melee");
-            panel.ShowDungeons();
-            foreach (var line in root.Query<Label>("dungeon-bring").ToList())
+            foreach (bool phone in new[] { false, true })
             {
-                int place = line.parent.IndexOf(line);
-                Assert.IsTrue(line.parent[place - 1].ClassListContains("dungeon-start"));
-                Assert.Less(place, line.parent.IndexOf(line.parent.Q(className: "dungeon-waves")), "above everything that needs scrolling");
+                root.EnableInClassList("computer", !phone);
+                root.EnableInClassList("phone", phone);
+                panel.ShowDungeons();
+                var lines = root.Query<Label>("dungeon-bring").ToList();
+                Assert.AreEqual(database.Dungeons.Count, lines.Count);
+                foreach (var line in lines)
+                {
+                    int place = line.parent.IndexOf(line);
+                    Assert.IsTrue(line.parent[place - 1].ClassListContains(phone ? "dungeon-start" : "dungeon-card__header"));
+                    Assert.Less(place, line.parent.IndexOf(line.parent.Q(className: "dungeon-waves")), "above everything that needs scrolling");
+                    Assert.IsNotNull(root.Q(className: "dungeon-start"));
+                }
             }
         }
 

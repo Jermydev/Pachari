@@ -10,7 +10,8 @@ using static Pachari.UI.ElementDisplay;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The enemies of one place: a calm row for each with one word on how safe it is, all about the chosen one beside them, and one button to fight it.
+    /// The enemies of one place with one word on how safe each is, all about the chosen one, and one button to fight it. On the computer they stand side by
+    /// side on a ledge, and the chosen one large below them; on a phone they are a list with a card beside it.
     /// </summary>
     public sealed partial class CombatPanel
     {
@@ -25,7 +26,10 @@ namespace Pachari.UI
         private CombatEnemyDefinition chosenEnemy;
         private Label placeName, placeLevel, placeText;
         private ScrollView enemyList, enemyDetails;
-        private VisualElement enemyCard;
+        private VisualElement enemyCard, enemyStand, enemyGo;
+        private Image placeMap, cardPicture;
+        private Label cardFacts;
+        private Button cardBest;
         private Label cardOutlook, cardAttack, cardMatchup, cardMap, cardGate;
         private Button fightButton;
         private double cardPatience; // milliseconds left in this picture
@@ -36,6 +40,9 @@ namespace Pachari.UI
         private void BuildEnemies()
         {
             var head = Box("enemies__head");
+            head.Add(placeMap = new Image { pickingMode = PickingMode.Ignore });
+            placeMap.AddToClassList("enemies__map");
+            placeMap.Add(Pin());
             head.Add(BackToPlaces("enemies-back"));
             head.Add(placeName = Text("", "combat-region__title"));
             head.Add(placeLevel = Text("", "combat-region__level"));
@@ -45,21 +52,31 @@ namespace Pachari.UI
             body.Add(enemyList = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             enemyList.AddToClassList("enemies__list");
             body.Add(enemyCard = Box("enemy-card", "enemy-card--chosen"));
-            enemyCard.Add(enemyDetails = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            enemyCard.Add(enemyStand = Box("enemy-card__stand"));
+            var side = Box("enemy-card__side");
+            enemyCard.Add(side);
+            side.Add(enemyDetails = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             enemyDetails.AddToClassList("enemy-card__details");
             fightButton = new Button(StartChosen) { name = "enemy-fight" };
             foreach (string look in new[] { "button", "button--primary", "enemy-card__fight" }) fightButton.AddToClassList(look);
-            enemyCard.Add(fightButton);
+            side.Add(enemyGo = Box("enemy-card__go"));
+            enemyGo.Add(fightButton);
+            SoftShade.Behind(body);
             enemiesView.Add(body);
             BuildRows();
         }
 
         private Button BackToPlaces(string name)
         {
-            var back = new Button(ShowCombat) { text = "<  All places", name = name };
-            back.AddToClassList("button");
-            back.AddToClassList("back-to-places");
+            var back = new Button(ShowCombat) { text = "All places", name = name };
+            foreach (string look in new[] { "button", "word-button", "back-to-places" }) back.AddToClassList(look);
             return back;
+        }
+
+        private void NameTheWayBack(bool phone)
+        {
+            foreach (var view in new[] { combatView, dungeonView })
+                if (view.Q<Button>(className: "back-to-places") is { } back) back.text = phone ? "<  All places" : "All places";
         }
 
         // The rows of the place that is open.
@@ -70,6 +87,7 @@ namespace Pachari.UI
             enemyList.scrollOffset = Vector2.zero;
             if (ShownArea is not { } area) return;
             placeName.text = area.DisplayName;
+            PlacePictures.Show(placeMap, area.Id);
             placeText.text = area.Description;
             foreach (var enemy in area.Enemies)
             {
@@ -125,11 +143,12 @@ namespace Pachari.UI
         {
             enemyDetails.Clear();
             enemyDetails.scrollOffset = Vector2.zero;
+            cardPicture?.RemoveFromHierarchy();
+            cardBest?.RemoveFromHierarchy();
             SetDisplay(enemyCard, chosenEnemy != null);
             if (chosenEnemy is not { } enemy) return;
-            var picture = new Image { image = enemy.Picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            picture.AddToClassList("enemy-card__portrait");
-            enemyDetails.Add(picture);
+            cardPicture = new Image { image = enemy.Picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            cardPicture.AddToClassList("enemy-card__portrait");
             var title = Text(enemy.DisplayName, "enemy-card__title");
             title.EnableInClassList("enemy-card__title--boss", enemy.IsBoss);
             enemyDetails.Add(title);
@@ -137,7 +156,8 @@ namespace Pachari.UI
             enemyDetails.Add(cardOutlook = Text("", "enemy-card__outlook"));
             enemyDetails.Add(cardAttack = Text("", "enemy-card__stats"));
             AddWeakSpots(enemy);
-            enemyDetails.Add(Text($"{enemy.MaximumHealth:N0} health  ·  armor {enemy.Armour}  ·  magic ward {enemy.MagicWard}", "enemy-card__stats"));
+            enemyDetails.Add(cardFacts = Text($"{enemy.MaximumHealth:N0} health, {enemy.Armour} armor, {enemy.MagicWard} magic ward", "enemy-card__stats"));
+            cardFacts.AddToClassList("enemy-card__facts");
             enemyDetails.Add(cardMap = Text("", "dungeon-map-hint"));
             enemyDetails.Add(cardGate = Text("", "enemy-card__gate"));
             var drops = Box("enemy-card__drops");
@@ -145,6 +165,17 @@ namespace Pachari.UI
                 if (drop?.Item != null) drops.Add(CreateDropChip(drop));
             if (drops.childCount > 0) enemyDetails.Add(Text("Can drop", "enemy-card__leaves"));
             enemyDetails.Add(drops);
+            PlaceCard();
+        }
+
+        /// <summary>On the computer the chosen enemy stands beside its words and "Take my best" beside "Fight". On a phone all of it is one list.</summary>
+        private void PlaceCard()
+        {
+            if (cardPicture == null) return;
+            bool phone = OnPhone();
+            if ((cardPicture.parent == enemyStand) != phone && cardPicture.parent != null) return;
+            if (phone) enemyDetails.Insert(0, cardPicture); else enemyStand.Add(cardPicture);
+            if (phone) enemyDetails.Insert(enemyDetails.IndexOf(cardTaken), cardBest); else enemyGo.Insert(0, cardBest);
         }
 
         private void RefreshEnemies()
@@ -209,10 +240,17 @@ namespace Pachari.UI
             return outlook;
         }
 
-        private VisualElement CreateDropChip(CombatDropDefinition drop)
+        private VisualElement CreateDropChip(CombatDropDefinition drop, bool withoutName = false)
         {
             var chip = new VisualElement();
             chip.AddToClassList("drop-chip");
+            if (withoutName)
+            {
+                // Only the picture is shown: the name comes under the mouse, and with a controller when it is reached.
+                chip.tooltip = drop.Item.DisplayName;
+                chip.focusable = true;
+                chip.RegisterCallback<NavigationSubmitEvent>(_ => ItemClicked?.Invoke(drop.Item));
+            }
             var icon = new Image { image = drop.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("drop-chip__icon");
             GearPicture.ShowSmall(icon, drop.Item.Icon);

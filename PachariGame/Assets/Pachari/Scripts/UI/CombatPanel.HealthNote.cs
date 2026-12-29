@@ -24,7 +24,7 @@ namespace Pachari.UI
             ShowPlayerHealth(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill);
             // The words come with the next picture, which has time to work them out.
             if (shownList == FightList.Enemies) areCardsTryingOut = true;
-            else if (shownList == FightList.Dungeons && selectedDungeon < dungeonStartButtons.Count && dungeonStartButtons[selectedDungeon].enabledSelf) isTryingOut = true;
+            else if (shownList == FightList.Dungeons && selectedDungeon < dungeonCards.Count && dungeonCards[selectedDungeon].Start.enabledSelf) isTryingOut = true;
         }
     }
 }

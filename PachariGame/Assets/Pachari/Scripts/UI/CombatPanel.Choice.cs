@@ -55,6 +55,8 @@ namespace Pachari.UI
         {
             bool onStage = combat.CurrentEnemy == null && !OnPhone();
             PlaceEnemyFacts();
+            PlaceCard();
+            PlaceDungeons();
             bool onBoard = !OnPhone();
             if (gearFootOnBoard != onBoard) { gearFootOnBoard = onBoard; PlaceGearFoot(onBoard); }
             combatStage.EnableInClassList("combat-stage--choosing", onStage);
@@ -63,6 +65,8 @@ namespace Pachari.UI
                 var home = onStage ? choice : encounterCloseButton.parent.parent;
                 home.Add(combatView);
                 home.Add(dungeonView);
+                // On the computer the close button lies on the painting, on a phone it has a line of its own above it.
+                if (OnPhone()) encounterCloseButton.parent.SendToBack(); else encounterCloseButton.parent.BringToFront();
                 combatView.style.backgroundImage = onStage || database.CombatBackdrop == null ? StyleKeyword.Null : new StyleBackground(database.CombatBackdrop);
                 startProblem = false;
                 if (onStage)
@@ -123,6 +127,7 @@ namespace Pachari.UI
             SetDisplay(dungeonView, list == FightList.Dungeons);
             SetDisplay(placesView, list == FightList.Places);
             SetDisplay(enemiesView, list == FightList.Enemies);
+            if (dungeonChoices.Count > 0) ShowDungeonScene();
         }
 
         private void OpenList(FightList list)
@@ -156,6 +161,7 @@ namespace Pachari.UI
             startProblem = false;
             if (encounterModal.Q(className: "encounter-modal__subtitle") is not Label subtitle) return;
             subtitle.text = PickHint;
+            subtitle.RemoveFromClassList("encounter-modal__subtitle--problem");
             subtitle.style.color = StyleKeyword.Null;
         }
 
@@ -166,6 +172,7 @@ namespace Pachari.UI
             if (ChoiceOnStage) { PlaceChoice(); return; }
             if (encounterModal.Q(className: "encounter-modal__subtitle") is not Label subtitle) return;
             subtitle.text = combat.LastMessage;
+            subtitle.AddToClassList("encounter-modal__subtitle--problem");
             subtitle.style.color = ProblemColor;
         }
     }

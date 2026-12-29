@@ -49,7 +49,6 @@ namespace Pachari.UI
 
         private readonly VisualElement combatView;
         private readonly VisualElement dungeonView;
-        private readonly List<Button> dungeonTabs = new();
         private ScrollView dungeonDetails, dungeonPicker;
         private int selectedDungeon;
         private readonly VisualElement deathModal;
@@ -62,12 +61,7 @@ namespace Pachari.UI
 
         private int builtForNames = -1;   // and which bosses the player knew by their real name then
         private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
-        private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
-        private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
-        private readonly List<BossRuleCard> dungeonRules = new();  // the same
-        private readonly List<Label> dungeonBrings = new();  // the same
-        private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
         /// <summary>The player wants to see the health potions of the shop.</summary>
         public event System.Action PotionsWanted;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
@@ -305,7 +299,7 @@ namespace Pachari.UI
         public VisualElement NextSpot => shownList switch
         {
             FightList.Enemies => enemyRows.FirstOrDefault(r => r.Enemy == chosenEnemy)?.Root,
-            FightList.Dungeons => selectedDungeon < dungeonTabs.Count ? dungeonTabs[selectedDungeon] : null,
+            FightList.Dungeons => selectedDungeon < dungeonCards.Count ? dungeonCards[selectedDungeon].Tab : null,
             _ => selectedAreaIndex < placeTiles.Count ? placeTiles[selectedAreaIndex].Root : null,
         };
 
@@ -322,7 +316,7 @@ namespace Pachari.UI
             int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
             if (index < 0) return;
             SelectDungeon(index);
-            ScrollToChoice(dungeonPicker, dungeonTabs[index]);
+            ScrollToChoice(dungeonPicker, dungeonCards[index].Tab);
         }
 
         public void ShowForSkill(string skillId)
@@ -369,7 +363,7 @@ namespace Pachari.UI
                 RefreshState();
             }
             if (areCardsTryingOut && (IsWindowOpen || ChoiceOnStage) && shownList == FightList.Enemies) RefreshSafety();
-            if (isTryingOut && (IsWindowOpen || ChoiceOnStage) && selectedDungeon < dungeonBrings.Count) ShowWhatToBring(dungeonBrings[selectedDungeon], dungeonChoices[selectedDungeon], true);
+            if (isTryingOut && (IsWindowOpen || ChoiceOnStage) && selectedDungeon < dungeonCards.Count) ShowWhatToBring(dungeonCards[selectedDungeon], true);
             if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
