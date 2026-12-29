@@ -54,7 +54,7 @@ namespace Pachari.Game
         private int CrushingChance(int level, string styleId)
         {
             string style = ValidStyle(styleId);
-            float armour = (Worn(style, WornSum.Level, piece => piece.RequiredSkillLevel - 1) + Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel)) / (float)ArmourSlots.Length + EmptyPlaceLevel;
+            float armour = (Worn(style, WornSum.Level, piece => piece.GearLevel - 1) + Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel)) / (float)ArmourSlots.Length + EmptyPlaceLevel;
             return ChanceAgainst(level, armour);
         }
 
