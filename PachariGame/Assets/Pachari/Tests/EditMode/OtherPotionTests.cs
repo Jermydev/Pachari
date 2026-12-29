@@ -204,7 +204,7 @@ namespace Pachari.Tests
                     foreach (var kind in kinds) if (kind != worn) probe.Inventory.Set(kind.Id, other);
                 }
                 var session = Player(held, other);
-                if (seed == 0) Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon)); // it tries hundreds of runs out
+                Assert.GreaterOrEqual(session.Combat.PotionsFor(dungeon), need);
                 UnityEngine.Random.InitState(seed);
                 float step = seed < 2 ? CombatManager.AwayStepSeconds : .25f;
                 for (double t = 0; session.Combat.IsActive && t < 7200; t += step) session.Combat.Tick(step);
