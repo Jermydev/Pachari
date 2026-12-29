@@ -84,6 +84,29 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>New gear in the middle of a fight: the times stay for a moment and then they are the new ones. There is never no line at all.</summary>
+        [Test]
+        public void NewGearInAFightIsCountedAfterAMoment()
+        {
+            foreach (string style in Styles)
+            {
+                var (session, _, enemy, _) = Fight(style, 99, 400);
+                var combat = session.Combat;
+                foreach (var kind in Database().HealingItems.Where(i => i.Id.EndsWith("_health_potion"))) session.Inventory.Add(kind.Id, 50); // all of them have to be worked out
+                combat.Tick(.02f);
+                double before = combat.SuppliesNow[0].Seconds;
+                Assert.IsTrue(combat.TryUnequipItem(style, EquipmentSlot.Chest), style);
+                for (int i = 0; i < 120; i++)
+                {
+                    combat.Tick(1 / 60f);
+                    Assert.IsNotEmpty(combat.SuppliesNow, $"{style}, picture {i}");
+                }
+                double shown = combat.SuppliesNow[0].Seconds, right = combat.SuppliesFor(enemy, null, style, Math.Max(1, combat.PlayerHealth))[0].Seconds;
+                Assert.Less(shown, before * .95, style);
+                Assert.AreEqual(right, shown, Math.Max(60, right * .25), style);
+            }
+        }
+
         /// <summary>A line that works out the time to the fall once says the same as one that works it out for each of its numbers.</summary>
         [Test]
         public void NumbersReadAtOnceAreTheSame()

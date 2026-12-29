@@ -40,8 +40,24 @@ namespace Pachari.Game
             }
         }
 
-        private IReadOnlyList<Supply> ReadSupplies((CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style) fight) =>
-            supplyClock.Read(supplySeconds, fight, StockOf(fight.style), () => SuppliesFor(fight.enemy, fight.dungeon, fight.style, Math.Max(1, PlayerHealth)));
+        // After new gear or a new level every kind of potion is worked out again, and that takes a moment. So in the middle of a fight it is spread over a few pictures, like in the
+        // list of enemies, and the times of before stay until then.
+        private IReadOnlyList<Supply> ReadSupplies((CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style) fight)
+        {
+            bool canWait = hurry == null && supplyClock.CanWait(supplySeconds, fight);
+            if (canWait) (hurry, hurryMilliseconds, isMissing) = (System.Diagnostics.Stopwatch.StartNew(), PatienceMilliseconds, false);
+            try
+            {
+                return supplyClock.Read(supplySeconds, fight, StockOf(fight.style), () =>
+                {
+                    var supplies = SuppliesFor(fight.enemy, fight.dungeon, fight.style, Math.Max(1, PlayerHealth));
+                    if (!canWait || !isMissing) return supplies;
+                    suppliesOf = (-1, -1); // asks again with the next picture
+                    return null;
+                });
+            }
+            finally { if (canWait) hurry = null; }
+        }
 
         /// <summary>All potions and arrows together: when more of them are gone than a fight can take, some were sold or put away.</summary>
         internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + (style == "ranged" ? ArrowsHeld : 0);

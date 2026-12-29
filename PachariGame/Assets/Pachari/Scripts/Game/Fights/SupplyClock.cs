@@ -64,12 +64,17 @@ namespace Pachari.Game
         /// <summary>The last answer for this fight still holds, as long as the potions and arrows are the same.</summary>
         public bool IsFresh(double now, (CombatEnemyDefinition, DungeonDefinition, string) of) => now >= at && now - at < Every && fight is ValueTuple<CombatEnemyDefinition, DungeonDefinition, string> kept && kept.Equals(of);
 
+        /// <summary>What is shown is about this fight and from a moment ago: it can stay for a few pictures more, until a new estimate is worked out.</summary>
+        public bool CanWait(double now, (CombatEnemyDefinition, DungeonDefinition, string) of) => shown.Count > 0 && now >= at && now - at <= LongAgo && Equals(of, fight);
+
+        /// <param name="estimate">Null when it is not worked out yet: then everything stays as it is, and the next look asks again.</param>
         public IReadOnlyList<Supply> Read(double now, object of, long held, Func<List<Supply>> estimate)
         {
             double passed = now - at;
             bool isNew = !Equals(of, fight) || passed < 0 || passed > LongAgo || held > stock || held < stock - MostUsed;
             if (!isNew && passed < Every) return shown;
             var fresh = estimate();
+            if (fresh == null) return shown;
             shown = isNew || fresh.Count != shown.Count ? fresh : fresh.Select((s, i) => shown[i].Name == s.Name ? new Supply(s.Name, Next(shown[i].Seconds, s.Seconds, passed)) : s).ToList();
             (fight, at, stock) = (of, now, held);
             return shown;
