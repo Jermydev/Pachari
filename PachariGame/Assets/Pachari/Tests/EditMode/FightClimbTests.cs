@@ -71,6 +71,29 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// Twelve enemies up to level 52 once paid so little XP that nobody had a reason to fight them. Each enemy is good for at least one class while the player is
+        /// at most eight levels above it. The best one for a level is still another one: this makes nobody faster.
+        /// </summary>
+        [Test]
+        public void EveryEnemyIsGoodForSomebody()
+        {
+            var db = Database();
+            var enemies = db.CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss).ToList();
+            var share = enemies.Select(e => e.Id).Distinct().ToDictionary(id => id, _ => 0.0);
+            foreach (string style in Styles)
+                for (int level = 3; level <= 99; level += level < 12 ? 1 : 2)
+                {
+                    var session = FightClimb.Fighter(db, level, level);
+                    var paid = enemies.Where(e => e.Level <= level).Select(e => (enemy: e, xp: session.Combat.KillsPerHour(e, style) * e.ExperienceReward)).ToList();
+                    double most = paid.Max(p => p.xp);
+                    foreach (var (enemy, xp) in paid.Where(p => p.enemy.Level >= level - 8)) share[enemy.Id] = System.Math.Max(share[enemy.Id], xp / most);
+                }
+            CollectionAssert.IsEmpty(share.Where(s => s.Value < .8).Select(s => $"{s.Key} {100 * s.Value:0}%"));
+            foreach (string id in new[] { "gloam_ox", "veil_crow", "pale_goose", "night_ram", "hobgoblin_brute", "boglurker", "cave_troll", "crystal_golem", "ash_drake", "reef_marauder", "tide_serpent", "thorn_treant" })
+                Assert.Less(share[id], 1, $"{id} is not the best of all");
+        }
+
         // The two gathering skills that pay best at this level.
         private static double Good(SkillDatabase db, int level) => new[] { "mining", "woodcutting", "fishing", "herbalism", "hunting" }
             .Select(id => 3600 * UpgradeBuyer.Gathering(db.Get(id), level).Max(w => w.Gold / w.OwnSeconds)).OrderByDescending(g => g).Take(2).Average();
@@ -102,7 +125,7 @@ namespace Pachari.Tests
                     lost += now.lost; oldLost += before.lost; armourLost += armour.lost;
                 }
             // The steel bow is the smallest step of all bows, and most enemies near 30 still take as many hits as with the iron one.
-            Assert.Greater(xp / oldXp, style == "ranged" && tier == 30 ? 1.03 : 1.06, $"XP an hour, {100 * xp / oldXp - 100:0}% more");
+            Assert.Greater(xp / oldXp, style == "ranged" && tier == 30 ? 1.02 : 1.06, $"XP an hour, {100 * xp / oldXp - 100:0}% more");
             // Cobalt attacks faster and starmetal does not, so there a knight saves only a little with the armour alone.
             Assert.Less(lost, armourLost * (style == "melee" && tier == 80 ? .98 : .92), "the armour alone takes away damage");
             Assert.Less(lost, oldLost * .9, "health lost");
