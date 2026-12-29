@@ -266,14 +266,18 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = RaidSimulation.Crafted(db, 60);
-            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel <= 60))
+            // In the first ones all falls with two or three hits of any kind.
+            foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel is >= 25 and <= 60))
             {
                 double Seconds(CombatDamageType type)
                 {
                     session.Combat.TakeType(type);
-                    var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
-                    session.Combat.PlayOut(dungeon, style, db.FindItem("large_health_potion"), 1, out _, start);
-                    return start.Seconds;
+                    return Enumerable.Range(1, 10).Sum(number =>
+                    {
+                        var start = new RunStart { Health = session.Combat.PlayerMaximumHealth };
+                        session.Combat.PlayOut(dungeon, style, db.FindItem("large_health_potion"), number, out _, start);
+                        return start.Seconds;
+                    });
                 }
                 // What helps against the most of them, and what helps against none.
                 double Hits(DungeonWaveDefinition w, CombatDamageType t) => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0);
