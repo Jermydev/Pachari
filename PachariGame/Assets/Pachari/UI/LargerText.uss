@@ -57,6 +57,7 @@
 .larger-text .drop-chip__text { flex-shrink: 1; white-space: normal; }
 .computer.text-140 .camp-goal__line { flex-shrink: 0; }
 .computer.text-140 .camp--narrow .camp-goal__name { width: 100%; }
+.computer.text-140 .camp-goal__name { font-size: var(--text-14); } /* "leatherworking" is one long word */
 .larger-text .skill-list--collapsed > .what-next { height: 0; min-height: 0; }
 
 /* The saves on the title screen: all lines of a card stay above its buttons, and the level is not cut off */
