@@ -137,14 +137,15 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             // Twenty minutes of it again and again, with its moves and the special attacks that heal or hold a blow off.
             float every = RaidHitSeconds(style, true);
-            int hit = Math.Max(1, (int)Math.Round(RaidHit(foe, style)));
+            int hit = Math.Max(1, (int)Math.Round(RaidHit(foe, style))), chance = HitChance(foe, style);
             int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
             var worn = RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;
             var key = ((object)foe, style, worn?.Id ?? "", "in a group");
-            int kit = HashCode.Combine(KitOf(style, worn), PlayerMaximumHealth, hit, blow, every);
+            int kit = HashCode.Combine(KitOf(style, worn), PlayerMaximumHealth, hit, blow, every, chance);
             if (!losses.TryGetValue(key, out var kept) || kept.kit != kit)
             {
-                var fights = SpecialForecast.OneByOne(Specials, true, style, StyleLevel(style), hit, hit * LuckyHitsOnAverage(style) / every, every, new CombatEnemyFacts((int)Math.Min(int.MaxValue / 2, hit * GroupSeconds / every), foe.AttackInterval, true), PlayerMaximumHealth);
+                var fights = SpecialForecast.OneByOne(Specials, true, style, StyleLevel(style), hit, chance, hit * LuckyHitsOnAverage(style) / every * (chance / 100.0), every,
+                    new CombatEnemyFacts((int)Math.Min(int.MaxValue / 2, hit * GroupSeconds / every * (chance / 100.0)), foe.AttackInterval, true), PlayerMaximumHealth);
                 var risk = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = worn != null ? PotionHealing(worn, style) : 0, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1),

@@ -297,6 +297,7 @@ namespace Pachari.Tests
             {
                 var session = Fighter(30, 30, Minor);
                 session.Skills.SetXp("defence", XpTable.XpForLevel(10));
+                if (EnemiesDodge.IsOn) session.Combat.ChooseType(CombatDamageType.Blunt); // right for the ram: with Needle points he would fall
                 long had = session.Inventory.Count(Minor);
                 for (int night = 0; night < 6; night++)
                 {
@@ -335,12 +336,19 @@ namespace Pachari.Tests
         public void ARunThatCostsNoPotionSaysNothingAboutTheNextOne()
         {
             var hollow = database.Dungeons.First(d => d.Id == "spiritwood_hollow");
-            var knight = Fighter(63, 63, Tiny);
-            Assert.IsTrue(GreatswordTests.TakeUp(knight, database, 63), knight.Combat.LastMessage);
-            Assert.IsTrue(knight.Combat.PlayOut(hollow, "melee", Item(Tiny), null, out _).IsHarmless, "or he is no example any more");
-            var row = new RunStart { Health = knight.Combat.PlayerMaximumHealth };
-            int lost = Enumerable.Range(1, 200).Count(number => knight.Combat.PlayOut(hollow, "melee", Item(Tiny), number, out _, row).CanFall);
-            Assert.Greater(lost, 0, "or he is no example any more");
+            GameSession knight = null;
+            RunStart row = null;
+            int lost = 0;
+            // With enemies that dodge it is another level than without.
+            foreach (int level in Enumerable.Range(60, 16).OrderBy(l => Math.Abs(l - 63)))
+            {
+                knight = Fighter(level, level, Tiny);
+                Assert.IsTrue(GreatswordTests.TakeUp(knight, database, level), knight.Combat.LastMessage);
+                if (!knight.Combat.PlayOut(hollow, "melee", Item(Tiny), null, out _).IsHarmless) continue;
+                row = new RunStart { Health = knight.Combat.PlayerMaximumHealth };
+                if ((lost = Enumerable.Range(1, 200).Count(number => knight.Combat.PlayOut(hollow, "melee", Item(Tiny), number, out _, row).CanFall)) > 0) break;
+            }
+            Assert.Greater(lost, 0, "or there is no example any more");
             Assert.IsFalse(knight.Combat.IsStrongEnough(Item(Tiny), hollow, "melee"), $"{lost} of 200 runs are lost");
             // The potion that is called strong enough now is.
             var enough = Kinds.First(k => knight.Combat.IsStrongEnough(k, hollow, "melee"));

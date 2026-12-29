@@ -118,7 +118,7 @@ namespace Pachari.UI
             effects = new FightEffects(scene, foePicture)
             {
                 OwnSide = 1f,
-                FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => session.Combat.WeakBonus(tower.Floor.Foe, tower.Style) > 0,
+                FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => session.Combat.IsRight(tower.Floor.Foe, tower.Style),
                 OwnType = () => session.Combat.DamageTypeOf(tower.Style)
             };
             effects.Moves = new BossMoveFx(scene, foePicture, () => tower?.Fighter?.Warning ?? default);
@@ -246,6 +246,7 @@ namespace Pachari.UI
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
             SetBar(foeFill, tower.FloorHealth / floor.Health);
             foeWeak.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
+            foeWeak.tooltip = DamageWords.DodgeAndWrong(floor.Foe.Spot);
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
             foesAhead.Ask(floor, floor.Foe, tower.Next?.Foe);
             foePicture.image = floor.Foe.Picture;
@@ -326,7 +327,7 @@ namespace Pachari.UI
             row.Icon.image = floor.Foe.Icon;
             row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
             row.Info.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
-            row.Root.tooltip = $"{floor.Health:N0} health";
+            row.Root.tooltip = $"{floor.Health:N0} health{(floor.Foe.Spot.CanBeMissed ? ". " + DamageWords.DodgeAndWrong(floor.Foe.Spot) : "")}";
         }
 
         private VisualElement MakeStyles(List<Button> buttons, string name)
@@ -353,7 +354,7 @@ namespace Pachari.UI
                 string style = RaidFighter.Styles[i];
                 bool able = tower.CanUse(style), risky = able && isCrushed(style);
                 buttons[i].EnableInClassList("raid-styles__button--on", tower.Style == style);
-                buttons[i].EnableInClassList("raid-styles__button--weak", floor != null && able && !risky && session.Combat.WeakBonus(floor.Foe, style) > 0);
+                buttons[i].EnableInClassList("raid-styles__button--weak", floor != null && able && !risky && session.Combat.IsRight(floor.Foe, style));
                 buttons[i].EnableInClassList("raid-styles__button--risky", risky);
                 buttons[i].SetEnabled(able);
                 buttons[i].text = StyleName(style) + (!able ? "\nno weapon" : risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");

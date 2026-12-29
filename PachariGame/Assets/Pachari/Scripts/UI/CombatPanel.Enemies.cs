@@ -137,7 +137,7 @@ namespace Pachari.UI
             enemyDetails.Add(cardOutlook = Text("", "enemy-card__outlook"));
             enemyDetails.Add(cardAttack = Text("", "enemy-card__stats"));
             AddWeakSpots(enemy);
-            enemyDetails.Add(Text($"{enemy.MaximumHealth:N0} health  ·  armor {enemy.Armour}  ·  magic ward {enemy.MagicWard}", "enemy-card__stats"));
+            enemyDetails.Add(Text($"{enemy.MaximumHealth:N0} health  ·  armor {enemy.Armour}  ·  magic ward {enemy.MagicWard}{(enemy.Spot.CanBeMissed ? $"  ·  dodges {enemy.Spot.Dodge}%" : "")}", "enemy-card__stats"));
             enemyDetails.Add(cardMap = Text("", "dungeon-map-hint"));
             enemyDetails.Add(cardGate = Text("", "enemy-card__gate"));
             var drops = Box("enemy-card__drops");

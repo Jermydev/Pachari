@@ -19,7 +19,8 @@ namespace Pachari.Game
         public double SpecialCharge(SpecialAttack attack) =>
             attack?.Style == ActiveSkillId && IsActive && !IsEnemyDefeated ? Special.ShownCharge(attack, Math.Min(playerAttackTimer, PlayerAttackInterval)) : Special.ChargeOf(attack);
 
-        private float HitsPerSecondDamage(float interval) => PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId) / interval;
+        // With the misses on average: a special attack never misses, so it is worth that much less against an enemy that dodges well.
+        private float HitsPerSecondDamage(float interval) => PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId) / interval * (HitChance(CurrentEnemy, ActiveSkillId) / 100f);
 
         /// <summary>The special attacks that go off with this hit.</summary>
         private void StrikeSpecials(float interval, double sinceHit)
@@ -33,7 +34,7 @@ namespace Pachari.Game
 
         // Asked for with every redraw of the fight, so kept until something in it changes.
         // One for every enemy: "how long to level 20" (WayToLevel) asks for all of them, again and again.
-        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((float hit, float every, int evasion, int specials, int level, int health, int mostHealth) of, FightForecast fight)> forecasts = new();
+        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((float hit, int chance, float every, int evasion, int specials, int level, int health, int mostHealth) of, FightForecast fight)> forecasts = new();
 
         /// <summary>What one fight with the current enemy takes on average: an archer's quicker shots and the special attacks included.</summary>
         private FightForecast Forecast
@@ -43,16 +44,17 @@ namespace Pachari.Game
                 float every = LastingAttackInterval;
                 int evasion = EvasionPercent;
                 float hit = PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId);
-                var of = (hit, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(hit / every), PlayerMaximumHealth);
+                int chance = HitChance(CurrentEnemy, ActiveSkillId);
+                var of = (hit, chance, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(hit / every * (chance / 100f)), PlayerMaximumHealth);
                 if (forecasts.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fight;
-                var fight = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), hit, every, evasion / 100.0,
+                var fight = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), hit, chance, every, evasion / 100.0,
                     new CombatEnemyFacts(of.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
                 forecasts[(CurrentEnemy, ActiveSkillId)] = (of, fight);
                 return fight;
             }
         }
 
-        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((int hit, float perSecond, float every, int specials, int level, int health, int mostHealth) of, FightShape[] fights)> shapes = new();
+        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((int hit, int chance, float perSecond, float every, int specials, int level, int health, int mostHealth) of, FightShape[] fights)> shapes = new();
 
         /// <summary>The current enemy again and again, as it is really fought: for the chance to fall.</summary>
         private FightShape[] FightsOneByOne
@@ -60,9 +62,10 @@ namespace Pachari.Game
             get
             {
                 float every = LastingAttackInterval, perSecond = HitsPerSecondDamage(every);
-                var of = (PlayerDamage(), perSecond, every, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(perSecond), PlayerMaximumHealth);
+                int chance = HitChance(CurrentEnemy, ActiveSkillId);
+                var of = (PlayerDamage(), chance, perSecond, every, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(perSecond), PlayerMaximumHealth);
                 if (shapes.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fights;
-                var fights = SpecialForecast.OneByOne(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), PlayerDamage(), perSecond, every,
+                var fights = SpecialForecast.OneByOne(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), PlayerDamage(), chance, perSecond, every,
                     new CombatEnemyFacts(of.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
                 shapes[(CurrentEnemy, ActiveSkillId)] = (of, fights);
                 return fights;

@@ -149,7 +149,8 @@ namespace Pachari.Tests
                 session.Combat.EnemyDefeated += _ => wins++;
                 Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
                 long xp = session.Skills.GetXp(style);
-                while (session.Inventory.Count(GameSession.StarterPotionId) > GameSession.StarterPotionCount - potions)
+                // Who needs hardly any potion is as good as this test can ask for.
+                for (int i = 0; i < 40000 && session.Inventory.Count(GameSession.StarterPotionId) > GameSession.StarterPotionCount - potions; i++)
                 {
                     Assert.IsTrue(session.Combat.IsActive, $"{style}, luck {seed}, fell with potions left");
                     session.Skills.SetXp(style, xp);
@@ -265,10 +266,12 @@ namespace Pachari.Tests
             // Without armour a crushing blow would end it. Three pieces: no set bonus.
             foreach (var (slot, piece) in new[] { (EquipmentSlot.Helmet, "hood"), (EquipmentSlot.Chest, "body"), (EquipmentSlot.Legs, "chaps") })
                 session.Equipment.Restore("ranged", slot, "thunderbird_leather_" + piece, database, 99);
-            int hits = 0;
-            session.Combat.Hit += mine => { if (mine && session.Inventory.Count("elderwood_arrows") > 0) hits++; };
+            int shots = 0;
+            void Shot() { if (session.Inventory.Count("elderwood_arrows") > 0) shots++; }
+            session.Combat.Hit += mine => { if (mine) Shot(); };
+            session.Combat.Missed += Shot; // one that is dodged takes its arrow too
             for (int i = 0; i < 400 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(.5f);
-            Assert.AreEqual((0L, 30), (session.Inventory.Count("elderwood_arrows"), hits), "thirty arrows are thirty shots");
+            Assert.AreEqual((0L, 30), (session.Inventory.Count("elderwood_arrows"), shots), "thirty arrows are thirty shots");
             // The slot keeps the choice, and with the stack gone the arrows are makeshift.
             Assert.AreEqual("elderwood_arrows", session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo));
             Assert.AreEqual(makeshift, session.Combat.PlayerDamage());

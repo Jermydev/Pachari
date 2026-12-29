@@ -9,13 +9,13 @@ namespace Pachari.Tests
     {
         /// <summary>The class that brings what this enemy is weak to; another one only when none does.</summary>
         public static string StyleFor(CombatManager combat, CombatEnemyDefinition foe, string otherwise = "melee") =>
-            RaidFighter.Styles.OrderByDescending(s => combat.CanFightWith(s) ? combat.WeakBonus(foe, s) : -1).First() is var best && combat.WeakBonus(foe, best) > 0 ? best : otherwise;
+            RaidFighter.Styles.OrderByDescending(s => combat.CanFightWith(s) ? combat.WeakBonus(foe, s) : -100).First() is var best && combat.IsRight(foe, best) ? best : otherwise;
 
         /// <summary>The points and the element that do the most against this enemy.</summary>
         public static void Take(CombatManager combat, CombatEnemyDefinition foe)
         {
-            combat.TakeType(DamageTypes.Hits.OrderByDescending(t => DamageTypes.Bonus(foe.WeakTo, t)).First());
-            combat.TakeType(DamageTypes.Elements.OrderByDescending(t => DamageTypes.Bonus(foe.WeakTo, t)).First());
+            combat.TakeType(DamageTypes.Hits.OrderByDescending(foe.Spot.Bonus).First());
+            combat.TakeType(DamageTypes.Elements.OrderByDescending(foe.Spot.Bonus).First());
         }
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace Pachari.Tests
         }
 
         private static double SecondsWith(CombatManager combat, RaidBoss boss, string style, int level) =>
-            Enumerable.Range(0, boss.Phases).Sum(p => (boss.IsDungeon ? boss.Foe(p, level).MaximumHealth : 1.0) / combat.RaidHit(boss.Foe(p, level), style)) * combat.RaidHitSeconds(style);
+            Enumerable.Range(0, boss.Phases).Sum(p => (boss.IsDungeon ? boss.Foe(p, level).MaximumHealth : 1.0) / combat.RaidHitOnAverage(boss.Foe(p, level), style)) * combat.RaidHitSeconds(style);
 
         /// <summary>Before a raid or a dungeon together: the points and the element with which one of the three classes is right in as many parts as can be.</summary>
         public static void Prepare(CombatManager combat, RaidBoss boss)
@@ -45,7 +45,7 @@ namespace Pachari.Tests
                         select (points, element)).OrderByDescending(kit => Enumerable.Range(0, boss.Phases).Count(phase =>
                         {
                             var weak = boss.WeakIn(phase);
-                            return DamageTypes.Bonus(weak, combat.DamageTypeOf("melee")) > 0 || DamageTypes.Bonus(weak, kit.points) > 0 || DamageTypes.Bonus(weak, kit.element) > 0;
+                            return weak.Contains(combat.DamageTypeOf("melee")) || weak.Contains(kit.points) || weak.Contains(kit.element);
                         })).First();
             combat.TakeType(best.points);
             combat.TakeType(best.element);

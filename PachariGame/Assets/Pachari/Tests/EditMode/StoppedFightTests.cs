@@ -144,20 +144,21 @@ namespace Pachari.Tests
         public void ADungeonIsStoppedWhenMostRunsAreLostAndOnlyThen()
         {
             int stopped = 0, going = 0;
+            foreach (string style in new[] { "melee", "magic" })
             foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel is >= 40 and <= 75))
                 foreach (var (older, potion) in new[] { (3, "tiny_health_potion"), (3, "medium_health_potion"), (2, "tiny_health_potion"), (2, null), (1, Potion) })
                 {
-                    var session = Fighting("melee", older, 0);
+                    var session = Fighting(style, older, 0);
                     session.Combat.Stop();
                     if (potion != null) session.Inventory.Set(potion, 5000);
                     if (potion != null) session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory);
                     session.Combat.Note(LastAct.DungeonOpenRecord);
-                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
+                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
                     if (session.Combat.CanBeCrushedHere) continue;
-                    int falls = Enumerable.Range(100, 200).Count(luck => session.Combat.PlayOut(dungeon, "melee", potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
+                    int falls = Enumerable.Range(100, 200).Count(luck => session.Combat.PlayOut(dungeon, style, potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
                     if (falls is > 40 and < 160) continue; // could go either way
                     bool isStopped = Load(session, old: true).StoppedFight != null;
-                    Assert.AreEqual(falls >= 160, isStopped, $"{dungeon.Id} with {potion}: {falls} of 200 runs lost in armour {older} sets older");
+                    Assert.AreEqual(falls >= 160, isStopped, $"{style} in {dungeon.Id} with {potion}: {falls} of 200 runs lost in armour {older} sets older");
                     if (isStopped) stopped++; else going++;
                 }
             Assert.Greater(stopped, 0);

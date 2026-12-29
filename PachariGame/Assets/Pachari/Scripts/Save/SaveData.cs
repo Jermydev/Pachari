@@ -148,6 +148,8 @@ namespace Pachari.Save
         public string arrowPoints, element;
         /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
         public bool damageTypesTold;
+        /// <summary>The player was told that enemies dodge (false in older saves, and as long as they do not).</summary>
+        public bool dodgeTold;
         /// <summary>The game that wrote this knew that a bow without arrows does half the damage. False in older saves: the time away from then is paid by the old rule, and the player is told.</summary>
         public bool arrowRuleTold;
         /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Ammo).</summary>

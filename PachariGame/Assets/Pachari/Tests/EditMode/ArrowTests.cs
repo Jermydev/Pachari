@@ -272,7 +272,7 @@ namespace Pachari.Tests
             int seen = 0;
             foreach (var dungeon in db.Dungeons.Where(d => d.RecommendedLevel >= 40))
             {
-                double Health(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, type) / 100.0));
+                double Health(CombatDamageType type) => dungeon.Waves.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(type) / 100.0) / (w.Enemy.Spot.HitChance(type) / 100.0));
                 CombatDamageType best = kinds.OrderBy(Health).First(), worst = kinds.OrderByDescending(Health).First();
                 double saves = 1 - Health(best) / Health(worst);
                 if (saves < .05) continue; // less than one hit more or less for many enemies

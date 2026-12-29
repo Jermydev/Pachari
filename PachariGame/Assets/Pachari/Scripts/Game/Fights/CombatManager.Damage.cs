@@ -81,14 +81,14 @@ namespace Pachari.Game
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
-        /// <summary>What one of the player's hits takes off the current enemy.</summary>
+        /// <summary>What one of the player's hits takes off the current enemy when it does not miss.</summary>
         public int PlayerDamage()
         {
             int level = skills.GetLevel(ActiveSkillId);
             int defence = ActiveSkillId == "magic" ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
             damage *= AmmoFactor;
-            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f; // the wrong kind costs nothing
+            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f;
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;

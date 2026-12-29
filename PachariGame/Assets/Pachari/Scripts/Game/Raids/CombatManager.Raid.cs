@@ -10,6 +10,9 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class CombatManager
     {
+        /// <summary>The same with the misses counted, for comparing.</summary>
+        internal double RaidHitOnAverage(CombatEnemyDefinition boss, string style) => RaidHit(boss, style) * (HitChance(boss, style) / 100.0);
+
         /// <summary>One hit on this boss with that style's gear. A skill surge is one player's luck, so it doesn't count in a raid.</summary>
         internal double RaidHit(CombatEnemyDefinition boss, string style) =>
             As(boss, style, () => PlayerDamage() / (1.0 + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100.0));
@@ -36,7 +39,7 @@ namespace Pachari.Game
             for (int phase = 0; phase < boss.Phases; phase++)
             {
                 var foe = boss.Foe(phase, StyleLevel(style));
-                seconds += SpecialForecast.PerEnemy(Specials, true, style, StyleLevel(style), RaidHit(foe, style) * LuckyHitsOnAverage(style) * RaidCatalog.DamageTaken(RaidTemper.Hardened),
+                seconds += SpecialForecast.PerEnemy(Specials, true, style, StyleLevel(style), RaidHit(foe, style) * LuckyHitsOnAverage(style) * RaidCatalog.DamageTaken(RaidTemper.Hardened), HitChance(foe, style),
                     RaidHitSeconds(style), EvasionFor(style) / 100.0, new CombatEnemyFacts(boss.HealthPerPlayer / boss.Phases, foe.AttackInterval, true), PlayerMaximumHealth).Seconds;
             }
             return seconds;

@@ -22,7 +22,7 @@ namespace Pachari.Tests
         private static readonly DateTime T0 = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
         private static IEnumerable<string> DungeonIds => Database().Dungeons.Select(d => d.Id);
-        private static CombatEnemyDefinition Foe(int level, params DamageWeakness[] weak) => new("even", "Even", level, 1000, 10, 5, 10, CombatDamageType.Neutral, 3, 1, null, null, false, weak);
+        private static CombatEnemyDefinition Foe(int level, params (CombatDamageType, int)[] weak) => new("even", "Even", level, 1000, 10, 5, 10, CombatDamageType.Neutral, 3, 1, null, null, false, new WeakSpot(weak));
         private static string Id(CombatDamageType element, int grade) => $"rune_{DamageWords.Of(element)}_{grade}";
 
         /// <summary>A mage of this level with these runes and no others.</summary>
@@ -129,12 +129,12 @@ namespace Pachari.Tests
                 var combat = session.Combat;
                 Assert.AreEqual(weakest / 2, combat.RaidHit(Foe(60), "magic"), 1, what);
                 Assert.AreEqual((true, "Weak spell", CombatDamageType.Neutral, 0L), (combat.IsMakeshift("magic"), combat.MakeshiftName("magic"), combat.DamageTypeOf("magic"), combat.AmmoHeld("magic")), what);
-                Assert.AreEqual(0, combat.WeakBonus(Foe(60, new DamageWeakness(CombatDamageType.Fire, 30)), "magic"), what);
+                Assert.AreEqual(0, combat.WeakBonus(Foe(60, (CombatDamageType.Fire, 30)), "magic"), what);
                 Assert.IsFalse(combat.IsMakeshift("ranged") || combat.IsMakeshift("melee"), what);
                 Assert.AreEqual(CombatDamageType.Fire, combat.Element, "the choice stays");
             }
             Assert.AreEqual(("Fire", "No element, without fire runes"), (Mage(60, ("rune_fire_1", 5)).Combat.HitText("magic"), Mage(60).Combat.HitText("magic")));
-            Assert.AreEqual(30, Mage(60, ("rune_fire_1", 5)).Combat.WeakBonus(Foe(60, new DamageWeakness(CombatDamageType.Fire, 30)), "magic"));
+            Assert.AreEqual(30, Mage(60, ("rune_fire_1", 5)).Combat.WeakBonus(Foe(60, (CombatDamageType.Fire, 30)), "magic"));
         }
 
         [Test]
@@ -375,7 +375,7 @@ namespace Pachari.Tests
         public void TakeMyBestKnowsWhichRunesAreThere()
         {
             var db = Database();
-            var watery = Foe(60, new DamageWeakness(CombatDamageType.Water, 30));
+            var watery = Foe(60, (CombatDamageType.Water, 30));
             string Take(GameSession session) => BestWeapon.For(session, db, "magic", watery).Take(session, "magic");
             Assert.AreEqual("You take water. It does the most damage here.", Take(Mage(60, ("rune_fire_3", 9), ("rune_water_1", 9))));
             Assert.AreEqual(BestWeapon.AlreadyText, Take(Mage(60, ("rune_fire_3", 9), ("rune_ice_2", 9))), "no water runes: the best fire is stronger than the lesser ice");

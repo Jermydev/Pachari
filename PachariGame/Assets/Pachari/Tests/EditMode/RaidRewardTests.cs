@@ -28,8 +28,9 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            // Whoever switches the mauls on after a version went out without them raises the number as well.
-            Assert.AreEqual((17, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            // Whoever switches the mauls or the enemies that dodge on after a version went out without them raises the number as well.
+            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 313992746u : 3950053228u : NewMauls.IsOn ? 742241215u : 1777080073u;
+            Assert.AreEqual((17, now), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
@@ -112,8 +113,10 @@ namespace Pachari.Tests
             double Dps(string style)
             {
                 var me = new RaidFighter(session, db, boss, 1, style, new System.Random(1));
-                for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(boss.Foe(0, boss.Level), 1, 0));
-                return me.Damage;
+                var foe = boss.Foe(0, boss.Level);
+                for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(foe, 1, 0));
+                // A maul and a greatsword do not hit with the same kind of damage: only the gear is compared here.
+                return me.Damage / (session.Combat.HitChance(foe, style) * (100.0 + session.Combat.WeakBonus(foe, style)));
             }
             var strong = boss.With(boss.HealthPerPlayer, 300).Foe(0, boss.Level); // big blows, so that rounding does not count
             double Taken(string style) => session.Combat.IncomingDamageFrom(strong, style);

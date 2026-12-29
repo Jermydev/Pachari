@@ -29,7 +29,7 @@ namespace Pachari.UI
         {
             enemyDetails.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
             shownSigns = default; // the new ones are empty, also for the enemy that was there before
-            enemyDetails.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
+            enemyDetails.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
             enemyDetails.Add(cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null)));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));
@@ -39,13 +39,14 @@ namespace Pachari.UI
         {
             string style = selectedCombatSkill;
             var mine = combat.DamageTypeOf(style);
-            string needed = string.Join("|", enemy.WeakTo.Select(w => combat.NeededFor(style, w.Type)));
+            string needed = string.Join("|", enemy.WeakTo.Select(type => combat.NeededFor(style, type)));
             var look = (enemy, style, mine, needed);
-            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, type => combat.NeededFor(style, type)); shownSigns = look; }
+            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.Spot, style, mine, type => combat.NeededFor(style, type)); shownSigns = look; }
             var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);
             cardMatchup.EnableInClassList("enemy-card__matchup--good", good);
+            cardMatchup.EnableInClassList("enemy-card__matchup--bad", combat.MatchOf(enemy, style) == TypeMatch.Wrong);
             SetDisplay(cardWhy, cardWhy.text.Length > 0);
             SetDisplay(cardTaken, cardTaken.text.Length > 0);
         }

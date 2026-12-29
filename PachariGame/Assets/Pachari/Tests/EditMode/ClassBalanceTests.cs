@@ -68,7 +68,8 @@ namespace Pachari.Tests
         /// Damage a second with the best crafted weapon of this kind, the arrows and the armour of the level: special attacks and luck counted, no weakness, a long fight against
         /// the armour and the ward of the enemies of the last ten levels. 0 when there is no such weapon yet.
         /// </summary>
-        private double DamagePerSecond(string style, int level, Func<ItemDefinition, bool> kind)
+        /// <param name="chance">So many of a hundred hits hit. Special attacks never miss.</param>
+        private double DamagePerSecond(string style, int level, Func<ItemDefinition, bool> kind, int chance)
         {
             crafted ??= database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Category != "Relics" && !a.Item.Id.StartsWith("elite_")).Select(a => a.Item).Distinct().ToList();
             ItemDefinition Best(Func<ItemDefinition, bool> which) => crafted.Where(i => i.RequiredSkillLevel <= level && which(i)).OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower).FirstOrDefault();
@@ -94,7 +95,7 @@ namespace Pachari.Tests
             {
                 const int health = 1_000_000;
                 var foe = new CombatEnemyDefinition("even", "Even", e.Level, health, 10, e.Armour, e.MagicWard, CombatDamageType.Neutral, e.AttackInterval, 1, null);
-                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), combat.RaidHitSeconds(style),
+                return health / SpecialForecast.PerEnemy(combat.Specials, false, style, level, combat.RaidHit(foe, style) * combat.LuckyHitsOnAverage(style), chance, combat.RaidHitSeconds(style),
                     combat.EvasionFor(style) / 100.0, new CombatEnemyFacts(health, e.AttackInterval, false), combat.PlayerMaximumHealth).Seconds;
             }
             if (style != "magic") return foes.Average(Against);
@@ -108,20 +109,34 @@ namespace Pachari.Tests
         [Test]
         public void AnArcherWithTheArrowsOfTheLevelIsHalfwayBetweenAKnightAndAMage()
         {
+            var (far, table) = FromTheMiddle(100);
+            for (int i = 0; i < far.Count; i++) Assert.Less(Math.Abs(far[i]), .05, table[i]);
+            TestContext.WriteLine(string.Join("\n", table));
+            Assert.Less(Math.Abs(far.Average()), .01, string.Join("\n", table));
+            Assert.Less(far.Average(Math.Abs), .025, string.Join("\n", table));
+        }
+
+        /// <summary>Misses move no class: special attacks never miss, but all three have them alike. So the archer stands where he stood, at every level.</summary>
+        [Test]
+        public void AnEnemyThatDodgesLeavesTheArcherWhereHeIs()
+        {
+            var ((sure, _), (missing, table)) = (FromTheMiddle(100), FromTheMiddle(85));
+            for (int i = 0; i < sure.Count; i++) Assert.Less(Math.Abs(missing[i] - sure[i]), .005, $"{table[i]}, and {sure[i]:+0.0%;-0.0%} without misses");
+        }
+
+        // How far the archer is from the middle, every five levels.
+        private (List<double> far, List<string> table) FromTheMiddle(int chance)
+        {
             var far = new List<double>();
             var table = new List<string>();
             foreach (int level in Enumerable.Range(0, 20).Select(i => Math.Max(1, i * 5)).Append(99))
             {
-                double Of(string style, Func<ItemDefinition, bool> one, Func<ItemDefinition, bool> other) => new[] { DamagePerSecond(style, level, one), DamagePerSecond(style, level, other) }.Where(d => d > 0).Average();
+                double Of(string style, Func<ItemDefinition, bool> one, Func<ItemDefinition, bool> other) => new[] { DamagePerSecond(style, level, one, chance), DamagePerSecond(style, level, other, chance) }.Where(d => d > 0).Average();
                 double knight = Of("melee", i => !i.IsHeavy() && !i.IsSpear(), i => i.IsGreatsword()), archer = Of("ranged", i => !i.IsCrossbow, i => i.IsCrossbow), mage = Of("magic", i => i.IsStaff(), i => i.IsWand());
-                double off = archer / ((knight + mage) / 2) - 1;
-                far.Add(off);
-                table.Add($"{level}: {knight:0.0} / {archer:0.0} / {mage:0.0}, {off:+0.0%;-0.0%} from the middle");
-                Assert.Less(Math.Abs(off), .05, table[^1]);
+                far.Add(archer / ((knight + mage) / 2) - 1);
+                table.Add($"{level}: {knight:0.0} / {archer:0.0} / {mage:0.0}, {far[^1]:+0.0%;-0.0%} from the middle");
             }
-            TestContext.WriteLine(string.Join("\n", table));
-            Assert.Less(Math.Abs(far.Average()), .01, string.Join("\n", table));
-            Assert.Less(far.Average(Math.Abs), .025, string.Join("\n", table));
+            return (far, table);
         }
 
         [Test]

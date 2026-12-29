@@ -63,7 +63,8 @@ namespace Pachari.Game
         {
             TrainWithstood(CurrentEnemy, ActiveSkillId);
             int back = 0;
-            if (!unlucky && Random.Range(0, 100) < StruckBackPercent(ActiveSkillId))
+            if (!unlucky && Random.Range(0, 100) < StruckBackPercent(ActiveSkillId) &&
+                HitChance(CurrentEnemy, ActiveSkillId) is var chance && (chance >= 100 || Random.Range(0, 100) < chance)) // the hit back can miss too
             {
                 back = Math.Max(1, PlayerDamage());
                 enemyHealth -= back;

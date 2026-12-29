@@ -63,8 +63,9 @@ namespace Pachari.Tests
                 for (int from = 0; from + 3 <= boss.Phases; from += 3)
                 {
                     var parts = Enumerable.Range(from, 3).SelectMany(p => boss.WeakIn(p)).ToList();
-                    CollectionAssert.AreEquivalent(DamageTypes.Hits.Concat(DamageTypes.Elements), parts.Select(w => w.Type), boss.Name);
-                    Assert.IsTrue(parts.All(w => w.Percent == DamageTypes.Strong), boss.Name);
+                    CollectionAssert.AreEquivalent(DamageTypes.Hits.Concat(DamageTypes.Elements), parts, boss.Name);
+                    if (EnemiesDodge.IsOn) CollectionAssert.AreEquivalent(parts, Enumerable.Range(from, 3).SelectMany(p => boss.SpotIn(p).Wrong), $"{boss.Name}: each of them wrong once too");
+                    else Assert.IsTrue(Enumerable.Range(from, 3).All(p => boss.WeakIn(p).All(w => boss.SpotIn(p).Bonus(w) == WeakSpots.Strong)), boss.Name);
                 }
                 for (int p = 0; p < boss.Phases; p++) Assert.AreEqual(p == 3 && !boss.IsGiant ? 9 : 3, boss.WeakIn(p).Count, $"{boss.Name}, part {p + 1}");
             }

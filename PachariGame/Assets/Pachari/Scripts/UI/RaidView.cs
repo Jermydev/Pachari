@@ -201,9 +201,10 @@ namespace Pachari.UI
             string order = $"First it is weak to {weak[0]}" + string.Concat(weak.Skip(1).Select(word => ", then to " + word));
             string use = "Class, weapon, points and element stay the same until it is over, so choose before you start."
                 + (RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style)) ? " Take a class with good armor." : "");
+            string dodges = boss.SpotIn(0).CanBeMissed ? $" It dodges {boss.SpotIn(0).Dodge}% of your hits." : "";
             bossRules.text = boss.IsGiant
-                ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
-                : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
+                ? $"{order}, and then it starts again.{dodges} {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
+                : $"{order}. {WhenItChanges(boss.Phases)}{dodges} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
@@ -450,7 +451,7 @@ namespace Pachari.UI
             {
                 var combat = view.session.Combat;
                 int Right(string style) => !view.raids.CanUse(style) || combat.CanBeCrushed(boss, style) ? -1
-                    : Enumerable.Range(0, boss.Phases).Count(p => combat.WeakBonus(boss.Foe(p, view.raids.BestLevel), style) > 0);
+                    : Enumerable.Range(0, boss.Phases).Count(p => combat.IsRight(boss.Foe(p, view.raids.BestLevel), style));
                 int most = RaidFighter.Styles.Max(Right), least = RaidFighter.Styles.Min(Right);
                 bool anyGreen = false;
                 for (int i = 0; i < buttons.Count; i++)

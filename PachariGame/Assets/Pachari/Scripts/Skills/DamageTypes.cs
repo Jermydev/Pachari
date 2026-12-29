@@ -4,22 +4,72 @@ using System.Linq;
 
 namespace Pachari.Skills
 {
-    /// <summary>One thing an enemy is weak to, and how much more damage it takes from it in percent.</summary>
-    public readonly struct DamageWeakness
+    /// <summary>How a kind of damage suits an enemy.</summary>
+    public enum TypeMatch { Wrong = -1, Plain = 0, Right = 1 }
+
+    /// <summary>
+    /// What is right and wrong for one enemy, or for one part of a boss, how well it dodges, and one short line why. One without misses (see
+    /// <see cref="EnemiesDodge"/>) has nothing wrong and an own percent for everything that is right.
+    /// </summary>
+    public sealed class WeakSpot
     {
-        public readonly CombatDamageType Type;
-        public readonly int Percent;
-        public DamageWeakness(CombatDamageType type, int percent) { Type = type; Percent = percent; }
+        public static readonly WeakSpot None = new(0, Array.Empty<CombatDamageType>(), Array.Empty<CombatDamageType>());
+
+        /// <summary>Of a hundred hits of a kind that is neither right nor wrong it dodges so many.</summary>
+        public readonly int Dodge;
+        public readonly IReadOnlyList<CombatDamageType> Right, Wrong;
+        /// <summary>"Thick hide.", and why the wrong kinds are wrong: "It lives in water."</summary>
+        public readonly string Why, WhyWrong;
+        private readonly int[] more; // without misses: how much more damage each of the right kinds does, in percent
+
+        public WeakSpot(int dodge, IReadOnlyList<CombatDamageType> right, IReadOnlyList<CombatDamageType> wrong, string why = "", string whyWrong = "")
+        {
+            (Dodge, Right, Wrong, Why, WhyWrong) = (dodge, right, wrong, why, whyWrong);
+        }
+
+        /// <summary>One without misses.</summary>
+        internal WeakSpot(IReadOnlyList<(CombatDamageType type, int percent)> weakTo, string why = "")
+            : this(0, weakTo.Select(w => w.type).ToArray(), Array.Empty<CombatDamageType>(), why) => more = weakTo.Select(w => w.percent).ToArray();
+
+        /// <summary>Hits can miss it, and kinds can be wrong.</summary>
+        public bool CanBeMissed => more == null && (Dodge > 0 || Wrong.Count > 0);
+
+        public TypeMatch MatchOf(CombatDamageType type) => Has(Right, type) ? TypeMatch.Right : Has(Wrong, type) ? TypeMatch.Wrong : TypeMatch.Plain;
+        /// <summary>Of a hundred hits with this kind so many hit.</summary>
+        public int HitChance(CombatDamageType type) => more != null ? 100 : DamageTypes.HitChance(Dodge, MatchOf(type));
+
+        /// <summary>So many percent more damage this kind does, or less when it is wrong.</summary>
+        public int Bonus(CombatDamageType type)
+        {
+            if (more == null) return (int)MatchOf(type) * DamageTypes.DamagePercent;
+            for (int i = 0; i < more.Length; i++) if (Right[i] == type) return more[i];
+            return 0;
+        }
+
+        private static bool Has(IReadOnlyList<CombatDamageType> all, CombatDamageType type)
+        {
+            for (int i = 0; i < all.Count; i++) if (all[i] == type) return true;
+            return false;
+        }
     }
 
     /// <summary>
-    /// The kinds of damage a player does: a weapon slashes, pierces or is blunt, a spell has one of six elements. The wrong kind costs nothing, the right one
-    /// does more. Enemies hit with Melee, Ranged, Magic, Fire or Earth: that says only how they come at the player.
+    /// The kinds of damage a player does: a weapon slashes, pierces or is blunt, a spell has one of six elements. With the right kind the player hits more often
+    /// and a little harder, with the wrong one less often and a little softer. All other kinds meet the enemy's plain dodge chance.
+    /// Enemies hit with Melee, Ranged, Magic, Fire or Earth: that says only how they come at the player.
     /// </summary>
     public static class DamageTypes
     {
-        /// <summary>How much more the right kind does: on the weak spot an enemy always had, and on the new ones.</summary>
-        public const int Strong = 30, Small = 20;
+        /// <summary>The right kind hits so many times more in a hundred and so many percent harder; the wrong one as much less.</summary>
+        public const int HitPoints = 15, DamagePercent = 10;
+
+        /// <summary>
+        /// Because of the misses enemies have less health than before December 27, 2026, so no fight became longer: with the right kind it lasts as long as it did
+        /// with the old bonus (100% at 1.1 against 130%), and with a plain one never longer than before.
+        /// </summary>
+        public static float HealthShare(int dodge) => dodge <= 0 ? 1 : Math.Min(.85f, 1 - dodge / 100f);
+
+        public static int HitChance(int dodge, TypeMatch match) => Math.Clamp(100 - dodge + (int)match * HitPoints, 0, 100);
 
         public static readonly IReadOnlyList<CombatDamageType> Hits = new[] { CombatDamageType.Slashing, CombatDamageType.Piercing, CombatDamageType.Blunt };
         /// <summary>In the order of the buttons on the class page.</summary>
@@ -32,20 +82,39 @@ namespace Pachari.Skills
 
         /// <summary>The kinds this class can do: a Mage the elements, a Knight and a Ranger the three hits.</summary>
         public static IReadOnlyList<CombatDamageType> Of(string style) => style == "magic" ? Elements : Hits;
+    }
 
-        public static DamageWeakness[] Weak(int percent, params CombatDamageType[] types) => types.Select(t => new DamageWeakness(t, percent)).ToArray();
-        /// <summary>Weak to all of it alike, as the last part of the Duskwyrm.</summary>
-        public static DamageWeakness[] Everything(int percent) => Weak(percent, Hits.Concat(Elements).ToArray());
+    /// <summary>
+    /// Which hits miss. Each one is luck, but not each on its own: what was missed too often comes back, so over any stretch of hits the misses are never
+    /// more than one or two away from what the chance says. Nobody loses a fight because five hits in a row went wrong.
+    /// </summary>
+    public sealed class HitLuck
+    {
+        private double due;
+        private double? next; // rolled with the first hit that can miss: where nothing misses, nothing is rolled
+        private readonly Func<double> roll;
 
-        /// <summary>How much more damage this kind does here, in percent; 0 for the wrong one.</summary>
-        public static int Bonus(IReadOnlyList<DamageWeakness> weakTo, CombatDamageType type)
+        /// <param name="roll">A number from 0 to 1 for every miss: when the next one comes. Always 0 is the worst luck there is, a miss as soon as one can be.</param>
+        /// <param name="due">What is left of the hits before, from -1 to 1: at 1 the next miss comes at once.</param>
+        public HitLuck(Func<double> roll, double due = 0) => (this.roll, this.due) = (roll, due);
+
+        /// <summary>One hit with this chance, from 0 to 100. A sure one can not miss; the miss that was due comes with a later hit.</summary>
+        public bool Hits(int chance, bool isSure = false)
         {
-            for (int i = 0; i < weakTo.Count; i++) if (weakTo[i].Type == type) return weakTo[i].Percent;
-            return 0;
+            if (chance >= 100) return true;
+            due += 1 - chance / 100.0;
+            next ??= roll();
+            if (isSure || due <= next) return true;
+            due -= 1;
+            next = roll();
+            return false;
         }
 
-        /// <summary>All six elements do the same more here.</summary>
-        public static bool IsAnyMagic(IReadOnlyList<DamageWeakness> weakTo) =>
-            Bonus(weakTo, CombatDamageType.Fire) is > 0 and var first && Elements.All(e => Bonus(weakTo, e) == first);
+        /// <summary>The luck of a forecast: the same for the same question, and spread evenly.</summary>
+        public static HitLuck Even()
+        {
+            double at = .5;
+            return new HitLuck(() => at = (at + .6180339887) % 1);
+        }
     }
 }

@@ -211,6 +211,8 @@
 /* ===== Kinds of damage: the signs of an enemy, the choice under the gear, the six elements (CombatPanel.Types.cs) ===== */
 .damage-signs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 2px 0 4px 0; }
 .damage-sign { flex-shrink: 0; margin: 0 6px 5px 0; padding: 3px 9px; border-width: 1px; border-radius: 4px; border-color: rgb(116, 84, 48); background-color: rgba(18, 12, 8, 0.72); font-size: var(--text-16); -unity-font-style: bold; }
+.damage-sign--wrong { border-color: rgb(150, 70, 52); -unity-font-style: normal; }
+.damage-signs__word { flex-shrink: 0; align-self: center; margin: 0 7px 5px 0; padding: 0; font-size: var(--text-16); color: rgb(226, 212, 184); }
 .damage-sign--small { -unity-font-style: normal; }
 .damage-sign--pick:hover, .damage-sign--pick:focus { border-color: rgb(255, 236, 170); background-color: rgba(70, 48, 26, 0.9); }
 .damage-sign.damage-sign--mine { border-width: 2px; padding: 2px 8px; border-color: rgb(255, 206, 104); }

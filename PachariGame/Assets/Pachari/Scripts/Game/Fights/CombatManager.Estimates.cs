@@ -116,7 +116,7 @@ namespace Pachari.Game
             return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins * EstimatedKillsPerHour;
         }
 
-        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;
+        private (DungeonDefinition dungeon, string style, (int, int) hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;
         private (int wins, double seconds, double style, double defence) pace;
 
         /// <summary>Wins, seconds and XP of what repeats here: one enemy in an area, a whole run in a dungeon, or its boss alone would promise far too much.</summary>
@@ -129,7 +129,7 @@ namespace Pachari.Game
                 try
                 {
                     CurrentEnemy = activeDungeon.Waves[0].Enemy;
-                    var key = (activeDungeon, ActiveSkillId, PlayerDamage(), LastingAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
+                    var key = (activeDungeon, ActiveSkillId, (PlayerDamage(), HitChance(CurrentEnemy, ActiveSkillId)), LastingAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
                         Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null, StanceOf(ActiveSkillId));
                     if (key.Equals(paceFor)) return pace;
                     paceFor = key;

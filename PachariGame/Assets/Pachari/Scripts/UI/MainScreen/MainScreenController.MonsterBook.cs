@@ -36,7 +36,13 @@ namespace Pachari.UI
             if (form != null) RecordElement(picture, new Image { image = form.Picture, scaleMode = ScaleMode.ScaleToFit, tooltip = form.Name }, "monster-image");
             var places = book.PlacesOf(enemy.Id);
             RecordRow(list, "Lives in", "", places.Count == 0 ? "Unknown" : string.Join(", ", places.Select(p => p.Name)));
-            RecordRow(list, "Weak to", "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
+            var spot = enemy.Spot;
+            RecordRow(list, "Weak to", spot.CanBeMissed ? spot.Why : "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
+            if (spot.CanBeMissed)
+            {
+                RecordRow(list, "Wrong", spot.WhyWrong, MonsterBook.WrongText(enemy));
+                RecordRow(list, "Dodges", $"The right type hits {DamageTypes.HitPoints}% more often, the wrong one {DamageTypes.HitPoints}% less often.", $"{spot.Dodge}% of hits");
+            }
 
             AddGoldenRow(list, enemy);
             if (!StoryNames.IsHidden(enemy.Id) && BossMoves.Of(enemy.Id) is { Count: > 0 } moves)

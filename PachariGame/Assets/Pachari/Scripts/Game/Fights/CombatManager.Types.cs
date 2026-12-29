@@ -53,20 +53,43 @@ namespace Pachari.Game
         /// <summary>What the kinds of damage mean for this class: the right one, or that a better one is there and nothing is lost without it. Empty when there is nothing to say.</summary>
         public (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style)
         {
-            int more = WeakBonus(enemy, style);
-            if (more > 0) return (IsBare(style) ? $"{BareText(style)}. That is right for it: {more}% more damage." : DamageWords.Right(style, DamageTypeOf(style), enemy.WeakTo), true);
-            return BetterType(enemy, style) is { } better ? (DamageWords.Better(style, better, NeededFor(ValidStyle(style), better.Type)), false) : ("", false);
+            var match = MatchOf(enemy, style);
+            var type = DamageTypeOf(style);
+            string better = BetterType(enemy, style) is { } best ? DamageWords.Better(style, best, enemy.Spot, NeededFor(ValidStyle(style), best)) : "";
+            if (!enemy.Spot.CanBeMissed)
+                return match != TypeMatch.Right ? (better, false) : (IsBare(style) ? $"{BareText(style)}. That is right for it: {enemy.Spot.Bonus(type)}% more damage." : DamageWords.Right(style, type, enemy.Spot), true);
+            int chance = HitChance(enemy, style);
+            string now = match == TypeMatch.Plain ? $"Your hit chance is {chance}%." : $"{(IsBare(style) ? $"{BareText(style)}. That is" : DamageWords.Mine(style, type))} {DamageWords.Matched(match, chance)}.";
+            return ($"{now} {better}".Trim(), match == TypeMatch.Right);
         }
 
-        /// <summary>How much more this class does to the enemy with what it has in its hands, in percent; 0 for the wrong kind.</summary>
-        public int WeakBonus(CombatEnemyDefinition enemy, string style) => enemy == null ? 0 : DamageTypes.Bonus(enemy.WeakTo, DamageTypeOf(style));
+        /// <summary>Whether what this class has in its hands is right or wrong for the enemy.</summary>
+        public TypeMatch MatchOf(CombatEnemyDefinition enemy, string style) => enemy == null ? TypeMatch.Plain : enemy.Spot.MatchOf(DamageTypeOf(style));
+        public bool IsRight(CombatEnemyDefinition enemy, string style) => MatchOf(enemy, style) == TypeMatch.Right;
+
+        /// <summary>How much more this class does to the enemy with what it has in its hands, in percent; less than 0 for the wrong kind.</summary>
+        public int WeakBonus(CombatEnemyDefinition enemy, string style) => enemy == null ? 0 : enemy.Spot.Bonus(DamageTypeOf(style));
+
+        /// <summary>Of a hundred hits of this class on the enemy so many hit; the others miss. The one place where it is worked out.</summary>
+        public int HitChance(CombatEnemyDefinition enemy, string style) => enemy == null ? 100 : enemy.Spot.HitChance(DamageTypeOf(style));
+
+        // For the next hit. In a copy that is judged more of those miss that can miss at all.
+        private int HitChanceNow => HitChance(CurrentEnemy, ActiveSkillId) is var chance && (chance >= 100 || luckShare >= 1) ? chance : chance - (int)Math.Round((1 - luckShare) * TriedMisses);
+
+        // The hits of the fight that runs, and of all after it.
+        private HitLuck hitLuck;
+        private HitLuck HitLuckNow => hitLuck ??= new HitLuck(() => UnityEngine.Random.value);
+
+        /// <summary>The player's hit went past the enemy.</summary>
+        public event Action Missed;
 
         /// <summary>The best kind for this enemy that the class can have, when it is better than the one it has now. A knight only hears of weapons that are in the game.</summary>
-        public DamageWeakness? BetterType(CombatEnemyDefinition enemy, string style)
+        public CombatDamageType? BetterType(CombatEnemyDefinition enemy, string style)
         {
-            var kinds = DamageTypes.Of(ValidStyle(style));
-            var best = enemy.WeakTo.Where(w => kinds.Contains(w.Type) && (ValidStyle(style) != "melee" || HasWeaponsOf(w.Type))).OrderByDescending(w => w.Percent).FirstOrDefault();
-            return best.Percent > WeakBonus(enemy, style) ? best : null;
+            var spot = enemy.Spot;
+            var kinds = DamageTypes.Of(ValidStyle(style)).Where(t => ValidStyle(style) != "melee" || HasWeaponsOf(t)).ToList();
+            var best = spot.Right.Where(kinds.Contains).Concat(kinds).OrderByDescending(spot.Bonus).ToList();
+            return best.Count > 0 && spot.Bonus(best[0]) > WeakBonus(enemy, style) ? best[0] : null;
         }
 
         /// <summary>There are weapons of this kind for a knight.</summary>
@@ -80,9 +103,10 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             var foes = dungeon.Waves.Where(w => w?.Enemy != null).ToList();
             var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
-                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + DamageTypes.Bonus(w.Enemy.WeakTo, t) / 100.0))).First();
-            int right = foes.Count(w => DamageTypes.Bonus(w.Enemy.WeakTo, best) > 0);
-            string many = $"Right for {right} of {foes.Count}.";
+                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0))).First();
+            int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
+            int wrong = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Wrong);
+            string many = $"Right for {right} of {foes.Count}{(wrong > 0 ? $", wrong for {wrong}" : "")}.";
             if (right == 0) return "";
             if (style == "ranged" && IsBare(style) && best == CombatDamageType.Piercing) return $"{BareText(style)}. That is best here. {many}";
             string needed = NeededFor(style, best);
@@ -90,18 +114,23 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// Before a raid, where nothing can be changed any more later: "Your fire is right in part 1 of 3." Each class and each kind is right equally often, so
+        /// Before a raid, where nothing can be changed any more later: "Your fire is right in part 1 of 3 and wrong in part 3." Each class and each kind is right equally often, so
         /// there is no best one, but a group does well with different ones.
         /// </summary>
         public string RightPartsText(RaidBoss boss, string styleId)
         {
             string style = ValidStyle(styleId);
-            int parts = boss.IsGiant ? RaidCatalog.GiantParts.Length : boss.Phases;
+            int parts = boss.IsGiant ? RaidCatalog.GiantParts : boss.Phases;
             var mine = DamageTypeOf(style);
-            var right = Enumerable.Range(0, parts).Where(p => DamageTypes.Bonus(boss.WeakIn(p), mine) > 0).Select(p => (p + 1).ToString()).ToList();
+            string In(TypeMatch match, bool isLast)
+            {
+                var which = Enumerable.Range(0, parts).Where(p => boss.SpotIn(p).MatchOf(mine) == match).Select(p => (p + 1).ToString()).ToList();
+                return which.Count == 0 ? "" : which.Count == parts ? "in every part" : $"in {(which.Count == 1 ? "part" : "parts")} {DamageWords.List(which)}{(isLast ? "" : $" of {parts}")}";
+            }
+            string right = In(TypeMatch.Right, false), wrong = In(TypeMatch.Wrong, right.Length > 0);
             string what = IsBare(style) ? $"{BareText(style)}. That is" : style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
-            return right.Count == 0 ? $"{what} right in no part of this fight."
-                : right.Count == parts ? $"{what} right in every part." : $"{what} right in {(right.Count == 1 ? "part" : "parts")} {DamageWords.List(right)} of {parts}.";
+            return right.Length + wrong.Length == 0 ? $"{what} right in no part of this fight."
+                : $"{what} {(right.Length > 0 ? $"right {right}" : "")}{(right.Length > 0 && wrong.Length > 0 ? " and " : "")}{(wrong.Length > 0 ? $"wrong {wrong}" : "")}.";
         }
 
         // ---- Choosing ----
@@ -147,19 +176,23 @@ namespace Pachari.Game
         /// </summary>
         internal string BetterStyle(CombatEnemyDefinition foe, string now, Func<string, bool> isUsable)
         {
-            if (foe == null || WeakBonus(foe, now) > 0) return null;
+            if (foe == null) return null;
+            var match = MatchOf(foe, now);
             string best = null;
-            double most = RaidHit(foe, now) / RaidHitSeconds(now);
+            double most = RaidHitOnAverage(foe, now) / RaidHitSeconds(now);
             foreach (string style in RaidFighter.Styles)
             {
-                if (style == now || WeakBonus(foe, style) == 0 || !isUsable(style)) continue;
-                double hits = RaidHit(foe, style) / RaidHitSeconds(style);
+                if (style == now || MatchOf(foe, style) <= match || !isUsable(style)) continue;
+                double hits = RaidHitOnAverage(foe, style) / RaidHitSeconds(style);
                 if (hits > most) (best, most) = (style, hits);
             }
             return best;
         }
 
         // ---- Saving: by name, and older saves have none ----
+
+        /// <summary>Told once to everybody who has fought before enemies began to dodge (<see cref="EnemiesDodge"/>).</summary>
+        public const string DodgeNote = "New: enemies can dodge now. The right type of damage hits more often and harder, the wrong one less often and softer. Look at an enemy to see which is which.";
 
         /// <summary>Told once to everybody who has fought before the update.</summary>
         public const string TypesNote = "New: enemies are weak to kinds of damage now, not to classes. What you use still works. If you like, look at an enemy and take the right type.";
