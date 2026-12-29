@@ -86,7 +86,7 @@ item_kilnblade sword 26 52 202 231 23 52.6
 item_mirejaw_cleaver sword 22 61 185 227 28 61.6
 item_steel_greatsword greatsword 34 64 193 231 22 53.0
 item_mirejaw_greatsword greatsword 34 63 193 243 13 54.2
-item_karns_forge_maul maul 34 68 188 208 48 80.2
+item_karns_forge_maul maul 34 67 189 216 39 72.5
 item_steel_sword sword 26 67 187 232 23 43.3
 item_steel_mace sword 19 67 190 230 27 71.9
 item_yew_spear spear 40 105 148 231 23 58.7
