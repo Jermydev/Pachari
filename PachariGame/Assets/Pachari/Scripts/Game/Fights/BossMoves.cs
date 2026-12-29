@@ -209,7 +209,7 @@ namespace Pachari.Game
     public sealed class BossMoveClock
     {
         private string enemyId;
-        private IReadOnlyList<BossMove> moves = Array.Empty<BossMove>();
+        private BossMove[] moves = Array.Empty<BossMove>(); // asked several times for every blow, and a time for the potions goes through some 60,000 of them
         private double interval = 1, weaker;
         private int blow, first, every, hardHits, cloudTicks;
         private bool isLightBefore;
@@ -222,7 +222,7 @@ namespace Pachari.Game
         public void Start(CombatEnemyDefinition foe)
         {
             enemyId = foe?.Id;
-            moves = BossMoves.HeavyOf(foe);
+            moves = ArrayOf(BossMoves.HeavyOf(foe));
             isLightBefore = BossMoves.IsStrong(foe);
             interval = foe?.AttackInterval ?? 1;
             (first, every) = BossMoves.RhythmOf(interval);
@@ -233,17 +233,19 @@ namespace Pachari.Game
         /// <summary>The boss has changed. Its moves go on where they were, under other names: they are of the same kinds in the same order.</summary>
         public void Become(SecondForm form)
         {
-            if (form != null && form.Moves.Count == moves.Count) moves = form.Moves;
+            if (form != null && form.Moves.Count == moves.Length) moves = ArrayOf(form.Moves);
         }
 
-        private bool IsMove(int number) => moves.Count > 0 && number >= first && (number - first) % every == 0;
-        private BossMove MoveAt(int number) => moves[(number - first) / every % moves.Count];
+        private static BossMove[] ArrayOf(IReadOnlyList<BossMove> list) => list as BossMove[] ?? System.Linq.Enumerable.ToArray(list);
+
+        private bool IsMove(int number) => moves.Length > 0 && number >= first && (number - first) % every == 0;
+        private BossMove MoveAt(int number) => moves[(number - first) / every % moves.Length];
 
         /// <summary>The move that comes next, and in how many seconds.</summary>
         /// <param name="sinceBlow">Seconds since the last blow.</param>
         public (BossMove move, double seconds) Coming(double sinceBlow)
         {
-            if (moves.Count == 0) return (null, 0);
+            if (moves.Length == 0) return (null, 0);
             int number = blow + 1 <= first ? first : first + ((blow - first) / every + 1) * every;
             return (MoveAt(number), Math.Max(0, (number - blow) * interval - sinceBlow));
         }
@@ -252,7 +254,7 @@ namespace Pachari.Game
         /// <param name="through">The part of a heavy blow that gets through the guard; 1 without one.</param>
         public (BossMove move, double seconds, double worst) Warning(double sinceBlow, double through = 1)
         {
-            if (moves.Count == 0) return (null, 0, 0);
+            if (moves.Length == 0) return (null, 0, 0);
             var (move, seconds) = Coming(sinceBlow);
             return seconds <= BossMoves.WarnSeconds ? (move, seconds, BossMoves.WorstOf(enemyId, move) * through) : (null, 0, 0);
         }
@@ -262,7 +264,7 @@ namespace Pachari.Game
         public BossBlow Next(double sinceBlow, double through = 1)
         {
             blow++;
-            if (moves.Count == 0) return new BossBlow(null, 1);
+            if (moves.Length == 0) return new BossBlow(null, 1);
             if (!IsMove(blow))
             {
                 double strength = isLightBefore && IsMove(blow + 1) ? BossMoves.LightBefore : 1 - weaker;

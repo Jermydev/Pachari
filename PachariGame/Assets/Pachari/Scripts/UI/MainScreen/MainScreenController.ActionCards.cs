@@ -78,6 +78,11 @@ namespace Pachari.UI
             }
             selectedCraftingRecipe = null;
             SetDisplay(craftingPanels, false);
+            if (IsCombatSkill(selected.Id))
+            {
+                RefreshCards(); // the page of a class shows its fight and no cards (see Select)
+                return;
+            }
             if (selected.Id == "hunting")
             {
                 BuildTrails();
@@ -128,9 +133,7 @@ namespace Pachari.UI
             hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             AddLowCardsLine(low);
             MarkSquares();
-            if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
-                actionsEmpty.text = "You earn combat XP by fighting. Open the Combat page.";
-            else actionsEmpty.text = "Coming soon.";
+            actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             if (actionsHint != null)
             {
