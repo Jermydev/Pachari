@@ -44,7 +44,7 @@ namespace Pachari.Game
         /// <summary>Runs are tried in steps as short as this. In the long steps of the time away an archer drank a little earlier than live, and lost a third as many runs.</summary>
         private const float TrialStepSeconds = .5f;
         // Live play and the long steps of the time away drink at slightly different moments.
-        private const int SparePotionPercent = 10, SparePotions = 2;
+        internal const int SparePotionPercent = 10, SparePotions = 2;
 
         /// <summary>The part of the speed bonus that can end in the middle of a run (a surge, a meal, friends at the fire), set by the session.</summary>
         public Func<string, int> PassingSpeedBonus;
