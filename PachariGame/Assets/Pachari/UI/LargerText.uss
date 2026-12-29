@@ -2,7 +2,7 @@
    which the screen has only then. */
 .text-110 {
     --lt-list: 276px; --lt-row: 50px; --lt-percent: 20px; --lt-percent-top: -6px; --lt-percent-width: 42px; --lt-level: 38px;
-    --lt-bar: 60px; --lt-bar-box: 54px;
+    --lt-bar: 60px; --lt-bar-box: 54px; --lt-news: 528px;
     --lt-slot: 116px; --lt-slot-high: 126px; --lt-slot-name: 60px; --lt-slot-icon: 50px; --lt-slot-icon-left: 24px; --lt-slot-icon-long: 64px; --lt-slot-icon-long-left: 29px;
     --lt-card: 380px; --lt-found: 76px; --lt-card-chest: 560px;
     --lt-tab: 178px; --lt-tab-high: 48px; --lt-outfit: 150px; --lt-outfit-high: 122px;
@@ -11,7 +11,7 @@
 }
 .text-125 {
     --lt-list: 290px; --lt-row: 54px; --lt-percent: 23px; --lt-percent-top: -8px; --lt-percent-width: 46px; --lt-level: 40px;
-    --lt-bar: 64px; --lt-bar-box: 58px;
+    --lt-bar: 64px; --lt-bar-box: 58px; --lt-news: 600px;
     --lt-slot: 124px; --lt-slot-high: 134px; --lt-slot-name: 68px; --lt-slot-icon: 54px; --lt-slot-icon-left: 28px; --lt-slot-icon-long: 72px; --lt-slot-icon-long-left: 33px;
     --lt-card: 410px; --lt-found: 86px; --lt-card-chest: 620px;
     --lt-tab: 194px; --lt-tab-high: 52px; --lt-outfit: 166px; --lt-outfit-high: 136px;
@@ -20,7 +20,7 @@
 }
 .text-140 {
     --lt-list: 306px; --lt-row: 60px; --lt-percent: 25px; --lt-percent-top: -8px; --lt-percent-width: 50px; --lt-level: 44px;
-    --lt-bar: 68px; --lt-bar-box: 62px;
+    --lt-bar: 68px; --lt-bar-box: 62px; --lt-news: 672px;
     --lt-slot: 134px; --lt-slot-high: 146px; --lt-slot-name: 76px; --lt-slot-icon: 60px; --lt-slot-icon-left: 33px; --lt-slot-icon-long: 82px; --lt-slot-icon-long-left: 38px;
     --lt-card: 440px; --lt-found: 96px; --lt-card-chest: 680px;
     --lt-tab: 212px; --lt-tab-high: 58px; --lt-outfit: 184px; --lt-outfit-high: 152px;
@@ -79,6 +79,7 @@
 .computer.text-140 .resource-change-bar .skill-forecast__metric--eta { padding-right: 138px; }
 .larger-text .item-toast-stack--bar, .larger-text .content-toast-stack--bar { bottom: 13px; }
 .larger-text .item-toast-stack--bar .item-toast, .larger-text .content-toast-stack--bar .content-toast { height: 66px; padding-top: 2px; padding-bottom: 4px; }
+.larger-text .content-toast-stack--bar .content-toast { max-width: var(--lt-news); }
 
 /* The bank */
 .larger-text .bank-slot { width: var(--lt-slot); height: var(--lt-slot-high); }

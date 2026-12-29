@@ -161,7 +161,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ItIsOneShortLineAtEveryLevelOfEverySkill()
+        public void ItIsShortLinesAtEveryLevelOfEverySkill()
         {
             int empty = 0, longest = 0;
             foreach (var skill in database.Skills)
@@ -172,11 +172,14 @@ namespace Pachari.Tests
                     var found = At(session, skill.Id, level - 1, level);
                     TestContext.WriteLine($"{skill.DisplayName} level {level}. {found.Text}");
                     if (!found.Any) { empty++; Assert.IsEmpty(found.Text); continue; }
-                    longest = Math.Max(longest, found.Text.Length);
-                    Assert.LessOrEqual(found.Text.Length, 85, $"{skill.Id} {level}: {found.Text}");
+                    longest = Math.Max(longest, found.Lines.Max(line => line.Length));
+                    Assert.LessOrEqual(found.Lines.Max(line => line.Length), NewThings.MostLetters, $"{skill.Id} {level}: {found.Text}");
+                    Assert.LessOrEqual(found.Lines.Count(), 2, "what guarding is worth, and what is new");
                     StringAssert.DoesNotContain("\n", found.Text);
                     Assert.AreEqual(found.Names.Count, found.Names.Distinct().Count());
-                    if (found.Names.Count > NewThings.MostNamed) StringAssert.EndsWith($" and {found.Names.Count - NewThings.MostNamed} more", found.Text);
+                    int named = found.Names.Count > 1 && found.Text.Contains(" " + found.Names[1]) ? 2 : 1; // the second is only counted when the line would be too long
+                    if (found.Names.Count > 0) StringAssert.Contains("New: " + found.Names[0], found.Text);
+                    if (found.Names.Count > named) StringAssert.EndsWith($" and {found.Names.Count - named} more", found.Text);
                     foreach (string name in found.Names.Skip(NewThings.MostNamed)) StringAssert.DoesNotContain($" {name} ", found.Text.Replace(',', ' ') + " ");
                     foreach (var upgrade in ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.RequiredLevel <= level)) session.Tools.Grant(upgrade, database);
                 }
@@ -191,7 +194,7 @@ namespace Pachari.Tests
             var session = Player();
             var far = At(session, "melee", 1, 60);
             Assert.Greater(far.Names.Count, 20);
-            Assert.LessOrEqual(far.Text.Length, 85);
+            Assert.LessOrEqual(far.Text.Length, NewThings.MostLetters);
             StringAssert.EndsWith(" more", far.Text);
         }
     }

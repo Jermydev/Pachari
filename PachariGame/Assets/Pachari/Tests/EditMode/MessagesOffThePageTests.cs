@@ -75,6 +75,27 @@ namespace Pachari.Tests
             StringAssert.DoesNotContain(" more", LevelNotes("Smithing").Single(), "the next message tells only of its own level");
         }
 
+        /// <summary>The bar shows one line of a message. What guarding is worth and what is new were one line, and its end was cut away.</summary>
+        [Test] public void AMessageOfALevelIsReadWholeInTheBar() => Cases.Run(this);
+        [Case("defence", 30, 2)]
+        [Case("leatherworking", 90, 1)]
+        private void AMessageOfALevelIsReadWholeInTheBar(string skill, int level, int messages)
+        {
+            Begin();
+            var session = (GameSession)Get("currentSession");
+            session.Skills.SetXp(skill, XpTable.XpForLevel(level - 1));
+            foreach (var upgrade in ToolUpgrades.ForSkill(database, skill).Where(u => u.RequiredLevel < level)) session.Tools.Grant(upgrade, database);
+            Call("ShowBank");
+            News?.Clear();
+            session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+            string name = database.Get(skill).DisplayName;
+            Assert.AreEqual(messages, LevelNotes(name).Length, string.Join(" | ", LevelNotes(name)));
+            foreach (string line in LevelNotes(name)) Assert.LessOrEqual(line.Length - $"{name} level {level}: ".Length, NewThings.MostLetters, line);
+            session.Skills.SetXp(skill, XpTable.XpForLevel(99));
+            Assert.IsNotEmpty(LevelNotes(name));
+            foreach (string line in LevelNotes(name)) StringAssert.StartsWith($"{name} level 99: ", line, "the next level goes on with all of them");
+        }
+
         /// <summary>Loading and the time away give their levels before this page hears of them, and the summary tells about those.</summary>
         [Test]
         public void ALoadedGameTellsOfNoLevels()

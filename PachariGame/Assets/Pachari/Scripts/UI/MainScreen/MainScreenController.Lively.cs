@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Game;
 using Pachari.Skills;
 using UnityEngine.UIElements;
@@ -42,11 +43,11 @@ namespace Pachari.UI
             if (cards.TryGetValue(action, out var card)) lively.Glow(card.BarFill?.parent);
         }
 
-        // The message of each skill's last level and the level it began at. While it is on the screen the next level goes on with it.
-        private readonly Dictionary<string, (VisualElement toast, int from)> levelNotes = new();
+        // The messages of each skill's last level and the level they began at. While they are on the screen the next level goes on with them.
+        private readonly Dictionary<string, (List<VisualElement> toasts, int from)> levelNotes = new();
 
-        // A level that opens something says what it is, in one line (see NewThings). A click goes there. Only while the game is played: what happened in
-        // the time away is told by the summary, before this page hears of levels.
+        // A level that opens something says what it is, in one or two messages of one short line (see NewThings). A click goes there. Only while the
+        // game is played: what happened in the time away is told by the summary, before this page hears of levels.
         private void TellNewThings(SkillDefinition skill, int oldLevel, int newLevel)
         {
             if (skill == null || currentSession == null) return;
@@ -55,15 +56,19 @@ namespace Pachari.UI
             string title = $"{skill.DisplayName} level {newLevel}";
             notifications.AddEvent($"{title}. {found.Text}", System.DateTime.Now);
             // The first levels take seconds: one message for a skill at a time, and it tells everything since the one before it came.
-            if (levelNotes.TryGetValue(skill.Id, out var last) && last.toast != null && (last.toast.parent != null || heldNews.Contains(last.toast)))
+            if (levelNotes.TryGetValue(skill.Id, out var last) && last.toasts.Any(toast => toast.parent != null || heldNews.Contains(toast)))
             {
                 oldLevel = System.Math.Min(oldLevel, last.from);
                 found = NewThings.At(currentSession, database, skill, oldLevel, newLevel);
-                heldNews.Remove(last.toast);
-                last.toast.RemoveFromHierarchy();
+                foreach (var toast in last.toasts)
+                {
+                    heldNews.Remove(toast);
+                    toast.RemoveFromHierarchy();
+                }
             }
             var link = found.Link;
-            levelNotes[skill.Id] = (ShowContentToast(skill.Icon, title, found.Text, () => { if (link != null) OpenFound(link); else Select(skill); }), oldLevel);
+            levelNotes[skill.Id] = (found.Lines.Select(line => ShowContentToast(skill.Icon, title, line, () => { if (link != null) OpenFound(link); else Select(skill); }))
+                .Where(toast => toast != null).ToList(), oldLevel);
         }
 
         private void ShowLevelUp(string skillId, int level)

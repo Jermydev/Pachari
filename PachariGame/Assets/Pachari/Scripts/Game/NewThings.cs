@@ -13,8 +13,10 @@ namespace Pachari.Game
     /// </summary>
     public sealed class NewThings
     {
-        /// <summary>So many are named, the others are counted.</summary>
+        /// <summary>So many are named, the others are counted. With longer names than one line holds it is only the first.</summary>
         public const int MostNamed = 2;
+        /// <summary>The bottom bar shows one line of each message and cuts the rest away.</summary>
+        internal const int MostLetters = 60;
 
         // ---- All words of the message ----
         internal static string AttackWords(string name) => $"the attack {name}";
@@ -40,16 +42,14 @@ namespace Pachari.Game
 
         private readonly List<string> names = new();
 
-        /// <summary>"New: Ember Crater, Cinderhorn Ram and 2 more", all in one line; empty when there is nothing.</summary>
-        public string Text
-        {
-            get
-            {
-                string list = names.Count == 0 ? "" : "New: " + (names.Count <= MostNamed ? string.Join(" and ", names)
-                    : $"{string.Join(", ", names.Take(MostNamed))} and {names.Count - MostNamed} more");
-                return Sentence.Length == 0 ? list : list.Length == 0 ? Sentence : $"{Sentence} {list}";
-            }
-        }
+        /// <summary>The small messages, each of them one short line: the sentence, and "New: Ember Crater, Cinderhorn Ram and 2 more".</summary>
+        public IEnumerable<string> Lines => new[] { Sentence, List }.Where(line => line.Length > 0);
+        /// <summary>The same in one, for the list of notifications; empty when there is nothing.</summary>
+        public string Text => string.Join(" ", Lines);
+
+        private string List => names.Count == 0 ? "" : Naming(MostNamed) is var named && named.Length <= MostLetters ? named : Naming(1);
+        private string Naming(int most) => "New: " + (names.Count <= most ? string.Join(" and ", names)
+            : $"{string.Join(", ", names.Take(most))} and {names.Count - most} more");
 
         private void Add(string name, SearchEntry link = null)
         {
