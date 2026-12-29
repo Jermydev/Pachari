@@ -135,7 +135,6 @@ namespace Pachari.UI
                 "woodcutting" => action.RequiredLevel < 35 ? "oakwood" : "forest",
                 "mining" => Species(action) switch
                 {
-                    "stone" or "quartz" or "sand_bucket" => "quarry_terraces",
                     "copper_ore" or "topaz_vein" => "quarry_canyon",
                     "jade_vein" or "emerald_vein" => "quarry_grotto",
                     "coal" => "quarry_lanterns",
@@ -144,9 +143,9 @@ namespace Pachari.UI
                     "obsidian" or "ruby_vein" => "quarry_caldera",
                     "silver_ore" or "sapphire_vein" or "cobalt_ore" => "quarry_depths",
                     "starmetal_ore" or "aetherite_ore" => "quarry_crater",
-                    _ => "mine"
+                    _ => "quarry_terraces" // stone, quartz and sand
                 },
-                "fishing" => action.RequiredLevel < 35 ? "lake" : "marsh",
+                "fishing" => action.AreaScene,
                 _ => "garden"
             };
             var art = Resources.Load<Texture2D>($"Pachari/Frontier/{id}_{Species(action)}");

@@ -555,7 +555,7 @@ namespace Pachari.UI
             string species = biggest != null ? biggest.Id.Replace("raw_", "") : "minnow";
             var art = Resources.Load<Texture2D>($"Pachari/Frontier/fishing_{species}");
             subject.image = art != null ? art : biggest?.Icon;
-            var water = Resources.Load<Texture2D>("Pachari/Frontier/" + (string.IsNullOrEmpty(fishingCast.AreaScene) ? "lake" : fishingCast.AreaScene));
+            var water = Resources.Load<Texture2D>("Pachari/Frontier/" + fishingCast.AreaScene);
             if (water != null) scene.style.backgroundImage = new StyleBackground(water);
         }
     }
