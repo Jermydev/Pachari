@@ -71,6 +71,7 @@ namespace Pachari.UI
             // The small pictures on the cards: only the one that is worked on moves. The ore stands in the middle, over the picture.
             ["forest"] = new[] { Leaf(.05f, 0, .95f, .9f, 4, Green), Firefly(.1f, .4f, .9f, .9f, 3, Gold) },
             ["oakwood"] = new[] { Leaf(.05f, 0, .95f, .9f, 4, Amber), Firefly(.1f, .4f, .9f, .9f, 3, Gold) },
+            ["mine"] = new[] { Dust(.05f, .1f, .95f, .9f, 5, Pale), Sparkle(.42f, .35f, .58f, .8f, 3, White) },
             ["quarry"] = new[] { Dust(.05f, .1f, .95f, .9f, 5, Pale), Sparkle(.42f, .42f, .58f, .64f, 3, White) },
             ["quarry_caldera"] = new[] { Spark(.05f, .2f, .95f, .95f, 6, Fire), Sparkle(.42f, .42f, .58f, .64f, 3, White) },
             ["caldera"] = new[] { Spark(.05f, .2f, .95f, .95f, 7, Fire) },
@@ -79,6 +80,7 @@ namespace Pachari.UI
             ["pasture"] = new[] { Dust(.05f, .1f, .95f, .9f, 6, Gold), Leaf(.1f, 0, .9f, .9f, 2, Green) },
             ["peaks"] = new[] { Dust(.02f, .05f, .98f, .95f, 9, White) },
             ["marsh"] = new[] { Firefly(.05f, .2f, .95f, .8f, 5, Teal), Ripple(.45f, .67f, .67f, .89f, 2, Blue) },
+            ["lake"] = new[] { Ripple(.27f, .53f, .87f, .575f, 1, Blue), Ripple(.41f, .57f, .66f, .78f, 2, Blue), Glint(.25f, .51f, .88f, .59f, 3, White), Glint(.39f, .59f, .69f, .8f, 3, White) },
         };
 
         private static readonly LifeSpot[] None = System.Array.Empty<LifeSpot>();

@@ -76,6 +76,7 @@ namespace Pachari.Tests
         private static readonly Dictionary<string, (Vector2 size, Rect[] water)> ByHand = new()
         {
             ["fishing"] = (new Vector2(1536, 1024), new[] { Rect.MinMaxRect(.21f, .33f, .65f, .8f), Rect.MinMaxRect(.31f, .33f, .65f, .93f), Rect.MinMaxRect(.58f, .7f, .662f, .95f), Rect.MinMaxRect(.76f, .3f, .88f, .47f) }),
+            ["lake"] = (new Vector2(616, 240), new[] { Rect.MinMaxRect(.24f, .5f, .9f, .6f), Rect.MinMaxRect(.38f, .5f, .7f, .82f) }),
             ["marsh"] = (new Vector2(616, 240), new[] { Rect.MinMaxRect(.42f, .64f, .7f, .92f) }),
         };
 
