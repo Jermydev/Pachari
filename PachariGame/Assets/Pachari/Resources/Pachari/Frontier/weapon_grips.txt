@@ -26,7 +26,7 @@ item_duskwyrm_shield shield 20 127 128 127 4
 item_elite_wyrmshield shield 20 126 128 126 6
 item_wyrmshield shield 20 126 128 126 6
 item_pine_staff staff 36 107 145 221 31 66.6
-item_pine_wand wand 19 61 197 221 24 44.9
+item_pine_wand wand 19 59 196 228 26 40.1
 item_birch_staff staff 36 110 149 231 20 57.5
 item_birch_wand wand 19 68 204 226 30 47.2
 item_boglight_wand wand 19 48 209 232 12 60.3
@@ -36,14 +36,14 @@ item_oak_wand wand 19 61 198 230 22 37.3
 item_mirejaw_staff staff 36 104 151 226 30 65.5
 item_pyre_staff staff 36 117 148 228 37 64.8
 item_yew_staff staff 36 109 146 222 32 63.4
-item_yew_wand wand 19 58 200 222 27 56.0
-item_cinder_wand wand 19 62 199 222 26 55.0
+item_yew_wand wand 19 55 199 225 29 48.2
+item_cinder_wand wand 19 60 197 226 31 50.5
 item_maple_staff staff 36 108 146 220 33 68.6
 item_maple_wand wand 19 62 199 229 22 36.6
 item_pendulum_staff staff 36 111 152 232 15 73.0
 item_ash_staff staff 36 109 145 223 31 63.5
 item_ash_wand wand 19 65 199 228 36 55.1
-item_tidemother_wand wand 19 65 194 207 30 59.4
+item_tidemother_wand wand 19 58 196 213 41 49.8
 item_tidemother_staff staff 36 103 152 225 30 68.9
 item_elite_rimecaller staff 36 109 148 235 8 64.9
 item_rimecaller staff 36 110 149 232 10 65.3
@@ -60,20 +60,20 @@ item_ironwood_staff staff 36 108 146 222 33 63.6
 item_ironwood_wand wand 19 63 199 229 22 35.4
 item_sun_scepter staff 36 91 170 224 27 70.1
 item_elderwood_staff staff 36 108 145 223 31 61.1
-item_elderwood_wand wand 19 59 203 219 20 66.4
+item_elderwood_wand wand 19 57 198 233 22 53.4
 item_casting_vote_wand wand 19 57 202 213 40 69.5
 item_nightmaw_staff staff 36 101 144 226 26 66.7
 item_starwood_staff staff 36 104 149 219 34 70.7
 item_starwood_wand wand 19 57 200 234 21 34.2
-item_long_evening_wand wand 19 62 194 222 25 38.2
-item_duskwyrm_wand wand 19 61 197 226 26 60.6
+item_long_evening_wand wand 19 58 197 228 27 40.8
+item_duskwyrm_wand wand 19 59 199 233 25 55.1
 item_duskwyrm_staff staff 36 105 146 224 20 65.9
 item_moonfang_blade sword 26 65 200 220 24 43.0
 item_pine_spear spear 40 107 147 231 23 52.9
 item_stone_sword sword 23 59 195 230 24 48.6
 item_stone_mace sword 19 66 194 224 36 75.2
 item_birch_spear spear 40 106 148 231 23 57.4
-item_goblin_toasting_fork spear 40 104 149 240 13 64.8
+item_goblin_toasting_fork spear 40 104 152 229 26 65.4
 item_copper_greatsword greatsword 34 66 191 231 21 53.0
 item_copper_sword sword 26 51 203 232 23 44.6
 item_copper_mace sword 19 61 196 217 40 76.2
@@ -113,8 +113,8 @@ item_bloodstone_sword sword 26 58 203 223 22 44.6
 item_bloodstone_mace sword 19 64 191 222 33 75.5
 item_galeshriek_spear spear 40 103 151 244 10 67.0
 item_redwood_spear spear 40 106 147 231 23 52.4
-item_thorn_lance spear 40 108 148 228 21 51.5
-item_winterbite sword 28 65 157 226 30 71.3
+item_thorn_lance spear 40 106 147 231 23 49.4
+item_winterbite sword 28 72 170 209 33 74.3
 item_cedar_spear spear 40 107 147 231 23 53.9
 item_cinderhorn_spear spear 40 110 148 249 7 62.5
 item_black_sun_spear spear 40 108 148 251 4 66.9
