@@ -331,6 +331,53 @@ namespace Pachari.Tests
             Assert.Greater(combat.DefeatedCount(dungeon.Id), runs, "the next runs begin without arrows");
         }
 
+        /// <summary>
+        /// The miss that is due goes on from run to run, in the tried runs as in the played ones, and a mage has no other bad luck. With water a minor potion fails about once in
+        /// a hundred runs there. When every tried run began with a fresh luck it was called strong enough.
+        /// </summary>
+        [Test]
+        public void APotionThatFailsAMageNowAndThenIsCalledTooWeak()
+        {
+            var dungeon = database.Dungeons.Single(d => d.Id == "buried_sun");
+            var session = Fighter(91);
+            DungeonSimulation.Open(session, dungeon.Id);
+            var combat = session.Combat;
+            combat.TakeType(CombatDamageType.Water);
+            var (minor, small) = (database.FindItem("minor_health_potion"), database.FindItem("small_health_potion"));
+            Assert.IsFalse(combat.IsStrongEnough(minor, dungeon, "magic"));
+            Assert.IsTrue(combat.IsStrongEnough(small, dungeon, "magic"), "the next one never fails");
+
+            int Lost(ItemDefinition potion, double luck)
+            {
+                var row = new RunStart { Health = combat.PlayerMaximumHealth };
+                return Enumerable.Range(1, 600).Count(number => combat.PlayOut(dungeon, "magic", potion, number, out _, row, luck).CanFall);
+            }
+            int really = Lost(minor, 1), tried = Lost(minor, CombatManager.TrialLuck);
+            Assert.Less(really, 30, "now and then at most");
+            Assert.Greater(tried, Math.Max(6, really * 2), "with bad luck much more often, so a few hundred tried runs find it");
+            Assert.AreEqual(0, Lost(small, CombatManager.TrialLuck));
+        }
+
+        /// <summary>What is due after one run comes in the next, and the worst luck begins with a miss at once.</summary>
+        [Test]
+        public void TheMissThatIsDueIsNotForgottenBetweenTwoRuns()
+        {
+            var kept = new HitLuck(() => .999);
+            int Misses(HitLuck luck, int hits) => Enumerable.Range(0, hits).Count(_ => !luck.Hits(75));
+            Assert.AreEqual(0, Misses(kept, 3), "three quarters of a miss are due");
+            Assert.AreEqual(1, Misses(kept, 2), "and it comes with the next hits");
+            Assert.IsFalse(new HitLuck(() => 0, 1).Hits(95));
+
+            var dungeon = database.Dungeons.Single(d => d.Id == "sunken_mine");
+            var session = Fighter(dungeon.RecommendedLevel);
+            var row = new RunStart { Health = session.Combat.PlayerMaximumHealth };
+            session.Combat.PlayOut(dungeon, "melee", database.FindItem("large_health_potion"), 1, out _, row);
+            var after = row.Hits;
+            Assert.IsNotNull(after);
+            session.Combat.PlayOut(dungeon, "melee", database.FindItem("large_health_potion"), 2, out _, row);
+            Assert.AreSame(after, row.Hits);
+        }
+
         /// <summary>A hit without any kind, as a spell without its element, is never right and never wrong.</summary>
         [Test]
         public void AHitWithoutAKindMeetsThePlainDodgeChance()

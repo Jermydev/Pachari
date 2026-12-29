@@ -26,6 +26,8 @@ namespace Pachari.Game
     {
         public int Health;
         public SpecialFight Special;
+        /// <summary>The miss that is due. It is not forgotten between two runs. Null: nothing is due yet.</summary>
+        public HitLuck Hits;
         /// <summary>The seconds until the next potion can be drunk.</summary>
         public double PotionWait;
         /// <summary>How long the last run took.</summary>
@@ -51,7 +53,9 @@ namespace Pachari.Game
 
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
         private bool unlucky;
-        /// <summary>In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>). 1 in every real fight.</summary>
+        /// <summary>
+        /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>), and more hits miss (<see cref="HitChanceNow"/>). 1 in every real fight.
+        /// </summary>
         private double luckShare = 1;
         /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
         private bool trial;
@@ -129,6 +133,7 @@ namespace Pachari.Game
                   assumesArrows = true, assumedArrows = arrows, OldArrowRule = OldArrowRule, ArrowPoints = ArrowPoints, Element = Element };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
+            run.hitLuck = worstLuck ? new HitLuck(() => 0, 1) : carried?.Hits;
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
             if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
             double seconds = 0;
@@ -147,7 +152,7 @@ namespace Pachari.Game
             }
             finally { Random.state = luck; }
 
-            if (carried != null) (carried.Health, carried.PotionWait, carried.Seconds) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds);
+            if (carried != null) (carried.Health, carried.PotionWait, carried.Seconds, carried.Hits) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, run.hitLuck);
             if (arrows != null)
             {
                 arrowsFrom[0] = plenty;

@@ -24,6 +24,11 @@ namespace Pachari.Game
         /// </summary>
         internal const double TrialLuck = .4;
         /// <summary>
+        /// A mage blocks and dodges nothing. All their bad luck is hits that miss, so of a hundred hits that can miss so many more do, times the luck that is missing. With 30 a
+        /// potion that really fails once in a hundred runs fails in about ten of a hundred tried ones, and one that never fails still never does.
+        /// </summary>
+        private const int TriedMisses = 30;
+        /// <summary>
         /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
         /// <see cref="RiskAnHour"/> means in the lands.
         /// </summary>
@@ -205,7 +210,8 @@ namespace Pachari.Game
             var fight = new SpecialFight(Specials, true);
             if (row == 0) fight.ChargeLike(Special);
             else fight.ChargeTo(style, skills.GetLevel(style), row * .754877666 % 1, row * .569840291 % 1);
-            return new RunStart { Special = fight, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
+            var hits = new HitLuck(() => UnityEngine.Random.value, row * .414213562 % 1 - row * .732050808 % 1); // as much due as in the middle of a night
+            return new RunStart { Special = fight, Hits = hits, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
         }
 
         private sealed class BareRuns

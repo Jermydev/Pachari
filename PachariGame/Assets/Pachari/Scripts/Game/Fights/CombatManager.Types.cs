@@ -61,9 +61,12 @@ namespace Pachari.Game
         /// <summary>Of a hundred hits of this class on the enemy so many hit; the others miss. The one place where it is worked out.</summary>
         public int HitChance(CombatEnemyDefinition enemy, string style) => enemy == null ? 100 : enemy.Spot.HitChance(DamageTypeOf(style));
 
-        // The hits of the fight that runs. The worst luck there is misses as soon as it can.
+        // For the next hit. In a copy that is judged more of those miss that can miss at all.
+        private int HitChanceNow => HitChance(CurrentEnemy, ActiveSkillId) is var chance && (chance >= 100 || luckShare >= 1) ? chance : chance - (int)Math.Round((1 - luckShare) * TriedMisses);
+
+        // The hits of the fight that runs, and of all after it.
         private HitLuck hitLuck;
-        private HitLuck HitLuckNow => hitLuck ??= new HitLuck(unlucky ? () => 0 : () => UnityEngine.Random.value);
+        private HitLuck HitLuckNow => hitLuck ??= new HitLuck(() => UnityEngine.Random.value);
 
         /// <summary>The player's hit went past the enemy.</summary>
         public event Action Missed;

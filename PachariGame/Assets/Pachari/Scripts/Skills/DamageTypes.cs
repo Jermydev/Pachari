@@ -95,7 +95,8 @@ namespace Pachari.Skills
         private readonly Func<double> roll;
 
         /// <param name="roll">A number from 0 to 1 for every miss: when the next one comes. Always 0 is the worst luck there is, a miss as soon as one can be.</param>
-        public HitLuck(Func<double> roll) => this.roll = roll;
+        /// <param name="due">What is left of the hits before, from -1 to 1: at 1 the next miss comes at once.</param>
+        public HitLuck(Func<double> roll, double due = 0) => (this.roll, this.due) = (roll, due);
 
         /// <summary>One hit with this chance, from 0 to 100. A sure one can not miss; the miss that was due comes with a later hit.</summary>
         public bool Hits(int chance, bool isSure = false)

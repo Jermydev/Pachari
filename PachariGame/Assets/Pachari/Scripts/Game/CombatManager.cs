@@ -279,7 +279,7 @@ namespace Pachari.Game
                     playerBlows++;
                     DrinkBefore(playerDue);
                     // A hit that a special attack goes off with never misses.
-                    if (HitLuckNow.Hits(HitChance(CurrentEnemy, ActiveSkillId), Special.IsReadyIn(ActiveSkillId, skills.GetLevel(ActiveSkillId), interval)))
+                    if (HitLuckNow.Hits(HitChanceNow, Special.IsReadyIn(ActiveSkillId, skills.GetLevel(ActiveSkillId), interval)))
                     {
                         int hit = PlayerDamage() * LuckyHits(ActiveSkillId, unlucky ? neverLucky : rollBelow);
                         enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
