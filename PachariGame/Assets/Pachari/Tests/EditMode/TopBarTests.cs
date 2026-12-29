@@ -61,7 +61,7 @@ namespace Pachari.Tests
         public void WhatCanBeClickedHasAFrameUnderTheMouseAndForTheKeyboard()
         {
             var all = Begin(false); // the frame stays without the screen effects
-            Background Behind(VisualElement e) { LayOut(); return e.resolvedStyle.backgroundImage; }
+            (Background, Color) Behind(VisualElement e) { LayOut(); return (e.resolvedStyle.backgroundImage, e.resolvedStyle.backgroundColor); } // a frame, or light on the wood
             foreach (var thing in all)
             {
                 if (thing.ClassListContains("skill-row--selected")) continue; // it has its frame all the time
@@ -89,11 +89,11 @@ namespace Pachari.Tests
             Begin(true);
             var card = (VisualElement)Call("ShowContentToast", null, "A message", "Click it.", null);
             for (int i = 0; i < 20; i++) Picture(50);
-            var (place, before) = (card.worldBound, card.resolvedStyle.backgroundImage);
+            var (place, before) = (card.worldBound, card.resolvedStyle.backgroundColor);
             Mark(card, "Hover", true);
             Mouse<PointerEnterEvent>(card);
             Picture(50);
-            Assert.AreNotEqual(before, card.resolvedStyle.backgroundImage);
+            Assert.AreNotEqual(before, card.resolvedStyle.backgroundColor);
             Assert.AreEqual(place, card.worldBound);
             for (int i = 0; i < 16; i++) Picture(500);
             Assert.IsNull(card.panel, "nine seconds, also under the mouse");

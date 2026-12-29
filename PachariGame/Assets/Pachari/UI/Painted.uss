@@ -77,7 +77,7 @@
 .computer .content-toast.content-toast--gold .content-toast__title, .computer .content-toast.friend-moment .content-toast__title { color: rgb(243, 182, 80); }
 
 /* ===== Buttons ===== */
-.computer .button, .computer .records-button { background-image: url("../Art/UI/Painted/button.png"); -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.34px; color: rgb(246, 229, 192); }
+.computer .button, .computer .records-button { background-image: url("../Art/UI/Painted/button.png"); -unity-slice-left: 23; -unity-slice-right: 23; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.68px; color: rgb(246, 229, 192); }
 .computer .button:hover:enabled, .computer .records-button:hover:enabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgb(255, 232, 206); color: rgb(255, 250, 236); }
 .computer .button:active:enabled, .computer .records-button:active:enabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgb(186, 164, 150); }
 .computer .button:disabled, .computer .records-button:disabled { background-image: url("../Art/UI/Painted/button.png"); -unity-background-image-tint-color: rgba(150, 140, 136, 0.6); color: rgb(176, 164, 150); }
@@ -98,6 +98,7 @@
 .computer #skill-mastery-button { min-width: 82px; }
 .computer.larger-text .button.equipment-toggle { min-width: 136px; }
 .computer.larger-text #skill-mastery-button { min-width: 112px; }
+.computer .button.help-mark, .computer .button.eye-mark, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled { padding: 0; }
 .computer .button.equipment-toggle--better { color: rgb(169, 216, 124); }
 
 /* ===== Gathering and hunting: things on a ridge, the chosen one large in front ===== */
@@ -145,8 +146,9 @@
 .scene-herbalism .gather-panel__ground { background-image: url("../Art/UI/Painted/bed_garden.png"); }
 .skill-detail-host .gather-panel > .landscape { position: absolute; right: 47%; bottom: 22px; margin: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); overflow: visible; }
 .skill-detail-host .gather-panel > .landscape > .landscape__subject { width: 100%; height: 100%; margin: 0; }
-.gather-panel__side { position: absolute; left: 54%; right: 16px; top: 0; bottom: 30px; justify-content: center; }
-.gather-panel .gather-card { max-width: 440px; }
+.gather-panel__side { position: absolute; left: 54%; right: 16px; top: 0; bottom: 22px; justify-content: center; }
+.gather-panel .gather-card { max-width: 620px; }
+.gather-panel .gather-card, .gather-panel .gather-card > .bar, .gather-panel__buttons, .gather-panel .gather-card > .action-card__heading, .gather-panel .gather-card > .action-card__needs { flex-shrink: 0; }
 .gather-panel .gather-card .action-card__icon-frame, .gather-panel .gather-card .action-card__needs-caption, .gather-panel .gather-card .action-card__need .action-card__bank-pill { display: none; }
 /* The amount stands under the thing on the ridge. */
 .gather-panel .gather-card .action-card__owned { position: absolute; visibility: hidden; }
@@ -258,11 +260,12 @@
 
 /* ===== The shop: the goods stand on one long shelf, name and price under them. What is bought once is a calm list on the one board ===== */
 .computer .shop-view { -unity-background-image-tint-color: rgb(150, 138, 146); }
-.computer .shop-view .side-view__header { background-image: none; margin: 0; padding: 0; min-height: 0; height: 0; }
+/* What one has and the peddler stand at the top right, beside the words of the tabs. */
+.computer .shop-view .side-view__header { position: absolute; left: 46%; right: 52px; top: 24px; flex-direction: column; align-items: flex-end; justify-content: flex-start; background-image: none; margin: 0; padding: 0; min-height: 0; }
 .computer .shop-view .side-view__header > .detail__name { display: none; }
-.computer .shop-line { position: absolute; right: 52px; top: 6px; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-view .side-view__status.shop-status { position: absolute; right: 52px; top: 6px; text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-view .shop-merchant-button { position: absolute; right: 52px; top: 36px; }
+.computer .shop-line { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; font-size: var(--text-17); color: rgb(246, 229, 192); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .shop-view .side-view__status.shop-status { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .shop-view .shop-merchant-button { position: relative; right: 0; top: 0; margin: 4px 0 0 0; }
 .computer .shop-view .shop-categories { margin: 0; }
 .computer .button.sold-lately-button, .computer .button.sold-lately-button:hover:enabled, .computer .button.sold-lately-button:active:enabled, .computer .button.sold-lately-button:disabled { background-image: none; min-width: 0; height: auto; padding: 5px 8px 6px 8px; border-bottom-width: 2px; border-color: rgba(214, 185, 138, 0.218); color: rgb(246, 229, 192); font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .shop-groups { margin: 0; padding: 0; }

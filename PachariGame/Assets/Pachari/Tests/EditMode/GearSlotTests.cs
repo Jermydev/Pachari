@@ -19,7 +19,8 @@ namespace Pachari.Tests
         private static Label Count(VisualElement slot) => slot.Q<Label>(className: "gear-slot__count");
         private static bool Seen(VisualElement e) => e.resolvedStyle.display != DisplayStyle.None;
 
-        private static void AllAreRight(List<VisualElement> slots, string where)
+        /// <summary>On the gear board of the fight the things hang without a word: the name is on the card one gets by pointing at it.</summary>
+        private static void AllAreRight(List<VisualElement> slots, string where, bool withWords = true)
         {
             Assert.IsNotEmpty(slots, where);
             foreach (var slot in slots)
@@ -27,7 +28,9 @@ namespace Pachari.Tests
                 var (word, count, room) = (Word(slot), Count(slot), slot.contentRect);
                 string which = $"{where}: {word.text}";
                 Assert.AreEqual(room.height - 4f, slot.Q(className: "gear-slot__picture").layout.height, 1f, which);
-                Assert.IsTrue(Seen(word) && word.text.Length > 0, which);
+                Assert.IsTrue(word.text.Length > 0, which);
+                if (!withWords && !Seen(word)) continue;
+                Assert.IsTrue(Seen(word), which);
                 float Wide(Label label) => label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 bool beside = count.text.Length > 0 && count.worldBound.yMax > word.worldBound.yMin + 3f;
                 Assert.LessOrEqual(Wide(word) + (beside ? Wide(count) + 4f : 0f), room.width, which);
@@ -49,7 +52,8 @@ namespace Pachari.Tests
                 TextAt(percent);
                 Frames();
                 var slots = root.Q("combat-equipment-slots").Query(className: "gear-slot").ToList();
-                AllAreRight(slots, $"fight at {percent}%");
+                AllAreRight(slots, $"fight at {percent}%", false);
+                Assert.IsTrue(slots.Where(s => !s.ClassListContains("gear-slot--empty")).All(s => !Seen(Word(s))), "what one wears is a picture");
                 VisualElement Slot(string word) => slots.First(s => Word(s).text == word);
                 Assert.IsTrue(Slot("Ring").ClassListContains("gear-slot--empty"));
                 Assert.IsTrue(Slot("Both hands").ClassListContains("gear-slot--taken"));

@@ -15,7 +15,7 @@ namespace Pachari.Tests
         private const float CameraHole = 105f; // of 2340 pixels, as on a Galaxy S26 Ultra
 
         [TearDown]
-        public void AComputerAgain() { Set("phoneLayout", false); Pachari.Game.PhoneWords.On = false; root.RemoveFromClassList("phone"); }
+        public void AComputerAgain() { Set("phoneLayout", false); Pachari.Game.PhoneWords.On = false; root.RemoveFromClassList("phone"); root.AddToClassList("computer"); }
 
         [Test]
         public void EverythingStandsInsideTheBar([Values(2340, 3120)] int width, [Values] bool numbers, [Values(100, 110, 120)] int size)
@@ -31,6 +31,7 @@ namespace Pachari.Tests
             // Only now: the screen looks at its new size, sees that this is a computer and would take it off again.
             Set("phoneLayout", true);
             root.AddToClassList("phone");
+            root.RemoveFromClassList("computer");
             Call("BuildSkillList"); // no Combat button there
             var tiles = root.Q("header-nav").Children().ToList();
             Assert.AreEqual(8, tiles.Count);
@@ -88,6 +89,7 @@ namespace Pachari.Tests
             LayOut();
             Set("phoneLayout", true);
             root.AddToClassList("phone");
+            root.RemoveFromClassList("computer");
             root.EnableInClassList("larger-text", larger);
             Call("ShowItemInfo", database.FindItem("barnacled_chest"), false);
             var routes = database.AllItems.SelectMany(i => ItemRoutes.Sources(session, database, i).Concat(ItemRoutes.Uses(session, database, i)))

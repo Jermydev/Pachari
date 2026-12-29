@@ -175,7 +175,7 @@ namespace Pachari.UI
 
         // ---- The ridge ----
 
-        private const float PlaceStep = 158f, PlaceStepMost = 216f, PlacePictureLeast = 100f, PlacePictureMost = 190f, PlaceWords = 50f, FrontLeast = 236f, FrontMost = 440f;
+        private const float PlaceStep = 158f, PlaceStepMost = 216f, PlacePictureLeast = 100f, PlacePictureMost = 190f, PlaceWords = 50f, FrontLeast = 284f, FrontMost = 440f;
         private const int MostOnARidge = 9;
 
         private readonly List<VisualElement> ridges = new();
@@ -194,7 +194,7 @@ namespace Pachari.UI
             float step = Mathf.Floor(Mathf.Min(width / inARow, PlaceStepMost * (1f + LettersLarger * .2f)));
             float begins = skillDetail is ScrollView scroll ? scroll.contentContainer.WorldToLocal(container.worldBound.position).y : 0f;
             if (float.IsNaN(begins)) begins = 0f;
-            float words = Mathf.Ceil(PlaceWords * larger), least = Mathf.Ceil(FrontLeast * (1f + LettersLarger * .5f));
+            float words = Mathf.Ceil(PlaceWords * larger), least = Mathf.Ceil(FrontLeast * (1f + LettersLarger * .7f));
             float picture = Mathf.Floor(Mathf.Clamp(Mathf.Min(step - 8f, (host - begins - least) / rows - words), PlacePictureLeast, PlacePictureMost));
             for (int i = 0; i < places.Count; i++)
             {
