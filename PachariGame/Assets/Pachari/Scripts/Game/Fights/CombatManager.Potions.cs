@@ -93,7 +93,7 @@ namespace Pachari.Game
             return weaker ?? stronger ?? strongest;
         }
 
-        // In a dungeon runs start by themselves only when the worst luck can not end them, so the strict rule counts there.
+        // In a dungeon the strict rule counts: one bad moment there costs the whole run.
         // Against crushing blows no kind helps: they must not make the player drink the dearest one first.
         private bool SuitsTheFight(ItemDefinition potion) =>
             HoldsOut(potion, CurrentEnemy, ActiveSkillId) || activeDungeon == null && MakesUpForBlows(potion, CurrentEnemy, ActiveSkillId);

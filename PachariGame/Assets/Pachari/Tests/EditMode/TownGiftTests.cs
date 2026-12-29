@@ -50,6 +50,8 @@ namespace Pachari.Tests
             public readonly Queue<(ulong from, ulong to, string text)> Mail = new();
             /// <summary>Whether this message gets lost.</summary>
             public Func<string, bool> Lost = _ => false;
+            /// <summary>This player still has the game from before arrows were single shots: it says 1 with "who" and "town", and only understands 1.</summary>
+            public Player Old;
             public readonly List<string> Said = new();
             /// <summary>This player's game stands still: what comes waits for it.</summary>
             public Player Frozen;
@@ -92,6 +94,8 @@ namespace Pachari.Tests
                     var (from, to, text) = Mail.Dequeue();
                     Said.Add(text);
                     if (Lost(text)) continue;
+                    if (Old != null && (from == Old.Id || to == Old.Id) && (text.StartsWith("build:who|") || text.StartsWith("build:town|")))
+                        text = (from == Old.Id ? text.Replace("|2|", "|1|") : text.Replace("|2|", "|9|"));
                     if (Frozen?.Id == to) unread.Add((from, text)); else Here.FirstOrDefault(p => p.Id == to)?.Lobby.Hear(from, text);
                 }
             }
@@ -307,7 +311,7 @@ namespace Pachari.Tests
             var host = NewHost(camp, out _, out _, out _);
             var guest = NewPlayer(camp, 2);
             void Frames(int count) { for (int i = 0; i < count; i++) { foreach (var player in camp.Here.ToList()) player.Sync.Tick(1f / 60f); camp.Deliver(); } }
-            int Count(string word) => camp.Said.Count(t => t.StartsWith($"build:{word}|1|{host.Session.ProfileId}"));
+            int Count(string word) => camp.Said.Count(t => t.StartsWith($"build:{word}|2|{host.Session.ProfileId}"));
 
             // Somebody arrives: the host says who it is when the camp changes and at their first word, not in every frame between.
             Frames(120);
@@ -639,16 +643,16 @@ namespace Pachari.Tests
             camp.Play(30);
             Assert.IsNull(guest.Sync.Host);
             // One that says it in another way is not understood, and one that says nonsense is not believed.
-            foreach (string text in new[] { "build:town|2|abc|inn=1|", "build:town|1|abc", "build:town|1||inn=1|", "build:", "build:yours|a|b|c", "build:took|x|y|z|w", "build:ok|x|y|5", "build:give|x|y|blacksmith|2|stone|x", null, "" })
+            foreach (string text in new[] { "build:town|1|abc|inn=1|", "build:town|2|abc", "build:town|2||inn=1|", "build:", "build:yours|a|b|c", "build:took|x|y|z|w", "build:ok|x|y|5", "build:give|x|y|blacksmith|2|stone|x", null, "" })
                 guest.Lobby.Hear(1, text);
             Assert.IsNull(guest.Sync.Host);
-            guest.Lobby.Hear(1, "build:town|1|abc|inn=99,castle=4,blacksmith=xw|blacksmith*stone*10*20*5,blacksmith*stone*10*2*9,castle*stone*10*1*1,blacksmith**10*0*10,blacksmith*<b>*5*0*5,blacksmith*stone*10*2*6");
+            guest.Lobby.Hear(1, "build:town|2|abc|inn=99,castle=4,blacksmith=xw|blacksmith*stone*10*20*5,blacksmith*stone*10*2*9,castle*stone*10*1*1,blacksmith**10*0*10,blacksmith*<b>*5*0*5,blacksmith*stone*10*2*6");
             Assert.AreEqual(TownCatalog.MaxLevel, guest.Sync.Host.Levels.GetLevel("inn"));
             CollectionAssert.AreEqual(new[] { "/10/0", "stone/10/6" }, guest.Sync.Host.Needs.Select(n => $"{n.Item}/{n.Count}/{n.Room}"));
             Assert.IsNull(host.Sync.Host);
 
             // Only the host's word counts, and only for its own gifts.
-            guest.Lobby.Hear(7, "build:town|1|zzz|inn=3|");
+            guest.Lobby.Hear(7, "build:town|2|zzz|inn=3|");
             Assert.AreEqual("abc", guest.Sync.Host.Profile);
             long before = host.Session.Town.Given(House, 1);
             host.Lobby.Hear(2, $"build:yours|g1|{host.Session.ProfileId}|{House}|2|{item}|99999999999");
@@ -658,6 +662,52 @@ namespace Pachari.Tests
             host.Lobby.Hear(2, $"build:yours|g4|{host.Session.ProfileId}|{House}|2|{item}|4");
             host.Lobby.Hear(2, $"build:yours|g4|{host.Session.ProfileId}|{House}|2|{item}|4");
             Assert.AreEqual(before + 4, host.Session.Town.Given(House, 1), "the same gift counts once");
+        }
+
+        /// <summary>An arrow of the old game is worth ten of the new one, so nothing may be given between the two; and nothing may get lost by that.</summary>
+        [Test]
+        public void NothingIsGivenBetweenAnOldAndANewGameUntilBothAreNew([Values(false, true)] bool hostIsOld)
+        {
+            var camp = new Camp();
+            var host = NewHost(camp, out string item, out _, out _);
+            var guest = NewPlayer(camp, 2);
+            guest.Session.Inventory.Add(item, 10);
+            camp.Play(12);
+            // A gift that was on its way when one of the two got the new game.
+            camp.Lost = text => text.StartsWith("build:yours");
+            Assert.IsTrue(guest.Sync.Give(guest.Need(item), 4));
+            camp.Play(2);
+            Assert.AreEqual((6L, 4L), (guest.Session.Inventory.Count(item), guest.Held(item)));
+            guest.Save();
+            host.Save();
+            guest.Crash(camp);
+            host.Crash(camp);
+            camp.Lost = _ => false;
+            host.Start(camp);
+            guest.Start(camp);
+            camp.Old = hostIsOld ? host : guest;
+            camp.Said.Clear();
+            camp.Play(60);
+            Assert.IsNull(guest.Sync.Host, "the guest sees their own town");
+            Assert.IsTrue(guest.Sync.IsWaiting(guest.Session.TownGifts.Held.Single()));
+            Assert.AreEqual((6L, 4L, 0L), (guest.Session.Inventory.Count(item), guest.Held(item), host.Session.Town.Given(House, 1)));
+            Assert.IsTrue(camp.Said.All(t => t.StartsWith("build:who|") || t.StartsWith("build:town|")), "nothing is offered or handed over");
+
+            // Said all the same: nothing of it counts, and nobody gets an answer.
+            camp.Said.Clear();
+            string to = host.Session.ProfileId;
+            foreach (string text in new[] { $"build:give|x1|{to}|{House}|2|{item}|3", $"build:yours|x2|{to}|{House}|2|{item}|3", "build:done|x2" }) host.Lobby.Hear(2, text);
+            string gift = guest.Session.TownGifts.Held.Single().id;
+            foreach (string text in new[] { $"build:ok|{gift}|{to}|4", $"build:no|{gift}|{to}|full", $"build:took|{gift}|{to}|4|" }) guest.Lobby.Hear(1, text);
+            camp.Deliver();
+            Assert.IsEmpty(camp.Said);
+            Assert.AreEqual((6L, 4L, 0L), (guest.Session.Inventory.Count(item), guest.Held(item), host.Session.Town.Given(House, 1)));
+
+            // Both have the new game: the gift arrives, once.
+            camp.Old = null;
+            camp.Play(30);
+            Assert.AreEqual((6L, 0L, 4L), (guest.Session.Inventory.Count(item), guest.Held(item), host.Session.Town.Given(House, 1)));
+            Assert.IsNotNull(guest.Sync.Host);
         }
 
         [Test]

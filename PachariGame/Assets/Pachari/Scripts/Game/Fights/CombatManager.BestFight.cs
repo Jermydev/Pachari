@@ -26,7 +26,7 @@ namespace Pachari.Game
         private const double SoonSeconds = 3600;
         private const int RunsToJudge = 20;
 
-        // A dungeon is one run: the next only starts by itself when it is safe. So the question is whether this one is lost more often than not.
+        // For a dungeon the question is whether a run is lost more often than not.
         private bool FallsMostRuns()
         {
             var potion = NextPotion;
