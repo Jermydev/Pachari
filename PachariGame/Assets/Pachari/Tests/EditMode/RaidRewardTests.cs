@@ -44,9 +44,18 @@ namespace Pachari.Tests
         [Test] public void AWinPaysAboutTwiceTheBestAreaForTheSameTime() => Cases.Run(this);
         private void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3, 4, 5)] int index)
         {
-            var db = Database();
             var boss = RaidCatalog.Bosses[index];
-            var session = RaidSimulation.Crafted(db, boss.Level);
+            var (xp, gold) = BestAreas(Database(), boss.Level);
+            const double hours = 13 / 60.0;
+            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
+            Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
+            Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
+        }
+
+        /// <summary>An hour in the best areas for a player of this level in crafted gear, without bonuses, on average over the three classes.</summary>
+        private static (double xp, double gold) BestAreas(SkillDatabase db, int level)
+        {
+            var session = RaidSimulation.Crafted(db, level);
             // Every area open, as if its bosses were beaten.
             var records = (Dictionary<string, long>)typeof(CombatManager).GetField("Records", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session.Combat);
             foreach (var enemy in db.CombatAreas.SelectMany(a => a.Enemies)) records[enemy.Id] = 99;
@@ -56,7 +65,7 @@ namespace Pachari.Tests
             {
                 double bestXp = 0, bestGold = 0;
                 foreach (var area in db.CombatAreas)
-                    foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
+                    foreach (var enemy in area.Enemies.Where(e => e.Level <= level))
                     {
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                         bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
@@ -65,10 +74,7 @@ namespace Pachari.Tests
                 xp += bestXp / 3;
                 gold += bestGold / 3;
             }
-            const double hours = 13 / 60.0;
-            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
-            Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
-            Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
+            return (xp, gold);
         }
 
         [Test] public void TheLobbyPromisesExactlyWhatAWinPays() => Cases.Run(this);
@@ -83,9 +89,81 @@ namespace Pachari.Tests
                 StringAssert.Contains($"{paid.Gold:N0} gold", text);
                 if (style < 1_000_000) StringAssert.Contains($"{style:N0} combat XP", text);
                 if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defense XP", text);
-                bool less = paid.Gold < boss.Gold || style < boss.Xp;
-                Assert.AreEqual(less, text.Contains("so you get"), $"level {level}: it says why it is less, and only then");
+                bool other = paid.Gold != boss.Gold || style != boss.Xp;
+                Assert.AreEqual(other, text.Contains("so you get"), $"level {level}: it says why it is less, or more, and only then");
             }
+        }
+
+        /// <summary>Cinderhorn's XP grows by 13 percent for each level from 70 to 90, Nightmaw's by 4 from 90 on. Nothing else does: no gold, no other boss, and nobody below the level of the boss gets more.</summary>
+        [Test]
+        public void TheXpOfCinderhornAndNightmawGrowsAboveTheirLevelAndNothingElse()
+        {
+            foreach (var boss in RaidCatalog.Bosses)
+                for (int level = boss.MinimumLevel; level <= XpTable.MaxLevel; level++)
+                {
+                    string where = $"{boss.Id} at {level}";
+                    var (gold, xp) = RaidRewards.WinPay(boss, level);
+                    double share = RaidRewards.LevelShare(level, boss.Level), before = boss.Xp * share * Math.Pow(.93, Math.Max(0, boss.Level - level));
+                    double grown = boss.Id == "cinderhorn" && level > 70 ? Math.Pow(1.13, Math.Min(level, 90) - 70) : boss.Id == "nightmaw" && level > 90 ? Math.Pow(1.04, level - 90) : 1;
+                    Assert.AreEqual(boss.Gold * share, gold, .001, where);
+                    Assert.AreEqual(before * grown, xp, xp * 1e-9, where);
+                    if (level <= boss.Level) Assert.AreEqual(before, xp, where);
+                    if (level > boss.MinimumLevel && level <= boss.Level) Assert.Greater(xp, RaidRewards.WinPay(boss, level - 1).xp, where);
+                }
+        }
+
+        /// <summary>The XP grows with the class that gets it. Who goes as a class that is still below the boss gets what they always got, however strong they are as another.</summary>
+        [Test]
+        public void AStrongKnightDoesNotRaiseALowMageWithIt()
+        {
+            foreach (var (id, best) in new[] { ("cinderhorn", 90), ("nightmaw", 99) })
+            {
+                var boss = RaidCatalog.Find(id);
+                (long mage, long defence, long gold) Pay(int mage)
+                {
+                    var result = new RaidResult { Boss = boss, Won = true };
+                    RaidRewards.Roll(result, 1, best, Magic, Database(), new System.Random(1), classLevel: style => style == "magic" ? mage : best);
+                    var promised = RaidRewards.WinPay(boss, best, mage);
+                    Assert.AreEqual(promised.xp, result.Xp.Single(x => x.skillId == "magic").xp, .51, "the lobby promises the same");
+                    return (result.Xp.Single(x => x.skillId == "magic").xp, result.Xp.Single(x => x.skillId == "defence").xp, result.Gold);
+                }
+                var low = Pay(boss.Level - 30);
+                Assert.AreEqual(boss.Xp * RaidRewards.LevelShare(best, boss.Level), low.mage, 1);
+                Assert.AreEqual(low, Pay(boss.Level), "no more than at the level of the boss");
+                var high = Pay(best);
+                Assert.Greater(high.mage, low.mage * 1.4);
+                Assert.AreEqual(high.mage / (double)low.mage, high.defence / (double)low.defence, .001, "Defense learns its part of it, as in every fight");
+                Assert.AreEqual(low.gold, high.gold);
+            }
+        }
+
+        [Test]
+        public void WhoStandsAboveCinderhornIsToldWhatItPaysThem()
+        {
+            var boss = RaidCatalog.Find("cinderhorn");
+            StringAssert.DoesNotContain("so you get", Pachari.UI.RaidView.WinText(boss, 70));
+            StringAssert.Contains("You are 1 level above it, so you get 113% of the XP.", Pachari.UI.RaidView.WinText(boss, 71));
+            string text = Pachari.UI.RaidView.WinText(boss, 80);
+            StringAssert.Contains("33,000 gold", text);
+            StringAssert.Contains("814,696 combat XP", text);
+            StringAssert.Contains("You are 10 levels above it, so you get 339% of the XP.", text);
+            StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and 533% of the XP. The shards and the gear stay the same.", Pachari.UI.RaidView.WinText(boss, 84));
+            StringAssert.Contains("You are 3 levels below it, so you get 80% of the XP.", Pachari.UI.RaidView.WinText(boss, 67));
+
+            string Mage(int best, int mage) => Pachari.UI.RaidView.WinText(boss, best, classLevel: mage);
+            StringAssert.Contains("You are 2 levels above it, so you get 128% of the XP.", Mage(80, 72));
+            StringAssert.Contains("240,000 combat XP", Mage(80, 50));
+            StringAssert.DoesNotContain("so you get", Mage(80, 50));
+            StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and XP. The shards and the gear stay the same.", Mage(84, 50));
+            StringAssert.Contains("You are 14 levels above it, so you get 96% of the gold and 123% of the XP.", Mage(84, 72));
+        }
+
+        /// <summary>Between two bosses no weekend at a raid is a waste of time any more: Cinderhorn stays near the best area, and never pays more than about twice as much.</summary>
+        [Test] public void CinderhornKeepsUpWithTheAreasUntilNightmaw() => Cases.Run(this);
+        private void CinderhornKeepsUpWithTheAreasUntilNightmaw([Values(72, 74, 76, 78, 80, 82, 84, 86, 88)] int level)
+        {
+            double ratio = RaidRewards.WinPay(RaidCatalog.Find("cinderhorn"), level).xp / (BestAreas(Database(), level).xp * 13 / 60);
+            Assert.That(ratio, Is.InRange(.9, 2.2), $"{ratio:0.00} times the best area at {level}");
         }
 
         [Test]

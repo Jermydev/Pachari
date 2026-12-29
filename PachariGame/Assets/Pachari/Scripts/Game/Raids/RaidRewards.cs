@@ -52,13 +52,26 @@ namespace Pachari.Game
         }
 
         /// <summary>
+        /// How much the XP of a boss grows with a player above its level: 1 up to that level, so nobody gets more by going too early. From 70 on the areas pay
+        /// far more from level to level, and the XP that Cinderhorn pays at 70 was worth less than the same time in an area from 74 on. Gold, shards and gear do not grow.
+        /// </summary>
+        /// <param name="classLevel">The level of the class that gets the XP, not the best one: a strong Knight does not raise their low Mage with it.</param>
+        public static double XpGrowth(RaidBoss boss, int classLevel)
+        {
+            var (perLevel, until) = boss.Id switch { "cinderhorn" => (1.13, 90), "nightmaw" => (1.04, XpTable.MaxLevel), _ => (1, boss.Level) };
+            return Math.Pow(perLevel, Math.Max(0, Math.Min(classLevel, until) - boss.Level));
+        }
+
+        /// <summary>
         /// The gold and the XP of a win for a player of this level who did a fair part: the lobby promises this and
         /// <see cref="Roll"/> pays it. The XP goes to the styles used and to Defence, as the player stood (GuardRules).
         /// </summary>
-        public static (double gold, double xp) WinPay(RaidBoss boss, int level)
+        /// <param name="level">The best level of the player.</param>
+        /// <param name="classLevel">The level of the class they fight as; the same when left out.</param>
+        public static (double gold, double xp) WinPay(RaidBoss boss, int level, int? classLevel = null)
         {
             double share = LevelShare(level, boss.Level);
-            return (boss.Gold * share, boss.Xp * share * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level)));
+            return (boss.Gold * share, boss.Xp * share * XpGrowth(boss, classLevel ?? level) * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level)));
         }
 
         /// <summary>The share of the gold and XP this player gets, from what they did of an even part.</summary>
@@ -74,10 +87,11 @@ namespace Pachari.Game
 
         /// <param name="partStanding">The part of the damage with a style that the player did standing in a way, from 0 to 1: that decides how the XP is shared between the weapon and Defence. All of it in Attack without it.</param>
         /// <param name="xpBonus">What adds to the XP of a style or of Defense, in percent.</param>
-        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance, double> partStanding = null, Func<string, double> xpBonus = null)
+        /// <param name="classLevel">The level of a style; the best one for all of them without it.</param>
+        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance, double> partStanding = null, Func<string, double> xpBonus = null, Func<string, int> classLevel = null)
         {
             var boss = result.Boss;
-            var win = WinPay(boss, level);
+            var win = WinPay(boss, level, boss.Level); // how it grows hangs on the class, so that comes below
             result.Gold = (long)Math.Round(win.gold * share);
             // A lost raid never pays more than the supplies one player brought cost.
             if (!result.Won) result.Gold = Math.Min(result.Gold, SuppliesCost(boss, database));
@@ -87,7 +101,7 @@ namespace Pachari.Game
             if (all > 0)
                 foreach (string style in RaidFighter.Styles)
                 {
-                    var (weapon, guard) = GuardRules.Shared(stance => partStanding?.Invoke(style, stance) ?? (stance == Stance.Attack ? 1 : 0), xp * damageWith(style) / all);
+                    var (weapon, guard) = GuardRules.Shared(stance => partStanding?.Invoke(style, stance) ?? (stance == Stance.Attack ? 1 : 0), xp * XpGrowth(boss, classLevel?.Invoke(style) ?? level) * damageWith(style) / all);
                     AddXp(result, style, weapon * (1 + (xpBonus?.Invoke(style) ?? 0) / 100));
                     defence += guard;
                 }
