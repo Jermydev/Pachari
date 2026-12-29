@@ -24,18 +24,16 @@ namespace Pachari.Game
         /// </summary>
         internal const double TrialLuck = .4;
         /// <summary>
-        /// A mage blocks and dodges nothing. All their bad luck is hits that miss, so of a hundred hits that can miss so many more do, times the luck that is missing. With 30 a
-        /// potion that really fails once in a hundred runs fails in about ten of a hundred tried ones, and one that never fails still never does.
-        /// </summary>
-        private const int TriedMisses = 30;
-        // With misses more bad luck is not always more danger: a fight that takes longer can go past the one moment at which two blows of a boss come together. So whoever can
-        // miss in there is tried as often again with a real luck.
-        private bool CanMiss(DungeonDefinition dungeon, string style, ItemDefinition ammo) => WithAmmo(ammo, () => dungeon.Waves.Any(w => HitChance(w.Enemy, style) < 100));
-        /// <summary>
         /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
         /// <see cref="RiskAnHour"/> means in the lands.
         /// </summary>
         private const double FairerHours = 50;
+        /// <summary>While enemies dodge: this part of the blocks and dodges comes in the tried runs, for so many hours, or less when they are so many times away from what is allowed.</summary>
+        internal const double RareLuck = .75;
+        private const double RareHours = 20, FarFrom = 30;
+        /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
+        /// run ends the same way, so the runs say less about the one that goes worse.</summary>
+        private const double LeastReserve = .05, LeastOfAMage = .1;
         /// <summary>In a run of a minute and a half a quarter of the blocks and dodges is missing then, in a longer one less: the more blows, the more the luck evens out.</summary>
         internal static double FairerLuck(double runSeconds) => 1 - .25 * Math.Sqrt(Math.Min(1, 90 / runSeconds));
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
@@ -58,6 +56,9 @@ namespace Pachari.Game
             /// <summary>How long one run takes.</summary>
             public double length;
             public RunStart carried;
+            /// <summary>While enemies dodge: what was left in each run and how much it counts, and how many of the counted runs were lost.</summary>
+            public readonly List<(double left, double weight)> reserves = new();
+            public double lost, least;
             /// <summary>The answer before the last change of gear or level.</summary>
             public bool? before;
         }
@@ -172,7 +173,7 @@ namespace Pachari.Game
                 || trial.isOver && trial.holds && trial.quarters <= quarters && trial.styleLevel <= level && trial.defenceLevel <= defence);
             if (!known)
                 trials[key] = trial = new Trial
-                    { gear = gear, quarters = quarters, styleLevel = level, defenceLevel = defence, before = trial is { isOver: true } ? trial.holds : trial?.before };
+                    { gear = gear, quarters = quarters, styleLevel = level, defenceLevel = defence, least = style == "magic" ? LeastOfAMage : LeastReserve, before = trial is { isOver: true } ? trial.holds : trial?.before };
             if (trial.isOver) return trial;
             // With a potion that makes up for the hardest blows there no luck can be bad enough.
             if (trial.runs == 0 && dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
@@ -182,17 +183,44 @@ namespace Pachari.Game
                 // First the worst luck there is. Then every run has a luck of its own, worse than a real one, and the same question gets the same answer.
                 bool worst = trial.runs == 0;
                 if (worst) trial.carried = new RunStart { Health = PlayerMaximumHealth };
-                else if (trial.runs % RunsInARow == 1) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
-                var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : trial.runs > TriedRuns ? 1 : TrialLuck);
+                else if (trial.runs % RunsInARow == 1 || trial.carried == null) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
+                var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, EnemiesDodge.IsOn ? RareLuck : trial.again ? FairerLuck(trial.length) : TrialLuck);
                 if (worst) trial.length = trial.carried.Seconds;
                 if (trial.again) trial.seconds += trial.carried.Seconds;
-                if (run.CanFall && !worst && !trial.again) (trial.again, trial.runs) = (true, 0);
+                if (run.CanFall && !worst && !trial.again && !EnemiesDodge.IsOn) (trial.again, trial.runs) = (true, 0);
                 else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, ammo, quarters)
-                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == (CanMiss(dungeon, style, ammo) ? 2 * TriedRuns : TriedRuns));
+                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == TriedRuns);
                 trial.holds = trial.isOver && !run.CanFall;
+                if (EnemiesDodge.IsOn && !worst)
+                {
+                    JudgeByReserve(trial);
+                    if (run.CanFall) trial.carried = null; // the next one begins anew
+                }
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
+        }
+
+        /// <summary>
+        /// While enemies dodge, the runs are tried with <see cref="RareLuck"/>. Bad runs come more often then, and each one counts only as much as it is rarer in a real fight
+        /// (<see cref="RunStart.Weight"/>). Together with how near the others came to a fall (<see cref="NearFalls"/>) that says how often one really comes, even when it is once
+        /// in ten thousand runs.
+        /// </summary>
+        private static void JudgeByReserve(Trial trial)
+        {
+            const double allowed = RiskAnHour / 10;
+            trial.seconds += trial.carried.Seconds;
+            trial.reserves.Add((trial.carried.Reserve, trial.carried.Weight));
+            if (trial.carried.Reserve < trial.least) trial.lost += trial.carried.Weight;
+            trial.holds = false;
+            trial.isOver = trial.lost > allowed * RareHours; // more than may be lost in all the hours
+            if (trial.isOver || trial.runs % TriedRuns != 0) return;
+            double distance = NearFalls.Distance(trial.reserves), hours = trial.seconds / 3600, aRun = allowed * hours / trial.runs;
+            bool Holds(double times) => trial.lost <= allowed * times * hours && distance >= NearFalls.DistanceOf(aRun * times);
+            trial.holds = Holds(1);
+            // Far above what is allowed a part of the hours is enough, and far below too when one more blow could always have been taken. With less than that left a few runs can
+            // miss the one bad moment, and where a potion hardly ever has to wait, only all the hours can say how it ends when it does.
+            trial.isOver = hours >= RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && trial.reserves.Min(r => r.left) >= 1;
         }
 
         /// <summary>

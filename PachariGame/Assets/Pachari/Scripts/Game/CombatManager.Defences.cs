@@ -77,7 +77,10 @@ namespace Pachari.Game
                 if (ActiveSkillId == "melee") AttackBlocked?.Invoke(); else if (ActiveSkillId == "ranged") AttackDodged?.Invoke(); else BarrierHit?.Invoke(IncomingDamage());
                 return true;
             }
-            if (!unlucky && UnityEngine.Random.Range(0, 100) < AvoidChance(ActiveSkillId, move) * luckShare)
+            double avoids = AvoidChance(ActiveSkillId, move);
+            bool avoided = !unlucky && UnityEngine.Random.Range(0, 100) < avoids * luckShare;
+            if (luckShare < 1) WeighLuck(avoids, avoided);
+            if (avoided)
             {
                 if (ActiveSkillId == "melee")
                 {
@@ -98,6 +101,7 @@ namespace Pachari.Game
             else held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
             if (LastBlow >= playerHealth && LastStand()) LastBlow = playerHealth - 1;
+            if (trial) NoteReserve(LastBlow);
             playerHealth -= LastBlow;
             DamageTaken += LastBlow;
             if (held > 0) BarrierHit?.Invoke(held);
