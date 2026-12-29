@@ -366,10 +366,6 @@ namespace Pachari.Game
 
         private string MoreOf(ItemDefinition potion) => PotionWays?.Invoke(potion) is { Length: > 0 } ways ? $" For more, {ways}." : "";
 
-        /// <summary>The kind in the slot is too weak for this dungeon: no other run starts by itself then.</summary>
-        private bool IsTooWeakFor(DungeonDefinition dungeon, RunNeed need) =>
-            need.CanFinish && !need.IsHarmless && RunPotion is { } potion && !IsStrongEnough(potion, dungeon, ActiveSkillId);
-
         /// <summary>How long a raid takes, and the chance to fall in it at which a potion is called too weak for its boss.</summary>
         private const double RaidSeconds = 600, RaidRisk = .25;
 

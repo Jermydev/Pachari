@@ -12,8 +12,8 @@ using UnityEngine;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// "Run it again" for dungeons. What matters most: a run that began by itself is never lost because the potions ran out,
-    /// for every class, also where the boss's rule makes the fight longer or every drink cost two potions.
+    /// "Run it again" for dungeons: the runs go on until their number is reached or the player falls, whatever runs out, and after a fall nothing begins by itself.
+    /// And the number of potions that a run is said to need is enough for every class, also where the boss's rule makes the fight longer or every drink cost two potions.
     /// </summary>
     public class DungeonRunsTests
     {
@@ -65,7 +65,6 @@ namespace Pachari.Tests
                 {
                     var session = Player(dungeon, need.Potions, below);
                     Enter(session, dungeon, style);
-                    if (seed == 0) Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon)); // it tries hundreds of runs out
                     UnityEngine.Random.InitState(seed);
                     float step = seed % 3 == 0 ? CombatManager.AwayStepSeconds : seed % 3 == 1 ? .25f : .05f;
                     Live(session, step, 7200);
@@ -90,11 +89,10 @@ namespace Pachari.Tests
             }
             var poor = Player(dungeon, 100_000);
             Enter(poor, dungeon, "melee");
-            poor.WorkGoals.SetRunsUntilPotionsLow(IdOf(dungeon), "melee");
+            poor.WorkGoals.SetRunsUntilFall(IdOf(dungeon), "melee");
             Assert.IsTrue(poor.Combat.AnotherRunFollows(dungeon));
-            if (poor.Combat.NeedOf(dungeon).Potions == 0) return;
             poor.Inventory.Set(PotionIn(poor), 0);
-            Assert.IsFalse(poor.Combat.AnotherRunFollows(dungeon));
+            Assert.IsTrue(poor.Combat.AnotherRunFollows(dungeon), "also without a potion");
         }
 
         [Test] public void TheWorstRunIsReallyTheWorst() => Cases.Run(this);
@@ -115,8 +113,8 @@ namespace Pachari.Tests
             }
         }
 
-        [Test] public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway() => Cases.Run(this);
-        private void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
+        [Test] public void ItGoesOnWithoutPotionsUntilTheFallLiveAndAway() => Cases.Run(this);
+        private void ItGoesOnWithoutPotionsUntilTheFallLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
         {
             foreach (string id in new[] { "ashen_sanctum", "clockwork_cellar", "hollow_throne" })
             {
@@ -126,7 +124,7 @@ namespace Pachari.Tests
                 Enter(session, dungeon, style);
                 int need = session.Combat.NeedOf(dungeon).Potions;
                 session.Inventory.Set(PotionIn(session), need * 5);
-                Assert.IsTrue(session.WorkGoals.SetRunsUntilPotionsLow(IdOf(dungeon), style));
+                Assert.IsTrue(session.WorkGoals.SetRunsUntilFall(IdOf(dungeon), style));
                 WorkGoal ended = null;
                 session.WorkGoals.Reached += g => ended = g;
                 CombatAwayReport report = null;
@@ -135,24 +133,20 @@ namespace Pachari.Tests
                 {
                     // Two days of fighting teach so much that the lighter dungeons need no potions any more.
                     Assert.AreNotEqual("hollow_throne", id);
-                    Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon));
+                    Assert.AreEqual(0, session.Combat.NeedOf(dungeon).Potions);
                     continue;
                 }
                 long runs = session.Combat.DefeatedCount(id), left = session.Inventory.Count(PotionIn(session)), chests = session.Inventory.Count(dungeon.Chest.Id);
-                Assert.IsFalse(session.Combat.IsDead);
+                Assert.AreEqual(!away, session.Combat.IsDead);
                 Assert.Greater(runs, 1, id);
                 Assert.AreEqual(runs, chests, "a chest for every run");
-                Assert.AreEqual(runs, ended.done);
-                // Whoever is hurt at the end of a run needs more for the next one, and has rested by now when the game was closed.
-                int hurt = (int)Math.Ceiling(session.Combat.PlayerMaximumHealth / (double)Database().FindItem(PotionIn(session)).HealingAmount);
-                Assert.Less(left, Math.Max(need, session.Combat.NeedOf(dungeon).Potions) + 1 + hurt, "not before it had to");
-                Assert.Greater(left, 0);
-                Assert.AreEqual("Your potions run low, and the next run could go wrong.", ended.why);
+                Assert.AreEqual(0, left, "not before the last one was drunk");
+                Assert.IsNull(ended, "a fall is no goal that was reached");
                 Assert.IsEmpty(session.WorkGoals.All);
                 if (!away) continue;
-                Assert.AreEqual((CombatAwayStop.PotionsLow, runs), (report.Stop, (long)report.Runs));
+                Assert.AreEqual((CombatAwayStop.Defeated, runs), (report.Stop, (long)report.Runs));
                 Assert.AreEqual(runs, report.Loot.Single(l => l.item == dungeon.Chest).quantity);
-                Assert.AreSame(ended, report.Goal);
+                Assert.IsNull(report.Goal);
             }
         }
 
@@ -208,22 +202,23 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ANumberOfRunsAlsoEndsEarlyWhenThePotionsRunLow()
+        public void ANumberOfRunsOnlyEndsEarlyWithAFall()
         {
             var dungeon = Dungeon("hollow_throne");
             var session = Player(dungeon, 150);
             Enter(session, dungeon, "magic");
+            session.Inventory.Set(PotionIn(session), session.Combat.NeedOf(dungeon).Potions);
             session.WorkGoals.SetRunsAgain(IdOf(dungeon), "magic", 10);
             var report = session.ApplyOfflineProgress(T0, T0.AddHours(48)).Fight;
-            Assert.AreEqual(CombatAwayStop.PotionsLow, report.Stop);
+            Assert.AreEqual(CombatAwayStop.Defeated, report.Stop);
             Assert.That(report.Runs, Is.InRange(1, 10));
             Assert.AreEqual(report.Runs, session.Inventory.Count(dungeon.Chest.Id));
         }
 
         [Test]
-        public void WithoutAPotionOnlyASafeRunIsMadeAgain()
+        public void WithoutAPotionTheRunsGoOnToo()
         {
-            // Far above the dungeon nothing can go wrong. At its level it can.
+            // Far above the dungeon nothing can go wrong. At its level the player falls.
             var camp = Dungeon("sunken_mine");
             foreach (bool high in new[] { true, false })
             {
@@ -232,12 +227,13 @@ namespace Pachari.Tests
                 DungeonSimulation.Open(session, camp.Id);
                 Enter(session, camp, "melee");
                 var need = session.Combat.NeedOf(camp);
-                Assert.AreEqual(high, session.Combat.HasEnoughForARun(camp), $"{need.Potions}");
-                if (!high) StringAssert.Contains("no potion", session.Combat.WhyNoOtherRun(camp));
-                session.WorkGoals.SetRunsUntilPotionsLow(IdOf(camp), "melee");
-                if (!high) continue;
+                Assert.AreEqual(high, need.IsHarmless);
+                Assert.IsEmpty(session.Combat.WhyNoOtherRun(camp));
+                session.WorkGoals.SetRunsUntilFall(IdOf(camp), "melee");
+                Assert.IsTrue(session.Combat.AnotherRunFollows(camp));
                 var report = session.ApplyOfflineProgress(T0, T0.AddHours(10)).Fight;
-                Assert.AreEqual(CombatAwayStop.StillFighting, report.Stop, "they never run low");
+                Assert.AreEqual(high ? CombatAwayStop.StillFighting : CombatAwayStop.Defeated, report.Stop);
+                if (!high) continue;
                 Assert.Greater(report.Runs, 20);
             }
         }
@@ -307,12 +303,14 @@ namespace Pachari.Tests
             Assert.AreEqual((CombatAwayStop.GoalReached, 2), (report.Stop, report.Runs), "only the runs made while away");
             Assert.AreEqual(4, loaded.Combat.DefeatedCount(camp.Id));
 
-            session.WorkGoals.SetRunsUntilPotionsLow(IdOf(camp), "melee");
-            loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(T0))), Database());
-            Assert.IsTrue(loaded.WorkGoals.For(IdOf(camp)).untilPotionsLow);
+            session.WorkGoals.SetRunsUntilFall(IdOf(camp), "melee");
+            string json = JsonUtility.ToJson(session.ToSaveData(T0));
+            StringAssert.Contains("\"untilPotionsLow\":true", json, "the name in the saves from before, which mean the fall now");
+            loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(json), Database());
+            Assert.IsTrue(loaded.WorkGoals.For(IdOf(camp)).IsUntilFall);
 
             var old = JsonUtility.FromJson<WorkGoal>("{\"id\":\"mining.iron\",\"amount\":50,\"level\":0,\"done\":7,\"skill\":\"mining\"}");
-            Assert.IsFalse(old.untilPotionsLow || old.IsRuns);
+            Assert.IsFalse(old.IsUntilFall || old.IsRuns);
         }
 
         [Test]
@@ -329,6 +327,69 @@ namespace Pachari.Tests
                 if (away) Assert.AreEqual(CombatAwayStop.Defeated, session.ApplyOfflineProgress(T0, T0.AddHours(9)).Fight.Stop); else Live(session);
                 Assert.AreEqual(!away, session.Combat.IsDead);
                 Assert.IsEmpty(session.WorkGoals.All);
+                NothingBeginsByItself(session, dungeon);
+            }
+        }
+
+        /// <summary>After a fall the player begins again, nobody else: with the game open, on their feet again, after loading and while away.</summary>
+        private static void NothingBeginsByItself(GameSession session, DungeonDefinition dungeon)
+        {
+            long runs = session.Combat.DefeatedCount(dungeon.Id), xp = session.Skills.GetXp("melee"), lost = session.Combat.LastDeathXpLoss;
+            void Rests(GameSession of, string when)
+            {
+                for (int i = 0; i < 4 * 3600; i++) of.Combat.Tick(1f);
+                Assert.IsFalse(of.Combat.IsActive, when);
+                Assert.IsNull(of.Combat.GoalId, when);
+                Assert.IsNull(of.Runner.Current, when);
+                Assert.IsEmpty(of.WorkGoals.All, when);
+                Assert.AreEqual((runs, xp, lost), (of.Combat.DefeatedCount(dungeon.Id), of.Skills.GetXp("melee"), lost), when);
+            }
+            GameSession Loaded() => GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(T0))), Database());
+            Rests(session, "with the game open");
+            Rests(Loaded(), "after loading");
+            var away = Loaded();
+            Assert.IsNull(away.ApplyOfflineProgress(T0, T0.AddHours(10))?.Fight, "a night later");
+            Rests(away, "a night later");
+            session.Combat.Respawn();
+            Rests(session, "on their feet again");
+            Enter(session, dungeon, "melee");
+            Assert.IsNull(session.WorkGoals.For(IdOf(dungeon)), "going in again is one run");
+            session.Combat.Stop();
+        }
+
+        /// <summary>The save is made in a run whose potions are gone, so the fall comes after loading.</summary>
+        [Test]
+        public void AFallAfterLoadingEndsTheRunsToo()
+        {
+            var dungeon = Dungeon("hollow_throne");
+            var session = Player(dungeon, 0);
+            Enter(session, dungeon, "melee");
+            session.WorkGoals.SetRunsUntilFall(IdOf(dungeon), "melee");
+            for (int i = 0; i < 20; i++) session.Combat.Tick(.25f);
+            Assert.IsTrue(session.Combat.IsActive);
+            var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(T0))), Database());
+            Assert.IsTrue(loaded.Combat.IsActive, "loading stops no run for its potions");
+            Assert.IsTrue(loaded.WorkGoals.For(IdOf(dungeon)).IsUntilFall);
+            Live(loaded);
+            Assert.IsTrue(loaded.Combat.IsDead);
+            NothingBeginsByItself(loaded, dungeon);
+        }
+
+        /// <summary>The only stop that is left. No dungeon of the game is like this: its enemy strikes once in a million seconds and has more health than anybody can take.</summary>
+        [Test]
+        public void OnlyARunThatNeverEndsIsNotBegun()
+        {
+            var session = Player(Dungeon("hobgoblin_camp"), 0);
+            foreach (float interval in new[] { 1_000_000f, 2f })
+            {
+                var stone = new CombatEnemyDefinition("test_stone", "Stone", 1, 1_000_000_000, 1, 0, 0, CombatDamageType.Melee, interval, 1, null);
+                var dungeon = new DungeonDefinition("test_dungeon", "Test Dungeon", 1, "", new[] { new DungeonWaveDefinition(stone, 1) }, new CombatDropDefinition[0], Dungeon("hobgoblin_camp").Chest);
+                bool never = interval > 2;
+                Enter(session, dungeon, "melee");
+                session.WorkGoals.SetRunsUntilFall(IdOf(dungeon), "melee");
+                Assert.AreEqual(never ? "Your hits are too weak for another run." : "", session.Combat.WhyNoOtherRun(dungeon));
+                Assert.AreEqual(!never, session.Combat.AnotherRunFollows(dungeon), "whoever can fall in it goes on, and falls");
+                session.Combat.Stop();
             }
         }
 

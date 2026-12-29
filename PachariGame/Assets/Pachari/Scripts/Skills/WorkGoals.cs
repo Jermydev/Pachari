@@ -17,8 +17,9 @@ namespace Pachari.Skills
         public long done;
         /// <summary>The skill that is trained: whose level it is.</summary>
         public string skill;
-        /// <summary>Runs of a dungeon without a number: until the potions run low.</summary>
+        /// <summary>Runs of a dungeon without a number: until the player falls. The name is that of the saves, where it once meant until the potions run low.</summary>
         public bool untilPotionsLow;
+        public bool IsUntilFall => untilPotionsLow;
         /// <summary>Why the runs of a dungeon ended before their number was reached, as a sentence. Only told, never saved.</summary>
         [NonSerialized] public string why;
 
@@ -63,8 +64,8 @@ namespace Pachari.Skills
         /// <summary>The dungeon that is running goes on after this run: this many times more.</summary>
         public bool SetRunsAgain(string id, string skill, int times) => times > 0 && SetAmount(id, skill, times + 1L);
 
-        /// <summary>The same dungeon again and again, until the potions run low.</summary>
-        public bool SetRunsUntilPotionsLow(string id, string skill) =>
+        /// <summary>The same dungeon again and again, until the player falls.</summary>
+        public bool SetRunsUntilFall(string id, string skill) =>
             Set(new WorkGoal { id = id, skill = skill, amount = MostAmount, untilPotionsLow = true });
 
         /// <summary>False when the skill is at that level already.</summary>
