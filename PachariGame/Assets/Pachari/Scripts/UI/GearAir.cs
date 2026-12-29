@@ -14,7 +14,7 @@ namespace Pachari.UI
     internal sealed class GearAir
     {
         private const int HitSparks = 16, VeilAcross = 28, VeilDown = 14, SmokeWisps = 20, HitWisps = 14, Ribbons = 3;
-        private const float HitLasts = 1.5f, TrailLasts = .38f, TrailWide = 14f, VeilLong = 34f, VeilAbove = 16f, VeilBlade = 100f;
+        private const float HitLasts = 1.5f, TrailLasts = .38f, TrailWide = 14f, VeilLong = 34f, VeilAbove = 16f;
 
         private struct Loose { public int Round; public bool IsFree; public Vector2 At; }
         private struct Trace { public Vector2 At; public float Time, Long, Alpha; }
@@ -187,7 +187,6 @@ namespace Pachari.UI
                 low = Mathf.Max(low, depth);
                 high = Mathf.Min(high, depth);
             }
-            float longest = VeilLong * Mathf.Min(1f, (low - high) / (unit * VeilBlade)); // a small blade has little cold air
             // One curtain from end to end: it begins softly behind the ice, is brightest at the edge, thinner the deeper it sinks, and goes a little further on both sides than the edge is long.
             Vector2 first = pose.MultiplyPoint3x4(effect.Rim[0]), last = pose.MultiplyPoint3x4(effect.Rim[^1]);
             float way = Mathf.Sign(Vector2.Dot(last - first, side));
@@ -197,7 +196,7 @@ namespace Pachari.UI
                 Vector2 top = (Vector2)pose.MultiplyPoint3x4(GearEffect.Along(effect.Rim, Mathf.Clamp01(s)).at) + side * (way * over * 110f * unit);
                 float share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.55f, 1f, Mathf.InverseLerp(high, low, Vector2.Dot(top, down))));
                 share *= Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(over) / (over < 0f ? .12f : .2f));
-                float length = longest * (.45f + .55f * Hills(s * 5f + time * .13f, time * .45f, 41)) * (.4f + .6f * share);
+                float length = VeilLong * (.45f + .55f * Hills(s * 5f + time * .13f, time * .45f, 41)) * (.4f + .6f * share);
                 for (int k = 0; k <= VeilDown; k++)
                 {
                     float deep = k / (float)VeilDown * (length + VeilAbove) - VeilAbove, v = Mathf.Max(0f, deep / length), drift = Hills(s * 7f - time * .1f, v * 1.6f - time * .55f, 43);
