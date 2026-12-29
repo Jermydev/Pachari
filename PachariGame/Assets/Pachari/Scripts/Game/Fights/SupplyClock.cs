@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
+using Pachari.Skills;
 
 namespace Pachari.Game
 {
@@ -57,6 +58,11 @@ namespace Pachari.Game
         private double at;
         private long stock;
         private List<Supply> shown = new();
+
+        public IReadOnlyList<Supply> Shown => shown;
+
+        /// <summary>The last answer for this fight still holds, as long as the potions and arrows are the same.</summary>
+        public bool IsFresh(double now, (CombatEnemyDefinition, DungeonDefinition, string) of) => now >= at && now - at < Every && fight is ValueTuple<CombatEnemyDefinition, DungeonDefinition, string> kept && kept.Equals(of);
 
         public IReadOnlyList<Supply> Read(double now, object of, long held, Func<List<Supply>> estimate)
         {

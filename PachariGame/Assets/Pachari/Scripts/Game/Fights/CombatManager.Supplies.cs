@@ -23,6 +23,7 @@ namespace Pachari.Game
 
         private readonly SupplyClock supplyClock = new();
         private double supplySeconds;
+        private (int bank, int gear) suppliesOf;
 
         /// <summary>The same for the fight that runs: the times run down calmly, and do not jump with every blow.</summary>
         public IReadOnlyList<Supply> SuppliesNow
@@ -31,9 +32,16 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return Array.Empty<Supply>();
                 var fight = (activeDungeon == null ? CurrentEnemy : null, activeDungeon, ActiveSkillId);
-                return supplyClock.Read(supplySeconds, fight, StockOf(ActiveSkillId), () => SuppliesFor(fight.Item1, fight.activeDungeon, ActiveSkillId, Math.Max(1, PlayerHealth)));
+                // Asked for with every picture: between two looks nothing is counted again while bank and gear are the same.
+                var goods = (inventory?.Version ?? 0, equipment?.Version ?? 0);
+                if (goods == suppliesOf && supplyClock.IsFresh(supplySeconds, fight)) return supplyClock.Shown;
+                suppliesOf = goods;
+                return ReadSupplies(fight);
             }
         }
+
+        private IReadOnlyList<Supply> ReadSupplies((CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style) fight) =>
+            supplyClock.Read(supplySeconds, fight, StockOf(fight.style), () => SuppliesFor(fight.enemy, fight.dungeon, fight.style, Math.Max(1, PlayerHealth)));
 
         /// <summary>All potions and arrows together: when more of them are gone than a fight can take, some were sold or put away.</summary>
         internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + (style == "ranged" ? ArrowsHeld : 0);
