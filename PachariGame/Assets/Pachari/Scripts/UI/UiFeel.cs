@@ -546,11 +546,18 @@ namespace Pachari.UI
             FollowFocus();
         }
 
+        // What only comes later has no ring yet: the buttons of a chest that is still opening.
+        private static bool IsSeen(VisualElement element)
+        {
+            for (var e = element; e != null; e = e.hierarchy.parent) if (e.resolvedStyle.opacity < .05f) return false;
+            return true;
+        }
+
         // Runs ten times a second, and only while the keyboard or controller is in use: a list can scroll under the ring.
         private void FollowFocus()
         {
             var focused = root.focusController?.focusedElement as VisualElement;
-            bool show = keys && focused != null && focused != root && focused.worldBound.width > 1f;
+            bool show = keys && focused != null && focused != root && focused.worldBound.width > 1f && IsSeen(focused);
             var display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (ring.style.display != display) ring.style.display = display;
             if (!show) return;

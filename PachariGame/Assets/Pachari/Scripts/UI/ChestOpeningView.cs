@@ -24,7 +24,8 @@ namespace Pachari.UI
         private const float Wide = 544f, High = 889f, ChestLeft = 22f, ChestTop = 351f, Chest = 500f, SparkSize = 14f;
         private const float LongestStep = 50f; // a slow moment, as when the pictures are loaded, does not swallow a part of it
 
-        private readonly VisualElement back, stage, behind, dim, front, old, air, cover;
+        private readonly VisualElement back, stage, behind, dim, front, old, air;
+        private readonly Cover cover;
         private readonly VisualElement glow, rays, flash, keyhole, plate, keylight;
         private readonly Image closed;
         private Piece halfBody, halfLid, halfFront, openBody, openLid, openFront;
@@ -54,6 +55,14 @@ namespace Pachari.UI
             public VisualElement Root, Picture;
         }
 
+        // While it plays the mouse meets only this: no card of a find that is not out yet, and a click anywhere jumps to the end.
+        // Only the two buttons lie free, or a controller finds nothing it can press: they jump to the end as well.
+        private sealed class Cover : VisualElement
+        {
+            public VisualElement Free;
+            public override bool ContainsPoint(Vector2 at) => base.ContainsPoint(at) && (Free == null || !Free.worldBound.Contains(this.LocalToWorld(at)));
+        }
+
         public ChestOpeningView()
         {
             name = "chest-opening";
@@ -76,11 +85,11 @@ namespace Pachari.UI
             Stretch(dim);
             front = Field();
             old = Part(front);
+            Stretch(old); // the window that goes keeps its place in it
             air = Part(front);
-            // While it plays the mouse meets only this: no card of a find that is not out yet, and a click anywhere jumps to the end.
-            cover = Part(this);
+            cover = new Cover();
+            Add(cover);
             Stretch(cover);
-            cover.pickingMode = PickingMode.Position;
             RegisterCallback<GeometryChangedEvent>(_ => Fit());
             foreach (var moved in new[] { stage, glow, rays, closed, keyhole, keylight, flash }) moved.usageHints = UsageHints.DynamicTransform;
         }
@@ -100,6 +109,7 @@ namespace Pachari.UI
             }
             isShort = quick && window != null;
             (look, window, buttons, lines) = (pictures, made, madeButtons, madeLines);
+            cover.Free = buttons;
             front.Insert(1, window); // over the old one, and what flies is over it
             BuildChest();
             clock?.Pause();
@@ -114,6 +124,8 @@ namespace Pachari.UI
             Clear(window, 0f);
             Clear(buttons, 0f);
             foreach (var line in lines) { Clear(line.Slot, 0f); Clear(line.Words, 0f); }
+            // The first picture comes before anything has a time: no light may be seen in it. In a hurry the old chest still stands in its own.
+            foreach (var light in isShort ? new[] { rays, flash, keylight } : new[] { glow, rays, flash, keylight, dim }) Seen(light, 0f);
             ShowStep(isShort ? 3 : 0);
             clock = schedule.Execute(Tick).Every(8);
         }
@@ -183,10 +195,12 @@ namespace Pachari.UI
                 var halo = flying[i].Halo = Moved(air);
                 Square(halo, ChestPlan.MiddleX - 180f, ChestPlan.MiddleY - 180f, 360f);
                 halo.style.backgroundImage = Light((LightOf)rank);
+                Seen(halo, 0f);
                 if (rank == 1) continue;
                 var ring = flying[i].Ring = Moved(air);
                 Square(ring, ChestPlan.MiddleX - 120f, ChestPlan.MiddleY - 120f, 240f);
                 Round(ring, 120f);
+                Seen(ring, 0f);
                 ring.style.borderLeftWidth = ring.style.borderRightWidth = ring.style.borderTopWidth = ring.style.borderBottomWidth = 5f;
                 ring.style.borderLeftColor = ring.style.borderRightColor = ring.style.borderTopColor = ring.style.borderBottomColor = (Color)(rank == 2 ? new Color32(134, 194, 255, 255) : new Color32(255, 204, 92, 255));
             }
@@ -493,15 +507,16 @@ namespace Pachari.UI
         {
             if (lights.TryGetValue(kind, out var made) && made != null) return made;
             int size = kind == LightOf.Rays ? 256 : kind >= LightOf.SparkOfUncommon && kind <= LightOf.SparkOfLegendary ? 32 : 128;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "chest light " + kind, hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
-            var pixels = new Color32[size * size];
+            var texture = new Texture2D(size, size, TextureFormat.RGBAHalf, false, true) { name = "chest light " + kind, hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[size * size];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
                     var at = new Vector2((x + .5f) / size * 2f - 1f, (y + .5f) / size * 2f - 1f);
-                    pixels[y * size + x] = kind == LightOf.Rays ? RayAt(at) : Shade(at.magnitude, Stops(kind));
+                    var color = kind == LightOf.Rays ? RayAt(at) : Shade(at.magnitude, Stops(kind));
+                    pixels[y * size + x] = kind is LightOf.Chest or LightOf.Flash or LightOf.Rays ? Soft(color) : color;
                 }
-            texture.SetPixels32(pixels);
+            texture.SetPixels(pixels);
             texture.Apply();
             return lights[kind] = texture;
         }
@@ -520,7 +535,7 @@ namespace Pachari.UI
             _ => new[] { (0f, 255f, 242f, 200f, 1f), (.4f, 255f, 207f, 112f, .67f), (.85f, 255f, 181f, 64f, 0f) },
         };
 
-        private static Color32 Shade(float far, (float at, float r, float g, float b, float a)[] stops)
+        private static Color Shade(float far, (float at, float r, float g, float b, float a)[] stops)
         {
             int i = 1;
             while (i < stops.Length - 1 && far > stops[i].at) i++;
@@ -529,7 +544,7 @@ namespace Pachari.UI
             return Strong(Mathf.Lerp(from.r, to.r, t), Mathf.Lerp(from.g, to.g, t), Mathf.Lerp(from.b, to.b, t), Mathf.Lerp(from.a, to.a, t));
         }
 
-        private static Color32 RayAt(Vector2 at)
+        private static Color RayAt(Vector2 at)
         {
             float far = at.magnitude * 400f, angle = Mathf.Repeat(Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg, 40f);
             float ring = far < 79f ? Mathf.InverseLerp(23f, 79f, far) : Mathf.InverseLerp(373f, 79f, far);
@@ -538,7 +553,22 @@ namespace Pachari.UI
             return Strong(255f, 222f, 134f, ring * ray);
         }
 
+        // The large lights fade out on nearly black ground. The screen knows only 256 steps of "half clear", and in linear light the first of
+        // them is bright enough to end the glow in a hard round edge. A darker color with more of it gives the same light in far finer steps.
+        private static Color Soft(Color color)
+        {
+            if (color.a <= 0f) return Color.clear;
+            float more = Mathf.Max(color.a, Mathf.Min(Mathf.Sqrt(color.a), .25f)), less = color.a / more;
+            return new Color(color.r * less, color.g * less, color.b * less, more);
+        }
+
         // The game mixes in linear light, where something half clear looks brighter than it was chosen.
-        private static Color32 Strong(float r, float g, float b, float a) => new((byte)r, (byte)g, (byte)b, (byte)Mathf.RoundToInt(Mathf.Pow(Mathf.Clamp01(a), 1.8f) * 255f));
+        private static Color Strong(float r, float g, float b, float a)
+        {
+            var color = new Color(r / 255f, g / 255f, b / 255f);
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.linear;
+            color.a = Mathf.Pow(Mathf.Clamp01(a), 1.8f);
+            return color;
+        }
     }
 }
