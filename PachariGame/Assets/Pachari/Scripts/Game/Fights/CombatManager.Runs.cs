@@ -62,7 +62,7 @@ namespace Pachari.Game
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion, and the softest hits.</summary>
         private bool unlucky;
         /// <summary>
-        /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>), and more hits miss (<see cref="HitChanceNow"/>). 1 in every real fight.
+        /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="RareLuck"/>). 1 in every real fight.
         /// </summary>
         private double luckShare = 1;
         /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
