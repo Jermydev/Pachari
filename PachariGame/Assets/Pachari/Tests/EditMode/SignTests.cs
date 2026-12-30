@@ -61,6 +61,13 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheSixElementsHaveTheirSigns()
+        {
+            Assert.AreEqual(6, DamageTypes.Elements.Count);
+            foreach (var kind in DamageTypes.Elements) Assert.IsNotNull(Signs.Of(kind), kind.ToString());
+        }
+
+        [Test]
         public void EveryBonusOfMasteryHasItsPaintedSignAndSoHasAnOpenChoice()
         {
             Assert.IsNotNull(MasterySigns.YourChoice);

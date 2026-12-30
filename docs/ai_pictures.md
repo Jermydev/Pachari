@@ -347,6 +347,7 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 They stand beside shop upgrades, achievements, titles, stances, kinds of damage, arrow points, the More menu and the help (Scripts/UI/Signs.cs finds them by id). The first part of the file name is the group.
 
 - damage (4): any_magic, blunt, piercing, slashing
+- damage, the six elements: earth, fire, ice, lightning, water, wind
 - goal (67): act_1, act_2, act_3, act_4, actions_1000, actions_25000, actions_250000, all_20, all_brews, all_dungeons, bosses_25, bounty_1, bounty_30, bounty_days_10, bounty_sweep, brew_1, camp_100h, camp_10h, camp_full, camp_goal, camp_goals_25, cauldrons_5, combat_50, combat_99, contract_1, contract_50, first_boss, first_craft, first_dungeon, first_fall, first_gather, first_harvest, first_kill, gold_100m, gold_10k, gold_1m, golden_1, golden_25, harvest_500, kills_100, kills_1000, kills_10000, level_10, level_30, level_60, level_99, nights_all, own_armor, people_all, pet_1, pet_grown, potions_5000, quests_10, quests_all, raid_1, raid_10, raid_joined, struck_back_100, total_1000, total_500, town_1, town_10, town_all, trade_1, trade_25, withstood_1, withstood_1000
 - help (7): choosing_a_fight, dungeons, rarities, sets, trading, trophies, what_next
 - menu (9): bonuses, music, notifications, profiles, settings, statistics, stop_after, titles, you
