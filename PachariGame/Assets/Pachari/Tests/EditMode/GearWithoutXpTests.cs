@@ -54,6 +54,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void SetsGetBetter()
+        {
+            foreach (string style in Styles)
+            {
+                double before = 1;
+                foreach (var set in database.AllItems.Where(i => i != null).OrderBy(i => i.RequiredSkillLevel).Select(i => SmithingArmourSet.ForPiece(i.Id)).Where(s => s?.Style == style).Distinct())
+                {
+                    double quicker = (1 + set.DamagePercent / 100.0) / (1 - set.SpeedPercent / 100.0);
+                    Assert.Greater(quicker, before, set.Name);
+                    before = quicker;
+                }
+            }
+        }
+
+        [Test]
         public void ARingForAnySkillSaysThatItsXpIsForWork()
         {
             var ring = database.FindItem("diamond_ring");
