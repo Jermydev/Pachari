@@ -305,9 +305,9 @@ namespace Pachari.UI
                 {
                     change = new Label(other ? GearLook.SameRingText : item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item));
                     change.AddToClassList("combat-equipment-choice__change");
-                    // What becomes of the bonus of the set has a line of its own.
-                    if (item != wornItem && ItemDefinition.IsBodyArmour(slot) && GearLook.SetChange(combat.SetFor(owner), combat.SetWith(item)) is { Length: > 0 } sets) change.text += "\n" + sets;
-                    if (!other && item != wornItem && GearLook.IsUpgrade(wornItem, item)) change.AddToClassList("combat-equipment-choice__change--up");
+                    // One piece breaks a whole set that is worn: that is said, and it is only green when it is worth it all the same.
+                    if (item != wornItem && ItemDefinition.IsBodyArmour(slot) && combat.SetFor(owner) is { } set) change.text += $"\nYou lose your {set.Name} set: {set.Effect}";
+                    if (!other && item != wornItem && GearLook.IsUpgrade(wornItem, item) && combat.BetterSetThan(owner, item) == null) change.AddToClassList("combat-equipment-choice__change--up");
                 }
                 details.Add(name);
                 details.Add(info);

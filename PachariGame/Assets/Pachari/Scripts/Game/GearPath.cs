@@ -40,14 +40,49 @@ namespace Pachari.Game
         public static List<GearPiece> For(GameSession session, SkillDatabase database, string style)
         {
             if (session == null || database == null) return new List<GearPiece>();
+            var outfit = BestOutfit(session, database, style);
             return Slots.Concat(HasFreeHand(session, database, style) ? BookSlot : Array.Empty<(EquipmentSlot slot, string name)>())
-                .Select(s => Piece(session, database, style, s.slot, s.name)).ToList();
+                .Select(s => Piece(session, database, style, s.slot, s.name, outfit)).ToList();
         }
 
-        /// <summary>This piece, put on now, makes the fighter better. Armour never costs the bonus of the set that is worn: a newer piece counts for that one too
-        /// (<see cref="SmithingArmourSet.CountWorn"/>).</summary>
+        private static readonly EquipmentSlot[] ArmourSlots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+
+        private static ItemDefinition[] WornArmour(GameSession session, SkillDatabase database, string style) =>
+            ArmourSlots.Select(s => database.FindItem(session.Equipment.GetItemId(style, s))).ToArray();
+
+        /// <summary>
+        /// The four pieces of armour to wear from what is worn and what lies in the bank. They are judged together, because a set
+        /// gives its bonus only when all four are on: the best piece for every place, every whole set there is, or no change at all.
+        /// </summary>
+        private static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, string style)
+        {
+            var worn = WornArmour(session, database, style);
+            bool CanWear(ItemDefinition item) => session.Combat.EquipLevel(style, item) >= item.RequiredSkillLevel;
+            var owned = ArmourSlots.Select((slot, i) => database.GearFor(style, slot).Where(item => item != worn[i]
+                && session.Inventory.Count(item.Id) > 0 && CanWear(item)).ToList()).ToArray();
+            if (owned.All(o => o.Count == 0)) return worn;
+
+            var choices = new List<ItemDefinition[]> { owned.Select((o, i) => o.Append(worn[i]).OrderByDescending(Worth).First()).ToArray() };
+            foreach (var set in owned[0].Append(worn[0]).Select(h => SmithingArmourSet.ForPiece(h?.Id)).Where(s => s != null))
+            {
+                var pieces = set.Pieces.Select(database.FindItem).ToArray();
+                if (pieces.Select((p, i) => p != null && (p == worn[i] || owned[i].Contains(p))).All(there => there)) choices.Add(pieces);
+            }
+            var best = worn;
+            double most = session.Combat.OutfitWorth(style, worn);
+            foreach (var outfit in choices.Where(c => !c.SequenceEqual(worn)))
+                if (session.Combat.OutfitWorth(style, outfit) is var worth && worth > most) (best, most) = (outfit, worth);
+            return best;
+        }
+
+        /// <summary>This piece alone, put on now, makes the fighter better: a new helmet can cost more than it gives when it breaks a set.</summary>
         internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
-            Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)));
+            Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot))) && session.Combat.BetterSetThan(style, item) == null;
+
+        /// <summary>For a piece of armour that is better than the one worn, but not than the whole set that is worn: it waits for the others. Else null.</summary>
+        internal static SmithingArmourSet WaitsBehind(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
+            session.Combat.BetterSetThan(style, item) is { } set && Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)))
+                && !BestOutfit(session, database, style).Contains(item) ? set : null;
 
         // A mage with a wand has a hand free for a spell book.
         private static readonly (EquipmentSlot slot, string name)[] BookSlot = { (EquipmentSlot.Book, "Spell book") };
@@ -81,8 +116,9 @@ namespace Pachari.Game
         private static IEnumerable<GearPiece> Quickest(IEnumerable<GearPiece> pieces) =>
             pieces.OrderBy(p => p.Step).ThenBy(p => p.Recipe?.Ingredients.Sum(i => i.quantity) ?? 0);
 
-        private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name)
+        private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name, ItemDefinition[] outfit)
         {
+            int place = Array.IndexOf(ArmourSlots, slot);
             var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
             double worn = Worth(piece.Worn);
             var better = database.GearFor(style, slot).Where(i => Worth(i) > worn &&
@@ -92,11 +128,14 @@ namespace Pachari.Game
             // Sword and mace of a metal are as strong as each other: who fights with a mace is told of the next mace. So with greatsword and maul.
             bool SameKind(ItemDefinition i) => piece.Worn != null && i.IsMace() == piece.Worn.IsMace() && i.IsMaul() == piece.Worn.IsMaul();
             var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).ThenByDescending(SameKind).FirstOrDefault();
-            if (owned != null)
+            var wear = place < 0 ? owned : outfit[place] != piece.Worn ? outfit[place] : null;
+            if (wear != null)
             {
-                (piece.Next, piece.Step, piece.Text) = (owned, GearStep.Wear, "It is in your bank. Put it on.");
+                (piece.Next, piece.Step, piece.Text) = (wear, GearStep.Wear, "It is in your bank. Put it on.");
                 return piece;
             }
+            // Better on its own, but the set that is worn is worth more: it waits in the bank until the others are there.
+            if (owned != null) better.RemoveAll(i => Worth(i) <= Worth(owned));
             int Level(SkillAction recipe) => session.Skills.GetLevel(recipe.Skill.Id);
             // Relics take a hundred copies of a rare drop: those are for collectors, not the next step.
             var recipes = better.Select(i => (item: i, recipe: database.FindSourceAction(i.Id)))
@@ -111,6 +150,7 @@ namespace Pachari.Game
                 piece.Step = missing.Count == 0 ? GearStep.Make : GearStep.Materials;
                 piece.Text = missing.Count == 0 ? $"You can make it now in {made.recipe.Skill.DisplayName}."
                     : $"Made in {made.recipe.Skill.DisplayName} from {string.Join(" and ", missing)}.";
+                if (session.Combat.BetterSetThan(style, made.item) is { } set) piece.Text += $" Keep your {set.Name} set on until you have more pieces.";
                 return piece;
             }
             // The skill that is nearest to its recipe: a smith is not sent to the carpenter's bench for a spear.
