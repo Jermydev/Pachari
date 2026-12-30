@@ -39,7 +39,6 @@
 .mastery-tip { width: 400px; max-width: none; max-height: none; border-radius: 6px; background-color: rgb(36, 13, 9); } /* the words below must not shine through */
 .mastery-tip--choice { width: 510px; }
 .mastery-tip--choice > .equipment-tooltip__header > .equipment-tooltip__icon { width: 72px; height: 72px; } /* so that it has room under the road */
-.mastery-tip .mastery-question { font-size: 60px; /* stays */ color: rgb(255, 226, 140); }
 .mastery-tip__row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 42px; padding: 3px 6px; }
 .mastery-tip__picture { width: 36px; height: 36px; margin-right: 11px; flex-shrink: 0; }
 .mastery-tip__text { margin: 0; padding: 0; flex-shrink: 1; font-size: var(--text-16); white-space: normal; }
@@ -95,8 +94,7 @@
 .mastery-step--reached .mastery-step__picture, .mastery-step--next .mastery-step__picture { opacity: 1; }
 .mastery-step--next .mastery-step__picture { width: 74px; height: 74px; }
 /* "You choose here": dull like the iron round it until the level is reached. */
-.mastery-question { margin: 0; padding: 0; font-size: var(--text-32); color: rgb(186, 176, 164); -unity-font-style: bold; -unity-text-align: middle-center; }
-.mastery-step--open .mastery-question, .mastery-step--next .mastery-question { color: rgb(255, 226, 140); }
+.mastery-step--open .mastery-step__picture { opacity: 1; }
 /* The end of the road: a larger frame with a crown on it. */
 .mastery-step--last .mastery-step__disc { width: 100px; height: 100px; -unity-background-image-tint-color: rgb(214, 180, 128); }
 .mastery-step--last .mastery-step__shadow { width: 100px; height: 100px; top: 17px; margin-left: -47px; }
