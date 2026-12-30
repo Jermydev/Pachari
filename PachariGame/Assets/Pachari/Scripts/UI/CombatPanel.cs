@@ -250,7 +250,7 @@ namespace Pachari.UI
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = null;
             BindEffects(null);
-            refreshQueued = areCardsTryingOut = isTryingOut = false; // what was being tried out was for the fighter who left
+            refreshQueued = areCardsTryingOut = isTryingOut = isPaceMissing = false; // what was being tried out was for the fighter who left
             Hide();
         }
 
@@ -382,7 +382,7 @@ namespace Pachari.UI
             if (combatStage.style.display == DisplayStyle.Flex) ShowMoves();
             bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
             if (!shown) return;
-            ShowSupplies();
+            if (isPaceMissing) RefreshPace(combat.CurrentEnemy, combat.ActiveSkillId); else ShowSupplies(); // one after the other: both take their time after new gear
             if (stageRespawn != null)
             {
                 // Only touch the label when what it says changes (once a second while counting down):
@@ -449,6 +449,26 @@ namespace Pachari.UI
         private string paceWords = "", shownPaceWords;
         private IReadOnlyList<Supply> shownSupplies;
 
+        private bool isPaceMissing;
+        private (CombatManager, CombatEnemyDefinition, DungeonDefinition, string) paceOf;
+
+        // After new gear or a new level in the middle of a fight it takes a moment to work this out. The line of before stays until then, and the fight goes on.
+        private void RefreshPace(CombatEnemyDefinition enemy, string style)
+        {
+            isPaceMissing = false;
+            string words = "";
+            if (enemy != null && combat.IsActive)
+            {
+                var fight = (combat, enemy, combat.ActiveDungeon, style);
+                if (!Application.isPlaying || paceWords.Length == 0 || !fight.Equals(paceOf)) words = combat.ReadAtOnce(() => PaceText(style));
+                else if (!combat.ReadSoon(() => PaceText(style), out words)) { isPaceMissing = true; return; }
+                paceOf = fight;
+            }
+            if (enemy != null && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare) words += (words.Length > 0 ? "\n" : "") + bare;
+            paceWords = words;
+            ShowSupplies(); // written once, with the times below it: a text that changes twice is laid out twice
+        }
+
         // How long the potions and the arrows last runs down every second, also when nothing else changes.
         private void ShowSupplies()
         {
@@ -492,11 +512,7 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
-            // Written once, with the times below it: a text that changes twice is laid out twice.
-            paceWords = hasEnemy && combat.IsActive ? combat.ReadAtOnce(() => PaceText(style)) : string.Empty;
-            if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
-                paceWords += (paceWords.Length > 0 ? "\n" : "") + bare;
-            ShowSupplies();
+            RefreshPace(enemy, style);
             stageBlock.text = $"Defense {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
