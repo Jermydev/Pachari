@@ -392,11 +392,11 @@ namespace Pachari.Game
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (need.IsHarmless) return ("You are stronger than everything in there.", true);
             if (RunPotion is not { } potion) return (IsHarmlessWhenWhole(dungeon, style) ? TooHurtText : "Do not go in there like this: your potion slot is empty.", false);
-            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
+            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true) + ElementAdvice(dungeon, style), false);
             long held = PotionsFor(dungeon);
-            string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
-            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
-            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
+            string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "", element = ElementAdvice(dungeon, style);
+            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{element}{guard}", false);
+            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{element}{guard}", false);
             string ammo = AmmoWarning(dungeon, style) is { Length: > 0 } warning ? " " + warning : "";
             return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{ammo}{guard}" : $"You look well prepared.{ammo}", true);
         }

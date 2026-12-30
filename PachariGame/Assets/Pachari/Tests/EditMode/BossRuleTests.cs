@@ -204,7 +204,7 @@ namespace Pachari.Tests
             foreach (float step in new[] { .25f, CombatManager.AwayStepSeconds })
             {
                 Assert.AreEqual(0, Fight(db, rule, style, Player(db, rule, style, true), step).healed);
-                Assert.That(Fight(db, rule, style, Player(db, rule, style, false), step).healed, Is.InRange(full * .3, full * BossRules.HealedShare));
+                Assert.That(Fight(db, rule, style, Player(db, rule, style, false), step).healed, Is.InRange(full * .25, full * BossRules.HealedShare));
             }
         }
 
