@@ -122,7 +122,7 @@ namespace Pachari.UI
                 FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => session.Combat.WeakBonus(tower.Floor.Foe, tower.Style) > 0,
                 OwnType = () => session.Combat.DamageTypeOf(tower.Style)
             };
-            effects.Moves = new BossMoveFx(scene, foePicture, () => tower?.Fighter?.Warning ?? default);
+            effects.Moves = new BossMoveFx(scene, foePicture, () => tower?.Fighter?.Warning ?? default, () => session?.Combat.StanceOf(tower.Style) == Stance.Attack);
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
             scene.Add(effects.Specials.Root);
             var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));

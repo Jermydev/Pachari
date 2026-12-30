@@ -380,6 +380,7 @@ namespace Pachari.UI
             // Called every frame: only move the portraits while one is on screen, so the panel
             // isn't repainted on every other screen of the game.
             if (combatStage.style.display == DisplayStyle.Flex) ShowMoves();
+            stanceButton.EnableInClassList("stance--wanted", IsStageShown && combat?.IsActive == true && effects?.Moves?.IsToAnswer == true);
             bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
             if (!shown) return;
             if (pace.IsWaiting) RefreshPace(combat.CurrentEnemy, combat.ActiveSkillId); else ShowSupplies(); // one after the other: both take their time after new gear
