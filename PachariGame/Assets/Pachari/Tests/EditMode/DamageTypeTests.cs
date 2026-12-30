@@ -315,7 +315,7 @@ namespace Pachari.Tests
             Assert.AreEqual("Ice", Named(buttons.Single(b => b.ClassListContains("damage-type__chosen"))));
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
             picker.Refresh(session.Combat, "magic");
-            Assert.IsTrue(buttons.All(b => !b.enabledSelf), "not in a fight");
+            Assert.IsTrue(buttons.All(b => b.enabledSelf), "also in a fight: then it counts from the next enemy on");
         }
 
         // ---- "Take my best" ----

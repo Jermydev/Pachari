@@ -250,31 +250,393 @@ namespace Pachari.Tests
             button.SendEvent(e);
         }
 
-        /// <summary>A click on the element opens the chart beside the panel, on the page. A click on it, on the page or Escape closes it.</summary>
-        [Test] public void TheChartOfTheElementsOpensAndCloses() => Cases.Run(this);
-        private void TheChartOfTheElementsOpensAndCloses([Values(1080, 900)] int height, [Values(100, 140)] int text)
+        private ElementWheel Wheel => root.Q<ElementWheel>();
+        private Button NowElement => root.Q(className: "combat-loadout-panel").Q<Button>("element-now");
+        private Button OnWheel(CombatDamageType type) => Wheel.Q<Button>("wheel-" + DamageWords.Of(type));
+
+        // A mage who stands in front of the enemies of a place, with runes of the first three elements.
+        private GameSession BeforeAFight(int level)
         {
-            Size(height == 1080 ? 1920 : 1600, height, text);
+            var session = Fighter("magic", false);
+            session.Skills.SetXp("magic", XpTable.XpForLevel(level));
+            foreach (string rune in database.AllItems.Where(i => i.IsRune).Select(i => i.Id)) session.Inventory.Set(rune, 0);
+            foreach (string rune in new[] { "rune_fire_1", "rune_ice_1" }) session.Inventory.Set(rune, 1240);
+            Assert.IsTrue(session.Combat.ChooseType(CombatDamageType.Fire));
+            ((CombatPanel)Get("combatPanel")).ShowForSkill("magic");
+            ((CombatPanel)Get("combatPanel")).ShowArea("goblin_forest");
+            Frames();
+            return session;
+        }
+
+        /// <summary>One button says what the spells are made of. It opens the wheel, a click there chooses and closes it, and everything else closes it without a change.</summary>
+        [Test]
+        public void AMageChoosesTheElementOnTheWheel()
+        {
+            Size(1920, 1080);
+            var session = BeforeAFight(8);
+            var combat = session.Combat;
+            string Said() => string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text));
+            Assert.IsTrue(IsSeen(NowElement));
+            Assert.IsFalse(IsSeen(root.Q(className: "combat-loadout-panel").Q("element-fire")), "the six buttons are only for the phone");
+            Assert.AreEqual("Fire 1,240 runes", Said());
+            Assert.IsNull(Wheel);
+
+            Click(NowElement);
+            Frames();
+            Assert.IsNotNull(Wheel);
+            foreach (var type in DamageTypes.Circle)
+                Assert.AreEqual(!combat.IsOpen(type) ? $"Level {combat.OpensAt(type)}" : combat.RunesHeld(type) > 0 ? "1,240" : "none", OnWheel(type).Q<Label>().text, type.ToString());
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Fire) }, Wheel.Query<Button>(className: "element-wheel__place--chosen").ToList());
+            var spot = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.DisplayName == root.Q(className: "enemy-card__title").Q<Label>().text).Spot;
+            foreach (var type in DamageTypes.Circle)
+                Assert.AreEqual(spot.MatchOf(type) != TypeMatch.Plain, Wheel.Q("wheel-ring-" + DamageWords.Of(type)) != null, $"a ring round what it is weak to and what it resists: {type}");
+
+            var closed = DamageTypes.Circle.First(e => !combat.IsOpen(e));
+            Click(OnWheel(closed));
+            Assert.AreEqual(CombatDamageType.Fire, combat.Element, "one that is not open yet cannot be chosen");
+            Assert.AreEqual(AmmoWords.OpensAt(closed, combat.OpensAt(closed)), Wheel.Q<Label>(className: "element-wheel__why").text);
+            Click(OnWheel(CombatDamageType.Ice));
+            Assert.IsNull(Wheel, "it closes by itself");
+            Assert.AreEqual(CombatDamageType.Ice, combat.Element);
+            Frames();
+            Assert.AreEqual("Ice 1,240 runes", Said());
+
+            Click(NowElement);
+            Click(OnWheel(CombatDamageType.Water));
+            Frames();
+            Assert.AreEqual((CombatDamageType.Water, "Water No water runes"), (combat.Element, Said()));
+            Assert.IsTrue(NowElement.ClassListContains("element-now--none"));
+
+            Click(root.Q(className: "enemy-card").Q<Button>("enemy-element"));
+            Assert.IsNotNull(Wheel, "the element in the box of the enemy opens the same one");
+            Assert.IsTrue((bool)Call("CloseTopWindow"), "Escape and the back button of a controller");
+            Assert.IsNull(Wheel);
+            Click(NowElement);
+            Click(NowElement);
+            Assert.IsNull(Wheel, "the button again");
+            Click(NowElement);
+            Frames();
+            using (var down = PointerDownEvent.GetPooled()) { down.target = Wheel; Wheel.SendEvent(down); }
+            Assert.IsNull(Wheel, "a click beside it");
+            Assert.AreEqual(CombatDamageType.Water, combat.Element, "without a change");
+        }
+
+        /// <summary>The box of the enemy opens the same wheel. It shows what is best now, and the fight goes on.</summary>
+        [Test]
+        public void InAFightTheWheelShowsWhatIsBest()
+        {
+            Size(1920, 1080);
             var session = Fighter("magic", true);
             Frames();
-            var enemy = session.Combat.CurrentEnemy;
-            var element = root.Q(className: "combat-enemy-sheet").Q<Button>("enemy-element");
-            VisualElement Chart() => root.Q("element-chart");
-            Assert.IsNull(Chart());
-            Click(element);
+            var combat = session.Combat;
+            var spot = combat.CurrentEnemy.Spot;
+            Click(root.Q(className: "combat-enemy-sheet").Q<Button>("enemy-element"));
             Frames();
-            Assert.IsNotNull(Chart());
-            Rect sheet = Chart().Q("element-chart-sheet").worldBound, panel = root.Q(className: "combat-enemy-sheet").Q<EnemyPanel>().worldBound;
-            Assert.IsTrue(sheet.width > 300f && IsIn(sheet, root.worldBound), sheet.ToString());
-            Assert.IsFalse(Meet(sheet, panel), $"{sheet} lies over {panel}");
-            var said = Chart().Query<Label>().ToList().Select(l => l.text).ToList();
-            foreach (var type in DamageTypes.Circle) CollectionAssert.Contains(said, DamageWords.Name(type));
-            CollectionAssert.Contains(said, $"Weak to {DamageWords.Name(DamageTypes.WhatBeats(enemy.Spot.Element.Value))}");
-            Click(Chart().Q<Button>("element-chart-sheet"));
-            Assert.IsNull(Chart());
-            Click(element);
-            Assert.IsTrue(((CombatPanel)Get("combatPanel")).CloseTopWindow(), "Escape");
-            Assert.IsNull(Chart());
+            foreach (var type in DamageTypes.Circle) Assert.AreEqual(spot.MatchOf(type) != TypeMatch.Plain, Wheel.Q("wheel-ring-" + DamageWords.Of(type)) != null, type.ToString());
+            Assert.IsTrue(combat.IsActive, "the fight goes on");
+        }
+
+        // Another weapon, chosen while the fight goes on.
+        private static void Take(GameSession session, string owner, ItemDefinition next)
+        {
+            session.Inventory.Set(next.Id, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(owner, EquipmentSlot.Tool, next), session.Combat.LastMessage);
+            Assert.AreSame(next, session.Combat.NextWeapon(owner));
+        }
+
+        /// <summary>What was chosen in a fight stands beside what is used now, on the button, on the wheel and in the corner of the slot, and all of it can be read.</summary>
+        [Test] public void WhatWaitsForTheNextEnemyStandsBesideWhatIsUsedNow() => Cases.Run(this);
+        private void WhatWaitsForTheNextEnemyStandsBesideWhatIsUsedNow([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var wrong = new List<string>();
+            void Whole(VisualElement part, string where)
+            {
+                foreach (var label in part.Query<Label>().ToList()) if (IsSeen(label) && label.text.Length > 0 && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
+            }
+            void Corner(string style, string cell, ItemDefinition next)
+            {
+                var slot = Cells.Single(e => e.ClassListContains(cell));
+                var corner = slot.Q("slot-next");
+                Assert.IsNotNull(corner, $"{style} {cell}");
+                Assert.AreSame(next.Icon, corner.Q<Image>().image);
+                Assert.AreEqual($"{next.DisplayName} from the next enemy on.", CombatPanel.WaitsAt(slot), "on its card");
+                Whole(corner, $"{style} {cell}");
+                if (!IsIn(corner.worldBound, slot.worldBound)) wrong.Add($"{style} {cell}: {corner.worldBound} is outside of the slot {slot.worldBound}");
+                if (slot.Q<Label>(className: "gear-slot__word") is { } word && IsSeen(word) && Meet(corner.worldBound, word.worldBound, 4f)) wrong.Add($"{style} {cell}: it lies over the word of the slot");
+            }
+
+            var session = Fighter("magic", true);
+            session.Combat.TakeType(CombatDamageType.Lightning); // the longest name
+            Frames();
+            Click(NowElement);
+            Click(OnWheel(CombatDamageType.Water));
+            Assert.IsNull(Wheel, "it closes by itself");
+            Assert.AreEqual((CombatDamageType.Lightning, CombatDamageType.Water, true), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault(), session.Combat.IsActive));
+            Frames();
+            Assert.AreEqual("Lightning then Water", string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text).Take(3)));
+            Whole(NowElement, "the button");
+            Click(NowElement);
+            Frames();
+            Assert.AreEqual("next", OnWheel(CombatDamageType.Water).Q<Label>().text);
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Water) }, Wheel.Query<Button>(className: "element-wheel__place--next").ToList());
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Lightning) }, Wheel.Query<Button>(className: "element-wheel__place--chosen").ToList());
+            Whole(Wheel, "the wheel");
+            Wheel.Close();
+
+            session = Fighter("ranged", true);
+            Frames();
+            Click(Board.Q<Button>("arrow-points-blunt"));
+            var bow = database.FindItem("yew_bow");
+            Take(session, "ranged", bow);
+            Frames();
+            var waits = Board.Query<Button>(className: "damage-type__next").ToList().Single();
+            Assert.AreEqual(("arrow-points-blunt", "Blunt\nnext"), (waits.name, waits.text));
+            Assert.AreEqual("Needle\npiercing", Board.Q<Button>("arrow-points-piercing").text);
+            Corner("ranged", "gear-cell--weapon", bow);
+
+            session = Fighter("melee", true);
+            var maul = database.FindItem("icebreaker_maul");
+            Take(session, "melee", maul);
+            Frames();
+            Corner("melee", "gear-cell--weapon", maul);
+            if (Cells.Single(e => e.ClassListContains("gear-cell--offhand")) is Button) Corner("melee", "gear-cell--offhand", maul); // it takes that hand too
+            CollectionAssert.IsEmpty(wrong);
+        }
+
+        /// <summary>With real clicks on the fight page: chosen, taken back by a click on what is used now, chosen again, and in the hands when the next enemy comes.</summary>
+        [Test]
+        public void WhatIsChosenInAFightCanBeTakenBackAndCountsForTheNextEnemy()
+        {
+            Size(1920, 1080);
+            void NextEnemy(CombatManager combat)
+            {
+                Assert.IsTrue(combat.IsActive);
+                for (int i = 0; i < 40000 && RaidFighter.Styles.Append("defence").Any(o => combat.NextType(o) != null || combat.NextWeapon(o) != null); i++) combat.Tick(.25f);
+                Frames();
+                Assert.IsTrue(combat.IsActive, combat.LastMessage);
+            }
+            void Pick(string cell, string what)
+            {
+                Click((Button)Cells.Single(e => e.ClassListContains(cell)));
+                Frames(2);
+                var window = root.Q("combat-equipment-picker-items").parent;
+                var choice = window.Query<Button>().ToList().First(b => IsSeen(b) && (b.text == what || b.Query<Label>().ToList().Any(l => l.text == what)));
+                Assert.IsTrue(choice.enabledInHierarchy, what);
+                Click(choice);
+                Frames(2);
+            }
+
+            // A mage on the wheel.
+            var session = Fighter("magic", true);
+            session.Combat.TakeType(CombatDamageType.Fire);
+            Frames();
+            void OnTheWheel(CombatDamageType type, CombatDamageType? then)
+            {
+                Click(NowElement);
+                Frames(2);
+                Click(OnWheel(type));
+                Assert.IsNull(Wheel);
+                Assert.AreEqual((CombatDamageType.Fire, then), (session.Combat.Element, session.Combat.NextType("magic")));
+            }
+            OnTheWheel(CombatDamageType.Water, CombatDamageType.Water);
+            OnTheWheel(CombatDamageType.Fire, null);
+            OnTheWheel(CombatDamageType.Ice, CombatDamageType.Ice);
+            NextEnemy(session.Combat);
+            Assert.AreEqual(CombatDamageType.Ice, session.Combat.Element);
+            StringAssert.StartsWith("Ice ", string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text)));
+
+            // A ranger with other points and another bow.
+            session = Fighter("ranged", true);
+            Frames();
+            void Points(CombatDamageType type, CombatDamageType? then)
+            {
+                Click(Board.Q<Button>("arrow-points-" + DamageWords.Of(type)));
+                Frames(2);
+                Assert.AreEqual((CombatDamageType.Piercing, then), (session.Combat.ArrowPoints, session.Combat.NextType("ranged")));
+            }
+            Points(CombatDamageType.Blunt, CombatDamageType.Blunt);
+            Points(CombatDamageType.Piercing, null);
+            Points(CombatDamageType.Slashing, CombatDamageType.Slashing);
+            string held = session.Equipment.GetItemId("ranged", EquipmentSlot.Tool);
+            var bow = database.FindItem("yew_bow");
+            session.Inventory.Set(bow.Id, 1);
+            Pick("gear-cell--weapon", bow.DisplayName);
+            Assert.AreEqual((held, bow), (session.Equipment.GetItemId("ranged", EquipmentSlot.Tool), session.Combat.NextWeapon("ranged")));
+            Pick("gear-cell--weapon", "Keep it");
+            Assert.AreEqual((held, (ItemDefinition)null), (session.Equipment.GetItemId("ranged", EquipmentSlot.Tool), session.Combat.NextWeapon("ranged")));
+            Pick("gear-cell--weapon", bow.DisplayName);
+            NextEnemy(session.Combat);
+            Assert.AreEqual((CombatDamageType.Slashing, bow.Id), (session.Combat.ArrowPoints, session.Equipment.GetItemId("ranged", EquipmentSlot.Tool)));
+
+            // A knight with sword and shield takes a maul, which needs both hands.
+            session = Fighter("melee", false);
+            var sword = database.FindItem("iron_sword");
+            session.Equipment.Unequip("melee", EquipmentSlot.Tool, session.Inventory);
+            Assert.IsTrue(session.Equipment.Restore("melee", EquipmentSlot.Tool, sword.Id, database, 99));
+            var shield = database.AllItems.First(i => i.EquipmentSkillId == "defence" && i.EquipmentSlot == EquipmentSlot.Tool);
+            if (string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool))) Assert.IsTrue(session.Equipment.Restore("defence", EquipmentSlot.Tool, shield.Id, database, 99));
+            string shieldHeld = session.Equipment.GetItemId("defence", EquipmentSlot.Tool);
+            Assert.IsTrue(session.Combat.StartAreaCombat(database.CombatAreas[0], database.CombatAreas[0].Enemies[0], "melee"), session.Combat.LastMessage);
+            Frames();
+            var maul = database.FindItem("icebreaker_maul");
+            session.Inventory.Set(maul.Id, 1);
+            Pick("gear-cell--weapon", maul.DisplayName);
+            Assert.AreEqual((sword.Id, shieldHeld, maul), (session.Equipment.GetItemId("melee", EquipmentSlot.Tool), session.Equipment.GetItemId("defence", EquipmentSlot.Tool), session.Combat.NextWeapon("melee")));
+            Pick("gear-cell--weapon", "Keep it");
+            Assert.IsNull(session.Combat.NextWeapon("melee"));
+            Click((Button)Cells.Single(e => e.ClassListContains("gear-cell--weapon")));
+            Frames(2);
+            var off = root.Q("combat-equipment-picker-items").parent.Query<Button>().ToList().First(b => b.text == "Take it off");
+            Click(off);
+            Assert.AreEqual("You can take it off after this fight.", root.Q<Label>("combat-equipment-caption").text, "it says why");
+            Assert.AreEqual(sword.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
+            ((CombatPanel)Get("combatPanel")).CloseTopWindow();
+            Pick("gear-cell--weapon", maul.DisplayName);
+            long shields = session.Inventory.Count(shieldHeld);
+            NextEnemy(session.Combat);
+            Assert.AreEqual(maul.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
+            Assert.IsTrue(string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool)), "both hands");
+            Assert.AreEqual(shields + 1, session.Inventory.Count(shieldHeld), "the shield is in the bank");
+        }
+
+        /// <summary>"Better gear" does not say that a weapon is on while it still waits.</summary>
+        [Test]
+        public void TheNoticeSaysWhatWaits()
+        {
+            Size(1920, 1080);
+            var session = Fighter("ranged", true);
+            var (bow, hood) = (database.FindItem("yew_bow"), database.AllItems.Last(i => i.Fits("ranged", EquipmentSlot.Helmet)));
+            GearSwap Swap(ItemDefinition item) => new() { Skill = database.Get("ranged"), Slot = item.EquipmentSlot, New = item, Lost = Array.Empty<string>() };
+            foreach (var item in new[] { bow, hood }) session.Inventory.Set(item.Id, 1);
+            Call("WearChosen", new List<GearSwap> { Swap(bow), Swap(hood) });
+            Assert.AreEqual(bow, session.Combat.NextWeapon("ranged"));
+            CollectionAssert.Contains(((NotificationLog)Get("notifications")).Entries.Select(e => e.Text), "Put on 1 piece. Yew Bow from the next enemy on.");
+        }
+
+        /// <summary>In a raid the card says "after this fight". When it counts, the part that changed moves a little, once.</summary>
+        [Test]
+        public void WhatWaitedSettlesInItsPlace()
+        {
+            Size(1920, 1080);
+            var session = Fighter("magic", true);
+            var combat = session.Combat;
+            var settled = new List<string>();
+            ((CombatPanel)Get("combatPanel")).Settled = part => settled.Add(part.GetClasses().First(c => c is "element-now__sign" or "combat-equipment-slot__icon"));
+            combat.TakeType(CombatDamageType.Fire);
+            Frames();
+            void NextEnemy()
+            {
+                Frames(1);
+                for (int i = 0; i < 40000 && (combat.NextType("magic") != null || combat.NextWeapon("magic") != null); i++) combat.Tick(.25f);
+                Frames();
+            }
+
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice));
+            Frames();
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Fire));
+            Frames();
+            CollectionAssert.IsEmpty(settled, "taken back");
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice));
+            NextEnemy();
+            Assert.AreEqual(CombatDamageType.Ice, combat.Element);
+            CollectionAssert.AreEqual(new[] { "element-now__sign" }, settled);
+
+            var staff = database.FindItem("oak_staff");
+            var elsewhere = combat.FightsElsewhere;
+            combat.FightsElsewhere = () => true;
+            Take(session, "magic", staff);
+            Frames();
+            Assert.AreEqual(staff.DisplayName + " after this fight.", CombatPanel.WaitsAt(Cells.Single(e => e.ClassListContains("gear-cell--weapon"))));
+            combat.FightsElsewhere = elsewhere;
+            NextEnemy();
+            Assert.AreEqual(staff.Id, session.Equipment.GetItemId("magic", EquipmentSlot.Tool));
+            CollectionAssert.AreEqual(new[] { "element-now__sign", "combat-equipment-slot__icon" }, settled);
+        }
+
+        [Test]
+        public void OnlyAMageHasAnElement()
+        {
+            Size(1920, 1080);
+            foreach (string style in new[] { "melee", "ranged" })
+            {
+                Fighter(style, true);
+                Frames();
+                Assert.IsFalse(IsSeen(NowElement), style);
+                Assert.AreEqual(PickingMode.Ignore, root.Q(className: "combat-enemy-sheet").Q<Button>("enemy-element").pickingMode, style);
+            }
+        }
+
+        /// <summary>The arrow keys and a controller go round the circle, always to the sign beside this one.</summary>
+        [Test]
+        public void TheArrowKeysGoRoundTheWheel()
+        {
+            Size(1920, 1080);
+            BeforeAFight(60);
+            Click(NowElement);
+            Frames();
+            string Go(CombatDamageType from, Vector2 way) => Wheel.Beside(OnWheel(from), way).name;
+            var circle = DamageTypes.Circle;
+            Vector2 up = Vector2.down, down = Vector2.up; // the screen counts downwards
+            Assert.AreEqual(string.Join(" ", new[] { 1, 2, 3, 4, 5, 0 }.Select(i => "wheel-" + DamageWords.Of(circle[i]))),
+                string.Join(" ", Go(circle[0], Vector2.right), Go(circle[1], down), Go(circle[2], down), Go(circle[3], Vector2.left), Go(circle[4], up), Go(circle[5], up)));
+            Assert.AreEqual("wheel-" + DamageWords.Of(circle[5]), Go(circle[0], Vector2.left));
+            Assert.AreEqual("wheel-" + DamageWords.Of(circle[1]), Go(circle[1], Vector2.right), "nothing lies there");
+        }
+
+        /// <summary>Where a group gets ready there is no board with gear: it stands beside its button there, inside of the page and over nobody.</summary>
+        [Test] public void WhereAGroupGetsReadyTheWheelLiesOverNobody() => Cases.Run(this);
+        private void WhereAGroupGetsReadyTheWheelLiesOverNobody([Values(1080, 1064, 948, 900)] int height, [Values(100, 140)] int text, [Values(true, false)] bool dungeons)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var session = Fighter("magic", false);
+            session.Raids.SetCamp(true, 1, 1, new[] { (1UL, "Me"), (2UL, "Rowan"), (3UL, "Hazel"), (4UL, "Marlow") });
+            Assert.IsTrue(session.Raids.UseStyle("magic"));
+            Call("OpenParty", dungeons, null);
+            Frames();
+            var view = root.Q("raid-view");
+            var button = view.Q<Button>("element-now");
+            Assert.IsTrue(IsSeen(button));
+            Click(button);
+            Frames();
+            Rect stone = Wheel.Q("element-wheel-stone").worldBound;
+            var wrong = new List<string>();
+            if (!IsIn(stone, root.worldBound) || stone.width < ElementWheel.Smallest - 1f) wrong.Add($"the stone is {stone} on {root.worldBound}");
+            if (Meet(stone, button.worldBound)) wrong.Add("it lies over its own button");
+            foreach (var picture in view.Query<Image>().ToList())
+                if (picture.image != null && picture.worldBound.width > 60f && !picture.ClassListContains("raid-supply__icon") && !picture.ClassListContains("raid-shards__icon") && IsSeen(picture) && Meet(stone, picture.worldBound, 12f)) wrong.Add($"it lies over {Who(picture)}");
+            CollectionAssert.IsEmpty(wrong);
+        }
+
+        /// <summary>It lies on the board with the gear: never over a fighter, the enemy or its box. The signs are easy to hit and every number can be read.</summary>
+        [Test] public void TheWheelLiesOnTheBoardWithTheGear() => Cases.Run(this);
+        private void TheWheelLiesOnTheBoardWithTheGear([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text, [Values(true, false)] bool fights)
+        {
+            // How large a unit is at the least: 1280x720, 1648x900, 1280x800 and 1280x720 with the interface at 120 %.
+            var (wide, unit) = height switch { 1080 => (1920, 1280 / 1920f), 1064 => (1949, 1648 / 1949f), 948 => (1517, 1280 / 1517f), _ => (1600, 1280 / 1600f) };
+            Size(wide, height, text);
+            if (fights) Fighter("magic", true); else BeforeAFight(8);
+            Frames();
+            Click(NowElement);
+            Frames();
+            var wrong = new List<string>();
+            Rect stone = Wheel.Q("element-wheel-stone").worldBound, board = Board.worldBound;
+            if (stone.xMin < board.xMin - 1f || stone.xMax > board.xMax + 1f || !IsIn(stone, root.Q("combat-stage").worldBound)) wrong.Add($"the stone {stone} is not on the board {board}");
+            foreach (string part in new[] { "combat-stage-player-portrait", "combat-stage-enemy-portrait" })
+                if (root.Q(part) is { } figure && IsSeen(figure) && Meet(stone, figure.worldBound)) wrong.Add($"it lies over {part}");
+            foreach (var panel in root.Query<EnemyPanel>().ToList().Where(IsSeen)) if (Meet(stone, panel.worldBound)) wrong.Add("it lies over the box of the enemy");
+            var signs = Wheel.Query<Button>().ToList();
+            Assert.AreEqual(6, signs.Count);
+            foreach (var sign in signs)
+            {
+                if (sign.worldBound.width * unit < 40f) wrong.Add($"{sign.name} is {sign.worldBound.width * unit:0} pixels wide");
+                if (!IsWhole(sign.Q<Label>())) wrong.Add($"{sign.Q<Label>().text} is cut off");
+                foreach (var other in signs) if (other != sign && Meet(sign.Q<Label>().worldBound, other.Q<Image>().worldBound, 3f)) wrong.Add($"{sign.Q<Label>().text} of {sign.name} lies over {other.name}");
+            }
+            foreach (string label in new[] { "element-wheel__middle", "element-wheel__why" })
+                if (Wheel.Q<Label>(className: label) is { } words && IsSeen(words) && !IsWhole(words)) wrong.Add($"{words.text} is cut off");
+            if (NowElement.Query<Label>().ToList().Any(l => IsSeen(l) && !IsWhole(l))) wrong.Add("the button does not hold its words");
+            CollectionAssert.IsEmpty(wrong);
         }
 
         [Test] public void WhatOneKnowsAboutTheEnemyStandsUnderItsHealth() => Cases.Run(this);
@@ -300,6 +662,49 @@ namespace Pachari.Tests
             if (picture.worldBound.height < 200f) wrong.Add($"the enemy is only {picture.worldBound.height} high");
             foreach (var button in root.Q(className: "combat-stage__footer").Query<Button>().ToList()) if (IsSeen(button) && (!IsIn(button.worldBound, stage.worldBound) || Meet(button.worldBound, Board.worldBound))) wrong.Add($"{button.text} stands outside of the scene");
             CollectionAssert.IsEmpty(wrong.Distinct());
+        }
+
+        /// <summary>The rule of a boss, its numbers, all of its moves and what it leaves behind stand there at once: nothing has to be scrolled, and nothing lies over the next blow.</summary>
+        [Test] public void AllTheMovesOfABossAreSeenAtOnce() => Cases.Run(this);
+        private void AllTheMovesOfABossAreSeenAtOnce([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var session = Fighter("melee", false);
+            var wrong = new List<string>();
+            var spawn = typeof(CombatManager).GetMethods(Hidden).Single(m => m.Name == "SpawnEnemy");
+            var bosses = database.Dungeons.Select(d => d.Waves[^1].Enemy).Concat(database.CombatAreas.SelectMany(a => a.Enemies)).Where(e => BossMoves.Of(e.Id).Count == 3).ToList();
+            Assert.Greater(bosses.Count, 8);
+            foreach (string style in Classes)
+            foreach (var boss in bosses)
+            {
+                foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+                    if (database.AllItems.FirstOrDefault(i => i.EquipmentSkillId == style && i.Fits(style, slot)) is { } item) session.Equipment.Restore(style, slot, item.Id, database, 99);
+                session.Combat.Stop();
+                Call("Select", database.Get(style));
+                var dungeon = database.Dungeons.FirstOrDefault(d => d.Waves[^1].Enemy == boss);
+                if (dungeon != null) DungeonSimulation.Open(session, dungeon.Id);
+                Assert.IsTrue(dungeon != null ? session.Combat.StartDungeon(dungeon, style) : session.Combat.StartAreaCombat(database.CombatAreas[0], database.CombatAreas[0].Enemies[0], style), $"{boss.Id}: {session.Combat.LastMessage}");
+                typeof(CombatManager).GetField("waveIndex", Hidden).SetValue(session.Combat, dungeon == null ? 0 : dungeon.Waves.Count - 1); // the rule counts for the last one
+                spawn.Invoke(session.Combat, new object[] { boss, true });
+                Frames(2);
+                string where = $"{style}, {boss.Id}";
+                var list = root.Q<ScrollView>("combat-enemy-scroll");
+                float ends = list.contentContainer.worldBound.yMax, room = list.contentViewport.worldBound.yMax;
+                if (ends > room + 1f) wrong.Add($"{where}: {ends - room:0} too long");
+                var rows = list.Query(className: "combat-stat-row--move").ToList();
+                Assert.AreEqual(3, rows.Count, where);
+                foreach (var row in rows)
+                {
+                    if (!IsIn(row.worldBound, list.contentViewport.worldBound)) wrong.Add($"{where}: {row.Q<Label>(className: "combat-stat-row__value").text} is not seen whole");
+                    foreach (var label in row.Query<Label>().ToList()) if (IsSeen(label) && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
+                }
+                if (dungeon == null) continue;
+                // On the way to the boss its rule stands there already.
+                spawn.Invoke(session.Combat, new object[] { dungeon.Waves[0].Enemy, true });
+                Frames(2);
+                if (list.contentContainer.worldBound.yMax is var last && last > list.contentViewport.worldBound.yMax + 1f) wrong.Add($"{where}: {last - list.contentViewport.worldBound.yMax:0} too long at its first enemy");
+            }
+            CollectionAssert.IsEmpty(wrong);
         }
 
         // ---- The shop ----

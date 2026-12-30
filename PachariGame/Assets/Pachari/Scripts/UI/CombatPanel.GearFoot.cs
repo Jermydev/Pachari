@@ -52,13 +52,18 @@ namespace Pachari.UI
             }
         }
 
+        private void FactsChanged(GeometryChangedEvent e) { if (isBossShown) SizeFigures(playerPortrait.parent.layout); }
+
         /// <summary>What there is to know about the enemy. On the computer it stands under its health, in the painting; a phone has a column for it.</summary>
         private void PlaceEnemyFacts()
         {
             VisualElement scene = playerPortrait.parent, facts = EnemyFacts;
             var home = OnPhone() ? scene.parent : scene;
             scene.parent.pickingMode = PickingMode.Ignore; // it reaches up to the health of both
-            if (facts != null && facts.parent != home) home.Add(facts);
+            if (facts == null || facts.parent == home) return;
+            home.Add(facts);
+            facts.UnregisterCallback<GeometryChangedEvent>(FactsChanged);
+            facts.RegisterCallback<GeometryChangedEvent>(FactsChanged);
         }
 
         /// <summary>On a computer the board is the same while a fight is chosen and during it, so nothing is looked for twice. On a phone the stance, the protection

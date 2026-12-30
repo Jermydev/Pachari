@@ -179,7 +179,8 @@ namespace Pachari.UI
         /// <summary>Closes the window on top, one at a time. False when none is open.</summary>
         private bool CloseTopWindow()
         {
-            if (leaveQuestion != null) CloseLeaveQuestion();
+            if (uiRoot?.Q<ElementWheel>() is { } wheel) wheel.Close(); // it lies over all of the page
+            else if (leaveQuestion != null) CloseLeaveQuestion();
             else if (IsSkillPartyOpen) CloseSkillParty();
             else if (IsPetGiftOpen) ClosePetGift();
             else if (IsActEndingOpen) CloseActEnding();

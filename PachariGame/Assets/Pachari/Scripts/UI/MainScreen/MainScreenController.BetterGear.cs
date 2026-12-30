@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -77,13 +78,22 @@ namespace Pachari.UI
             return swap.Set == null ? change : $"{change.TrimEnd('.')}. {swap.Set} with all of these";
         }
 
+        /// <summary>"Yew Bow from the next enemy on." for each weapon and shield of these that waits. They are not on yet, so they no longer count.</summary>
+        private string WaitingText(IEnumerable<(string style, ItemDefinition item)> pieces, ref int worn)
+        {
+            var combat = currentSession.Combat;
+            var waiting = pieces.Where(p => p.item == combat.NextWeapon(p.style) || p.item == combat.NextWeapon("defence")).Select(p => p.item).ToList();
+            worn = System.Math.Max(0, worn - waiting.Count);
+            return string.Join(" ", waiting.Select(item => $"{item.DisplayName} {combat.WhenText}."));
+        }
+
         private void WearChosen(List<GearSwap> swaps)
         {
-            bool held = swaps.Any(s => currentSession.Combat.IsInTheFight(s.Skill.Id, s.Slot));
             int worn = BetterGear.Wear(currentSession, swaps);
+            string later = WaitingText(swaps.Select(s => (s.Skill.Id, s.New)), ref worn);
             CloseFightWindow();
             HideEquipmentTooltip();
-            ShowNotice(held ? $"{(worn == 0 ? "" : worn == 1 ? "Put on 1 piece. " : $"Put on {worn} pieces. ")}{currentSession.Combat.WeaponStaysText}" : worn == 0 ? "Nothing could be put on" : worn < swaps.Count ? $"Put on {worn} of {swaps.Count} pieces. Your bank has no room for the others"
+            ShowNotice(later.Length > 0 ? $"{(worn == 0 ? "" : worn == 1 ? "Put on 1 piece. " : $"Put on {worn} pieces. ")}{later}" : worn == 0 ? "Nothing could be put on" : worn < swaps.Count ? $"Put on {worn} of {swaps.Count} pieces. Your bank has no room for the others"
                 : worn == 1 ? "Put on 1 piece. The old one is in your bank" : $"Put on {worn} pieces. The old ones are in your bank");
             betterGearKey = "";
             RefreshBetterGear();

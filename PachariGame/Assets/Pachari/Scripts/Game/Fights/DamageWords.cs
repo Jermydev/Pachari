@@ -11,6 +11,9 @@ namespace Pachari.Game
         /// <summary>The points of arrows and bolts, as their buttons call them.</summary>
         public const string PiercingPoints = "Needle", SlashingPoints = "Razor", BluntPoints = "Blunt tips";
 
+        /// <summary>Beside what was chosen in a fight and counts from the next enemy on.</summary>
+        public const string Next = "next";
+
         /// <summary>"slashing", or "blades" for the way an enemy hits; nothing for damage without a kind.</summary>
         public static string Of(CombatDamageType type) => type switch
         {
