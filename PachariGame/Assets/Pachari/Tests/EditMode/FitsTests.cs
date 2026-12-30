@@ -352,7 +352,7 @@ namespace Pachari.Tests
             {
                 Call("ShowTower");
                 var view = root.Q("tower-view");
-                foreach (var name in view.Query(className: "raid__column--supplies").First().Query<Label>(className: "raid-supply__name").ToList()) name.text = "Floor 6: The Drowned Bell Ringer";
+                foreach (var name in view.Query(className: "raid__column--supplies").First().Query<Label>(className: "raid-supply__name").ToList()) name.text = "Ranger of the White Stag"; // the number stands on the shelf below the picture
                 foreach (string style in new[] { "ranged", "magic" }) view.Q<Button>("tower-style-" + style).text = (style == "magic" ? "Mage" : "Ranger") + "\nweak armor";
                 Frames();
                 foreach (var column in view.Query(className: "raid__column").ToList().Where(IsSeen)) LookOver(where, column);
@@ -378,6 +378,12 @@ namespace Pachari.Tests
                              ("resultWaits", "1 × Worldheart Chestplate waits until a slot in your bank is free."),
                              ("resultGroup", "Wanderer of the North: 12,480,000 damage\nMorwenna the Brave: 11,480,000 damage\nSoot: 9,480,000 damage\nTobin the Quick: 2,480,000 damage, gave up") })
                     Of<Label>(view, name).text = text;
+                // On a computer the four stand there as figures. The list with their names is only on the phone.
+                Of<Label>(view, "resultGroup").style.display = DisplayStyle.None;
+                var fought = new RaidResult { Boss = RaidCatalog.Bosses[0], Won = true, Left = true };
+                foreach (var (player, damage, gone) in new[] { ("Wanderer of the North", 12_480_000, false), ("Morwenna the Brave", 11_480_000, false), ("Soot", 9_480_000, false), ("Tobin the Quick", 2_480_000, true) })
+                    fought.Group.Add(new RaidFighterLine { player = player, name = player, style = "melee", damage = damage, health = 400, maximum = 500, gone = gone });
+                view.GetType().GetMethod("ShowResultParty", Hidden).Invoke(view, new object[] { fought });
                 var loot = Of<VisualElement>(view, "resultLoot");
                 loot.Clear();
                 foreach (string thing in new[] { "25 × Mountain Heart Shard", "3 × Superior Health Potion", "1 × Worldheart Chestplate", "The Walking Mountain trophy" })
@@ -387,7 +393,7 @@ namespace Pachari.Tests
                     RaidView.Add(item, RaidView.Text("raid__copy")).text = thing;
                 }
                 Frames();
-                LookOver(where, page.Q(className: "raid-result"));
+                LookOver(where, page.Q(className: "raid-result"), "raid-party__name");
                 if (page.Q(className: "raid-result").worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: it ends below the page");
             }
             AllFits();

@@ -247,7 +247,7 @@ namespace Pachari.UI
         internal static string WinText(RaidBoss boss, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0)
         {
             var (weapon, defence) = WinXp(boss, stance, weaponBonus, guardBonus);
-            return $"A win pays you {boss.Gold:N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear.{(boss.MinimumLevel < boss.Level ? $" You need level {boss.Level} to use its gear." : "")}"
+            return $"A win pays you {boss.Gold:N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear."
                 + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
 

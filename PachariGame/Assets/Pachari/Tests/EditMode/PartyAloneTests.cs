@@ -148,15 +148,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheDuskwyrmsCardSaysTheLevelToEnterAndThePageTheOneOfItsGear()
+        public void TheDuskwyrmsCardSaysTheLevelToEnter()
         {
             var (_, view) = Page();
             var levels = view.Element.Q("raid-card-duskwyrm").Query<Label>(className: "raid-card__level").ToList();
             Assert.AreEqual("Level 95", levels.Single().text);
             foreach (var boss in RaidCatalog.Bosses)
             {
-                view.LookAt(boss.Id);
-                Assert.AreEqual(boss.Id == "duskwyrm", Texts(view).Contains("You need level 99 to use its gear."), boss.Name);
                 foreach (string id in boss.GearIds)
                     Assert.IsTrue(database.FindItem(id).RequiredSkillLevel <= boss.MinimumLevel || boss.Id == "duskwyrm", id);
             }

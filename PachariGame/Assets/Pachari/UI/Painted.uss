@@ -548,14 +548,15 @@
 .computer .camp-panels .camp-chat__log { border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.76); }
 
 /* ===== The town: names under the trees, one board with the house that is open, and whoever lives there behind it ===== */
-.computer .town .town__header, .computer .town.town--small .town__header { left: 20px; top: 14px; width: 392px; border-width: 0; border-radius: 0; padding: 8px 20px 9px 20px; }
+.computer .town .town__header, .computer .town.town--small .town__header { left: 20px; top: 14px; width: 404px; border-width: 0; border-radius: 0; padding: 6px 14px 6px 16px; }
 /* Narrow, so the name of the library has its place beside it. */
-.computer .town.town--small .town__header { width: 220px; }
-.computer .town .town__header .detail__name { font-size: var(--text-28); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
-.computer .town.town--small .town__header .detail__name { font-size: var(--text-24); }
-.computer .town .town__note { margin: 8px 0 0 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .town.town--small .town__header { width: 276px; }
+.computer .town .town__header .detail__name { font-size: var(--text-26); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .town.town--small .town__header .detail__name { margin: 4px 0; font-size: var(--text-20); }
+.computer .town .town__note { margin: 4px 0 0 0; font-size: var(--text-15); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .town #library-research { position: absolute; left: auto; right: 16px; top: 9px; margin: 0; }
-.computer .town.town--small #library-research { position: relative; right: 0; top: 0; align-self: flex-start; margin: 4px 0 0 0; }
+.computer .town.town--small #library-research { right: 10px; top: 5px; padding-left: 7px; padding-right: 7px; font-size: var(--text-15); }
+.computer.text-140 .town.town--small .town-tag > .town-tag__name { font-size: var(--text-15); }
 .computer .town-tag { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 2px 6px; color: var(--words); }
 .computer .town-tag > .town-tag__name { font-size: var(--text-17); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town-tag.town-tag--unknown > .town-tag__name { font-size: var(--text-19); color: var(--bad); }
@@ -1841,7 +1842,8 @@
 .raid-party__figure { width: 132px; height: 132px; }
 .raid-party__figure--down { --unity-image-tint-color: rgb(82, 72, 92); }
 .raid-party__name, .raid-party__damage, .raid-party__state { max-width: 100%; margin: 0; padding: 0; font-size: var(--text-18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.raid-party__damage { font-size: var(--text-17); color: var(--words-quiet); }
+/* A number is never shortened: "damage" goes to the next line. */
+.raid-party__damage { font-size: var(--text-17); white-space: normal; -unity-text-align: upper-center; color: var(--words-quiet); }
 .raid-party__state { font-size: var(--text-17); color: var(--bad); }
 .computer .party--place .raid-result > .raid__button, .computer .tower--place .raid-result .raid__button { align-self: flex-start; min-width: 200px; min-height: 52px; margin: 24px 16px 0 0; font-size: var(--text-20); }
 
@@ -2166,9 +2168,25 @@
 .computer.larger-text .screen--low #tower-view.tower--place .raid__column--own, .computer.larger-text .screen--low .party--place .raid__column--own { width: 33%; }
 .computer.larger-text .screen--low #tower-view.tower--place .raid__column--own .raid__copy { margin: 1px 0 0 0; font-size: var(--text-14); }
 .computer.text-140 .screen--low #tower-view.tower--place .raid__column--own .raid__copy { margin: 0; font-size: var(--text-13); }
-/* What a raid came to, with the largest letters on a low window. */
-.computer.text-140 .screen--low .party--place .raid-result__loot { margin-top: 4px; background-position-y: top 46px; }
-.computer.text-140 .screen--low .party--place .raid-result__item { width: 148px; }
-.computer.text-140 .screen--low .party--place .raid-result__icon { width: 48px; height: 48px; margin-bottom: 26px; }
-.computer.text-140 .screen--low .party--place .raid-result__item > .raid__copy { font-size: var(--text-13); }
-.computer.text-140 .screen--low .raid-party__figure { width: 56px; height: 56px; }
+/* What a raid came to, with large letters on a low window. */
+.computer.text-140 .screen--low .party--place .raid-result__loot, .computer.text-125 .screen--low .party--place .raid-result__loot { margin-top: 4px; background-position-y: top 46px; }
+.computer.text-140 .screen--low .party--place .raid-result__item, .computer.text-125 .screen--low .party--place .raid-result__item { width: 148px; }
+.computer.text-140 .screen--low .party--place .raid-result__icon, .computer.text-125 .screen--low .party--place .raid-result__icon { width: 48px; height: 48px; margin-bottom: 26px; }
+.computer.text-140 .screen--low .party--place .raid-result__item > .raid__copy, .computer.text-125 .screen--low .party--place .raid-result__item > .raid__copy { font-size: var(--text-13); }
+.computer.text-140 .screen--low .raid-party__figure, .computer.text-125 .screen--low .raid-party__figure { width: 56px; height: 56px; }
+.computer.text-140 .party--place .raid-result__loot { background-position-y: top 66px; }
+.computer.text-140 .party--place .raid-result__item { width: 165px; }
+.computer.text-140 .party--place .raid-result__icon { width: 68px; height: 68px; }
+.computer.text-140 .raid-party__figure { width: 92px; height: 92px; }
+/* The names of the rods stand beside each other on the edge of the shelf, also with large letters. */
+.computer.text-125 .screen--low .water__rod { font-size: var(--text-12); }
+.computer.text-140 .screen--low .water__rod { font-size: var(--text-11); }
+.computer .action-card--recipe > .action-card__needs.action-card__needs--many { margin-top: 0; }
+.computer .screen--low .button.gather-panel__button { min-height: 42px; }
+.computer .screen--low .gather-panel__side { bottom: 14px; }
+.computer.text-140 .screen--low .raid-party__name, .computer.text-140 .screen--low .raid-party__damage, .computer.text-140 .screen--low .raid-party__state, .computer.text-125 .screen--low .raid-party__name, .computer.text-125 .screen--low .raid-party__damage, .computer.text-125 .screen--low .raid-party__state { font-size: var(--text-14); }
+.computer.text-140 .screen--low .raid-party__one, .computer.text-125 .screen--low .raid-party__one { width: 150px; }
+/* After a raid, with large letters on a low window: the words get more width. */
+.computer.text-140 .screen--low .party--place .raid-result, .computer.text-125 .screen--low .party--place .raid-result { padding-left: 36%; }
+.computer.text-140 .screen--low .party--place .raid-result__pay { font-size: var(--text-16); }
+.computer.text-140 .screen--low .party--place .raid-party, .computer.text-125 .screen--low .party--place .raid-party { margin-top: 2px; }
