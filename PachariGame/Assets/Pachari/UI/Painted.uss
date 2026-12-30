@@ -2289,7 +2289,7 @@
 /* The place stands on the side of the player: under the health of the enemy is its panel. */
 .computer .combat-scene > .combat-scene__location { left: 0; right: 55.4%; color: var(--words-quiet); }
 
-/* ===== The chart of the elements (ElementChart.cs). The look of its picture is only .element-circle: TEMP, the owner is choosing. ===== */
+/* ===== The chart of the elements (ElementChart.cs). The look of its picture is only .element-circle. ===== */
 .element-chart { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .element-chart__sheet, .element-chart__sheet:hover, .element-chart__sheet:focus, .element-chart__sheet:active { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); scale: 1; }
 .element-circle { flex-grow: 1; background-image: resource("Pachari/ElementChart/stone"); background-size: 100% 100%; }

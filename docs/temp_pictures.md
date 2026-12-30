@@ -4,13 +4,10 @@ Plain placeholders with the word TEMP on them. Each one is replaced by a painted
 
 - `docs/steam_store/achievements/ACH_CAMP_FULL.png` and `ACH_CAMP_FULL_locked.png`: Full House, a full camp with three other players. Until it is painted, it is the picture of Campfire Veteran (`ACH_CAMP_100H`), without the word TEMP.
 
-- `PachariGame/Assets/Pachari/Resources/Pachari/ElementChart/stone.png`, `arrow.png` and `ring.png`: the chart of the six elements, until the owner has chosen one of the three looks. Its code is only `ElementCircle` (`Scripts/UI/ElementChart.cs`) and the styles `.element-circle` (`UI/Painted.uss`).
-
 Runecarving (all below `PachariGame/Assets/Pachari`):
 
 - `Art/Icons/skill_runecarving.png`: the sign of the skill, 256 x 256, clear background.
 - `Resources/Pachari/Backdrops/runecarving.png`: the page, 1536 x 1024, no clear parts. After it is painted it also needs its moving parts (`LivingScenes.Skills.cs`, `SceneLifeBook.cs`, `Editor/SceneMasks.txt`), and the line about it in `LivingPictureTests` goes.
-- `Resources/Pachari/Pets/runecarving.png`, `runecarving_2.png`, `runecarving_3.png`: Etch, the snail with runes on its shell, small, grown and big, 512 x 512, clear background.
 - `Art/Icons/item_runecarving_accessory_kit.png`: Chalk Pouch, 256 x 256, clear background.
 - `Art/Icons/item_chalky_hood.png`: Chalky Hood, 256 x 256, clear background.
 - `Art/Icons/item_chisel_of_the_first_rune.png`: Chisel of the First Rune, 256 x 256, clear background.
