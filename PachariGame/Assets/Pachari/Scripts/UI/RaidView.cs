@@ -239,7 +239,7 @@ namespace Pachari.UI
             var (weapon, defence) = GuardRules.Shared(stance, boss.Xp);
             weapon *= 1 + weaponBonus / 100.0;
             defence *= 1 + guardBonus / 100.0;
-            return $"A win pays you {boss.Gold:N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear."
+            return $"A win pays you {boss.Gold:N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear.{(boss.MinimumLevel < boss.Level ? $" You need level {boss.Level} to use its gear." : "")}"
                 + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
 
@@ -376,7 +376,7 @@ namespace Pachari.UI
             Add(card.Root, Picture("raid-card__picture")).image = Resources.Load<Texture2D>(PicturePath + boss.Id);
             var body = Add(card.Root, Box("raid-card__body"));
             Add(body, Text("raid-card__name")).text = boss.Name;
-            Add(body, Text("raid-card__level")).text = boss.IsGiant ? "Weekend giant" : $"Level {boss.Level}";
+            Add(body, Text("raid-card__level")).text = boss.IsGiant ? "Weekend giant" : $"Level {boss.MinimumLevel}";
             body.Add(card.Mark);
             card.Root.RegisterCallback<ClickEvent>(_ =>
             {

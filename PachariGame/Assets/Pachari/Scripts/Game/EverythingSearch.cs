@@ -98,7 +98,7 @@ namespace Pachari.Game
                 if (dungeon != null) Add(SearchGroup.Dungeons, dungeon.Id, dungeon.DisplayName, $"Dungeon, from level {dungeon.RecommendedLevel}", finds.IsKnown(dungeon.Chest) ? dungeon.Chest.Icon : null);
             Add(SearchGroup.Dungeons, "tower", "The Endless Tower", $"From level {TowerCatalog.MinimumLevel}", null, "tower");
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
-                Add(SearchGroup.Dungeons, boss.Id, boss.Name, boss.IsGiant ? "Weekend giant" : $"Weekend raid, level {boss.Level}", null, "raid");
+                Add(SearchGroup.Dungeons, boss.Id, boss.Name, boss.IsGiant ? "Weekend giant" : $"Weekend raid, level {boss.MinimumLevel}", null, "raid");
 
             foreach (var quest in session.Quests.Shown)
                 Add(SearchGroup.Quests, quest.Id, quest.Title, $"Act {quest.ActNumber}, {quest.ActTitle}", null);

@@ -144,7 +144,7 @@ namespace Pachari.Game
         {
             if (!IsHost || !members.ContainsKey(from) || message == null) return;
             bool going = message.ready && message.boss == chosenBoss && message.kit != null && IsOpenHere &&
-                LevelIn(message.kit, message.style) >= RaidCatalog.Find(chosenBoss).Level;
+                LevelIn(message.kit, message.style) >= RaidCatalog.Find(chosenBoss).MinimumLevel;
             if (going) ready[from] = message; else ready.Remove(from);
             RefreshBoard();
             Changed?.Invoke();
