@@ -267,9 +267,14 @@ namespace Pachari.Tests
                 Frames();
                 var stop = root.Q<Button>("stop-after");
                 Assert.AreEqual("seen", HiddenBy(stop), where);
-                stop.Q<Label>(className: "stop-after__state").text = "4,280 of 10,000";
-                Frames();
-                LookOver(where, stop);
+                foreach (string goal in new[] { "123,456 of 1,000,000", "4,280 of 10,000" }) // a player can type any amount
+                {
+                    stop.Q<Label>(className: "stop-after__state").text = goal;
+                    Frames();
+                    LookOver(where, stop);
+                    Rect button = stop.worldBound, bar = stop.parent.worldBound;
+                    if (button.xMin < bar.xMin - 1f || button.xMax > bar.xMax + 1f) wrong.Add($"{where}: the button of Stop after stands out of the bar with {goal}");
+                }
                 foreach (bool withPad in new[] { false, true })
                 {
                     root.EnableInClassList("pad-on", withPad);
