@@ -152,6 +152,7 @@ namespace Pachari.UI
             stagePace.style.top = 30;
             stagePace.AddToClassList("combat-scene__pace");
             stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
+            if (stageLocation != null && !OnPhone()) stageLocation.PlaceInFront(stagePace); // or the shade behind those words makes it dark
             BuildChoice();
             stageBlock = root.Q<Label>("combat-stage-block");
             root.Q("combat-stance")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
