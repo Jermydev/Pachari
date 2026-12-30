@@ -26,11 +26,12 @@ namespace Pachari.Game
         public string WhyTooHigh(RaidBoss boss)
         {
             if (boss == null || boss.IsGiant) return "";
-            if (StyleLevel < boss.Level) return $"Level {boss.Level} needed. You are level {StyleLevel} as a {CombatManager.StyleName(Style)}.";
+            int needed = boss.MinimumLevel;
+            if (StyleLevel < needed) return $"Level {needed} needed. You are level {StyleLevel} as a {CombatManager.StyleName(Style)}.";
             RaidLevelLine lowest = null;
             foreach (var line in Board.levels)
-                if (line.level < (lowest?.level ?? boss.Level) && IdOf(line) is { } id && id != localId && members.ContainsKey(id)) lowest = line;
-            return lowest == null ? "" : $"Level {boss.Level} needed. {NameOf(IdOf(lowest).Value)} is level {lowest.level} as a {CombatManager.StyleName(lowest.style)}.";
+                if (line.level < (lowest?.level ?? needed) && IdOf(line) is { } id && id != localId && members.ContainsKey(id)) lowest = line;
+            return lowest == null ? "" : $"Level {needed} needed. {NameOf(IdOf(lowest).Value)} is level {lowest.level} as a {CombatManager.StyleName(lowest.style)}.";
         }
 
         private static ulong? IdOf(RaidLevelLine line) => ulong.TryParse(line.player, out ulong id) ? id : null;

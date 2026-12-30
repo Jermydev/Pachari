@@ -30,7 +30,7 @@ namespace Pachari.Game
         }
 
         public string Note => Boss.IsGiant ? "Weekend giant. You can join at any time."
-            : $"{(Boss.IsDungeon ? "Group dungeon" : "Weekend raid")}, level {Boss.Level}. Are you coming?";
+            : $"{(Boss.IsDungeon ? "Group dungeon" : "Weekend raid")}, level {Boss.MinimumLevel}. Are you coming?";
     }
 
     /// <summary>

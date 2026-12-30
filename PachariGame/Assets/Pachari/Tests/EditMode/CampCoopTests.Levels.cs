@@ -140,12 +140,48 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheDuskwyrmIsOpenFromLevel95AndStaysTheSameBoss()
+        {
+            var duskwyrm = RaidCatalog.Find("duskwyrm");
+            Assert.AreEqual((99, 95), (duskwyrm.Level, duskwyrm.MinimumLevel));
+            foreach (var boss in RaidCatalog.Bosses.Where(b => b != duskwyrm)) Assert.AreEqual(boss.Level, boss.MinimumLevel, boss.Name);
+            Assert.AreEqual(95, duskwyrm.With(1000, 10).MinimumLevel, "also when other numbers are tried out");
+
+            // One of 94 keeps everybody out, also those of 99. With 95 they can go.
+            var net = new Net();
+            var host = JoinRaid(net, 1, level: 99);
+            var guest = JoinRaid(net, 2, level: 94);
+            Pass(net, 2, host, guest);
+            host.Raids.Choose("duskwyrm");
+            Assert.AreNotEqual("duskwyrm", host.Raids.Chosen.Id);
+            StringAssert.StartsWith("Level 95 needed. Player 2 is level 94 as a ", host.Raids.WhyTooHigh(duskwyrm));
+            StringAssert.StartsWith("Level 95 needed. You are level 94 as a ", guest.Raids.WhyNotReady(duskwyrm));
+
+            foreach (string style in RaidFighter.Styles) guest.Session.Skills.SetXp(style, XpTable.XpForLevel(95));
+            Pass(net, 2, host, guest);
+            host.Raids.Choose("duskwyrm");
+            Stock(host, duskwyrm, 2);
+            Pass(net, 2, host, guest);
+            Assert.AreEqual("duskwyrm", guest.Raids.Chosen.Id);
+            foreach (int level in new[] { 94, 95 })
+            {
+                host.Raids.HearReady(2, new RaidReadyMessage { boss = "duskwyrm", ready = true, style = "melee", kit = new RaidKit { melee = level } });
+                Assert.AreEqual(level == 95, host.Raids.Board.ready.Contains("2"), $"the host's own look at level {level}");
+            }
+            Assert.IsTrue(host.Raids.SetReady(true) && guest.Raids.SetReady(true));
+            Pass(net, 1, host, guest);
+            Assert.IsTrue(host.Raids.StartRaid(), host.Raids.WhyNotStart());
+            Pass(net, 2, host, guest);
+            Assert.IsTrue(host.Raids.IsFighting && guest.Raids.IsFighting);
+        }
+
+        [Test]
         public void AloneSuppliesCanStillBePutAsideForAnyRaid()
         {
             var host = JoinRaid(new Net(), 1);
             host.Raids.Choose("duskwyrm");
             Assert.AreEqual("duskwyrm", host.Raids.Chosen.Id);
-            StringAssert.StartsWith("Level 99 needed. You are level 30 as a ", host.Raids.WhyTooHigh(host.Raids.Chosen));
+            StringAssert.StartsWith("Level 95 needed. You are level 30 as a ", host.Raids.WhyTooHigh(host.Raids.Chosen));
         }
 
         [Test]

@@ -129,8 +129,8 @@ namespace Pachari.Tests
                 Assert.AreEqual(why, Card(name).tooltip ?? "", name);
             }
             foreach (var boss in RaidCatalog.Bosses)
-                IsLocked("raid-card-" + boss.Id, boss.Level > 48, boss.Level > 60 ? $"Level {boss.Level} needed. You are level 60 as a Knight."
-                    : boss.Level > 48 ? $"Level {boss.Level} needed. Rowan is level 48 as a Knight." : "");
+                IsLocked("raid-card-" + boss.Id, boss.MinimumLevel > 48, boss.MinimumLevel > 60 ? $"Level {boss.MinimumLevel} needed. You are level 60 as a Knight."
+                    : boss.MinimumLevel > 48 ? $"Level {boss.MinimumLevel} needed. Rowan is level 48 as a Knight." : "");
             IsLocked("raid-card-" + RaidCatalog.Giant.Id, false, "");
             view.LookAt("galeshriek");
             StringAssert.Contains("Level 60 needed. Rowan is level 48 as a Knight.", Texts(view));
@@ -145,6 +145,21 @@ namespace Pachari.Tests
             view.LookAt("galeshriek");
             StringAssert.DoesNotContain("Rowan is level", Texts(view));
             IsLocked("raid-card-galeshriek", false, "");
+        }
+
+        [Test]
+        public void TheDuskwyrmsCardSaysTheLevelToEnterAndThePageTheOneOfItsGear()
+        {
+            var (_, view) = Page();
+            var levels = view.Element.Q("raid-card-duskwyrm").Query<Label>(className: "raid-card__level").ToList();
+            Assert.AreEqual("Level 95", levels.Single().text);
+            foreach (var boss in RaidCatalog.Bosses)
+            {
+                view.LookAt(boss.Id);
+                Assert.AreEqual(boss.Id == "duskwyrm", Texts(view).Contains("You need level 99 to use its gear."), boss.Name);
+                foreach (string id in boss.GearIds)
+                    Assert.IsTrue(database.FindItem(id).RequiredSkillLevel <= boss.MinimumLevel || boss.Id == "duskwyrm", id);
+            }
         }
 
         [Test]

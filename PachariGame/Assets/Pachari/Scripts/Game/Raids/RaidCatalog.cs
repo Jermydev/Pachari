@@ -50,8 +50,10 @@ namespace Pachari.Game
         public double GearDropPercent => RaidCatalog.PieceDropPercent * GearIds.Count;
         public IReadOnlyList<RaidSupply> Supplies { get; }
         public int Phases => weaknesses.Length;
-        /// <summary>Nobody below the boss can go along.</summary>
-        public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : Level;
+        /// <summary>Nobody below this level can go along: that of the boss, for the Duskwyrm a little less.</summary>
+        public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : openFrom > 0 ? openFrom : Level;
+        private int openFrom;
+        internal RaidBoss OpenFrom(int level) { openFrom = level; return this; }
 
         internal RaidBoss(string id, string name, string description, int level, int healthPerPlayer, int attack, int armour,
             int ward, float attackSeconds, IReadOnlyList<DamageWeakness>[] weaknesses, int gold, int xp, string shardId, string[] gear, params RaidSupply[] supplies)
@@ -64,7 +66,7 @@ namespace Pachari.Game
 
         /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>
         public RaidBoss With(int health, int newAttack) => new(Id, name, description, Level, health, newAttack, armour, ward,
-            AttackSeconds, weaknesses, Gold, Xp, ShardId, gear, Supplies.ToArray());
+            AttackSeconds, weaknesses, Gold, Xp, ShardId, gear, Supplies.ToArray()) { openFrom = openFrom };
 
         /// <summary>What the boss is weak to in this part of the fight.</summary>
         public IReadOnlyList<DamageWeakness> WeakIn(int phase) => weaknesses[PartOf(phase)];
@@ -157,7 +159,8 @@ namespace Pachari.Game
                 new[] { Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), DamageTypes.Everything(DamageTypes.Strong) }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield", "duskwyrm_spear", "duskwyrm_crossbow", "duskwyrm_wand" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
-                new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 1500)),
+                new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 1500))
+                .OpenFrom(95), // at 99, the last level, nobody could use its combat XP
         };
 
         // What the late bosses asked for until 21 December 2026, for each player, and what they ask for now.
