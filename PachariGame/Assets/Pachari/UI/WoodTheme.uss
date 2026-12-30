@@ -739,7 +739,7 @@
 .skill-list--tight .skill-row { height: 45px; padding: 0 11px 0 5px; margin-bottom: 2px; }
 .skill-list--tight .group-title { font-size: var(--text-16); margin: 2px 4px 1px 4px; }
 .skill-list--tight .skill-row__percent { top: -7px; }
-.skill-list--tighter .skill-row { height: 43px; padding: 0 11px 0 5px; margin-bottom: 1px; }
+.skill-list--tighter .skill-row { height: 41px; padding: 0 11px 0 5px; margin-bottom: 1px; }
 .skill-list--tighter .skill-row .badge--icon { width: 34px; height: 34px; }
 .skill-list--tighter .skill-row .badge__icon { width: 27px; height: 27px; }
 .skill-list--tighter .skill-row__name { font-size: var(--text-15); }
@@ -764,9 +764,9 @@
 .skill-list--collapsed.skill-list--tight .skill-row, .skill-list--collapsed.skill-list--tight .skill-row:hover { height: 44px; padding: 0; margin-bottom: 3px; }
 .skill-list--collapsed.skill-list--tight .skill-row .badge--icon { width: 48px; height: 44px; }
 .skill-list--collapsed.skill-list--tight .skill-row .badge__icon { width: 34px; height: 34px; }
-.skill-list--collapsed.skill-list--tighter .skill-row, .skill-list--collapsed.skill-list--tighter .skill-row:hover { height: 37px; margin-bottom: 1px; }
-.skill-list--collapsed.skill-list--tighter .skill-row .badge--icon { width: 44px; height: 37px; }
-.skill-list--collapsed.skill-list--tighter .skill-row .badge__icon { width: 29px; height: 29px; }
+.skill-list--collapsed.skill-list--tighter .skill-row, .skill-list--collapsed.skill-list--tighter .skill-row:hover { height: 43px; margin-bottom: 1px; }
+.skill-list--collapsed.skill-list--tighter .skill-row .badge--icon { width: 47px; height: 43px; }
+.skill-list--collapsed.skill-list--tighter .skill-row .badge__icon { width: 32px; height: 32px; }
 .skill-list--collapsed.skill-list--tight .group-title { margin: 3px 12px; }
 .skill-list--collapsed.skill-list--tighter .group-title { margin: 2px 12px; }
 
