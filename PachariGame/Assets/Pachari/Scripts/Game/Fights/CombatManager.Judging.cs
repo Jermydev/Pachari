@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
@@ -57,7 +58,37 @@ namespace Pachari.Game
 
         private System.Diagnostics.Stopwatch hurry;
         private double hurryMilliseconds;
-        private bool isMissing;
+        private bool isMissing, hasWorked;
+
+        // From here on answers that take long may stay out: whoever asks works on them for so many milliseconds and looks at isMissing at the end.
+        // Without any time, as for the last ones of many cards in one picture, nothing new is worked out at all.
+        private void Hurry(double milliseconds) =>
+            (hurry, hurryMilliseconds, isMissing, hasWorked) = (System.Diagnostics.Stopwatch.StartNew(), milliseconds, false, milliseconds <= 0);
+
+        // With any time one answer is worked out however late it is, or a slow PC would never come to the end.
+        private bool MustWait()
+        {
+            if (hurry == null) return false;
+            if (hasWorked && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) return isMissing = true;
+            hasWorked = true;
+            return false;
+        }
+
+        /// <summary>
+        /// As <see cref="ReadAtOnce{T}"/>, for a line that stands there already and may stay as it is for a few pictures more: works on it for so many milliseconds. False while it is
+        /// not known; then ask again with the next picture.
+        /// </summary>
+        public bool ReadSoon<T>(Func<T> read, out T value, double milliseconds = PatienceInTheFight)
+        {
+            bool isFirst = hurry == null;
+            if (isFirst) Hurry(milliseconds);
+            try
+            {
+                value = ReadAtOnce(read);
+                return !isMissing;
+            }
+            finally { if (isFirst) hurry = null; }
+        }
 
         /// <summary>How safe a run of this dungeon is is known, also which kind of the bank would do better.</summary>
         public bool KnowsRun(DungeonDefinition dungeon)
