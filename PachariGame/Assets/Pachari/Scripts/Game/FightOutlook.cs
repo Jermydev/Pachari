@@ -16,10 +16,6 @@ namespace Pachari.Game
         public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number) =>
             combat == null || !combat.IsActive || combat.CurrentEnemy == null ? "" : combat.ReadAtOnce(() => LineOf(combat, database, number));
 
-        /// <summary>The same for a line that stands there already: false while it is not known, then ask again with the next picture.</summary>
-        public static bool LineSoon(CombatManager combat, SkillDatabase database, Func<double, string> number, out (string line, bool isLosing) told) =>
-            combat.ReadSoon(() => (Line(combat, database, number), IsLosing(combat, database)), out told);
-
         private static string LineOf(CombatManager combat, SkillDatabase database, Func<double, string> number)
         {
             // The game's own estimate: the XP of the next hour, counting only the time the player still stands.

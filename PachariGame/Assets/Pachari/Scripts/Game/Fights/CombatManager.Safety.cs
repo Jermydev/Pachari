@@ -37,8 +37,8 @@ namespace Pachari.Game
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
         /// <summary>A line of the fight that goes on waits even less: there every picture counts, and what was worked out before stands there meanwhile.</summary>
-        private const double PatienceInTheFight = 4;
-        private const int KeptRisks = 400;
+        internal const double PatienceInTheFight = 4;
+        internal const int KeptRisks = 400; // one line of a fight needs up to a hundred of them (WaitingLinesTests)
 
         private sealed class Trial
         {

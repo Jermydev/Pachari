@@ -85,19 +85,19 @@ namespace Pachari.UI
             ShareBar();
         }
 
-        private (string line, bool isLosing) nowOutlook = ("", false);
-        private (CombatManager, CombatEnemyDefinition, DungeonDefinition, string) nowOutlookOf;
+        private readonly FightLine<(string line, bool isLosing)> nowOutlook = new();
 
-        // What the fight brings. After new gear or a new level in the middle of it that takes a moment: what stood here stays until then.
+        // What the fight brings.
         private (string line, bool isLosing) NowOutlook()
         {
-            if (combat.IsDead) return ("", FightOutlook.IsLosing(combat, database));
-            var fight = (combat, combat.CurrentEnemy, combat.ActiveDungeon, combat.ActiveSkillId);
-            if (!Application.isPlaying || !fight.Equals(nowOutlookOf)) nowOutlook = (FightOutlook.Line(combat, database, FormatForecastRate), FightOutlook.IsLosing(combat, database));
-            else if (FightOutlook.LineSoon(combat, database, FormatForecastRate, out var told)) nowOutlook = told;
-            else nowNextLook = 0; // asks again with the next picture
-            nowOutlookOf = fight;
-            return nowOutlook;
+            if (combat.IsDead)
+            {
+                nowOutlook.Forget();
+                return ("", FightOutlook.IsLosing(combat, database));
+            }
+            if (!nowOutlook.Read(combat, Time.unscaledTimeAsDouble, () => (FightOutlook.Line(combat, database, FormatForecastRate), FightOutlook.IsLosing(combat, database))))
+                nowNextLook = 0; // asks again with the next picture
+            return nowOutlook.Shown;
         }
 
         // The next click, for the page that is open.
