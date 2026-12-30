@@ -106,6 +106,7 @@ namespace Pachari.Items
             GearPerk.EnemyGold => $"+{amount}% gold from enemies",
             GearPerk.DoubleGold => $"{amount}% chance of double gold from an enemy",
             GearPerk.TripleGold => $"{amount}% chance of triple gold from an enemy",
+            GearPerk.Damage when skillId == ItemDefinition.AnySkill => $"+{amount}% damage in fights",
             GearPerk.Damage => $"+{amount}% damage",
             GearPerk.Guard => $"{amount}% less damage taken",
             GearPerk.PotionHeal => $"potions heal {amount}% more",

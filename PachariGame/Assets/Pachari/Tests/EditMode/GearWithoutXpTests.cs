@@ -73,9 +73,20 @@ namespace Pachari.Tests
         {
             var ring = database.FindItem("diamond_ring");
             StringAssert.Contains($"+{ring.SkillXpBonusPercent}% XP at work", ItemCatalog.Stats(ring));
-            Assert.AreEqual("No change", GearLook.Difference(null, ring, inFights: true), "nothing in a fight");
-            Assert.IsFalse(GearLook.IsUpgrade(null, ring, inFights: true));
-            Assert.IsTrue(GearLook.IsUpgrade(null, ring), "but at work");
+            StringAssert.Contains($"+{ring.GearPerks.Single(p => p.perk == GearPerk.Damage).amount}% damage in fights", ItemCatalog.Stats(ring));
+            StringAssert.DoesNotContain("XP", GearLook.Difference(null, ring, inFights: true));
+            StringAssert.Contains("XP", GearLook.Difference(null, ring), "but at work");
+        }
+
+        [Test]
+        public void NoPieceIsWithoutUse()
+        {
+            foreach (var item in database.AllItems.Where(i => i != null && (i.IsForFights || i.IsForAnySkill) && i.IsEquipment && !i.IsAmmo && i.HealingAmount == 0))
+                Assert.IsTrue(item.CombatPower + item.CombatGuard + item.ActionSpeedBonusPercent > 0 || item.GearPerks.Count > 0 || ClassDefence.TextOf(item).Length > 0, item.Id);
+            // A necklace of a later level is not beaten by an older one that is made.
+            int Strength(string id) => database.FindItem(id) is var i ? i.CombatPower + i.CombatGuard + i.ActionSpeedBonusPercent * 4 : 0;
+            Assert.Greater(Strength("sunstone_pendant"), Strength("ruby_necklace"));
+            Assert.Greater(Strength("sealkeepers_lantern"), Strength("diamond_necklace"));
         }
     }
 }

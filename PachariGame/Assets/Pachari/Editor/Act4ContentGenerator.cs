@@ -42,7 +42,7 @@ namespace Pachari.Editor
             var charm = AssetDatabase.LoadAssetAtPath<ItemDefinition>(charmPath);
             if (charm == null) { charm = ScriptableObject.CreateInstance<ItemDefinition>(); AssetDatabase.CreateAsset(charm, charmPath); }
             charm.EditorInitEquipment(CharmId, "Ansel's Lamp", 9000, "combat", EquipmentSlot.Charm, 4 + 95 / 15, 3 + 95 / 20, 0);
-            charm.EditorSetCombatStats(6, 5);
+            charm.EditorSetCombatStats(18, 20);
             charm.EditorSetRequiredSkillLevel(95);
             PaintedIcons.Assign(charm);
             EditorUtility.SetDirty(charm);
