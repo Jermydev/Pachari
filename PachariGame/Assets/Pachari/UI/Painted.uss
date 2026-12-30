@@ -7,43 +7,44 @@
    What it is made of (pictures, their cuts, all colours) stands in LookWood.uss and nowhere else. No page names a picture of wood or a colour of its own.
    Loaded last. Only for the computer (class "computer"); the phone keeps its own look. */
 
-/* The painting is the page: no gold line around it (and without round corners it needs no mask). */
-.computer .skill-detail-host, .computer .side-view, .computer .bank, .computer .combat-view, .computer .detail.camp, .computer .detail.town, .computer .detail { border-width: 0; border-radius: 0; }
+/* The painting is the page, with one thin line around it (and without round corners it needs no mask). */
+.computer .skill-detail-host, .computer .side-view, .computer .bank, .computer .combat-view, .computer .detail.camp, .computer .detail.town, .computer .detail { border-width: 2px; border-color: var(--edge); border-radius: 0; }
+.computer .skill-detail-host > .detail, .computer .skill-detail-host > .combat-view, .computer .skill-detail-host .combat-view { border-width: 0; }
 
 /* ===== The frame of the game: top beam, skill board, and what runs on the dark ground ===== */
 .computer .screen { background-color: var(--ground); }
-.computer .header { background-image: var(--beam); -unity-slice-left: var(--beam-side); -unity-slice-right: var(--beam-side); -unity-slice-top: var(--beam-top); -unity-slice-bottom: var(--beam-bottom); -unity-slice-scale: var(--beam-scale); -unity-slice-type: sliced; padding-left: 26px; padding-right: 30px; }
-.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: var(--touch); }
-.computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 66px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
-.computer .header-nav .skill-row.nav-tile.skill-row--selected .nav-tile__name { color: var(--words-chosen); }
-/* The keyboard and the controller have a ring of their own (UiFeel), so a place needs no other picture under them. */
-.computer.feel-keys .header-nav .skill-row.nav-tile:focus, .feel-keys .computer .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: var(--touch); }
-.computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus, .feel-keys .computer .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-image: var(--mark); }
-.computer .header-picture--more { width: 50px; height: 33px; background-image: var(--more); }
-.computer .header .header__right .header-picture-button, .computer .header .header__right .header-picture-button:active { background-image: none; }
-.computer .header .header__right .header-new-button:hover, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover, .computer .header .total-badge.total-badge--open,
-.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
-.computer .header-nav .nav-tile .nav-tile__count { border-width: 0; border-radius: 11px; height: 22px; color: var(--ink); background-color: var(--words); }
-/* "110/120" is wide: it begins beside the picture instead of lying on it. */
-.computer .header-nav .nav-bank .nav-tile__count { left: 58px; right: auto; padding: 0 4px; font-size: var(--text-13); }
-.computer .header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 236, 226); background-color: rgb(168, 58, 40); }
+.computer .header { background-image: var(--beam); -unity-slice-left: var(--beam-side); -unity-slice-right: var(--beam-side); -unity-slice-top: var(--beam-top); -unity-slice-bottom: var(--beam-bottom); -unity-slice-scale: var(--beam-scale); -unity-slice-type: sliced; }
+/* Small gold nails on the two lines, where the parts of the bar meet. */
+.header-joint { display: none; }
+.computer .header-joint { display: flex; flex-shrink: 0; width: 0; height: 84px; margin: 0 6px; }
+.computer .header-joint__nail { position: absolute; left: -5px; top: -7px; width: 10px; height: 10px; background-image: var(--nail); -unity-background-scale-mode: scale-to-fit; }
+.computer .header-joint__nail--low { top: auto; bottom: -7px; }
+.computer .header .header__brand { margin-right: 0; }
+.computer .header--stack .header-joint { display: none; }
+.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: var(--touch); border-radius: 4px; }
+.computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-slice-scale: 0.24px; border-radius: 0; }
+.computer .header .nav-tile .nav-tile__count { border-width: 1px; border-color: var(--edge); }
 
-.computer .skill-list { background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; padding: 22px 8px 22px 10px; }
+.computer .skill-list { background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; padding: 4px 13px 20px 13px; }
+.computer .skill-list .unity-scroll-view__content-container { padding-top: 22px; }
+/* The button that folds the board away lies above the first skill. */
 .computer .skill-list .skill-list__head { top: 0; right: 0; }
-.computer .skill-list .skill-list__chevron { width: 7px; height: 7px; margin-bottom: 12px; }
-.computer .skill-list .skill-list__toggle, .computer .skill-list .skill-list__toggle:hover:enabled, .computer .skill-list .skill-list__toggle:active:enabled { background-image: none; }
-.computer .skill-list .skill-row, .computer .skill-list .skill-row:hover, .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-image: none; border-left-width: 0; padding-left: 8px; }
-.computer .skill-list .skill-row:hover { background-color: rgba(228, 156, 84, 0.006); }
-.computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover { background-color: rgba(228, 156, 84, 0.029); }
+.computer .skill-list .skill-list__toggle, .computer .skill-list .skill-list__toggle:hover:enabled, .computer .skill-list .skill-list__toggle:active:enabled { width: 40px; height: 21px; min-height: 21px; background-image: var(--plate-lit); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; }
+.computer .skill-list .skill-list__toggle:hover:enabled { background-image: var(--plate-on); }
+.computer .skill-list .skill-list__chevron { width: 9px; height: 9px; margin: 0; }
+/* Every skill in its own little box, let into the board. */
+.computer .skill-list .skill-row, .computer .skill-list .skill-row:hover, .computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover, .computer .skill-list .skill-row.skill-row--active { background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-left-width: 0; padding-left: 5px; padding-right: 10px; }
+.computer .skill-list .skill-row:hover { background-image: var(--plate-lit); }
+.computer .skill-list .skill-row.skill-row--selected, .computer .skill-list .skill-row.skill-row--selected:hover, .computer .skill-list .skill-row.skill-row--active, .computer .skill-list .skill-row.skill-row--active:hover { background-image: var(--plate-on); }
 .computer .skill-list .skill-row .badge--icon { background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .skill-list .skill-row .badge__icon { width: 38px; height: 38px; }
-.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(8, 4, 3, 0.953); border-radius: 2px; overflow: visible; }
+.computer .skill-list .skill-row .badge__icon { width: 36px; height: 36px; }
+.computer .skill-list .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgba(4, 2, 1, 0.99); border-radius: 2px; overflow: visible; }
 .computer .skill-list .skill-row .bar__fill { background-image: none; border-radius: 2px; background-color: var(--bar); }
 .computer .skill-list .skill-row--gathering .bar .bar__fill { background-color: rgb(127, 174, 78); }
 .computer .skill-list .skill-row__percent { display: none; }
 .computer .skill-list .skill-row__level { font-size: var(--text-21); }
 /* The two groups are a gap apart. Their names said what one sees. */
-.computer .skill-list .group-title { height: 14px; margin: 0; visibility: hidden; }
+.computer .skill-list .group-title { height: 12px; margin: 0; visibility: hidden; }
 .computer.text-140 .skill-list { padding-top: 12px; padding-bottom: 8px; }
 .computer.text-140 .skill-list .group-title { height: 6px; }
 .computer.larger-text .what-next, .computer.larger-text .what-next:hover { height: auto; min-height: 58px; padding-top: 2px; }
@@ -101,18 +102,15 @@
 .computer .button.button--primary:disabled { background-image: var(--button); color: rgb(196, 176, 148); text-shadow: 0 1px 2px rgb(0, 0, 0); }
 /* A word one can press, for what is seldom needed: no wood, one thin line under it. */
 .computer .button.word-button, .computer .button.word-button:hover:enabled, .computer .button.word-button:active:enabled, .computer .button.word-button:disabled,
-.computer .button.equipment-toggle, .computer .button.equipment-toggle:hover:enabled, .computer .button.equipment-toggle:active:enabled,
-.computer .button.skill-mastery-button, .computer .button.skill-mastery-button:hover:enabled, .computer .button.skill-mastery-button:active:enabled,
-.computer #skill-bonus-button, .computer #skill-bonus-button:hover:enabled, .computer #skill-bonus-button:active:enabled,
 .computer .button.help-mark, .computer .button.help-mark:hover:enabled, .computer .button.help-mark:active:enabled,
 .computer .button.eye-mark, .computer .button.eye-mark:hover:enabled, .computer .button.eye-mark:active:enabled,
 .computer .button.goal-pin, .computer .button.goal-pin:hover:enabled, .computer .button.goal-pin:active:enabled {
     background-image: none; border-bottom-width: 2px; border-color: var(--line); text-shadow: 0 1px 3px rgb(0, 0, 0); color: var(--words);
 }
 /* All sizes only here, never with :hover or :active, or the word jumps away from under the mouse. */
-.computer .button.word-button, .computer .button.equipment-toggle, .computer .button.skill-mastery-button, .computer #skill-bonus-button, .computer .button.help-mark, .computer .button.eye-mark, .computer .button.goal-pin { min-width: 0; padding: 5px 8px 6px 8px; }
-.computer .button.word-button, .computer .button.equipment-toggle, .computer .button.skill-mastery-button, .computer #skill-bonus-button, .computer .button.goal-pin { margin-left: 14px; }
-.computer .button.word-button:hover:enabled, .computer .button.equipment-toggle:hover:enabled, .computer .button.skill-mastery-button:hover:enabled, .computer #skill-bonus-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: var(--words); color: var(--words-lit); }
+.computer .button.word-button, .computer .button.help-mark, .computer .button.eye-mark, .computer .button.goal-pin { min-width: 0; padding: 5px 8px 6px 8px; }
+.computer .button.word-button, .computer .button.goal-pin { margin-left: 14px; }
+.computer .button.word-button:hover:enabled, .computer .button.help-mark:hover:enabled, .computer .button.eye-mark:hover:enabled, .computer .button.goal-pin:hover:enabled { border-color: var(--words); color: var(--words-lit); }
 /* Their mark is inside them, so they no longer measure their own words. */
 .computer .button.equipment-toggle { min-width: 100px; }
 .computer #skill-mastery-button { min-width: 82px; }
@@ -121,16 +119,42 @@
 .computer .button.help-mark, .computer .button.eye-mark { padding: 0; }
 .computer .button.equipment-toggle--better { color: var(--good); }
 
+/* ===== Tabs: real ones, with a frame of thin gold. The open one is lit. The same on every page; no page has rules of its own for how they look ===== */
+.computer .skill-detail-host--place .station-tabs .station-tab, .computer .skill-detail-host--place .station-tabs .station-tab:hover, .computer .skill-detail-host--place .station-tabs .station-tab:focus, .computer .skill-detail-host--place .station-tabs .station-tab:active:enabled, .computer .journal__tabs .tab-with-dot > .button, .computer .journal__tabs .tab-with-dot > .button:hover, .computer .journal__tabs .tab-with-dot > .button:focus, .computer .journal__tabs .tab-with-dot > .button:hover:enabled, .computer .journal__tabs .tab-with-dot > .button:active:enabled, .computer .quest-story-tab, .computer .quest-story-tab:hover, .computer .quest-story-tab:focus, .computer .quest-story-tab:active:enabled, .computer .quest-tabs .quest-tab, .computer .quest-tabs .quest-tab:hover, .computer .quest-tabs .quest-tab:focus, .computer .quest-tabs .quest-tab:active:enabled, .computer .bank__tab, .computer .bank__tab:hover, .computer .bank__tab:focus, .computer .bank__tab:active:enabled, .computer .fights-tabs > .button, .computer .fights-tabs > .button:hover, .computer .fights-tabs > .button:focus, .computer .fights-tabs > .button:hover:enabled, .computer .fights-tabs > .button:active:enabled, .computer .class-tabs > .button.class-tab, .computer .class-tabs > .button.class-tab:hover, .computer .class-tabs > .button.class-tab:focus, .computer .class-tabs > .button.class-tab:hover:enabled, .computer .class-tabs > .button.class-tab:active:enabled, .computer .party--place .party-tab, .computer .party--place .party-tab:hover, .computer .party--place .party-tab:focus, .computer .party--place .party-tab:active:enabled, .computer .shop-category, .computer .shop-category:hover, .computer .shop-category:focus, .computer .shop-category:active:enabled { background-color: rgba(0, 0, 0, 0); background-image: var(--tab); -unity-slice-left: 50; -unity-slice-right: 50; -unity-slice-top: 47; -unity-slice-bottom: 4; -unity-slice-scale: var(--tab-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; color: rgb(222, 203, 168); text-shadow: 0 1px 2px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected:hover, .computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected:focus, .computer .journal__tabs .tab-with-dot > .button.records-selected, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover, .computer .journal__tabs .tab-with-dot > .button.records-selected:focus, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover:enabled, .computer .quest-story-tab.quest-story-tab--selected, .computer .quest-story-tab.quest-story-tab--selected:hover, .computer .quest-story-tab.quest-story-tab--selected:focus, .computer .quest-tabs .quest-tab.quest-tab--selected, .computer .quest-tabs .quest-tab.quest-tab--selected:hover, .computer .quest-tabs .quest-tab.quest-tab--selected:focus, .computer .bank__tab.bank__tab--active, .computer .bank__tab.bank__tab--active:hover, .computer .bank__tab.bank__tab--active:focus, .computer .fights-tabs > .button.records-selected, .computer .fights-tabs > .button.records-selected:hover, .computer .fights-tabs > .button.records-selected:focus, .computer .fights-tabs > .button.records-selected:hover:enabled, .computer .class-tabs > .button.class-tab.raid-styles__button--on, .computer .class-tabs > .button.class-tab.raid-styles__button--on:hover, .computer .class-tabs > .button.class-tab.raid-styles__button--on:focus, .computer .class-tabs > .button.class-tab.raid-styles__button--on:hover:enabled, .computer .party--place .party-tab.party-tab--on, .computer .party--place .party-tab.party-tab--on:hover, .computer .party--place .party-tab.party-tab--on:focus, .computer .shop-category.shop-category--selected, .computer .shop-category.shop-category--selected:hover, .computer .shop-category.shop-category--selected:focus { background-image: var(--tab-on); color: rgb(255, 240, 200); }
+.computer .skill-detail-host--place .station-tabs .station-tab, .computer .journal__tabs .tab-with-dot > .button, .computer .quest-story-tab, .computer .quest-tabs .quest-tab, .computer .bank__tab, .computer .fights-tabs > .button, .computer .class-tabs > .button.class-tab, .computer .party--place .party-tab, .computer .shop-category { width: auto; height: auto; min-width: 104px; min-height: 42px; flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0 6px 0 0; padding: 7px 18px 4px 18px; font-size: var(--text-18); -unity-text-align: middle-center; align-items: center; justify-content: center; }
+.computer.larger-text .skill-detail-host--place .station-tabs .station-tab, .computer.larger-text .journal__tabs .tab-with-dot > .button, .computer.larger-text .quest-story-tab, .computer.larger-text .quest-tabs .quest-tab, .computer.larger-text .bank__tab, .computer.larger-text .fights-tabs > .button, .computer.larger-text .class-tabs > .button.class-tab, .computer.larger-text .party--place .party-tab, .computer.larger-text .shop-category { min-width: 0; padding-left: 12px; padding-right: 12px; }
+/* They stand on a thin line. */
+.computer .skill-detail-host--place .station-tabs, .computer .journal__tabs, .computer .bank__tabs-scroll, .computer .fights-tabs, .computer .class-tabs { border-bottom-width: 1px; border-color: var(--edge); margin: 0 0 8px 0; }
+/* The smaller choices below them: little plates in the same gold. */
+.computer .skill-detail-host--place .station-kinds .station-tab, .computer .skill-detail-host--place .station-kinds .station-tab:hover, .computer .skill-detail-host--place .station-kinds .station-tab:focus, .computer .skill-detail-host--place .station-kinds .station-tab:active:enabled, .computer .quest-views > .quest-tab, .computer .quest-views > .quest-tab:hover, .computer .quest-views > .quest-tab:focus, .computer .quest-views > .quest-tab:active:enabled, .computer .sets__groups .button.sets__group, .computer .sets__groups .button.sets__group:hover, .computer .sets__groups .button.sets__group:focus, .computer .sets__groups .button.sets__group:hover:enabled, .computer .sets__groups .button.sets__group:active:enabled, .computer .shop-tabgroup .upgrade-group, .computer .shop-tabgroup .upgrade-group:hover, .computer .shop-tabgroup .upgrade-group:focus, .computer .shop-tabgroup .upgrade-group:active:enabled { background-color: rgba(0, 0, 0, 0); background-image: var(--chip); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: var(--chip-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: var(--frame-tint); border-width: 0; border-radius: 0; color: rgb(222, 203, 168); text-shadow: 0 1px 2px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .station-kinds .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-kinds .station-tab.station-tab--selected:hover, .computer .skill-detail-host--place .station-kinds .station-tab.station-tab--selected:focus, .computer .quest-views > .quest-tab.quest-tab--selected, .computer .quest-views > .quest-tab.quest-tab--selected:hover, .computer .quest-views > .quest-tab.quest-tab--selected:focus, .computer .sets__groups .button.sets__group.records-selected, .computer .sets__groups .button.sets__group.records-selected:hover, .computer .sets__groups .button.sets__group.records-selected:focus, .computer .sets__groups .button.sets__group.records-selected:hover:enabled, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected:hover, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected:focus { background-image: var(--chip-on); -unity-background-image-tint-color: white; color: rgb(255, 240, 200); }
+.computer .skill-detail-host--place .station-kinds .station-tab, .computer .quest-views > .quest-tab, .computer .sets__groups .button.sets__group, .computer .shop-tabgroup .upgrade-group { min-width: 92px; min-height: 38px; height: auto; margin: 0 6px 4px 0; padding: 4px 14px; font-size: var(--text-17); -unity-text-align: middle-center; justify-content: center; }
+.computer .shop-category.shop-group { min-width: 150px; min-height: 44px; margin-right: 8px; padding: 8px 22px 5px 22px; }
+.computer .shop-tabgroup .upgrade-group { justify-content: flex-start; min-height: 46px; padding: 2px 8px 2px 9px; }
+.computer .shop-tabgroup.shop-skills { -unity-slice-scale: var(--title-scale); }
+.computer .shop-tabgroup .upgrade-group__name { font-size: var(--text-17); }
+.computer .station-tab__name, .computer .quest-story-tab__name, .computer .party-tab__text { margin: 0; padding: 0; color: rgb(222, 203, 168); }
+.computer .station-tab:hover .station-tab__name, .computer .station-tab--selected .station-tab__name, .computer .quest-story-tab:hover .quest-story-tab__name, .computer .quest-story-tab--selected .quest-story-tab__name, .computer .party-tab:hover .party-tab__text, .computer .party-tab--on .party-tab__text { color: rgb(255, 240, 200); }
+
+/* ===== The name of a page on its own board, with thin gold around it ===== */
+.computer .skill-detail-host--place .detail__heading, .computer .bank__header, .computer .shop-view .side-view__header, .computer .town .town__header, .computer .enemies > .enemies__head { background-color: rgba(0, 0, 0, 0); background-image: var(--title); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: var(--title-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: var(--frame-tint); }
+
 /* As wide as the panel, not as its own longest line, or it needs a line more than it has. */
 .computer .camp-panels .camp-goals__bonus { align-self: stretch; }
 /* The town is a little larger without the frame of the page; its head must not touch the name of the library. */
-.computer .town .town__header { padding-top: 6px; padding-bottom: 5px; }
+
 .computer .town .town__note { margin-top: 1px; }
 
 /* ===== Gathering and hunting: things on a ridge, the chosen one large in front ===== */
 .computer .skill-detail-host--place .detail__description, .computer .skill-detail-host--place .section-title { display: none; }
-.computer .skill-detail-host--place .detail__heading { justify-content: flex-end; margin-bottom: 6px; }
-.computer .skill-detail-host--place .equipment-toggle { margin-left: auto; }
+.computer .skill-detail-host--place .detail__heading { align-items: center; justify-content: flex-end; min-height: 58px; margin: -8px -10px 8px -10px; padding: 6px 116px 6px 20px; }
+.computer .skill-detail-host--place .detail__identity { flex-direction: row; align-items: center; margin-right: auto; }
+.computer .skill-detail-host--place .detail__identity-row { display: flex; }
+.computer .skill-detail-host--place .detail__identity-row > .badge, .computer .skill-detail-host--place .detail__group { display: none; }
+.computer .skill-detail-host--place .detail__name { margin: 0; padding: 0; text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .detail__heading > .button { align-self: center; margin: 0 0 0 10px; min-height: 40px; padding: 4px 18px; font-size: var(--text-17); }
+
 /* The far row ends where the front begins (its margin, from SizeFront). */
 .computer .skill-detail-host--place > .skill-detail-scroll { height: auto; }
 .computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
@@ -153,13 +177,9 @@
 .computer .actions--places .action-card--small.action-card--active { scale: 1; }
 .computer .actions--places .action-card--active .action-card__top { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 2px; background-repeat: no-repeat; }
 .computer .actions .action-card--small > .best-xp { left: 0; right: 0; top: 100%; bottom: auto; margin-top: -4px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-center; font-size: var(--text-16); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .actions--places > .low-cards { left: 0; right: auto; top: -42px; }
-.computer .scene-herbalism .actions--places > .low-cards, .computer .scene-hunting .actions--places > .low-cards { left: auto; right: 0; }
+.computer .detail__heading > .low-cards { position: relative; left: 0; right: 0; top: 0; width: auto; flex-shrink: 1; margin: 0 14px 0 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+
 /* The places of herbalism and hunting are words like every tab, with their small painting beside them. */
-.computer .skill-detail-host--place .station-tab, .computer .skill-detail-host--place .station-tab:hover, .computer .skill-detail-host--place .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tab.station-tab--selected:hover { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0 18px 0 0; padding: 0 4px 9px 0; }
-.computer .skill-detail-host--place .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tab.station-tab--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .skill-detail-host--place .station-tab .station-tab__name { font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .skill-detail-host--place .station-tab:hover .station-tab__name, .computer .skill-detail-host--place .station-tab.station-tab--selected .station-tab__name { color: var(--words-chosen); }
 .computer .low-cards__button, .computer .low-cards__button:hover, .computer .low-cards__button:focus { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 5px 4px; font-size: var(--text-16); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .low-cards__button:hover, .computer .low-cards__button:focus { color: var(--words-chosen); }
 .ridge { background-image: url("../Art/UI/Painted/ridge_forest.png"); -unity-background-scale-mode: stretch-to-fill; }
@@ -202,7 +222,7 @@
 .skill-detail-host--bare > .gather-panel { display: none; }
 
 /* ===== Crafts: the recipes stand on shelves, the chosen thing on the workbench in front ===== */
-.bench { display: none; position: absolute; right: 0; bottom: 0; flex-direction: row; align-items: flex-start; padding: 30px 40px 10px 40px; background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; }
+.bench { display: none; position: absolute; right: 0; bottom: 0; flex-direction: row; align-items: flex-start; padding: 30px 40px 10px 40px; background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
 .bench__plank { position: absolute; left: -14px; right: 0; top: -9px; height: 28px; background-image: var(--shelf); background-size: 100% 100%; background-repeat: no-repeat; }
 .bench__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .bench .crafting-panel__item-head { flex-direction: column; align-items: flex-start; min-height: 0; margin: 0; padding: 0; }
@@ -255,8 +275,8 @@
 .computer .actions--shelves .action-card--small > .bar { display: none; left: 12%; right: 12%; top: auto; bottom: 0; height: 8px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.939); }
 .computer .actions--shelves .action-card--small.action-card--active > .bar { display: flex; }
 .computer .actions--shelves .action-card--small.action-card--active > .bar > .bar__fill { background-image: none; background-color: var(--bar); }
-.computer .actions--shelves > .low-cards { position: absolute; left: 0; right: auto; top: 0; width: 170px; margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .actions--shelves > .low-cards > .low-cards__button { white-space: normal; -unity-text-align: upper-left; }
+
+
 /* Armor: one column for each metal, its name under the last shelf. */
 .computer .actions--armor .action-card--small .action-card__labels, .computer .actions--armor .action-card--small .action-card__mystery-level { display: none; }
 .computer .actions--armor > .action-card--small.action-card--selected, .computer .actions--armor > .action-card--small.action-card--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 64px 9px; background-position-x: center; background-position-y: bottom -3px; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
@@ -411,7 +431,7 @@
 .catch__count, .catch__xp { margin: 0; padding: 0; font-size: var(--text-16); -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .catch-group--rare .catch__name { color: var(--gold); }
 .water-catch__summary { margin: 2px 0 0 10px; padding: 0; font-size: var(--text-16); white-space: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .fishing-menu { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 24px 30px 26px 30px; }
+.computer .fishing-menu { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 24px 30px 26px 30px; }
 .computer .fishing-menu__row, .computer .fishing-menu__row.fishing-menu__row--current { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .fishing-menu__row:hover { background-color: var(--touch); }
 .computer .fishing-menu__title, .computer .fishing-menu__section { font-size: var(--text-16); letter-spacing: 0; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -476,17 +496,18 @@
 .computer .camp-panels .camp-chat__log { border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.76); }
 
 /* ===== The town: names under the trees, one board with the house that is open, and whoever lives there behind it ===== */
-.computer .town .town__header, .computer .town.town--small .town__header { left: 26px; top: 10px; width: 420px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 0; }
-.computer .town.town--small .town__header { width: 300px; }
+.computer .town .town__header, .computer .town.town--small .town__header { left: 20px; top: 14px; width: 470px; border-width: 0; border-radius: 0; padding: 12px 20px 14px 20px; }
+.computer .town.town--small .town__header { width: 360px; }
 .computer .town .town__header .detail__name { font-size: var(--text-30); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town.town--small .town__header .detail__name { font-size: var(--text-24); }
-.computer .town .town__note { margin: 4px 0 0 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .town .town__note { margin: 8px 0 0 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .town #library-research { position: absolute; left: auto; right: 16px; top: 12px; margin: 0; }
 .computer .town-tag { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 2px 6px; color: var(--words); }
 .computer .town-tag > .town-tag__name { font-size: var(--text-17); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town-tag.town-tag--unknown > .town-tag__name { font-size: var(--text-19); color: var(--bad); }
 .computer .town-tag.town-tag--active { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 74px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .town-tag.town-tag--active > .town-tag__name, .computer .town-tag:hover > .town-tag__name { color: var(--words-chosen); }
-.computer .town-info { width: 330px; padding: 26px 32px 28px 32px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; }
+.computer .town-info { width: 330px; padding: 26px 32px 28px 32px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
 .computer .town-info__name { font-size: var(--text-22); color: var(--words); }
 .computer .town-info__description, .computer .town-info__state, .computer .town-info__next, .computer .town-info__soon { font-size: var(--text-16); color: var(--words-quiet); margin-top: 5px; }
 .computer .town-info__level-row { margin-top: 8px; }
@@ -495,7 +516,7 @@
 .computer .town-info__pip--filled { background-color: var(--gold); }
 .computer .town-info__state--destroyed, .computer .town-info__waits { color: var(--bad); }
 .computer .town-info__soon { color: var(--good); }
-.computer .town-rebuild, .computer .town-rebuild.town-rebuild--left { top: auto; bottom: 8px; width: 650px; max-width: 96%; max-height: 97%; padding: 28px 42px 26px 42px; overflow: visible; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; }
+.computer .town-rebuild, .computer .town-rebuild.town-rebuild--left { top: auto; bottom: 8px; width: 650px; max-width: 96%; max-height: 97%; padding: 28px 42px 26px 42px; overflow: visible; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
 .town-rebuild__person { position: absolute; left: 0; bottom: 100%; margin-bottom: -14px; }
 .town-rebuild__portrait { width: 100%; height: 100%; }
 .computer .town-rebuild__title { font-size: var(--text-30); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
@@ -597,8 +618,6 @@
 .computer #journal-window .journal { flex-grow: 1; height: auto; min-height: 0; }
 .computer .journal__top { margin: 0 0 6px 0; }
 .computer .fights-tabs.journal__tabs { margin: 0; }
-.computer .journal__tabs .tab-with-dot > .button, .computer .journal__tabs .tab-with-dot > .button:hover:enabled, .computer .journal__tabs .tab-with-dot > .button:active:enabled, .computer .journal__tabs .tab-with-dot > .button.records-selected, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-width: 90px; min-height: 40px; margin: 0 14px 0 0; padding: 2px 8px 10px 8px; font-size: var(--text-19); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .journal__tabs .tab-with-dot > .button.records-selected, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .journal__search { width: 270px; margin: 0 0 6px 8px; }
 .computer .journal__search > .search-field > .unity-base-text-field__input { min-height: 36px; border-width: 0; border-radius: 0; background-color: rgba(10, 5, 4, 0.907); }
 .computer .journal__title { font-size: var(--text-28); -unity-font-style: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -651,9 +670,6 @@
 .computer .treasure__find-name { font-size: var(--text-20); color: var(--words); }
 /* the sets */
 .computer .sets__left { width: 350px; margin-right: 26px; }
-.computer .sets__groups .button.sets__group, .computer .sets__groups .button.sets__group:hover:enabled, .computer .sets__groups .button.sets__group:active:enabled, .computer .sets__groups .button.sets__group.records-selected, .computer .sets__groups .button.sets__group.records-selected:hover { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-width: 0; min-height: 0; margin: 0 8px 2px 0; padding: 3px 6px 11px 6px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .sets__groups .button.sets__group:hover:enabled { color: var(--words-chosen); }
-.computer .sets__groups .button.sets__group.records-selected, .computer .sets__groups .button.sets__group.records-selected:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 54px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .sets__heading { margin: 12px 4px 4px 8px; padding: 0; font-size: var(--text-17); -unity-font-style: normal; border-bottom-width: 0; color: var(--words-quiet); }
 .computer .records-row.stories__story.sets__set { min-height: 0; padding: 5px 10px 9px 8px; }
 .computer .sets__set--claimed { opacity: 0.75; }
@@ -757,21 +773,12 @@
 .computer .quest-header > .detail__name { display: none; }
 .computer .quest-story-tab__line, .computer .quest-story-tab > .act-bar { display: none; }
 .computer .quest-story-tab__name { display: flex; margin: 0; padding: 0; font-size: var(--text-21); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .quest-story-tab:hover .quest-story-tab__name, .computer .quest-story-tab.quest-story-tab--selected .quest-story-tab__name { color: var(--words-chosen); }
-.computer .quest-story-tab, .computer .quest-story-tab:hover, .computer .quest-story-tab:focus, .computer .quest-story-tab.quest-story-tab--selected, .computer .quest-story-tab.quest-story-tab--selected:hover { flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0 16px 0 0; padding: 4px 8px 13px 8px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .quest-story-tab.quest-story-tab--selected, .computer .quest-story-tab.quest-story-tab--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 84px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .quest-tabs .quest-tab, .computer .quest-tabs .quest-tab:hover, .computer .quest-tabs .quest-tab:active:enabled { min-width: 0; min-height: 0; margin: 0 16px 0 0; padding: 4px 8px 13px 8px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-21); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .quest-tabs .quest-tab:hover { color: var(--words-chosen); }
-.computer .quest-tabs .quest-tab.quest-tab--selected, .computer .quest-tabs .quest-tab.quest-tab--selected:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 92px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .quest-head { flex-direction: row; align-items: center; margin-left: auto; flex-shrink: 1; }
 .computer .quest-head > .quest-act-banner { margin: 0 12px 0 0; padding: 0; font-size: var(--text-19); letter-spacing: 0; -unity-font-style: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-head > .bank__stat { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-19); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-board-frame { flex-direction: column-reverse; padding: 0 9% 6px 9%; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .quest-view .quest-board-list { flex-grow: 0; flex-shrink: 1; margin: 6px 0 auto 0; padding: 32px 30px 32px 52px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; }
+.computer .quest-view .quest-board-list { flex-grow: 0; flex-shrink: 1; margin: 6px 0 auto 0; padding: 32px 30px 32px 52px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
 .computer .quest-board-line { flex-wrap: wrap; margin: 4px 0 0 0; padding: 0 8px; min-height: 48px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .quest-views > .quest-tab, .computer .quest-views > .quest-tab:hover, .computer .quest-views > .quest-tab:active:enabled { min-width: 0; min-height: 0; margin: 0 10px 0 0; padding: 4px 7px 12px 7px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .quest-views > .quest-tab:hover { color: var(--words-chosen); }
-.computer .quest-views > .quest-tab.quest-tab--selected, .computer .quest-views > .quest-tab.quest-tab--selected:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 66px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer.game-fonts .button.quest-act-read, .computer.game-fonts .button.quest-act-read:hover:enabled, .computer.game-fonts .button.quest-act-read:active:enabled { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; margin: 0 18px 0 0; padding: 2px 4px 8px 4px; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-board-status { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); white-space: normal; }
 .quest-views--achievements { flex-direction: row; flex-wrap: wrap; }
@@ -895,32 +902,30 @@
 .achievement--earned > .achievement__pay { color: var(--good); }
 
 /* ===== The bank: everything stands on shelves. The number is written on the edge of the plank, the name comes to the thing one points at ===== */
-.computer #bank-view .detail__name { display: none; }
+.computer #bank-view .detail__name { margin: 0 auto 0 0; padding: 0; text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer.larger-text #bank-view .detail__name { display: none; }
 .soft-shade { display: none; }
 .computer .soft-shade { display: flex; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: var(--shade); -unity-slice-left: var(--shade-side); -unity-slice-right: var(--shade-side); -unity-slice-top: var(--shade-top); -unity-slice-bottom: var(--shade-bottom); -unity-slice-scale: 1px; -unity-slice-type: sliced; }
-.computer .bank__header { background-image: none; margin: -8px 0 4px 0; padding: 0 48px 0 0; min-height: 44px; justify-content: flex-end; align-items: center; }
+.computer .bank__header { margin: -8px -10px 8px -10px; padding: 0 62px 0 20px; min-height: 58px; justify-content: flex-start; align-items: center; }
+.computer .bank__stats { margin-left: auto; }
 .computer .bank__stat { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer #bank-slots { font-size: var(--text-20); -unity-font-style: bold; }
-.computer .bank__tools { position: absolute; left: 26px; top: 24px; margin: 0; }
+.computer .bank__tools { position: absolute; left: 142px; top: 27px; margin: 0; }
+.computer.larger-text .bank__tools { left: 40px; }
 .computer .bank__search { width: 230px; margin: 0 14px 0 0; }
 .computer .bank__sort { width: 210px; }
 .computer .bank__sort > .unity-base-field__label { display: none; }
-.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-radius: 0; border-width: 0; min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
+.computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-radius: 0; border-width: 1px; border-color: var(--edge); min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
 .computer .bank__search > .unity-base-text-field__input:focus, .computer .bank__sell-amount > .unity-base-text-field__input:focus { border-width: 0; background-color: rgba(10, 5, 4, 0.987); }
-.computer .bank__tools > .button, .computer .bank__tools > .button:hover:enabled, .computer .bank__tools > .button:active:enabled, .computer .bank__tools > .button:disabled,
-.computer .bank__stats > .button, .computer .bank__stats > .button:hover:enabled, .computer .bank__stats > .button:active:enabled,
+.computer .bank__header .button, .computer .bank__tools > .button { min-width: 0; min-height: 38px; height: auto; margin: 0 0 0 8px; padding: 4px 15px; font-size: var(--text-16); }
 .computer .bank__mark-button, .computer .bank__mark-button:hover:enabled, .computer .bank__mark-button:active:enabled, .computer .bank__mark-button:disabled,
 .computer .button.bank__item-close, .computer .button.bank__item-close:hover:enabled, .computer .button.bank__item-close:active:enabled {
     background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: var(--line); text-shadow: 0 1px 3px rgb(0, 0, 0); color: var(--words); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; padding: 5px 6px; margin: 0 0 0 18px;
 }
-.computer .bank__tools > .button:hover:enabled, .computer .bank__stats > .button:hover:enabled, .computer .bank__mark-button:hover:enabled, .computer .button.bank__item-close:hover:enabled { border-color: var(--words); color: var(--words-lit); }
+.computer .bank__mark-button:hover:enabled, .computer .button.bank__item-close:hover:enabled { border-color: var(--words); color: var(--words-lit); }
 .computer .bank__mark-button:disabled { opacity: 0.5; }
 .computer .bank__mark-button.bank__mark-button--on { color: var(--gold); border-color: var(--gold); }
 
-/* Tabs are words, and a stroke of chalk lies under the open one. */
-.computer .bank__tab, .computer .bank__tab:hover, .computer .bank__tab:active:enabled { background-image: none; background-color: rgba(0, 0, 0, 0); height: 40px; min-height: 0; margin: 0 14px 0 0; padding: 2px 5px 8px 5px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .bank__tab:hover { color: var(--words-chosen); }
-.computer .bank__tab.bank__tab--active, .computer .bank__tab.bank__tab--active:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 74px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
 .computer .bank__tabs-scroll { margin-bottom: 0; }
 
 .computer .bank__grid { background-image: var(--shelf-row); background-size: 100% 142px; background-repeat: no-repeat repeat; background-position-y: top 0; padding: 0 14px; min-height: 142px; flex-shrink: 0; }
@@ -988,34 +993,14 @@
 .computer .bank__mark-button.bank__sell-button--confirm, .computer .bank__mark-button.bank__sell-button--confirm:hover:enabled { background-image: none; color: var(--gold); }
 
 /* ===== The shop: the goods stand on one long shelf, name and price under them. What is bought once is a calm list on the one board ===== */
-/* What one has and the peddler stand at the top right, beside the words of the tabs. */
-.computer .shop-view .side-view__header { position: absolute; left: 44%; right: 92px; top: 24px; flex-direction: column; align-items: flex-end; justify-content: flex-start; background-image: none; margin: 0; padding: 0; min-height: 0; }
-.computer .shop-view .side-view__header > .detail__name { display: none; }
-.computer .shop-line { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-view .side-view__status.shop-status { position: relative; right: 0; top: 0; min-height: 30px; margin: 0; white-space: normal; -unity-text-align: middle-right; text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-view .shop-merchant-button { position: relative; right: 0; top: 0; margin: 4px 0 0 0; }
-.computer .shop-view .shop-categories { margin: 0; }
-.computer .button.sold-lately-button, .computer .button.sold-lately-button:hover:enabled, .computer .button.sold-lately-button:active:enabled, .computer .button.sold-lately-button:disabled { background-image: none; min-width: 0; height: auto; padding: 5px 8px 6px 8px; border-bottom-width: 2px; border-color: var(--line); color: var(--words); font-size: var(--text-17); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-groups { margin: 0; padding: 0; }
-.computer .shop-category, .computer .shop-category:hover, .computer .shop-category.shop-group, .computer .shop-category.shop-group:hover { width: auto; min-width: 0; min-height: 44px; margin: 0 22px 0 0; padding: 2px 6px 10px 6px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); font-size: var(--text-20); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-category.shop-group, .computer .shop-category.shop-group:hover { min-width: 104px; }
-.computer.larger-text .shop-category.shop-group, .computer.larger-text .shop-category.shop-group:hover { min-width: 140px; }
-.computer .shop-category:hover { color: var(--words-chosen); }
-.computer .shop-category.shop-category--selected, .computer .shop-category.shop-category--selected:hover { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .shop-tabgroup.shop-skills { background-image: none; padding: 2px 0 0 0; margin: 0; }
-.computer .shop-tabgroup .upgrade-group, .computer .shop-tabgroup .upgrade-group:hover, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected { width: auto; min-width: 0; height: 52px; margin: 0 22px 0 0; padding: 0 6px 10px 4px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer.larger-text .shop-categories .shop-tabgroup .upgrade-group { width: auto; }
-.computer .shop-tabgroup .upgrade-group.upgrade-group--selected { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 88px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .shop-tabgroup .upgrade-group__icon { width: 38px; height: 38px; margin-right: 4px; }
-.computer .shop-tabgroup .upgrade-group__name { font-size: var(--text-18); -unity-font-style: bold; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .shop-tabgroup .upgrade-group:hover .upgrade-group__name, .computer .shop-tabgroup .upgrade-group.upgrade-group--selected .upgrade-group__name { color: var(--words-chosen); }
-/* Something new to buy: a leaf green point, amber is for the one button. */
-.computer .shop-dot { right: -3px; top: 2px; width: 9px; height: 9px; border-width: 0; background-color: var(--good); }
-
+.computer .shop-view .side-view__header { overflow: visible; margin: -8px -10px 10px -10px; }
+/* What one has hangs there on a paper note. The peddler stands beside it. */
+.computer .shop-line { position: absolute; right: 78px; top: 6px; width: 290px; min-height: 0; margin: 0; padding: 34px 30px 16px 26px; background-image: var(--note); -unity-slice-left: 40; -unity-slice-right: 60; -unity-slice-top: 36; -unity-slice-bottom: 40; -unity-slice-scale: 0.6px; font-size: var(--text-17); -unity-font-style: bold; color: rgb(48, 24, 12); text-shadow: 0 0 0 rgba(0, 0, 0, 0); -unity-text-align: middle-center; white-space: normal; }
+.computer .shop-view .shop-merchant-button { position: absolute; right: 384px; top: 14px; margin: 0; }
+.computer .shop-view .shop-cards { margin-top: 18px; }
 .computer .shop-view .shop-part { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; margin: 0 0 20px 0; }
 .computer .shop-view .shop-part .shop-part__heading { display: none; }
 .computer .shop-view .shop-part > .button--primary { position: absolute; left: 0; top: 4px; min-height: 52px; margin: 0; padding: 4px 26px; font-size: var(--text-18); }
-.computer .shop-view .shop-cards { margin-top: 12px; }
 .computer .shop-view .shop-part--set .shop-cards { margin-top: 64px; }
 .computer .shop-view .shop-card { flex-direction: column; align-items: center; width: 16.66%; min-height: 0; margin: 0 0 22px 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .shop-view .shop-card__top { flex-direction: column; align-items: center; flex-grow: 1; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 0; }
@@ -1032,7 +1017,7 @@
 
 .computer .shop-view .shop-part.shop-fold { margin-bottom: 14px; }
 .computer .shop-view .shop-part.shop-fold--open { background-color: rgba(0, 0, 0, 0); }
-.computer .shop-view .shop-part.shop-fold { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; padding: 8px 34px 10px 34px; }
+.computer .shop-view .shop-part.shop-fold { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; padding: 8px 34px 10px 34px; }
 .computer .shop-view .shop-part.shop-fold--open { padding-bottom: 26px; }
 .computer .shop-fold__head, .computer .shop-fold__head:hover { background-image: none; padding: 6px 4px; }
 .computer .shop-fold__title { font-size: var(--text-22); color: var(--words); }
@@ -1041,7 +1026,7 @@
 .computer .shop-fold__arrow, .computer .shop-fold__head:hover .shop-fold__arrow { border-width: 0; background-color: rgba(0, 0, 0, 0); color: var(--words); font-size: var(--text-24); }
 .computer .shop-fold__body { padding: 0 4px; }
 .computer .shop-view .upgrade-heading { background-color: rgba(0, 0, 0, 0); padding: 0; margin: 0 0 4px 0; font-size: var(--text-17); color: var(--words-quiet); -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
-.computer .shop-view .upgrade-list .upgrade-row { width: 48.6%; min-height: 84px; margin: 0; padding: 8px 2px; border-width: 0; border-bottom-width: 1px; border-color: rgba(214, 185, 138, 0.029); border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .shop-view .upgrade-list .upgrade-row { width: 48.6%; min-height: 84px; margin: 0; padding: 8px 2px; border-width: 0; border-radius: 0; background-image: var(--line-thin); background-size: 100% 8px; background-position-y: bottom 0; background-position-x: left; background-repeat: no-repeat; -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-color: rgba(0, 0, 0, 0); }
 .computer .shop-view .upgrade-row__mark { width: 52px; height: 52px; margin-right: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .computer .upgrade-row__sign { width: 48px; height: 48px; }
 .computer .upgrade-row__sign--total { background-image: url("../Art/Icons/nav_journal.png"); -unity-background-scale-mode: scale-to-fit; }
@@ -1092,7 +1077,7 @@
 .computer .combat-potion-threshold { top: 0; bottom: 0; height: auto; background-color: var(--words); }
 .computer #combat-potion-caption { display: none; }
 
-.computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 92px 16px 0 0; padding: 52px 26px 24px 26px; border-width: 0; background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+.computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 92px 16px 0 0; padding: 52px 26px 24px 26px; border-width: 0; background-image: var(--post-bare); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
 /* The eye and the question mark stand at the right of the first line. */
 .computer .combat-stage--choosing .combat-choice { padding-top: 14px; }
 /* Large letters: a wider board, or "Defense" and its numbers do not fit side by side. */
@@ -1163,7 +1148,7 @@
 .computer .combat-loadout-panel > .combat-gear-row > .button, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:active:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:disabled { margin: 0 0 0 16px; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
-.computer .combat-scene > .move-warning { left: 51.2%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgba(10, 4, 4, 0.948); }
+.computer .combat-scene > .move-warning { left: 46.6%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgb(18, 8, 7); }
 .computer .combat-scene > .move-warning > .move-warning__fill { border-radius: 4px; }
 .computer .combat-scene > .combat-enemy-sheet { position: absolute; left: 46.8%; right: 0; top: 30px; bottom: auto; width: auto; height: 130px; margin: 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-enemy-sheet > .combat-panel-heading, .computer .combat-enemy-sheet .combat-enemy-sheet__drop-heading { display: none; }
@@ -1222,9 +1207,9 @@
 
 /* ===== The enemies of a place stand side by side on a ledge, the chosen one large in front ===== */
 .computer .enemies__head { height: 108px; margin: 0; flex-shrink: 0; }
-.computer .enemies__map { display: flex; position: absolute; left: 6px; top: 2px; width: 100px; height: 100px; rotate: -1.5deg; }
-.computer .enemies > .enemies__head > .combat-region__title { position: absolute; left: 124px; top: 0; margin: 0; font-size: var(--text-38); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
-.computer .enemies > .enemies__head > .button.back-to-places { position: absolute; left: 118px; bottom: 6px; margin: 0; }
+.computer .enemies__map { display: flex; position: absolute; left: 14px; top: 9px; width: 90px; height: 90px; rotate: -1.5deg; }
+.computer .enemies > .enemies__head > .combat-region__title { position: absolute; left: 124px; top: 8px; margin: 0; font-size: var(--text-34); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .enemies > .enemies__head > .button.back-to-places { position: absolute; left: 118px; bottom: 12px; margin: 0; }
 .computer .enemies > .enemies__head > .combat-region__level, .computer .enemies > .enemies__head > .combat-region__description { display: none; }
 .computer .enemies__body { flex-direction: column; }
 .computer .enemies__list { flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0; background-image: url("../Art/UI/Painted/ledge_rock.png"); background-size: 100% 52px; background-position-x: left; background-position-y: top 134px; background-repeat: no-repeat; }
@@ -1387,7 +1372,7 @@
 .computer .encounter-modal__panel .encounter-modal__subtitle.encounter-modal__subtitle--problem { display: flex; margin: 0 16px 0 0; padding: 6px 14px; font-size: var(--text-18); background-color: rgba(16, 9, 8, 0.97); }
 
 /* ===== Windows: one board, its name, and a cross without wood ===== */
-.computer .modal__panel, .computer .records-panel { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: tiled; padding: 30px 44px 34px 44px; }
+.computer .modal__panel, .computer .records-panel { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; padding: 30px 44px 34px 44px; }
 .computer .modal__title, .computer .encounter-modal__title, .computer .records-title { margin: 0; padding: 0; font-size: var(--text-30); letter-spacing: 0; color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .game-fonts.computer .modal__title, .game-fonts.computer .encounter-modal__title, .game-fonts.computer .records-title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
 .computer .encounter-modal__header, .computer .records-header, .computer .bonus-window__top { margin: 0 0 12px 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); align-items: center; }
@@ -1492,11 +1477,7 @@
 /* ===== Special attacks: six pictures, chalk under the two that are brought ===== */
 .computer .fights-window__note { margin: 0 0 10px 0; font-size: var(--text-17); color: var(--words-quiet); }
 .computer .fights-tabs { margin: 0 0 14px 0; }
-.computer .fights-tabs > .button, .computer .fights-tabs > .button:hover:enabled, .computer .fights-tabs > .button:active:enabled, .computer .fights-tabs > .button.records-selected, .computer .fights-tabs > .button.records-selected:hover { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .fights-tabs > .button { min-width: 90px; min-height: 40px; margin: 0 14px 0 0; padding: 2px 8px 10px 8px; font-size: var(--text-19); }
 .computer .fights-tabs > .fights-tabs__gap { margin-left: auto; }
-.computer .fights-tabs > .button:hover:enabled { color: var(--words-chosen); }
-.computer .fights-tabs > .button.records-selected, .computer .fights-tabs > .button.records-selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; color: var(--words-chosen); }
 .computer .special-card, .computer .special-card.special-card--on { flex-direction: column; align-items: center; width: 32.5%; min-height: 0; margin: 0 0 18px 0; padding: 0 8px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .special-card__picture { width: 116px; height: 116px; margin: 0 0 4px 0; }
 .computer.larger-text .special-card__picture { width: 88px; height: 88px; }
@@ -1524,10 +1505,6 @@
 
 /* ===== Bonuses and better gear: lines on the board, no boxes ===== */
 .computer .class-tabs { margin: 0 0 14px 0; }
-.computer .class-tabs > .button.class-tab, .computer .class-tabs > .button.class-tab:hover:enabled, .computer .class-tabs > .button.class-tab:active:enabled { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .class-tabs > .button.class-tab { flex-grow: 0; flex-basis: auto; min-width: 90px; min-height: 40px; margin: 0 14px 0 0; padding: 2px 8px 10px 8px; font-size: var(--text-19); -unity-font-style: normal; }
-.computer .class-tabs > .button.class-tab:hover:enabled { color: var(--words-chosen); }
-.computer .class-tabs > .button.class-tab.raid-styles__button--on, .computer .class-tabs > .button.class-tab.raid-styles__button--on:hover:enabled { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; color: var(--words-chosen); }
 .computer .modal__panel.bonus-window { padding: 30px 44px 34px 44px; }
 .computer .bonus-row { margin: 0 0 14px 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .bonus-row__total { font-size: var(--text-20); -unity-font-style: bold; color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -1577,8 +1554,6 @@
 .computer .party--place.party { padding: 14px 28px 14px 28px; -unity-background-image-tint-color: rgb(126, 116, 124); }
 .computer .party--place .party-header { height: 46px; margin: 0 0 4px 0; padding: 0 58px 0 0; }
 .computer .party--place .party-tabs { justify-content: flex-start; }
-.computer .party--place .party-tab, .computer .party--place .party-tab:hover, .computer .party--place .party-tab.party-tab--on, .computer .party--place .party-tab.party-tab--on:hover { width: auto; min-width: 0; height: 44px; margin: 0 18px 0 0; padding: 0 8px 9px 8px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .party--place .party-tab.party-tab--on, .computer .party--place .party-tab.party-tab--on:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 92px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .party--place .party-tab__icon { display: none; }
 .computer .party--place .party-tab__text { font-size: var(--text-24); color: var(--words-quiet); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .party--place .party-tab:hover .party-tab__text, .computer .party--place .party-tab--on .party-tab__text { color: var(--words-chosen); }

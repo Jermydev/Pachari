@@ -3,14 +3,33 @@
    "side", "top" and "bottom" are the cuts of a picture that stretches, "scale" is how large it is drawn. */
 .computer {
     /* the bar at the top */
-    --beam: url("../Art/UI/Painted/beam.png");
-    --beam-side: 60; --beam-top: 0; --beam-bottom: 0; --beam-scale: 0.8px;
+    --beam: url("../Art/UI/Painted/top_bar.png");
+    --beam-side: 44; --beam-top: 0; --beam-bottom: 0; --beam-scale: 0.5px;
+    --nail: url("../Art/UI/Painted/nail.png");
     /* a high narrow board: the skills, the gear */
     --post: url("../Art/UI/Painted/board_tall.png");
-    --post-side: 40; --post-top: 60; --post-bottom: 60; --post-scale: 0.5px;
+    --post-bare: url("../Art/UI/Painted/board_bare.png");
+    --post-side: 40; --post-top: 78; --post-bottom: 78; --post-scale: 0.5px;
+    /* the little box of a skill on it: at rest, under the mouse, chosen or at work */
+    --plate: url("../Art/UI/Painted/plate.png");
+    --plate-lit: url("../Art/UI/Painted/plate_lit.png");
+    --plate-on: url("../Art/UI/Painted/plate_on.png");
     /* a wide board: the one calm ground of a page, and every window */
     --board: url("../Art/UI/Painted/board_wide.png");
-    --board-side: 220; --board-top: 126; --board-bottom: 130; --board-scale: 0.48px;
+    --board-side: 44; --board-top: 44; --board-bottom: 44; --board-scale: 0.7px;
+    --line-thin: url("../Art/UI/Painted/line.png");
+    /* a paper note */
+    --note: url("../Art/UI/Painted/note.png");
+    /* thin gold: the board of a page's name, its tabs, and the smaller choices below them. The frames of the game, drawn finer. */
+    --title: url("../Art/UI/card.png");
+    --title-scale: 0.24px;
+    --tab: url("../Art/UI/tab.png");
+    --tab-on: url("../Art/UI/tab_selected.png");
+    --tab-scale: 0.18px;
+    --chip: url("../Art/UI/card.png");
+    --chip-on: url("../Art/UI/nav_button_selected.png");
+    --chip-scale: 0.21px;
+    --frame-tint: rgb(206, 190, 176);
     /* a button, the one main button, the button with the three dots */
     --button: url("../Art/UI/Painted/button.png");
     --button-main: url("../Art/UI/Painted/button_main.png");
@@ -20,7 +39,7 @@
     --button-off: rgba(150, 140, 136, 0.6);
     --more: url("../Art/UI/Painted/more.png");
     /* what things stand on */
-    --shelf: url("../Art/UI/Painted/shelf_piece.png");
+    --shelf: url("../Art/UI/Painted/shelf.png");
     --shelf-row: url("../Art/UI/Painted/shelf_row.png");
     /* the player's own mark under what is open or chosen */
     --mark: url("../Art/UI/Painted/chalk.png");
@@ -40,6 +59,7 @@
     --gold: rgb(243, 182, 80);
     --bar: rgb(228, 156, 84);
     /* see-through colours are written for linear light, see the plan */
+    --edge: rgb(122, 84, 44);
     --line: rgba(214, 185, 138, 0.218);
     --touch: rgba(228, 156, 84, 0.016);
 }

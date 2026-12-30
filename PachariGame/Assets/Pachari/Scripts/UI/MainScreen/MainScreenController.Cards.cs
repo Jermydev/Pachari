@@ -54,14 +54,18 @@ namespace Pachari.UI
             return low.Count;
         }
 
+        private VisualElement lowCardsLine;
+
         /// <summary>The line above the cards: a quiet button to fold the low ones, or how many are folded and a way back.</summary>
         private void AddLowCardsLine(int low)
         {
+            lowCardsLine?.RemoveFromHierarchy();
+            lowCardsLine = null;
             if (low <= 0) return;
             // On a computer the trees and rocks stand on the ground there, and are no cards.
             string skillId = selected.Id, one = IsCraftingSkill(selected) ? "recipe" : HasGatherCard ? "one" : "card", what = one + (low == 1 ? "" : "s");
             bool hidden = currentSession.LowCards.AreHidden(skillId);
-            var line = Div("low-cards");
+            var line = lowCardsLine = Div("low-cards");
             var button = new Button(() =>
             {
                 currentSession.LowCards.SetHidden(skillId, !hidden);
@@ -69,7 +73,7 @@ namespace Pachari.UI
                 BuildActionCards();
                 PlaceBestXp();
                 // The keyboard and the controller stay on this button, and after folding it is still in view.
-                var again = actionList.Q<Button>("low-cards-button");
+                var again = lowCardsLine?.Q<Button>("low-cards-button");
                 again?.Focus();
                 if (again != null && pad?.Active == true) pad.Go(again);
                 if (!hidden) OnceLaidOut(again, () => again.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(again), 60);
@@ -81,7 +85,9 @@ namespace Pachari.UI
             };
             button.AddToClassList("low-cards__button");
             line.Add(button);
-            actionList.Insert(0, line); // first, where it is seen: a level-60 miner should not have to scroll to the end to find it
+            // First, where it is seen: a level-60 miner should not have to scroll to the end to find it. On a computer beside the name of the page.
+            if (!phoneLayout && equipmentToggle?.parent is { } head) head.Insert(head.IndexOf(equipmentToggle), line);
+            else actionList.Insert(0, line);
         }
     }
 }

@@ -39,9 +39,12 @@
             <ui:VisualElement name="header" class="header">
                 <ui:VisualElement class="header__left">
                     <ui:VisualElement class="header__brand" picking-mode="Ignore" />
+                    <ui:VisualElement class="header-joint" picking-mode="Ignore"><ui:VisualElement class="header-joint__nail" picking-mode="Ignore" /><ui:VisualElement class="header-joint__nail header-joint__nail--low" picking-mode="Ignore" /></ui:VisualElement>
                     <ui:VisualElement name="header-nav" class="header-nav" />
+                    <ui:VisualElement class="header-joint" picking-mode="Ignore"><ui:VisualElement class="header-joint__nail" picking-mode="Ignore" /><ui:VisualElement class="header-joint__nail header-joint__nail--low" picking-mode="Ignore" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
+                    <ui:VisualElement class="header-joint" picking-mode="Ignore"><ui:VisualElement class="header-joint__nail" picking-mode="Ignore" /><ui:VisualElement class="header-joint__nail header-joint__nail--low" picking-mode="Ignore" /></ui:VisualElement>
                     <ui:VisualElement class="gold-wallet">
                         <ui:VisualElement class="gold-wallet__coin" picking-mode="Ignore" />
                         <ui:VisualElement class="gold-wallet__text">

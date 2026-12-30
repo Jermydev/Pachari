@@ -785,6 +785,7 @@ namespace Pachari.UI
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             selected = skill;
+            lowCardsLine?.RemoveFromHierarchy(); // it stands in the head of the page, which all skills share
             if (openedCard?.Skill != skill) openedCard = null;
             areaShown = null; // the page chooses its area anew
             selectedCraftingRecipe = null; // a page that is opened begins with the running recipe again
