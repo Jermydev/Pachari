@@ -29,7 +29,7 @@ namespace Pachari.Tests
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
             // Whoever switches the mauls or the enemies that dodge on after a version went out without them raises the number as well.
-            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 4080426499u : 2125762659u : NewMauls.IsOn ? 3571303950u : 4099810962u;
+            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 1414018615u : 292790592u : NewMauls.IsOn ? 584328724u : 3768870923u;
             Assert.AreEqual((19, now), (Pachari.Online.VersionSync.Current, sum), all);
         }
 

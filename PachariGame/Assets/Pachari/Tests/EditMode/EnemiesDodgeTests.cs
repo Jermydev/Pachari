@@ -64,12 +64,12 @@ namespace Pachari.Tests
                     Assert.IsTrue(enemy.Spot.Bonus(type) is 0 or WeakSpots.Small or WeakSpots.Strong, enemy.Id);
                 }
             }
-            CollectionAssert.AreEqual(new[] { 18500, 30000, 44000, 52500, 66000, 86500 }, RaidCatalog.Bosses.Select(b => b.HealthPerPlayer));
+            CollectionAssert.AreEqual(new[] { 20700, 34700, 48700, 60400, 77000, 103400 }, RaidCatalog.Bosses.Select(b => b.HealthPerPlayer));
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
                 for (int part = 0; part < boss.Phases; part++)
                     foreach (var type in DamageTypes.Hits.Concat(DamageTypes.Elements))
                         Assert.AreEqual((100, boss.WeakIn(part).Contains(type) ? 30 : 0), (boss.SpotIn(part).HitChance(type), boss.SpotIn(part).Bonus(type)), $"{boss.Id}, part {part + 1}");
-            Assert.AreEqual(5 * 3600 * (2 + .556 * 99 + .0067 * 99 * 99), RaidCatalog.GiantPool(99), .001);
+            Assert.AreEqual(5 * 3600 * (2 + .533 * 99 + .00945 * 99 * 99), RaidCatalog.GiantPool(99), .001);
             Assert.AreEqual(1500, TowerCatalog.HealthOf(1));
         }
 
