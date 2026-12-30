@@ -20,9 +20,6 @@ namespace Pachari.Items
 
         public static bool IsStaff(this ItemDefinition item) => IsMageWeapon(item) && !item.IsWand();
 
-        public static bool IsSpellBook(this ItemDefinition item) =>
-            item != null && item.EquipmentSlot == EquipmentSlot.Book && item.EquipmentSkillId == "magic";
-
         /// <summary>A sword for both hands: slower, much harder blows, and no shield.</summary>
         public static bool IsGreatsword(this ItemDefinition item) =>
             item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "melee" && item.Id != null && item.Id.EndsWith("_greatsword", StringComparison.Ordinal);
@@ -53,21 +50,18 @@ namespace Pachari.Items
         /// <summary>A weapon of a knight: only those have a kind of damage of their own.</summary>
         public static bool IsKnightsWeapon(this ItemDefinition item) => item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "melee";
 
-        /// <summary>No hand is left for a shield or a book.</summary>
+        /// <summary>No hand is left for a shield.</summary>
         public static bool IsTwoHanded(this ItemDefinition item) =>
             item.IsStaff() || item.IsHeavy() || item.IsSpear() || item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "ranged";
 
         private static bool IsMageWeapon(ItemDefinition item) =>
             item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "magic";
 
-        // The barrier of the ten books, by the level they need: 1, 10, 20 ... 70, 85 and 95. In percent of full health.
-        public static int BarrierOfBook(int level) => level >= 95 ? 4 : level >= 85 ? 3 : level >= 20 ? 2 : 1;
-
         /// <summary>How the weapon fights, in a few words, or "".</summary>
         public static string ShortText(ItemDefinition item) =>
             item.IsWand() ? "one hand, quick spells" : item.IsStaff() ? "both hands, slow hard spells" : item.IsHeavy() ? "both hands, slow hard blows"
             : item.IsSpear() ? "both hands, long reach"
-            : item.IsSpellBook() ? "goes with a wand" : item.IsTwoHanded() ? "both hands" : "";
+            : item.IsTwoHanded() ? "both hands" : "";
 
         /// <summary>One sentence for the item's own text, or "".</summary>
         public static string LongText(ItemDefinition item) =>
@@ -76,7 +70,6 @@ namespace Pachari.Items
             : item.IsGreatsword() ? "Greatsword: both hands. Slow blows that hit much harder. There is no hand free for a shield, so you block less."
             : item.IsSpear() ? "Spear: both hands. A long reach, and blows as quick as a sword's. There is no hand free for a shield, so you block less."
             : item.IsMace() ? "Mace: one hand, as quick as a sword. It is blunt: good against shells, stone and metal."
-            : item.IsMaul() ? "Maul: both hands. Slow blows that hit much harder. It is blunt: good against shells, stone and metal. There is no hand free for a shield, so you block less."
-            : item.IsSpellBook() ? "Spell book: hold it beside a wand. It makes your spells and your magic barrier stronger." : "";
+            : item.IsMaul() ? "Maul: both hands. Slow blows that hit much harder. It is blunt: good against shells, stone and metal. There is no hand free for a shield, so you block less." : "";
     }
 }

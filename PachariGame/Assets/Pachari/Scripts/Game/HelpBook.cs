@@ -113,7 +113,7 @@ namespace Pachari.Game
                 new HelpCard("Sets", "You can craft a set for every skill: 3 pieces give a bonus and all 6 a bigger one. Legendary sets give a bonus at 3 pieces and a big one at 5.", "slot:Helmet", "slot:Legs", "slot:Boots"),
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
-                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book"),
+                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:oak_bow"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
                 new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),

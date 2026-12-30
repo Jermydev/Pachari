@@ -133,7 +133,6 @@ namespace Pachari.Game
                 var charm = WornNow("combat", EquipmentSlot.Charm);
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
                 power += Worn(ActiveSkillId, WornSum.Power, armour => armour.CombatPower);
-                power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
                 return power;
             }
         }

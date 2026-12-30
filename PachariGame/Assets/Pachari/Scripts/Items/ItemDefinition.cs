@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Pachari.Items
 {
     // Saves store the number: add new slots at the end only, and give them a number of their own.
+    /// <summary>Book was the second hand of a mage, for the spell books that are gone (RetiredItems). Old saves still name it, so its number is never used again.</summary>
     public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo, Tackle, Book = 20 }
 
     /// <summary>

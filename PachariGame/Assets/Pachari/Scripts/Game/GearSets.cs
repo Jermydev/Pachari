@@ -69,7 +69,7 @@ namespace Pachari.Game
             EquipmentSlot.Accessory, EquipmentSlot.Ring1, EquipmentSlot.Ring2,
         };
 
-        /// <summary>Every slot a set of this style covers: its own gear, the charm, the potion, for Melee the shield, for Ranged the ammo and for Magic the spell book.</summary>
+        /// <summary>Every slot a set of this style covers: its own gear, the charm, the potion, for Melee the shield and for Ranged the ammo.</summary>
         public static IEnumerable<(string owner, EquipmentSlot slot)> SlotsOf(string style)
         {
             foreach (var slot in OwnSlots) yield return (CombatManager.EquipmentOwner(slot, style), slot);
@@ -77,7 +77,6 @@ namespace Pachari.Game
             yield return ("combat", EquipmentSlot.Charm);
             yield return ("combat", EquipmentSlot.Potion);
             if (style == "ranged") yield return ("ranged", EquipmentSlot.Ammo);
-            if (style == "magic") yield return ("magic", EquipmentSlot.Book);
         }
 
         private static bool IsStyle(string style) => CombatManager.IsStyle(style);
@@ -272,28 +271,24 @@ namespace Pachari.Game
         private string StaysOn(string itemId) => $"Your bank is full, so you keep your {ItemName(itemId)} on.";
 
         /// <summary>
-        /// No shield or book beside a weapon for both hands: it would count for nothing and be seen nowhere. When the set cannot go on whole, a
+        /// No shield beside a weapon for both hands: it would count for nothing and be seen nowhere. When the set cannot go on whole, a
         /// shield for a hand that is taken stays in the bank, and a shield that finds no room there keeps its weapon. True when a change was taken out.
         /// </summary>
         private bool FreeTheHands(List<Change> changes, GearSetReport report, Func<string, EquipmentSlot, string> ends)
         {
-            foreach (var (style, other, slot) in CombatManager.Hands)
+            var weapon = database?.FindItem(ends("melee", EquipmentSlot.Tool));
+            if (!weapon.IsTwoHanded() || database.FindItem(ends("defence", EquipmentSlot.Tool)) is not { } held) return false;
+            if (changes.FirstOrDefault(c => c.Owner == "defence" && c.Slot == EquipmentSlot.Tool) is { } beside)
             {
-                var weapon = database?.FindItem(ends(style, EquipmentSlot.Tool));
-                if (!weapon.IsTwoHanded() || database.FindItem(ends(other, slot)) is not { } held) continue;
-                if (changes.FirstOrDefault(c => c.Owner == other && c.Slot == slot) is { } beside)
-                {
-                    changes.Remove(beside);
-                    report.Problems.Add(CombatManager.HandsFull(weapon));
-                    return true;
-                }
-                if (changes.FirstOrDefault(c => c.Owner == style && c.Slot == EquipmentSlot.Tool) is not { } taken) continue;
-                changes.Remove(taken);
-                report.Problems.Remove(StaysOn(held.Id)); // the same said once
-                report.Problems.Add(CombatManager.NoRoomBeside(weapon, held));
+                changes.Remove(beside);
+                report.Problems.Add(CombatManager.HandsFull(weapon));
                 return true;
             }
-            return false;
+            if (changes.FirstOrDefault(c => c.Owner == "melee" && c.Slot == EquipmentSlot.Tool) is not { } taken) return false;
+            changes.Remove(taken);
+            report.Problems.Remove(StaysOn(held.Id)); // the same said once
+            report.Problems.Add(CombatManager.NoRoomBeside(weapon, held));
+            return true;
         }
 
         private string WhyMissing(Change change)

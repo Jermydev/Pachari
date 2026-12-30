@@ -38,7 +38,7 @@ namespace Pachari.Tests
             Assert.AreEqual(SkillGroup.Crafting, weaving.Group);
             Assert.IsNotNull(weaving.Icon);
             Assert.AreEqual(6, weaving.EquipmentItems.Count(i => i.GearRarity == GearRarity.None), "a starter kit like every skill");
-            Assert.AreEqual(85, weaving.Actions.Count(a => !a.MakesSpecialGear), "10 threads, 9 strings, 11 cloths, the wool blanket, 44 pieces of armour and 10 spell books");
+            Assert.AreEqual(75, weaving.Actions.Count(a => !a.MakesSpecialGear), "10 threads, 9 strings, 11 cloths, the wool blanket and 44 pieces of armour");
             Assert.IsTrue(weaving.Actions.Any(a => a.RequiredLevel == 1), "something to make at level 1");
             SkillAction Maker(string id)
             {
@@ -78,7 +78,7 @@ namespace Pachari.Tests
             var used = database.Skills.SelectMany(s => s.Actions).SelectMany(a => a.Ingredients).Select(i => i.item.Id).ToHashSet();
             foreach (var building in TownCatalog.Buildings) // the wool blanket is for the Inn
                 for (int level = 1; level <= TownCatalog.MaxLevel; level++) used.UnionWith(TownNeeds.For(building.Id, level).Where(n => !n.IsGold).Select(n => n.ItemId));
-            foreach (var action in database.Get("weaving").Actions.Where(a => a.Category is not ("Armor" or "Spell Books") && !a.MakesSpecialGear))
+            foreach (var action in database.Get("weaving").Actions.Where(a => a.Category != "Armor" && !a.MakesSpecialGear))
                 Assert.IsTrue(used.Contains(action.Item.Id), $"{action.Item.DisplayName} goes into something");
         }
 

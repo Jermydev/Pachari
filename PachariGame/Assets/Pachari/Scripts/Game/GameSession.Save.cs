@@ -65,7 +65,7 @@ namespace Pachari.Game
                     if (ReplacedItems.Contains(entry.id)) continue; // below, so nothing overwrites them
                     // Retired materials and gear are sold on load for what they were worth.
                     if (RetiredItems.Contains(entry.id) && database?.FindItem(entry.id) == null)
-                        session.AddGold(Math.Max(0, entry.count) * RetiredItems.ValueOf(entry.id));
+                        session.SellRetired(entry.id, entry.count);
                     else session.Inventory.Set(entry.id, entry.count);
                 }
                 foreach (var entry in data.items)
@@ -101,7 +101,7 @@ namespace Pachari.Game
                     if (session.Equipment.Restore(owner, entry.slot, itemId, database, level)) continue;
                     if (RetiredItems.Contains(itemId) && item == null)
                     {
-                        session.AddGold(RetiredItems.ValueOf(itemId));
+                        session.SellRetired(itemId, 1);
                         continue;
                     }
                     if (entry.slot == EquipmentSlot.Potion || entry.slot == EquipmentSlot.Bait || entry.slot == EquipmentSlot.Ammo) // a pick of which stack to use, not an item
@@ -178,6 +178,7 @@ namespace Pachari.Game
             session.Merchant.Restore(data, awaySeconds);
             session.TellNewFightNumbers(data);
             session.NoteWhatIsOwned(data);
+            if (session.goldForBooks > 0) session.LoadNotes.Add(RetiredItems.BooksNote(session.goldForBooks));
             return session;
         }
 
@@ -291,8 +292,25 @@ namespace Pachari.Game
         {
             if (ReplacedItems.TryGet(itemId, out var now)) { itemId = now.id; count *= now.count; }
             if (!RetiredItems.Contains(itemId) || skillDatabase?.FindItem(itemId) != null) return true;
-            AddGold(count * RetiredItems.ValueOf(itemId));
+            SellRetired(itemId, count);
             return false;
+        }
+
+        // What loading paid for spell books: they are told in one sentence, however many there were and wherever they lay.
+        private long goldForBooks;
+
+        private void SellRetired(string itemId, long count)
+        {
+            long gold = Math.Max(0, count) * RetiredItems.ValueOf(itemId);
+            AddGold(gold);
+            if (RetiredItems.IsSpellBook(itemId)) goldForBooks += gold;
+        }
+
+        /// <summary>The gold of their set, for whoever had not taken it yet.</summary>
+        internal void PayForTheBookSet()
+        {
+            AddGold(RetiredItems.BookSetGold);
+            goldForBooks += RetiredItems.BookSetGold;
         }
 
         private void RestoreEarnedSkillMastery(IEnumerable<string> legacyEarnedIds)

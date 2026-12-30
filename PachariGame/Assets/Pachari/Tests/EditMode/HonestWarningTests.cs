@@ -17,7 +17,7 @@ namespace Pachari.Tests
 
         [SetUp] public void SetUp() { database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"); database.ClearIndex(); }
 
-        private GameSession Fighter(string style, int level, int defence, string weapon, string armour, string potion, long potions = 1000000, string arrows = null, long arrowCount = 0, string book = null)
+        private GameSession Fighter(string style, int level, int defence, string weapon, string armour, string potion, long potions = 1000000, string arrows = null, long arrowCount = 0)
         {
             var session = GameSession.CreateNew(0, "Honest", DateTime.UtcNow, database).WithoutPetLuck();
             foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
@@ -29,7 +29,6 @@ namespace Pachari.Tests
             var parts = armour.Split(' ');
             var slots = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             for (int i = 0; i < 4; i++) Wear(style, slots[i], parts[i]);
-            if (book != null) Wear("magic", EquipmentSlot.Book, book);
             if (style == "magic") RaidSimulation.GiveRunes(session, database, level);
             if (arrows != null) { Wear("ranged", EquipmentSlot.Ammo, arrows); session.Inventory.Set(arrows, arrowCount); }
             if (potion != null) { session.Inventory.Set(potion, potions); Wear("combat", EquipmentSlot.Potion, potion); }
@@ -68,7 +67,7 @@ namespace Pachari.Tests
         [Test]
         public void ADungeonCardKnowsWhatTheSecondRunBrings()
         {
-            var mage = Fighter("magic", 15, 15, "birch_wand", "linen_cloth_hood linen_cloth_robe linen_cloth_leggings linen_cloth_shoes", "tiny_health_potion", book: "book_of_sparks");
+            var mage = Fighter("magic", 15, 15, "birch_wand", "linen_cloth_hood linen_cloth_robe linen_cloth_leggings linen_cloth_shoes", "tiny_health_potion");
             var mine = Dungeon("sunken_mine");
             var (text, ready) = mage.Combat.WhatToBring(mine, "magic");
             Assert.IsFalse(ready, text);
@@ -82,7 +81,7 @@ namespace Pachari.Tests
         [Test]
         public void TheCardAsksWithTheChargeOfNow()
         {
-            var mage = Fighter("magic", 15, 15, "birch_wand", "linen_cloth_hood linen_cloth_robe linen_cloth_leggings linen_cloth_shoes", "tiny_health_potion", book: "book_of_sparks");
+            var mage = Fighter("magic", 15, 15, "birch_wand", "linen_cloth_hood linen_cloth_robe linen_cloth_leggings linen_cloth_shoes", "tiny_health_potion");
             Falls(mage, Dungeon("sunken_mine"), "magic", 1);
             var (first, second) = mage.Combat.Special.Pair("magic", 15);
             double before = mage.Combat.Special.ChargeOf(first ?? second);
@@ -133,9 +132,9 @@ namespace Pachari.Tests
         private static readonly (string, string, FightSafety) Holds = ("", "", FightSafety.Calm);
 
         // Fighters without a potion where blows and healing are nearly worth the same.
-        private GameSession Close(string style, int level, int defence, string weapon, string set, string parts, string charm, double share, string shield = null, string book = null)
+        private GameSession Close(string style, int level, int defence, string weapon, string set, string parts, string charm, double share, string shield = null)
         {
-            var session = Fighter(style, level, defence, weapon, string.Join(" ", parts.Split(' ').Select(part => set + part)), null, book: book);
+            var session = Fighter(style, level, defence, weapon, string.Join(" ", parts.Split(' ').Select(part => set + part)), null);
             Assert.IsTrue(session.Equipment.Restore("combat", EquipmentSlot.Charm, charm, database, 99), charm);
             if (shield != null) Assert.IsTrue(session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, database, 99), shield);
             if (share < 1) session.Combat.RestoreHealth(new SaveData { healthLost = 1 - share, healthUtcTicks = DateTime.UtcNow.Ticks });
@@ -188,7 +187,7 @@ namespace Pachari.Tests
         public void WhoReallyHoldsOutIsNotWarned()
         {
             foreach (double share in new[] { 1, .5, .25 })
-                Assert.AreEqual(Holds, Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share, book: "stormcaller_codex"), "basalt_gargoyle", "magic"), $"{share:P0}");
+                Assert.AreEqual(Holds, Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share), "basalt_gargoyle", "magic"), $"{share:P0}");
         }
 
         /// <summary>With as many potions as the shop says a night needs, the time that is shown is one of eight hours, and with fewer it is less.</summary>
