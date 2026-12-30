@@ -38,10 +38,13 @@ namespace Pachari.Game
     {
         public string SetName = "";
         public int Changed;
+        /// <summary>What is put on later, because a fight goes on: "Birch Maul from the next enemy on."</summary>
+        public readonly List<string> Waiting = new();
         public readonly List<string> Problems = new();
         public bool Complete => Problems.Count == 0;
-        public string Text => Complete ? Changed == 0 ? $"You already wear {SetName}." : $"You now wear {SetName}."
-            : $"You wear {SetName}, but not all of it. {string.Join(" ", Problems)}";
+        public string Text => Complete ? Changed + Waiting.Count == 0 ? $"You already wear {SetName}." : $"You now wear {SetName}.{Later}"
+            : $"You wear {SetName}, but not all of it.{Later} {string.Join(" ", Problems)}";
+        private string Later => string.Concat(Waiting.Select(w => " " + w));
     }
 
     /// <summary>
@@ -153,16 +156,16 @@ namespace Pachari.Game
 
         // ---- Wearing ----
 
-        /// <summary>True when everything the set names is worn.</summary>
+        /// <summary>True when everything the set names is worn, or waits for the next enemy.</summary>
         public bool IsWorn(GearSet set)
         {
             foreach (var (owner, slot) in SlotsOf(set.Style))
             {
                 string wanted = set.ItemIn(owner, slot);
                 if (string.IsNullOrEmpty(wanted) && SelectsStack(slot)) continue;
-                if ((wanted ?? "") != (session.Equipment.GetItemId(owner, slot) ?? "")) return false;
+                if ((wanted ?? "") != (session.Combat.ItemIdAhead(owner, slot) ?? "")) return false;
             }
-            return set.Style == "melee" || set.DamageType == ChosenFor(set.Style);
+            return set.Style == "melee" || set.DamageType == session.Combat.ChosenAhead(set.Style);
         }
 
         private static bool SelectsStack(EquipmentSlot slot) => slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo;
@@ -182,15 +185,12 @@ namespace Pachari.Game
         {
             var report = new GearSetReport { SetName = set.Name };
             var changes = new List<Change>();
+            var later = new List<string>();
             foreach (var (owner, slot) in SlotsOf(set.Style))
             {
+                if (session.Combat.IsInTheFight(owner, slot)) { later.Add(owner); continue; }
                 string wanted = set.ItemIn(owner, slot) ?? "", worn = session.Equipment.GetItemId(owner, slot) ?? "";
                 if (wanted == worn || (wanted.Length == 0 && SelectsStack(slot))) continue;
-                if (session.Combat.IsInTheFight(owner, slot))
-                {
-                    if (!report.Problems.Contains(session.Combat.WeaponStaysText)) report.Problems.Add(session.Combat.WeaponStaysText);
-                    continue;
-                }
                 if (wanted.Length > 0 && WhyNot(owner, slot, wanted) is { } problem) { report.Problems.Add(problem); continue; }
                 changes.Add(new Change { Owner = owner, Slot = slot, Wanted = wanted, Worn = worn });
             }
@@ -201,13 +201,27 @@ namespace Pachari.Game
                 session.Combat.TellOutfit(report.Text); // first: the page is drawn again with the swap
                 session.Equipment.Swap(changes.Select(c => (c.Owner, c.Slot, c.Wanted)).ToList(), session.Inventory);
             }
-            if (set.Style != "melee" && set.DamageType != ChosenFor(set.Style) && session.Combat.IsOpen(set.DamageType))
+            foreach (string owner in later) Wait(set, owner, report);
+            if (set.Style != "melee" && set.DamageType != session.Combat.ChosenAhead(set.Style) && session.Combat.IsOpen(set.DamageType))
             {
-                if (session.Combat.IsTypeFixed(set.Style)) report.Problems.Add(session.Combat.TypeStaysText(set.Style));
-                else { session.Combat.ChooseType(set.DamageType); report.Changed++; session.Combat.TellOutfit(report.Text); }
+                bool waits = session.Combat.IsTypeFixed(set.Style);
+                session.Combat.ChooseType(set.DamageType);
+                if (waits) report.Waiting.Add(session.Combat.LastMessage); else report.Changed++;
+                session.Combat.TellOutfit(report.Text);
             }
             FollowInFights(set.Style, changes.Count > 0, fightWithIt);
             return report;
+        }
+
+        // Weapon and shield of a fight that goes on. The weapon comes first (SlotsOf), so a shield finds the hands as they will be.
+        private void Wait(GearSet set, string owner, GearSetReport report)
+        {
+            string wanted = set.ItemIn(owner, EquipmentSlot.Tool) ?? "";
+            if (wanted == (session.Combat.ItemIdAhead(owner, EquipmentSlot.Tool) ?? "")) return;
+            if (wanted.Length == 0) session.Combat.TryUnequipItem(owner, EquipmentSlot.Tool); // says that this has to wait
+            else if (wanted != session.Equipment.GetItemId(owner, EquipmentSlot.Tool) && WhyNot(owner, EquipmentSlot.Tool, wanted) is { } problem) { report.Problems.Add(problem); return; }
+            else if (session.Combat.TryEquipItem(owner, EquipmentSlot.Tool, database.FindItem(wanted))) { report.Waiting.Add(session.Combat.LastMessage); return; }
+            report.Problems.Add(session.Combat.LastMessage);
         }
 
         /// <summary>A reason that has nothing to do with the other pieces, or null.</summary>

@@ -56,6 +56,7 @@ namespace Pachari.Game
             IsActive = false;
             Rest();
             LeavePlace();
+            if (!isPaying) TakeNextAfterFight();
         }
 
         private void LeavePlace()

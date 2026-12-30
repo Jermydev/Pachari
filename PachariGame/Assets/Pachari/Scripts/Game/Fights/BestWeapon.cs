@@ -38,9 +38,11 @@ namespace Pachari.Game
             string hand = $"{style}/{(int)EquipmentSlot.Tool}/";
             string ammo = RaidKit.AmmoLine("ranged", "");
             kit.worn.RemoveAll(w => w.StartsWith(hand, StringComparison.Ordinal) || w.StartsWith(ammo, StringComparison.Ordinal));
-            var worn = database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool));
+            // In a fight the question is about the next enemy, so what waits for it counts as worn.
+            var worn = database.FindItem(combat.ItemIdAhead(style, EquipmentSlot.Tool));
+            var held = database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool));
             var types = style == "melee" ? null : DamageTypes.Of(style);
-            var mine = style == "magic" ? combat.Element : combat.ArrowPoints;
+            var mine = combat.ChosenAhead(style);
             // The best runes of every element, so that each is judged by what it really does. Without any the element makes no difference.
             var runes = style != "magic" ? new List<ItemDefinition>() : types.Select(combat.BestRune).Where(r => r != null).ToList();
             kit.worn.AddRange(runes.Select(r => RaidKit.AmmoLine("magic", r.Id)));
@@ -48,7 +50,7 @@ namespace Pachari.Game
             BestWeapon best = null;
             double soonest = double.MaxValue;
             // What is in the hands comes first, with the kind of now: something else has to be better.
-            foreach (var weapon in database.GearFor(style, EquipmentSlot.Tool).Where(i => i != worn && i.CombatPower > 0 && session.Inventory.Count(i.Id) > 0
+            foreach (var weapon in database.GearFor(style, EquipmentSlot.Tool).Where(i => i != worn && i.CombatPower > 0 && (i == held || session.Inventory.Count(i.Id) > 0)
                          && combat.EquipLevel(style, i) >= i.RequiredSkillLevel).Prepend(worn))
             {
                 if (weapon == null && style != "melee") continue;
@@ -84,15 +86,17 @@ namespace Pachari.Game
         {
             var combat = session.Combat;
             if (IsWorn) return AlreadyText;
-            if (combat.IsInTheFight(style, EquipmentSlot.Tool)) return combat.WeaponStaysText;
-            var shield = style == "melee" ? session.Equipment.GetItemId("defence", EquipmentSlot.Tool) : null;
+            var shield = style == "melee" ? combat.ItemIdAhead("defence", EquipmentSlot.Tool) : null;
+            bool waits = combat.IsInTheFight(style, EquipmentSlot.Tool);
             if (NewWeapon && !combat.TryEquipItem(style, EquipmentSlot.Tool, Weapon)) return combat.LastMessage;
             if (NewType) combat.ChooseType(Type);
             string what = style == "melee" ? $"your {Weapon.DisplayName}" : style == "magic"
                 ? NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Of(Type)}" : DamageWords.Of(Type)
                 : !NewWeapon ? DamageWords.Tips(Type) : usesChoice ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : $"your {Weapon.DisplayName}";
-            bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
-            return $"You take {what}. {(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
+            bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(combat.ItemIdAhead("defence", EquipmentSlot.Tool));
+            string most = $"{(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.";
+            if (waits) return $"You take {what} {combat.WhenText}. {most}{(noShield ? " It needs both hands, so your shield goes to the bank." : "")}";
+            return $"You take {what}. {most}{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
         }
 
         public const string AlreadyText = "You already have your best in your hands.";

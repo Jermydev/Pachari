@@ -17,7 +17,8 @@ namespace Pachari.Game
         /// Calm: a night here is no problem. Careful: a while, but not a night. Dangerous: hardly an hour, a blow that takes all the health, or armour that is too old.
         /// Null while it is not known: works on it for so many milliseconds, and the caller asks again with the next picture.
         /// </summary>
-        public (FightSafety word, string text, List<Supply> supplies)? OutlookSoon(CombatEnemyDefinition enemy, string styleId, double milliseconds)
+        public (FightSafety word, string text, List<Supply> supplies)? OutlookSoon(CombatEnemyDefinition enemy, string styleId, double milliseconds) => WithNext(() => OutlookNow(enemy, styleId, milliseconds));
+        private (FightSafety word, string text, List<Supply> supplies)? OutlookNow(CombatEnemyDefinition enemy, string styleId, double milliseconds)
         {
             if (enemy == null) return null;
             string style = ValidStyle(styleId);

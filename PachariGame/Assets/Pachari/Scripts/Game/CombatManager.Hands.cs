@@ -36,22 +36,23 @@ namespace Pachari.Game
         /// <summary>The weapon of this style needs both hands. For a knight that takes the slot of the shield.</summary>
         public bool BothHandsTaken(string style) => WornNow(ValidStyle(style), EquipmentSlot.Tool).IsTwoHanded() == true;
 
-        // ---- One weapon for the whole fight ----
+        // ---- One weapon for each enemy ----
 
-        public const string StopToChangeText = "Run away first to change your weapon.", ChangeAfterText = "You can change your weapon after this fight.";
-        /// <summary>Why the weapon stays in the hands now. A raid, a dungeon together and the tower are left on their own pages.</summary>
-        public string WeaponStaysText => FightsElsewhere?.Invoke() == true ? ChangeAfterText : StopToChangeText;
-        /// <summary>The player is in a raid, a dungeon together or the tower.</summary>
+        private const string TakeOffLaterText = "You can take it off after this fight.";
+        /// <summary>When another weapon that is chosen now comes into the hands.</summary>
+        public string WeaponStaysText => WaitsText("melee");
+        /// <summary>The player is in a raid or a dungeon together, or on a floor of the tower.</summary>
         internal Func<bool> FightsElsewhere;
 
         /// <summary>
-        /// Weapon and shield stay in the hands through a fight. Alone that is those of the class that fights, so the bow of a knight can be changed.
-        /// In a raid, a dungeon together or the tower the class can change on the way, so there it is all of them.
+        /// Weapon and shield stay in the hands until the enemy is beaten: another one that is chosen now waits (<see cref="NextWeapon"/>). Alone that is those of the class that
+        /// fights, so the bow of a knight changes at once. In a raid, a dungeon together or the tower the class can change on the way, so there it is all of them. In the rest between
+        /// two floors everything is free, also when an own fight waits below.
         /// </summary>
         public bool IsInTheFight(string owner, EquipmentSlot slot)
         {
             if (slot != EquipmentSlot.Tool || owner is not ("melee" or "ranged" or "magic" or "defence")) return false;
-            return FightsElsewhere?.Invoke() == true || IsActive && (owner == ActiveSkillId || owner == "defence" && ActiveSkillId == "melee");
+            return FightsElsewhere?.Invoke() == true || IsActive && !isClimbing && (owner == ActiveSkillId || owner == "defence" && ActiveSkillId == "melee");
         }
 
         internal static string HandsFull(ItemDefinition worn) => $"{InBothHands(worn)} needs both hands. Put on a sword first.";

@@ -27,7 +27,7 @@ namespace Pachari.Game
 
         /// <summary>The rule of the boss being fought, but only while it costs the player something.</summary>
         public BossRule BitingRule => elsewhere ? null : Biting(RuleHere, ActiveSkillId);
-        private BossRule Biting(BossRule rule, string style) => rule == null || IsReadyFor(rule, style) ? null : rule;
+        private BossRule Biting(BossRule rule, string style) => rule == null || IsReady(rule, style) ? null : rule;
 
         /// <summary>For a dungeon done together: the rule of its boss while it costs this player something, else null.</summary>
         internal BossRule RuleBiting(DungeonDefinition dungeon, CombatEnemyDefinition foe, string style) =>
@@ -36,8 +36,9 @@ namespace Pachari.Game
         /// <summary>A draught the player drank takes this rule away.</summary>
         public bool AnsweredByBrew(BossRule rule) => rule != null && Brews?.Answers(rule.BossId) == true;
 
-        /// <summary>True when the player has what makes this rule harmless, fighting in that style.</summary>
-        public bool IsReadyFor(BossRule rule, string styleId)
+        /// <summary>True when the player has what makes this rule harmless, fighting in that style. A long weapon that waits counts for a boss that is still to come.</summary>
+        public bool IsReadyFor(BossRule rule, string styleId) => IsActive && rule == RuleHere ? IsReady(rule, styleId) : WithNext(() => IsReady(rule, styleId));
+        private bool IsReady(BossRule rule, string styleId)
         {
             if (AnsweredByBrew(rule)) return true;
             string style = ValidStyle(styleId);

@@ -16,7 +16,8 @@ namespace Pachari.Game
         public const string TryingOutText = "Trying out how safe you are here…";
 
         /// <summary>How this kind and the one in the slot do in the last fight is known.</summary>
-        public bool KnowsLastFight(ItemDefinition potion)
+        public bool KnowsLastFight(ItemDefinition potion) => WithNext(() => KnowsLast(potion));
+        private bool KnowsLast(ItemDefinition potion)
         {
             var (style, _, dungeon) = LastFight;
             bool Knows(ItemDefinition kind) => kind == null || IsStrongEnoughSoon(kind, dungeon, style) != null;
@@ -24,7 +25,8 @@ namespace Pachari.Game
         }
 
         /// <summary><see cref="OnlyWeakPotion"/> is known for the last fight.</summary>
-        public bool KnowsOnlyWeakPotion
+        public bool KnowsOnlyWeakPotion => WithNext(() => KnowsWeakPotion);
+        private bool KnowsWeakPotion
         {
             get
             {
@@ -40,7 +42,8 @@ namespace Pachari.Game
         }
 
         /// <summary><see cref="IsLastFightLostByOldArmour"/> is known.</summary>
-        public bool KnowsLastFightsArmour
+        public bool KnowsLastFightsArmour => WithNext(() => KnowsArmour);
+        private bool KnowsArmour
         {
             get
             {

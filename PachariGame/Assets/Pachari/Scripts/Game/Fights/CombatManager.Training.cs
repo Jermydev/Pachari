@@ -12,7 +12,8 @@ namespace Pachari.Game
         /// it takes. Only fights the player can hold that long count. When there is none, the one they hold longest, with endless
         /// seconds: better gear comes first. Null when no fight is open.
         /// </summary>
-        public (CombatAreaDefinition area, CombatEnemyDefinition enemy, double seconds)? WayToLevel(string style, int level)
+        public (CombatAreaDefinition area, CombatEnemyDefinition enemy, double seconds)? WayToLevel(string style, int level) => WithNext(() => WayTo(style, level));
+        private (CombatAreaDefinition area, CombatEnemyDefinition enemy, double seconds)? WayTo(string style, int level)
         {
             if (database == null || skills == null) return null;
             style = ValidStyle(style);

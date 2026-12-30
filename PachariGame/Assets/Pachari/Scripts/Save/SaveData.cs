@@ -146,6 +146,9 @@ namespace Pachari.Save
         public bool stancesTold;
         /// <summary>The points on the arrows and the element of the mage, by name. Empty in older saves: Needle and fire.</summary>
         public string arrowPoints, element;
+        /// <summary>What waits for the next enemy: weapons and shield by id, in the order of CombatManager.Hands and "" for nothing, and points and element by name. Empty in older saves.</summary>
+        public System.Collections.Generic.List<string> nextWeapons = new();
+        public string nextArrowPoints = "", nextElement = "";
         /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
         public bool damageTypesTold;
         /// <summary>The player was told that enemies dodge (false in older saves, and as long as they do not).</summary>

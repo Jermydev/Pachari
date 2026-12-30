@@ -10,7 +10,7 @@ namespace Pachari.Tests
 {
     public partial class CampCoopTests
     {
-        /// <summary>In a raid the class, weapon, points and element of the start stay, also after a fall. So the page only speaks of the armour of this class.</summary>
+        /// <summary>In a raid the class, weapon, points and element of the start stay, also after a fall, and what is chosen meanwhile waits for the end. So the page only speaks of the armour of this class.</summary>
         [Test]
         public void InARaidNothingOfWhatOneFightsWithChanges()
         {
@@ -20,13 +20,19 @@ namespace Pachari.Tests
             string style0 = host.Raids.Fighter.Style;
             var combat = host.Session.Combat;
             var (points, element) = (combat.ArrowPoints, combat.Element);
+            string held = combat.GetEquippedItemId("ranged", EquipmentSlot.Tool);
+            var bow = Database().GearFor("ranged", EquipmentSlot.Tool).First(i => i.Id != held && i.CombatPower > 0 && i.RequiredSkillLevel <= 60);
+            host.Session.Inventory.Set(bow.Id, 1);
             void NothingChanges(string when)
             {
                 foreach (string other in RaidFighter.Styles.Where(s => s != style0)) Assert.IsFalse(host.Raids.UseStyle(other), when);
-                Assert.IsFalse(combat.ChooseType(CombatDamageType.Blunt), when);
-                Assert.AreEqual("You can change your arrow points after this fight.", combat.LastMessage);
-                Assert.IsFalse(combat.ChooseType(CombatDamageType.Ice), when);
-                Assert.AreEqual("You can change your element after this fight.", combat.LastMessage);
+                Assert.IsTrue(combat.ChooseType(CombatDamageType.Blunt), when);
+                StringAssert.EndsWith(" after this fight.", combat.LastMessage);
+                Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice), when);
+                StringAssert.StartsWith("Ice after this fight.", combat.LastMessage);
+                Assert.IsTrue(combat.TryEquipItem("ranged", EquipmentSlot.Tool, bow), combat.LastMessage);
+                Assert.AreEqual($"{bow.DisplayName} after this fight.", combat.LastMessage);
+                Assert.AreEqual((CombatDamageType.Blunt, CombatDamageType.Ice, bow, held), (combat.NextType("ranged").GetValueOrDefault(), combat.NextType("magic").GetValueOrDefault(), combat.NextWeapon("ranged"), combat.GetEquippedItemId("ranged", EquipmentSlot.Tool)), when);
                 foreach (string any in RaidFighter.Styles) Assert.IsTrue(combat.IsInTheFight(any, EquipmentSlot.Tool), when);
                 Assert.AreEqual((style0, style0, points, element), (host.Raids.Style, host.Raids.Fighter.Style, combat.ArrowPoints, combat.Element), when);
             }
@@ -52,7 +58,10 @@ namespace Pachari.Tests
             guest.Raids.LeaveFight();
             Pass(net, 5, host, guest);
             Assert.IsFalse(host.Raids.IsFighting);
-            Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice), "it is over");
+            Assert.AreEqual((CombatDamageType.Blunt, CombatDamageType.Ice, bow.Id), (combat.ArrowPoints, combat.Element, combat.GetEquippedItemId("ranged", EquipmentSlot.Tool)), "it is over, and all of it is on");
+            Assert.AreEqual(((CombatDamageType?)null, (ItemDefinition)null, 1L), (combat.NextType("magic"), combat.NextWeapon("ranged"), host.Session.Inventory.Count(held)));
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Fire));
+            Assert.AreEqual(CombatDamageType.Fire, combat.Element, "and free again");
             foreach (string other in RaidFighter.Styles) Assert.IsTrue(host.Raids.UseStyle(other));
         }
 

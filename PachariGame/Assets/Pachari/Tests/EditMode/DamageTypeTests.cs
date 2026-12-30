@@ -140,19 +140,21 @@ namespace Pachari.Tests
 
         // ---- When it can be changed ----
 
-        [TestCase("ranged", CombatDamageType.Slashing, "Run away first to change your arrow points.")]
-        [TestCase("magic", CombatDamageType.Water, "Run away first to change your element.")]
+        [TestCase("ranged", CombatDamageType.Slashing, "Razor points from the next enemy on.")]
+        [TestCase("magic", CombatDamageType.Water, "Water from the next enemy on.")]
         public void PointsAndElementStayThroughAFight(string style, CombatDamageType other, string why)
         {
             var session = Fighter();
             var before = session.Combat.DamageTypeOf(style);
             Assert.IsTrue(Start(session, "cave_troll", style), session.Combat.LastMessage);
-            Assert.IsFalse(session.Combat.ChooseType(other));
-            Assert.AreEqual((before, why), (session.Combat.DamageTypeOf(style), session.Combat.LastMessage));
-            Assert.IsTrue(session.Combat.ChooseType(style == "magic" ? CombatDamageType.Slashing : CombatDamageType.Water), "the kind of a class that does not fight is free");
-            session.Combat.Stop();
             Assert.IsTrue(session.Combat.ChooseType(other));
-            Assert.AreEqual(other, session.Combat.DamageTypeOf(style));
+            Assert.AreEqual((before, other, why), (session.Combat.DamageTypeOf(style), session.Combat.NextType(style).GetValueOrDefault(), session.Combat.LastMessage));
+            Assert.IsTrue(session.Combat.ChooseType(style == "magic" ? CombatDamageType.Slashing : CombatDamageType.Water), "the kind of a class that does not fight is free");
+            Assert.IsTrue(session.Combat.ChooseType(before));
+            Assert.AreEqual((before, (CombatDamageType?)null), (session.Combat.DamageTypeOf(style), session.Combat.NextType(style)), "taken back");
+            Assert.IsTrue(session.Combat.ChooseType(other));
+            session.Combat.Stop();
+            Assert.AreEqual((other, (CombatDamageType?)null), (session.Combat.DamageTypeOf(style), session.Combat.NextType(style)), "at once when the fight is over");
         }
 
         [Test]
@@ -169,10 +171,12 @@ namespace Pachari.Tests
             while (session.Tower.RestLeft > 0) session.Tower.Tick(.25f);
             Assert.IsFalse(session.Tower.UseStyle("melee"));
             Assert.AreEqual(("magic", "magic"), (session.Tower.Style, session.Tower.Fighter.Style));
-            Assert.IsFalse(session.Combat.ChooseType(CombatDamageType.Wind));
-            Assert.AreEqual("You can change your element after this fight.", session.Combat.LastMessage);
+            Assert.IsTrue(session.Combat.ChooseType(CombatDamageType.Wind));
+            StringAssert.StartsWith("Wind from the next enemy on.", session.Combat.LastMessage);
             Assert.IsTrue(session.Combat.IsInTheFight("melee", EquipmentSlot.Tool));
             Assert.AreEqual(CombatDamageType.Ice, session.Combat.Element);
+            for (int i = 0; i < 40000 && session.Tower.Floor.Number == 1; i++) session.Tower.Tick(.25f);
+            Assert.AreEqual((2, CombatDamageType.Wind), (session.Tower.Floor.Number, session.Combat.Element), "on the next floor");
         }
 
         // ---- Raids ----
@@ -337,8 +341,9 @@ namespace Pachari.Tests
 
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
             session.Combat.TakeType(CombatDamageType.Fire);
-            Assert.AreEqual(CombatManager.StopToChangeText, BestWeapon.For(session, database, "magic", watery).Take(session, "magic"));
-            Assert.AreEqual(CombatDamageType.Fire, session.Combat.Element, "nothing changes in a fight");
+            Assert.AreEqual("You take water from the next enemy on. It does the most damage here.", BestWeapon.For(session, database, "magic", watery).Take(session, "magic"));
+            Assert.AreEqual((CombatDamageType.Fire, CombatDamageType.Water), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault()));
+            Assert.AreEqual(BestWeapon.AlreadyText, BestWeapon.For(session, database, "magic", watery).Take(session, "magic"), "what waits counts");
         }
 
         [Test]
@@ -405,8 +410,8 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { CombatDamageType.Piercing, CombatDamageType.Fire }, old.GearSets.All.Where(s => s.Style != "melee").Select(s => s.DamageType));
 
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
-            StringAssert.Contains("Run away first to change your element.", session.GearSets.Wear(mage).Text);
-            Assert.AreEqual(CombatDamageType.Ice, session.Combat.Element);
+            Assert.AreEqual($"You now wear {mage.Name}. Earth from the next enemy on.", session.GearSets.Wear(mage).Text);
+            Assert.AreEqual((CombatDamageType.Ice, true), (session.Combat.Element, session.GearSets.IsWorn(mage)));
         }
 
         // ---- Words ----
