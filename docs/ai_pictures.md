@@ -342,6 +342,7 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 - glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
 - cinderhorn_shard, duskwyrm_shard, galeshriek_shard, mirejaw_shard, nightmaw_shard, tidemother_shard, boglight_wand, elite_boglight_wand, rimecaller, elite_rimecaller (the elite ones also in Resources/Pachari/Gear)
 - coalbrand, dawnfruit_seed, deep_shaft_helmet, duskberry_seed, elite_riftspindle, elite_rootwall, elite_tideglass, elite_veinheart, elite_wyrmshield, emberroot_seed, frostmelon_seed, riftspindle, rootwall, silverbeet_seed, sunpin, tideglass, veinheart, wyrmshield
+- gray stone, like the heap in the mine: pine_bolts, stone, stone_arrowheads, stone_bolt_heads, stone_boots, stone_chestplate, stone_helmet, stone_leggings, stone_mace, stone_sword, wood_arrow
 - maces: aetherite_mace, bloodstone_mace, cobalt_mace, copper_mace, iron_mace, silver_mace, starmetal_mace, steel_mace
 - mauls: icebreaker_maul, karns_forge_maul, last_word_maul
 - not chosen yet, spears: ash_spear, birch_spear, cedar_spear, elderwood_spear, galeshriek_spear, goblin_toasting_fork, ironwood_spear, maple_spear, oak_spear, pine_spear, redwood_spear, starwood_spear, thorn_lance, yew_spear
