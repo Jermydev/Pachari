@@ -84,10 +84,10 @@ namespace Pachari.Game
         public const int RareWaterLevel = 24, LegendaryWaterLevel = 53;
 
         private static readonly HashSet<string> WorkSkills = new(StringComparer.Ordinal)
-            { "herbalism", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+            { "herbalism", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving", "runecarving" };
         public static bool FindsWhileWorking(string skillId) => skillId != null && WorkSkills.Contains(skillId);
 
-        // All chances here are written for the kinds there were in December 2026. Kinds that joined later (NewWorkGear) come on top: see WithLater.
+        // All chances here are written for the kinds there were in December 2026. Kinds that joined later (NewWorkGear, Runecarving) come on top: see WithLater.
 
         /// <summary>The chance, in percent, that one round of an action turns up a piece of that skill's gear.</summary>
         public static GearOdds ForAction(SkillAction action)
@@ -136,6 +136,9 @@ namespace Pachari.Game
 
         // ---- More kinds, and none gets rarer ----
 
+        // The skill that joined last, with 24 pieces of its own.
+        private const string NewestSkill = "runecarving";
+
         // What one roll of a rarity brings, in parts of its written chance: gear for fighters, gear for work, and work gear that is only won. The first two
         // were one whole together. Every later kind adds the part of an older one, as the pieces of a raid do, and what is only won adds half of what
         // work gear had, as long as one of them is missing.
@@ -175,14 +178,15 @@ namespace Pachari.Game
                 var later = NewWorkGear.IsOn ? new HashSet<ItemDefinition>(database.LaterItems) : new HashSet<ItemDefinition>();
                 foreach (var item in database.AllItems.Where(i => IsFound(i) && !IsOnlyFromFights(i)).OrderBy(i => i.Id, StringComparer.Ordinal))
                 {
-                    void Put(string key)
+                    // The gear of a skill that came later is new only among the gear of all skills: its own list has nothing else.
+                    void Put(string key, bool isLater)
                     {
                         if (!pools.TryGetValue((key, item.GearRarity), out var list)) pools[(key, item.GearRarity)] = list = new List<ItemDefinition>();
                         list.Add(item);
-                        if (later.Contains(item)) laterKinds[(key, item.GearRarity)] = laterKinds.GetValueOrDefault((key, item.GearRarity)) + 1;
+                        if (isLater) laterKinds[(key, item.GearRarity)] = laterKinds.GetValueOrDefault((key, item.GearRarity)) + 1;
                     }
-                    Put(item.EquipmentSkillId);
-                    if (item.EquipmentSkillId != Fighters) Put(AnyWork);
+                    Put(item.EquipmentSkillId, later.Contains(item));
+                    if (item.EquipmentSkillId != Fighters) Put(AnyWork, later.Contains(item) || item.EquipmentSkillId == NewestSkill);
                 }
                 (builtFor, builtItems) = (database, count);
             }

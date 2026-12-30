@@ -67,11 +67,11 @@ namespace Pachari.Tests
                 CollectionAssert.DoesNotContain(GearFinds.Pool(db, GearFinds.AnyWork, piece.GearRarity), piece);
                 CollectionAssert.DoesNotContain(GearFinds.Pool(db, piece.EquipmentSkillId, piece.GearRarity), piece);
             }
-            Assert.AreEqual(24, SkillSets.All.Count);
+            Assert.AreEqual(26, SkillSets.All.Count);
             foreach (var (skill, small, rare, legendary) in new[] { ("hunting", 60, 9, 1.2), ("herbalism", 60, 9, 1.2), ("fishing", 70, 10, 1.3) })
                 foreach (var (rarity, wanted) in Rarities.Zip(new[] { small, rare, legendary }, (r, w) => (r, w)))
                     Assert.AreEqual(wanted, AnHour(Action(skill)).Of(rarity), .001, $"{skill} {rarity}");
-            foreach (var rarity in Rarities) Assert.AreEqual(72, GearFinds.Pool(db, GearFinds.AnyWork, rarity).Count);
+            foreach (var rarity in Rarities) Assert.AreEqual(78, GearFinds.Pool(db, GearFinds.AnyWork, rarity).Count);
         }
 
         /// <summary>
@@ -125,14 +125,14 @@ namespace Pachari.Tests
         public void ThePagesSayTheChancesThatAreRolled()
         {
             var geode = GearFinds.OpeningNow("mining", db);
-            Assert.AreEqual(8, geode.Uncommon, .01);
-            Assert.AreEqual(6, Off(() => GearFinds.OpeningNow("mining", db)).Uncommon, 1e-9);
+            Assert.AreEqual(8.25, geode.Uncommon, .01);
+            Assert.AreEqual(6.25, Off(() => GearFinds.OpeningNow("mining", db)).Uncommon, 1e-9);
             var small = GearFinds.Pool(db, "mining", GearRarity.Uncommon)[0];
-            StringAssert.Contains("has a 8% chance", GearFinds.PlacesOf(small, db).Single(p => p.place == "Geodes").detail);
-            StringAssert.Contains("8% chance", ItemRoutes.GearInside(db, db.FindItem("starlit_geode")).Single(r => r.Rarity == GearRarity.Uncommon).Note);
+            StringAssert.Contains("has a 8.25% chance", GearFinds.PlacesOf(small, db).Single(p => p.place == "Geodes").detail);
+            StringAssert.Contains("8.3% chance", ItemRoutes.GearInside(db, db.FindItem("starlit_geode")).Single(r => r.Rarity == GearRarity.Uncommon).Note);
             var won = db.LaterItems.First(GearFinds.IsOnlyFromFights);
             double inChest = GearFinds.WithLater(GearFinds.DungeonChest, GearFinds.AnyWork, db, fight: true, misses: true).Rare;
-            Assert.AreEqual(GearFinds.DungeonChest.Rare * (.5 + .5 * 76 / 72 + .25), inChest, 1e-9);
+            Assert.AreEqual(GearFinds.DungeonChest.Rare * (.5 + .5 * 82 / 72 + .25), inChest, 1e-9);
             StringAssert.Contains($"{inChest:0.##}%", GearFinds.PlacesOf(won, db).Single(p => p.place == "Dungeon chests").detail);
         }
 

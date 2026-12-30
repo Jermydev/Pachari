@@ -187,7 +187,7 @@ namespace Pachari.Tests
                 if (stocked)
                     foreach (var item in database.Skills.SelectMany(s => s.Actions).Where(a => a != null).SelectMany(a => a.Ingredients).Where(i => i.item != null).Select(i => i.item.Id).Distinct())
                         if (player.Inventory.CanAdd(item)) player.Inventory.Add(item, 5_000);
-                player.Bounties.Tick(new DateTime(2027, 3, 1, 12, 0, 0));
+                player.Bounties.Tick(new DateTime(2027, 3, 2, 12, 0, 0));
                 return player.Bounties.Today[2];
             }
             Bounty plain = Craft(false), rich = Craft(true);
