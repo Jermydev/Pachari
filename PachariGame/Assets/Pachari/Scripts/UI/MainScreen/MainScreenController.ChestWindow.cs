@@ -11,7 +11,7 @@ namespace Pachari.UI
     /// Opening a chest from a dungeon or the sea. On a computer it stands there from the front, its lid swings open, and what was in it comes out toward the
     /// player (<see cref="ChestOpeningView"/>). On a phone the chest shakes, it begins to glow, and what was in it comes out as cards in the
     /// colour of their rarity; it keeps its own picture: the open one with the shovel belongs to
-    /// a treasure that was dug up (the journal). Geodes and hollow logs are opened by the dozen, so they keep their one line in the bank until they have pictures that open.
+    /// a treasure that was dug up (the journal). Geodes and hollow logs open like a chest on a computer; on a phone they keep their one line in the bank.
     /// </summary>
     public partial class MainScreenController
     {
@@ -114,6 +114,8 @@ namespace Pachari.UI
                 var made = new ChestOpeningView();
                 made.RegisterCallback<ClickEvent>(e =>
                 {
+                    // A button says itself what it does: the click on "Open another" comes here after the next chest has begun, and would end it at once.
+                    if (e.target is Button) return;
                     if (made.IsPlaying) made.Finish();
                     else if (e.target == made && made.Rested > .6f) CloseFightWindow();
                 });

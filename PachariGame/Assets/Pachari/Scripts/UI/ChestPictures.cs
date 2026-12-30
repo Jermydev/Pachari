@@ -8,7 +8,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// How a chest looks from the front while it opens: closed, with its lid half up, and open. Each kind can have its own three pictures in Resources Pachari/Chests,
-    /// and a line in chests.txt that says where its hinge, its front wall, its feet and its lock are. A new kind needs nothing else.
+    /// and a line in chests.txt that says where its hinge, its front wall, its feet and its lock are and how large the piece is that turns. A new kind needs nothing else.
     /// A kind without them opens as the plain wooden chest.
     /// </summary>
     internal sealed class ChestPictures
@@ -20,6 +20,10 @@ namespace Pachari.UI
         public float Hinge, Rim, Feet;
         /// <summary>The middle of the lock, from the left and from the top.</summary>
         public Vector2 Lock;
+        /// <summary>How large the round piece of the lock is that turns, as a part of the picture. 0: nothing turns (ice, a stone, a log), only the light comes out there.</summary>
+        public float Turns;
+        /// <summary>How far the upper part stretches while it opens: 1 as the lid of a chest, less for a stone or a log, which only break open.</summary>
+        public float Stretch;
         /// <summary>Whether they are of this kind and not the plain ones.</summary>
         public bool IsOwn;
 
@@ -38,7 +42,7 @@ namespace Pachari.UI
             return new ChestPictures
             {
                 Closed = Resources.Load<Texture2D>($"{Folder}{name}_closed"), Half = Resources.Load<Texture2D>($"{Folder}{name}_half"), Open = Resources.Load<Texture2D>($"{Folder}{name}_open"),
-                Hinge = at[0], Rim = at[1], Feet = at[2], Lock = new Vector2(at[3], at[4]), IsOwn = own,
+                Hinge = at[0], Rim = at[1], Feet = at[2], Lock = new Vector2(at[3], at[4]), Turns = at[5], Stretch = at.Length > 6 ? at[6] : 1f, IsOwn = own,
             };
         }
 

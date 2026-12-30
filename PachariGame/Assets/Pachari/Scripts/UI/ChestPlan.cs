@@ -100,9 +100,10 @@ namespace Pachari.UI
             float d = k + kd, dd = Short ? 40 : 70;
             Add(ChestPart.Body, ChestValue.High, d, dd, 1, .965f, ChestCurve.OutQuad);
 
-            // 4. The lid: closed, half open, open. Each step grows from the hinge.
+            // 4. The lid: closed, half open, open. Each step grows from the hinge, and the lock turns back.
             float h = d + dd, hd = Short ? 50 : 80, o = h + hd;
             LidAt = (int)h;
+            Add(ChestPart.Keyhole, ChestValue.Turn, h, Short ? 130 : 240, 90, 0, ChestCurve.InOutCubic);
             Add(ChestPart.Half, ChestValue.Alpha, h, 1, 0, 1);
             Add(ChestPart.HalfLid, ChestValue.High, h, hd, .62f, 1.06f, ChestCurve.OutQuad);
             Add(ChestPart.Body, ChestValue.High, h, hd, .965f, 1.012f, ChestCurve.OutQuad);
@@ -128,7 +129,7 @@ namespace Pachari.UI
 
             // 6. The finds. Up to three stand side by side, more of them in an arch around the best one.
             float gap = many ? Math.Min(Short ? 30 : 60, (Short ? 200f : 320f) / (n - 1)) : Short ? 50 : 120;
-            float s0 = o + (Short ? 50 : 120), rise = Short ? 190 : many ? 270 : 300, come = Short ? 170 : many ? 220 : 260, last = o;
+            float s0 = o + (Short ? 50 : 120), rise = Short ? n > 8 ? 210 : 190 : many ? 270 : 300, come = Short ? 170 : many ? 220 : 260, last = o;
             var size = new float[n];
             var landed = new float[n];
             for (int i = 0; i < n; i++)
