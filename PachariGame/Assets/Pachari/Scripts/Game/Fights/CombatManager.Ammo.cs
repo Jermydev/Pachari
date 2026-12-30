@@ -10,7 +10,7 @@ namespace Pachari.Game
     /// What a hit uses up: the arrows of a bow, the bolts of a crossbow and the runes of a mage's spells. One rule for both classes. The first kind does what the weapon does and
     /// better ones add to it. Without any an archer shoots makeshift arrows, which always pierce, and a mage casts weak spells, which have no element: those never run out and do
     /// half the damage. The best kind goes first and then the others in the bank. An archer has a slot for the kind that goes before all others, and an empty slot means none; a
-    /// mage only chooses the element, and another one is never used. It is the same with friends and in the tower. Every forecast counts what is really there.
+    /// mage only chooses the element, and another one is never used. A staff takes two runes for a spell, all else one for a hit. It is the same with friends and in the tower. Every forecast counts what is really there.
     /// </summary>
     public sealed partial class CombatManager
     {
@@ -28,8 +28,8 @@ namespace Pachari.Game
         /// <summary>The same for the runes, which came later: a spell takes nothing and has its element.</summary>
         internal bool OldRuneRule { get; set; }
         private bool IsOldRule(string style) => style == "magic" ? OldRuneRule : style == "ranged" && OldArrowRule;
-        // Every normal hit takes one. What a special attack adds takes none.
-        private int AmmoPerHit(string style) => style == "ranged" && OldArrowRule ? 2 : 1;
+        /// <summary>Every shot and every spell of a wand takes one, a spell of a staff two. What a special attack adds takes none.</summary>
+        internal int AmmoPerHit(string style) => style == "magic" ? MageWeapons.RunesFor(EquippedFocus) : style == "ranged" && OldArrowRule ? 2 : 1;
         /// <summary>What a kind added then: 10, 11, 11, 12, 12 and so on up to 15.</summary>
         private static int OldPercent(ItemDefinition ammo) => 10 + (ammo.AmmoDamagePercent / 2 + 1) / 2;
 
@@ -72,7 +72,8 @@ namespace Pachari.Game
             : ArrowKinds.LastOrDefault(i => i.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) || WornNow("ranged", EquipmentSlot.Tool) == null && !i.IsBoltAmmo);
 
         /// <summary>With fewer the slot warns: less than about 20 minutes of shooting.</summary>
-        public const int FewAmmo = 500;
+        internal bool IsLowOnAmmo(string style, long count) => count < FewAmmo * AmmoPerHit(style);
+        private const int FewAmmo = 500;
 
         private ItemDefinition LoadedAmmo => WornNow("ranged", EquipmentSlot.Ammo);
 

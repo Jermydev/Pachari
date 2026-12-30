@@ -75,7 +75,7 @@ namespace Pachari.Game
             ("smithing", Dye("forge_iron", "Forge Iron", 95, 95, 105)), ("woodworking", Dye("walnut", "Walnut", 150, 105, 70)),
             ("cooking", Dye("hot_paprika", "Hot Paprika", 220, 70, 40)), ("alchemy", Dye("potion_pink", "Potion Pink", 245, 95, 200)),
             ("leatherworking", Dye("saddle_tan", "Saddle Tan", 215, 175, 125)), ("weaving", Dye("lilac_silk", "Lilac Silk", 205, 175, 245)),
-            ("runecarving", Dye("rune_teal", "Rune Teal", 80, 215, 205)),
+            ("runecarving", Dye("rune_teal", "Rune Teal", 45, 225, 210)),
             ("melee", Dye("battle_red", "Battle Red", 170, 30, 35)), ("ranged", Dye("forest_shade", "Forest Shade", 55, 110, 75)),
             ("magic", Dye("arcane_blue", "Arcane Blue", 90, 75, 240)), ("defence", Dye("old_bronze", "Old Bronze", 175, 140, 60)),
         };

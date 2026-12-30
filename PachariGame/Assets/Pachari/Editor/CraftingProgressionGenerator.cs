@@ -91,6 +91,13 @@ namespace Pachari.Editor
 
         private static int SpearPower(int level) => SpearCurve.Last(c => c.level <= Math.Max(1, level)).power;
 
+        /// <summary>
+        /// The power of a staff and of the wand of its level (MageGearGenerator). Every step is worth more than the 5% that a staff is ahead of a wand, so a new wand
+        /// is better than the staff one step before. ClassBalance.Mage takes away what that makes a mage stronger than the others.
+        /// </summary>
+        private static int StaffPower(int level) => level >= 95 ? 39 : level >= 90 ? 34 : level >= 80 ? 30 : level >= 70 ? 27 : level >= 60 ? 23 : level >= 50 ? 20
+            : level >= 40 ? 17 : level >= 30 ? 12 : level >= 20 ? 10 : level >= 10 ? 6 : 2;
+
         private static readonly (int level, int power)[] SwordCurve =
         {
             (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
@@ -433,7 +440,7 @@ namespace Pachari.Editor
                 // which needs Magic 50.
                 string staffId = $"{tier.name.ToLowerInvariant()}_staff";
                 string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
-                var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 2 + i * 2, 0, 12 + i * 9);
+                var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, StaffPower(level), 0, 12 + i * 9);
                 action(runecarving, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
                     tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
@@ -456,7 +463,7 @@ namespace Pachari.Editor
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
                 // The spear takes both hands: over time it does as much as the Worldheart greatsword.
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 45 : 32, 0, 300);
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 45 : kind == "staff" ? StaffPower(95) : 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(kind == "staff" ? runecarving : woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
@@ -515,7 +522,7 @@ namespace Pachari.Editor
                 "runecarving" => RunecarvingGenerator.Categories,
                 "leatherworking" => new[] { "Armor", "Charms" },
                 "alchemy" => new[] { HealthPotionsCategory, "Batch Brewing", "Fight Brews", "Work Brews", PotionsCategory },
-                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor", MageGearGenerator.BookCategory },
+                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

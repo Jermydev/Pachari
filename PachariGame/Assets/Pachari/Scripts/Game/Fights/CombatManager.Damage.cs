@@ -91,7 +91,7 @@ namespace Pachari.Game
             damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f;
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
-            if (UsingWand) damage *= MageWeapons.WandDamage;
+            if (UsingWand) damage *= IsOldRule("magic") ? MageWeapons.WandInterval : MageWeapons.WandDamage; // before the runes it was as good as a staff
             if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
             damage *= IsOldRule(ActiveSkillId) ? ClassBalance.Old(ActiveSkillId) : ClassBalance.Damage(ActiveSkillId, level);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
@@ -133,7 +133,6 @@ namespace Pachari.Game
                 var charm = WornNow("combat", EquipmentSlot.Charm);
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
                 power += Worn(ActiveSkillId, WornSum.Power, armour => armour.CombatPower);
-                power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
                 return power;
             }
         }

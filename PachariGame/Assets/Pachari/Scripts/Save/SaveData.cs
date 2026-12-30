@@ -156,8 +156,8 @@ namespace Pachari.Save
         public bool firstArrowsGiven;
         /// <summary>Arrows are counted one for each shot here. False in older saves, where one was as good as ten: loading makes ten of each (see ArrowCount).</summary>
         public bool arrowsAreShots;
-        /// <summary>The same two marks for the runes of a mage, which came one version later: a save can know the arrows and not the runes.</summary>
-        public bool runeRuleTold, firstRunesGiven;
+        /// <summary>The same for the runes of a mage, which came one version later: a save can know the arrows and not the runes. And whether a new mage was told where the first ones come from.</summary>
+        public bool runeRuleTold, runeHintTold;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

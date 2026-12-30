@@ -42,6 +42,13 @@ namespace Pachari.Tests
 
         /// <summary>The goods for a rune can be had long before it opens, and none needs a fight.</summary>
         [Test]
+        public void NobodyCarvesARuneTheyCannotCastYet()
+        {
+            foreach (var rune in Recipes(a => a.Item.IsRune))
+                Assert.LessOrEqual(rune.Item.RequiredSkillLevel, rune.RequiredLevel, $"{rune.Item.Id}: Magic level, then Runecarving level");
+        }
+
+        [Test]
         public void TheGoodsForARuneCanBeHadBefore()
         {
             var db = Database();

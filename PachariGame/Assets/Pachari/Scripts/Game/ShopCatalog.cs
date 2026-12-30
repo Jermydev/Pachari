@@ -30,7 +30,7 @@ namespace Pachari.Game
         public const string PotionsCategory = "Health Potions";
         public const int PotionPackSize = 5;
         public const string AmmoCategory = "Arrows and bolts";
-        /// <summary>A pack is about 20 minutes of fighting. Arrows cost this many times what they sell for.</summary>
+        /// <summary>A pack is about 20 minutes of fighting, for a mage 10 to 15. Arrows cost this many times what they sell for.</summary>
         public const int AmmoPackSize = 500, AmmoPriceFactor = 2;
         // " · +3% XP", and nothing at all for a bonus the item does not have.
         private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
@@ -78,9 +78,10 @@ namespace Pachari.Game
                 }
             }
 
-            // The first arrows, bolts and runes, for whoever can't make them yet. Better kinds are only made.
+            // The first arrows and bolts and the weak runes, for whoever can't make them yet. Better kinds are only made. The runes of an element are sold from its level on
+            // (GameSession.WhyNotSold).
             foreach (string style in new[] { "ranged", "magic" })
-                foreach (var ammo in database.GearFor(style, EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.RequiredSkillLevel <= 1 && i.BaseValue > 0))
+                foreach (var ammo in database.GearFor(style, EquipmentSlot.Ammo).Where(i => i.IsAmmo && (i.IsRune ? i.AmmoDamagePercent == 0 : i.RequiredSkillLevel <= 1) && i.BaseValue > 0))
                     offers.Add(new ShopOffer(ammo, AmmoPackSize, (int)ammo.ValueOf(AmmoPackSize) * AmmoPriceFactor, ammo.IsRune ? AmmoWords.ShopCategory : AmmoCategory,
                         $"{AmmoPackSize} {(ammo.IsRune ? "runes" : AmmoWords.Of(ammo))} · {AmmoWords.TakesOne(ammo)}", style));
 

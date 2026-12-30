@@ -21,8 +21,7 @@ namespace Pachari.Tests
         private static readonly string[] InGenerators =
         {
             "old_coin", "silver_locket", "message_in_a_bottle", "sunken_crown", "gold_doubloon", "captains_compass", "jeweled_goblet", "starfall_idol",
-            "old_boot", "ghost_pike", "drowned_miners_lamp", "tidecaller_ring", "sunken_captains_hat", "mossback_cloak", "apprentice_spell_book",
-            "tome_of_the_deep_tide", "book_of_thorns", "voidbound_grimoire", "frostbound_tome", "cloak_of_the_night_king", "soldier_tag_necklace",
+            "old_boot", "ghost_pike", "drowned_miners_lamp", "tidecaller_ring", "sunken_captains_hat", "mossback_cloak", "cloak_of_the_night_king", "soldier_tag_necklace",
             "traveler_wool_cloak", "weavers_honey_cakes", "drowned_bell", "lantern_shawl", "starlit_geode", "night_watch_pie", "stargazer_tea",
             "old_road_boots", "hollow_hart_flute", "ashkeepers_tongs", "eclipse_coat", "heart_of_amber", "crown_of_the_white_stag",
         };

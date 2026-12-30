@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// Every normal spell of a mage takes one rune of the chosen element, the best that the level allows first. Another element is never used. Without any a mage casts weak
+    /// Every normal spell of a wand takes one rune of the chosen element and one of a staff takes two, the best that the level allows first. Another element is never used. Without any a mage casts weak
     /// spells: half the damage and no element. The rule is the one of the arrows (ArrowTests); how strong a mage is beside the others stands in ClassBalanceTests.
     /// </summary>
     public class RuneTests
@@ -65,21 +65,36 @@ namespace Pachari.Tests
                 }
         }
 
-        /// <summary>Something new every few levels, but the runes of one element stand far apart, and no element is ever more than one grade behind.</summary>
+        /// <summary>The owner's levels: at first only fire, then an element every second level, and about ten levels later the next grade, again one after the other.</summary>
         [Test]
         public void TheElementsOpenTheirGradesOneAfterTheOther()
         {
             var db = Database();
-            var levels = DamageTypes.Elements.Select(e => Enumerable.Range(1, 6).Select(g => db.FindItem(Id(e, g)).RequiredSkillLevel).ToArray()).ToList();
-            foreach (var one in levels)
-            {
-                Assert.AreEqual(1, one[0], "the weakest is for everybody");
-                for (int i = 1; i < 6; i++) Assert.GreaterOrEqual(one[i] - one[i - 1], 10, string.Join(" ", one));
-            }
-            var better = levels.SelectMany(l => l.Skip(1)).ToList();
-            CollectionAssert.AllItemsAreUnique(better);
-            Assert.That(better.Max(), Is.LessThan(99));
-            for (int grade = 1; grade < 5; grade++) Assert.Less(levels.Max(l => l[grade]), levels.Min(l => l[grade + 1]), $"grade {grade + 1}");
+            var order = new[] { CombatDamageType.Fire, CombatDamageType.Water, CombatDamageType.Ice, CombatDamageType.Earth, CombatDamageType.Lightning, CombatDamageType.Wind };
+            var levels = new[] { "1 3 5 7 9 11", "20 21 23 24 26 27", "37 38 40 41 43 44", "54 55 57 58 60 61", "71 72 74 75 77 78", "88 89 91 92 94 95" };
+            for (int grade = 1; grade <= 6; grade++)
+                Assert.AreEqual(levels[grade - 1], string.Join(" ", order.Select(e => db.FindItem(Id(e, grade)).RequiredSkillLevel)), $"grade {grade}");
+        }
+
+        /// <summary>An element above the level can't be taken: nothing would happen with it. Its button says when it opens.</summary>
+        [Test]
+        public void AnElementOpensWithItsFirstRune()
+        {
+            var session = Mage(8, ("rune_fire_1", 40), ("rune_lightning_1", 40));
+            var combat = session.Combat;
+            Assert.AreEqual("True True True True False False", string.Join(" ", new[] { CombatDamageType.Fire, CombatDamageType.Water, CombatDamageType.Ice, CombatDamageType.Earth, CombatDamageType.Lightning, CombatDamageType.Wind }.Select(combat.IsOpen)));
+            Assert.IsFalse(combat.ChooseType(CombatDamageType.Lightning));
+            Assert.AreEqual((CombatDamageType.Fire, "Lightning opens at Mage level 9."), (combat.Element, combat.LastMessage));
+            Assert.AreEqual("Mage level 9 and lightning runes", combat.NeededFor("magic", CombatDamageType.Lightning));
+            var picker = new DamageTypePicker();
+            picker.Refresh(combat, "magic");
+            var button = picker.Q<Button>("element-lightning");
+            StringAssert.Contains(">level 9<", button.text);
+            Assert.AreEqual((false, "Lightning opens at Mage level 9."), (button.enabledSelf, button.tooltip));
+            Assert.IsTrue(picker.Q<Button>("element-earth").enabledSelf);
+            session.Skills.SetXp("magic", XpTable.XpForLevel(9));
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Lightning));
+            Assert.AreEqual("rune_lightning_1", combat.AmmoFor("magic").Id);
         }
 
         /// <summary>With the same staff or wand and the same runes a level more is never a weaker hit, although the mage's own part grows smaller while the runes grow better.</summary>
@@ -102,19 +117,22 @@ namespace Pachari.Tests
                 }
         }
 
-        // ---- One spell, one rune ----
+        // ---- What a spell takes ----
 
-        [Test]
-        public void EverySpellTakesOneRuneAndThenTheyAreWeak()
+        [TestCase("oak_staff", 15)]
+        [TestCase("oak_wand", 30)]
+        public void ASpellOfAStaffTakesTwoRunesAndOneOfAWandTakesOneAndThenTheyAreWeak(string weapon, int spells)
         {
             var session = Mage(30, ("rune_fire_2", 30));
+            session.Equipment.DestroyEquipped("magic", EquipmentSlot.Tool);
+            Assert.IsTrue(session.Equipment.Restore("magic", EquipmentSlot.Tool, weapon, Database(), 30));
             Fight(session, "cave_troll");
             int casts = 0;
             ItemDefinition last = null;
-            session.Combat.Hit += mine => { if (mine && session.Inventory.Count("rune_fire_2") > 0) casts++; };
+            session.Combat.Hit += mine => { if (mine && last == null) casts++; };
             session.Combat.AmmoOut += ammo => last = ammo;
             for (int i = 0; i < 400 && session.Inventory.Count("rune_fire_2") > 0; i++) session.Combat.Tick(.5f);
-            Assert.AreEqual((0L, 30, "rune_fire_2"), (session.Inventory.Count("rune_fire_2"), casts, last?.Id));
+            Assert.AreEqual((0L, spells, "rune_fire_2"), (session.Inventory.Count("rune_fire_2"), casts, last?.Id));
             Assert.IsTrue(session.Combat.IsMakeshift("magic"));
         }
 
@@ -141,10 +159,10 @@ namespace Pachari.Tests
         [Test]
         public void TheBestOfTheElementGoFirstAndNoOtherElementIsEverUsed()
         {
-            var session = Mage(50, ("rune_fire_1", 7), ("rune_fire_4", 7), ("rune_fire_3", 7), ("rune_fire_5", 7), ("rune_water_3", 9), ("rune_water_4", 9));
+            var session = Mage(55, ("rune_fire_1", 7), ("rune_fire_4", 7), ("rune_fire_3", 7), ("rune_fire_5", 7), ("rune_water_3", 9), ("rune_water_4", 9));
             var combat = session.Combat;
             string InOrder() => string.Join(" ", combat.AmmoInOrder("magic").Select(a => a.ammo.Id));
-            Assert.AreEqual("rune_fire_4 rune_fire_3 rune_fire_1", InOrder(), "the fifth needs level 64");
+            Assert.AreEqual("rune_fire_4 rune_fire_3 rune_fire_1", InOrder(), "the fifth needs level 71");
             Assert.AreEqual((21L, 21L, 18L, 0L), (combat.AmmoHeld("magic"), combat.RunesHeld(CombatDamageType.Fire), combat.RunesHeld(CombatDamageType.Water), combat.RunesHeld(CombatDamageType.Wind)));
             session.Inventory.Marks.SetLocked("rune_fire_4", true);
             Assert.AreEqual("rune_fire_3 rune_fire_1", InOrder(), "locked ones are kept");
@@ -152,9 +170,9 @@ namespace Pachari.Tests
             Assert.AreEqual("rune_water_4 rune_water_3", InOrder());
             Assert.IsTrue(combat.ChooseType(CombatDamageType.Wind));
             Assert.AreEqual(("", "Your spells are wind now. You have no wind runes."), (InOrder(), combat.LastMessage));
-            session.Skills.SetXp("magic", XpTable.XpForLevel(48));
+            session.Skills.SetXp("magic", XpTable.XpForLevel(54));
             Assert.IsTrue(combat.ChooseType(CombatDamageType.Water));
-            Assert.AreEqual("rune_water_3", InOrder(), "the fourth needs level 49");
+            Assert.AreEqual("rune_water_3", InOrder(), "the fourth needs level 55");
         }
 
         /// <summary>A rune in the bank is not put on. A click on it takes its element.</summary>
@@ -271,7 +289,7 @@ namespace Pachari.Tests
             Fight(session, "goblin_scout");
             var report = session.ApplyOfflineProgress(T0, T0.AddHours(6));
             CollectionAssert.AreEqual(new[] { ("rune_fire_3", 1000L), ("rune_fire_1", 600L) }, report.Fight.AmmoUsed.Select(a => (a.item.Id, a.quantity)));
-            Assert.That(report.Fight.AmmoOutAfter, Is.InRange(1600 * 1.5, 1600 * 8), "1,600 spells");
+            Assert.That(report.Fight.AmmoOutAfter, Is.InRange(800 * 1.5, 800 * 8), "1,600 runes are 800 spells of a staff");
             Assert.AreEqual((CombatAwayStop.StillFighting, 600L), (report.Fight.Stop, session.Inventory.Count("rune_ice_1")));
             var db = Database();
             var story = WelcomeStory.For(report, WelcomeSummary.For(report, session.Skills, db.FindItem), new WelcomeStory.Facts { SkillName = id => db.Get(id).DisplayName }).Sentences;
@@ -280,28 +298,63 @@ namespace Pachari.Tests
 
         // ---- Beginning and update ----
 
-        [TestCase("pine_staff")]
-        [TestCase("birch_wand")]
-        public void TheFirstStaffOrWandComesWithRunesOnce(string weapon)
+        /// <summary>The owner's rule: nobody gives a mage runes. The first staff or wand only says where they come from, once, and not to who has some.</summary>
+        [TestCase("pine_staff", 0, 1)]
+        [TestCase("birch_wand", 0, 1)]
+        [TestCase("pine_staff", 5, 0)]
+        public void TheFirstStaffOrWandSaysOnceWhereRunesComeFrom(string weapon, int runes, int told)
         {
             var db = Database();
             var session = GameSession.CreateNew(0, "New", T0, db);
-            session.Skills.SetXp("magic", XpTable.XpForLevel(db.FindItem(weapon).RequiredSkillLevel));
-            session.Inventory.Add(weapon, 1);
-            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
-            Assert.AreEqual(("rune_fire_1", 1500L), (session.Combat.AmmoFor("magic")?.Id, session.Inventory.Count("rune_fire_1")));
+            int heard = 0;
+            void Take(GameSession by)
+            {
+                by.RunesMissing += () => heard++;
+                by.Skills.SetXp("magic", XpTable.XpForLevel(db.FindItem(weapon).RequiredSkillLevel));
+                by.Inventory.Add(weapon, 1);
+                Assert.IsTrue(by.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
+            }
+            session.Inventory.Set("rune_fire_1", runes);
+            Take(session);
+            Assert.AreEqual((told, (long)runes), (heard, session.Inventory.Count("rune_fire_1")));
             session.Inventory.Set("rune_fire_1", 0);
             var again = GameSession.FromSave(0, session.ToSaveData(T0), db);
+            Assert.IsFalse(again.LoadNotes.Contains(AmmoWords.FirstRunesHint));
             Assert.IsTrue(again.Combat.TryUnequipItem("magic", EquipmentSlot.Tool));
-            Assert.IsTrue(again.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
-            Assert.AreEqual(0, again.Inventory.Count("rune_fire_1"), "only once");
+            Take(again);
+            Assert.AreEqual(told, heard, "only once");
+        }
+
+        /// <summary>A new mage with nothing but the first staff or wand: no runes, no armour, no potions. The first enemies, up to level 3, are beaten for an hour all the same.</summary>
+        [Test]
+        public void WithoutAnyRunesTheFirstFightsAreWon()
+        {
+            var db = Database();
+            foreach (string weapon in new[] { "pine_staff", "pine_wand" })
+                foreach (var area in db.CombatAreas.Where(a => a.RequiredLevel <= 3))
+                    foreach (var enemy in area.Enemies.Where(e => e.Level <= 3))
+                        for (int luck = 0; luck < 5; luck++)
+                        {
+                            var session = GameSession.CreateNew(0, "New", T0, db);
+                            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(enemy.Level));
+                            foreach (var item in db.HealingItems) session.Inventory.Set(item.Id, 0);
+                            session.Combat.Records[enemy.Id] = 1;
+                            session.Inventory.Add(weapon, 1);
+                            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
+                            Assert.IsTrue(session.Combat.IsMakeshift("magic"));
+                            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "magic"), session.Combat.LastMessage);
+                            UnityEngine.Random.InitState(luck);
+                            double seconds = 0;
+                            for (; session.Combat.IsActive && seconds < 3600; seconds += .25) session.Combat.Tick(.25f);
+                            Assert.IsTrue(session.Combat.IsActive, $"{weapon} fell to {enemy.Id} after {seconds / 60:0} min and {session.Combat.DefeatedCount(enemy.Id)} wins (luck {luck})");
+                        }
         }
 
         // As the version with arrows, but without runes, wrote it.
         private static SaveData From35(GameSession session)
         {
             string json = JsonUtility.ToJson(session.ToSaveData(T0));
-            foreach (string field in new[] { "runeRuleTold", "firstRunesGiven" })
+            foreach (string field in new[] { "runeRuleTold", "runeHintTold" })
             {
                 StringAssert.Contains($"\"{field}\"", json);
                 json = json.Replace($"\"{field}\"", "\"unknown\"");
@@ -352,30 +405,35 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WhoNeverCastIsNotToldAndGetsTheFirstRunesWithTheFirstStaff()
+        public void WhoNeverCastIsNotToldOfTheChangeAndLearnsWhereRunesComeFrom()
         {
             var db = Database();
             var knight = GameSession.CreateNew(0, "Knight", T0, db);
             knight.Skills.SetXp("melee", XpTable.XpForLevel(30));
             var session = GameSession.FromSave(0, From35(knight), db);
             Assert.IsFalse(session.LoadNotes.Contains(AmmoWords.RunesNote));
+            Assert.IsFalse(session.LoadNotes.Contains(AmmoWords.FirstRunesHint), "no staff yet");
+            int heard = 0;
+            session.RunesMissing += () => heard++;
             session.Inventory.Add("pine_staff", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")));
-            Assert.AreEqual(GameSession.FirstRunes, session.Inventory.Count("rune_fire_1"));
+            Assert.AreEqual((1, 0L), (heard, session.Inventory.Count("rune_fire_1")));
 
-            // With the staff in the hands already, and another element chosen.
+            // With the staff in the hands already, and an element chosen that opens later now: fire it is.
             knight.Inventory.Add("pine_staff", 1);
             Assert.IsTrue(knight.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem("pine_staff")));
             knight.Inventory.Set("rune_fire_1", 0);
-            Assert.IsTrue(knight.Combat.ChooseType(CombatDamageType.Water));
+            knight.Combat.TakeType(CombatDamageType.Water);
             session = GameSession.FromSave(0, From35(knight), db);
-            Assert.AreEqual((CombatDamageType.Water, (long)GameSession.FirstRunes, 0L), (session.Combat.Element, session.Inventory.Count("rune_water_1"), session.Inventory.Count("rune_fire_1")));
+            session.ApplyOfflineProgress(T0, T0.AddMinutes(1));
+            Assert.AreEqual((CombatDamageType.Fire, 0L, 0L), (session.Combat.Element, session.Inventory.Count("rune_fire_1"), session.Inventory.Count("rune_water_1")));
+            Assert.AreEqual(1, session.LoadNotes.Count(n => n == AmmoWords.FirstRunesHint));
         }
 
         // ---- The shop ----
 
         [Test]
-        public void TheShopSellsTheWeakRunesOfEveryElement()
+        public void TheShopSellsTheWeakRunesOfAnElementFromItsLevelOn()
         {
             var db = Database();
             var packs = ShopTabs.Find(db, "magic").Ammo;
@@ -383,6 +441,15 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "Buyer", T0, db);
             foreach (var pack in packs)
             {
+                int level = pack.Item.RequiredSkillLevel;
+                if (level > 1)
+                {
+                    session.Skills.SetXp("magic", XpTable.XpForLevel(level - 1));
+                    session.GiveGold(pack.GoldCost);
+                    Assert.IsFalse(session.BuyShopOffer(pack.Item.Id, 1, db), pack.Item.Id);
+                    Assert.AreEqual($"{DamageWords.Name(pack.Item.RuneElement)} opens at Mage level {level}.", session.WhyNotSold(pack.Item));
+                    session.Skills.SetXp("magic", XpTable.XpForLevel(level));
+                }
                 Assert.Greater(pack.GoldCost, pack.Item.ValueOf(pack.UnitsPerPurchase), "no gold is made with it");
                 session.GiveGold(pack.GoldCost);
                 Assert.IsTrue(session.BuyShopOffer(pack.Item.Id, 1, db));
@@ -482,7 +549,7 @@ namespace Pachari.Tests
                 var session = Mage(boss.Level, ("rune_fire_1", 100_000));
                 Assert.IsTrue(session.Combat.CanDoAShare(boss, "magic"), $"{boss.Id} with enough runes");
                 var me = new RaidFighter(session, db, boss, 1, "magic", new System.Random(1));
-                session.Inventory.Set("rune_fire_1", 10);
+                session.Inventory.Set("rune_fire_1", 20); // ten spells of a staff
                 var now = new RaidMoment(boss.Foe(0, boss.Level), 1, 0);
                 var hits = new List<int>();
                 me.Struck += (strike, damage) => { if (strike == RaidStrike.Hit) hits.Add(damage); };

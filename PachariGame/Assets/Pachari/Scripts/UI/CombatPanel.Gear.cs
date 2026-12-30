@@ -28,15 +28,15 @@ namespace Pachari.UI
             null, EquipmentSlot.Boots, null // see AmmoCell
         };
 
-        // Beside the chest, the other hand: a knight's shield (which uses the Defence tool loadout), a mage's spell book, or
-        // "Both hands" for a staff, a greatsword, a spear or a bow. An archer's ammo and a mage's runes are at the bottom right.
+        // Beside the chest, the other hand: a knight's shield (which uses the Defence tool loadout), or "Both hands" for a
+        // greatsword, a spear or a bow. A mage holds nothing there, so there is no cell. An archer's ammo and a mage's runes are at the bottom right.
         private const int OffHandCell = 8, AmmoCell = 14;
 
         /// <summary>The fifteen cells of a fighter's gear, three beside each other: which slot each is, or the shield; neither is an empty cell.</summary>
         internal static IEnumerable<(EquipmentSlot? slot, bool shield)> CellsFor(string style) => CombatSlotLayout.Select((_, i) => CellAt(i, style));
 
         private static (EquipmentSlot? slot, bool shield) CellAt(int i, string style) =>
-            (i == AmmoCell && CombatManager.UsesAmmo(style) ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i], i == OffHandCell && style == "melee");
+            (i == AmmoCell && CombatManager.UsesAmmo(style) ? EquipmentSlot.Ammo : CombatSlotLayout[i], i == OffHandCell && style == "melee");
         private void HideEquipmentPicker() => equipmentModal.style.display = DisplayStyle.None;
 
         private void RefreshEquipmentSlots(string style)
@@ -48,7 +48,6 @@ namespace Pachari.UI
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.NextPotion?.Id);
-            key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             var shot = combat.AmmoFor(style);
             if (style == "ranged")
             {
@@ -82,7 +81,7 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
+                if (i == OffHandCell && style != "magic" && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
                 var (position, shield) = CellAt(i, style);
                 if (!position.HasValue && !shield)
                 {
@@ -149,7 +148,7 @@ namespace Pachari.UI
             long count = combat.GetItemCount(item.Id);
             bool potion = slot == EquipmentSlot.Potion;
             button.tooltip = potion ? PotionTip(item, worn, count) : AmmoTip(item, worn, count);
-            button.EnableInClassList("combat-equipment-slot--low", !potion && System.Math.Max(count, combat.AmmoHeld(item.EquipmentSkillId)) < CombatManager.FewAmmo);
+            button.EnableInClassList("combat-equipment-slot--low", !potion && combat.IsLowOnAmmo(item.EquipmentSkillId, System.Math.Max(count, combat.AmmoHeld(item.EquipmentSkillId))));
             name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
             shortName.text = $"{count:N0}";
             look.Count(count);
@@ -159,7 +158,7 @@ namespace Pachari.UI
         private VisualElement BothHandsCell(string style)
         {
             var weapon = database?.FindItem(combat.GetEquippedItemId(style, EquipmentSlot.Tool));
-            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : weapon.IsMaul() ? "maul" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
+            var cell = new VisualElement { tooltip = style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : weapon.IsMaul() ? "maul" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
             cell.AddToClassList("combat-equipment-slot");
             cell.AddToClassList("combat-equipment-slot--taken");
             var icon = new Image { image = weapon?.Icon ?? EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -348,7 +347,7 @@ namespace Pachari.UI
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {
-            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
+            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
             _ => slot.ToString(),
         };
     }
