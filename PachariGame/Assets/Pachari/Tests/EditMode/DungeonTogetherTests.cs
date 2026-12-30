@@ -130,7 +130,7 @@ namespace Pachari.Tests
             {
                 var session = RaidSimulation.Crafted(db, 99);
                 DungeonSimulation.Open(session, dungeon.Id);
-                Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                 for (double t = 0; session.Combat.IsActive && t < 3600; t += .5) session.Combat.Tick(.5f);
                 if (session.Combat.DefeatedCount(dungeon.Id) > 0) wins++;
             }

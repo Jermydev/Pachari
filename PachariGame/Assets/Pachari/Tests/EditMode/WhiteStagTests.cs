@@ -71,7 +71,7 @@ namespace Pachari.Tests
             session.Combat.EnemyDefeated += told.Add;
             for (int i = 0; i < 3; i++)
             {
-                Assert.IsTrue(session.Combat.StartDungeon(Dungeon, "melee"), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(Dungeon, "melee"), session.Combat.LastMessage);
                 for (int t = 0; t < 4000 && session.Combat.IsActive; t++) session.Combat.Tick(.25f);
             }
             int runs = (int)session.Combat.DefeatedCount(Kester);

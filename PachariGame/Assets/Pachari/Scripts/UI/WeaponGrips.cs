@@ -29,8 +29,8 @@ namespace Pachari.UI
         public float StringHalf;
         public Color32 StringColor;
 
-        /// <summary>A crossbow is painted aiming to the left. Turned to the right it would stand on its head, so it is mirrored.</summary>
-        public bool Mirrored => Kind == WeaponKind.Crossbow;
+        /// <summary>A crossbow that is painted aiming to the left: turned to the right it would stand on its head, so it is mirrored.</summary>
+        public bool Mirrored => Kind == WeaponKind.Crossbow && Tip.x < Hand.x;
         public bool HasString => StringHalf > 0;
         /// <summary>Which way the picture points as it is shown, mirrored or not: 0 is ahead, 90 is up.</summary>
         public float PaintedAngle => Mathf.Atan2(Hand.y - Tip.y, Mirrored ? Hand.x - Tip.x : Tip.x - Hand.x) * Mathf.Rad2Deg;

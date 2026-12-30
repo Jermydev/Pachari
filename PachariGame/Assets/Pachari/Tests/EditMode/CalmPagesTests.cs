@@ -242,13 +242,13 @@ namespace Pachari.Tests
                 for (int i = 0; i < 6; i++) Picture(100);
                 var chosen = (SkillAction)Get("selectedCraftingRecipe");
                 Assert.AreEqual("Armor", chosen.Category, skill);
-                Assert.IsTrue(chosen.RequiredLevel <= 60 && !database.Get(skill).Actions.Any(a => a != null && a.Category == "Armor" && a.RequiredLevel <= 60 && a.Item.RequiredSkillLevel > chosen.Item.RequiredSkillLevel), $"{skill}: the best set one can make, not {chosen.Id}");
+                Assert.IsTrue(chosen.RequiredLevel <= 60 && !database.Get(skill).Actions.Any(a => a != null && a.Category == "Armor" && a.RequiredLevel <= 60 && a.Item.GearLevel > chosen.Item.GearLevel), $"{skill}: the best set one can make, not {chosen.Id}");
                 var view = root.Q<ScrollView>("skill-detail").contentViewport.worldBound;
                 var card = Cards.Single(c => c.ClassListContains("action-card--selected"));
                 Assert.IsTrue(card.worldBound.yMin >= view.yMin - 8f && card.worldBound.yMax <= view.yMax + 8f, $"{skill}: {card.worldBound} in {view}");
 
                 var heads = List.Children().Where(c => c.ClassListContains("armor-set-head")).ToList();
-                var sets = database.Get(skill).Actions.Where(a => a != null && a.Category == "Armor").GroupBy(a => a.Item.RequiredSkillLevel).ToList();
+                var sets = database.Get(skill).Actions.Where(a => a != null && a.Category == "Armor").GroupBy(a => a.Item.GearLevel).ToList();
                 Assert.AreEqual(sets.Count, heads.Count, skill);
                 Assert.AreEqual(sets.Sum(s => s.Count()), Cards.Count, $"{skill}: nothing is lost");
                 foreach (var head in heads)

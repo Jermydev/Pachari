@@ -10,11 +10,12 @@ namespace Pachari.UI
         private VisualElement headerMoreMenu;
         private Button headerMoreButton, headerSkillStats, headerPachari;
 
-        // What lives in the More menu, from often to seldom used. The last two are for developers.
-        private static readonly string[] MoreMenuButtons =
+        // What lives in the More menu, from often to seldom used, with its sign. The last two are for developers.
+        private static readonly (string id, string sign)[] MoreMenuButtons =
         {
-            "header-statistics", "header-titles", "header-skill-stats", "notifications-button", "header-help", "header-music", "sound-button", "profiles-button",
-            "debug-button", "debug-skills-button",
+            ("header-statistics", "menu_you"), ("header-titles", "menu_titles"), ("header-skill-stats", "menu_statistics"), ("notifications-button", "menu_notifications"),
+            ("header-help", null), ("header-music", "menu_music"), ("sound-button", "menu_settings"), ("profiles-button", "menu_profiles"),
+            ("debug-button", null), ("debug-skills-button", null),
         };
 
         private void SetupHeader(VisualElement root)
@@ -38,12 +39,14 @@ namespace Pachari.UI
                 titles.AddToClassList("header-new-button");
                 headerMoreMenu.Add(titles);
             }
-            foreach (var id in MoreMenuButtons)
+            foreach (var (id, sign) in MoreMenuButtons)
             {
                 var button = root.Q<Button>(id);
                 if (button == null) continue;
                 button.RemoveFromHierarchy();
                 headerMoreMenu.Add(button);
+                if (sign != null) Signs.PutOn(button, Signs.Of(sign));
+                else if (id == "header-help" && button.childCount == 0) button.Add(Words("?", "button__sign--word"));
                 button.clicked += () => SetMoreMenuOpen(false);
             }
             AddHeaderPicture(headerMoreButton, "header-picture--more");

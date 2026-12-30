@@ -321,14 +321,14 @@ namespace Pachari.Tests
                         {
                             var outlook = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity);
                             Assert.IsNotNull(outlook);
-                            var (word, text) = outlook.Value;
+                            var (word, text, _) = outlook.Value;
                             string where = $"level {level}, {style}, {enemy.Id}: {word}, {text}";
                             if (session.Combat.CanBeCrushed(enemy, style)) Assert.AreEqual(FightSafety.Dangerous, word, where);
                             StringAssert.DoesNotContain("%", text, "no chances in numbers");
                             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
                             string fight = session.Combat.SurvivalText;
-                            // With potions there are no words for a night any more, but the time they last.
-                            bool holds = fight.Contains("You can hold out here.") || fight.EndsWith("for a night.") || (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
+                            // Nobody is told how long they hold out, so the fight says nothing then.
+                            bool holds = (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
                             session.Combat.Stop();
                             Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
                         }
@@ -428,14 +428,14 @@ namespace Pachari.Tests
                 foreach (var area in database.CombatAreas.Where(a => combat.CanEnter(a.RequiredLevel, style) && combat.Gate(a.Id).Length == 0))
                     foreach (var enemy in area.Enemies.Where(e => combat.CanEnter(e.Level, style)))
                     {
-                        var (word, text) = combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
+                        var (word, text, _) = combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
                         Assert.IsTrue(combat.StartAreaCombat(area, enemy, style), combat.LastMessage);
                         string fight = combat.SurvivalText;
                         combat.Stop();
                         string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
                         if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
                         if (!text.StartsWith(CombatManager.HurtText)) continue;
-                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith("You won't last long here."), where);
+                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith(CombatManager.TooStrongText), where);
                         hurt++;
                     }
             return hurt;

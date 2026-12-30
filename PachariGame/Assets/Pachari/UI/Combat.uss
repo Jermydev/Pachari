@@ -218,6 +218,7 @@
 .damage-sign--small { -unity-font-style: normal; }
 .damage-sign--pick:hover, .damage-sign--pick:focus { border-color: rgb(255, 236, 170); background-color: rgba(70, 48, 26, 0.9); }
 .damage-sign.damage-sign--mine { border-width: 2px; padding: 2px 8px; border-color: rgb(255, 206, 104); }
+.computer .damage-sign.button--signed { padding-left: 32px; }
 .take-best { align-self: flex-start; flex-shrink: 0; margin: 2px 0 6px 0; padding: 4px 14px; min-height: 34px; font-size: var(--text-16); }
 .dungeon-kind { flex-shrink: 0; margin: 4px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: rgb(246, 222, 160); }
 .damage-type { flex-shrink: 0; margin: 5px 3px 0 3px; }
@@ -230,6 +231,13 @@
 .computer.text-140 .damage-type__elements > .button { font-size: var(--text-13); }
 .damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); background-color: rgba(92, 62, 30, 0.95); -unity-font-style: bold; }
 .damage-type__points > .button.damage-type__chosen { color: rgb(255, 232, 170); }
+/* Points have their picture above the words, elements before them; the longest word is in the middle column. In a party on a low screen and with larger text only words. */
+.computer .damage-type__points > .button.button--signed { padding: 30px 2px 2px 2px; min-height: 68px; }
+.computer .damage-type__elements > .button.button--signed { width: 30.5%; padding-left: 24px; font-size: var(--text-14); }
+.computer .damage-type__elements > .button.button--signed.damage-type__middle { width: 37%; }
+.computer.larger-text .damage-type__elements > .button.button--signed, .computer.larger-text .damage-type__elements > .button.button--signed.damage-type__middle { width: 32%; padding-left: 2px; }
+.computer .screen--low .party .damage-type__elements > .button.button--signed { width: 16.2%; padding-left: 2px; font-size: var(--text-13); }
+.computer .screen--low .party .damage-type__points > .button.button--signed { padding-top: 2px; min-height: 40px; }
 
 /* ===== A low screen ===== */
 .screen--low .place-tile { min-height: 104px; margin-bottom: 7px; padding: 4px 8px; }

@@ -86,7 +86,7 @@ namespace Pachari.Tests
                 Open(session, dungeon.Dungeon.Id);
                 string potion = session.Equipment.GetItemId("combat", Pachari.Items.EquipmentSlot.Potion);
                 long before = session.Inventory.Count(potion);
-                if (!session.Combat.StartDungeon(dungeon.Dungeon, style)) throw new InvalidOperationException(session.Combat.LastMessage);
+                if (!session.EnterOnce(dungeon.Dungeon, style)) throw new InvalidOperationException(session.Combat.LastMessage);
                 double seconds = 0;
                 for (; session.Combat.IsActive && seconds < 3600; seconds += .5) session.Combat.Tick(.5f);
                 if (session.Combat.DefeatedCount(dungeon.Dungeon.Id) > 0)
@@ -99,6 +99,10 @@ namespace Pachari.Tests
             }
             return outcome;
         }
+
+        /// <summary>One run and no more: "Stop after" ends it. Without that a dungeon begins again by itself.</summary>
+        public static bool EnterOnce(this GameSession session, DungeonDefinition dungeon, string style) =>
+            session.Combat.StartDungeon(dungeon, style) && session.WorkGoals.SetAmount(Pachari.Skills.WorkGoals.DungeonId(dungeon.Id), style, 1);
 
         /// <summary>Opens every gate on the way to the dungeons, as a player who got there has.</summary>
         public static void Open(GameSession session, string dungeonId)

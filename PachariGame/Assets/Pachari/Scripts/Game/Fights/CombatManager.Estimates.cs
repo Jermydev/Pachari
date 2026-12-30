@@ -94,8 +94,13 @@ namespace Pachari.Game
         private double EstimatedRecoveryPerFight =>
             RecoveryAfterWin + Forecast.Healed;
 
-        /// <summary>The words for how long a player holds out here: about a night, some hours, and hardly any time.</summary>
+        /// <summary>How long a player holds out: about a night, some hours, and hardly any time. The color of a card and the warnings go by it, but nobody is told the time.</summary>
         private const double NightHeld = 9 * 3600, AWhile = 3600, NotLong = 300;
+
+        /// <summary>The running fight is lost within a few minutes, and there is no potion to drink.</summary>
+        public bool IsLostSoon => IsActive && CurrentEnemy != null && NextPotion == null && EstimatedSecondsToFall < NotLong;
+        /// <summary>What is said about it.</summary>
+        public string TooStrongNow => activeDungeon != null ? TooStrongDungeonText : TooStrongText;
 
         /// <summary>A short plain line on what is wrong here, for the pace estimate. Empty when nothing is: how long the potions and the arrows last stands beside it (<see cref="SuppliesNow"/>).</summary>
         public string SurvivalText
@@ -107,11 +112,11 @@ namespace Pachari.Game
                 if (!makeshift && PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
-                bool withPotions = NextPotion != null;
-                if (makeshift) return $"{MakeshiftText} {SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy))}".TrimEnd();
+                string guard = GuardAdvice(ActiveSkillId, CurrentEnemy);
+                if (makeshift) return $"{MakeshiftText} {WhatIsWrong(seconds, TooStrongNow, guard)}".TrimEnd();
                 if (IsActive && activeDungeon != null && ActiveSkillId == "ranged" && !OldArrowRule && RunArrows(activeDungeon, "ranged", true) == null) return $"Your {AmmoWord} will not last for this run. {ThenHalf}";
-                bool old = seconds < AWhile && !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
-                return SurvivalWords(seconds, withPotions, GuardAdvice(ActiveSkillId, CurrentEnemy), old);
+                bool old = seconds < AWhile && NextPotion == null && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
+                return WhatIsWrong(seconds, TooStrongNow, guard, old);
             }
         }
 
@@ -119,21 +124,21 @@ namespace Pachari.Game
         private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
 
         /// <summary>Approximate defeats in the next hour against the current enemy, counting only the time the player lasts.</summary>
-        public double EstimatedKillsPerHour
-        {
-            get
-            {
-                if (!IsActive || CurrentEnemy == null) return 0;
-                return 3600.0 * Pace.wins / Pace.seconds * HourShareStanding;
-            }
-        }
+        public double EstimatedKillsPerHour => WinsAtThisPace * HourShareStanding;
 
-        /// <summary>Approximate current combat XP rate, including the same bonuses used by the combat loop.</summary>
-        public double EstimatedXpPerHour(string skillId)
+        /// <summary>The pace of now, as the player reads it: what an hour of this fight brings, whether everything lasts that long or not.</summary>
+        public double WinsAtThisPace => !IsActive || CurrentEnemy == null ? 0 : 3600.0 * Pace.wins / Pace.seconds;
+        /// <summary>The same for the XP.</summary>
+        public double XpAtThisPace(string skillId) => WinsAtThisPace * XpPerKill(skillId);
+
+        /// <summary>The XP of the next hour, including the same bonuses used by the combat loop, counting only the time the player lasts.</summary>
+        public double EstimatedXpPerHour(string skillId) => EstimatedKillsPerHour * XpPerKill(skillId);
+
+        private double XpPerKill(string skillId)
         {
             if (!IsActive || CurrentEnemy == null) return 0;
             var pace = Pace;
-            return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins * EstimatedKillsPerHour;
+            return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins;
         }
 
         private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;

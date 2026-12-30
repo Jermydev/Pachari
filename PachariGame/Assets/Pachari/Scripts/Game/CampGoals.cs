@@ -110,6 +110,8 @@ namespace Pachari.Game
         public long Day { get; private set; }
         public IReadOnlyList<CampGoal> Goals => goals;
         public bool InCamp { get; private set; }
+        /// <summary>Everyone who is connected to this camp now, the player included; 1 without a camp.</summary>
+        public int PlayersHere => InCamp ? present.Count + 1 : 1;
         public bool IsHost { get; private set; }
         public float BonusSecondsLeft { get; private set; }
 

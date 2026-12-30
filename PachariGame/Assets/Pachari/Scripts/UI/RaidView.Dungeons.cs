@@ -154,7 +154,7 @@ namespace Pachari.UI
             });
             lobbyStyles.Refresh(dungeon);
             RefreshTypes(dungeon);
-            potionNote.text = PotionLine(dungeon);
+            ShowPotionNote(dungeon);
 
             string reason = raids.WhyNotDungeon(dungeon);
             if (ShowOnlyLooks(dungeonReady, reason)) return;

@@ -48,7 +48,7 @@ namespace Pachari.UI
             public Image Icon;
             public Label Name, Count;
             public VisualElement LockMark, SellMark;
-            public bool HasContent = true;
+            public bool HasContent = true, IsLaidOut = true;
             public (string Id, string Name, long Count, bool Selected, bool Locked, bool AutoSell)? Drawn; // null: nothing yet
         }
 
@@ -144,7 +144,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => root.style.display != DisplayStyle.None;
-            set { root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (value) Refresh(); }
+            set { root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; opensNow = value; if (value) Refresh(); }
         }
 
         /// <summary>What selling pays (quantity, value each); null means value times quantity. The town's Market raises it.</summary>
@@ -434,13 +434,12 @@ namespace Pachari.UI
             return null;
         }
 
-        /// <summary>Shows the icon, or hides the element for items that have none yet.</summary>
-        private static void SetIcon(Image image, UnityEngine.Texture2D icon)
+        /// <summary>Shows the icon, or hides the element for items that have none yet. In a slot far below it gets its picture, but no place before it comes near.</summary>
+        private static void SetIcon(Image image, UnityEngine.Texture2D icon, bool isLaidOut = true)
         {
             if (image == null) return;
             GearPicture.ShowSmall(image, icon);
-            var display = icon != null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (image.style.display != display) image.style.display = display;
+            ElementDisplay.SetDisplay(image, isLaidOut && icon != null);
         }
 
         // "bank-slot--gathering" etc., built once instead of on every refresh of every slot.

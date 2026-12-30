@@ -14,6 +14,10 @@
     --plate: url("../Art/UI/Painted/plate.png");
     --plate-lit: url("../Art/UI/Painted/plate_lit.png");
     --plate-on: url("../Art/UI/Painted/plate_on.png");
+    /* Only for gear and the classes: the same thin line, and a plain dark gray in it. */
+    --slot: url("../Art/UI/Painted/slot.png");
+    --slot-lit: url("../Art/UI/Painted/slot_lit.png");
+    --slot-on: url("../Art/UI/Painted/slot_on.png");
     /* a wide board: the one calm ground of a page, and every window */
     --board: url("../Art/UI/Painted/board_wide.png");
     --board-side: 44; --board-top: 44; --board-bottom: 44; --board-scale: 0.7px;

@@ -92,7 +92,7 @@ namespace Pachari.Game
         {
             if (Blow <= 0 || Health <= 0 || Interval <= 0 || Fights == null || Fights.Count == 0) return 0;
             int unit = Math.Max(1, (Health + Steps - 1) / Steps), full = Health / unit;
-            var look = new Look(this, unit, full);
+            using var look = new Look(this, unit, full);
             // alive: the chance to get this far. time: the seconds until the fall, as far as looked. falls: those of the last round.
             double alive = 1, seconds = 0, time = 0, before = -1, falls = 0, atOnce = 0;
             var means = new List<double>(); // the health on average after each fight
@@ -129,7 +129,7 @@ namespace Pachari.Game
         {
             if (Blow <= 0 || Health <= 0 || Interval <= 0 || Fights == null || Fights.Count == 0) return 0;
             int unit = Math.Max(1, (Health + Steps - 1) / Steps), blows = 0;
-            var look = new Look(this, unit, Health / unit);
+            using var look = new Look(this, unit, Health / unit);
             double alive = 1, seconds = 0;
             for (int number = 0; alive > .001 && (number < Round || seconds < Within && blows < MostBareBlows); number++)
             {
@@ -162,7 +162,7 @@ namespace Pachari.Game
         }
 
         /// <summary>Goes through the fights with every amount of health the player can have, and how likely each is.</summary>
-        private sealed class Look
+        private sealed class Look : IDisposable
         {
             private readonly FallRisk kit;
             private readonly int unit, full, heal, drinkAt, third;
@@ -177,13 +177,24 @@ namespace Pachari.Game
                 (heal, drinkAt, third) = (kit.Heal / unit, kit.DrinkAt / unit, kit.Health / 3 / unit);
                 int kinds = kit.DodgesHasten && kit.Avoid > 0 || kit.StrikesBack > 0 ? MostSooner + 1 : 1;
                 now = new Chances[kinds]; next = new Chances[kinds];
-                for (int d = 0; d < kinds; d++) (now[d], next[d]) = (new Chances(full), new Chances(full));
-                (start, end) = (new Chances(full), new Chances(full));
+                for (int d = 0; d < kinds; d++) (now[d], next[d]) = (Chances.Take(), Chances.Take());
+                (start, end) = (Chances.Take(), Chances.Take());
                 if (kit.Begins > 0) { start.Add(0, Math.Clamp(kit.Begins / unit, 1, full), 1); return; }
                 // Not just from full health: who comes in with a scratch, or drank a moment later, meets the same enemies in another moment. A mage who
                 // blocks nothing would else be judged by one lucky round.
                 int scratches = Math.Clamp(kit.Blow / unit, 1, Math.Max(1, full / 3));
                 for (int i = 0; i < scratches; i++) start.Add(0, full - i, 1.0 / scratches);
+            }
+
+            /// <summary>The tables go back, and the next look takes them again.</summary>
+            public void Dispose()
+            {
+                if (now == null) return;
+                foreach (var table in now) table.GiveBack();
+                foreach (var table in next) table.GiveBack();
+                start.GiveBack();
+                end.GiveBack();
+                now = next = null;
             }
 
             /// <summary>
@@ -200,7 +211,7 @@ namespace Pachari.Game
                     var key = ((int)Math.Round(fight.Seconds * 10), fight.Heals.Length > 0 ? 1 + (int)fight.Heals[0].at : 0, guarded);
                     kinds[key] = kinds.TryGetValue(key, out var had) ? (had.fight, had.count + 1) : (fight, 1);
                 }
-                var standing = new Chances(full);
+                var standing = Chances.Take();
                 standing.CopyFrom(start);
                 double falls = 0;
                 foreach (var (fight, count) in kinds.Values)
@@ -209,6 +220,7 @@ namespace Pachari.Game
                     start.CopyFrom(standing);
                     falls += Fight(fight, out _) * count / fights.Count;
                 }
+                standing.GiveBack();
                 return falls;
             }
 
@@ -378,9 +390,21 @@ namespace Pachari.Game
             public readonly int[] From = new int[Waits], To = new int[Waits];
             public bool IsEmpty { get; private set; } = true;
 
-            public Chances(int full)
+            private Chances()
             {
-                for (int w = 0; w < Waits; w++) { Of[w] = new double[full + 1]; From[w] = int.MaxValue; To[w] = -1; }
+                for (int w = 0; w < Waits; w++) { Of[w] = new double[Steps + 1]; From[w] = int.MaxValue; To[w] = -1; }
+            }
+
+            // One look needs up to 33 of these tables, together two megabytes. Made anew for each one, clearing up after them took longer than the counting.
+            [ThreadStatic] private static Stack<Chances> spare;
+
+            /// <summary>An empty table, one that was used before if there is one.</summary>
+            public static Chances Take() => spare != null && spare.Count > 0 ? spare.Pop() : new Chances();
+
+            public void GiveBack()
+            {
+                Clear();
+                (spare ??= new Stack<Chances>()).Push(this);
             }
 
             public void Add(int wait, int health, double chance)

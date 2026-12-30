@@ -128,6 +128,73 @@ namespace Pachari.Tests
                     }
         }
 
+        // An archer with some of three kinds of arrows, and three kinds of potions that are drunk one after the other.
+        private static GameSession WithSeveralKinds(int level)
+        {
+            var db = Database();
+            var (session, _, _, potion) = Fight("ranged", level, 300, 2000);
+            string worn = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
+            foreach (var other in db.GearFor("ranged", EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.Id != worn && i.AmmoFitsWeapon(db.FindItem(session.Equipment.GetItemId("ranged", EquipmentSlot.Tool)))
+                && i.RequiredSkillLevel <= level).OrderByDescending(i => i.RequiredSkillLevel).Take(2)) session.Inventory.Set(other.Id, 2000);
+            foreach (var other in db.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i != potion).OrderByDescending(i => i.HealingAmount).Take(2)) session.Inventory.Set(other.Id, 300);
+            Assert.AreEqual(3, session.Combat.ArrowsInOrder().Count);
+            return session;
+        }
+
+        /// <summary>The line of the fight asks for one kind of arrows after the other, four times a second. What was worked out for one stays while the others are asked for.</summary>
+        [Test]
+        public void SeveralKindsOfArrowsAreWorkedOutOnlyOnce()
+        {
+            foreach (int level in new[] { 60, 95 })
+            {
+                var combat = WithSeveralKinds(level).Combat;
+                int Worked() => ((System.Collections.ICollection)typeof(CombatManager).GetField("risks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(combat)).Count;
+                double first = combat.EstimatedSecondsToFall;
+                int worked = Worked();
+                for (int i = 0; i < 3; i++) Assert.AreEqual(first, combat.EstimatedSecondsToFall);
+                Assert.AreEqual(worked, Worked(), $"level {level}: worked out again");
+            }
+        }
+
+        /// <summary>A line that may wait gets the same words in the end, and what is shown meanwhile is not spoiled. Also on a PC that has next to no time for it.</summary>
+        [Test]
+        public void ALineThatWaitsSaysTheSameInTheEnd()
+        {
+            foreach (int level in new[] { 60, 95 })
+            {
+                var session = WithSeveralKinds(level);
+                var combat = session.Combat;
+                string Read() => $"{combat.EstimatedSecondsToFall:R} {combat.EstimatedXpPerHour("ranged"):R} {combat.PotionTooWeak} {combat.SurvivalText}";
+                var times = combat.SuppliesNow;
+                session.Skills.SetXp("ranged", XpTable.XpForLevel(level + 1));
+                int looks = 1;
+                string words;
+                for (; !combat.ReadSoon(Read, out words, 1e-9); looks++) Assert.Less(looks, 400, "it never comes to an end");
+                Assert.Greater(looks, 1, "nothing had to wait");
+                Assert.AreEqual(Read(), words);
+                Assert.IsTrue(combat.ReadSoon(() => combat.SuppliesNow, out var shown, 1e9));
+                Assert.AreEqual(times.Count, shown.Count);
+                Assert.Greater(shown[1].Seconds, 0);
+            }
+        }
+
+        /// <summary>The tables of one look are used again by the next one, and nothing of the last one may be left in them.</summary>
+        [Test]
+        public void TheChanceToFallHangsOnNothingThatWasAskedBefore()
+        {
+            var kits = new List<FallRisk>();
+            var shapes = new FightShape[] { new() { Seconds = 14.2 }, new() { Seconds = 17.5, Heals = new[] { (6.0, 40) }, Guarded = new[] { false, true } } };
+            foreach (int health in new[] { 90, 640, 2100 })
+                foreach (double avoid in new[] { 0, .35 })
+                    foreach (int heal in new[] { 0, health / 4 })
+                        kits.Add(new FallRisk { Health = health, DrinkAt = health / 2, Heal = heal, Recovery = health / 20, Blow = health / 7, BlowWhenLow = health / 8, Avoid = avoid, Interval = 2.4, Rest = 3,
+                            HitSeconds = 1.8, DodgesHasten = avoid > 0, Fights = shapes, Heavy = heal > 0 ? 2 : 0, HeavyEvery = (3, 4), StrikesBack = heal > 0 ? .2 : 0 });
+            var alone = kits.Select(k => { double risk = 0; var thread = new System.Threading.Thread(() => risk = k.PerHour()); thread.Start(); thread.Join(); return risk; }).ToList(); // a thread has tables of its own
+            Assert.IsTrue(alone.Any(r => r > 0));
+            for (int round = 0; round < 2; round++)
+                for (int i = 0; i < kits.Count; i++) Assert.AreEqual(alone[i], kits[i].PerHour(), $"kit {i}, round {round}");
+        }
+
         [Test]
         public void ArrowsLastAsLongAsItSays()
         {

@@ -11,7 +11,7 @@ namespace Pachari.Game
     {
         /// <summary>
         /// Runs the running fight for the time the player was away, by the same rules as live play, just in coarse steps.
-        /// It stops when the player falls, the bank is full or a dungeon is finished and not run again. Falling while away costs no XP and no
+        /// It stops when the player falls, the bank is full or a dungeon was run as often as the player wants. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
         public CombatAwayReport SimulateAway(double seconds)

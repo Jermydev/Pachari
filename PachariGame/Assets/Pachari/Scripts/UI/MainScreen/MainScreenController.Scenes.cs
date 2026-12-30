@@ -129,6 +129,8 @@ namespace Pachari.UI
 
         // The same drawing painted larger and sharper, where there is one. The phone draws it small and keeps the small file.
         internal const string LargeFolder = "Pachari/Gathering/";
+        private Texture2D GatherPicture(string name) =>
+            (phoneLayout ? null : Resources.Load<Texture2D>(LargeFolder + name)) ?? Resources.Load<Texture2D>("Pachari/Frontier/" + name);
 
         private void GatherLandscape(VisualElement card, SkillAction action, bool undiscovered = false)
         {
@@ -152,8 +154,7 @@ namespace Pachari.UI
                 "fishing" => action.RequiredLevel < 35 ? "lake" : "marsh",
                 _ => "garden"
             };
-            string picture = $"{id}_{Species(action)}";
-            var art = (phoneLayout ? null : Resources.Load<Texture2D>(LargeFolder + picture)) ?? Resources.Load<Texture2D>("Pachari/Frontier/" + picture);
+            var art = GatherPicture($"{id}_{Species(action)}");
             Landscape(card, place, null, art != null ? art : action.Item?.Icon);
             if (undiscovered)
             {

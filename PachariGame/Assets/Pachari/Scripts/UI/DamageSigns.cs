@@ -9,8 +9,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The signs of an enemy: what it is weak to, and by how much. A ranger and a mage click one to take these points or this element. Words stand on them until
-    /// their pictures are painted.
+    /// The signs of an enemy: what it is weak to, and by how much. A ranger and a mage click one to take these points or this element.
     /// </summary>
     internal sealed class DamageSigns : VisualElement
     {
@@ -34,6 +33,7 @@ namespace Pachari.UI
             if (!anyMagic) return;
             var any = Sign(weakTo.First(w => DamageTypes.IsElement(w.Type)), "Any magic", "", mine);
             any.EnableInClassList("damage-sign--mine", style == "magic");
+            Signs.PutOn(any, Signs.AnyMagic);
             Insert(0, any);
         }
 
@@ -41,6 +41,7 @@ namespace Pachari.UI
         {
             var sign = new Button { text = $"{word} +{weak.Percent}%", name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
             sign.AddToClassList("damage-sign");
+            Signs.PutOn(sign, Signs.Of(weak.Type));
             sign.EnableInClassList("damage-sign--small", weak.Percent < DamageTypes.Strong);
             sign.style.color = DamageColours.ForWords(weak.Type);
             bool isMine = style.Length > 0 && weak.Type == mine;

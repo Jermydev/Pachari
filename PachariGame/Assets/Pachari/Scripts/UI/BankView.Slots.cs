@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pachari.Game;
 using UnityEngine.UIElements;
@@ -9,11 +10,16 @@ namespace Pachari.UI
     /// Draws the bank's slots. With hundreds of items, writing every slot in one frame made each letter of a search stutter
     /// (60 to 90 ms with 813 items), so the slots on screen are drawn at once and the others over the next frames. A slot that
     /// already shows the right thing is left alone: while a skill runs, one count of a thousand changes every few seconds.
+    /// Laying out the grid takes as long for one slot as for forty. So while the page is scrolled, some rows ahead are laid out at once and stay so until the page is opened
+    /// again; what leaves the screen is only made invisible, and that costs nothing.
     /// </summary>
     public sealed partial class BankView
     {
         private const int AllAtOnce = 120, PerFrame = 60;
         private const float Margin = 160f; // a row more than what is on screen, so a small scroll finds them drawn
+        private const float Ahead = 520f; // four rows
+        private bool opensNow; // whatever was laid out by scrolling is put away again, or the page would open more slowly each time
+        private (int first, int last) near; // the slots with their content on
         private readonly List<BankEntry> shown = new();
         private readonly Queue<int> waiting = new();
         private IVisualElementScheduledItem drawing;
@@ -25,12 +31,17 @@ namespace Pachari.UI
             var scroll = all ? null : root.Q<ScrollView>("bank-scroll");
             if (!all) WatchScrolling(scroll);
             var onScreen = all ? default : OnScreen(scroll);
+            near = (int.MaxValue, -1);
             for (int i = 0; i < slotViews.Count; i++)
             {
-                bool near = all || IsNear(i, onScreen);
-                ShowContent(slotViews[i], near);
-                if (near) DrawSlot(i); else if (slotViews[i].Drawn != StateOf(i)) waiting.Enqueue(i);
+                bool isNear = all || IsNear(i, onScreen);
+                ShowContent(slotViews[i], isNear);
+                if (isNear) { near = (Math.Min(near.first, i), i); DrawSlot(i); continue; }
+                bool isOld = slotViews[i].Drawn != StateOf(i);
+                if (isOld) waiting.Enqueue(i);
+                if (isOld || opensNow) LayOut(slotViews[i], false);
             }
+            opensNow = false;
             if (waiting.Count == 0) { drawing?.Pause(); return; }
             if (drawing == null) drawing = root.schedule.Execute(DrawWaiting).Every(0); else drawing.Resume();
         }
@@ -54,9 +65,16 @@ namespace Pachari.UI
             if (view.HasContent == shown) return;
             view.HasContent = shown;
             view.Root.style.visibility = shown ? StyleKeyword.Null : Visibility.Hidden;
-            SetDisplay(view.Icon, shown);
-            SetDisplay(view.Name, shown);
-            SetDisplay(view.Count, shown);
+            if (shown) LayOut(view, true);
+        }
+
+        private static void LayOut(SlotView view, bool isLaidOut)
+        {
+            if (view.IsLaidOut == isLaidOut) return;
+            view.IsLaidOut = isLaidOut;
+            SetDisplay(view.Icon, isLaidOut);
+            SetDisplay(view.Name, isLaidOut);
+            SetDisplay(view.Count, isLaidOut);
         }
 
         private ScrollView watched;
@@ -72,9 +90,33 @@ namespace Pachari.UI
         private void ShowWhatIsOnScreen()
         {
             if (slotViews.Count <= AllAtOnce) return;
-            var onScreen = OnScreen(watched);
-            if (!onScreen.measured) return;
-            for (int i = 0; i < slotViews.Count; i++) ShowContent(slotViews[i], IsNear(i, onScreen));
+            var (measured, top, bottom) = OnScreen(watched);
+            if (!measured || slotViews[0].Root.layout.height <= 0) return;
+            var (first, last) = (FirstBelow(top), FirstBelow(bottom, true) - 1);
+            for (int i = first; i <= last; i++)
+            {
+                if (slotViews[i].IsLaidOut) continue;
+                bool isDown = i > near.first; // the way it is scrolled
+                int from = isDown ? i : FirstBelow(top - Ahead), to = isDown ? FirstBelow(bottom + Ahead, true) - 1 : last;
+                for (int k = from; k <= to; k++) LayOut(slotViews[k], true);
+                break;
+            }
+            for (int i = Math.Max(0, near.first); i <= near.last && i < slotViews.Count; i++) if (i < first || i > last) ShowContent(slotViews[i], false);
+            for (int i = first; i <= last; i++) ShowContent(slotViews[i], true);
+            near = (first, last);
+        }
+
+        // The slots stand row after row, so the first one that reaches below this height is found without looking at all of them; or the first one that begins there.
+        private int FirstBelow(float height, bool begins = false)
+        {
+            int low = 0, high = slotViews.Count;
+            while (low < high)
+            {
+                int middle = (low + high) / 2;
+                var place = slotViews[middle].Root.layout;
+                if ((begins ? place.yMin >= height : place.yMax > height)) high = middle; else low = middle + 1;
+            }
+            return low;
         }
 
         private void DrawWaiting()
@@ -106,7 +148,7 @@ namespace Pachari.UI
                 view.Root.RemoveFromClassList("bank-slot--selected");
                 view.Name.text = "";
                 view.Count.text = "";
-                SetIcon(view.Icon, null);
+                SetIcon(view.Icon, null, view.IsLaidOut);
                 ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", false);
                 ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", false);
                 return;
@@ -119,7 +161,7 @@ namespace Pachari.UI
             view.Root.EnableInClassList("bank-slot--selected", state.Selected);
             view.Name.text = state.Name;
             view.Count.text = state.Count == 1 && item?.IsEquipment == true ? "" : ShortCount(state.Count); // one sword needs no "1"
-            SetIcon(view.Icon, item != null ? ImageFor(item) : null);
+            SetIcon(view.Icon, item != null ? ImageFor(item) : null, view.IsLaidOut);
             ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", state.Locked);
             ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", state.AutoSell);
         }

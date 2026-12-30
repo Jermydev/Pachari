@@ -19,7 +19,7 @@ namespace Pachari.Tests
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         private static List<ItemDefinition> Set(SkillDatabase db, string style, int level) => db.AllItems.Where(i => i.EquipmentSkillId == "defence"
-            && i.ArmourStyle == style && i.RequiredSkillLevel == level).ToList();
+            && i.ArmourStyle == style && i.GearLevel == level).ToList();
 
         private static GameSession Wearing(SkillDatabase db, string style, int level, int pieces = 4)
         {
@@ -210,7 +210,7 @@ namespace Pachari.Tests
             double seconds = 0, said = 0, before = session.Skills.GetXp(style);
             for (int run = 0; run < 12; run++)
             {
-                Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), combat.LastMessage);
                 said = combat.EstimatedXpPerHour(style);
                 var enemy = combat.CurrentEnemy;
                 while (combat.IsActive)

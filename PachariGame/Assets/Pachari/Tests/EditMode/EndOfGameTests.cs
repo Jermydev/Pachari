@@ -89,7 +89,7 @@ namespace Pachari.Tests
             foreach (var place in database.Dungeons.Where(d => d.Id != "starfall_summit")) session.Combat.Note(place.Id);
             session.Combat.Records["void_citadel"] = 3; // for sure on the 4th
             var citadel = database.Dungeons.First(d => d.Id == "void_citadel");
-            Assert.IsTrue(session.Combat.StartDungeon(citadel, "melee"), session.Combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(citadel, "melee"), session.Combat.LastMessage);
             for (int i = 0; i < 20000 && session.Combat.IsActive; i++) session.Combat.Tick(.5f);
             Assert.AreEqual(4, session.Combat.DefeatedCount("void_citadel"));
             Assert.AreEqual("Starfall Summit", session.Combat.Haul.map);

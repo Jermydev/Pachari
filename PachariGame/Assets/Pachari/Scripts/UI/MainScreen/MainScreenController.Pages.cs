@@ -260,13 +260,13 @@ namespace Pachari.UI
             var enemies = RecordEnemies().ToList();
             Of("skills", "Skill levels", playerSkills.TotalLevel(skills), skills.Count * XpTable.MaxLevel, "levels", database.Get("mining")?.Icon);
             Of("achievements", "Achievements", session.Achievements.EarnedCount, AchievementCatalog.ShownTo(session.Achievements).Count, "earned", questIcon);
-            Of("titles", "Titles", session.Titles.EarnedCount, session.Titles.All.Count, "earned", database.FindItem("starwood_staff")?.Icon);
+            Of("titles", "Titles", session.Titles.EarnedCount, session.Titles.All.Count, "earned", Signs.Of("menu_titles"));
             Of("items", "Items found", database.AllItems.Count(i => i != null && session.ItemSets.HasItem(i.Id)), database.AllItems.Count(i => i != null), "found", bankIcon);
             Of("monsters", "Monster book", enemies.Count(e => session.Statistics.MonstersFought.TryGetValue(e.Id, out long n) && n > 0), enemies.Count, "fought", enemies.FirstOrDefault()?.Icon);
             Of("quests", "Quests", session.Quests.GetCompleted().Count(), session.Quests.Definitions.Count, "done", questIcon);
             Of("pets", "Companions", session.Companions.FoundCount, CompanionCatalog.All.Count, "found", database.Get("hunting")?.Icon);
             Card("progress", "Progress", session.Progress.BestDay is { } best ? $"Best day: {ProgressLog.DateOf(best.day).ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture)}, {best.TotalXp:N0} XP" : "Your days as bars", -1, database.Get("farming")?.Icon);
-            Card("stats", "Statistics", $"{skills.Sum(s => session.Statistics.ForSkill(s.Id).ActionsCompleted):N0} actions, {skills.Sum(s => playerSkills.GetXp(s.Id)):N0} XP", -1, shopIcon);
+            Card("stats", "Statistics", $"{skills.Sum(s => session.Statistics.ForSkill(s.Id).ActionsCompleted):N0} actions, {skills.Sum(s => playerSkills.GetXp(s.Id)):N0} XP", -1, Signs.Of("menu_statistics"));
         }
 
         private void DrawAchievementRecords(ScrollView list, VisualElement controls, Action<string, int, int> progress)
@@ -277,7 +277,7 @@ namespace Pachari.UI
             {
                 bool earned = board.IsEarned(a.Id);
                 RecordRow(list, a.NameFor(currentSession), $"{a.Text}   /   {a.GoldReward:N0} gold",
-                    earned ? "Earned" : $"{Achievements.ProgressOf(a, currentSession):N0} / {a.GoalFor(currentSession):N0}", null, !earned);
+                    earned ? "Earned" : $"{Achievements.ProgressOf(a, currentSession):N0} / {a.GoalFor(currentSession):N0}", PictureOf(a), !earned);
             });
         }
     }

@@ -235,3 +235,18 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .item-facts__change-line { font-size: var(--text-15); color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
 .item-facts--two { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .item-facts--two > .item-fact { width: 48%; border-bottom-width: 0; }
+
+/* ===== Painted signs beside words (Signs). The phone has no room for them. ===== */
+.sign { flex-shrink: 0; }
+.phone .sign, .phone .button__sign--word { display: none; }
+.button__sign--word { position: absolute; left: 14px; top: 0; bottom: 0; width: 26px; margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 214, 120); }
+.computer .button.button--signed { padding-left: 40px; }
+.computer .button.stop-after.button--signed { width: 184px; padding-left: 36px; }
+.computer.text-140 .button.stop-after.button--signed { width: 214px; }
+/* The waters keep their width although Bonuses has grown by its sign. */
+.computer .detail__heading--fishing > .button.equipment-toggle { min-width: 126px; }
+.computer .header-more-menu .button { padding-left: 46px; -unity-text-align: middle-left; }
+.achievement-card__sign { width: 60px; height: 60px; margin: 2px 14px 0 0; }
+.upgrade-row__sign { width: 46px; height: 46px; margin: 0 14px 0 0; }
+.space-cards__sign { width: 54px; height: 54px; margin: 0 12px 0 0; align-self: center; }
+.space-top__sign { width: 40px; height: 40px; margin: 0 12px 0 0; }

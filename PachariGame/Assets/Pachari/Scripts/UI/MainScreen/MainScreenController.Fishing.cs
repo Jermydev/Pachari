@@ -568,7 +568,7 @@ namespace Pachari.UI
             if (table.Count == 0) table = fishingCast.RodTables.LastOrDefault()?.catches ?? new List<CatchEntry>();
             var biggest = table.LastOrDefault(c => c.item != null && !c.junk && !c.rare).item;
             string species = biggest != null ? biggest.Id.Replace("raw_", "") : "minnow";
-            var art = Resources.Load<Texture2D>($"Pachari/Frontier/fishing_{species}");
+            var art = GatherPicture($"fishing_{species}");
             subject.image = art != null ? art : biggest?.Icon;
             var water = Resources.Load<Texture2D>("Pachari/Frontier/" + (string.IsNullOrEmpty(fishingCast.AreaScene) ? "lake" : fishingCast.AreaScene));
             if (water != null) scene.style.backgroundImage = new StyleBackground(water);

@@ -196,7 +196,7 @@ namespace Pachari.Game
             // Keep crafted gear with its maker as well as in the cross-skill equipment index.
             if (database.FindItem(TravelingMerchant.RelicId) is { } relic) known.Add(relic);
             var gear = database.AllItems.Where(i => i.IsEquipment).OrderBy(i => i.EquipmentSlot)
-                .ThenBy(i => i.RequiredSkillLevel).ThenBy(i => i.DisplayName).ToList();
+                .ThenBy(i => i.GearLevel).ThenBy(i => i.DisplayName).ToList();
             var equipment = new CatalogCategory(EquipmentKey, "Equipment", gear.FirstOrDefault()?.Icon, null);
             foreach (var group in gear.GroupBy(i => i.IsForAnySkill ? "Any skill" :
                          database.Get(i.EquipmentSkillId)?.DisplayName ?? i.EquipmentSkillId).OrderBy(g => g.Key))

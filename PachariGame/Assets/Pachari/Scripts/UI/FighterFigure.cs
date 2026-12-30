@@ -34,6 +34,8 @@ namespace Pachari.UI
 
         private const float ArrowLong = 34f, BoltLong = 13f;
         private const float HandComesFrom = 7f;
+        // The painted arm points up by so many degrees, from the elbow to the fist.
+        private const float ArmPointsUp = 27f;
         private static readonly Vector2 ShieldAt = new(46, 38);
 
         private sealed class Piece
@@ -215,7 +217,8 @@ namespace Pachari.UI
             {
                 Vector2 other = ahead * OtherHand(grip.Kind);
                 if (other.x > 1 && grip.Kind != WeaponKind.Crossbow) other.x = 1; // or the cut edge of the arm comes out from behind the body
-                PutOtherArm(other);
+                // It is too short to come from the body to the front of a crossbow. So it lies along the weapon, and the first hand hides where it is cut.
+                PutOtherArm(other, grip.Kind == WeaponKind.Crossbow ? ArmPointsUp - angle : 0);
             }
             Vector2 tail = Vector2.zero;
             if (grip.HasString)
@@ -242,9 +245,12 @@ namespace Pachari.UI
             }
         }
 
-        // The other arm is the first one once more, moved by so much.
-        private void PutOtherArm(Vector2 by) =>
+        // The other arm is the first one once more, moved by so much and turned around its fist.
+        private void PutOtherArm(Vector2 by, float turned = 0)
+        {
             otherArm.style.translate = new Translate(Length.Percent(by.x / Arm[pose].width * 100), Length.Percent(by.y / Arm[pose].height * 100));
+            otherArm.style.rotate = new Rotate(turned);
+        }
 
         // How far from the first hand the second one holds on, along the weapon.
         private static float OtherHand(WeaponKind kind) => kind switch { WeaponKind.Greatsword => -4.6f, WeaponKind.Maul => -8, WeaponKind.Spear => -9, WeaponKind.Staff => -8, _ => 6 };
@@ -275,6 +281,7 @@ namespace Pachari.UI
             SetDisplay(rearArm, holds && (rear || pose == 1 && (grip.Kind is WeaponKind.Bow or WeaponKind.Spear)));
             if (!holds) return;
             Cut(otherArm, Arm[pose]);
+            otherArm.style.transformOrigin = new TransformOrigin(Length.Percent((Fist[pose].x - Arm[pose].x) / Arm[pose].width * 100), Length.Percent((Fist[pose].y - Arm[pose].y) / Arm[pose].height * 100));
             Cut(arm, Arm[pose]);
             Cut(rearArm, grip.HasString ? RearHand : RearArm);
         }

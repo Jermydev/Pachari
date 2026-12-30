@@ -15,7 +15,7 @@ namespace Pachari.Game
         public string How { get; }
         /// <summary>Skills, Fighting, Adventure or Collections.</summary>
         public string Group { get; }
-        /// <summary>Where its badge picture comes from: "skill:mining", "trophy:boss" or "item:pine_logs".</summary>
+        /// <summary>Where its badge picture comes from: "skill:mining", "trophy:boss", "sign:tower" or "item:pine_logs".</summary>
         public string Picture { get; }
         /// <summary>True for the titles of item sets. The message about the set names those already.</summary>
         public bool IsFromSet { get; }
@@ -75,38 +75,39 @@ namespace Pachari.Game
             foreach (var (id, name, picture) in LevelGoalCatalog.Titles)
                 if (skills.Find(k => k.Id == id) is { } trained)
                     all.Add(new Title(LevelGoalCatalog.TitleIdFor(id), name, $"Reach level 50 {CombatManager.InSkill(trained)}.", "Skills", picture, s => s.LevelGoals.IsReached(id, 50), fromGoal: true));
-            all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "item:worldheart_bar",
+            all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "sign:title_grandmaster",
                 s => skills.All(k => s.Skills.GetLevel(k.Id) >= XpTable.MaxLevel)));
 
-            void FromAchievement(string id, string name, string group, string picture)
+            void FromAchievement(string id, string name, string group)
             {
                 if (AchievementCatalog.Find(id) is { } achievement)
-                    all.Add(new Title("feat." + id, name, achievement.Text, group, picture, s => s.Achievements.IsEarned(id)));
+                    all.Add(new Title("feat." + id, name, achievement.Text, group, "sign:goal_" + id, s => s.Achievements.IsEarned(id)));
             }
-            FromAchievement("all_20", "Jack of All Trades", "Skills", "item:carrot");
-            FromAchievement("total_1000", "The Learned", "Skills", "item:crystal_shard");
-            FromAchievement("actions_250000", "The Tireless", "Skills", "item:stone");
-            FromAchievement("kills_10000", "Legion of One", "Fighting", "item:goblin_token");
-            FromAchievement("bosses_25", "Boss Breaker", "Fighting", "item:hobgoblin_crest");
-            FromAchievement("all_dungeons", "Vault Breaker", "Fighting", "item:hobgoblin_sigil");
+            FromAchievement("all_20", "Jack of All Trades", "Skills");
+            FromAchievement("total_1000", "The Learned", "Skills");
+            FromAchievement("actions_250000", "The Tireless", "Skills");
+            FromAchievement("kills_10000", "Legion of One", "Fighting");
+            FromAchievement("bosses_25", "Boss Breaker", "Fighting");
+            FromAchievement("all_dungeons", "Vault Breaker", "Fighting");
             foreach (var boss in RaidCatalog.Bosses)
             {
                 string id = boss.Id;
                 all.Add(new Title("raid." + id, $"Bane of {ItemCatalog.InText(boss.Name)}", $"Win the weekend raid against {ItemCatalog.InText(boss.Name)}.", "Fighting", "trophy:" + id, s => s.Raids.HasTrophy(id)));
             }
-            FromAchievement("raid_10", "Raid Veteran", "Fighting", "item:bandit_token");
-            foreach (var (floor, name, picture) in new[] { (20, "Tower Climber", "item:stormglass_shard"), (40, "Above the Clouds", "item:chicken_feather") })
+            FromAchievement("raid_10", "Raid Veteran", "Fighting");
+            foreach (var (floor, name, picture) in new[] { (20, "Tower Climber", "sign:tower"), (40, "Above the Clouds", "sign:tower_above_the_clouds") })
                 all.Add(new Title($"tower.{floor}", name, $"Beat floor {floor} of the Endless Tower.", "Fighting", picture, s => s.Tower.BestFloor >= floor));
-            all.Add(new Title("book.5", "Monster Scholar", "Finish 5 places in the monster book.", "Fighting", "item:marsh_wolf_pelt", s => s.Book.FinishedPlaces >= 5));
-            all.Add(new Title("book.all", "Monster Sage", "Finish every place in the monster book.", "Fighting", "item:ancient_dragon_scale", s => s.Book.Places.Count > 0 && s.Book.FinishedPlaces >= s.Book.Places.Count));
-            FromAchievement("act_4", "Lightbringer", "Adventure", "item:ember_shard");
-            FromAchievement("quests_all", "Guild Legend", "Adventure", "item:minor_tonic");
-            FromAchievement("gold_100m", "Dragon's Heir", "Adventure", "item:dungeon_coins");
-            FromAchievement("town_all", "Town Founder", "Adventure", "item:pine_logs");
-            FromAchievement("camp_goals_25", "Camp Hero", "Adventure", "item:raw_chicken");
-            FromAchievement("trade_25", "Merchant Prince", "Adventure", "item:linen_cloth");
-            FromAchievement("pet_5", "Friend of Beasts", "Adventure", "item:goose_feather");
-            FromAchievement("pet_all", "Pack Leader", "Adventure", "item:cow_leather");
+            all.Add(new Title("book.5", "Monster Scholar", "Finish 5 places in the monster book.", "Fighting", "sign:title_monster_scholar", s => s.Book.FinishedPlaces >= 5));
+            all.Add(new Title("book.all", "Monster Sage", "Finish every place in the monster book.", "Fighting", "sign:title_monster_sage", s => s.Book.Places.Count > 0 && s.Book.FinishedPlaces >= s.Book.Places.Count));
+            FromAchievement("act_4", "Lightbringer", "Adventure");
+            FromAchievement("quests_all", "Guild Legend", "Adventure");
+            FromAchievement("gold_100m", "Dragon's Heir", "Adventure");
+            FromAchievement("town_all", "Town Founder", "Adventure");
+            FromAchievement("camp_goals_25", "Camp Hero", "Adventure");
+            FromAchievement("trade_25", "Merchant Prince", "Adventure");
+            // These two had an achievement once and keep their ids, so whoever wears one goes on wearing it.
+            all.Add(new Title("feat.pet_5", "Friend of Beasts", "Find 5 companions.", "Adventure", "item:goose_feather", s => s.Companions.FoundCount >= 5));
+            all.Add(new Title("feat.pet_all", "Pack Leader", "Find every companion.", "Adventure", "item:cow_leather", s => s.Companions.FoundCount >= CompanionCatalog.All.Count));
 
             foreach (var (story, picture) in new[] { ("fall_of_pachari", "starfall_core"), ("five_keepers", "sealkeepers_lantern"), ("old_road", "cow_leather_boots"), ("great_beasts", "mirejaw_shard"), ("forgotten_crowns", "crown_of_golden_wheat") })
                 if (Stories.FindStory(story) is { } tale)

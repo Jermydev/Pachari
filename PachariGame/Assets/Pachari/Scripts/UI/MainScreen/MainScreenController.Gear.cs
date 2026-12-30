@@ -59,6 +59,7 @@ namespace Pachari.UI
             bonusButton = new Button(ShowBonuses) { text = "Bonuses", name = "skill-bonus-button", tooltip = "Every bonus you have in this skill, and where it comes from" };
             bonusButton.AddToClassList("button");
             bonusButton.AddToClassList("skill-mastery-button");
+            Signs.PutOn(bonusButton, Signs.Of("menu_bonuses"));
             if (skillMasteryButton?.parent is { } header) header.Insert(header.IndexOf(skillMasteryButton) + 1, bonusButton);
             // The same window from the gear itself: in the equipment window, and beside the gear sets of the combat page.
             foreach (var place in new[] { equipmentBonuses?.parent, root.Q("combat-gear-more") })

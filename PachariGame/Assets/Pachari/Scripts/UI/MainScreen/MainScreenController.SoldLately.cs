@@ -21,6 +21,7 @@ namespace Pachari.UI
             var button = new Button(ShowSoldLately) { text = "Sold lately", name = name, tooltip = "Sold something by mistake? Get it back for the same gold." };
             button.AddToClassList("button");
             button.AddToClassList("sold-lately-button");
+            Signs.PutOn(button, Signs.Of("sold_lately"));
             return button;
         }
 

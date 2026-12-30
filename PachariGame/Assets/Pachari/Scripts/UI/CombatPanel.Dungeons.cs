@@ -20,7 +20,8 @@ namespace Pachari.UI
             public Button Tab, Start, Potions, Best;
             public VisualElement Root, Head, Waves, ChestAtTheEnd, Chest;
             public VisualElement Foot, Help, Go; // only on the computer
-            public Label Title, Level, Bring, Kind, Taken, Description, ChestHeading;
+            public SupplyText Bring;
+            public Label Title, Level, Kind, Taken, Description, ChestHeading;
             public BossRuleCard Rule;
             public readonly List<(CombatEnemyDefinition enemy, int count, bool isBoss, Image picture, Label name, Label info, VisualElement root)> Wave = new();
         }
@@ -84,11 +85,10 @@ namespace Pachari.UI
             card.Head.Add(card.Level = Text(DungeonLevelText(dungeon), "combat-region__level"));
             card.Start = new Button(() =>
             {
-                if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
+                if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) { HideEncounters(); DungeonEntered?.Invoke(); } else ShowStartProblem();
             }) { text = "Enter Dungeon" };
             foreach (string look in new[] { "button", "button--primary", "dungeon-start" }) card.Start.AddToClassList(look);
-            card.Bring = new Label { name = "dungeon-bring" };
-            card.Bring.AddToClassList("dungeon-bring");
+            card.Bring = new SupplyText("dungeon-bring") { name = "dungeon-bring" };
             card.Potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
             card.Potions.AddToClassList("button");
             card.Potions.style.alignSelf = Align.FlexStart;
@@ -257,19 +257,17 @@ namespace Pachari.UI
             isTryingOut = !known;
             // Below it how long everything lasts in there. Whoever can't do it at all falls before.
             bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
-            card.Bring.text = BringText(combat, dungeon, selectedCombatSkill, text, ready, lasts);
+            ShowBring(card.Bring, combat, dungeon, selectedCombatSkill, text, ready, lasts);
             card.Bring.EnableInClassList("dungeon-bring--bad", !ready);
             if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) SetDisplay(card.Potions, true);
         }
 
         // Somebody who is prepared reads it in green. But what runs out before the end of the dungeon stands in the colour of a card that is not ready (dungeon-bring--bad).
-        internal static string BringText(CombatManager combat, DungeonDefinition dungeon, string style, string text, bool ready, bool lasts)
+        internal static void ShowBring(SupplyText line, CombatManager combat, DungeonDefinition dungeon, string style, string text, bool ready, bool lasts)
         {
             string warning = ready ? combat.AmmoWarning(dungeon, style) : "";
-            string Warn(string words) => $"<color=#ffb278>{words}</color>";
-            if (warning.Length > 0) text = text.Replace(warning, Warn(warning));
-            if (!lasts) return text;
-            return text + "\n" + string.Join("\n", combat.SuppliesFor(null, dungeon, style).Select(s => warning.Length > 0 && s.Name != Supply.Potions ? Warn(s.Line) : s.Line));
+            if (warning.Length > 0) text = text.Replace(warning, $"<color=#ffb278>{warning}</color>");
+            line.Show(text, lasts ? combat.SuppliesFor(null, dungeon, style) : null, combat, style, lacksAmmo: warning.Length > 0);
         }
 
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

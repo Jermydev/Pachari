@@ -140,7 +140,6 @@ namespace Pachari.Tests
                 Assert.IsTrue(session.Combat.PlayOut(dungeon, "ranged", db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion)), null, out long worst).CanFinish);
                 session.Inventory.Set(ammo, worst * 4 + night * 70);
                 Assert.IsTrue(session.Combat.StartDungeon(dungeon, "ranged"), session.Combat.LastMessage);
-                session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "ranged");
                 UnityEngine.Random.InitState(night);
                 var fight = session.ApplyOfflineProgress(T0, T0.AddHours(12)).Fight;
                 Assert.That(fight.Stop, Is.EqualTo(CombatAwayStop.Defeated).Or.EqualTo(CombatAwayStop.StillFighting), $"night {night} after {fight.Runs} runs");
@@ -183,7 +182,7 @@ namespace Pachari.Tests
                 DungeonSimulation.Open(session, dungeon.Id);
                 var (text, isReady) = session.Combat.WhatToBring(dungeon, "ranged");
                 Assert.IsTrue(isReady, text);
-                return Pachari.UI.CombatPanel.BringText(session.Combat, dungeon, "ranged", text, true, true).Split('\n');
+                return SupplyIconTests.Said(session.Combat, dungeon, "ranged", text);
             }
             Assert.IsFalse(Card(1_000_000).Any(line => line.Contains("<color")));
             var few = Card(30);
@@ -205,7 +204,7 @@ namespace Pachari.Tests
             DungeonSimulation.Open(session, dungeon.Id);
             session.Combat.PlayOut(dungeon, "ranged", db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion)), null, out long worst);
             session.Inventory.Set(ammo, worst * 12 / 10 + 30);
-            Assert.IsTrue(session.Combat.StartDungeon(dungeon, "ranged"), session.Combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(dungeon, "ranged"), session.Combat.LastMessage);
             while (session.Combat.IsActive)
             {
                 StringAssert.DoesNotContain("will not last", session.Combat.SurvivalText, $"with {session.Inventory.Count(ammo)} arrows left");

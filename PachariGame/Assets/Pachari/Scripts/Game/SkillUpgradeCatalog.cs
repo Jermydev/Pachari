@@ -149,7 +149,7 @@ namespace Pachari.Game
 
         private static readonly Dictionary<string, Line[]> SkillLines = new()
         {
-            ["mining"] = new[] { Faster("Balanced Grip"), Twice("Deep Sacks"), Third("Gem Lantern", UpgradeKind.Gems, 5, 5, 10, 5) },
+            ["mining"] = new[] { Faster("Ergonomic Grip"), Twice("Deep Sacks"), Third("Gem Lantern", UpgradeKind.Gems, 5, 5, 10, 5) },
             ["woodcutting"] = new[] { Faster("Keen Edge"), Twice("Clean Splits"), Third("Forest Eye", UpgradeKind.RareFinds, 15, 15, 20, 10) },
             ["fishing"] = new[] { Faster("Lively Lure"), Twice("Second Hook"), Third("Quiet Waters", UpgradeKind.RareFinds, 15, 15, 20, 10) },
             ["herbalism"] = new[] { Faster("Nimble Fingers"), Twice("Full Baskets"), Third("Forager's Eye", UpgradeKind.RareFinds, 15, 15, 20, 10) },

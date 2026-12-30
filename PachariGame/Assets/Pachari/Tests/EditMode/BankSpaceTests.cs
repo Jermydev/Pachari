@@ -42,7 +42,7 @@ namespace Pachari.Tests
             foreach (var skill in sellers)
             {
                 var steps = Steps(skill.Id);
-                CollectionAssert.AreEqual(new[] { 20, 40, 60, 80 }, steps.Select(s => s.RequiredLevel).ToArray(), skill.Id);
+                CollectionAssert.AreEqual(new[] { 20, 40, 60, 80 }, steps.Select(s => s.MadeFor).ToArray(), skill.Id);
                 CollectionAssert.AreEqual(new[] { 7_500L, 40_000L, 150_000L, 750_000L }, steps.Select(s => s.GoldCost).ToArray(), skill.Id);
                 Assert.IsTrue(steps.All(s => s.Materials.Count == 0 && s.EffectSummary == "+20 bank slots"));
             }
@@ -67,11 +67,12 @@ namespace Pachari.Tests
                 Assert.IsFalse(session.BuyToolUpgrade(id), why);
                 Assert.AreEqual(gold, session.Gold, why);
             }
-            session.Skills.SetXp("mining", XpTable.XpForLevel(20));
+            int level = ToolUpgrades.Find(database, first).RequiredLevel;
+            session.Skills.SetXp("mining", XpTable.XpForLevel(level));
             Refused(first, "one gold short");
             session.AddTestGold(1_000_000);
-            session.Skills.SetXp("mining", XpTable.XpForLevel(20) - 1);
-            Refused(first, "level 19");
+            session.Skills.SetXp("mining", XpTable.XpForLevel(level) - 1);
+            Refused(first, "one level short");
             session.Skills.SetXp("mining", XpTable.XpForLevel(45));
             Refused(second, "the first step comes first");
             CollectionAssert.AreEqual(new[] { "Buy Bank Space I first" }, session.MissingFor(ToolUpgrades.Find(database, second)));

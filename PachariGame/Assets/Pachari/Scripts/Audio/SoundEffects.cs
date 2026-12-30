@@ -124,6 +124,16 @@ namespace Pachari.Audio
             if (Instance.cueLimiter.TryPlay(Time.unscaledTime, sound != BossSound.Move)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted, sound == BossSound.Fall);
         }
 
+        /// <summary>A heavy blow is on its way: two quick plucked strings, the clips "cue_heavy_blow_warning_1" and so on in Resources/Sfx. Without one it is silent.</summary>
+        public const string HeavyBlowWarning = "heavy_blow_warning";
+
+        public static void PlayHeavyBlowWarning()
+        {
+            string key = "cue_" + HeavyBlowWarning;
+            if (Instance == null || !Instance.takes.ContainsKey(key)) return;
+            if (Instance.cueLimiter.TryPlay(Time.unscaledTime, true)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted);
+        }
+
         /// <summary>The very soft tick of the mouse moving onto a button. Gives way to every other sound.</summary>
         public static void PlayHover()
         {
