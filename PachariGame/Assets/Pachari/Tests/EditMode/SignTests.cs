@@ -39,7 +39,7 @@ namespace Pachari.Tests
         {
             foreach (var achievement in AchievementCatalog.All) Assert.IsNotNull(MainScreenController.PictureOf(achievement), achievement.Id);
             var painted = AchievementCatalog.All.Select(Signs.Of).Where(s => s != null).ToList();
-            Assert.GreaterOrEqual(painted.Count, AchievementCatalog.All.Count - 4);
+            Assert.AreEqual(AchievementCatalog.All.Count - 2, painted.Count, "all but the story pages and the treasure map");
             Assert.AreEqual(painted.Count, painted.Distinct().Count(), "each its own");
         }
 
@@ -106,7 +106,6 @@ namespace Pachari.Tests
                     used.Add(picture.Substring(5));
                 }
             used.UnionWith(new[] { "menu_you", "menu_titles", "menu_statistics", "menu_notifications", "menu_music", "menu_settings", "menu_profiles", "menu_bonuses", "menu_stop_after", "sold_lately" });
-            used.Add("goal_camp_full"); // for the achievement Full House, which comes with its texts
             foreach (var sign in Resources.LoadAll<Texture2D>("Pachari/Signs"))
             {
                 Assert.IsTrue(used.Contains(sign.name), sign.name + " is shown nowhere");

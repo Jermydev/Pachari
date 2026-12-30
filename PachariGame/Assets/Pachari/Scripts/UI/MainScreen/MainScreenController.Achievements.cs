@@ -30,7 +30,6 @@ namespace Pachari.UI
         {
             "stories" => JournalPicture("story_page"),
             "map_1" => JournalPicture("treasure"),
-            "pet_5" or "pet_all" => Signs.Of("goal_pet_1"),
             _ => null,
         };
 
