@@ -110,7 +110,7 @@ namespace Pachari.UI
         public void Refresh(CombatManager combat, string style)
         {
             this.combat = combat;
-            bool isMage = style == "magic", isArcher = style == "ranged", isFixed = combat.IsTypeFixed(style);
+            bool isMage = style == "magic", isArcher = style == "ranged";
             var now = combat.DamageTypeOf(style);
             line.text = isArcher ? "Arrow points" : isMage ? "Element" : $"Type of damage: {DamageWords.Name(now)}";
             line.tooltip = isArcher ? PointsHelp : isMage ? AmmoWords.ElementHelp : "It comes from the weapon you hold.";
@@ -125,8 +125,8 @@ namespace Pachari.UI
                 var type = (CombatDamageType)button.userData;
                 button.EnableInClassList("damage-type__chosen", type == (isMage ? combat.Element : combat.ArrowPoints));
                 bool isOpen = combat.IsOpen(type);
-                button.SetEnabled(!isFixed && isOpen);
-                button.tooltip = !isOpen ? AmmoWords.OpensAt(type, combat.OpensAt(type)) : isFixed ? combat.TypeStaysText(style) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
+                button.SetEnabled(isOpen);
+                button.tooltip = !isOpen ? AmmoWords.OpensAt(type, combat.OpensAt(type)) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
                 if (isMage) ShowRunes(button, type);
             }
             note.text = isMage ? $"{combat.BareText(style)}." : $"{combat.BareText(style)}, whatever you choose here.";

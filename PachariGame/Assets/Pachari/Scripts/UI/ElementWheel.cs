@@ -91,7 +91,7 @@ namespace Pachari.UI
             shownAt = default;
             page.Add(this);
             Show(combat, spot);
-            Say(combat.IsTypeFixed("magic") ? combat.TypeStaysText("magic") : "");
+            Say("");
             Place();
             signs.Find(s => combat.Element.Equals(s.userData))?.Focus();
         }

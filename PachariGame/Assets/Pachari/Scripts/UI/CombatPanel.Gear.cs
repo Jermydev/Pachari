@@ -277,14 +277,15 @@ namespace Pachari.UI
             if (wornItem != null) equipmentPickerCaption.text = $"You wear {wornItem.DisplayName}. Each choice shows what changes.";
             // On a computer what is worn stands beside the choices, so the line is kept for what the player must know.
             if (!phone) equipmentPickerCaption.text = "";
-            if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = combat.WeaponStaysText;
-            // Always shown so the picker looks the same each time; greyed out when nothing is worn.
+            if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = combat.WaitsText(owner);
+            // Always shown so the picker looks the same each time; greyed out when nothing is worn. While another one waits for the next enemy it keeps the one in the hands.
+            bool waits = slot == EquipmentSlot.Tool && wornItem != null && combat.NextWeapon(owner) != null;
             {
                 var clear = new Button(() =>
                 {
-                    if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
+                    if (waits ? combat.TryEquipItem(owner, slot, wornItem) : combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = slot == EquipmentSlot.Potion ? "Take the potion out" : phone ? $"Unequip {slotLabel}" : "Take it off" };
+                }) { text = waits ? "Keep it" : slot == EquipmentSlot.Potion ? "Take the potion out" : phone ? $"Unequip {slotLabel}" : "Take it off" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
