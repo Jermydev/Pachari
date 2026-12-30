@@ -501,7 +501,7 @@ namespace Pachari.Tests
             session.Inventory.Set(need.item.Id, need.quantity + 5);
             Call("RefreshCraftingPanels");
             CollectionAssert.AreEqual(rows, root.Q("crafting-inputs").Query(className: "crafting-item-row").ToList());
-            Assert.AreEqual($"{need.quantity + 5:N0} / {need.quantity:N0}", rows[0].Q<Label>(className: "crafting-item-row__amount").text);
+            StringAssert.Contains($"You have {need.quantity + 5:N0}", rows[0].Q<Label>(className: "crafting-item-row__amount").text);
             Assert.IsFalse(rows[0].ClassListContains("crafting-item-row--missing"));
 
             // What can be worn.

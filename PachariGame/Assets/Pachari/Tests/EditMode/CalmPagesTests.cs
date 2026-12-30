@@ -35,6 +35,12 @@ namespace Pachari.Tests
             for (int i = 0; i < 3; i++) Picture(300);
         }
 
+        private static bool IsDrawn(VisualElement part)
+        {
+            for (var e = part; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
         private static void Click(Button button)
         {
             using var press = NavigationSubmitEvent.GetPooled();
@@ -43,14 +49,20 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ARecipeIsASquareThatSaysHowManyThereAreAndWhatIsMissing()
+        public void ARecipeSaysWhatItNeedsWhatItGivesAndTheLevelWithoutAClick()
         {
             var session = Play(40, false);
             Call("Select", database.Get("smithing"));
             Show();
-            Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--small")));
+            Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--recipe")));
             var iron = Card("Iron Bar");
-            Assert.IsFalse(Shown(iron.Q(className: "action-card__info-row")) || Shown(iron.Q(className: "action-card__needs")) || Shown(iron.Q(className: "action-card__time")));
+            foreach (string part in new[] { "action-card__info", "action-card__time", "action-card__needs" }) Assert.IsTrue(Shown(iron.Q(className: part)), part);
+            StringAssert.StartsWith("Level 16  ·  ", iron.Q<Label>(className: "action-card__info").text);
+            StringAssert.Contains(" XP", iron.Q<Label>(className: "action-card__info").text);
+            StringAssert.EndsWith("s", iron.Q<Label>(className: "action-card__time").text);
+            string Needs() => string.Join(", ", iron.Query(className: "action-card__need").ToList().Select(n => n.Q<Label>(className: "action-card__need-have").text + " " + n.Q<Label>(className: "action-card__need-name").text));
+            Assert.AreEqual("0/2 Iron Ore, 0/1 Coal", Needs());
+            Assert.AreEqual(2, iron.Query(className: "action-card__need--missing").ToList().Count);
             Assert.IsTrue(iron.ClassListContains("action-card--missing"), "no ore yet");
             var count = iron.Q<Label>(className: "action-card__corner-count");
             Assert.AreEqual("0", count.text);
@@ -63,7 +75,10 @@ namespace Pachari.Tests
             Assert.AreEqual(BankView.ShortCount(12_400), count.text);
             Assert.IsFalse(iron.ClassListContains("action-card--missing"));
 
-            // Nothing is lost: the item card says it.
+            Assert.AreEqual("50/2 Iron Ore, 50/1 Coal", Needs());
+            Assert.IsEmpty(iron.Query(className: "action-card__need--missing").ToList());
+
+            // The item card says it with the names in full.
             var notes = ((IEnumerable<(string name, string value)>)Call("WorkNotesFor", iron)).ToDictionary(n => n.name, n => n.value);
             Assert.AreEqual("16", notes["Level"]);
             StringAssert.Contains("2 × Iron Ore (you have 50), 1 × Coal (you have 50)", notes["Uses"]);
@@ -71,7 +86,7 @@ namespace Pachari.Tests
 
             var locked = Cards.Where(c => c.ClassListContains("action-card--mystery")).ToList();
             Assert.IsNotEmpty(locked);
-            Assert.IsTrue(locked.All(c => c.Q(className: "action-card__corner") == null && c.Q<Label>(className: "action-card__mystery-level").text.StartsWith("Level ")));
+            Assert.IsTrue(locked.All(c => c.Q(className: "action-card__corner") == null && c.Q<Label>(className: "action-card__mystery-level").text.StartsWith("Requires Smithing level ")));
         }
 
         [Test]
@@ -105,12 +120,12 @@ namespace Pachari.Tests
             Show();
             Assert.IsTrue(GameSettings.ShowEverything);
             Assert.IsNotNull(Gold().resolvedStyle.backgroundImage.texture);
-            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--small")));
+            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--recipe")));
             Assert.IsTrue(Shown(Card("Iron Bar").Q(className: "action-card__needs")) && Shown(Card("Iron Bar").Q(className: "action-card__time")));
             root.Q<Toggle>("settings-show-everything").value = false;
             Show();
             Assert.IsNull(Gold().resolvedStyle.backgroundImage.texture);
-            Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--small")));
+            Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--recipe")));
             Assert.IsTrue(Pachari.Game.GamePages.All.Any(p => p.Id.EndsWith("settings-show-everything")), "the search finds it");
         }
 
@@ -206,7 +221,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EveryTabOfEveryCraftHasSquaresAndTheArmorStandsInSets()
+        public void EveryTabOfEveryCraftHasItsBoxesAndTheArmorStandsInSets()
         {
             Play(60, true);
             Show();
@@ -216,7 +231,7 @@ namespace Pachari.Tests
                 foreach (string tab in EveryTab(skill))
                 {
                     Assert.IsNotEmpty(Cards, tab);
-                    Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--small")), tab);
+                    Assert.IsTrue(Cards.All(c => c.ClassListContains("action-card--recipe")), tab);
                 }
             }
 
@@ -239,8 +254,7 @@ namespace Pachari.Tests
                 foreach (var head in heads)
                 {
                     var row = List.Children().SkipWhile(c => c != head).Skip(1).TakeWhile(c => !c.ClassListContains("armor-set-head")).ToList();
-                    Assert.IsTrue(row.Count >= 2 && row.All(c => Mathf.Abs(c.layout.x - head.layout.x) < 2f && c.layout.yMax <= head.layout.y + 1f), $"{skill}, {head.Q<Label>().text}: its pieces stand over it, one on each shelf");
-                    Assert.AreEqual(row.Count, row.Select(c => Mathf.Round(c.layout.y)).Distinct().Count());
+                    Assert.IsTrue(row.Count >= 2 && row.All(c => c.layout.y >= head.layout.yMax - 1f) && row[0].layout.y < head.layout.yMax + 40f, $"{skill}, {head.Q<Label>().text}: its pieces stand below its name, beside each other");
                 }
             }
 
@@ -248,7 +262,7 @@ namespace Pachari.Tests
             Call("Select", database.Get("smithing"));
             Click(Row.Single(t => TabName(t) == "Armor"));
             Assert.IsTrue(Shown(root.Q("armor-set-tabs")), "everything is shown: one set at a time, with large cards");
-            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--small")));
+            Assert.IsFalse(Cards.Any(c => c.ClassListContains("action-card--recipe")));
         }
 
         // ---- Gathering and hunting: everything far away on the ridge, and one thing large in front ----
@@ -400,10 +414,10 @@ namespace Pachari.Tests
                 Show(width, height);
                 foreach (float at in new[] { 0f, 99999f })
                 {
-                    if (skill == "alchemy" && at > 0f) continue; // below it are the cauldrons
+                    if (skill == "alchemy" && at == 0f) continue; // its cauldrons come first, brewing by hand is below them
                     scroll.scrollOffset = new Vector2(0f, at);
                     for (int i = 0; i < 3; i++) Picture(100);
-                    var view = skill != "alchemy" ? scroll.parent.worldBound : scroll.contentViewport.worldBound; // the front of a page does not scroll
+                    var view = place ? scroll.parent.worldBound : scroll.contentViewport.worldBound; // the front of a page does not scroll
                     foreach (string name in place ? new[] { "gather-stop", "gather-stop-after" } : new[] { "crafting-create", "crafting-stop-after" })
                     {
                         var box = root.Q<Button>(name).worldBound;
@@ -647,7 +661,7 @@ namespace Pachari.Tests
             Assert.IsFalse(Shown(dot), "it is in the bank");
         }
 
-        /// <summary>Every recipe of every tab: its name fits in its square, and no square lies over another.</summary>
+        /// <summary>Every recipe of every tab: all its words fit in its box, and no box lies over another.</summary>
         [Test] public void TheSquaresFit() => Cases.Run(this);
         [Case(1920, 1080, 100, false)]
         [Case(1920, 1080, 140, false)]
@@ -673,9 +687,15 @@ namespace Pachari.Tests
                         var box = cards[i].worldBound;
                         if (box.xMax > List.worldBound.xMax + 1f) wrong.Add($"{tab}: {Name(cards[i])} is outside");
                         for (int k = 0; k < i; k++) if (cards[k].worldBound.Overlaps(new Rect(box.x + 1f, box.y + 1f, box.width - 2f, box.height - 2f))) wrong.Add($"{tab}: {Name(cards[i])} lies over {Name(cards[k])}");
-                        if (!cards[i].ClassListContains("action-card--small")) continue; // also the pieces of an armor set
+                        if (all || cards[i].ClassListContains("action-card--mystery")) continue;
+                        // Everything on it ends inside of it, and nothing on it lies over something else.
+                        var parts = cards[i].Query<Label>().ToList().Where(l => l.text.Length > 0 && IsDrawn(l)).ToList();
+                        foreach (var part in parts)
+                        {
+                            if (part.worldBound.yMax > box.yMax - 2f || part.worldBound.xMax > box.xMax - 2f || part.worldBound.yMin < box.yMin) wrong.Add($"{tab}, {Name(cards[i])}: {part.text} ends outside its box");
+                            foreach (var other in parts) if (other != part && other.worldBound.Overlaps(new Rect(part.worldBound.x + 1f, part.worldBound.y + 2f, part.worldBound.width - 2f, part.worldBound.height - 4f))) wrong.Add($"{tab}, {Name(cards[i])}: {part.text} lies over {other.text}");
+                        }
                         var name = cards[i].Q<Label>(className: "action-card__name");
-                        if (name.parent.parent.resolvedStyle.display == DisplayStyle.None || name.parent.resolvedStyle.display == DisplayStyle.None) continue; // a piece of armor: the name of its set stands below its column
                         float need = name.MeasureTextSize(name.text, name.contentRect.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y;
                         if (need > name.contentRect.height + 1.5f || name.worldBound.yMax > box.yMax - 2f) wrong.Add($"{tab}: the name {name.text} does not fit");
                         float widest = name.text.Split(' ').Max(word => name.MeasureTextSize(word, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x);
@@ -706,7 +726,7 @@ namespace Pachari.Tests
             session.Inventory.Set("worldheart_ore", 900);
             Assert.IsTrue(session.Runner.TryStart(bar));
             Assert.AreNotEqual(first, Right());
-            StringAssert.Contains(Right(), status.text, "half of the ore is gone");
+            StringAssert.Contains("Making one after another. " + Right(), status.text, "half of the ore is gone");
 
             string slow = Right();
             Assert.IsTrue(session.SkillEvents.Start("smithing", 600f));

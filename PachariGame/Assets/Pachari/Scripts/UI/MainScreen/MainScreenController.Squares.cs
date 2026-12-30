@@ -9,33 +9,38 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The small cards: a square with a picture, a name and in its corner how many are in the bank (Cards.uss). What it leaves out stands in its
-    /// item card, and in the panel beside them for the chosen one. All recipes are squares except the
-    /// pieces of an armor set: six in a row at most. What is gathered and hunted has no square, it stands on the ground of its page (GatherCard).
+    /// The small cards. On a computer every recipe is a box of its own that says all about it: its picture and name, the level it requires, XP and time,
+    /// what it is made of with how much of that is there, and in the corner how many are in the bank. The panel beside them shows the chosen one large.
+    /// What is gathered and hunted has no box, it stands on the ground of its page (GatherCard).
     /// With "Show everything" and on the phone the cards are as large as their words.
     /// </summary>
     public partial class MainScreenController
     {
-        private const string SquaresClass = "actions--squares", SmallCard = "action-card--small";
-        private const float SquareWidth = 176f, SquareGap = 12f, RecipeHeight = 146f;
-        private const int MostInARow = 6;
+        private const string SquaresClass = "actions--squares", SmallCard = "action-card--small", RecipeBox = "action-card--recipe";
+        private const float RecipeWidth = 336f, PieceWidth = 262f, SquareGap = 12f, RecipeHeight = 116f;
+        private const int MostInARow = 4;
 
         private bool AllCardsLarge => phoneLayout || GameSettings.ShowEverything;
         private bool HasSquares => !AllCardsLarge && (IsGatherPage(selected) || IsCraftingSkill(selected) && !actionList.ClassListContains("armor-recipes"));
+        private bool HasRecipes => HasSquares && !HasGatherCard;
         private static bool IsSmall(VisualElement card) => card.ClassListContains(SmallCard);
 
         // For the cards that were just made.
         private void MarkSquares()
         {
-            bool squares = HasSquares;
             foreach (var child in actionList.Children())
-                if (child.ClassListContains("action-card")) child.EnableInClassList(SmallCard, squares);
+            {
+                if (!child.ClassListContains("action-card")) continue;
+                child.EnableInClassList(SmallCard, HasGatherCard);
+                child.EnableInClassList(RecipeBox, HasRecipes);
+            }
         }
 
-        /// <summary>How many squares stand in a row, and how wide each is with the gap after it. Larger letters need larger squares.</summary>
-        private static (int columns, float step) SquareColumns(float width)
+        /// <summary>How many boxes stand in a row, and how wide each is with the gap after it. Larger letters need larger boxes. The four pieces of a set stand beside each other.</summary>
+        private static (int columns, float step) RecipeColumns(float width, bool sets)
         {
-            int columns = Mathf.Clamp(Mathf.FloorToInt(width / (SquareWidth * (1f + LettersLarger * .45f) + SquareGap)), 1, MostInARow);
+            int columns = Mathf.Clamp(Mathf.FloorToInt(width / ((sets ? PieceWidth : RecipeWidth) * (1f + LettersLarger * .6f) + SquareGap)), 1, MostInARow);
+            if (sets && columns == 3) columns = 2;
             return (columns, Mathf.Floor(width / columns));
         }
 
@@ -45,10 +50,9 @@ namespace Pachari.UI
         private void LayOutSquares(VisualElement container, float width)
         {
             if (HasGatherCard) { LayOutRidges(container, width); return; }
-            if (HasBench) { LayOutShelves(container, width); return; }
             if (container.style.height != StyleKeyword.Null) container.style.height = StyleKeyword.Null; // a ridge says its own
-            var (_, step) = SquareColumns(width);
-            float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .4f));
+            var (_, step) = RecipeColumns(width, container.Q(className: SetHead) != null);
+            float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .8f));
             LayOutArmorSets(container, width, step, height);
             foreach (var child in container.Children())
                 if (child.ClassListContains("action-card")) SetSize(child, step - SquareGap, height);
@@ -84,7 +88,7 @@ namespace Pachari.UI
         /// <summary>What a square leaves out, for its item card.</summary>
         private IEnumerable<(string name, string value)> SquareNotes(VisualElement anchor)
         {
-            if (!IsSmall(anchor) || runner == null) yield break;
+            if (!IsSmall(anchor) && !anchor.ClassListContains(RecipeBox) || runner == null) yield break;
             foreach (var (action, card) in cards)
             {
                 if (card.Root != anchor) continue;

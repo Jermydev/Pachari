@@ -400,13 +400,12 @@ namespace Pachari.Tests
                 Call("SelectCraftingRecipe", recipes[0]);
                 session.Runner.Tick(.1f); // the time is written anew as the work goes on
                 Frames();
-                VisualElement bench = root.Q("bench"), page = bench.parent;
-                Assert.IsTrue(IsSeen(bench), where);
-                LookOver(where, bench);
-                var stop = root.Q<Button>("crafting-stop");
-                Assert.IsTrue(IsSeen(stop) && stop.text == $"Stop {recipes[1].DisplayName}", $"{where}: {stop.text}");
-                foreach (var part in bench.Query<Button>().ToList().Cast<VisualElement>().Append(root.Q("crafting-selected-summary")).Append(root.Q("crafting-selected-status")).Where(IsSeen))
-                    if (part.worldBound.yMax > page.worldBound.yMax + 1f || part.worldBound.xMax > page.worldBound.xMax + 1f) wrong.Add($"{where}: {part.name} ends outside, {part.worldBound} in {page.worldBound}");
+                VisualElement active = root.Q("crafting-active-panel"), page = root.Q<ScrollView>("skill-detail").contentViewport;
+                Assert.IsTrue(IsSeen(active), where);
+                LookOver(where, active);
+                if (active.worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: the running work ends below the page, {active.worldBound} in {page.worldBound}, with {root.Q("crafting-words").worldBound}");
+                float words = root.Q<ScrollView>("crafting-words").contentViewport.layout.height;
+                if (words < 200f) wrong.Add($"{where}: only {words} left for the words of the recipe");
             }
             AllFits();
         }

@@ -38,6 +38,7 @@ namespace Pachari.UI
             public (int tenths, float seconds) ShownTime;   // what Time says now, so it is only written again when that changes
             public Label Info;
             public SkillAction Action;
+            public bool IsRecipe;    // the box of a recipe: short, everything on it
             public bool IsFront;     // the large one of a gathering page: its numbers in plain words, the bar says how far it is
         }
 
@@ -68,7 +69,6 @@ namespace Pachari.UI
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             actionList.EnableInClassList(SquaresClass, HasSquares);
             actionList.EnableInClassList("actions--places", HasGatherCard);
-            if (HasGatherCard) actionList.RemoveFromClassList("actions--shelves"); // left by a workshop
             actionList.EnableInClassList("actions--tabbed", GatherAreas.Of(selected.Id).Count > 0);
             bool craftingSkill = IsCraftingSkill(selected);
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
@@ -302,6 +302,9 @@ namespace Pachari.UI
             // read as costs on their own, which keeps crafting cards compact.
             var materials = new VisualElement();
             materials.AddToClassList("action-card__needs");
+            bool recipe = square && !HasGatherCard;
+            // One or two materials have room for their names. More of them stand beside each other, and their names in the panel and on their own cards.
+            materials.EnableInClassList("action-card__needs--many", recipe && action.Ingredients.Count(i => i.item != null) > 2);
             var needs = new List<NeedRow>();
             foreach (var ingredient in action.Ingredients)
             {
@@ -310,13 +313,14 @@ namespace Pachari.UI
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(ingredient.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
-                var amount = new Label(ingredient.CardText);
+                var amount = new Label(recipe && !ingredient.burns ? ingredient.DisplayName : ingredient.CardText);
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
                 have.AddToClassList("action-card__need-have");
                 row.Add(itemIcon);
+                if (recipe) row.Add(have);
                 row.Add(amount);
-                row.Add(BankPill(have));
+                if (!recipe) row.Add(BankPill(have));
                 RegisterItemTooltip(row, ingredient.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, FishTier = ingredient.fishTier, Quantity = ingredient.quantity,
@@ -325,7 +329,7 @@ namespace Pachari.UI
 
             // What one action gives besides its item, such as a hunt's meat and feathers, in the same
             // row style: "[icon] 1 × Raw Chicken" and how many are in the bank.
-            if (action.Byproducts.Count > 0)
+            if (!recipe && action.Byproducts.Count > 0)
             {
                 var caption = new Label("ALSO GIVES");
                 caption.AddToClassList("action-card__needs-caption");
@@ -333,7 +337,7 @@ namespace Pachari.UI
             }
             foreach (var drop in action.Byproducts)
             {
-                if (drop.item == null) continue;
+                if (drop.item == null || recipe) continue; // the panel says it
                 var row = new VisualElement();
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -353,7 +357,7 @@ namespace Pachari.UI
             }
 
             // Lucky finds, such as worms while picking herbs: "[icon] 4% Earthworm" and the bank count.
-            if (action.ChanceDrops.Count > 0)
+            if (!recipe && action.ChanceDrops.Count > 0)
             {
                 var caption = new Label("SOMETIMES FINDS");
                 caption.AddToClassList("action-card__needs-caption");
@@ -361,7 +365,7 @@ namespace Pachari.UI
             }
             foreach (var drop in action.ChanceDrops)
             {
-                if (drop.item == null) continue;
+                if (drop.item == null || recipe) continue;
                 var row = new VisualElement();
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -408,6 +412,8 @@ namespace Pachari.UI
                 card.Add(buff);
             }
             infoRow.Add(ownedRow);
+            // The large one in front of a gathering page says it in full, as everywhere.
+            if (front) labels.Add(Words($"Requires {action.Skill.DisplayName} level {action.RequiredLevel}", "action-card__level"));
             card.Add(lockLabel);
             card.Add(bar);
             Label cornerCount = null;
@@ -415,7 +421,7 @@ namespace Pachari.UI
             if (square) (HasGatherCard ? top : card).Add(BankCorner(out cornerCount));
 
             var made = new ActionCard { Root = card, Name = name, FullName = cardName, Owned = owned, CornerCount = cornerCount, OwnedRow = ownedRow, Materials = materials,
-                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action, IsFront = front };
+                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action, IsRecipe = recipe, IsFront = front };
             RefreshCardXp(made);
             RefreshCardTime(action, made);
             return made;
@@ -511,7 +517,7 @@ namespace Pachari.UI
         {
             if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
             long boosted = runner.ExperienceFor(card.Action);
-            string text = card.IsFront ? $"{boosted:N0} XP" : CardInfoText(card.Action);
+            string text = card.IsFront ? $"{boosted:N0} XP" : card.IsRecipe ? $"Level {card.Action.RequiredLevel}  ·  {boosted:N0} XP  ·  " : CardInfoText(card.Action);
             if (card.Info.text != text) card.Info.text = text;
             sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
             parts ??= XpBonusText.Parts(sources);
@@ -528,8 +534,8 @@ namespace Pachari.UI
             var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
             if (card.ShownTime == shown) return;
             card.ShownTime = shown;
-            string text = card.IsFront ? $"every {ActionTime(seconds)}" : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
-            if (card.IsFront) card.Time.tooltip = TimeText(action, seconds);
+            string text = card.IsFront ? $"every {ActionTime(seconds)}" : card.IsRecipe ? running ? $"{left:0.0}s left" : ActionTime(seconds) : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
+            if (card.IsFront || card.IsRecipe) card.Time.tooltip = TimeText(action, seconds);
             if (card.Time.text != text) card.Time.text = text;
         }
 
@@ -575,7 +581,7 @@ namespace Pachari.UI
             foreach (var need in card.Needs)
             {
                 long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
-                need.Have.text = phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
+                need.Have.text = card.IsRecipe ? $"{BankView.ShortCount(have)}/{need.Quantity:N0}" : phoneLayout ? $"{have:N0}" : $"{have:N0} in bank"; // on a phone the name needs the room, and the chest says it too
                 bool isShort = !need.IsDrop && have < need.Quantity;
                 missing |= isShort;
                 need.Root.EnableInClassList("action-card__need--missing", isShort);

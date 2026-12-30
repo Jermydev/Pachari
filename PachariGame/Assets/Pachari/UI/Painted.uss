@@ -221,114 +221,115 @@
 .gather-panel__line { position: absolute; left: 0; right: 0; bottom: 40%; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .skill-detail-host--bare > .gather-panel { display: none; }
 
-/* ===== Crafts: the recipes stand on shelves, the chosen thing on the workbench in front ===== */
-.bench { display: none; position: absolute; right: 0; bottom: 0; flex-direction: row; align-items: flex-start; padding: 30px 40px 10px 40px; background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
-.bench__plank { position: absolute; left: -14px; right: 0; top: -9px; height: 28px; background-image: var(--shelf); background-size: 100% 100%; background-repeat: no-repeat; }
-.bench__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.bench .crafting-panel__item-head { flex-direction: column; align-items: flex-start; min-height: 0; margin: 0; padding: 0; }
-.bench .crafting-panel__icon { position: absolute; left: -8px; bottom: 100%; margin: 0 0 32px 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.bench .crafting-panel__item-copy { flex-shrink: 0; width: 100%; }
-.bench .crafting-panel__item-name { margin: 0; padding: 0; font-size: var(--text-30); white-space: normal; color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
-.game-fonts .bench .crafting-panel__item-name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
-.bench .crafting-panel__summary { margin: 3px 0 0 0; padding: 0; font-size: var(--text-18); white-space: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.bench__bar { width: 320px; max-width: 100%; height: 12px; margin: 8px 0 0 0; border-radius: 4px; overflow: hidden; background-color: rgba(6, 4, 8, 0.939); visibility: hidden; }
-.bench__bar-fill { height: 100%; background-color: var(--bar); border-radius: 4px; }
-.bench__goods { flex-grow: 0; flex-shrink: 1; min-width: 300px; max-width: 46%; align-items: center; margin: 0 16px; }
-.bench .crafting-panel__items { flex-direction: row; justify-content: center; margin: -110px 0 0 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.bench .crafting-item-row, .bench .crafting-item-row:hover { flex-direction: column; align-items: center; width: 116px; min-height: 0; margin: 0 2px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.bench .crafting-item-row__icon { width: 78px; height: 78px; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.bench .crafting-item-row:hover > .crafting-item-row__icon { scale: 1.1; }
-.bench .crafting-item-row__details { flex-grow: 1; flex-direction: column-reverse; justify-content: flex-end; align-items: center; width: 100%; margin: 30px 0 0 0; }
-.bench .crafting-item-row__amount { margin: 0; padding: 0; font-size: var(--text-19); -unity-font-style: bold; -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.bench .crafting-item-row--missing .crafting-item-row__amount { color: var(--bad); }
-.bench .crafting-item-row__name { margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.bench .crafting-item-row__levels { margin: 0; font-size: var(--text-15); -unity-text-align: upper-center; color: var(--bad); }
-.bench .crafting-panel__status { margin: 6px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.bench__do { width: 250px; flex-shrink: 0; align-items: center; }
-.bench__do > .button.crafting-panel__create { width: 100%; min-height: 64px; margin: 8px 0 0 0; padding: 4px 10px; font-size: var(--text-20); white-space: normal; }
-.computer .bench__do > .button.word-button { margin: 8px 0 0 0; font-size: var(--text-17); }
-.computer.larger-text .bench__do > .button.word-button { margin-top: 6px; }
-.computer.larger-text .bench .crafting-item-row__name { font-size: var(--text-14); }
-.computer .skill-detail-host--bench .actions-browser { padding: 0; margin: 0; }
-/* The shelves (LayOutShelves gives every thing its place). */
-.computer .actions--shelves > .soft-shade { right: auto; bottom: auto; opacity: 0.6; }
-.computer .actions--shelves { position: relative; width: 100%; margin: 0; padding: 0; }
-.computer .actions--shelves > .ridge { background-image: var(--shelf); }
-.computer .actions--shelves > .action-card--small, .computer .actions--shelves > .action-card--small:hover, .computer .actions--shelves > .action-card--small.action-card--selected, .computer .actions--shelves > .action-card--small.action-card--selected:hover, .computer .actions--shelves > .action-card--small.action-card--active, .computer .actions--shelves > .action-card--small.action-card--active:hover { margin: 0; padding: 0; overflow: visible; opacity: 1; scale: 1; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .actions--shelves .action-card--small > .action-card__heading { flex-grow: 0; flex-shrink: 0; width: 100%; }
-.computer .actions--shelves .action-card--small .action-card__icon-frame, .computer .actions--shelves .action-card--small:hover .action-card__icon-frame { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; margin: 0; padding: 0; align-items: center; justify-content: flex-end; overflow: visible; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .actions--shelves .action-card--small .action-card__icon-frame .action-card__icon { width: 96%; height: 100%; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.computer .actions--shelves .action-card--small:hover .action-card__icon, .computer .actions--shelves .action-card--small:focus .action-card__icon, .computer .actions--shelves .action-card--selected .action-card__icon { scale: 1.1; }
-.action-card__shadow, .bench__closed { --unity-image-tint-color: rgb(82, 72, 92); }
-.computer .actions--shelves .action-card__mystery-mark { display: none; }
-.computer .actions--shelves .action-card--small .action-card__labels { margin: 30px 0 0 0; padding: 0; }
-.computer .actions--shelves .action-card--small .action-card__top { justify-content: center; padding: 0 3px 11px 3px; }
-.computer .actions--shelves .action-card--small .action-card__name, .computer .actions--shelves .action-card--small .action-card__mystery-level { margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer.text-140 .actions--shelves .action-card--small .action-card__name { font-size: var(--text-15); }
-.computer .actions--shelves .action-card--small .action-card__mystery-level { margin: 30px 0 0 0; -unity-font-style: normal; color: var(--words-quiet); }
-.computer .actions--shelves .action-card--small.action-card--missing .action-card__name, .computer .actions--shelves .action-card--small.action-card--locked .action-card__name { color: var(--words-quiet); }
-.computer .actions--shelves .action-card--small:hover .action-card__name, .computer .actions--shelves .action-card--small.action-card--selected .action-card__name { color: var(--words-chosen); }
-.computer .actions--shelves .action-card--selected .action-card__top { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 84px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .actions--shelves .action-card__corner { left: 0; right: 0; top: 0; height: 28px; justify-content: center; margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .actions--shelves .action-card__corner > .action-card__bank-symbol { display: none; }
-.computer .actions--shelves .action-card__corner-count { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 2px rgb(0, 0, 0); }
-.computer .actions--shelves .action-card--small > .bar { display: none; left: 12%; right: 12%; top: auto; bottom: 0; height: 8px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.939); }
-.computer .actions--shelves .action-card--small.action-card--active > .bar { display: flex; }
-.computer .actions--shelves .action-card--small.action-card--active > .bar > .bar__fill { background-image: none; background-color: var(--bar); }
+/* ===== Crafts: every recipe is a box that says all about it, the chosen one stands large on the board at the right ===== */
+.computer .skill-detail-host--place .actions-browser--crafting { margin: 0; padding: 0; }
+.computer .actions--squares > .action-card--recipe, .computer .actions--squares > .action-card--recipe:hover, .computer .actions--squares > .action-card--recipe.action-card--selected, .computer .actions--squares > .action-card--recipe.action-card--selected:hover, .computer .actions--squares > .action-card--recipe.action-card--active, .computer .actions--squares > .action-card--recipe.action-card--active:hover, .computer .actions--squares > .action-card--recipe.action-card--mystery, .computer .actions--squares > .action-card--recipe.action-card--mystery:hover { flex-direction: column; align-items: stretch; justify-content: center; margin: 0 12px 12px 0; padding: 7px 12px 9px 96px; overflow: hidden; opacity: 1; scale: 1; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
+.computer .actions--squares > .action-card--recipe:hover, .computer .actions--squares > .action-card--recipe:focus { background-image: var(--plate-lit); }
+.computer .actions--squares > .action-card--recipe.action-card--selected, .computer .actions--squares > .action-card--recipe.action-card--selected:hover, .computer .actions--squares > .action-card--recipe.action-card--active, .computer .actions--squares > .action-card--recipe.action-card--active:hover { background-image: var(--plate-on); }
+.computer .actions--squares > .action-card--recipe.action-card--mystery { opacity: 0.85; }
+.computer .action-card--recipe > .action-card__heading { flex-direction: row; align-items: center; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 0; }
+.computer .action-card--recipe .action-card__icon-frame, .computer .action-card--recipe:hover .action-card__icon-frame { position: absolute; left: -90px; top: -4px; width: 82px; height: 92px; margin: 0; padding: 0; align-items: center; justify-content: center; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .action-card--recipe .action-card__icon-frame .action-card__icon { width: 100%; height: 100%; margin: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .action-card--recipe .action-card__labels { flex-direction: row; flex-wrap: wrap; align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0; padding: 0; }
+.computer .action-card--recipe .action-card__top { width: 100%; min-height: 0; margin: 0; padding: 0 58px 0 0; }
+.computer .action-card--recipe .action-card__name { margin: 0; padding: 0; font-size: var(--text-18); white-space: normal; color: var(--words); -unity-text-align: middle-left; }
+.computer .action-card--recipe:hover .action-card__name, .computer .action-card--recipe.action-card--selected .action-card__name { color: var(--words-chosen); }
+.computer .action-card--recipe .action-card__info-row { flex-grow: 0; width: auto; margin: 0; padding: 0; }
+.computer .action-card--recipe .action-card__owned { display: none; }
+.computer .action-card--recipe .action-card__info, .computer .action-card--recipe .action-card__time { margin: 0; padding: 0; font-size: var(--text-16); -unity-font-style: normal; white-space: nowrap; color: var(--words-quiet); }
+.computer .action-card--recipe .armor-guard { width: 100%; margin: 0; padding: 0; font-size: var(--text-15); color: var(--words-quiet); }
+.computer .action-card--recipe > .action-card__needs { flex-direction: column; margin: 3px 0 0 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.computer .action-card--recipe > .action-card__needs.action-card__needs--many { flex-direction: row; flex-wrap: wrap; }
+.computer .action-card--recipe .action-card__need { flex-direction: row; align-items: center; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .action-card--recipe .action-card__needs--many .action-card__need { margin: 0 12px 0 0; }
+.computer .action-card--recipe .action-card__need-icon { width: 25px; height: 25px; margin: 0 6px 0 0; }
+.computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 32px; height: 32px; margin: 0 4px 0 0; }
+.computer .action-card--recipe .action-card__need-have { flex-shrink: 0; margin: 0 7px 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: var(--good); }
+.computer .action-card--recipe .action-card__need--missing .action-card__need-have { color: var(--bad); }
+.computer .action-card--recipe .action-card__needs--many .action-card__need-have { margin: 0; }
+.computer .action-card--recipe .action-card__need-name { flex-grow: 0; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--words); }
+.computer .action-card--recipe .action-card__needs--many .action-card__need-name { display: none; }
+.computer .action-card--recipe > .action-card__buff, .computer .action-card--recipe > .action-card__lock { margin: 2px 0 0 0; padding: 0; font-size: var(--text-15); white-space: nowrap; overflow: hidden; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .action-card--recipe > .action-card__corner { right: 11px; top: 8px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .action-card--recipe > .action-card__corner > .action-card__bank-symbol { width: 19px; height: 19px; margin: 0 4px 0 0; }
+.computer .action-card--recipe > .action-card__corner > .action-card__corner-count { font-size: var(--text-16); color: var(--words); }
+.computer .action-card--recipe > .bar { position: absolute; left: 8px; right: 8px; bottom: 5px; width: auto; height: 5px; margin: 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.939); border-width: 0; border-radius: 2px; visibility: hidden; }
+.computer .action-card--recipe.action-card--active > .bar { visibility: visible; }
+.computer .action-card--recipe > .bar > .bar__fill { background-image: none; border-radius: 2px; background-color: var(--bar); }
+.computer .action-card--recipe > .best-xp { left: 9px; right: auto; top: 7px; bottom: auto; }
+.computer .action-card--recipe .action-card__mystery-mark { display: none; }
+.computer .action-card--recipe .action-card__mystery-level { margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: normal; white-space: normal; -unity-text-align: middle-left; color: var(--words-quiet); }
+.action-card__shadow { --unity-image-tint-color: rgb(82, 72, 92); }
+/* The four pieces of a set stand below its name. */
+.computer .actions--squares > .armor-set-head { flex-direction: row; align-items: center; justify-content: flex-start; margin: 2px 0 5px 0; padding: 0 0 0 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .armor-set-head .armor-set-head__name { margin: 0; font-size: var(--text-20); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .armor-set-head .armor-set-head__level { margin: 0 0 0 12px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .armor-set-head.armor-set-head--locked .armor-set-head__name { color: var(--words-quiet); }
 
+/* The chosen recipe: everything about it, and the button. */
+.computer .actions-browser--crafting .crafting-panels { width: 396px; min-width: 340px; margin: 0 0 0 6px; }
+.computer.larger-text .actions-browser--crafting .crafting-panels { width: 450px; }
+.computer .crafting-panels > .crafting-panel { margin: 0 0 10px 0; padding: 22px 26px 22px 26px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
+.computer .crafting-panel .crafting-panel__heading { margin: 0 0 4px 0; font-size: var(--text-16); letter-spacing: 0; color: var(--words-quiet); }
+.computer .crafting-panel .crafting-panel__icon { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .crafting-panel .crafting-panel__item-name { margin: 0; padding: 0; font-size: var(--text-26); white-space: normal; color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer.game-fonts .crafting-panel .crafting-panel__item-name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.computer .crafting-panel--active .crafting-panel__item-name { font-size: var(--text-19); }
+.computer .crafting-panel .crafting-panel__summary { margin: 3px 0 0 0; padding: 0; font-size: var(--text-17); color: var(--words); }
+.computer .crafting-panel .crafting-panel__status { margin: 6px 0 0 0; padding: 0; font-size: var(--text-16); color: var(--words-quiet); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .crafting-panel .crafting-panel__section { margin: 10px 0 4px 0; padding: 0; font-size: var(--text-15); letter-spacing: 1px; color: var(--words-quiet); }
+.computer .crafting-panel .crafting-item-row, .computer .crafting-panel .crafting-item-row:hover { min-height: 50px; margin: 0 0 5px 0; padding: 3px 10px 3px 7px; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
+.computer .crafting-panel .crafting-item-row:hover { background-image: var(--plate-lit); }
+.computer .crafting-panel .crafting-item-row__icon { width: 42px; height: 42px; margin: 0 9px 0 0; }
+.computer .crafting-panel .crafting-item-row__name { margin: 0; padding: 0; font-size: var(--text-17); white-space: normal; color: var(--words); }
+.computer .crafting-panel .crafting-item-row__amount { margin: 0; padding: 0; font-size: var(--text-16); color: var(--words-quiet); }
+.computer .crafting-panel .crafting-item-row--missing .crafting-item-row__amount, .computer .crafting-panel .crafting-item-row__levels { color: var(--bad); }
+.computer .crafting-panel > .button { width: auto; min-height: 42px; margin: 8px 0 0 0; padding: 5px 14px; font-size: var(--text-17); white-space: normal; }
+.computer .crafting-panel > .button.crafting-panel__create { min-height: 56px; font-size: var(--text-19); }
+.computer .crafting-panel .crafting-panel__progress { height: 10px; margin: 6px 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.939); border-width: 0; border-radius: 4px; }
+.computer .crafting-panel .crafting-panel__progress > .bar__fill { background-image: none; border-radius: 4px; background-color: var(--bar); }
+.computer .crafting-panel .crafting-panel__progress-time { margin: 0; padding: 0; font-size: var(--text-16); color: var(--words-quiet); }
 
-/* Armor: one column for each metal, its name under the last shelf. */
-.computer .actions--armor .action-card--small .action-card__labels, .computer .actions--armor .action-card--small .action-card__mystery-level { display: none; }
-.computer .actions--armor > .action-card--small.action-card--selected, .computer .actions--armor > .action-card--small.action-card--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 64px 9px; background-position-x: center; background-position-y: bottom -3px; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .actions--armor > .armor-set-head { flex-direction: column; align-items: center; justify-content: flex-start; margin: 0; padding: 2px 0 0 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .actions--armor .armor-set-head__name { margin: 0; font-size: var(--text-16); -unity-text-align: upper-center; white-space: nowrap; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .actions--armor .armor-set-head__level { margin: 0; font-size: var(--text-15); -unity-text-align: upper-center; white-space: nowrap; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .actions--armor .armor-set-head--locked .armor-set-head__name { color: var(--words-quiet); }
 /* Groups and kinds are words. */
-.computer .skill-detail-host--bench .station-tabs { margin: 0 0 2px 0; }
-.computer .skill-detail-host--bench .station-tab .station-tab__art { display: none; }
-.computer .skill-detail-host--bench .station-tab .station-tab__name { font-size: var(--text-20); }
-.computer .skill-detail-host--bench .station-kinds { margin: 0; }
-.computer .skill-detail-host--bench .station-kinds .station-kind .station-tab__name { font-size: var(--text-17); }
+.computer .skill-detail-host--place .station-tabs { margin: 0 0 2px 0; }
+.computer .skill-detail-host--place .station-tab .station-tab__art { display: none; }
+.computer .skill-detail-host--place .station-tab .station-tab__name { font-size: var(--text-20); }
+.computer .skill-detail-host--place .station-kinds { margin: 0; }
+.computer .skill-detail-host--place .station-kinds .station-kind .station-tab__name { font-size: var(--text-17); }
 
-/* Among the potions the bench is only its plank, in the middle of the page. */
-.bench.bench--among { position: relative; align-self: center; flex-shrink: 0; right: auto; bottom: auto; padding-left: 30px; padding-right: 20px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.bench--among > .bench__goods { min-width: 0; margin: 0 8px; }
-.bench--among .crafting-item-row, .bench--among .crafting-item-row:hover { width: 94px; margin: 0; }
-.bench--among > .bench__do { width: 224px; }
-.bench--among .crafting-panel__item-name { font-size: var(--text-28); }
-.bench--among > .bench__plank { left: 0; right: 0; }
-.skill-detail-host--bench .cauldrons { align-self: center; width: 62%; min-width: 980px; margin: 0; }
-.skill-detail-host--bench .cauldrons__title { display: none; }
-.skill-detail-host--bench .cauldrons__head { margin: 0; }
-.skill-detail-host--bench .cauldrons__amounts { flex-grow: 1; justify-content: flex-start; }
-.skill-detail-host--bench .cauldrons__caption { margin: 0 6px 0 0; padding: 0 0 6px 0; background-color: rgba(0, 0, 0, 0); font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .skill-detail-host--bench .button.cauldrons__amount, .computer .skill-detail-host--bench .button.cauldrons__amount:hover:enabled, .computer .skill-detail-host--bench .button.cauldrons__amount:active:enabled { min-width: 0; min-height: 0; margin: 0 4px; padding: 3px 9px 11px 9px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .skill-detail-host--bench .button.cauldrons__amount:hover:enabled { color: var(--words-chosen); }
-.computer .skill-detail-host--bench .button.cauldrons__amount.cauldrons__amount--picked, .computer .skill-detail-host--bench .button.cauldrons__amount.cauldrons__amount--picked:hover:enabled { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 84px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; color: var(--words-chosen); }
-.computer .skill-detail-host--bench .button.cauldrons__shop, .computer .skill-detail-host--bench .button.cauldrons__shop:hover:enabled, .computer .skill-detail-host--bench .button.cauldrons__shop:active:enabled { min-width: 0; min-height: 0; margin: 0 0 6px 0; padding: 2px 6px 5px 6px; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; border-bottom-width: 2px; border-color: var(--line); }
-.computer .skill-detail-host--bench .button.cauldrons__shop:hover:enabled { border-color: var(--words); color: var(--words-lit); }
-.skill-detail-host--bench .cauldrons__lines { position: absolute; right: 100px; top: 0; align-items: flex-end; margin: 0; padding: 4px 0 0 0; background-color: rgba(0, 0, 0, 0); }
-.larger-text .skill-detail-host--bench .cauldrons__lines { position: relative; right: 0; align-items: flex-start; padding: 0 0 4px 0; }
-.skill-detail-host--bench .cauldrons__facts { font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.skill-detail-host--bench .cauldrons__brews { font-size: var(--text-16); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.skill-detail-host--bench .cauldron, .skill-detail-host--bench .cauldron.cauldron--brewing, .skill-detail-host--bench .cauldron.cauldron--ready { align-items: center; margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.skill-detail-host--bench .cauldron__scene { width: 100%; height: 118px; }
-.skill-detail-host--bench .cauldron__picture { width: 128px; height: 118px; }
-.skill-detail-host--bench .cauldron--locked .cauldron__picture { opacity: 1; --unity-image-tint-color: rgb(82, 72, 92); }
-.skill-detail-host--bench .cauldron__potion { left: 50%; right: auto; bottom: -4px; width: 56px; height: 56px; margin-left: 28px; }
-.skill-detail-host--bench .cauldron__name { margin: 0; min-height: 0; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.skill-detail-host--bench .cauldron--ready .cauldron__name { color: var(--words); }
-.skill-detail-host--bench .cauldron--locked .cauldron__name { color: var(--words-quiet); }
-.skill-detail-host--bench .cauldron__text { flex-grow: 0; min-height: 0; font-size: var(--text-16); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.skill-detail-host--bench .cauldron--ready .cauldron__text { color: var(--good); }
-.skill-detail-host--bench .cauldron__track { width: 150px; height: 10px; margin: 3px 0 3px 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.939); border-radius: 4px; overflow: hidden; }
-.skill-detail-host--bench .cauldron__fill, .skill-detail-host--bench .cauldron--ready .cauldron__fill { background-image: none; background-color: var(--good); border-radius: 4px; }
-.skill-detail-host--bench .cauldron__buttons { justify-content: center; }
-.computer .skill-detail-host--bench .button.cauldron__button { flex-grow: 0; flex-basis: auto; min-width: 116px; min-height: 40px; margin: 0 2px; padding: 3px 12px; font-size: var(--text-16); }
-.computer .skill-detail-host--bench .button.cauldron__button.word-button { min-width: 0; min-height: 0; padding: 2px 6px 5px 6px; }
+/* The cauldrons, each in its own box, above the recipes. */
+.computer .skill-detail-host--place .cauldrons { width: 100%; margin: 0 0 10px 0; }
+.computer .skill-detail-host--place .cauldrons__title { display: none; }
+.computer .skill-detail-host--place .cauldrons__head { margin: 0; }
+.computer .skill-detail-host--place .cauldrons__amounts { flex-grow: 1; justify-content: flex-start; }
+.computer .skill-detail-host--place .cauldrons__caption { margin: 0 6px 0 0; padding: 0 0 6px 0; background-color: rgba(0, 0, 0, 0); font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .button.cauldrons__amount, .computer .skill-detail-host--place .button.cauldrons__amount:hover:enabled, .computer .skill-detail-host--place .button.cauldrons__amount:active:enabled { min-width: 0; min-height: 0; margin: 0 4px; padding: 3px 9px 11px 9px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .skill-detail-host--place .button.cauldrons__amount:hover:enabled { color: var(--words-chosen); }
+.computer .skill-detail-host--place .button.cauldrons__amount.cauldrons__amount--picked, .computer .skill-detail-host--place .button.cauldrons__amount.cauldrons__amount--picked:hover:enabled { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 84px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; color: var(--words-chosen); }
+.computer .skill-detail-host--place .button.cauldrons__shop, .computer .skill-detail-host--place .button.cauldrons__shop:hover:enabled, .computer .skill-detail-host--place .button.cauldrons__shop:active:enabled { min-width: 0; min-height: 0; margin: 0 0 6px 0; padding: 2px 6px 5px 6px; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; border-bottom-width: 2px; border-color: var(--line); }
+.computer .skill-detail-host--place .button.cauldrons__shop:hover:enabled { border-color: var(--words); color: var(--words-lit); }
+.computer .skill-detail-host--place .cauldrons__lines { position: absolute; right: 100px; top: 0; align-items: flex-end; margin: 0; padding: 4px 0 0 0; background-color: rgba(0, 0, 0, 0); }
+.computer.larger-text .skill-detail-host--place .cauldrons__lines { position: relative; right: 0; align-items: flex-start; padding: 0 0 4px 0; }
+.computer .skill-detail-host--place .cauldrons__facts { font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .cauldrons__brews { font-size: var(--text-16); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .cauldron, .computer .skill-detail-host--place .cauldron.cauldron--brewing, .computer .skill-detail-host--place .cauldron.cauldron--ready { align-items: center; margin: 0 10px 0 0; padding: 6px 8px 10px 8px; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
+.computer .skill-detail-host--place .cauldron:last-child { margin-right: 0; }
+.computer .skill-detail-host--place .cauldron.cauldron--ready { background-image: var(--plate-on); }
+.computer .skill-detail-host--place .cauldron__scene { width: 100%; height: 118px; }
+.computer .skill-detail-host--place .cauldron__picture { width: 128px; height: 118px; }
+.computer .skill-detail-host--place .cauldron--locked .cauldron__picture { opacity: 1; --unity-image-tint-color: rgb(82, 72, 92); }
+.computer .skill-detail-host--place .cauldron__potion { left: 50%; right: auto; bottom: -4px; width: 56px; height: 56px; margin-left: 28px; }
+.computer .skill-detail-host--place .cauldron__name { margin: 0; min-height: 0; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .cauldron--ready .cauldron__name { color: var(--words); }
+.computer .skill-detail-host--place .cauldron--locked .cauldron__name { color: var(--words-quiet); }
+.computer .skill-detail-host--place .cauldron__text { flex-grow: 0; min-height: 0; font-size: var(--text-16); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .skill-detail-host--place .cauldron--ready .cauldron__text { color: var(--good); }
+.computer .skill-detail-host--place .cauldron__track { width: 150px; height: 10px; margin: 3px 0 3px 0; padding: 0; background-image: none; background-color: rgba(6, 4, 8, 0.939); border-radius: 4px; overflow: hidden; }
+.computer .skill-detail-host--place .cauldron__fill, .computer .skill-detail-host--place .cauldron--ready .cauldron__fill { background-image: none; background-color: var(--good); border-radius: 4px; }
+.computer .skill-detail-host--place .cauldron__buttons { justify-content: center; }
+.computer .skill-detail-host--place .button.cauldron__button { flex-grow: 0; flex-basis: auto; min-width: 116px; min-height: 40px; margin: 0 2px; padding: 3px 12px; font-size: var(--text-16); }
+.computer .skill-detail-host--place .button.cauldron__button.word-button { min-width: 0; min-height: 0; padding: 2px 6px 5px 6px; }
 
-.larger-text .bench.bench--among .crafting-item-row, .larger-text .bench.bench--among .crafting-item-row:hover { width: 112px; }
 
 /* ===== The field: six beds, and the seeds on one shelf below them ===== */
 .computer .farming-panel { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
@@ -1048,17 +1049,18 @@
 
 /* ===== The fight: the painting is free for the two who fight. The gear hangs on the one board, health and warnings are plain bars ===== */
 .computer .combat-stage { padding: 10px 24px 12px 18px; background-color: rgba(8, 8, 20, 0.421); }
-/* The three stand on the upper edge of the board, their names are written on it. */
-.computer .combat-stage > .combat-classes, .computer .screen--low .combat-stage > .combat-classes, .computer .screen--low .combat-stage.combat-stage--choosing > .combat-classes { position: absolute; left: 24px; top: 4px; width: 332px; height: 142px; margin: 0; }
-.computer .combat-classes > .class-button, .computer .combat-classes > .class-button:hover, .computer .combat-classes > .class-button.skill-row--selected, .computer .combat-classes > .class-button.skill-row--selected:hover { flex-direction: column; align-items: center; justify-content: flex-end; width: 33.33%; min-width: 0; height: 100%; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 0 0 12px 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .combat-classes > .class-button.skill-row--selected, .computer .combat-classes > .class-button.skill-row--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 96px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.computer .combat-classes > .class-button > .class-button__picture { width: 108px; height: 104px; margin: 0; --unity-image-tint-color: rgb(150, 146, 156); }
+/* The three stand at the top of the board, each in its own little box. */
+.computer .combat-stage > .combat-classes, .computer .screen--low .combat-stage > .combat-classes, .computer .screen--low .combat-stage.combat-stage--choosing > .combat-classes { position: absolute; left: 44px; top: 36px; width: 292px; height: 112px; margin: 0; justify-content: space-between; }
+.computer .combat-classes > .class-button, .computer .combat-classes > .class-button:hover, .computer .combat-classes > .class-button.skill-row--selected, .computer .combat-classes > .class-button.skill-row--selected:hover { flex-direction: column; align-items: center; justify-content: flex-end; width: 31.5%; min-width: 0; height: 100%; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 3px 0 4px 0; border-width: 0; overflow: hidden; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-radius: 0; }
+.computer .combat-classes > .class-button:hover { background-image: var(--plate-lit); }
+.computer .combat-classes > .class-button.skill-row--selected, .computer .combat-classes > .class-button.skill-row--selected:hover { background-image: var(--plate-on); }
+.computer .combat-classes > .class-button > .class-button__picture { width: 84px; height: 78px; flex-shrink: 1; margin: 0; --unity-image-tint-color: rgb(150, 146, 156); }
 .computer .combat-classes > .class-button:hover > .class-button__picture { --unity-image-tint-color: rgb(214, 208, 210); }
 .computer .combat-classes > .class-button.skill-row--selected > .class-button__picture { --unity-image-tint-color: white; }
 .computer .combat-classes > .class-button > .class-button__words { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; height: 26px; }
 .computer .combat-classes .class-button__top { justify-content: center; }
-.computer .combat-classes .class-button__name { flex-grow: 0; flex-shrink: 0; margin: 0 6px 0 0; font-size: var(--text-17); color: var(--words-quiet); }
-.computer .combat-classes .class-button__level { font-size: var(--text-18); color: var(--words-quiet); }
+.computer .combat-classes .class-button__name { flex-grow: 0; flex-shrink: 0; margin: 0 5px 0 0; font-size: var(--text-16); color: var(--words-quiet); }
+.computer .combat-classes .class-button__level { font-size: var(--text-16); color: var(--words-quiet); }
 .computer .class-button:hover .class-button__name, .computer .combat-classes .class-button.skill-row--selected .class-button__name, .computer .combat-classes .class-button.skill-row--selected .class-button__level { color: var(--words-chosen); }
 .computer .combat-classes .class-button__bar { display: none; }
 .computer .combat-classes .class-button__camp { position: absolute; left: 0; bottom: 26px; margin: 0; }
@@ -1077,38 +1079,54 @@
 .computer .combat-potion-threshold { top: 0; bottom: 0; height: auto; background-color: var(--words); }
 .computer #combat-potion-caption { display: none; }
 
-.computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 92px 16px 0 0; padding: 52px 26px 24px 26px; border-width: 0; background-image: var(--post-bare); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
+.computer .combat-loadout-panel, .computer .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .combat-loadout-panel { width: 344px; margin: 0 16px 0 0; padding: 148px 26px 24px 26px; border-width: 0; background-image: var(--post-bare); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: white; }
 /* The eye and the question mark stand at the right of the first line. */
 .computer .combat-stage--choosing .combat-choice { padding-top: 14px; }
 /* Large letters: a wider board, or "Defense" and its numbers do not fit side by side. */
 .computer.larger-text .combat-loadout-panel, .computer.larger-text .combat-stage--choosing .combat-loadout-panel { width: 392px; }
-.computer.larger-text .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { width: 380px; }
+.computer.larger-text .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { width: 340px; }
+/* A low window: only the names of the three, and the places keep their room. */
+.computer .screen--low .combat-stage > .combat-classes, .computer .screen--low .combat-stage.combat-stage--choosing > .combat-classes, .computer.larger-text .screen--low .combat-stage > .combat-classes, .computer.larger-text .screen--low .combat-stage.combat-stage--choosing > .combat-classes { height: 56px; }
+.computer .screen--low .combat-classes > .class-button { justify-content: center; }
+.computer .screen--low .combat-classes > .class-button > .class-button__picture { display: none; }
+.computer .screen--low .combat-loadout-panel, .computer .screen--low .combat-stage--choosing .combat-loadout-panel, .computer.larger-text .screen--low .combat-loadout-panel, .computer.larger-text .screen--low .combat-stage--choosing .combat-loadout-panel { padding-top: 94px; }
+.computer .screen--low .combat-worn-set { top: 96px; }
 .computer.larger-text .combat-stage > .combat-stage__health-row { margin-left: 408px; }
 .computer.larger-text .combat-stage__footer { left: 426px; }
 .computer .combat-loadout-panel > .combat-panel-heading { display: none; }
-.computer .special-slot, .computer .special-slot:hover { border-radius: 0; }
-.computer .combat-worn-set { top: 58px; right: 28px; font-size: var(--text-16); color: var(--words-quiet); }
-/* The gear hangs like a body on the board. The small things lie on the shelf below. */
-.computer .combat-loadout-panel > .combat-equipment-slots { margin: 0; padding: 0; background-image: var(--shelf); background-size: 100% 16px; background-position-x: left; background-position-y: bottom; background-repeat: no-repeat; }
+.computer .special-slot, .computer .special-slot:hover { border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-radius: 0; }
+.computer .special-slot:hover, .computer .special-slot:focus { background-image: var(--plate-lit); }
+.computer .special-slot.special-slot--full, .computer .special-slot.special-slot--full:hover { background-image: var(--plate-on); }
+.computer .combat-worn-set { top: 152px; right: 26px; width: 31%; -unity-text-align: upper-right; white-space: normal; font-size: var(--text-16); color: var(--words-quiet); }
+/* Every piece has its own place, where it always was. What is empty is a chalk drawing in its box. */
+.computer .combat-loadout-panel > .combat-equipment-slots { margin: 0; padding: 0; }
 .computer .combat-equipment-slots .combat-equipment-spacer { display: none; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { position: absolute; max-height: none; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { background-color: var(--touch); }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--helmet { left: 33%; top: 0%; width: 34%; height: 18.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--weapon { left: 0%; top: 17%; width: 31%; height: 24%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--chest { left: 31%; top: 18.5%; width: 38%; height: 25.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--offhand { left: 70%; top: 18.5%; width: 30%; height: 22%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--potion { left: 3%; top: 45%; width: 27%; height: 19%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--legs { left: 31%; top: 44%; width: 38%; height: 23%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ammo { left: 70%; top: 45%; width: 27%; height: 19%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--boots { left: 33%; top: 67%; width: 34%; height: 17%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ring1 { left: 4%; top: 86%; width: 22%; height: 11.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--charm { left: 28%; top: 86%; width: 22%; height: 11.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--accessory { left: 51%; top: 86%; width: 22%; height: 11.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ring2 { left: 75%; top: 86%; width: 22%; height: 11.5%; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear--uncommon, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear--rare, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear--legendary { border-width: 0; border-bottom-width: 3px; }
-.computer .combat-equipment-slots .gear-slot .gear-slot__shade, .computer .combat-equipment-slots .gear-slot .gear-slot__word { display: none; }
-.computer .combat-equipment-slots .gear-cell--potion.gear-slot--empty .gear-slot__word, .computer .combat-equipment-slots .combat-equipment-slot--makeshift.gear-slot .gear-slot__word { display: flex; left: -14px; right: -14px; overflow: visible; color: var(--bad); }
-.computer .combat-equipment-slots .gear-slot .gear-slot__count { left: 0; right: 0; -unity-text-align: lower-center; color: var(--words); }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-slot, .computer .combat-equipment-slots .combat-equipment-slot.gear-slot:hover { position: absolute; width: 31.5%; height: 18.6%; max-height: none; margin: 0; padding: 0; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--helmet { left: 34.25%; top: 0; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ring1 { left: 0; top: 20.35%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--charm { left: 34.25%; top: 20.35%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--accessory { left: 68.5%; top: 20.35%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--weapon { left: 0; top: 40.7%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--chest { left: 34.25%; top: 40.7%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--offhand { left: 68.5%; top: 40.7%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--potion { left: 0; top: 61.05%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--legs { left: 34.25%; top: 61.05%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ring2 { left: 68.5%; top: 61.05%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--boots { left: 34.25%; top: 81.4%; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--ammo { left: 68.5%; top: 81.4%; }
+.computer .gear-slot, .computer .gear-slot:hover, .computer .combat-equipment-slot.gear-slot, .computer .combat-equipment-slot.gear-slot:hover, .computer .equipment-doll__slot.gear-slot, .computer .equipment-doll__slot.gear-slot:hover { border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-radius: 0; }
+.computer .gear-slot:hover, .computer .combat-equipment-slot.gear-slot:hover, .computer .equipment-doll__slot.gear-slot:hover { background-image: var(--plate-lit); }
+/* The color of a find goes round its box. */
+.computer .gear-slot.gear--uncommon, .computer .gear-slot.gear--rare, .computer .gear-slot.gear--legendary, .computer .gear-slot.gear--uncommon:hover, .computer .gear-slot.gear--rare:hover, .computer .gear-slot.gear--legendary:hover { border-width: 2px; }
+.computer .gear-slot .gear-slot__shade { display: none; }
+/* The word stands below the picture and not on it. */
+.computer .gear-slot .gear-slot__picture { left: 3px; right: 3px; top: 4px; bottom: 20px; }
+.computer.larger-text .gear-slot .gear-slot__picture { bottom: 24px; }
+.computer .combat-equipment-slots--small .gear-slot .gear-slot__picture { bottom: 3px; }
+.computer .combat-equipment-slots--small .gear-slot .gear-slot__word { display: none; }
+.computer .gear-slot .gear-slot__word { padding-bottom: 3px; color: var(--words); }
+.computer .gear-slot.gear-slot--empty .gear-slot__word, .computer .gear-slot.gear-slot--taken .gear-slot__word { color: var(--words-quiet); }
+.computer .combat-equipment-slots .gear-cell--potion.gear-slot--empty .gear-slot__word, .computer .combat-equipment-slots .combat-equipment-slot--makeshift.gear-slot .gear-slot__word { color: var(--bad); }
 
 .computer .combat-loadout-panel > .next-gear { margin: 6px 0 0 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-loadout-panel > .next-gear .next-gear__title { font-size: var(--text-16); -unity-font-style: bold; color: var(--words-quiet); }
@@ -1130,22 +1148,8 @@
 .computer .combat-gear-row { margin: 6px 0 0 0; justify-content: flex-start; }
 .computer .combat-gear-row .special-slot { width: 54px; height: 54px; }
 .computer .combat-loadout-panel > .gear-bonus-pair { justify-content: flex-start; margin-top: 6px; }
-.computer .combat-loadout-panel > .gear-bonus-pair > .button,
-.computer .combat-loadout-panel > .gear-bonus-pair > .button:hover:enabled,
-.computer .combat-loadout-panel > .gear-bonus-pair > .button:active:enabled,
-.computer .combat-loadout-panel > .gear-bonus-pair > .button:disabled,
-.computer .combat-loadout-panel > .combat-gear-row > .button,
-.computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled,
-.computer .combat-loadout-panel > .combat-gear-row > .button:active:enabled,
-.computer .combat-loadout-panel > .combat-gear-row > .button:disabled,
-.computer .combat-loadout-panel > .combat-gear-more > .button,
-.computer .combat-loadout-panel > .combat-gear-more > .button:hover:enabled,
-.computer .combat-loadout-panel > .combat-gear-more > .button:active:enabled,
-.computer .combat-loadout-panel > .combat-gear-more > .button:disabled {
-    background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: var(--line); text-shadow: 0 1px 3px rgb(0, 0, 0); color: var(--words); font-size: var(--text-17); min-width: 0; min-height: 0; height: auto; flex-grow: 0; flex-basis: auto; width: auto; margin: 4px 14px 0 0; padding: 4px 6px 5px 6px;
-}
-.computer .combat-loadout-panel > .gear-bonus-pair > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-more > .button:hover:enabled { border-color: var(--words); color: var(--words-lit); }
-.computer .combat-loadout-panel > .combat-gear-row > .button, .computer .combat-loadout-panel > .combat-gear-row > .button:hover:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:active:enabled, .computer .combat-loadout-panel > .combat-gear-row > .button:disabled { margin: 0 0 0 16px; }
+.computer .combat-loadout-panel > .gear-bonus-pair > .button, .computer .combat-loadout-panel > .combat-gear-row > .button, .computer .combat-loadout-panel > .combat-gear-more > .button { flex-grow: 0; flex-basis: auto; width: auto; min-width: 0; min-height: 40px; height: auto; margin: 4px 10px 0 0; padding: 4px 16px; font-size: var(--text-17); }
+.computer .combat-loadout-panel > .combat-gear-row > .button { margin: 0 0 0 auto; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
 .computer .combat-scene > .move-warning { left: 46.6%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgb(18, 8, 7); }
@@ -1424,21 +1428,13 @@
 .computer .skill-equipment-modal__footer, .computer .skill-equipment-modal__count { display: none; }
 .computer .skill-equipment-modal__toolbar { margin: 0 0 8px 266px; padding: 0; border-width: 0; }
 
-/* ===== Work gear: the same body on a board as in combat ===== */
+/* ===== Work gear: the same boxes on a board as in combat ===== */
 .computer .equipment-drawer { border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: tiled; padding-top: 14px; padding-right: 34px; padding-bottom: 18px; }
 .computer .equipment-drawer .equipment-drawer__close { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
 .computer .equipment-drawer__title, .computer #equipment-info { font-size: var(--text-17); color: var(--words-quiet); }
 .computer .equipment-drawer__title { font-size: var(--text-22); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .equipment-drawer__header { margin-bottom: 0; padding: 0 0 0 10px; border-width: 0; }
-.computer .equipment-drawer .equipment-doll__slot, .computer .equipment-drawer .equipment-doll__slot:hover, .computer .equipment-drawer .equipment-doll__slot.equipment-doll__slot--filled { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .equipment-drawer .equipment-doll__slot:hover { background-color: var(--touch); }
-.computer .equipment-drawer .equipment-doll__slot.gear--uncommon, .computer .equipment-drawer .equipment-doll__slot.gear--rare, .computer .equipment-drawer .equipment-doll__slot.gear--legendary { border-bottom-width: 3px; }
-.computer .equipment-drawer .gear-slot__shade { display: none; }
-/* An empty place is a chalk drawing on the wood, above its word. */
-.computer .gear-slot.gear-slot--empty .gear-slot__picture { bottom: 21px; opacity: 0.9; }
-.computer.larger-text .gear-slot.gear-slot--empty .gear-slot__picture { bottom: 25px; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear-slot--empty .gear-slot__picture { bottom: 2px; opacity: 0.8; }
-.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--potion.gear-slot.gear-slot--empty .gear-slot__picture { bottom: 21px; }
+.computer .gear-slot.gear-slot--empty .gear-slot__picture { opacity: 0.85; }
 .computer.larger-text .equipment-drawer { padding-top: 6px; padding-bottom: 10px; }
 .computer.larger-text .equipment-drawer .equipment-drawer__close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 .computer .equipment-drawer .equipment__summary { margin: 0 0 12px 0; padding: 0; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
