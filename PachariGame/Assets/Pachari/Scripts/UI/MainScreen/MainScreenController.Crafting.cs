@@ -137,6 +137,7 @@ namespace Pachari.UI
             {
                 actionList.EnableInClassList("armor-recipes", armour);
                 actionList.EnableInClassList(SquaresClass, HasSquares);
+                actionList.EnableInClassList("actions--sets", HasSquares && sets != null);
                 craftingPanels.EnableInClassList("armor-panel", armour);
                 cards.Clear();
                 actionList.Clear();

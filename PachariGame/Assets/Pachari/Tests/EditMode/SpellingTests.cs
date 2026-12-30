@@ -8,6 +8,7 @@ using Pachari.Game;
 using Pachari.Localization;
 using Pachari.Save;
 using Pachari.Skills;
+using Pachari.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -98,7 +99,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AChestFromADungeonKeepsItsOwnPictureWhenItOpens([Values(1, 5)] int count)
+        public void AChestFromADungeonShowsWhichOneItIsWhenItOpens([Values(1, 5)] int count)
         {
             Call("Bind", Play(99, false));
             var session = (GameSession)Get("currentSession");
@@ -112,11 +113,11 @@ namespace Pachari.Tests
                 {
                     session.Inventory.Add(chest.Id, count);
                     Call("OpenFromBank", chest.Id, count);
-                    var picture = root.Q(className: "chest-window__stage").Q<Image>();
-                    Assert.IsTrue(picture.ClassListContains("chest-window__open"), chest.Id);
-                    Assert.AreSame(chest.Icon, picture.image, chest.Id);
-                    Assert.IsNotNull(root.Q(className: "chest-window__stage--open"), "and it glows");
-                    Assert.AreNotSame(journal, picture.image);
+                    var window = root.Q("chest-window");
+                    Assert.AreEqual((count > 1 ? $"{count} × " : "") + chest.DisplayName, window.Q<Label>(className: "chest-got__name").text);
+                    if (!ChestPictures.HasOwn(chest.Id)) Assert.AreSame(chest.Icon, window.Q<Image>(className: "chest-got__chest").image, chest.Id);
+                    Assert.IsNotEmpty(window.Query(className: "chest-got__find").ToList(), chest.Id);
+                    Assert.IsFalse(window.Query<Image>().ToList().Any(i => i.image == journal));
                 }
             }
             finally { GameSettings.ScreenEffects = effects; }

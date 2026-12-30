@@ -209,6 +209,7 @@
 .gather-panel .gather-card .action-card__time { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 /* 390: news come and go to the right of it. */
 .gather-panel .gather-card.gather-card--many > .action-card__needs { max-width: 620px; }
+.gather-panel .gather-card .gather-card__level { width: 100%; margin: 3px 0 0 0; padding: 0; font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .gather-panel .gather-card > .action-card__needs { flex-direction: row; flex-wrap: wrap; max-width: 390px; margin: 8px 0 0 0; padding: 0; border-width: 0; }
 .gather-panel .gather-card .action-card__need { margin: 0 20px 4px 0; }
 .gather-panel .gather-card .action-card__need-icon { width: 32px; height: 32px; margin-right: 6px; }
@@ -237,19 +238,20 @@
 .computer .action-card--recipe .action-card__info-row { flex-grow: 0; width: auto; margin: 0; padding: 0; }
 .computer .action-card--recipe .action-card__owned { display: none; }
 .computer .action-card--recipe .action-card__info, .computer .action-card--recipe .action-card__time { margin: 0; padding: 0; font-size: var(--text-16); -unity-font-style: normal; white-space: nowrap; color: var(--words-quiet); }
-.computer .action-card--recipe .armor-guard { width: 100%; margin: 0; padding: 0; font-size: var(--text-15); color: var(--words-quiet); }
+.computer .action-card--recipe .action-card__time, .computer .action-card--recipe .armor-guard { margin: 0 0 0 6px; }
+.computer .action-card--recipe .armor-guard { padding: 0; font-size: var(--text-16); -unity-font-style: normal; white-space: nowrap; color: var(--words-quiet); }
 .computer .action-card--recipe > .action-card__needs { flex-direction: column; margin: 3px 0 0 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .computer .action-card--recipe > .action-card__needs.action-card__needs--many { flex-direction: row; flex-wrap: wrap; }
 .computer .action-card--recipe .action-card__need { flex-direction: row; align-items: center; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.computer .action-card--recipe .action-card__needs--many .action-card__need { margin: 0 12px 0 0; }
+.computer .action-card--recipe .action-card__needs--many .action-card__need { margin: 0 9px 0 0; }
 .computer .action-card--recipe .action-card__need-icon { width: 25px; height: 25px; margin: 0 6px 0 0; }
-.computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 32px; height: 32px; margin: 0 4px 0 0; }
+.computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 27px; height: 27px; margin: 0 3px 0 0; }
 .computer .action-card--recipe .action-card__need-have { flex-shrink: 0; margin: 0 7px 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: var(--good); }
 .computer .action-card--recipe .action-card__need--missing .action-card__need-have { color: var(--bad); }
 .computer .action-card--recipe .action-card__needs--many .action-card__need-have { margin: 0; }
 .computer .action-card--recipe .action-card__need-name { flex-grow: 0; flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--words); }
 .computer .action-card--recipe .action-card__needs--many .action-card__need-name { display: none; }
-.computer .action-card--recipe > .action-card__buff, .computer .action-card--recipe > .action-card__lock { margin: 2px 0 0 0; padding: 0; font-size: var(--text-15); white-space: nowrap; overflow: hidden; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.computer .action-card--recipe > .action-card__buff, .computer .action-card--recipe > .action-card__lock { margin: 2px 0 0 0; padding: 0; font-size: var(--text-14); white-space: nowrap; overflow: hidden; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .action-card--recipe > .action-card__corner { right: 11px; top: 8px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .action-card--recipe > .action-card__corner > .action-card__bank-symbol { width: 19px; height: 19px; margin: 0 4px 0 0; }
 .computer .action-card--recipe > .action-card__corner > .action-card__corner-count { font-size: var(--text-16); color: var(--words); }
@@ -258,9 +260,16 @@
 .computer .action-card--recipe > .bar > .bar__fill { background-image: none; border-radius: 2px; background-color: var(--bar); }
 .computer .action-card--recipe > .best-xp { left: 9px; right: auto; top: 7px; bottom: auto; }
 .computer .action-card--recipe .action-card__mystery-mark { display: none; }
+.computer .action-card--recipe.action-card--mystery .action-card__icon-frame { top: -36px; }
 .computer .action-card--recipe .action-card__mystery-level { margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: normal; white-space: normal; -unity-text-align: middle-left; color: var(--words-quiet); }
 .action-card__shadow { --unity-image-tint-color: rgb(82, 72, 92); }
-/* The four pieces of a set stand below its name. */
+/* The four pieces of a set stand below its name. They are narrower than other recipes. */
+.computer .actions--sets.actions--squares > .action-card--recipe, .computer .actions--sets.actions--squares > .action-card--recipe:hover, .computer .actions--sets.actions--squares > .action-card--recipe.action-card--selected, .computer .actions--sets.actions--squares > .action-card--recipe.action-card--selected:hover, .computer .actions--sets.actions--squares > .action-card--recipe.action-card--active, .computer .actions--sets.actions--squares > .action-card--recipe.action-card--mystery, .computer .actions--sets.actions--squares > .action-card--recipe.action-card--mystery:hover { padding: 6px 8px 8px 86px; }
+.computer .actions--sets .action-card--recipe .action-card__icon-frame, .computer .actions--sets .action-card--recipe:hover .action-card__icon-frame { left: -82px; width: 74px; height: 96px; }
+.computer .actions--sets .action-card--recipe .action-card__top { padding: 0 42px 0 0; }
+.computer .actions--sets .action-card--recipe .action-card__name { font-size: var(--text-17); }
+.computer .actions--sets .action-card--recipe .action-card__info-row { width: 100%; }
+.computer .actions--sets .action-card--recipe .action-card__time { margin: 0; }
 .computer .actions--squares > .armor-set-head { flex-direction: row; align-items: center; justify-content: flex-start; margin: 2px 0 5px 0; padding: 0 0 0 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .armor-set-head .armor-set-head__name { margin: 0; font-size: var(--text-20); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .armor-set-head .armor-set-head__level { margin: 0 0 0 12px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -278,7 +287,7 @@
 .computer .crafting-panel .crafting-panel__summary { margin: 3px 0 0 0; padding: 0; font-size: var(--text-17); color: var(--words); }
 .computer .crafting-panel .crafting-panel__status { margin: 6px 0 0 0; padding: 0; font-size: var(--text-16); color: var(--words-quiet); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .crafting-panel .crafting-panel__section { margin: 10px 0 4px 0; padding: 0; font-size: var(--text-15); letter-spacing: 1px; color: var(--words-quiet); }
-.computer .crafting-panel .crafting-item-row, .computer .crafting-panel .crafting-item-row:hover { min-height: 50px; margin: 0 0 5px 0; padding: 3px 10px 3px 7px; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
+.computer .crafting-panel .crafting-item-row, .computer .crafting-panel .crafting-item-row:hover { min-height: 48px; margin: 0 0 4px 0; padding: 3px 10px 3px 7px; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
 .computer .crafting-panel .crafting-item-row:hover { background-image: var(--plate-lit); }
 .computer .crafting-panel .crafting-item-row__icon { width: 42px; height: 42px; margin: 0 9px 0 0; }
 .computer .crafting-panel .crafting-item-row__name { margin: 0; padding: 0; font-size: var(--text-17); white-space: normal; color: var(--words); }
@@ -300,7 +309,7 @@
 /* The cauldrons, each in its own box, above the recipes. */
 .computer .skill-detail-host--place .cauldrons { width: 100%; margin: 0 0 10px 0; }
 .computer .skill-detail-host--place .cauldrons__title { display: none; }
-.computer .skill-detail-host--place .cauldrons__head { margin: 0; }
+.computer .skill-detail-host--place .cauldrons__head { margin: 0; padding: 4px 12px 0 12px; background-color: rgba(14, 9, 10, 0.975); }
 .computer .skill-detail-host--place .cauldrons__amounts { flex-grow: 1; justify-content: flex-start; }
 .computer .skill-detail-host--place .cauldrons__caption { margin: 0 6px 0 0; padding: 0 0 6px 0; background-color: rgba(0, 0, 0, 0); font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .skill-detail-host--place .button.cauldrons__amount, .computer .skill-detail-host--place .button.cauldrons__amount:hover:enabled, .computer .skill-detail-host--place .button.cauldrons__amount:active:enabled { min-width: 0; min-height: 0; margin: 0 4px; padding: 3px 9px 11px 9px; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
@@ -308,8 +317,7 @@
 .computer .skill-detail-host--place .button.cauldrons__amount.cauldrons__amount--picked, .computer .skill-detail-host--place .button.cauldrons__amount.cauldrons__amount--picked:hover:enabled { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 84px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; color: var(--words-chosen); }
 .computer .skill-detail-host--place .button.cauldrons__shop, .computer .skill-detail-host--place .button.cauldrons__shop:hover:enabled, .computer .skill-detail-host--place .button.cauldrons__shop:active:enabled { min-width: 0; min-height: 0; margin: 0 0 6px 0; padding: 2px 6px 5px 6px; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; border-bottom-width: 2px; border-color: var(--line); }
 .computer .skill-detail-host--place .button.cauldrons__shop:hover:enabled { border-color: var(--words); color: var(--words-lit); }
-.computer .skill-detail-host--place .cauldrons__lines { position: absolute; right: 100px; top: 0; align-items: flex-end; margin: 0; padding: 4px 0 0 0; background-color: rgba(0, 0, 0, 0); }
-.computer.larger-text .skill-detail-host--place .cauldrons__lines { position: relative; right: 0; align-items: flex-start; padding: 0 0 4px 0; }
+.computer .skill-detail-host--place .cauldrons__lines { margin: 0 0 8px 0; padding: 0 12px 6px 12px; border-radius: 0; background-color: rgba(14, 9, 10, 0.975); }
 .computer .skill-detail-host--place .cauldrons__facts { font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .skill-detail-host--place .cauldrons__brews { font-size: var(--text-16); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .skill-detail-host--place .cauldron, .computer .skill-detail-host--place .cauldron.cauldron--brewing, .computer .skill-detail-host--place .cauldron.cauldron--ready { align-items: center; margin: 0 10px 0 0; padding: 6px 8px 10px 8px; background-color: rgba(0, 0, 0, 0); background-image: var(--plate); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; -unity-background-image-tint-color: white; border-width: 0; border-radius: 0; }
@@ -1813,3 +1821,31 @@
 .computer.larger-text .party--place .raid-fight--field .raid__column--group { width: 27%; }
 /* A flash of a boss has no edge. */
 .computer .move-fx__veil { background-image: url("../Art/UI/Painted/breath.png"); -unity-slice-left: 80; -unity-slice-right: 80; -unity-slice-top: 80; -unity-slice-bottom: 80; -unity-slice-scale: 1px; -unity-slice-type: sliced; }
+
+/* ===== A chest opens: it stands from the front on dark ground, and the window comes over it ===== */
+.computer .chest-shade { background-color: rgba(14, 9, 7, 0.985); }
+.chest-opening { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.chest-opening__dim { background-color: rgb(12, 8, 6); }
+.chest-got { position: absolute; left: 6px; width: 532px; bottom: 318px; max-height: 566px; padding: 26px 30px 24px 30px; background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; transform-origin: 50% 100%; }
+.chest-got.chest-got--many { left: -108px; width: 760px; }
+.computer.larger-text .chest-got { left: -48px; width: 640px; bottom: 236px; max-height: 640px; }
+.computer.larger-text .chest-got.chest-got--many { left: -198px; width: 940px; }
+.chest-got__title { margin: 0; padding: 0; font-size: var(--text-30); -unity-text-align: upper-center; color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.game-fonts .chest-got__title, .game-fonts .chest-got__item { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.chest-got__from { flex-direction: row; flex-shrink: 0; align-items: center; justify-content: center; margin: 2px 0 10px 0; }
+.chest-got__chest { width: 38px; height: 38px; margin: 0 8px 0 0; }
+.chest-got__name { margin: 0; padding: 0; font-size: var(--text-17); color: var(--words-quiet); }
+.chest-got__finds { flex-shrink: 1; min-height: 70px; }
+.chest-got--many .chest-got__finds .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.chest-got__find { flex-direction: row; align-items: center; min-height: 78px; padding: 0 6px; }
+.chest-got--many .chest-got__find { width: 50%; min-height: 60px; }
+.chest-got__slot { flex-shrink: 0; width: 64px; height: 64px; margin: 0 16px 0 0; }
+.chest-got--many .chest-got__slot { width: 50px; height: 50px; margin: 0 12px 0 0; }
+.chest-got__picture { width: 100%; height: 100%; }
+.chest-got__words { flex-shrink: 1; flex-grow: 1; min-width: 0; }
+.chest-got__item { margin: 0; padding: 0; font-size: var(--text-21); white-space: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.chest-got--many .chest-got__item { font-size: var(--text-17); }
+.chest-got__note { margin: 1px 0 0 0; padding: 0; font-size: var(--text-16); white-space: normal; color: var(--words-quiet); }
+.chest-got--many .chest-got__note { font-size: var(--text-15); }
+.chest-got__buttons { flex-direction: row; flex-shrink: 0; justify-content: center; margin: 14px 0 0 0; }
+.computer .chest-got__buttons > .button { min-width: 150px; min-height: 50px; margin: 0 7px; padding: 5px 20px; font-size: var(--text-18); }

@@ -63,7 +63,7 @@ namespace Pachari.UI
             float most = Mathf.Floor(Mathf.Max(SideLeast + other, view - begins - SideGap));
             // The large picture gives way first when there is little room for the words. It only looks at the window and not at the page,
             // whose height it changes itself.
-            if (craftingSelectedIcon != null) craftingSelectedIcon.style.height = other > 0f ? 64f : Mathf.Round(Mathf.Clamp((view - 540f) * .45f, 64f, 150f));
+            if (craftingSelectedIcon != null) craftingSelectedIcon.style.height = other > 0f ? 64f : Mathf.Round(Mathf.Clamp((view - 620f) * .45f, 64f, 150f));
             float top = Mathf.Round(Mathf.Clamp(scroll.scrollOffset.y - begins + SideGap, 0f, Mathf.Max(0f, high - panel.layout.height)));
             // Between two pixels the height of the running work differs by one with each layout: following it would never end.
             var before = panel.style.maxHeight;

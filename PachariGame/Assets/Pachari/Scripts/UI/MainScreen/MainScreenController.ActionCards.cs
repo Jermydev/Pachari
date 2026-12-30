@@ -68,6 +68,7 @@ namespace Pachari.UI
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             actionList.EnableInClassList(SquaresClass, HasSquares);
+            actionList.RemoveFromClassList("actions--sets");
             actionList.EnableInClassList("actions--places", HasGatherCard);
             actionList.EnableInClassList("actions--tabbed", GatherAreas.Of(selected.Id).Count > 0);
             bool craftingSkill = IsCraftingSkill(selected);
@@ -290,7 +291,9 @@ namespace Pachari.UI
             labels.Add(time);
             if (action.Category == "Armor" && action.Item != null)
             {
-                var guard = new Label($"{ClassDefence.ArmourText(action.Item, "  ·  ")}  ·  {action.Item.WearStyleName} {action.Item.RequiredSkillLevel}");
+                string words = ClassDefence.ArmourText(action.Item, "  ·  ");
+                // On its box only how much it protects: the panel and its own card say the rest.
+                var guard = new Label(square ? "·  " + words.Split("  ·  ")[0] : $"{words}  ·  {action.Item.WearStyleName} {action.Item.RequiredSkillLevel}");
                 guard.AddToClassList("armor-guard");
                 labels.Add(guard);
             }
@@ -407,13 +410,13 @@ namespace Pachari.UI
             card.Add(materials);
             if (action.Item != null && action.Item.HasSkillBuff)
             {
-                var buff = new Label($"Meal bonus: {BuffText(action.Item)}");
+                var buff = new Label(recipe ? BuffText(action.Item) : $"Meal bonus: {BuffText(action.Item)}") { tooltip = recipe ? $"Meal bonus: {BuffText(action.Item)}" : "" };
                 buff.AddToClassList("action-card__buff");
                 card.Add(buff);
             }
-            infoRow.Add(ownedRow);
+            if (!recipe) infoRow.Add(ownedRow); // its corner says it
             // The large one in front of a gathering page says it in full, as everywhere.
-            if (front) labels.Add(Words($"Requires {action.Skill.DisplayName} level {action.RequiredLevel}", "action-card__level"));
+            if (front) labels.Add(Words($"Requires {action.Skill.DisplayName} level {action.RequiredLevel}", "gather-card__level"));
             card.Add(lockLabel);
             card.Add(bar);
             Label cornerCount = null;
@@ -517,7 +520,7 @@ namespace Pachari.UI
         {
             if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
             long boosted = runner.ExperienceFor(card.Action);
-            string text = card.IsFront ? $"{boosted:N0} XP" : card.IsRecipe ? $"Level {card.Action.RequiredLevel}  ·  {boosted:N0} XP  ·  " : CardInfoText(card.Action);
+            string text = card.IsFront ? $"{boosted:N0} XP" : card.IsRecipe ? $"Level {card.Action.RequiredLevel}  ·  {boosted:N0} XP" : CardInfoText(card.Action);
             if (card.Info.text != text) card.Info.text = text;
             sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
             parts ??= XpBonusText.Parts(sources);
@@ -534,7 +537,7 @@ namespace Pachari.UI
             var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
             if (card.ShownTime == shown) return;
             card.ShownTime = shown;
-            string text = card.IsFront ? $"every {ActionTime(seconds)}" : card.IsRecipe ? running ? $"{left:0.0}s left" : ActionTime(seconds) : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
+            string text = card.IsFront ? $"every {ActionTime(seconds)}" : card.IsRecipe ? (action.Category == "Armor" ? "" : "·  ") + (running ? $"{left:0.0}s left" : ActionTime(seconds)) + (action.Quantity > 1 ? $"  ·  makes {action.Quantity}" : "") : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
             if (card.IsFront || card.IsRecipe) card.Time.tooltip = TimeText(action, seconds);
             if (card.Time.text != text) card.Time.text = text;
         }

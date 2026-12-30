@@ -1,0 +1,5 @@
+# One line for each kind of chest that has its own pictures from the front (see ChestPictures).
+# Its name is the id of the item. Beside this file stand <name>_closed.png, <name>_half.png and <name>_open.png: square, the feet and the body at the same place in all three.
+# The numbers are parts of that square. From the top: the hinge, the upper edge of the front wall, the feet. Then the middle of the lock, from the left and from the top.
+# "chest" is the plain one. Every kind without a line opens as this one.
+chest 0.524 0.668 0.929 0.500 0.770

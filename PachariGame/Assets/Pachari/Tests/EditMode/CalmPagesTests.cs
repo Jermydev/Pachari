@@ -59,7 +59,7 @@ namespace Pachari.Tests
             foreach (string part in new[] { "action-card__info", "action-card__time", "action-card__needs" }) Assert.IsTrue(Shown(iron.Q(className: part)), part);
             StringAssert.StartsWith("Level 16  ·  ", iron.Q<Label>(className: "action-card__info").text);
             StringAssert.Contains(" XP", iron.Q<Label>(className: "action-card__info").text);
-            StringAssert.EndsWith("s", iron.Q<Label>(className: "action-card__time").text);
+            StringAssert.IsMatch("^·  [0-9.]+s$", iron.Q<Label>(className: "action-card__time").text);
             string Needs() => string.Join(", ", iron.Query(className: "action-card__need").ToList().Select(n => n.Q<Label>(className: "action-card__need-have").text + " " + n.Q<Label>(className: "action-card__need-name").text));
             Assert.AreEqual("0/2 Iron Ore, 0/1 Coal", Needs());
             Assert.AreEqual(2, iron.Query(className: "action-card__need--missing").ToList().Count);

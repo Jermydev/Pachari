@@ -17,7 +17,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private const string SquaresClass = "actions--squares", SmallCard = "action-card--small", RecipeBox = "action-card--recipe";
-        private const float RecipeWidth = 336f, PieceWidth = 262f, SquareGap = 12f, RecipeHeight = 116f;
+        private const float RecipeWidth = 336f, PieceWidth = 262f, SquareGap = 12f, RecipeHeight = 116f, PieceHeight = 136f;
         private const int MostInARow = 4;
 
         private bool AllCardsLarge => phoneLayout || GameSettings.ShowEverything;
@@ -41,7 +41,7 @@ namespace Pachari.UI
         {
             int columns = Mathf.Clamp(Mathf.FloorToInt(width / ((sets ? PieceWidth : RecipeWidth) * (1f + LettersLarger * .6f) + SquareGap)), 1, MostInARow);
             if (sets && columns == 3) columns = 2;
-            return (columns, Mathf.Floor(width / columns));
+            return (columns, Mathf.Floor(width / columns - 1.5f)); // whole pixels: without a little room the last box of a row could wrap
         }
 
         // 0 with the usual letters, 0.4 at 140%.
@@ -51,8 +51,9 @@ namespace Pachari.UI
         {
             if (HasGatherCard) { LayOutRidges(container, width); return; }
             if (container.style.height != StyleKeyword.Null) container.style.height = StyleKeyword.Null; // a ridge says its own
-            var (_, step) = RecipeColumns(width, container.Q(className: SetHead) != null);
-            float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .8f));
+            bool sets = container.Q(className: SetHead) != null;
+            var (_, step) = RecipeColumns(width, sets);
+            float height = Mathf.Ceil((sets ? PieceHeight : RecipeHeight) * (1f + LettersLarger * .8f));
             LayOutArmorSets(container, width, step, height);
             foreach (var child in container.Children())
                 if (child.ClassListContains("action-card")) SetSize(child, step - SquareGap, height);
