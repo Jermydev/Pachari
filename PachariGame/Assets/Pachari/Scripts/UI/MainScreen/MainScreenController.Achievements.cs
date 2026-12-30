@@ -25,10 +25,19 @@ namespace Pachari.UI
             currentSession.Achievements.Changed -= OnContentChanged;
         }
 
+        /// <summary>Its painted sign; the few without one have a picture the game has already.</summary>
+        internal static Texture2D PictureOf(Achievement achievement) => Signs.Of(achievement) ?? achievement.Id switch
+        {
+            "stories" => JournalPicture("story_page"),
+            "map_1" => JournalPicture("treasure"),
+            "pet_5" or "pet_all" => Signs.Of("goal_pet_1"),
+            _ => null,
+        };
+
         private void OnAchievementUnlocked(Achievement achievement)
         {
             notifications.AddEvent($"Achievement: {achievement.Name} (+{achievement.GoldReward:N0} gold)", DateTime.Now);
-            ShowContentToast(null, $"Achievement: {achievement.Name}", $"{achievement.Text} +{achievement.GoldReward:N0} gold.", () => OpenBoardTab(BoardTab.Achievements));
+            ShowContentToast(PictureOf(achievement), $"Achievement: {achievement.Name}", $"{achievement.Text} +{achievement.GoldReward:N0} gold.", () => OpenBoardTab(BoardTab.Achievements));
         }
 
         // One line for everything an older save already earned, instead of a toast for each.
@@ -67,6 +76,7 @@ namespace Pachari.UI
 
                 var card = Div("quest-card", "achievement-card");
                 if (earned) card.AddToClassList("quest-card--complete");
+                card.Add(Signs.Picture(PictureOf(achievement), "achievement-card__sign"));
                 var body = Div("quest-card__body");
                 body.Add(Words(achievement.Category.ToUpperInvariant(), "quest-card__eyebrow"));
                 body.Add(Words(achievement.NameFor(currentSession), "quest-card__title", "achievement-card__name"));

@@ -501,6 +501,7 @@ namespace Pachari.UI
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
+            Signs.PutOn(stanceButton, Signs.Of(style, combat.StanceOf(style)));
             stanceButton.tooltip = StanceHelp(style);
             stageRun.tooltip = combat.RunAwayText;
             stageRun.SetEnabled(combat.IsActive);

@@ -68,6 +68,7 @@ namespace Pachari.UI
                 "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
                 "event" => Resources.Load<Texture2D>("Pachari/Events/" + id),
                 "special" => Resources.Load<Texture2D>("Pachari/Specials/" + id),
+                "sign" => Signs.Of(id),
                 _ => null
             };
         }

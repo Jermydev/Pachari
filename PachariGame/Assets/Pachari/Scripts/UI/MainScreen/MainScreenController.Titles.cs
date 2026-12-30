@@ -35,7 +35,7 @@ namespace Pachari.UI
         /// <summary>Where titles are put on, for every message that gives one.</summary>
         private const string WearTitleHint = "Wear it under Titles in the More menu.";
 
-        /// <summary>The picture of a title as a badge: an icon the game has already, in a frame.</summary>
+        /// <summary>The picture of a title as a badge, in a frame.</summary>
         internal static Texture2D TitlePicture(Title title, Pachari.Skills.SkillDatabase database) => PictureOf(title?.Picture, database);
 
         /// <summary>A picture by its kind and id, as titles and trophies name theirs: "skill:mining", "item:pine_logs".</summary>
@@ -51,6 +51,7 @@ namespace Pachari.UI
                 "enemy" => database.Dungeons.SelectMany(d => d.Waves).Select(w => w?.Enemy).FirstOrDefault(e => e?.Id == id)?.Icon,
                 "pet" => CompanionArt.Icon(CompanionCatalog.ForSkill(id)),
                 "journal" => JournalPicture(id),
+                "sign" => Signs.Of(id),
                 _ => database.FindItem(id)?.Icon,
             };
         }

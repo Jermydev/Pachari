@@ -341,3 +341,20 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 
 - glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
 - cinderhorn_shard, duskwyrm_shard, galeshriek_shard, mirejaw_shard, nightmaw_shard, tidemother_shard, boglight_wand, elite_boglight_wand, rimecaller, elite_rimecaller (the elite ones also in Resources/Pachari/Gear)
+
+## Painted on December 29, 2026: signs beside words (256 px, Assets/Pachari/Resources/Pachari/Signs, userData smooth 128)
+
+They stand beside shop upgrades, achievements, titles, stances, kinds of damage, arrow points, the More menu and the help (Scripts/UI/Signs.cs finds them by id). The first part of the file name is the group.
+
+- damage (4): any_magic, blunt, piercing, slashing
+- goal (67): act_1, act_2, act_3, act_4, actions_1000, actions_25000, actions_250000, all_20, all_brews, all_dungeons, bosses_25, bounty_1, bounty_30, bounty_days_10, bounty_sweep, brew_1, camp_100h, camp_10h, camp_full, camp_goal, camp_goals_25, cauldrons_5, combat_50, combat_99, contract_1, contract_50, first_boss, first_craft, first_dungeon, first_fall, first_gather, first_harvest, first_kill, gold_100m, gold_10k, gold_1m, golden_1, golden_25, harvest_500, kills_100, kills_1000, kills_10000, level_10, level_30, level_60, level_99, nights_all, own_armor, people_all, pet_1, pet_grown, potions_5000, quests_10, quests_all, raid_1, raid_10, raid_joined, struck_back_100, total_1000, total_500, town_1, town_10, town_all, trade_1, trade_25, withstood_1, withstood_1000
+- help (7): choosing_a_fight, dungeons, rarities, sets, trading, trophies, what_next
+- menu (9): bonuses, music, notifications, profiles, settings, statistics, stop_after, titles, you
+- others: seeds, sold_lately, tower, tower_above_the_clouds
+- points (3): blunt, piercing, slashing
+- stance (6): magic_attack, magic_guard, melee_attack, melee_guard, ranged_attack, ranged_guard
+- title (3): grandmaster, monster_sage, monster_scholar
+- tools (11): cooking, farming, fishing, herbalism, hunting, leatherworking, mining, smithing, weaving, woodcutting, woodworking
+- up (52): alchemy_cauldron, alchemy_fire, alchemy_size, all_craft, all_gather, all_gold, all_meals, all_pets, bank, cooking_double, cooking_speed, cooking_third, defence_gold, defence_limit, defence_sips, farming_double, farming_third, fishing_double, fishing_speed, fishing_third, herbalism_speed, herbalism_third, hunting_double, hunting_speed, hunting_third, leatherworking_double, leatherworking_speed, leatherworking_third, magic_gold, magic_loot, magic_respawn, melee_gold, melee_loot, melee_respawn, mining_double, mining_speed, mining_third, ranged_gold, ranged_loot, ranged_respawn, smithing_double, smithing_speed, smithing_third, weaving_double, weaving_speed, weaving_third, woodcutting_double, woodcutting_speed, woodcutting_third, woodworking_double, woodworking_speed, woodworking_third
+
+Mastery (Assets/Pachari/Resources/Pachari/Mastery, userData smooth 256): deep_focus, full_baskets, full_shelves, good_student, good_trader, nothing_wasted, quick_hands, rich_soil, second_wind, watchful_eye, your_choice

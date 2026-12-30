@@ -34,6 +34,7 @@ namespace Pachari.UI
                     { name = "stop-after" };
                 stopAfterButton.AddToClassList("button");
                 stopAfterButton.AddToClassList("stop-after");
+                Signs.PutOn(stopAfterButton, Signs.Of("menu_stop_after"));
                 stopAfterButton.Add(stopAfterCaption = Words("", "stop-after__caption"));
                 stopAfterState = Words("", "stop-after__state");
                 stopAfterButton.Add(stopAfterState);
@@ -47,6 +48,7 @@ namespace Pachari.UI
                     { name = "crafting-stop-after", tooltip = "Make a certain amount, then stop by itself" };
                 craftingStopAfter.AddToClassList("button");
                 craftingStopAfter.AddToClassList("crafting-stop-after");
+                Signs.PutOn(craftingStopAfter, Signs.Of("menu_stop_after"));
                 craftingCreateButton.parent.Insert(craftingCreateButton.parent.IndexOf(craftingCreateButton), craftingStopAfter);
             }
         }
