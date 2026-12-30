@@ -113,7 +113,7 @@ namespace Pachari.Tests
             lines.Add($"XP {N(combat.EstimatedXpPerHour(style))} best {combat.BestHeldFight(style).enemy?.Id} tower {combat.FirstCrushingFloor(style)} {combat.NoArmourNote(style)}");
             foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Where(e => e.Level <= level + 3 && e.Level > level - 30))
                 lines.Add($"{enemy.Id}: hits for {combat.IncomingDamageFrom(enemy, style)}, crushing {combat.CrushingChance(enemy, style)}, falls {N(combat.FallsPerHour(potion, enemy, style))}, old {combat.IsLostByOldArmour(enemy, style)}, " +
-                    $"strong enough {combat.IsStrongEnough(potion, enemy, style)}, wins {combat.WinsBeforeFall(enemy, style)}, needs {string.Join(" ", combat.SuppliesFor(enemy, null, style).Select(Words))}");
+                    $"strong enough {combat.IsStrongEnough(potion, enemy, style)}, needs {string.Join(" ", combat.SuppliesFor(enemy, null, style).Select(Words))}");
             foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel <= level + 3))
             {
                 var need = combat.NeedOf(dungeon, style);
