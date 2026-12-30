@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Skills;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.Tests
@@ -13,6 +14,12 @@ namespace Pachari.Tests
     public class PageChangeTests : PageTests
     {
         private VisualElement Stage => root.Q("combat-stage");
+
+        private void PageOf(float width, float height)
+        {
+            typeof(VisualElement).GetMethod("SetSize", Hidden).Invoke(root.panel.visualTree, new object[] { new Vector2(width, height) });
+            for (int i = 0; i < 3; i++) Picture(300);
+        }
 
         private string AroundTheFight()
         {
@@ -51,6 +58,24 @@ namespace Pachari.Tests
                 foreach (var part in new[] { page, card, behind }) Assert.AreEqual("scene-" + skill.Id, Look(part), $"{part.name} on {skill.Id}");
                 Assert.AreEqual(page.ClassListContains("skill-detail-host--place"), card.ClassListContains("skill-detail-host--place"), skill.Id);
                 Assert.AreEqual((bool)Get("isPlacePage"), page.ClassListContains("skill-detail-host--place"), skill.Id);
+            }
+        }
+
+        [Test]
+        public void AHiddenFightPageDoesNotCountAsNarrow()
+        {
+            Play(60, false);
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            foreach (var (width, narrow) in new[] { (1920f, false), (1500f, true), (1920f, false) })
+            {
+                PageOf(width, 1080f);
+                Call("ShowCombatPage");
+                PageOf(width, 1080f);
+                Assert.AreEqual(narrow, Stage.ClassListContains("combat-stage--narrow"), $"seen at {width}");
+                Call("Select", database.Get("mining"));
+                PageOf(width, 1080f);
+                Assert.AreEqual(DisplayStyle.None, Stage.resolvedStyle.display);
+                Assert.AreEqual(narrow, Stage.ClassListContains("combat-stage--narrow"), $"hidden at {width}");
             }
         }
     }

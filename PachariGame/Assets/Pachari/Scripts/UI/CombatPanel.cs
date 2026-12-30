@@ -94,6 +94,7 @@ namespace Pachari.UI
             combatStage.RegisterCallback<GeometryChangedEvent>(evt =>
             {
                 bool narrow = evt.newRect.width < NarrowStage;
+                if (evt.newRect.width <= 0f) return; // a hidden page has no width, and does not have to be laid out for a narrow one
                 if (evt.target != combatStage || narrow == combatStage.ClassListContains("combat-stage--narrow")) return;
                 combatStage.EnableInClassList("combat-stage--narrow", narrow);
             });
