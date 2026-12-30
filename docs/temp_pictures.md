@@ -4,6 +4,8 @@ Plain placeholders with the word TEMP on them. Each one is replaced by a painted
 
 - `docs/steam_store/achievements/ACH_CAMP_FULL.png` and `ACH_CAMP_FULL_locked.png`: Full House, a full camp with three other players. Until it is painted, it is the picture of Campfire Veteran (`ACH_CAMP_100H`), without the word TEMP.
 
+- `PachariGame/Assets/Pachari/Resources/Pachari/ElementChart/stone.png`, `arrow.png` and `ring.png`: the chart of the six elements, until the owner has chosen one of the three looks. Its code is only `ElementCircle` (`Scripts/UI/ElementChart.cs`) and the styles `.element-circle` (`UI/Painted.uss`).
+
 Runecarving (all below `PachariGame/Assets/Pachari`):
 
 - `Art/Icons/skill_runecarving.png`: the sign of the skill, 256 x 256, clear background.

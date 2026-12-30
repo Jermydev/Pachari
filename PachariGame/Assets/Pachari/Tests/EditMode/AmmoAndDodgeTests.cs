@@ -367,10 +367,10 @@ namespace Pachari.Tests
             var combat = Fighter("magic", 60, 0).Combat;
             CombatEnemyDefinition Foe(CombatDamageType right, params CombatDamageType[] wrong) =>
                 new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new WeakSpot(15, new[] { right }, wrong));
-            Assert.AreEqual(("Your hit chance is 85%. Water would be right for it, but you need water runes for that.", false), combat.MatchupText(Foe(CombatDamageType.Water, CombatDamageType.Fire), "magic"));
-            Assert.AreEqual("Without fire runes your spells have no element. That is right in no part of this fight.", combat.RightPartsText(RaidCatalog.Find("mirejaw"), "magic"));
+            Assert.AreEqual(("Without fire runes your spells have no element. Your hit chance is 85%.", false), combat.MatchupText(Foe(CombatDamageType.Water, CombatDamageType.Fire), "magic"));
+            Assert.AreEqual("Without fire runes your spells have no element.", combat.RightPartsText(RaidCatalog.Find("mirejaw"), "magic"));
             foreach (var dungeon in database.Dungeons)
-                StringAssert.IsMatch(@"^Best here: (\w+), but you need \1 runes for that\. Right for \d of \d(, wrong for \d)?\.$", combat.BestTypeText(dungeon, "magic"), dungeon.Id);
+                StringAssert.IsMatch(@"^Best here: (\w+), but you need \1 runes for that\. \d of \d (is|are) weak to it(, \d resists? it)?\.$", combat.BestTypeText(dungeon, "magic"), dungeon.Id);
         }
 
         // ---- An old save ----

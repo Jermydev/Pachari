@@ -80,7 +80,7 @@ namespace Pachari.Game
                 new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")
-                    .WithDodge("Water beats fire, fire beats ice, ice beats wind, wind beats earth, earth beats lightning, and lightning beats water.")),
+                    .WithDodge("Water beats fire, fire beats ice, ice beats wind, wind beats earth, earth beats lightning, and lightning beats water. In a fight, a click on the element of your enemy shows it.")),
             new HelpPage("specials", "Special attacks and heavy blows",
                 new HelpCard("Two that go off by themselves", "Each class has six special attacks, and you bring two. They charge while you fight and go off on their own, even while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand")
                     .WithDodge("Each class has six special attacks, and you bring two. They charge while you fight, go off on their own and never miss, even while the game is closed."),

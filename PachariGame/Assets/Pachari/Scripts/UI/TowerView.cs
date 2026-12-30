@@ -276,7 +276,7 @@ namespace Pachari.UI
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
             SetBar(foeFill, tower.FloorHealth / floor.Health);
             foeWeak.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
-            foeWeak.tooltip = DamageWords.DodgeAndWrong(floor.Foe.Spot);
+            foeWeak.tooltip = DamageWords.ElementAndDodge(floor.Foe.Spot);
             foeKind.text = floor.IsBoss ? "Boss floor" : "";
             foesAhead.Ask(floor, floor.Foe, tower.Next?.Foe);
             foePicture.image = floor.Foe.Picture;
@@ -360,7 +360,7 @@ namespace Pachari.UI
             row.Icon.image = onPhone ? floor.Foe.Icon : floor.Foe.Picture;
             row.Name.text = (onPhone ? $"Floor {floor.Number}: " : "") + floor.Foe.DisplayName + (floor.IsBoss ? " (boss)" : "");
             row.Info.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
-            row.Root.tooltip = $"{floor.Health:N0} health{(floor.Foe.Spot.CanBeMissed ? ". " + DamageWords.DodgeAndWrong(floor.Foe.Spot) : "")}";
+            row.Root.tooltip = $"{floor.Health:N0} health{(floor.Foe.Spot.CanBeMissed ? ". " + DamageWords.ElementAndDodge(floor.Foe.Spot) : "")}";
         }
 
         private VisualElement MakeStyles(List<Button> buttons, string name)

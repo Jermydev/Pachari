@@ -539,8 +539,8 @@ namespace Pachari.UI
             var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
             if (card.ShownTime == shown) return;
             card.ShownTime = shown;
-            string text = card.IsFront ? $"every {ActionTime(seconds)}" : card.IsRecipe ? (action.Category == "Armor" ? "" : "·  ") + (running ? $"{left:0.0}s left" : ActionTime(seconds)) + (action.Quantity > 1 ? $"  ·  makes {action.Quantity}" : "") : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
-            if (card.IsFront || card.IsRecipe) card.Time.tooltip = TimeText(action, seconds);
+            string text = card.IsFront ? $"every {ActionTime(seconds)}" : card.IsRecipe ? (action.Category == "Armor" ? "" : "·  ") + (running ? $"{left:0.0}s left" : ActionTime(seconds)) + (action.Quantity > 1 ? $"  ·  ×{action.Quantity}" : "") : running ? $"{left:0.0}s left of {ActionTime(seconds)}" : $"Takes {TimeText(action, seconds)}";
+            if (card.IsFront || card.IsRecipe) card.Time.tooltip = TimeText(action, seconds) + (action.Quantity > 1 ? $"\nMakes {action.Quantity} at once." : "");
             if (card.Time.text != text) card.Time.text = text;
         }
 

@@ -37,11 +37,12 @@ namespace Pachari.UI
             var places = book.PlacesOf(enemy.Id);
             RecordRow(list, "Lives in", "", places.Count == 0 ? "Unknown" : string.Join(", ", places.Select(p => p.Name)));
             var spot = enemy.Spot;
+            if (spot.Element is { } element) RecordRow(list, "Element", $"{DamageWords.Name(DamageTypes.WhatBeats(element))} beats it.", DamageWords.Name(element), Signs.Of(element));
             RecordRow(list, "Weak to", spot.CanBeMissed ? spot.Why : "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
             if (spot.CanBeMissed)
             {
-                RecordRow(list, "Wrong", spot.WhyWrong, MonsterBook.WrongText(enemy));
-                RecordRow(list, "Dodges", $"The right type hits {DamageTypes.HitPoints}% more often, the wrong one {DamageTypes.HitPoints}% less often.", $"{spot.Dodge}% of hits");
+                RecordRow(list, "Resists", spot.WhyWrong, MonsterBook.ResistsText(enemy));
+                RecordRow(list, "Dodges", DamageWords.WhatKindsDo, $"{spot.Dodge}% of hits");
             }
 
             AddGoldenRow(list, enemy);

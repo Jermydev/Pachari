@@ -438,33 +438,33 @@ namespace Pachari.Tests
             var combat = session.Combat;
             CombatEnemyDefinition Foe(CombatDamageType right, params CombatDamageType[] wrong) =>
                 new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new WeakSpot(15, new[] { right }, wrong));
-            Assert.AreEqual(("Your fire is right for it: hit chance 100%, 10% more damage.", true), combat.MatchupText(Foe(CombatDamageType.Fire), "magic"));
-            Assert.AreEqual(("Your fire is wrong for it: hit chance 70%, 10% less damage. Water would be right for it.", false), combat.MatchupText(Foe(CombatDamageType.Water, CombatDamageType.Fire), "magic"));
-            Assert.AreEqual(("Your hit chance is 85%. Water would be right for it.", false), combat.MatchupText(Foe(CombatDamageType.Water), "magic"));
-            Assert.AreEqual(("Your hit chance is 85%. A piercing weapon would be right for it.", false), combat.MatchupText(Foe(CombatDamageType.Piercing), "melee"));
+            Assert.AreEqual(("Your hit chance is 100%.", true), combat.MatchupText(Foe(CombatDamageType.Fire), "magic"));
+            Assert.AreEqual(("Your hit chance is 70%.", false), combat.MatchupText(Foe(CombatDamageType.Water, CombatDamageType.Fire), "magic"));
+            Assert.AreEqual(("Your hit chance is 85%.", false), combat.MatchupText(Foe(CombatDamageType.Water), "magic"));
+            Assert.AreEqual(("Your hit chance is 85%.", false), combat.MatchupText(Foe(CombatDamageType.Piercing), "melee"));
             combat.TakeType(CombatDamageType.Blunt);
-            Assert.AreEqual(("Your blunt tips are right for it: hit chance 100%, 10% more damage.", true), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
-            Assert.AreEqual(("Your blunt tips are wrong for it: hit chance 70%, 10% less damage. Razor points would be better.", false), combat.MatchupText(Foe(CombatDamageType.Ice, CombatDamageType.Blunt), "ranged"));
+            Assert.AreEqual(("Your hit chance is 100%.", true), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
+            Assert.AreEqual(("Your hit chance is 70%.", false), combat.MatchupText(Foe(CombatDamageType.Ice, CombatDamageType.Blunt), "ranged"));
             session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 0);
-            Assert.AreEqual(("Without arrows your bow pierces. That is wrong for it: hit chance 70%, 10% less damage. Blunt tips would be right for it, but you need arrows for that.", false),
+            Assert.AreEqual(("Without arrows your bow pierces. Your hit chance is 70%.", false),
                 combat.MatchupText(Foe(CombatDamageType.Blunt, CombatDamageType.Piercing), "ranged"));
             var spot = new WeakSpot(20, new[] { CombatDamageType.Slashing, CombatDamageType.Piercing, CombatDamageType.Ice }, new[] { CombatDamageType.Blunt, CombatDamageType.Fire });
             Assert.AreEqual("Weak to slashing, piercing and ice.", DamageWords.WeakTo(spot));
-            Assert.AreEqual("Dodges 20%. Wrong here: blunt and fire.", DamageWords.DodgeAndWrong(spot));
+            Assert.AreEqual("Dodges 20%. Resists blunt and fire.", DamageWords.ElementAndDodge(spot));
             Assert.AreEqual("blunt and any magic but fire", DamageWords.Kinds(DamageTypes.Elements.Where(t => t != CombatDamageType.Fire).Prepend(CombatDamageType.Blunt)));
         }
 
         [Test]
-        public void TheLobbySaysWhereTheOwnKindIsRightAndWhereWrong()
+        public void TheLobbySaysWhichPartsAreWeakToTheOwnKindAndWhichResistIt()
         {
             var session = Fighter(99);
             var mirejaw = RaidCatalog.Find("mirejaw"); // earth: blunt and wind / water: slashing and lightning / ice: piercing and fire
-            Assert.AreEqual("Your weapon is right in part 2 of 3 and wrong in part 1.", session.Combat.RightPartsText(mirejaw, "melee"));
-            Assert.AreEqual("Your fire is right in part 3 of 3 and wrong in part 2.", session.Combat.RightPartsText(mirejaw, "magic"));
-            Assert.AreEqual("Your weapon is right in parts 1 and 4 of 4 and wrong in part 3.", session.Combat.RightPartsText(RaidCatalog.Find("duskwyrm"), "melee"));
+            Assert.AreEqual("Weak to slashing in part 2 of 3. Resists it in part 1.", session.Combat.RightPartsText(mirejaw, "melee"));
+            Assert.AreEqual("Weak to fire in part 3 of 3. Resists it in part 2.", session.Combat.RightPartsText(mirejaw, "magic"));
+            Assert.AreEqual("Weak to slashing in parts 1 and 4 of 4. Resists it in part 3.", session.Combat.RightPartsText(RaidCatalog.Find("duskwyrm"), "melee"));
             foreach (var dungeon in database.Dungeons)
                 foreach (string style in RaidFighter.Styles)
-                    StringAssert.IsMatch(@"^Best here: (blunt tips|\w+( points)?)\. Right for \d of \d(, wrong for \d)?\.$", session.Combat.BestTypeText(dungeon, style), $"{dungeon.Id}, {style}");
+                    StringAssert.IsMatch(@"^Best here: (blunt tips|\w+( points)?)\. \d of \d (is|are) weak to it(, \d resists? it)?\.$", session.Combat.BestTypeText(dungeon, style), $"{dungeon.Id}, {style}");
         }
 
         [Test]
@@ -473,7 +473,7 @@ namespace Pachari.Tests
             var owl = Enemies.First(e => e.Id == "frost_owl"); // ice: piercing and fire; not blunt, ice and wind
             var signs = new DamageSigns(_ => { });
             signs.Show(owl.Spot, "ranged", CombatDamageType.Blunt);
-            CollectionAssert.AreEqual(new[] { "Weak to:", "Wrong:" }, signs.Query<Label>(className: "damage-signs__word").ToList().Select(l => l.text));
+            CollectionAssert.AreEqual(new[] { "Weak to:", "Resists:" }, signs.Query<Label>(className: "damage-signs__word").ToList().Select(l => l.text));
             CollectionAssert.AreEqual(new[] { "Piercing", "Fire", "Blunt", "Ice", "Wind" }, signs.Query<Button>().ToList().Select(b => b.text));
             CollectionAssert.AreEqual(new[] { "Blunt", "Ice", "Wind" }, signs.Query<Button>(className: "damage-sign--wrong").ToList().Select(b => b.text));
             Assert.AreEqual("Blunt", signs.Query<Button>(className: "damage-sign--mine").ToList().Single().text);

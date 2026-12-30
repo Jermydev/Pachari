@@ -163,10 +163,12 @@ namespace Pachari.UI
             Grounds.Stand(cardPicture, OnPhone() ? null : enemy.Id);
             var title = Text(enemy.DisplayName, "enemy-card__title");
             title.EnableInClassList("enemy-card__title--boss", enemy.IsBoss);
-            enemyDetails.Add(title);
+            var head = Box("enemy-card__head"); // on the computer what lasts how long stands beside the name
+            enemyDetails.Add(head);
+            head.Add(title);
             enemyDetails.Add(Text($"Level {enemy.Level}", "enemy-card__identity"));
-            enemyDetails.Add(cardOutlook = new SupplyText("enemy-card__outlook"));
-            enemyDetails.Add(cardAttack = Text("", "enemy-card__stats"));
+            (OnPhone() ? enemyDetails : head).Add(cardOutlook = new SupplyText("enemy-card__outlook"));
+            enemyDetails.Add(cardAttack = Text("", "enemy-card__stats", "enemy-card__attack"));
             AddWeakSpots(enemy);
             enemyDetails.Add(cardFacts = Text($"{enemy.MaximumHealth:N0} health, {enemy.Armour} armor, {enemy.MagicWard} magic ward{(enemy.Spot.CanBeMissed ? $", dodges {enemy.Spot.Dodge}%" : "")}", "enemy-card__stats"));
             cardFacts.AddToClassList("enemy-card__facts");

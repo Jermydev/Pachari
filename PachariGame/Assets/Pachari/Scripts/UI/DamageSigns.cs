@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The signs of an enemy: what is right for it, and what is wrong. A ranger and a mage click one to take these points or this element.
+    /// The signs of an enemy: what it is weak to, and what it resists. A ranger and a mage click one to take these points or this element.
     /// </summary>
     internal sealed class DamageSigns : VisualElement
     {
@@ -40,7 +40,7 @@ namespace Pachari.UI
             }
             foreach (var type in spot.Right.Where(t => !anyMagic || !DamageTypes.IsElement(t)).OrderByDescending(spot.Bonus)) Add(Sign(spot, type, DamageWords.Name(type), style, mine));
             if (spot.Wrong.Count == 0) return;
-            Add(Word("Wrong:"));
+            Add(Word("Resists:"));
             foreach (var type in spot.Wrong)
             {
                 var sign = Sign(spot, type, DamageWords.Name(type), "", mine);

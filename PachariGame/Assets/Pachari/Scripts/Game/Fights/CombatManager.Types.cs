@@ -50,17 +50,18 @@ namespace Pachari.Game
         /// <summary>What this class has to get first for this kind: "arrows", or the runes of that element. Empty when it is there.</summary>
         public string NeededFor(string style, CombatDamageType type) => style == "magic" ? OldRuneRule || RunesHeld(type) > 0 ? "" : IsOpen(type) ? AmmoWords.Runes(type) : $"Mage level {OpensAt(type)} and {AmmoWords.Runes(type)}" : IsBare(style) ? AmmoWord(style) : "";
 
-        /// <summary>What the kinds of damage mean for this class: the right one, or that a better one is there and nothing is lost without it. Empty when there is nothing to say.</summary>
+        /// <summary>How often this class hits the enemy. What it is weak to and what it resists stands beside it as a fact, so nobody is told that their choice is wrong. While
+        /// nothing misses: what the kinds of damage mean. Empty when there is nothing to say.</summary>
         public (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style)
         {
             var match = MatchOf(enemy, style);
             var type = DamageTypeOf(style);
-            string better = BetterType(enemy, style) is { } best ? DamageWords.Better(style, best, enemy.Spot, NeededFor(ValidStyle(style), best)) : "";
             if (!enemy.Spot.CanBeMissed)
+            {
+                string better = BetterType(enemy, style) is { } best ? DamageWords.Better(style, best, enemy.Spot, NeededFor(ValidStyle(style), best)) : "";
                 return match != TypeMatch.Right ? (better, false) : (IsBare(style) ? $"{BareText(style)}. That is right for it: {enemy.Spot.Bonus(type)}% more damage." : DamageWords.Right(style, type, enemy.Spot), true);
-            int chance = HitChance(enemy, style);
-            string now = match == TypeMatch.Plain ? $"Your hit chance is {chance}%." : $"{(IsBare(style) ? $"{BareText(style)}. That is" : DamageWords.Mine(style, type))} {DamageWords.Matched(match, chance)}.";
-            return ($"{now} {better}".Trim(), match == TypeMatch.Right);
+            }
+            return ($"{(IsBare(style) ? BareText(style) + ". " : "")}Your hit chance is {HitChance(enemy, style)}%.", match == TypeMatch.Right);
         }
 
         /// <summary>Whether what this class has in its hands is right or wrong for the enemy.</summary>
@@ -96,7 +97,7 @@ namespace Pachari.Game
             (weaponKinds ??= new HashSet<CombatDamageType>(database?.GearFor("melee", EquipmentSlot.Tool).Select(i => i.HitType()) ?? Enumerable.Empty<CombatDamageType>())).Contains(type);
         private HashSet<CombatDamageType> weaponKinds;
 
-        /// <summary>"Best here: fire. Right for 3 of 5." for all enemies of a dungeon, whatever the player wears now. Empty when no kind is right for any of them.</summary>
+        /// <summary>"Best here: fire. 3 of 5 are weak to it, 1 resists it." for all enemies of a dungeon, whatever the player wears now. Empty when no kind is right for any of them.</summary>
         public string BestTypeText(DungeonDefinition dungeon, string styleId)
         {
             string style = ValidStyle(styleId);
@@ -104,7 +105,7 @@ namespace Pachari.Game
             var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t)).OrderBy(t => HitsToClear(dungeon, t)).ThenBy(t => NeededFor(style, t).Length > 0).First();
             int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
             int wrong = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Wrong);
-            string many = $"Right for {right} of {foes.Count}{(wrong > 0 ? $", wrong for {wrong}" : "")}.";
+            string many = $"{right} of {foes.Count} {(right == 1 ? "is" : "are")} weak to it{(wrong > 0 ? $", {wrong} {(wrong == 1 ? "resists" : "resist")} it" : "")}.";
             if (right == 0) return "";
             if (style == "ranged" && IsBare(style) && best == CombatDamageType.Piercing) return $"{BareText(style)}. That is best here. {many}";
             string needed = NeededFor(style, best);
@@ -125,12 +126,13 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// Before a raid, where nothing can be changed any more later: "Your fire is right in part 1 of 3 and wrong in part 3." Each class and each kind is right equally often, so
-        /// there is no best one, but a group does well with different ones.
+        /// Before a raid, where nothing can be changed any more later, about what this class hits with: "Weak to fire in part 1 of 3. Resists it in part 3." Each class and each kind
+        /// has it equally often, so there is no best one, but a group does well with different ones.
         /// </summary>
         public string RightPartsText(RaidBoss boss, string styleId)
         {
             string style = ValidStyle(styleId);
+            if (style == "magic" && IsBare(style)) return $"{BareText(style)}.";
             int parts = boss.IsGiant ? RaidCatalog.GiantParts : boss.Phases;
             var mine = DamageTypeOf(style);
             string In(TypeMatch match, bool isLast)
@@ -138,10 +140,9 @@ namespace Pachari.Game
                 var which = Enumerable.Range(0, parts).Where(p => boss.SpotIn(p).MatchOf(mine) == match).Select(p => (p + 1).ToString()).ToList();
                 return which.Count == 0 ? "" : which.Count == parts ? "in every part" : $"in {(which.Count == 1 ? "part" : "parts")} {DamageWords.List(which)}{(isLast ? "" : $" of {parts}")}";
             }
-            string right = In(TypeMatch.Right, false), wrong = In(TypeMatch.Wrong, right.Length > 0);
-            string what = IsBare(style) ? $"{BareText(style)}. That is" : style == "ranged" ? $"Your {DamageWords.Tips(mine)} are" : style == "magic" ? $"Your {DamageWords.Of(mine)} is" : "Your weapon is";
-            return right.Length + wrong.Length == 0 ? $"{what} right in no part of this fight."
-                : $"{what} {(right.Length > 0 ? $"right {right}" : "")}{(right.Length > 0 && wrong.Length > 0 ? " and " : "")}{(wrong.Length > 0 ? $"wrong {wrong}" : "")}.";
+            string weak = In(TypeMatch.Right, false), resists = In(TypeMatch.Wrong, weak.Length > 0), kind = DamageWords.Of(mine);
+            return (IsBare(style) ? $"{BareText(style)}. " : "") + (weak.Length + resists.Length == 0 ? $"No part is weak to {kind}, and none resists it."
+                : $"{(weak.Length > 0 ? $"Weak to {kind} {weak}." : "")} {(resists.Length > 0 ? $"Resists {(weak.Length > 0 ? "it" : kind)} {resists}." : "")}".Trim());
         }
 
         // ---- Choosing ----
@@ -212,7 +213,7 @@ namespace Pachari.Game
         // ---- Saving: by name, and older saves have none ----
 
         /// <summary>Told once to everybody who has fought before enemies began to dodge (<see cref="EnemiesDodge"/>).</summary>
-        public const string DodgeNote = "New: enemies can dodge now. The right type of damage hits more often and harder, the wrong one less often and softer. Look at an enemy to see which is which.";
+        public const string DodgeNote = "New: every enemy has an element now, and it can dodge. What it is weak to hits more often and harder, what it resists less often and softer. Look at an enemy to see both.";
 
         /// <summary>Told once to everybody who has fought before the update.</summary>
         public const string TypesNote = "New: enemies are weak to kinds of damage now, not to classes. What you use still works. If you like, look at an enemy and take the right type.";

@@ -153,7 +153,7 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
-            fightWeak.tooltip = DamageWords.DodgeAndWrong(boss.SpotIn(fight.phase));
+            fightWeak.tooltip = DamageWords.ElementAndDodge(boss.SpotIn(fight.phase));
             fightWeak.text = weak.Length == 0 ? "No weakness" : $"Weak to {weak}{(boss.IsDungeon ? "" : " now")}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
             if (boss.IsDungeon) RefreshWave(boss, fight);
@@ -240,7 +240,7 @@ namespace Pachari.UI
             ownPotions.EnableInClassList("raid__copy--bad", left == 0 && !needsNone || session.Combat.IsMakeshift(me.Style));
             var foe = boss.Foe(raids.Board.fight.phase, raids.BestLevel);
             var (spot, match) = (foe.Spot, session.Combat.MatchOf(foe, me.Style));
-            string suits = spot.CanBeMissed ? $"\n{DamageWords.Upper(DamageWords.Matched(match, session.Combat.HitChance(foe, me.Style), "for this part"))}."
+            string suits = spot.CanBeMissed ? $"\nHit chance {session.Combat.HitChance(foe, me.Style)}%"
                 : match == TypeMatch.Right ? $"\nRight for this part: {session.Combat.WeakBonus(foe, me.Style)}% more damage." : "";
             ownType.text = $"{StyleName(me.Style)} · {session.Combat.HitText(me.Style)}{suits}";
             string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";

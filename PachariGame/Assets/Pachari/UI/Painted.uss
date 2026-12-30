@@ -2041,7 +2041,7 @@
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { height: auto; padding: 0; font-size: var(--text-14); }
 .computer.text-125 .town.town--small .town__header { width: 370px; }
 .computer.text-140 .town.town--small .town__header { width: 430px; }
-.computer.larger-text .screen--low .dungeon-tab__level > .dungeon-tab__word { display: none; }
+.computer .screen--low .dungeon-tab__level > .dungeon-tab__word { display: none; }
 .computer.larger-text .fishing-menu__title { white-space: normal; }
 .unknown-picture__sign { width: 72%; height: 72%; max-width: 72px; max-height: 72px; flex-shrink: 0; margin: 0; }
 .quest-board-line__sign { width: 44px; height: 44px; flex-shrink: 0; margin: 0 12px 0 0; }
@@ -2101,17 +2101,17 @@
 .computer.text-140 .screen--low #tower-view.tower--place .raid-supply__name { font-size: var(--text-16); }
 .computer.text-140 .screen--low #tower-view.tower--place .raid-supply__own { font-size: var(--text-14); }
 
-/* A dungeon with large letters on a low window: potions and arrows stand beside each other, and the shelf of chests is lower. */
-.computer .dungeon-bring { flex-shrink: 0; }
-.computer.larger-text .screen--low .dungeon-bring > .supply-text__supplies { flex-direction: row; flex-wrap: wrap; }
-.computer.larger-text .screen--low .dungeon-bring > .supply-text__supplies > .supply { margin-right: 20px; }
-.computer.larger-text .screen--low .dungeon-view .combat-area-picker { height: 100px; background-position-y: top 60px; }
-.computer.larger-text .screen--low .dungeon-tab__chest { height: 62px; }
-.computer.larger-text .screen--low .dungeon-view > .enemies__head { top: 106px; }
-.computer.larger-text .screen--low .dungeon-view .dungeon-card__title { font-size: var(--text-30); }
-.computer.larger-text .screen--low .dungeon-preview .encounter-kicker { display: none; }
-.computer.larger-text .screen--low .dungeon-foot__go > .take-best { min-height: 40px; margin-bottom: 6px; }
-.computer.larger-text .screen--low .dungeon-foot__go > .dungeon-start { min-height: 46px; }
+/* A dungeon on a low window: potions and arrows stand beside each other, and the shelf of chests is lower. */
+.computer .dungeon-bring, .computer .dungeon-view .dungeon-card__title { flex-shrink: 0; }
+.computer .screen--low .dungeon-bring > .supply-text__supplies { flex-direction: row; flex-wrap: wrap; }
+.computer .screen--low .dungeon-bring > .supply-text__supplies > .supply { margin-right: 20px; }
+.computer .screen--low .dungeon-view .combat-area-picker { height: 100px; background-position-y: top 60px; }
+.computer .screen--low .dungeon-tab__chest { height: 62px; }
+.computer .screen--low .dungeon-view > .enemies__head { top: 106px; }
+.computer .screen--low .dungeon-view .dungeon-card__title { font-size: var(--text-30); }
+.computer .screen--low .dungeon-preview .encounter-kicker { display: none; }
+.computer .screen--low .dungeon-foot__go > .take-best { min-height: 40px; margin-bottom: 6px; }
+.computer .screen--low .dungeon-foot__go > .dungeon-start { min-height: 46px; }
 
 /* The six elements stand in one row where there is room for it, each as wide as its word. */
 .computer .party--place .damage-type__elements > .button.button--signed.damage-type__middle, .computer .tower--place .damage-type__elements > .button.button--signed.damage-type__middle,
@@ -2247,3 +2247,102 @@
 .computer.larger-text .music-panel > .music-now { margin-top: 0; }
 .computer.larger-text .music-panel > .music-now > .music-now__mood { margin-bottom: 4px; }
 .computer.larger-text .music-panel > .records-note.music-note { margin: 4px 0 2px 0; }
+
+/* ===== What one has to know about an enemy (EnemyPanel.cs): in a fight a box under its health, where a fight is chosen without one ===== */
+.enemy-panel { display: none; }
+.computer .enemy-panel { display: flex; flex-shrink: 0; }
+.computer .combat-scene > .combat-enemy-sheet { top: 2px; height: 246px; }
+.computer .combat-enemy-sheet .enemy-panel { width: 100%; margin: 0 0 4px 0; padding: 6px 14px 7px 14px; background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; }
+.computer .enemy-panel__top { flex-direction: row; align-items: center; }
+.computer .enemy-panel__element, .computer .enemy-panel__element:hover, .computer .enemy-panel__element:focus { flex-direction: row; align-items: center; flex-shrink: 0; width: auto; min-width: 0; min-height: 0; margin: 0 20px 0 -7px; padding: 4px 9px 4px 5px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .enemy-panel__element:hover, .computer .enemy-panel__element:focus { background-image: var(--box-on); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; }
+.enemy-panel__sign { width: 52px; height: 52px; flex-shrink: 0; margin: 0 9px 0 0; }
+.computer .enemy-panel__label { margin: 0; padding: 0; font-size: var(--text-16); color: var(--words-quiet); white-space: nowrap; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .enemy-panel__name { margin: 0; padding: 0; font-size: var(--text-22); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.game-fonts.computer .enemy-panel__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.computer .enemy-panel__lines { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.computer .enemy-panel__line { flex-direction: row; align-items: center; min-height: 30px; }
+.computer .enemy-panel__line > .enemy-panel__label { flex-shrink: 0; min-width: 62px; margin-right: 8px; }
+.computer .enemy-panel__kinds { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.computer .enemy-panel__kind, .computer .enemy-panel__kind:hover, .computer .enemy-panel__kind:focus { flex-direction: row; align-items: center; flex-shrink: 0; width: auto; min-width: 0; min-height: 0; margin: 0 14px 0 0; padding: 0 0 2px 0; border-width: 0; border-bottom-width: 2px; border-radius: 0; border-color: rgba(0, 0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .enemy-panel__kind--pick, .computer .enemy-panel__kind--pick:focus { border-color: var(--line); }
+.computer .enemy-panel__kind--pick:hover { border-color: var(--words); }
+.computer .enemy-panel__kind--mine { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 96% 8px; background-position-x: center; background-position-y: bottom; background-repeat: no-repeat; }
+.enemy-panel__kind-sign { width: 26px; height: 26px; flex-shrink: 0; margin: 0 6px 0 0; }
+.computer .enemy-panel__kind-name { margin: 0; padding: 0; font-size: var(--text-19); -unity-font-style: bold; color: var(--words); white-space: nowrap; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .enemy-panel__nothing { margin: 0; padding: 0; font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .enemy-panel__rule { height: 1px; margin: 5px 0 5px 0; background-color: var(--line); }
+.computer .enemy-panel__facts { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+.computer .enemy-panel__value { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+/* In a fight its health stands on the bar above. */
+.computer .combat-enemy-sheet .enemy-panel__fact--health { display: none; }
+/* Where one is chosen, the panel says all of it: no lines beside it. */
+.computer .enemy-card--chosen .enemy-card__weak, .computer .enemy-card--chosen .enemy-card__attack, .computer .enemy-card--chosen .enemy-card__facts { display: none; }
+.computer .enemy-card__head { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; margin: 0 0 4px 0; }
+.computer .enemy-card--chosen .enemy-card__head > .enemy-card__title { margin: 0 20px 0 0; }
+.computer .enemy-card__head > .enemy-card__outlook { flex-shrink: 1; margin: 0; font-size: var(--text-18); }
+.computer .screen--low .enemy-card__head > .enemy-card__outlook { font-size: var(--text-16); }
+.computer .enemy-card--chosen .enemy-panel { margin: 0 0 2px 0; }
+.computer .screen--low .enemy-card--chosen .enemy-panel__sign { width: 46px; height: 46px; }
+.computer .screen--low .enemy-card--chosen .enemy-panel__line { min-height: 27px; }
+.computer .screen--low .enemy-card--chosen .enemy-panel__rule { margin: 3px 0 3px 0; }
+/* The place stands on the side of the player: under the health of the enemy is its panel. */
+.computer .combat-scene > .combat-scene__location { left: 0; right: 55.4%; color: var(--words-quiet); }
+
+/* ===== The chart of the elements (ElementChart.cs). The look of its picture is only .element-circle: TEMP, the owner is choosing. ===== */
+.element-chart { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.element-chart__sheet, .element-chart__sheet:hover, .element-chart__sheet:focus, .element-chart__sheet:active { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); scale: 1; }
+.element-circle { flex-grow: 1; background-image: resource("Pachari/ElementChart/stone"); background-size: 100% 100%; }
+.element-circle__layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.element-circle__sign { position: absolute; width: 14%; height: 14%; margin: 0; translate: -50% -50%; }
+.element-circle__name { position: absolute; margin: 0; padding: 0; translate: -50% 115%; font-size: var(--text-16); color: rgb(217, 204, 180); white-space: nowrap; text-shadow: 0 2px 3px rgb(0, 0, 0); }
+.element-circle__middle { position: absolute; left: 31%; right: 31%; top: 34%; bottom: 34%; justify-content: center; align-items: center; }
+.element-circle__enemy { margin: 0 0 4px 0; padding: 0; font-size: var(--text-20); white-space: normal; -unity-text-align: middle-center; color: rgb(246, 229, 192); text-shadow: 0 2px 3px rgb(0, 0, 0); }
+.game-fonts .element-circle__enemy, .game-fonts .element-circle__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+.element-circle__weak, .element-circle__resists { margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; text-shadow: 0 2px 3px rgb(0, 0, 0); }
+.element-circle__weak { color: rgb(169, 216, 124); }
+.element-circle__resists { color: rgb(240, 146, 122); }
+/* Under the panel: the XP and what it leaves behind on one line, and lower the word that the next one comes. */
+.computer .combat-enemy-sheet__drops > .combat-stat-row { flex-shrink: 0; min-height: 38px; }
+.computer .combat-scene > .combat-scene__respawn { left: 47.8%; right: 2%; top: 246px; }
+/* The runes are chosen below, so their slot is only to look at. */
+.computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear-cell--runes:hover { background-image: var(--slot); }
+/* Larger letters: the name of the element goes below its sign, and the panel gets more of the width. */
+.computer.text-140 .enemy-panel__element, .computer.text-140 .enemy-panel__element:hover, .computer.text-140 .enemy-panel__element:focus { flex-direction: column; margin-right: 8px; padding: 2px 5px; }
+.computer.text-140 .enemy-panel__element .enemy-panel__label { display: none; }
+.computer.text-140 .enemy-panel__sign { width: 36px; height: 36px; margin: 0; }
+.computer.text-140 .enemy-panel__name { font-size: var(--text-15); }
+.computer.text-140 .enemy-panel__label, .computer.text-125 .enemy-panel__label { font-size: var(--text-14); }
+.computer.text-140 .enemy-panel__line > .enemy-panel__label { min-width: 54px; margin-right: 6px; }
+.computer.text-140 .enemy-panel__kind-name { font-size: var(--text-16); }
+.computer.text-140 .enemy-panel__kind-sign { width: 24px; height: 24px; margin-right: 4px; }
+.computer.text-140 .enemy-panel__kind, .computer.text-140 .enemy-panel__kind:hover, .computer.text-140 .enemy-panel__kind:focus { margin-right: 9px; }
+.computer.text-140 .screen--low .enemy-panel__facts .enemy-panel__label { font-size: var(--text-13); }
+.computer.text-140 .screen--low .combat-scene > .combat-enemy-sheet { left: 42%; }
+.computer.text-140 .screen--low .combat-scene > .combat-scene__pace, .computer.text-140 .screen--low .combat-scene > .combat-scene__location { right: 59%; }
+.computer.text-140 .screen--low .combat-scene > .combat-enemy-sheet { height: 256px; }
+.computer.text-140 .screen--low .combat-scene > .combat-scene__respawn { top: 250px; }
+.computer.text-140 .enemy-card--chosen .enemy-panel__facts { flex-wrap: wrap; justify-content: flex-start; }
+.computer.text-140 .enemy-card--chosen .enemy-panel__fact { margin-right: 18px; }
+/* Where one is chosen on a low window, what it leaves behind stands on one line as in the fight: the chance beside it, the name on its card. */
+.computer .screen--low .enemy-card--chosen .enemy-card__drops { margin: 4px 0 0 0; padding: 0; background-image: none; }
+.computer .screen--low .enemy-card--chosen .enemy-card__drops > .drop-chip { flex-direction: row; justify-content: flex-start; width: auto; margin: 0 18px 0 0; padding: 0; }
+.computer .screen--low .enemy-card--chosen .enemy-card__drops > .drop-chip > .drop-chip__text { display: none; }
+.computer .screen--low .enemy-card--chosen .enemy-card__drops > .drop-chip > .drop-chip__icon { width: 36px; height: 36px; }
+.computer .screen--low .enemy-card--chosen .enemy-card__drops > .drop-chip > .drop-chip__chance { position: relative; left: auto; right: auto; top: auto; bottom: auto; margin: 0 0 0 6px; padding: 0; background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0; font-size: var(--text-17); -unity-font-style: bold; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .screen--low .enemy-card--chosen .enemy-card__head > .enemy-card__title { font-size: var(--text-23); margin-right: 12px; }
+.computer .screen--low .enemy-card--chosen .enemy-card__head { margin: 0 0 2px 0; }
+.computer .screen--low .enemy-card--chosen .enemy-panel__sign { width: 40px; height: 40px; }
+.computer .screen--low .enemy-card--chosen .enemy-card__drops { margin: 2px 0 0 0; }
+.larger-text .element-circle__enemy { font-size: var(--text-16); }
+.larger-text .element-circle__weak, .larger-text .element-circle__resists, .larger-text .element-circle__name { font-size: var(--text-13); }
+.computer .screen--low .dungeon-waves { min-height: 170px; }
+.computer .screen--low .dungeon-foot { flex-wrap: wrap; justify-content: space-between; }
+.computer .screen--low .dungeon-foot__help { flex-grow: 0; flex-shrink: 0; flex-basis: 100%; margin: 0 0 6px 0; }
+.computer .screen--low .dungeon-foot__go { margin: 0; }
+.computer .combat-stage .combat-scene > .combat-scene__location { color: var(--words-quiet); opacity: 1; }
+.computer .screen--low .enemy-panel__element, .computer .screen--low .enemy-panel__element:hover, .computer .screen--low .enemy-panel__element:focus { margin-right: 10px; }
+.computer .screen--low .enemy-panel__kind, .computer .screen--low .enemy-panel__kind:hover, .computer .screen--low .enemy-panel__kind:focus { margin-right: 9px; }
+.computer .screen--low .enemy-panel__kind-sign { width: 23px; height: 23px; margin-right: 4px; }
+.computer .screen--low .enemy-panel__kind-name { font-size: var(--text-17); }
+.computer.text-140 .screen--low .enemy-panel__kind-name { font-size: var(--text-16); }

@@ -504,17 +504,18 @@ namespace Pachari.Tests
                 var foe = !dodge ? Foe(60, (CombatDamageType.Fire, 30), (CombatDamageType.Water, 30), (CombatDamageType.Ice, 20))
                     : new CombatEnemyDefinition("even", "Even", 60, 1000, 10, 5, 10, CombatDamageType.Neutral, 3, 1, null, null, false,
                         new WeakSpot(15, new[] { CombatDamageType.Fire, CombatDamageType.Water, CombatDamageType.Ice }, Array.Empty<CombatDamageType>()));
-                string Hint(params (string, long)[] runes)
+                (CombatDamageType better, string needed) Hint(params (string, long)[] runes)
                 {
                     var combat = Mage(60, runes).Combat;
                     combat.TakeType(CombatDamageType.Wind);
-                    return combat.MatchupText(foe, "magic").text;
+                    var better = combat.BetterType(foe, "magic");
+                    if (!dodge) StringAssert.Contains($"{better} would do {foe.Spot.Bonus(better.Value)}% more", combat.MatchupText(foe, "magic").text);
+                    return (better.Value, combat.NeededFor("magic", better.Value));
                 }
-                string Would(int percent) => dodge ? "would be right for it" : $"would do {percent}% more";
-                StringAssert.EndsWith($"Ice {Would(20)}.", Hint(("rune_wind_3", 9), ("rune_ice_1", 9)));
-                StringAssert.EndsWith($"Water {Would(30)}.", Hint(("rune_wind_3", 9), ("rune_ice_1", 9), ("rune_water_1", 9)));
-                StringAssert.EndsWith($"Fire {Would(30)}, but you need fire runes for that.", Hint(("rune_wind_3", 9)));
-                StringAssert.EndsWith($"Fire {Would(30)}, but you need fire runes for that.", Hint(("rune_wind_3", 9), ("rune_earth_3", 9)));
+                Assert.AreEqual((CombatDamageType.Ice, ""), Hint(("rune_wind_3", 9), ("rune_ice_1", 9)));
+                Assert.AreEqual((CombatDamageType.Water, ""), Hint(("rune_wind_3", 9), ("rune_ice_1", 9), ("rune_water_1", 9)));
+                Assert.AreEqual((CombatDamageType.Fire, "fire runes"), Hint(("rune_wind_3", 9)));
+                Assert.AreEqual((CombatDamageType.Fire, "fire runes"), Hint(("rune_wind_3", 9), ("rune_earth_3", 9)));
             }
             finally { EnemiesDodge.IsOn = wasOn; }
         }

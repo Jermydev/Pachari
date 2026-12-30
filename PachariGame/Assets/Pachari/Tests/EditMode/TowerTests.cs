@@ -88,13 +88,13 @@ namespace Pachari.Tests
             var weeks = Enumerable.Range(0, 20).SelectMany(w => Enumerable.Range(1, 50).Select(n => TowerCatalog.Floor(pool, 739000 + 7 * w, n))).ToList();
             foreach (var kind in weeks.GroupBy(f => f.IsBoss))
                 foreach (var type in DamageTypes.Hits.Concat(DamageTypes.Elements))
-                    Assert.That(kind.Count(f => f.WeakTo.Contains(type)) / (double)kind.Count(), Is.InRange(.2, .47), $"{type}, boss {kind.Key}");
+                    Assert.That(kind.Count(f => f.WeakTo.Contains(type)) / (double)kind.Count(), DamageTypes.IsHit(type) ? Is.InRange(.2, .47) : Is.InRange(.04, .3), $"{type}, boss {kind.Key}"); // one kind of hit and one element beat each
             foreach (var floor in weeks)
             {
                 Assert.IsNotNull(floor.Foe.Icon, floor.Foe.Id);
                 if (floor.Number == TowerCatalog.KingsFloor) continue;
                 Assert.IsTrue(known.Any(e => e.Id == floor.Foe.Id && e.DisplayName == floor.Foe.DisplayName && e.WeakTo.Contains(floor.WeakTo[0])), $"{floor.Foe.Id} is not weak to {floor.WeakTo[0]} elsewhere");
-                Assert.AreEqual((1, 2), (floor.WeakTo.Count(DamageTypes.IsHit), floor.WeakTo.Count(DamageTypes.IsElement)));
+                Assert.AreEqual((1, 1), (floor.WeakTo.Count(DamageTypes.IsHit), floor.WeakTo.Count(DamageTypes.IsElement)));
                 CollectionAssert.DoesNotContain(new[] { "antler_saint", "eclipse_queen", "hollow_sovereign" }, floor.Foe.Id, "Kester, Ansel and Veyra are met only once");
             }
         }
@@ -113,7 +113,8 @@ namespace Pachari.Tests
                 weak.UnionWith(floor.WeakTo);
                 Assert.IsFalse(Enumerable.Range(1, 60).Where(n => n != TowerCatalog.KingsFloor).Any(n => TowerCatalog.Floor(pool, week, n).Foe.Id == TowerCatalog.KingId));
             }
-            Assert.AreEqual(9, weak.Count, "every kind has its weeks");
+            Assert.AreEqual(3, weak.Count(DamageTypes.IsHit), "every kind of hit has its weeks");
+            Assert.GreaterOrEqual(weak.Count(DamageTypes.IsElement), 4, "its element is that of the enemy it stands for, so not each of the six comes in 20 weeks");
             Assert.IsNotEmpty(BossMoves.Of(TowerCatalog.KingId));
             Assert.IsTrue(StoryQuests.Build().Any(q => q.ActNumber == 9 && q.IsActFinal && q.Parts.Any(part => part.Kind == QuestPartKind.TowerFloor && part.Count == TowerCatalog.KingsFloor)));
         }

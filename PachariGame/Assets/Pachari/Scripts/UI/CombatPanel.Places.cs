@@ -75,14 +75,14 @@ namespace Pachari.UI
             ShowList(shownList); // the two are new
         }
 
-        private static VisualElement Box(params string[] classes)
+        internal static VisualElement Box(params string[] classes)
         {
             var box = new VisualElement();
             foreach (string name in classes) box.AddToClassList(name);
             return box;
         }
 
-        private static Label Text(string text, params string[] classes)
+        internal static Label Text(string text, params string[] classes)
         {
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             foreach (string name in classes) label.AddToClassList(name);

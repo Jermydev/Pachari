@@ -82,7 +82,9 @@ namespace Pachari.UI
         private CombatEnemyDefinition shownDetailsEnemy;
         private SecondForm shownDetailsForm;
         private Label enemyAttackStat, hitChanceStat;
+        private EnemyPanel stagePanel;
         private int shownXp;
+        private bool shownOnPhone;
         private BarrierBar healthBar;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
@@ -201,7 +203,7 @@ namespace Pachari.UI
         /// <summary>Under the level of Defense: the health, and when it is whole again.</summary>
         public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
-        private const float NarrowStage = 1400f, EnemyFactsHeight = 104f;
+        private const float NarrowStage = 1400f, EnemyFactsHeight = 176f;
 
         /// <summary>The line under the Defense level. What the health does between two fights is added by the part that knows it.</summary>
         private void RefreshHealthLine()
@@ -268,7 +270,8 @@ namespace Pachari.UI
         /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
         public bool CloseTopWindow()
         {
-            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            if (chart?.IsOpen == true) chart.Close();
+            else if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
             else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
             else return false;
             return true;
@@ -549,13 +552,17 @@ namespace Pachari.UI
             // In a dungeon the rule of its boss stands here from the first wave on: there is still time to get ready.
             if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
             enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
-            // Only how hard it hits can change: the card is rebuilt when the enemy changes.
-            if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && enemyAttackStat != null)
+            bool phone = OnPhone();
+            if (enemy != null && !phone) (stagePanel ??= new EnemyPanel(OpenChart)).Show(combat, enemy, combat.ActiveSkillId);
+            // Only the numbers can change: the rest is rebuilt when the enemy changes.
+            if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && phone == shownOnPhone)
             {
-                enemyAttackStat.text = AttackStatText(enemy);
+                if (enemyAttackStat != null) enemyAttackStat.text = AttackStatText(enemy);
                 if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
                 if (combat.XpOf(enemy, combat.ActiveSkillId) == shownXp) return; // else a level was won, and it pays less now
             }
+            if (!phone && enemy != shownDetailsEnemy) chart?.Turn(EnemyShownName, enemy?.Spot.Element);
+            shownOnPhone = phone;
             shownDetailsEnemy = enemy;
             shownDetailsForm = ShownForm;
             enemyAttackStat = hitChanceStat = null;
@@ -563,14 +570,19 @@ namespace Pachari.UI
             enemyDropRows.Clear();
             if (enemy == null) return;
             // Its level and health stand above its picture already.
-            enemyAttackStat = AddEnemyStat("Hits you for", AttackStatText(enemy), "attack");
-            AddEnemyStat("Armor", enemy.Armour.ToString(), "quiet");
-            AddEnemyStat("Magic ward", enemy.MagicWard.ToString(), "quiet");
-            AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.Spot)} {enemy.Spot.Why}".Trim();
-            if (enemy.Spot.CanBeMissed)
+            if (!phone) enemyStatRows.Add(stagePanel);
+            else
             {
-                AddEnemyStat("Wrong", MonsterBook.WrongText(enemy), "wrong").parent.tooltip = $"{DamageWords.DodgeAndWrong(enemy.Spot)} {enemy.Spot.WhyWrong}".Trim();
-                hitChanceStat = AddEnemyStat("You hit", HitChanceText(enemy), "chance");
+                enemyAttackStat = AddEnemyStat("Hits you for", AttackStatText(enemy), "attack");
+                AddEnemyStat("Armor", enemy.Armour.ToString(), "quiet");
+                AddEnemyStat("Magic ward", enemy.MagicWard.ToString(), "quiet");
+                if (enemy.Spot.Element is { } element) AddEnemyStat("Element", DamageWords.Name(element), "element");
+                AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.Spot)} {enemy.Spot.Why}".Trim();
+                if (enemy.Spot.CanBeMissed)
+                {
+                    AddEnemyStat("Resists", MonsterBook.ResistsText(enemy), "resists").parent.tooltip = $"{DamageWords.ElementAndDodge(enemy.Spot)} {enemy.Spot.WhyWrong}".Trim();
+                    hitChanceStat = AddEnemyStat("You hit", HitChanceText(enemy), "chance");
+                }
             }
             foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id))
             {
@@ -578,9 +590,12 @@ namespace Pachari.UI
                 row.tooltip = $"{move.Name}: {move.Text}";
                 if (Signs.Of(move) is { } sign) row.Insert(1, Signs.Picture(sign, "combat-stat-row__sign"));
             }
-            AddEnemyStat("XP a win", (shownXp = combat.XpOf(enemy, combat.ActiveSkillId)).ToString("N0"), "xp");
-            if (combat.XpLeft(enemy, combat.ActiveSkillId) < 1)
-                AddEnemyStat("Low level", "less XP", "low").parent.tooltip = "This enemy is far below your level, so it gives less XP. Its gold and its loot stay the same.";
+            shownXp = combat.XpOf(enemy, combat.ActiveSkillId);
+            bool paysLess = combat.XpLeft(enemy, combat.ActiveSkillId) < 1;
+            var xp = AddEnemyStat("XP a win", $"{shownXp:N0}{(paysLess ? " (low level)" : "")}", "xp").parent;
+            if (!phone) enemyDropRows.Add(xp); // on one line with what it leaves behind
+            xp.tooltip = paysLess
+                ? "This enemy is far below your level, so it gives less XP. Its gold and its loot stay the same." : "";
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));

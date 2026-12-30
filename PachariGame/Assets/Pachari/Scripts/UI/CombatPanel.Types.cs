@@ -16,6 +16,16 @@ namespace Pachari.UI
         private DamageTypePicker typePicker;
         private DamageSigns cardSigns;
         private Label cardWhy, cardTaken;
+        private EnemyPanel cardPanel;
+        private ElementChart chart;
+
+        private void OpenChart(EnemyPanel from)
+        {
+            var enemy = from == stagePanel ? shownDetailsEnemy : chosenEnemy;
+            if (enemy?.Spot.Element is not { } element) return;
+            if (chart?.IsOpen == true) { chart.Close(); return; }
+            (chart ??= new ElementChart()).Open(equipmentModal.parent, from, from == stagePanel ? EnemyShownName : enemy.DisplayName, element);
+        }
 
         private void BuildTypes()
         {
@@ -33,6 +43,7 @@ namespace Pachari.UI
             weak.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             weak.EnableInClassList("enemy-card__weak--none", enemy.WeakTo.Count == 0);
             enemyDetails.Add(weak);
+            enemyDetails.Add(cardPanel = new EnemyPanel(OpenChart, type => combat?.ChooseType(type))); // the computer has this instead of the lines
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
             cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));
@@ -42,12 +53,13 @@ namespace Pachari.UI
         {
             string style = selectedCombatSkill;
             var mine = combat.DamageTypeOf(style);
+            if (!OnPhone()) cardPanel.Show(combat, enemy, style);
             string needed = string.Join("|", enemy.WeakTo.Select(type => combat.NeededFor(style, type)));
             var look = (enemy, style, mine, needed);
             if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.Spot, style, mine, type => combat.NeededFor(style, type)); shownSigns = look; }
             var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
-            SetDisplay(cardMatchup, words.Length > 0);
+            SetDisplay(cardMatchup, words.Length > 0 && OnPhone());
             cardMatchup.EnableInClassList("enemy-card__matchup--good", good);
             cardMatchup.EnableInClassList("enemy-card__matchup--bad", combat.MatchOf(enemy, style) == TypeMatch.Wrong);
             SetDisplay(cardWhy, cardWhy.text.Length > 0);

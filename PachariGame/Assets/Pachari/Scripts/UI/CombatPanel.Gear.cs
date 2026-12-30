@@ -109,6 +109,7 @@ namespace Pachari.UI
                 var button = new Button(() => { if (!runes) OpenEquipmentPicker(slot, shield); });
                 button.AddToClassList("combat-equipment-slot");
                 button.AddToClassList("gear-cell--" + CellNames[i]);
+                button.EnableInClassList("gear-cell--runes", runes);
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 button.tooltip = makeshift ? combat.NoAmmoText(style) : item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"

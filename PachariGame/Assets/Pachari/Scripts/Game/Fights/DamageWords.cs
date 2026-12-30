@@ -44,9 +44,13 @@ namespace Pachari.Game
             static string List(IEnumerable<CombatDamageType> types) => types.Any() ? Kinds(types) : "";
         }
 
-        /// <summary>"Dodges 15%. Wrong here: blunt and fire." Empty while enemies do not dodge.</summary>
-        public static string DodgeAndWrong(WeakSpot spot) =>
-            !spot.CanBeMissed ? "" : $"Dodges {spot.Dodge}%.{(spot.Wrong.Count == 0 ? "" : $" Wrong here: {Kinds(spot.Wrong)}.")}";
+        /// <summary>"Element: ice. Dodges 20%. Resists blunt and wind." Empty while enemies do not dodge.</summary>
+        public static string ElementAndDodge(WeakSpot spot) =>
+            !spot.CanBeMissed ? "" : $"{(spot.Element is { } own ? $"Element: {Of(own)}. " : "")}Dodges {spot.Dodge}%.{(spot.Wrong.Count == 0 ? "" : $" Resists {Kinds(spot.Wrong)}.")}";
+
+        /// <summary>What weak and resist mean, wherever it has to be said.</summary>
+        public static string WhatKindsDo =>
+            $"What it is weak to hits {DamageTypes.HitPoints}% more often and does {DamageTypes.DamagePercent}% more. What it resists hits {DamageTypes.HitPoints}% less often and does {DamageTypes.DamagePercent}% less.";
 
         /// <summary>"blunt, fire and earth"; "slashing and any magic", "blunt and any magic but fire" where nearly all elements are right.</summary>
         public static string Kinds(IEnumerable<CombatDamageType> weakTo)
@@ -67,12 +71,6 @@ namespace Pachari.Game
         /// <summary>"Your fire is", "Your Razor points are", "Your weapon is": the beginning of a sentence.</summary>
         public static string Mine(string style, CombatDamageType mine) =>
             style == "magic" ? $"Your {Of(mine)} is" : style == "ranged" ? $"Your {Tips(mine)} are" : "Your weapon is";
-
-        /// <summary>"right for it: hit chance 100%, 10% more damage" and "wrong for it: hit chance 70%, 10% less damage".</summary>
-        /// <param name="chance">Of a hundred hits so many hit.</param>
-        /// <param name="where">"for it", or "for this part" in a raid.</param>
-        public static string Matched(TypeMatch match, int chance, string where = "for it") => match == TypeMatch.Plain ? $"hit chance {chance}%"
-            : $"{(match == TypeMatch.Right ? "right" : "wrong")} {where}: hit chance {chance}%, {DamageTypes.DamagePercent}% {(match == TypeMatch.Right ? "more" : "less")} damage";
 
         /// <summary>While nothing misses: "Your fire is right for it: 20% more damage."</summary>
         public static string Right(string style, CombatDamageType mine, WeakSpot spot) =>

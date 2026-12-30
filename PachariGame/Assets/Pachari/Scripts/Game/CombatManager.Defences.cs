@@ -32,6 +32,9 @@ namespace Pachari.Game
         public int EvasionFor(string style) => ValidStyle(style) != "ranged" ? 0
             : Mathf.Min(ClassDefence.MostEvasion, Worn("ranged", WornSum.Evasion, ClassDefence.EvasionOf) + (IsGuarded("ranged") ? ClassDefence.StanceEvasion : 0));
 
+        /// <summary>Of a hundred blows so many reach the player: the others are blocked or dodged. A mage's barrier takes damage, but it lets no blow miss.</summary>
+        public int ChanceToHitYou(string style) => Mathf.Clamp(100 - BlockChanceFor(style) - EvasionFor(style), 0, 100);
+
         /// <summary>The full magic barrier in health points. Only magic has one.</summary>
         public int MaximumBarrierFor(string style)
         {

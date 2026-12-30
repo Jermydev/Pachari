@@ -221,6 +221,62 @@ namespace Pachari.Tests
 
         // ---- The fight ----
 
+        /// <summary>The panel says what the enemy is and never judges the choice of the player.</summary>
+        [Test]
+        public void ThePanelOfAnEnemyNamesItsElementAndNeverTheChoiceOfThePlayer()
+        {
+            foreach (string style in Classes)
+            {
+                Size(1920, 1080);
+                var session = Fighter(style, true);
+                Frames();
+                var enemy = session.Combat.CurrentEnemy;
+                var panel = root.Q(className: "combat-enemy-sheet").Q<EnemyPanel>();
+                var said = panel.Query<Label>().ToList().Where(IsSeen).Select(l => l.text).ToList();
+                foreach (string name in new[] { "Element", "Weak to", "Resists", "Hits you for", "Chance to hit you", "Defense", "Dodges" }) CollectionAssert.Contains(said, name, style);
+                CollectionAssert.Contains(said, DamageWords.Name(enemy.Spot.Element.Value));
+                CollectionAssert.Contains(said, $"{session.Combat.ChanceToHitYou(style)}%");
+                CollectionAssert.Contains(said, $"{enemy.Spot.Dodge}%");
+                foreach (var type in Enum.GetValues(typeof(CombatDamageType)).Cast<CombatDamageType>().Where(t => DamageTypes.Hits.Contains(t) && style == "magic"))
+                    CollectionAssert.DoesNotContain(said, DamageWords.Name(type), "a mage does not need the kinds of weapons");
+                foreach (var label in root.Q("combat-stage").Query<Label>().ToList().Where(IsSeen)) StringAssert.DoesNotMatch(@"\b([Ww]rong|right for)\b", label.text, style);
+            }
+        }
+
+        private static void Click(Button button)
+        {
+            using var e = NavigationSubmitEvent.GetPooled();
+            e.target = button;
+            button.SendEvent(e);
+        }
+
+        /// <summary>A click on the element opens the chart beside the panel, on the page. A click on it, on the page or Escape closes it.</summary>
+        [Test] public void TheChartOfTheElementsOpensAndCloses() => Cases.Run(this);
+        private void TheChartOfTheElementsOpensAndCloses([Values(1080, 900)] int height, [Values(100, 140)] int text)
+        {
+            Size(height == 1080 ? 1920 : 1600, height, text);
+            var session = Fighter("magic", true);
+            Frames();
+            var enemy = session.Combat.CurrentEnemy;
+            var element = root.Q(className: "combat-enemy-sheet").Q<Button>("enemy-element");
+            VisualElement Chart() => root.Q("element-chart");
+            Assert.IsNull(Chart());
+            Click(element);
+            Frames();
+            Assert.IsNotNull(Chart());
+            Rect sheet = Chart().Q("element-chart-sheet").worldBound, panel = root.Q(className: "combat-enemy-sheet").Q<EnemyPanel>().worldBound;
+            Assert.IsTrue(sheet.width > 300f && IsIn(sheet, root.worldBound), sheet.ToString());
+            Assert.IsFalse(Meet(sheet, panel), $"{sheet} lies over {panel}");
+            var said = Chart().Query<Label>().ToList().Select(l => l.text).ToList();
+            foreach (var type in DamageTypes.Circle) CollectionAssert.Contains(said, DamageWords.Name(type));
+            CollectionAssert.Contains(said, $"Weak to {DamageWords.Name(DamageTypes.WhatBeats(enemy.Spot.Element.Value))}");
+            Click(Chart().Q<Button>("element-chart-sheet"));
+            Assert.IsNull(Chart());
+            Click(element);
+            Assert.IsTrue(((CombatPanel)Get("combatPanel")).CloseTopWindow(), "Escape");
+            Assert.IsNull(Chart());
+        }
+
         [Test] public void WhatOneKnowsAboutTheEnemyStandsUnderItsHealth() => Cases.Run(this);
         private void WhatOneKnowsAboutTheEnemyStandsUnderItsHealth([Values(1080, 948, 900)] int height, [Values(100, 140)] int text)
         {

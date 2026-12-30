@@ -207,23 +207,23 @@ namespace Pachari.Tests
             Assert.IsNull(Advised(0), "nobody brings blunt, fire or earth now");
         }
 
-        /// <summary>In the lobby everybody reads where the own kind is right, because nothing can be changed later.</summary>
+        /// <summary>In the lobby everybody reads which parts are weak to the own kind, because nothing can be changed later.</summary>
         [Test]
-        public void TheLobbySaysInWhichPartsTheOwnKindIsRight()
+        public void TheLobbySaysWhichPartsAreWeakToTheOwnKind()
         {
             var session = Fighter(99);
             var mirejaw = RaidCatalog.Find("mirejaw");
             string Said(RaidBoss boss, string style) => session.Combat.RightPartsText(boss, style);
-            Assert.AreEqual("Your weapon is right in part 2 of 3.", Said(mirejaw, "melee"));
-            Assert.AreEqual("Your fire is right in part 1 of 3.", Said(mirejaw, "magic"));
-            Assert.AreEqual("Your Needle points are right in part 3 of 3.", Said(mirejaw, "ranged"));
+            Assert.AreEqual("Weak to slashing in part 2 of 3.", Said(mirejaw, "melee"));
+            Assert.AreEqual("Weak to fire in part 1 of 3.", Said(mirejaw, "magic"));
+            Assert.AreEqual("Weak to piercing in part 3 of 3.", Said(mirejaw, "ranged"));
             session.Combat.ChooseType(CombatDamageType.Blunt);
-            Assert.AreEqual("Your blunt tips are right in part 1 of 3.", Said(mirejaw, "ranged"));
-            Assert.AreEqual("Your weapon is right in parts 1 and 4 of 4.", Said(RaidCatalog.Find("duskwyrm"), "melee"));
-            Assert.AreEqual("Your fire is right in part 1 of 3.", Said(RaidCatalog.Giant, "magic"));
+            Assert.AreEqual("Weak to blunt in part 1 of 3.", Said(mirejaw, "ranged"));
+            Assert.AreEqual("Weak to slashing in parts 1 and 4 of 4.", Said(RaidCatalog.Find("duskwyrm"), "melee"));
+            Assert.AreEqual("Weak to fire in part 1 of 3.", Said(RaidCatalog.Giant, "magic"));
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
                 foreach (string style in RaidFighter.Styles)
-                    foreach (var type in DamageTypes.Of(style)) { session.Combat.TakeType(type); StringAssert.DoesNotContain("no part", Said(boss, style)); }
+                    foreach (var type in DamageTypes.Of(style)) { session.Combat.TakeType(type); StringAssert.DoesNotContain("No part", Said(boss, style)); }
         }
 
         /// <summary>"Blunt tips" are two words and need sentences of their own.</summary>
@@ -271,7 +271,7 @@ namespace Pachari.Tests
                 combat.TakeType(points);
                 Assert.AreEqual(($"Without {ammo} your {bow} pierces. That is right for it: 30% more damage.", true), combat.MatchupText(Foe(CombatDamageType.Piercing), "ranged"));
                 Assert.AreEqual(($"Blunt tips would do 30% more, but you need {ammo} for that.", false), combat.MatchupText(Foe(CombatDamageType.Blunt), "ranged"));
-                Assert.AreEqual($"Without {ammo} your {bow} pierces. That is right in part 3 of 3.", combat.RightPartsText(mirejaw, "ranged"));
+                Assert.AreEqual($"Without {ammo} your {bow} pierces. Weak to piercing in part 3 of 3.", combat.RightPartsText(mirejaw, "ranged"));
                 foreach (var dungeon in database.Dungeons)
                 {
                     string text = combat.BestTypeText(dungeon, "ranged");
@@ -350,7 +350,7 @@ namespace Pachari.Tests
                 {
                     Assert.IsNotNull(BestWeapon.For(session, database, style, dungeon), dungeon.Id);
                     string text = session.Combat.BestTypeText(dungeon, style);
-                    StringAssert.IsMatch(@"^Best here: (blunt tips|\w+( points)?)\. Right for \d of \d\.$", text, $"{dungeon.Id}, {style}");
+                    StringAssert.IsMatch(@"^Best here: (blunt tips|\w+( points)?)\. \d of \d (is|are) weak to it\.$", text, $"{dungeon.Id}, {style}");
                     if (style == "melee" && !NewMaces.IsOn) StringAssert.DoesNotContain("blunt", text, "there is no blunt weapon in the game yet");
                 }
         }
@@ -426,7 +426,7 @@ namespace Pachari.Tests
             Assert.AreEqual("Any element is right here: 30% more damage.", DamageWords.Right("magic", CombatDamageType.Wind, magic));
             Assert.AreEqual("Nothing is lost. Ice would do 20% more.", DamageWords.Better("magic", CombatDamageType.Ice, both));
             Assert.AreEqual("Nothing is lost. A piercing weapon would do 20% more.", DamageWords.Better("melee", CombatDamageType.Piercing, both));
-            Assert.AreEqual("", DamageWords.DodgeAndWrong(both));
+            Assert.AreEqual("", DamageWords.ElementAndDodge(both));
             var ammo = database.AllItems.First(i => i.IsAmmo && !i.IsBoltAmmo);
             Assert.AreEqual($"{ammo.DisplayName} with Razor points", DamageWords.WithPoints(ammo, CombatDamageType.Slashing));
             Assert.AreEqual("Blunt tips", DamageWords.BluntPoints, "as the owner wants it");

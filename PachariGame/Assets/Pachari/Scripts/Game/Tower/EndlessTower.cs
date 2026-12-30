@@ -140,7 +140,7 @@ namespace Pachari.Game
             {
                 string crushed = session.Combat.CanBeCrushed(Next.Foe, Style) ? $"One blow can take all your health there: your {CombatManager.StyleName(Style)} armor is far too weak." : "";
                 string change = AdvisedStyle(Next) is { } better ? $"Change to {CombatManager.StyleName(better)} in the rest before it."
-                    : crushed.Length > 0 ? "" : session.Combat.IsRight(Next.Foe, Style) ? "What you bring is right for it." : $"Stay a {CombatManager.StyleName(Style)}. {(Next.Foe.Spot.CanBeMissed ? session.Combat.MatchupText(Next.Foe, Style).text : "")}";
+                    : crushed.Length > 0 ? "" : session.Combat.IsRight(Next.Foe, Style) ? Next.Foe.Spot.CanBeMissed ? session.Combat.MatchupText(Next.Foe, Style).text : "What you bring is right for it." : $"Stay a {CombatManager.StyleName(Style)}. {(Next.Foe.Spot.CanBeMissed ? session.Combat.MatchupText(Next.Foe, Style).text : "")}";
                 return $"{crushed} {change}".Trim();
             }
         }
