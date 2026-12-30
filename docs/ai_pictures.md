@@ -383,3 +383,17 @@ The painted icons of December 22 and 26 with new colors, changed by script. The 
 - purple Wyvern leather: wyvern_leather, wyvern_leather_body, wyvern_leather_boots, wyvern_leather_chaps, wyvern_leather_hood
 - straight Cinderknives: cinderknife, elite_cinderknife (this one also in Resources/Pachari/Gear)
 - pink Tourmaline in place of the green Jade, the files keep their names: uncut_jade, jade_ring, jade_necklace
+
+## Painted again on December 30, 2026 (256 px, same names, same .meta files)
+
+New pictures with their own outlines, so weapon_grips.txt and gear_effects.txt were measured again. Those with a living light stand in Resources/Pachari/Gear too.
+
+- swords and a mace: aetherite_sword, bloodstone_sword, cobalt_sword, copper_sword, iron_sword, obsidian_sword, silver_sword, starmetal_sword, steel_sword, stone_sword, worldheart_sword, worldheart_mace
+- greatswords: aetherite_greatsword, bloodstone_greatsword, cobalt_greatsword, copper_greatsword, duskwyrm_greatsword, high_table_greatsword, iron_greatsword, mirejaw_greatsword, obsidian_greatsword, silver_greatsword, starmetal_greatsword, steel_greatsword, worldheart_greatsword
+- spears: ash_spear, birch_spear, cedar_spear, elderwood_spear, ironwood_spear, maple_spear, oak_spear, pine_spear, redwood_spear, starwood_spear, yew_spear
+- crossbows: ash_crossbow, birch_crossbow, blackguard_crossbow, cedar_crossbow, cinderhorn_crossbow, cuckoo_crossbow, duskwyrm_crossbow, elderwood_crossbow, galeshriek_crossbow, geode_crossbow, ironwood_crossbow, maple_crossbow, mirejaw_crossbow, nightmaw_crossbow, oak_crossbow, pine_crossbow, redwood_crossbow, starwood_crossbow, yew_crossbow
+- bows: maple_bow, yew_bow
+- staffs: ash_staff, cedar_staff, elderwood_staff, galeshriek_staff, ironwood_staff, maple_staff, mirejaw_staff, oak_staff, pine_staff, pyre_staff, redwood_staff, starwood_staff, tidemother_staff, yew_staff
+- wands: cinder_wand, duskwyrm_wand, elderwood_wand, ironwood_wand, long_evening_wand, maple_wand, oak_wand, pine_wand, redwood_wand, starwood_wand, tidemother_wand, yew_wand
+
+By script from painted pictures: copper_shield, steel_shield, obsidian_shield, silver_shield, worldheart_shield (straight), coal (black and shining).

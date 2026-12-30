@@ -82,7 +82,7 @@ icebreaker_maul legendary ice wide 44 line 140 41 186 68 229 91 runs 235 92 137 
 # ---------------- rare: what you make at level 90 and 95
 worldheart_sword rare glint wide 8 line 106 148 119 144 121 126 143 118 146 103 166 96 173 75 193 70 198 58 214 41 glints 231 24 88 167 strong .75 small 1.6
 worldheart_greatsword rare glint wide 9 line 79 179 89 163 112 151 123 128 148 116 156 89 190 76 201 49 224 36 230 24 244 13 glints 202 33 208 68 135 101 107 169 strong .75 small 1.8
-worldheart_shield rare glint wide 46 line 112 113 114 113 glows 1 .75 .45 .3 glints 115 66 158 114 113 173 71 113 strong .75 small 2.2
+worldheart_shield rare glint wide 46 line 127 113 129 113 glows 1 .75 .45 .3 glints 128 68 170 113 128 170 86 113 strong .75 small 2.2
 starwood_spear rare glint wide 8 line 175 83 192 70 195 53 215 50 220 31 235 26 237 16 glints 248 8 158 98 strong .9 small 1.6
 starwood_bow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 117 62 64 115 strong 1.5 small 1.4
 starwood_crossbow rare glint wide 12 line 95 33 125 24 161 36 line 200 66 221 83 233 109 line 130 95 172 58 glows 1 .75 .25 .4 glints 112 90 112 116 196 27 40 211 strong .6 small 1.6
