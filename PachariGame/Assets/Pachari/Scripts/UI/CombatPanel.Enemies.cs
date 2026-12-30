@@ -80,6 +80,14 @@ namespace Pachari.UI
                 if (view.Q<Button>(className: "back-to-places") is { } back) back.text = phone ? "<  All places" : "All places";
         }
 
+        private void LayGround(string place)
+        {
+            if (OnPhone()) place = null;
+            Grounds.Lay(enemyList, place, 66f, 150f, fromBottom: false);
+            Grounds.Lay(enemyStand, place, 86f, 62f, fromBottom: true, forOne: true);
+            enemyList.verticalScrollerVisibility = place == null ? ScrollerVisibility.Auto : ScrollerVisibility.Hidden; // side by side, they never need it
+        }
+
         // The rows of the place that is open.
         private void BuildRows()
         {
@@ -89,6 +97,7 @@ namespace Pachari.UI
             if (ShownArea is not { } area) return;
             placeName.text = area.DisplayName;
             PlacePictures.Show(placeMap, area.Id);
+            LayGround(area.Id);
             placeText.text = area.Description;
             foreach (var enemy in area.Enemies)
             {
@@ -99,6 +108,7 @@ namespace Pachari.UI
                 row.RegisterCallback<NavigationSubmitEvent>(_ => ChooseEnemy(enemy));
                 var picture = new Image { image = enemy.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 picture.AddToClassList("enemy-row__picture");
+                Grounds.Stand(picture, OnPhone() ? null : enemy.Id);
                 var words = Box("enemy-row__words");
                 words.pickingMode = PickingMode.Ignore;
                 var name = Text(enemy.DisplayName, "enemy-row__name");
@@ -150,6 +160,7 @@ namespace Pachari.UI
             if (chosenEnemy is not { } enemy) return;
             cardPicture = new Image { image = enemy.Picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             cardPicture.AddToClassList("enemy-card__portrait");
+            Grounds.Stand(cardPicture, OnPhone() ? null : enemy.Id);
             var title = Text(enemy.DisplayName, "enemy-card__title");
             title.EnableInClassList("enemy-card__title--boss", enemy.IsBoss);
             enemyDetails.Add(title);
@@ -194,7 +205,7 @@ namespace Pachari.UI
                 bool levelMet = IsLevelMet(area, enemy), unlocked = levelMet && gate.Length == 0;
                 fightButton.SetEnabled(unlocked);
                 // The button itself says what is missing; a line for it only when that is more than a level.
-                fightButton.text = unlocked ? "Fight" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {LevelFor(area, enemy)}";
+                fightButton.text = unlocked ? "Fight" : levelMet ? "Closed" : $"{GateWord} {CombatManager.StyleName(selectedCombatSkill)} level {LevelFor(area, enemy)}";
                 cardGate.text = unlocked || !levelMet ? "" : gate;
                 SetDisplay(cardGate, cardGate.text.Length > 0);
                 cardMap.text = combat.MapHint(enemy) ?? "";
@@ -224,7 +235,7 @@ namespace Pachari.UI
                 var outlook = Outlook(row.Enemy);
                 // Below its level the fight cannot be started, so that is what the row says; how safe it would be stands on the card.
                 bool levelMet = ShownArea is not { } area || IsLevelMet(area, row.Enemy);
-                row.Safety.text = !levelMet ? $"Needs level {LevelFor(ShownArea, row.Enemy)}" : outlook is { } known ? SafetyWords[(int)known.word].text : "...";
+                row.Safety.text = !levelMet ? OnPhone() ? $"Needs level {LevelFor(ShownArea, row.Enemy)}" : $"Requires {CombatManager.StyleName(selectedCombatSkill)} level {LevelFor(ShownArea, row.Enemy)}" : outlook is { } known ? SafetyWords[(int)known.word].text : "...";
                 foreach (var word in SafetyWords) row.Safety.EnableInClassList("safety--" + word.look, levelMet && outlook?.word == word.safety);
             }
         }

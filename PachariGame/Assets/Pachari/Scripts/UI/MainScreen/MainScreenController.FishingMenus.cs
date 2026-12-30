@@ -155,7 +155,7 @@ namespace Pachari.UI
                 var chosen = rod;
                 bool tooLow = rod.RequiredSkillLevel > level;
                 FishingMenuRow(menu, rod, rod.Icon, rod.DisplayName, Detail(rod),
-                    rod == equipped ? "EQUIPPED" : tooLow ? $"Needs Lv {rod.RequiredSkillLevel}" : "Equip",
+                    rod == equipped ? "EQUIPPED" : tooLow ? $"{(phoneLayout ? "Needs Lv" : "Requires level")} {rod.RequiredSkillLevel}" : "Equip",
                     rod == equipped, !tooLow, () =>
                     {
                         if (chosen == equipped || tooLow)
@@ -200,7 +200,7 @@ namespace Pachari.UI
                 var recipe = woodworking?.Actions.FirstOrDefault(a => a != null && a.Item == rod);
                 bool known = RodKnown(rod);
                 FishingMenuRow(menu, known ? rod : null, rod.Icon, RodLabel(rod), Detail(rod),
-                    recipe != null ? $"Woodworking {recipe.RequiredLevel}" : "Not owned", fishingPreviewRodId == rod.Id, false, () =>
+                    recipe != null ? $"{(phoneLayout ? "Woodworking" : "Requires Woodworking level")} {recipe.RequiredLevel}" : "Not owned", fishingPreviewRodId == rod.Id, false, () =>
                     {
                         fishingPreviewRodId = chosen.Id;
                         RefreshFishingPanel(force: true);
@@ -228,7 +228,7 @@ namespace Pachari.UI
                 var chosen = bait;
                 long count = inventory.Count(bait.Id);
                 bool tooLow = bait.RequiredSkillLevel > level;
-                string state = bait == onHook ? "IN USE" : tooLow ? $"Needs Lv {bait.RequiredSkillLevel}" : count > 0 ? "Use" : "Cook some";
+                string state = bait == onHook ? "IN USE" : tooLow ? $"{(phoneLayout ? "Needs Lv" : "Requires level")} {bait.RequiredSkillLevel}" : count > 0 ? "Use" : "Cook some";
                 FishingMenuRow(menu, bait, bait.Icon, $"{bait.DisplayName}  ·  {(count > 0 ? $"{count:N0} ready" : "none made")}", bait.BaitEffectText,
                     state, bait == onHook, !tooLow && count > 0, () =>
                     {

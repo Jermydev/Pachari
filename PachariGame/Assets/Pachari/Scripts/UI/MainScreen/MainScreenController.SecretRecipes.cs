@@ -53,7 +53,7 @@ namespace Pachari.UI
                 card.Add(known ? ContractImage(action.Item.Icon, "secrets__picture") : UnknownPicture("secrets__picture"));
                 var words = Div("secrets__words");
                 words.Add(known ? Words(action.Item.DisplayName, "secrets__name") : Words(Finds.Unknown, "secrets__name", "unknown-name"));
-                words.Add(Words(known ? $"{action.Skill.DisplayName} level {action.RequiredLevel}" : recipe.Hint, "secrets__text"));
+                words.Add(Words(known ? $"{(phoneLayout ? "" : "Requires ")}{action.Skill.DisplayName} level {action.RequiredLevel}" : recipe.Hint, "secrets__text"));
                 card.Add(words);
                 if (known) RegisterItemTooltip(card, action.Item);
                 grid.Add(card);

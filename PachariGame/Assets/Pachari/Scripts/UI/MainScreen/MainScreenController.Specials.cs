@@ -81,7 +81,7 @@ namespace Pachari.UI
             words.Add(Words($"{(phoneLayout ? "Ready every" : "Every")} {attack.ChargeSeconds} seconds", "special-card__charge"));
             card.Add(words);
             var side = Div("special-card__side");
-            if (!open) side.Add(Words(phoneLayout ? $"Opens at {CombatManager.StyleName(attack.Style)} level {attack.Level}" : $"{CombatManager.StyleName(attack.Style)} level {attack.Level}", "special-card__level"));
+            if (!open) side.Add(Words(phoneLayout ? $"Opens at {CombatManager.StyleName(attack.Style)} level {attack.Level}" : $"Requires {CombatManager.StyleName(attack.Style)} level {attack.Level}", "special-card__level"));
             else
             {
                 bool swaps = !phoneLayout && slot < 0 && brought.All(b => b != null);

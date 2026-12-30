@@ -94,7 +94,7 @@ namespace Pachari.UI
             {
                 if (card.Root != anchor) continue;
                 bool unlocked = action.IsUnlocked(playerSkills);
-                yield return (unlocked ? "Level" : "Needs level", action.RequiredLevel.ToString());
+                yield return unlocked ? ("Level", action.RequiredLevel.ToString()) : ("Requires", $"{action.Skill.DisplayName} level {action.RequiredLevel}");
                 if (unlocked && !runner.HasTool(action)) yield return ("Needs", ToolNeeded(action));
                 yield return ("XP", $"{runner.ExperienceFor(action):N0}");
                 yield return ("Time", TimeText(action, runner.DurationFor(action)));

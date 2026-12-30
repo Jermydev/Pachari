@@ -110,7 +110,7 @@ namespace Pachari.UI
         }
 
         // Long texts scroll when the player has chosen larger letters.
-        private static ScrollView Scroll() => Styled(new ScrollView(ScrollViewMode.Vertical), "raid__scroll");
+        private static ScrollView Scroll() => Styled(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden }, "raid__scroll");
 
         /// <summary>Gives ", Master Miner" for a player's id (0 is this player), or nothing.</summary>
         /// <summary>A seat with a player in it was clicked.</summary>

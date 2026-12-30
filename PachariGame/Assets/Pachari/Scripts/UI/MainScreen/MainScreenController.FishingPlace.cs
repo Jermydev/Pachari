@@ -108,7 +108,7 @@ namespace Pachari.UI
                 water.Tile.EnableInClassList("water--ready", !locked && water.Shallows.RequiredToolTier <= rodTier);
                 water.Tile.EnableInClassList("water--owned", !locked && water.Shallows.RequiredToolTier > rodTier && water.Shallows.RequiredToolTier <= ownedTier);
                 water.Need.text = locked ? $"Level {water.Shallows.RequiredLevel}" : RodOnShelf(water);
-                water.Tile.tooltip = locked ? $"Needs Fishing level {water.Shallows.RequiredLevel}"
+                water.Tile.tooltip = locked ? $"Requires Fishing level {water.Shallows.RequiredLevel}"
                     : $"The shallows need {SuitedRodName(water.Shallows)}" + (water.Deep != null ? $", the deep needs {SuitedRodName(water.Deep)}" : "");
             }
             foreach (var (spot, word, needs) in fishingSpotWords)
@@ -137,7 +137,7 @@ namespace Pachari.UI
             fishingStartSub.text = "";
             SetDisplay(fishingStartSub, false);
             fishingStartButton.tooltip = fishing ? "" : can ? $"At {SpotName(fishingCast)}" : waiting != null ? "It is in your bank" : make != null ? "You need it to fish here"
-                : fishingCast.RequiredLevel > playerSkills.GetLevel("fishing") ? $"Needs Fishing level {fishingCast.RequiredLevel}" : $"Needs {SuitedRodName(fishingCast)}";
+                : fishingCast.RequiredLevel > playerSkills.GetLevel("fishing") ? $"Requires Fishing level {fishingCast.RequiredLevel}" : $"Needs {SuitedRodName(fishingCast)}";
 
             fishingRodPickIcon.image = equipped?.Icon;
             fishingRodPickName.text = equipped != null ? equipped.DisplayName : "No rod";

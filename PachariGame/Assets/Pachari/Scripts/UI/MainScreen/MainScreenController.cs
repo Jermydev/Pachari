@@ -171,7 +171,8 @@ namespace Pachari.UI
         {
             public VisualElement Root;
             public VisualElement Header;
-            public VisualElement ArtPanel, Row; // on a computer several of a crop stand in a row
+            public VisualElement ArtPanel, Row; // on a computer the bed with all that grows in it, one picture
+            public string CropId, BedShown;
             public VisualElement Soil;
             public VisualElement ProgressTrack;
             public VisualElement ProgressFill;

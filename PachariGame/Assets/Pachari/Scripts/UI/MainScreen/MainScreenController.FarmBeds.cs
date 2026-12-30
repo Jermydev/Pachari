@@ -22,7 +22,6 @@ namespace Pachari.UI
             public Image Picture;
         }
 
-        private const int CropsInABed = 5;
         private VisualElement farmSeeds;
         private readonly List<SeedSack> seedSacks = new();
         private string chosenSeed; // null: the best one, as "plant all" would take it
@@ -36,15 +35,9 @@ namespace Pachari.UI
             foreach (var card in farmPlotCards.Values)
             {
                 card.Root.AddToClassList("farm-bed");
-                card.ArtPanel.Insert(0, card.Row = Div("farm-bed__crops"));
-                card.Row.pickingMode = PickingMode.Ignore;
-                card.Row.Add(card.ArtImage);
-                for (int i = 1; i < CropsInABed; i++)
-                {
-                    var one = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    one.AddToClassList("farm-plot__crop-art");
-                    card.Row.Add(one);
-                }
+                card.Row = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                card.Row.AddToClassList("farm-bed__picture");
+                card.ArtPanel.Insert(0, card.Row);
                 card.Root.Insert(card.Root.IndexOf(card.GrowthCaption.parent) + 1, card.ProgressTrack);
             }
             farmingPanel.Add(farmSeeds = Div("farm-seeds"));
@@ -88,21 +81,23 @@ namespace Pachari.UI
                 sack.Name.text = known ? crop.DisplayName : $"Level {crop.RequiredLevel}";
                 sack.Time.text = known ? GrowthText(crop) : "";
                 sack.Root.tooltip = known ? $"{GivesText(crop)} after {GrowthText(crop)}. A plot takes {PassiveFarming.SeedsPerPlot} seeds, and what you lack is bought in the shop."
-                    : $"Needs Farming level {crop.RequiredLevel}";
+                    : $"Requires Farming level {crop.RequiredLevel}";
                 sack.Root.SetEnabled(known);
             }
         }
 
-        // What stands in all places of the bed, with the first one.
-        private static void FillBed(FarmingPlotCard card)
+        internal const string BedFolder = "Pachari/Farm/bed_";
+
+        /// <summary>The whole bed is one picture: bare soil, the first sprouts, young plants, and at last the ripe crop.</summary>
+        internal static string BedPicture(string crop, bool planted, bool ripe, int stage) => BedFolder + (!planted ? "empty" : ripe ? crop : stage == 0 ? "planted" : "half");
+
+        private void ShowBed(FarmingPlotCard card, bool planted, bool ripe, int stage)
         {
-            if (card.Row == null) return;
-            foreach (var one in card.Row.Children().OfType<Image>().Skip(1))
-            {
-                one.image = card.ArtImage.image;
-                one.tintColor = card.ArtImage.tintColor;
-                if (one.style.display != card.ArtImage.style.display) one.style.display = card.ArtImage.style.display;
-            }
+            if (card.Row is not Image bed) return;
+            string file = BedPicture(card.CropId, planted, ripe, stage);
+            if (card.BedShown == file) return;
+            card.BedShown = file;
+            bed.image = Resources.Load<Texture2D>(file) ?? Resources.Load<Texture2D>(BedFolder + "half");
         }
     }
 }

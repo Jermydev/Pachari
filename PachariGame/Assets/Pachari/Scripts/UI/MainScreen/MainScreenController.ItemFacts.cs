@@ -56,7 +56,9 @@ namespace Pachari.UI
 
             bool asksLevel = item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0);
             if ((item.ArmourStyle != null || item.IsShield) && !(asksLevel && item.WearStyle != null)) Say("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
-            if (asksLevel)
+            string wears = item.WearStyle != null ? item.WearStyleName : database?.Get(item.EquipmentSkillId)?.DisplayName;
+            if (asksLevel && !phoneLayout) Say("Requires", wears != null ? $"{wears} level {item.RequiredSkillLevel}" : $"level {item.RequiredSkillLevel}");
+            else if (asksLevel)
                 Say(item.WearStyle != null ? $"Needs {item.WearStyleName} level" : database?.Get(item.EquipmentSkillId) is { } wearer ? $"Needs {wearer.DisplayName} level" : "Level", item.RequiredSkillLevel.ToString());
             Number("XP", i => i.SkillXpBonusPercent, "%");
             Number(item.EquipmentSkillId == "alchemy" ? "Own brewing faster by" : "Faster by", i => i.ActionSpeedBonusPercent, "%", "");

@@ -171,7 +171,7 @@ namespace Pachari.UI
         private string HowItOpens(CombatAreaDefinition area)
         {
             string gate = combat?.Gate(area.Id) ?? "";
-            string level = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill) ? "" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {area.RequiredLevel}";
+            string level = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill) ? "" : $"{GateWord} {CombatManager.StyleName(selectedCombatSkill)} level {area.RequiredLevel}";
             return level + (level.Length > 0 && gate.Length > 0 ? ". " : "") + gate;
         }
 

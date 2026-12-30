@@ -323,7 +323,7 @@ namespace Pachari.UI
                 if (change != null) details.Add(phone ? change : GearPick.InLines(change));
                 long held = combat.GetItemCount(item.Id);
                 bool tooLow = slot != EquipmentSlot.Potion && combat.EquipLevel(owner, item) < item.RequiredSkillLevel;
-                if (tooLow) details.Add(GearPick.Needs($"Needs {(item.WearStyle == null ? "" : item.WearStyleName + " ")}level {item.RequiredSkillLevel}"));
+                if (tooLow) details.Add(GearPick.Needs($"{(phone ? "Needs" : "Requires")} {(item.WearStyle == null ? "" : item.WearStyleName + " ")}level {item.RequiredSkillLevel}"));
                 var count = new Label(slot == EquipmentSlot.Potion
                     ? phone ? $"×{held} · heals {item.HealingAmount} HP" : $"{held:N0}, heals {item.HealingAmount}"
                     : phone || !item.IsAmmo ? $"×{held}" : $"{held:N0}");

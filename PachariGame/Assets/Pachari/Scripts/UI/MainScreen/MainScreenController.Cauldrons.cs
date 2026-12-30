@@ -222,7 +222,7 @@ namespace Pachari.UI
             {
                 var step = ToolUpgrades.Find(database, $"up.alchemy.cauldron.{index}");
                 card.Name.text = CauldronNames[index];
-                card.Text.text = step == null ? "" : $"Alchemy {step.RequiredLevel} · {step.GoldCost:N0} gold";
+                card.Text.text = step == null ? "" : $"{(phoneLayout ? "Alchemy" : "Requires Alchemy level")} {step.RequiredLevel} · {step.GoldCost:N0} gold";
                 Buttons("In the shop", () => OpenCauldronShop(step?.Id), true, null, null);
                 return;
             }

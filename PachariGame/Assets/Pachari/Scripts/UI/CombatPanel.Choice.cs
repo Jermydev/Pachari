@@ -43,6 +43,9 @@ namespace Pachari.UI
         }
 
         // The phone has no room for the lists beside the gear: there they stay in the window.
+        // The one word for a level that is still missing, the same on every page of the computer.
+        private string GateWord => OnPhone() ? "Needs" : "Requires";
+
         private bool OnPhone()
         {
             for (VisualElement e = combatStage; e != null; e = e.parent)

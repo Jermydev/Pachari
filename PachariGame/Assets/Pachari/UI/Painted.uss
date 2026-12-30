@@ -124,6 +124,7 @@
 .computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected, .computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected:hover, .computer .skill-detail-host--place .station-tabs .station-tab.station-tab--selected:focus, .computer .journal__tabs .tab-with-dot > .button.records-selected, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover, .computer .journal__tabs .tab-with-dot > .button.records-selected:focus, .computer .journal__tabs .tab-with-dot > .button.records-selected:hover:enabled, .computer .quest-story-tab.quest-story-tab--selected, .computer .quest-story-tab.quest-story-tab--selected:hover, .computer .quest-story-tab.quest-story-tab--selected:focus, .computer .quest-tabs .quest-tab.quest-tab--selected, .computer .quest-tabs .quest-tab.quest-tab--selected:hover, .computer .quest-tabs .quest-tab.quest-tab--selected:focus, .computer .bank__tab.bank__tab--active, .computer .bank__tab.bank__tab--active:hover, .computer .bank__tab.bank__tab--active:focus, .computer .fights-tabs > .button.records-selected, .computer .fights-tabs > .button.records-selected:hover, .computer .fights-tabs > .button.records-selected:focus, .computer .fights-tabs > .button.records-selected:hover:enabled, .computer .class-tabs > .button.class-tab.raid-styles__button--on, .computer .class-tabs > .button.class-tab.raid-styles__button--on:hover, .computer .class-tabs > .button.class-tab.raid-styles__button--on:focus, .computer .class-tabs > .button.class-tab.raid-styles__button--on:hover:enabled, .computer .party--place .party-tab.party-tab--on, .computer .party--place .party-tab.party-tab--on:hover, .computer .party--place .party-tab.party-tab--on:focus, .computer .shop-category.shop-category--selected, .computer .shop-category.shop-category--selected:hover, .computer .shop-category.shop-category--selected:focus { background-image: var(--tab-on); color: rgb(255, 240, 200); }
 .computer .skill-detail-host--place .station-tabs .station-tab, .computer .journal__tabs .tab-with-dot > .button, .computer .quest-story-tab, .computer .quest-tabs .quest-tab, .computer .bank__tab, .computer .fights-tabs > .button, .computer .class-tabs > .button.class-tab, .computer .party--place .party-tab, .computer .shop-category { width: auto; height: auto; min-width: 104px; min-height: 42px; flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0 6px 0 0; padding: 7px 18px 4px 18px; font-size: var(--text-18); -unity-text-align: middle-center; align-items: center; justify-content: center; }
 .computer.larger-text .skill-detail-host--place .station-tabs .station-tab, .computer.larger-text .journal__tabs .tab-with-dot > .button, .computer.larger-text .quest-story-tab, .computer.larger-text .quest-tabs .quest-tab, .computer.larger-text .bank__tab, .computer.larger-text .fights-tabs > .button, .computer.larger-text .class-tabs > .button.class-tab, .computer.larger-text .party--place .party-tab, .computer.larger-text .shop-category { min-width: 0; padding-left: 12px; padding-right: 12px; }
+.computer .skill-detail-host--place .action-tabs.station-tabs .station-tab.area-tab, .computer .skill-detail-host--place .action-tabs .station-tab.area-tab { padding: 7px 20px 4px 20px; justify-content: center; }
 /* They stand on a thin line. */
 .computer .skill-detail-host--place .station-tabs, .computer .journal__tabs, .computer .bank__tabs-scroll, .computer .fights-tabs, .computer .class-tabs { border-bottom-width: 1px; border-color: var(--edge); margin: 0 0 8px 0; }
 /* The smaller choices below them: little plates in the same gold. */
@@ -138,7 +139,7 @@
 .computer .station-tab:hover .station-tab__name, .computer .station-tab--selected .station-tab__name, .computer .quest-story-tab:hover .quest-story-tab__name, .computer .quest-story-tab--selected .quest-story-tab__name, .computer .party-tab:hover .party-tab__text, .computer .party-tab--on .party-tab__text { color: rgb(255, 240, 200); }
 
 /* ===== The name of a page on its own board, with thin gold around it ===== */
-.computer .skill-detail-host--place .detail__heading, .computer .bank__header, .computer .shop-view .side-view__header, .computer .town .town__header, .computer .enemies > .enemies__head { background-color: rgba(0, 0, 0, 0); background-image: var(--title); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: var(--title-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: var(--frame-tint); }
+.computer .skill-detail-host--place .detail__heading, .computer .bank__header, .computer .shop-view .side-view__header, .computer .town .town__header, .computer .enemies > .enemies__head, .computer .quest-view .quest-header > .detail__name, .computer .party--place .party-header, .computer .tower--place .tower-header, .computer .camp .camp-name, .computer .dungeon-view > .enemies__head { background-color: rgba(0, 0, 0, 0); background-image: var(--title); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: var(--title-scale); -unity-slice-type: sliced; -unity-background-image-tint-color: var(--frame-tint); }
 
 /* As wide as the panel, not as its own longest line, or it needs a line more than it has. */
 .computer .camp-panels .camp-goals__bonus { align-self: stretch; }
@@ -154,6 +155,7 @@
 .computer .skill-detail-host--place .detail__identity-row > .badge, .computer .skill-detail-host--place .detail__group { display: none; }
 .computer .skill-detail-host--place .detail__name { margin: 0; padding: 0; text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .skill-detail-host--place .detail__heading > .button { align-self: center; margin: 0 0 0 10px; min-height: 40px; padding: 4px 18px; font-size: var(--text-17); }
+.computer .skill-detail-host--place .detail__heading > .button.button--signed { padding-left: 40px; }
 
 /* The far row ends where the front begins (its margin, from SizeFront). */
 .computer .skill-detail-host--place > .skill-detail-scroll { height: auto; }
@@ -342,16 +344,16 @@
 /* ===== The field: six beds, and the seeds on one shelf below them ===== */
 .computer .farming-panel { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .farming-panel__hero, .computer .farming-panel__section-title { display: none; }
-.computer .farm-tools { justify-content: center; min-height: 60px; margin: 0 0 8px 0; }
+.computer .farm-tools { justify-content: center; min-height: 52px; margin: 0 0 4px 0; }
 .computer .farm-tools__button { flex-grow: 0; flex-basis: auto; min-width: 270px; min-height: 56px; margin: 0 8px; padding: 4px 26px; font-size: var(--text-20); }
 .computer .farm-tools__button:disabled { display: none; }
 .computer .farming-plots { flex-direction: row; flex-wrap: wrap; justify-content: center; align-self: center; width: 64%; min-width: 800px; margin: 0; padding: 0; }
-.computer .farm-bed, .computer .farm-bed:hover, .computer .farm-bed.farm-plot--planted, .computer .farm-bed.farm-plot--ripe, .computer .farm-bed.farm-plot--locked { width: 32%; height: auto; min-height: 236px; min-width: 0; max-width: none; align-self: auto; align-items: center; margin: 0 0.6% 8px 0.6%; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .farm-bed, .computer .farm-bed:hover, .computer .farm-bed.farm-plot--planted, .computer .farm-bed.farm-plot--ripe, .computer .farm-bed.farm-plot--locked { width: 32%; height: auto; min-height: 0; min-width: 0; max-width: none; align-self: auto; align-items: center; margin: 0 0.6% 8px 0.6%; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .farm-bed > .farm-plot__header, .computer .farm-bed > .farm-plot__crop, .computer .farm-bed .farm-plot__soil, .computer .farm-bed .farm-plot__crop-name { display: none; }
-.computer .farm-bed > .farm-plot__scene, .computer .farm-bed.farm-plot--empty > .farm-plot__scene { width: 100%; height: 124px; margin: 0 0 4px 0; padding: 0; overflow: visible; border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/Painted/bed_garden.png"); background-size: 100% 58px; background-position-x: left; background-position-y: bottom 0; background-repeat: no-repeat; }
-.computer .farm-bed.farm-plot--locked > .farm-plot__scene { -unity-background-image-tint-color: rgb(118, 112, 132); }
-.farm-bed__crops { position: absolute; left: 7%; right: 7%; bottom: 27px; height: 94px; flex-direction: row; justify-content: center; }
-.computer .farm-bed .farm-plot__crop-art { position: relative; left: 0; top: 0; right: 0; bottom: 0; width: 20%; height: 100%; margin: 0 -1%; }
+.computer .farm-bed > .farm-plot__scene, .computer .farm-bed.farm-plot--empty > .farm-plot__scene { width: 100%; height: 162px; margin: 0 0 4px 0; padding: 0; overflow: visible; border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: none; }
+.computer .farm-bed.farm-plot--locked .farm-bed__picture { --unity-image-tint-color: rgb(92, 86, 104); }
+.farm-bed__picture { position: absolute; left: -4%; right: -4%; bottom: 0; height: 172px; }
+.computer .farm-bed .farm-plot__crop-art { visibility: hidden; }
 .computer .farm-bed > .farm-plot__growth-row { flex-direction: row; justify-content: center; width: auto; margin: 0; padding: 0; }
 .computer .farm-bed .farm-plot__growth-caption, .computer .farm-bed .farm-plot__growth-time { margin: 0 5px; padding: 0; font-size: var(--text-19); -unity-font-style: bold; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .farm-bed .farm-plot__growth-time { -unity-font-style: normal; color: var(--words-quiet); }
@@ -367,7 +369,10 @@
 .computer .farm-bed > .button.farm-plot__button:disabled { opacity: 0.6; }
 .farm-seeds { flex-direction: row; justify-content: center; align-self: center; flex-shrink: 0; margin: 6px 0 0 0; padding: 0 20px; background-image: var(--shelf); background-size: 100% 28px; background-position-x: left; background-position-y: top 78px; background-repeat: no-repeat; }
 .computer .farm-seed, .computer .farm-seed:hover, .computer .farm-seed:active, .computer .farm-seed:disabled { width: 98px; height: auto; align-items: center; margin: 0; padding: 0; opacity: 1; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.farm-seeds > .soft-shade { left: -60px; right: -60px; top: 40px; bottom: 0; opacity: 0.6; }
+/* The names must be read over the watering can as well. */
+.farm-seeds > .soft-shade { left: -120px; right: -120px; top: -24px; bottom: -46px; opacity: 0.96; }
+.computer .scene-farming #skill-backdrop { opacity: 0.78; }
+.computer .scene-fishing #skill-backdrop { opacity: 0.84; }
 .farm-seed__picture { width: 76px; height: 76px; margin: 2px 0 0 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .farm-seed:hover > .farm-seed__picture, .farm-seed:focus > .farm-seed__picture, .farm-seed--chosen > .farm-seed__picture { scale: 1.1; }
 .farm-seed--closed > .farm-seed__picture { scale: 1; --unity-image-tint-color: rgb(82, 72, 92); }
@@ -403,7 +408,7 @@
 .water-front__rod--none { --unity-image-tint-color: rgb(82, 72, 92); }
 .water-front__side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .water-front__side > .soft-shade { left: -60px; right: 12%; top: -50px; bottom: -40px; opacity: 0.6; }
-.water-catch__groups > .soft-shade { left: 0; right: 30%; top: 40px; bottom: -30px; opacity: 0.6; }
+.water-catch__groups > .soft-shade { left: -40px; right: 24%; top: 30px; bottom: -44px; opacity: 0.9; }
 .water-front__line { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 .water-front__name { margin: 0 26px 0 0; padding: 0; font-size: var(--text-34); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .game-fonts .water-front__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
@@ -437,7 +442,9 @@
 .catch__chance--up { color: rgb(186, 236, 140); }
 .catch__chance--down { color: var(--words-quiet); }
 .catch__name { margin: 2px 0 0 0; padding: 0; font-size: var(--text-17); -unity-text-align: upper-center; white-space: nowrap; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.catch__count, .catch__xp { margin: 0; padding: 0; font-size: var(--text-16); -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.catch__count, .catch__xp { margin: 0; padding: 0; font-size: var(--text-16); -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 4px rgb(0, 0, 0); }
+/* The moon on the water is as bright as the numbers. */
+.computer .catch-group--junk .catch__count, .computer .catch-group--junk .catch__xp { padding: 0 8px; background-color: rgba(8, 10, 24, 0.86); }
 .catch-group--rare .catch__name { color: var(--gold); }
 .water-catch__summary { margin: 2px 0 0 10px; padding: 0; font-size: var(--text-16); white-space: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .fishing-menu { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 24px 30px 26px 30px; }
@@ -453,7 +460,7 @@
 .text-140 .water-front__rod { width: 250px; height: 250px; }
 
 /* ===== The camp: the fire is the page, the tasks hang on one board, and names are only words ===== */
-.computer .camp .fold-panel { width: 384px; padding: 26px 30px 26px 30px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: tiled; }
+.computer .camp .fold-panel { width: 384px; padding: 26px 30px 32px 30px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--post-bare); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: tiled; }
 .computer .camp .fold-panel.fold-panel--folded { width: auto; padding: 0 16px; background-image: var(--button); -unity-slice-left: var(--button-side); -unity-slice-right: var(--button-side); -unity-slice-top: var(--button-top); -unity-slice-bottom: var(--button-bottom); -unity-slice-scale: var(--button-scale); -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .camp--narrow .fold-panel { width: 262px; padding: 20px 20px 20px 20px; }
 .computer .camp--narrow .fold-panel.fold-panel--folded { width: auto; padding: 0 12px; }
@@ -474,7 +481,7 @@
 .computer .camp-goal__own { font-size: var(--text-16); color: var(--words-quiet); }
 .computer .camp-goal__track { height: 6px; margin: 4px 0 0 0; border-width: 0; border-radius: 3px; background-color: rgba(6, 4, 8, 0.939); overflow: hidden; }
 .computer .camp-goal__fill, .computer .camp-goal--done .camp-goal__fill { border-radius: 3px; background-color: var(--good); }
-.computer .camp-name { padding: 4px 0 0 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .camp-name { margin: 12px 0 0 0; padding: 9px 28px 10px 28px; border-width: 0; border-radius: 0; }
 .computer .camp-name__title { font-size: var(--text-22); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .camp .camp__count { font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .camp-top { height: 48px; margin: 0 0 6px 0; padding: 0 58px 0 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
@@ -500,7 +507,7 @@
 .computer .camp-sign__work { margin: 0; padding: 0 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .camp-sign__together { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .camp-sign__together-text { font-size: var(--text-16); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .camp-empty { padding: 0 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .camp-empty { padding: 0 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .friend-link:focus .camp-sign__name, .computer .camp-tag.friend-link:hover .camp-sign__name, .computer .camp-tag.camp-tag--lit .camp-sign__name { color: var(--words-lit); }
 .computer .camp-panels .camp-chat__log { border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.76); }
 
@@ -778,15 +785,19 @@
 .computer .mastery-now__text { font-size: var(--text-19); color: var(--good); }
 
 /* ===== The quest board: four words for its parts, one board for what they show, the smaller choices on the beam below ===== */
-.computer .quest-view .quest-header { flex-direction: row; align-items: center; margin: 0; padding: 14px 260px 4px 36px; min-height: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .quest-header > .detail__name { display: none; }
+.computer .quest-view .quest-header { flex-direction: row; justify-content: flex-start; align-items: flex-end; margin: 0; padding: 54px 9% 0 9%; min-height: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .quest-view .quest-header > .soft-shade { display: none; }
+.computer .quest-view .quest-header > .quest-tabs { flex-grow: 0; justify-content: flex-start; margin: 0; }
+.computer .quest-view .quest-header > .detail__name { position: absolute; left: -10px; right: -7px; top: -10px; height: 58px; margin: 0; padding: 0 0 0 20px; -unity-text-align: middle-left; font-size: var(--text-34); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .quest-view .quest-header > .quest-story-tab { flex-grow: 0; margin-left: 12px; }
+
 .computer .quest-story-tab__line, .computer .quest-story-tab > .act-bar { display: none; }
-.computer .quest-story-tab__name { display: flex; margin: 0; padding: 0; font-size: var(--text-21); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.quest-head { flex-direction: row; align-items: center; margin-left: auto; flex-shrink: 1; }
+.computer .quest-story-tab__name { display: flex; margin: 0; padding: 0; font-size: var(--text-18); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.quest-head { position: absolute; right: 100px; top: -10px; height: 58px; flex-direction: row; align-items: center; }
 .computer .quest-head > .quest-act-banner { margin: 0 12px 0 0; padding: 0; font-size: var(--text-19); letter-spacing: 0; -unity-font-style: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-head > .bank__stat { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-19); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-board-frame { flex-direction: column-reverse; padding: 0 9% 6px 9%; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .quest-view .quest-board-list { flex-grow: 0; flex-shrink: 1; margin: 6px 0 auto 0; padding: 32px 30px 32px 52px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
+.computer .quest-view .quest-board-list { flex-grow: 0; flex-shrink: 1; margin: -2px 0 auto 0; padding: 32px 30px 32px 52px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; }
 .computer .quest-board-line { flex-wrap: wrap; margin: 4px 0 0 0; padding: 0 8px; min-height: 48px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer.game-fonts .button.quest-act-read, .computer.game-fonts .button.quest-act-read:hover:enabled, .computer.game-fonts .button.quest-act-read:active:enabled { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; margin: 0 18px 0 0; padding: 2px 4px 8px 4px; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .quest-board-status { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); white-space: normal; }
@@ -840,9 +851,11 @@
 .computer .quest-view .quest-board-list .quest-card--now .quest-card__rewards { font-size: var(--text-20); }
 .quest-card__asker { width: 400px; flex-shrink: 0; margin: 0 0 0 30px; align-items: center; }
 .computer .quest-view .quest-board-list .quest-card__asker > .story-face { width: 100%; margin: 0; }
-.computer .quest-view .quest-board-list .quest-card__asker .story-face__picture { width: 380px; height: 380px; }
+/* The picture ends at the bottom, so it stands on an edge. */
+.computer .quest-view .quest-board-list .quest-card__asker .story-face__picture { width: 380px; height: 380px; border-bottom-width: 3px; border-color: var(--edge); }
 .computer .quest-view .quest-board-list .quest-card__asker > .quest-card__side { width: 100%; margin: 10px 0 0 0; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
 .computer .quest-view .quest-board-list .quest-card__asker .quest-card__side > .button { margin: 0 5px; }
+.computer .quest-view .button.goal-pin, .computer .quest-view .button.word-button { font-size: var(--text-17); }
 .computer .quest-view .quest-board-list .quest-card__asker .quest-card__side > .quest-card__action { min-width: 200px; min-height: 52px; margin: 0 90px 6px 90px; font-size: var(--text-20); }
 
 .computer.larger-text .quest-card__asker { width: 340px; margin-left: 20px; }
@@ -1136,7 +1149,11 @@
 .computer .gear-slot.gear-slot--empty .gear-slot__word, .computer .gear-slot.gear-slot--taken .gear-slot__word { color: var(--words-quiet); }
 .computer .combat-equipment-slots .gear-cell--potion.gear-slot--empty .gear-slot__word, .computer .combat-equipment-slots .combat-equipment-slot--makeshift.gear-slot .gear-slot__word { color: var(--bad); }
 
-.computer .combat-loadout-panel > .next-gear { margin: 6px 0 0 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .combat-loadout-panel > .next-gear { flex-direction: row; align-items: center; justify-content: space-between; min-height: 38px; margin: 4px 0 0 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
+.computer .combat-loadout-panel > .next-gear .next-gear__head { flex-shrink: 1; }
+.computer .combat-loadout-panel > .next-gear .next-gear__buttons { flex-shrink: 0; }
+.computer .combat-loadout-panel > .next-gear .next-gear__button { margin: 0 0 0 8px; }
+.computer .combat-loadout-panel .damage-type__points > .button.button--signed { min-height: 46px; padding: 2px 2px 2px 26px; }
 .computer .combat-loadout-panel > .next-gear .next-gear__title { font-size: var(--text-16); -unity-font-style: bold; color: var(--words-quiet); }
 .computer .combat-stage .combat-loadout-panel > .next-gear > .next-gear__text { display: none; }
 
@@ -1161,6 +1178,7 @@
 .computer .combat-loadout-panel > .gear-bonus-pair { justify-content: flex-start; margin-top: 6px; }
 .computer .combat-loadout-panel > .gear-bonus-pair > .button, .computer .combat-loadout-panel > .combat-gear-row > .button, .computer .combat-loadout-panel > .combat-gear-more > .button { flex-grow: 0; flex-basis: auto; width: auto; min-width: 0; min-height: 40px; height: auto; margin: 4px 10px 0 0; padding: 4px 16px; font-size: var(--text-17); }
 .computer .combat-loadout-panel > .combat-gear-row > .button { margin: 0 0 0 auto; }
+.computer .combat-loadout-panel > .combat-gear-row > .button.button--signed { padding: 4px 12px 4px 36px; }
 
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
 .computer .combat-scene > .move-warning { left: 46.6%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgb(18, 8, 7); }
@@ -1248,8 +1266,8 @@
 .computer .enemy-row__safety.safety--dangerous, .computer .enemy-card__outlook.safety--dangerous { color: var(--bad); }
 
 .computer .enemy-card.enemy-card--chosen { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; width: 100%; max-width: none; margin: 10px 0 0 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .enemy-card__stand { display: flex; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 24px 0 0; padding: 0 0 20px 0; background-image: url("../Art/UI/Painted/ledge_rock.png"); background-size: 100% 48px; background-position-x: left; background-position-y: bottom 0; background-repeat: no-repeat; }
-.computer .enemy-card--chosen .enemy-card__portrait { width: 100%; height: auto; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; margin: 0; }
+.computer .enemy-card__stand { display: flex; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 24px 0 0; padding: 0 0 62px 0; background-image: url("../Art/UI/Painted/ledge_rock.png"); background-size: 100% 48px; background-position-x: left; background-position-y: bottom 0; background-repeat: no-repeat; }
+.computer .enemy-card--chosen .enemy-card__portrait { width: 100%; height: auto; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; margin: -8px 0 0 0; }
 .computer .enemy-card__side { flex-basis: 8%; }
 /* One calm ground behind all words of the page. */
 .computer .enemies__body > .soft-shade { left: -70px; right: -70px; top: 100px; bottom: -40px; -unity-slice-scale: 1.6px; opacity: 0.7; }
@@ -1314,7 +1332,7 @@
 .computer .dungeon-tab__level > .dungeon-tab__word { margin: 0 5px 0 0; }
 .computer .dungeon-tab--locked .dungeon-tab__level > .unity-label { color: var(--words-quiet); }
 
-.computer .dungeon-view > .enemies__head { position: absolute; right: 0; top: 136px; height: auto; flex-direction: row; }
+.computer .dungeon-view > .enemies__head { position: absolute; right: 0; top: 130px; height: auto; flex-direction: row; padding: 5px 14px 8px 4px; }
 .computer .dungeon-view > .enemies__head > .combat-region__title { display: none; }
 .computer .dungeon-extras { margin: 0; }
 /* The tower has its own sign, and the gear sets are behind "More" on the board. */
@@ -1322,7 +1340,8 @@
 .computer .dungeon-view .combat-enemy-browser { flex-grow: 1; flex-basis: 0; min-height: 0; margin: 0; }
 .computer .dungeon-view .combat-enemy-browser > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-grow: 1; min-height: 100%; }
 .computer .dungeon-view .dungeon-card, .computer .dungeon-view .dungeon-card.dungeon-card--locked { flex-grow: 1; margin: 0; padding: 6px 0 0 8px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .dungeon-view .dungeon-card__header { flex-direction: column; align-items: flex-start; margin-right: 320px; }
+.computer .dungeon-view .dungeon-card__header { flex-direction: column; align-items: flex-start; margin-right: 360px; }
+.game-fonts.computer .dungeon-view .dungeon-card__title, .game-fonts.computer .enemy-card--chosen .enemy-card__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
 .computer .dungeon-view .dungeon-card__title, .computer .dungeon-view .dungeon-card--locked .dungeon-card__title { margin: 0; padding: 0; font-size: var(--text-38); white-space: normal; color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 /* The level stands on the shelf. What is still missing is said here. */
 .computer .dungeon-view .dungeon-card .combat-region__level { display: none; }
@@ -1345,7 +1364,9 @@
 .computer .dungeon-wave__info { margin: 0; padding: 0; font-size: var(--text-17); -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .dungeon-foot { flex-direction: row; align-items: flex-end; flex-shrink: 0; }
 /* It must not reach out of the list, or the list can be scrolled. */
-.computer .dungeon-foot > .soft-shade { left: 0; right: 0; top: -40px; bottom: 0; -unity-slice-scale: 1.4px; opacity: 0.7; }
+.computer .dungeon-foot > .soft-shade { display: none; }
+/* One shade behind all words below the ground, or they cannot be read on snow. */
+.computer .dungeon-card > .soft-shade { left: -20px; right: 0; top: auto; bottom: 0; height: 330px; -unity-slice-scale: 1.4px; opacity: 0.94; }
 .computer .dungeon-foot__help { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 24px 0 0; }
 .computer .dungeon-kind { margin: 6px 0 0 0; font-size: var(--text-18); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .dungeon-foot__go { flex-shrink: 0; width: 250px; align-items: stretch; margin: 0 0 0 24px; }
@@ -1559,13 +1580,13 @@
 .raid-ground { -unity-background-image-tint-color: rgb(190, 182, 190); position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
 /* The table is only the place: it is darker than what stands on it. */
 .computer .party--place.party { padding: 14px 28px 14px 28px; -unity-background-image-tint-color: rgb(126, 116, 124); }
-.computer .party--place .party-header { height: 46px; margin: 0 0 4px 0; padding: 0 58px 0 0; }
+.computer .party--place .party-header { height: 60px; margin: 4px 0 8px 0; padding: 0 130px 0 14px; align-items: flex-end; border-width: 0; border-radius: 0; }
 .computer .party--place .party-tabs { justify-content: flex-start; }
 .computer .party--place .party-tab__icon { display: none; }
 .computer .party--place .party-tab__text { font-size: var(--text-24); color: var(--words-quiet); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .party--place .party-tab:hover .party-tab__text, .computer .party--place .party-tab--on .party-tab__text { color: var(--words-chosen); }
 .game-fonts.computer .party-tab__text { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
-.computer .party--place .party-header__side { width: auto; flex-direction: row; align-items: center; justify-content: flex-end; }
+.computer .party--place .party-header__side { align-self: center; width: auto; flex-direction: row; align-items: center; justify-content: flex-end; }
 .computer .party--place .raid__countdown, .computer .tower--place .raid__countdown { margin: 0 0 0 24px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; font-size: var(--text-18); -unity-font-style: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .party--place .party-trophies { margin: 0 0 0 24px; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .party--place .party-trophies__bonus { font-size: var(--text-17); color: var(--good); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -1635,7 +1656,7 @@
 .computer .party--place .raid-shards { margin: 12px 0 0 0; }
 .computer .party--place .raid-shards__count { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 
-.computer .party--place .raid-gears > .raid-gear { flex-direction: column; align-items: center; justify-content: flex-start; width: 76px; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-radius: 0; }
+.computer .party--place .raid-gears > .raid-gear { flex-direction: column; align-items: center; justify-content: flex-start; width: 74px; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-radius: 0; }
 .computer .party--place .raid-gear__icon { width: 60px; height: 60px; margin: 2px 0 30px 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .computer .party--place .raid-gear__name { display: none; }
 .computer .party--place .raid-gear > .raid__small-button { min-width: 0; margin: 0; padding: 4px 10px; font-size: var(--text-16); }
@@ -1778,8 +1799,8 @@
 
 /* ===== The Endless Tower: its floors are shelves, one above the other ===== */
 .computer .tower--place.tower { padding: 14px 28px 18px 28px; background-color: rgba(0, 0, 0, 0); }
-.computer .tower--place .tower-header { height: 50px; margin: 0 0 6px 0; padding: 0 58px 0 0; }
-.computer .tower--place .tower-header .detail__name { margin: 0; font-size: var(--text-38); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .tower--place .tower-header { height: 58px; margin: 4px 0 8px 0; padding: 0 130px 0 20px; align-items: center; border-width: 0; border-radius: 0; }
+.computer .tower--place .tower-header .detail__name { margin: 0; font-size: var(--text-34); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer #tower-view.tower--place .raid__column--boss { width: 29%; }
 .computer #tower-view.tower--place .raid__column--last { width: 25%; }
 .computer .tower--place .raid__columns > .soft-shade { left: -28px; right: -28px; top: -20px; bottom: -20px; -unity-slice-scale: 1.6px; opacity: 0.6; }

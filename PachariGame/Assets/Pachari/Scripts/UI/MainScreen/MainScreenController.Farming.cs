@@ -201,14 +201,14 @@ namespace Pachari.UI
             int stage = !planted || ready ? 3 : PassiveFarming.GrowthStage(progress);
             if (stage < StagePictures.Length && Resources.Load<Texture2D>(StagePictures[stage]) is { } young) card.ArtImage.image = young;
             float scale = stage == 2 ? GrownScale : 1f;
-            card.BaseScale = scale;
+            card.BaseScale = card.Row != null ? 1f : scale;
             card.ArtImage.tintColor = stage == 2 ? GrownTint : Color.white;
-            FillBed(card);
+            ShowBed(card, planted, ready, stage);
             var moves = card.Row ?? card.ArtImage;
             moves.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
             // A ripe crop keeps bobbing until it is harvested.
             card.Ripe = planted && ready;
-            if (!card.Animating) moves.style.scale = new Scale(new Vector3(scale, scale, 1f));
+            if (!card.Animating) moves.style.scale = card.Row != null ? new Scale(Vector3.one) : new Scale(new Vector3(scale, scale, 1f));
         }
 
         private void AnimateFarmingCrops()
@@ -220,7 +220,7 @@ namespace Pachari.UI
                 if (!card.Ripe && !card.Animating) continue;
                 card.Animating = card.Ripe;
                 float s = card.BaseScale * (card.Ripe ? 1f + Mathf.Abs(Mathf.Sin(now * 3.2f)) * 0.07f : 1f);
-                (card.Row ?? card.ArtImage).style.scale = new Scale(new Vector3(card.Row != null ? 1f : s, s, 1f));
+                (card.Row ?? card.ArtImage).style.scale = new Scale(new Vector3(card.Row != null ? 1f : s, card.Row != null ? 1f + (s - 1f) * .4f : s, 1f));
             }
         }
 
@@ -332,6 +332,7 @@ namespace Pachari.UI
                     ? ready ? 1f : 1f - Mathf.Clamp01((float)remainingTicks / Math.Max(1, plot.growthDurationTicks))
                     : 0f;
                 card.ProgressFill.style.width = Length.Percent(progress * 100f);
+                card.CropId = planted ? plot.cropId : null;
                 ShowGrowth(card, unlocked && planted, ready, progress);
                 card.ProgressFill.EnableInClassList("farm-plot__progress-fill--ripe", ready);
                 card.ProgressTrack.style.visibility = unlocked && planted ? Visibility.Visible : Visibility.Hidden; // only while something grows
@@ -347,7 +348,7 @@ namespace Pachari.UI
                 if (!unlocked)
                 {
                     card.Status.text = card.Row != null ? $"Level {farming.UnlockLevelFor(index)}" : $"Opens at Farming level {farming.UnlockLevelFor(index)}";
-                    card.Status.tooltip = $"Opens at Farming level {farming.UnlockLevelFor(index)}";
+                    card.Status.tooltip = $"{(card.Row != null ? "Requires" : "Opens at")} Farming level {farming.UnlockLevelFor(index)}";
                     card.Supplies.text = "";
                     card.Plant.text = "Locked";
                     card.Plant.SetEnabled(false);
@@ -356,7 +357,7 @@ namespace Pachari.UI
                 {
                     card.Status.text = GivesText(crop);
                     bool hasRoom = inventory.CanAdd(crop.ProduceItem.Id);
-                    card.Supplies.text = !ready ? "" : hasRoom ? "It waits here for you." : "Your bank is full. The crop waits here until you make room.";
+                    card.Supplies.text = !ready ? "" : hasRoom ? card.Row != null ? "" : "It waits here for you." : "Your bank is full. The crop waits here until you make room.";
                     card.Plant.text = ready ? "Harvest" : Time.unscaledTime < card.ClearAskedUntil ? "Click again: the crop is lost" : "Clear plot";
                     card.Plant.tooltip = "";
                     card.Plant.SetEnabled(!ready || hasRoom);

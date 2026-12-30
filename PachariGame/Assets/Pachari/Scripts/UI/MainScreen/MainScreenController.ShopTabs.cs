@@ -86,7 +86,7 @@ namespace Pachari.UI
             var card = Div("shop-card");
             var body = OfferTop(card, offer, offer.Item.IsEquipment ? BonusText(offer.Item).Replace(" · ", ", ") : offer.Detail);
             bool early = IsTooEarly(offer);
-            if (early) body.Add(Words($"From {database.Get(offer.SkillId)?.DisplayName} level {ShopOrder.LevelOf(database, offer)}", "shop-card__detail", "shop-card__early"));
+            if (early) body.Add(Words($"{(phoneLayout ? "From" : "Requires")} {database.Get(offer.SkillId)?.DisplayName} level {ShopOrder.LevelOf(database, offer)}", "shop-card__detail", "shop-card__early"));
             char state = OfferState(offer);
             long price = currentSession.ShopPrice(offer.GoldCost);
             card.EnableInClassList("shop-card--owned", state == 'o');

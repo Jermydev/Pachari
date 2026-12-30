@@ -157,7 +157,7 @@ namespace Pachari.UI
                         heading.AddToClassList("action-card__heading");
                         var mark = new Label("?") { pickingMode = PickingMode.Ignore };
                         mark.AddToClassList("action-card__mystery-mark");
-                        var level = new Label(HasRecipes ? $"Requires {recipe.Skill.DisplayName} level {recipe.RequiredLevel}" : $"Unlocks at level {recipe.RequiredLevel}") { pickingMode = PickingMode.Ignore };
+                        var level = new Label(!phoneLayout ? $"Requires {recipe.Skill.DisplayName} level {recipe.RequiredLevel}" : $"Unlocks at level {recipe.RequiredLevel}") { pickingMode = PickingMode.Ignore };
                         level.AddToClassList("action-card__mystery-level");
                         heading.Add(mark);
                         heading.Add(level);
@@ -217,7 +217,7 @@ namespace Pachari.UI
                     tile.Add(gate);
                     tile.tooltip = unlocked
                         ? $"{name} · {selected.DisplayName} {first.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} defense in all"
-                        : $"Unlocks at {selected.DisplayName} level {first.RequiredLevel}";
+                        : $"{(phoneLayout ? "Unlocks at" : "Requires")} {selected.DisplayName} level {first.RequiredLevel}";
                     armorSetTabs.Add(tile);
                     sets.Add((tile, pieces, first));
                 }
@@ -355,7 +355,7 @@ namespace Pachari.UI
             }
             if (!action.IsUnlocked(playerSkills))
             {
-                craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
+                craftingSelectedStatus.text = phoneLayout ? $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}." : $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}";
                 return;
             }
             if (!runner.HasTool(action))
@@ -440,7 +440,7 @@ namespace Pachari.UI
                 if (ItemRoutes.UsedInLine(database, primaryOutput) is { Length: > 0 } uses) summary += "\n" + uses;
             }
             if (action.Category == "Armor" && primaryOutput != null)
-                summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs {primaryOutput.WearStyleName} {primaryOutput.RequiredSkillLevel} to wear";
+                summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · {(phoneLayout ? "needs " + primaryOutput.WearStyleName : $"requires {primaryOutput.WearStyleName} level")} {primaryOutput.RequiredSkillLevel} to wear";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;
@@ -475,7 +475,7 @@ namespace Pachari.UI
             bool hasMaterials = runner.HasMaterials(action);
             bool hasRoom = runner.HasRoomFor(action);
             var next = hasMaterials || currentSession == null ? default : NextMissing(currentSession, database, action);
-            if (!unlocked) craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
+            if (!unlocked) craftingSelectedStatus.text = phoneLayout ? $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}." : $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}";
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
             else if (!hasMaterials) craftingSelectedStatus.text = MissingText(next.need, next.place, next.need.item != null && database.Count(inventory, next.need) > 0);
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
@@ -491,9 +491,9 @@ namespace Pachari.UI
             UpdateCraftingProgress();
         }
 
-        // The levels that are missing for a material: "Needs Smithing 52", and "Coal needs Mining 10" for what it is made from.
+        // The levels that are missing for a material: "Requires Smithing level 52", and "Coal needs Mining 10" for what it is made from.
         private string LevelsFor(RecipeIngredient need) => currentSession == null ? "" : string.Join("\n",
-            QuestGoods.MissingFor(currentSession, database, need).Select(l => l.item == need.item ? $"Needs {l.skill.DisplayName} {l.level}" : QuestBoardWords.Needs(l.item, l.skill, l.level)));
+            QuestGoods.MissingFor(currentSession, database, need).Select(l => l.item == need.item ? phoneLayout ? $"Needs {l.skill.DisplayName} {l.level}" : $"Requires {l.skill.DisplayName} level {l.level}" : QuestBoardWords.Needs(l.item, l.skill, l.level)));
 
         internal const string SmokerPicture = "Pachari/Smoker/smoker";
 

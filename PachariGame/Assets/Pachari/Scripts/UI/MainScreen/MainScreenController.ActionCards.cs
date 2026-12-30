@@ -203,7 +203,7 @@ namespace Pachari.UI
                     var caption = new Label(HasSquares ? $"Level {milestone.Key}" : "Undiscovered");
                     caption.AddToClassList("action-card__name");
                     preview.Add(caption);
-                    if (!HasSquares) preview.Add(Words($"Unlocks at {selected.DisplayName} level {milestone.Key}", "action-card__mystery-level"));
+                    if (!HasSquares) preview.Add(Words($"{(phoneLayout ? "Unlocks at" : "Requires")} {selected.DisplayName} level {milestone.Key}", "action-card__mystery-level"));
                     actionList.Add(preview);
                 }
                 return true;
@@ -219,7 +219,7 @@ namespace Pachari.UI
             text.AddToClassList("action-card__labels");
             var name = new Label(count > 1 ? $"{count} new unlocks" : "Next unlock");
             name.AddToClassList("action-card__name");
-            var level = new Label($"Unlocks at level {next}");
+            var level = new Label(phoneLayout ? $"Unlocks at level {next}" : $"Requires {selected.DisplayName} level {next}");
             level.AddToClassList("action-card__mystery-level");
             text.Add(name);
             text.Add(level);
@@ -396,7 +396,7 @@ namespace Pachari.UI
             var owned = new Label();
             owned.AddToClassList("action-card__owned-count");
             ownedRow.Add(owned);
-            var lockLabel = new Label($"Needs level {action.RequiredLevel}");
+            var lockLabel = new Label(LevelGate(action));
             lockLabel.AddToClassList("action-card__lock");
 
             var fill = new VisualElement();
@@ -429,6 +429,8 @@ namespace Pachari.UI
             RefreshCardTime(action, made);
             return made;
         }
+
+        private string LevelGate(SkillAction action) => phoneLayout ? $"Needs level {action.RequiredLevel}" : $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}";
 
         private string BuffText(ItemDefinition item)
         {
@@ -568,7 +570,7 @@ namespace Pachari.UI
             card.Root.EnableInClassList("action-card--selected", IsCraftingSkill(action.Skill) && action == selectedCraftingRecipe);
             // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
             bool hasTool = runner.HasTool(action);
-            card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Needs level {action.RequiredLevel}";
+            card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : LevelGate(action);
             bool small = IsSmall(card.Root), missing = false;
             card.Lock.style.display = small || unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
             bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));

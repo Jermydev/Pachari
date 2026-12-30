@@ -71,7 +71,7 @@ namespace Pachari.UI
             var left = upgrades.Where(u => !currentSession.Tools.Owns(u.Id)).ToList();
             if (left.Count == 0) return "All bought";
             var next = left.OrderBy(u => u.RequiredLevel).First();
-            return currentSession.UpgradeLevel(next) < next.RequiredLevel ? $"from {(next.IsForEverything ? "total" : next.SkillName)} level {next.RequiredLevel:N0}" : BoughtOf(upgrades);
+            return currentSession.UpgradeLevel(next) < next.RequiredLevel ? $"{(phoneLayout ? "from" : "requires")} {(next.IsForEverything ? "total" : next.SkillName)} level {next.RequiredLevel:N0}" : BoughtOf(upgrades);
         }
 
         private string BoughtOf(IReadOnlyList<ToolUpgrade> upgrades) => $"{upgrades.Count(u => currentSession.Tools.Owns(u.Id))} of {upgrades.Count} bought";

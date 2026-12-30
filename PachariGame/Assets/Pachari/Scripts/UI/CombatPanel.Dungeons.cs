@@ -114,7 +114,7 @@ namespace Pachari.UI
             foreach (var drop in dungeon.ChestDrops)
                 if (drop?.Item != null) drops.Add(CreateDropChip(drop, withoutName: true));
             (card.Foot, card.Help, card.Go) = (Box("dungeon-foot"), Box("dungeon-foot__help"), Box("dungeon-foot__go"));
-            SoftShade.Behind(card.Foot);
+            SoftShade.Behind(card.Root);
             foreach (var part in new[] { card.Help, card.Chest, card.Go }) card.Foot.Add(part);
             return card;
         }
@@ -172,6 +172,9 @@ namespace Pachari.UI
                 string chest = card.Dungeon.Chest?.DisplayName ?? "Sealed chest";
                 card.ChestHeading.text = phone ? $"{chest}  ·  you get one of these" : "One of these is in the chest";
                 card.ChestAtTheEnd.tooltip = phone ? "" : chest;
+                Grounds.Lay(card.Waves, phone ? null : card.Dungeon.Id, 58f, 92f, fromBottom: true);
+                foreach (var wave in card.Wave)
+                    foreach (var one in wave.root.Children().OfType<Image>()) Grounds.Stand(one, phone ? null : wave.enemy?.Id);
                 WriteWaves(card, phone);
             }
         }
@@ -222,7 +225,7 @@ namespace Pachari.UI
                 bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
                 bool selected = i == selectedDungeon;
                 var gate = (combat?.Gate(dungeon.Id) ?? "").Replace(" · ", "\n"); // one thing to do on each line
-                string level = levelMet ? "" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
+                string level = levelMet ? "" : $"{GateWord} {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
                 string missing = $"{level}{(level.Length > 0 && gate.Length > 0 ? "\n" : "")}{gate}";
                 if (dungeonsOnPhone == true) card.Tab.text = $"{dungeon.DisplayName}\n{(unlocked ? $"<color=#9ed788>Level {dungeon.RecommendedLevel} and up</color>" : $"<color=#ff9186>{missing}</color>")}";
                 else
@@ -241,7 +244,7 @@ namespace Pachari.UI
                 var boss = card.Wave[^1];
                 boss.picture.image = selected && ChoiceOnStage && shownList == FightList.Dungeons ? boss.enemy?.Picture : boss.enemy?.Icon;
                 card.Level.text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
-                card.Start.text = unlocked ? "Enter the dungeon" : levelMet ? "Closed" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
+                card.Start.text = unlocked ? "Enter the dungeon" : levelMet ? "Closed" : $"{GateWord} {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
         }
 

@@ -67,7 +67,7 @@ namespace Pachari.UI
             }
             else
             {
-                string skill = onTab ? step.SkillName + " level" : "Needs level", before = onTab ? ToolUpgrades.Find(database, step.PreviousId)?.DisplayName : ToolUpgrade.Roman(step.Rank - 1);
+                string skill = onTab ? (phoneLayout ? "" : "Requires ") + step.SkillName + " level" : phoneLayout ? "Needs level" : "Requires level", before = onTab ? ToolUpgrades.Find(database, step.PreviousId)?.DisplayName : ToolUpgrade.Roman(step.Rank - 1);
                 holder.Add(Words(currentSession.UpgradeLevel(step) < step.RequiredLevel ? $"{skill} {step.RequiredLevel}" : $"Buy {before} first", "space-state__why"));
             }
             if (onTab && currentSession.MissingFor(step).Count > 0) holder.Add(GoalPinButton(GoalKind.Upgrade, step.Id, 0));

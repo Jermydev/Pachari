@@ -632,7 +632,7 @@ namespace Pachari.UI
             details.Add(name);
             details.Add(info);
             details.Add(phoneLayout ? change : GearPick.InLines(change));
-            if (item.RequiredSkillLevel > level) details.Add(GearPick.Needs($"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"));
+            if (item.RequiredSkillLevel > level) details.Add(GearPick.Needs($"{(phoneLayout ? "Needs" : "Requires")} {selected.DisplayName} level {item.RequiredSkillLevel}"));
             var count = new Label();
             count.AddToClassList("skill-equipment-choice__count");
             choice.Add(icon);
@@ -640,7 +640,7 @@ namespace Pachari.UI
             choice.Add(count);
             RegisterItemTooltip(choice, item);
             choice.tooltip = item.RequiredSkillLevel > level
-                ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
+                ? $"{(phoneLayout ? "Needs" : "Requires")} {selected.DisplayName} level {item.RequiredSkillLevel}"
                 : other ? GearLook.SameRingText : $"Equip {item.DisplayName}";
             choice.SetEnabled(!other && item.RequiredSkillLevel <= level);
             return (choice, () =>
@@ -718,7 +718,7 @@ namespace Pachari.UI
                     : current != null
                     ? $"{SlotName(slot)}: {current.DisplayName}\n{BonusText(current)}"
                     : preview != null
-                        ? $"{SlotName(slot)}: empty\nSet piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}"
+                        ? $"{SlotName(slot)}: empty\nSet piece: {preview.DisplayName} · requires {(phoneLayout ? "" : database.Get(preview.EquipmentSkillId) is { } wearer ? wearer.DisplayName + " " : "")}level {preview.RequiredSkillLevel}"
                         : slot == EquipmentSlot.Bait
                             ? "Bait: none (optional)\nCook bait in Cooking (Bait tab) from worms and raw meat"
                             : $"{SlotName(slot)}: empty\nFind or craft gear for this slot";
