@@ -270,8 +270,7 @@ namespace Pachari.UI
         /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
         public bool CloseTopWindow()
         {
-            if (chart?.IsOpen == true) chart.Close();
-            else if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
             else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
             else return false;
             return true;
@@ -553,7 +552,7 @@ namespace Pachari.UI
             if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
             enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
             bool phone = OnPhone();
-            if (enemy != null && !phone) (stagePanel ??= new EnemyPanel(OpenChart)).Show(combat, enemy, combat.ActiveSkillId);
+            if (enemy != null && !phone) (stagePanel ??= new EnemyPanel(typePicker.ToggleWheel)).Show(combat, enemy, combat.ActiveSkillId);
             // Only the numbers can change: the rest is rebuilt when the enemy changes.
             if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && phone == shownOnPhone)
             {
@@ -561,7 +560,6 @@ namespace Pachari.UI
                 if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
                 return;
             }
-            if (!phone && enemy != shownDetailsEnemy) chart?.Turn(EnemyShownName, enemy?.Spot.Element);
             shownOnPhone = phone;
             shownDetailsEnemy = enemy;
             shownDetailsForm = ShownForm;

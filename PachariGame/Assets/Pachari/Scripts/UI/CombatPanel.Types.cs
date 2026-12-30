@@ -17,20 +17,14 @@ namespace Pachari.UI
         private DamageSigns cardSigns;
         private Label cardWhy, cardTaken;
         private EnemyPanel cardPanel;
-        private ElementChart chart;
-
-        private void OpenChart(EnemyPanel from)
-        {
-            var enemy = from == stagePanel ? shownDetailsEnemy : chosenEnemy;
-            if (enemy?.Spot.Element is not { } element) return;
-            if (chart?.IsOpen == true) { chart.Close(); return; }
-            (chart ??= new ElementChart()).Open(equipmentModal.parent, from, from == stagePanel ? EnemyShownName : enemy.DisplayName, element);
-        }
+        // Whoever stands on the page now: the enemy of the fight, or the one that is chosen for it.
+        private WeakSpot FoeOnPage => (IsOnPage(stagePanel) ? shownDetailsEnemy : IsOnPage(cardPanel) ? chosenEnemy : null)?.Spot;
+        private static bool IsOnPage(VisualElement part) => part?.panel != null && LivelyTouches.IsShown(part);
 
         private void BuildTypes()
         {
             gearRow.parent.Q("damage-type")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker());
+            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker { Foe = () => FoeOnPage });
         }
 
         // Below the outlook of the chosen enemy: its signs, one line why, what that means for the player, and the button.
@@ -43,7 +37,7 @@ namespace Pachari.UI
             weak.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             weak.EnableInClassList("enemy-card__weak--none", enemy.WeakTo.Count == 0);
             enemyDetails.Add(weak);
-            enemyDetails.Add(cardPanel = new EnemyPanel(OpenChart, type => combat?.ChooseType(type))); // the computer has this instead of the lines
+            enemyDetails.Add(cardPanel = new EnemyPanel(typePicker.ToggleWheel, type => combat?.ChooseType(type))); // the computer has this instead of the lines
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
             cardBest = BestButton("enemy-best", () => cardTaken.text = TakeBest?.Invoke(selectedCombatSkill, enemy, null));
             enemyDetails.Add(cardTaken = Text("", "enemy-card__stats"));

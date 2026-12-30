@@ -154,6 +154,7 @@ namespace Pachari.UI
             if (Focused is { } focused) current = focused; // the mouse or the Tab key may have put it elsewhere
             if (current == null || !CanReach(current)) return Recover();
             if (cameFrom != null && CanReach(cameFrom)) cameFrom = null; // no window is open any more
+            if (current.GetFirstAncestorOfType<ElementWheel>() is { } wheel) { Go(wheel.Beside(current, way)); return true; }
             if (way.x != 0f && current is Slider slider) { slider.value += way.x * (slider.highValue - slider.lowValue) / 20f; return true; }
             if (way.x != 0f && current is SliderInt steps) { steps.value += (int)way.x; return true; }
 

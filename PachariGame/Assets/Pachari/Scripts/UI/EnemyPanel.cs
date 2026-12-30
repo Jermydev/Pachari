@@ -11,7 +11,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// What one has to know about an enemy, on the computer: its element, what it is weak to and what it resists of the kinds this class can do, and below a line the
-    /// numbers. The same in a fight and where one is chosen. A click on the element opens the chart of all six (<see cref="ElementChart"/>).
+    /// numbers. The same in a fight and where one is chosen. For a mage a click on the element opens the wheel of all six (<see cref="ElementWheel"/>).
     /// </summary>
     internal sealed class EnemyPanel : VisualElement
     {
@@ -23,14 +23,14 @@ namespace Pachari.UI
         private readonly Action<CombatDamageType> pick;
         private (CombatEnemyDefinition enemy, WeakSpot spot, string style, CombatDamageType mine, string needed) shown;
 
-        /// <param name="chart">Opens the chart.</param>
+        /// <param name="wheel">Opens the wheel.</param>
         /// <param name="pick">To take the points or the element with a click, where a fight is chosen. In a fight they stay as they are.</param>
-        public EnemyPanel(Action<EnemyPanel> chart, Action<CombatDamageType> pick = null)
+        public EnemyPanel(Action wheel, Action<CombatDamageType> pick = null)
         {
             this.pick = pick;
             AddToClassList("enemy-panel");
             var top = Box("enemy-panel__top");
-            top.Add(element = new Button(() => chart(this)) { name = "enemy-element", tooltip = "Shows which element beats which." });
+            top.Add(element = new Button(wheel) { name = "enemy-element" });
             element.AddToClassList("enemy-panel__element");
             sign.AddToClassList("enemy-panel__sign");
             element.Add(sign);
@@ -88,6 +88,10 @@ namespace Pachari.UI
             if ((enemy, spot, style, mine, needed).Equals(shown)) return;
             shown = (enemy, spot, style, mine, needed);
             SetDisplay(element, spot.Element.HasValue);
+            bool opens = style == "magic"; // the others have no element to choose
+            element.pickingMode = opens ? PickingMode.Position : PickingMode.Ignore;
+            element.focusable = opens;
+            element.tooltip = opens ? "Shows which element beats which." : "";
             if (spot.Element is { } own)
             {
                 sign.image = Signs.Of(own);

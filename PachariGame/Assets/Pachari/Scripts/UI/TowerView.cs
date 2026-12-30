@@ -135,7 +135,7 @@ namespace Pachari.UI
             Caption(next, "The next floor");
             nextFloor = MakeFloorRow(next);
             next.Add(nextNote);
-            next.Add(typePicker = new DamageTypePicker(Refresh)); // in the rest before that floor it can be changed
+            next.Add(typePicker = new DamageTypePicker(Refresh) { Foe = () => tower?.Floor?.Foe?.Spot }); // in the rest before that floor it can be changed
             Caption(next, "This climb");
             next.Add(soFar);
 
