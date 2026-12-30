@@ -58,6 +58,7 @@ namespace Pachari.Game
             if (!data.craftLevelsKnown) session.Skills.KeepOpenRecipes();
             foreach (string id in data.keptRecipes ?? new List<string>()) session.Skills.KeepRecipe(id);
             session.Skills.KeepOpenWaters();
+            if (session.Skills.KeepOpenStaffs(database?.Get("runecarving")) && (session.Skills.GetXp("woodworking") > 0 || session.Skills.GetXp("magic") > 0)) session.LoadNotes.Add(RunecarvingNote);
             if (data.items != null)
             {
                 foreach (var entry in data.items)
@@ -181,6 +182,9 @@ namespace Pachari.Game
             if (session.goldForBooks > 0) session.LoadNotes.Add(RetiredItems.BooksNote(session.goldForBooks));
             return session;
         }
+
+        /// <summary>Told once, to a save from before Runecarving. The words are a first proposal.</summary>
+        internal const string RunecarvingNote = "New skill: Runecarving! Runes, staffs and wands are made there now. You start at level 1, and every recipe you already knew stays open. Until you reach its level, it gives only a little XP.";
 
         /// <summary>
         /// An id this game does not know and never had: the save was written by a game that has more, or by one where a switch was on. What has such an id

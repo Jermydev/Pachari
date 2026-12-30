@@ -443,9 +443,10 @@ namespace Pachari.UI
                 summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · {(phoneLayout ? "needs " + primaryOutput.WearStyleName : $"requires {primaryOutput.WearStyleName} level")} {primaryOutput.RequiredSkillLevel} to wear";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
+            if (action.XpFor(playerSkills) < action.Xp) summary += $"\nYou learned this before Runecarving. It gives little XP until level {action.RequiredLevel}.";
             craftingSelectedSummary.text = summary;
-            craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.Xp, runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
-            SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.Xp ? currentSession?.XpBonusSources(action.Skill.Id) : null));
+            craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.XpFor(playerSkills), runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
+            SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.XpFor(playerSkills) ? currentSession?.XpBonusSources(action.Skill.Id) : null));
 
             var rows = new List<KeptRows.Row>();
             if (action.Ingredients.Count == 0) rows.Add(CraftingNote("No materials required."));

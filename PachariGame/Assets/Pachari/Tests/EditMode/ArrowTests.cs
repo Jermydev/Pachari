@@ -355,7 +355,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             int[] ranged = { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 };
-            int[][] woodworking = { new[] { 1, 12, 22, 32, 42, 52, 62, 72, 82, 91, 96 }, new[] { 6, 17, 27, 37, 48, 57, 67, 77, 87, 94, 99 } };
+            int[][] woodworking = { new[] { 1, 12, 22, 32, 42, 52, 62, 72, 82, 91, 96 }, new[] { 6, 17, 27, 35, 48, 57, 67, 77, 87, 94, 99 } };
             Assert.AreEqual(Arrows.Length + Bolts.Length, db.AllItems.Count(i => i.IsAmmo && !i.IsRune), "a new kind belongs here too");
             foreach (bool bolts in new[] { false, true })
                 for (int i = 0; i < ranged.Length; i++)

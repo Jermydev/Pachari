@@ -37,7 +37,7 @@ namespace Pachari.Tests
         [Test]
         public void EverySkillHasAboutAScoreOfUpgradesFromLevelOneUp()
         {
-            Assert.AreEqual(16, database.Skills.Count);
+            Assert.AreEqual(17, database.Skills.Count);
             foreach (var skill in database.Skills.Where(s => s.Id != Cauldrons.SkillId)) // Alchemy has its own: CauldronTests
             {
                 var list = ToolUpgrades.ForSkill(database, skill.Id);

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Carve Rune Wind 2
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: runecarving.rune_wind_2
+  displayName: Carve Lesser Wind Runes
+  skill: {fileID: 11400000, guid: 129183cdebeededaee4942f23b96593d, type: 2}
+  requiredLevel: 27
+  duration: 3
+  xp: 26
+  item: {fileID: 11400000, guid: 41738d713837cf9b29f4942f93c95c60, type: 2}
+  quantity: 150
+  ingredients:
+  - item: {fileID: 11400000, guid: 666b9bbbcab27334091301ca7d876e9b, type: 2}
+    quantity: 5
+    fishTier: 0
+    burns: 0
+  - item: {fileID: 11400000, guid: daee210179f911547942c99bccc496a7, type: 2}
+    quantity: 6
+    fishTier: 0
+    burns: 0
+  laterIngredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: Wind Runes
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

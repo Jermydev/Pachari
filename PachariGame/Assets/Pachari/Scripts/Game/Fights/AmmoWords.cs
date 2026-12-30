@@ -55,7 +55,7 @@ namespace Pachari.Game
             $"{rune.DisplayName}s · {count:N0} left{(weaker > 0 ? $", then {weaker:N0} weaker ones" : "")} · {Effect(rune)}";
 
         /// <summary>On the slot while there are none.</summary>
-        public const string WeakSpellsText = "Weak spells do half the damage and have no element. The Shop sells the first runes.";
+        public const string WeakSpellsText = "Weak spells do half the damage and have no element. Make runes with Runecarving. The Shop sells the first ones.";
 
         // ---- The element ----
 
@@ -71,7 +71,7 @@ namespace Pachari.Game
         public const string FirstRunesTitle = "Spells need runes", FirstRunesFrom = "Carve your first fire runes with Runecarving, or buy some in the Shop.", FirstRunesHint = FirstRunesTitle + ". " + FirstRunesFrom;
 
         /// <summary>Told once to every mage from before the update.</summary>
-        public const string RunesNote = "New: spells need runes now. Without them you do only half the damage and can lose fights you used to win. Buy the first ones in the Shop. A wand uses 1 for each spell, a staff 2. The element you choose decides which.";
+        public const string RunesNote = "New: spells need runes now. Without them you do only half the damage and can lose fights you used to win. Make them with Runecarving or buy the first ones in the Shop. A wand uses 1 for each spell, a staff 2. The element you choose decides which.";
 
         /// <summary>The help book. One card for all three, in place of the one about arrows and bolts.</summary>
         public const string HelpTitle = "Arrows, bolts and runes",

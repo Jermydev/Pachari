@@ -34,6 +34,7 @@ namespace Pachari.Game
             new Companion("alchemy", "Fizz", "potion sprite", "Bubbles when a brew is going well."),
             new Companion("leatherworking", "Stitch", "tabby cat", "Sits on the finished work."),
             new Companion("weaving", "Thread", "spiderling", "Spins its own little loops."),
+            new Companion("runecarving", "Etch", "stone snail", "Every rune you carve shows up on its shell."),
             new Companion("farming", "Furrow", "hedgehog", "Rolls through the rows at dawn."),
             new Companion("melee", "Fang", "wolf pup", "Growls at anything bigger than itself."),
             new Companion("ranged", "Quill", "hawk chick", "Spots the target before you do."),

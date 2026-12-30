@@ -23,8 +23,8 @@ namespace Pachari.Skills
         // Recipes the player could make before their level went up (see CraftLevels). They stay open for good.
         private readonly HashSet<string> keptRecipes = new(StringComparer.Ordinal);
         public bool KeepsRecipe(string actionId) => actionId != null && keptRecipes.Contains(actionId);
-        internal IEnumerable<string> KeptRecipes => keptRecipes.Where(id => id != WatersKnown);
-        internal IEnumerable<string> KeptForTheSave => KeptRecipes.Append(WatersKnown);
+        internal IEnumerable<string> KeptRecipes => keptRecipes.Where(id => id != WatersKnown && id != RunecarvingKnown);
+        internal IEnumerable<string> KeptForTheSave => KeptRecipes.Append(WatersKnown).Append(RunecarvingKnown);
         internal void KeepRecipe(string actionId) { if (!string.IsNullOrEmpty(actionId)) keptRecipes.Add(actionId); }
 
         // In the same list: gear the player wore before its level went up, and may put on again for good. "wear:" stands before its id.
@@ -45,6 +45,19 @@ namespace Pachari.Skills
         internal void KeepOpenWaters()
         {
             if (keptRecipes.Add(WatersKnown)) keptRecipes.UnionWith(WaterLevels.WereOpenAt(GetLevel("fishing")).Concat(WaterLevels.ChumWasOpenAt(GetLevel("cooking"))));
+        }
+
+        // In the same list: this save knows Runecarving, which makes the staffs and wands since December 30, 2026.
+        private const string RunecarvingKnown = "known:runecarving";
+        /// <summary>For a save from before that: every staff and wand that Woodworking had opened stays open. What they pay then, SkillAction.XpFor says.</summary>
+        /// <returns>True for such a save.</returns>
+        internal bool KeepOpenStaffs(SkillDefinition runecarving)
+        {
+            if (runecarving == null || !keptRecipes.Add(RunecarvingKnown)) return false;
+            int before = GetLevel("woodworking"), now = GetLevel(runecarving.Id);
+            foreach (var recipe in runecarving.Actions)
+                if (recipe != null && recipe.Id.StartsWith("woodworking.", StringComparison.Ordinal) && recipe.RequiredLevel <= before && recipe.RequiredLevel > now) keptRecipes.Add(recipe.Id);
+            return true;
         }
 
         /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>

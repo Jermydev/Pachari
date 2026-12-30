@@ -15,7 +15,7 @@ namespace Pachari.Tests
     {
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
         private static readonly string[] WorkSkills =
-            { "woodcutting", "mining", "fishing", "herbalism", "farming", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+            { "woodcutting", "mining", "fishing", "herbalism", "farming", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving", "runecarving" };
 
         private static GameSession Player(int level = 99)
         {
@@ -65,7 +65,7 @@ namespace Pachari.Tests
         public void EveryPieceHasItsWorthARarityAPictureAndAWordOfItsOwn()
         {
             var all = Special.ToList();
-            Assert.AreEqual(312, all.Count);
+            Assert.AreEqual(336, all.Count);
             Assert.AreEqual(24, Pieces("combat").Count);
             foreach (var piece in all)
             {
@@ -134,7 +134,7 @@ namespace Pachari.Tests
         public void EverySkillHasACraftedAndALegendarySetOfSixPieces()
         {
             var sets = SkillSets.All.Where(s => !s.IsOfFinds).ToList();
-            Assert.AreEqual(24, sets.Count);
+            Assert.AreEqual(26, sets.Count);
             foreach (var set in sets)
             {
                 Assert.AreEqual(6, Database().AllItems.Count(i => i.GearSetId == set.Id), set.Name);
@@ -196,7 +196,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var recipes = db.Skills.SelectMany(s => s.Actions).Where(a => a.MakesSpecialGear).ToList();
-            Assert.AreEqual(72, recipes.Count);
+            Assert.AreEqual(78, recipes.Count);
             foreach (var recipe in recipes)
             {
                 long worth = recipe.Ingredients.Sum(i => (long)i.item.BaseValue * i.quantity);

@@ -84,6 +84,7 @@ namespace Pachari.UI
                 "woodworking" => "CARVER'S BENCH",
                 "leatherworking" => "TANNER'S RACK",
                 "weaving" => "LOOM & SPINDLE",
+                "runecarving" => "RUNE BENCH",
                 "cooking" => "HEARTH & PANTRY",
                 "alchemy" => "APOTHECARY",
                 _ => skill.DisplayName

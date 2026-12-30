@@ -118,7 +118,7 @@ namespace Pachari.Tests
         [Test] public void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost() => Cases.Run(this);
         private void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost([Values(1, 5, 9)] int first)
         {
-            Assert.AreEqual(16, database.Skills.Count(s => s != null));
+            Assert.AreEqual(17, database.Skills.Count(s => s != null));
             CollectionAssert.IsSubsetOf(database.Skills.Select(s => s.Id), Touched(first, first + 3).Keys);
             for (int act = first; act < first + 4; act++) Assert.GreaterOrEqual(Touched(act, act).Count, 11, $"act {act}");
         }
@@ -350,7 +350,7 @@ namespace Pachari.Tests
         {
             const string ridge = "quest.act2.ridge-watch";
             foreach (var skill in database.Skills) Level(skill.Id, 15);
-            Level("defence", 1);
+            Level("defence", 1); Level("runecarving", 1);
             ComeTo(ridge);
             int Done(string style) => Quests.DoneOf(Quest(ridge), Quest(ridge).Parts.Single(p => p.Style == style));
             Quests.RecordEnemyDefeat("goblin_scout", "ranged"); // level 1

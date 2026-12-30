@@ -61,7 +61,7 @@ namespace Pachari.Game
                 Goods("quest.act3.winter-store", 42, 1.4, "woodcutting", new[] { Brew(20, "greater_health_potion") },
                     Bring(1500, "maple_logs"), Bring(60, "obsidian_bar"), Level("smithing", 47).AddedIn(7)),
                 Goods("quest.act6.light-in-jars", 42, 0.9, "alchemy", new[] { Brew(20, "greater_health_potion") },
-                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(50, "greater_health_potion"), Level("herbalism", 46).AddedIn(7)),
+                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(50, "greater_health_potion"), Level("herbalism", 46).AddedIn(7), Level("runecarving", 27).AddedIn(11)),
                 new QuestDefinition { Id = "quest.act6.moonlit-herd", TargetEnemyId = "moon_stag", Goal = 30,
                     GoldReward = QuestPay.FightGold(58, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(58, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 58, ItemRewards = new[] { R(10, "greater_health_potion") } });
@@ -82,12 +82,12 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 62, ItemRewards = new[] { R(10, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act7.ash-road", 45, 1.4, "woodcutting", new[] { Brew(25, "greater_health_potion") },
-                    Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian")),
+                    Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian"), Level("runecarving", 34).AddedIn(11)),
                 Goods("quest.act7.fever", 47, 0.5, "alchemy", new[] { Brew(25, "superior_health_potion") },
                     Bring(10, "hunters_draught"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { Brew(25, "superior_health_potion") },
-                    Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),
+                    Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed"), Level("runecarving", 40).AddedIn(11)), // the Maple Staff, before the Winter King
                 new QuestDefinition { Id = "quest.act7.gargoyles", TargetEnemyId = "basalt_gargoyle", Goal = 40,
                     GoldReward = QuestPay.FightGold(65, 1.1), XpSkillId = "melee", XpReward = QuestPay.FightXp(65, 1.1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 65, ItemRewards = new[] { R(10, "greater_health_potion") } });

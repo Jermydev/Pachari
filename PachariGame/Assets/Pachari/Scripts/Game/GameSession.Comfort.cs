@@ -84,6 +84,9 @@ namespace Pachari.Game
         private void RestoreComfort(SaveData data)
         {
             WorkGoals.Restore(data.workGoals);
+            // "Stop at Woodworking 50" on a staff would never end any more: its skill is another one now.
+            foreach (var goal in WorkGoals.All)
+                if (goal.IsLevel && skillDatabase?.FindAction(goal.id)?.Skill is { } trained) goal.skill = trained.Id;
             BankTabs.Restore(data.bankTabs, KnownNow);
             SoldLately.Restore(data.soldLately, KnownNow);
             shopSeen.Clear();

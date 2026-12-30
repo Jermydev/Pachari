@@ -276,7 +276,7 @@ The sign of the queen is the Thorn Ring: a flame in a ring of thorns. It took th
 
 ## Older pictures painted again, large and clear (25, 22 December 2026)
 The originals are by Charlie. They were small pixel pictures (icons 32 px, monsters about 260 px, the scene 616 x 240) and looked blurred or jagged beside the newer ones. GPT painted each after its original, with the same motif, pose and colors, and the owner said yes to them.
-- Assets/Pachari/Art/Icons (256 px): nav_bank, nav_camp, nav_gold, nav_quests, nav_shop, nav_town and skill_<id> of all 16 skills. Their small copies are made with the sharper filter (Kaiser), because they are drawn at 27 to 60 pixels.
+- Assets/Pachari/Art/Icons (256 px): nav_bank, nav_camp, nav_gold, nav_quests, nav_shop, nav_town and skill_<id> of all 17 skills. Their small copies are made with the sharper filter (Kaiser), because they are drawn at 27 to 60 pixels.
 - Resources/Pachari/Frontier (1024 px): hobgoblin_chief (Ghelbak in his camp), direwolf (on its hunting card)
 - Resources/Pachari/Frontier/forest.png (1848 x 720 px, shown at up to 1024): the evening forest behind the cards of Hunting and Woodcutting
 

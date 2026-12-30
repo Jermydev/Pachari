@@ -43,6 +43,7 @@ namespace Pachari.Game
         {
             ["hunting"] = ("young fox", "fox"), ["melee"] = ("young wolf", "wolf"), ["ranged"] = ("young hawk", "golden hawk"),
             ["weaving"] = ("spider", "star spider"), ["smithing"] = ("forge newt", "fire salamander"), ["magic"] = ("star moth", "moon moth"),
+            ["runecarving"] = ("rune snail", "great rune snail"),
         };
 
         public static string KindAt(Companion pet, int stage) =>

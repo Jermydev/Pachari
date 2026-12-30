@@ -587,8 +587,7 @@ namespace Pachari.Tests
             found.UnionWith(SecretRecipes.All.Select(r => database.FindAction(r.Id)?.Item).Where(i => i != null)); // SecretRecipeTests checks that each of them can be found
             found.UnionWith(database.AllItems.Where(GearFinds.IsFound)); // GearTests checks that each of them has a place
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
-            // The better runes can't be made before it is decided where in Alchemy (RuneGenerator.MakeRecipes, RuneTests.NoRecipeMakesRunesYet).
-            CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i) && !(i.IsRune && i.AmmoDamagePercent > 0)).Select(i => i.Id));
+            CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i)).Select(i => i.Id));
         }
 
         [Test]

@@ -35,6 +35,7 @@
 			"#Skill_woodworking"	"Woodworking"
 			"#Skill_leatherworking"	"Leatherworking"
 			"#Skill_weaving"	"Weaving"
+			"#Skill_runecarving"	"Runecarving"
 			"#Skill_alchemy"	"Alchemy"
 			"#Skill_herbalism"	"Herbalism"
 			"#Skill_hunting"	"Hunting"

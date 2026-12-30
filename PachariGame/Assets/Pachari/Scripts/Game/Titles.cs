@@ -42,6 +42,7 @@ namespace Pachari.Game
             ["woodcutting"] = "Master Woodcutter", ["mining"] = "Master Miner", ["fishing"] = "Master Angler", ["herbalism"] = "Master Herbalist",
             ["farming"] = "Master Farmer", ["hunting"] = "Master Hunter", ["smithing"] = "Master Smith", ["woodworking"] = "Master Woodworker",
             ["cooking"] = "Master Cook", ["alchemy"] = "Master Alchemist", ["leatherworking"] = "Master Leatherworker", ["weaving"] = "Master Weaver",
+            ["runecarving"] = "Master Runecarver",
             ["melee"] = "Master Knight", ["ranged"] = "Master Ranger", ["magic"] = "Master Mage", ["defence"] = "Master Defender",
         };
 
@@ -226,15 +227,18 @@ namespace Pachari.Game
             data.badgesShown = badges.ToList();
         }
 
+        // The title of a set whose name changed (see ItemSetCatalog.IdNow).
+        private static string IdNow(string id) => id != null && id.StartsWith("set.", StringComparison.Ordinal) ? "set." + ItemSetCatalog.IdNow(id.Substring(4)) : id;
+
         public void Restore(SaveData data)
         {
             earned.Clear();
             badges.Clear();
             caughtUp = false;
-            if (data?.titlesEarned != null) foreach (string id in data.titlesEarned) if (catalog.Find(id) != null) earned.Add(id);
-            Chosen = IsEarned(data?.titleShown) ? catalog.Find(data.titleShown) : null;
+            if (data?.titlesEarned != null) foreach (string id in data.titlesEarned.Select(IdNow)) if (catalog.Find(id) != null) earned.Add(id);
+            Chosen = IsEarned(IdNow(data?.titleShown)) ? catalog.Find(IdNow(data.titleShown)) : null;
             if (data?.badgesShown != null)
-                foreach (string id in data.badgesShown) if (IsEarned(id) && badges.Count < TitleCatalog.MostBadges && !badges.Contains(id)) badges.Add(id);
+                foreach (string id in data.badgesShown.Select(IdNow)) if (IsEarned(id) && badges.Count < TitleCatalog.MostBadges && !badges.Contains(id)) badges.Add(id);
             Shown = TitleCatalog.Write(Chosen?.Id, badges);
         }
     }

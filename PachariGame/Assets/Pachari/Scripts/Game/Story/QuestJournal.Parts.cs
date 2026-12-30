@@ -68,7 +68,7 @@ namespace Pachari.Game
         /// levels and fights beside the goods of 6 (see <see cref="QuestPart.Since"/>).
         /// 2 to 5 were twelve acts with other goods, 1 was four acts with goods to hand over, 0 before that.
         /// </summary>
-        public const int StoryPlan = 10, TwelveActs = 2, WithTownHall = 10;
+        public const int StoryPlan = 11, TwelveActs = 2, WithTownHall = 10;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;

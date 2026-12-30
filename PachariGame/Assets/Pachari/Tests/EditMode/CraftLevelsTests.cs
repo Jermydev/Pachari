@@ -17,7 +17,8 @@ namespace Pachari.Tests
         private static readonly Dictionary<string, string[]> ForFights = new()
         {
             ["smithing"] = new[] { "Armor", "Swords", "Greatswords", "Maces", "Shields", "Arrowheads", "Bolt Heads", "Rings", "Necklaces" },
-            ["woodworking"] = new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands" },
+            ["woodworking"] = new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears" },
+            ["runecarving"] = new[] { "Staves", "Wands" },
         };
         /// <summary>The levels at which the ten shields are worn, before and after the work on shields. The recipes suit both.</summary>
         private static readonly int[] WornBefore = { 5, 1, 27, 35, 42, 57, 65, 80, 90, 95 }, WornAfter = { 5, 16, 27, 35, 42, 57, 65, 78, 86, 93 };
@@ -62,8 +63,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { 15, 25, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
             NewJewelry.IsOn = false;
             CollectionAssert.AreEqual(new[] { 9, 13, 15, 25, 33, 34, 49, 51, 54, 64, 76, 88 }, Without(Gear("smithing").Select(a => a.RequiredLevel)));
-            CollectionAssert.AreEqual(new[] { 4, 7, 9, 18, 19, 28, 29, 33, 35, 39, 47, 49, 58, 59, 65, 69, 78, 79, 88, 89 },
-                Without(Gear("woodworking").Concat(db.Get("woodworking").Actions.Where(a => a.Category == "Fishing")).Select(a => a.RequiredLevel)), "with the fishing rods");
+            // Woodworking and Runecarving have other things on the levels between: RunecarvingTests.
         }
 
         [Test]
@@ -101,12 +101,15 @@ namespace Pachari.Tests
 
         private static SaveData Copy(SaveData data) => JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
 
+        // The skill that made it then: the staffs and wands came from Woodworking.
+        private static string MadeWith(string recipeId) => recipeId.Substring(0, recipeId.IndexOf('.'));
+
         /// <summary>A save from before the change, eight hours old, with this job running.</summary>
         private SaveData Old(string recipeId, int level)
         {
             var recipe = db.FindAction(recipeId);
             var session = GameSession.CreateNew(0, "Before", DateTime.UtcNow, db);
-            session.Skills.SetXp(recipe.Skill.Id, XpTable.XpForLevel(level));
+            session.Skills.SetXp(MadeWith(recipeId), XpTable.XpForLevel(level));
             foreach (var need in recipe.Ingredients) session.Inventory.Add(need.item.Id, need.quantity * 100_000L);
             var data = session.SaveDataAsOf(DateTime.UtcNow.AddHours(-8).Ticks);
             (data.currentActionId, data.craftLevelsKnown, data.keptRecipes) = (recipeId, false, null);

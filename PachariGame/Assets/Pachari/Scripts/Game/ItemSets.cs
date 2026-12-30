@@ -48,6 +48,9 @@ namespace Pachari.Game
         public const string Gathering = "Gathering", Crafting = "Crafting", Gear = "Gear", Fights = "Fights", Adventure = "Adventure";
         public static readonly string[] Groups = { Gathering, Crafting, Gear, Fights, Adventure };
 
+        /// <summary>The staffs and wands moved from Woodworking to Runecarving, and their two sets with them. An older save names them as before.</summary>
+        internal static string IdNow(string id) => id switch { "woodworking.Staves" => "runecarving.Staves", "woodworking.Wands" => "runecarving.Wands", _ => id };
+
         // The sets hang on the game data only, so all profiles share them. The list of all items is another object as soon as the data is read anew.
         private static (object items, IReadOnlyList<ItemSet> sets) last;
 
@@ -317,9 +320,9 @@ namespace Pachari.Game
             caughtUp = false;
             onlyFirstTreasure = data is { setsKnowSecondWeapons: false };
             if (data?.itemSetsDone == null) return;
-            foreach (string id in data.itemSetsDone) if (!string.IsNullOrEmpty(id)) (Find(id) != null ? claimed : claimedLater).Add(id);
+            foreach (string id in data.itemSetsDone.Select(ItemSetCatalog.IdNow)) if (!string.IsNullOrEmpty(id)) (Find(id) != null ? claimed : claimedLater).Add(id);
             finished.UnionWith(claimed);
-            if (data.itemSetsReady != null) ready.UnionWith(data.itemSetsReady);
+            if (data.itemSetsReady != null) ready.UnionWith(data.itemSetsReady.Select(ItemSetCatalog.IdNow));
             if (Find(RetiredItems.BookSet) == null && ready.Remove(RetiredItems.BookSet) && claimedLater.Add(RetiredItems.BookSet)) session.PayForTheBookSet();
             if (!data.setRewardsRaised) PayTheDifference();
         }

@@ -34,6 +34,7 @@ namespace Pachari.UI
             ["woodcutting"] = new(.56f, .82f, .36f), ["mining"] = new(.46f, .60f, .86f), ["fishing"] = new(.36f, .76f, .96f), ["herbalism"] = new(.66f, .92f, .48f),
             ["farming"] = new(.98f, .82f, .36f), ["hunting"] = new(.90f, .62f, .36f), ["smithing"] = new(1f, .56f, .24f), ["woodworking"] = new(.88f, .68f, .42f),
             ["cooking"] = new(1f, .66f, .42f), ["alchemy"] = new(.74f, .52f, 1f), ["leatherworking"] = new(.84f, .56f, .38f), ["weaving"] = new(.96f, .60f, .78f),
+            ["runecarving"] = new(.40f, .84f, .80f),
             ["melee"] = new(1f, .44f, .38f), ["ranged"] = new(.48f, .88f, .56f), ["magic"] = new(.48f, .66f, 1f), ["defence"] = new(.72f, .80f, .88f),
         };
 

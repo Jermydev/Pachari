@@ -6969,7 +6969,7 @@
 .gold-uses__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .gold-uses__title { margin: 0; padding: 0; font-size: var(--text-16); color: rgb(244, 236, 218); }
 .gold-uses__detail { margin: 0; padding: 0; font-size: var(--text-14); white-space: normal; color: rgb(212, 201, 184); }
-.gold-uses__button { flex-shrink: 0; width: 190px; margin: 0 0 0 14px; padding: 6px 4px; font-size: var(--text-14); }
+.gold-uses__button { flex-shrink: 0; min-width: 190px; margin: 0 0 0 14px; padding: 6px 4px; font-size: var(--text-14); }
 .upgrade-row__place { margin: 2px 10px 2px 0; padding: 2px 8px; font-size: var(--text-14); white-space: normal; }
 
 /* ===== Shop by skill (MainScreenController.ShopTabs): a tab per skill, each page split into GEAR, SEEDS and UPGRADES ===== */

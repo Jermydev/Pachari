@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
@@ -10,29 +9,28 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// The 36 runes of a mage: six elements in six grades. All numbers of them stand here, and the names in AmmoWords. Safe to run again: it only sets its own items, and gives them
-    /// their pictures. How they are made is written down too, but no recipe is in the game yet (see <see cref="MakeRecipes"/>).
+    /// their pictures. How they are carved stands in RunecarvingGenerator.
     /// </summary>
     public static class RuneGenerator
     {
         /// <summary>
-        /// For each grade the Magic level at which it can be cast with, and the Alchemy level that will make it. One element after the other opens, a level or two
-        /// apart, and about ten levels after the last of them the first one opens its next grade. And what goes into the stone for this element.
+        /// For each grade the Magic level at which it can be cast with. One element after the other opens, a level or two apart, and about ten levels after the
+        /// last of them the first one opens its next grade. Runecarving makes each of them at the same level: a test holds that nobody carves what they can't cast yet.
         /// </summary>
-        private static readonly (CombatDamageType element, int[] magic, int[] alchemy, string with, int count)[] Elements =
+        private static readonly (CombatDamageType element, int[] magic)[] Elements =
         {
-            (CombatDamageType.Fire,      new[] { 1, 20, 37, 54, 71, 88 }, new[] { 1, 12, 29, 47, 65, 83 }, "pine_logs", 2),
-            (CombatDamageType.Water,     new[] { 3, 21, 38, 55, 72, 89 }, new[] { 1, 14, 32, 49, 67, 86 }, "water_bucket", 6),
-            (CombatDamageType.Ice,       new[] { 5, 23, 40, 57, 74, 91 }, new[] { 1, 17, 34, 53, 72, 89 }, "mint", 2),
-            (CombatDamageType.Earth,     new[] { 7, 24, 41, 58, 75, 92 }, new[] { 1, 21, 39, 56, 73, 92 }, "sand_bucket", 6),
-            (CombatDamageType.Lightning, new[] { 9, 26, 43, 60, 77, 94 }, new[] { 1, 23, 41, 59, 76, 94 }, "nettle", 2),
-            (CombatDamageType.Wind,      new[] { 11, 27, 44, 61, 78, 95 }, new[] { 1, 26, 44, 62, 79, 97 }, "chicken_feather", 6),
+            (CombatDamageType.Fire,      new[] { 1, 20, 37, 54, 71, 88 }),
+            (CombatDamageType.Water,     new[] { 3, 21, 38, 55, 72, 89 }),
+            (CombatDamageType.Ice,       new[] { 5, 23, 40, 57, 74, 91 }),
+            (CombatDamageType.Earth,     new[] { 7, 24, 41, 58, 75, 92 }),
+            (CombatDamageType.Lightning, new[] { 9, 26, 43, 60, 77, 94 }),
+            (CombatDamageType.Wind,      new[] { 11, 27, 44, 61, 78, 95 }),
         };
 
-        /// <summary>The stone of each grade, the damage it adds in percent and the gold for ten.</summary>
-        private static readonly (string stone, int damage, int value)[] Grades =
-            { ("stone", 0, 1), ("copper_ore", 4, 2), ("quartz", 8, 4), ("obsidian", 12, 6), ("bloodstone", 16, 10), ("starmetal_ore", 20, 20) };
+        /// <summary>The damage each grade adds in percent, and the gold for ten.</summary>
+        private static readonly (int damage, int value)[] Grades = { (0, 1), (4, 2), (8, 4), (12, 6), (16, 10), (20, 20) };
 
-        private const string Folder = "Assets/Pachari/Data/Equipment/magic", RecipeFolder = "Assets/Pachari/Data/Actions/Alchemy";
+        private const string Folder = "Assets/Pachari/Data/Equipment/magic";
 
         public static string IdOf(CombatDamageType element, int grade) => $"rune_{element.ToString().ToLowerInvariant()}_{grade}";
 
@@ -55,26 +53,5 @@ namespace Pachari.Editor
             EditorUtility.SetDirty(rune);
             return rune;
         }
-
-        // ---- How they are made: nothing calls this yet. It waits for the decision where runes belong in Alchemy and how much XP they give. ----
-
-        /// <summary>So many runes come from one craft, which takes so many seconds and so many stones.</summary>
-        public const int Bundle = 150, Stones = 3;
-        public const float Seconds = 3f;
-
-        /// <summary>One recipe for every rune, for a list of its own.</summary>
-        /// <param name="xpOf">The XP of one craft at this Alchemy level.</param>
-        public static SkillAction[] MakeRecipes(SkillDatabase database, SkillDefinition alchemy, string category, Func<int, int> xpOf) =>
-            Elements.SelectMany(e => Grades.Select((grade, i) =>
-            {
-                string id = IdOf(e.element, i + 1);
-                var rune = database.FindItem(id);
-                var recipe = GreatswordGenerator.Asset<SkillAction>(RecipeFolder, $"Make Rune {e.element} {i + 1}");
-                recipe.EditorInit($"alchemy.{id}", $"Make {rune.DisplayName}s", alchemy, e.alchemy[i], Seconds, xpOf(e.alchemy[i]), rune, Bundle);
-                recipe.EditorSetRecipe(new[] { new RecipeIngredient(database.FindItem(grade.stone), Stones), new RecipeIngredient(database.FindItem(e.with), e.count) });
-                recipe.EditorSetCategory(category);
-                EditorUtility.SetDirty(recipe);
-                return recipe;
-            })).ToArray();
     }
 }

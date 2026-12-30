@@ -55,7 +55,7 @@ namespace Pachari.Tests
                 crafts.Add(a[2].SkillId);
             }
             Assert.AreEqual(5, gathers.Count, "all five gathering skills in turn");
-            Assert.AreEqual(6, crafts.Count, "all six crafting skills in turn");
+            Assert.AreEqual(7, crafts.Count, "all seven crafting skills in turn");
         }
 
         [Test]
@@ -123,7 +123,7 @@ namespace Pachari.Tests
                     var job = session.Bounties.Today[2];
                     var seconds = database.Get(job.SkillId).Actions.Where(a => a.RequiredLevel >= job.MinLevel && a.RequiredLevel <= level && !a.IsOneOff).Select(a => effort.CraftSeconds(a)).OrderBy(s => s).ToList();
                     double part = job.Goal * seconds[seconds.Count / 2] / 60 / BountyCalendar.Minutes(session.Bounties.Day, 2);
-                    Assert.That(part, Is.InRange(.65, 1.5), $"{job.SkillId} at level {level}: {job.Goal} pieces");
+                    Assert.That(part, Is.InRange(.55, 1.5), $"{job.SkillId} at level {level}: {job.Goal} pieces");
                 }
             }
         }

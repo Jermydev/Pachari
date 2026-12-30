@@ -94,7 +94,7 @@ namespace Pachari.Skills
             if (action.CatchesFromTool)
                 return (long)Math.Round(completions * CatchOdds.ExpectedXp(CatchTableFor(action), BaitFor(action)) * (100 + bonus) / 100.0,
                     MidpointRounding.AwayFromZero);
-            return BoostedAmount(completions, action.Xp, bonus);
+            return BoostedAmount(completions, action.XpFor(skills), bonus);
         }
 
         private int XpBonusPercent(string skillId, Func<string, int> bonusProvider) =>

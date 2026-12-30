@@ -87,8 +87,8 @@ namespace Pachari.Tests
                 Assert.AreEqual(20_000, opening.Count, id);
                 var gear = opening.Gear;
                 double own = gear.Count(g => g.EquipmentSkillId == GearFinds.WorkFindOf(id).SkillId) / (double)gear.Count;
-                Assert.AreEqual(NewWorkGear.IsOn ? .61 : .5 + .5 / 12, own, .05, id);
-                Assert.AreEqual(12, gear.Select(g => g.EquipmentSkillId).Distinct().Count(), id);
+                Assert.AreEqual(NewWorkGear.IsOn ? .61 : .5 + .5 / 13, own, .05, id);
+                Assert.AreEqual(13, gear.Select(g => g.EquipmentSkillId).Distinct().Count(), id);
                 Assert.AreEqual(GearFinds.OpeningNow(GearFinds.WorkFindOf(id).SkillId, Database()).Total * 200, gear.Count, 200, "as many as the page says");
             }
         }
@@ -221,7 +221,7 @@ namespace Pachari.Tests
             for (int i = 0; i < tries; i++)
                 switch (GearFinds.Roll(GearFinds.Opening, GearFinds.AnyWork, Database(), random)?.GearRarity) { case GearRarity.Legendary: legendary++; break; case GearRarity.Rare: rare++; break; }
             Assert.AreEqual(.1, 100.0 * legendary / tries, .02);
-            Assert.AreEqual(.8, 100.0 * rare / tries, .05);
+            Assert.AreEqual(.8 * (NewWorkGear.IsOn ? 82 : 78) / 72, 100.0 * rare / tries, .05); // the kinds that came later are on top
         }
 
         [Test]
@@ -275,7 +275,7 @@ namespace Pachari.Tests
             int rare = 0, legendary = 0;
             for (int i = 0; i < 20_000; i++)
                 switch (GearFinds.MerchantPiece(Database(), random.Next)?.GearRarity) { case GearRarity.Rare: rare++; break; case GearRarity.Legendary: legendary++; break; case GearRarity.Uncommon: Assert.Fail("never an uncommon one"); break; }
-            Assert.That(rare / 200.0, Is.InRange(28, 32));
+            Assert.That(rare / 200.0, Is.InRange(31, 35)); // 30, and what the later kinds add
             Assert.That(legendary / 200.0, Is.InRange(2.4, 3.6));
 
             var state = UnityEngine.Random.state;

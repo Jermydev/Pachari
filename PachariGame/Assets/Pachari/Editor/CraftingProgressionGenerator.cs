@@ -124,11 +124,12 @@ namespace Pachari.Editor
         {
             if (!skills.TryGetValue("smithing", out var smith) ||
                 !skills.TryGetValue("woodworking", out var woodworking) ||
+                !skills.TryGetValue("runecarving", out var runecarving) ||
                 !skills.TryGetValue("cooking", out var cooking)) return;
 
             var crafted = new Dictionary<string, List<SkillAction>>
             {
-                [smith.Id] = new(), [woodworking.Id] = new(), [cooking.Id] = new(),
+                [smith.Id] = new(), [woodworking.Id] = new(), [runecarving.Id] = new(), [cooking.Id] = new(),
             };
             skills.TryGetValue("hunting", out var hunting);
             skills.TryGetValue("leatherworking", out var leatherworking);
@@ -160,14 +161,14 @@ namespace Pachari.Editor
             Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", CraftLevels.Of("smithing.bulwark_shield"), 19,
                 itemIndex["defence_tool_kit"], "Shields", 1, Need("iron_bar", "Iron Bar", 4));
             BuildJewellery(smith, itemIndex, Action, Need);
-            BuildWoodworking(woodworking, Gear, Item, Action, Need);
+            BuildWoodworking(woodworking, runecarving, Gear, Item, Action, Need);
             BuildArrowsAndBolts(woodworking, Item, Action, Need, hunting != null);
             BuildCooking(cooking, Item, Action, Need);
             if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
             if (weaving != null) BuildWeaving(weaving, itemIndex, Item, Action, Need);
             BuildFishingRods(woodworking, fishing, itemIndex, Action, Need);
 
-            foreach (var skill in new[] { smith, woodworking, cooking, leatherworking, weaving }.Where(s => s != null))
+            foreach (var skill in new[] { smith, woodworking, runecarving, cooking, leatherworking, weaving }.Where(s => s != null))
             {
                 // Replace our generated armour recipes so retired sets cannot
                 // reappear on regeneration.
@@ -369,7 +370,7 @@ namespace Pachari.Editor
             }
         }
 
-        private static void BuildWoodworking(SkillDefinition woodworking,
+        private static void BuildWoodworking(SkillDefinition woodworking, SkillDefinition runecarving,
             GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
         {
             for (int w = 0; w < WoodTiers.Length - 1; w++)
@@ -397,13 +398,14 @@ namespace Pachari.Editor
                 action(woodworking, $"woodworking.{spearId}", $"Carve {tier.name} Spear", level,
                     CraftXp[i], spear, "Spears", 1, spearRecipe);
 
+                // Runecarving makes the staffs. Their recipes keep the ids they had in Woodworking, for the saves.
                 // The Birch recipe keeps its old action id (woodworking.ashen_staff) so saves that hold
                 // it still work, but it now makes its own Birch Staff. Before, it made the Ash Staff,
                 // which needs Magic 50.
                 string staffId = $"{tier.name.ToLowerInvariant()}_staff";
                 string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
                 var staff = WeaponSteps.Put(gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 0, 0, 12 + i * 9), "staff", level);
-                action(woodworking, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
+                action(runecarving, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
                     tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
 
@@ -425,7 +427,7 @@ namespace Pachari.Editor
                 string id = $"starwood_{kind}";
                 var weapon = WeaponSteps.Put(gear(id, display, owner, EquipmentSlot.Tool, 95, 0, 0, 300), kind, 95);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
-                action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
+                action(kind == "staff" ? runecarving : woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
             }
         }
@@ -478,7 +480,8 @@ namespace Pachari.Editor
             string[] order = skillId switch
             {
                 "smithing" => new[] { "Smelting", SkillAction.GlasswareCategory, "Arrowheads", "Bolt Heads", "Armor", "Swords", "Greatswords", MaceGenerator.Category, "Shields", "Necklaces", "Rings", "Tools" },
-                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands", FishingRodsCategory },
+                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", FishingRodsCategory },
+                "runecarving" => RunecarvingGenerator.Categories,
                 "leatherworking" => new[] { "Armor", "Charms" },
                 "alchemy" => new[] { HealthPotionsCategory, "Batch Brewing", "Fight Brews", "Work Brews", PotionsCategory },
                 "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },
@@ -510,7 +513,7 @@ namespace Pachari.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();
-            Debug.Log("Crafting progression is ready: tiered smithing, woodworking and cooking recipes through level 99.");
+            Debug.Log("Crafting progression is ready: tiered smithing, woodworking, runecarving and cooking recipes through level 99.");
         }
     }
 }

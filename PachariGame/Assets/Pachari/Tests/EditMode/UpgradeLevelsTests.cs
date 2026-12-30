@@ -54,7 +54,7 @@ namespace Pachari.Tests
         {
             ["woodcutting"] = 62_445_100, ["mining"] = 67_923_500, ["fishing"] = 26_652_500, ["herbalism"] = 49_429_500,
             ["farming"] = 28_376_000, ["hunting"] = 75_317_500, ["smithing"] = 42_495_500, ["woodworking"] = 51_613_600,
-            ["cooking"] = 35_313_500, ["alchemy"] = 30_999_500, ["leatherworking"] = 38_421_500, ["weaving"] = 44_530_500,
+            ["cooking"] = 35_313_500, ["alchemy"] = 30_999_500, ["leatherworking"] = 38_421_500, ["weaving"] = 44_530_500, ["runecarving"] = 51_613_100,
             ["melee"] = 92_509_000, ["ranged"] = 92_509_000, ["magic"] = 92_509_000, ["defence"] = 78_383_000,
             ["all"] = 174_360_000,
         };

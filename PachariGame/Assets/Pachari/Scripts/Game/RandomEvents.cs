@@ -176,7 +176,7 @@ namespace Pachari.Game
             if (gift == EventGift.Items && Materials(during, table, cast, seconds) is { } items) return items;
             if (gift == EventGift.Xp)
             {
-                double xp = during.CatchesFromTool ? CatchOdds.ExpectedXp(table, null) : during.Xp;
+                double xp = during.CatchesFromTool ? CatchOdds.ExpectedXp(table, null) : during.XpFor(session.Skills);
                 return new EventPrize(EventGift.Xp, Math.Max(1, (long)(xp * seconds / cast)), null, during.Skill);
             }
             double value = 0;

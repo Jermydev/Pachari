@@ -32,7 +32,7 @@ namespace Pachari.Game
         public const int MinutesLow = 20, MinutesHigh = 40;
 
         private static readonly string[] Gathering = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
-        private static readonly string[] Crafting = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };
+        private static readonly string[] Crafting = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving", "runecarving" };
 
         /// <summary>The day number of a local date. Bounties change at the player's own midnight.</summary>
         public static long DayOf(DateTime local) => local.Date.Ticks / TimeSpan.TicksPerDay;
@@ -40,7 +40,8 @@ namespace Pachari.Game
         public static TimeSpan UntilNext(DateTime local) => local.Date.AddDays(1) - local;
 
         public static string GatherSkill(long day) => Gathering[(int)(((day * 3 + 1) % Gathering.Length + Gathering.Length) % Gathering.Length)];
-        public static string CraftSkill(long day) => Crafting[(int)(((day * 5 + 2) % Crafting.Length + Crafting.Length) % Crafting.Length)];
+        // Seven skills and seven days: every week begins one skill further, or each day of the week would always ask for the same.
+        public static string CraftSkill(long day) => Crafting[(int)((((day + day / 7) * 5 + 2) % Crafting.Length + Crafting.Length) % Crafting.Length)];
 
         /// <summary>How long a job should take for each of the three jobs of a day: 20 to 40 minutes, in steps of 5.</summary>
         public static int Minutes(long day, int slot) => MinutesLow + (int)(((day * 7 + slot * 3) % 5 + 5) % 5) * 5;

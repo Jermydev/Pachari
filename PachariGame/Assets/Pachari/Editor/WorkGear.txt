@@ -289,6 +289,30 @@ silver_thread_thimble | Silver Thread Thimble | weaving | accessory | crafted | 
 pincushion_bracelet | Pincushion Bracelet | weaving | accessory | found | xp 3, speed 1, yield 3, insight 2 | You learn where the pins are. Quickly.
 silkworm_box | Silkworm Box | weaving | accessory | rare | xp 4, speed 1, yield 3, save 3, finds 25 | They work at night, and they sing if you listen closely.
 thread_of_destiny | Thread of Destiny | weaving | accessory | legendary | xp 6, speed 2, yield 3, save 8, gold 20, finds 75 | Pull it, and something far away moves closer.
+glowstone_cap | Glowstone Cap | runecarving | helmet | crafted | xp 3, speed 1 | It lights the bench, not your eyes.
+chalky_hood | Chalky Hood | runecarving | helmet | found | xp 2, speed 1, gold 4 | Shake it outside, please.
+hood_of_small_lights | Hood of Small Lights | runecarving | helmet | rare | xp 3, speed 1, insight 4 | They go out when you yawn.
+crown_of_the_first_rune | Crown of the First Rune | runecarving | helmet | legendary | xp 4, speed 2, again 8, double 10 | It whispers the next stroke.
+glowstone_coat | Glowstone Coat | runecarving | chest | crafted | xp 3, speed 1 | The pockets shine at night.
+old_study_coat | Old Study Coat | runecarving | chest | found | xp 2, speed 1, save 2 | The last owner wrote on the sleeves.
+coat_of_forty_pockets | Coat of Forty Pockets | runecarving | chest | rare | xp 3, speed 1, double 6 | You remember about thirty of them.
+robe_of_the_first_rune | Robe of the First Rune | runecarving | chest | legendary | xp 4, speed 2, double 16, gold 10 | The signs on it change while you look away.
+glowstone_trousers | Glowstone Trousers | runecarving | legs | crafted | xp 2, speed 1, yield 1 | Easy to find in the dark.
+kneepad_trousers | Kneepad Trousers | runecarving | legs | found | xp 2, speed 1, meals 20 | Big stones don't come to the table.
+moonlit_trousers | Moonlit Trousers | runecarving | legs | rare | xp 3, speed 1, save 4 | Cut on a very clear night.
+leggings_of_the_first_rune | Leggings of the First Rune | runecarving | legs | legendary | xp 4, speed 2, save 10, double 10 | They remember every stone you knelt on.
+glowstone_shoes | Glowstone Shoes | runecarving | boots | crafted | xp 2, speed 2, yield 1 | Every step leaves a little light.
+soft_cave_shoes | Soft Cave Shoes | runecarving | boots | found | xp 2, speed 2, finds 10 | The echo can't hear you.
+slate_soles | Slate Soles | runecarving | boots | rare | xp 3, speed 3, double 2 | You can write on them.
+steps_of_the_first_rune | Steps of the First Rune | runecarving | boots | legendary | xp 4, speed 5, double 8 | The ground answers.
+glowstone_chisel | Glowstone Chisel | runecarving | tool | crafted | xp 5, speed 3 | You see the line before you cut it.
+flint_chisel | Flint Chisel | runecarving | tool | found | xp 4, speed 3, insight 2 | Older than the bench.
+crystal_chisel | Crystal Chisel | runecarving | tool | rare | xp 5, speed 4, again 2 | It hums when the line is right.
+chisel_of_the_first_rune | Chisel of the First Rune | runecarving | tool | legendary | xp 8, speed 5, again 6, double 10 | It has never slipped. Not once.
+glowstone_gloves | Glowstone Gloves | runecarving | accessory | crafted | xp 3, speed 1, yield 4 | Warm hands, straight lines.
+string_of_test_stones | String of Test Stones | runecarving | accessory | found | xp 3, speed 1, yield 3, save 2 | The first one says 'fier'.
+reading_lens | Reading Lens | runecarving | accessory | rare | xp 4, speed 1, yield 3, gold 10 | Small signs, big words.
+heart_of_the_first_rune | Heart of the First Rune | runecarving | accessory | legendary | xp 6, speed 2, yield 3, finds 90, gold 16, double 12 | Hold it to your ear.
 # For fighting: id | name | combat | slot | rarity | effects | description | level | power | defence
 copper_coin_ring | Copper Coin Ring | combat | ring | found | enemygold 6 | Rub it, and the next purse is a little heavier. | 20 | 0 | 0
 wolf_tooth_ring | Wolf Tooth Ring | combat | ring | found | damage 2 | It still bites. | 20 | 0 | 0

@@ -50,6 +50,7 @@ namespace Pachari.Game
             new("alchemy", 100, "Brew {0} potions"),
             new("leatherworking", 100, "Finish {0} leatherworking jobs"),
             new("weaving", 100, "Finish {0} weaving jobs"),
+            new("runecarving", 100, "Finish {0} runecarving jobs"),
         };
 
         public static long DayOf(DateTime utc) => utc.ToUniversalTime().Ticks / TimeSpan.TicksPerDay;
@@ -57,15 +58,19 @@ namespace Pachari.Game
         public static TimeSpan UntilNext(DateTime utc) =>
             TimeSpan.FromTicks(TimeSpan.TicksPerDay - utc.ToUniversalTime().Ticks % TimeSpan.TicksPerDay);
 
+        /// <summary>What the third goal of this day asked for before Runecarving (save 36).</summary>
+        internal static string CraftBefore(long day) => Crafting[(int)(day % 6)].SkillId;
+
         public static CampGoal[] For(long day)
         {
             int n = Gathering.Length;
-            // Five gathering and six crafting skills: the same three only meet again after 30 days.
+            // Seven crafting skills and seven days: every week begins one skill further, or Monday would always ask for the same.
+            // The same three meet again after 25 days at the earliest.
             return new[]
             {
                 Gathering[(int)(day * 2 % n)],
                 Gathering[(int)((day * 2 + 1) % n)],
-                Crafting[(int)(day % Crafting.Length)],
+                Crafting[(int)((day + day / 7) % Crafting.Length)],
             };
         }
     }
@@ -385,10 +390,16 @@ namespace Pachari.Game
                 alone[i] = Math.Clamp(data.campGoals[i].alone, 0, MostInADay);
                 rewardedAlone[i] = data.campGoals[i].rewardedAlone;
             }
+            // On the day of the update the third goal may be another one: what was done for the old one does not count for it. What was paid stays paid.
+            bool other = data.version < 36 && goals[2].SkillId != CampGoalCalendar.CraftBefore(Day);
+            if (other) own[2] = alone[2] = 0;
             if (data.campGoalHelpers == null) return;
             foreach (var helper in data.campGoalHelpers)
                 if (ulong.TryParse(helper.playerId, out ulong id) && helper.done != null && helper.done.Count == Count)
+                {
                     others[id] = helper.done.ToArray();
+                    if (other) others[id][2] = 0;
+                }
         }
     }
 }

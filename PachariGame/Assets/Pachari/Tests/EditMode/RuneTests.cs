@@ -581,9 +581,5 @@ namespace Pachari.Tests
         }
 
         // ---- What is prepared ----
-
-        /// <summary>No rune can be made yet: where in Alchemy, and for how much XP, is not decided. The table in RuneGenerator is ready for it.</summary>
-        [Test]
-        public void NoRecipeMakesRunesYet() => Assert.IsFalse(Database().Skills.SelectMany(s => s.Actions).Any(a => a?.Item != null && a.Item.IsRune));
     }
 }

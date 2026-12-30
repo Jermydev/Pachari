@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// The mage's one handed side: a wand at every step where there is a staff, carved in Woodworking from the same logs. Safe to run again: it only sets
+    /// The mage's one handed side: a wand at every step where there is a staff, made with Runecarving from the same logs. Safe to run again: it only sets
     /// its own items and recipes. What a wand does in a fight is in MageWeapons, and MageWeaponTests measures it beside the staff.
     /// </summary>
     public static class MageGearGenerator
@@ -35,7 +35,7 @@ namespace Pachari.Editor
         public static void Apply(SkillDatabase database)
         {
             database.ClearIndex();
-            var woodworking = database.Get("woodworking");
+            var runecarving = PachariSetup.AddDefaultSkill(database, RunecarvingGenerator.SkillId);
             foreach (var (wood, staffRecipe) in Wands)
             {
                 var recipe = database.FindAction(staffRecipe);
@@ -46,12 +46,12 @@ namespace Pachari.Editor
                 wand.EditorSetRequiredSkillLevel(staff.RequiredSkillLevel);
                 wand.EditorSetCombatStats(staff.CombatPower, 0);
                 Finish(database, wand);
-                var carve = Asset<SkillAction>(ActionFolder + "/Woodworking", $"Carve {wood} Wand");
-                carve.EditorInit($"woodworking.{id}", $"Carve {Pachari.Game.ShownNames.Of(name)}", woodworking, recipe.RequiredLevel, recipe.Duration, Written(recipe), wand);
+                var carve = Asset<SkillAction>(ActionFolder + "/Runecarving", $"Carve {wood} Wand");
+                carve.EditorInit($"woodworking.{id}", $"Carve {Pachari.Game.ShownNames.Of(name)}", runecarving, recipe.RequiredLevel, recipe.Duration, Written(recipe), wand);
                 carve.EditorSetRecipe(recipe.Ingredients);
                 carve.EditorSetCategory("Wands");
                 EditorUtility.SetDirty(carve);
-                AddRecipe(woodworking, carve);
+                AddRecipe(runecarving, carve);
             }
             database.ClearIndex();
         }

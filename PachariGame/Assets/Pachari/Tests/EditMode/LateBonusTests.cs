@@ -49,7 +49,7 @@ namespace Pachari.Tests
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             database.ClearIndex();
             double worst = 0;
-            foreach (string skill in new[] { "woodcutting", "mining", "herbalism", "hunting", "smithing", "cooking", "alchemy", "weaving", "woodworking", "leatherworking" })
+            foreach (string skill in new[] { "woodcutting", "mining", "herbalism", "hunting", "smithing", "cooking", "alchemy", "weaving", "woodworking", "leatherworking", "runecarving" })
             {
                 var before = PerHour(database, skill, 60, 0, false);
                 double pet = PerHour(database, skill, 60, 50, false).xp / before.xp * 100 - 100, all = PerHour(database, skill, 60, 50, true).xp / before.xp * 100 - 100;
@@ -65,7 +65,7 @@ namespace Pachari.Tests
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             database.ClearIndex();
             double worst = 0;
-            foreach (string skill in new[] { "woodcutting", "mining", "herbalism", "hunting", "smithing", "cooking", "alchemy", "weaving", "woodworking", "leatherworking" })
+            foreach (string skill in new[] { "woodcutting", "mining", "herbalism", "hunting", "smithing", "cooking", "alchemy", "weaving", "woodworking", "leatherworking", "runecarving" })
             {
                 double before = PerHour(database, skill, 60, 0, false).xp;
                 double goals = Enumerable.Range(0, 4).Max(c => PerHour(database, skill, 60, 0, false, c).xp) / before * 100 - 100;

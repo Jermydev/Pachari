@@ -398,7 +398,7 @@ namespace Pachari.Tests
             var before = JsonUtility.FromJson<SaveData>(File.ReadAllText("Assets/Pachari/Tests/EditMode/OldSaves/version35.json")); // loading may have changed the other one
             // The clock, and the merchant who came nearer in the meantime.
             var changed = Fields.Where(f => Json(f, before) != Json(f, now)).Select(f => f.Name).Except(new[] { "lastSavedUtcTicks", "clockMarkUtcTicks", "merchantArrivalIn" }).ToList();
-            CollectionAssert.AreEquivalent(new[] { "version", "runeHintTold" }.Concat(dodge ? new[] { "dodgeTold" } : new string[0]), changed);
+            CollectionAssert.AreEquivalent(new[] { "version", "runeHintTold", "storyPlan", "keptRecipes" }.Concat(dodge ? new[] { "dodgeTold" } : new string[0]), changed);
             Assert.AreEqual((36, CombatDamageType.Water, CombatDamageType.Slashing, true), (now.version, session.Combat.Element, session.Combat.ArrowPoints, session.Combat.IsActive));
             Assert.AreEqual((1, dodge ? 1 : 0, 0), (session.LoadNotes.Count(n => n == AmmoWords.RunesNote), session.LoadNotes.Count(n => n == CombatManager.DodgeNote), session.LoadNotes.Count(n => n == GameSession.ArrowsNote)));
             Assert.IsFalse(now.runeRuleTold, "the time away is still owed by the old rule");

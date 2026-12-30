@@ -45,7 +45,7 @@ namespace Pachari.Game
         private static readonly int[] ChangeCosts = { 10_000, 100_000, 500_000 };
 
         private static readonly string[] Gathering = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
-        private static readonly string[] Crafting = { "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+        private static readonly string[] Crafting = { "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving", "runecarving" };
 
         public static readonly IReadOnlyList<MasteryChoice> All = Build();
 

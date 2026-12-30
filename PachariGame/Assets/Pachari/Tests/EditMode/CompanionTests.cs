@@ -29,14 +29,14 @@ namespace Pachari.Tests
         [Test]
         public void OneForEachGatheringCraftingAndFarmingSkillAndThreeForFighting()
         {
-            Assert.AreEqual(15, CompanionCatalog.All.Count);
+            Assert.AreEqual(16, CompanionCatalog.All.Count);
             CollectionAssert.AllItemsAreUnique(CompanionCatalog.All.Select(c => c.Id));
             CollectionAssert.AllItemsAreUnique(CompanionCatalog.All.Select(c => c.Name));
             foreach (var skill in database.Skills.Where(s => s.Id != "defence"))
                 Assert.IsNotNull(CompanionCatalog.ForSkill(skill.Id), $"{skill.Id} has a companion");
             Assert.IsNull(CompanionCatalog.ForSkill("defence"));
             foreach (string style in new[] { "melee", "ranged", "magic" }) Assert.IsNotNull(CompanionCatalog.ForSkill(style));
-            Assert.AreEqual(12, CompanionCatalog.All.Count(c => database.Get(c.SkillId).Group != SkillGroup.Combat), "11 gathering and crafting skills and farming");
+            Assert.AreEqual(13, CompanionCatalog.All.Count(c => database.Get(c.SkillId).Group != SkillGroup.Combat), "12 gathering and crafting skills and farming");
         }
 
         // Hours of play in a skill, trained from level 1 with the best action unlocked, before the pet turns up.
@@ -68,7 +68,7 @@ namespace Pachari.Tests
 
         [Test] public void ThePetComesAfterRoughly40To80HoursInTheSkill() => Cases.Run(this);
         [Case("woodcutting"), Case("mining"), Case("fishing"), Case("herbalism"), Case("hunting"),
-         Case("smithing"), Case("cooking"), Case("woodworking"), Case("alchemy"), Case("leatherworking"), Case("weaving")]
+         Case("smithing"), Case("cooking"), Case("woodworking"), Case("alchemy"), Case("leatherworking"), Case("weaving"), Case("runecarving")]
         private void ThePetComesAfterRoughly40To80HoursInTheSkill(string skillId)
         {
             double hours = ExpectedHours(skillId);
