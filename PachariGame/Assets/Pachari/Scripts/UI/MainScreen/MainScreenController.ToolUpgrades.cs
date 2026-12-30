@@ -56,11 +56,12 @@ namespace Pachari.UI
             var mark = new VisualElement();
             mark.AddToClassList("upgrade-row__mark");
             // A number alone said nothing: on a computer the picture of the skill stands here, and the level is asked for in words.
-            if (!phoneLayout) mark.Add(SkillSign(upgrade));
+            var sign = Signs.Of(upgrade, database);
+            if (!phoneLayout && sign != null) mark.Add(Signs.Picture(sign, "upgrade-row__sign"));
             else if (owned) mark.Add(Tick());
             else mark.Add(new Label(upgrade.RequiredLevel.ToString("N0")));
             row.Add(mark);
-            if (Signs.Of(upgrade, database) is { } sign) row.Add(Signs.Picture(sign, "upgrade-row__sign"));
+            if (phoneLayout && sign != null) row.Add(Signs.Picture(sign, "upgrade-row__sign"));
 
             var body = new VisualElement();
             body.AddToClassList("upgrade-row__body");
@@ -122,15 +123,6 @@ namespace Pachari.UI
         }
 
         private static string RequiresLevel(ToolUpgrade upgrade) => $"Requires {(upgrade.IsForEverything ? "total" : upgrade.SkillName)} level {upgrade.RequiredLevel:N0}";
-
-        /// <summary>The picture the skill has in the list, and the sign of the total level for what helps every skill.</summary>
-        private Image SkillSign(ToolUpgrade upgrade)
-        {
-            var sign = new Image { image = upgrade.IsForEverything ? null : database.Get(upgrade.SkillId)?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            sign.AddToClassList("upgrade-row__sign");
-            sign.EnableInClassList("upgrade-row__sign--total", upgrade.IsForEverything);
-            return sign;
-        }
 
         // Two bars make a tick: the pixel font has no such letter.
         private static VisualElement Tick()

@@ -76,9 +76,9 @@ namespace Pachari.Tests
             var boss = raids.Chosen;
             var supply = boss.Supplies[0];
             view.LookAt(boss.Id);
-            StringAssert.Contains("for 2 players. When all 4 of you are ready, it takes more.", Texts(view));
+            StringAssert.Contains("Supplies for 2 players", Texts(view));
             StringAssert.Contains($"0 / {supply.PerPlayer * 2:N0}", Texts(view));
-            StringAssert.Contains($"{supply.PerPlayer * 4:N0} for all 4 of you", Texts(view));
+            StringAssert.Contains($"{supply.PerPlayer * 4:N0} for all 4", Texts(view), "and what it takes when everybody comes");
             foreach (var each in boss.Supplies)
             {
                 session.Inventory.Set(each.ItemId, 10000);

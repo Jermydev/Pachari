@@ -38,6 +38,7 @@ namespace Pachari.UI
         private void BuildDungeonView()
         {
             dungeonView.Clear();
+            SoftShade.Behind(dungeonView); // not in the card, which would then be longer and scroll
             dungeonChoices.Clear();
             dungeonCards.Clear();
             dungeonsOnPhone = null;
@@ -114,7 +115,7 @@ namespace Pachari.UI
             foreach (var drop in dungeon.ChestDrops)
                 if (drop?.Item != null) drops.Add(CreateDropChip(drop, withoutName: true));
             (card.Foot, card.Help, card.Go) = (Box("dungeon-foot"), Box("dungeon-foot__help"), Box("dungeon-foot__go"));
-            SoftShade.Behind(card.Root);
+            SoftShade.Behind(card.Head);
             foreach (var part in new[] { card.Help, card.Chest, card.Go }) card.Foot.Add(part);
             return card;
         }

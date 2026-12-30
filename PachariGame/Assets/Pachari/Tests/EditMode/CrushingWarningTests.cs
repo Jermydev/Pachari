@@ -155,6 +155,9 @@ namespace Pachari.Tests
             }
         }
 
+        private static string[] WordsOf(string texts) =>
+            System.Text.RegularExpressions.Regex.Matches(texts.ToLowerInvariant(), @"[\w'%]+").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+
         [Test]
         public void OnAPhoneTheTowerKeepsEveryWordAndTheWayOut()
         {
@@ -165,7 +168,8 @@ namespace Pachari.Tests
             var leave = view.Element.Q<Button>("tower-leave");
             var column = leave.parent;
             for (int i = 0; i < 2; i++) view.ArrangeForPhone(true);
-            Assert.AreEqual(before.Split('\n').OrderBy(x => x), Texts(view.Element).Split('\n').OrderBy(x => x));
+            // The computer writes some of it in two lines, and the phone has headings in capitals: the words are the same.
+            CollectionAssert.AreEqual(WordsOf(before), WordsOf(Texts(view.Element)));
             Assert.AreEqual(1, view.Element.Query<ScrollView>().ToList().Count);
             Assert.IsTrue(leave.parent.ClassListContains("raid-fight__scene"));
             for (int i = 0; i < 2; i++) view.ArrangeForPhone(false);
@@ -215,7 +219,8 @@ namespace Pachari.Tests
             view.Bind(session);
             view.Visible = true;
             view.LookAt(RaidCatalog.Giant.Id);
-            StringAssert.Contains($"you get {RaidCatalog.GiantGold(80):N0} gold", Texts(view.Element));
+            // The amount stands on the shelf, the word below it.
+            StringAssert.IsMatch($@"{RaidCatalog.GiantGold(80):N0}\s+Gold", Texts(view.Element));
         }
     }
 }

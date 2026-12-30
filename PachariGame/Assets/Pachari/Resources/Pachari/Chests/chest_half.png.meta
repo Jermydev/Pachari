@@ -9,7 +9,7 @@ TextureImporter:
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -39,7 +39,7 @@ TextureImporter:
     serializedVersion: 2
     filterMode: 1
     aniso: 1
-    mipBias: -0.5
+    mipBias: 0
     wrapU: 1
     wrapV: 1
     wrapW: 1
@@ -166,6 +166,6 @@ TextureImporter:
       nav_party_0: 7947771244558688648
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: smooth
+  userData: smooth flat
   assetBundleName: 
   assetBundleVariant: 

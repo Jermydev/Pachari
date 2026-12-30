@@ -44,6 +44,13 @@ namespace Pachari.UI
             Add(supplies);
         }
 
+        /// <summary>This fight takes so little health that nobody needs a potion, so an empty slot is no fault.</summary>
+        internal static bool NeedsNoPotions(IReadOnlyList<Supply> lasting)
+        {
+            if (lasting != null) foreach (var one in lasting) if (one.Name == Supply.Potions && double.IsInfinity(one.Seconds)) return true;
+            return false;
+        }
+
         /// <param name="inGroup">In a raid, a dungeon done together or the tower.</param>
         /// <param name="lacksAmmo">The arrows or bolts run out too early: their time stands in the colour of a warning.</param>
         public void Show(string said, IReadOnlyList<Supply> lasting, CombatManager combat, string style, bool inGroup = false, bool lacksAmmo = false)

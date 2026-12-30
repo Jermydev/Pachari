@@ -278,26 +278,30 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private void ShowPotionNote(RaidBoss boss) => potionNote.Show(BringLine(boss), session.Combat.CanBeCrushed(boss, raids.Style) ? null
-            : session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)), session.Combat, raids.Style, inGroup: true);
+        private void ShowPotionNote(RaidBoss boss)
+        {
+            var lasting = session.Combat.CanBeCrushed(boss, raids.Style) ? null : session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers));
+            potionNote.Show(BringLine(boss, !onPhone && SupplyText.NeedsNoPotions(lasting)), lasting, session.Combat, raids.Style, inGroup: true);
+        }
         private readonly SupplyText potionNote = new("raid__copy raid__potions");
 
-        private string BringLine(RaidBoss boss)
+        // Where nobody needs a potion, nothing is said about an empty slot: the line below says that none are needed.
+        private string BringLine(RaidBoss boss, bool needsNone)
         {
             bool raid = !boss.IsDungeon;
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
             var potion = id == null ? null : database.FindItem(id);
-            string carried = potion == null ? "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
+            string carried = potion == null ? needsNone ? "" : "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
             string warning = session.Combat.CrushingWarning(boss, raids.Style);
             if (session.Combat.CanBeCrushed(boss, raids.Style)) return warning;
             if (warning.Length > 0) warning = "\n" + warning;
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
                 return $"{potion.DisplayName}s may be too weak {(raid ? "for " + ItemCatalog.InText(boss.Name) : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
             // Everyone has an own share of its health to do. So whoever can not do that in time is told, and "That should do." is only said when no luck can lose the raid.
-            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {ItemCatalog.InText(boss.Name)}: the time can run out first. {(raids.Style == "ranged" && session.Combat.ArrowsHeld < CombatManager.FewArrows ? $"Bring more {session.Combat.AmmoWord}: without them you do half the damage." : "A better weapon helps most.")}{warning}";
+            if (!session.Combat.CanDoAShare(boss, raids.Style)) return $"{carried} Your hits may be too weak for {ItemCatalog.InText(boss.Name)}: the time can run out first. {(raids.Style == "ranged" && session.Combat.ArrowsHeld < CombatManager.FewArrows ? $"Bring more {session.Combat.AmmoWord}: without them you do half the damage." : "A better weapon helps most.")}{warning}".TrimStart();
             long held = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            string enough = !raid ? BringText(boss.Dungeon, held) : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
-            return carried + enough + warning;
+            string enough = needsNone && potion == null ? "" : !raid ? BringText(boss.Dungeon, held) : held >= RaidCatalog.PotionsHigh ? " That should do." : held >= RaidCatalog.PotionsLow ? " A raid is long: a few more would be safer." : " A raid is long, and that is not much.";
+            return (carried + enough + warning).TrimStart();
         }
 
         /// <summary>What one run alone costs with the worst luck. A group shares the health of the enemies, but everybody is hit as alone, so it is enough here too.</summary>

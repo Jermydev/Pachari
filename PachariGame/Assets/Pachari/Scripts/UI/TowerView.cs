@@ -288,10 +288,11 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {me.LastBlowText}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            string drinks = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
+            bool needsNone = !onPhone && potion == null && SupplyText.NeedsNoPotions(me.Supplies);
+            string drinks = needsNone ? "" : potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             string arrows = session.Combat.ArrowLine(me.Style);
-            ownPotions.Show(arrows.Length > 0 ? $"{drinks}\n{arrows}" : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
-            ownPotions.EnableInClassList("raid__copy--bad", potions == 0 || session.Combat.IsMakeshift(me.Style));
+            ownPotions.Show(arrows.Length > 0 ? $"{drinks}\n{arrows}".TrimStart() : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
+            ownPotions.EnableInClassList("raid__copy--bad", potions == 0 && !needsNone || session.Combat.IsMakeshift(me.Style));
             ownBrews.text = session.BrewNote;
             SetDisplay(ownBrews, ownBrews.text.Length > 0);
             RefreshStyles(climbStyles, floor, style => session.Combat.CanBeCrushed(floor.Foe, style));

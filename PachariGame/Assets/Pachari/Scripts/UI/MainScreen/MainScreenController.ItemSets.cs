@@ -109,7 +109,13 @@ namespace Pachari.UI
             void Once(GeometryChangedEvent _)
             {
                 list.contentContainer.UnregisterCallback<GeometryChangedEvent>(Once);
-                list.schedule.Execute(() => list.scrollOffset = new Vector2(0, Mathf.Max(0, row.layout.yMin - 110)));
+                list.schedule.Execute(() =>
+                {
+                    // It begins at a whole line, so no name is cut off at the upper edge.
+                    float top = 0;
+                    foreach (var line in row.parent.Children()) if (line.layout.yMin <= row.layout.yMin - 60) top = line.layout.yMin;
+                    list.scrollOffset = new Vector2(0, top);
+                });
             }
             list.contentContainer.RegisterCallback<GeometryChangedEvent>(Once);
         }

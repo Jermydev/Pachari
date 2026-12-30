@@ -231,10 +231,11 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {me.LastBlowText}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            string drinks = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
+            bool needsNone = !onPhone && potion == null && SupplyText.NeedsNoPotions(me.Supplies);
+            string drinks = needsNone ? "" : potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             string arrows = session.Combat.ArrowLine(me.Style);
-            ownPotions.Show(arrows.Length > 0 ? $"{drinks}\n{arrows}" : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
-            ownPotions.EnableInClassList("raid__copy--bad", left == 0 || session.Combat.IsMakeshift(me.Style));
+            ownPotions.Show(arrows.Length > 0 ? $"{drinks}\n{arrows}".TrimStart() : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
+            ownPotions.EnableInClassList("raid__copy--bad", left == 0 && !needsNone || session.Combat.IsMakeshift(me.Style));
             var type = session.Combat.DamageTypeOf(me.Style);
             int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
             ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";

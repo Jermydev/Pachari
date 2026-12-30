@@ -18,7 +18,7 @@ namespace Pachari.UI
             ["goblin_forest"] = "grass", ["blight_acres"] = "field", ["bandit_trail"] = "field", ["misty_marsh"] = "swamp", ["ancient_caves"] = "cave", ["ember_crater"] = "lava",
             ["sunken_ruins"] = "ruin", ["spiritwood"] = "grass", ["obsidian_citadel"] = "citadel", ["voidreach"] = "star", ["starfall_summit"] = "star",
             ["hobgoblin_camp"] = "grass", ["sunken_mine"] = "cave", ["ashen_sanctum"] = "lava", ["tidal_court"] = "ruin", ["clockwork_cellar"] = "citadel", ["spiritwood_hollow"] = "grass",
-            ["frostbound_crypt"] = "snow", ["void_citadel"] = "citadel", ["buried_sun"] = "field", ["starfall_raid"] = "star", ["hollow_throne"] = "citadel"
+            ["frostbound_crypt"] = "snow", ["void_citadel"] = "citadel", ["buried_sun"] = "citadel", ["starfall_raid"] = "star", ["hollow_throne"] = "citadel"
         };
 
         /// <summary>The ground of an area or a dungeon; null for a place without one.</summary>
@@ -27,10 +27,18 @@ namespace Pachari.UI
         // How far below the upper edge of the picture one stands on it: a little into the grass or the snow.
         private static float Line(string ground) => ground switch { "grass" or "field" => .28f, "swamp" => .2f, "snow" => .17f, _ => .14f };
 
-        /// <summary>Lays the ground of the place under a row (or under one alone), so that one stands on it so many points from the upper or the lower edge of the element.</summary>
+        private sealed class Laid { public string Ground; public float Height; }
+        private static readonly ConditionalWeakTable<VisualElement, Laid> laid = new();
+
+        /// <summary>
+        /// Lays the ground of the place under a row (or under one alone), so that one stands on it so many points from the upper or the lower edge of the element.
+        /// As soon as those who stand on it have their place, it goes where their feet are: with large letters they are smaller and stand higher.
+        /// </summary>
         internal static void Lay(VisualElement under, string place, float height, float line, bool fromBottom, bool forOne = false)
         {
             string ground = Of(place);
+            var known = laid.GetOrCreateValue(under);
+            (known.Ground, known.Height) = (ground, height);
             var picture = ground == null ? null : Resources.Load<Texture2D>(Folder + ground + (forOne ? "_short" : ""));
             if (picture == null)
             {
@@ -87,11 +95,26 @@ namespace Pachari.UI
             Place(picture, enemy);
         }
 
+        private static void Follow(Image picture)
+        {
+            if (picture.resolvedStyle.position != Position.Relative || !(picture.layout.height > 1f)) return; // one behind another one does not count
+            VisualElement under = picture.hierarchy.parent;
+            for (int i = 0; i < 8 && under != null; i++, under = under.hierarchy.parent)
+            {
+                if (!laid.TryGetValue(under, out var ground)) continue;
+                if (ground.Ground == null) return;
+                float feet = under.WorldToLocal(picture.hierarchy.parent.LocalToWorld(new Vector2(0f, picture.layout.yMax))).y;
+                under.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, Mathf.Round(feet - Line(ground.Ground) * ground.Height));
+                return;
+            }
+        }
+
         private static void Place(Image picture, string enemy)
         {
             if (enemy == null) { picture.style.translate = StyleKeyword.Null; return; }
             float down = Down(picture.contentRect.size, enemy);
             if (!float.IsNaN(down)) picture.style.translate = new Translate(0f, down);
+            if (picture.panel != null) Follow(picture);
         }
 
         // The picture is square and in the middle of its element.
