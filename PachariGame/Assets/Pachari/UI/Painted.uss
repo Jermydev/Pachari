@@ -1042,10 +1042,16 @@
 .computer .shop-fold__body { padding: 0 4px; }
 .computer .shop-view .upgrade-heading { background-color: rgba(0, 0, 0, 0); padding: 0; margin: 0 0 4px 0; font-size: var(--text-17); color: var(--words-quiet); -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
 .computer .shop-view .upgrade-list .upgrade-row { width: 48.6%; min-height: 84px; margin: 0; padding: 8px 2px; border-width: 0; border-bottom-width: 1px; border-color: rgba(214, 185, 138, 0.029); border-radius: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
-.computer .shop-view .upgrade-row__mark { width: 40px; margin-right: 8px; border-width: 0; align-items: flex-start; font-size: var(--text-19); -unity-font-style: bold; color: var(--words-quiet); }
+.computer .shop-view .upgrade-row__mark { width: 52px; height: 52px; margin-right: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.computer .upgrade-row__sign { width: 48px; height: 48px; }
+.computer .upgrade-row__sign--total { background-image: url("../Art/Icons/nav_journal.png"); -unity-background-scale-mode: scale-to-fit; }
+.computer .shop-view .upgrade-row__name, .computer .shop-view .upgrade-row__level, .computer .shop-view .upgrade-row__effect { margin: 0; padding: 0; }
+.computer .shop-view .upgrade-row__level, .computer .shop-view .upgrade-row__effect { margin-top: 2px; }
+.computer .upgrade-row__level { font-size: var(--text-17); color: var(--words-quiet); }
+.computer .upgrade-row--locked .upgrade-row__level { color: var(--bad); }
 .computer .shop-view .upgrade-row__name { font-size: var(--text-18); color: var(--words); }
 .computer .shop-view .upgrade-row__effect { font-size: var(--text-17); color: var(--good); }
-.computer .shop-view .upgrade-row.upgrade-row--locked { opacity: 0.72; }
+.computer .shop-view .upgrade-row.upgrade-row--locked .upgrade-row__sign { opacity: 0.6; }
 .computer .shop-view .upgrade-row__side { width: 210px; align-items: flex-end; }
 .computer.text-125 .shop-view .upgrade-row__side { width: 246px; }
 .computer.text-140 .shop-view .upgrade-row__side { width: 268px; }
@@ -1742,6 +1748,20 @@
 .computer .party--place .raid-player__name { font-size: var(--text-18); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .party--place .raid-player__state { font-size: var(--text-16); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .party--place .raid-fight__picture, .computer .tower--place .raid-fight__picture { max-height: 560px; }
+/* The party stands beside the enemy, two on each side, and everybody looks at it. */
+.party-fighter { position: absolute; width: 37%; height: 35%; align-items: center; }
+.party-fighter--1 { left: 0; bottom: 0; }
+.party-fighter--2 { right: 0; bottom: 0; }
+.party-fighter--3 { left: -23%; bottom: 14%; }
+.party-fighter--4 { right: -23%; bottom: 14%; }
+.party-fighter__figure { flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: 100%; }
+.party-fighter--right .party-fighter__figure { scale: -1 1; }
+.party-fighter__picture { position: absolute; bottom: -6px; transform-origin: 50% 97%; }
+.party-fighter--down .party-fighter__figure { rotate: -84deg; translate: 0 6%; }
+.party-fighter--right.party-fighter--down .party-fighter__figure { rotate: 84deg; }
+.party-fighter__name { flex-shrink: 0; max-width: 100%; margin: 0; padding: 0; font-size: var(--text-17); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.party-fighter__name--own { color: var(--gold); }
+.party-fighter--down .party-fighter__name { color: var(--words-quiet); }
 .computer .party--place .raid-fight__warning { padding: 0; background-color: rgba(0, 0, 0, 0); font-size: var(--text-18); color: var(--bad); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .party--place .raid__column--own > .button--danger, .computer .tower--place .raid__column--own > .button--danger { align-self: flex-start; min-width: 190px; min-height: 46px; font-size: var(--text-18); }
 
@@ -1810,3 +1830,15 @@
 .computer .party--place .gear-sets > .button:hover:enabled, .computer .tower--place .gear-sets > .button:hover:enabled { color: var(--words-lit); }
 .computer .party--place .gear-sets > .button.gear-sets__button--on, .computer .tower--place .gear-sets > .button.gear-sets__button--on { color: var(--good); }
 .computer .party--place .gear-sets > .button.gear-sets__edit, .computer .tower--place .gear-sets > .button.gear-sets__edit { border-color: var(--line); color: var(--words); }
+/* The field before the giant and the inside of the tower: the paintings are lighter than the forest, and the words keep clear of the flag, the drum, the moon and the stairs. */
+.computer .party--place .raid-ground, .computer .tower--place .raid-ground { -unity-background-image-tint-color: rgb(225, 220, 225); }
+.computer .party--place .raid-fight--field { margin-left: 236px; margin-right: 120px; }
+.computer .party--place .raid-fight--field .raid-fight__top { margin-right: 38px; }
+.computer .party--place .raid-fight--field .raid__columns { margin-right: 56px; }
+.computer .party--place .raid-fight--field .raid__column--own { width: 270px; }
+.computer .party--place .raid-fight--field .raid__column--group { width: 300px; }
+.computer.larger-text .party--place .raid-fight--field, .computer .screen--low .party--place .raid-fight--field { margin-left: 0; margin-right: 0; }
+.computer.larger-text .party--place .raid-fight--field .raid__column--own { width: 27%; }
+.computer.larger-text .party--place .raid-fight--field .raid__column--group { width: 27%; }
+/* A flash of a boss has no edge. */
+.computer .move-fx__veil { background-image: url("../Art/UI/Painted/breath.png"); -unity-slice-left: 80; -unity-slice-right: 80; -unity-slice-top: 80; -unity-slice-bottom: 80; -unity-slice-scale: 1px; -unity-slice-type: sliced; }

@@ -12,9 +12,11 @@ namespace Pachari.UI
     {
         internal const string Folder = "Pachari/Dungeons/";
         public static Texture2D Of(string dungeonId) => string.IsNullOrEmpty(dungeonId) ? null : Resources.Load<Texture2D>(Folder + dungeonId);
-        /// <summary>For a fight that has no place of its own: the forest at night, and the hall of the Endless Tower.</summary>
+        /// <summary>For a dungeon that has no picture of its own: the forest at night.</summary>
         internal static Texture2D Night => Resources.Load<Texture2D>("Pachari/Backdrops/hunting");
-        internal static Texture2D Hall => Resources.Load<Texture2D>("Pachari/Backdrops/defence");
+        /// <summary>The camp of the party before a raid boss, and the inside of the Endless Tower.</summary>
+        internal static Texture2D Field => Resources.Load<Texture2D>("Pachari/Backdrops/raid_field");
+        internal static Texture2D Hall => Resources.Load<Texture2D>("Pachari/Backdrops/tower_inside");
         public static StyleBackground Style(Texture2D picture) => picture != null ? new StyleBackground(picture) : new StyleBackground(StyleKeyword.None);
     }
 

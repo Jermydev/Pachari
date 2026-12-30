@@ -15,7 +15,8 @@ namespace Pachari.UI
             fightWeak = Text("raid-fight__weak"), fightTemper = Text("raid-fight__temper"), fightWarning = Text("raid-fight__warning");
         private readonly VisualElement fightFill = Box("raid-bar__fill"), fightMarks = Box("raid-fight__marks");
         private readonly Image fightPicture = Picture("raid-fight__picture");
-        // The party beside the boss: the same figures that sit at the camp fire, two on each side.
+        // The party beside the boss, two on each side: standing and fighting on a computer. A phone shows the figures from the camp fire.
+        private readonly PartyFighter[] partyFighters = new PartyFighter[RaidCatalog.MaximumPlayers];
         private readonly Image[] partyFigures = new Image[RaidCatalog.MaximumPlayers];
         private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why"), ownType = Text("raid__copy raid__own-type");
         private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
@@ -66,6 +67,19 @@ namespace Pachari.UI
                 partyFigures[i] = Add(scene, Picture("raid-fight__friend raid-fight__friend--" + (i + 1)));
                 SetDisplay(partyFigures[i], false);
             }
+            foreach (int place in new[] { 3, 4, 1, 2 }) // who stands in front is drawn last
+            {
+                scene.Add((partyFighters[place - 1] = new PartyFighter(place)).Root);
+                SetDisplay(partyFighters[place - 1].Root, false);
+            }
+            float before = Time.realtimeSinceStartup;
+            scene.schedule.Execute(() =>
+            {
+                float now = Time.realtimeSinceStartup, delta = Mathf.Min(.1f, now - before);
+                before = now;
+                if (onPhone || !LivelyTouches.IsShown(scene)) return;
+                foreach (var one in partyFighters) if (one.Root.style.display != DisplayStyle.None) one.Move(now, delta, GameSettings.FightEffects);
+            }).Every(33);
             scene.Add(fightWarning);
             effects = new FightEffects(scene, fightPicture)
             {
@@ -154,6 +168,7 @@ namespace Pachari.UI
             for (int i = 0; i < group.Count; i++)
             {
                 ShowFigure(partyFigures[i], i < fighters.Count ? fighters[i] : null);
+                ShowFighter(partyFighters[i], i < fighters.Count ? fighters[i] : null);
                 SetDisplay(group[i].Root, i < fighters.Count);
                 if (i >= fighters.Count) continue;
                 var fighter = fighters[i];
@@ -169,12 +184,19 @@ namespace Pachari.UI
         // Class and level give the figure, as at the fire. Who has fallen turns dark and stays where they are.
         private void ShowFigure(Image figure, RaidFighterLine fighter)
         {
-            SetDisplay(figure, fighter != null);
-            if (fighter == null) return;
+            SetDisplay(figure, fighter != null && onPhone);
+            if (fighter == null || !onPhone) return;
             var picture = FigureOf(fighter.style, LevelOf(fighter));
             if (figure.image != picture) figure.image = picture;
             bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
             figure.tintColor = down ? new Color(.5f, .44f, .5f) : new Color(.96f, .91f, .88f);
+        }
+
+        private void ShowFighter(PartyFighter one, RaidFighterLine fighter)
+        {
+            SetDisplay(one.Root, fighter != null && !onPhone);
+            if (fighter != null && !onPhone)
+                one.Show(fighter.player, fighter.name, fighter.style, fighter.damage, fighter.gone || (fighter.health <= 0 && fighter.maximum > 0), fighter.player == raids.LocalKey);
         }
 
         // The header says when the weekend ends, so here it is how far the player is on the way to the reward.

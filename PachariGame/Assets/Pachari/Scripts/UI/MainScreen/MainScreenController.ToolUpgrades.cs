@@ -55,7 +55,9 @@ namespace Pachari.UI
 
             var mark = new VisualElement();
             mark.AddToClassList("upgrade-row__mark");
-            if (owned) mark.Add(Tick());
+            // A number alone said nothing: on a computer the picture of the skill stands here, and the level is asked for in words.
+            if (!phoneLayout) mark.Add(SkillSign(upgrade));
+            else if (owned) mark.Add(Tick());
             else mark.Add(new Label(upgrade.RequiredLevel.ToString("N0")));
             row.Add(mark);
 
@@ -64,6 +66,7 @@ namespace Pachari.UI
             var name = new Label(upgrade.DisplayName);
             name.AddToClassList("upgrade-row__name");
             body.Add(name);
+            if (!phoneLayout && !owned) body.Add(Words(RequiresLevel(upgrade), "upgrade-row__level"));
             var effect = new Label(upgrade.EffectSummary);
             effect.AddToClassList("upgrade-row__effect");
             body.Add(effect);
@@ -102,7 +105,7 @@ namespace Pachari.UI
                 side.Add(button);
             }
             // One short reason under the price: the level first, then the step before, then the gold.
-            string why = missing.Count == 0 ? null
+            string why = missing.Count == 0 || locked && !phoneLayout ? null
                 : locked ? $"Needs {upgrade.SkillName} level {upgrade.RequiredLevel:N0}"
                 : missing[0].EndsWith(" first", StringComparison.Ordinal) ? missing[0]
                 : currentSession.Gold < upgrade.GoldCost ? "Not enough gold yet" : "Materials missing";
@@ -115,6 +118,17 @@ namespace Pachari.UI
             if (missing.Count > 0) side.Add(GoalPinButton(GoalKind.Upgrade, upgrade.Id, 0));
             row.Add(side);
             return row;
+        }
+
+        private static string RequiresLevel(ToolUpgrade upgrade) => $"Requires {(upgrade.IsForEverything ? "total" : upgrade.SkillName)} level {upgrade.RequiredLevel:N0}";
+
+        /// <summary>The picture the skill has in the list, and the sign of the total level for what helps every skill.</summary>
+        private Image SkillSign(ToolUpgrade upgrade)
+        {
+            var sign = new Image { image = upgrade.IsForEverything ? null : database.Get(upgrade.SkillId)?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            sign.AddToClassList("upgrade-row__sign");
+            sign.EnableInClassList("upgrade-row__sign--total", upgrade.IsForEverything);
+            return sign;
         }
 
         // Two bars make a tick: the pixel font has no such letter.

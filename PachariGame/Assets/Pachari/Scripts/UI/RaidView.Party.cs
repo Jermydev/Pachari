@@ -209,7 +209,6 @@ namespace Pachari.UI
                 if (OnlyLooks) SetDisplay(seat.State, false); // ready for what?
                 bool own = id == raids.LocalKey;
                 var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
-                // The same figure that sits at the camp fire for this class and level.
                 seat.Icon.image = FigureOf(style, level) ?? database.Get(style)?.Icon;
                 seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
                 seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? onPhone ? $" · Level {level}" : $" {level}" : "");

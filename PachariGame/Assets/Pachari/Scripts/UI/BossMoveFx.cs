@@ -152,17 +152,20 @@ namespace Pachari.UI
             lastFrame = Time.realtimeSinceStartupAsDouble;
             length = move.Kind == MoveKind.Cloud ? BossMoves.CloudSeconds + .6f : move.Kind == MoveKind.Harden ? 1.6f : 1.1f;
             var (first, second) = ColoursOf(move.Look);
-            veil.style.backgroundColor = move.Look == MoveLook.Night ? new Color(.02f, .01f, .08f) : first;
+            var over = move.Look == MoveLook.Night ? new Color(.02f, .01f, .08f) : first;
+            bool soft = veil.resolvedStyle.backgroundImage.texture != null; // on a computer it has no edge (Painted.uss)
+            veil.style.unityBackgroundImageTintColor = over;
+            veil.style.backgroundColor = soft ? StyleKeyword.Null : over;
             for (int i = 0; i < Puffs; i++)
             {
                 var puff = puffs[i];
                 puff.style.backgroundColor = i % 3 == 0 ? second : first;
-                bool soft = move.Look is MoveLook.Fire or MoveLook.Poison or MoveLook.Frost or MoveLook.Water or MoveLook.Sand or MoveLook.Night or MoveLook.Quake;
-                float size = soft ? 34 + dice.Next(46) : 14 + dice.Next(22);
+                bool round = move.Look is MoveLook.Fire or MoveLook.Poison or MoveLook.Frost or MoveLook.Water or MoveLook.Sand or MoveLook.Night or MoveLook.Quake;
+                float size = round ? 34 + dice.Next(46) : 14 + dice.Next(22);
                 puff.style.width = puff.style.height = size;
-                float round = soft ? size / 2 : move.Look is MoveLook.Stars or MoveLook.Light ? size / 4 : 2;
-                puff.style.borderTopLeftRadius = puff.style.borderTopRightRadius = puff.style.borderBottomLeftRadius = puff.style.borderBottomRightRadius = round;
-                puff.style.rotate = new Rotate(soft ? 0 : 45);
+                float corner = round ? size / 2 : move.Look is MoveLook.Stars or MoveLook.Light ? size / 4 : 2;
+                puff.style.borderTopLeftRadius = puff.style.borderTopRightRadius = puff.style.borderBottomLeftRadius = puff.style.borderBottomRightRadius = corner;
+                puff.style.rotate = new Rotate(round ? 0 : 45);
                 puff.style.opacity = 0;
                 puff.style.display = DisplayStyle.Flex;
                 puff.userData = new Vector4(dice.Next(1000) / 1000f, dice.Next(1000) / 1000f, dice.Next(1000) / 1000f, i / (float)Puffs);

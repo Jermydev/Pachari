@@ -112,16 +112,21 @@ namespace Pachari.UI
             return cell;
         }
 
-        /// <summary>The figure that sits at the camp fire for this class and level.</summary>
-        private static Texture2D FigureOf(string style, int level) => Resources.Load<Texture2D>(SeatPicture + CampView.CharacterFor(style, level));
+        /// <summary>The fighter of this class, standing. A phone shows the figure that sits at the camp fire for the class and level.</summary>
+        private Texture2D FigureOf(string style, int level) => !onPhone ? Resources.Load<Texture2D>($"Pachari/Frontier/{style}_0") : Resources.Load<Texture2D>(SeatPicture + CampView.CharacterFor(style, level));
 
-        /// <summary>A seat nobody has taken yet: a shadow sits there.</summary>
-        private static Texture2D ShadowFor(int seat) => FigureOf(RaidFighter.Styles[seat % RaidFighter.Styles.Length], 1);
+        /// <summary>A place nobody has taken yet: a shadow stands there.</summary>
+        private Texture2D ShadowFor(int seat) => FigureOf(RaidFighter.Styles[seat % RaidFighter.Styles.Length], 1);
 
         /// <summary>The painting of the place where they fight: behind the whole page on a computer, behind the boss on a phone.</summary>
-        private void ShowPlace(string dungeonId) => (onPhone ? fightPicture.parent : ground).style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonId) ?? (onPhone ? null : DungeonScenes.Night));
+        private void ShowPlace(string dungeonId)
+        {
+            bool field = !onPhone && string.IsNullOrEmpty(dungeonId);
+            (onPhone ? fightPicture.parent : ground).style.backgroundImage = DungeonScenes.Style(field ? DungeonScenes.Field : DungeonScenes.Of(dungeonId) ?? (onPhone ? null : DungeonScenes.Night));
+            fightPage.EnableInClassList("raid-fight--field", field); // the words keep clear of the flag, the drum and the moon
+        }
 
-        /// <summary>Who fought, as they sat at the fire, with the damage they did.</summary>
+        /// <summary>Who fought, with the damage they did.</summary>
         private void ShowResultParty(RaidResult result)
         {
             resultParty.Clear();
