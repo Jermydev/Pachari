@@ -99,7 +99,7 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldOrASwitchComesWithANewVersion() =>
-            Assert.AreEqual((36, 10, 197, animals: true, mauls: true, workGear: true, dodge: false, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
+            Assert.AreEqual((36, 11, 197, animals: true, mauls: true, workGear: true, dodge: false, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
                 NewAnimals.InThisVersion, NewMauls.InThisVersion, NewWorkGear.InThisVersion, EnemiesDodge.InThisVersion, NewAnimals.FirstSaveVersion));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
@@ -129,7 +129,7 @@ namespace Pachari.Tests
             Assert.AreEqual((true, 2, 0, open), (Quests.IsActFinished(1), Quests.CurrentActNumber, Quests.ActNews, Quests.Current.Id));
             Assert.AreEqual(("", "mining"), (session.CardSkill, FriendCard.Of(session, database).ShownSkill), "the highest skill");
             var saved = session.ToSaveData(DateTime.UtcNow);
-            Assert.AreEqual((SaveData.CurrentVersion, 10), (saved.version, saved.storyPlan));
+            Assert.AreEqual((SaveData.CurrentVersion, 11), (saved.version, saved.storyPlan));
         }
 
         /// <summary>Version 28 had other costs in the town, and nobody gave anything to a friend's town.</summary>

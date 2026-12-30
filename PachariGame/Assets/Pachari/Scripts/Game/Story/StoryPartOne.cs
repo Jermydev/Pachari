@@ -96,7 +96,7 @@ namespace Pachari.Game
                     GoldReward = 400, XpSkillId = "melee", XpReward = 2600,
                     RequiredSkillId = "combat", RequiredSkillLevel = 14, ItemRewards = new[] { Brew(15, "small_health_potion") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.act2.potions-for-the-watch", Parts = new[] { Bring(20, "small_health_potion"), Bring(60, "chamomile"), FillCauldron() },
+                new QuestDefinition { Id = "quest.act2.potions-for-the-watch", Parts = new[] { Bring(20, "small_health_potion"), Bring(60, "chamomile"), FillCauldron(), Level("runecarving", 8).AddedIn(11) },
                     GoldReward = 350, XpSkillId = "alchemy", XpReward = 2500,
                     OldGoal = 12, ItemRewards = new[] { Brew(15, "small_health_potion") } },
                 Goods("quest.act2.hot-meal", 15, 0.3, "cooking", new[] { R(20, "cabbage_seed") },
@@ -118,7 +118,7 @@ namespace Pachari.Game
                     Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(3000, "birch_arrows"), Bring(150, "turkey_leather")),
                 Goods("quest.act2.road-kits", 17, 0.3, "smithing", new[] { R(30, "iron_ore") },
                     Bring(3, "mining_tool_kit"), Bring(6, "pig_leather_body"), Bring(6, "linen_cloth_robe"), Bring(40, "small_health_potion")),
-                new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15), Level("mining", 17).AddedIn(7) },
+                new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15), Level("mining", 17).AddedIn(7), Level("runecarving", 14).AddedIn(11) },
                     GoldReward = 500, XpSkillId = "defence", XpReward = 3000,
                     ItemRewards = new[] { R(10, "small_health_potion") } });
             book.Stop(
@@ -131,7 +131,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 20, ItemRewards = new[] { R(10, "small_health_potion") } });
             book.Stop(
                 Goods("quest.act3.ash-cloaks", 22, 0.5, "leatherworking", new[] { Brew(15, "medium_health_potion") },
-                    Bring(10, "cow_leather_hood"), Bring(10, "hemp_cloth_hood"), Bring(20, "oak_staff"), Bring(30, "medium_health_potion")),
+                    Bring(10, "cow_leather_hood"), Bring(10, "hemp_cloth_hood"), Bring(20, "oak_staff"), Bring(30, "medium_health_potion"), Level("woodworking", 20).AddedIn(11)),
                 new QuestDefinition { Id = "quest.act2.cave-stingers", TargetEnemyId = "crystal_golem", Goal = 20,
                     GoldReward = 1000, XpSkillId = "melee", XpReward = 9000,
                     RequiredSkillId = "combat", RequiredSkillLevel = 27, OldGoal = 30, ItemRewards = new[] { R(10, "medium_health_potion") } });

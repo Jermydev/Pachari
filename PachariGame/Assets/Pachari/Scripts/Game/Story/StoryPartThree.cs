@@ -54,7 +54,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 83, ItemRewards = new[] { R(15, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act10.wells", 64, 0.3, "cooking", new[] { Brew(25, "grand_health_potion") },
-                    Bring(30, "lynx_supper"), Bring(15, "stormweave_cloth_robe"), Bring(12, "eagle_leather_body"), Bring(100, "grand_health_potion")),
+                    Bring(30, "lynx_supper"), Bring(15, "stormweave_cloth_robe"), Bring(12, "eagle_leather_body"), Bring(100, "grand_health_potion"), Level("runecarving", 41).AddedIn(11)),
                 new QuestDefinition { Id = "quest.act10.night-drakes", TargetEnemyId = "night_drake", Goal = 50,
                     GoldReward = QuestPay.FightGold(85, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(85, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 85, ItemRewards = new[] { R(10, "grand_health_potion") } });
