@@ -236,7 +236,6 @@ namespace Pachari.UI
         private string AttackStatText(CombatEnemyDefinition enemy) =>
             combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
 
-        private string BeforeFallNow => CombatManager.BeforeFall(combat.EstimatedSecondsToFall < 3600 ? combat.EstimatedKillsPerHour : null);
 
         // The style being fought with when a fight is on, otherwise the one chosen on the page.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;

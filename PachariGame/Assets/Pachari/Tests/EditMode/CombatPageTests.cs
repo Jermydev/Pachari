@@ -326,8 +326,8 @@ namespace Pachari.Tests
                             StringAssert.DoesNotContain("%", text, "no chances in numbers");
                             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
                             string fight = session.Combat.SurvivalText;
-                            // With potions there are no words for a night any more, but the time they last.
-                            bool holds = fight.Contains("You can hold out here.") || fight.EndsWith("for a night.") || (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
+                            // Nobody is told how long they hold out, so the fight says nothing then.
+                            bool holds = (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
                             session.Combat.Stop();
                             Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
                         }
@@ -434,7 +434,7 @@ namespace Pachari.Tests
                         string where = $"{style}, {enemy.Id}: the list says {word}, {text}, the fight {fight}";
                         if (fight == CombatManager.HurtText) Assert.AreEqual(FightSafety.Dangerous, word, where);
                         if (!text.StartsWith(CombatManager.HurtText)) continue;
-                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith("You won't last long here."), where);
+                        Assert.IsTrue(fight == CombatManager.HurtText || fight.StartsWith(CombatManager.TooStrongText), where);
                         hurt++;
                     }
             return hurt;

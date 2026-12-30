@@ -118,7 +118,7 @@ namespace Pachari.UI
             if (stopAfterCaption.text != caption)
             {
                 stopAfterCaption.text = caption;
-                stopAfterButton.tooltip = runs ? "Run this dungeon again and again: a few times, or until you fall" : "The work ends by itself after an amount or at a level, even while you are away";
+                stopAfterButton.tooltip = runs ? $"Run this dungeon again and again: a few times, or {WorkGoal.UntilFallName}" : "The work ends by itself after an amount or at a level, even while you are away";
             }
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);

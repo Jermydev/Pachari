@@ -20,6 +20,8 @@ namespace Pachari.Skills
         /// <summary>Runs of a dungeon without a number: until the player falls. The name is that of the saves, where it once meant until the potions run low.</summary>
         public bool untilPotionsLow;
         public bool IsUntilFall => untilPotionsLow;
+        /// <summary>How the player reads that choice, and what the button says when one points at it. The word is not settled yet, so it stands only here.</summary>
+        public const string UntilFallName = "Nonstop", UntilFallHelp = "Runs the dungeon until you lose.";
         /// <summary>Why the runs of a dungeon ended before their number was reached, as a sentence. Only told, never saved.</summary>
         [NonSerialized] public string why;
 

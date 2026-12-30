@@ -601,18 +601,17 @@ namespace Pachari.UI
         private static string NeedsText(string level, bool levelMet, string gate) =>
             $"<color={(levelMet ? "#9ed788" : "#ff9186")}>{level}</color>" + (gate.Length > 0 ? $"\n<color=#ff9186>{gate}</color>" : "");
 
-        /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
+        /// <summary>What an hour brings at the pace of now, and what is wrong. A fight that is lost in a moment has only the warning.</summary>
         private string PaceText(string style)
         {
-            string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
-            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
+            string warning = combat.SurvivalText;
             // Two lines of about the same length: one long one would run into the special attacks.
-            if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + BeforeFallNow;
-            if (combat.PotionTooWeak)
-                return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
-            return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defense XP" : "")} an hour.", combat.SurvivalText)
-                : OneOrTwoLines(combat.SurvivalText, combat.SurvivalText.Contains("won't last") ? $"That is about {kills} and {xp}." : $"About {kills} and {xp} before you fall.");
+            if (combat.CanBeCrushedHere) return warning.Replace("weak. ", "weak.\n");
+            if (combat.PotionTooWeak) return warning.Replace("at any time. ", "at any time.\n");
+            if (combat.IsLostSoon) return warning;
+            string kills = Wins(combat.WinsAtThisPace), xp = $"{combat.XpAtThisPace(style):N0} {CombatManager.StyleName(style)} XP";
+            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
+            return OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.XpAtThisPace("defence"):N0} Defense XP" : "")} an hour.", warning);
         }
 
         /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>

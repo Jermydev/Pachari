@@ -114,7 +114,7 @@ namespace Pachari.UI
             row.Add(Run("Once", () => { }, null));
             foreach (int times in RunsAgainChoices) row.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), never));
             again.Add(row);
-            again.Add(Run("Until you fall", () => stopGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), style), never));
+            again.Add(Run(WorkGoal.UntilFallName, () => stopGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), style), never, WorkGoal.UntilFallHelp));
             dungeonDoneCard.Add(again);
 
             var close = new Button(ForgetDungeonDone) { text = "×", name = "dungeon-done-close" };
@@ -128,7 +128,7 @@ namespace Pachari.UI
             var card = dungeonDoneCard;
             card.schedule.Execute(() => card.AddToClassList("pop-in--in")).StartingIn(30);
 
-            Button Run(string text, Action goal, string whyNot)
+            Button Run(string text, Action goal, string whyNot, string help = null)
             {
                 var button = new Button(() =>
                 {
@@ -139,7 +139,7 @@ namespace Pachari.UI
                 }) { text = text };
                 button.AddToClassList("button");
                 button.AddToClassList("dungeon-done__button");
-                Allow(button, whyNot);
+                Allow(button, whyNot, help);
                 return button;
             }
         }
