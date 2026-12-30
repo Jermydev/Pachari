@@ -89,6 +89,7 @@ namespace Pachari.UI
                 Say("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
                 Say("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
             }
+            if (item.IsStaff() || item.IsWand()) Say("Runes for each spell", MageWeapons.RunesFor(item).ToString());
             if (item.AutoPotionThresholdBonus > 0) Say("You drink sooner", $"at {item.AutoPotionThresholdBonus}% more health");
             Number("Defense", i => i.CombatGuard);
             Number("Chance to block a hit", ClassDefence.BlockOf, "%");

@@ -157,7 +157,7 @@ namespace Pachari.Editor
             var pine = Item("pine_logs", "Pine Logs"); var oak = Item("oak_logs", "Oak Logs"); var ash = Item("ash_logs", "Ash Logs");
             var roughBow = CombatGear("rough_bow", "Roughwood Bow", "ranged", EquipmentSlot.Tool, 2, 2);
             var oakBow = CombatGear("oak_bow", "Oak Longbow", "ranged", EquipmentSlot.Tool, 3, 3);
-            var ashStaff = CombatGear("ash_staff", "Ashen Staff", "magic", EquipmentSlot.Tool, 3, 3);
+            var ashStaff = CombatGear("ash_staff", "Ashen Staff", "magic", EquipmentSlot.Tool, 3, 2);
             SetCombatStats(roughBow, 2, 0); SetCombatStats(oakBow, 5, 0); SetCombatStats(ashStaff, 5, 0);
             equipment["ranged"].Add(roughBow); equipment["ranged"].Add(oakBow); equipment["magic"].Add(ashStaff);
             Add(woodworking, "woodworking.rough_bow", "Shape Roughwood Bow", 1, 9, 28, roughBow, new[] { new RecipeIngredient(pine, 5) });

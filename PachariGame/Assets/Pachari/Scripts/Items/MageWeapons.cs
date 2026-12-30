@@ -4,16 +4,21 @@ using Pachari.Skills;
 namespace Pachari.Items
 {
     /// <summary>
-    /// Which weapons need both hands, and what a mage's staff, wand and spell book do. A staff takes both hands and its
-    /// spells come slowly and hit hard. A wand takes one hand: quick, weaker spells, and a spell book in the other hand.
-    /// Wand and book of a level are together as good as the staff of that level (MageWeaponTests measures it).
+    /// Which weapons need both hands, and what a mage's staff and wand do. A staff takes both hands: its spells come slowly, hit hard and take two runes each. A
+    /// wand takes one hand: quick, weaker spells for one rune each. Both of a level have the same power, and the staff does 5% more damage over time
+    /// (MageWeaponTests measures it). A mage holds nothing in the other hand.
     /// Bows and crossbows take both hands as well. A knight's greatsword, his maul and his spear do too: they leave no hand for the shield (what that does is in ClassBalance).
     /// The one place for these numbers: fights, estimates and texts read them here.
     /// </summary>
     public static class MageWeapons
     {
-        /// <summary>A wand's spell needs this share of a staff's time, and does this share of its damage (before its own lower power).</summary>
-        public const float WandInterval = .72f, WandDamage = .69f;
+        /// <summary>So much more damage over time a staff does than the wand of its level.</summary>
+        public const float StaffAhead = 1.05f;
+        /// <summary>A wand's spell needs this share of a staff's time, and does this share of its damage.</summary>
+        public const float WandInterval = .72f, WandDamage = WandInterval / StaffAhead;
+
+        /// <summary>The runes of one spell.</summary>
+        public static int RunesFor(ItemDefinition weapon) => weapon.IsStaff() ? 2 : 1;
 
         public static bool IsWand(this ItemDefinition item) =>
             IsMageWeapon(item) && item.Id != null && item.Id.EndsWith("_wand", StringComparison.Ordinal);
@@ -65,8 +70,8 @@ namespace Pachari.Items
 
         /// <summary>One sentence for the item's own text, or "".</summary>
         public static string LongText(ItemDefinition item) =>
-            item.IsWand() ? "Wand: one hand. Quick spells that hit less hard. Hold a spell book in your other hand."
-            : item.IsStaff() ? "Staff: both hands. Slow spells that hit hard. There is no hand free for a spell book."
+            item.IsWand() ? "Wand: one hand. Quick spells that hit less hard and use 1 rune each."
+            : item.IsStaff() ? "Staff: both hands. Slow spells that hit hard and use 2 runes each."
             : item.IsGreatsword() ? "Greatsword: both hands. Slow blows that hit much harder. There is no hand free for a shield, so you block less."
             : item.IsSpear() ? "Spear: both hands. A long reach, and blows as quick as a sword's. There is no hand free for a shield, so you block less."
             : item.IsMace() ? "Mace: one hand, as quick as a sword. It is blunt: good against shells, stone and metal."

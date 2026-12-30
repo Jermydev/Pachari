@@ -99,7 +99,7 @@ namespace Pachari.Tests
             }
             if (style != "magic") return foes.Average(Against);
             // The elements open their grades one after the other: a mage is what all six do on average.
-            return DamageTypes.Elements.Average(element => { combat.TakeType(element); return foes.Average(Against); });
+            return DamageTypes.Elements.Where(combat.IsOpen).Average(element => { combat.TakeType(element); return foes.Average(Against); });
         }
 
         private List<ItemDefinition> crafted;

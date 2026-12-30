@@ -148,7 +148,7 @@ namespace Pachari.UI
             long count = combat.GetItemCount(item.Id);
             bool potion = slot == EquipmentSlot.Potion;
             button.tooltip = potion ? PotionTip(item, worn, count) : AmmoTip(item, worn, count);
-            button.EnableInClassList("combat-equipment-slot--low", !potion && System.Math.Max(count, combat.AmmoHeld(item.EquipmentSkillId)) < CombatManager.FewAmmo);
+            button.EnableInClassList("combat-equipment-slot--low", !potion && combat.IsLowOnAmmo(item.EquipmentSkillId, System.Math.Max(count, combat.AmmoHeld(item.EquipmentSkillId))));
             name.text = potion ? $"{count:N0}\nin bank" : $"{count:N0}\nleft";
             shortName.text = $"{count:N0}";
             look.Count(count);
