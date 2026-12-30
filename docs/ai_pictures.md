@@ -395,8 +395,10 @@ New pictures with their own outlines, so weapon_grips.txt and gear_effects.txt w
 - bows: maple_bow, yew_bow
 - staffs: ash_staff, cedar_staff, elderwood_staff, galeshriek_staff, ironwood_staff, maple_staff, mirejaw_staff, oak_staff, pine_staff, pyre_staff, redwood_staff, starwood_staff, tidemother_staff, yew_staff
 - wands: cinder_wand, duskwyrm_wand, elderwood_wand, ironwood_wand, long_evening_wand, maple_wand, oak_wand, pine_wand, redwood_wand, starwood_wand, tidemother_wand, yew_wand
+- arrows: wood_arrow, ash_arrows, birch_arrows, cedar_arrows, elderwood_arrows, ironwood_arrows, maple_arrows, oak_arrows, redwood_arrows, sunflare_arrows, worldheart_arrows, yew_arrows
+- bolts: ash_bolts, birch_bolts, cedar_bolts, elderwood_bolts, ironwood_bolts, maple_bolts, oak_bolts, pine_bolts, redwood_bolts, worldheart_bolts, yew_bolts
 
-By script from painted pictures: copper_shield, steel_shield, obsidian_shield, silver_shield, worldheart_shield (straight), coal (black and shining).
+The arrows and bolts were joined by script from two painted bundles. By script from painted pictures: copper_shield, steel_shield, obsidian_shield, silver_shield, worldheart_shield (straight), coal (black and shining).
 
 ## Signs of December 30, 2026 (256 px, Assets/Pachari/Resources/Pachari/Signs)
 
