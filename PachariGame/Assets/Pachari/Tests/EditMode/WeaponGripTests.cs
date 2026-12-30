@@ -131,21 +131,22 @@ namespace Pachari.Tests
             }
             float widest = Enumerable.Range(0, 50).Select(i => (i + .5f) / 50).OrderByDescending(at => Wide(at - .01f, at + .01f)).First();
             float nearEnd = Wide(0, .05f), farEnd = Wide(.95f, 1);
+            bool even = Mathf.Abs(grip.Share - 50) <= .75f; // two halves that weigh the same do not tell a picture that was turned around
             switch (grip.Kind)
             {
                 case WeaponKind.Crossbow: return (ahead > .5f || widest > .55f) && widest > behind ? null : "the bow of the crossbow is behind the hand";
                 case WeaponKind.Staff: return behind < .5f && ahead > .55f ? null : "the head of the staff is not ahead";
                 case WeaponKind.Spear: return behind < .5f && (farEnd < nearEnd || ahead > .6f) ? null : "the point of the spear is not ahead"; // a fork has two points
                 case WeaponKind.Wand:
-                    // Two halves that weigh the same do not tell a picture that was turned around. Then the widest place does: it is the head.
-                    bool even = Mathf.Abs(grip.Share - 50) <= .75f;
+                    // Then the widest place does: it is the head.
                     return behind < .25f && (!even || widest > .5f) ? null : "the wand is held at the wrong end";
                 default:
                     if (behind > .3f) return "the hand is too far from the end of the handle";
                     if (widest <= behind) return "the guard or the head is behind the hand";
-                    // A blade ends in a point and a handle does not; an axe or a cleaver is heavy at the far end. A star is the same on all sides.
-                    bool blade = farEnd <= nearEnd * 1.2f, heavy = ahead > .6f && widest > .7f, star = Wide(widest - .01f, widest + .01f) > length * .7f;
-                    return blade || heavy || star ? null : "the blade is in the hand";
+                    // A blade ends in a point and a handle does not, but a broad blade may end as wide as a small pommel: then its guard is nearer to the hand
+                    // than to the tip. An axe or a cleaver is heavy at the far end. A star is the same on all sides.
+                    bool blade = farEnd <= nearEnd * 1.2f && !even, guard = widest < .5f, heavy = ahead > .6f && widest > .7f, star = Wide(widest - .01f, widest + .01f) > length * .7f;
+                    return blade || guard || heavy || star ? null : "the blade is in the hand";
             }
         }
     }
