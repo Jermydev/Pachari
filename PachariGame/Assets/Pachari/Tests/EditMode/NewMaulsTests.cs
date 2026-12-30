@@ -18,8 +18,8 @@ namespace Pachari.Tests
         // Where each is found, and the greatsword of its strength or the next below.
         private static readonly (string id, string place, string greatsword)[] Mauls =
         {
-            ("karns_forge_maul", "ashen_sanctum", "mirejaw_greatsword"), ("tidemother_maul", "tidemother", "minute_hand_greatsword"),
-            ("icebreaker_maul", "frostbound_crypt", "long_winter_greatsword"), ("gatekeepers_maul", "void_citadel", "cinderhorn_greatsword"),
+            ("karns_forge_maul", "ashen_sanctum", "steel_greatsword"), ("tidemother_maul", "tidemother", "minute_hand_greatsword"),
+            ("icebreaker_maul", "frostbound_crypt", "long_winter_greatsword"), ("gatekeepers_maul", "void_citadel", "cobalt_greatsword"),
             ("last_word_maul", "hollow_throne", "high_table_greatsword"),
         };
         private static IEnumerable<string> Ids => Mauls.Select(m => m.id);

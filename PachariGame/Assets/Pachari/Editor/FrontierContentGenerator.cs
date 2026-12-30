@@ -51,13 +51,13 @@ namespace Pachari.Editor
                 return item;
             }
 
-            void Prize(string enemy, string id, string name, string skill, int level, int power, bool refine = true)
+            void Prize(string enemy, string id, string name, string skill, int level, int power, bool refine = true, int elitePower = 0)
             {
                 var prize = Gear(id, name, skill, level, power);
                 enemies[enemy].EditorSetDrop(new CombatDropDefinition(prize, refine ? (power > 0 || skill == "defence" ? 2 : 5) : 1));
                 if (!refine) return;
 
-                var elite = Gear("elite_" + id, "Elite " + name, skill, level, power > 0 ? power + 3 + level / 20 : 0, true);
+                var elite = Gear("elite_" + id, "Elite " + name, skill, level, elitePower > 0 ? elitePower : power > 0 ? power + 3 + level / 20 : 0, true);
                 string key = "smithing." + elite.Id;
                 string path = $"{ActionsRoot}/{key}.asset";
                 var recipe = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
@@ -76,10 +76,10 @@ namespace Pachari.Editor
 
             Prize("trail_archer", "briarstring", "Briarstring", "ranged", 6, 6);
             Prize("mire_toad", "boglight_wand", "Boglight Wand", "magic", 19, 11);
-            Prize("ash_harpy", "cinderknife", "Cinderknife", "melee", 39, 18);
+            Prize("ash_harpy", "cinderknife", "Cinderknife", "melee", 39, 19, elitePower: 22);
             Prize("thorn_treant", "rootwall", "Rootwall", "defence", 52, 0);
             Prize("frost_owl", "rimecaller", "Rimecaller", "magic", 59, 23);
-            Prize("void_stalker", "nightthread", "Nightthread", "ranged", 78, 29);
+            Prize("void_stalker", "nightthread", "Nightthread", "ranged", 78, 31, elitePower: 35);
             Prize("ancient_dragon", "wyrmshield", "Wyrmheart Aegis", "defence", 99, 0);
             Prize("garnet_sting", "veinheart", "Veinheart", "mining", 25, 0, true);
             Prize("bell_crab", "tideglass", "Tideglass", "fishing", 40, 0, true);

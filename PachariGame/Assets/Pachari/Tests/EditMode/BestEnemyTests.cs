@@ -40,7 +40,7 @@ namespace Pachari.Tests
                 {
                     var won = database.Dungeons.SelectMany(d => d.ChestDrops).Select(d => d.Item).Where(i => i != null && i.EquipmentSkillId == style && i.EquipmentSlot == EquipmentSlot.Tool && i.RequiredSkillLevel <= level)
                         .OrderByDescending(GearPath.Worth).FirstOrDefault();
-                    if (won != null) { session.Equipment.Unequip(style, EquipmentSlot.Tool, session.Inventory); session.Equipment.Restore(style, EquipmentSlot.Tool, won.Id, database, 99); }
+                    if (won != null && GearPath.Worth(won) > GearPath.Worth(database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool)))) { session.Equipment.Unequip(style, EquipmentSlot.Tool, session.Inventory); session.Equipment.Restore(style, EquipmentSlot.Tool, won.Id, database, 99); }
                 }
                 var hours = Hours(session, style);
                 double best = hours.Max(h => h.xp);
