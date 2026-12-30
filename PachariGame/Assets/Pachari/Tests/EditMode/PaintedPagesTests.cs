@@ -698,6 +698,11 @@ namespace Pachari.Tests
                     if (!IsIn(row.worldBound, list.contentViewport.worldBound)) wrong.Add($"{where}: {row.Q<Label>(className: "combat-stat-row__value").text} is not seen whole");
                     foreach (var label in row.Query<Label>().ToList()) if (IsSeen(label) && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
                 }
+                // The line with the place and the wave, 1280x800 with a page of 120 % and letters of 140 % too (that is 1517x948).
+                var place = root.Q<Label>("combat-stage-location");
+                if (!IsWhole(place)) wrong.Add($"{where}: {place.text} is cut off");
+                foreach (var part in new[] { root.Q(className: "combat-enemy-sheet"), root.Q(className: "combat-scene__pace") })
+                    if (IsSeen(part) && Meet(place.worldBound, part.worldBound, 1f)) wrong.Add($"{where}: {place.text} {place.worldBound} lies under {part.name} {part.worldBound}");
                 if (dungeon == null) continue;
                 // On the way to the boss its rule stands there already.
                 spawn.Invoke(session.Combat, new object[] { dungeon.Waves[0].Enemy, true });

@@ -2362,6 +2362,7 @@
 .computer.larger-text .screen--low .combat-scene--boss > .combat-enemy-sheet { left: 36%; }
 .computer.text-140 .screen--low .combat-scene--boss > .combat-enemy-sheet { max-height: 72%; }
 .computer.larger-text .screen--low .combat-scene--boss > .combat-scene__pace, .computer.larger-text .screen--low .combat-scene--boss > .combat-scene__location { right: 65%; }
+.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__location { white-space: normal; -unity-text-align: upper-left; }
 .computer .combat-scene--boss .boss-rule, .computer .combat-scene--boss .boss-rule.boss-rule--ready { margin: 0 0 3px 0; padding: 3px 12px 4px 12px; }
 .computer .combat-scene--boss .enemy-panel { margin: 0 0 2px 0; padding: 3px 14px 4px 14px; }
 .computer .combat-scene--boss .enemy-panel__rule { margin: 3px 0 3px 0; }
