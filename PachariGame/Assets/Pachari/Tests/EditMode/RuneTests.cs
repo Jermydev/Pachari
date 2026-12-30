@@ -52,6 +52,7 @@ namespace Pachari.Tests
             var db = Database();
             var runes = db.AllItems.Where(i => i.IsRune).ToList();
             Assert.AreEqual(36, runes.Count);
+            Assert.AreEqual(36, runes.Select(r => r.Icon).Distinct().Count(), "each one has a picture of its own");
             foreach (var element in DamageTypes.Elements)
                 for (int grade = 1; grade <= 6; grade++)
                 {
