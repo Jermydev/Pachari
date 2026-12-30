@@ -27,6 +27,12 @@ namespace Pachari.Game
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
         private const int RunsInARow = 10;
+        /// <summary>
+        /// A mage neither blocks nor dodges. So less luck changes nothing in the tried runs: a fall in them comes in the real ones too, and the one that comes later is easily missed. In
+        /// Buried Sun a mage fell in the 94th run, every evening. So whoever had less than this left at the worst moment, in blows of the enemy, is tried on in more and longer rows.
+        /// </summary>
+        private const double LittleLeft = .25;
+        private const int LongRows = 20, RunsInALongRow = 100;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
         /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
@@ -170,9 +176,11 @@ namespace Pachari.Game
             do
             {
                 // Every run has a luck of its own, worse than a real one, and the same question gets the same answer.
-                if (trial.runs % RunsInARow == 1 || trial.carried == null) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
+                int before = trial.runs - 1, inARow = RunsInARow;
+                if (style == "magic" && before >= TriedRuns) (before, inARow) = (before - TriedRuns, RunsInALongRow);
+                if (before % inARow == 0 || trial.carried == null) trial.carried = StartOf(style, before / inARow % (TriedRuns / RunsInARow), quarters);
                 var run = PlayWith(ammo, dungeon, style, potion, trial.runs, out _, trial.carried, RareLuck);
-                JudgeByReserve(trial);
+                JudgeByReserve(trial, style == "magic");
                 if (run.CanFall) trial.carried = null; // the next one begins anew
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
@@ -184,7 +192,7 @@ namespace Pachari.Game
         /// (<see cref="RunStart.Weight"/>). Together with how near the others came to a fall (<see cref="NearFalls"/>) that says how often one really comes, even when it is once
         /// in ten thousand runs.
         /// </summary>
-        private static void JudgeByReserve(Trial trial)
+        private static void JudgeByReserve(Trial trial, bool isMage)
         {
             trial.seconds += trial.carried.Seconds;
             trial.reserves.Add((trial.carried.Reserve, trial.carried.Weight));
@@ -198,6 +206,7 @@ namespace Pachari.Game
             // Far above what is allowed a part of the hours is enough, and far below too when one more blow could always have been taken. With less than that left a few runs can
             // miss the one bad moment, and where a potion hardly ever has to wait, only all the hours can say how it ends when it does.
             trial.isOver = hours >= RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && trial.reserves.Min(r => r.left) >= 1;
+            if (isMage && trial.holds && trial.runs < TriedRuns + LongRows * RunsInALongRow && trial.reserves.Min(r => r.left) < LittleLeft) trial.isOver = false;
         }
 
         // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.

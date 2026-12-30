@@ -15,7 +15,7 @@ namespace Pachari.Tests
     public class SafeForecastTests
     {
         private static readonly DateTime T0 = new(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
-        private const string Large = "large_health_potion", Tiny = "tiny_health_potion", Minor = "minor_health_potion", Superior = "superior_health_potion";
+        private const string Large = "large_health_potion", Tiny = "tiny_health_potion", Minor = "minor_health_potion", Small = "small_health_potion", Superior = "superior_health_potion";
         private SkillDatabase database;
 
         [SetUp]
@@ -360,6 +360,40 @@ namespace Pachari.Tests
             Assert.IsFalse(Mage(Tiny).Combat.IsStrongEnough(Item(Tiny), hollow, "magic"));
             Assert.IsTrue(Mage(Minor).Combat.IsStrongEnough(Item(Minor), hollow, "magic"));
             Assert.IsFalse(Falls(Minor));
+        }
+
+        // A mage has no luck, so the runs were the same every evening: 93 of them went well with this potion, and the next one was the end. None of the 300 that are tried first shows it.
+        [Test]
+        public void WhatGoesWrongForAMageAfterNinetyRunsIsSeen()
+        {
+            GameSession Mage(int level, string weapon, CombatDamageType element, string potion)
+            {
+                var session = Fighter(level, level, potion);
+                session.Equipment.Unequip("magic", EquipmentSlot.Tool, session.Inventory);
+                Assert.IsTrue(session.Equipment.Restore("magic", EquipmentSlot.Tool, weapon, database, level), weapon);
+                session.Combat.TakeType(element);
+                return session;
+            }
+            bool IsStrong(int level, string weapon, string potion, string dungeon) =>
+                Mage(level, weapon, CombatDamageType.Fire, potion).Combat.IsStrongEnough(Item(potion), database.Dungeons.First(d => d.Id == dungeon), "magic");
+            // The runs until the fall, a hundred and fifty at most.
+            int Runs(string potion)
+            {
+                var session = Mage(93, "elderwood_wand", CombatDamageType.Fire, potion);
+                Assert.IsTrue(session.Combat.StartDungeon(database.Dungeons.First(d => d.Id == "buried_sun"), "magic"), session.Combat.LastMessage);
+                long before = session.Combat.DefeatedCount("buried_sun");
+                while (session.Combat.IsActive && session.Combat.DefeatedCount("buried_sun") < before + 150)
+                {
+                    session.Combat.Tick(1);
+                    foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(93));
+                }
+                return (int)(session.Combat.DefeatedCount("buried_sun") - before);
+            }
+            Assert.That(Runs(Minor), Is.InRange(50, 149), "or there is no example any more");
+            Assert.IsFalse(IsStrong(93, "elderwood_wand", Minor, "buried_sun"));
+            Assert.IsTrue(IsStrong(93, "elderwood_wand", Small, "buried_sun"));
+            Assert.AreEqual(150, Runs(Small));
+            Assert.IsTrue(IsStrong(46, "maple_staff", Minor, "clockwork_cellar"), "hardly anything is left there, but always enough");
         }
 
         // One run with the worst luck cost this knight no potion, so the card called the smallest one strong enough. But the health is not full again before the next run.
