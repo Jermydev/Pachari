@@ -327,3 +327,12 @@ The files keep the size they were painted in. The word in the userData of the .m
 - Every enemy has a second, small file (256 px) in Assets/Pachari/Art/Monsters. After painting one anew: Pachari/Make Small Monster Pictures.
 - The picture behind the page of a skill lies in Assets/Pachari/Resources/Pachari/Backdrops, named by the id of the skill (mining.png). It is loaded when its page opens. Only the pictures of the bank and the quests are still in Assets/Pachari/Art/SkillBackdrops.
 - Assets/Pachari/Resources/Pachari/Places: the pictures of the places to fight at, cut out of the treasure maps (PlacePictures.Cuts).
+
+## Painted on December 29, 2026: what is gathered, larger (512 px, userData smooth 512)
+
+All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small files of the same names in Resources/Pachari/Frontier, which stay for the phone.
+
+- Plants (21): herbalism_bloodroot, _chamomile, _dreamblossom, _embervine, _flax, _foxglove, _ghostcap, _hemp, _lavender, _mint, _moonpetal, _moonreed, _nettle, _nightshade, _rosemary, _sage, _spidervine, _starbloom, _starsilk, _thyme, _wolfsbane
+- Fish (24): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _stormfin, _sturgeon, _swordfish, _trout, _tuna
+- Trees (10): woodcutting_ash, _birch, _cedar, _elderwood, _ironwood, _maple, _oak, _pine, _redwood, _yew
+- Stone and ores (9): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _obsidian, _quartz, _starmetal_ore, _stone

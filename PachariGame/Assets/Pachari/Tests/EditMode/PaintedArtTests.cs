@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
@@ -42,6 +43,43 @@ namespace Pachari.Tests
                 Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, boss);
             }
             Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/veyra_queen").width);
+        }
+
+        /// <summary>
+        /// What is gathered is painted large enough for a 4K screen; the small file of the same thing stays for the phone. A large one fills as much of its
+        /// square as the small one, so nothing on the page gets smaller by it.
+        /// </summary>
+        [TestCase("herbalism", 21)]
+        [TestCase("fishing", 24)]
+        [TestCase("mining", 9)]
+        [TestCase("woodcutting", 10)]
+        public void TheLargePicturesOfWhatIsGatheredAreSharpAndEachHasItsSmallOne(string skill, int atLeast)
+        {
+            var large = Resources.LoadAll<Texture2D>("Pachari/Gathering").Where(p => p.name.StartsWith(skill + "_")).ToList();
+            Assert.GreaterOrEqual(large.Count, atLeast);
+            foreach (var picture in large)
+            {
+                var small = Resources.Load<Texture2D>("Pachari/Frontier/" + picture.name);
+                Assert.IsNotNull(small, picture.name);
+                Assert.AreEqual((512, 512, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode), picture.name);
+                Assert.Greater(picture.mipmapCount, 1, picture.name + " would shimmer in a small window");
+                Rect now = Painted(picture), before = Painted(small);
+                Assert.Less(Mathf.Max(now.width / before.width, now.height / before.height), 1.03f, picture.name);
+                Assert.Greater(Mathf.Max(now.width / before.width, now.height / before.height), .95f, picture.name);
+            }
+        }
+
+        // The part of the file that is painted, as a share of its sides.
+        private static Rect Painted(Texture2D picture)
+        {
+            var file = new Texture2D(2, 2);
+            file.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(picture)));
+            var pixels = file.GetPixels32();
+            int w = file.width, h = file.height, left = w, right = -1, low = h, high = -1;
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].a > 16) { int x = i % w, y = i / w; left = Mathf.Min(left, x); right = Mathf.Max(right, x); low = Mathf.Min(low, y); high = Mathf.Max(high, y); }
+            Object.DestroyImmediate(file);
+            return Rect.MinMaxRect(left / (float)w, low / (float)h, (right + 1f) / w, (high + 1f) / h);
         }
 
         /// <summary>They were pixel pictures of about 260 pixels, and blurred or jagged when they were drawn large.</summary>
