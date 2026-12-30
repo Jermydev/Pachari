@@ -15,8 +15,9 @@ namespace Pachari.UI
             Block = block; Evasion = evasion; Barrier = barrier;
         }
 
-        public static GearStats Of(ItemDefinition item) => item == null ? default
-            : new GearStats(item.CombatPower, item.CombatGuard, item.SkillXpBonusPercent, item.ActionSpeedBonusPercent, GearPerks.YieldShown(item),
+        /// <param name="inFights">What it is worth in a fight: a ring for any skill gives its XP and its items only at work.</param>
+        public static GearStats Of(ItemDefinition item, bool inFights = false) => item == null ? default
+            : new GearStats(item.CombatPower, item.CombatGuard, inFights ? 0 : item.SkillXpBonusPercent, item.ActionSpeedBonusPercent, inFights ? 0 : GearPerks.YieldShown(item),
                 ClassDefence.BlockOf(item), ClassDefence.EvasionOf(item), ClassDefence.BarrierOf(item));
     }
 

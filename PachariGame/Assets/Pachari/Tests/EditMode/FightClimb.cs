@@ -75,9 +75,6 @@ namespace Pachari.Tests
         private static double ChestOf(DungeonDefinition dungeon) =>
             dungeon.ChestDrops.Where(d => d?.Item != null).Sum(d => d.ChancePercent / 100.0 * (d.MinimumQuantity + d.MaximumQuantity) / 2 * d.Item.BaseValue);
 
-        private static double PlainDefence(GameSession session, SkillDatabase database, string style) =>
-            session.Combat.EstimatedXpPerHour("defence") * 100 / (100 + session.Equipment.SkillXpBonusPercent("defence", database) + (session.Combat.SetFor(style)?.XpPercent ?? 0));
-
         /// <summary>Puts the cheapest potion that is strong enough into the hour. False when there is none.</summary>
         private static bool Drink(GameSession session, List<(ItemDefinition potion, double price)> kinds, Func<ItemDefinition, bool> strong, ref Hour hour)
         {
@@ -117,7 +114,7 @@ namespace Pachari.Tests
                 if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                 var hour = new Hour
                 {
-                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * enemy.ExperienceReward * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100, DefenceXp = PlainDefence(session, database, style),
+                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * enemy.ExperienceReward * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100, DefenceXp = session.Combat.EstimatedXpPerHour("defence"),
                     EnemyGold = kills * CombatManager.GoldFor(enemy), Loot = kills * LootOf(enemy),
                 };
                 if (!Drink(session, kinds, p => session.Combat.IsStrongEnough(p, enemy, style), ref hour)) continue;
@@ -142,7 +139,7 @@ namespace Pachari.Tests
                 double kills = session.Combat.EstimatedKillsPerHour, runs = kills / wins;
                 var hour = new Hour
                 {
-                    Name = dungeon.Id, EnemyLevel = dungeon.RecommendedLevel, Kills = kills, DefenceXp = PlainDefence(session, database, style),
+                    Name = dungeon.Id, EnemyLevel = dungeon.RecommendedLevel, Kills = kills, DefenceXp = session.Combat.EstimatedXpPerHour("defence"),
                     Xp = runs * dungeon.Waves.Sum(w => (double)w.Count * w.Enemy.ExperienceReward),
                     EnemyGold = runs * dungeon.Waves.Sum(w => (double)w.Count * CombatManager.GoldFor(w.Enemy)),
                     Loot = runs * (dungeon.Waves.Sum(w => w.Count * LootOf(w.Enemy)) + ChestOf(dungeon)),
@@ -223,14 +220,13 @@ namespace Pachari.Tests
             return text.ToString();
         }
 
-        /// <summary>The XP with what the gear adds, the health lost in an hour and the potion for one enemy, in armour and a weapon some sets older. No name: every potion is too weak.</summary>
+        /// <summary>The XP, the health lost in an hour and the potion for one enemy, in armour and a weapon some sets older. No name: every potion is too weak.</summary>
         public static (string name, double xp, double lost, ItemDefinition potion) InGear(SkillDatabase database, string style, int level, string enemyId, int olderArmour, int olderWeapon, bool brews = true)
         {
             var session = Fighter(database, level, level, olderArmour, olderWeapon);
             var hour = Fights(database, session, style, brews, 1, enemyId).FirstOrDefault();
             if (hour.Name == null) return default;
-            double gear = 1 + (session.Equipment.SkillXpBonusPercent(style, database) + (session.Combat.SetFor(style)?.XpPercent ?? 0)) / 100.0;
-            return (hour.Name, hour.Xp * gear, hour.Potions * (hour.Potion?.HealingAmount ?? 0), hour.Potion);
+            return (hour.Name, hour.Xp, hour.Potions * (hour.Potion?.HealingAmount ?? 0), hour.Potion);
         }
 
         /// <summary>The best enemy for a level, in the gear of the level and in older gear.</summary>

@@ -25,22 +25,11 @@ namespace Pachari.Game
         private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
         private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
 
-        /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
+        /// <summary>More XP by Mastery, companions, upgrades, the camp and a meal. Gear gives none in a fight.</summary>
         private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);
 
-        private int CombatXpBonusFor(string skillId, bool reward = false, bool withMeal = true)
-        {
-            int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
-            // The shield's Defence XP goes with using it.
-            if (skillId == "defence" && !UsesShield(ActiveSkillId)) bonus -= EquippedShield?.SkillXpBonusPercent ?? 0;
-            if (skillId == ActiveSkillId)
-            {
-                var charm = WornNow("combat", EquipmentSlot.Charm);
-                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
-            }
-            var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0) + (withMeal ? MealXp(skillId) : 0);
-        }
+        private int CombatXpBonusFor(string skillId, bool reward = false, bool withMeal = true) =>
+            ((reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus)?.Invoke(skillId) ?? 0) + (withMeal ? MealXp(skillId) : 0);
 
         private static long BoostXp(int amount, int bonusPercent) =>
             (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);

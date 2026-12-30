@@ -195,7 +195,7 @@ namespace Pachari.Tests
         {
             StringAssert.Contains("+20% block", ItemCatalog.Stats(Item("worldheart_shield")));
             StringAssert.Contains("+11% block", ItemCatalog.Stats(Item("copper_shield")));
-            Assert.AreEqual("+1 defense, +1% block, +1% XP", EquipmentCompare.Difference(GearStats.Of(Item("silver_shield")), GearStats.Of(Item("obsidian_shield"))));
+            Assert.AreEqual("+1 defense, +1% block", EquipmentCompare.Difference(GearStats.Of(Item("silver_shield")), GearStats.Of(Item("obsidian_shield"))));
         }
 
         [Test]

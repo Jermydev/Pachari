@@ -58,11 +58,11 @@ namespace Pachari.UI
         }
 
         /// <summary>What changes when the candidate replaces the worn piece: the plain numbers and the special effects.</summary>
-        public static string Difference(ItemDefinition worn, ItemDefinition candidate, bool withLost = true)
+        public static string Difference(ItemDefinition worn, ItemDefinition candidate, bool withLost = true, bool inFights = false)
         {
             if (candidate is { IsAmmo: true }) // its damage is no stat of the outfit
                 return (candidate.AmmoDamagePercent - (worn?.AmmoDamagePercent ?? 0)) is var more && more == 0 ? "No change" : $"{more:+0;-0}% damage";
-            string numbers = EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(candidate)), effects = EffectChange(worn, candidate, withLost);
+            string numbers = EquipmentCompare.Difference(GearStats.Of(worn, inFights), GearStats.Of(candidate, inFights)), effects = EffectChange(worn, candidate, withLost);
             if (HandsChange(worn, candidate) is { Length: > 0 } hands) numbers = numbers == "No change" ? hands : $"{numbers}, {hands}";
             if (effects.Length == 0) return numbers;
             return numbers == "No change" ? effects : $"{numbers}. {effects}";
@@ -81,10 +81,10 @@ namespace Pachari.UI
 
         /// <summary>Better in something and worse in nothing. A weapon for both hands is another way to fight, so it is never called better than one for one hand.
         /// A piece whose special effect would be lost is never called better.</summary>
-        public static bool IsUpgrade(ItemDefinition worn, ItemDefinition candidate)
+        public static bool IsUpgrade(ItemDefinition worn, ItemDefinition candidate, bool inFights = false)
         {
             if (worn != null && (candidate.IsHeavy() != worn.IsHeavy() || candidate.IsSpear() != worn.IsSpear())) return false;
-            GearStats before = GearStats.Of(worn), after = GearStats.Of(candidate);
+            GearStats before = GearStats.Of(worn, inFights), after = GearStats.Of(candidate, inFights);
             if (worn != null && worn.GearPerks.Any(p => !candidate.GearPerks.Any(o => o.perk == p.perk && o.amount >= p.amount))) return false;
             return EquipmentCompare.IsUpgrade(before, after) ||
                 (candidate.GearPerks.Count > 0 && EquipmentCompare.Difference(before, after) == "No change" && EffectChange(worn, candidate).Length > 0);

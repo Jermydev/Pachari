@@ -71,6 +71,7 @@ namespace Pachari.Items
         /// <summary>What a piece does, in plain words, starting with a small letter or a number.</summary>
         public static string Describe(GearPerk perk, int amount, string skillId) => perk switch
         {
+            GearPerk.Xp when skillId == ItemDefinition.AnySkill => $"+{amount}% XP at work", // a ring for any skill: in a fight it gives none
             GearPerk.Xp => $"+{amount}% XP",
             GearPerk.Speed when skillId == "farming" => $"crops grow {amount}% faster",
             GearPerk.Speed when skillId == "fishing" => $"fish bite {amount}% sooner",
@@ -130,8 +131,7 @@ namespace Pachari.Items
         /// <summary>
         /// "More items" as the pages say it. It belongs to work: no enemy and no chest asks for it, so gear for fighters keeps quiet about it.
         /// </summary>
-        public static int YieldShown(ItemDefinition item) => item == null || IsForFights(item) ? 0 : item.YieldBonusPercent;
-        private static bool IsForFights(ItemDefinition item) => item.EquipmentSkillId == "combat" || Skills.CombatSkills.Contains(item.EquipmentSkillId);
+        public static int YieldShown(ItemDefinition item) => item == null || item.IsForFights ? 0 : item.YieldBonusPercent;
 
         /// <summary>Everything a piece does, its XP, speed and yield first. Empty for plain materials.</summary>
         public static IEnumerable<GearPerkAmount> Of(ItemDefinition item)

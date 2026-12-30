@@ -303,11 +303,11 @@ namespace Pachari.UI
                 Label change = null;
                 if (slot != EquipmentSlot.Potion)
                 {
-                    change = new Label(other ? GearLook.SameRingText : item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item));
+                    change = new Label(other ? GearLook.SameRingText : item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item, inFights: true));
                     change.AddToClassList("combat-equipment-choice__change");
                     // One piece breaks a whole set that is worn: that is said, and it is only green when it is worth it all the same.
                     if (item != wornItem && ItemDefinition.IsBodyArmour(slot) && combat.SetFor(owner) is { } set) change.text += $"\nYou lose your {set.Name} set: {set.Effect}";
-                    if (!other && item != wornItem && GearLook.IsUpgrade(wornItem, item) && combat.BetterSetThan(owner, item) == null) change.AddToClassList("combat-equipment-choice__change--up");
+                    if (!other && item != wornItem && GearLook.IsUpgrade(wornItem, item, inFights: true) && combat.BetterSetThan(owner, item) == null) change.AddToClassList("combat-equipment-choice__change--up");
                 }
                 details.Add(name);
                 details.Add(info);
@@ -332,7 +332,7 @@ namespace Pachari.UI
             var parts = new List<string> { item.WearStyle == null ? $"Needs level {item.RequiredSkillLevel}"
                 : $"{item.WearStyleName} level {item.RequiredSkillLevel}" };
             if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
-            if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
+            if (item.SkillXpBonusPercent > 0) parts.Add(GearPerks.Describe(GearPerk.Xp, item.SkillXpBonusPercent, item.EquipmentSkillId));
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (GearPerks.YieldShown(item) is > 0 and var more) parts.Add($"{more}% more items");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");

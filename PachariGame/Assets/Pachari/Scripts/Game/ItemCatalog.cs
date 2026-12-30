@@ -531,7 +531,7 @@ namespace Pachari.Game
             if (item == null) return "";
             var parts = new List<string>();
             if (item.HealingAmount > 0) parts.Add($"Heals {item.HealingAmount} HP");
-            if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
+            if (item.SkillXpBonusPercent > 0) parts.Add(GearPerks.Describe(GearPerk.Xp, item.SkillXpBonusPercent, item.EquipmentSkillId));
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (GearPerks.YieldShown(item) is > 0 and var more) parts.Add($"{more}% more items");
             foreach (var perk in item.GearPerks) parts.Add(GearPerks.Sentence(perk.perk, perk.amount, item.EquipmentSkillId));

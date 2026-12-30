@@ -142,7 +142,8 @@ namespace Pachari.Tests
                 Assert.IsNotNull(elite.Icon);
                 Assert.AreNotEqual(original.Icon, elite.Icon);
                 Assert.IsTrue(elite.Fits(original.EquipmentSkillId, original.EquipmentSlot));
-                Assert.Greater(elite.SkillXpBonusPercent, original.SkillXpBonusPercent);
+                if (elite.IsForFights) Assert.Greater(elite.CombatPower + elite.CombatGuard, original.CombatPower + original.CombatGuard);
+                else Assert.Greater(elite.SkillXpBonusPercent, original.SkillXpBonusPercent);
                 Assert.AreEqual(1, enemies.SelectMany(e => e.Drops).Count(d => d.Item == original));
                 Assert.IsFalse(enemies.SelectMany(e => e.Drops).Any(d => d.Item == elite));
                 var session = GameSession.CreateNew(-1, "Forge", System.DateTime.UtcNow, database);

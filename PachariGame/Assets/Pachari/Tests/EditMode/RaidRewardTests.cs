@@ -67,7 +67,8 @@ namespace Pachari.Tests
                 gold += bestGold / 3;
             }
             const double hours = 13 / 60.0;
-            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
+            // Two to three times. It was as much when gear gave XP: that bonus came on top of the area and of the raid.
+            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 3.1), $"{xp:0} XP an hour in the best area");
             Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
             Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
         }

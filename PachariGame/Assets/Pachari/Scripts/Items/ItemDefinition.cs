@@ -126,7 +126,8 @@ namespace Pachari.Items
         public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;
         public EquipmentSlot EquipmentSlot => equipmentSlot;
-        public int SkillXpBonusPercent => skillXpBonusPercent;
+        /// <summary>More XP in its skill. Gear for fights gives none, whatever stands in its file: there it is worth what it does in a fight.</summary>
+        public int SkillXpBonusPercent => IsForFights ? 0 : skillXpBonusPercent;
         public int ActionSpeedBonusPercent => actionSpeedBonusPercent;
         public int YieldBonusPercent => yieldBonusPercent;
         /// <summary>None for plain gear, also for the older gear whose rarity text says Rare.</summary>
@@ -273,6 +274,8 @@ namespace Pachari.Items
             (equipmentSlot == slot || (IsRingSlot(equipmentSlot) && IsRingSlot(slot)));
 
         private static bool IsCombatSkill(string skillId) => CombatSkills.Contains(skillId);
+        /// <summary>Weapons, shields, armor, spell books, necklaces, cloaks and the rings of fighters. The rings for any skill are none of these.</summary>
+        public bool IsForFights => equipmentSkillId == "combat" || IsCombatSkill(equipmentSkillId);
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, int newBaseValue)
