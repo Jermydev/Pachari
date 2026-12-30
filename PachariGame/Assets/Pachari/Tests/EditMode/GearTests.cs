@@ -142,6 +142,20 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A set comes from several crafts. Leatherworking makes the gloves, the shoes and the apron of its own set, the others two pieces at most, and Runecarving none.</summary>
+        [Test]
+        public void NobodyMakesAWholeSetForTheirOwnWork()
+        {
+            var recipes = Database().Skills.SelectMany(s => s.Actions.Where(a => a?.Item != null).Select(a => (maker: s.Id, a.Item))).ToList();
+            foreach (var set in SkillSets.All.Where(s => s.IsCrafted))
+            {
+                var makers = recipes.Where(r => r.Item.GearSetId == set.Id).Select(r => r.maker).ToList();
+                Assert.AreEqual(6, makers.Count, set.Name);
+                Assert.GreaterOrEqual(makers.Distinct().Count(), 3, $"{set.Name}: {string.Join(", ", makers)}");
+                Assert.LessOrEqual(makers.Count(m => m == set.SkillId), set.SkillId switch { "leatherworking" => 3, "runecarving" => 0, _ => 2 }, $"{set.SkillId} makes its own {set.Name}");
+            }
+        }
+
         // ---- Bonuses ----
 
         /// <summary>Companions come from work and from the Friendly Whistle. No gear hurries them, not the pieces that wait for a later update either.</summary>

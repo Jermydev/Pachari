@@ -110,7 +110,7 @@ namespace Pachari.Skills
             Add("icebone_archer", Ice, Usual, "Old bone breaks.", Kinds(Slashing, Blunt), "Points slip between the bones, and he is frozen already.", Piercing);
             Add("glacier_golem", Ice, Rooted, "Ice melts.", Kinds(Piercing, Blunt), "Blades slide off the ice, and it is ice itself.", Slashing);
             Add("winter_king", Ice, Heavy, "Fur and ice.", Kinds(Slashing, Blunt), "Points get stuck in the fur, and winter is his own.", Piercing);
-            Add("eclipse_queen", Fire, Heavy, "He burns.", Kinds(Piercing), "His thick coat softens blows, and he burns already.", Blunt);
+            Add("eclipse_queen", Fire, Heavy, "He burns.", Kinds(Piercing), "He's charred as hard as wood, and he burns already.", Blunt);
             Add("sun_scarab", Fire, Heavy, "It carries a small, hot sun.", Kinds(Piercing, Blunt), "Blades slide off the shell, and it carries fire on its back.", Slashing);
             Add("dune_viper", Wind, Quick, "Scales: cold makes it slow.", Kinds(Slashing, Piercing), "It winds out of the way of heavy blows, and it is as fast as the wind.", Blunt);
             Add("linen_guardian", Earth, Heavy, "Dry linen.", Kinds(Slashing), "Points get stuck in the linen, and he lay in the ground for ages.", Piercing);

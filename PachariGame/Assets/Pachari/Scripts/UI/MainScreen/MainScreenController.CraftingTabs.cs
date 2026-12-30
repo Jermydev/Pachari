@@ -41,7 +41,6 @@ namespace Pachari.UI
             {
                 ("Runes", new[] { "Fire Runes", "Water Runes", "Ice Runes", "Earth Runes", "Lightning Runes", "Wind Runes" }),
                 ("Staffs and Wands", new[] { "Staves", "Wands" }),
-                ("Work Gear", new[] { "Work Gear" }),
                 ("Secret", new[] { "Secret" }),
             },
         };
