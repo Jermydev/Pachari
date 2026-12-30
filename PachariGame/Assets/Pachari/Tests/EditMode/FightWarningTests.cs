@@ -91,7 +91,9 @@ namespace Pachari.Tests
                     foreach (bool isInFront in new[] { false, true })
                         foreach (bool isSameBlow in new[] { false, true })
                             Assert.AreEqual(isOpen && isSeen && isInFront && !isSameBlow, BossMoveFx.IsCalled(isOpen, isSeen, isInFront, isSameBlow));
-            Assert.DoesNotThrow(Audio.SoundEffects.PlayHeavyBlowWarning, "there is no clip yet");
+            string key = "cue_" + Audio.SoundEffects.HeavyBlowWarning;
+            Assert.IsTrue(Resources.LoadAll<AudioClip>(Audio.SoundEffects.ClipFolder).Any(c => c.name == key + "_1" && Audio.SoundEffects.SkillOf(c.name) == key));
+            Assert.DoesNotThrow(Audio.SoundEffects.PlayHeavyBlowWarning, "no game is running here");
         }
 
         [Test]

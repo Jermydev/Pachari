@@ -124,7 +124,7 @@ namespace Pachari.Audio
             if (Instance.cueLimiter.TryPlay(Time.unscaledTime, sound != BossSound.Move)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted, sound == BossSound.Fall);
         }
 
-        /// <summary>A heavy blow is on its way. The player chooses the sound: a clip "cue_heavy_blow_warning_1" in Resources/Sfx is heard, and without one it is silent.</summary>
+        /// <summary>A heavy blow is on its way: two quick plucked strings, the clips "cue_heavy_blow_warning_1" and so on in Resources/Sfx. Without one it is silent.</summary>
         public const string HeavyBlowWarning = "heavy_blow_warning";
 
         public static void PlayHeavyBlowWarning()
