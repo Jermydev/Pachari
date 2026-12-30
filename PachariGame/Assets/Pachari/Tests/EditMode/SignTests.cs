@@ -18,20 +18,20 @@ namespace Pachari.Tests
         private static readonly CombatDamageType[] Kinds = DamageTypes.Hits.Concat(DamageTypes.Elements).ToArray();
 
         [Test]
-        public void EveryUpgradeInTheShopHasASignAndNoTwoLinesOfASkillShareOne()
+        public void AnUpgradeInTheShopShowsTheIconOfItsSkill()
         {
-            foreach (var skill in ToolUpgrades.All(Database).GroupBy(u => u.SkillId))
+            var signs = new Dictionary<Texture2D, string>();
+            foreach (var upgrade in ToolUpgrades.All(Database))
             {
-                var signs = new Dictionary<Texture2D, string>();
-                foreach (var upgrade in skill)
-                {
-                    var sign = Signs.Of(upgrade);
-                    Assert.IsNotNull(sign, upgrade.Id);
-                    string line = upgrade.Id.Substring(0, upgrade.Id.LastIndexOf('.'));
-                    if (signs.TryGetValue(sign, out string other)) Assert.AreEqual(other, line, "two lines with one sign");
-                    signs[sign] = line;
-                }
+                var sign = Signs.Of(upgrade, Database);
+                Assert.IsNotNull(sign, upgrade.Id);
+                if (!upgrade.IsBankSpace && Database.Get(upgrade.SkillId) is { } skill) Assert.AreSame(skill.Icon, sign, upgrade.Id);
+                if (upgrade.IsBankSpace || Database.Get(upgrade.SkillId) != null) continue;
+                string line = upgrade.Id.Substring(0, upgrade.Id.LastIndexOf('.'));
+                if (signs.TryGetValue(sign, out string other)) Assert.AreEqual(other, line, "two lines with one sign");
+                signs[sign] = line;
             }
+            Assert.AreEqual(5, signs.Count);
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace Pachari.Tests
         [Test]
         public void EverySignIsShownSomewhereAndNoneIsLargerThanNeeded()
         {
-            var used = new HashSet<string>(ToolUpgrades.All(Database).Select(Signs.Of).Concat(AchievementCatalog.All.Select(Signs.Of)).Concat(Kinds.Select(Signs.Of))
+            var used = new HashSet<string>(ToolUpgrades.All(Database).Select(u => Signs.Of(u, Database)).Concat(AchievementCatalog.All.Select(Signs.Of)).Concat(Kinds.Select(Signs.Of))
                 .Concat(DamageTypes.Hits.Select(Signs.Points)).Concat(RaidFighter.Styles.SelectMany(s => new[] { Signs.Of(s, Stance.Attack), Signs.Of(s, Stance.Guard) }))
                 .Append(Signs.AnyMagic).Where(s => s != null).Select(s => s.name));
             foreach (string picture in TitleCatalog.For(Database).All.Select(t => t.Picture).Concat(HelpBook.Pages.SelectMany(p => p.Cards).SelectMany(c => c.Pictures)))

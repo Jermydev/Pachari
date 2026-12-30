@@ -344,7 +344,7 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 
 ## Painted on December 29, 2026: signs beside words (256 px, Assets/Pachari/Resources/Pachari/Signs, userData smooth 128)
 
-They stand beside shop upgrades, achievements, titles, stances, kinds of damage, arrow points, the More menu and the help (Scripts/UI/Signs.cs finds them by id). The first part of the file name is the group.
+They stand beside the shop upgrades for every skill, achievements, titles, stances, kinds of damage, arrow points, the More menu and the help (Scripts/UI/Signs.cs finds them by id). The first part of the file name is the group.
 
 - damage (4): any_magic, blunt, piercing, slashing
 - damage, the six elements: earth, fire, ice, lightning, water, wind
@@ -355,7 +355,6 @@ They stand beside shop upgrades, achievements, titles, stances, kinds of damage,
 - points (3): blunt, piercing, slashing
 - stance (6): magic_attack, magic_guard, melee_attack, melee_guard, ranged_attack, ranged_guard
 - title (3): grandmaster, monster_sage, monster_scholar
-- tools (11): cooking, farming, fishing, herbalism, hunting, leatherworking, mining, smithing, weaving, woodcutting, woodworking
-- up (52): alchemy_cauldron, alchemy_fire, alchemy_size, all_craft, all_gather, all_gold, all_meals, all_pets, bank, cooking_double, cooking_speed, cooking_third, defence_gold, defence_limit, defence_sips, farming_double, farming_third, fishing_double, fishing_speed, fishing_third, herbalism_speed, herbalism_third, hunting_double, hunting_speed, hunting_third, leatherworking_double, leatherworking_speed, leatherworking_third, magic_gold, magic_loot, magic_respawn, melee_gold, melee_loot, melee_respawn, mining_double, mining_speed, mining_third, ranged_gold, ranged_loot, ranged_respawn, smithing_double, smithing_speed, smithing_third, weaving_double, weaving_speed, weaving_third, woodcutting_double, woodcutting_speed, woodcutting_third, woodworking_double, woodworking_speed, woodworking_third
+- up (6): all_craft, all_gather, all_gold, all_meals, all_pets, bank
 
 Mastery (Assets/Pachari/Resources/Pachari/Mastery, userData smooth 256): deep_focus, full_baskets, full_shelves, good_student, good_trader, nothing_wasted, quick_hands, rich_soil, second_wind, watchful_eye, your_choice

@@ -16,19 +16,9 @@ namespace Pachari.UI
 
         public static Texture2D Of(string name) => Resources.Load<Texture2D>(Folder + name);
 
-        /// <summary>"up.mining.speed.2" has the sign up_mining_speed: all steps of a line share one, and so does bank space in every skill.</summary>
-        public static Texture2D Of(ToolUpgrade upgrade)
-        {
-            if (upgrade.IsBankSpace) return Of("up_bank");
-            string line = upgrade.Id.Substring(0, upgrade.Id.LastIndexOf('.'));
-            // Two are called like a bonus of Mastery and do the same.
-            return line switch
-            {
-                "up.herbalism.double" => Resources.Load<Texture2D>(MasterySigns.Folder + "full_baskets"),
-                "up.farming.speed" => Resources.Load<Texture2D>(MasterySigns.Folder + "rich_soil"),
-                _ => Of(line.Replace('.', '_')),
-            };
-        }
+        /// <summary>The icon of its skill. What counts for every skill has a sign of its own, and bank space the chest.</summary>
+        public static Texture2D Of(ToolUpgrade upgrade, SkillDatabase database) => upgrade.IsBankSpace ? Of("up_bank")
+            : database.Get(upgrade.SkillId) is { } skill ? skill.Icon : Of(upgrade.Id.Substring(0, upgrade.Id.LastIndexOf('.')).Replace('.', '_'));
 
         public static Texture2D Of(Achievement achievement) => Of("goal_" + achievement.Id);
 

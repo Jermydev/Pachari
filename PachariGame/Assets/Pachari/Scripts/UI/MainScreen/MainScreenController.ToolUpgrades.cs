@@ -58,7 +58,7 @@ namespace Pachari.UI
             if (owned) mark.Add(Tick());
             else mark.Add(new Label(upgrade.RequiredLevel.ToString("N0")));
             row.Add(mark);
-            if (Signs.Of(upgrade) is { } sign) row.Add(Signs.Picture(sign, "upgrade-row__sign"));
+            if (Signs.Of(upgrade, database) is { } sign) row.Add(Signs.Picture(sign, "upgrade-row__sign"));
 
             var body = new VisualElement();
             body.AddToClassList("upgrade-row__body");
