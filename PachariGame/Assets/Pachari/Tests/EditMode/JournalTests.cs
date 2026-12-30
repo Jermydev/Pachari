@@ -121,7 +121,8 @@ namespace Pachari.Tests
                     var texts = Texts(tile);
                     if (known) { CollectionAssert.DoesNotContain(texts, "???", piece); continue; }
                     CollectionAssert.AreEqual(new[] { "???" }, texts, piece); // and the sign as its picture
-                    Assert.IsEmpty(tile.Query<Image>().ToList(), piece);
+                    // On the computer the painted sign for "not found yet" stands there since the new menus. Any other picture would give the piece away.
+                    Assert.IsTrue(tile.Query<Image>().ToList().All(i => i.image != null && i.image == Signs.NotFoundYet), piece);
                     Assert.IsTrue(tile.Q<Label>(className: "sets__name").ClassListContains("unknown-name"), piece);
                     if (set.Kind == SetKind.Items) StringAssert.DoesNotContain(database.FindItem(piece).DisplayName, tile.tooltip, piece);
                 }

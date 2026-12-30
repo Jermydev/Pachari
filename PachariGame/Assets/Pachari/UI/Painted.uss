@@ -2242,4 +2242,4 @@
 .computer .detail__heading .together > .together__text { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .computer.larger-text .detail__heading .together > .together__text { font-size: var(--text-14); }
 .computer.text-140 .detail__heading .together > .together__text { font-size: var(--text-13); }
-.computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp-tag { width: 22px; font-size: 13px; }
+.computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp-tag { width: 24px; height: 18px; font-size: var(--text-11); }

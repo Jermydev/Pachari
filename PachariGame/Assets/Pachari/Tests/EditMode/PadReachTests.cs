@@ -184,6 +184,9 @@ namespace Pachari.Tests
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
         }
 
+        // In the new bank "Sold lately" lies at this place, wholly under the tip and between its two buttons. What lies under a tip has to be reached when the tip is gone.
+        private VisualElement over;
+
         [Test]
         public void ABeginnerTipOverTheBank([Values(690f, 805f)] float left)
         {
@@ -195,8 +198,11 @@ namespace Pachari.Tests
                 tip.style.display = DisplayStyle.Flex;
                 (tip.style.left, tip.style.top, tip.style.width) = (left, 320f, 300f);
                 tip.BringToFront();
+                over = tip;
             });
+            over = null;
             tip.style.display = DisplayStyle.None;
+            Look("the bank after the tip", () => Call("ShowBank"));
         }
 
         [Test]
@@ -900,6 +906,7 @@ namespace Pachari.Tests
             foreach (var element in Everything(only ?? root))
             {
                 if (element == root || ways.ContainsKey(element) || !IsClicked(element) || NotNeeded.Any(n => n.which(element)) || !pad.CanReach(element)) continue;
+                if (over != null && !over.Contains(element) && over.worldBound.Contains(element.worldBound.center)) continue;
                 yield return (PadNavigator.IsSpot(element) ? "no way to " : "not known to the controller: ") + Name(element);
             }
         }
