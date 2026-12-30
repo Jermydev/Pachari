@@ -156,6 +156,23 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The tables of one look are used again by the next one, and nothing of the last one may be left in them.</summary>
+        [Test]
+        public void TheChanceToFallHangsOnNothingThatWasAskedBefore()
+        {
+            var kits = new List<FallRisk>();
+            var shapes = new FightShape[] { new() { Seconds = 14.2 }, new() { Seconds = 17.5, Heals = new[] { (6.0, 40) }, Guarded = new[] { false, true } } };
+            foreach (int health in new[] { 90, 640, 2100 })
+                foreach (double avoid in new[] { 0, .35 })
+                    foreach (int heal in new[] { 0, health / 4 })
+                        kits.Add(new FallRisk { Health = health, DrinkAt = health / 2, Heal = heal, Recovery = health / 20, Blow = health / 7, BlowWhenLow = health / 8, Avoid = avoid, Interval = 2.4, Rest = 3,
+                            HitSeconds = 1.8, DodgesHasten = avoid > 0, Fights = shapes, Heavy = heal > 0 ? 2 : 0, HeavyEvery = (3, 4), StrikesBack = heal > 0 ? .2 : 0 });
+            var alone = kits.Select(k => { double risk = 0; var thread = new System.Threading.Thread(() => risk = k.PerHour()); thread.Start(); thread.Join(); return risk; }).ToList(); // a thread has tables of its own
+            Assert.IsTrue(alone.Any(r => r > 0));
+            for (int round = 0; round < 2; round++)
+                for (int i = 0; i < kits.Count; i++) Assert.AreEqual(alone[i], kits[i].PerHour(), $"kit {i}, round {round}");
+        }
+
         [Test]
         public void ArrowsLastAsLongAsItSays()
         {
