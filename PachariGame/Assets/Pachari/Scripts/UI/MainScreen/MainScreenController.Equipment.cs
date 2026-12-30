@@ -482,6 +482,8 @@ namespace Pachari.UI
         internal const float SmallestWorkSlot = 68f;
         private const float WorkSlotGap = 6f, WorkGearTop = 64f;
         private VisualElement workDoll;
+        private (float across, float letters, string told) workWordsOf;
+        private float workWords;
 
         private void FitWorkGear()
         {
@@ -498,9 +500,15 @@ namespace Pachari.UI
                 if (above != null && IsShown(above) && above.worldBound.xMax > equipmentDrawer.worldBound.xMin && above.worldBound.xMin < equipmentDrawer.worldBound.xMax)
                     from = Mathf.Max(from, page.WorldToLocal(above.worldBound.max).y + ((skillDetail as ScrollView)?.scrollOffset.y ?? 0f) + 2f);
             // The line under the slots tells about the one under the mouse: there is room for the longest, so the window keeps its size on the way over them.
-            float across = equipmentList.contentRect.width, words = equipmentInfo.layout.height;
-            foreach (var card in equipmentCards.Values)
-                words = Mathf.Max(words, equipmentInfo.MeasureTextSize(card.Info ?? "", across, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined).y);
+            // Measured only when something else is told: that was a third of the time it takes to open the window.
+            float across = equipmentList.contentRect.width;
+            var measuredNow = (across, equipmentInfo.resolvedStyle.fontSize, string.Join("|", equipmentCards.Values.Select(card => card.Info)));
+            if (measuredNow != workWordsOf)
+            {
+                workWordsOf = measuredNow;
+                workWords = equipmentCards.Values.Max(card => equipmentInfo.MeasureTextSize(card.Info ?? "", across, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined).y);
+            }
+            float words = Mathf.Max(workWords, equipmentInfo.layout.height);
             float top = equipmentDrawer.Q(className: "equipment-drawer__header").layout.yMax + 8f, rest = words + 2f + equipmentDrawer.resolvedStyle.paddingBottom;
             int rows = workDoll.childCount;
             float size = (page.layout.height - from - top - rest) / rows - WorkSlotGap;

@@ -30,6 +30,7 @@ namespace Pachari.UI
         {
             fishingPanel.AddToClassList("fishing--place");
             var shelf = Div("water-shelf");
+            SoftShade.Behind(shelf);
             fishingWaterTiles.Clear();
             foreach (var group in areas.GroupBy(a => a.WaterName))
             {
@@ -166,7 +167,6 @@ namespace Pachari.UI
             var lines = Enumerable.Range(0, table.Count).Where(i => table[i].item != null && CatchOdds.Percent(table, i, bait) >= .005f).ToList();
             var shelves = Div("water-catch__groups");
             fishingTable.Add(shelves);
-            SoftShade.Behind(shelves);
             foreach (var (kind, which) in new (string, System.Func<CatchEntry, bool>)[] { ("fish", c => !c.junk && !c.rare), ("junk", c => c.junk), ("rare", c => c.rare) })
             {
                 var some = lines.Where(i => which(table[i])).ToList();
