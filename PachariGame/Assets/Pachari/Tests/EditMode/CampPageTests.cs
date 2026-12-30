@@ -472,7 +472,7 @@ namespace Pachari.Tests
         public void ThePlayerPicksOneSkillAndItsGearStandsInItsSlots()
         {
             Begin(new Vector2Int(1920, 1080));
-            foreach (string id in new[] { "iron_pickaxe", "oak_staff" })
+            foreach (string id in new[] { "iron_pickaxe", "oak_staff", "oak_spear" })
             {
                 var item = database.FindItem(id);
                 session.Inventory.Set(id, 1);
@@ -494,6 +494,9 @@ namespace Pachari.Tests
             Assert.AreEqual(7, Window().Query(className: "friend__slot--empty").ToList().Count, "eight slots, and only the tool is worn");
             Pick("magic");
             Assert.AreEqual(("magic", "friend-skill-magic"), (session.CardSkill, Shown()), "one at a time");
+            Assert.IsNull(Window().Q(className: "friend__slot-taken"), "a mage has no second hand to show");
+            Assert.IsNotNull(Window().Q("friend-gear-Tool"));
+            Pick("melee");
             Assert.AreEqual("The weapon needs both hands", Window().Q(className: "friend__slot-taken").parent.tooltip);
             Assert.IsNull(Window().Q("friend-gear-Shield"));
             Call("CloseFriend");
