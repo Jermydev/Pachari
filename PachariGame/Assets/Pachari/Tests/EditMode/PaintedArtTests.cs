@@ -94,6 +94,63 @@ namespace Pachari.Tests
             Assert.Greater(picture.mipmapCount, 1, "or it shimmers on a card");
         }
 
+        /// <summary>Thin bright lines stood beside the Knight, the Ranger, the Mage and many monsters: compression had made empty parts of their pictures not quite empty.</summary>
+        [TestCase("melee")]
+        [TestCase("ranged")]
+        [TestCase("magic")]
+        [TestCase("defence")]
+        [TestCase("plain")]
+        [TestCase("direwolf linen_guardian jackal_lancer hobgoblin_chief")]
+        [TestCase("sun_queen veyra_monster snow_shade winter_king sheep")]
+        public void NothingIsPaintedBesideAFigure(string figures)
+        {
+            const int side = 4; // the blocks of the compression
+            // One word is a fighter with four poses.
+            var names = figures.Contains(' ') ? figures.Split(' ') : Enumerable.Range(0, 4).Select(pose => $"{figures}_{pose}").ToArray();
+            foreach (string name in names)
+            {
+                var picture = Resources.Load<Texture2D>("Pachari/Frontier/" + name);
+                var file = new Texture2D(2, 2);
+                file.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(picture)));
+                Assert.AreEqual((file.width, file.height), (picture.width, picture.height), name);
+                Color32[] painted = file.GetPixels32(), shown = Pachari.Camp.FireLighting.ReadPixels(picture);
+                int width = file.width, height = file.height;
+                Object.DestroyImmediate(file);
+                var wrong = new System.Collections.Generic.List<string>();
+                for (int low = 0; low + side <= height; low += side)
+                for (int left = 0; left + side <= width; left += side)
+                {
+                    int most = 0, inFile = 0;
+                    for (int y = low; y < low + side; y++)
+                    for (int x = left; x < left + side; x++)
+                    {
+                        inFile = Mathf.Max(inFile, painted[y * width + x].a);
+                        most = Mathf.Max(most, shown[y * width + x].a);
+                    }
+                    if (inFile == 0 && most > 0) wrong.Add($"{left}, {height - low - side}: {most}");
+                }
+                Assert.IsEmpty(wrong, name + ": blocks that are empty in the file (from the left, from the top: how solid of 255)");
+            }
+        }
+
+        [Test]
+        public void OnlyAnEmptyBlockGetsOneColour()
+        {
+            // Eight pixels wide and five high: two whole blocks and the start of two more.
+            const int width = 8, height = 5;
+            var pixels = new Color32[width * height];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32((byte)(i / width * 10), 20, 30, 0);
+            pixels[4].a = 9; // the second block is not empty
+            var before = (Color32[])pixels.Clone();
+            Assert.IsTrue(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height));
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                bool isFirstBlock = i % width < 4 && i / width < 4;
+                Assert.AreEqual(isFirstBlock ? new Color32(15, 20, 30, 0) : before[i], pixels[i], $"{i % width}, {i / width}");
+            }
+            Assert.IsFalse(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height), "nothing is left to do");
+        }
+
         /// <summary>The monsters, animals and places of the pixel time that were painted again: every one of them is large enough for a 4K screen.</summary>
         [Test]
         public void WhatWasPaintedAgainIsSharpAtEverySize()

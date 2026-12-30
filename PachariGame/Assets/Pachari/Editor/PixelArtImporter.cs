@@ -13,7 +13,7 @@ namespace Pachari.Editor
     {
         // Raise this when a rule below changes. Unity then imports the pictures again after the new rule has compiled; otherwise a
         // project that gets new pictures and a new rule in one update imports the pictures with the old rule and keeps them so.
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
@@ -22,10 +22,58 @@ namespace Pachari.Editor
         private const string FrontierFolder = "Assets/Pachari/Resources/Pachari/Frontier/";
         private const string SlotFolder = "Assets/Pachari/Resources/Pachari/EquipmentSlots/";
 
+        private void OnPostprocessTexture(Texture2D texture)
+        {
+            ClearFaintMatte(texture);
+            var importer = (TextureImporter)assetImporter;
+            if (!assetPath.StartsWith("Assets/Pachari/") || importer.textureCompression == TextureImporterCompression.Uncompressed ||
+                !importer.alphaIsTransparency || !importer.DoesSourceTextureHaveAlpha()) return;
+            for (int level = 0; level < texture.mipmapCount; level++)
+            {
+                var pixels = texture.GetPixels32(level);
+                if (EvenOutEmptyBlocks(pixels, Mathf.Max(1, texture.width >> level), Mathf.Max(1, texture.height >> level))) texture.SetPixels32(pixels, level);
+            }
+        }
+
+        private const int BlockSide = 4;
+
+        /// <summary>
+        /// Compression packs a picture in blocks of 4 x 4 pixels, and one bit of it is shared by colour and transparency. Unity spreads the colours of
+        /// the edge over the empty part around a figure, row by row, and a block with several such colours could come out not quite empty:
+        /// thin bright lines stood beside the fighters and the monsters. A block that is empty and has only one colour stays empty.
+        /// </summary>
+        /// <returns>Whether anything was changed.</returns>
+        public static bool EvenOutEmptyBlocks(Color32[] pixels, int width, int height)
+        {
+            bool changed = false;
+            for (int low = 0; low < height; low += BlockSide)
+            for (int left = 0; left < width; left += BlockSide)
+            {
+                int right = Mathf.Min(left + BlockSide, width), high = Mathf.Min(low + BlockSide, height), count = (right - left) * (high - low);
+                int red = 0, green = 0, blue = 0;
+                bool isEmpty = true, isEven = true;
+                var first = pixels[low * width + left];
+                for (int y = low; y < high && isEmpty; y++)
+                for (int x = left; x < right && isEmpty; x++)
+                {
+                    var pixel = pixels[y * width + x];
+                    isEmpty = pixel.a == 0;
+                    isEven &= pixel.r == first.r && pixel.g == first.g && pixel.b == first.b;
+                    red += pixel.r; green += pixel.g; blue += pixel.b;
+                }
+                if (!isEmpty || isEven) continue;
+                var colour = new Color32((byte)(red / count), (byte)(green / count), (byte)(blue / count), 0);
+                for (int y = low; y < high; y++)
+                for (int x = left; x < right; x++) pixels[y * width + x] = colour;
+                changed = true;
+            }
+            return changed;
+        }
+
         // The character sheets include a very faint rectangular matte. Clear
         // the low-alpha floor at import, then ease into the existing edge alpha.
         // This keeps dark outlines and magic effects without fading the entire actor.
-        private void OnPostprocessTexture(Texture2D texture)
+        private void ClearFaintMatte(Texture2D texture)
         {
             if (IsSmoothPicture || !assetPath.StartsWith(FrontierFolder) ||
                 texture.width <= 32 || texture.width != texture.height) return;
