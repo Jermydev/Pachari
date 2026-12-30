@@ -40,6 +40,13 @@ namespace Pachari.Game
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
         private const int RunsInARow = 10;
+        /// <summary>
+        /// A mage neither blocks nor dodges. So less luck changes nothing in the tried runs: a fall in them comes in the real ones too, and the one that comes later is easily missed. In
+        /// Buried Sun a mage fell in the 94th run, every evening. So whoever had less than this left at the worst moment, in blows of the enemy, is tried on in more and longer rows.
+        /// While enemies dodge, a mage has luck as well: then <see cref="JudgeByReserve"/> says it.
+        /// </summary>
+        private const double LittleLeft = .25;
+        private const int LongRows = 20, RunsInALongRow = 100;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
         /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
@@ -61,6 +68,8 @@ namespace Pachari.Game
             /// <summary>While enemies dodge: what was left in each run and how much it counts, and how many of the counted runs were lost.</summary>
             public readonly List<(double left, double weight)> reserves = new();
             public double lost, least;
+            /// <summary>While they do not: the least that was left in the runs so far, in blows.</summary>
+            public double worstLeft = double.PositiveInfinity;
             /// <summary>The answer before the last change of gear or level.</summary>
             public bool? before;
         }
@@ -179,19 +188,24 @@ namespace Pachari.Game
             if (trial.isOver) return trial;
             // With a potion that makes up for the hardest blows there no luck can be bad enough.
             if (trial.runs == 0 && dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
+            bool isMage = style == "magic" && !EnemiesDodge.IsOn;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
                 // First the worst luck there is. Then every run has a luck of its own, worse than a real one, and the same question gets the same answer.
                 bool worst = trial.runs == 0;
+                int before = trial.runs - 1, inARow = RunsInARow;
+                if (isMage && before >= TriedRuns) (before, inARow) = (before - TriedRuns, RunsInALongRow);
                 if (worst) trial.carried = new RunStart { Health = PlayerMaximumHealth };
-                else if (trial.runs % RunsInARow == 1 || trial.carried == null) trial.carried = StartOf(style, trial.runs / RunsInARow % (TriedRuns / RunsInARow), quarters);
+                else if (before % inARow == 0 || trial.carried == null) trial.carried = StartOf(style, before / inARow % (TriedRuns / RunsInARow), quarters);
                 var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, EnemiesDodge.IsOn ? RareLuck : trial.again ? FairerLuck(trial.length) : TrialLuck);
                 if (worst) trial.length = trial.carried.Seconds;
                 if (trial.again) trial.seconds += trial.carried.Seconds;
-                if (run.CanFall && !worst && !trial.again && !EnemiesDodge.IsOn) (trial.again, trial.runs) = (true, 0);
+                if (!worst) trial.worstLeft = Math.Min(trial.worstLeft, trial.carried.Reserve);
+                if (run.CanFall && !worst && !trial.again && !EnemiesDodge.IsOn && !isMage) (trial.again, trial.runs) = (true, 0);
                 else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, ammo, quarters)
-                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == TriedRuns);
+                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600
+                        : trial.runs == TriedRuns && !(isMage && trial.worstLeft < LittleLeft) || trial.runs == TriedRuns + LongRows * RunsInALongRow);
                 trial.holds = trial.isOver && !run.CanFall;
                 if (EnemiesDodge.IsOn && !worst)
                 {
