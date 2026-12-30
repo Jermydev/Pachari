@@ -314,7 +314,7 @@ The same creatures and places in the same pose, on the same ground line, in plac
 - Monsters (1024 px, userData smooth): ancient_dragon, antler_saint, ash_drake, ash_elemental, ash_harpy, astral_hydra, bandit_scout, basalt_gargoyle, bell_crab, blackguard, blind_maw, bloodwing, boglurker, brass_bull, briar_ranger, bristlecomb, cave_troll, cinder_ram, crystal_golem, dawn_griffin, drowned_crown, dusk_bloom, dusk_wraith, duskcap, echo_bat, ember_wisp, frost_owl, garnet_sting, geode_warden, gloam_ox, goblin_scout, hobgoblin_brute, iron_hound, kiln_king, kilnback, marsh_wolf, mind_goblin, mire_toad, moon_stag, moss_beetle, night_drake, night_ram, obsidian_golem, pale_goose, reef_marauder, rift_eye, scarlet_duelist, star_sentinel, star_tyrant, stellar_colossus, thorn_boar, thorn_treant, tide_guard, tide_serpent, trail_archer, veil_crow, veil_jelly, veil_magus, void_stalker, void_weaver
 - Animals of the hunt (512 px, userData smooth): basilisk, bear, boar, chicken, cow, deer, duck, eagle, elk, fox, goat, goose, griffin, hawk, lynx, manticore, moose, owl, phoenix, pig, rabbit, thunderbird, turkey, wyvern
 - Places behind the cards (1024 x 399, userData smooth scene): caldera, garden, lake, marsh, mine, oakwood, pasture, peaks
-- Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_rail, quarry_terraces
+- Places behind the ore (800 x 529, userData smooth scene): quarry_caldera, quarry_canyon, quarry_cathedral, quarry_crater, quarry_depths, quarry_grotto, quarry_lanterns, quarry_pink (December 30, for the Tourmaline), quarry_rail, quarry_terraces
 
 ## How large a picture is brought into the game (since December 27, 2026)
 
@@ -335,7 +335,8 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 - Plants (21): herbalism_bloodroot, _chamomile, _dreamblossom, _embervine, _flax, _foxglove, _ghostcap, _hemp, _lavender, _mint, _moonpetal, _moonreed, _nettle, _nightshade, _rosemary, _sage, _spidervine, _starbloom, _starsilk, _thyme, _wolfsbane
 - Fish (25): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _starscale, _stormfin, _sturgeon, _swordfish, _trout, _tuna
 - Trees (10): woodcutting_ash, _birch, _cedar, _elderwood, _ironwood, _maple, _oak, _pine, _redwood, _yew
-- Stone, ores and a gem (11): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _jade_vein (pink Tourmaline), _obsidian, _quartz, _silver_ore, _starmetal_ore, _stone
+- Stone, ores and coal (11): mining_aetherite_ore, _bloodstone, _coal, _cobalt_ore, _copper_ore, _iron_ore, _obsidian, _quartz, _silver_ore, _starmetal_ore, _stone
+- Gems, as open geodes (7): mining_amethyst_vein, _diamond_vein, _emerald_vein, _jade_vein (pink Tourmaline), _ruby_vein, _sapphire_vein, _topaz_vein
 
 ## Painted again on December 29, 2026: item icons (256 px, same names, same .meta files)
 

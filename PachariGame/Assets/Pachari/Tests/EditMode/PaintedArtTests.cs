@@ -51,7 +51,7 @@ namespace Pachari.Tests
         /// </summary>
         [TestCase("herbalism", 21)]
         [TestCase("fishing", 25)]
-        [TestCase("mining", 11)]
+        [TestCase("mining", 18)]
         [TestCase("woodcutting", 10)]
         public void TheLargePicturesOfWhatIsGatheredAreSharpAndEachHasItsSmallOne(string skill, int atLeast)
         {
