@@ -46,6 +46,9 @@ namespace Pachari.Game
 
         private static readonly EquipmentSlot[] ArmourSlots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
 
+        // A weapon that waits for the next enemy counts as worn: nobody has to put it on again.
+        private static ItemDefinition WornAhead(GameSession session, SkillDatabase database, string style, EquipmentSlot slot) => database.FindItem(session.Combat.ItemIdAhead(style, slot));
+
         private static ItemDefinition[] WornArmour(GameSession session, SkillDatabase database, string style) =>
             ArmourSlots.Select(s => database.FindItem(session.Equipment.GetItemId(style, s))).ToArray();
 
@@ -97,11 +100,11 @@ namespace Pachari.Game
 
         /// <summary>This piece alone, put on now, makes the fighter better: a new helmet can cost more than it gives when it breaks a set.</summary>
         internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
-            Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot))) && session.Combat.BetterSetThan(style, item) == null;
+            Worth(item) > Worth(WornAhead(session, database, style, item.EquipmentSlot)) && session.Combat.BetterSetThan(style, item) == null;
 
         /// <summary>For a piece of armour that is better than the one worn, but not than the whole set that is worn: it waits for the others. Else null.</summary>
         internal static SmithingArmourSet WaitsBehind(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
-            session.Combat.BetterSetThan(style, item) is { } set && Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)))
+            session.Combat.BetterSetThan(style, item) is { } set && Worth(item) > Worth(WornAhead(session, database, style, item.EquipmentSlot))
                 && !BestOutfit(session, database, style).Contains(item) ? set : null;
 
         /// <summary>The one piece to get next, or null when all five are as good as they can be for now.</summary>
@@ -134,7 +137,7 @@ namespace Pachari.Game
         private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name, ItemDefinition[] outfit)
         {
             int place = Array.IndexOf(ArmourSlots, slot);
-            var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
+            var piece = new GearPiece { Slot = slot, Name = name, Worn = WornAhead(session, database, style, slot) };
             double worn = Worth(piece.Worn);
             var better = database.GearFor(style, slot).Where(i => Worth(i) > worn &&
                 (slot != EquipmentSlot.Tool || SuitsTheHands(session, style, piece.Worn, i)) &&

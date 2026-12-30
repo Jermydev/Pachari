@@ -64,7 +64,7 @@ namespace Pachari.Game
             // The set that is whole once all of these are on.
             var next = path.Where(p => ItemDefinition.IsBodyArmour(p.Slot)).Select(p => SmithingArmourSet.ForPiece((p.Step == GearStep.Wear ? p.Next : p.Worn)?.Id)).ToList();
             string whole = next.Count == 4 && next[0] != null && next.All(s => s == next[0]) ? $"{next[0].Name} set: {next[0].Effect}" : null;
-            var swaps = path.Where(p => p.Step == GearStep.Wear && !(p.Slot == EquipmentSlot.Tool && p.Next == session.Combat.NextWeapon(skill.Id))).Select(p =>
+            var swaps = path.Where(p => p.Step == GearStep.Wear).Select(p =>
             {
                 var lost = LostPerks(p.Worn, p.Next, skill.Id);
                 if (set != null && ItemDefinition.IsBodyArmour(p.Slot)) lost.Add($"your {set.Name} set: {set.Effect}");
