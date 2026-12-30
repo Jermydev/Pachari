@@ -106,13 +106,10 @@ namespace Pachari.Game
         /// <summary>The same for the hit that lands now, a little softer or harder (<see cref="HitSpread"/>).</summary>
         private int NextHit() => Mathf.Max(1, Mathf.RoundToInt((float)(PlayerDamage() * (hitSpread ??= new HitSpread(() => Random.value)).Next())));
 
-        /// <summary>In a copy that is judged some enemies get the softest hits there are, so many of a hundred times the luck that is missing. With real hits they would come too seldom to be seen.</summary>
-        private const int TriedSoftest = 25;
         // For the next enemy. In a real fight the hits just go on.
         private void SpreadHits()
         {
-            if (unlucky || luckShare < 1 && Random.value < (1 - luckShare) * TriedSoftest / 100) hitSpread = HitSpread.Worst();
-            else if (luckShare < 1) hitSpread = null;
+            if (unlucky) hitSpread = HitSpread.Worst();
         }
 
         /// <summary>What the last of the player's normal hits really took off.</summary>

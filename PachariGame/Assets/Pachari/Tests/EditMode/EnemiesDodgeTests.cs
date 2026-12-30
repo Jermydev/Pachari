@@ -347,15 +347,27 @@ namespace Pachari.Tests
             Assert.IsFalse(combat.IsStrongEnough(minor, dungeon, "magic"));
             Assert.IsTrue(combat.IsStrongEnough(small, dungeon, "magic"), "the next one never fails");
 
-            int Lost(ItemDefinition potion, double luck)
+            // It is worked out from what is left at the worst moment of each run, and a run is lost exactly when that is nothing.
+            int falls = 0;
+            List<double> Left(ItemDefinition potion)
             {
                 var row = new RunStart { Health = combat.PlayerMaximumHealth };
-                return Enumerable.Range(1, 600).Count(number => combat.PlayOut(dungeon, "magic", potion, number, out _, row, luck).CanFall);
+                return Enumerable.Range(1, 600).Select(number =>
+                {
+                    bool fell = combat.PlayOut(dungeon, "magic", potion, number, out _, row).CanFall;
+                    Assert.AreEqual(fell, row.Reserve <= 0, $"{potion.Id}, run {number}: {row.Reserve}");
+                    if (fell) falls++;
+                    return row.Reserve;
+                }).ToList();
             }
-            int really = Lost(minor, 1), tried = Lost(minor, CombatManager.TrialLuck);
-            Assert.Less(really, 30, "now and then at most");
-            Assert.Greater(tried, Math.Max(6, really * 2), "with bad luck much more often, so a few hundred tried runs find it");
-            Assert.AreEqual(0, Lost(small, CombatManager.TrialLuck));
+            var (weak, strong) = (Left(minor), Left(small));
+            double Far(List<double> left) => NearFalls.Distance(left.Select(l => (l, 1.0)).ToList());
+            Assert.Less(weak.Min(), 1, "one more blow would have been too much");
+            Assert.Greater(strong.Min(), 1, "never less than a whole blow");
+            Assert.Greater(Far(strong), 5);
+            combat.TakeType(CombatDamageType.Fire);
+            Left(minor);
+            Assert.Greater(falls, 0, "with fire in the land of fire there are falls to compare");
         }
 
         /// <summary>What is due after one run comes in the next, and the worst luck begins with a miss at once.</summary>

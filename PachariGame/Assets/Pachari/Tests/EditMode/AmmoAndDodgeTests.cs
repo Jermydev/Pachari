@@ -72,15 +72,18 @@ namespace Pachari.Tests
         /// <summary>
         /// Run after run really played with a potion that fails in the end: the card must not call it strong enough. In the Sanctum the tried runs drank at the door every time,
         /// which only the first one does. Before the Sun Queen it is the length of the fight: with all the misses of a bad luck the mage came past the bad moment, with a real one not.
+        /// In the Tidal Court one run in 500 is lost: that is worked out from how near the tried runs came to it (NearFalls).
         /// </summary>
-        [TestCase("ashen_sanctum", 33, CombatDamageType.Water, "tiny_health_potion", true)]
-        [TestCase("buried_sun", 88, CombatDamageType.Fire, "small_health_potion", false)]
-        public void APotionThatFailsInTheEndIsNotCalledStrongEnough(string id, int level, CombatDamageType element, string weak, bool withRunes)
+        [TestCase("ashen_sanctum", 33, CombatDamageType.Water, "tiny_health_potion", true, 30)]
+        [TestCase("buried_sun", 88, CombatDamageType.Fire, "small_health_potion", false, 30)]
+        [TestCase("tidal_court", 51, CombatDamageType.Piercing, "tiny_health_potion", true, 90)]
+        public void APotionThatFailsInTheEndIsNotCalledStrongEnough(string id, int level, CombatDamageType kind, string weak, bool withAmmo, int hours)
         {
             EnemiesDodge.IsOn = true;
+            string style = DamageTypes.IsElement(kind) ? "magic" : "ranged";
             var dungeon = database.Dungeons.Single(d => d.Id == id);
             var potion = database.FindItem(weak);
-            int Falls(ItemDefinition drunk, int hours, out bool isStrong)
+            int Falls(ItemDefinition drunk, out bool isStrong)
             {
                 int falls = 0;
                 GameSession session = null;
@@ -92,25 +95,85 @@ namespace Pachari.Tests
                         if (session != null) falls++;
                         session = FightClimb.Fighter(database, level, level);
                         DungeonSimulation.Open(session, id);
-                        session.Combat.TakeType(element);
-                        foreach (string rune in session.Inventory.Slots.Where(i => database.FindItem(i)?.IsAmmo == true).ToList()) session.Inventory.Set(rune, withRunes ? 1_000_000 : 0);
+                        session.Combat.TakeType(kind);
+                        foreach (string ammo in session.Inventory.Slots.Where(i => database.FindItem(i)?.IsAmmo == true).ToList()) session.Inventory.Set(ammo, withAmmo ? 1_000_000 : 0);
                         session.Inventory.Set(drunk.Id, 1_000_000);
                         session.Equipment.TryEquip("combat", EquipmentSlot.Potion, drunk, session.Inventory);
-                        Assert.IsTrue(session.Combat.StartDungeon(dungeon, "magic"), session.Combat.LastMessage);
-                        session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "magic");
+                        Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                        session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), style);
                     }
                     session.Combat.Tick(1);
                     if (t % 60 == 0) foreach (string skill in CombatSkills.Ids) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
                 }
-                isStrong = session.Combat.IsStrongEnough(drunk, dungeon, "magic");
+                isStrong = session.Combat.IsStrongEnough(drunk, dungeon, style);
                 return falls;
             }
-            Assert.Greater(Falls(potion, 30, out bool strong), 0, "or there is no example any more");
+            Assert.Greater(Falls(potion, out bool strong), 0, "or there is no example any more");
             Assert.IsFalse(strong, potion.Id);
             // The next kind is, and it is.
             var next = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i.HealingAmount > potion.HealingAmount).OrderBy(i => i.HealingAmount).First();
-            Assert.AreEqual(0, Falls(next, 30, out strong), next.Id);
+            Assert.AreEqual(0, Falls(next, out strong), next.Id);
             Assert.IsTrue(strong, next.Id);
+        }
+
+        /// <summary>
+        /// A Knight with minor potions falls in the Void Citadel once in about 200 hours: too rare to be found by trying. In the tried runs a quarter of the blocks is missing,
+        /// and each run counts as much less as it is rarer than that in a real fight. With a potion that fails often enough to count both ways, both say the same.
+        /// </summary>
+        [Test]
+        public void AFallThatComesOnceInHundredsOfHoursIsWorkedOut()
+        {
+            EnemiesDodge.IsOn = true;
+            var dungeon = database.Dungeons.Single(d => d.Id == "void_citadel");
+            var session = FightClimb.Fighter(database, 75, 75);
+            DungeonSimulation.Open(session, dungeon.Id);
+            var combat = session.Combat;
+            double Lost(string potion, double luck, int runs)
+            {
+                RunStart row = null;
+                double lost = 0;
+                for (int number = 1; number <= runs; number++)
+                {
+                    if (number % 10 == 1) row = null;
+                    row ??= new RunStart { Health = combat.PlayerMaximumHealth };
+                    if (!combat.PlayOut(dungeon, "melee", database.FindItem(potion), number, out _, row, luck).CanFall) continue;
+                    lost += row.Weight;
+                    row = null;
+                }
+                return lost / runs;
+            }
+            double often = Lost("tiny_health_potion", 1, 2000);
+            Assert.That(often, Is.InRange(.003, .05), "or it is no example any more");
+            Assert.That(Lost("tiny_health_potion", CombatManager.RareLuck, 2000), Is.InRange(often * .6, often * 1.7));
+
+            Assert.LessOrEqual(Lost("minor_health_potion", 1, 600), 1 / 600.0, "twenty hours with a real luck, and it is seen once at most");
+            Assert.That(Lost("minor_health_potion", CombatManager.RareLuck, 2000), Is.InRange(.00001, .001));
+            Assert.IsFalse(combat.IsStrongEnough(database.FindItem("minor_health_potion"), dungeon, "melee"));
+            Assert.IsTrue(combat.IsStrongEnough(database.FindItem("small_health_potion"), dungeon, "melee"));
+        }
+
+        /// <summary>How far away a fall is, for reserves that are spread as they are in the game: evenly around a middle, or never under a certain one.</summary>
+        [Test]
+        public void HowFarAFallIsComesFromTheSpreadOfTheReserves()
+        {
+            var luck = new System.Random(7);
+            double Spread() => Math.Sqrt(-2 * Math.Log(1 - luck.NextDouble())) * Math.Cos(2 * Math.PI * luck.NextDouble());
+            List<double> Runs(double middle, double spread, int count = 600) => Enumerable.Range(0, count).Select(_ => middle + spread * Spread()).ToList();
+            double Far(IEnumerable<double> left) => NearFalls.Distance(left.Select(l => (l, 1.0)).ToList());
+            foreach (double steps in new[] { 4.0, 5, 7 }) // in runs without a single fall
+                Assert.That(Enumerable.Range(0, 40).Average(_ => Far(Runs(steps * .4, .4))), Is.InRange(steps * .93, steps * 1.07));
+            Assert.That(Far(Runs(.8, .4)), Is.InRange(1.7, 2.3), "there are falls in them");
+            Assert.AreEqual(double.PositiveInfinity, Far(Enumerable.Repeat(.3, 600)), "little is left, but the same every time");
+            var few = Enumerable.Repeat(double.PositiveInfinity, 598).Concat(new[] { 1.2, 3 }).ToList();
+            Assert.AreEqual(double.PositiveInfinity, Far(few), "hardly ever anything to wait for, and a whole blow left");
+            few[598] = .4;
+            Assert.AreEqual(0, Far(few));
+
+            // With bad luck, two steps nearer to the fall, each run stands for as many real ones as it is rarer in a real fight.
+            var bad = Enumerable.Range(0, 40).Select(_ => NearFalls.Distance(Enumerable.Range(0, 600).Select(_ => Spread() - 2).Select(z => ((5 + z) * .4, Math.Exp(2 * z + 2))).ToList())).ToList();
+            Assert.That(bad.Average(), Is.InRange(4.8, 5.2));
+            Assert.Less(bad.Max() - bad.Min(), 1.5);
+            foreach (var (chance, steps) in new[] { (.1, 1.2816), (.01, 2.3263), (.0001, 3.7190), (.000001, 4.7534) }) Assert.AreEqual(steps, NearFalls.DistanceOf(chance), .001);
         }
 
         // ---- One hit, one arrow or rune ----

@@ -36,6 +36,10 @@ namespace Pachari.Game
         public double Seconds;
         /// <summary>The next run after one that has just ended: it goes on at once, and nobody drinks before it as at the door.</summary>
         public bool GoesOn;
+        /// <summary>How near the last run came to a fall: so many more blows of the enemy the player could have taken at its worst moment. Endless when no blow came while a potion had to wait.</summary>
+        public double Reserve;
+        /// <summary>How often such a run comes for each one that is tried with less luck: it says what the reserve counts. 1 with a real luck.</summary>
+        public double Weight = 1;
     }
 
     /// <summary>
@@ -58,12 +62,29 @@ namespace Pachari.Game
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion, and the softest hits.</summary>
         private bool unlucky;
         /// <summary>
-        /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>), and more hits miss (<see cref="HitChanceNow"/>). 1 in every real fight.
+        /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="RareLuck"/>). 1 in every real fight.
         /// </summary>
         private double luckShare = 1;
         /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
         private bool trial;
         private int trialFalls;
+        // The least that was left in a run that is tried out, counted in blows of the enemy: 0 and less is a fall. Only blows count before which the next potion had to wait, to
+        // the very moment. Before all others the player drinks in time (DrinkAt), so what they leave is little now and then, and still never too little.
+        private double reserve = double.PositiveInfinity, blowAgo;
+        private void NoteReserve(int hurt)
+        {
+            double left = (playerHealth - hurt) / (double)Math.Max(1, IncomingDamage());
+            if (potionCooldown + blowAgo >= 0 && left < reserve) (reserve, reserveWeight) = (left, luckWeight);
+        }
+
+        // With less blocks and dodges the bad runs come more often than they really do, by this much so far, and at the worst moment.
+        private double luckWeight = 1, reserveWeight = 1;
+        private void WeighLuck(double chance, bool avoided)
+        {
+            // Out of a hundred numbers, as they are drawn.
+            double real = Math.Min(1, Math.Ceiling(chance) / 100), tried = Math.Min(1, Math.Ceiling(chance * luckShare) / 100);
+            luckWeight *= avoided ? real / tried : (1 - real) / (1 - tried);
+        }
         private static readonly Func<int, int> neverLucky = most => most;
 
         // What was worked out for each dungeon, style and kind of arrows or runes ("" for makeshift ones).
@@ -157,8 +178,8 @@ namespace Pachari.Game
             finally { Random.state = luck; }
 
             if (carried != null)
-                (carried.Health, carried.PotionWait, carried.Seconds, carried.Hits, carried.Spread, carried.GoesOn) =
-                    (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, run.hitLuck, run.hitSpread, true);
+                (carried.Health, carried.PotionWait, carried.Seconds, carried.Hits, carried.Spread, carried.GoesOn, carried.Reserve, carried.Weight) =
+                    (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, run.hitLuck, run.hitSpread, true, run.reserve, run.reserveWeight);
             if (ammo != null)
             {
                 ammoFrom[0] = plenty;
