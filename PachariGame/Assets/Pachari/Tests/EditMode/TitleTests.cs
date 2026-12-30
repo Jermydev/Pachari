@@ -95,6 +95,39 @@ namespace Pachari.Tests
             Assert.AreEqual("", GameSession.FromSave(0, data, database).Titles.Shown);
         }
 
+        /// <summary>Two achievements for companions are gone. Who has them loads without them and keeps the gold, and their titles go on by themselves.</summary>
+        [Test]
+        public void TheTitlesOfCompanionsOutliveTheirAchievements()
+        {
+            foreach (string id in new[] { "pet_5", "pet_all" }) Assert.IsNull(AchievementCatalog.Find(id), id);
+            GameSession With(int companions, Action<Pachari.Save.SaveData> change = null)
+            {
+                var data = New().ToSaveData(DateTime.UtcNow);
+                data.companionsFound = CompanionCatalog.All.Take(companions).Select(c => c.Id).ToList();
+                change?.Invoke(data);
+                var loaded = GameSession.FromSave(0, data, database);
+                loaded.Titles.Check();
+                return loaded;
+            }
+            foreach (var (companions, friend, leader) in new[] { (4, false, false), (5, true, false), (CompanionCatalog.All.Count - 1, true, false), (CompanionCatalog.All.Count, true, true) })
+            {
+                var titles = With(companions).Titles;
+                Assert.AreEqual((friend, leader), (titles.IsEarned("feat.pet_5"), titles.IsEarned("feat.pet_all")), $"{companions} companions");
+            }
+            var before = With(CompanionCatalog.All.Count, data =>
+            {
+                data.gold = 123456;
+                data.achievementsEarned = new List<string> { "pet_1", "pet_5", "pet_all" };
+                data.titlesEarned = new List<string> { "feat.pet_5", "feat.pet_all" };
+                data.titleShown = "feat.pet_all";
+                data.badgesShown = new List<string> { "feat.pet_5" };
+            });
+            Assert.AreEqual(123456, before.Gold);
+            Assert.AreEqual("Pack Leader", before.Titles.Chosen.Name);
+            Assert.AreEqual("feat.pet_all|feat.pet_5", before.Titles.Shown);
+            CollectionAssert.AreEqual(new[] { "pet_1" }, before.Achievements.Earned);
+        }
+
         [Test]
         public void OnlyNamesFromTheListAreEverRead()
         {

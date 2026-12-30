@@ -41,71 +41,69 @@ already has.
 | `ACH_LEVEL_60` | Seasoned | Reach level 60 in any skill. | No |
 | `ACH_LEVEL_99` | Master of One | Reach level 99 in any skill. | No |
 | `ACH_ALL_20` | Jack of All Trades | Reach level 20 in every skill. | No |
-| `ACH_TOTAL_500` | Well Rounded | Reach a total level of 500. | No |
-| `ACH_TOTAL_1000` | A Life's Work | Reach a total level of 1,000. | No |
-| `ACH_FIRST_GATHER` | First Haul | Finish a gathering action. | No |
-| `ACH_FIRST_CRAFT` | First Craft | Finish a crafting action. | No |
+| `ACH_TOTAL_500` | Well Rounded | Reach 500 levels in all your skills together. | No |
+| `ACH_TOTAL_1000` | A Life's Work | Reach 1,000 levels in all your skills together. | No |
+| `ACH_FIRST_GATHER` | First Haul | Bring something home from the wild for the first time. | No |
+| `ACH_FIRST_CRAFT` | First Craft | Make something with your own hands for the first time. | No |
 | `ACH_FIRST_HARVEST` | Green Thumb | Harvest a crop from your plots. | No |
 | `ACH_HARVEST_500` | Field Hand | Harvest 500 crops. | No |
-| `ACH_ACTIONS_1000` | Busy Hands | Finish 1,000 actions. | No |
-| `ACH_ACTIONS_25000` | Never Idle | Finish 25,000 actions. | No |
-| `ACH_ACTIONS_250000` | Tireless | Finish 250,000 actions. | No |
+| `ACH_ACTIONS_1000` | Busy Hands | Gather or make something 1,000 times. | No |
+| `ACH_ACTIONS_25000` | Never Idle | Gather or make something 25,000 times. | No |
+| `ACH_ACTIONS_250000` | Tireless | Gather or make something 250,000 times. | No |
 | `ACH_BREW_1` | Something Is Bubbling | Collect a brew from a cauldron. | No |
 | `ACH_CAULDRONS_5` | Five on the Fire | Own all five cauldrons. | No |
 | `ACH_POTIONS_5000` | Bottled Up | Brew 5,000 potions. | No |
 | `ACH_ALL_BREWS` | A Sip of Everything | Drink every kind of brew once. | No |
-| `ACH_FIRST_KILL` | First Blood | Defeat an enemy. | No |
+| `ACH_FIRST_KILL` | First Blood | Defeat your first enemy. | No |
 | `ACH_KILLS_100` | Monster Hunter | Defeat 100 enemies. | No |
 | `ACH_KILLS_1000` | Slayer | Defeat 1,000 enemies. | No |
 | `ACH_KILLS_10000` | Legion of One | Defeat 10,000 enemies. | No |
-| `ACH_FIRST_BOSS` | Big Game | Defeat a boss. | No |
+| `ACH_FIRST_BOSS` | Big Game | Defeat your first boss. | No |
 | `ACH_BOSSES_25` | Boss Rush | Defeat 25 bosses. | No |
 | `ACH_GOLDEN_1` | All That Glitters | Defeat a golden enemy. | No |
 | `ACH_GOLDEN_25` | Golden Touch | Defeat 25 golden enemies. | No |
-| `ACH_CONTRACT_1` | Hired Blade | Finish a contract for Garrick Thorn. | No |
-| `ACH_CONTRACT_50` | Garrick's Best | Finish 50 contracts. | No |
-| `ACH_FIRST_DUNGEON` | Delver | Clear a dungeon. | No |
-| `ACH_ALL_DUNGEONS` | Vault Breaker | Clear every dungeon. | No |
-| `ACH_COMBAT_50` | Veteran | Reach combat level 50. | No |
-| `ACH_COMBAT_99` | Warlord | Reach combat level 99. | No |
+| `ACH_CONTRACT_1` | Hired Blade | Finish a contract from the notice board in town. | No |
+| `ACH_CONTRACT_50` | Garrick's Best | Finish 50 contracts from the notice board in town. | No |
+| `ACH_FIRST_DUNGEON` | Delver | Complete your first dungeon. | No |
+| `ACH_ALL_DUNGEONS` | Vault Breaker | Complete every dungeon. | No |
+| `ACH_COMBAT_50` | Veteran | Reach level 50 in Knight, Ranger, Mage or Defense. | No |
+| `ACH_COMBAT_99` | Warlord | Reach level 99 in Knight, Ranger, Mage or Defense. | No |
 | `ACH_FIRST_FALL` | Back on Your Feet | Fall in battle once. Everyone does. | Yes |
-| `ACH_WITHSTOOD_1` | Not Today | Withstand a heavy blow. | No |
-| `ACH_WITHSTOOD_1000` | Like a Wall | Withstand 1,000 heavy blows. | No |
-| `ACH_STRUCK_BACK_100` | Right Back at You | Strike back 100 times. | No |
-| `ACH_OWN_ARMOR` | Made It Myself | Wear a whole set of armor that you made. | No |
-| `ACH_ACT_1` | One Fire | Finish Act 1. | No |
-| `ACH_ACT_2` | Five Boats | Finish Act 4. | No |
-| `ACH_ACT_3` | Are You Warm Enough? | Finish Act 8. | Yes |
-| `ACH_ACT_4` | The Top Button | Finish Act 12. | Yes |
-| `ACH_QUESTS_10` | Contract Worker | Finish 10 quests. | No |
-| `ACH_QUESTS_ALL` | Guild Legend | Finish every quest. | No |
-| `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty. | No |
-| `ACH_BOUNTY_30` | Reliable Hand | Finish 30 daily bounties. | No |
-| `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three bounties of a day. | No |
-| `ACH_BOUNTY_DAYS_10` | Regular | Finish all three bounties on 10 different days. | No |
-| `ACH_STORIES` | Lost Pages | Find every story page. | No |
-| `ACH_NIGHTS_ALL` | Night Owl | Sit through every night at the fire. | No |
-| `ACH_PEOPLE_ALL` | I Know These People | Read the page of everybody in the journal. | No |
+| `ACH_WITHSTOOD_1` | Not Today | Block a heavy blow with your stance. | No |
+| `ACH_WITHSTOOD_1000` | Like a Wall | Block 1,000 heavy blows with your stance. | No |
+| `ACH_STRUCK_BACK_100` | Right Back at You | Block a heavy blow and strike back, 100 times. | No |
+| `ACH_OWN_ARMOR` | Made It Myself | Wear all four pieces of an armor set that you made. | No |
+| `ACH_ACT_1` | One Fire | Finish Act 1 of the story. | No |
+| `ACH_ACT_2` | Five Boats | Finish Act 4 of the story. | No |
+| `ACH_ACT_3` | Are You Warm Enough? | Finish Act 8 of the story. | Yes |
+| `ACH_ACT_4` | The Top Button | Finish Act 12 of the story. | Yes |
+| `ACH_QUESTS_10` | Contract Worker | Finish 10 quests from the Quest Board. | No |
+| `ACH_QUESTS_ALL` | Guild Legend | Finish every quest on the Quest Board. | No |
+| `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty from the Quest Board. | No |
+| `ACH_BOUNTY_30` | Reliable Hand | Finish 30 daily bounties from the Quest Board. | No |
+| `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three daily bounties from the Quest Board in one day. | No |
+| `ACH_BOUNTY_DAYS_10` | Regular | Finish all three daily bounties on 10 different days. | No |
+| `ACH_STORIES` | Lost Pages | Find every story page for your journal. | No |
+| `ACH_NIGHTS_ALL` | Night Owl | See every campfire night in the story. | No |
+| `ACH_PEOPLE_ALL` | I Know These People | Read the page of every person in your journal. | No |
 | `ACH_GOLD_10K` | Pocket Money | Earn 10,000 gold. | No |
 | `ACH_GOLD_1M` | Fortune | Earn 1,000,000 gold. | No |
 | `ACH_GOLD_100M` | Dragon's Hoard | Earn 100,000,000 gold. | No |
-| `ACH_MAP_1` | X Marks the Spot | Dig up a treasure. | No |
-| `ACH_PET_1` | A Friend for the Road | Find a companion. | No |
-| `ACH_PET_5` | Small Menagerie | Find 5 companions. | No |
-| `ACH_PET_ALL` | The Whole Pack | Find every companion. | No |
-| `ACH_PET_GROWN` | All Grown Up | Raise a companion until it is full grown. | No |
-| `ACH_TOWN_1` | First Wall Up | Raise your first building in town. | No |
-| `ACH_TOWN_10` | Builders | Raise your town by 10 levels. | No |
-| `ACH_TOWN_ALL` | Town Reborn | Raise every building to its top level. | No |
-| `ACH_CAMP_GOAL` | Pulling Together | Finish one of the day's camp tasks. | No |
-| `ACH_CAMP_GOALS_25` | Camp Hero | Finish 25 camp tasks. | No |
+| `ACH_MAP_1` | X Marks the Spot | Put a treasure map together and dig up its treasure. | No |
+| `ACH_PET_1` | A Friend for the Road | Find your first companion. | No |
+| `ACH_PET_GROWN` | All Grown Up | Raise a companion until it is fully grown. | No |
+| `ACH_TOWN_1` | First Wall Up | Upgrade or build your first building. | No |
+| `ACH_TOWN_10` | Builders | Upgrade your town by 10 levels. | No |
+| `ACH_TOWN_ALL` | Town Reborn | Upgrade every building in town to its highest level. | No |
+| `ACH_CAMP_GOAL` | Pulling Together | Finish one of the daily camp tasks. | No |
+| `ACH_CAMP_GOALS_25` | Camp Hero | Finish 25 daily camp tasks. | No |
 | `ACH_CAMP_10H` | Good Company | Spend 10 hours in camp with other players. | No |
 | `ACH_CAMP_100H` | Campfire Veteran | Spend 100 hours in camp with other players. | No |
 | `ACH_RAID_JOINED` | Into the Fray | Join a weekend raid. | No |
-| `ACH_RAID_1` | Raid Victor | Win a raid. | No |
-| `ACH_RAID_10` | Raid Veteran | Win 10 raids. | No |
-| `ACH_TRADE_1` | Fair Trade | Trade with a campmate. | No |
-| `ACH_TRADE_25` | Merchant Prince | Trade with campmates 25 times. | No |
+| `ACH_RAID_1` | Raid Victor | Win a weekend raid. | No |
+| `ACH_RAID_10` | Raid Veteran | Win 10 weekend raids. | No |
+| `ACH_TRADE_1` | Fair Trade | Trade with another player at your camp. | No |
+| `ACH_TRADE_25` | Merchant Prince | Trade with other players at your camp 25 times. | No |
 
 <!-- end of the achievement list -->
 

@@ -78,10 +78,10 @@ namespace Pachari.Game
             all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "sign:title_grandmaster",
                 s => skills.All(k => s.Skills.GetLevel(k.Id) >= XpTable.MaxLevel)));
 
-            void FromAchievement(string id, string name, string group, string picture = null)
+            void FromAchievement(string id, string name, string group)
             {
                 if (AchievementCatalog.Find(id) is { } achievement)
-                    all.Add(new Title("feat." + id, name, achievement.Text, group, picture ?? "sign:goal_" + id, s => s.Achievements.IsEarned(id)));
+                    all.Add(new Title("feat." + id, name, achievement.Text, group, "sign:goal_" + id, s => s.Achievements.IsEarned(id)));
             }
             FromAchievement("all_20", "Jack of All Trades", "Skills");
             FromAchievement("total_1000", "The Learned", "Skills");
@@ -105,8 +105,9 @@ namespace Pachari.Game
             FromAchievement("town_all", "Town Founder", "Adventure");
             FromAchievement("camp_goals_25", "Camp Hero", "Adventure");
             FromAchievement("trade_25", "Merchant Prince", "Adventure");
-            FromAchievement("pet_5", "Friend of Beasts", "Adventure", "item:goose_feather");
-            FromAchievement("pet_all", "Pack Leader", "Adventure", "item:cow_leather");
+            // These two had an achievement once and keep their ids, so whoever wears one goes on wearing it.
+            all.Add(new Title("feat.pet_5", "Friend of Beasts", "Find 5 companions.", "Adventure", "item:goose_feather", s => s.Companions.FoundCount >= 5));
+            all.Add(new Title("feat.pet_all", "Pack Leader", "Find every companion.", "Adventure", "item:cow_leather", s => s.Companions.FoundCount >= CompanionCatalog.All.Count));
 
             foreach (var (story, picture) in new[] { ("fall_of_pachari", "starfall_core"), ("five_keepers", "sealkeepers_lantern"), ("old_road", "cow_leather_boots"), ("great_beasts", "mirejaw_shard"), ("forgotten_crowns", "crown_of_golden_wheat") })
                 if (Stories.FindStory(story) is { } tale)
