@@ -29,8 +29,14 @@ namespace Pachari.Skills
         /// <summary>The share of its written XP that an enemy of this level pays.</summary>
         public static double XpShare(int enemyLevel) => At(Xp, enemyLevel) * LateShare(enemyLevel);
 
+        // Since crafted weapons are stronger, enemies die quicker. So each one pays a little less gold, and an hour brings as much as before.
+        private static readonly (int level, double share)[] QuickerWins =
+        {
+            (5, 1), (10, .935), (20, .935), (30, .965), (40, .94), (50, .9), (80, .89)
+        };
+
         /// <summary>The same for its gold.</summary>
-        public static double GoldShare(int enemyLevel) => At(Gold, enemyLevel);
+        public static double GoldShare(int enemyLevel) => At(Gold, enemyLevel) * At(QuickerWins, enemyLevel);
 
         /// <summary>So many levels below the fighter, an enemy still pays all of its XP.</summary>
         public const int FullXpLevels = 5;
