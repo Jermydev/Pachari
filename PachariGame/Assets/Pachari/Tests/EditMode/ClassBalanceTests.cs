@@ -85,7 +85,6 @@ namespace Pachari.Tests
             }
             Hold(EquipmentSlot.Tool, weapon);
             if (style == "ranged") Hold(EquipmentSlot.Ammo, Best(i => i.AmmoFitsWeapon(weapon)));
-            if (style == "magic") Hold(EquipmentSlot.Book, weapon.IsWand() ? Best(i => i.IsSpellBook()) : null);
             if (weapon.IsHeavy()) session.Equipment.Unequip("defence", EquipmentSlot.Tool, session.Inventory);
             var all = database.CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss).Distinct().ToList();
             var foes = all.Where(e => e.Level <= level && e.Level > level - 10).ToList();
@@ -100,7 +99,7 @@ namespace Pachari.Tests
             }
             if (style != "magic") return foes.Average(Against);
             // The elements open their grades one after the other: a mage is what all six do on average.
-            return DamageTypes.Elements.Average(element => { combat.TakeType(element); return foes.Average(Against); });
+            return DamageTypes.Elements.Where(combat.IsOpen).Average(element => { combat.TakeType(element); return foes.Average(Against); });
         }
 
         private List<ItemDefinition> crafted;

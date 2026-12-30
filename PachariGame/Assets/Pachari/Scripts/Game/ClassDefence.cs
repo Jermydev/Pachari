@@ -27,7 +27,8 @@ namespace Pachari.Game
         // metal grows most, and block only a little.
         private static readonly int[] MetalBlock = { 20, 28, 32, 40, 40, 40, 41, 41, 41, 41, 41 };
         private static readonly int[] LeatherEvasion = { 5, 8, 12, 16, 20, 24, 27, 30, 32, 34, 35 };
-        private static readonly int[] ClothBarrier = { 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15 };
+        // The robes hold what the spell books gave as well, since a mage has none any more.
+        private static readonly int[] ClothBarrier = { 3, 4, 7, 8, 9, 11, 12, 13, 15, 17, 19 };
 
         /// <summary>What a full set of this tier gives, in percent.</summary>
         public static int SetBlock(int level) => MetalBlock[Tier(level)];
@@ -43,9 +44,9 @@ namespace Pachari.Game
         public static int EvasionOf(ItemDefinition item) =>
             item?.ArmourStyle == "ranged" ? Part(SetEvasion(item.GearLevel), item.EquipmentSlot) : 0;
 
-        /// <summary>Magic barrier, in percent of maximum health: cloth armour and a spell book.</summary>
+        /// <summary>Magic barrier, in percent of maximum health: cloth armour.</summary>
         public static int BarrierOf(ItemDefinition item) =>
-            item.IsSpellBook() ? MageWeapons.BarrierOfBook(item.GearLevel) : item?.ArmourStyle == "magic" ? Part(SetBarrier(item.GearLevel), item.EquipmentSlot) : 0;
+            item?.ArmourStyle == "magic" ? Part(SetBarrier(item.GearLevel), item.EquipmentSlot) : 0;
 
         /// <summary>The class part of a piece in words, as "+9% block"; empty for everything else.</summary>
         public static string TextOf(ItemDefinition item) =>
@@ -64,7 +65,7 @@ namespace Pachari.Game
         public static string Explain(string style) => style switch
         {
             "ranged" => "Evasion is your chance to dodge a hit. You lose nothing and your next shot comes sooner. Leather armor gives it.",
-            "magic" => "The magic barrier takes the first damage of every fight and is full again for the next enemy. In a long fight it comes back slowly. Robes give it, and a spell book adds to it.",
+            "magic" => "The magic barrier takes the first damage of every fight and is full again for the next enemy. In a long fight it comes back slowly. Robes give it.",
             _ => "Block is your chance to stop a whole hit. Metal armor and a shield give it."
         };
 

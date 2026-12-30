@@ -54,13 +54,6 @@ namespace Pachari.Tests
                 session.Inventory.Set(shield.Id, 1);
                 Assert.IsFalse(combat.TryEquipItem("defence", EquipmentSlot.Tool, shield));
             }
-            if (style == "magic")
-            {
-                var book = Other(session, "magic", EquipmentSlot.Book);
-                session.Inventory.Set(book.Id, 1);
-                Assert.IsFalse(combat.TryEquipItem("magic", EquipmentSlot.Book, book));
-                Assert.AreEqual(CombatManager.StopToChangeText, combat.LastMessage);
-            }
             // Armour, jewelry and potions as ever, and the weapon of another class.
             var helmet = Other(session, style, EquipmentSlot.Helmet);
             session.Inventory.Set(helmet.Id, 1);

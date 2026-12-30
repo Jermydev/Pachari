@@ -73,7 +73,6 @@ namespace Pachari.UI
             // The same line for everything that decides the kind of a hit.
             if (EnemiesDodge.IsOn && facts.Count > 0 && facts[facts.Count - 1].Name == "Type of damage")
                 SayFull($"Right type: {DamageTypes.HitPoints}% more hits, {DamageTypes.DamagePercent}% more damage. Wrong type: {DamageTypes.HitPoints}% fewer hits, {DamageTypes.DamagePercent}% less damage.", "");
-            if (item.IsSpellBook()) SayFull("The book makes your spells stronger. The element is your choice.", "");
             if (item.IsCrossbow)
             {
                 Say("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
@@ -90,6 +89,7 @@ namespace Pachari.UI
                 Say("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
                 Say("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
             }
+            if (item.IsStaff() || item.IsWand()) Say("Runes for each spell", MageWeapons.RunesFor(item).ToString());
             if (item.AutoPotionThresholdBonus > 0) Say("You drink sooner", $"at {item.AutoPotionThresholdBonus}% more health");
             Number("Defense", i => i.CombatGuard);
             Number("Chance to block a hit", ClassDefence.BlockOf, "%");

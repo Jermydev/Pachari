@@ -165,7 +165,7 @@ namespace Pachari.Game
         {
             var best = inventory?.Slots.Select(id => database?.FindItem(id))
                 .Where(i => i != null && i.CombatPower > 0 && i.EquipmentSkillId == style && i.Fits(style, EquipmentSlot.Tool) && i.RequiredSkillLevel <= EquipLevel(style, i))
-                .OrderByDescending(i => i.CombatPower).FirstOrDefault();
+                .OrderByDescending(GearPath.Worth).FirstOrDefault(); // a staff and the wand of its level have the same power
             return best != null && TryEquipItem(style, EquipmentSlot.Tool, best) && HasRequiredWeapon(style);
         }
 

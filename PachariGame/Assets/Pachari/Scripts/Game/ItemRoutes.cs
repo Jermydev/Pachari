@@ -55,7 +55,7 @@ namespace Pachari.Game
                 }
             }
             if (ShopCatalog.FindOffer(item.Id, database) is { } offer)
-                routes.Add(new ItemRoute { Text = "Buy it in the Shop", Open = session.WhyNotSold(offer.Item).Length == 0, Note = session.WhyNotSold(offer.Item).Length > 0 ? $"from Alchemy level {PotionPlaces.BrewLevel(database, offer.Item)}" : offer.UnitsPerPurchase > 1 ? $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold" : $"{offer.GoldCost:N0} gold", Order = 50,
+                routes.Add(new ItemRoute { Text = "Buy it in the Shop", Open = session.WhyNotSold(offer.Item).Length == 0, Note = session.WhyNotSold(offer.Item).Length > 0 ? offer.Item.IsRune ? $"from Mage level {offer.Item.RequiredSkillLevel}" : $"from Alchemy level {PotionPlaces.BrewLevel(database, offer.Item)}" : offer.UnitsPerPurchase > 1 ? $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold" : $"{offer.GoldCost:N0} gold", Order = 50,
                     Link = new SearchEntry { Group = SearchGroup.Shop, Id = item.Id, Name = item.DisplayName, Extra = ShopTabs.KeyFor(offer) } });
 
             if (item.Id == TravelingMerchant.RelicId)

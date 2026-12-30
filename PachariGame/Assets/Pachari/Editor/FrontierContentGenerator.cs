@@ -75,7 +75,7 @@ namespace Pachari.Editor
             }
 
             Prize("trail_archer", "briarstring", "Briarstring", "ranged", 6, 6);
-            Prize("mire_toad", "boglight_wand", "Boglight Wand", "magic", 19, 11);
+            Prize("mire_toad", "boglight_wand", "Boglight Wand", "magic", 19, 12);
             Prize("ash_harpy", "cinderknife", "Cinderknife", "melee", 39, 19, elitePower: 22);
             Prize("thorn_treant", "rootwall", "Rootwall", "defence", 52, 0);
             Prize("frost_owl", "rimecaller", "Rimecaller", "magic", 59, 23);
@@ -264,7 +264,7 @@ namespace Pachari.Editor
             Vault("sunken_mine", "Geode Strongbox", "geode_warden", "The Lantern Warden", 25, Earth,
                 "iron_bar", "cave_troll_hide", "crystal_shard", "steel_bar", Make("deepstrike", "Deepstrike", 1200, "melee", 15, 14));
             Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire,
-                "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Karn's Ember Staff", 2200, "magic", 30, 19));
+                "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Karn's Ember Staff", 2200, "magic", 30, 20));
             Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic,
                 "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall Bow", 3800, "ranged", 45, 25));
             Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "Kester", 68, Earth,

@@ -320,6 +320,7 @@ namespace Pachari.Game
             foreach (string id in data.itemSetsDone) if (!string.IsNullOrEmpty(id)) (Find(id) != null ? claimed : claimedLater).Add(id);
             finished.UnionWith(claimed);
             if (data.itemSetsReady != null) ready.UnionWith(data.itemSetsReady);
+            if (Find(RetiredItems.BookSet) == null && ready.Remove(RetiredItems.BookSet) && claimedLater.Add(RetiredItems.BookSet)) session.PayForTheBookSet();
             if (!data.setRewardsRaised) PayTheDifference();
         }
 

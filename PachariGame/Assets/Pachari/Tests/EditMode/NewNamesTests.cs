@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
@@ -10,7 +9,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The 40 names from the lore round: in the assets and in the generators, none of the old ones left where a player reads, and the spell books keep their ids.</summary>
+    /// <summary>The names from the lore round: in the assets and in the generators, and none of the old ones left where a player reads.</summary>
     public class NewNamesTests
     {
         private SkillDatabase database;
@@ -37,10 +36,6 @@ namespace Pachari.Tests
             ("goose_supper", "Goose Stew", "Old Road Goose Stew", "FrontierContentGenerator.cs"),
             ("lynx_supper", "Trail Chili", "Lynx Trail Chili", "FrontierContentGenerator.cs"),
             ("old_coin", "Old Coin", "King's Old Coin", "FishingContentGenerator.cs"),
-            ("apprentice_spell_book", "Apprentice Spell Book", "Lamplighter's Spell Primer", "MageGearGenerator.cs"),
-            ("tome_of_the_deep_tide", "Tome of the Deep Tide", "Sea Court Tide Tome", "MageGearGenerator.cs"),
-            ("book_of_thorns", "Book of Thorns", "Hunter's Book of Thorns", "MageGearGenerator.cs"),
-            ("voidbound_grimoire", "Voidbound Grimoire", "Grimoire of Unsent Letters", "MageGearGenerator.cs"),
             ("cloak_of_the_night_king", "Cloak of the Night King", "Cloak of the Sleepless King", "WorkGear.txt"),
             ("soldier_tag_necklace", "Soldier Tag Necklace", "Road Guard's Tag Necklace", "WorkGear.txt"),
             ("traveler_wool_cloak", "Traveler Wool Cloak", "Nine Carts Wool Cloak", "WorkGear.txt"),
@@ -111,7 +106,6 @@ namespace Pachari.Tests
             }
             Assert.AreEqual("Forge Wren's Geode Pick", database.FindSourceAction("mining_tool_kit").DisplayName);
             Assert.AreEqual("Prepare Fish Soup for Eighteen", database.FindSourceAction("fishermans_chowder").DisplayName);
-            Assert.AreEqual("Bind Lamplighter's Spell Primer", database.FindSourceAction("apprentice_spell_book").DisplayName);
         }
 
         [Test]
@@ -133,26 +127,6 @@ namespace Pachari.Tests
             foreach (var old in OldNames)
                 foreach (string text in seen)
                     StringAssert.DoesNotContain(old, text, $"old name \"{old}\"");
-        }
-
-        [Test]
-        public void TheSpellBooksKeepTheirIdsAndFilesSoTheGeneratorMakesNoSecondBook()
-        {
-            var books = (System.Collections.IEnumerable)typeof(Pachari.Editor.MageGearGenerator).GetField("Books", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            var seen = new List<string>();
-            foreach (object row in books)
-            {
-                var fields = row.GetType().GetFields();
-                string id = (string)fields[0].GetValue(row), name = (string)fields[1].GetValue(row), file = (string)fields[2].GetValue(row);
-                var book = AssetDatabase.LoadAssetAtPath<ItemDefinition>($"Assets/Pachari/Data/Equipment/magic/{file}.asset");
-                Assert.IsNotNull(book, $"{id}: the generator finds its file by the old name");
-                Assert.AreEqual(id, book.Id);
-                Assert.AreEqual(Pachari.Game.ShownNames.Of(name), book.DisplayName); // the generator says the old word of the two top materials
-                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SkillAction>($"Assets/Pachari/Data/Actions/Weaving/Bind {file}.asset"), $"{id}: its recipe file");
-                Assert.AreEqual("weaving." + id, database.FindSourceAction(id).Id);
-                seen.Add(id);
-            }
-            CollectionAssert.AreEquivalent(seen, database.AllItems.Where(i => i.IsSpellBook()).Select(i => i.Id), "no book without a row, no row without a book");
         }
     }
 }

@@ -86,7 +86,7 @@ namespace Pachari.Game
             foreach (var (kind, count) in AmmoInOrder(fight.style))
             {
                 var of = WithAmmo(kind, () => LossOf(null, fight));
-                if (of.shots > 0) seconds += count / of.shots * of.time;
+                if (of.shots > 0) seconds += count / (double)AmmoPerHit(fight.style) / of.shots * of.time;
             }
             return seconds * SupplyClock.AmmoShare;
         }
@@ -195,7 +195,7 @@ namespace Pachari.Game
                     Math.Max(0, (health ?? PlayerMaximumHealth) - AutoPotionHealth), 1, (_, _) => (loss, double.PositiveInfinity));
             else seconds = loss <= 0 ? double.PositiveInfinity : 0;
             var supplies = new List<Supply> { new(Supply.Potions, seconds) };
-            if (UsesAmmo(style)) supplies.Add(new Supply(AmmoSupply(style), AmmoHeld(style) * (double)every * SupplyClock.AmmoShare));
+            if (UsesAmmo(style)) supplies.Add(new Supply(AmmoSupply(style), AmmoHeld(style) / (double)AmmoPerHit(style) * every * SupplyClock.AmmoShare));
             return supplies;
         }
 

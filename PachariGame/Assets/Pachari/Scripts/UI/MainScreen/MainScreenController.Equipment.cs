@@ -726,7 +726,7 @@ namespace Pachari.UI
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {
-            EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
+            EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
             _ => slot.ToString(),
         };
         private static string PickerSlotName(EquipmentSlot slot) => ItemDefinition.IsRingSlot(slot) ? "Ring" : SlotName(slot);

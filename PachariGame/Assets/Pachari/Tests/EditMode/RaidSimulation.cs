@@ -55,7 +55,7 @@ namespace Pachari.Tests
                 .Where(a => a?.Item != null && a.Category != "Relics" && !a.Item.Id.StartsWith("elite_")).Select(a => a.Item));
             void Wear(string skill, EquipmentSlot slot, Func<ItemDefinition, double> worth)
             {
-                var best = craftable.Where(i => i.Fits(skill, slot) && i.RequiredSkillLevel <= level && !i.IsBoltAmmo && !i.IsCrossbow && !i.IsHeavy() && !i.IsSpear())
+                var best = craftable.Where(i => i.Fits(skill, slot) && i.RequiredSkillLevel <= level && !i.IsBoltAmmo && !i.IsCrossbow && !i.IsHeavy() && !i.IsSpear() && !i.IsWand())
                     .OrderByDescending(worth).ThenByDescending(i => i.RequiredSkillLevel).FirstOrDefault();
                 if (best == null || worth(best) <= 0) return;
                 session.Equipment.Restore(skill, slot, best.Id, database, level);

@@ -67,7 +67,26 @@ namespace Pachari.Game
             ["defence_helmet_kit"] = 14, ["defence_legs_kit"] = 14, ["magic_accessory_kit"] = 14,
             ["magic_tool_kit"] = 14, ["melee_accessory_kit"] = 14, ["melee_tool_kit"] = 14,
             ["ranged_accessory_kit"] = 14, ["ranged_tool_kit"] = 14,
+            // The spell books: a mage holds nothing beside the staff or the wand any more (2026-12-30).
+            ["apprentice_spell_book"] = 11, ["book_of_sparks"] = 32, ["frostbound_tome"] = 63, ["book_of_whispering_winds"] = 94,
+            ["emberscript_tome"] = 146, ["tome_of_the_deep_tide"] = 190, ["book_of_thorns"] = 244, ["stormcaller_codex"] = 405,
+            ["voidbound_grimoire"] = 715, ["worldheart_codex"] = 953,
         };
+
+        private static readonly HashSet<string> Books = new()
+        {
+            "apprentice_spell_book", "book_of_sparks", "frostbound_tome", "book_of_whispering_winds", "emberscript_tome",
+            "tome_of_the_deep_tide", "book_of_thorns", "stormcaller_codex", "voidbound_grimoire", "worldheart_codex",
+        };
+
+        public static bool IsSpellBook(string itemId) => itemId != null && Books.Contains(itemId);
+
+        /// <summary>The ten books were a set of the journal. Whoever had finished it and not taken its gold yet gets it with the update (ItemSets).</summary>
+        public const string BookSet = "weaving.Spell Books";
+        public static long BookSetGold => Books.Count * ItemSet.GoldEach(95);
+
+        /// <summary>Told once, when an old save held a book or that gold.</summary>
+        public static string BooksNote(long gold) => $"Spell books are gone from the game. You got {gold:N0} gold for yours.";
 
         public static IEnumerable<string> Ids => Values.Keys;
 
