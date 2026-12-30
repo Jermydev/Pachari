@@ -116,7 +116,7 @@ namespace Pachari.Tests
                 var with = RaidSimulation.Run(db, boss, 3, boss.Level, raids, roles: new[] { GroupRoles.Protector, GroupRoles.Hunter, GroupRoles.Warder });
                 Assert.GreaterOrEqual(with.Wins, without.Wins, boss.Name);
                 Assert.That(with.Minutes / without.Minutes, Is.InRange(.93, .99), $"{boss.Name}: {with.Minutes:0.0} minutes instead of {without.Minutes:0.0}");
-                Assert.That(with.PotionsEach / without.PotionsEach, Is.InRange(.45, .85), $"{boss.Name}: {with.PotionsEach:0} potions instead of {without.PotionsEach:0}");
+                Assert.That(with.PotionsEach / without.PotionsEach, Is.InRange(.5, .85), $"{boss.Name}: {with.PotionsEach:0} potions instead of {without.PotionsEach:0}");
             }
         }
 

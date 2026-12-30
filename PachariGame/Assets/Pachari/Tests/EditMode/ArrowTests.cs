@@ -325,8 +325,8 @@ namespace Pachari.Tests
         [Test]
         public void TheOldRuleForArrowsChangesNothingForTheOtherClasses()
         {
-            var session = RaidSimulation.Crafted(Database(), 40);
-            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(40), style)).ToArray();
+            var session = RaidSimulation.Crafted(Database(), 50);
+            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(50), style)).ToArray();
             var now = Hits();
             session.Combat.OldArrowRule = true;
             var then = Hits();

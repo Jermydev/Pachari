@@ -373,7 +373,7 @@ namespace Pachari.Tests
             var session = Fighter(91);
             DungeonSimulation.Open(session, dungeon.Id);
             var combat = session.Combat;
-            combat.TakeType(CombatDamageType.Water);
+            combat.TakeType(CombatDamageType.Wind);
             var (minor, small) = (database.FindItem("minor_health_potion"), database.FindItem("small_health_potion"));
             Assert.IsFalse(combat.IsStrongEnough(minor, dungeon, "magic"));
             Assert.IsTrue(combat.IsStrongEnough(small, dungeon, "magic"), "the next one never fails");

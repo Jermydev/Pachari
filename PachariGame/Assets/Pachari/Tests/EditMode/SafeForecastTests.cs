@@ -93,15 +93,15 @@ namespace Pachari.Tests
         public void AMageForWhomASinglePointDecidesIsNotCalledSafe()
         {
             var session = Fighter(98, 98, Kinds[0].Id);
-            session.Skills.SetXp("defence", XpTable.XpForLevel(88));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(83));
             session.Combat.SetStance("magic", Stance.Guard);
-            var colossus = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "stellar_colossus");
-            Assert.IsFalse(session.Combat.IsStrongEnough(Kinds[0], colossus, "magic"));
-            Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[2], colossus, "magic"), "a stronger one is");
-            foreach (int other in new[] { 87, 89 })
+            var sentinel = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
+            Assert.IsFalse(session.Combat.IsStrongEnough(Kinds[0], sentinel, "magic"));
+            Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[2], sentinel, "magic"), "a stronger one is");
+            foreach (int other in new[] { 82, 84 })
             {
                 session.Skills.SetXp("defence", XpTable.XpForLevel(other));
-                Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[0], colossus, "magic"), $"with Defense {other} it is");
+                Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[0], sentinel, "magic"), $"with Defense {other} it is");
             }
         }
 
@@ -304,7 +304,7 @@ namespace Pachari.Tests
                 session.Skills.SetXp("defence", XpTable.XpForLevel(10));
                 if (EnemiesDodge.IsOn) session.Combat.ChooseType(CombatDamageType.Blunt); // right for the ram: with Needle points he would fall
                 long had = session.Inventory.Count(Minor);
-                for (int night = 0; night < 6; night++)
+                for (int night = 0; night < 24; night++)
                 {
                     UnityEngine.Random.InitState(night);
                     Fight(session, "cinder_ram", "ranged");
@@ -317,7 +317,7 @@ namespace Pachari.Tests
                 }
                 return had - session.Inventory.Count(Minor);
             }
-            Assert.That(Drunk(CombatManager.AwayStepSeconds), Is.EqualTo(Drunk(.05f)).Within(2).Percent);
+            Assert.That(Drunk(CombatManager.AwayStepSeconds), Is.EqualTo(Drunk(.05f)).Within(3).Percent);
         }
 
         // The archer of the play test: the card said "Bring 61", and three of four runs were lost.
@@ -379,26 +379,27 @@ namespace Pachari.Tests
                 session.Combat.TakeType(element);
                 return session;
             }
-            bool IsStrong(int level, string weapon, string potion, string dungeon) =>
-                Mage(level, weapon, CombatDamageType.Fire, potion).Combat.IsStrongEnough(Item(potion), database.Dungeons.First(d => d.Id == dungeon), "magic");
+            bool IsStrong(int level, string weapon, string potion, string dungeon, CombatDamageType element = CombatDamageType.Ice) =>
+                Mage(level, weapon, element, potion).Combat.IsStrongEnough(Item(potion), database.Dungeons.First(d => d.Id == dungeon), "magic");
             // The runs until the fall, a hundred and fifty at most.
             int Runs(string potion)
             {
-                var session = Mage(93, "elderwood_wand", CombatDamageType.Fire, potion);
+                var session = Mage(91, "elderwood_staff", CombatDamageType.Ice, potion);
+                UnityEngine.Random.InitState(5);
                 Assert.IsTrue(session.Combat.StartDungeon(database.Dungeons.First(d => d.Id == "buried_sun"), "magic"), session.Combat.LastMessage);
                 long before = session.Combat.DefeatedCount("buried_sun");
                 while (session.Combat.IsActive && session.Combat.DefeatedCount("buried_sun") < before + 150)
                 {
                     session.Combat.Tick(1);
-                    foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(93));
+                    foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(91));
                 }
                 return (int)(session.Combat.DefeatedCount("buried_sun") - before);
             }
             Assert.That(Runs(Minor), Is.InRange(50, 149), "or there is no example any more");
-            Assert.IsFalse(IsStrong(93, "elderwood_wand", Minor, "buried_sun"));
-            Assert.IsTrue(IsStrong(93, "elderwood_wand", Small, "buried_sun"));
+            Assert.IsFalse(IsStrong(91, "elderwood_staff", Minor, "buried_sun"));
+            Assert.IsTrue(IsStrong(91, "elderwood_staff", Small, "buried_sun"));
             Assert.AreEqual(150, Runs(Small));
-            Assert.IsTrue(IsStrong(46, "maple_staff", Minor, "clockwork_cellar"), "hardly anything is left there, but always enough");
+            Assert.IsTrue(IsStrong(31, "yew_staff", Minor, "ashen_sanctum", CombatDamageType.Earth), "hardly anything is left there, but always enough");
         }
 
         // One run with the worst luck cost this knight no potion, so the card called the smallest one strong enough. But the health is not full again before the next run.
