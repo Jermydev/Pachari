@@ -61,15 +61,15 @@ namespace Pachari.Game
         {
             var set = session.Combat.SetFor(skill.Id);
             var path = GearPath.For(session, database, skill.Id);
-            // The set that counts once all of these are on: the oldest among the four pieces. None is ever lost, since what goes on is newer.
+            // The set that is whole once all of these are on.
             var next = path.Where(p => ItemDefinition.IsBodyArmour(p.Slot)).Select(p => SmithingArmourSet.ForPiece((p.Step == GearStep.Wear ? p.Next : p.Worn)?.Id)).ToList();
-            var after = next.Any(s => s == null) ? null : next.OrderBy(s => s.Place).FirstOrDefault();
-            string gained = after != null && after != set ? $"{after.Name} set: {after.Effect}" : null;
+            string whole = next.Count == 4 && next[0] != null && next.All(s => s == next[0]) ? $"{next[0].Name} set: {next[0].Effect}" : null;
             var swaps = path.Where(p => p.Step == GearStep.Wear).Select(p =>
             {
                 var lost = LostPerks(p.Worn, p.Next, skill.Id);
+                if (set != null && ItemDefinition.IsBodyArmour(p.Slot)) lost.Add($"your {set.Name} set: {set.Effect}");
                 if (CombatManager.IsLongWeapon(p.Worn, skill.Id) && !CombatManager.IsLongWeapon(p.Next, skill.Id)) lost.Add("the reach of a long weapon, which some bosses ask for");
-                return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost, Set = ItemDefinition.IsBodyArmour(p.Slot) ? gained : null };
+                return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost, Set = ItemDefinition.IsBodyArmour(p.Slot) ? whole : null };
             }).ToList();
             if (NewJewelry.IsOn && BetterNecklace(session, database) is { } necklace)
             {

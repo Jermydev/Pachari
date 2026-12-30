@@ -110,7 +110,6 @@ namespace Pachari.Tests
                 var set = group.Key;
                 Assert.AreEqual(4, group.Count(), set.Name);
                 int worn = 0;
-                foreach (var item in group) gear.DestroyEquipped(set.Style, item.EquipmentSlot); // from nothing: newer pieces would count for the older set
                 foreach (var item in group)
                 {
                     Assert.AreEqual(item.ArmourStyle, set.Style);

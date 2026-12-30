@@ -111,7 +111,6 @@ namespace Pachari.Game
             style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
 
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
-        public SmithingArmourSet SetWith(ItemDefinition piece) => equipment?.ArmourSetWith(piece);
         private SmithingArmourSet WornSet => SetFor(ActiveSkillId);
 
         /// <summary>Armour asks for the level in its own fighting style, a shield for Melee, all else for the skill that wears it.</summary>

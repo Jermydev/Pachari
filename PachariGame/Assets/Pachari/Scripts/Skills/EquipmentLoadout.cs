@@ -12,8 +12,6 @@ namespace Pachari.Skills
         public readonly string Effect;
         private readonly string[] itemIds;
         public readonly string Style;
-        /// <summary>Its place among the sets of its class, the oldest first.</summary>
-        internal int Place { get; private set; }
         private static readonly EquipmentSlot[] Slots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
         private static readonly Dictionary<string, SmithingArmourSet> ByPiece = new();
@@ -67,7 +65,6 @@ namespace Pachari.Skills
 
         private static void Register(SmithingArmourSet set)
         {
-            foreach (var older in ByPiece.Values) if (older.Style == set.Style) set.Place = Math.Max(set.Place, older.Place + 1);
             foreach (string id in set.itemIds) ByPiece.Add(id, set);
         }
 
@@ -77,39 +74,12 @@ namespace Pachari.Skills
         public static SmithingArmourSet ForPiece(string id) =>
             id != null && ByPiece.TryGetValue(id, out var set) ? set : null;
 
-        /// <summary>
-        /// How many of the pieces worn count for this set: its own, and since December 29, 2026 every newer one of the class. So the bonus stays while a
-        /// player puts on the next set piece by piece. None once all four are newer, because then the newer set gives its own.
-        /// </summary>
         public int CountWorn(EquipmentLoadout equipment)
         {
-            int count = 0, own = OwnWorn(equipment);
-            foreach (var slot in Slots)
-                if (ForPiece(equipment?.GetItemId(Style, slot)) is { } set && set.Style == Style && set.Place >= Place) count++;
-            return own == 0 && count == Slots.Length ? 0 : count;
-        }
-
-        /// <summary>All four pieces worn are of this set and not only newer.</summary>
-        public bool IsWornWhole(EquipmentLoadout equipment) => OwnWorn(equipment) == Slots.Length;
-
-        private int OwnWorn(EquipmentLoadout equipment)
-        {
-            int own = 0;
-            for (int i = 0; i < Slots.Length; i++) if (equipment?.GetItemId(Style, Slots[i]) == itemIds[i]) own++;
-            return own;
-        }
-
-        /// <summary>The set whose bonus counts for the four pieces worn, or for them with one more put on: the oldest one among them. Null when a piece belongs to none.</summary>
-        internal static SmithingArmourSet Of(EquipmentLoadout equipment, string style, ItemDefinition with = null)
-        {
-            SmithingArmourSet oldest = null;
-            foreach (var slot in Slots)
-            {
-                var set = ForPiece(with != null && with.EquipmentSlot == slot ? with.Id : equipment.GetItemId(style, slot));
-                if (set == null || set.Style != style) return null;
-                if (oldest == null || set.Place < oldest.Place) oldest = set;
-            }
-            return oldest;
+            int count = 0;
+            for (int i = 0; i < Slots.Length; i++)
+                if (equipment?.GetItemId(Style, Slots[i]) == itemIds[i]) count++;
+            return count;
         }
     }
 
@@ -128,16 +98,13 @@ namespace Pachari.Skills
         private readonly Dictionary<string, int[]> perkCache = new();
         [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
 
-        /// <summary>The set that counts once this piece is on as well.</summary>
-        public SmithingArmourSet ArmourSetWith(ItemDefinition piece) => piece?.ArmourStyle is { } style ? SmithingArmourSet.Of(this, style, piece) : null;
-
-        /// <summary>The set of armor whose bonus counts for this class, or null.</summary>
         public SmithingArmourSet ArmourSetFor(string style)
         {
             if (style == "defence") style = "melee";
             if (string.IsNullOrEmpty(style)) return null;
             if (armourSets.TryGetValue(style, out var cached)) return cached;
-            return armourSets[style] = SmithingArmourSet.Of(this, style);
+            var set = SmithingArmourSet.ForPiece(GetItemId(style, EquipmentSlot.Helmet));
+            return armourSets[style] = set?.Style == style && set.CountWorn(this) == 4 ? set : null;
         }
 
         /// <summary>Goes up whenever any gear changes, for sums over the gear that are kept elsewhere.</summary>
