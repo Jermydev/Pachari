@@ -37,7 +37,7 @@ namespace Pachari.Tests
                     TextAt(percent);
                     Call("OpenBoardTab", Enum.Parse(typeof(Pachari.UI.MainScreenController).GetNestedType("BoardTab", Hidden), "Achievements"));
                     for (int i = 0; i < 5; i++) Picture(100);
-                    var cards = root.Query<Label>(className: "achievement-card__text").ToList();
+                    var cards = root.Query<Label>(className: "achievement__text").ToList();
                     Assert.AreEqual(AchievementCatalog.ShownTo(session.Achievements).Count, cards.Count, where);
                     Assert.Greater(cards[0].contentRect.width, 100, where);
                     wrong.AddRange(cards.Where(c => LinesOf(c) > 2).Select(c => $"{where}: {c.text}"));

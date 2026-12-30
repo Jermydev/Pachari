@@ -71,7 +71,9 @@
 .computer .resource-change-bar .skill-forecast__picker .unity-base-popup-field__text { font-size: var(--text-17); }
 
 /* "Stop after" in the bottom bar is a word like on the pages. */
-.computer .button.stop-after, .computer .button.stop-after:hover:enabled, .computer .button.stop-after:active:enabled { flex-direction: row; width: auto; height: auto; min-width: 0; padding: 6px 8px 7px 8px; background-image: none; border-bottom-width: 2px; border-color: var(--line); }
+/* Sizes never with :hover or :active, or it jumps away from under the mouse. */
+.computer .button.stop-after { flex-direction: row; width: auto; height: auto; min-width: 0; padding: 6px 8px 7px 8px; }
+.computer .button.stop-after, .computer .button.stop-after:hover:enabled, .computer .button.stop-after:active:enabled { background-image: none; border-bottom-width: 2px; border-color: var(--line); }
 .computer.text-140 .button.stop-after { width: auto; height: auto; }
 .computer .button.stop-after:hover:enabled { border-color: var(--words); }
 .computer .stop-after__caption { margin: 0 8px 0 0; font-size: var(--text-17); color: var(--words); }
@@ -268,6 +270,7 @@
 .computer .action-card--recipe > .action-card__needs { flex-direction: column; margin: 3px 0 0 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .computer.larger-text .action-card--recipe > .action-card__needs { align-items: flex-start; align-self: stretch; }
 .computer.larger-text .action-card--recipe .action-card__need { justify-content: flex-start; flex-wrap: nowrap; }
+.computer.larger-text .action-card--recipe .action-card__need > .action-card__need-name { min-width: 0; }
 .computer .action-card--recipe > .action-card__needs.action-card__needs--many { flex-direction: row; flex-wrap: wrap; }
 .computer .action-card--recipe .action-card__need { flex-direction: row; align-items: center; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .action-card--recipe .action-card__needs--many .action-card__need { margin: 0 9px 0 0; }
@@ -487,7 +490,9 @@
 /* ===== The camp: the fire is the page, the tasks hang on one board, and names are only words ===== */
 .computer .camp .fold-panel { width: 384px; padding: 26px 30px 32px 30px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: var(--post-bare); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: tiled; }
 .computer .camp .fold-panel.fold-panel--folded { width: auto; padding: 0 16px; background-image: var(--button); -unity-slice-left: var(--button-side); -unity-slice-right: var(--button-side); -unity-slice-top: var(--button-top); -unity-slice-bottom: var(--button-bottom); -unity-slice-scale: var(--button-scale); -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.computer .camp--narrow .fold-panel { width: 262px; padding: 20px 20px 20px 20px; }
+.computer .camp--narrow .fold-panel { width: 240px; padding: 20px 15px 20px 15px; }
+.computer.larger-text .camp--narrow .fold-panel__head { height: auto; min-height: 40px; }
+.computer.larger-text .camp--narrow .fold-panel__title { white-space: normal; }
 .computer .camp--narrow .fold-panel.fold-panel--folded { width: auto; padding: 0 12px; }
 .computer .camp .fold-panel__head { height: 40px; padding: 0; }
 .computer .camp .fold-panel__title { font-size: var(--text-20); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -515,7 +520,7 @@
 .computer .camp .camp-top > .button.camp__button:hover:enabled { border-color: var(--words); color: var(--words-lit); }
 .computer .camp .camp__note, .computer .camp .camp__online { font-size: var(--text-16); color: var(--words-quiet); }
 .computer .camp-party { height: 52px; min-width: 262px; margin: 0 0 8px 0; padding: 0 22px; justify-content: center; background-image: var(--button); -unity-slice-left: var(--button-side); -unity-slice-right: var(--button-side); -unity-slice-top: var(--button-top); -unity-slice-bottom: var(--button-bottom); -unity-slice-scale: var(--button-scale); -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.computer .camp--narrow .camp-party { min-width: 226px; height: 48px; padding: 0 14px; }
+.computer .camp--narrow .camp-party { min-width: 210px; height: 48px; padding: 0 14px; }
 .computer .camp-party:hover, .computer .camp-party:focus { -unity-background-image-tint-color: var(--button-lit); }
 .computer .camp-party__picture, .computer .camp-requests__picture { display: none; }
 .computer .camp-party__text { font-size: var(--text-18); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -523,7 +528,7 @@
 /* Someone at the fire has a quest. */
 .computer .camp-party.camp-ask, .computer .camp-party.camp-ask:hover, .computer .camp-party.camp-ask:focus { -unity-background-image-tint-color: rgb(236, 214, 198); }
 .computer .camp-party.camp-ask { height: auto; width: 262px; min-width: 0; min-height: 58px; padding: 7px 20px 9px 20px; }
-.computer .camp--narrow .camp-party.camp-ask { width: 226px; }
+.computer .camp--narrow .camp-party.camp-ask { width: 210px; }
 .computer .camp-ask .camp-party__text { flex-shrink: 1; font-size: var(--text-17); white-space: normal; -unity-text-align: middle-center; color: var(--gold); }
 .computer .camp-sign { min-width: 0; padding: 0 4px 2px 4px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .camp-sign__name { font-size: var(--text-20); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }

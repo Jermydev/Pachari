@@ -78,7 +78,7 @@ namespace Pachari.Tests
                 foreach (var other in root.Query<Button>(className: "help-mark").ToList())
                     if (other != mark && other.worldBound.width > 1f && LivelyTouches.IsShown(other)) wrong.Add($"{page}: a second one at {other.worldBound}");
                 foreach (var other in root.Query<VisualElement>().Where(e => e is Button or TextElement { text: { Length: > 0 } } or Image { image: not null }).ToList())
-                    if (other != mark && !mark.Contains(other) && other.worldBound.width > 1f && other.worldBound.Overlaps(at) && LivelyTouches.IsShown(other) && other.parent.name != "camp-stage" && other.GetFirstAncestorOfType<ScrollView>()?.worldBound.Overlaps(at) != false && other.name is not ("skill-backdrop" or "town-stage"))
+                    if (other != mark && !mark.Contains(other) && other.worldBound.width > 1f && other.worldBound.Overlaps(at) && LivelyTouches.IsShown(other) && !IsTheBoardOfAName(other, at) && other.parent.name != "camp-stage" && other.GetFirstAncestorOfType<ScrollView>()?.worldBound.Overlaps(at) != false && other.name is not ("skill-backdrop" or "town-stage"))
                         wrong.Add($"{page}: over {Name(other)} '{(other as TextElement)?.text}' {other.worldBound}");
             }
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
@@ -86,6 +86,10 @@ namespace Pachari.Tests
             Assert.That(body.xMax - place.Value.xMax, Is.InRange(8f, 40f), "at the right");
             Assert.That(place.Value.yMin - body.yMin, Is.InRange(8f, 40f), "at the top");
         }
+
+        // The name of the quest page is the board behind it as well. Only its words may not lie there.
+        private static bool IsTheBoardOfAName(VisualElement part, Rect mark) => part is Label name && name.ClassListContains("detail__name")
+            && name.worldBound.xMin + name.resolvedStyle.paddingLeft + name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x < mark.xMin - 8f;
 
         [Test]
         public void OnTheLongPageOfASkillItGoesAlongWithTheHead()

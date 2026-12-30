@@ -47,6 +47,7 @@ namespace Pachari.UI
                 var entry = new FishingWaterTile { Shallows = shallows, Deep = deep, Tile = tile };
                 tile.Add(entry.Need = Still(Words("", "water__rod")));
                 tile.Add(entry.Name = Still(Words(shallows.WaterName, "water__name")));
+                ItemHover.MarkRow(tile, () => shallows.IsAhead(playerSkills) ? null : database?.ToolForTier("fishing", shallows.RequiredToolTier), entry.Need);
                 shelf.Add(tile);
                 fishingWaterTiles.Add(entry);
             }

@@ -54,6 +54,7 @@ namespace Pachari.UI
                 sack.Root.Add(sack.Count = Still(Words("", "farm-seed__count")));
                 sack.Root.Add(sack.Name = Still(Words("", "farm-seed__name")));
                 sack.Root.Add(sack.Time = Still(Words("", "farm-seed__time")));
+                ItemHover.MarkRow(sack.Root, () => sack.Root.enabledSelf ? crop.ProduceItem : null, sack.Picture, sack.Name);
                 farmSeeds.Add(sack.Root);
                 seedSacks.Add(sack);
             }
