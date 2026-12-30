@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
@@ -42,6 +43,23 @@ namespace Pachari.Tests
                 Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, boss);
             }
             Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/veyra_queen").width);
+        }
+
+        /// <summary>Most plants of the Herbalism page are painted large enough for a 4K screen; the small file of the same drawing stays for the phone.</summary>
+        [Test]
+        public void TheLargeHerbsAreSharpAndEachBelongsToAPlant()
+        {
+            var plants = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset").Get("herbalism").Actions
+                .Where(a => a != null).Select(a => "herbalism_" + Pachari.Skills.GatherAreas.Species(a)).ToHashSet();
+            var large = Resources.LoadAll<Texture2D>("Pachari/Gathering");
+            Assert.AreEqual(21, large.Length);
+            foreach (var picture in large)
+            {
+                CollectionAssert.Contains(plants, picture.name);
+                Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Frontier/" + picture.name), picture.name);
+                Assert.AreEqual((512, 512, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode), picture.name);
+                Assert.Greater(picture.mipmapCount, 1, picture.name + " would shimmer in a small window");
+            }
         }
 
         /// <summary>They were pixel pictures of about 260 pixels, and blurred or jagged when they were drawn large.</summary>
