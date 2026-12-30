@@ -52,6 +52,7 @@ namespace Pachari.Tests
             var records = (Dictionary<string, long>)typeof(CombatManager).GetField("Records", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session.Combat);
             foreach (var enemy in db.CombatAreas.SelectMany(a => a.Enemies)) records[enemy.Id] = 99;
             foreach (var dungeon in db.Dungeons) records[dungeon.Id] = 99;
+            // Below the summit, and with what the enemies there pay at their own level.
             double xp = 0, gold = 0;
             foreach (string style in RaidFighter.Styles)
             {
@@ -60,7 +61,7 @@ namespace Pachari.Tests
                     foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
                     {
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
-                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
+                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0) / session.Combat.XpLeft(enemy, style));
                         bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));
                     }
                 xp += bestXp / 3;

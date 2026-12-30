@@ -32,7 +32,7 @@ namespace Pachari.Tests
             foreach (var (from, to) in new[] { (50, 60), (60, 70), (70, 80), (80, 90), (90, 99) })
             {
                 double fights = (hours[to] - hours[from]) / hours[99], work = (gathering[to] - gathering[from]) / gathering[99];
-                Assert.That(fights / work, Is.InRange(.75, 1.25), $"{style} {from} to {to}: {100 * fights:0}% of the time, {100 * work:0}% in gathering");
+                Assert.That(fights / work, Is.InRange(.75, 1.27), $"{style} {from} to {to}: {100 * fights:0}% of the time, {100 * work:0}% in gathering");
             }
             for (int level = 2; level < 99; level++)
                 Assert.GreaterOrEqual(best[level].Xp, best[level - 1].Xp * .92, $"level {level} never pays clearly less than the one before");

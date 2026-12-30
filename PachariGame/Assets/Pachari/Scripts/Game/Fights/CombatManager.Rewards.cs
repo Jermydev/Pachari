@@ -19,11 +19,35 @@ namespace Pachari.Game
             if (item != null && quantity > 0) pendingLoot.Add(new CombatLootResult(item, quantity));
         }
 
-        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
+        private Dictionary<CombatEnemyDefinition, int> landLevels;
+
+        /// <summary>
+        /// The part of its XP that this enemy pays a fighter of that style now (FightPay.XpLeft). In a dungeon the level of the dungeon counts for all its
+        /// enemies. Raids, the giant and the tower are not among these: they always pay all.
+        /// </summary>
+        public double XpLeft(CombatEnemyDefinition enemy, string style)
+        {
+            if (landLevels == null)
+            {
+                landLevels = new Dictionary<CombatEnemyDefinition, int>();
+                if (database == null) return 1;
+                foreach (var foe in database.CombatAreas.Where(a => a != null).SelectMany(a => a.Enemies))
+                    if (foe != null) landLevels[foe] = foe.Level;
+                foreach (var dungeon in database.Dungeons.Where(d => d != null))
+                    foreach (var wave in dungeon.Waves)
+                        if (wave?.Enemy != null) landLevels[wave.Enemy] = dungeon.RecommendedLevel;
+            }
+            return enemy != null && landLevels.TryGetValue(enemy, out int level) ? FightPay.XpLeft(StyleLevel(style), level) : 1;
+        }
+
+        /// <summary>The XP for a win against this enemy in that style, without bonuses and before the stance.</summary>
+        public int XpOf(CombatEnemyDefinition enemy, string style) => Mathf.Max(1, Mathf.RoundToInt((float)(enemy.ExperienceReward * XpLeft(enemy, style))));
+
+        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy, ActiveSkillId) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
         private int DefenceXpPerDefeat => DefenceXpFor(StanceOf(ActiveSkillId));
         private int StyleXpPerDefeat => StyleXpFor(StanceOf(ActiveSkillId));
-        private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
-        private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
+        private int DefenceXpFor(Stance stance) => Mathf.Max(1, XpOf(CurrentEnemy, ActiveSkillId) * GuardRules.DefenceXpPercent(stance) / 100);
+        private int StyleXpFor(Stance stance) => Mathf.Max(1, XpOf(CurrentEnemy, ActiveSkillId) * GuardRules.StyleXpPercent(stance) / 100);
 
         /// <summary>More XP by Mastery, companions, upgrades, the camp and a meal. Gear gives none in a fight.</summary>
         private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);

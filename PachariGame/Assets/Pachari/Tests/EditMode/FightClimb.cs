@@ -109,12 +109,12 @@ namespace Pachari.Tests
                         found.Add((area, enemy, session.Combat.EstimatedKillsPerHour));
             var kinds = Potions(database, session.Combat.StyleLevel(style), brews);
             var hours = new List<Hour>();
-            foreach (var (area, enemy, kills) in found.OrderByDescending(f => f.kills * f.enemy.ExperienceReward))
+            foreach (var (area, enemy, kills) in found.OrderByDescending(f => f.kills * session.Combat.XpOf(f.enemy, style)))
             {
                 if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                 var hour = new Hour
                 {
-                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * enemy.ExperienceReward * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100, DefenceXp = session.Combat.EstimatedXpPerHour("defence"),
+                    Name = enemy.Id, EnemyLevel = enemy.Level, Kills = kills, Xp = kills * session.Combat.XpOf(enemy, style) * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100, DefenceXp = session.Combat.EstimatedXpPerHour("defence"),
                     EnemyGold = kills * CombatManager.GoldFor(enemy), Loot = kills * LootOf(enemy),
                 };
                 if (!Drink(session, kinds, p => session.Combat.IsStrongEnough(p, enemy, style), ref hour)) continue;
@@ -140,7 +140,7 @@ namespace Pachari.Tests
                 var hour = new Hour
                 {
                     Name = dungeon.Id, EnemyLevel = dungeon.RecommendedLevel, Kills = kills, DefenceXp = session.Combat.EstimatedXpPerHour("defence"),
-                    Xp = runs * dungeon.Waves.Sum(w => (double)w.Count * w.Enemy.ExperienceReward),
+                    Xp = runs * dungeon.Waves.Sum(w => (double)w.Count * session.Combat.XpOf(w.Enemy, style)),
                     EnemyGold = runs * dungeon.Waves.Sum(w => (double)w.Count * CombatManager.GoldFor(w.Enemy)),
                     Loot = runs * (dungeon.Waves.Sum(w => w.Count * LootOf(w.Enemy)) + ChestOf(dungeon)),
                 };

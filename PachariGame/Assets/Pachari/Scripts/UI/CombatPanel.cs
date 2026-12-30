@@ -86,6 +86,7 @@ namespace Pachari.UI
         private CombatEnemyDefinition shownDetailsEnemy;
         private SecondForm shownDetailsForm;
         private Label enemyAttackStat, hitChanceStat;
+        private int shownXp;
         private BarrierBar healthBar;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
@@ -544,7 +545,7 @@ namespace Pachari.UI
             {
                 enemyAttackStat.text = AttackStatText(enemy);
                 if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
-                return;
+                if (combat.XpOf(enemy, combat.ActiveSkillId) == shownXp) return; // else a level was won, and it pays less now
             }
             shownDetailsEnemy = enemy;
             shownDetailsForm = ShownForm;
@@ -563,7 +564,9 @@ namespace Pachari.UI
                 hitChanceStat = AddEnemyStat("YOUR HIT CHANCE", HitChanceText(enemy));
             }
             foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
-            AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
+            AddEnemyStat("XP REWARD", (shownXp = combat.XpOf(enemy, combat.ActiveSkillId)).ToString("N0"));
+            if (combat.XpLeft(enemy, combat.ActiveSkillId) < 1)
+                AddEnemyStat("LOW LEVEL", "less XP").parent.tooltip = "This enemy is far below your level, so it gives less XP. Its gold and its loot stay the same.";
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));

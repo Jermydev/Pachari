@@ -39,7 +39,7 @@ namespace Pachari.Tests
             long weapon = session.Skills.GetXp(style);
             for (int i = 0; i < 20000 && !won; i++) session.Combat.Tick(.1f);
             Assert.IsTrue(won);
-            double plain = GuardRules.Shared(Stance.Attack, foe.ExperienceReward).weapon;
+            double plain = GuardRules.Shared(Stance.Attack, session.Combat.XpOf(foe, style)).weapon;
             return (100 * ((session.Skills.GetXp(style) - weapon) / plain - 1), session.ExtraXpBonusPercent("defence"));
         }
 
