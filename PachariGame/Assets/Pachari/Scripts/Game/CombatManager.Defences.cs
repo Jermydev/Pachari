@@ -98,6 +98,7 @@ namespace Pachari.Game
             else held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
             if (LastBlow >= playerHealth && LastStand()) LastBlow = playerHealth - 1;
+            if (trial) NoteReserve(LastBlow);
             playerHealth -= LastBlow;
             DamageTaken += LastBlow;
             if (held > 0) BarrierHit?.Invoke(held);
