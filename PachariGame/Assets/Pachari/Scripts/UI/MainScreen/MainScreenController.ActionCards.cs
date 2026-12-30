@@ -165,7 +165,7 @@ namespace Pachari.UI
             float minWidth = selected?.Id switch
             {
                 "hunting" => 290, "fishing" => 335, "cooking" => 276,
-                "leatherworking" => 286, "woodworking" => 300, _ => CardMinWidth
+                "leatherworking" => 286, "woodworking" or "runecarving" => 300, _ => CardMinWidth
             };
             int columns = Mathf.Max(1, Mathf.FloorToInt(width / (minWidth + CardGap)));
             if (container.ClassListContains("armor-recipes")) columns = Mathf.Clamp(columns, 1, 2);
@@ -510,8 +510,8 @@ namespace Pachari.UI
             if (card.Info.text != text) card.Info.text = text;
             sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
             parts ??= XpBonusText.Parts(sources);
-            card.Info.tooltip = XpBonusText.TooltipWith(card.Action.Xp, boosted, parts);
-            SetTooltipNote(card.Root, boosted != card.Action.Xp ? parts : "");
+            card.Info.tooltip = XpBonusText.TooltipWith(card.Action.XpFor(playerSkills), boosted, parts);
+            SetTooltipNote(card.Root, boosted != card.Action.XpFor(playerSkills) ? parts : "");
         }
 
         private void RefreshCardTime(SkillAction action, ActionCard card)
