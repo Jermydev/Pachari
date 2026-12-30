@@ -97,7 +97,7 @@ namespace Pachari.Tests
             Wear(EquipmentSlot.Tool, crafted.Where(i => i.Fits(style, EquipmentSlot.Tool) && !i.IsCrossbow && !i.IsHeavy() && !i.IsSpear() && !i.IsWand()).OrderByDescending(i => i.CombatPower).ThenBy(i => i.Id, StringComparer.Ordinal).First());
             if (style == "ranged")
             {
-                var arrows = crafted.Where(i => i.IsAmmo && !i.IsBoltAmmo).OrderByDescending(i => i.AmmoDamagePercent).First();
+                var arrows = crafted.Where(i => i.IsAmmo && !i.IsBoltAmmo && !i.IsRune).OrderByDescending(i => i.AmmoDamagePercent).First();
                 Wear(EquipmentSlot.Ammo, arrows);
                 session.Inventory.Set(arrows.Id, 1_000_000);
             }

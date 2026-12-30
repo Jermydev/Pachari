@@ -135,6 +135,21 @@ namespace Pachari.Skills
         }
 
         // What an action pays without any bonus (see SkillPace).
+        /// <summary>
+        /// The XP of one round for this player. Staffs and wands moved from Woodworking to Runecarving, and who could make one goes on making it. Above their level
+        /// it pays only like the best staff or wand of their own level: otherwise 170 Heartwood Staffs would give the first 60 levels.
+        /// </summary>
+        public int XpFor(PlayerSkills skills)
+        {
+            if (skill == null || skill.Id != "runecarving" || skills == null) return Xp;
+            int level = skills.GetLevel(skill.Id);
+            if (level >= requiredLevel) return Xp;
+            int best = 0;
+            foreach (var other in skill.Actions)
+                if (other != null && other.requiredLevel <= level && other.item != null && other.item.CombatPower > 0) best = Math.Max(best, other.Xp);
+            return Math.Min(Xp, best);
+        }
+
         private int Paced(int written) => skill == null ? written : SkillPace.Apply(written, skill.Id, skill.Group, requiredLevel);
 
         private int CurveXp()
@@ -148,6 +163,7 @@ namespace Pachari.Skills
             if (requiredLevel <= 30) return own;
             double effort = 0;
             foreach (var input in Ingredients) if (!input.burns) effort += input.quantity;
+            if (Item is { IsRune: true }) effort = 5; // some take six buckets of water, some two logs: the same work
             double weight = 1 + Math.Min(12, effort - 1) * tuning.perInput;
             double curve = tuning.amplitude * (Math.Pow(tuning.growth, requiredLevel - 30) - 1);
             // Finishing work pays up to 30% more at the top of the forge.
@@ -176,6 +192,7 @@ namespace Pachari.Skills
             "smithing"       => new CraftCurve(11.3, 1.115, .3),
             "weaving"        => new CraftCurve(2.7, 1.15, .5),
             "woodworking"    => new CraftCurve(8.3, 1.105, .5),
+            "runecarving"    => new CraftCurve(8.4, 1.11, .5),
             // Cooking pays 70% of each recipe's own XP so the first 40 levels last a couple of days, then climbs steeply.
             // Dishes with a farmed crop are left out of the 60 days (BalanceTests): they pay 20% more on top.
             "cooking"        => new CraftCurve(8.4, 1.13, .5, .7),

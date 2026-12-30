@@ -143,7 +143,7 @@ namespace Pachari.Tests
 
         // ---- Crafting skills: counted with the time to gather everything the recipes use ----
 
-        private static readonly string[] CraftingSkills = { "alchemy", "cooking", "leatherworking", "smithing", "weaving", "woodworking" };
+        private static readonly string[] CraftingSkills = { "alchemy", "cooking", "leatherworking", "smithing", "weaving", "woodworking", "runecarving" };
 
         /// <summary>Seconds to get one unit of an ingredient: for "any fish" the cheapest fish of its tier.</summary>
         internal static double IngredientSeconds(SkillDatabase database, System.Collections.Generic.Dictionary<string, double> cost, RecipeIngredient input)
@@ -202,10 +202,10 @@ namespace Pachari.Tests
         }
 
         /// <summary>What a crafting skill can do at a level: each recipe with the time its ingredients take.</summary>
-        private static double[] CraftingHours(SkillDatabase database, string skillId, bool buys = true, System.Action<UpgradeBuyer> dress = null)
+        internal static double[] CraftingHours(SkillDatabase database, string skillId, bool buys = true, System.Action<UpgradeBuyer> dress = null, System.Func<SkillAction, bool> only = null)
         {
             var cost = SecondsPerItem(database);
-            var works = database.Get(skillId).Actions.Where(a => a != null && a.Category != "Relics").Select(a => (a.RequiredLevel, work: new UpgradeBuyer.Work
+            var works = database.Get(skillId).Actions.Where(a => a != null && a.Category != "Relics" && (only == null || only(a))).Select(a => (a.RequiredLevel, work: new UpgradeBuyer.Work
             {
                 Xp = a.Xp, OwnSeconds = a.Duration, Gold = UpgradeBuyer.ValueOf(a),
                 MaterialSeconds = a.Ingredients.Sum(i => i.quantity * IngredientSeconds(database, cost, i)),
