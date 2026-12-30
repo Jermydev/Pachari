@@ -344,7 +344,7 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 - coalbrand, dawnfruit_seed, deep_shaft_helmet, duskberry_seed, elite_riftspindle, elite_rootwall, elite_tideglass, elite_veinheart, elite_wyrmshield, emberroot_seed, frostmelon_seed, riftspindle, rootwall, silverbeet_seed, sunpin, tideglass, veinheart, wyrmshield
 - gray stone, like the heap in the mine: pine_bolts, stone, stone_arrowheads, stone_bolt_heads, stone_boots, stone_chestplate, stone_helmet, stone_leggings, stone_mace, stone_sword, wood_arrow
 - black Obsidian: ash_arrows, ash_bolts, obsidian, obsidian_arrowheads, obsidian_bar, obsidian_bolt_heads, obsidian_boots, obsidian_chestplate, obsidian_helmet, obsidian_leggings, obsidian_mace
-- maces: aetherite_mace, cobalt_mace, copper_mace, iron_mace, silver_mace, starmetal_mace, steel_mace
+- maces: aetherite_mace, bloodstone_mace, cobalt_mace, copper_mace, iron_mace, silver_mace, starmetal_mace, steel_mace
 - mauls: icebreaker_maul, karns_forge_maul, last_word_maul
 - bows: ash_bow, birch_bow, bow_of_the_silent_moon, briarstring, cedar_bow, cinderhorn_bow, coilspring_bow, coral_bow, dunewind_bow, duskwyrm_bow, elderwood_bow, elite_briarstring, elite_nightthread, falconer_bow, galeshriek_bow, horn_bow_of_the_wild_hunt, ironwood_bow, mirejaw_bow, nightmaw_bow, nightthread, oak_bow, redwood_bow, rough_bow, starwood_bow, tidemother_bow, whitewind_bow
 - others: goblin_toasting_fork, kilnblade, rime_crosier, scythe_of_plenty, thorn_lance
