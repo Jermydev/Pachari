@@ -14,7 +14,11 @@
     --plate: url("../Art/UI/Painted/plate.png");
     --plate-lit: url("../Art/UI/Painted/plate_lit.png");
     --plate-on: url("../Art/UI/Painted/plate_on.png");
-    /* Only for gear and the classes: the same thin line, and a plain dark gray in it. */
+    /* The box round everything that stands on a page: a thin line and a dark gray that lets a little of the page through. How much is in these three pictures only. */
+    --box: url("../Art/UI/Painted/box.png");
+    --box-lit: url("../Art/UI/Painted/box_lit.png");
+    --box-on: url("../Art/UI/Painted/box_on.png");
+    /* The same with a full gray, only for worn gear, special attacks and the classes: they lie on wood, which must not shine through. */
     --slot: url("../Art/UI/Painted/slot.png");
     --slot-lit: url("../Art/UI/Painted/slot_lit.png");
     --slot-on: url("../Art/UI/Painted/slot_on.png");

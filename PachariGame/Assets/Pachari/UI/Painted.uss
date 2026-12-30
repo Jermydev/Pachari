@@ -405,7 +405,7 @@
 .computer .scene-farming #skill-backdrop { opacity: 0.78; }
 .computer .scene-fishing #skill-backdrop { opacity: 0.84; }
 .farm-seed__picture { width: 78px; height: 78px; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.computer .farm-seed--chosen > .farm-seed__picture.farm-seed__picture { background-image: var(--slot-on); }
+.computer .farm-seed--chosen > .farm-seed__picture.farm-seed__picture { background-image: var(--box-on); }
 .farm-seed--closed > .farm-seed__picture { scale: 1; --unity-image-tint-color: rgb(82, 72, 92); }
 .farm-seed__count { height: 28px; margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: bold; -unity-text-align: middle-center; color: var(--words); text-shadow: 0 1px 2px rgb(0, 0, 0); }
 .farm-seed__name { margin: 2px 0 0 0; padding: 0; font-size: var(--text-17); -unity-text-align: upper-center; white-space: nowrap; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -464,8 +464,8 @@
 .water-catch { flex-shrink: 0; margin: 10px 0 0 0; }
 .water-catch__groups { flex-direction: row; flex-wrap: wrap; }
 .catch-group { flex-direction: row; margin: 0 22px 6px 0; padding: 0; }
-.computer .catch { width: 154px; align-items: center; margin: 0 8px 0 0; padding: 8px 5px 9px 5px; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; }
-.computer .catch:hover, .computer .catch:focus { background-image: var(--slot-lit); }
+.computer .catch { width: 154px; align-items: center; margin: 0 8px 0 0; padding: 8px 5px 9px 5px; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; }
+.computer .catch:hover, .computer .catch:focus { background-image: var(--box-lit); }
 .catch__picture { width: 108px; height: 88px; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .catch-group--junk .catch__picture { width: 90px; height: 88px; margin-top: 0; }
 .catch__chance { height: 32px; margin: 0; padding: 0; font-size: var(--text-22); -unity-font-style: bold; -unity-text-align: middle-center; color: var(--words); text-shadow: 0 1px 2px rgb(0, 0, 0); }
@@ -644,16 +644,16 @@
 
 /* ===== Trophies and requests: plain on their board ===== */
 .computer .trophies__place { align-items: center; }
-.computer .records-row.trophies__pick, .computer .records-row.trophies__pick:hover, .computer .records-row.trophies__pick:focus { width: 96%; height: 108px; margin: 0; padding: 6px 10px; background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .records-row.trophies__pick:hover, .computer .records-row.trophies__pick:focus { background-image: var(--slot-lit); }
-.computer .records-row.trophies__pick.stories__story--shown, .computer .records-row.trophies__pick.stories__story--shown:hover, .computer .records-row.trophies__pick.stories__story--shown:focus { background-image: var(--slot-on); }
+.computer .records-row.trophies__pick, .computer .records-row.trophies__pick:hover, .computer .records-row.trophies__pick:focus { width: 96%; height: 108px; margin: 0; padding: 6px 10px; background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .records-row.trophies__pick:hover, .computer .records-row.trophies__pick:focus { background-image: var(--box-lit); }
+.computer .records-row.trophies__pick.stories__story--shown, .computer .records-row.trophies__pick.stories__story--shown:hover, .computer .records-row.trophies__pick.stories__story--shown:focus { background-image: var(--box-on); }
 .computer .trophies__picture { width: 92px; height: 92px; margin-right: 14px; }
 .computer .trophies__place .button { align-self: center; margin: 2px 0 6px 0; }
 .computer .trophies__place .button:disabled { visibility: hidden; }
 .computer .sets__pieces { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .trophies__heading { margin: 8px 0 4px 8px; font-size: var(--text-19); color: var(--words); }
-.computer .records-row.sets__piece.trophies__tile, .computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { min-height: 106px; margin: 0 0.4% 8px 0.4%; padding: 6px 10px; background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { background-image: var(--slot-lit); }
+.computer .records-row.sets__piece.trophies__tile, .computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { min-height: 106px; margin: 0 0.4% 8px 0.4%; padding: 6px 10px; background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
+.computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { background-image: var(--box-lit); }
 .computer .trophies__pick .secrets__name, .computer .trophies__tile .secrets__name { font-size: var(--text-18); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .trophies__pick .stories__count, .computer .trophies__tile .secrets__text { font-size: var(--text-16); color: var(--words-quiet); }
 .computer .trophies__tile--up .secrets__text { color: var(--good); }
@@ -728,15 +728,15 @@
 .computer .sets__claimed { font-size: var(--text-18); color: var(--good); }
 .computer .sets__bar { height: 8px; margin: 2px 14px 14px 0; border-width: 0; border-radius: 4px; background-color: rgba(6, 4, 8, 0.939); }
 .computer .sets__bar > .pet-growth__fill { background-color: var(--bar); }
-.computer .records-row.sets__piece, .computer .records-row.sets__piece:hover, .computer .records-row.sets__piece:focus { background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-height: 94px; margin: 0 0.45% 8px 0.45%; padding: 6px 10px; }
-.computer .records-row.sets__piece:hover, .computer .records-row.sets__piece:focus { background-image: var(--slot-lit); }
+.computer .records-row.sets__piece, .computer .records-row.sets__piece:hover, .computer .records-row.sets__piece:focus { background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-height: 94px; margin: 0 0.45% 8px 0.45%; padding: 6px 10px; }
+.computer .records-row.sets__piece:hover, .computer .records-row.sets__piece:focus { background-image: var(--box-lit); }
 .computer .sets__picture { width: 80px; height: 80px; }
 .computer .sets__name { font-size: var(--text-17); color: var(--words); }
 .computer .sets__piece--missing .sets__name { color: var(--words-quiet); }
 .computer.text-140 .records-row.sets__piece { width: 48%; }
 /* the secret recipes */
-.computer .records-row.secrets__card, .computer .records-row.secrets__card:hover, .computer .records-row.secrets__card:focus { background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-height: 104px; margin: 0 0 8px 0; padding: 6px 12px; }
-.computer .records-row.secrets__card:hover, .computer .records-row.secrets__card:focus { background-image: var(--slot-lit); }
+.computer .records-row.secrets__card, .computer .records-row.secrets__card:hover, .computer .records-row.secrets__card:focus { background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; min-height: 104px; margin: 0 0 8px 0; padding: 6px 12px; }
+.computer .records-row.secrets__card:hover, .computer .records-row.secrets__card:focus { background-image: var(--box-lit); }
 .computer .secrets__card--hidden { opacity: 1; }
 .computer .secrets__picture { width: 86px; height: 86px; margin-right: 16px; }
 .computer .secrets__card--hidden .secrets__name { display: none; }
@@ -926,7 +926,7 @@
 .pets__shelf { flex-direction: row; margin: 0 0 12px 0; background-image: var(--shelf); background-size: 100% 26px; background-position-x: left; background-position-y: bottom 26px; background-repeat: no-repeat; }
 .computer .pets__one, .computer .pets__one:hover, .computer .pets__one:focus { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; align-items: center; margin: 0; padding: 0 0 0 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .pets__picture { width: 126px; height: 134px; max-width: 100%; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.computer .pets__one--shown > .pets__picture.pets__picture { background-image: var(--slot-on); }
+.computer .pets__one--shown > .pets__picture.pets__picture { background-image: var(--box-on); }
 .pets__one--missing > .pets__picture, .pets__one--missing > .pets__large { --unity-image-tint-color: rgb(76, 68, 80); }
 .pets__name { height: 38px; margin: 14px 0 0 0; padding: 2px 6px 10px 6px; font-size: var(--text-18); -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer.larger-text .pets__name { padding: 2px 0 10px 0; font-size: var(--text-15); }
@@ -1357,7 +1357,7 @@
 .computer .dungeon-view .dungeon-tab, .computer .dungeon-view .dungeon-tab:hover, .computer .dungeon-view .dungeon-tab.dungeon-tab--locked, .computer .dungeon-view .dungeon-tab.combat-area-choice--selected, .computer .dungeon-view .dungeon-tab.combat-area-choice--selected:hover { flex-direction: column; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; width: auto; min-width: 0; min-height: 0; height: 124px; margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .dungeon-view .dungeon-tab.combat-area-choice--selected, .computer .dungeon-view .dungeon-tab.combat-area-choice--selected:hover { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 74px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
 .computer .dungeon-tab__chest { display: flex; width: 92%; height: 86px; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.computer .dungeon-tab.combat-area-choice--selected > .dungeon-tab__chest { background-image: var(--slot-on); }
+.computer .dungeon-tab.combat-area-choice--selected > .dungeon-tab__chest { background-image: var(--box-on); }
 .computer .dungeon-tab--locked .dungeon-tab__chest { --unity-image-tint-color: rgb(78, 72, 82); }
 .computer .dungeon-tab__level { display: flex; flex-direction: row; height: 24px; margin: 0; padding: 0; }
 .computer .dungeon-tab__level > .unity-label { margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: bold; -unity-text-align: middle-center; color: var(--words); text-shadow: 0 1px 2px rgb(0, 0, 0); }
@@ -1477,7 +1477,7 @@
 .computer .combat-equipment-picker__items > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container, .computer .skill-equipment-modal__items > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; align-items: stretch; padding: 0; }
 .computer .combat-equipment-choice, .computer .combat-equipment-choice:hover, .computer .combat-equipment-choice:disabled, .computer .skill-equipment-choice, .computer .skill-equipment-choice:hover, .computer .skill-equipment-choice:disabled { flex-direction: column; align-items: center; justify-content: flex-start; width: 20%; height: auto; min-height: 0; margin: 0 0 18px 0; padding: 0; opacity: 1; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-image: var(--shelf); background-size: 100% 26px; background-position-x: left; background-position-y: top 104px; background-repeat: no-repeat; }
 .computer .combat-equipment-choice__icon, .computer .skill-equipment-choice__icon { width: 104px; height: 104px; margin: 4px 0 32px 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
-.computer .combat-equipment-choice:hover > .combat-equipment-choice__icon, .computer .combat-equipment-choice:focus > .combat-equipment-choice__icon, .computer .skill-equipment-choice:hover > .skill-equipment-choice__icon, .computer .skill-equipment-choice:focus > .skill-equipment-choice__icon { background-image: var(--slot-lit); }
+.computer .combat-equipment-choice:hover > .combat-equipment-choice__icon, .computer .combat-equipment-choice:focus > .combat-equipment-choice__icon, .computer .skill-equipment-choice:hover > .skill-equipment-choice__icon, .computer .skill-equipment-choice:focus > .skill-equipment-choice__icon { background-image: var(--box-lit); }
 .computer .combat-equipment-choice:disabled > Image, .computer .skill-equipment-choice:disabled > Image { --unity-image-tint-color: rgb(108, 100, 104); }
 .computer .combat-equipment-choice__details, .computer .skill-equipment-choice__details { width: 100%; flex-grow: 0; flex-shrink: 0; flex-basis: auto; align-items: center; padding: 0 6px; margin: 0; }
 .computer .combat-equipment-choice__name, .computer .skill-equipment-choice__name { margin: 0 0 2px 0; padding: 0; font-size: var(--text-18); white-space: normal; -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -1960,7 +1960,7 @@
 .computer .welcome-find > .welcome-find__icon,
 .computer .welcome__item > .welcome__item-icon,
 .computer .equipment-tooltip__header > .equipment-tooltip__icon {
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; background-image: var(--box); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced;
 }
 .computer .bank-slot:hover .bank-slot__icon,
 .computer .bank-slot:focus .bank-slot__icon,
@@ -1980,8 +1980,8 @@
 .computer .records-row.item-route:hover > .item-route__picture,
 .computer .records-row.item-route:focus > .item-route__picture,
 .computer .combat-equipment-choice:hover > .combat-equipment-choice__icon,
-.computer .skill-equipment-choice:hover > .skill-equipment-choice__icon { background-image: var(--slot-lit); }
-.computer .bank-slot.bank-slot--selected .bank-slot__icon, .computer .dungeon-tab.combat-area-choice--selected > .dungeon-tab__chest, .computer .farm-seed.farm-seed--chosen > .farm-seed__picture, .computer .pets__one.pets__one--shown > .pets__picture { background-image: var(--slot-on); }
+.computer .skill-equipment-choice:hover > .skill-equipment-choice__icon { background-image: var(--box-lit); }
+.computer .bank-slot.bank-slot--selected .bank-slot__icon, .computer .dungeon-tab.combat-area-choice--selected > .dungeon-tab__chest, .computer .farm-seed.farm-seed--chosen > .farm-seed__picture, .computer .pets__one.pets__one--shown > .pets__picture { background-image: var(--box-on); }
 /* How far the thing stays away from the edge: a little for a small one, more for a large one. */
 .computer .fishing-menu__row > .fishing-menu__icon { width: 40px; height: 40px; padding: 4px; }
 .computer .gather-panel .gather-card .action-card__need-icon, .computer .combat-enemy-sheet .drop-chip__icon, .computer .records-row > .item-route__picture, .computer .bounty__goods > .bounty__item, .computer .quest-reward-chip > .quest-reward-chip__icon, .computer .class-card__weapon-icon, .computer .dungeon-preview__drops > .drop-chip > .drop-chip__icon { padding: 4px; }
