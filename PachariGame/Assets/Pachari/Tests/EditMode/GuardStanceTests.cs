@@ -138,7 +138,7 @@ namespace Pachari.Tests
             var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).ToList();
             foreach (var stance in Ways.Where(w => w != Stance.HeavyBlows))
             {
-                var session = Player(7, style, stance);
+                var session = Player(6, style, stance); // from 7 on the boots of the next set are there already
                 foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(id == "defence" ? 2 : 27));
                 double heavy = session.Combat.IncomingDamageFrom(golem, style) * BossMoves.StrongBlow * session.Combat.HeavyThrough(style);
                 bool takesAll = heavy >= session.Combat.PlayerMaximumHealth;
