@@ -187,6 +187,105 @@ def woodworking(r, k):
     return mix(0.7, (0, stroke(0.17, 1800, 3200), 0.8), (0.19, stroke(0.17, 2900, 1600), 0.7), (0.42, wood(r, r.uniform(430, 520), 0.16, 34), 1.0), (0.42, thump(160, 0.5, 0.1), 0.5))
 
 
+# A chisel in stone. The owner wanted to hear real chiseling, so nothing here has a note: every stroke is made of many knocks that are too short for one.
+def grain(r, f, gone):
+    """One tiny damped knock at about this height, gone after so many seconds."""
+    t = t_of(gone * 1.3)
+    return np.sin(TAU * f * t + r.uniform(0, TAU)) * np.exp(-t * 4.6 / gone) * np.clip(t / 0.00012, 0, 1)
+
+
+def put(y, at, x, g):
+    a = n_of(at)
+    if a < len(y):
+        x = x[:len(y) - a]
+        y[a:a + len(x)] += x * g
+
+
+def chisel(r, low, high, count=6):
+    """The steel of one chisel: a few heights far from any simple ratio, so together they are a tick and no note."""
+    while True:
+        f = np.sort(np.exp(r.uniform(np.log(low), np.log(high), count)))
+        if (f[1:] / f[:-1]).min() > 1.09 and all(abs(a / c - n) > 0.07 for a in f for c in f if a > c for n in (1.5, 2, 3)): return f
+
+
+def hammer_on(r, steel):
+    """The hammer on the head of the chisel. The hand holds it, so it is gone at once."""
+    y = np.zeros(n_of(0.06))
+    for i, f in enumerate(steel):                           # each stroke lands a little elsewhere on the head
+        put(y, r.uniform(0, 0.0003), grain(r, f * r.uniform(0.985, 1.015), r.uniform(0.028, 0.046) * (steel[0] / f) ** 0.3), r.uniform(0.35, 1) / (1 + 0.18 * i))
+    for _ in range(9): put(y, r.uniform(0, 0.0012), grain(r, r.uniform(3500, 11500), 0.0022), r.uniform(0.3, 0.9))
+    return top(y)
+
+
+def crunch(r, seconds, low=700, high=5000, count=130):
+    """The stone gives way: many small breaks close together, some much stronger than others, fewer towards the end."""
+    y = np.zeros(n_of(seconds + 0.012))
+    for _ in range(count):
+        at = seconds * r.beta(0.75, 2.1)
+        f = np.exp(r.uniform(np.log(low), np.log(high)))
+        put(y, at, grain(r, f, r.uniform(2.2, 5.5) / f + 0.0009), min(5, (1 + r.pareto(1.7)) * 0.4) * (1 - at / seconds * 0.8) * (f / 2000) ** 0.75)
+    return top(np.tanh(y / (np.abs(y).max() + 1e-9) * 2.4))
+
+
+def slab(r, f, seconds):
+    """The weight of the stone under it, short and dry."""
+    t = t_of(seconds * 1.3)
+    y = sum(g * np.sin(TAU * f * m * t * r.uniform(0.98, 1.02) + p) * np.exp(-t * 4.6 / (seconds / m ** 0.6)) for m, g, p in ((1, 1, 0), (1.63, 0.55, 1.1), (2.37, 0.3, 2.3)))
+    return top(y * np.clip(t / 0.0012, 0, 1))
+
+
+def chip(r, f):
+    """A splinter of stone that lands."""
+    gone = r.uniform(0.002, 0.005)
+    y = np.zeros(n_of(gone * 1.6))
+    for m, g in ((1, 1), (r.uniform(1.31, 1.42), 0.7), (r.uniform(1.75, 1.9), 0.55), (r.uniform(2.5, 2.8), 0.3)): put(y, 0, grain(r, min(f * m, 14000), gone / m ** 0.5), g)
+    return top(y)
+
+
+def chips(r, count, start, end, loud, bouncing):
+    """What falls after a stroke: single splinters, fewer and quieter with time, and some of them bounce."""
+    parts = []
+    for _ in range(count):
+        p = r.beta(1.0, 2.2)
+        parts.append((start + p * (end - start), chip(r, np.exp(r.uniform(np.log(1500), np.log(6500)))), loud * (1 - 0.75 * p) * r.uniform(0.25, 1)))
+    for _ in range(bouncing):
+        at, gap, g, f = start + r.uniform(0.1, 0.35) * (end - start), r.uniform(0.045, 0.07), loud * r.uniform(0.8, 1.1), r.uniform(2300, 4800)
+        for _ in range(r.integers(3, 5)):
+            parts.append((at, chip(r, f * r.uniform(0.97, 1.03)), g))
+            at += gap
+            gap *= r.uniform(0.55, 0.68)
+            g *= r.uniform(0.55, 0.7)
+    return parts
+
+
+def stroke(r, steel, hard, weight, f, after, count, bouncing, bite, tick):
+    """One stroke: steel, stone, weight and what falls. A harder one (hard, 0 to 1) is louder and breaks more."""
+    parts = [(0, hammer_on(r, steel), tick * (0.75 + 0.25 * hard)), (0.0006, crunch(r, bite * (0.65 + 0.45 * hard), count=int(70 + 90 * hard)), 1.0),
+             (0.0004, slab(r, f * r.uniform(0.95, 1.05), r.uniform(0.040, 0.048)), weight * (0.6 + 0.4 * hard)), (r.uniform(0.028, 0.042), crunch(r, 0.007, 1200, 6000, 16), 0.16 * hard)]
+    parts += chips(r, count, after[0] * r.uniform(0.7, 1), after[1], 0.26 * (0.5 + 0.5 * hard), bouncing)
+    return mix(after[1] + 0.25, *[(at, x, g * hard) for at, x, g in parts])
+
+
+def runecarving(r, k):
+    """A few quick strokes of the chisel, uneven as a hand makes them, the last one the strongest, then the chips fall."""
+    times, hard, f, rounded = (((0, .172, .331, .545), (.55, .42, .62, 1), 245, 1.60067), ((0, .214, .405), (.5, .68, 1), 262, 1.62627), ((0, .138, .322, .468), (.48, .36, .58, 1), 230, 1.70868))[(k - 1) % 3]
+    r = np.random.default_rng(12560 + k)                    # the very takes that the owner heard and chose
+    steel, last = chisel(r, 2700, 8000), times[-1]
+    x = mix(last + 0.72, *[(at, stroke(r, steel, h, 0.40, f, (0.06, 0.15), 4, 0, 0.022, 1.75), 1) for at, h in zip(times[:-1], hard)],
+            (last, stroke(r, steel, 1, 0.46, f, (0.075, 0.34), 15, 2, 0.030, 1.6), 1))
+    y, soft = np.r_[x, np.zeros(n_of(0.06))], np.convolve(x, np.hanning(9) / np.hanning(9).sum(), "same")
+    for at, g in ((0.0071, .13), (0.0118, .10), (0.0193, .075), (0.0287, .05), (0.0402, .03)): put(y, at * r.uniform(0.95, 1.05), soft, g)     # the nearest wall: single answers, no hiss
+    y, n = top(y), len(y) * 2
+    f = np.fft.rfftfreq(n, 1 / SR)
+    y = top(np.fft.irfft(np.fft.rfft(y, n) * f ** 2 / (f ** 2 + 95 ** 2) / np.sqrt(1 + (f / 13500) ** 6))[:len(y)])
+    x = np.tanh(y * rounded) / np.tanh(rounded) * 0.85      # as loud as the other skills: -18.3 LUFS
+    live = np.where(np.abs(x) > 0.0022)[0]
+    x = x[max(0, live[0] - n_of(0.001)):live[-1] + n_of(0.02)]
+    x[:n_of(0.0004)] *= np.linspace(0, 1, n_of(0.0004))
+    x[-n_of(0.03):] *= np.linspace(1, 0, n_of(0.03)) ** 1.5
+    return x
+
+
 def herbalism(r, k):
     """A hand goes into the leaves and a stem snaps."""
     return mix(0.6, (0, rustle(0.3, 2000, 9000, r, 34), 0.7), (0.2, crack(0.02, 2500, 10000, 200, r), 1.0), (0.2, ring([r.uniform(1300, 1700), 3300], 0.08, 60, r), 0.5),
@@ -472,11 +571,11 @@ def chat(r, k):
     return mix(0.42, (0, bar(base), 0.9), (0.09, bar(base + 5), 1.0))
 
 
-# name: how it is made, takes, loudest 100 ms in dB, room
+# name: how it is made, takes, loudest 100 ms in dB (None: it comes finished), room
 SOUNDS = {
     "mining": (mining, 3, -14, 0.12), "woodcutting": (woodcutting, 3, -14, 0.12), "fishing": (fishing, 3, -15, 0.1), "cooking": (cooking, 3, -15, 0.08),
     "alchemy": (alchemy, 3, -15, 0.1), "smithing": (smithing, 3, -14, 0.12), "woodworking": (woodworking, 3, -15, 0.08), "herbalism": (herbalism, 3, -16, 0.08),
-    "leatherworking": (leatherworking, 3, -15, 0.08), "weaving": (weaving, 5, -15, 0.08), "melee": (melee, 3, -14, 0.1), "ranged": (ranged, 3, -14, 0.1),
+    "leatherworking": (leatherworking, 3, -15, 0.08), "weaving": (weaving, 5, -15, 0.08), "runecarving": (runecarving, 3, None, 0), "melee": (melee, 3, -14, 0.1), "ranged": (ranged, 3, -14, 0.1),
     "magic": (magic, 3, -14, 0.14), "defence": (defence, 3, -14, 0.1), "hunting": (hunting, 3, -14, 0.1), "levelup": (levelup, 3, -12, 0.16),
     "cue_raredrop": (raredrop, 3, -13, 0.16), "cue_questdone": (questdone, 3, -13, 0.14), "cue_legendary": (legendary, 2, -11, 0.18), "cue_fall": (fall, 3, -14, 0.14),
     "cue_golden": (golden, 3, -13, 0.16), "cue_special": (special, 4, -14, 0.1), "cue_bossmove": (bossmove, 3, -12, 0.14), "cue_friend": (friend, 3, -13, 0.16),
@@ -515,6 +614,7 @@ def render(name, take):
     make, _, db, wet = SOUNDS[name]
     r = np.random.default_rng(sum(map(ord, name)) * 10 + take)
     raw = make(r, take)
+    if db is None: return raw
     # The filter works on the whole spectrum, so the hard start of a sound would come round again as a faint tick
     # at its end. A stretch of silence takes that tick, and is cut off again.
     dry = band(np.r_[raw, np.zeros(n_of(0.25))], 50, 13000)[:len(raw)]
