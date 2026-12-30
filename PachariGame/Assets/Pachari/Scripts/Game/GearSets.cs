@@ -201,7 +201,7 @@ namespace Pachari.Game
                 session.Combat.TellOutfit(report.Text); // first: the page is drawn again with the swap
                 session.Equipment.Swap(changes.Select(c => (c.Owner, c.Slot, c.Wanted)).ToList(), session.Inventory);
             }
-            if (set.Style != "melee" && set.DamageType != ChosenFor(set.Style))
+            if (set.Style != "melee" && set.DamageType != ChosenFor(set.Style) && session.Combat.IsOpen(set.DamageType))
             {
                 if (session.Combat.IsTypeFixed(set.Style)) report.Problems.Add(session.Combat.TypeStaysText(set.Style));
                 else { session.Combat.ChooseType(set.DamageType); report.Changed++; session.Combat.TellOutfit(report.Text); }

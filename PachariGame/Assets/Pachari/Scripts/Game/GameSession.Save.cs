@@ -368,7 +368,7 @@ namespace Pachari.Game
             data.arrowRuleTold = !Combat.OldArrowRule; // as the crops: the time away of an older save is still owed until it has been counted
             data.firstArrowsGiven = firstArrowsGiven;
             data.runeRuleTold = !Combat.OldRuneRule;
-            data.firstRunesGiven = firstRunesGiven;
+            data.runeHintTold = runeHintTold;
             data.arrowsAreShots = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);

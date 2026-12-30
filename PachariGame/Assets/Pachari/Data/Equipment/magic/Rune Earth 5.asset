@@ -23,7 +23,7 @@ MonoBehaviour:
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
-  requiredSkillLevel: 73
+  requiredSkillLevel: 75
   toolTier: 0
   biteSeconds: 0
   baitJunkPercent: 0

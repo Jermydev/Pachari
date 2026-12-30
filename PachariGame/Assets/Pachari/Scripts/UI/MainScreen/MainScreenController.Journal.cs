@@ -38,6 +38,7 @@ namespace Pachari.UI
             session.Stories.Found += OnStoryPage;
             session.Fire.Came += OnFireCame;
             session.Secrets.Learned += OnSecretRecipe;
+            session.RunesMissing += OnRunesMissing;
             newPages.Clear();
             RefreshJournalButton();
         }
@@ -50,8 +51,12 @@ namespace Pachari.UI
             journalSession.Stories.Found -= OnStoryPage;
             journalSession.Fire.Came -= OnFireCame;
             journalSession.Secrets.Learned -= OnSecretRecipe;
+            journalSession.RunesMissing -= OnRunesMissing;
             journalSession = null;
         }
+
+        // A new mage has no runes. A click opens the shop, which sells the first ones.
+        private void OnRunesMissing() => ShowContentToast(database?.FindItem("rune_fire_1")?.Icon, AmmoWords.FirstRunesTitle, AmmoWords.FirstRunesFrom, () => ShowShopOn("magic"));
 
         private void OnJournalChanged()
         {

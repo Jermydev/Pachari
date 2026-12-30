@@ -26,9 +26,10 @@ namespace Pachari.Game
         public const int PotionsForAll = 30;
 
         /// <summary>Why nobody sells this health potion to the player: only people who could brew the stronger kinds get them, from the shop, Garrick and
-        /// the peddler alike. Empty when they do, and for everything else.</summary>
+        /// the peddler alike. And the runes of an element only from its level on. Empty when they do, and for everything else.</summary>
         public string WhyNotSold(ItemDefinition potion)
         {
+            if (potion is { IsRune: true }) return Skills.GetLevel("magic") >= potion.RequiredSkillLevel ? "" : AmmoWords.OpensAt(potion.RuneElement, potion.RequiredSkillLevel);
             int level = PotionPlaces.BrewLevel(skillDatabase, potion);
             return level < PotionsForAll || Skills.GetLevel("alchemy") >= level ? "" : $"{(StorySwitch.IsOn ? "Ysolde sells these only" : "These are sold only")} to people who know what is in them. Alchemy {level}.";
         }

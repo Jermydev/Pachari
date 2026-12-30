@@ -15,17 +15,17 @@ namespace Pachari.Editor
     public static class RuneGenerator
     {
         /// <summary>
-        /// For each grade the Magic level at which it can be cast with, and the Alchemy level that will make it. The elements open their grades one after the other, so there is
-        /// something new every few levels, and none is ever more than one grade ahead of the last. And what goes into the stone for this element.
+        /// For each grade the Magic level at which it can be cast with, and the Alchemy level that will make it. One element after the other opens, a level or two
+        /// apart, and about ten levels after the last of them the first one opens its next grade. And what goes into the stone for this element.
         /// </summary>
         private static readonly (CombatDamageType element, int[] magic, int[] alchemy, string with, int count)[] Elements =
         {
-            (CombatDamageType.Fire,      new[] { 1, 11, 29, 47, 64, 82 }, new[] { 1, 12, 29, 47, 65, 83 }, "pine_logs", 2),
-            (CombatDamageType.Water,     new[] { 1, 14, 32, 49, 67, 86 }, new[] { 1, 14, 32, 49, 67, 86 }, "water_bucket", 6),
-            (CombatDamageType.Ice,       new[] { 1, 17, 34, 53, 71, 89 }, new[] { 1, 17, 34, 53, 72, 89 }, "mint", 2),
-            (CombatDamageType.Earth,     new[] { 1, 21, 38, 56, 73, 91 }, new[] { 1, 21, 39, 56, 73, 92 }, "sand_bucket", 6),
-            (CombatDamageType.Lightning, new[] { 1, 23, 41, 58, 76, 94 }, new[] { 1, 23, 41, 59, 76, 94 }, "nettle", 2),
-            (CombatDamageType.Wind,      new[] { 1, 26, 44, 61, 79, 97 }, new[] { 1, 26, 44, 62, 79, 97 }, "chicken_feather", 6),
+            (CombatDamageType.Fire,      new[] { 1, 20, 37, 54, 71, 88 }, new[] { 1, 12, 29, 47, 65, 83 }, "pine_logs", 2),
+            (CombatDamageType.Water,     new[] { 3, 21, 38, 55, 72, 89 }, new[] { 1, 14, 32, 49, 67, 86 }, "water_bucket", 6),
+            (CombatDamageType.Ice,       new[] { 5, 23, 40, 57, 74, 91 }, new[] { 1, 17, 34, 53, 72, 89 }, "mint", 2),
+            (CombatDamageType.Earth,     new[] { 7, 24, 41, 58, 75, 92 }, new[] { 1, 21, 39, 56, 73, 92 }, "sand_bucket", 6),
+            (CombatDamageType.Lightning, new[] { 9, 26, 43, 60, 77, 94 }, new[] { 1, 23, 41, 59, 76, 94 }, "nettle", 2),
+            (CombatDamageType.Wind,      new[] { 11, 27, 44, 61, 78, 95 }, new[] { 1, 26, 44, 62, 79, 97 }, "chicken_feather", 6),
         };
 
         /// <summary>The stone of each grade, the damage it adds in percent and the gold for ten.</summary>

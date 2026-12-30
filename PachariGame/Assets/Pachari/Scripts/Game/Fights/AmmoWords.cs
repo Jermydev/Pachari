@@ -62,8 +62,13 @@ namespace Pachari.Game
         public const string ElementHelp = "A wand uses 1 rune of it for each spell, a staff 2.";
         /// <summary>On the button of an element without runes.</summary>
         public static string NoRunes(CombatDamageType element) => $"You have no {Runes(element)}.";
+        /// <summary>An element above the player's level: on its button, in the shop, and when it is chosen all the same.</summary>
+        public static string OpensAt(CombatDamageType element, int level) => $"{DamageWords.Name(element)} opens at Mage level {level}.";
 
         // ---- News ----
+
+        /// <summary>Told once, with the first staff or wand and no runes: a message with a title, or one line after loading.</summary>
+        public const string FirstRunesTitle = "Spells need runes", FirstRunesFrom = "Carve your first fire runes with Runecarving, or buy some in the Shop.", FirstRunesHint = FirstRunesTitle + ". " + FirstRunesFrom;
 
         /// <summary>Told once to every mage from before the update.</summary>
         public const string RunesNote = "New: spells need runes now. Without them you do only half the damage and can lose fights you used to win. Buy the first ones in the Shop. A wand uses 1 for each spell, a staff 2. The element you choose decides which.";
