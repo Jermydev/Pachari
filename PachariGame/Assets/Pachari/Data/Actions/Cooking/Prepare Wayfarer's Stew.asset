@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cooking.wayfarers_stew
   displayName: Prepare Wayfarer's Stew
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
-  requiredLevel: 69
+  requiredLevel: 70
   duration: 3
   xp: 420
   item: {fileID: 11400000, guid: 02a6c6c85c05c4b40a8d80d4c5f518c7, type: 2}

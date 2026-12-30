@@ -212,22 +212,6 @@ namespace Pachari.Skills
             At(97, "woodworking", ("starwood_wand", 95));
             At(98, "woodworking", ("starwood_crossbow", 95));
             At(99, "woodworking", ("worldheart_bolts", 95));
-            // PROPOSAL of December 29, 2026, not yet approved: a few recipes one to four levels earlier, each to a level that was empty. To take it back, take these
-            // lines out and give the recipes the second number again.
-            At(3, "cooking", ("fillet_common", 5));
-            At(7, "cooking", ("perch_bread", 8));
-            At(13, "cooking", ("harvest_medley", 15));
-            At(14, "cooking", ("mutton_dumplings", 18));
-            At(23, "cooking", ("trout_chowder", 24));
-            At(28, "cooking", ("forgefire_pie", 30));
-            At(54, "cooking", ("moonpetal_roast", 55));
-            At(63, "cooking", ("cook_tuna", 65));
-            At(69, "cooking", ("wayfarers_stew", 70));
-            At(21, "leatherworking", ("deep_shaft_gloves", 22));
-            At(27, "leatherworking", ("deep_shaft_boots", 28));
-            At(33, "leatherworking", ("master_joiner_shoes", 34));
-            At(21, "weaving", ("timber_walker_cap", 23));
-            At(35, "woodworking", ("harbor_hand_tackle_box", 36));
             return all;
         }
     }

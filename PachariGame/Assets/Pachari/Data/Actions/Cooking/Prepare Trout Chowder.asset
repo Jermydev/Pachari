@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cooking.trout_chowder
   displayName: Prepare Trout Chowder
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
-  requiredLevel: 23
+  requiredLevel: 24
   duration: 3
   xp: 44
   item: {fileID: 11400000, guid: 4d61bb0441a79fc1629ec47102858a4b, type: 2}

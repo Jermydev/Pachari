@@ -15,7 +15,7 @@ MonoBehaviour:
   id: cooking.mutton_dumplings
   displayName: Prepare Mutton Dumplings
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
-  requiredLevel: 14
+  requiredLevel: 18
   duration: 3
   xp: 34
   item: {fileID: 11400000, guid: 608efbe5194b422a60ac51274937fcae, type: 2}

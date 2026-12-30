@@ -137,7 +137,7 @@ namespace Pachari.Tests
         public void WhatWasOpenStaysOpenForGoodAndNothingElseOpens([Values(1, 7, 20, 30, 46, 60, 69, 83, 95)] int level)
         {
             var old = GameSession.CreateNew(0, "Before", DateTime.UtcNow, db);
-            foreach (string skill in CraftLevels.All.Keys.Select(id => id.Substring(0, id.IndexOf('.'))).Distinct()) old.Skills.SetXp(skill, XpTable.XpForLevel(level));
+            foreach (string skill in new[] { "smithing", "woodworking", "mining" }) old.Skills.SetXp(skill, XpTable.XpForLevel(level));
             var data = Copy(old.ToSaveData(DateTime.UtcNow));
             (data.craftLevelsKnown, data.keptRecipes) = (false, null);
             var session = GameSession.FromSave(0, data, db);
