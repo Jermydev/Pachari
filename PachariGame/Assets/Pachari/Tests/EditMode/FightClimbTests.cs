@@ -24,7 +24,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var (best, hours, defence) = FightClimb.Climb(db, style);
-            Assert.That(hours[99] / 24, Is.InRange(26.0, 32), "days"); // sooner than before: the right kind of damage is a bonus on top, decided on December 26, 2026
+            Assert.That(hours[99] / 24, Is.InRange(26.0, 33), "days"); // sooner than before: the right kind of damage is a bonus on top, decided on December 26, 2026
             Assert.Less(hours[15], .4, "the first evening is as quick as before");
             Assert.Less(hours[50], 30, "hours to level 50");
             // From level 50 on each part of the way takes about the share of the time it takes in gathering.
@@ -105,7 +105,7 @@ namespace Pachari.Tests
             var session = FightClimb.Fighter(db, level, level);
             double area = FightClimb.Fights(db, session, style, true).First().Xp;
             foreach (var dungeon in FightClimb.Dungeons(db, session, style, true))
-                Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.16), dungeon.Name); // the Night Drake is weak to arrows
+                Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.17), dungeon.Name); // the Night Drake is weak to arrows
         }
 
         /// <summary>At the best enemies near the level: the whole kit of the tier against the one before.</summary>
@@ -171,9 +171,10 @@ namespace Pachari.Tests
         {
             Assert.AreEqual(1, FightPay.XpShare(1));
             Assert.AreEqual(1, FightPay.XpShare(8));
+            Assert.AreEqual((1, FightPay.LateXp, FightPay.LateXp), (FightPay.LateShare(45), FightPay.LateShare(55), FightPay.LateShare(99)));
             for (int level = 2; level <= 99; level++)
             {
-                Assert.That(FightPay.XpShare(level) / FightPay.XpShare(level - 1), Is.InRange(.94, 1.07), $"XP {level}");
+                Assert.That(FightPay.XpShare(level) / FightPay.XpShare(level - 1), Is.InRange(.93, 1.07), $"XP {level}");
                 Assert.That(FightPay.GoldShare(level) / FightPay.GoldShare(level - 1), Is.InRange(.87, 1.07), $"gold {level}");
             }
         }

@@ -4,8 +4,8 @@ namespace Pachari.Skills
 {
     /// <summary>
     /// What an enemy pays by its level. The XP written on the enemies gives a way to level 99 of about ten days; these shares
-    /// make it about 30 days of fighting without a pause and without any bonus, like gathering (FightClimbTests). The first
-    /// levels stay as quick as they were. The gold of a fight, less its potions, is about what good gathering of that level earns.
+    /// make it 25 to 27 days of fighting without a pause for a player with normal gear, crafted or from the chests, and about 30 with
+    /// only one crafted weapon and no necklace (FightClimbTests). The first levels stay as quick as they were. The gold of a fight, less its potions, is about what good gathering of that level earns.
     /// </summary>
     public static class FightPay
     {
@@ -18,8 +18,16 @@ namespace Pachari.Skills
             (1, 1), (5, .6), (9, .43), (20, .41), (30, .31), (40, .32), (50, .36), (60, .42), (65, .45), (75, .46), (85, .54), (92, .58), (98, .5)
         };
 
+        /// <summary>The one number for how long the later levels take: from level 55 on this part of the XP is paid, by the enemies and by the raid bosses alike. It falls in from
+        /// level 45 on. With it a fighter with normal gear is at level 99 after 25 to 27 days.</summary>
+        public const double LateXp = .82;
+        private static readonly (int level, double share)[] Late = { (45, 1), (55, LateXp) };
+
+        /// <summary>The part that is left of the XP at this level because of <see cref="LateXp"/>.</summary>
+        public static double LateShare(int level) => At(Late, level);
+
         /// <summary>The share of its written XP that an enemy of this level pays.</summary>
-        public static double XpShare(int enemyLevel) => At(Xp, enemyLevel);
+        public static double XpShare(int enemyLevel) => At(Xp, enemyLevel) * LateShare(enemyLevel);
 
         /// <summary>The same for its gold.</summary>
         public static double GoldShare(int enemyLevel) => At(Gold, enemyLevel);

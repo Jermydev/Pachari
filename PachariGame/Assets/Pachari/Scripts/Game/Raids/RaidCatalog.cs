@@ -53,8 +53,10 @@ namespace Pachari.Game
         public int Minutes => Id == "cinderhorn" ? 16 : 15;
         public float AttackSeconds { get; }
         public int Gold { get; }
-        /// <summary>XP for the styles used; Defence gets its part by the stance, as in any fight.</summary>
-        public int Xp { get; }
+        /// <summary>XP for the styles used; Defence gets its part by the stance, as in any fight. It goes with what the enemies of this level pay (<see cref="FightPay.LateShare"/>),
+        /// so a raid keeps its place beside them.</summary>
+        public int Xp => (int)Math.Round(writtenXp * FightPay.LateShare(Level) / 100) * 100;
+        private readonly int writtenXp;
         public string ShardId { get; }
         /// <summary>A melee, ranged and magic weapon, a shield or charm, and for some a second weapon of a style.</summary>
         public IReadOnlyList<string> GearIds => NewMauls.IsOn ? gear : gearNow;
@@ -73,13 +75,13 @@ namespace Pachari.Game
         {
             Id = id; this.name = name; this.description = description; Level = level; (this.health, this.healthWithMisses) = (health, healthWithMisses);
             this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
-            this.parts = parts; Gold = gold; Xp = xp; ShardId = shardId; Supplies = supplies;
+            this.parts = parts; Gold = gold; writtenXp = xp; ShardId = shardId; Supplies = supplies;
             this.gear = gear; gearNow = gear.Where(id => !id.EndsWith("_maul", StringComparison.Ordinal)).ToArray();
         }
 
         /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>
         public RaidBoss With(int health, int newAttack) => new(Id, name, description, Level, health, health, newAttack, armour, ward,
-            AttackSeconds, parts, Gold, Xp, ShardId, gear, Supplies.ToArray());
+            AttackSeconds, parts, Gold, writtenXp, ShardId, gear, Supplies.ToArray());
 
         /// <summary>What is right and wrong in this part of the fight, and how well the boss dodges.</summary>
         public WeakSpot SpotIn(int phase) => IsDungeon ? waves[PartOf(phase)].Enemy.Spot : parts[PartOf(phase)];
