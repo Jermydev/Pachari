@@ -62,8 +62,8 @@ namespace Pachari.Tests
         private void WhoFollowedTheStoryWins(string style, params string[] gear)
         {
             var session = Fighter(style, gear, Royal, 400);
-            // The story asked for the levels that make this gear.
-            foreach (string piece in gear.Append("emerald_necklace").Append("cobalt_shield").Append(Royal))
+            // The story asked for the levels that make this gear. Only the staff is the Mage's own work: the story asks for Runecarving up to 41, and they carve on for their runes.
+            foreach (string piece in gear.Where(p => p != "cedar_staff").Append("emerald_necklace").Append("cobalt_shield").Append(Royal))
             {
                 var (skill, level) = QuestGoods.MakerOf(database, piece).Value;
                 int asked = session.Quests.Definitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring)
