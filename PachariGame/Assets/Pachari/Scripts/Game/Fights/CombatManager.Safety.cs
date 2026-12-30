@@ -25,18 +25,19 @@ namespace Pachari.Game
         internal static double LuckIn(string style) => style == "ranged" ? RareLuckOfARanger : RareLuck;
         private const double RareHours = 20, FarFrom = 30;
         /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
-        /// run ends the same way, and the few that go worse go much worse: in the Void Citadel hundreds ended with a third of a blow left and one in 2,400 with none.</summary>
-        private const double LeastReserve = .05, LeastOfAMage = .5;
+        /// run ends the same way, so the runs say less about the one that goes worse.</summary>
+        private const double LeastReserve = .05, LeastOfAMage = .1;
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
         private const int RunsInARow = 10;
         /// <summary>
         /// A mage neither blocks nor dodges. So less luck changes nothing in the tried runs: a fall in them comes in the real ones too, and the one that comes later is easily missed. In
-        /// Buried Sun a mage fell in the 94th run, every evening. So whoever had less than this left at the worst moment, in blows of the enemy, is tried on in more and longer rows.
+        /// Buried Sun a mage fell in the 94th run, every evening, and in the Void Citadel hundreds of runs ended with a third of a blow left and one in 2,400 with none. So whoever had
+        /// less than this left at the worst moment, in blows of the enemy, is tried so many times as long, and in longer rows.
         /// </summary>
-        private const double LittleLeft = 1;
-        private const int LongRows = 20, RunsInALongRow = 100;
+        private const double NearForAMage = .5, LongerForAMage = 4;
+        private const int RunsInALongRow = 100;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
         /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
@@ -209,8 +210,8 @@ namespace Pachari.Game
             trial.holds = Holds(1);
             // Far above what is allowed a part of the hours is enough, and far below too when one more blow could always have been taken. With less than that left a few runs can
             // miss the one bad moment, and where a potion hardly ever has to wait, only all the hours can say how it ends when it does.
-            trial.isOver = hours >= RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && trial.reserves.Min(r => r.left) >= 1;
-            if (isMage && trial.holds && trial.runs < TriedRuns + LongRows * RunsInALongRow && trial.reserves.Min(r => r.left) < LittleLeft) trial.isOver = false;
+            double least = trial.reserves.Min(r => r.left), enough = isMage && least < NearForAMage ? LongerForAMage * RareHours : RareHours;
+            trial.isOver = hours >= enough || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && least >= 1;
         }
 
         // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.
