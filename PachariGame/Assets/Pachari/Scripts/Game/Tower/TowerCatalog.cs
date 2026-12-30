@@ -17,13 +17,13 @@ namespace Pachari.Game
         public int Health;
         /// <summary>How hard it hits, as a multiple of its normal blow at this level.</summary>
         public double BlowStrength;
-        /// <summary>One kind of hit and two elements, as in a part of a raid.</summary>
+        /// <summary>One kind of hit, and what beats the element of the enemy.</summary>
         public IReadOnlyList<CombatDamageType> WeakTo => Foe.WeakTo;
     }
 
     /// <summary>
     /// The numbers of the Endless Tower. Every floor is an enemy the player knows, brought to the strength of that floor:
-    /// only its picture, its type and its pace are its own, so a floor is always harder than the one below. Which enemy
+    /// only its picture, its element, its type and its pace are its own, so a floor is always harder than the one below. Which enemy
     /// stands where changes every Monday and is the same for everybody that week.
     /// </summary>
     public static class TowerCatalog
@@ -86,7 +86,6 @@ namespace Pachari.Game
             uint dice = Dice(week, number);
             int hitNumber = (int)(dice % 3), pair = (int)(Dice(week, number + SecondThrow) % 3);
             var (one, two) = ElementPairs[pair];
-            var (notOne, notTwo) = ElementPairs[(pair + 1) % 3];
             var (hit, notHit) = (DamageTypes.Hits[hitNumber], DamageTypes.Hits[(hitNumber + 1) % 3]);
             var kind = pool.Where(e => e.IsBoss == boss).ToList();
             var near = kind.Where(e => e.WeakTo.Contains(hit)).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
@@ -95,7 +94,7 @@ namespace Pachari.Game
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
                 own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss,
-                EnemiesDodge.IsOn ? new WeakSpot(WeakSpots.Usual, new[] { hit, one, two }, new[] { notHit, notOne, notTwo }) : WeakSpots.StrongTo(hit, one, two));
+                EnemiesDodge.IsOn && own.Spot.Element is { } element ? WeakSpot.With(element, WeakSpots.Usual, new[] { hit }, new[] { notHit }) : WeakSpots.StrongTo(hit, one, two));
             return new TowerFloor
             {
                 Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),
@@ -103,7 +102,7 @@ namespace Pachari.Game
             };
         }
 
-        // A floor has two of the six elements, thrown for on their own. With only one of them a mage who never changes would be worse off than before.
+        // While enemies do not dodge, a floor has two of the six elements, thrown for on their own. Else the enemy that stands there brings its element along.
         private static readonly (CombatDamageType one, CombatDamageType two)[] ElementPairs =
             { (CombatDamageType.Fire, CombatDamageType.Earth), (CombatDamageType.Lightning, CombatDamageType.Wind), (CombatDamageType.Water, CombatDamageType.Ice) };
         private const int SecondThrow = 1 << 20; // no floor is that high

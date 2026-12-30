@@ -60,6 +60,8 @@ namespace Pachari.Tests
                 foreach (var area in db.CombatAreas)
                     foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
                     {
+                        session.Combat.Stop();
+                        if (style == "magic") session.Combat.TakeType(enemy.Spot.Right.FirstOrDefault(DamageTypes.IsElement)); // a mage brings what beats the enemy
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                         bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0) / session.Combat.XpLeft(enemy, style));
                         bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));

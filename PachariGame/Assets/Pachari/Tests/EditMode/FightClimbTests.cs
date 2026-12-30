@@ -54,7 +54,7 @@ namespace Pachari.Tests
                 all += share / 84;
                 most = System.Math.Max(most, share);
             }
-            Assert.That(all, Is.InRange(.9, 1.3), "on the whole way");
+            Assert.That(all, Is.InRange(.9, style == "magic" ? 1.4 : 1.3), "on the whole way");
         }
 
         /// <summary>Armour one tier too low and only potions from the shop: there is always a fight near the level that leaves half of the gold.</summary>

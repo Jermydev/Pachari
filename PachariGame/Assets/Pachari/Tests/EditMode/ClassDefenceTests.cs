@@ -41,7 +41,7 @@ namespace Pachari.Tests
             Assert.AreEqual((0, 0), (combat.MaximumBarrierFor("melee"), combat.MaximumBarrierFor("ranged")));
             Assert.That(combat.BlockChanceFor("melee"), Is.InRange(50, ClassDefence.MostBlock));
             Assert.AreEqual(35, combat.EvasionFor("ranged"));
-            Assert.AreEqual(.15 * combat.PlayerMaximumHealth, combat.MaximumBarrierFor("magic"), 1);
+            Assert.AreEqual(.19 * combat.PlayerMaximumHealth, combat.MaximumBarrierFor("magic"), 1);
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             foreach (var (style, of, first, last) in new (string, Func<ItemDefinition, int>, int, int)[]
-                     { ("melee", ClassDefence.BlockOf, 20, 41), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 2, 15) })
+                     { ("melee", ClassDefence.BlockOf, 20, 41), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 3, 19) })
             {
                 var sums = Levels.Select(level => Set(db, style, level).Sum(of)).ToList();
                 Assert.AreEqual((first, last), (sums[0], sums[^1]), style);
@@ -272,7 +272,7 @@ namespace Pachari.Tests
             var db = Database();
             StringAssert.Contains("Defense 57  ·  +11% block", ItemCatalog.Stats(db.FindItem("worldheart_chestplate")));
             StringAssert.Contains("+9% evasion", ItemCatalog.Stats(db.FindItem("thunderbird_leather_body")));
-            StringAssert.Contains("+4% barrier", ItemCatalog.Stats(db.FindItem("worldweave_cloth_robe")));
+            StringAssert.Contains("+5% barrier", ItemCatalog.Stats(db.FindItem("worldweave_cloth_robe")));
             StringAssert.Contains("+20% block", ItemCatalog.Stats(db.FindItem("worldheart_shield")));
             Assert.AreEqual("+8 defense, +1% evasion", EquipmentCompare.Difference(
                 new GearStats(0, 10, 0, 0, 0, evasion: 2), new GearStats(0, 18, 0, 0, 0, evasion: 3)));

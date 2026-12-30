@@ -48,7 +48,7 @@ namespace Pachari.Game
         }
 
         /// <summary>What an archer without arrows is told first.</summary>
-        public string MakeshiftText(string style) => $"You have no {AmmoWord(style)}, so you do half the damage.";
+        public string MakeshiftText(string style) => InWords($"You have no {AmmoWord(style)}, so you do half the damage.", style);
         private const string ThenHalf = "After that you do half the damage.";
 
         /// <summary>For a fight that is lost within a few minutes.</summary>

@@ -139,15 +139,14 @@ namespace Pachari.Game
         public const double LostShare = .1;
         public const int TrophyXpPercent = 1;
 
-        // In each part one kind of hit and two elements are right, and for a boss that dodges what is right in the next part is wrong in this one. So every kind is
-        // right once, wrong once and plain once in the first three parts, and no class and no element has a better raid than another. RaidSimulation counts on it.
-        private static RaidParts Parts(params CombatDamageType[][] right) => Parts(WeakSpots.Heavy, right);
-        private static RaidParts Parts(int dodge, params CombatDamageType[][] right)
-        {
-            var some = right.Where(kinds => kinds != Everything).ToArray();
-            return new RaidParts(right.Select((kinds, i) => new WeakSpot(dodge, kinds, kinds == Everything ? Array.Empty<CombatDamageType>() : some[(i + 1) % some.Length])).ToArray(),
-                right.Select(kinds => WeakSpots.StrongTo(kinds)).ToArray());
-        }
+        // A boss changes its element in each part, and the kind of hit that is right. What will be right in the next part is wrong in this one: the elements follow the
+        // circle that way by themselves. So every kind of hit is right once, wrong once and plain once in the first three parts, and no class has a better raid than
+        // another. RaidSimulation counts on it. The last list is for a boss that does not dodge: one kind of hit and two elements in each part.
+        private static RaidParts Parts((CombatDamageType hit, CombatDamageType element)[] now, params CombatDamageType[][] before) => Parts(WeakSpots.Heavy, now, before);
+        private static RaidParts Parts(int dodge, (CombatDamageType hit, CombatDamageType element)[] now, params CombatDamageType[][] before) =>
+            new(before.Select((kinds, i) => kinds == Everything ? new WeakSpot(dodge, kinds, Array.Empty<CombatDamageType>())
+                    : WeakSpot.With(now[i % now.Length].element, dodge, new[] { now[i % now.Length].hit }, new[] { now[(i + 1) % now.Length].hit })).ToArray(),
+                before.Select(kinds => WeakSpots.StrongTo(kinds)).ToArray());
         private static CombatDamageType[] Part(CombatDamageType hit, CombatDamageType one, CombatDamageType two) => new[] { hit, one, two };
         // The last part of the Duskwyrm: everything is right.
         private static readonly CombatDamageType[] Everything = DamageTypes.Hits.Concat(DamageTypes.Elements).ToArray();
@@ -158,32 +157,32 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
             new RaidBoss("mirejaw", "Mirejaw", "It ate what the carts left behind, and then it ate the carts. Plated in mud, bone and wagon boards.", 30, 20700, 16500, 19, 8, 8, 4.5f,
-                Parts(Part(Blunt, Fire, Earth), Part(Slashing, Lightning, Wind), Part(Piercing, Water, Ice)), 7400, 36000, "mirejaw_shard",
+                Parts(new[] { (Blunt, Earth), (Slashing, Water), (Piercing, Ice) }, Part(Blunt, Fire, Earth), Part(Slashing, Lightning, Wind), Part(Piercing, Water, Ice)), 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield", "mirejaw_greatsword", "mirejaw_crossbow" },
                 new RaidSupply("medium_health_potion", 50), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "The bells of the ruins once rang for her. She comes up to look for her people.", 50, 34700, 27500, 34, 9, 9, 4.5f,
-                Parts(Part(Piercing, Lightning, Earth), Part(Blunt, Fire, Wind), Part(Slashing, Water, Ice)), 15000, 61000, "tidemother_shard",
+                Parts(new[] { (Piercing, Water), (Blunt, Ice), (Slashing, Earth) }, Part(Piercing, Lightning, Earth), Part(Blunt, Fire, Wind), Part(Slashing, Water, Ice)), 15000, 61000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm", "tidemother_wand", "tidemother_shield", "tidemother_maul" },
                 new RaidSupply("greater_health_potion", 47), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. It collects ships, because one of them had a lamp on it.", 60, 48700, 38500, 39, 10, 10, 4.5f,
-                Parts(Part(Blunt, Ice, Earth), Part(Piercing, Water, Lightning), Part(Slashing, Fire, Wind)), 25000, 122000, "galeshriek_shard",
+                Parts(new[] { (Blunt, Wind), (Piercing, Lightning), (Slashing, Fire) }, Part(Blunt, Ice, Earth), Part(Piercing, Water, Lightning), Part(Slashing, Fire, Wind)), 25000, 122000, "galeshriek_shard",
                 new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield", "galeshriek_crossbow", "galeshriek_wand" },
                 new RaidSupply("superior_health_potion", 43), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A giant of black glass, with a furnace for a heart. It was Karn's porter and is still waiting for its shift to end.", 70, 60400, 47700, 44, 12, 12, 4.5f,
-                Parts(Part(Slashing, Water, Lightning), Part(Blunt, Ice, Earth), Part(Piercing, Fire, Wind)), 33000, 240000, "cinderhorn_shard",
+                Parts(new[] { (Slashing, Fire), (Blunt, Wind), (Piercing, Lightning) }, Part(Slashing, Water, Lightning), Part(Blunt, Ice, Earth), Part(Piercing, Fire, Wind)), 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield", "cinderhorn_spear", "cinderhorn_crossbow" },
                 new RaidSupply("grand_health_potion", 43), new RaidSupply("wayfarers_stew", 15),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 1500)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a lamp once. Light doesn't fill you up, so it's still hungry.", 90, 77000, 61300, 58, 15, 15, 4.5f,
-                Parts(Part(Piercing, Fire, Earth), Part(Slashing, Ice, Wind), Part(Blunt, Water, Lightning)), 62000, 3300000, "nightmaw_shard",
+                Parts(new[] { (Piercing, Ice), (Slashing, Earth), (Blunt, Water) }, Part(Piercing, Fire, Earth), Part(Slashing, Ice, Wind), Part(Blunt, Water, Lightning)), 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm", "nightmaw_crossbow", "nightmaw_shield" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
             new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and morning comes late there.", 99, 103400, 82500, 64, 14, 14, 4.5f,
-                Parts(Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), Everything), 80000, 4000000, "duskwyrm_shard",
+                Parts(new[] { (Slashing, Lightning), (Piercing, Fire), (Blunt, Wind) }, Part(Slashing, Water, Ice), Part(Piercing, Lightning, Wind), Part(Blunt, Fire, Earth), Everything), 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield", "duskwyrm_spear", "duskwyrm_crossbow", "duskwyrm_wand" },
                 new RaidSupply("divine_health_potion", 36), new RaidSupply("thunderbird_supper", 45),
                 new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 1500)),
@@ -224,7 +223,7 @@ namespace Pachari.Game
         /// health for each player who joined (see <see cref="GiantPool"/>). Gold is per level of the player.
         /// </summary>
         public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. He walks the valley every weekend and only wants to sleep again.", 0,
-            0, 0, 8, 9, 9, 4.5f, Parts(WeakSpots.Rooted, Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice),
+            0, 0, 8, 9, 9, 4.5f, Parts(WeakSpots.Rooted, new[] { (Slashing, Earth), (Piercing, Water), (Blunt, Ice) }, Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice),
                 Part(Slashing, Fire, Wind), Part(Piercing, Lightning, Earth), Part(Blunt, Water, Ice)), 0, 0, "", Array.Empty<string>(),
             new RaidSupply("large_health_potion", 40), new RaidSupply("cooked_salmon", 45),
             new RaidSupply("silver_bar", 60), new RaidSupply("maple_logs", 130));

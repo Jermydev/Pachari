@@ -101,8 +101,7 @@ namespace Pachari.Game
         {
             string style = ValidStyle(styleId);
             var foes = dungeon.Waves.Where(w => w?.Enemy != null).ToList();
-            var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
-                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0))).ThenBy(t => NeededFor(style, t).Length > 0).First();
+            var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t)).OrderBy(t => HitsToClear(dungeon, t)).ThenBy(t => NeededFor(style, t).Length > 0).First();
             int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
             int wrong = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Wrong);
             string many = $"Right for {right} of {foes.Count}{(wrong > 0 ? $", wrong for {wrong}" : "")}.";
@@ -110,6 +109,19 @@ namespace Pachari.Game
             if (style == "ranged" && IsBare(style) && best == CombatDamageType.Piercing) return $"{BareText(style)}. That is best here. {many}";
             string needed = NeededFor(style, best);
             return $"Best here: {(style == "ranged" ? DamageWords.Tips(best) : DamageWords.Of(best))}{(needed.Length > 0 ? $", but you need {needed} for that" : "")}. {many}";
+        }
+
+        // How long everybody in there lasts against this kind.
+        internal static double HitsToClear(DungeonDefinition dungeon, CombatDamageType type) => dungeon.Waves.Where(w => w?.Enemy != null)
+            .Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(type) / 100.0) / (w.Enemy.Spot.HitChance(type) / 100.0));
+
+        /// <summary>For a mage who is not ready for this dungeon and has chosen a worse element than could be cast: which one to bring, beside the potion. Empty when it is the best one.</summary>
+        private string ElementAdvice(DungeonDefinition dungeon, string style)
+        {
+            if (style != "magic" || !EnemiesDodge.IsOn) return "";
+            var best = DamageTypes.Elements.Where(IsOpen).OrderBy(t => HitsToClear(dungeon, t)).ThenBy(t => NeededFor(style, t).Length > 0).First();
+            if (HitsToClear(dungeon, best) >= HitsToClear(dungeon, Element) * .95) return "";
+            return NeededFor(style, best).Length > 0 ? $" Bring {AmmoWords.Runes(best)} too: {DamageWords.Of(best)} is best in there." : $" Choose {DamageWords.Of(best)} first: it is best in there.";
         }
 
         /// <summary>

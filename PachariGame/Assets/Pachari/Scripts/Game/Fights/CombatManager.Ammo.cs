@@ -17,6 +17,15 @@ namespace Pachari.Game
         /// <summary>What a hit without arrows, bolts or runes still does.</summary>
         public const float MakeshiftDamage = .5f;
 
+        /// <summary>
+        /// The same for this player. Nobody gives a new mage runes, and without any the first goblins must not be too much: a mage learns with weak spells, which lose
+        /// hardly anything at first (3% at level 5, 13% at level 10) and more with each level, until it is half at level 20, after about an hour of fights. An archer has the arrows that came with the first bow.
+        /// </summary>
+        public float MakeshiftShare(string style) => style == "magic" ? System.Math.Max(MakeshiftDamage, 1 - skills.GetLevel("magic") * skills.GetLevel("magic") / 800f) : MakeshiftDamage;
+
+        // Every sentence about it says "half the damage", and as long as it is less than that, "less damage".
+        private string InWords(string text, string style) => MakeshiftShare(ValidStyle(style)) > MakeshiftDamage ? text.Replace("half the damage", "less damage") : text;
+
         /// <summary>An archer and a mage use something up with every hit, a knight nothing.</summary>
         public static bool UsesAmmo(string style) => style is "ranged" or "magic";
 
@@ -60,7 +69,7 @@ namespace Pachari.Game
         public string MakeshiftName(string style) => style == "magic" ? AmmoWords.WeakSpell : HoldsCrossbow ? "Makeshift Bolts" : "Makeshift Arrows";
 
         /// <summary>On the slot while there are none.</summary>
-        public string NoAmmoText(string style) => style == "magic" ? AmmoWords.WeakSpellsText
+        public string NoAmmoText(string style) => style == "magic" ? InWords(AmmoWords.WeakSpellsText, style)
             : $"{MakeshiftName(style)} do half the damage. Put {AmmoWord(style)} from your bank here. Woodworking makes them, and the Shop sells the first ones.";
 
         /// <summary>For the pages of a raid and the tower: what is used now and how many are left, or that there are none. Empty for a knight.</summary>
@@ -164,7 +173,7 @@ namespace Pachari.Game
 
         // What the arrows or runes make of a hit.
         private float AmmoFactor => !UsesAmmo(ActiveSkillId) ? 1f : AmmoInUse is { } ammo ? 1f + (IsOldRule(ActiveSkillId) ? OldPercent(ammo) : ammo.AmmoDamagePercent) / 100f
-            : IsOldRule(ActiveSkillId) ? 1f : MakeshiftDamage;
+            : IsOldRule(ActiveSkillId) ? 1f : MakeshiftShare(ActiveSkillId);
 
         private void ConsumeAmmo()
         {
