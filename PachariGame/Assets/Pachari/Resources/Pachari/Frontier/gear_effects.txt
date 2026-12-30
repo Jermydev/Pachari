@@ -88,10 +88,10 @@ starwood_bow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glin
 starwood_crossbow rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 186 58
 starwood_staff rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 180 69 small 1.4
 starwood_wand rare glint glows .9 .95 .2 .35 colour .6 .8 .1 bright .95 1 .5 glints 229 30 strong 1.5 small 1.5
-aetherite_helmet rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 83 100 156 124 small 1.3
-aetherite_chestplate rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 106 72 59 79 103 182 166 80 small 1.3
-aetherite_leggings rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 71 134 186 134 small 1.3
-aetherite_boots rare metal glows .8 1 .88 .3 colour .6 .9 .75 bright .75 1 .88 strong .75 glints 99 95 165 115 small 1.3
+aetherite_helmet rare metal glows .07 .88 1 .35 colour .3 .85 1 bright .8 .97 1 strong .75 glints 83 100 156 124 small 1.3
+aetherite_chestplate rare metal glows .07 .88 1 .35 colour .3 .85 1 bright .8 .97 1 strong .75 glints 106 72 59 79 103 182 166 80 small 1.3
+aetherite_leggings rare metal glows .07 .88 1 .35 colour .3 .85 1 bright .8 .97 1 strong .75 glints 71 134 186 134 small 1.3
+aetherite_boots rare metal glows .07 .88 1 .35 colour .3 .85 1 bright .8 .97 1 strong .75 glints 99 95 165 115 small 1.3
 phoenix_leather_hood rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2 small 1.3
 phoenix_leather_body rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2 small 1.3
 phoenix_leather_chaps rare glint glows 1 .62 .1 .36 colour 1 .36 .05 bright 1 .75 .3 strong .2 small 1.3

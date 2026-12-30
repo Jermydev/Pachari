@@ -365,3 +365,14 @@ They stand beside the shop upgrades for every skill, achievements, titles, stanc
 - up (6): all_craft, all_gather, all_gold, all_meals, all_pets, bank
 
 Mastery (Assets/Pachari/Resources/Pachari/Mastery, userData smooth 256): deep_focus, full_baskets, full_shelves, good_student, good_trader, nothing_wasted, quick_hands, rich_soil, second_wind, watchful_eye, your_choice
+
+## Other colors since December 29, 2026: one color for each metal (70, 256 px, same names, same .meta files)
+
+The painted icons of December 22 and 26 with new colors, changed by script. The shapes are the same.
+
+- bars, heads, ore: aetherite_arrowheads, aetherite_bar, aetherite_bolt_heads, aetherite_ore, bloodstone_arrowheads, bloodstone_bar, bloodstone_bolt_heads, cobalt_arrowheads, cobalt_bar, cobalt_bolt_heads, silver_arrowheads, silver_bar, silver_bolt_heads, starmetal_arrowheads, starmetal_bar, starmetal_bolt_heads, starmetal_ore
+- armor: aetherite_boots, aetherite_chestplate, aetherite_helmet, aetherite_leggings, aetherite_shield, bloodstone_boots, bloodstone_chestplate, bloodstone_helmet, bloodstone_leggings, bloodstone_shield, cobalt_boots, cobalt_chestplate, cobalt_helmet, cobalt_leggings, cobalt_shield, silver_boots, silver_chestplate, silver_helmet, silver_leggings, starmetal_boots, starmetal_chestplate, starmetal_helmet, starmetal_leggings, starmetal_shield
+- maces: aetherite_mace, bloodstone_mace, cobalt_mace, iron_mace, starmetal_mace
+- arrows and bolts: cedar_arrows, cedar_bolts, ironwood_arrows, ironwood_bolts, redwood_arrows, redwood_bolts
+- jewelry: diamond_necklace, diamond_ring, emerald_necklace, emerald_ring, ruby_necklace, ruby_ring, sapphire_necklace, sapphire_ring
+- tools: anvil_guild_hammer, deep_shaft_pick, hunting_tool_kit, meadow_keeper_sickle, smithing_tool_kit, tannery_guild_knife, timber_walker_hatchet, trail_finder_knife, weaving_tool_kit, woodworking_tool_kit
