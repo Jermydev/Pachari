@@ -408,6 +408,11 @@ Pale steel on a round plate of dark iron.
 - rules of dungeon bosses: rule_ and the id of the boss: antler_saint, astral_hydra, clock_king, drowned_crown, eclipse_queen (a hand with heat), geode_warden, hobgoblin_chief, hollow_sovereign (a crown with an eye), kiln_king, sun_queen, winter_king
 - contract_second_set, daily_bounty, not_found_yet
 
-## Companion of December 30, 2026 (512 px, Assets/Pachari/Resources/Pachari/Pets)
+## Runecarving, December 30, 2026
 
-- runecarving, runecarving_2, runecarving_3: Etch, the snail with the signs of the elements on its shell, small, grown and big. Chosen by the owner.
+Chosen by the owner.
+
+- Resources/Pachari/Pets (512 px): runecarving, runecarving_2, runecarving_3: Etch, the snail with the signs of the elements on its shell, small, grown and big
+- Art/Icons/skill_runecarving.png (256 px): three round stones with fire, ice and lightning
+- Resources/Pachari/Backdrops/runecarving.png (1536 x 1024 px): standing stones in the forest at night, and a round stone table with the six signs. The signs glow and the vines move (LivingScenes.Skills.cs)
+- Art/Icons (256 px), the work gear: item_runecarving_*_kit (6, from the Shop), item_glowstone_* (6), chalky_hood, old_study_coat, kneepad_trousers, soft_cave_shoes, flint_chisel, string_of_test_stones, hood_of_small_lights, coat_of_forty_pockets, moonlit_trousers, slate_soles, crystal_chisel, reading_lens, and the six pieces of the First Rune

@@ -214,6 +214,21 @@ namespace Pachari.UI
                 Veils = new[] { SceneVeil.Rays(1.4f, 120f, .3f, Rgb(70, 96, 170), .5f, 2f) },
 
             },
+            ["runecarving"] = new LivingScene
+            {
+                Zones = new[]
+                {
+                    MoveZone.Shine(.1f, .12f, 90f, 90f, .7f, .1f, .5f), MoveZone.Shine(.13f, .06f, 70f, 60f, .7f, .1f, .5f), // the water and the wind in the standing stones
+                    MoveZone.Shine(.2f, .16f, 46f, 46f, .7f, .1f, .5f),                        // the signs on the table
+                },
+                Pieces = new[] { ScenePiece.Swing(341f, -4f, 126f, 2.4f, 3.7f), ScenePiece.Swing(430f, -4f, 176f, 2f, 4.3f), ScenePiece.Swing(152f, 92f, 104f, 2.4f, 3.4f) }, // the vines
+                Lights = new[]
+                {
+                    new SceneLight(LightKind.Glow, 160f, 500f, 300f, .7f, new Color(.3f, .62f, 1f)), new SceneLight(LightKind.Glow, 315f, 365f, 200f, .6f, new Color(.42f, .95f, .4f)),
+                    new SceneLight(LightKind.Candle, 1184f, 626f, 110f, .8f, Fire), new SceneLight(LightKind.Glow, 1340f, 660f, 260f, .5f, new Color(.45f, .7f, 1f)),
+                    new SceneLight(LightKind.Glow, 1373f, 75f, 260f, .4f, new Color(.6f, .74f, 1f)), // the moon
+                },
+            },
             ["melee"] = new LivingScene
             {
                 Cell = 6.3f,
