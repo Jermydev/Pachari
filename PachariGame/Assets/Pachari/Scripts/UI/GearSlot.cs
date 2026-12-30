@@ -15,6 +15,7 @@ namespace Pachari.UI
 
         private readonly VisualElement slot, shade;
         private readonly Label word, count;
+        private (string text, FontDefinition font, float wide) wordWide, countWide; // for a text one line high
 
         /// <summary>The picture is in the slot already; the rest is laid over it.</summary>
         public GearSlot(VisualElement slot, VisualElement picture)
@@ -59,7 +60,7 @@ namespace Pachari.UI
             float wide = slot.contentRect.width, high = slot.contentRect.height, full = slot.resolvedStyle.fontSize;
             if (!(wide > 0f) || !(high > 0f) || !(full > 0f) || word.resolvedStyle.display == DisplayStyle.None) return;
             float size = Mathf.Min(full, high * WordPart);
-            float room = wide - 6f, wanted = Wide(word, size), number = count.text.Length > 0 ? Wide(count, size) + 4f : 0f;
+            float room = wide - 6f, wanted = Wide(word, ref wordWide) * size, number = count.text.Length > 0 ? Wide(count, ref countWide) * size + 4f : 0f;
             // A long word and a large number: the number stands above the word, so both can be read.
             bool above = number > 0f && room - number < wanted * .8f;
             if (!above) room -= number;
@@ -69,10 +70,17 @@ namespace Pachari.UI
             shade.style.height = size * (above ? 2.9f : 1.75f);
         }
 
-        private static float Wide(Label label, float size)
+        // Each text is measured once. Measured again at each size it came out a little different, and a word and a number that just did not fit beside each other changed places
+        // for good: the whole page was laid out ten times for every picture.
+        private static float Wide(Label label, ref (string text, FontDefinition font, float wide) known)
         {
             float now = label.resolvedStyle.fontSize;
-            return now > 0f ? label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x * size / now : 0f;
+            var font = label.resolvedStyle.unityFontDefinition;
+            if (known.text == label.text && known.font.Equals(font)) return known.wide;
+            if (!(now > 0f)) return 0f;
+            float wide = label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x / now;
+            known = (label.text, font, wide);
+            return wide;
         }
 
         // The size of the text everywhere is left to the styles.

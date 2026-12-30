@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.Tests
@@ -175,6 +177,49 @@ namespace Pachari.Tests
             Redraw();
             Assert.IsNull(potionSlot.panel);
             Assert.AreEqual(session.Combat.NextPotion == null ? "0" : "500", Number(session.Combat.NextPotion ?? potion));
+        }
+
+        /// <summary>
+        /// A word and a number that just do not fit beside each other in a gear slot: the slot decides once how they stand. When it went back and forth the whole page was laid out
+        /// ten times for every picture, for as long as the number stayed about the same.
+        /// </summary>
+        [Test]
+        public void TheWordAndTheNumberInAGearSlotComeToRest()
+        {
+            Play(60, true);
+            Call("Select", database.Get("ranged"));
+            Picture(20);
+            foreach (float scale in new[] { .9595f, 1.28f, .72f })
+            {
+                PixelsPerPoint(scale);
+                var box = new VisualElement();
+                box.style.position = Position.Absolute;
+                box.style.width = box.style.height = 2000;
+                root.Q("combat-equipment-slots").Add(box);
+                int moved = 0;
+                foreach (string word in new[] { "Aetherite", "Silver", "Divine", "Cobalt" })
+                    foreach (int number in new[] { 485, 6935, 13564 })
+                        for (float wide = 76f; wide < 106f; wide += .7f)
+                        {
+                            var slot = new VisualElement();
+                            slot.AddToClassList("combat-equipment-slot");
+                            slot.style.position = Position.Absolute;
+                            slot.style.width = wide;
+                            slot.style.height = 98.7f;
+                            box.Add(slot);
+                            var picture = new Image();
+                            slot.Add(picture);
+                            new GearSlot(slot, picture).Say(word, left: number);
+                            slot.Q<Label>(className: "gear-slot__word").RegisterCallback<GeometryChangedEvent>(_ => moved++);
+                        }
+                for (int i = 0; i < 5; i++) Picture(20);
+                Assert.Greater(moved, 0);
+                Assert.IsTrue(box.Query<Label>(className: "gear-slot__word").ToList().Any(w => w.resolvedStyle.fontSize < 13f), "no word had to get smaller, so nothing was tried");
+                moved = 0;
+                for (int i = 0; i < 3; i++) Picture(20);
+                Assert.AreEqual(0, moved, $"still going back and forth at {scale}");
+                box.RemoveFromHierarchy();
+            }
         }
 
         [Test]
