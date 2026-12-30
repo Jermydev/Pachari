@@ -129,26 +129,38 @@ namespace Pachari.Tests
                     }
                     if (inFile == 0 && most > 0) wrong.Add($"{left}, {height - low - side}: {most}");
                 }
+                // A sharp picture has no bright traces beside its edges either. Light is added up as the game does it.
+                for (int i = 0; i < shown.Length && picture.filterMode == FilterMode.Point; i++)
+                    if (painted[i].a == 0 && Mathf.GammaToLinearSpace(((Color)shown[i]).maxColorComponent) * shown[i].a / 255f > .005f)
+                        wrong.Add($"{i % width}, {height - 1 - i / width}: {shown[i]}");
                 Assert.IsEmpty(wrong, name + ": blocks that are empty in the file (from the left, from the top: how solid of 255)");
             }
         }
 
         [Test]
-        public void OnlyAnEmptyBlockGetsOneColour()
+        public void EmptyPixelsOfABlockGetOneColour()
         {
             // Eight pixels wide and five high: two whole blocks and the start of two more.
             const int width = 8, height = 5;
             var pixels = new Color32[width * height];
             for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32((byte)(i / width * 10), 20, 30, 0);
             pixels[4].a = 9; // the second block is not empty
+            pixels[13] = new Color32(40, 80, 120, 27);
             var before = (Color32[])pixels.Clone();
-            Assert.IsTrue(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height));
+            Assert.IsTrue(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height, false));
             for (int i = 0; i < pixels.Length; i++)
             {
                 bool isFirstBlock = i % width < 4 && i / width < 4;
                 Assert.AreEqual(isFirstBlock ? new Color32(15, 20, 30, 0) : before[i], pixels[i], $"{i % width}, {i / width}");
             }
-            Assert.IsFalse(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height), "nothing is left to do");
+            Assert.IsFalse(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height, false), "nothing is left to do");
+            // In a sharp picture the empty pixels of the second block take the colour of the two that are painted: 9 parts of the one, 27 of the other.
+            Assert.IsTrue(Pachari.Editor.PixelArtImporter.EvenOutEmptyBlocks(pixels, width, height, true));
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                bool isEmptyOfSecond = i % width >= 4 && i / width < 4 && before[i].a == 0, isFirstBlock = i % width < 4 && i / width < 4;
+                Assert.AreEqual(isEmptyOfSecond ? new Color32(30, 65, 97, 0) : isFirstBlock ? new Color32(15, 20, 30, 0) : before[i], pixels[i], $"sharp: {i % width}, {i / width}");
+            }
         }
 
         /// <summary>The monsters, animals and places of the pixel time that were painted again: every one of them is large enough for a 4K screen.</summary>
