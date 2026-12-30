@@ -71,7 +71,7 @@ namespace Pachari.Game
             Work("hunters_draught", 6, "Hunting", "hunting"),
             Work("smiths_coolant", 6, "Smithing", "smithing"),
             Rule("frostward_draught", "The cold of Hroth cannot numb your hands", "winter_king"),
-            Work("crafters_tonic", 6, "Woodworking, Leatherworking, Weaving, Cooking and Runecarving", "woodworking", "leatherworking", "weaving", "cooking", "runecarving"),
+            Work("crafters_tonic", 6, "All crafting but Smithing and Alchemy", "woodworking", "leatherworking", "weaving", "cooking", "runecarving"),
             Rule("moonwort_draught", "The heat of the citadel cannot touch you", "eclipse_queen"),
             Hits("brew_of_heroes", 7, "In every class", "melee", "ranged", "magic"),
             Work("gatherers_nectar", 7, "All gathering but farming", "herbalism", "mining", "woodcutting", "fishing", "hunting"),
