@@ -46,9 +46,8 @@ namespace Pachari.Editor
         { "meadow_keeper_basket", "harbor_hand_tackle_box", "golden_field_hoe", "master_joiner_plane", "kitchen_brigade_ladle", "bubbling_flask_stirrer", "silver_thread_shuttle" };
         private static readonly HashSet<string> Metal = new() { "deep_shaft_helmet", "bubbling_flask_goggles", "silver_thread_thimble" };
 
-        // A rune carver makes the whole set, which fills the levels without a new rune.
-        private static string MakerOf(ItemDefinition item) => item.EquipmentSkillId == "runecarving" ? "runecarving" :
-            Wooden.Contains(item.Id) ? "woodworking" : Metal.Contains(item.Id) ? "smithing" : item.EquipmentSlot switch
+        // Every set is made by at least three crafts, and nobody makes a whole one for the own work: GearTests holds that.
+        private static string MakerOf(ItemDefinition item) => Wooden.Contains(item.Id) ? "woodworking" : Metal.Contains(item.Id) ? "smithing" : item.EquipmentSlot switch
             {
                 EquipmentSlot.Tool => "smithing",
                 EquipmentSlot.Helmet or EquipmentSlot.Legs => "weaving",
@@ -62,7 +61,6 @@ namespace Pachari.Editor
             ["woodworking"] = new[] { "oak_logs", "yew_logs", "maple_logs", "ash_logs" },
             ["leatherworking"] = new[] { "cow_leather", "goat_leather", "deer_leather", "goose_leather", "boar_leather", "fox_leather", "hawk_leather", "owl_leather" },
             ["weaving"] = new[] { "hemp_cloth", "silk_cloth", "frostlace_cloth", "moonweave_cloth" },
-            ["runecarving"] = new[] { "quartz", "obsidian", "bloodstone" },
         };
         private static readonly Dictionary<string, string[]> ThemeMaterials = new()
         {
@@ -78,7 +76,7 @@ namespace Pachari.Editor
             ["alchemy"] = new[] { "chamomile", "rosemary", "lavender", "wolfsbane" },
             ["leatherworking"] = new[] { "goat_leather", "boar_leather", "hawk_leather" },
             ["weaving"] = new[] { "silk_thread", "frostlace_thread", "moonweave_thread" },
-            ["runecarving"] = new[] { "hemp_cloth", "silk_cloth", "frostlace_cloth", "moonweave_cloth" }, // the chisel takes metal, see Recipe
+            ["runecarving"] = new[] { "quartz", "obsidian" },
         };
 
         // ---- What is in a geode and a hollow log ----
@@ -228,12 +226,12 @@ namespace Pachari.Editor
             ItemDefinition Best(IEnumerable<string> ids, ItemDefinition not = null) =>
                 ids.Select(id => byId[id]).Where(i => i != not && LevelOf(database, i) <= level).OrderByDescending(i => LevelOf(database, i)).First();
             var main = Best(MakerMaterials[maker.Id]);
-            var theme = Best(maker.Id == "runecarving" && slot == EquipmentSlot.Tool ? MakerMaterials["smithing"] : ThemeMaterials[item.EquipmentSkillId], main);
+            var theme = Best(ThemeMaterials[item.EquipmentSkillId], main);
             // More than half of the worth in the maker's own material, the rest from the skill the piece is for. Never gems: the low ones are for selling.
             int Amount(ItemDefinition of, double worth) => Math.Clamp((int)Math.Round(worth / of.BaseValue / 5) * 5, 5, 250);
             int themes = Amount(theme, RecipeWorth * .4);
             int mains = (int)Math.Ceiling((RecipeWorth - themes * theme.BaseValue) / (double)main.BaseValue / 5) * 5;
-            string verb = maker.Id switch { "smithing" => "Forge", "woodworking" or "runecarving" => "Carve", "weaving" => "Weave", _ => "Stitch" };
+            string verb = maker.Id switch { "smithing" => "Forge", "woodworking" => "Carve", "weaving" => "Weave", _ => "Stitch" };
             var action = Asset<SkillAction>(ActionFolder, $"{verb} {item.DisplayName}");
             action.EditorInit($"{maker.Id}.{item.Id}", $"{verb} {item.DisplayName}", maker, level, 3f, 40, item);
             action.EditorSetRecipe(new[] { new RecipeIngredient(main, mains), new RecipeIngredient(theme, themes) });

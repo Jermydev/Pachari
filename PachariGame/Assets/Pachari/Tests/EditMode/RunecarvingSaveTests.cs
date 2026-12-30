@@ -40,7 +40,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(XpTable.XpForLevel(level), session.Skills.GetXp("woodworking"));
                 Assert.AreEqual(1, session.Skills.GetLevel("runecarving"), "everybody begins at one");
                 foreach (var recipe in StaffsAndWands(db)) Assert.AreEqual(recipe.RequiredLevel <= Math.Max(1, level), recipe.IsUnlocked(session.Skills), $"{recipe.Id} at {level}, start {start}");
-                foreach (var recipe in db.Get("runecarving").Actions.Where(a => a.Item.IsRune || a.MakesSpecialGear)) Assert.AreEqual(recipe.RequiredLevel <= 1, recipe.IsUnlocked(session.Skills), recipe.Id);
+                foreach (var recipe in db.Get("runecarving").Actions.Where(a => a.Item.IsRune)) Assert.AreEqual(recipe.RequiredLevel <= 1, recipe.IsUnlocked(session.Skills), recipe.Id);
                 Assert.AreEqual(start == 1 && level > 1, session.LoadNotes.Contains(GameSession.RunecarvingNote), "told once");
                 session = GameSession.FromSave(0, Copy(session.ToSaveData(DateTime.UtcNow)), db);
             }

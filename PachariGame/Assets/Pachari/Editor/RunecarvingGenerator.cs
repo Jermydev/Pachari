@@ -10,14 +10,14 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// Runecarving: one recipe for each of the 36 runes. Their levels, goods and XP all stand here. The staffs come from CraftingProgressionGenerator, the wands from
-    /// MageGearGenerator and the work gear from WorkGearGenerator. Safe to run again: it only touches its own recipes.
+    /// MageGearGenerator. Its work gear is made by other skills. Safe to run again: it only touches its own recipes.
     /// </summary>
     public static class RunecarvingGenerator
     {
         public const string SkillId = "runecarving";
         public static readonly string[] Elements = { "Fire", "Water", "Ice", "Earth", "Lightning", "Wind" };
         /// <summary>The kinds of recipes in the order of the page.</summary>
-        public static readonly string[] Categories = Elements.Select(e => e + " Runes").Concat(new[] { "Staves", "Wands", WorkGearGenerator.RecipeCategory }).ToArray();
+        public static readonly string[] Categories = Elements.Select(e => e + " Runes").Concat(new[] { "Staves", "Wands" }).ToArray();
 
         /// <summary>
         /// The Runecarving level of each rune: a grade begins with fire, and every one or two levels the next element follows. Then about ten levels bring no new rune.

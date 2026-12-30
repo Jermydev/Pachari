@@ -10,23 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
-  m_Name: Carve Glowstone Gloves
+  m_Name: Weave Glowstone Cap
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
-  id: runecarving.glowstone_gloves
-  displayName: Carve Glowstone Gloves
-  skill: {fileID: 11400000, guid: 129183cdebeededaee4942f23b96593d, type: 2}
-  requiredLevel: 33
+  id: weaving.glowstone_cap
+  displayName: Weave Glowstone Cap
+  skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
+  requiredLevel: 36
   duration: 3
   xp: 40
-  item: {fileID: 11400000, guid: 3e1798970317ebd2a25ab88853fb0c01, type: 2}
+  item: {fileID: 11400000, guid: a20e4d6f5cdea73f2c1a3dfab9682aba, type: 2}
   quantity: 1
   ingredients:
-  - item: {fileID: 11400000, guid: e9498759dcc4de049bdb0107742f7ee2, type: 2}
-    quantity: 410
+  - item: {fileID: 11400000, guid: 81fbbd03a2490444d953864a73d03b99, type: 2}
+    quantity: 110
     fishTier: 0
     burns: 0
-  - item: {fileID: 11400000, guid: 81fbbd03a2490444d953864a73d03b99, type: 2}
-    quantity: 70
+  - item: {fileID: 11400000, guid: e9498759dcc4de049bdb0107742f7ee2, type: 2}
+    quantity: 250
     fishTier: 0
     burns: 0
   laterIngredients: []

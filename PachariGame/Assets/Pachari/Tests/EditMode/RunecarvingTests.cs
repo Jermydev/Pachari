@@ -10,7 +10,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>Runecarving: runes level by level as the owner wrote them down, staffs, wands and a set of work gear, and a climb of sixty days.</summary>
+    /// <summary>Runecarving: runes level by level as the owner wrote them down, staffs and wands, and a climb of sixty days.</summary>
     public class RunecarvingTests
     {
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
@@ -71,12 +71,25 @@ namespace Pachari.Tests
             foreach (var recipe in db.Get("woodworking").Actions) Assert.AreEqual("woodworking", recipe.Skill.Id, recipe.Id);
         }
 
+        /// <summary>As in every other set: gloves, shoes and coat are leather, cap and trousers cloth, the tool is forged, and each takes a stone the runes are made of.</summary>
+        [Test]
+        public void OthersMakeTheWorkGear()
+        {
+            var gear = Database().Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Item.GearSetId == SkillSet.IdOf("runecarving", false)).OrderBy(a => a.RequiredLevel);
+            CollectionAssert.AreEqual(new[]
+            {
+                "33 leatherworking.glowstone_gloves goose_leather quartz", "36 weaving.glowstone_cap silk_cloth quartz", "39 leatherworking.glowstone_shoes fox_leather quartz",
+                "42 weaving.glowstone_trousers frostlace_cloth obsidian", "45 smithing.glowstone_chisel obsidian_bar obsidian", "48 leatherworking.glowstone_coat owl_leather obsidian",
+            }, gear.Select(a => $"{a.RequiredLevel} {a.Id} {string.Join(" ", a.Ingredients.Select(i => i.item.Id))}"));
+            CollectionAssert.IsEmpty(Recipes(a => !a.Item.IsRune && a.Category is not ("Staves" or "Wands")), "runes, staffs and wands, and nothing else");
+        }
+
         /// <summary>Somebody who only carves runes, or only makes staffs and wands, is not faster than the sixty days of a crafting skill.</summary>
         [TestCase("runes")]
         [TestCase("staffs and wands")]
         public void OneKindAloneIsNotFaster(string kind)
         {
-            double days = BalanceTests.CraftingHours(Database(), "runecarving", false, b => b.Mastery = false, a => a.Item.IsRune == (kind == "runes") && !a.MakesSpecialGear)[99] / 24;
+            double days = BalanceTests.CraftingHours(Database(), "runecarving", false, b => b.Mastery = false, a => a.Item.IsRune == (kind == "runes"))[99] / 24;
             Assert.That(days, Is.InRange(57, 80), $"{kind}: {days:0.0} days");
         }
 
@@ -105,7 +118,7 @@ namespace Pachari.Tests
         [Test]
         public void TheLevelsWithNothingNewAreKnown()
         {
-            CollectionAssert.AreEqual(new[] { 2, 6, 12, 13, 15, 17, 19, 22, 29, 31, 32, 35, 46, 49, 51, 52, 53, 62, 63, 65, 66, 68, 69, 73, 81, 83 }, Empty("runecarving"));
+            CollectionAssert.AreEqual(new[] { 2, 6, 12, 13, 15, 17, 19, 22, 29, 31, 32, 33, 35, 36, 39, 42, 45, 46, 48, 49, 51, 52, 53, 62, 63, 65, 66, 68, 69, 73, 81, 83 }, Empty("runecarving"));
             CollectionAssert.AreEqual(new[] { 3, 7, 14, 21, 25, 28, 33, 44, 47, 55, 64, 65, 74, 80 }, Empty("woodworking"));
         }
 
