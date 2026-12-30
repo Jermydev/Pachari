@@ -15,7 +15,7 @@ MonoBehaviour:
   id: jade_ring
   displayName: Tourmaline Ring
   rarity: 
-  description: 'Green as a pond, and about as deep.'
+  description: 'It was pink before you found it. It will be pink long after.'
   baseValue: 21
   icon: {fileID: 2800000, guid: a28653a568854d49a984547c63498e2a, type: 3}
   equipmentSkillId: combat

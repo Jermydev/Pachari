@@ -68,6 +68,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void MovesAndRulesOfBossesHaveTheirSigns()
+        {
+            foreach (MoveKind move in Enum.GetValues(typeof(MoveKind))) Assert.IsNotNull(Signs.Of(move), move.ToString());
+            CollectionAssert.AreEquivalent(new[] { "eclipse_queen", "hollow_sovereign" }, BossRules.Every.Where(r => Signs.Of(r) == null).Select(r => r.BossId), "only these two wait for theirs");
+            Assert.IsNotNull(Signs.Of(Contracts.Find(Contracts.SecondSet)));
+            Assert.IsNull(Signs.Of(Contracts.Find("golden_eye_1")), "the owner keeps the golden enemy");
+        }
+
+        [Test]
         public void EveryBonusOfMasteryHasItsPaintedSignAndSoHasAnOpenChoice()
         {
             Assert.IsNotNull(MasterySigns.YourChoice);
@@ -98,7 +107,8 @@ namespace Pachari.Tests
         {
             var used = new HashSet<string>(ToolUpgrades.All(Database).Select(u => Signs.Of(u, Database)).Concat(AchievementCatalog.All.Select(Signs.Of)).Concat(Kinds.Select(Signs.Of))
                 .Concat(DamageTypes.Hits.Select(Signs.Points)).Concat(RaidFighter.Styles.SelectMany(s => new[] { Signs.Of(s, Stance.Attack), Signs.Of(s, Stance.Guard) }))
-                .Append(Signs.AnyMagic).Where(s => s != null).Select(s => s.name));
+                .Concat(Enum.GetValues(typeof(MoveKind)).Cast<MoveKind>().Select(Signs.Of)).Concat(BossRules.Every.Select(Signs.Of))
+                .Concat(new[] { Signs.Of(Contracts.Find(Contracts.SecondSet)), Signs.DailyBounty, Signs.NotFoundYet }).Append(Signs.AnyMagic).Where(s => s != null).Select(s => s.name));
             foreach (string picture in TitleCatalog.For(Database).All.Select(t => t.Picture).Concat(HelpBook.Pages.SelectMany(p => p.Cards).SelectMany(c => c.Pictures)))
                 if (picture.StartsWith("sign:"))
                 {

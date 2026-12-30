@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The rule of a dungeon boss in a few lines, with the picture of what helps and whether the player has it. The same
+    /// The rule of a dungeon boss in a few lines, with its sign, what helps and whether the player has it. The same
     /// card stands on the dungeon's page, beside the fight and on the page for dungeons together.
     /// </summary>
     public sealed class BossRuleCard : VisualElement
@@ -47,7 +47,7 @@ namespace Pachari.UI
             string now = $"{rule.BossId}/{fighter}/{ready}/{drunk}/{together}/{StoryNames.IsHidden(rule.BossId)}";
             if (now == shown) return;
             shown = now;
-            picture.image = PictureOf(database, rule.Picture(fighter));
+            picture.image = Signs.Of(rule) ?? PictureOf(database, rule.Picture(fighter));
             title.text = StoryNames.IsHidden(rule.BossId) ? "BOSS RULE" : $"BOSS RULE  ·  {rule.Name}";
             text.text = together ? rule.TextTogether : rule.Text;
             var draught = BrewCatalog.Against(rule.BossId) is { } brew ? database?.FindItem(brew.ItemId)?.DisplayName : null;

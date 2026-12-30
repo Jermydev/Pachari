@@ -350,6 +350,7 @@ namespace Pachari.Tests
             card.Show(rule, "melee", session.Combat, db);
             StringAssert.Contains("Headhunter", Words());
             StringAssert.Contains("What helps: any helmet or hood. You wear none.", Words());
+            Assert.AreSame(Pachari.UI.Signs.Of(rule), card.Q<Image>().image, "the sign of the rule; the words say what helps");
             Prepare(db, session, rule, "melee", true, 8);
             card.Show(rule, "melee", session.Combat, db);
             StringAssert.Contains("You wear one.", Words());

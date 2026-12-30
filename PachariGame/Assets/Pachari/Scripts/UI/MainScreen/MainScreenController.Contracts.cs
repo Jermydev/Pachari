@@ -267,7 +267,7 @@ namespace Pachari.UI
                 var picture = ContractImage(item.Icon, "contract-good__picture");
                 return picture;
             }
-            if (good.Id == Contracts.SecondSet) return ContractImage(SpecialAttacks.Of("melee")[0].Picture, "contract-good__picture");
+            if (Signs.Of(good) is { } sign) return ContractImage(sign, "contract-good__picture");
             // The Golden Eyes: an enemy as it looks when it is golden.
             var golden = ContractImage(database.CombatAreas[0].Enemies[0].Icon, "contract-good__picture");
             golden.tintColor = CombatPanel.GoldenTint;

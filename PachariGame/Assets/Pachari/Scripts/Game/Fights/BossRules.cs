@@ -78,7 +78,7 @@ namespace Pachari.Game
         };
 
         /// <summary>
-        /// The picture of what helps, as the help cards name pictures: "item:maple_spear", "slot:Helmet", "skill:defence"
+        /// The picture of what helps, for a rule that has no sign of its own, as the help cards name pictures: "item:maple_spear", "slot:Helmet", "skill:defence"
         /// or "special:deep_cut". The screen finds it.
         /// </summary>
         public string Picture(string style) => Answer switch

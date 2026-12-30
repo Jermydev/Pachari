@@ -51,7 +51,7 @@ namespace Pachari.Tests
         /// </summary>
         [TestCase("herbalism", 21)]
         [TestCase("fishing", 25)]
-        [TestCase("mining", 11)]
+        [TestCase("mining", 18)]
         [TestCase("woodcutting", 10)]
         public void TheLargePicturesOfWhatIsGatheredAreSharpAndEachHasItsSmallOne(string skill, int atLeast)
         {
@@ -64,7 +64,8 @@ namespace Pachari.Tests
                 Assert.AreEqual((512, 512, FilterMode.Bilinear), (picture.width, picture.height, picture.filterMode), picture.name);
                 Assert.Greater(picture.mipmapCount, 1, picture.name + " would shimmer in a small window");
                 Rect now = Painted(picture), before = Painted(small);
-                Assert.Less(Mathf.Max(now.width / before.width, now.height / before.height), 1.03f, picture.name);
+                // The gems lie in geodes of one size, also the Emerald, whose heap was flatter.
+                Assert.Less(Mathf.Max(now.width / before.width, now.height / before.height), picture.name.EndsWith("_vein") ? 1.09f : 1.03f, picture.name);
                 Assert.Greater(Mathf.Max(now.width / before.width, now.height / before.height), .95f, picture.name);
             }
         }
