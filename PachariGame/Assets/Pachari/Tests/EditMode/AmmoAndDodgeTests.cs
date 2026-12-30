@@ -76,7 +76,7 @@ namespace Pachari.Tests
         /// </summary>
         [TestCase("ashen_sanctum", 33, CombatDamageType.Water, "tiny_health_potion", true, 30)]
         [TestCase("buried_sun", 88, CombatDamageType.Fire, "small_health_potion", false, 30)]
-        [TestCase("tidal_court", 51, CombatDamageType.Piercing, "tiny_health_potion", true, 90)]
+        [TestCase("tidal_court", 49, CombatDamageType.Piercing, "tiny_health_potion", true, 90)]
         public void APotionThatFailsInTheEndIsNotCalledStrongEnough(string id, int level, CombatDamageType kind, string weak, bool withAmmo, int hours)
         {
             EnemiesDodge.IsOn = true;
