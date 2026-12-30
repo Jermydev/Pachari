@@ -76,9 +76,8 @@ namespace Pachari.UI
                 body.Add(row.Mark);
                 row.Root.RegisterCallback<ClickEvent>(_ =>
                 {
-                    viewedDungeon = dungeon.Id;
                     if (!OnlyLooks) raids.ChooseDungeon(dungeon.Id); // only counts for the host
-                    Refresh();
+                    LookAt(dungeon.Id);
                 });
                 dungeonRows.Add(row);
                 dungeonList.Add(row.Root);

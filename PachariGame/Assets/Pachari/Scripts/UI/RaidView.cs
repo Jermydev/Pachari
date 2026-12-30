@@ -137,7 +137,7 @@ namespace Pachari.UI
         /// <summary>Shows this boss on the raids page, without choosing it for the party.</summary>
         public void LookAt(string bossId)
         {
-            viewed = bossId;
+            if (raids?.FindBoss(bossId)?.IsDungeon == true) viewedDungeon = bossId; else viewed = bossId;
             Refresh();
         }
 

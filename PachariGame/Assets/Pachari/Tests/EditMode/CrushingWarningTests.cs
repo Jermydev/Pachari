@@ -79,7 +79,7 @@ namespace Pachari.Tests
                 foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Concat(raids.Dungeons))
                 {
                     view.ShowPage(boss.IsDungeon);
-                    if (boss.IsDungeon) raids.ChooseDungeon(boss.Id); else view.LookAt(boss.Id);
+                    view.LookAt(boss.Id); // also at what is too high for level 60
                     foreach (string now in Styles)
                     {
                         raids.UseStyle(now);
