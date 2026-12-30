@@ -336,3 +336,7 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 - Fish (24): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _stormfin, _sturgeon, _swordfish, _trout, _tuna
 - Trees (10): woodcutting_ash, _birch, _cedar, _elderwood, _ironwood, _maple, _oak, _pine, _redwood, _yew
 - Stone and ores (9): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _obsidian, _quartz, _starmetal_ore, _stone
+
+## Painted again on December 29, 2026: item icons (256 px, same names, same .meta files)
+
+- glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
