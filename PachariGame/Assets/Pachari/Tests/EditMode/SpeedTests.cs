@@ -276,6 +276,18 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnotherPageClosesTheItemLibrary()
+        {
+            Play(60, true);
+            Call("ShowTown");
+            var library = root.Q("library-panel");
+            Assert.AreSame(library, Get("libraryPanel"));
+            library.style.display = DisplayStyle.Flex;
+            Call("Select", database.Get("mining"));
+            Assert.AreEqual(DisplayStyle.None, library.style.display.value);
+        }
+
+        [Test]
         public void ExperienceDrawsTheRecipeOnceAndNotAtOnce()
         {
             var session = Play(60, true);
