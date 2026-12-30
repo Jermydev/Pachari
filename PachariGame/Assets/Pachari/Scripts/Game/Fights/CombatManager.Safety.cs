@@ -34,6 +34,11 @@ namespace Pachari.Game
         /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
         /// run ends the same way, so the runs say less about the one that goes worse.</summary>
         private const double LeastReserve = .05, LeastOfAMage = .1;
+        /// <summary>
+        /// The few runs of a mage that go worse go much worse, and they do not come more often in the tried ones. In the Void Citadel hundreds of runs ended with a third of a blow left and
+        /// one in 2,400 with none. So a mage who had less than half a blow left in any run is tried so many times as long.
+        /// </summary>
+        private const double NearForAMage = .5, LongerForAMage = 4;
         /// <summary>In a run of a minute and a half a quarter of the blocks and dodges is missing then, in a longer one less: the more blows, the more the luck evens out.</summary>
         internal static double FairerLuck(double runSeconds) => 1 - .25 * Math.Sqrt(Math.Min(1, 90 / runSeconds));
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
@@ -236,7 +241,8 @@ namespace Pachari.Game
             trial.holds = Holds(1);
             // Far above what is allowed a part of the hours is enough, and far below too when one more blow could always have been taken. With less than that left a few runs can
             // miss the one bad moment, and where a potion hardly ever has to wait, only all the hours can say how it ends when it does.
-            trial.isOver = hours >= RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && trial.reserves.Min(r => r.left) >= 1;
+            double least = trial.reserves.Min(r => r.left);
+            trial.isOver = hours >= (trial.least == LeastOfAMage && least < NearForAMage ? LongerForAMage : 1) * RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && least >= 1;
         }
 
         /// <summary>
@@ -381,8 +387,8 @@ namespace Pachari.Game
             if (crushed && need.CanFinish) return (CrushingTextFor(dungeon, style), false);
             // It is judged with makeshift arrows or weak spells then, so whatever is wrong the arrows and runes come first.
             if (!need.IsHarmless && LacksAmmo(dungeon, style) && !IsReadyWithoutAmmo(dungeon, style, need, isStrong))
-                return (AmmoFor(style) == null ? $"Do not go in there like this: you have no {AmmoWord(style)}, so you do half the damage."
-                    : $"Your {AmmoWord(style)} will not last for this dungeon. Bring more: without them you do half the damage.", false);
+                return (InWords(AmmoFor(style) == null ? $"Do not go in there like this: you have no {AmmoWord(style)}, so you do half the damage."
+                    : $"Your {AmmoWord(style)} will not last for this dungeon. Bring more: without them you do half the damage.", style), false);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (need.IsHarmless) return ("You are stronger than everything in there.", true);
             if (RunPotion is not { } potion) return (IsHarmlessWhenWhole(dungeon, style) ? TooHurtText : "Do not go in there like this: your potion slot is empty.", false);
@@ -399,7 +405,7 @@ namespace Pachari.Game
         /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows or runes. The card shows it as a warning. Empty when they last.
         /// </summary>
         public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksAmmo(dungeon, styleId) ? ""
-            : AmmoFor(ValidStyle(styleId)) == null ? $"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage." : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
+            : AmmoFor(ValidStyle(styleId)) == null ? InWords($"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage.", styleId) : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
 
         /// <summary>This archer or mage has not enough arrows or runes for a whole run of the dungeon.</summary>
         public bool LacksAmmo(DungeonDefinition dungeon, string styleId) =>
