@@ -129,6 +129,61 @@ namespace Pachari.Tests
             finally { GameSettings.ScreenEffects = effects; }
         }
 
+        /// <summary>The screen knows 256 steps of "half clear". Where the large lights end on the dark ground, one step must not be seen as a round edge.</summary>
+        [Test]
+        public void TheLargeLightsEndSoftly()
+        {
+            var session = Play(60, false);
+            var chest = database.Dungeons.First(d => d.Chest != null).Chest;
+            session.Inventory.Set(chest.Id, 3);
+            Call("ShowChestOpening", Of(chest, 4));
+            var lights = View.Query<VisualElement>().ToList().Select(e => e.resolvedStyle.backgroundImage.texture).Where(t => t != null && t.name.StartsWith("chest light ")).Distinct().ToList();
+            foreach (string kind in new[] { "Chest", "Flash", "Rays" })
+            {
+                var light = lights.SingleOrDefault(t => t.name == "chest light " + kind);
+                Assert.IsNotNull(light, kind);
+                float off = light.GetPixels().Where(p => p.a * p.r < .02f).Max(p => Mathf.Abs(Mathf.Round(p.a * 255f) / 255f - p.a) * p.r);
+                Assert.Less(off, .0005f, kind);
+            }
+        }
+
+        /// <summary>In the first picture nothing has a time yet. The light of a rare find must not tell it before the chest is there, and a window that goes stays where it was.</summary>
+        [Test]
+        public void NothingIsSeenBeforeItBegins()
+        {
+            var session = Play(60, false);
+            var chest = database.Dungeons.First(d => d.Chest != null).Chest;
+            session.Inventory.Set(chest.Id, 3);
+            bool effects = GameSettings.ScreenEffects;
+            try
+            {
+                GameSettings.ScreenEffects = true;
+                Show();
+                Call("ShowChestOpening", Of(chest, 4));
+                Picture(0);
+                Assert.IsEmpty(View.Query<VisualElement>().ToList().Where(IsSeen).Select(e => $"{e.name} {string.Join(".", e.GetClasses())} {e.worldBound}"));
+                View.Finish();
+                Show();
+                var gone = Window.Q(className: "chest-got");
+                var place = gone.worldBound.center;
+                Press(Window.Q<Button>("chest-again"));
+                Picture(0);
+                Assert.IsNotNull(gone.panel, "it fades away");
+                Assert.Less((gone.worldBound.center - place).magnitude, 2f, "it does not jump");
+                Assert.AreEqual(2, Window.Query(className: "chest-got").ToList().Count);
+            }
+            finally { GameSettings.ScreenEffects = effects; }
+
+            static bool IsSeen(VisualElement element)
+            {
+                var style = element.resolvedStyle;
+                if (style.backgroundImage.texture == null && style.backgroundImage.sprite == null && style.borderLeftWidth == 0f && style.backgroundColor.a == 0f && element is not Image { image: not null }) return false;
+                if (style.visibility == Visibility.Hidden) return false;
+                for (var e = element; e != null; e = e.hierarchy.parent) if (e.resolvedStyle.opacity == 0f || e.resolvedStyle.display == DisplayStyle.None) return false;
+                return true;
+            }
+        }
+
         [Test]
         public void ItPlaysToTheEndByItself([Values(1, 3, 8, 13)] int kinds)
         {
