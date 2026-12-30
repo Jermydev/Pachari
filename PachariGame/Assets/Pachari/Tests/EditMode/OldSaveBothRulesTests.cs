@@ -142,7 +142,9 @@ namespace Pachari.Tests
             {
                 Assert.AreEqual((500L, true), (session.Inventory.Count("wood_arrow"), session.Combat.OldArrowRule));
                 int shots = 0;
-                session.Combat.Hit += mine => { if (mine && session.Inventory.Count("wood_arrow") > 0) shots++; };
+                void Shot(bool mine) { if (mine && session.Inventory.Count("wood_arrow") > 0) shots++; }
+                session.Combat.Hit += Shot;
+                session.Combat.Missed += () => Shot(true); // one that is dodged takes its arrow too
                 var fight = Away(session, closed, 10).Fight;
                 Assert.AreEqual((250, 500L, 0L), (shots, fight.AmmoUsed.Single().quantity, session.Inventory.Count("wood_arrow")));
                 Assert.IsNull(fight.AmmoOutAfter, "a bow without arrows shot as well as ever then");

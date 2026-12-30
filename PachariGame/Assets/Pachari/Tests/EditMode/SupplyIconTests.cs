@@ -185,7 +185,7 @@ namespace Pachari.Tests
             foreach (string id in new[] { Potion, BetterPotion }) session.Inventory.Set(id, 1000);
             Put("combat", EquipmentSlot.Potion, BetterPotion);
             string ammo = Combat.AmmoFor(style)?.Id;
-            Assert.AreEqual(style == "ranged", ammo != null);
+            Assert.AreEqual(style != "melee", ammo != null, "arrows or runes");
             void Is(VisualElement place, string potion, string where) => CollectionAssert.AreEqual(new[] { potion }.Concat(ammo != null ? new[] { ammo } : new string[0]), Lines(place).Select(l => l.item), where);
 
             var raid = new RaidView(database);
