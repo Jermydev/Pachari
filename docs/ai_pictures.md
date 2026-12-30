@@ -256,7 +256,7 @@ Until then they were 32 px pixel pictures, many of them by Charlie; the owner wa
 
 ## People and scenes of the new story (9, 22 December 2026)
 Made by GPT from text descriptions of the story. They took the place of the last pictures with TEMP on them.
-- Resources/Pachari/Frontier (1024 px): kester (the end of act 6), ansel_burning (the end of act 8), king_nightshirt (floor 20 of the Endless Tower)
+- Resources/Pachari/Frontier (1024 px): kester (the end of act 6), ansel_burning (the end of act 8; painted anew on December 30: The Man on Fire, a monster, chosen by the owner), king_nightshirt (floor 20 of the Endless Tower)
 - Resources/Pachari/Faces (512 px): portrait_kester, portrait_perrin, portrait_hild, portrait_joren, on their pages in the journal and on the quest cards. Kester has his page only after act 6, when the helmet has come off.
 - Resources/Pachari/Stories (1024 x 576 px): fall_of_pachari and five_keepers, painted anew for what these two stories tell now
 
@@ -405,5 +405,14 @@ The arrows and bolts were joined by script from two painted bundles. By script f
 Pale steel on a round plate of dark iron.
 
 - moves of bosses: move_crush, move_flurry, move_cloud, move_harden, move_daze
-- rules of dungeon bosses: rule_ and the id of the boss, nine of eleven: antler_saint, astral_hydra, clock_king, drowned_crown, geode_warden, hobgoblin_chief, kiln_king, sun_queen, winter_king
+- rules of dungeon bosses: rule_ and the id of the boss: antler_saint, astral_hydra, clock_king, drowned_crown, eclipse_queen (a hand with heat), geode_warden, hobgoblin_chief, hollow_sovereign (a crown with an eye), kiln_king, sun_queen, winter_king
 - contract_second_set, daily_bounty, not_found_yet
+
+## Runecarving, December 30, 2026
+
+Chosen by the owner.
+
+- Resources/Pachari/Pets (512 px): runecarving, runecarving_2, runecarving_3: Etch, the snail with the signs of the elements on its shell, small, grown and big
+- Art/Icons/skill_runecarving.png (256 px): three round stones with fire, ice and lightning
+- Resources/Pachari/Backdrops/runecarving.png (1536 x 1024 px): standing stones in the forest at night, and a round stone table with the six signs. The signs glow and the vines move (LivingScenes.Skills.cs)
+- Art/Icons (256 px), the work gear: item_runecarving_*_kit (6, from the Shop), item_glowstone_* (6), chalky_hood, old_study_coat, kneepad_trousers, soft_cave_shoes, flint_chisel, string_of_test_stones, hood_of_small_lights, coat_of_forty_pockets, moonlit_trousers, slate_soles, crystal_chisel, reading_lens, and the six pieces of the First Rune

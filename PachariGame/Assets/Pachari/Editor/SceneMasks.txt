@@ -823,6 +823,24 @@ zone 0 : 1562,574 1580,581 1598,590 1602,592 1614,588 1636,576 1640,583 1610,599
 veil ramp 230 0 400 1 : 1050,190 1270,190 1260,320 1200,460 1180,516 920,516 960,440 1010,340 1046,320
 veilfeather 26
 
+picture runecarving 1536 1024 2
+# the signs in the stones: only what glows, not the stone around it
+feather 1 3
+feather 2 3
+feather 3 2
+zone 1 if hue 190 235 sat .45 1 lum .16 1 grow 1 : 158,408 224,500 222,560 190,588 128,588 96,556 94,500
+zone 2 if hue 85 150 sat .35 1 lum .2 1 grow 1 : 256,340 330,308 372,322 376,410 340,424 256,396
+# the signs on the table
+zone 3 if sat .5 1 lum .3 1 grow 1 : 1154,596 1216,596 1216,652 1154,652
+zone 3 if sat .35 1 lum .2 1 grow 1 : 1266,574 1330,574 1330,634 1266,634
+zone 3 if sat .25 1 lum .3 1 grow 1 : 1382,600 1448,600 1448,656 1382,656
+zone 3 if sat .4 1 lum .25 1 grow 1 : 1276,734 1334,734 1334,804 1276,804
+zone 3 if hue 85 150 sat .35 1 lum .2 1 grow 1 : 1384,702 1470,702 1470,768 1384,768
+# the ends of the vines, before the dark
+piece 1 if hue 40 110 sat .2 1 lum .1 1 grow 2 : 318,0 366,0 366,120 318,120
+piece 2 if hue 40 110 sat .2 1 lum .1 1 grow 2 : 402,0 462,0 462,168 402,168
+piece 3 if hue 40 110 sat .2 1 lum .1 1 grow 2 : 132,92 172,92 172,194 132,194
+
 picture melee 1536 1024 2
 feather 1 2
 feather 2 4

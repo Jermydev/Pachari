@@ -71,7 +71,7 @@ namespace Pachari.Tests
         public void MovesAndRulesOfBossesHaveTheirSigns()
         {
             foreach (MoveKind move in Enum.GetValues(typeof(MoveKind))) Assert.IsNotNull(Signs.Of(move), move.ToString());
-            CollectionAssert.AreEquivalent(new[] { "eclipse_queen", "hollow_sovereign" }, BossRules.Every.Where(r => Signs.Of(r) == null).Select(r => r.BossId), "only these two wait for theirs");
+            foreach (var rule in BossRules.Every) Assert.IsNotNull(Signs.Of(rule), rule.BossId);
             Assert.IsNotNull(Signs.Of(Contracts.Find(Contracts.SecondSet)));
             Assert.IsNull(Signs.Of(Contracts.Find("golden_eye_1")), "the owner keeps the golden enemy");
         }

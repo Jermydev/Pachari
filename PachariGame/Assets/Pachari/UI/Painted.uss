@@ -933,14 +933,15 @@
 .pets__shelves { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .pets__shelf { flex-direction: row; margin: 0 0 12px 0; background-image: var(--shelf); background-size: 100% 26px; background-position-x: left; background-position-y: bottom 26px; background-repeat: no-repeat; }
 .computer .pets__one, .computer .pets__one:hover, .computer .pets__one:focus { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; align-items: center; margin: 0; padding: 0 0 0 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
-.pets__picture { width: 126px; height: 134px; max-width: 100%; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
+.pets__picture { width: 120px; height: 132px; max-width: 100%; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .computer .pets__one--shown > .pets__picture.pets__picture { background-image: var(--box-on); }
 .pets__one--missing > .pets__picture, .pets__one--missing > .pets__large { --unity-image-tint-color: rgb(76, 68, 80); }
-.pets__name { height: 38px; margin: 14px 0 0 0; padding: 2px 6px 10px 6px; font-size: var(--text-18); -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.pets__name { height: 38px; margin: 14px 0 0 0; padding: 2px 0 10px 0; font-size: var(--text-17); -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer.larger-text .pets__name { padding: 2px 0 10px 0; font-size: var(--text-15); }
 .pets__one--missing > .pets__name { color: var(--words-quiet); }
 .pets__one--shown > .pets__name { color: var(--words-chosen); background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 80px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; -unity-background-image-tint-color: white; }
-.pets__shown { width: 380px; flex-shrink: 0; margin-left: 40px; padding-right: 20px; align-items: center; justify-content: flex-end; }
+.pets__shown { width: 360px; flex-shrink: 0; margin-left: 30px; padding-right: 14px; align-items: center; justify-content: flex-end; }
+.larger-text .pets__shown { justify-content: flex-start; }
 .pets__large { width: 330px; height: 330px; flex-shrink: 1; }
 .pets__title { margin: 4px 0 0 0; padding: 0; font-size: var(--text-25); white-space: normal; -unity-text-align: middle-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .pets__text { width: 100%; margin: 6px 0 0 0; padding: 0; font-size: var(--text-18); white-space: normal; -unity-text-align: upper-center; color: var(--words); }
@@ -2289,7 +2290,7 @@
 /* The place stands on the side of the player: under the health of the enemy is its panel. */
 .computer .combat-scene > .combat-scene__location { left: 0; right: 55.4%; color: var(--words-quiet); }
 
-/* ===== The chart of the elements (ElementChart.cs). The look of its picture is only .element-circle: TEMP, the owner is choosing. ===== */
+/* ===== The chart of the elements (ElementChart.cs). The look of its picture is only .element-circle. ===== */
 .element-chart { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .element-chart__sheet, .element-chart__sheet:hover, .element-chart__sheet:focus, .element-chart__sheet:active { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); scale: 1; }
 .element-circle { flex-grow: 1; background-image: resource("Pachari/ElementChart/stone"); background-size: 100% 100%; }

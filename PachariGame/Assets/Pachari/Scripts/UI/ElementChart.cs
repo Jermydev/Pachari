@@ -75,7 +75,7 @@ namespace Pachari.UI
 
     /// <summary>
     /// The picture part of the chart: a stone with the six elements cut into it. What beats the enemy shines green and what the enemy resists red.
-    /// TEMP: the owner is choosing between three looks (docs/temp_pictures.md). Another look changes only this class, its styles (.element-circle) and its pictures.
+    /// The owner chose it from three looks on December 30, 2026. Its pictures lie in Resources/Pachari/ElementChart, its styles are .element-circle.
     /// </summary>
     internal sealed class ElementCircle : VisualElement
     {

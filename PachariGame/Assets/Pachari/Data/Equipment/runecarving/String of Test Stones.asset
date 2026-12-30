@@ -15,7 +15,7 @@ MonoBehaviour:
   id: string_of_test_stones
   displayName: String of Test Stones
   rarity: Uncommon
-  description: The first one says 'fier'.
+  description: The first one says "fier".
   baseValue: 500
   icon: {fileID: 2800000, guid: a4d270054e13969d5b2c2f73a3f1dd70, type: 3}
   equipmentSkillId: runecarving
