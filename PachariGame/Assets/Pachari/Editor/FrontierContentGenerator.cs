@@ -78,7 +78,7 @@ namespace Pachari.Editor
             Prize("mire_toad", "boglight_wand", "Boglight Wand", "magic", 19, 12);
             Prize("ash_harpy", "cinderknife", "Cinderknife", "melee", 39, 19, elitePower: 22);
             Prize("thorn_treant", "rootwall", "Rootwall", "defence", 52, 0);
-            Prize("frost_owl", "rimecaller", "Rimecaller", "magic", 59, 23);
+            Prize("frost_owl", "rimecaller", "Rimecaller", "magic", 59, 28, elitePower: 32);
             Prize("void_stalker", "nightthread", "Nightthread", "ranged", 78, 31, elitePower: 35);
             Prize("ancient_dragon", "wyrmshield", "Wyrmheart Aegis", "defence", 99, 0);
             Prize("garnet_sting", "veinheart", "Veinheart", "mining", 25, 0, true);

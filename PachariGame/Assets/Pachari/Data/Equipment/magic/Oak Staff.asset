@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: magic
   equipmentSlot: 4
   skillXpBonusPercent: 1
-  actionSpeedBonusPercent: 1
+  actionSpeedBonusPercent: 4
   yieldBonusPercent: 0
   requiredSkillLevel: 20
   toolTier: 0
@@ -30,5 +30,5 @@ MonoBehaviour:
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 10
+  combatPower: 13
   combatGuard: 0

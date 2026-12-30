@@ -31,12 +31,12 @@ namespace Pachari.Editor
             ("frostbound_crypt", "long_winter_greatsword", "Long Winter Greatsword", "melee", 65, 32, 0),
             ("void_citadel", "black_sun_spear", "Black Sun Spear", "melee", 75, 42, 0),
             ("void_citadel", "blackguard_crossbow", "Blackguard Crossbow", "ranged", 75, 32, 0),
-            ("void_citadel", "black_sun_wand", "Black Sun Wand", "magic", 75, 34, 0),
+            ("void_citadel", "black_sun_wand", "Black Sun Wand", "magic", 75, 39, 0),
             ("buried_sun", "noonday_greatsword", "Noonday Greatsword", "melee", 88, 43, 0),
             ("starfall_raid", "ninefold_spear", "Ninefold Spear", "melee", 90, 50, 0),
-            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 39, 0),
+            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 46, 0),
             ("hollow_throne", "high_table_greatsword", "High Table Greatsword", "melee", 95, 51, 0),
-            ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 41, 0),
+            ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 51, 0),
         };
 
         /// <summary>The mauls of the chests, which wait behind <see cref="NewMauls"/>. The fifth is the anchor of the Tidemother (RaidContentGenerator).</summary>

@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: magic
   equipmentSlot: 4
   skillXpBonusPercent: 1
-  actionSpeedBonusPercent: 1
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
   requiredSkillLevel: 10
   toolTier: 0

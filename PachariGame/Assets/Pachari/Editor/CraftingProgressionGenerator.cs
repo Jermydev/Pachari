@@ -82,13 +82,6 @@ namespace Pachari.Editor
             new("Worldheart", "worldheart_bar", "worldheart_bar", 95),
         };
 
-        /// <summary>
-        /// The power of a staff and of the wand of its level (MageGearGenerator). Every step is worth more than the 5% that a staff is ahead of a wand, so a new wand
-        /// is better than the staff one step before. ClassBalance.Mage takes away what that makes a mage stronger than the others.
-        /// </summary>
-        private static int StaffPower(int level) => level >= 95 ? 39 : level >= 90 ? 34 : level >= 80 ? 30 : level >= 70 ? 27 : level >= 60 ? 23 : level >= 50 ? 20
-            : level >= 40 ? 17 : level >= 30 ? 12 : level >= 20 ? 10 : level >= 10 ? 6 : 2;
-
         // One wood per 10-level tier. The logs keep their Woodcutting level; the weapons made
         // from them unlock at the tier. Stats follow the level (TierPosition), as before.
         private static readonly CraftTier[] WoodTiers =
@@ -409,7 +402,7 @@ namespace Pachari.Editor
                 // which needs Magic 50.
                 string staffId = $"{tier.name.ToLowerInvariant()}_staff";
                 string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
-                var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, StaffPower(level), 0, 12 + i * 9);
+                var staff = WeaponSteps.Put(gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 0, 0, 12 + i * 9), "staff", level);
                 action(woodworking, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
                     tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
@@ -430,8 +423,7 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "staff" ? StaffPower(95) : 32, 0, 300);
-                if (kind != "staff") WeaponSteps.Put(weapon, kind, 95);
+                var weapon = WeaponSteps.Put(gear(id, display, owner, EquipmentSlot.Tool, 95, 0, 0, 300), kind, 95);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));

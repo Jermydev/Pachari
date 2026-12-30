@@ -20,6 +20,8 @@ namespace Pachari.Tests
             ("spear", new[] { "spear" }, i => i.IsSpear()),
             ("bow", new[] { "bow" }, i => i.EquipmentSkillId == "ranged" && !i.IsCrossbow),
             ("crossbow", new[] { "crossbow" }, i => i.IsCrossbow),
+            ("staff", new[] { "staff" }, i => i.IsStaff()),
+            ("wand", new[] { "staff" }, i => i.IsWand()),
         };
 
         private SkillDatabase database;
@@ -44,7 +46,7 @@ namespace Pachari.Tests
                     Assert.AreEqual((step.level, step.power, step.speed), (weapon.RequiredSkillLevel, weapon.CombatPower, weapon.ActionSpeedBonusPercent), $"{name}: {weapon.Id}");
                     count++;
                 }
-            Assert.AreEqual(65, count);
+            Assert.AreEqual(87, count);
         }
 
         [Test]
@@ -59,7 +61,8 @@ namespace Pachari.Tests
                         // A raid weapon may stay the best for a while. At the same level the won one is the better one, and two won ones may be alike.
                         if (IsFromRaid(before) && !IsFromRaid(weapon)) continue;
                         if (before.RequiredSkillLevel == weapon.RequiredSkillLevel && (IsMade(weapon) || !IsMade(before))) continue;
-                        Assert.Greater(weapon.CombatPower, before.CombatPower, $"{name}: {weapon.Id} ({weapon.RequiredSkillLevel}) after {before.Id} ({before.RequiredSkillLevel})");
+                        // With the same strength the quicker one is the better one.
+                        Assert.Greater(weapon.CombatPower + weapon.ActionSpeedBonusPercent * .1, before.CombatPower + before.ActionSpeedBonusPercent * .1, $"{name}: {weapon.Id} ({weapon.RequiredSkillLevel}) after {before.Id} ({before.RequiredSkillLevel})");
                     }
             }
         }
