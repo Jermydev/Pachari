@@ -2338,6 +2338,19 @@
 .computer.text-140 .screen--low .combat-scene > .combat-scene__respawn { top: 250px; }
 .computer.text-140 .enemy-card--chosen .enemy-panel__facts { flex-wrap: wrap; justify-content: flex-start; }
 .computer.text-140 .enemy-card--chosen .enemy-panel__fact { margin-right: 18px; }
+/* A boss has a rule and moves besides: everything a little closer, and the box as high as it needs. */
+.computer .combat-scene--boss > .combat-enemy-sheet, .computer.text-140 .screen--low .combat-scene--boss > .combat-enemy-sheet { height: auto; max-height: 66%; }
+.computer.larger-text .screen--low .combat-scene--boss > .combat-enemy-sheet { left: 36%; }
+.computer.text-140 .screen--low .combat-scene--boss > .combat-enemy-sheet { max-height: 72%; }
+.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__pace, .computer.larger-text .screen--low .combat-scene--boss > .combat-scene__location { right: 65%; }
+.computer .combat-scene--boss .boss-rule, .computer .combat-scene--boss .boss-rule.boss-rule--ready { margin: 0 0 3px 0; padding: 3px 12px 4px 12px; }
+.computer .combat-scene--boss .enemy-panel { margin: 0 0 2px 0; padding: 3px 14px 4px 14px; }
+.computer .combat-scene--boss .enemy-panel__rule { margin: 3px 0 3px 0; }
+.computer .combat-scene--boss .combat-stat-row--move { margin: 0 16px 0 0; }
+.computer .combat-scene--boss .combat-stat-row__sign { width: 26px; height: 26px; }
+.computer .combat-scene--boss .combat-enemy-sheet__drops { margin: 0; }
+.computer .combat-scene--boss .drop-chip__icon { width: 32px; height: 32px; }
+.computer .combat-scene--boss .combat-enemy-sheet__drops > .combat-stat-row { min-height: 32px; }
 /* Where one is chosen on a low window, what it leaves behind stands on one line as in the fight: the chance beside it, the name on its card. */
 .computer .screen--low .enemy-card--chosen .enemy-card__drops { margin: 4px 0 0 0; padding: 0; background-image: none; }
 .computer .screen--low .enemy-card--chosen .enemy-card__drops > .drop-chip { flex-direction: row; justify-content: flex-start; width: auto; margin: 0 18px 0 0; padding: 0; }

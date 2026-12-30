@@ -451,6 +451,49 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
+        /// <summary>The rule of a boss, its numbers, all of its moves and what it leaves behind stand there at once: nothing has to be scrolled, and nothing lies over the next blow.</summary>
+        [Test] public void AllTheMovesOfABossAreSeenAtOnce() => Cases.Run(this);
+        private void AllTheMovesOfABossAreSeenAtOnce([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var session = Fighter("melee", false);
+            var wrong = new List<string>();
+            var spawn = typeof(CombatManager).GetMethods(Hidden).Single(m => m.Name == "SpawnEnemy");
+            var bosses = database.Dungeons.Select(d => d.Waves[^1].Enemy).Concat(database.CombatAreas.SelectMany(a => a.Enemies)).Where(e => BossMoves.Of(e.Id).Count == 3).ToList();
+            Assert.Greater(bosses.Count, 8);
+            foreach (string style in Classes)
+            foreach (var boss in bosses)
+            {
+                foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+                    if (database.AllItems.FirstOrDefault(i => i.EquipmentSkillId == style && i.Fits(style, slot)) is { } item) session.Equipment.Restore(style, slot, item.Id, database, 99);
+                session.Combat.Stop();
+                Call("Select", database.Get(style));
+                var dungeon = database.Dungeons.FirstOrDefault(d => d.Waves[^1].Enemy == boss);
+                if (dungeon != null) DungeonSimulation.Open(session, dungeon.Id);
+                Assert.IsTrue(dungeon != null ? session.Combat.StartDungeon(dungeon, style) : session.Combat.StartAreaCombat(database.CombatAreas[0], database.CombatAreas[0].Enemies[0], style), $"{boss.Id}: {session.Combat.LastMessage}");
+                typeof(CombatManager).GetField("waveIndex", Hidden).SetValue(session.Combat, dungeon == null ? 0 : dungeon.Waves.Count - 1); // the rule counts for the last one
+                spawn.Invoke(session.Combat, new object[] { boss, true });
+                Frames(2);
+                string where = $"{style}, {boss.Id}";
+                var list = root.Q<ScrollView>("combat-enemy-scroll");
+                float ends = list.contentContainer.worldBound.yMax, room = list.contentViewport.worldBound.yMax;
+                if (ends > room + 1f) wrong.Add($"{where}: {ends - room:0} too long");
+                var rows = list.Query(className: "combat-stat-row--move").ToList();
+                Assert.AreEqual(3, rows.Count, where);
+                foreach (var row in rows)
+                {
+                    if (!IsIn(row.worldBound, list.contentViewport.worldBound)) wrong.Add($"{where}: {row.Q<Label>(className: "combat-stat-row__value").text} is not seen whole");
+                    foreach (var label in row.Query<Label>().ToList()) if (IsSeen(label) && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
+                }
+                if (dungeon == null) continue;
+                // On the way to the boss its rule stands there already.
+                spawn.Invoke(session.Combat, new object[] { dungeon.Waves[0].Enemy, true });
+                Frames(2);
+                if (list.contentContainer.worldBound.yMax is var last && last > list.contentViewport.worldBound.yMax + 1f) wrong.Add($"{where}: {last - list.contentViewport.worldBound.yMax:0} too long at its first enemy");
+            }
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         // ---- The shop ----
 
         [Test] public void TheGoodsOfTheShopStandInRowsOnTheirShelf() => Cases.Run(this);

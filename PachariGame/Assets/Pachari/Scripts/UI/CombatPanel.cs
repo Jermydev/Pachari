@@ -117,23 +117,7 @@ namespace Pachari.UI
             playerPortrait = root.Q<Image>("combat-stage-player-portrait");
             enemyPortrait = root.Q<Image>("combat-stage-enemy-portrait");
             playerPortrait.tintColor = new Color(.96f, .91f, .88f);
-            // Both characters stand on the same floor. Leave room for the attack
-            // frames, the combat log and the opposite character on narrow screens.
-            playerPortrait.parent.RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                float half = evt.newRect.width * .5f;
-                playerPortrait.parent.EnableInClassList("combat-scene--narrow", evt.newRect.width < 700f);
-                // On a computer what one knows about the enemy stands above it.
-                float high = OnPhone() ? evt.newRect.height : Mathf.Max(evt.newRect.height * .7f, evt.newRect.height - EnemyFactsHeight);
-                float size = Mathf.Min(half * .98f, high * 1.055f);
-                float inset = (half - size) * .5f;
-                playerPortrait.style.width = playerPortrait.style.height = size;
-                playerPortrait.style.left = inset;
-                enemyAt = size > 0 ? (half / size + .5f) * 64f - 6f : 0f; // in squares of the figure
-                float foeSize = Mathf.Min(half * .95f, high * .95f);
-                enemyPortrait.style.width = enemyPortrait.style.height = foeSize;
-                enemyPortrait.style.right = (half - foeSize) * .5f;
-            });
+            playerPortrait.parent.RegisterCallback<GeometryChangedEvent>(evt => SizeFigures(evt.newRect));
             playerName = root.Q<Label>("combat-stage-player-name");
             playerHealth = root.Q<Label>("combat-stage-player-health");
             playerHealthFill = root.Q("combat-stage-player-fill");
@@ -204,6 +188,28 @@ namespace Pachari.UI
         public Label HealthLine { get; } = new() { name = "combat-health-line", pickingMode = PickingMode.Ignore };
 
         private const float NarrowStage = 1400f, EnemyFactsHeight = 176f;
+
+        // Both characters stand on the same floor. Leave room for the attack
+        // frames, the combat log and the opposite character on narrow screens.
+        private void SizeFigures(Rect scene)
+        {
+            if (float.IsNaN(scene.width)) return;
+            float half = scene.width * .5f;
+            playerPortrait.parent.EnableInClassList("combat-scene--narrow", scene.width < 700f);
+            // On a computer what one knows about the enemy stands above it. For a boss that is more, so there both are a little smaller.
+            stageRespawn.style.top = isBossShown && EnemyFacts is { } box ? box.layout.yMax + 4 : StyleKeyword.Null;
+            float least = isBossShown && EnemyFacts is { } facts && facts.layout.yMax is var ends && ends > scene.height * .4f ? Mathf.Clamp(1 - ends / scene.height, .55f, .7f) : .7f;
+            float high = OnPhone() ? scene.height : Mathf.Max(scene.height * least, isBossShown ? 0 : scene.height - EnemyFactsHeight);
+            float size = Mathf.Min(half * .98f, high * 1.055f);
+            float inset = (half - size) * .5f;
+            playerPortrait.style.width = playerPortrait.style.height = size;
+            playerPortrait.style.left = inset;
+            enemyAt = size > 0 ? (half / size + .5f) * 64f - 6f : 0f; // in squares of the figure
+            float foeSize = Mathf.Min(half * .95f, high * .95f);
+            enemyPortrait.style.width = enemyPortrait.style.height = foeSize;
+            enemyPortrait.style.right = (half - foeSize) * .5f;
+        }
+        private bool isBossShown;
 
         /// <summary>The line under the Defense level. What the health does between two fights is added by the part that knows it.</summary>
         private void RefreshHealthLine()
@@ -582,9 +588,13 @@ namespace Pachari.UI
                     hitChanceStat = AddEnemyStat("You hit", HitChanceText(enemy), "chance");
                 }
             }
-            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id))
+            var moves = shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id);
+            isBossShown = !phone && (moves.Count > 0 || combat.DungeonRule != null);
+            playerPortrait.parent.EnableInClassList("combat-scene--boss", isBossShown); // its box is closer together, so that all of it is seen at once
+            SizeFigures(playerPortrait.parent.layout);
+            foreach (var move in moves)
             {
-                var row = AddEnemyStat("Boss move", move.Name, "move").parent;
+                var row = AddEnemyStat(phone ? "Boss move" : move == moves[0] ? "Moves" : "", move.Name, "move").parent;
                 row.tooltip = $"{move.Name}: {move.Text}";
                 if (Signs.Of(move) is { } sign) row.Insert(1, Signs.Picture(sign, "combat-stat-row__sign"));
             }
