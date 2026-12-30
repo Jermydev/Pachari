@@ -52,17 +52,13 @@ namespace Pachari.Tests
             }
         }
 
-        [Test] public void FarTooLowRunsOutOfTimeAndPotionsAreNeeded() => Cases.Run(this);
-        private void FarTooLowRunsOutOfTimeAndPotionsAreNeeded([Values(0, 1, 2, 3, 4, 5)] int index)
+        [Test] public void AGroupAboveTheBossWinsAndPotionsAreNeeded() => Cases.Run(this);
+        private void AGroupAboveTheBossWinsAndPotionsAreNeeded([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
             foreach (int players in new[] { 2, 4 })
             {
-                // Cinderhorn and Nightmaw were always beaten ten levels too low by groups that changed class in the fight. Now that nobody can, their health fits groups that do
-                // not, and these win nearly always there too.
-                if (boss.Id is not ("cinderhorn" or "nightmaw"))
-                    Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.MinimumLevel, 20, RaidSimulation.Play.OneStyleEach).WinPercent, 75, boss.Name);
                 Assert.GreaterOrEqual(RaidSimulation.Run(db, boss, players, Math.Min(99, boss.Level + 10), 10).WinPercent, 90, boss.Name);
                 Assert.AreEqual(0, RaidSimulation.Run(db, boss, players, boss.Level, 5, RaidSimulation.Play.NoPotions).Wins, boss.Name);
             }

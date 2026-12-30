@@ -78,18 +78,22 @@ namespace Pachari.Tests
             host.Raids.Choose(RaidCatalog.Bosses[0].Id);
             Stock(host, RaidCatalog.Bosses[0], 2);
             Pass(net, 2, host, strong, weak);
-            host.Raids.SetReady(true);
+            Assert.IsFalse(host.Raids.SetReady(true), "nobody goes where the lowest one can't");
             Pass(net, 1, host, strong, weak);
             var weakCalls = new PartyCalls();
             Assert.Less(10, RaidCatalog.Bosses[0].MinimumLevel);
             Assert.IsNull(Look(weakCalls, weak), "the level is too low");
             var strongCalls = new PartyCalls();
+            Assert.IsNull(Look(strongCalls, strong));
+            net.Leave(weak.Lobby);
+            Pass(net, 1, host, strong);
+            Assert.IsTrue(host.Raids.SetReady(true));
+            Pass(net, 1, host, strong);
             Assert.IsNotNull(Look(strongCalls, strong));
             strongCalls.Join(strong.Raids);
             Pass(net, 1, host, strong, weak);
             Assert.IsTrue(host.Raids.StartRaid(), host.Raids.WhyNotStart());
             Pass(net, 1, host, strong, weak);
-            Assert.IsNull(Look(weakCalls, weak), "a raid that has begun takes nobody in");
             Assert.IsNull(Look(strongCalls, strong), "they are in it");
         }
 

@@ -70,11 +70,16 @@ namespace Pachari.Tests
             }
         }
 
-        private static (Net net, Raider host, Raider guest) StartedRaid(int level = 30, int boss = 0)
+        private static (Net net, Raider host, Raider guest) StartedRaid(int level = 30, int boss = 0, bool withoutArmour = false)
         {
             var net = new Net();
             var host = JoinRaid(net, 1, level: level);
             var guest = JoinRaid(net, 2, level: level);
+            if (withoutArmour)
+                foreach (var raider in new[] { host, guest })
+                    foreach (string style in RaidFighter.Styles)
+                        foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
+                            raider.Session.Equipment.Unequip(style, slot, raider.Session.Inventory);
             guest.Raids.Joined += b => guest.Story.Add("joined " + b.Id);
             guest.Raids.Won += b => guest.Story.Add("won " + b.Id);
             host.Raids.Choose(RaidCatalog.Bosses[boss].Id);
@@ -99,8 +104,8 @@ namespace Pachari.Tests
         public void GuestsFollowTheHostsClockAndSeeTheSameBoard()
         {
             var net = new Net();
-            var host = JoinRaid(net, 1, now: Saturday.AddHours(-13)); // Friday 23:00
-            var guest = JoinRaid(net, 2, now: Saturday.AddHours(-12.5)); // Friday 23:30 where they live
+            var host = JoinRaid(net, 1, level: 60, now: Saturday.AddHours(-13)); // Friday 23:00
+            var guest = JoinRaid(net, 2, level: 60, now: Saturday.AddHours(-12.5)); // Friday 23:30 where they live
             Pass(net, 6, host, guest);
             Assert.IsFalse(guest.Raids.IsOpen);
             Assert.AreEqual(60, guest.Raids.UntilChange.TotalMinutes, .2);
@@ -129,12 +134,6 @@ namespace Pachari.Tests
             var guest = JoinRaid(net, 2);
             Pass(net, 1, host, guest);
             Assert.AreEqual("", host.Raids.WhyNotReady(RaidCatalog.Bosses[0]));
-            // Too far below the last boss, and the host doesn't take the guest's word for it either.
-            host.Raids.Choose("nightmaw");
-            Pass(net, 2, host, guest);
-            StringAssert.Contains("level 75", guest.Raids.WhyNotReady(guest.Raids.Chosen));
-            host.Raids.HearReady(2, new RaidReadyMessage { boss = host.Raids.Chosen.Id, ready = true, kit = new RaidKit { melee = 30 } });
-            Assert.IsEmpty(host.Raids.Board.ready);
         }
 
         [Test]
@@ -305,7 +304,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(1, raider.Raids.XpBonusFor("mining"));
             }
             CollectionAssert.AreEqual(new[] { "joined mirejaw", "won mirejaw" }, guest.Story);
-            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold * RaidRewards.LevelShare(45, RaidCatalog.Bosses[0].Level), guest.Session.Gold, 1);
+            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold, guest.Session.Gold, "all of it, also fifteen levels above the boss");
             Assert.Greater(host.Session.Skills.GetXp("melee") + host.Session.Skills.GetXp("ranged") + host.Session.Skills.GetXp("magic"), hostXp);
             Assert.AreEqual(guest.Raids.Board.fight.Find("2").damage, guest.Results[0].Damage, 1);
         }
@@ -313,7 +312,7 @@ namespace Pachari.Tests
         [Test]
         public void AWeakGroupFallsAndLosesNothing()
         {
-            var (net, host, guest) = StartedRaid(20);
+            var (net, host, guest) = StartedRaid(withoutArmour: true);
             FewPotions(host, guest);
             var xp = guest.Session.Skills.All.ToDictionary(p => p.Key, p => p.Value);
             int gear = guest.Session.Equipment.All.Count();
@@ -347,7 +346,7 @@ namespace Pachari.Tests
                 Assert.Greater(result.Gold, 0, "the damage done is still paid");
             }
 
-            (net, host, guest) = StartedRaid(20);
+            (net, host, guest) = StartedRaid(withoutArmour: true);
             FewPotions(host, guest);
             Pass(net, 900, host, guest);
             Assert.IsFalse(guest.Results.Single().Left, "this one fell");

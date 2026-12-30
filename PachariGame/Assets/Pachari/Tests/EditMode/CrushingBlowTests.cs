@@ -59,7 +59,7 @@ namespace Pachari.Tests
             foreach (var enemy in Enemies(level)) Assert.AreEqual(0, combat.CrushingChance(enemy, style), $"{style}, level {level}, {enemy.Id}");
             foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel <= level)) Assert.IsFalse(combat.CanBeCrushed(dungeon, style), $"{style}, level {level}, {dungeon.Id}");
             if (older > 1) return;
-            foreach (var boss in RaidCatalog.Bosses.Where(b => level >= b.Level - RaidCatalog.LevelsBelow)) Assert.IsFalse(combat.CanBeCrushed(boss, style), $"{style}, level {level}, {boss.Name}");
+            foreach (var boss in RaidCatalog.Bosses.Where(b => level >= b.MinimumLevel)) Assert.IsFalse(combat.CanBeCrushed(boss, style), $"{style}, level {level}, {boss.Name}");
         }
 
         [Test] public void WithoutArmourTheStrongEnemiesCrushAndTheFirstOnesNever() => Cases.Run(this);

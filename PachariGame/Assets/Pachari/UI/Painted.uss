@@ -1648,6 +1648,9 @@
 .computer .party--place .raid-card--viewed .raid-card__name { background-image: var(--mark); -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; background-size: 96px 9px; background-position-x: center; background-position-y: bottom 0; background-repeat: no-repeat; }
 .computer .party--place .raid-card__level, .computer .party--place .raid-card__mark, .computer .party--place .raid-dungeon .raid-card__mark { position: relative; right: 0; top: 0; margin: 0; font-size: var(--text-16); -unity-font-style: normal; -unity-text-align: upper-center; white-space: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .party--place .raid-card__mark, .computer .party--place .raid-dungeon .raid-card__mark { color: var(--gold); }
+/* Too high for the lowest in the camp: quieter, but still to be read. */
+.computer .party--place .raid-card--locked .raid-card__name, .computer .party--place .raid-card--locked .raid-card__level { color: var(--words-quiet); }
+.computer .party--place .raid-card--locked > .raid-card__picture, .computer .party--place .raid-card--locked > .raid-dungeon__picture { opacity: 0.5; }
 
 /* Three parts beside each other, without a box: the boss, what it costs, what it gives. */
 .computer .party--place .raid__column, .computer #tower-view.tower--place .raid__column { margin: 0 32px 0 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }

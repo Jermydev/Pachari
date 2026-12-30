@@ -46,6 +46,7 @@ namespace Pachari.Game
             foreach (ulong id in ready.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) ready.Remove(id);
             foreach (ulong id in roles.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) roles.Remove(id);
             ForgetAbsentDungeoneers();
+            ForgetAbsentLevels();
             if (battle == null) return;
             // The host closed the camp or went to someone else's, or everyone else has left it: a raid is cut short, nobody is paid and the supplies
             // come back. (The giant's camp is supplied for the whole weekend and a dungeon takes nothing, so there is nothing to give back.)
@@ -130,7 +131,8 @@ namespace Pachari.Game
 
         public void Choose(string bossId)
         {
-            if (!DecidesHere || bossId == chosenBoss || RaidCatalog.Find(bossId) is not { IsGiant: false }) return;
+            if (!DecidesHere || bossId == chosenBoss || RaidCatalog.Find(bossId) is not { IsGiant: false } boss) return;
+            if (InCamp && WhyTooHigh(boss).Length > 0) return; // alone supplies can be put aside for any of them
             chosenBoss = bossId;
             ready.Clear();
             IsReady = false;
@@ -142,7 +144,7 @@ namespace Pachari.Game
         {
             if (!IsHost || !members.ContainsKey(from) || message == null) return;
             bool going = message.ready && message.boss == chosenBoss && message.kit != null && IsOpenHere &&
-                message.kit.BestLevel >= RaidCatalog.Find(chosenBoss).MinimumLevel;
+                LevelIn(message.kit, message.style) >= RaidCatalog.Find(chosenBoss).Level;
             if (going) ready[from] = message; else ready.Remove(from);
             RefreshBoard();
             Changed?.Invoke();
@@ -164,6 +166,7 @@ namespace Pachari.Game
             if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return OnlyWeekends;
             if (IsFightOn) return FightOnReason;
+            if (WhyNotTogether(Chosen) is { Length: > 0 } why) return why;
             if (Board.ready.Count < RaidCatalog.MinimumPlayers) return $"At least {RaidCatalog.MinimumPlayers} players have to be ready.";
             if (!HasSupplies(Chosen)) return $"The supplies are not enough yet for {SuppliesFor(Chosen)} players.";
             return "";
@@ -339,7 +342,7 @@ namespace Pachari.Game
             {
                 camp = session.ProfileId, open = IsOpenHere, untilChange = RaidCalendar.UntilChange(LocalNow).TotalSeconds, boss = chosenBoss,
                 ready = ready.Keys.Select(id => id.ToString()).ToList(), gifts = gifts.ToList(), owed = owed.ToList(),
-                stock = StockLines().ToList(), dungeon = DungeonLine(), roles = RoleLines(),
+                stock = StockLines().ToList(), dungeon = DungeonLine(), roles = RoleLines(), levels = levels.Values.ToList(),
                 giant = new RaidGiantLine
                 {
                     id = giantId, health = GiantHealth, maximum = GiantMaximum, supplied = giantSupplied, down = giantDown, parts = giantParts.ToList()

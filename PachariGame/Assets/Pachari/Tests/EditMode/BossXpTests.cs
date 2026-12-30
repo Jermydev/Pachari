@@ -63,7 +63,7 @@ namespace Pachari.Tests
             RaidResult Paid(Func<string, double> bonus)
             {
                 var result = new RaidResult { Boss = boss, Won = true };
-                RaidRewards.Roll(result, 1, 90, me.DamageWith, database, new System.Random(3), me.PartStanding, bonus);
+                RaidRewards.Roll(result, 1, me.DamageWith, database, new System.Random(3), me.PartStanding, bonus);
                 return result;
             }
             var (plain, paid) = (Paid(null), Paid(me.XpBonusWith));
@@ -137,8 +137,8 @@ namespace Pachari.Tests
         {
             var boss = RaidCatalog.Bosses[index];
             var result = new RaidResult { Boss = boss, Won = true };
-            RaidRewards.Roll(result, 1, boss.Level, s => s == "magic" ? 1 : 0, database, new System.Random(1), null, s => s == "defence" ? 7 : 23);
-            string text = Pachari.UI.RaidView.WinText(boss, boss.Level, Stance.Attack, 23, 7);
+            RaidRewards.Roll(result, 1, s => s == "magic" ? 1 : 0, database, new System.Random(1), null, s => s == "defence" ? 7 : 23);
+            string text = Pachari.UI.RaidView.WinText(boss, Stance.Attack, 23, 7);
             long weapon = Of(result, "magic"), guard = Of(result, "defence");
             if (weapon < 1_000_000) StringAssert.Contains($"{weapon:N0} combat XP", text);
             if (guard < 1_000_000) StringAssert.Contains($"{guard:N0} Defense XP", text);

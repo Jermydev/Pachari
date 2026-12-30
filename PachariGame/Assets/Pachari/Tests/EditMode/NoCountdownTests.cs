@@ -178,8 +178,7 @@ namespace Pachari.Tests
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Concat(session.Raids.Dungeons))
             {
                 raid.ShowPage(boss.IsDungeon);
-                if (boss.IsDungeon) session.Raids.ChooseDungeon(boss.Id); else raid.LookAt(boss.Id);
-                raid.Refresh();
+                raid.LookAt(boss.Id);
                 AssertNoCountdown(Read(raid.Element), $"{style}, {potions} potions, {boss.Name}");
             }
             var climb = new TowerView(database, () => { });

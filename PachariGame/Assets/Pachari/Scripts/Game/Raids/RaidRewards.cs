@@ -28,39 +28,12 @@ namespace Pachari.Game
         public List<RaidFighterLine> Group = new();
     }
 
-    /// <summary>What raids pay. The gold and XP of a win are about twice what the same time in the best area gives at that level.</summary>
+    /// <summary>
+    /// What raids pay: everybody the same for the same part of the work, whatever their level. The gold and XP of a win are about twice what the same time
+    /// in the best area gives at the level of the boss.
+    /// </summary>
     public static class RaidRewards
     {
-        /// <summary>The best area pays this much less for every level down, so a low player can't be carried to a high boss's XP.</summary>
-        private const double LessPerLevel = .93;
-
-        /// <summary>A player this many levels above the boss still gets all the gold and XP.</summary>
-        public const int FreeLevelsAbove = 10;
-        /// <summary>Further levels above that, until the gold and XP are down to <see cref="LowestLevelShare"/>.</summary>
-        public const int FallingLevels = 30;
-        public const double LowestLevelShare = .25;
-
-        /// <summary>
-        /// Gold and XP for a player far above the boss: all of it up to 10 levels above, falling smoothly to a quarter at
-        /// 40 above. Shards and gear are not touched, so strong friends can still help and collect.
-        /// </summary>
-        public static double LevelShare(int playerLevel, int bossLevel)
-        {
-            double t = Math.Clamp((playerLevel - bossLevel - FreeLevelsAbove) / (double)FallingLevels, 0, 1);
-            double eased = t * t * (3 - 2 * t);
-            return 1 - (1 - LowestLevelShare) * eased;
-        }
-
-        /// <summary>
-        /// The gold and the XP of a win for a player of this level who did a fair part: the lobby promises this and
-        /// <see cref="Roll"/> pays it. The XP goes to the styles used and to Defence, as the player stood (GuardRules).
-        /// </summary>
-        public static (double gold, double xp) WinPay(RaidBoss boss, int level)
-        {
-            double share = LevelShare(level, boss.Level);
-            return (boss.Gold * share, boss.Xp * share * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level)));
-        }
-
         /// <summary>The share of the gold and XP this player gets, from what they did of an even part.</summary>
         public static double Share(bool won, double damage, double evenPart)
         {
@@ -72,16 +45,16 @@ namespace Pachari.Game
         public static long SuppliesCost(RaidBoss boss, SkillDatabase database) =>
             boss.Supplies.Sum(s => database?.FindItem(s.ItemId)?.ValueOf(s.PerPlayer) ?? 0);
 
+        /// <summary>Rolls what a fight came to: the gold and XP of the boss, and for a win with a fair part shards and gear. The XP goes to the styles used and to Defence, as the player stood (GuardRules).</summary>
         /// <param name="partStanding">The part of the damage with a style that the player did standing in a way, from 0 to 1: that decides how the XP is shared between the weapon and Defence. All of it in Attack without it.</param>
         /// <param name="xpBonus">What adds to the XP of a style or of Defense, in percent.</param>
-        public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance, double> partStanding = null, Func<string, double> xpBonus = null)
+        public static void Roll(RaidResult result, double share, Func<string, double> damageWith, SkillDatabase database, Random random, Func<string, Stance, double> partStanding = null, Func<string, double> xpBonus = null)
         {
             var boss = result.Boss;
-            var win = WinPay(boss, level);
-            result.Gold = (long)Math.Round(win.gold * share);
+            result.Gold = (long)Math.Round(boss.Gold * share);
             // A lost raid never pays more than the supplies one player brought cost.
             if (!result.Won) result.Gold = Math.Min(result.Gold, SuppliesCost(boss, database));
-            double xp = win.xp * share;
+            double xp = boss.Xp * share;
             double all = RaidFighter.Styles.Sum(damageWith);
             double defence = all > 0 ? 0 : xp * GuardRules.DefenceXpPercent(Stance.Attack) / 100;
             if (all > 0)

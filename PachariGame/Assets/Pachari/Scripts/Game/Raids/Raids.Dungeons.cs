@@ -15,8 +15,8 @@ namespace Pachari.Game
 
     /// <summary>A player who can't enter the chosen dungeon, with the reason their own game gives.</summary>
     [Serializable] public sealed class RaidCannotLine { public string player, why; }
-    /// <summary>A player's answer to the dungeon the host picked.</summary>
-    [Serializable] public sealed class DungeonReadyMessage { public string dungeon, style, why; public bool ready; public RaidKit kit; }
+    /// <summary>A player's answer to the dungeon the host picked, with the level of the class they would bring, for raids as well.</summary>
+    [Serializable] public sealed class DungeonReadyMessage { public string dungeon, style, why; public int level; public bool ready; public RaidKit kit; }
 
     /// <summary>
     /// Dungeons together: 2 to 4 campmates go through one of the normal dungeons as a group, on any day and without
@@ -34,7 +34,7 @@ namespace Pachari.Game
         private readonly Dictionary<ulong, string> dungeonCannot = new();
         private string chosenDungeon;
         // This player.
-        private (string id, bool ready, string style, string why) toldDungeon;
+        private (string id, bool ready, string style, int level, string why) toldDungeon;
         private float sinceDungeonLook;
         private int restedWaves, unheardDungeon;
 
@@ -75,8 +75,11 @@ namespace Pachari.Game
 
         // Getting ready ---------------------------------------------------------------------------
 
-        /// <summary>Why this player can't come along into this dungeon now; empty when they can.</summary>
-        public string WhyNotDungeon(RaidBoss dungeon)
+        /// <summary>Why this player can't come along into this dungeon now, by their own game or because somebody in the camp is too low for it; empty when they can.</summary>
+        public string WhyNotDungeon(RaidBoss dungeon) => OwnWhyNotDungeon(dungeon) is { Length: > 0 } own ? own : WhyTooHigh(dungeon);
+
+        // What the others are told about this player.
+        private string OwnWhyNotDungeon(RaidBoss dungeon)
         {
             if (dungeon?.Dungeon == null) return "There is no such dungeon.";
             if (!InCamp) return "Going together needs 2 to 4 players in the camp. Alone you enter from the Combat page.";
@@ -103,18 +106,18 @@ namespace Pachari.Game
             // While the versions are being compared nobody can start anyway, so what was said before stays as it is.
             if (!InCamp || ChosenDungeon == null) return;
             if (ClosedReason.Length > 0) { toldDungeon = default; return; } // said again afterwards
-            string why = WhyNotDungeon(ChosenDungeon);
+            string why = OwnWhyNotDungeon(ChosenDungeon);
             // Without the reason they can't enter anyway, so nobody waits for them.
             if (why.Length > 0) IsReadyForDungeon = false;
             toldDungeon = DungeonAnswer(why);
             Tell("dungeon", new DungeonReadyMessage
             {
-                dungeon = ChosenDungeon.Id, ready = IsReadyForDungeon, style = Style, why = why,
+                dungeon = ChosenDungeon.Id, ready = IsReadyForDungeon, style = Style, level = StyleLevel, why = why,
                 kit = IsReadyForDungeon ? RaidKit.Of(session) : new RaidKit()
             }, HearDungeon);
         }
 
-        private (string, bool, string, string) DungeonAnswer(string why) => (ChosenDungeon.Id, IsReadyForDungeon, Style, why);
+        private (string, bool, string, int, string) DungeonAnswer(string why) => (ChosenDungeon.Id, IsReadyForDungeon, Style, StyleLevel, why);
 
         // Looks now and then whether the answer is still true: a level, a map, other gear, a trade that was opened.
         private void TickDungeon(float deltaSeconds)
@@ -122,7 +125,7 @@ namespace Pachari.Game
             if ((sinceDungeonLook += deltaSeconds) < LookSeconds) return;
             sinceDungeonLook = 0;
             if (!InCamp || ChosenDungeon == null || string.IsNullOrEmpty(Board.camp) || ClosedReason.Length > 0) return;
-            string why = WhyNotDungeon(ChosenDungeon);
+            string why = OwnWhyNotDungeon(ChosenDungeon);
             if (toldDungeon == DungeonAnswer(why)) return;
             bool was = IsReadyForDungeon;
             TellDungeon();
@@ -140,7 +143,7 @@ namespace Pachari.Game
         {
             if (Board.dungeon.chosen != before.chosen) ForgetDungeon();
             // The host doesn't know: tell it again.
-            bool heard = !IsReadyForDungeon || Board.dungeon.ready.Contains(LocalKey);
+            bool heard = (!IsReadyForDungeon || Board.dungeon.ready.Contains(LocalKey)) && IsMyLevelKnown;
             unheardDungeon = heard ? 0 : unheardDungeon + 1;
             if (unheardDungeon < 3) return;
             unheardDungeon = 0;
@@ -151,7 +154,8 @@ namespace Pachari.Game
 
         public void ChooseDungeon(string bossId)
         {
-            if (!DecidesHere || bossId == ChosenDungeonId || !DungeonBook.ContainsKey(bossId ?? "")) return;
+            if (!DecidesHere || bossId == ChosenDungeonId || !DungeonBook.TryGetValue(bossId ?? "", out var dungeon)) return;
+            if (InCamp && WhyTooHigh(dungeon).Length > 0) return;
             chosenDungeon = bossId;
             dungeonReady.Clear();
             dungeonCannot.Clear();
@@ -162,7 +166,15 @@ namespace Pachari.Game
 
         public void HearDungeon(ulong from, DungeonReadyMessage message)
         {
-            if (!IsHost || !members.ContainsKey(from) || message == null || message.dungeon != ChosenDungeonId) return;
+            if (!IsHost || !members.ContainsKey(from) || message == null) return;
+            bool isNews = HearLevel(from, message.style, message.level);
+            if (message.dungeon != ChosenDungeonId) // it was said before that game heard of the choice
+            {
+                if (!isNews) return;
+                RefreshBoard();
+                Changed?.Invoke();
+                return;
+            }
             var dungeon = DungeonBook[ChosenDungeonId];
             string why = message.why ?? "";
             if (why.Length > LongestReason) why = why.Substring(0, LongestReason);
@@ -194,6 +206,7 @@ namespace Pachari.Game
             if (!InCamp) return WhyNotDungeon(ChosenDungeon);
             if (ClosedReason.Length > 0) return ClosedReason;
             if (IsFightOn) return FightOnReason;
+            if (WhyNotTogether(ChosenDungeon) is { Length: > 0 } why) return why;
             return Board.dungeon.ready.Count < RaidCatalog.MinimumPlayers ? $"At least {RaidCatalog.MinimumPlayers} players have to be ready." : "";
         }
 

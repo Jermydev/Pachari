@@ -443,7 +443,7 @@ namespace Pachari.Tests
         /// hears the same end, and the XP comes once, shared as the player stood.
         /// </summary>
         [Test] public void LongFightsInEveryStanceCountOnceAndTheSameForAll() => Cases.Run(this);
-        private void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("duskwyrm", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
+        private void LongFightsInEveryStanceCountOnceAndTheSameForAll([Values(2, 3, 4)] int players, [Values("nightmaw", "mirejaw", "dungeon.void_citadel", "dungeon.spiritwood_hollow")] string fight)
         {
             var (evening, boss) = InAFight(players * 31 + fight.Length, players, fight, StanceIn);
             var host = evening.Players[0];
@@ -536,7 +536,7 @@ namespace Pachari.Tests
 
         /// <summary>The XP goes by what was done in each stance, not by the last one.</summary>
         [Test]
-        public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFightPays([Values("duskwyrm", "dungeon.void_citadel")] string fight)
+        public void AnotherStanceAtTheLastMomentDoesNotChangeWhatAFightPays([Values("nightmaw", "dungeon.void_citadel")] string fight)
         {
             // Two at this level run out of time now and then, and a lost fight pays something else: only one that is won says something here.
             Evening evening = null;
@@ -596,7 +596,7 @@ namespace Pachari.Tests
             foreach (var p in evening.Players)
             {
                 foreach (string style in RaidFighter.Styles) p.Session.Combat.SetStance(style, stanceOf(p));
-                foreach (string id in CombatSkills.Ids) p.Session.Skills.SetXp(id, XpTable.XpForLevel(98)); // at 99 no XP is counted any more
+                foreach (string id in CombatSkills.Ids) p.Session.Skills.SetXp(id, XpTable.XpForLevel(98)); // at 99 no XP is counted any more, so the Duskwyrm (99) is not fought here
                 if (boss.IsDungeon) DungeonSimulation.Open(p.Session, boss.Dungeon.Id);
                 Assert.IsTrue(boss.IsDungeon ? p.Raids.SetReadyForDungeon(true) : p.Raids.SetReady(true), $"{evening.Name}: {(boss.IsDungeon ? p.Raids.WhyNotDungeon(boss) : p.Raids.WhyNotReady(boss))}");
             }
