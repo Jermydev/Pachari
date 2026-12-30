@@ -515,6 +515,9 @@ namespace Pachari.UI
             static bool Differs(StyleLength now, float wanted) => now.keyword != StyleKeyword.Undefined || Mathf.Abs(now.value.value - wanted) > .5f;
         }
 
+        private Texture2D EmptyPlace(EquipmentSlot slot, string skill, bool combat = false, bool shield = false) => !phoneLayout ? EquipmentSlotIcons.Chalk(slot, skill, combat, shield)
+            : shield ? EquipmentSlotIcons.Shield : EquipmentSlotIcons.For(slot, combat);
+
         private const string EquipmentHint = "Click a slot to choose gear from your bank.";
 
         private void OpenSkillEquipmentPicker(EquipmentSlot slot)
@@ -598,7 +601,7 @@ namespace Pachari.UI
             skillEquipmentUnequip.EnableInClassList("word-button", !phoneLayout);
             if (phoneLayout) { if (skillEquipmentUnequip.parent != foot) foot?.Add(skillEquipmentUnequip); return; }
             if (body.Q<GearPick>() is not { } wornNow) body.Insert(0, wornNow = new GearPick());
-            wornNow.Show(worn, slot, EquipmentSlotIcons.For(slot), worn == null ? "" : BonusText(worn), skillEquipmentUnequip);
+            wornNow.Show(worn, slot, EmptyPlace(slot, selected.Id), worn == null ? "" : BonusText(worn), skillEquipmentUnequip);
         }
 
         // Every change in the bank looks at the list again. The rows stay and only get new counts, so a click is never lost.
@@ -705,7 +708,7 @@ namespace Pachari.UI
                 ItemDefinition preview = null;
                 foreach (var item in selected.EquipmentItems)
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
-                GearPicture.Show(card.Icon, current != null ? current.Icon : EquipmentSlotIcons.For(slot), GearEffects.LivesWorn(current, wornNow));
+                GearPicture.Show(card.Icon, current != null ? current.Icon : EmptyPlace(slot, selected.Id), GearEffects.LivesWorn(current, wornNow));
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
                 GearLook.Mark(card.Button, current);
                 card.Look.Say(current != null ? CombatPanel.SlotWord(current.DisplayName) : PickerSlotName(slot), empty: current == null,

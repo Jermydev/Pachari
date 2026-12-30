@@ -710,7 +710,7 @@
 .computer .gear-pick { flex-direction: row; min-height: 330px; }
 .computer .gear-pick__worn { display: flex; width: 236px; flex-shrink: 0; align-items: center; margin: 0 30px 0 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .gear-pick__picture { width: 168px; height: 168px; margin: 4px 0 10px 0; }
-.computer .gear-pick__picture--empty { opacity: 0.5; }
+.computer .gear-pick__picture--empty { opacity: 0.9; }
 .computer .gear-pick__name { margin: 0; padding: 0; font-size: var(--text-20); white-space: normal; -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .game-fonts.computer .gear-pick__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
 .computer .gear-pick__about { margin: 4px 0 8px 0; padding: 0; font-size: var(--text-17); white-space: normal; -unity-text-align: upper-center; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
@@ -751,6 +751,11 @@
 .computer .equipment-drawer .equipment-doll__slot:hover { background-color: var(--touch); }
 .computer .equipment-drawer .equipment-doll__slot.gear--uncommon, .computer .equipment-drawer .equipment-doll__slot.gear--rare, .computer .equipment-drawer .equipment-doll__slot.gear--legendary { border-bottom-width: 3px; }
 .computer .equipment-drawer .gear-slot__shade { display: none; }
+/* An empty place is a chalk drawing on the wood, above its word. */
+.computer .gear-slot.gear-slot--empty .gear-slot__picture { bottom: 21px; opacity: 0.9; }
+.computer.larger-text .gear-slot.gear-slot--empty .gear-slot__picture { bottom: 25px; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-slot.gear-slot--empty .gear-slot__picture { bottom: 2px; opacity: 0.8; }
+.computer .combat-equipment-slots .combat-equipment-slot.gear-cell--potion.gear-slot.gear-slot--empty .gear-slot__picture { bottom: 21px; }
 .computer .equipment-drawer .equipment__summary { margin: 0 0 12px 0; padding: 0; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .equipment-drawer .equipment__sets { margin: 0 0 8px 0; }
 .computer .equipment-drawer .equipment__set { font-size: var(--text-17); }

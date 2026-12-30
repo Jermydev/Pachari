@@ -42,6 +42,9 @@ namespace Pachari.UI
             (i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i], i == OffHandCell && style == "melee");
         private void HideEquipmentPicker() => equipmentModal.style.display = DisplayStyle.None;
 
+        private Texture2D EmptyPlace(EquipmentSlot slot, bool shield = false) => !OnPhone() ? EquipmentSlotIcons.Chalk(slot, combat: true, shield: shield)
+            : shield ? EquipmentSlotIcons.Shield : EquipmentSlotIcons.For(slot, combat: true);
+
         private void RefreshEquipmentSlots(string style)
         {
             // The buttons only change with the style and the gear: rebuild them then. How many potions and arrows are left is only a text on them.
@@ -105,7 +108,7 @@ namespace Pachari.UI
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 button.tooltip = makeshift ? combat.NoAmmoText : item != null ? $"{(slot == EquipmentSlot.Ammo ? DamageWords.WithPoints(item, combat.ArrowPoints) : item.DisplayName)} · click to change"
                     : $"Choose a {slotLabel} from your bank";
-                var marker = makeshift && combat.FirstAmmo?.Icon is { } stone ? stone : shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
+                var marker = makeshift && combat.FirstAmmo?.Icon is { } stone ? stone : EmptyPlace(slot, shield);
                 var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 GearPicture.Show(icon, item?.Icon ?? marker, GearEffects.LivesWorn(item, wornNow));
                 icon.AddToClassList("combat-equipment-slot__icon");
@@ -158,7 +161,7 @@ namespace Pachari.UI
             var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : style == "melee" ? $"A {(weapon.IsSpear() ? "spear" : weapon.IsMaul() ? "maul" : "greatsword")} needs both hands. Wear a sword to hold a shield here." : "A bow or crossbow needs both hands." };
             cell.AddToClassList("combat-equipment-slot");
             cell.AddToClassList("combat-equipment-slot--taken");
-            var icon = new Image { image = weapon?.Icon ?? EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var icon = new Image { image = weapon?.Icon ?? EmptyPlace(EquipmentSlot.Tool), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("combat-equipment-slot__icon");
             icon.AddToClassList("combat-equipment-slot__icon--empty");
             cell.Add(icon);
@@ -283,7 +286,7 @@ namespace Pachari.UI
                     clear.AddToClassList("word-button");
                     var body = equipmentPickerItems.parent;
                     if (body.Q<GearPick>() is not { } wornNow) body.Insert(0, wornNow = new GearPick());
-                    wornNow.Show(wornItem, slot, shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true),
+                    wornNow.Show(wornItem, slot, EmptyPlace(slot, shield),
                         wornItem == null ? "" : slot == EquipmentSlot.Potion ? $"{combat.GetItemCount(wornItem.Id):N0} in your bank, each heals {wornItem.HealingAmount}" : EquipmentInfo(wornItem), clear);
                 }
             }

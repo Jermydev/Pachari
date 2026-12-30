@@ -321,7 +321,7 @@ namespace Pachari.UI
                 string place = shield ? FriendCard.ShieldPlace : slot.ToString();
                 string name = shield ? "Shield" : slot == EquipmentSlot.Tool && fights ? "Weapon" : SlotName(slot.Value);
                 if (!gear.TryGetValue(place, out var item))
-                    return Empty(Picture(shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot.Value, fights), "equipment-doll__icon"), name + ": empty", name.StartsWith("Ring") ? "Ring" : name);
+                    return Empty(Picture(EmptyPlace(slot ?? EquipmentSlot.Tool, skillId, fights, shield), "equipment-doll__icon"), name + ": empty", name.StartsWith("Ring") ? "Ring" : name);
                 var button = new Button(() => ShowItemInfo(item)) { name = "friend-gear-" + place };
                 button.AddToClassList("equipment-doll__slot");
                 button.AddToClassList("equipment-doll__slot--filled");
