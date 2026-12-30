@@ -70,7 +70,7 @@ namespace Pachari.UI
             ["star_sentinel"] = 69, ["stellar_colossus"] = 62, ["ancient_dragon"] = 50, ["hobgoblin_chief"] = 87, ["geode_warden"] = 45, ["kiln_king"] = 58,
             ["drowned_crown"] = 45, ["windup_mouse"] = 7, ["tin_soldier"] = 4, ["cuckoo_sentry"] = 27, ["music_box_dancer"] = 8, ["clock_king"] = 3,
             ["white_stag"] = 44, ["antler_saint"] = 21, ["snow_shade"] = 4, ["frozen_squire"] = 3, ["icebone_archer"] = 3, ["glacier_golem"] = 4,
-            ["winter_king"] = 2, ["eclipse_queen"] = 9, ["sun_scarab"] = 21, ["dune_viper"] = 4, ["linen_guardian"] = 3, ["jackal_lancer"] = 6, ["sun_queen"] = 4,
+            ["winter_king"] = 2, ["eclipse_queen"] = 35, ["sun_scarab"] = 21, ["dune_viper"] = 4, ["linen_guardian"] = 3, ["jackal_lancer"] = 6, ["sun_queen"] = 4,
             ["astral_hydra"] = 39, ["hollow_sovereign"] = 0
         };
         private static readonly HashSet<string> flying = new() { "veil_crow", "ember_wisp", "bloodwing", "ash_harpy", "veil_jelly", "dusk_wraith", "rift_eye" };

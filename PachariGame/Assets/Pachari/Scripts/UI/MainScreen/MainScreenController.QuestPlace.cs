@@ -116,7 +116,7 @@ namespace Pachari.UI
             petShown = shown.Id;
             var place = Div("pets");
             var shelves = Div("pets__shelves");
-            const int beside = 5;
+            int beside = GameSettings.TextPercent > 100 ? 5 : 6; // three shelves hold all of them without scrolling; large names need more room
             for (int from = 0; from < all.Count; from += beside)
             {
                 var shelf = Div("pets__shelf");
