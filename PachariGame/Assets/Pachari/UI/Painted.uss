@@ -654,7 +654,6 @@
 .computer .trophies__heading { margin: 8px 0 4px 8px; font-size: var(--text-19); color: var(--words); }
 .computer .records-row.sets__piece.trophies__tile, .computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { min-height: 106px; margin: 0 0.4% 8px 0.4%; padding: 6px 10px; background-image: var(--slot); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; -unity-slice-type: sliced; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .records-row.sets__piece.trophies__tile:hover, .computer .records-row.sets__piece.trophies__tile:focus { background-image: var(--slot-lit); }
-.computer .trophies__tile.sets__piece--missing .trophies__picture { --unity-image-tint-color: rgb(132, 122, 142); }
 .computer .trophies__pick .secrets__name, .computer .trophies__tile .secrets__name { font-size: var(--text-18); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .trophies__pick .stories__count, .computer .trophies__tile .secrets__text { font-size: var(--text-16); color: var(--words-quiet); }
 .computer .trophies__tile--up .secrets__text { color: var(--good); }
