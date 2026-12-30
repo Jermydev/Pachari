@@ -41,11 +41,21 @@ namespace Pachari.UI
             moreButton.text = open ? "Less" : "More";
         }
 
+        /// <summary>The sheet with what there is to know about the enemy.</summary>
+        private VisualElement EnemyFacts
+        {
+            get
+            {
+                VisualElement facts = enemyStatRows;
+                while (facts != null && !facts.ClassListContains("combat-enemy-sheet")) facts = facts.parent;
+                return facts;
+            }
+        }
+
         /// <summary>What there is to know about the enemy. On the computer it stands under its health, in the painting; a phone has a column for it.</summary>
         private void PlaceEnemyFacts()
         {
-            VisualElement scene = playerPortrait.parent, facts = enemyStatRows;
-            while (facts != null && !facts.ClassListContains("combat-enemy-sheet")) facts = facts.parent;
+            VisualElement scene = playerPortrait.parent, facts = EnemyFacts;
             var home = OnPhone() ? scene.parent : scene;
             scene.parent.pickingMode = PickingMode.Ignore; // it reaches up to the health of both
             if (facts != null && facts.parent != home) home.Add(facts);

@@ -30,6 +30,8 @@ namespace Pachari.Game
         public double PotionWait;
         /// <summary>How long the last run took.</summary>
         public double Seconds;
+        /// <summary>The least that was left in it: see <see cref="CombatManager.NoteReserve"/>.</summary>
+        public double Reserve;
         /// <summary>The next run after one that has just ended: it goes on at once, and nobody drinks before it as at the door.</summary>
         public bool GoesOn;
     }
@@ -58,6 +60,13 @@ namespace Pachari.Game
         /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
         private bool trial;
         private int trialFalls;
+        // The least that was left in a run that is tried out, counted in blows of the enemy: 0 and less is a fall. Only blows count before which the next potion had to wait, to
+        // the very moment. Before all others the player drinks in time (DrinkAt), so what they leave is little now and then, and still never too little.
+        private double reserve = double.PositiveInfinity, blowAgo;
+        private void NoteReserve(int hurt)
+        {
+            if (potionCooldown + blowAgo >= 0) reserve = Math.Min(reserve, (playerHealth - hurt) / (double)Math.Max(1, IncomingDamage()));
+        }
         private static readonly Func<int, int> neverLucky = most => most;
 
         // What was worked out for each dungeon, style and kind of arrows ("" for makeshift ones).
@@ -150,7 +159,7 @@ namespace Pachari.Game
             finally { Random.state = luck; }
 
             if (carried != null)
-                (carried.Health, carried.PotionWait, carried.Seconds, carried.GoesOn) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, true);
+                (carried.Health, carried.PotionWait, carried.Seconds, carried.GoesOn, carried.Reserve) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, true, run.reserve);
             if (arrows != null)
             {
                 arrowsFrom[0] = plenty;

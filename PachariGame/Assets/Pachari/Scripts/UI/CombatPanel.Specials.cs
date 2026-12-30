@@ -15,7 +15,7 @@ namespace Pachari.UI
         {
             var scene = playerPortrait.parent;
             effects.Moves ??= new BossMoveFx(scene, enemyPortrait, () => IsFirstFormShown ? default : combat?.Warning ?? default,
-                () => combat != null && combat.StanceOf(combat.ActiveSkillId) == Stance.Attack) { Above = stagePace };
+                () => combat != null && combat.StanceOf(combat.ActiveSkillId) == Stance.Attack) { Above = EnemyFacts ?? stagePace };
             if (effects.Specials == null)
             {
                 effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());

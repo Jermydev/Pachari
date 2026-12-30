@@ -73,9 +73,11 @@ namespace Pachari.UI
                 var word = new Button(() => { if (!one.IsAhead(playerSkills)) ShowFishingSpot(one); else CanFishSpot(one, notify: true); })
                     { text = spot.IsDeepSpot ? "Deep" : "Shallow", name = spot.IsDeepSpot ? "fishing-deep" : "fishing-shallow" };
                 word.AddToClassList("water-spot");
-                line.Add(word);
+                var pair = Div("water-spot-pair"); // the depth and the rod it needs stay together when the line is full
+                line.Add(pair);
+                pair.Add(word);
                 var needs = Words("", "water-spot__needs");
-                line.Add(needs);
+                pair.Add(needs);
                 fishingSpotWords.Add((spot, word, needs));
             }
             side.Add(line);

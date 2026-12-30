@@ -68,6 +68,7 @@ namespace Pachari.Game
             int hurt = AtLowHealth(Mathf.Max(1, Mathf.RoundToInt(IncomingDamage() * (float)Moves.Cloud())), ActiveSkillId, playerHealth), held = barrier.Take(hurt, MaximumBarrier);
             hurt -= held;
             if (hurt >= playerHealth && LastStand()) hurt = playerHealth - 1;
+            if (trial) NoteReserve(hurt);
             playerHealth -= hurt;
             DamageTaken += hurt;
             if (held > 0) BarrierHit?.Invoke(held);
