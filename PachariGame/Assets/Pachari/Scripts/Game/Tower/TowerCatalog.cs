@@ -35,6 +35,9 @@ namespace Pachari.Game
         public const double RestHealing = .1;
         /// <summary>The gold and XP for a point of damage, as a share of what the best area pays for it at the player's level.</summary>
         public const double PayShare = .8;
+        /// <summary>The share of the gold alone. Up to level 63 the enemy with the most XP for a point of health carries more gold than the one that is really the best to fight there,
+        /// and with the full share the tower would pay as much gold as the areas.</summary>
+        public static double GoldShare(int level) => level < 64 ? PayShare * .9 : PayShare;
 
         // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
         private static double FirstHealth => EnemiesDodge.IsOn ? 1275 : 1500;
@@ -50,6 +53,9 @@ namespace Pachari.Game
         public const int KingsFloor = 20;
         public const string KingId = "tower_king";
         private const string KingName = "The King in His Nightshirt", KingPicture = "Pachari/Frontier/king_nightshirt";
+
+        /// <summary>No boss is wind or lightning. So the strongest of the areas stand on the boss floors of those two, one for each kind of hit at least.</summary>
+        private static readonly string[] BossesFromTheAreas = { "dawn_griffin", "night_drake", "void_weaver", "stellar_colossus", "veil_magus", "rift_eye" };
 
         public static bool IsBossFloor(int floor) => floor % BossEvery == 0;
 
@@ -83,14 +89,9 @@ namespace Pachari.Game
             number = Math.Max(1, number);
             bool boss = IsBossFloor(number);
             int level = LevelOf(number);
-            uint dice = Dice(week, number);
-            int hitNumber = (int)(dice % 3), pair = (int)(Dice(week, number + SecondThrow) % 3);
-            var (one, two) = ElementPairs[pair];
-            var (hit, notHit) = (DamageTypes.Hits[hitNumber], DamageTypes.Hits[(hitNumber + 1) % 3]);
-            var kind = pool.Where(e => e.IsBoss == boss).ToList();
-            var near = kind.Where(e => e.WeakTo.Contains(hit)).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
-            if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
-            var own = near[(int)(dice / 3 % near.Count)];
+            var (own, hit) = !EnemiesDodge.IsOn ? WithAnyElement(pool, week, number, level) : boss ? BossOf(pool, week, number) : PlainOf(pool, week, number);
+            var notHit = DamageTypes.Hits[(DamageTypes.Hits.ToList().IndexOf(hit) + 1) % 3];
+            var (one, two) = ElementPairs[(int)(Dice(week, number + SecondThrow) % 3)];
             bool king = number == KingsFloor;
             var foe = new CombatEnemyDefinition(king ? KingId : own.Id, king ? KingName : own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
                 own.AttackType, own.AttackInterval, 0, king ? Resources.Load<Texture2D>(KingPicture) : own.Icon, null, boss,
@@ -102,7 +103,71 @@ namespace Pachari.Game
             };
         }
 
-        // While enemies do not dodge, a floor has two of the six elements, thrown for on their own. Else the enemy that stands there brings its element along.
+        // Who stands there ------------------------------------------------------------------------
+
+        private const int FarOff = 40; // levels: as long as there is another one, nobody stands so far from home
+
+        // First the element, then the kind of hit that is right, then one of the enemies nearest to the level of the floor that have both.
+        private static (CombatEnemyDefinition enemy, CombatDamageType hit) PlainOf(IReadOnlyList<CombatEnemyDefinition> pool, int week, int number)
+        {
+            int level = LevelOf(number);
+            var element = ElementOf(week, number - number / BossEvery - 1, 0);
+            return OneOf(pool.Where(e => !e.IsBoss && e.Spot.Element == element).ToList(), Dice(week, number), all =>
+            {
+                var near = all.OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
+                return near.Any(e => Math.Abs(e.Level - level) <= FarOff) ? near.Where(e => Math.Abs(e.Level - level) <= FarOff).ToList() : near;
+            }) ?? (pool[0], pool[0].WeakTo.First(DamageTypes.IsHit));
+        }
+
+        // The same for a boss, but any of its element, and never the enemy of the floor below or above.
+        private static (CombatEnemyDefinition enemy, CombatDamageType hit) BossOf(IReadOnlyList<CombatEnemyDefinition> pool, int week, int number)
+        {
+            var element = ElementOf(week, number / BossEvery - 1, 1);
+            string below = PlainOf(pool, week, number - 1).enemy.Id, above = PlainOf(pool, week, number + 1).enemy.Id;
+            return OneOf(pool.Where(e => (e.IsBoss || BossesFromTheAreas.Contains(e.Id)) && e.Spot.Element == element && e.Id != below && e.Id != above).ToList(), Dice(week, number), all => all)
+                ?? PlainOf(pool, week, number);
+        }
+
+        private static (CombatEnemyDefinition enemy, CombatDamageType hit)? OneOf(List<CombatEnemyDefinition> all, uint dice, Func<List<CombatEnemyDefinition>, List<CombatEnemyDefinition>> choice)
+        {
+            var hits = DamageTypes.Hits.Where(h => all.Any(e => e.WeakTo.Contains(h))).ToList();
+            if (hits.Count == 0) return null;
+            var hit = hits[(int)(dice % hits.Count)];
+            var some = choice(all.Where(e => e.WeakTo.Contains(hit)).ToList());
+            return (some[(int)(dice / 6 % some.Count)], hit);
+        }
+
+        // The elements in turn, for the plain floors and for the boss floors each: every six floors have all six, in another order, and none comes twice in a row.
+        private static CombatDamageType ElementOf(int week, int place, int line)
+        {
+            int round = place / DamageTypes.Elements.Count, at = place % DamageTypes.Elements.Count;
+            var now = InTurn(week, round, line);
+            if (round > 0 && now[0] == InTurn(week, round - 1, line)[^1]) (now[0], now[1]) = (now[1], now[0]);
+            return now[at];
+        }
+
+        private static CombatDamageType[] InTurn(int week, int round, int line)
+        {
+            var order = DamageTypes.Elements.ToArray();
+            for (int i = order.Length - 1; i > 0; i--)
+            {
+                int other = (int)(Dice(week, SecondThrow * (2 + line) + round * order.Length + i) % (i + 1));
+                (order[i], order[other]) = (order[other], order[i]);
+            }
+            return order;
+        }
+
+        // While enemies do not dodge they have no element. A floor has two of the six then, thrown for on their own.
+        private static (CombatEnemyDefinition enemy, CombatDamageType hit) WithAnyElement(IReadOnlyList<CombatEnemyDefinition> pool, int week, int number, int level)
+        {
+            uint dice = Dice(week, number);
+            var hit = DamageTypes.Hits[(int)(dice % 3)];
+            var kind = pool.Where(e => e.IsBoss == IsBossFloor(number)).ToList();
+            var near = kind.Where(e => e.WeakTo.Contains(hit)).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
+            if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
+            return (near[(int)(dice / 3 % near.Count)], hit);
+        }
+
         private static readonly (CombatDamageType one, CombatDamageType two)[] ElementPairs =
             { (CombatDamageType.Fire, CombatDamageType.Earth), (CombatDamageType.Lightning, CombatDamageType.Wind), (CombatDamageType.Water, CombatDamageType.Ice) };
         private const int SecondThrow = 1 << 20; // no floor is that high

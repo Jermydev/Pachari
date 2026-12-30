@@ -88,7 +88,8 @@ namespace Pachari.Tests
             var weeks = Enumerable.Range(0, 20).SelectMany(w => Enumerable.Range(1, 50).Select(n => TowerCatalog.Floor(pool, 739000 + 7 * w, n))).ToList();
             foreach (var kind in weeks.GroupBy(f => f.IsBoss))
                 foreach (var type in DamageTypes.Hits.Concat(DamageTypes.Elements))
-                    Assert.That(kind.Count(f => f.WeakTo.Contains(type)) / (double)kind.Count(), DamageTypes.IsHit(type) ? Is.InRange(.2, .47) : Is.InRange(.04, .45), $"{type}, boss {kind.Key}"); // one kind of hit and one element beat each
+                    Assert.That(kind.Count(f => f.WeakTo.Contains(type)) / (double)kind.Count(), DamageTypes.IsHit(type) ? Is.InRange(.2, .47) : Is.InRange(.1, .24), $"{type}, boss {kind.Key}"); // one kind of hit and one element beat each, and every six floors have all six elements
+            for (int i = 1; i < weeks.Count; i++) if (weeks[i].Number > 1) Assert.AreNotEqual(weeks[i - 1].Foe.Id, weeks[i].Foe.Id, $"floor {weeks[i].Number}, twice in a row");
             foreach (var floor in weeks)
             {
                 Assert.IsNotNull(floor.Foe.Icon, floor.Foe.Id);

@@ -230,7 +230,7 @@ namespace Pachari.Game
         private void Pay()
         {
             if (payLevel != BestLevel) pay = TowerCatalog.BestArea(database, payLevel = BestLevel);
-            long gold = (long)Math.Round(Floor.Health * pay.gold * TowerCatalog.PayShare);
+            long gold = (long)Math.Round(Floor.Health * pay.gold * TowerCatalog.GoldShare(payLevel));
             if (gold > 0) awardGold?.Invoke(gold);
             running.Gold += gold;
             double xp = Floor.Health * pay.xp * TowerCatalog.PayShare;
