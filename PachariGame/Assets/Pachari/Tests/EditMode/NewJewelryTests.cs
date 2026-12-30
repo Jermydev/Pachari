@@ -9,7 +9,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The rings and necklaces of Jade, Amethyst and Topaz, which wait behind <see cref="NewJewelry"/>.</summary>
+    /// <summary>The rings and necklaces of Tourmaline (its ids say jade), Amethyst and Topaz, which wait behind <see cref="NewJewelry"/>.</summary>
     public class NewJewelryTests
     {
         private static readonly string[] Gems = { "jade", "amethyst", "topaz" };

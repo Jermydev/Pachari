@@ -61,9 +61,21 @@ namespace Pachari.Tests
             Assert.AreEqual("Heartwood Logs", ShownNames.Of("Starwood Logs"));
             Assert.AreEqual("Shape Heartwood Crossbow", ShownNames.Of("Shape Starwood Crossbow"));
             Assert.AreEqual("Nightfall Bar", ShownNames.Of("Worldheart Bar"));
+            Assert.AreEqual("Mine Tourmaline Vein", ShownNames.Of("Mine Jade Vein"));
             Assert.AreEqual("Silver Bar", ShownNames.Of("Silver Bar"));
             Assert.AreEqual("Prepare Miner's Hand Pie", ShownNames.Of("Prepare Miner's Handpie"));
             Assert.AreEqual("Flour-Dusted Trousers", ShownNames.Of("Flour-dusted Trousers"));
+        }
+
+        /// <summary>Jade became Tourmaline. Saves, trades and quests know it by its old ids.</summary>
+        [Test]
+        public void JadeIsCalledTourmalineAndKeepsItsIds()
+        {
+            foreach (var (id, name) in new[] { ("uncut_jade", "Uncut Tourmaline"), ("jade_ring", "Tourmaline Ring"), ("jade_necklace", "Tourmaline Necklace") })
+                Assert.AreEqual(name, database.FindItem(id).DisplayName, id);
+            Assert.AreEqual(("mining.jade_vein", "Mine Tourmaline Vein"), (database.FindSourceAction("uncut_jade").Id, database.FindSourceAction("uncut_jade").DisplayName));
+            Assert.AreEqual("Set Tourmaline Ring", database.FindSourceAction("jade_ring").DisplayName);
+            Assert.AreEqual("Set Tourmaline Necklace", database.FindSourceAction("jade_necklace").DisplayName);
         }
 
         [Test]
@@ -72,7 +84,7 @@ namespace Pachari.Tests
             var seen = new List<string>();
             foreach (var item in database.AllItems) { seen.Add(item.DisplayName); seen.Add(item.Description); }
             foreach (var skill in database.Skills) foreach (var action in skill.Actions) if (action != null) seen.Add(action.DisplayName);
-            foreach (string text in seen) { StringAssert.DoesNotContain("Starwood", text ?? ""); StringAssert.DoesNotContain("Worldheart", text ?? ""); }
+            foreach (string text in seen) { StringAssert.DoesNotContain("Starwood", text ?? ""); StringAssert.DoesNotContain("Worldheart", text ?? ""); StringAssert.DoesNotContain("Jade", text ?? ""); }
         }
     }
 }

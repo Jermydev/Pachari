@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Uncut Jade
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: uncut_jade
-  displayName: Uncut Jade
+  displayName: Uncut Tourmaline
   rarity: 
   description: 
   baseValue: 4

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Set Jade Necklace
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.jade_necklace
-  displayName: Set Jade Necklace
+  displayName: Set Tourmaline Necklace
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 13
   duration: 3
