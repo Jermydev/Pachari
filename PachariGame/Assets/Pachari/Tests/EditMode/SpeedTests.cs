@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using Pachari.Items;
 using Pachari.Skills;
 using Pachari.UI;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.Tests
@@ -84,7 +86,7 @@ namespace Pachari.Tests
             int special = 0;
             foreach (var item in database.AllItems.Where(i => i != null && i.IsEquipment))
             {
-                double worth = item.RequiredSkillLevel * .001 + GearPerks.Of(item).Sum(p => p.amount * SkillGear.Weight(p.perk));
+                double worth = item.GearLevel * .001 + GearPerks.Of(item).Sum(p => p.amount * SkillGear.Weight(p.perk));
                 Assert.AreEqual(worth, SkillGear.Worth(item), 1e-9, item.Id);
                 if (item.GearPerks.Count > 0) special++;
             }
@@ -175,6 +177,114 @@ namespace Pachari.Tests
             Redraw();
             Assert.IsNull(potionSlot.panel);
             Assert.AreEqual(session.Combat.NextPotion == null ? "0" : "500", Number(session.Combat.NextPotion ?? potion));
+        }
+
+        /// <summary>
+        /// A word and a number that just do not fit beside each other in a gear slot: the slot decides once how they stand. When it went back and forth the whole page was laid out
+        /// ten times for every picture, for as long as the number stayed about the same.
+        /// </summary>
+        [Test]
+        public void TheWordAndTheNumberInAGearSlotComeToRest()
+        {
+            Play(60, true);
+            Call("Select", database.Get("ranged"));
+            Picture(20);
+            foreach (float scale in new[] { .9595f, 1.28f, .72f })
+            {
+                PixelsPerPoint(scale);
+                var box = new VisualElement();
+                box.style.position = Position.Absolute;
+                box.style.width = box.style.height = 2000;
+                root.Q("combat-equipment-slots").Add(box);
+                int moved = 0;
+                foreach (string word in new[] { "Aetherite", "Silver", "Divine", "Cobalt" })
+                    foreach (int number in new[] { 485, 6935, 13564 })
+                        for (float wide = 76f; wide < 106f; wide += .7f)
+                        {
+                            var slot = new VisualElement();
+                            slot.AddToClassList("combat-equipment-slot");
+                            slot.style.position = Position.Absolute;
+                            slot.style.width = wide;
+                            slot.style.height = 98.7f;
+                            box.Add(slot);
+                            var picture = new Image();
+                            slot.Add(picture);
+                            new GearSlot(slot, picture).Say(word, left: number);
+                            slot.Q<Label>(className: "gear-slot__word").RegisterCallback<GeometryChangedEvent>(_ => moved++);
+                        }
+                for (int i = 0; i < 5; i++) Picture(20);
+                Assert.Greater(moved, 0);
+                Assert.IsTrue(box.Query<Label>(className: "gear-slot__word").ToList().Any(w => w.resolvedStyle.fontSize < 13f), "no word had to get smaller, so nothing was tried");
+                moved = 0;
+                for (int i = 0; i < 3; i++) Picture(20);
+                Assert.AreEqual(0, moved, $"still going back and forth at {scale}");
+                box.RemoveFromHierarchy();
+            }
+        }
+
+        /// <summary>
+        /// While a full bank is scrolled every slot on the screen is drawn and none beside it. Rows are laid out some at a time and only once, for each time costs as much as all of
+        /// them together. Opened again, only what is on the screen is laid out.
+        /// </summary>
+        [Test]
+        public void AFullBankIsScrolledWithoutLayingItOutWithEveryRow()
+        {
+            Play(60, true);
+            Call("ShowBank");
+            for (int i = 0; i < 40; i++) Picture(20);
+            var scroll = root.Q<ScrollView>("bank-scroll");
+            var slots = root.Query(className: "bank-slot").ToList();
+            Assert.Greater(slots.Count, 600);
+            bool IsDrawn(VisualElement slot) => slot.style.visibility.value != Visibility.Hidden || slot.style.visibility.keyword == StyleKeyword.Null;
+            int LaidOut() => slots.Count(s => s.Children().Any(part => part.style.display.value != DisplayStyle.None));
+            int atFirst = LaidOut(), changes = 0, steps = 0, before = atFirst;
+            Assert.Less(atFirst, slots.Count / 2);
+            void Look()
+            {
+                float top = scroll.scrollOffset.y, bottom = top + scroll.contentViewport.layout.height;
+                foreach (var slot in slots)
+                {
+                    bool isOnScreen = slot.layout.yMax > top + 1 && slot.layout.yMin < bottom - 1, isFar = slot.layout.yMax < top - 400 || slot.layout.yMin > bottom + 400;
+                    if (isOnScreen) Assert.IsTrue(IsDrawn(slot) && slot[0].style.display.value != DisplayStyle.None && slot[1].layout.height > 0, $"a hole at {top}");
+                    if (isFar) Assert.IsFalse(IsDrawn(slot), $"drawn far away at {top}");
+                }
+            }
+            float end = Math.Min(scroll.verticalScroller.highValue, 6000);
+            for (float y = 0; y <= end; y += 60, steps++)
+            {
+                scroll.scrollOffset = new Vector2(0, y);
+                Picture(16);
+                int now = LaidOut();
+                if (now != before) changes++;
+                before = now;
+                if (steps % 5 == 0) Look();
+            }
+            Assert.Less(changes, steps / 5, "laid out with nearly every step");
+            for (float y = end; y >= 0; y -= 300) { scroll.scrollOffset = new Vector2(0, y); Picture(16); Look(); }
+            Assert.AreEqual(before, LaidOut(), "on the way back everything is there");
+            scroll.scrollOffset = new Vector2(0, end); // at once to another place, as by dragging the bar
+            Picture(16);
+            Look();
+            scroll.scrollOffset = Vector2.zero;
+            Picture(16);
+            Call("Select", database.Get("mining"));
+            Picture(16);
+            Call("ShowBank");
+            Picture(16);
+            Look();
+            Assert.LessOrEqual(LaidOut(), atFirst + 60, "opened again like the first time");
+        }
+
+        [Test]
+        public void AnotherPageClosesTheItemLibrary()
+        {
+            Play(60, true);
+            Call("ShowTown");
+            var library = root.Q("library-panel");
+            Assert.AreSame(library, Get("libraryPanel"));
+            library.style.display = DisplayStyle.Flex;
+            Call("Select", database.Get("mining"));
+            Assert.AreEqual(DisplayStyle.None, library.style.display.value);
         }
 
         [Test]

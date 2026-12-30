@@ -29,6 +29,7 @@ namespace Pachari.UI
         {
             part.Add(Words($"Your bank has {inventory.Capacity:N0} of {BankSpace.MostSlots:N0} slots now. The other gathering and crafting skills sell more, too.", "upgrade-heading"));
             var row = Div("space-cards");
+            row.Add(Signs.Picture(Signs.Of("up_bank"), "space-cards__sign"));
             foreach (var step in steps)
             {
                 var card = Div("space-card");
@@ -81,6 +82,7 @@ namespace Pachari.UI
             int used = inventory.UsedSlots, slots = inventory.Capacity;
             var top = Div("space-top");
             var line = Div("space-top__line");
+            line.Add(Signs.Picture(Signs.Of("up_bank"), "space-top__sign"));
             line.Add(Words($"{used:N0} of {slots:N0} slots in use", "space-top__now"));
             line.Add(Words(slots >= BankSpace.MostSlots ? "Your bank is as big as it gets." : $"Your bank can grow to {BankSpace.MostSlots:N0} slots", "space-top__most"));
             var bar = Div("space-bar");
@@ -88,7 +90,7 @@ namespace Pachari.UI
             fill.EnableInClassList("space-bar__fill--full", BankSpace.IsNearlyFull(inventory));
             fill.style.width = Length.Percent(Mathf.Clamp01(used / (float)slots) * 100f);
             bar.Add(fill);
-            line.Insert(1, bar);
+            line.Insert(2, bar);
             top.Add(line);
             shopList.Add(top);
 

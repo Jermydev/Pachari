@@ -215,8 +215,7 @@ namespace Pachari.UI
         {
             hoverBox?.Hide(); // it explained something on the page that closes now
             SetSceneBare(false);
-            var archive = skillDetailHost.panel?.visualTree.Q("library-panel");
-            if (archive != null) archive.style.display = DisplayStyle.None;
+            if (libraryPanel != null) libraryPanel.style.display = DisplayStyle.None; // kept: to look for it in the whole screen took longer than all the rest here
             CloseSkillEquipmentPicker();
             if (selected != null && rows.TryGetValue(selected.Id, out var old))
                 old.Root.RemoveFromClassList("skill-row--selected");

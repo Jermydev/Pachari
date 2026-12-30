@@ -5,45 +5,46 @@ using Pachari.Skills;
 namespace Pachari.Game
 {
     /// <summary>
-    /// What the bar at the bottom says about a running fight. An hourly number is only true for a fight that lasts the hour.
-    /// Otherwise it says in words that the player will fall and what they would get until then, or, for a dungeon, what one run gives.
+    /// What the bar at the bottom says about a running fight: what is wrong, or else the XP of an hour at the pace of now, and in a dungeon that of the whole run.
+    /// It never counts down to a fall, because the player asked for that to go.
     /// </summary>
     public static class FightOutlook
     {
-        private const double Hour = 3600, Soon = 300;
+        private const double Hour = 3600;
 
         /// <param name="number">Writes an amount the way the bar writes its other numbers.</param>
-        public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number)
+        public static string Line(CombatManager combat, SkillDatabase database, Func<double, string> number) =>
+            combat == null || !combat.IsActive || combat.CurrentEnemy == null ? "" : combat.ReadAtOnce(() => LineOf(combat, database, number));
+
+        private static string LineOf(CombatManager combat, SkillDatabase database, Func<double, string> number)
         {
-            if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return "";
-            // The game's own estimate: the XP of the next hour, counting only the time the player still stands.
             string trained = combat.IsGuarded(combat.ActiveSkillId) ? "defence" : combat.ActiveSkillId; // behind the guard most of it goes there
-            double xp = combat.EstimatedXpPerHour(trained), standing = combat.EstimatedSecondsToFall;
+            double xp = combat.XpAtThisPace(trained);
             if (xp <= 0) return "";
             if (combat.CanBeCrushedHere) return "One blow can take all your health here: your armor is far too weak";
             if (combat.PotionTooWeak) return $"{combat.NextPotion.DisplayName}s are too weak here: you can fall at any time";
             string name = database?.Get(trained)?.DisplayName ?? CombatManager.StyleName(trained);
             double run = RunSeconds(combat, database);
-            if (run > 0 && standing >= run) return $"About {number(xp / Math.Min(1, standing / Hour) * run / Hour)} {name} XP for the whole dungeon";
-            if (standing >= Hour) return $"{number(xp)} {name} XP / hr";
-            string soon = standing < Soon || combat.NextPotion == null || combat.SuppliesNow.Count == 0 ? "You won't last long here" : combat.SuppliesNow[0].Line;
-            return $"{soon}{(soon.Contains(':') ? "," : ":")} about {number(xp)} {name} XP before you fall";
+            if (combat.IsLostSoon && !(run > 0 && combat.EstimatedSecondsToFall >= run)) return combat.TooStrongNow.TrimEnd('.');
+            return run > 0 ? $"About {number(xp * run / Hour)} {name} XP for the whole dungeon" : $"{number(xp)} {name} XP / hr";
         }
 
         /// <summary>True when the player should do something about it: they would fall within the hour, or before the dungeon is done.</summary>
         public static bool IsLosing(CombatManager combat, SkillDatabase database)
         {
             if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return false;
-            double run = RunSeconds(combat, database);
-            return combat.CanBeCrushedHere || combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
+            return combat.ReadAtOnce(() =>
+            {
+                double run = RunSeconds(combat, database);
+                return combat.CanBeCrushedHere || combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
+            });
         }
 
         // How long a whole dungeon run takes at the pace of the estimate; 0 in a combat area, where a fight never ends by itself.
         private static double RunSeconds(CombatManager combat, SkillDatabase database)
         {
             var dungeon = string.IsNullOrEmpty(combat.ActiveDungeonId) ? null : database?.Dungeons.FirstOrDefault(d => d != null && d.Id == combat.ActiveDungeonId);
-            double winsAnHour = combat.EstimatedKillsPerHour / Math.Min(1, combat.EstimatedSecondsToFall / Hour);
-            return dungeon == null || winsAnHour <= 0 ? 0 : dungeon.Waves.Sum(w => w.Count) / winsAnHour * Hour;
+            return dungeon == null || combat.WinsAtThisPace <= 0 ? 0 : dungeon.Waves.Sum(w => w.Count) / combat.WinsAtThisPace * Hour;
         }
     }
 }

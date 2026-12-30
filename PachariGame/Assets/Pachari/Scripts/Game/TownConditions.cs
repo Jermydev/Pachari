@@ -3,18 +3,17 @@ using System.Linq;
 
 namespace Pachari.Game
 {
-    public enum TownConditionKind { TownHall, LastQuestOfAct, Act, Skill, Discoveries, Quests, Dungeon }
+    public enum TownConditionKind { TownHall, LastQuestOfAct, Act, Skill }
 
     /// <summary>
-    /// What a player has to reach before a building can be raised: a level of the Town Hall, the last quest of an act, a finished act, a skill level,
-    /// so many different items found, so many quests finished, or a won dungeon.
+    /// What a player has to reach before a building can be raised: a level of the Town Hall, the last quest of an act, a finished act or a skill level.
     /// </summary>
     public sealed class TownCondition
     {
         public TownConditionKind Kind { get; }
-        /// <summary>The skill or the dungeon; empty for the others.</summary>
+        /// <summary>The skill; empty for the others.</summary>
         public string Id { get; }
-        /// <summary>The level, the act, or how many items or quests.</summary>
+        /// <summary>The level or the act.</summary>
         public int Count { get; }
 
         private TownCondition(TownConditionKind kind, string id, int count) { Kind = kind; Id = id; Count = count; }
@@ -23,9 +22,6 @@ namespace Pachari.Game
         public static TownCondition LastQuestOfAct(int act) => new(TownConditionKind.LastQuestOfAct, "", act);
         public static TownCondition Act(int act) => new(TownConditionKind.Act, "", act);
         public static TownCondition Skill(string id, int level) => new(TownConditionKind.Skill, id, level);
-        public static TownCondition Discoveries(int items) => new(TownConditionKind.Discoveries, "", items);
-        public static TownCondition Quests(int quests) => new(TownConditionKind.Quests, "", quests);
-        public static TownCondition Dungeon(string id) => new(TownConditionKind.Dungeon, id, 1);
 
         internal bool IsOfTheStory => Kind is TownConditionKind.LastQuestOfAct or TownConditionKind.Act;
 
@@ -34,10 +30,7 @@ namespace Pachari.Game
             TownConditionKind.TownHall => HallLevel(session) >= Count,
             TownConditionKind.LastQuestOfAct => session.Quests.Definitions.FirstOrDefault(q => q.ActNumber == Count && q.IsActFinal) is not { } last || session.Quests.HasComeTo(last.Id),
             TownConditionKind.Act => session.Quests.IsActFinished(Count),
-            TownConditionKind.Skill => session.Skills.GetLevel(Id) >= Count,
-            TownConditionKind.Discoveries => session.Statistics.FoundItemIds.Count >= Count,
-            TownConditionKind.Quests => session.Quests.GetCompleted().Count() >= Count,
-            _ => session.Combat.DefeatedCount(Id) > 0,
+            _ => session.Skills.GetLevel(Id) >= Count,
         };
 
         /// <summary>"Reach Smithing level 10 to rebuild this. You are level 6."</summary>
@@ -55,10 +48,7 @@ namespace Pachari.Game
                     var act = session.Quests.Definitions.Where(q => q.ActNumber == Count).ToList();
                     return $"Play the story to the last quest of act {Count} {goal}. You have finished {act.Count(q => session.Quests.HasHappened(q.Id))} of its {act.Count} quests.";
                 case TownConditionKind.Act: return $"Finish act {Count} of the story {goal}. You are in act {session.Quests.CurrentActNumber}.";
-                case TownConditionKind.Skill: return $"Reach {NameIn(session)} level {Count} {goal}. You are level {session.Skills.GetLevel(Id)}.";
-                case TownConditionKind.Discoveries: return $"Find {Count:N0} different items {goal}. You have found {session.Statistics.FoundItemIds.Count:N0}.";
-                case TownConditionKind.Quests: return $"Finish {Count:N0} quests {goal}. You have finished {session.Quests.GetCompleted().Count():N0}.";
-                default: return $"Clear {ItemCatalog.DungeonInText(NameIn(session))} once {goal}.";
+                default: return $"Reach {NameIn(session)} level {Count} {goal}. You are level {session.Skills.GetLevel(Id)}.";
             }
         }
 
@@ -68,10 +58,7 @@ namespace Pachari.Game
             TownConditionKind.TownHall => $"Town Hall level {Count}",
             TownConditionKind.LastQuestOfAct => $"the last quest of act {Count}",
             TownConditionKind.Act => $"act {Count} finished",
-            TownConditionKind.Skill => $"{NameIn(session)} level {Count}",
-            TownConditionKind.Discoveries => $"{Count:N0} different items found",
-            TownConditionKind.Quests => $"{Count:N0} quests finished",
-            _ => $"{NameIn(session)} cleared",
+            _ => $"{NameIn(session)} level {Count}",
         };
 
         /// <summary>The page where the player gets on with it, and the words on the button that leads there.</summary>
@@ -79,15 +66,12 @@ namespace Pachari.Game
         {
             TownConditionKind.TownHall => ("Show the Town Hall", new SearchEntry { Group = SearchGroup.Town, Id = TownConditions.Hall }),
             TownConditionKind.Skill => ($"Go to {NameIn(session)}", new SearchEntry { Group = SearchGroup.Skills, Id = Id, Name = NameIn(session) }),
-            TownConditionKind.Discoveries => ("Show items found", new SearchEntry { Group = SearchGroup.Pages, Id = "you.items" }),
-            TownConditionKind.Dungeon => ($"Go to {NameIn(session)}", new SearchEntry { Group = SearchGroup.Dungeons, Id = Id, Name = NameIn(session) }),
             _ => ("Go to the Quest Board", new SearchEntry { Group = SearchGroup.Pages, Id = "quests" }),
         };
 
         private static int HallLevel(GameSession session) => session.Town.GetLevel(TownConditions.Hall);
 
-        private string NameIn(GameSession session) =>
-            (Kind == TownConditionKind.Dungeon ? session.Skill?.Dungeons.FirstOrDefault(d => d != null && d.Id == Id)?.DisplayName : session.Skill?.Get(Id)?.DisplayName) ?? Id;
+        private string NameIn(GameSession session) => session.Skill?.Get(Id)?.DisplayName ?? Id;
     }
 
     /// <summary>Why a building cannot rise now: everything its next level still waits for, the first thing first.</summary>

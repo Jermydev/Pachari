@@ -23,7 +23,6 @@ namespace Pachari.Game
         /// <summary>In a dungeon: the map to Starfall Summit was there too.</summary>
         public bool FoundMap;
         public double Damage;
-        public int PotionsUsed;
         /// <summary>The player did too little for the whole reward.</summary>
         public bool SmallPart;
         public List<RaidFighterLine> Group = new();

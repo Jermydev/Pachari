@@ -222,7 +222,7 @@ namespace Pachari.Tests
                 session.Inventory.Set(potion.Id, 100000);
                 Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory));
                 DungeonSimulation.Open(session, dungeon.Id);
-                Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                 double seconds = 0;
                 for (; session.Combat.IsActive && seconds < 3600; seconds += step) session.Combat.Tick(step);
                 if (session.Combat.DefeatedCount(dungeon.Id) > 0) all.wins++;

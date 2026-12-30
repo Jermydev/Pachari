@@ -17,15 +17,14 @@ namespace Pachari.Skills
         public long done;
         /// <summary>The skill that is trained: whose level it is.</summary>
         public string skill;
-        /// <summary>Runs of a dungeon without a number: until the player falls. The name is that of the saves, where it once meant until the potions run low.</summary>
+        /// <summary>Only in older saves: the player had asked for runs of a dungeon without a number. Every dungeon goes on like that now, so it is no goal any more.</summary>
         public bool untilPotionsLow;
-        public bool IsUntilFall => untilPotionsLow;
         /// <summary>Why the runs of a dungeon ended before their number was reached, as a sentence. Only told, never saved.</summary>
         [NonSerialized] public string why;
 
         public bool IsLevel => level > 0;
         public bool IsRuns => id != null && id.StartsWith(WorkGoals.DungeonPrefix, StringComparison.Ordinal);
-        public WorkGoal Copy() => new() { id = id, amount = amount, level = level, done = done, skill = skill, untilPotionsLow = untilPotionsLow };
+        public WorkGoal Copy() => new() { id = id, amount = amount, level = level, done = done, skill = skill };
     }
 
     /// <summary>
@@ -60,13 +59,6 @@ namespace Pachari.Skills
         /// <summary>Counts from now on. False when the amount makes no sense.</summary>
         public bool SetAmount(string id, string skill, long amount) =>
             amount > 0 && Set(new WorkGoal { id = id, skill = skill, amount = Math.Min(MostAmount, amount) });
-
-        /// <summary>The dungeon that is running goes on after this run: this many times more.</summary>
-        public bool SetRunsAgain(string id, string skill, int times) => times > 0 && SetAmount(id, skill, times + 1L);
-
-        /// <summary>The same dungeon again and again, until the player falls.</summary>
-        public bool SetRunsUntilFall(string id, string skill) =>
-            Set(new WorkGoal { id = id, skill = skill, amount = MostAmount, untilPotionsLow = true });
 
         /// <summary>False when the skill is at that level already.</summary>
         public bool SetLevel(string id, string skill, int level) =>
@@ -117,7 +109,12 @@ namespace Pachari.Skills
         /// <summary>The work has stopped at its goal: the goal is off and everyone hears of it.</summary>
         public void Finish(string id)
         {
-            if (For(id) is not { } goal) return;
+            if (For(id) is { } goal) Finish(goal);
+        }
+
+        /// <summary>The same for work that ended although the player had set no end: a run of a dungeon that would never be over.</summary>
+        public void Finish(WorkGoal goal)
+        {
             goals.Remove(goal);
             Reached?.Invoke(goal);
             Changed?.Invoke();
@@ -130,7 +127,7 @@ namespace Pachari.Skills
             goals.Clear();
             if (saved == null) return;
             foreach (var goal in saved)
-                if (goal != null && !string.IsNullOrEmpty(goal.id) && (goal.amount > 0 || goal.level > 0 && !string.IsNullOrEmpty(goal.skill)) && For(goal.id) == null)
+                if (goal is { untilPotionsLow: false } && !string.IsNullOrEmpty(goal.id) && (goal.amount > 0 || goal.level > 0 && !string.IsNullOrEmpty(goal.skill)) && For(goal.id) == null)
                     goals.Add(goal.Copy());
         }
     }

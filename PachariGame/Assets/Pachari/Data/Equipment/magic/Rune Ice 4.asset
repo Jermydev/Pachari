@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: 
   baseValue: 6
-  icon: {fileID: 2800000, guid: 261567369cf5e61130d8f43c186e4168, type: 3}
+  icon: {fileID: 2800000, guid: 2b87a5182fdb4ecc8c6710fcc958473d, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 11
   skillXpBonusPercent: 0

@@ -14,7 +14,7 @@ namespace Pachari.Online
     public sealed class VersionSync : IDisposable
     {
         /// <summary>Raise this whenever a trade or raid message changes its meaning or its parts.</summary>
-        public const int Current = 17; // 4: special attacks, boss moves and three more dungeons. 5: gifts ask before they are handed over. 6: two more raid bosses, boss rules and roles. 7: other supplies for the late bosses. 8: other rewards of the raids, and blows by the age of the armour. 9: strong potions cost a friend gold who cannot brew them. 10: withstood blows are struck back in raids. 11: a knight hits a little less hard and a mage a little harder. 12: raid bosses have less health and raid weapons are stronger 13: kinds of damage and six elements. 14: a second weapon or shield of most raid bosses and in the chests. 15: mauls. And the goods of the new animals, and an Inn that asks for blankets. 16: stone arrows add nothing, better ones up to 20%, and without any a bow does half the damage. 17: a mage's spells take runes, and without any they do half the damage.
+        public const int Current = 19; // 4: special attacks, boss moves and three more dungeons. 5: gifts ask before they are handed over. 6: two more raid bosses, boss rules and roles. 7: other supplies for the late bosses. 8: other rewards of the raids, and blows by the age of the armour. 9: strong potions cost a friend gold who cannot brew them. 10: withstood blows are struck back in raids. 11: a knight hits a little less hard and a mage a little harder. 12: raid bosses have less health and raid weapons are stronger 13: kinds of damage and six elements. 14: a second weapon or shield of most raid bosses and in the chests. 15: mauls. And the goods of the new animals, and an Inn that asks for blankets. 16: stone arrows add nothing, better ones up to 20%, and without any a bow does half the damage. 17: boots, legs and helmets can be worn up to three levels before the body of their set. 19: a mage's spells take runes, and without any they do half the damage.
         public const float SilentSeconds = 12f;
         private const float RepeatSeconds = 4f;
         private const string Prefix = "ver:";
@@ -29,7 +29,6 @@ namespace Pachari.Online
 
         /// <summary>Why trading, raids and dungeons together are closed, in plain words; empty while everyone has the same version.</summary>
         public string Problem => problem;
-        public event Action Changed;
 
         public VersionSync(ILobbyService lobby, int version = Current)
         {
@@ -111,7 +110,6 @@ namespace Pachari.Online
 
         private void Judge()
         {
-            string before = problem;
             problem = "";
             const string closed = " Trading, gifts, raids and dungeons together are closed until ", same = closed + "everyone has the same one.";
             foreach (var member in others.Values)
@@ -122,7 +120,6 @@ namespace Pachari.Online
                 else if (member.Age >= SilentSeconds) problem = $"{member.Name}'s game does not answer. It may be an older version of Pachari, or the connection between you is bad." + closed + "it answers.";
                 else if (problem.Length == 0) problem = $"Checking that {member.Name} has the same version of Pachari.";
             }
-            if (problem != before) Changed?.Invoke();
         }
     }
 }

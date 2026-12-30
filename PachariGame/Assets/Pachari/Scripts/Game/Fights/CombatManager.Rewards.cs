@@ -149,7 +149,7 @@ namespace Pachari.Game
             bool isGoal = activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true;
             if (isFull) EndFight(); // last: the map and the goal still ask where the fight was
             if (isGoal) StopAtGoal(defeatedEnemyId);
-            if (runsOver != null) Goals.Finish(runsOver.id);
+            if (runsOver != null) Goals.Finish(runsOver);
             Changed?.Invoke();
         }
 

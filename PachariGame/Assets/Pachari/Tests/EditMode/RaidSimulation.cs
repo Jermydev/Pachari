@@ -71,6 +71,7 @@ namespace Pachari.Tests
             GiveRunes(session, database, level);
             Wear("defence", EquipmentSlot.Tool, i => i.CombatGuard);
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
+            foreach (string style in RaidFighter.Styles) GearPath.KeepWholeSet(session, database, style, craftable);
             var potion = craftable.Where(i => i.HealingAmount > 0 && database.Get("alchemy").Actions.Any(a => a.Item == i && a.RequiredLevel <= level))
                 .OrderByDescending(i => i.HealingAmount).First();
             if (potions > 0)

@@ -9,18 +9,14 @@ namespace Pachari.Game
     public sealed class HelpCard
     {
         public string Title => Now.title;
-        public string Text => dodge != null && Skills.EnemiesDodge.IsOn ? dodge : mauls != null && Skills.NewMauls.IsOn && Skills.NewMaces.IsOn ? mauls : maces != null && Skills.NewMaces.IsOn ? maces : Now.text;
+        public string Text => dodge != null && Skills.EnemiesDodge.IsOn ? dodge : Now.text;
         private readonly (string title, string text) told;
         private (string title, string text)? plain;
-        private string maces, mauls, dodge;
+        private string dodge;
         private (string title, string text) Now => StorySwitch.IsOn || plain == null ? told : plain.Value;
         /// <summary>What to draw, as "item:pine_logs", "skill:mining", "nav:bank" or "boss:mirejaw". The screen finds the pictures.</summary>
         public readonly string[] Pictures;
         public HelpCard(string title, string text, params string[] pictures) { told = (title, text); Pictures = pictures; }
-        /// <summary>What it says once there are maces (see <see cref="Skills.NewMaces"/>).</summary>
-        internal HelpCard WithMaces(string text) { maces = text; return this; }
-        /// <summary>What it says once there are mauls as well (see <see cref="Skills.NewMauls"/>).</summary>
-        internal HelpCard WithMauls(string text) { mauls = text; return this; }
         /// <summary>What it says once enemies dodge (see <see cref="Skills.EnemiesDodge"/>).</summary>
         internal HelpCard WithDodge(string text) { dodge = text; return this; }
         /// <summary>What it says while the story is switched off.</summary>
@@ -47,7 +43,7 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<HelpPage> Pages = new[]
         {
             new HelpPage("next", "What to do next",
-                new HelpCard("Follow the arrow", "The box \"What next\" under the skill list always has one good idea for you. Click it and you are there.", "nav:quests"),
+                new HelpCard("Follow the arrow", "The box \"What next\" under the skill list always has one good idea for you. Click it and you are there.", "sign:help_what_next"),
                 new HelpCard("Quests show the way", "The Quest Board leads you through the whole game and pays gold, XP and items. The next quest begins by itself.", "nav:quests", "nav:shop"),
                 new HelpCard("Grow in turns", "Gather materials, craft better gear from them, then fight stronger enemies. They drop what the next gear needs.", "item:iron_ore", "item:iron_bar", "item:iron_sword"),
                 new HelpCard("See how far you came", "Click the book with the percent at the top, then Progress. Every day you play has its own bar.", "skill:mining")),
@@ -69,7 +65,7 @@ namespace Pachari.Game
             new HelpPage("farming", "Farming",
                 new HelpCard("It grows by itself", "Plant seeds on a free plot. The crop grows while you do anything else, even with the game closed.", "skill:farming"),
                 new HelpCard("Harvest and plant again", "A ripe crop waits for you and never goes bad. Harvest it, then plant the empty plot again with new seeds.", "nav:bank"),
-                new HelpCard("Seeds", "A plot takes 5 seeds, and missing ones are bought from the Shop when you plant. Higher farming levels open more plots and better crops.", "nav:shop"),
+                new HelpCard("Seeds", "A plot takes 5 seeds, and missing ones are bought from the Shop when you plant. Higher farming levels open more plots and better crops.", "sign:seeds"),
                 new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:farming")),
             new HelpPage("combat", "How fighting works",
                 new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic")
@@ -79,9 +75,7 @@ namespace Pachari.Game
                 new HelpCard("Why did I lose?", "Your potions ran out, your armor is too weak, or the enemy is far above your Defense. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence"),
                 new HelpCard("Running away", "Press Run Away and you keep the health you have left, but the enemy is back at full health next time. After a fall you stand up with a quarter of your health.", "item:minor_health_potion")),
             new HelpPage("damage", "Kinds of damage",
-                new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear")
-                    .WithMaces("Your weapon decides: swords and greatswords slash, spears pierce, maces are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.")
-                    .WithMauls("Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank."),
+                new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear"),
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. Do it before the fight.", "item:oak_bow", "item:oak_staff"),
                 new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
@@ -103,10 +97,10 @@ namespace Pachari.Game
                     .WithoutStory("Old pages", "Old pages turn up at work, in dungeons and in the town, and five that belong together give you a title. The journal says where to look for each."),
                 new HelpCard("Secret recipes", "Twelve recipes are hidden: on story pages, in treasure chests and behind levels. The journal has a hint for each, and a found one is in its skill, under Secret.", "journal:secret_recipe")),
             new HelpPage("sets", "Sets",
-                new HelpCard("Finish a set", "All logs, a tier of armor, the pages of a story: each is a set. When you have found every piece, claim your reward in the journal under Sets.", "journal:journal", "item:pine_logs"),
+                new HelpCard("Finish a set", "All logs, a tier of armor, the pages of a story: each is a set. When you have found every piece, claim your reward in the journal under Sets.", "sign:help_sets", "item:pine_logs"),
                 new HelpCard("What is missing?", "Three question marks are a piece you have not found yet. Point at it to read where to look for it.", "item:copper_ore")),
             new HelpPage("trophies", "Trophies",
-                new HelpCard("Where they come from", "Beat a dungeon boss or a raid boss, finish a big set, reach level 99 or do a great deed. Each gives you a trophy for good.", "boss:mirejaw", "skill:mining"),
+                new HelpCard("Where they come from", "Beat a dungeon boss or a raid boss, finish a big set, reach level 99 or do a great deed. Each gives you a trophy for good.", "sign:help_trophies", "skill:mining"),
                 new HelpCard("Show them at your camp", "Pick one of the three places, then click a trophy to put it there. Take down makes the place empty again.", "nav:camp"),
                 new HelpCard("For your friends, too", "Friends who sit at your fire see what you put up. At a friend's camp you see theirs.", "friend:together")),
             new HelpPage("companions", "Companions",
@@ -115,22 +109,20 @@ namespace Pachari.Game
                 new HelpCard("One sits at your camp", "On the Quest Board, under Companions, you pick who sits beside you at the fire. That is only for show: all of them go on helping you.", "nav:camp", "pet:farming")),
             new HelpPage("gear", "Gear and bonuses",
                 new HelpCard("Every skill has its own", "Fighting gear and skill gear are worn apart, so you never have to change clothes. Click a slot to see what fits from your bank.", "slot:Helmet", "slot:Chest", "slot:Boots"),
-                new HelpCard("Rarities", "Green is uncommon, blue is rare and gold is legendary. These pieces do special things, and most of them need no level.", "item:acorn_hood"),
+                new HelpCard("Rarities", "Green is uncommon, blue is rare and gold is legendary. These pieces do special things, and most of them need no level.", "sign:help_rarities"),
                 new HelpCard("Sets", "You can craft a set for every skill: 3 pieces give a bonus and all 6 a bigger one. Legendary sets give a bonus at 3 pieces and a big one at 5.", "slot:Helmet", "slot:Legs", "slot:Boots"),
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
-                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. Sword and shield is safest: greatswords and spears hit harder, but you block less.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book")
-                    .WithMaces("Staves, bows, crossbows, greatswords and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.")
-                    .WithMauls("Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest."),
+                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
                 new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),
                 new HelpCard("All bonuses", "Press More under your gear, then All bonuses, to see everything that helps you in a fight and where it comes from.", "skill:melee")),
             new HelpPage("dungeons", "Choosing a fight",
-                new HelpCard("Places", "Pick a place, then an enemy, and fight it for as long as you like. A closed place needs its level, and often wins over one enemy or a dungeon cleared: point at it to read which.", "skill:melee"),
+                new HelpCard("Places", "Pick a place, then an enemy, and fight it for as long as you like. A closed place needs its level, and often wins over one enemy or a dungeon cleared: point at it to read which.", "sign:help_choosing_a_fight"),
                 new HelpCard("Dungeon maps", "Some dungeons need a map too. The enemy the card names drops it, for sure after 1,000 wins, and the story gives it when a quest sends you to that boss.", "journal:map_piece"),
-                new HelpCard("Dungeons", "A row of fights with a boss and a chest at the end. Open the chest from your bank, and bring potions and good armor.", "item:minor_health_potion", "nav:bank"),
-                new HelpCard("Stop by itself, or again", "Press Stop after in the bar at the bottom to end a fight after that many enemies, or at a level. In a dungeon the same button is Run again: 3 or 10 times, or until you fall.", "skill:defence", "item:minor_health_potion")),
+                new HelpCard("Dungeons", "A row of fights with a boss and a chest at the end. Open the chest from your bank, and bring potions and good armor.", "sign:help_dungeons", "nav:bank"),
+                new HelpCard("Again and again", "A cleared dungeon begins again by itself until you do something else. Press Stop after in the bar at the bottom to end it after some runs, or a fight after some enemies or at a level.", "skill:defence", "item:minor_health_potion")),
             new HelpPage("raids", "Weekend raids",
                 new HelpCard("Saturday and Sunday", "One huge boss for 2 to 4 players in the same camp. Nobody can beat it alone.", "boss:mirejaw", "boss:tidemother"),
                 new HelpCard("Supplies first", "The camp has to gather supplies before a raid can start. Everybody can give some from their own bank.", "nav:bank", "nav:camp"),
@@ -149,7 +141,7 @@ namespace Pachari.Game
                 new HelpCard("Everything lands here", "Click an item to see what it does, where it comes from and what it is used for.", "nav:bank", "item:pine_logs"),
                 new HelpCard("Selling", "Sell what you do not need by hand, with \"Sell automatically\", or all old gear at once with \"Sell spare work gear\". Press Sold lately to get something back for the same gold.", "item:stone"),
                 new HelpCard("Keep it tidy and safe", "Press New tab to make a tab of your own, then drag items there or right click them. Lock an item and it can never be sold or traded by mistake.", "item:iron_sword"),
-                new HelpCard("More room", "Every kind of item takes one slot. At level 20, 40, 60 and 80 most gathering and crafting skills sell 20 more slots in the Shop.", "nav:shop")),
+                new HelpCard("More room", "Every kind of item takes one slot. Around level 20, 40, 60 and 80 most gathering and crafting skills sell 20 more slots in the Shop.", "nav:shop")),
             new HelpPage("shop", "The shop",
                 new HelpCard("Upgrades stay", "An upgrade makes a skill better forever. The first ones cost 5,000 to 10,000 gold, the last ones many millions.", "nav:shop"),
                 new HelpCard("Supplies", "Potions, seeds and starter gear are always here. The Gloam Peddler comes about once an hour, waits if your game is closed, and now and then brings a rare piece.", "item:minor_health_potion"),
@@ -181,7 +173,7 @@ namespace Pachari.Game
                     .WithoutStory("The Town Hall leads", "No building can be higher than the Town Hall. A ruin with red question marks waits for something: point at it to see for what."),
                 new HelpCard("Library and notice board", "The Library tells you what every item you know does and where it comes from. The notice board beside it has the jobs of Garrick Thorn, the monster hunter.", "item:pine_logs", "item:hunters_compass")),
             new HelpPage("trade", "Trading",
-                new HelpCard("How it goes", "Ask a friend from your camp, and they see it on any page. When both of you press Accept, you swap.", "nav:camp"),
+                new HelpCard("How it goes", "Ask a friend from your camp, and they see it on any page. When both of you press Accept, you swap.", "sign:help_trading"),
                 new HelpCard("The fee", "Whoever gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
                 new HelpCard("Strong potions", "If you can't brew a strong health potion yet, you pay the friend who gives it to you: at least 70% of the shop price. If you can brew it, it can be a gift.", "item:grand_health_potion"),
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),

@@ -138,7 +138,7 @@ namespace Pachari.Tests
             var kinds = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).ToList();
             foreach (var stance in Ways.Where(w => w != Stance.HeavyBlows))
             {
-                var session = Player(7, style, stance);
+                var session = Player(6, style, stance); // from 7 on the boots of the next set are there already
                 foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(id == "defence" ? 2 : 27));
                 double heavy = session.Combat.IncomingDamageFrom(golem, style) * BossMoves.StrongBlow * session.Combat.HeavyThrough(style);
                 bool takesAll = heavy >= session.Combat.PlayerMaximumHealth;
@@ -212,7 +212,7 @@ namespace Pachari.Tests
                     UnityEngine.Random.InitState(luck);
                     session.Skills.SetXp("defence", XpTable.XpForLevel(defence));
                     session.Skills.SetXp(style, XpTable.XpForLevel(75));
-                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                    Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                     long before = session.Combat.DamageTaken;
                     for (double t = 0; t < 3600 && session.Combat.IsActive; t += .25) session.Combat.Tick(.25f);
                     lost += session.Combat.DamageTaken - before;

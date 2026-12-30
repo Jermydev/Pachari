@@ -48,6 +48,7 @@ namespace Pachari.UI
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
             combatPanel.TakeBest = TakeBest;
             combatPanel.PotionsWanted -= OpenPotionShop; combatPanel.PotionsWanted += OpenPotionShop;
+            combatPanel.DungeonEntered -= TakeStrongPotions; combatPanel.DungeonEntered += TakeStrongPotions;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
             combatPanel.TowerWanted -= ShowTower; combatPanel.TowerWanted += ShowTower;
             combatPanel.RaidsWanted -= OpenRaids; combatPanel.RaidsWanted += OpenRaids;

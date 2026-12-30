@@ -230,8 +230,6 @@ namespace Pachari.Game
             if (cards.Count > Most) cards.RemoveRange(Most, cards.Count - Most);
         }
 
-        public void Forget(string profile) => cards.RemoveAll(c => c.card.Profile == profile);
-
         public void Save(SaveData data) => data.friendCards = cards.Select(c => new FriendCardEntry { card = c.card.Write(), seenUtcTicks = c.seen.Ticks }).ToList();
 
         public void Restore(SaveData data)

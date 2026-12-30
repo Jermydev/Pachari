@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Pachari.UI
 {
     /// <summary>What can move in a picture. Ripple and Glint lie flat, so they belong on level water only; Sparkle is the upright one, for crystals and ore.</summary>
-    public enum LifeKind { Glow, Leaf, Dust, Firefly, Spark, Steam, Ripple, Glint, Bubble, Sparkle }
+    public enum LifeKind { Glow, Leaf, Dust, Firefly, Spark, Steam, Ripple, Glint, Sparkle }
 
     /// <summary>One kind of movement in one part of a picture. The area is in shares of the whole picture (0 to 1), so it stays in place at every window size.</summary>
     public readonly struct LifeSpot
@@ -34,7 +34,6 @@ namespace Pachari.UI
         private static LifeSpot Ripple(float x0, float y0, float x1, float y1, int count, Color colour) => Make(LifeKind.Ripple, x0, y0, x1, y1, count, colour);
         private static LifeSpot Glint(float x0, float y0, float x1, float y1, int count, Color colour) => Make(LifeKind.Glint, x0, y0, x1, y1, count, colour);
         private static LifeSpot Sparkle(float x0, float y0, float x1, float y1, int count, Color colour) => Make(LifeKind.Sparkle, x0, y0, x1, y1, count, colour);
-        private static LifeSpot Bubble(float x0, float y0, float x1, float y1, int count, Color colour) => Make(LifeKind.Bubble, x0, y0, x1, y1, count, colour);
 
         private static readonly Dictionary<string, LifeSpot[]> Scenes = new()
         {

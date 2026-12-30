@@ -14,6 +14,8 @@ namespace Pachari.UI
     public static class MasterySigns
     {
         public const string Folder = "Pachari/Mastery/";
+        /// <summary>A step of the road where the player has not chosen yet.</summary>
+        public static Texture2D YourChoice => Resources.Load<Texture2D>(Folder + "your_choice");
 
         /// <summary>The bonus by its name, the name of its painted sign, and the picture that stands in for it. No two of one skill are the same.</summary>
         private static readonly Dictionary<string, (string sign, string standIn)> Signs = new()

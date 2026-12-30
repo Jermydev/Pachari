@@ -26,7 +26,8 @@ namespace Pachari.UI
         private Label placeName, placeLevel, placeText;
         private ScrollView enemyList, enemyDetails;
         private VisualElement enemyCard;
-        private Label cardOutlook, cardAttack, cardMatchup, cardMap, cardGate;
+        private SupplyText cardOutlook;
+        private Label cardAttack, cardMatchup, cardMap, cardGate;
         private Button fightButton;
         private double cardPatience; // milliseconds left in this picture
         private bool areCardsTryingOut;
@@ -134,7 +135,7 @@ namespace Pachari.UI
             title.EnableInClassList("enemy-card__title--boss", enemy.IsBoss);
             enemyDetails.Add(title);
             enemyDetails.Add(Text($"Level {enemy.Level}", "enemy-card__identity"));
-            enemyDetails.Add(cardOutlook = Text("", "enemy-card__outlook"));
+            enemyDetails.Add(cardOutlook = new SupplyText("enemy-card__outlook"));
             enemyDetails.Add(cardAttack = Text("", "enemy-card__stats"));
             AddWeakSpots(enemy);
             enemyDetails.Add(Text($"{enemy.MaximumHealth:N0} health  ·  armor {enemy.Armour}  ·  magic ward {enemy.MagicWard}{(enemy.Spot.CanBeMissed ? $"  ·  dodges {enemy.Spot.Dodge}%" : "")}", "enemy-card__stats"));
@@ -184,7 +185,7 @@ namespace Pachari.UI
             if (chosenEnemy != null && cardOutlook != null)
             {
                 var outlook = Outlook(chosenEnemy);
-                cardOutlook.text = outlook?.text ?? CombatManager.TryingOutText;
+                cardOutlook.Show(outlook?.text ?? CombatManager.TryingOutText, outlook?.supplies, combat, selectedCombatSkill);
                 foreach (var word in SafetyWords) cardOutlook.EnableInClassList("safety--" + word.look, outlook?.word == word.safety);
             }
             foreach (var row in enemyRows)
@@ -200,7 +201,7 @@ namespace Pachari.UI
         private static readonly (FightSafety safety, string text, string look)[] SafetyWords =
             { (FightSafety.Calm, "Calm", "calm"), (FightSafety.Careful, "Careful", "careful"), (FightSafety.Dangerous, "Dangerous", "dangerous") };
 
-        private (FightSafety word, string text)? Outlook(CombatEnemyDefinition enemy)
+        private (FightSafety word, string text, IReadOnlyList<Supply> supplies)? Outlook(CombatEnemyDefinition enemy)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var outlook = combat.OutlookSoon(enemy, selectedCombatSkill, System.Math.Max(0, cardPatience));
@@ -235,7 +236,6 @@ namespace Pachari.UI
         private string AttackStatText(CombatEnemyDefinition enemy) =>
             combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
 
-        private string BeforeFallNow => CombatManager.BeforeFall(combat.EstimatedSecondsToFall < 3600 ? combat.EstimatedKillsPerHour : null);
 
         // The style being fought with when a fight is on, otherwise the one chosen on the page.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;

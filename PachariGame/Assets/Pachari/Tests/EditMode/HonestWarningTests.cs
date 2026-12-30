@@ -54,7 +54,7 @@ namespace Pachari.Tests
             int falls = 0, defence = session.Skills.GetLevel("defence"), level = session.Skills.GetLevel(style);
             for (int run = 0; run < runs; run++)
             {
-                Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                 for (int i = 0; i < 28800 && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
                 if (session.Combat.IsDead) { falls++; session.Combat.Respawn(); if (session.Combat.LastDeathItemId != null) break; } // a lost weapon ends it
                 session.Skills.SetXp("defence", XpTable.XpForLevel(defence));
@@ -91,7 +91,7 @@ namespace Pachari.Tests
             Assert.AreEqual(before, mage.Combat.Special.ChargeOf(first ?? second), 1e-9, "trying it out changes nothing in the real fight");
         }
 
-        // It said "You can hold out here." and he fell after 98 seconds.
+        // It said that all is well, and he fell after 98 seconds.
         [Test]
         public void WithoutAPotionTheFightPageSeesTheEndOfADungeonComing()
         {
@@ -101,7 +101,7 @@ namespace Pachari.Tests
             Assert.IsTrue(archer.Combat.StartDungeon(crypt, "ranged"));
             for (int picture = 0; picture < 200; picture++) _ = archer.Combat.EstimatedSecondsToFall;
             Assert.Less(archer.Combat.EstimatedSecondsToFall, 3600);
-            StringAssert.DoesNotContain("You can hold out here", archer.Combat.SurvivalText);
+            Assert.AreEqual(archer.Combat.EstimatedSecondsToFall < 300, archer.Combat.SurvivalText.StartsWith(CombatManager.TooStrongDungeonText), archer.Combat.SurvivalText);
             StringAssert.StartsWith("Potions: none", Supply.Lines(archer.Combat.SuppliesNow));
             Assert.Greater(Falls(archer, crypt, "ranged", 10), 0);
         }
@@ -129,7 +129,8 @@ namespace Pachari.Tests
             Assert.AreEqual(FightSafety.Dangerous, InTheList(500), "the list counts the arrows too");
         }
 
-        private const string Holds = "You can hold out here.";
+        // The words of the fight, those of the card, and the color of the card.
+        private static readonly (string, string, FightSafety) Holds = ("", "", FightSafety.Calm);
 
         // Fighters without a potion where blows and healing are nearly worth the same.
         private GameSession Close(string style, int level, int defence, string weapon, string set, string parts, string charm, double share, string shield = null, string book = null)
@@ -143,21 +144,21 @@ namespace Pachari.Tests
         private const string Plate = "helmet chestplate leggings boots", Cloth = "hood robe leggings shoes";
         private GameSession KnightAtTheRift() => Close("melee", 99, 66, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
 
-        private (string page, string list) Told(GameSession session, string enemyId, string style)
+        private (string page, string list, FightSafety word) Told(GameSession session, string enemyId, string style)
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == enemyId));
             var enemy = area.Enemies.First(e => e.Id == enemyId);
-            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text.Split("\nPotions: ")[0]; // the words, without the times below them
+            var (word, list, _) = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
-            return (session.Combat.SurvivalText, list);
+            return (session.Combat.SurvivalText, list, word);
         }
 
-        // He lost so little on average that it said "You can hold out here.", and fell within the hour as often as not.
+        // He lost so little on average that it called the fight safe, and fell within the hour as often as not.
         [Test]
         public void AFightThatIsCloseIsNotCalledHeld()
         {
-            var (page, list) = Told(KnightAtTheRift(), "rift_eye", "melee");
-            Assert.AreNotEqual(Holds, page);
+            var (page, list, word) = Told(KnightAtTheRift(), "rift_eye", "melee");
+            Assert.AreNotEqual(FightSafety.Calm, word);
             Assert.AreEqual(page, list, "the list says the same");
             var luck = Random.state;
             Random.InitState(5);
@@ -178,15 +179,15 @@ namespace Pachari.Tests
         public void TheHealthOfNowCountsForMoreThanTheFirstFights()
         {
             GameSession Mage(double share) => Close("magic", 60, 57, "redwood_wand", "frostlace_cloth_", Cloth, "sapphire_necklace", share);
-            Assert.AreEqual((Holds, Holds), Told(Mage(1), "tide_guard", "magic"));
-            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText), Told(Mage(.07), "tide_guard", "magic"));
+            Assert.AreEqual(Holds, Told(Mage(1), "tide_guard", "magic"));
+            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText, FightSafety.Dangerous), Told(Mage(.07), "tide_guard", "magic"));
         }
 
         [Test]
         public void WhoReallyHoldsOutIsNotWarned()
         {
             foreach (double share in new[] { 1, .5, .25 })
-                Assert.AreEqual((Holds, Holds), Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share, book: "stormcaller_codex"), "basalt_gargoyle", "magic"), $"{share:P0}");
+                Assert.AreEqual(Holds, Told(Close("magic", 70, 70, "cedar_wand", "stormweave_cloth_", Cloth, "emerald_necklace", share, book: "stormcaller_codex"), "basalt_gargoyle", "magic"), $"{share:P0}");
         }
 
         /// <summary>With as many potions as the shop says a night needs, the time that is shown is one of eight hours, and with fewer it is less.</summary>

@@ -42,15 +42,13 @@ namespace Pachari.Tests
             }
             Assert.IsFalse(db.Get("smithing").Actions.Any(a => a.Category == "Maces"));
             Assert.IsFalse(ItemSetCatalog.Build(db).Any(s => s.Id == "smithing.Maces"));
-            Assert.IsEmpty(TextsWithMace(), "no text speaks of them");
-            StringAssert.Contains("a sword or a spear.", WeaponPlaces.Needed(db, "melee"));
         }
 
         private static List<string> TextsWithMace() => HelpBook.Pages.SelectMany(p => p.Cards).Select(c => c.Text).Append(BossRules.Of("drowned_crown").Text)
             .Where(t => t.Contains("mace")).ToList();
 
         [Test]
-        public void TheTextsNameThemOnceTheyAreThere()
+        public void TheTextsNameThem()
         {
             Assert.AreEqual(3, TextsWithMace().Count, "two cards of the help and the rule of the Drowned Crown");
             StringAssert.Contains("a sword, a spear or a mace.", WeaponPlaces.Needed(db, "melee"));

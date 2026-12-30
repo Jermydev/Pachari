@@ -132,8 +132,6 @@ namespace Pachari.Game
         /// <summary>Whether the profile has the goal that this level gives.</summary>
         public bool IsReached(string skillId, int level) => LevelGoalCatalog.All.Any(g => g.SkillId == skillId && g.Level == level && reached.Contains(g.Id));
         public bool IsReached(LevelGoal goal) => goal != null && reached.Contains(goal.Id);
-        /// <summary>The next one of a skill, or null when all are reached.</summary>
-        public LevelGoal NextFor(string skillId) => LevelGoalCatalog.ForSkill(skillId).FirstOrDefault(g => !IsReached(g));
         public int Sum(string skillId, GearPerk perk) => sums.TryGetValue((skillId ?? "", perk), out int sum) ? sum : 0;
         /// <summary>More gold from enemies while fighting in this style: the style's own goals and Defence's.</summary>
         public int EnemyGoldFor(string style) => Sum(style, GearPerk.EnemyGold) + Sum("defence", GearPerk.EnemyGold);

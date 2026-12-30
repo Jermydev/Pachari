@@ -64,6 +64,7 @@ namespace Pachari.Game
             Combat.HeavyBlowWithstood += struckBack => { Stats.Add(GameStats.Withstood, 1); if (struckBack) Stats.Add(GameStats.StruckBack, 1); };
             Combat.GoldenBeaten += (_, _) => { Stats.Add(GameStats.Golden, 1); FindGear(GoldenEnemies.Gear, GearFinds.AnyWork, fight: true); };
             Goals.Rewarded += _ => { if (!Goals.LastReward.again) Stats.Add(GameStats.CampGoalsDone, 1); };
+            Goals.Changed += () => { if (Goals.PlayersHere >= Pachari.Camp.CampSeats.Count) Stats.RaiseTo(GameStats.FullCamps, 1); };
             Raids.Joined += _ => Stats.Add(GameStats.RaidsJoined, 1);
             Raids.Won += _ => Stats.Add(GameStats.RaidsWon, 1);
             // The levels a town has gained, also those from before this counter. Putting a building back takes nothing away.

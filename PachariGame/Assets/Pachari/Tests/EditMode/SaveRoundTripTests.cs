@@ -84,7 +84,7 @@ namespace Pachari.Tests
             (s, db, dice) => { s.Runner.TryStart(Any(db.Skills.SelectMany(k => k.Actions).Where(a => a != null && a.IsUnlocked(s.Skills)), dice)); s.Runner.Tick(dice.Next(1, 300)); },
             (s, db, dice) => { if (s.Runner.Current is { } a) s.WorkGoals.SetAmount(a.Id, a.Skill.Id, dice.Next(1, 200)); s.Runner.Tick(dice.Next(1, 100)); },
             (s, db, dice) => { var area = Any(db.CombatAreas, dice); s.Combat.StartAreaCombat(area, Any(area.Enemies, dice), Any(RaidFighter.Styles, dice)); Fight(s, dice); },
-            (s, db, dice) => { var d = Any(db.Dungeons, dice); if (s.Combat.StartDungeon(d, Any(RaidFighter.Styles, dice))) s.WorkGoals.SetRunsAgain(WorkGoals.DungeonId(d.Id), s.Combat.ActiveSkillId, dice.Next(1, 5)); Fight(s, dice); },
+            (s, db, dice) => { var d = Any(db.Dungeons, dice); if (s.Combat.StartDungeon(d, Any(RaidFighter.Styles, dice))) s.WorkGoals.SetAmount(WorkGoals.DungeonId(d.Id), s.Combat.ActiveSkillId, dice.Next(2, 6)); Fight(s, dice); },
             (s, db, dice) => Fight(s, dice),
             (s, db, dice) => { var (id, count) = Any(s.Inventory.All, dice); s.SellItem(id, Math.Max(1, count / dice.Next(1, 4)), db); },
             (s, db, dice) => { if (Any(s.SoldLately.All, dice) is { } sale) s.BuyBack(sale, dice.Next(1, 50)); },

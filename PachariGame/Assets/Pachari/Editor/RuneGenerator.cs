@@ -10,7 +10,7 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// The 36 runes of a mage: six elements in six grades. All numbers of them stand here, and the names in AmmoWords. Safe to run again: it only sets its own items, and gives them
-    /// their pictures as soon as those are there. How they are made is written down too, but no recipe is in the game yet (see <see cref="MakeRecipes"/>).
+    /// their pictures. How they are made is written down too, but no recipe is in the game yet (see <see cref="MakeRecipes"/>).
     /// </summary>
     public static class RuneGenerator
     {
@@ -51,8 +51,7 @@ namespace Pachari.Editor
             var rune = GreatswordGenerator.Asset<ItemDefinition>(Folder, $"Rune {element} {grade}");
             rune.EditorInit(IdOf(element, grade), AmmoWords.RuneName(element, grade), Grades[grade - 1].value);
             rune.EditorSetAmmo(level, Grades[grade - 1].damage, "magic");
-            // Until every stone is painted, the fire stone of the same grade stands in for the others.
-            if (!PaintedIcons.Assign(rune)) rune.EditorSetIcon(AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{IdOf(CombatDamageType.Fire, grade)}.png"));
+            PaintedIcons.Assign(rune);
             EditorUtility.SetDirty(rune);
             return rune;
         }

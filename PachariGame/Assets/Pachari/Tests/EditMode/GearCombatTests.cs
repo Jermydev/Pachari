@@ -285,7 +285,7 @@ namespace Pachari.Tests
             var alone = Player(GearPerk.EnemyGold);
             Assert.Greater(alone.Combat.GearPerkFor("melee", GearPerk.EnemyGold), 0, "it wears a ring with gold from enemies");
             long before = alone.Gold;
-            Assert.IsTrue(alone.Combat.StartDungeon(dungeon, "melee"), alone.Combat.LastMessage);
+            Assert.IsTrue(alone.EnterOnce(dungeon, "melee"), alone.Combat.LastMessage);
             for (int i = 0; i < 100000 && alone.Combat.IsActive; i++) alone.Combat.Tick(.25f);
             long earned = alone.Gold - before;
             Assert.Greater(earned, plain, "the bonus counts alone");

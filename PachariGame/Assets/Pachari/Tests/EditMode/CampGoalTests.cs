@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Online;
 using Pachari.Skills;
@@ -42,6 +43,47 @@ namespace Pachari.Tests
             {
                 foreach (var camper in campers) camper.Sync.Tick(CampGoalSync.RepeatSeconds);
                 net.Deliver();
+            }
+        }
+
+        /// <summary>A full camp counts for the host and for every guest, as soon as the last place is taken, and it is kept.</summary>
+        [Test]
+        public void AFullCampIsAnAchievementForEverybodyInIt()
+        {
+            const string id = "camp_full";
+            StringAssert.Contains("three other players", AchievementCatalog.Find(id).Text);
+            Assert.AreEqual(3 + 1, CampSeats.Count, "the text says how many there are");
+            bool Has(Camper camper) { camper.Session.Achievements.Check(); return camper.Session.Achievements.IsEarned(id); }
+
+            var net = new Net();
+            var campers = new List<Camper> { JoinCamp(net, 1) };
+            var gone = JoinCamp(net, 9);
+            net.Leave(gone.Lobby); // known from before, but not here any more
+            while (campers.Count < CampSeats.Count - 1) campers.Add(JoinCamp(net, (ulong)campers.Count + 1));
+            Talk(net, campers.ToArray());
+            foreach (var camper in campers)
+            {
+                Assert.AreEqual(CampSeats.Count - 1, camper.Goals.PlayersHere);
+                Assert.IsFalse(Has(camper), "one place is free");
+            }
+            Assert.IsFalse(Has(gone));
+
+            campers.Add(JoinCamp(net, 4));
+            Assert.AreEqual(1, campers.Count(c => c.Lobby.IsHost));
+            foreach (var camper in campers) Assert.IsTrue(Has(camper), camper.Session.ProfileName);
+            Assert.IsFalse(Has(gone));
+
+            net.Leave(campers[3].Lobby);
+            foreach (var camper in campers)
+            {
+                var data = UnityEngine.JsonUtility.FromJson<Pachari.Save.SaveData>(UnityEngine.JsonUtility.ToJson(camper.Session.ToSaveData(DateTime.UtcNow)));
+                var back = GameSession.FromSave(0, data, Database());
+                Assert.AreEqual(1, back.Stats.Get(GameStats.FullCamps), "still there after loading");
+                Assert.IsTrue(back.Achievements.IsEarned(id));
+                data.achievementsEarned.Remove(id);
+                back = GameSession.FromSave(0, data, Database());
+                back.Achievements.Check();
+                Assert.IsTrue(back.Achievements.IsEarned(id), "by its own counter");
             }
         }
 

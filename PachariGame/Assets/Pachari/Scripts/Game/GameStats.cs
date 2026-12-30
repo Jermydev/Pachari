@@ -27,6 +27,8 @@ namespace Pachari.Game
         public const string BountyDays = "bounties.days";
         public const string CampGoalsDone = "camp.goals";
         public const string CampMinutes = "camp.minutes";
+        /// <summary>1 as soon as every place at the fire was taken once, by this player and others who were really there.</summary>
+        public const string FullCamps = "camp.full";
         public const string PotionsBrewed = "potions.brewed";
         /// <summary>Fillings taken out of a cauldron.</summary>
         public const string CauldronsEmptied = "cauldrons.emptied";

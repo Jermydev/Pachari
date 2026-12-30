@@ -55,8 +55,6 @@ namespace Pachari.UI
             root.RegisterCallback<FocusOutEvent>(_ => { if (byFocus) Hide(); }, TrickleDown.TrickleDown);
         }
 
-        public bool IsShown => shown;
-        public string Text => label.text;
         /// <summary>The player went on with the arrow keys or Tab, and not with the mouse.</summary>
         public bool ByKeys => lastInputWasKeys;
 

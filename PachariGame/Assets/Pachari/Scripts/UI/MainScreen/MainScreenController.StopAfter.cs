@@ -18,7 +18,7 @@ namespace Pachari.UI
         private static readonly long[] StopAmounts = { 10, 100, 1000 };
 
         private Button stopAfterButton, craftingStopAfter;
-        private Label stopAfterCaption, stopAfterState, stopAfterWords;
+        private Label stopAfterState, stopAfterWords;
         private VisualElement stopAfterWindow, goalDoneCard;
         private WorkGoals stopGoals;
         private bool IsStopAfterOpen => stopAfterWindow != null;
@@ -34,7 +34,8 @@ namespace Pachari.UI
                     { name = "stop-after" };
                 stopAfterButton.AddToClassList("button");
                 stopAfterButton.AddToClassList("stop-after");
-                stopAfterButton.Add(stopAfterCaption = Words("", "stop-after__caption"));
+                Signs.PutOn(stopAfterButton, Signs.Of("menu_stop_after"));
+                stopAfterButton.Add(Words("STOP AFTER", "stop-after__caption"));
                 stopAfterState = Words("", "stop-after__state");
                 stopAfterButton.Add(stopAfterState);
                 resourceChangeBar.Add(stopAfterButton);
@@ -47,6 +48,7 @@ namespace Pachari.UI
                     { name = "crafting-stop-after", tooltip = "Make a certain amount, then stop by itself" };
                 craftingStopAfter.AddToClassList("button");
                 craftingStopAfter.AddToClassList("crafting-stop-after");
+                Signs.PutOn(craftingStopAfter, Signs.Of("menu_stop_after"));
                 craftingCreateButton.parent.Insert(craftingCreateButton.parent.IndexOf(craftingCreateButton), craftingStopAfter);
             }
         }
@@ -112,12 +114,8 @@ namespace Pachari.UI
             string words = goal == null ? "" : goal.IsLevel ? $"Stops at level {goal.level}" : $"Stops after {goal.amount:N0} ({goal.done:N0} so far)";
             if (stopAfterWords.text != words) stopAfterWords.text = words;
             bool runs = runner?.Current == null && combat?.ActiveDungeon != null;
-            string caption = runs ? "RUN AGAIN" : "STOP AFTER", state = GoalText(goal) ?? "Off";
-            if (stopAfterCaption.text != caption)
-            {
-                stopAfterCaption.text = caption;
-                stopAfterButton.tooltip = runs ? "Run this dungeon again and again: a few times, or until you fall" : "The work ends by itself after an amount or at a level, even while you are away";
-            }
+            string state = GoalText(goal) ?? "Off", tip = runs ? "This dungeon goes on until you do something else. Here you can let it stop after some runs." : "The work ends by itself after an amount or at a level, even while you are away";
+            if (stopAfterButton.tooltip != tip) stopAfterButton.tooltip = tip;
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
             RefreshGatherStopAfter();
@@ -300,6 +298,7 @@ namespace Pachari.UI
             if (goal.IsRuns)
             {
                 if (!combat.StartDungeon(DungeonOf(goal), goal.skill)) { ShowNotice(combat.LastMessage); return; }
+                TakeStrongPotions();
             }
             else if (goal.id.StartsWith("fight:", StringComparison.Ordinal))
             {

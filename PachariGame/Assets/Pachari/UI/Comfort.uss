@@ -57,7 +57,7 @@
 .item-chip > .shop-offer__need { margin-left: 0; }
 .quest-part__goods { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .quest-part__goods > .item-chip { margin-left: 6px; }
-.level-goal > .item-chip, .tower-result__firsts > .item-chip { justify-content: center; }
+.tower-result__firsts > .item-chip { justify-content: center; }
 .next-gear__head { flex-direction: row; align-items: center; flex-shrink: 0; }
 .next-gear__head > .next-gear__title { flex-shrink: 1; }
 .button.archives-chip--picture { padding-left: 32px; }
@@ -178,7 +178,7 @@
 
 /* ===== Welcome back, the short part (MainScreenController.WelcomeShort) ===== */
 .modal__panel.welcome-panel { width: 720px; max-height: 92%; }
-.welcome-panel .welcome__details { flex-shrink: 1; min-height: 0; margin-bottom: 14px; }
+.welcome-panel .welcome__details { margin-bottom: 14px; }
 .welcome-finds { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 4px; }
 .welcome-find { flex-direction: row; align-items: center; width: 49%; height: 62px; padding: 4px 10px; margin-bottom: 6px; background-color: rgba(31, 19, 13, 0.9); border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); }
 .welcome-find:hover { background-color: rgba(64, 40, 26, 0.95); }
@@ -195,7 +195,7 @@
 .welcome-gain__amount { font-size: var(--text-18); color: rgb(150, 214, 138); margin: 0; padding: 0; }
 .welcome-gain--up .welcome-gain__name { color: rgb(255, 214, 116); -unity-font-style: bold; }
 .welcome-more { align-self: flex-start; height: 34px; margin: 10px 0 0 0; font-size: var(--text-16); }
-.welcome-rest { max-height: 300px; margin-top: 6px; padding-right: 8px; }
+.welcome-rest { margin-top: 6px; padding-right: 8px; }
 .welcome-buttons { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .welcome-buttons .button { margin: 0 0 0 10px; min-width: 130px; }
 /* A long list of reasons (XP boost) takes a second line instead of running out of the tooltip. */
@@ -208,10 +208,6 @@ Label.gear-name.gear--uncommon, .records-panel Label.gear-name.gear--uncommon, .
 Label.gear-name.gear--rare, .records-panel Label.gear-name.gear--rare, .game-fonts Label.gear-name.gear--rare { color: rgb(134, 194, 255); }
 Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary, .game-fonts Label.gear-name.gear--legendary { color: rgb(255, 204, 92); }
 .gear--legendary .item-window__picture, .gear--rare .item-window__picture, .gear--uncommon .item-window__picture { width: 84px; height: 84px; }
-.item-window__perk { font-size: var(--text-17); color: rgb(246, 238, 220); margin: 0 4px 2px 4px; padding: 0; white-space: normal; -unity-font-style: bold; }
-.item-window__set { font-size: var(--text-16); color: rgb(250, 204, 112); margin: 8px 4px 0 4px; padding: 0; }
-.item-window__step { font-size: var(--text-16); color: rgb(176, 160, 134); margin: 0 4px 0 14px; padding: 0; white-space: normal; }
-.item-window__step--active { color: rgb(150, 214, 138); }
 .welcome-find.gear--uncommon .welcome-find__name { color: rgb(142, 216, 134); }
 .welcome-find.gear--rare .welcome-find__name { color: rgb(134, 194, 255); }
 .welcome-find.gear--rare { border-color: rgb(88, 156, 232); }
@@ -239,3 +235,18 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .item-facts__change-line { font-size: var(--text-15); color: rgb(226, 212, 184); margin: 4px 0; padding: 0; white-space: normal; }
 .item-facts--two { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .item-facts--two > .item-fact { width: 48%; border-bottom-width: 0; }
+
+/* ===== Painted signs beside words (Signs). The phone has no room for them. ===== */
+.sign { flex-shrink: 0; }
+.phone .sign, .phone .button__sign--word { display: none; }
+.button__sign--word { position: absolute; left: 14px; top: 0; bottom: 0; width: 26px; margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 214, 120); }
+.computer .button.button--signed { padding-left: 40px; }
+.computer .button.stop-after.button--signed { width: 184px; padding-left: 36px; }
+.computer.text-140 .button.stop-after.button--signed { width: 214px; }
+/* The waters keep their width although Bonuses has grown by its sign. */
+.computer .detail__heading--fishing > .button.equipment-toggle { min-width: 126px; }
+.computer .header-more-menu .button { padding-left: 46px; -unity-text-align: middle-left; }
+.achievement-card__sign { width: 60px; height: 60px; margin: 2px 14px 0 0; }
+.upgrade-row__sign { width: 46px; height: 46px; margin: 0 14px 0 0; }
+.space-cards__sign { width: 54px; height: 54px; margin: 0 12px 0 0; align-self: center; }
+.space-top__sign { width: 40px; height: 40px; margin: 0 12px 0 0; }

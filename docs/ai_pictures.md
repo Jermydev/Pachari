@@ -327,3 +327,41 @@ The files keep the size they were painted in. The word in the userData of the .m
 - Every enemy has a second, small file (256 px) in Assets/Pachari/Art/Monsters. After painting one anew: Pachari/Make Small Monster Pictures.
 - The picture behind the page of a skill lies in Assets/Pachari/Resources/Pachari/Backdrops, named by the id of the skill (mining.png). It is loaded when its page opens. Only the pictures of the bank and the quests are still in Assets/Pachari/Art/SkillBackdrops.
 - Assets/Pachari/Resources/Pachari/Places: the pictures of the places to fight at, cut out of the treasure maps (PlacePictures.Cuts).
+
+## Painted on December 29, 2026: what is gathered, larger (512 px, userData smooth 512)
+
+All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small files of the same names in Resources/Pachari/Frontier, which stay for the phone.
+
+- Plants (21): herbalism_bloodroot, _chamomile, _dreamblossom, _embervine, _flax, _foxglove, _ghostcap, _hemp, _lavender, _mint, _moonpetal, _moonreed, _nettle, _nightshade, _rosemary, _sage, _spidervine, _starbloom, _starsilk, _thyme, _wolfsbane
+- Fish (24): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _stormfin, _sturgeon, _swordfish, _trout, _tuna
+- Trees (10): woodcutting_ash, _birch, _cedar, _elderwood, _ironwood, _maple, _oak, _pine, _redwood, _yew
+- Stone and ores (9): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _obsidian, _quartz, _starmetal_ore, _stone
+
+## Painted again on December 29, 2026: item icons (256 px, same names, same .meta files)
+
+- glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
+- cinderhorn_shard, duskwyrm_shard, galeshriek_shard, mirejaw_shard, nightmaw_shard, tidemother_shard, boglight_wand, elite_boglight_wand, rimecaller, elite_rimecaller (the elite ones also in Resources/Pachari/Gear)
+- coalbrand, dawnfruit_seed, deep_shaft_helmet, duskberry_seed, elite_riftspindle, elite_rootwall, elite_tideglass, elite_veinheart, elite_wyrmshield, emberroot_seed, frostmelon_seed, riftspindle, rootwall, silverbeet_seed, sunpin, tideglass, veinheart, wyrmshield
+- gray stone, like the heap in the mine: pine_bolts, stone, stone_arrowheads, stone_bolt_heads, stone_boots, stone_chestplate, stone_helmet, stone_leggings, stone_mace, stone_sword, wood_arrow
+- black Obsidian: ash_arrows, ash_bolts, obsidian, obsidian_arrowheads, obsidian_bar, obsidian_bolt_heads, obsidian_boots, obsidian_chestplate, obsidian_helmet, obsidian_leggings, obsidian_mace
+- maces: aetherite_mace, bloodstone_mace, cobalt_mace, copper_mace, iron_mace, silver_mace, starmetal_mace, steel_mace
+- mauls: icebreaker_maul, karns_forge_maul, last_word_maul
+- bows: ash_bow, birch_bow, bow_of_the_silent_moon, briarstring, cedar_bow, cinderhorn_bow, coilspring_bow, coral_bow, dunewind_bow, duskwyrm_bow, elderwood_bow, elite_briarstring, elite_nightthread, falconer_bow, galeshriek_bow, horn_bow_of_the_wild_hunt, ironwood_bow, mirejaw_bow, nightmaw_bow, nightthread, oak_bow, redwood_bow, rough_bow, starwood_bow, tidemother_bow, whitewind_bow
+- others: goblin_toasting_fork, kilnblade, rime_crosier, scythe_of_plenty, thorn_lance
+
+## Painted on December 29, 2026: signs beside words (256 px, Assets/Pachari/Resources/Pachari/Signs, userData smooth 128)
+
+They stand beside the shop upgrades for every skill, achievements, titles, stances, kinds of damage, arrow points, the More menu and the help (Scripts/UI/Signs.cs finds them by id). The first part of the file name is the group.
+
+- damage (4): any_magic, blunt, piercing, slashing
+- damage, the six elements: earth, fire, ice, lightning, water, wind
+- goal (67): act_1, act_2, act_3, act_4, actions_1000, actions_25000, actions_250000, all_20, all_brews, all_dungeons, bosses_25, bounty_1, bounty_30, bounty_days_10, bounty_sweep, brew_1, camp_100h, camp_10h, camp_full, camp_goal, camp_goals_25, cauldrons_5, combat_50, combat_99, contract_1, contract_50, first_boss, first_craft, first_dungeon, first_fall, first_gather, first_harvest, first_kill, gold_100m, gold_10k, gold_1m, golden_1, golden_25, harvest_500, kills_100, kills_1000, kills_10000, level_10, level_30, level_60, level_99, nights_all, own_armor, people_all, pet_1, pet_grown, potions_5000, quests_10, quests_all, raid_1, raid_10, raid_joined, struck_back_100, total_1000, total_500, town_1, town_10, town_all, trade_1, trade_25, withstood_1, withstood_1000
+- help (7): choosing_a_fight, dungeons, rarities, sets, trading, trophies, what_next
+- menu (9): bonuses, music, notifications, profiles, settings, statistics, stop_after, titles, you
+- others: seeds, sold_lately, tower, tower_above_the_clouds
+- points (3): blunt, piercing, slashing
+- stance (6): magic_attack, magic_guard, melee_attack, melee_guard, ranged_attack, ranged_guard
+- title (3): grandmaster, monster_sage, monster_scholar
+- up (6): all_craft, all_gather, all_gold, all_meals, all_pets, bank
+
+Mastery (Assets/Pachari/Resources/Pachari/Mastery, userData smooth 256): deep_focus, full_baskets, full_shelves, good_student, good_trader, nothing_wasted, quick_hands, rich_soil, second_wind, watchful_eye, your_choice

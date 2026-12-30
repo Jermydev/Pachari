@@ -98,7 +98,7 @@ namespace Pachari.Tests
                     Assert.IsFalse(piece.Fits("melee", piece.EquipmentSlot) || piece.Fits("ranged", piece.EquipmentSlot), piece.DisplayName);
                 }
                 int leather = database.Get("leatherworking").Actions
-                    .Where(a => a.Item.RequiredSkillLevel == level && a.Item.ArmourStyle == "ranged").Sum(a => a.Item.CombatGuard);
+                    .Where(a => a.Item.GearLevel == level && a.Item.ArmourStyle == "ranged").Sum(a => a.Item.CombatGuard);
                 int setGuard = set.Sum(i => i.CombatGuard), setPower = set.Sum(i => i.CombatPower);
                 Assert.LessOrEqual(setGuard, leather, $"{fabric}: no heavier than leather");
                 Assert.Greater(setGuard, guard, $"{fabric} protects more than the set before");
@@ -122,7 +122,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { 96, 95, 97, 99 }, pieces.Select(p => p.RequiredLevel).ToArray());
             foreach (var piece in pieces)
             {
-                Assert.AreEqual(95, piece.Item.RequiredSkillLevel, "Magic 95 to wear it");
+                Assert.AreEqual(95, piece.Item.GearLevel, "a set for Magic 95");
                 Assert.AreEqual("worldweave_cloth", piece.Ingredients[0].item.Id);
                 Assert.AreEqual("defence", piece.Item.EquipmentSkillId);
                 Assert.IsNotNull(piece.Item.Icon);
@@ -141,11 +141,11 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "Test", DateTime.UtcNow, database);
             session.Skills.SetXp("magic", XpTable.XpForLevel(94));
             session.Skills.SetXp("defence", XpTable.XpForLevel(99));
-            var robe = database.FindItem("worldweave_cloth_shoes");
+            var robe = database.FindItem("worldweave_cloth_robe");
             session.Inventory.Add(robe.Id, 1);
-            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Magic 94 is not enough, whatever the Defense");
+            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Chest, robe), "Magic 94 is not enough, whatever the Defense");
             session.Skills.SetXp("magic", XpTable.XpForLevel(95));
-            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe));
+            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Chest, robe));
         }
 
         [Test]

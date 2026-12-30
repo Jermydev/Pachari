@@ -9,8 +9,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The signs of an enemy: what is right for it, and what is wrong. A ranger and a mage click one to take these points or this element. Words stand on them until
-    /// their pictures are painted.
+    /// The signs of an enemy: what is right for it, and what is wrong. A ranger and a mage click one to take these points or this element.
     /// </summary>
     internal sealed class DamageSigns : VisualElement
     {
@@ -36,6 +35,7 @@ namespace Pachari.UI
             {
                 var any = Sign(spot, spot.Right.First(DamageTypes.IsElement), "Any magic", "", mine);
                 any.EnableInClassList("damage-sign--mine", style == "magic" && spot.Right.Contains(mine));
+                Signs.PutOn(any, Signs.AnyMagic);
                 Add(any);
             }
             foreach (var type in spot.Right.Where(t => !anyMagic || !DamageTypes.IsElement(t)).OrderByDescending(spot.Bonus)) Add(Sign(spot, type, DamageWords.Name(type), style, mine));
@@ -63,6 +63,7 @@ namespace Pachari.UI
             // Without misses the kinds do not all do the same, so the sign says how much.
             var sign = new Button { text = spot.CanBeMissed ? word : $"{word} +{spot.Bonus(type)}%", name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
             sign.AddToClassList("damage-sign");
+            Signs.PutOn(sign, Signs.Of(type));
             sign.EnableInClassList("damage-sign--small", !spot.CanBeMissed && spot.Bonus(type) < WeakSpots.Strong);
             sign.style.color = DamageColours.ForWords(type);
             bool isMine = style.Length > 0 && type == mine;

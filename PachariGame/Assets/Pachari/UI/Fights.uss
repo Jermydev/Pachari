@@ -16,8 +16,14 @@
 /* ===== A boss move is coming (BossMoveFx) ===== */
 .move-warning { position: absolute; left: 28%; right: 28%; top: 86px; height: 34px; overflow: hidden; border-width: 2px; border-radius: 5px; border-color: rgb(255, 214, 120); background-color: rgba(24, 11, 7, 0.92); }
 .combat-scene--many-words .move-warning { top: 106px; }
+.computer .combat-scene--narrow .move-warning { left: 16%; right: 16%; }
 .move-warning__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
 .move-warning__text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; font-size: var(--text-17); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 12, 8); }
+/* The red exclamation point over an enemy that winds up; BossMoveFx sets its place. */
+.move-alert { position: absolute; left: 74%; top: 86px; margin: 0; padding: 0 5px; font-size: var(--text-60); -unity-font-style: bold; -unity-text-align: upper-center; color: rgb(255, 48, 32); -unity-text-outline-width: 4px; -unity-text-outline-color: rgb(255, 48, 32); text-shadow: 2px 3px 3px rgb(14, 4, 2); scale: 1 1; transition-property: scale; transition-duration: 0.22s; transition-timing-function: ease-out-back; }
+.move-alert--small { scale: 0.2 0.2; transition-duration: 0s; }
+/* The button to press then. Only its look changes, never its size. */
+.button.stance--wanted, .button.stance--wanted:hover { background-image: url("../Art/UI/button_primary.png"); -unity-background-image-tint-color: rgb(255, 255, 255); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); -unity-text-outline-width: 0.6px; -unity-text-outline-color: rgb(30, 9, 2); }
 .move-fx { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
 .move-fx__veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .move-fx__puff { position: absolute; }

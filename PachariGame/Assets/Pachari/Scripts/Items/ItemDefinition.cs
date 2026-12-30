@@ -106,7 +106,7 @@ namespace Pachari.Items
         [SerializeField] private System.Collections.Generic.List<GearPerkAmount> gearPerks = new();
 
         public string Id => id;
-        public string DisplayName => PachariLocalization.Get($"item.{id}", NewTrees.NameNow(displayName));
+        public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
         public string Rarity => rarity ?? "";
         public string Description => PachariLocalization.Get($"item.{id}.description", description ?? "");
         /// <summary>The gold for one; for arrows, bolts and runes, of which every hit takes one, for ten (see <see cref="PricedBy"/>).</summary>
@@ -135,9 +135,15 @@ namespace Pachari.Items
         public string GearSetId => gearSetId ?? "";
         private static readonly GearPerkAmount[] NoPerks = System.Array.Empty<GearPerkAmount>();
         public System.Collections.Generic.IReadOnlyList<GearPerkAmount> GearPerks => gearPerks != null ? (System.Collections.Generic.IReadOnlyList<GearPerkAmount>)gearPerks : NoPerks;
+        /// <summary>
+        /// The level a piece is made for: how strong it counts against an enemy, which set it belongs to and what it is worth. Everything that judges gear asks
+        /// for this one. When somebody may put it on is another question (see <see cref="RequiredSkillLevel"/>), so one can change without the other.
+        /// </summary>
         // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
-        public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
+        public int GearLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
+        /// <summary>From this level on it can be worn. The boots, legs and helmet of a set come a little before its body (see <see cref="ArmourSteps"/>).</summary>
+        public int RequiredSkillLevel => equipmentSkillId == "defence" && IsBodyArmour(equipmentSlot) ? ArmourSteps.WornFrom(equipmentSlot, GearLevel) : GearLevel;
         public int ToolTier => Mathf.Max(0, toolTier);
         /// <summary>A fishing rod: a tool with a tier and a wait between bites.</summary>
         public bool IsFishingRod => equipmentSlot == EquipmentSlot.Tool && toolTier > 0 && biteSeconds > 0;

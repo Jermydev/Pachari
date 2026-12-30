@@ -32,7 +32,7 @@ namespace Pachari.Tests
         {
             var session = RaidSimulation.Crafted(database, level, 5000);
             DungeonSimulation.Open(session, throne.Id);
-            Assert.IsTrue(session.Combat.StartDungeon(throne, style), session.Combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(throne, style), session.Combat.LastMessage);
             return session;
         }
 
@@ -144,7 +144,7 @@ namespace Pachari.Tests
             var small = new DungeonDefinition(throne.Id, "Small", 95, "", new[] { new DungeonWaveDefinition(boss, 1) }, Array.Empty<CombatDropDefinition>(), throne.Chest);
             var told = new List<string>();
             session.Combat.FormChanged += form => told.Add($"{form.Name} at {session.Combat.EnemyHealth}");
-            Assert.IsTrue(session.Combat.StartDungeon(small, "melee"), session.Combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(small, "melee"), session.Combat.LastMessage);
             return (session, told);
         }
 
@@ -209,7 +209,7 @@ namespace Pachari.Tests
             int shown = 0;
             session.Combat.FormChanged += _ => { shown++; session.Combat.StandStill(1000); };
             var report = session.Combat.SimulateAway(3600);
-            Assert.AreEqual(CombatAwayStop.DungeonCleared, report.Stop);
+            Assert.AreEqual(CombatAwayStop.GoalReached, report.Stop);
             Assert.AreEqual(0, shown);
             Assert.IsNull(session.Combat.Form);
         }
@@ -220,7 +220,7 @@ namespace Pachari.Tests
             var (session, _) = Small(6000);
             session.Combat.FormChanged += _ => session.Combat.StandStill(500);
             Assert.IsTrue(Until(session.Combat, .25f, () => session.Combat.Form != null));
-            Assert.AreEqual(CombatAwayStop.DungeonCleared, session.Combat.SimulateAway(400).Stop);
+            Assert.AreEqual(CombatAwayStop.GoalReached, session.Combat.SimulateAway(400).Stop);
         }
 
         [Test]

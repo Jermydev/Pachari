@@ -187,10 +187,7 @@ namespace Pachari.Tests
                     string fight = Texts(root.Q("combat-stage"));
                     Assert.AreEqual(fight.Contains(TooOld), card.Contains(TooOld), $"{where}\n{card}\n--\n{fight}");
                     if (older == 0) StringAssert.DoesNotContain("too old", card, where);
-                    if (!card.Contains(TooOld)) continue;
-                    warned++;
-                    var wins = System.Text.RegularExpressions.Regex.Match(card, @"(About|Less than) [\d,]+ wins? before you fall\.");
-                    if (wins.Success && held > 0) StringAssert.Contains(wins.Value, fight, where);
+                    if (card.Contains(TooOld)) warned++;
                 }
             Assert.AreEqual(older == 2, warned > 0, $"{warned} cards"); // three sets older is crushed, which has its own words
         }
@@ -234,7 +231,7 @@ namespace Pachari.Tests
             var session = Fighter(50, 0, Large, (Large, 2000));
             var root = Page(session, "melee");
             panel.ShowDungeons();
-            foreach (var line in root.Query<Label>("dungeon-bring").ToList())
+            foreach (var line in root.Query("dungeon-bring").ToList())
             {
                 int place = line.parent.IndexOf(line);
                 Assert.IsTrue(line.parent[place - 1].ClassListContains("dungeon-start"));
