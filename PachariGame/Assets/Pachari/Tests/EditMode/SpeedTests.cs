@@ -222,6 +222,59 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>
+        /// While a full bank is scrolled every slot on the screen is drawn and none beside it. Rows are laid out some at a time and only once, for each time costs as much as all of
+        /// them together. Opened again, only what is on the screen is laid out.
+        /// </summary>
+        [Test]
+        public void AFullBankIsScrolledWithoutLayingItOutWithEveryRow()
+        {
+            Play(60, true);
+            Call("ShowBank");
+            for (int i = 0; i < 40; i++) Picture(20);
+            var scroll = root.Q<ScrollView>("bank-scroll");
+            var slots = root.Query(className: "bank-slot").ToList();
+            Assert.Greater(slots.Count, 600);
+            bool IsDrawn(VisualElement slot) => slot.style.visibility.value != Visibility.Hidden || slot.style.visibility.keyword == StyleKeyword.Null;
+            int LaidOut() => slots.Count(s => s.Children().Any(part => part.style.display.value != DisplayStyle.None));
+            int atFirst = LaidOut(), changes = 0, steps = 0, before = atFirst;
+            Assert.Less(atFirst, slots.Count / 2);
+            void Look()
+            {
+                float top = scroll.scrollOffset.y, bottom = top + scroll.contentViewport.layout.height;
+                foreach (var slot in slots)
+                {
+                    bool isOnScreen = slot.layout.yMax > top + 1 && slot.layout.yMin < bottom - 1, isFar = slot.layout.yMax < top - 400 || slot.layout.yMin > bottom + 400;
+                    if (isOnScreen) Assert.IsTrue(IsDrawn(slot) && slot[0].style.display.value != DisplayStyle.None && slot[1].layout.height > 0, $"a hole at {top}");
+                    if (isFar) Assert.IsFalse(IsDrawn(slot), $"drawn far away at {top}");
+                }
+            }
+            float end = Math.Min(scroll.verticalScroller.highValue, 6000);
+            for (float y = 0; y <= end; y += 60, steps++)
+            {
+                scroll.scrollOffset = new Vector2(0, y);
+                Picture(16);
+                int now = LaidOut();
+                if (now != before) changes++;
+                before = now;
+                if (steps % 5 == 0) Look();
+            }
+            Assert.Less(changes, steps / 5, "laid out with nearly every step");
+            for (float y = end; y >= 0; y -= 300) { scroll.scrollOffset = new Vector2(0, y); Picture(16); Look(); }
+            Assert.AreEqual(before, LaidOut(), "on the way back everything is there");
+            scroll.scrollOffset = new Vector2(0, end); // at once to another place, as by dragging the bar
+            Picture(16);
+            Look();
+            scroll.scrollOffset = Vector2.zero;
+            Picture(16);
+            Call("Select", database.Get("mining"));
+            Picture(16);
+            Call("ShowBank");
+            Picture(16);
+            Look();
+            Assert.LessOrEqual(LaidOut(), atFirst + 60, "opened again like the first time");
+        }
+
         [Test]
         public void ExperienceDrawsTheRecipeOnceAndNotAtOnce()
         {
