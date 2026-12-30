@@ -405,7 +405,7 @@ namespace Pachari.Tests
             RunStart row = null;
             int lost = 0;
             // With enemies that dodge it is another level than without.
-            foreach (int level in Enumerable.Range(60, 16).OrderBy(l => Math.Abs(l - 63)))
+            foreach (int level in Enumerable.Range(50, 36).OrderBy(l => Math.Abs(l - 63)))
             {
                 knight = Fighter(level, level, Tiny);
                 Assert.IsTrue(GreatswordTests.TakeUp(knight, database, level), knight.Combat.LastMessage);

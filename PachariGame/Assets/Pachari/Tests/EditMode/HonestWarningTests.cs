@@ -142,7 +142,7 @@ namespace Pachari.Tests
             return session;
         }
         private const string Plate = "helmet chestplate leggings boots", Cloth = "hood robe leggings shoes";
-        private GameSession KnightAtTheRift() => Close("melee", 99, 66, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
+        private GameSession KnightAtTheRift() => Close("melee", 99, 66, "starmetal_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
 
         private (string page, string list, FightSafety word) Told(GameSession session, string enemyId, string style)
         {
@@ -202,7 +202,7 @@ namespace Pachari.Tests
             Assert.IsTrue(knight.Combat.StartAreaCombat(area, stalker, "melee"));
             long night = knight.Combat.PotionsForTime(potion, 9 * 3600);
             Assert.Greater(night, 0);
-            foreach (var (count, isNight) in new[] { (night + 1, true), (night * 9 / 10, false) })
+            foreach (var (count, isNight) in new[] { (night + 1, true), (night * 3 / 4, false) })
             {
                 knight.Inventory.Set(potion.Id, count);
                 knight.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99);

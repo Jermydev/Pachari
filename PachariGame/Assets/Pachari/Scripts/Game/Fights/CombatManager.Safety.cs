@@ -19,6 +19,10 @@ namespace Pachari.Game
         private const int TriedRuns = 300;
         /// <summary>This part of the blocks and dodges comes in the tried runs, for so many hours, or less when they are so many times away from what is allowed.</summary>
         internal const double RareLuck = .75;
+        /// <summary>A ranger avoids more than half of the blows, so with that much of the luck the rare rows of hits that end a night were still too rare in the tried runs: with
+        /// enemies that dodge one was missed in Frostbound Crypt. With half of the luck none was, in 16,000 hours that were played.</summary>
+        internal const double RareLuckOfARanger = .5;
+        internal static double LuckIn(string style) => style == "ranged" ? RareLuckOfARanger : RareLuck;
         private const double RareHours = 20, FarFrom = 30;
         /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
         /// run ends the same way, so the runs say less about the one that goes worse.</summary>
@@ -179,7 +183,7 @@ namespace Pachari.Game
                 int before = trial.runs - 1, inARow = RunsInARow;
                 if (style == "magic" && before >= TriedRuns) (before, inARow) = (before - TriedRuns, RunsInALongRow);
                 if (before % inARow == 0 || trial.carried == null) trial.carried = StartOf(style, before / inARow % (TriedRuns / RunsInARow), quarters);
-                var run = PlayWith(ammo, dungeon, style, potion, trial.runs, out _, trial.carried, RareLuck);
+                var run = PlayWith(ammo, dungeon, style, potion, trial.runs, out _, trial.carried, LuckIn(style));
                 JudgeByReserve(trial, style == "magic");
                 if (run.CanFall) trial.carried = null; // the next one begins anew
                 trial.runs++;
@@ -188,7 +192,7 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// The runs are tried with <see cref="RareLuck"/>. Bad runs come more often then, and each one counts only as much as it is rarer in a real fight
+        /// The runs are tried with <see cref="LuckIn"/>. Bad runs come more often then, and each one counts only as much as it is rarer in a real fight
         /// (<see cref="RunStart.Weight"/>). Together with how near the others came to a fall (<see cref="NearFalls"/>) that says how often one really comes, even when it is once
         /// in ten thousand runs.
         /// </summary>
