@@ -128,6 +128,34 @@ namespace Pachari.Tests
                     }
         }
 
+        // An archer with some of three kinds of arrows, and three kinds of potions that are drunk one after the other.
+        private static GameSession WithSeveralKinds(int level)
+        {
+            var db = Database();
+            var (session, _, _, potion) = Fight("ranged", level, 300, 2000);
+            string worn = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
+            foreach (var other in db.GearFor("ranged", EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.Id != worn && i.AmmoFitsWeapon(db.FindItem(session.Equipment.GetItemId("ranged", EquipmentSlot.Tool)))
+                && i.RequiredSkillLevel <= level).OrderByDescending(i => i.RequiredSkillLevel).Take(2)) session.Inventory.Set(other.Id, 2000);
+            foreach (var other in db.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i != potion).OrderByDescending(i => i.HealingAmount).Take(2)) session.Inventory.Set(other.Id, 300);
+            Assert.AreEqual(3, session.Combat.ArrowsInOrder().Count);
+            return session;
+        }
+
+        /// <summary>The line of the fight asks for one kind of arrows after the other, four times a second. What was worked out for one stays while the others are asked for.</summary>
+        [Test]
+        public void SeveralKindsOfArrowsAreWorkedOutOnlyOnce()
+        {
+            foreach (int level in new[] { 60, 95 })
+            {
+                var combat = WithSeveralKinds(level).Combat;
+                int Worked() => ((System.Collections.ICollection)typeof(CombatManager).GetField("risks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(combat)).Count;
+                double first = combat.EstimatedSecondsToFall;
+                int worked = Worked();
+                for (int i = 0; i < 3; i++) Assert.AreEqual(first, combat.EstimatedSecondsToFall);
+                Assert.AreEqual(worked, Worked(), $"level {level}: worked out again");
+            }
+        }
+
         [Test]
         public void ArrowsLastAsLongAsItSays()
         {
