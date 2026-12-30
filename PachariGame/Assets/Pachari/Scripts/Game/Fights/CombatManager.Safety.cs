@@ -208,7 +208,7 @@ namespace Pachari.Game
         /// </summary>
         private static void JudgeByReserve(Trial trial)
         {
-            const double allowed = RiskAnHour / 10;
+            const double allowed = RiskAnHour;
             trial.seconds += trial.carried.Seconds;
             trial.reserves.Add((trial.carried.Reserve, trial.carried.Weight));
             if (trial.carried.Reserve < trial.least) trial.lost += trial.carried.Weight;
