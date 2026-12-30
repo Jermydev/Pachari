@@ -341,6 +341,14 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 
 - glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
 - cinderhorn_shard, duskwyrm_shard, galeshriek_shard, mirejaw_shard, nightmaw_shard, tidemother_shard, boglight_wand, elite_boglight_wand, rimecaller, elite_rimecaller (the elite ones also in Resources/Pachari/Gear)
+- coalbrand, dawnfruit_seed, deep_shaft_helmet, duskberry_seed, elite_riftspindle, elite_rootwall, elite_tideglass, elite_veinheart, elite_wyrmshield, emberroot_seed, frostmelon_seed, riftspindle, rootwall, silverbeet_seed, sunpin, tideglass, veinheart, wyrmshield
+- maces: aetherite_mace, bloodstone_mace, cobalt_mace, copper_mace, iron_mace, silver_mace, starmetal_mace, steel_mace
+- mauls: icebreaker_maul, karns_forge_maul, last_word_maul
+- not chosen yet, spears: ash_spear, birch_spear, cedar_spear, elderwood_spear, galeshriek_spear, goblin_toasting_fork, ironwood_spear, maple_spear, oak_spear, pine_spear, redwood_spear, starwood_spear, thorn_lance, yew_spear
+- not chosen yet, bows: ash_bow, birch_bow, briarstring, cedar_bow, cinderhorn_bow, coilspring_bow, coral_bow, dunewind_bow, duskwyrm_bow, elderwood_bow, elite_briarstring, elite_nightthread, falconer_bow, galeshriek_bow, horn_bow_of_the_wild_hunt, ironwood_bow, maple_bow, mirejaw_bow, nightmaw_bow, nightthread, oak_bow, redwood_bow, rough_bow, starwood_bow, tidemother_bow, whitewind_bow, yew_bow
+- not chosen yet, crossbows: ash_crossbow, birch_crossbow, blackguard_crossbow, cedar_crossbow, cinderhorn_crossbow, cuckoo_crossbow, duskwyrm_crossbow, elderwood_crossbow, galeshriek_crossbow, geode_crossbow, ironwood_crossbow, maple_crossbow, mirejaw_crossbow, nightmaw_crossbow, oak_crossbow, pine_crossbow, redwood_crossbow, starwood_crossbow, yew_crossbow
+- not chosen yet, staves and wands: ash_staff, cedar_staff, cinder_wand, duskwyrm_wand, elderwood_staff, elderwood_wand, galeshriek_staff, ironwood_staff, long_evening_wand, maple_staff, mirejaw_staff, oak_staff, pine_staff, pine_wand, pyre_staff, redwood_staff, rime_crosier, starwood_staff, tidemother_staff, tidemother_wand, yew_staff, yew_wand
+- not chosen yet: scythe_of_plenty
 
 ## Painted on December 29, 2026: signs beside words (256 px, Assets/Pachari/Resources/Pachari/Signs, userData smooth 128)
 
