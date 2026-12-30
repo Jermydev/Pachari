@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The painted signs that stand beside words: shop upgrades, achievements, titles, stances, kinds of damage, the More menu and the help. Each is found by the
+    /// The painted signs that stand beside words: shop upgrades, achievements, titles, stances, kinds of damage, moves and rules of bosses, the More menu and the help. Each is found by the
     /// id of what it stands for, so a new name for a thing changes nothing here. The files are in Resources/Pachari/Signs; what has none is shown without.
     /// </summary>
     public static class Signs
@@ -29,6 +29,15 @@ namespace Pachari.UI
         public static Texture2D AnyMagic => Of("damage_any_magic");
         /// <summary>The points of arrows and bolts.</summary>
         public static Texture2D Points(CombatDamageType type) => Of("points_" + type.ToString().ToLowerInvariant());
+
+        public static Texture2D Of(MoveKind move) => Of("move_" + move.ToString().ToLowerInvariant());
+        /// <summary>What the boss does, not what helps against it. The two rules that the story tells of last have none yet.</summary>
+        public static Texture2D Of(BossRule rule) => Of("rule_" + rule.BossId);
+        /// <summary>For the second set of special attacks. The other goods of the contracts show what they are.</summary>
+        public static Texture2D Of(ContractGood good) => Of("contract_" + good.Id);
+        /// <summary>Beside the heading of the page, not beside each bounty.</summary>
+        public static Texture2D DailyBounty => Of("daily_bounty");
+        public static Texture2D NotFoundYet => Of("not_found_yet");
 
         internal static Image Picture(Texture2D sign, string style)
         {

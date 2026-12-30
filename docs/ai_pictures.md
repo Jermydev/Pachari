@@ -397,3 +397,11 @@ New pictures with their own outlines, so weapon_grips.txt and gear_effects.txt w
 - wands: cinder_wand, duskwyrm_wand, elderwood_wand, ironwood_wand, long_evening_wand, maple_wand, oak_wand, pine_wand, redwood_wand, starwood_wand, tidemother_wand, yew_wand
 
 By script from painted pictures: copper_shield, steel_shield, obsidian_shield, silver_shield, worldheart_shield (straight), coal (black and shining).
+
+## Signs of December 30, 2026 (256 px, Assets/Pachari/Resources/Pachari/Signs)
+
+Pale steel on a round plate of dark iron.
+
+- moves of bosses: move_crush, move_flurry, move_cloud, move_harden, move_daze
+- rules of dungeon bosses: rule_ and the id of the boss, nine of eleven: antler_saint, astral_hydra, clock_king, drowned_crown, geode_warden, hobgoblin_chief, kiln_king, sun_queen, winter_king
+- contract_second_set, daily_bounty, not_found_yet
