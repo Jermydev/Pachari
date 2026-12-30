@@ -320,7 +320,7 @@ namespace Pachari.Tests
                         {
                             var outlook = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity);
                             Assert.IsNotNull(outlook);
-                            var (word, text) = outlook.Value;
+                            var (word, text, _) = outlook.Value;
                             string where = $"level {level}, {style}, {enemy.Id}: {word}, {text}";
                             if (session.Combat.CanBeCrushed(enemy, style)) Assert.AreEqual(FightSafety.Dangerous, word, where);
                             StringAssert.DoesNotContain("%", text, "no chances in numbers");
@@ -427,7 +427,7 @@ namespace Pachari.Tests
                 foreach (var area in database.CombatAreas.Where(a => combat.CanEnter(a.RequiredLevel, style) && combat.Gate(a.Id).Length == 0))
                     foreach (var enemy in area.Enemies.Where(e => combat.CanEnter(e.Level, style)))
                     {
-                        var (word, text) = combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
+                        var (word, text, _) = combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value;
                         Assert.IsTrue(combat.StartAreaCombat(area, enemy, style), combat.LastMessage);
                         string fight = combat.SurvivalText;
                         combat.Stop();

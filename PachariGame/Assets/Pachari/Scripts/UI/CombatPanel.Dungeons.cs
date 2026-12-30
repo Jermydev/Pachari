@@ -66,8 +66,7 @@ namespace Pachari.UI
                 start.AddToClassList("dungeon-start");
                 card.Add(start);
                 // Before everything that has to be scrolled to: how safe it is belongs to the click.
-                var bring = new Label { name = "dungeon-bring" };
-                bring.AddToClassList("dungeon-bring");
+                var bring = new SupplyText("dungeon-bring") { name = "dungeon-bring" };
                 dungeonBrings.Add(bring);
                 card.Add(bring);
                 var potions = new Button(() => PotionsWanted?.Invoke()) { text = "Get potions", name = "dungeon-potions" };
@@ -168,7 +167,7 @@ namespace Pachari.UI
         }
 
         /// <summary>Under "Enter the dungeon": how well prepared the player is, in words, and the way to the shop when it is the potions.</summary>
-        private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
+        private void ShowWhatToBring(SupplyText line, DungeonDefinition dungeon, bool unlocked)
         {
             line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
             var toShop = dungeonPotions[dungeonBrings.IndexOf(line)];
@@ -179,19 +178,17 @@ namespace Pachari.UI
             isTryingOut = !known;
             // Below it how long everything lasts in there. Whoever can't do it at all falls before.
             bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
-            line.text = BringText(combat, dungeon, selectedCombatSkill, text, ready, lasts);
+            ShowBring(line, combat, dungeon, selectedCombatSkill, text, ready, lasts);
             line.EnableInClassList("dungeon-bring--bad", !ready);
             if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) toShop.style.display = DisplayStyle.Flex;
         }
 
         // Somebody who is prepared reads it in green. But what runs out before the end of the dungeon stands in the colour of a card that is not ready (dungeon-bring--bad).
-        internal static string BringText(CombatManager combat, DungeonDefinition dungeon, string style, string text, bool ready, bool lasts)
+        internal static void ShowBring(SupplyText line, CombatManager combat, DungeonDefinition dungeon, string style, string text, bool ready, bool lasts)
         {
             string warning = ready ? combat.AmmoWarning(dungeon, style) : "";
-            string Warn(string words) => $"<color=#ffb278>{words}</color>";
-            if (warning.Length > 0) text = text.Replace(warning, Warn(warning));
-            if (!lasts) return text;
-            return text + "\n" + string.Join("\n", combat.SuppliesFor(null, dungeon, style).Select(s => warning.Length > 0 && s.Name != Supply.Potions ? Warn(s.Line) : s.Line));
+            if (warning.Length > 0) text = text.Replace(warning, $"<color=#ffb278>{warning}</color>");
+            line.Show(text, lasts ? combat.SuppliesFor(null, dungeon, style) : null, combat, style, lacksAmmo: warning.Length > 0);
         }
 
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

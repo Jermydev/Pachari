@@ -183,7 +183,7 @@ namespace Pachari.Tests
                 DungeonSimulation.Open(session, dungeon.Id);
                 var (text, isReady) = session.Combat.WhatToBring(dungeon, "ranged");
                 Assert.IsTrue(isReady, text);
-                return Pachari.UI.CombatPanel.BringText(session.Combat, dungeon, "ranged", text, true, true).Split('\n');
+                return SupplyIconTests.Said(session.Combat, dungeon, "ranged", text);
             }
             Assert.IsFalse(Card(1_000_000).Any(line => line.Contains("<color")));
             var few = Card(30);

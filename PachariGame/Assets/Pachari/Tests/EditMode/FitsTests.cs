@@ -322,12 +322,15 @@ namespace Pachari.Tests
         {
             Assert.IsTrue(IsSeen(page), where);
             foreach (var (name, text) in new[] { ("ownName", "Wanderer of the North"), ("ownHits", "Your last hit: 12,480\nIts last hit on you: 1,284 (crushing)"),
-                         ("ownPotions", "Superior Health Potion: 1,284 left, used below 50% health"), ("ownBrews", "Elixir of the Deep and Warding Brew wait."), ("ownNote", Crushing + advice) })
+                         ("ownBrews", "Elixir of the Deep and Warding Brew wait."), ("ownNote", Crushing + advice) })
             {
                 var label = Of<Label>(code, name);
                 label.text = text;
                 label.style.display = DisplayStyle.Flex;
             }
+            var potions = Of<SupplyText>(code, "ownPotions");
+            potions.Show("Superior Health Potion: 1,284 left, used below 50% health", new[] { new Supply(Supply.Potions, 100_000), new Supply("Arrows", 200_000) }, ((GameSession)Get("currentSession")).Combat, "ranged", inGroup: true);
+            potions.style.display = DisplayStyle.Flex;
             Frames();
             var own = page.Q(className: "raid__column--own");
             LookOver($"{where}, {view.name}", own);

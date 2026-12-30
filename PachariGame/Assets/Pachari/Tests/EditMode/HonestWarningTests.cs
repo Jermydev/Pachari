@@ -146,7 +146,7 @@ namespace Pachari.Tests
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == enemyId));
             var enemy = area.Enemies.First(e => e.Id == enemyId);
-            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text.Split("\nPotions: ")[0]; // the words, without the times below them
+            string list = session.Combat.OutlookSoon(enemy, style, double.PositiveInfinity).Value.text;
             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
             return (session.Combat.SurvivalText, list);
         }

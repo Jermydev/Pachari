@@ -59,6 +59,16 @@ namespace Pachari.Game
             finally { if (canWait) hurry = null; }
         }
 
+        /// <summary>
+        /// What stands as a picture beside the time of a supply: the potion that is drunk next, or the arrow or bolt that is shot next, as in the slots. Null when there is none.
+        /// </summary>
+        /// <param name="inGroup">In a raid, a dungeon done together and the tower only the potions in the slot are drunk.</param>
+        public ItemDefinition ItemOf(Supply supply, string styleId, bool inGroup = false) =>
+            supply.Name != Supply.Potions ? AmmoFor(ValidStyle(styleId)) : inGroup ? SlotPotion : NextPotion;
+
+        // The potion in the slot, when there is one left.
+        private ItemDefinition SlotPotion => RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;
+
         /// <summary>All potions and arrows together: when more of them are gone than a fight can take, some were sold or put away.</summary>
         internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + (style == "ranged" ? ArrowsHeld : 0);
 
@@ -162,7 +172,7 @@ namespace Pachari.Game
             float every = RaidHitSeconds(style, true);
             int hit = Math.Max(1, (int)Math.Round(RaidHit(foe, style)));
             int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
-            var worn = RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;
+            var worn = SlotPotion;
             var key = ((object)foe, style, worn?.Id ?? "", "in a group");
             int kit = HashCode.Combine(KitOf(style, worn), PlayerMaximumHealth, hit, blow, every);
             if (!losses.TryGetValue(key, out var kept) || kept.kit != kit)

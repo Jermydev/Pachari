@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Skills;
 
@@ -16,11 +17,11 @@ namespace Pachari.Game
         /// Calm: a night here is no problem. Careful: a while, but not a night. Dangerous: hardly an hour, a blow that takes all the health, or armour that is too old.
         /// Null while it is not known: works on it for so many milliseconds, and the caller asks again with the next picture.
         /// </summary>
-        public (FightSafety word, string text)? OutlookSoon(CombatEnemyDefinition enemy, string styleId, double milliseconds)
+        public (FightSafety word, string text, List<Supply> supplies)? OutlookSoon(CombatEnemyDefinition enemy, string styleId, double milliseconds)
         {
             if (enemy == null) return null;
             string style = ValidStyle(styleId);
-            if (CanBeCrushed(enemy, style)) return (FightSafety.Dangerous, "One blow can take all your health here: your armor is far too weak.");
+            if (CanBeCrushed(enemy, style)) return (FightSafety.Dangerous, "One blow can take all your health here: your armor is far too weak.", new List<Supply>());
             Hurry(milliseconds);
             try
             {
@@ -30,19 +31,19 @@ namespace Pachari.Game
             finally { hurry = null; }
         }
 
-        private (FightSafety word, string text) OutlookOf(CombatEnemyDefinition enemy, string style)
+        private (FightSafety word, string text, List<Supply> supplies) OutlookOf(CombatEnemyDefinition enemy, string style)
         {
             bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows
-            if (!makeshift && IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)));
+            if (!makeshift && IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText + BeforeFall(WinsBeforeFall(enemy, style)), new List<Supply>());
             double seconds = InArea(enemy, style, () => SecondsWithAllThere(PlayerMaximumHealth));
             var word = seconds >= NightHeld ? FightSafety.Calm : seconds >= AWhile ? FightSafety.Careful : FightSafety.Dangerous;
             // What is wrong comes first, and then how long everything lasts.
-            string With(string words) => (words.Length > 0 ? words + "\n" : "") + Supply.Lines(SuppliesFor(enemy, null, style));
-            if (makeshift) return (word, With($"{MakeshiftText} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}".TrimEnd()));
+            var supplies = SuppliesFor(enemy, null, style);
+            if (makeshift) return (word, $"{MakeshiftText} {SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))}".TrimEnd(), supplies);
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
-                return (word == FightSafety.Calm ? FightSafety.Careful : word, With(TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false)));
-            if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, With(HurtText));
-            return (word, With(SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy))));
+                return (word == FightSafety.Calm ? FightSafety.Careful : word, TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false), supplies);
+            if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, HurtText, supplies);
+            return (word, SurvivalWords(seconds, NextPotion != null, GuardAdvice(style, enemy)), supplies);
         }
 
         /// <summary>What an archer without arrows is told first.</summary>

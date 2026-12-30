@@ -234,7 +234,7 @@ namespace Pachari.Tests
             var session = Fighter(50, 0, Large, (Large, 2000));
             var root = Page(session, "melee");
             panel.ShowDungeons();
-            foreach (var line in root.Query<Label>("dungeon-bring").ToList())
+            foreach (var line in root.Query("dungeon-bring").ToList())
             {
                 int place = line.parent.IndexOf(line);
                 Assert.IsTrue(line.parent[place - 1].ClassListContains("dungeon-start"));

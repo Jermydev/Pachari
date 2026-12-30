@@ -6315,6 +6315,17 @@
 .dungeon-bring { font-size: var(--text-15); white-space: normal; margin: 8px 0 2px 0; color: rgb(158, 215, 136); -unity-font-style: bold; }
 .dungeon-done__map { font-size: var(--text-17); white-space: normal; margin: 4px 0; color: rgb(255, 214, 110); -unity-font-style: bold; }
 .dungeon-bring--bad { color: rgb(255, 178, 120); }
+/* What is said about a fight, and under it how long the potions, arrows, bolts or runes last, each with the picture of the next one (SupplyText). It looks like the text it belongs to. */
+.supply-text__words, .supply__time { margin: 0; padding: 0; white-space: normal; }
+.raid__copy .supply-text__supplies { flex-direction: row; flex-wrap: wrap; }
+.raid__copy .supply { margin-right: 14px; }
+.supply { flex-direction: row; align-items: center; align-self: flex-start; max-width: 100%; }
+.supply__icon { width: var(--text-19); height: var(--text-19); margin-right: 5px; flex-shrink: 0; }
+.supply__icon--empty { opacity: 0.5; }
+.supply__time { flex-shrink: 1; }
+.supply--lacks .supply__time { color: rgb(255, 178, 120); }
+.supply-text--wide .supply-text__supplies { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.supply-text--wide .supply { margin: 0 9px; }
 .combat-other-potions__where { font-size: var(--text-14); white-space: normal; margin: 0 0 6px 4px; color: rgb(202, 189, 169); }
 .dungeon-view .dungeon-tab--locked {
     color: rgb(192, 187, 180);

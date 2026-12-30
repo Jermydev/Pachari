@@ -32,7 +32,7 @@ namespace Pachari.UI
         private readonly Label stageLocation;
         private readonly Label stageMessage;
         // The pace estimate under the message: defeats and XP an hour, and how long the player would last.
-        private readonly Label stagePace;
+        private readonly SupplyText stagePace;
         private readonly Label stageBlock;
         private readonly Button stanceButton;
         private readonly Label stageRespawn;
@@ -66,7 +66,7 @@ namespace Pachari.UI
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
-        private readonly List<Label> dungeonBrings = new();  // the same
+        private readonly List<SupplyText> dungeonBrings = new();  // the same
         private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
         /// <summary>The player wants to see the health potions of the shop.</summary>
         public event System.Action PotionsWanted;
@@ -143,7 +143,7 @@ namespace Pachari.UI
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
             stageLocation = root.Q<Label>("combat-stage-location");
             stageMessage = root.Q<Label>("combat-stage-message");
-            stagePace = new Label { pickingMode = PickingMode.Ignore };
+            stagePace = new SupplyText("supply-text--wide");
             foreach (var cls in stageMessage.GetClasses()) stagePace.AddToClassList(cls);
             // Under the place name at the top, so it never sits on the message at the bottom.
             stagePace.style.bottom = StyleKeyword.Auto;
@@ -448,6 +448,7 @@ namespace Pachari.UI
         private int shownHealth;
         private string paceWords = "", shownPaceWords;
         private IReadOnlyList<Supply> shownSupplies;
+        private (ItemDefinition potion, ItemDefinition ammo) shownNext; // their pictures stand beside the times
 
         private readonly FightLine<string> pace = new();
 
@@ -466,16 +467,13 @@ namespace Pachari.UI
         private void ShowSupplies()
         {
             var supplies = combat?.IsActive == true ? combat.SuppliesNow : null;
-            if (supplies == shownSupplies && paceWords == shownPaceWords) return; // the same list as long as nothing in it changes
-            (shownSupplies, shownPaceWords) = (supplies, paceWords);
-            string words = supplies != null ? Supply.Lines(supplies, "  ·  ") : "";
-            string all = paceWords + (paceWords.Length > 0 && words.Length > 0 ? "\n" : "") + words;
-            if (stagePace.text != all)
-            {
-                stagePace.text = all;
-                stagePace.parent.EnableInClassList("combat-scene--many-words", all.Split('\n').Length > 2); // the warning of a boss stands below them
-            }
-            stagePace.style.display = all.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            var next = combat?.IsActive == true ? (combat.NextPotion, combat.AmmoInUse) : default;
+            if (supplies == shownSupplies && paceWords == shownPaceWords && next == shownNext) return; // the same list as long as nothing in it changes
+            (shownSupplies, shownPaceWords, shownNext) = (supplies, paceWords, next);
+            stagePace.Show(paceWords, supplies, combat, combat?.ActiveSkillId);
+            int rows = (paceWords.Length > 0 ? paceWords.Split('\n').Length : 0) + (supplies?.Count > 0 ? 1 : 0);
+            stagePace.parent.EnableInClassList("combat-scene--many-words", rows > 2); // the warning of a boss stands below them
+            SetDisplay(stagePace, rows > 0);
         }
 
         private void RefreshCombatStage()
