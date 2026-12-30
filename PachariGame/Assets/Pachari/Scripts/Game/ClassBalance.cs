@@ -19,7 +19,7 @@ namespace Pachari.Game
         /// weapons of each class together. The bows, the swords and the staffs do not get better in the same steps, so this has a number for every ten levels and
         /// goes evenly from one to the next. ClassBalanceTests measures it.
         /// </summary>
-        private static readonly float[] ArcherEveryTenLevels = { 1.23f, 1.26f, 1.195f, 1.23f, 1.115f, 1.02f, 1.005f, 1.005f, 1.03f, 1.055f, 1.05f };
+        private static readonly float[] ArcherEveryTenLevels = { 1.23f, 1.26f, 1.195f, 1.23f, 1.115f, 1.01f, 1.005f, 1.005f, 1.03f, 1.055f, 1.05f };
         private static float Archer(int level) => Between(ArcherEveryTenLevels, level);
 
         private static float Between(float[] everyTenLevels, int level)
@@ -34,7 +34,7 @@ namespace Pachari.Game
         /// what the staffs and wands got more so that each is clearly better than the one before. Over time a mage does about a tenth more than a knight, with the weapons of their
         /// levels. It falls so slowly that a level more never makes a mage weaker (RuneTests).
         /// </summary>
-        private static readonly float[] MageEveryTenLevels = { 1.14f, 1.25f, 1.17f, 1.04f, 1.03f, 1.02f, .95f, .95f, .96f, .91f, .86f };
+        private static readonly float[] MageEveryTenLevels = { 1.14f, 1.31f, 1.17f, 1.04f, 1.03f, 1.02f, .95f, .95f, .95f, .9f, .87f };
         private static float Mage(int level) => Between(MageEveryTenLevels, level);
         private const float MageBeforeRunes = 1.14f;
 

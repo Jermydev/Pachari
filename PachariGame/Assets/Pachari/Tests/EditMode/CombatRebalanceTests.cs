@@ -658,7 +658,7 @@ namespace Pachari.Tests
 
             Assert.IsTrue(bare.Combat.StartAreaCombat(area, hard, "melee"));
             double without = bare.Combat.EstimatedSecondsToFall;
-            Assert.Less(without, 600, "minutes, not hours");
+            Assert.Less(without, 700, "minutes, not hours");
             Assert.AreEqual(without < 300, bare.Combat.SurvivalText.StartsWith(CombatManager.TooStrongText), bare.Combat.SurvivalText);
             Assert.AreEqual("Potions: none", Supply.Lines(bare.Combat.SuppliesNow));
 

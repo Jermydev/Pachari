@@ -180,7 +180,7 @@ namespace Pachari.Tests
             evening.Pass(moment == "start" ? 2 : 25);
             if (moment == "fallen") { a.Raids.LeaveFight(); evening.Pass(3); }
             // Looked at with every step: three players can do the last three hundredths within a second.
-            for (int step = 0; moment == "end" && step < 1200 / Step && host.Raids.Board.fight is { State: RaidState.Running } board && board.health > board.maximum * .03; step++) evening.Pass(Step);
+            for (int step = 0; moment == "end" && step < 1200 / Step && host.Raids.Board.fight is { State: RaidState.Running } board && board.health > board.maximum * (boss.IsDungeon ? .06 : .03); step++) evening.Pass(Step);
             foreach (var p in evening.Players) { Assert.IsTrue(p.Raids.IsFighting, $"{who}: {p.Id}"); p.MayMiss = nap; }
             int old = host.Raids.Board.fight.id;
 
@@ -240,7 +240,7 @@ namespace Pachari.Tests
             string who = $"{evening.Name}, {fight}, {seconds} seconds";
             var ends = evening.Players.ToDictionary(p => p, _ => new List<RaidResult>());
             foreach (var p in evening.Players) { p.Raids.FightEnded += r => ends[p].Add(r); p.MayMiss = 10_000; }
-            evening.Pass(20);
+            evening.Pass(boss.IsDungeon ? 5 : 20); // three good players are through the dungeon in little more than a minute
             evening.Steam.Dead = (1, 2);
             evening.Pass(seconds);
             evening.Steam.Dead = default;
