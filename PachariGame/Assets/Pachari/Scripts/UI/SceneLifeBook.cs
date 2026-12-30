@@ -49,6 +49,7 @@ namespace Pachari.UI
             ["alchemy"] = new[] { Glow(.84f, .177f, .17f, Teal), Glow(.06f, .631f, .08f, Lamp), Glow(.095f, .697f, .06f, Lamp), Glow(.87f, .622f, .08f, Lamp), Glow(.93f, .744f, .11f, Teal), Glow(.07f, .359f, .08f, Teal), Steam(.91f, .406f, .95f, .659f, 4, Teal), Firefly(.15f, .219f, .8f, .875f, 7, Violet) },
             ["leatherworking"] = new[] { Glow(.122f, .24f, .17f, Lamp), Glow(.824f, .24f, .1f, Lamp), Dust(.14f, .1f, .86f, .9f, 16, Gold) },
             ["weaving"] = new[] { Glow(.432f, .32f, .07f, Lamp), Glow(.631f, .32f, .06f, Lamp), Glow(.941f, .53f, .14f, Lamp), Dust(.59f, .1f, .788f, .55f, 9, Blue), Dust(.095f, .1f, .5f, .9f, 7, Pale) },
+            ["runecarving"] = new[] { Dust(.1f, .1f, .9f, .9f, 14, Pale) }, // TEMP, like its picture (docs/temp_pictures.md)
             ["melee"] = new[] { Spark(.075f, .5f, .135f, .78f, 8, Fire), Spark(.15f, .06f, .185f, .2f, 5, Fire), Spark(.915f, .02f, .95f, .15f, 5, Fire), Leaf(.3f, 0, .6f, .8f, 3, Green), Dust(.25f, .3f, .8f, .9f, 6, Pale) },
             ["ranged"] = new[] { Firefly(.05f, .5f, .95f, .92f, 10, Gold), Leaf(.02f, .04f, .42f, .85f, 4, Green), Dust(.86f, .15f, .97f, .35f, 5, Gold) },
             ["magic"] = new[] { Firefly(.2f, .3f, .9f, .9f, 9, Violet), Dust(.04f, .55f, .16f, .78f, 6, Violet), Dust(.86f, .62f, .95f, .85f, 6, Violet), Sparkle(.898f, .75f, .92f, .84f, 2, White), Sparkle(.875f, .8f, .893f, .845f, 1, White) },

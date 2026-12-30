@@ -31,6 +31,7 @@ namespace Pachari.UI
         private static readonly Dictionary<string, string> Materials = new()
         {
             ["woodworking"] = "item:oak_logs", ["cooking"] = "item:wheat", ["alchemy"] = "item:mint", ["leatherworking"] = "item:cow_leather", ["weaving"] = "item:cotton_thread",
+            ["runecarving"] = "item:quartz",
         };
 
         public static Texture2D Of(MasteryOption option, string skillId, SkillDatabase database) =>
@@ -135,6 +136,7 @@ namespace Pachari.UI
                     "alchemy" => action.Category == "Health Potions",
                     "leatherworking" => item.Id.EndsWith("_body", System.StringComparison.Ordinal),
                     "weaving" => item.Id.EndsWith("_robe", System.StringComparison.Ordinal),
+                    "runecarving" => action.Category == "Staves",
                     _ => true,
                 });
             }

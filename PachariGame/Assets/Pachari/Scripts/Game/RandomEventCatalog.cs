@@ -38,7 +38,7 @@ namespace Pachari.Game
     public static class RandomEventCatalog
     {
         private static readonly string[] Gathering = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
-        private static readonly string[] Crafting = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };
+        private static readonly string[] Crafting = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving", "runecarving" };
         private static readonly string[] Any = Join(Gathering, Crafting);
 
         private static EventChoice Gold(string text, string done, string failed = null) => new(EventGift.Gold, text, done, failed);
@@ -85,7 +85,7 @@ namespace Pachari.Game
             new("fresh_tracks", "Fresh tracks", "Something big walked past here just a moment ago.", new[] { "hunting" },
                 Xp("Follow them slowly", "You read every step: {0}."),
                 Items("Run after them", "You are faster this time: {0}.", "You trip over a root, and the tracks are gone.")),
-            new("broken_cart", "A broken cart", "A cart with three wheels stands on the road. Its driver looks at you.", new[] { "smithing", "woodworking", "leatherworking", "weaving" },
+            new("broken_cart", "A broken cart", "A cart with three wheels stands on the road. Its driver looks at you.", new[] { "smithing", "woodworking", "leatherworking", "weaving", "runecarving" },
                 Xp("Help with the repair", "You learn how carts are made: {0}."),
                 Gold("Sell the driver a spare part", "The driver pays you {0}."),
                 Gold("Promise to make it like new", "It drives better than before. You get {0}.", "Now it has two wheels. No pay for that.")),

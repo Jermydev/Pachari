@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 357387a0bce6d874fa750d7f0583e29e, type: 3}
+  m_Name: Runecarving
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
+  id: runecarving
+  displayName: Runecarving
+  group: 1
+  description: Carve runes for spells, and make staffs and wands for mages.
+  icon: {fileID: 2800000, guid: 641ad6acc25d6239e587124e1934907c, type: 3}
+  actions:
+  - {fileID: 11400000, guid: 7aa33d0c9332be34c983fe8317700426, type: 2}
+  - {fileID: 11400000, guid: d576df2bf05a440fac9041209215f818, type: 2}
+  - {fileID: 11400000, guid: b9302fc8416c0c64d8bf45bbe3271398, type: 2}
+  - {fileID: 11400000, guid: 34dfb08184e200a4cbfe0c6be57f961d, type: 2}
+  - {fileID: 11400000, guid: 79cd41a497dbb4249a9c7a84ede9eb70, type: 2}
+  - {fileID: 11400000, guid: d86f4e6c7e9ccaf4d83441d5b93f0957, type: 2}
+  - {fileID: 11400000, guid: df27e8e9db1d3ee4d8fa398de47a0475, type: 2}
+  - {fileID: 11400000, guid: 94492b40db63dae41bb286a53671eeca, type: 2}
+  - {fileID: 11400000, guid: c8d6de80f6a16224e8a064f03405ef04, type: 2}
+  - {fileID: 11400000, guid: 27f86ffc79535dc4eb1d0813cb32b11a, type: 2}
+  - {fileID: 11400000, guid: 59c2d83801d3a024e8526a8f5e94daab, type: 2}
+  - {fileID: 11400000, guid: c356494f352041efae8ba2b0155a4f72, type: 2}
+  - {fileID: 11400000, guid: be4cea5434a84ec4dafa9f351e86ce3a, type: 2}
+  - {fileID: 11400000, guid: f82c57890ddb4890b8d71892e3a875c5, type: 2}
+  - {fileID: 11400000, guid: 07640fb6058feac42b6985dacd0a740b, type: 2}
+  - {fileID: 11400000, guid: c8d856458dc947ce89eb1ef06279d00b, type: 2}
+  - {fileID: 11400000, guid: 607e07028fb48b44ba12731d77ae03ee, type: 2}
+  - {fileID: 11400000, guid: 6635b6eed6b641c18ac132a7ea1bc945, type: 2}
+  - {fileID: 11400000, guid: 4106b3c6f316f6448b1d4914cb6f069c, type: 2}
+  - {fileID: 11400000, guid: f85177350eca4f2eacd04d44e9c37756, type: 2}
+  - {fileID: 11400000, guid: 7330e6c0e933d844fb3c08ce05dd167e, type: 2}
+  - {fileID: 11400000, guid: 109f08692bac45a39ede4f2bf8df6703, type: 2}
+  - {fileID: 11400000, guid: aef6dbad9b80b759ceb4c9648ea206cd, type: 2}
+  - {fileID: 11400000, guid: de24f557749a05af1340be08acfc1ac2, type: 2}
+  - {fileID: 11400000, guid: 55e13584902d9ac23cc832028e6c8209, type: 2}
+  - {fileID: 11400000, guid: a5eb91cc9fd53c46036eecb136fafe6e, type: 2}
+  - {fileID: 11400000, guid: 28de13dcc5221874d8ee32631d30fd93, type: 2}
+  - {fileID: 11400000, guid: 7d3c789afc47e1c78aef136b3953290f, type: 2}
+  secretActions: []
+  laterActions: []
+  laterJewelry: []
+  laterMaces: []
+  laterAnimals: []
+  equipmentItems:
+  - {fileID: 11400000, guid: 03beab6b8c133915dd8f02d41e27339e, type: 2}
+  - {fileID: 11400000, guid: 58edda121f5ed29e0dcfdc7519ad04c9, type: 2}
+  - {fileID: 11400000, guid: 1c49fd278a7ad909f033de5f88deb2a7, type: 2}
+  - {fileID: 11400000, guid: f6b75fb25a1b06894732fb500f3e9be1, type: 2}
+  - {fileID: 11400000, guid: d7d6a3126e2c5a16406ace40b19efb7f, type: 2}
+  - {fileID: 11400000, guid: 645dc351afb8c00282695a4dc44291d8, type: 2}
+  crops: []

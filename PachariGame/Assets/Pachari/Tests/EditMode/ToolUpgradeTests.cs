@@ -25,7 +25,7 @@ namespace Pachari.Tests
         public void EveryGatheringAndCraftingSkillHasFourToolRanksAtTheRightLevelsAndPrices()
         {
             var skills = database.Skills.Where(s => s.Group != SkillGroup.Combat && s.Id != Cauldrons.SkillId).ToList(); // Alchemy has cauldrons instead: CauldronTests
-            Assert.AreEqual(11, skills.Count);
+            Assert.AreEqual(12, skills.Count);
             foreach (var skill in skills)
             {
                 var ranks = ToolsOf(skill.Id);

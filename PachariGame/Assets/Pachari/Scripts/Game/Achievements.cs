@@ -61,7 +61,7 @@ namespace Pachari.Game
 
         public static readonly string[] Categories = { "Skills", "Fighting", "Story", "Wealth", "Companions", "Together" };
         private static readonly string[] GatheringSkills = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
-        private static readonly string[] CraftingSkills = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };
+        private static readonly string[] CraftingSkills = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving", "runecarving" };
 
         private static int StartTownLevels => TownCatalog.Buildings.Sum(b => b.StartLevel);
         private static long TownRaised(GameSession s) => Math.Max(s.Town.TotalLevels - StartTownLevels, s.Stats.Get(GameStats.TownUpgrades));
@@ -95,7 +95,7 @@ namespace Pachari.Game
             new("level_30", "Skills", "Skilled Hands", "Reach level 30 in any skill.", 30, 2000, s => Best(s)),
             new("level_60", "Skills", "Seasoned", "Reach level 60 in any skill.", 60, 10000, s => Best(s)),
             new("level_99", "Skills", "Master of One", "Reach level 99 in any skill.", 99, 100000, s => Best(s)),
-            new("all_20", "Skills", "Jack of All Trades", "Reach level 20 in every skill.", 16, 5000, s => s.Skills.All.Count(p => s.Skills.GetLevel(p.Key) >= 20)),
+            new("all_20", "Skills", "Jack of All Trades", "Reach level 20 in every skill.", 17, 5000, s => s.Skills.All.Count(p => s.Skills.GetLevel(p.Key) >= 20)),
             new("total_500", "Skills", "Well Rounded", "Reach 500 levels in all your skills together.", 500, 10000, s => Total(s)),
             new("total_1000", "Skills", "A Life's Work", "Reach 1,000 levels in all your skills together.", 1000, 50000, s => Total(s)),
             new("first_gather", "Skills", "First Haul", "Bring something home from the wild for the first time.", 1, 100, s => Worked(s, GatheringSkills)),

@@ -60,8 +60,9 @@ namespace Pachari.Game
         {
             ("woodcutting", "Timberhand", "item:birch_logs"), ("mining", "Rock Breaker", "item:iron_ore"), ("fishing", "River Friend", "item:raw_trout"),
             ("herbalism", "Meadow Walker", "item:chamomile"), ("farming", "Green Thumb", "item:potato"), ("hunting", "Trail Reader", "item:fox_leather"),
-            ("smithing", "Hammerhand", "item:iron_bar"), ("woodworking", "Woodcarver", "item:oak_staff"), ("cooking", "Camp Cook", "item:cooked_trout"),
+            ("smithing", "Hammerhand", "item:iron_bar"), ("woodworking", "Woodcarver", "item:oak_spear"), ("cooking", "Camp Cook", "item:cooked_trout"),
             ("alchemy", "Potion Brewer", "item:minor_health_potion"), ("leatherworking", "Hide Stitcher", "item:deer_leather"), ("weaving", "Threadspinner", "item:linen_cloth_robe"),
+            ("runecarving", "Rune Reader", "item:rune_fire_3"),
             ("melee", "Blade Bearer", "item:iron_sword"), ("ranged", "Sharp Eye", "item:oak_bow"), ("magic", "Spellcaster", "item:oak_wand"), ("defence", "Shield Bearer", "item:steel_shield"),
         };
 
@@ -74,6 +75,7 @@ namespace Pachari.Game
             ("smithing", Dye("forge_iron", "Forge Iron", 95, 95, 105)), ("woodworking", Dye("walnut", "Walnut", 150, 105, 70)),
             ("cooking", Dye("hot_paprika", "Hot Paprika", 220, 70, 40)), ("alchemy", Dye("potion_pink", "Potion Pink", 245, 95, 200)),
             ("leatherworking", Dye("saddle_tan", "Saddle Tan", 215, 175, 125)), ("weaving", Dye("lilac_silk", "Lilac Silk", 205, 175, 245)),
+            ("runecarving", Dye("rune_teal", "Rune Teal", 80, 215, 205)),
             ("melee", Dye("battle_red", "Battle Red", 170, 30, 35)), ("ranged", Dye("forest_shade", "Forest Shade", 55, 110, 75)),
             ("magic", Dye("arcane_blue", "Arcane Blue", 90, 75, 240)), ("defence", Dye("old_bronze", "Old Bronze", 175, 140, 60)),
         };

@@ -62,6 +62,7 @@ namespace Pachari.Game
             ["alchemy"] = new[] { 1800, 2000, 5300, 12500, 25000, 45000 },
             ["leatherworking"] = new[] { 800, 3000, 8400, 19000, 37000, 74000 },
             ["weaving"] = new[] { 1600, 4000, 11200, 22400, 47500, 84000 },
+            ["runecarving"] = new[] { 3000, 3600, 12000, 25000, 44000, 100000 },
             ["melee"] = Fighting, ["ranged"] = Fighting, ["magic"] = Fighting, ["defence"] = Fighting,
         };
         // The mean of the three styles, potions paid for.
@@ -160,6 +161,7 @@ namespace Pachari.Game
             ["cooking"] = new[] { Faster("Steady Flame"), Twice("Second Helping"), Saver("Tidy Pantry") },
             ["leatherworking"] = new[] { Faster("Strong Thread"), Twice("Paired Patterns"), Saver("Scrap Leather") },
             ["weaving"] = new[] { Faster("Smooth Loom"), Twice("Double Weave"), Saver("Thread Saver") },
+            ["runecarving"] = new[] { Faster("Steady Chisel"), Twice("Twin Runes"), Saver("Dust Tray") },
             ["melee"] = Fighter("War Horn", "Coin Purse", "Trophy Hook"),
             ["ranged"] = Fighter("Scout's Whistle", "Coin Quiver", "Careful Aim"),
             ["magic"] = Fighter("Beacon Light", "Gilded Runes", "Finder's Glow"),

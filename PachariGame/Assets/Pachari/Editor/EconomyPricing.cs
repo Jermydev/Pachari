@@ -27,7 +27,7 @@ namespace Pachari.Editor
             ("starthorn_sticks", "elderwood_logs"), ("starwood_sticks", "starwood_logs"),
         };
 
-        public static readonly string[] CraftingSkillIds = { "smithing", "woodworking", "leatherworking", "weaving" };
+        public static readonly string[] CraftingSkillIds = { "smithing", "woodworking", "leatherworking", "weaving", "runecarving" };
 
         /// <summary>True for finished weapons, armor and shields (not jewellery, skill tools or ammunition).</summary>
         public static bool IsWeaponOrArmour(ItemDefinition item) => item != null && item.IsEquipment && CombatSkills.Contains(item.EquipmentSkillId)

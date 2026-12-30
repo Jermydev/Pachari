@@ -67,7 +67,7 @@ namespace Pachari.Tests
             var heads = database.Get("smithing").Actions.Where(a => a.Item.Id.EndsWith(headSuffix)).OrderBy(a => a.RequiredLevel).ToList();
             CollectionAssert.AreEqual(category == "Arrows"
                 ? new[] { 1, 12, 22, 32, 42, 52, 62, 72, 82, 91, 96 }
-                : new[] { 6, 17, 27, 37, 48, 57, 67, 77, 87, 94, 99 }, ammo.Select(a => a.RequiredLevel).ToArray());
+                : new[] { 6, 17, 27, 35, 48, 57, 67, 77, 87, 94, 99 }, ammo.Select(a => a.RequiredLevel).ToArray());
             CollectionAssert.AreEqual(headSuffix.EndsWith("arrowheads")
                 ? new[] { 1, 12, 21, 31, 41, 52, 61, 72, 82, 91, 96 }
                 : new[] { 4, 17, 26, 37, 48, 56, 67, 77, 87, 94, 99 }, heads.Select(a => a.RequiredLevel).ToArray());

@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace Pachari.Skills
 {
     /// <summary>
-    /// The one table of the levels at which Smithing and Woodworking open their gear for fights, spread so that nearly every level brings something
+    /// The one table of the levels at which Smithing, Woodworking and Runecarving open their gear for fights, spread so that nearly every level brings something
     /// (December 2026; before, each metal came in five levels and each wood in one). Whatever makes or changes a recipe in the editor gets its level from
     /// here (SkillAction.EditorInit and EditorSetBalance), so a generator that runs again never brings an old level back. CraftLevelsTests holds the recipes to it.
+    /// The staffs and wands stand under Woodworking, where they were made first: their recipes keep those ids for the saves, but Runecarving makes them now.
     /// Beside each recipe stands the level from before: who could make it then may go on making it (see PlayerSkills.KeepOpenRecipes).
     /// Rules behind the table: a shield opens near the level it is worn at and never together with a piece of metal armor; heads, bars and strings open no
     /// later than what is made of them; no step of the story jumps by more than eight levels.
@@ -164,9 +165,8 @@ namespace Pachari.Skills
             At(30, "woodworking", ("yew_staff", 30));
             At(31, "woodworking", ("yew_bow", 30));
             At(32, "woodworking", ("yew_arrows", 30), ("yew_spear", 30));
-            At(34, "woodworking", ("yew_wand", 30));
-            At(36, "woodworking", ("yew_crossbow", 30));
-            At(37, "woodworking", ("yew_bolts", 30));
+            At(34, "woodworking", ("yew_wand", 30), ("yew_crossbow", 30));
+            At(35, "woodworking", ("yew_bolts", 30));
             At(40, "woodworking", ("maple_staff", 40));
             At(41, "woodworking", ("maple_bow", 40));
             At(42, "woodworking", ("maple_arrows", 40));

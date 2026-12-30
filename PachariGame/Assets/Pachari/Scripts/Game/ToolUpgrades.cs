@@ -106,6 +106,8 @@ namespace Pachari.Game
                               ("stormglass_shard", 30, "dungeon_coins", 40), ("void_essence", 40, "dungeon_coins", 60)),
             ["weaving"] = Rows(("goblin_token", 20, "uncut_jade", 15), ("uncut_topaz", 15, "hobgoblin_crest", 20),
                               ("uncut_topaz", 30, "stormglass_shard", 25), ("void_essence", 35, "uncut_topaz", 35)),
+            ["runecarving"] = Rows(("goblin_token", 20, "crystal_shard", 10), ("uncut_amethyst", 20, "crystal_shard", 25),
+                              ("stormglass_shard", 30, "crystal_shard", 40), ("void_essence", 45, "crystal_shard", 50)),
             ["cooking"] = Rows(("bandit_token", 15, "marsh_wolf_pelt", 15), ("dungeon_coins", 30, "stormglass_shard", 12),
                               ("stormglass_shard", 30, "dungeon_coins", 50), ("void_essence", 30, "stormglass_shard", 40)),
         };
@@ -121,9 +123,10 @@ namespace Pachari.Game
             ["hunting"] = Late("cedar_bow", 30, "elderwood_arrows", 12000),
             ["farming"] = Late("cedar_staff", 40, "wyvern_supper", 60),
             ["smithing"] = Late("emerald_ring", 40, "aetherite_bar", 200),
-            ["woodworking"] = Late("cedar_staff", 50, "elderwood_staff", 60),
+            ["woodworking"] = Late("redwood_crossbow", 50, "ironwood_crossbow", 60),
             ["leatherworking"] = Late("moose_leather_boots", 60, "phoenix_leather_boots", 100),
-            ["weaving"] = Late("stormcaller_codex", 40, "starsilk_cloth_shoes", 60),
+            ["weaving"] = Late("stormweave_cloth_robe", 40, "starsilk_cloth_shoes", 60),
+            ["runecarving"] = Late("redwood_wand", 50, "ironwood_wand", 60),
             ["cooking"] = Late("wayfarers_stew", 60, "phoenix_supper", 80),
         };
         private const int FirstLateRank = 2;

@@ -501,8 +501,8 @@ namespace Pachari.Tests
         public void EveryPageOfASkillEveryWaterAndEveryDungeonPictureLives()
         {
             var database = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
-            // The page of fishing always shows one of its waters.
-            var shown = database.Skills.Where(s => s.Backdrop != null && s.Id != "fishing").Select(s => s.Backdrop.name)
+            // The page of fishing always shows one of its waters. The picture of Runecarving is still TEMP (docs/temp_pictures.md): take it out of this line once it is painted.
+            var shown = database.Skills.Where(s => s.Backdrop != null && s.Id != "fishing" && s.Id != "runecarving").Select(s => s.Backdrop.name)
                 .Concat(database.Skills.SelectMany(s => s.Actions).Select(a => a.AreaScene).Where(a => !string.IsNullOrEmpty(a)))
                 .Concat(Resources.LoadAll<Texture2D>("Pachari/Dungeons").Select(t => t.name)).Distinct().ToList();
             Assert.Greater(shown.Count, 25);

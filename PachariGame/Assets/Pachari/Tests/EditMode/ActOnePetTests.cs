@@ -90,7 +90,7 @@ namespace Pachari.Tests
             var session = BeforeTheClaim();
             foreach (var pet in CompanionCatalog.All) session.Companions.Add(pet);
             Assert.IsTrue(session.Quests.TryClaim(Finale));
-            Assert.AreEqual(15, session.Companions.FoundCount);
+            Assert.AreEqual(16, session.Companions.FoundCount);
             Assert.AreEqual((true, "", false), (session.Companions.FreeGiven, session.Companions.FreeId, session.Companions.FreeNews));
             var back = Reload(session);
             back.TickContent(2);

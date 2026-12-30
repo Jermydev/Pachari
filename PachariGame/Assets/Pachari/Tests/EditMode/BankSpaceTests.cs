@@ -33,10 +33,10 @@ namespace Pachari.Tests
         private ToolUpgrade[] Steps(string skill) => ToolUpgrades.ForSkill(database, skill).Where(u => u.IsBankSpace).OrderBy(u => u.Rank).ToArray();
 
         [Test]
-        public void ElevenSkillsSellFourStepsAndAllOfThemMakeExactlyAThousandSlots()
+        public void TwelveSkillsSellFourStepsAndAllOfThemMake1080Slots()
         {
             var sellers = database.Skills.Where(s => Steps(s.Id).Length > 0).ToList();
-            Assert.AreEqual(11, sellers.Count);
+            Assert.AreEqual(12, sellers.Count);
             Assert.IsEmpty(Steps("farming"));
             Assert.IsFalse(sellers.Any(s => s.Group == SkillGroup.Combat));
             foreach (var skill in sellers)
@@ -47,12 +47,12 @@ namespace Pachari.Tests
                 Assert.IsTrue(steps.All(s => s.Materials.Count == 0 && s.EffectSummary == "+20 bank slots"));
             }
             Assert.AreEqual(120, BankSpace.StartSlots);
-            Assert.AreEqual(1_000, BankSpace.MostSlots);
+            Assert.AreEqual(1_080, BankSpace.MostSlots);
 
             var session = New(100_000_000, 99);
             foreach (var step in ToolUpgrades.All(database).Where(u => u.IsBankSpace)) Assert.IsTrue(session.BuyToolUpgrade(step.Id), step.Id);
-            Assert.AreEqual(1_000, session.Inventory.Capacity);
-            Assert.AreEqual(1_000, Reload(session).Inventory.Capacity);
+            Assert.AreEqual(1_080, session.Inventory.Capacity);
+            Assert.AreEqual(1_080, Reload(session).Inventory.Capacity);
             Assert.IsNull(BankSpace.CheapestFor(session, database));
         }
 
@@ -110,7 +110,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ADamagedSaveNeverGetsMoreThanAThousandSlotsOrMoreGoldThanWasSpent()
+        public void ADamagedSaveNeverGetsMoreSlotsThanThereAreOrMoreGoldThanWasSpent()
         {
             var data = New().ToSaveData(DateTime.UtcNow);
             data.extraBankSlots = 140;
@@ -123,7 +123,7 @@ namespace Pachari.Tests
                 foreach (var step in ToolUpgrades.All(database).Where(u => u.IsBankSpace)) data.toolUpgradeIds.Add(step.Id);
             data.toolUpgradeIds.Add("up.farming.bank.1");
             data.toolUpgradeIds.Add("up.mining.bank.5");
-            Assert.AreEqual(1_000, Load(data).Inventory.Capacity);
+            Assert.AreEqual(1_080, Load(data).Inventory.Capacity);
         }
 
         [Test]

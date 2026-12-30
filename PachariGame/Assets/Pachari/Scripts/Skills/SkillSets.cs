@@ -87,6 +87,7 @@ namespace Pachari.Skills
             Crafted("alchemy", "Bubbling Flask", Three((GearPerk.Xp, 3), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
             Crafted("leatherworking", "Tannery Guild", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
             Crafted("weaving", "Silver Thread", Three((GearPerk.Xp, 4), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
+            Crafted("runecarving", "Glowstone", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
 
             Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
             Legendary("mining", "Heart of the Mountain", Three((GearPerk.Gems, 10)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
@@ -100,6 +101,7 @@ namespace Pachari.Skills
             Legendary("alchemy", "Secret of the Ages", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
             Legendary("leatherworking", "Hide of the Ancients", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
             Legendary("weaving", "Dream of the Moon Spider", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Save, 2)),
+            Legendary("runecarving", "Voice of the First Rune", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
         };
 
         // For the three skills that find the least. They help to find things and never with the way to 99.

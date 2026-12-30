@@ -9,7 +9,7 @@ using static Pachari.UI.ElementDisplay;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Smithing and Woodworking make so many kinds of things that their tabs stand in groups: one row of tabs, and below it a small button for
+    /// Smithing, Woodworking and Runecarving make so many kinds of things that their tabs stand in groups: one row of tabs, and below it a small button for
     /// every kind of the open group. A tab with one kind has no such buttons. On the phone and with "Show everything" every kind is a tab.
     /// </summary>
     public partial class MainScreenController
@@ -31,9 +31,16 @@ namespace Pachari.UI
             {
                 ("Bows", new[] { "Bows", "Crossbows" }),
                 ("Ammunition", new[] { "Arrows", "Bolts" }),
-                ("Spears and Staves", new[] { "Spears", "Staves", "Wands" }),
+                ("Spears", new[] { "Spears" }),
                 ("Fishing", new[] { "Fishing" }),
                 ("Town Parts", new[] { "Town Parts" }), // only once NewTrees is on
+                ("Work Gear", new[] { "Work Gear" }),
+                ("Secret", new[] { "Secret" }),
+            },
+            ["runecarving"] = new[]
+            {
+                ("Runes", new[] { "Fire Runes", "Water Runes", "Ice Runes", "Earth Runes", "Lightning Runes", "Wind Runes" }),
+                ("Staffs and Wands", new[] { "Staves", "Wands" }),
                 ("Work Gear", new[] { "Work Gear" }),
                 ("Secret", new[] { "Secret" }),
             },

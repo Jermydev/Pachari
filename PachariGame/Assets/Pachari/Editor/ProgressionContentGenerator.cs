@@ -40,8 +40,9 @@ namespace Pachari.Editor
             new[] { ("Stalker's Hood", "Stalker's Hood"), ("Trailhide Jerkin", "Trailhide Jerkin"), ("Brushguard Leggings", "Brushguard Leggings"), ("Silentstep Boots", "Silentstep Boots"), ("Tracker's Knife", "Tracker's Knife"), ("Hunter's Feather Charm", "Hunter's Feather Charm") },
             new[] { ("Tanner's Cap", "Tanner's Cap"), ("Hidestitch Apron", "Hidestitch Apron"), ("Tanner's Breeches", "Tanner's Breeches"), ("Cobbler's Boots", "Cobbler's Boots"), ("Bone Awl", "Bone Awl"), ("Thimble of Patience", "Thimble of Patience") },
             new[] { ("Loomkeeper Cap", "Loomkeeper Cap"), ("Patchwork Smock", "Patchwork Smock"), ("Spinner's Trousers", "Spinner's Trousers"), ("Softstep Slippers", "Softstep Slippers"), ("Silver Shuttle", "Idda's Silver Shuttle"), ("Spindle Charm", "Spindle Charm") },
+            new[] { ("Dust Cap", "Dust Cap"), ("Stone Dust Apron", "Stone Dust Apron"), ("Patched Trousers", "Patched Trousers"), ("Quiet Shoes", "Quiet Shoes"), ("Rune Chisel", "Rune Chisel"), ("Chalk Pouch", "Chalk Pouch") },
         };
-        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking", "weaving" };
+        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking", "weaving", "runecarving" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
 
         // This used to run Generate() by itself the first time a copy of the project opened. The content

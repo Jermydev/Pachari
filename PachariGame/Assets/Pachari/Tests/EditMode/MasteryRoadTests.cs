@@ -42,7 +42,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryRewardIsOnTheRoadOnceAndInOrderOfLevel()
         {
-            Assert.AreEqual(16, database.Skills.Count(s => s != null));
+            Assert.AreEqual(17, database.Skills.Count(s => s != null));
             foreach (var skill in database.Skills.Where(s => s != null))
             {
                 var road = MasteryRoad.For(database, skill.Id);

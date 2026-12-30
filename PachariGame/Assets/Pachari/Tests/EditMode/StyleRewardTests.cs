@@ -77,7 +77,7 @@ namespace Pachari.Tests
         }
 
         [TestCase("ranged", "To fight as a Ranger you need a bow or a crossbow. Make a Roughwood Bow with Woodworking (level 1, from 5 × Pine Logs), then start the fight again.", "rough_bow")]
-        [TestCase("magic", "To fight as a Mage you need a staff or a wand. Make a Pine Staff with Woodworking (level 1, from 6 × Pine Logs), then start the fight again.", "pine_staff")]
+        [TestCase("magic", "To fight as a Mage you need a staff or a wand. Make a Pine Staff with Runecarving (level 1, from 6 × Pine Logs), then start the fight again.", "pine_staff")]
         public void TheFirstFightSaysWhereAWeaponComesFrom(string style, string words, string weapon)
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));

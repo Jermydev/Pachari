@@ -35,7 +35,7 @@ namespace Pachari.Tests
             Play(5, false);
             Assert.AreEqual(0, CombatButton.parent.IndexOf(CombatButton));
             var list = root.Q("skill-list");
-            Assert.AreEqual(12, list.Query(className: "skill-row").ToList().Count(r => !r.ClassListContains("nav-tile")));
+            Assert.AreEqual(13, list.Query(className: "skill-row").ToList().Count(r => !r.ClassListContains("nav-tile")));
             foreach (string id in Classes.Append("defence")) Assert.IsFalse(list.Contains(root.Q("class-" + id)), id);
         }
 
@@ -472,7 +472,7 @@ namespace Pachari.Tests
             root.AddToClassList("phone");
             Play(5, false);
             Assert.IsNull(CombatButton);
-            Assert.AreEqual(16, root.Q("skill-list").Query(className: "skill-row").ToList().Count(r => !r.ClassListContains("nav-tile")));
+            Assert.AreEqual(17, root.Q("skill-list").Query(className: "skill-row").ToList().Count(r => !r.ClassListContains("nav-tile")));
             Call("Select", database.Get("defence"));
             Assert.AreEqual("defence", PageClass);
         }

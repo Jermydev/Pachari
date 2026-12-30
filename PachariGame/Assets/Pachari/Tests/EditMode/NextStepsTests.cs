@@ -73,7 +73,7 @@ namespace Pachari.Tests
             int crafts = 0;
             foreach (int level in new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 })
             {
-                foreach (string skill in new[] { style, "defence", "smithing", "woodworking", "leatherworking", "weaving" }) Level(skill, level);
+                foreach (string skill in new[] { style, "defence", "smithing", "woodworking", "leatherworking", "weaving", "runecarving" }) Level(skill, level);
                 for (int guard = 0; Next(style) is { } piece && piece.Step != GearStep.Level; guard++)
                 {
                     Assert.Less(guard, 16, $"{style} {level}: always getting better, never round and round");

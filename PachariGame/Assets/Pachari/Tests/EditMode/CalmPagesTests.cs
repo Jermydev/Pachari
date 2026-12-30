@@ -14,7 +14,7 @@ namespace Pachari.Tests
     /// <summary>What was made calmer: recipes as squares, the right side of the top bar, and the setting that brings everything back.</summary>
     public class CalmPagesTests : PageTests
     {
-        private static readonly string[] Crafts = { "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+        private static readonly string[] Crafts = { "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving", "runecarving" };
         private bool everything, folded;
 
         [SetUp] public void Keep() { (everything, folded) = (GameSettings.ShowEverything, GameSettings.SkillListCollapsed); GameSettings.ShowEverything = GameSettings.SkillListCollapsed = false; }
