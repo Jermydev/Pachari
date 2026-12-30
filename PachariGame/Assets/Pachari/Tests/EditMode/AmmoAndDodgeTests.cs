@@ -100,7 +100,6 @@ namespace Pachari.Tests
                         session.Inventory.Set(drunk.Id, 1_000_000);
                         session.Equipment.TryEquip("combat", EquipmentSlot.Potion, drunk, session.Inventory);
                         Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
-                        session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), style);
                     }
                     session.Combat.Tick(1);
                     if (t % 60 == 0) foreach (string skill in CombatSkills.Ids) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
@@ -339,7 +338,6 @@ namespace Pachari.Tests
             session.Inventory.Set(potion.Id, held);
             UnityEngine.Random.InitState(9);
             Assert.IsTrue(combat.StartDungeon(dungeon, "magic"), combat.LastMessage);
-            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "magic");
             Assert.AreEqual("Runes: none", combat.SuppliesNow[1].Line);
             var said = combat.SuppliesNow[0];
             int t = 0;

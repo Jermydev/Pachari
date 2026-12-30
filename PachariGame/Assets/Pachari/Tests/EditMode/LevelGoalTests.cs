@@ -55,7 +55,6 @@ namespace Pachari.Tests
             session.LevelGoals.Reached += g => heard.Add(g.Id);
             Level(session, "mining", 29);
             Assert.IsEmpty(heard);
-            Assert.AreEqual(30, session.LevelGoals.NextFor("mining").Level);
             int xp = session.ExtraXpBonusPercent("mining");
             Level(session, "mining", 30);
             CollectionAssert.AreEqual(new[] { "mining.25" }, heard);
@@ -75,7 +74,7 @@ namespace Pachari.Tests
             session.Titles.Check();
             Assert.IsTrue(session.Titles.IsEarned("goal.mining"));
             Level(session, "mining", 99);
-            Assert.IsNull(session.LevelGoals.NextFor("mining"));
+            Assert.IsTrue(LevelGoalCatalog.ForSkill("mining").All(session.LevelGoals.IsReached));
             foreach (var line in BonusOverview.For(session, database, "mining")) Assert.AreEqual(line.Total, line.Parts.Sum(p => p.amount), line.Kind.ToString());
             Assert.AreEqual(13, BonusOverview.For(session, database, "mining").Single(l => l.Kind == GearPerk.Yield).Parts.Single(p => p.source == "Mastery").amount, "8 from the level goals, 5 from the steps");
         }

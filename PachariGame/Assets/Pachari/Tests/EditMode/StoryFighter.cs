@@ -88,6 +88,7 @@ namespace Pachari.Tests
             if (Style == "magic") RaidSimulation.GiveRunes(session, Database, StyleLevel, 100_000);
             if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);
             Wear(session, "combat", EquipmentSlot.Charm, i => i.Id.EndsWith("_necklace"));
+            GearPath.KeepWholeSet(session, Database, Style, Database.AllItems.Where(i => i != null && ItemDefinition.IsBodyArmour(i.EquipmentSlot) && CanMake(i)));
             foreach (var enemy in Database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             foreach (var dungeon in Database.Dungeons) session.Combat.Note(dungeon.Id);
             session.Combat.Note(LastAct.DungeonOpenRecord);
@@ -121,7 +122,7 @@ namespace Pachari.Tests
             var session = Ready(plenty);
             UnityEngine.Random.InitState(luck);
             long cleared = session.Combat.DefeatedCount(Dungeon.Id);
-            if (!session.Combat.StartDungeon(Dungeon, Style)) throw new InvalidOperationException(session.Combat.LastMessage);
+            if (!session.EnterOnce(Dungeon, Style)) throw new InvalidOperationException(session.Combat.LastMessage);
             for (double t = 0; t < 7200 && session.Combat.IsActive; t += step) session.Combat.Tick(step);
             return (session.Combat.DefeatedCount(Dungeon.Id) > cleared, plenty - session.Inventory.Count(Potion.Id));
         }

@@ -28,8 +28,6 @@ namespace Pachari.Game
     public sealed class BossRule
     {
         private readonly string name, text;
-        /// <summary>What it says once there are maces (see <see cref="NewMaces"/>); null when that is the same.</summary>
-        internal string TextWithMaces;
 
         public string BossId { get; }
         public RuleCost Cost { get; }
@@ -40,7 +38,7 @@ namespace Pachari.Game
         public SpecialKind Kind { get; }
         public string Name => PachariLocalization.Get($"rule.{BossId}", name);
         /// <summary>What it does, in one or two short sentences.</summary>
-        public string Text => PachariLocalization.Get($"rule.{BossId}.text", NewMaces.IsOn && TextWithMaces != null ? TextWithMaces : text);
+        public string Text => PachariLocalization.Get($"rule.{BossId}.text", text);
 
         internal BossRule(string bossId, string name, RuleCost cost, RuleAnswer answer, string text, int needs = 0, SpecialKind kind = default)
         { BossId = bossId; this.name = name; Cost = cost; Answer = answer; this.text = text; Needs = needs; Kind = kind; }
@@ -56,7 +54,7 @@ namespace Pachari.Game
             RuleAnswer.Stance => $"the {GuardRules.Name(style, Stance.Guard)} stance",
             RuleAnswer.Potion => $"a potion or food that heals {Needs} or more",
             RuleAnswer.LongWeapon => style == "ranged" ? "a crossbow" : style == "magic" ? "a staff" : "a spear",
-            RuleAnswer.Armour => $"{BossRules.WarmPieces} pieces of armor of level {Needs} or better",
+            RuleAnswer.Armour => $"{BossRules.WarmPieces} pieces of {SmithingArmourSet.At(style, Needs)?.Name} armor or better",
             RuleAnswer.Charm => "any charm or necklace",
             _ => $"the special attack {SpecialFor(style)?.Name}"
         };
@@ -132,8 +130,7 @@ namespace Pachari.Game
             new("kiln_king", "Boiling Heat", RuleCost.PotionsBoil, RuleAnswer.Potion,
                 "His furnace boils weak potions away: every drink costs you two of them.", BoilProofHealing),
             new("drowned_crown", "Under the Tide", RuleCost.WeakHits, RuleAnswer.LongWeapon,
-                $"She sinks under the water between her blows. Swords, bows and wands barely reach her: they do {Less}.")
-                { TextWithMaces = $"She sinks under the water between her blows. Swords, maces, bows and wands barely reach her: they do {Less}." },
+                $"She sinks under the water between her blows. Swords, maces, bows and wands barely reach her: they do {Less}."),
             new("clock_king", "Turning Gears", RuleCost.WeakHits, RuleAnswer.Special,
                 $"His gears turn your hits aside: they do {Less}. A blow that is stopped dead jams them.", kind: SpecialKind.Guard),
             new("antler_saint", "As If Nothing Hurt", RuleCost.Regrows, RuleAnswer.Special,

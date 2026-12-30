@@ -44,7 +44,7 @@ namespace Pachari.UI
         private string giftsShown;
         private readonly List<SupplyRow> supplies = new();
 
-        private readonly Label rewardHeading = Text("raid__caption"), why = Text("raid__why"), potionNote = Text("raid__copy raid__potions"), giantHealth = Text("raid-bar__value"), giantParts = Text("raid__copy");
+        private readonly Label rewardHeading = Text("raid__caption"), why = Text("raid__why"), giantHealth = Text("raid-bar__value"), giantParts = Text("raid__copy");
         private readonly VisualElement giantBar = Box("raid-bar"), giantFill = Box("raid-bar__fill");
         private readonly StylePicker lobbyStyles;
         private readonly Button readyButton, startButton, joinButton;
@@ -249,8 +249,9 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private string PotionLine(RaidBoss boss) => session.Combat.CanBeCrushed(boss, raids.Style) ? BringLine(boss)
-            : $"{BringLine(boss)}\n{Supply.Lines(session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))}";
+        private void ShowPotionNote(RaidBoss boss) => potionNote.Show(BringLine(boss), session.Combat.CanBeCrushed(boss, raids.Style) ? null
+            : session.Combat.SuppliesFor(boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)), session.Combat, raids.Style, inGroup: true);
+        private readonly SupplyText potionNote = new("raid__copy raid__potions");
 
         private string BringLine(RaidBoss boss)
         {
@@ -343,7 +344,7 @@ namespace Pachari.UI
             // The style it is weak to first stands out, as it does in the fight.
             lobbyStyles.Refresh(boss);
             RefreshTypes(boss);
-            potionNote.text = PotionLine(boss);
+            ShowPotionNote(boss);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
             if (ShowOnlyLooks(readyButton, reason)) return;

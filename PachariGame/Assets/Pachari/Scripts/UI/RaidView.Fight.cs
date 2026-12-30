@@ -18,7 +18,8 @@ namespace Pachari.UI
         private readonly Image fightPicture = Picture("raid-fight__picture");
         // The party beside the boss: the same figures that sit at the camp fire, two on each side.
         private readonly Image[] partyFigures = new Image[RaidCatalog.MaximumPlayers];
-        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why"), ownType = Text("raid__copy raid__own-type");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownBrews = Text("raid__copy"), ownNote = Text("raid__why"), ownType = Text("raid__copy raid__own-type");
+        private readonly SupplyText ownPotions = new("raid__copy");
         private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
         private readonly List<PlayerRow> group = new();
         private Button leaveButton;
@@ -76,7 +77,8 @@ namespace Pachari.UI
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
             };
 
-            effects.Moves = new BossMoveFx(scene, fightPicture, () => formChange?.IsBeforeSwap == true ? default : raids?.Fighter?.Warning ?? default);
+            effects.Moves = new BossMoveFx(scene, fightPicture, () => formChange?.IsBeforeSwap == true ? default : raids?.Fighter?.Warning ?? default,
+                () => session?.Combat.StanceOf(raids.Style) == Stance.Attack);
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
             scene.Add(effects.Specials.Root);
             effects.Specials.Root[0].AddToClassList(PadNavigator.StartClass); // a press by mistake only opens a window there, and does not give up
@@ -212,10 +214,9 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {me.LastBlowText}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
+            string drinks = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             string ammo = session.Combat.AmmoLine(me.Style);
-            if (ammo.Length > 0) ownPotions.text += "\n" + ammo;
-            if (Supply.Lines(me.Supplies) is { Length: > 0 } lasts) ownPotions.text += "\n" + lasts;
+            ownPotions.Show(ammo.Length > 0 ? $"{drinks}\n{ammo}" : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
             ownPotions.EnableInClassList("raid__copy--bad", left == 0 || session.Combat.IsMakeshift(me.Style));
             var foe = boss.Foe(raids.Board.fight.phase, raids.BestLevel);
             var (spot, match) = (foe.Spot, session.Combat.MatchOf(foe, me.Style));

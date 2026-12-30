@@ -196,7 +196,7 @@ namespace Pachari.Game
                 {
                     CombatAwayStop.Defeated => $"Then {ItemCatalog.InText(fight.EnemyName)} beat you{WhyBeaten(fight, facts)} You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
-                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. Turn on Run again in the fight, and it goes on by itself.",
+                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared.",
                     CombatAwayStop.TooWeakToWin => fight.Goal.why,
                     CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",

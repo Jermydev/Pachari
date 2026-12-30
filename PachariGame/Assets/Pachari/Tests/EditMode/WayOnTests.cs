@@ -110,7 +110,7 @@ namespace Pachari.Tests
             var ready = RaidSimulation.Crafted(database, 60, 100000);
             dungeon = database.Dungeons.OrderBy(d => d.RecommendedLevel).First();
             DungeonSimulation.Open(ready, dungeon.Id);
-            Assert.IsTrue(ready.Combat.StartDungeon(dungeon, "melee"), ready.Combat.LastMessage);
+            Assert.IsTrue(ready.EnterOnce(dungeon, "melee"), ready.Combat.LastMessage);
             return ready;
         }
 

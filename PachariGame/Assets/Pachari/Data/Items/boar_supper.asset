@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: boar_supper
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: boar_supper
-  displayName: Smoked Boar Ribs
+  displayName: Honeyed Boar Ribs
   rarity: 
   description: 
   baseValue: 80

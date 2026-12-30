@@ -186,7 +186,6 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Combat.PlayOut(dungeon, "magic", db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion)), null, out long worst).CanFinish);
             session.Inventory.Set(rune, worst * 4);
             Assert.IsTrue(session.Combat.StartDungeon(dungeon, "magic"), session.Combat.LastMessage);
-            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), "magic");
             UnityEngine.Random.InitState(1);
             var fight = session.ApplyOfflineProgress(T0, T0.AddHours(12)).Fight;
             Assert.That(fight.Stop, Is.EqualTo(CombatAwayStop.Defeated).Or.EqualTo(CombatAwayStop.StillFighting), $"after {fight.Runs} runs");
@@ -231,7 +230,7 @@ namespace Pachari.Tests
                 DungeonSimulation.Open(session, dungeon.Id);
                 var (text, isReady) = session.Combat.WhatToBring(dungeon, "magic");
                 Assert.IsTrue(isReady, text);
-                return CombatPanel.BringText(session.Combat, dungeon, "magic", text, true, true).Split('\n');
+                return SupplyIconTests.Said(session.Combat, dungeon, "magic", text);
             }
             Assert.IsFalse(Card(("rune_fire_1", 1_000_000)).Any(line => line.Contains("<color")));
             var few = Card(("rune_fire_1", 30));

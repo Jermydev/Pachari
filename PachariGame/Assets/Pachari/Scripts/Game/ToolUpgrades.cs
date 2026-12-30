@@ -25,6 +25,8 @@ namespace Pachari.Game
         public string DisplayName { get; }
         /// <summary>The skill's level, or the total level for the upgrades that help everything.</summary>
         public int RequiredLevel { get; }
+        /// <summary>The level it is made for, and its price goes by. It can be bought from <see cref="RequiredLevel"/> on, sometimes a little earlier (see UpgradeLevels).</summary>
+        internal int MadeFor { get; }
         public long GoldCost { get; }
         public IReadOnlyList<ToolUpgradeCost> Materials { get; }
         public IReadOnlyList<(UpgradeKind kind, int amount)> Effects { get; }
@@ -56,7 +58,7 @@ namespace Pachari.Game
             IReadOnlyList<ToolUpgradeCost> materials, params (UpgradeKind, int)[] effects)
         {
             Id = id; SkillId = skillId; SkillName = skillName; Rank = rank; DisplayName = name;
-            RequiredLevel = requiredLevel; GoldCost = gold; Materials = materials ?? Array.Empty<ToolUpgradeCost>(); Effects = effects;
+            MadeFor = requiredLevel; RequiredLevel = UpgradeLevels.Of(id, requiredLevel); GoldCost = gold; Materials = materials ?? Array.Empty<ToolUpgradeCost>(); Effects = effects;
         }
     }
 
@@ -222,10 +224,6 @@ namespace Pachari.Game
             get => potionLimitLess;
             set => potionLimitLess = Math.Clamp(value, 0, PotionLimitMost);
         }
-
-        /// <summary>The next upgrade to buy in a skill: the first one not owned, or null when all are bought.</summary>
-        public ToolUpgrade NextFor(SkillDatabase database, string skillId) =>
-            ForSkill(database, skillId).FirstOrDefault(u => !Owns(u.Id));
 
         internal void Restore(IEnumerable<string> ids, SkillDatabase database, int potionLimitLess = 0)
         {

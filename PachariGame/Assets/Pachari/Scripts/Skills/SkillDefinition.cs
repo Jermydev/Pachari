@@ -32,7 +32,7 @@ namespace Pachari.Skills
         public string Id => id;
         public string DisplayName => PachariLocalization.Get($"skill.{id}", displayName);
         public SkillGroup Group => group;
-        public string Description => PachariLocalization.Get($"skill.{id}.description", NewAnimals.TextNow(description));
+        public string Description => PachariLocalization.Get($"skill.{id}.description", description);
         public Texture2D Icon => icon;
         /// <summary>The picture behind the skill's page. It is 1.5 to 6 MB, so it is not in memory the whole time: it comes from Resources when it is asked for,
         /// at once, and goes again when no page holds it any more (PictureMemory). PagesAhead loads the ones that probably come next.</summary>

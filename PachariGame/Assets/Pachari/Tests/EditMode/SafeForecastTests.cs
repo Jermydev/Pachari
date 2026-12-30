@@ -349,7 +349,6 @@ namespace Pachari.Tests
                 var session = Mage(potion);
                 UnityEngine.Random.InitState(5);
                 Assert.IsTrue(session.Combat.StartDungeon(hollow, "magic"), session.Combat.LastMessage);
-                session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(hollow.Id), "magic");
                 for (int t = 0; t < 36000 && session.Combat.IsActive; t++)
                 {
                     session.Combat.Tick(1);

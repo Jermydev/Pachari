@@ -37,6 +37,7 @@ namespace Pachari.UI
             Add(points);
             elements.AddToClassList("damage-type__elements");
             foreach (var type in DamageTypes.Elements) MakeButton(elements, elementButtons, type, "element-", DamageWords.Name(type)).style.color = DamageColours.ForWords(type);
+            for (int i = 1; i < elementButtons.Count; i += 3) elementButtons[i].AddToClassList("damage-type__middle");
             Add(elements);
             Add(note = new Label { name = "damage-type-note" });
             note.AddToClassList("damage-type__note");
@@ -55,6 +56,7 @@ namespace Pachari.UI
         {
             var button = new Button(() => { combat?.ChooseType(type); chosen?.Invoke(); }) { name = name + DamageWords.Of(type), text = text, userData = type };
             button.AddToClassList("button");
+            Signs.PutOn(button, buttons == pointButtons ? Signs.Points(type) : Signs.Of(type));
             row.Add(button);
             buttons.Add(button);
             return button;

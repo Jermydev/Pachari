@@ -14,13 +14,6 @@ namespace Pachari.Game
 
         public bool IsEmpty => Gold <= 0 && Items.Count == 0;
 
-        public TradeOffer Copy()
-        {
-            var copy = new TradeOffer { Gold = Gold };
-            foreach (var pair in Items) copy.Items[pair.Key] = pair.Value;
-            return copy;
-        }
-
         /// <summary>"250|iron_bar*10,coal*4": the gold, then the items. The same text on both sides means the same offer.</summary>
         public override string ToString()
         {

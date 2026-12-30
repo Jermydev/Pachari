@@ -9,6 +9,8 @@ namespace Pachari.UI
 {
     public partial class MainScreenController
     {
+        private VisualElement libraryPanel;
+
         private void AddLibrary(VisualElement host)
         {
             host.Q("library-research")?.RemoveFromHierarchy();
@@ -16,7 +18,7 @@ namespace Pachari.UI
             var open = new Button { text = "Item library", name = "library-research", tooltip = "Read about every item: where it comes from and what it is for" };
             open.AddToClassList("button");
             host.Q(className: "town__header").Add(open);
-            var panel = new VisualElement { name = "library-panel" };
+            var panel = libraryPanel = new VisualElement { name = "library-panel" };
             panel.AddToClassList("archives");
             host.Add(panel);
             panel.style.display = DisplayStyle.None;

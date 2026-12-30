@@ -257,7 +257,7 @@ namespace Pachari.UI
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
                 : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && (!shield || item.EquipmentSkillId == "defence") && combat.GetItemCount(item.Id) > 0)
-                    .OrderByDescending(item => item.GearRarity).ThenBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
+                    .OrderByDescending(item => item.GearRarity).ThenBy(item => item.GearLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
                 var empty = new Label(EquipmentCompare.EmptyText(slotLabel, slot == EquipmentSlot.Potion, null));

@@ -44,7 +44,9 @@ namespace Pachari.Game
         internal const double PatienceMilliseconds = 8;
         /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
         internal double Patience { get; set; } = PatienceMilliseconds;
-        private const int KeptRisks = 400;
+        /// <summary>A line of the fight that goes on waits even less: there every picture counts, and what was worked out before stands there meanwhile.</summary>
+        internal const double PatienceInTheFight = 4;
+        internal const int KeptRisks = 400; // one line of a fight needs up to a hundred of them (WaitingLinesTests)
 
         private sealed class Trial
         {
@@ -141,7 +143,7 @@ namespace Pachari.Game
         private double RiskOf(FallRisk kit)
         {
             if (risks.TryGetValue(kit, out double risk)) return risk;
-            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see OutlookSoon
+            if (MustWait()) return 0; // nobody reads this answer, see OutlookSoon
             if (risks.Count >= KeptRisks) risks.Clear();
             return risks[kit] = kit.Begins > 0 ? kit.SoonFrom() : kit.PerHour();
         }
@@ -322,9 +324,6 @@ namespace Pachari.Game
         public bool IsLastFightLostByOldArmour =>
             LastFight.dungeon != null ? IsLostByOldArmour(LastFight.dungeon, LastFight.style) : IsLostByOldArmour(LastFight.enemy, LastFight.style);
 
-        /// <summary>How many of this enemy the player beats before the fall, with the health of now; null when that takes an hour or longer.</summary>
-        public double? WinsBeforeFall(CombatEnemyDefinition enemy, string styleId) => InArea(enemy, ValidStyle(styleId), () =>
-            SecondsByPotions(PlayerHealth) is var seconds && seconds < SoonSeconds ? seconds / (EstimatedFightSeconds + RespawnDelaySeconds) : (double?)null);
 
         // Reads a number of a fight in an area, whatever goes on now.
         private T InArea<T>(CombatEnemyDefinition enemy, string style, Func<T> read)

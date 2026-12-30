@@ -1,6 +1,6 @@
 """
 Pachari's small sounds: one for every skill's action, the level up, and the cues for moments and clicks
-(Scripts/Audio/PlaceholderCues.cs names them).
+(Scripts/Audio/Cues.cs names them).
 
 The rule they are made by: you must hear that you did something. Every sound has a sharp bright front (so the ear
 knows at once what it is), a body, and a short tail; none is a single dull tick. They sit about as loud as the songs.

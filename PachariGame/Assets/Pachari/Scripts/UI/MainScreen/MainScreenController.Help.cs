@@ -250,7 +250,7 @@ namespace Pachari.UI
             string kind = picture[..at], id = picture[(at + 1)..];
             return kind switch
             {
-                "item" or "skill" or "slot" or "special" => BossRuleCard.PictureOf(database, picture),
+                "item" or "skill" or "slot" or "special" or "sign" => BossRuleCard.PictureOf(database, picture),
                 "look" => LookArt.Outfit(id),
                 "friend" => FriendPicture(id),
                 "journal" => JournalPicture(id),

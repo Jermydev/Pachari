@@ -162,7 +162,7 @@ namespace Pachari.Tests
 
         [Test] public void AFightThatStoppedSaysWhy() => Cases.Run(this);
         [Case(CombatAwayStop.BankFull, "Then your bank was full, so the fight stopped.")]
-        [Case(CombatAwayStop.DungeonCleared, "Then Goblin Forest was cleared. Turn on Run again in the fight, and it goes on by itself.")]
+        [Case(CombatAwayStop.DungeonCleared, "Then Goblin Forest was cleared.")]
         [Case(CombatAwayStop.GoalReached, "The fight stopped at your goal: 50 × Goblin Scout beaten.")]
         [Case(CombatAwayStop.Stopped, "Then the fight stopped. Look at your weapon in Combat.")]
         private void AFightThatStoppedSaysWhy(CombatAwayStop stop, string why)

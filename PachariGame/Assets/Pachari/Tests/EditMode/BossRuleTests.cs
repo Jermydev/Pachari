@@ -67,7 +67,7 @@ namespace Pachari.Tests
                     break;
                 case RuleAnswer.Armour:
                     foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
-                        Wear(session, style, slot, Best(style, slot, i => ready || i.RequiredSkillLevel < rule.Needs));
+                        Wear(session, style, slot, Best(style, slot, i => ready || i.GearLevel < rule.Needs));
                     break;
                 case RuleAnswer.Charm: Wear(session, "combat", EquipmentSlot.Charm, ready ? Best("combat", EquipmentSlot.Charm, _ => true) : null); break;
                 default:
@@ -89,7 +89,7 @@ namespace Pachari.Tests
             long had = session.Inventory.Count(potion), before = had;
             int healed = 0;
             combat.EnemyHealed += amount => healed += amount;
-            Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(dungeon, style), combat.LastMessage);
             double boss = 0;
             for (double t = 0; combat.IsActive && t < 3600; t += step)
             {

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
+using Pachari.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -38,6 +39,7 @@ namespace Pachari.Tests
                         if (kind == "item") Assert.IsNotNull(database.FindItem(id)?.Icon, picture);
                         else if (kind == "skill") Assert.IsNotNull(database.Get(id)?.Icon, picture);
                         else if (kind == "slot") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()), picture);
+                        else if (kind == "sign") Assert.IsNotNull(Signs.Of(id), picture);
                         else if (kind == "special") Assert.IsNotNull(SpecialAttacks.Find(id), picture);
                         else if (kind == "look") Assert.IsTrue(Wardrobe.Items.Any(l => l.Id == id), picture);
                         else if (kind == "pet") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Pets/" + id), picture);

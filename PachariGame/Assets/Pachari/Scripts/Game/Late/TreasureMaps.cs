@@ -111,7 +111,6 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>A piece turned up.</summary>
         public event Action PieceFound;
-        public event Action<Treasure> Found;
 
         public TreasureMaps(GameSession session, SkillDatabase database, Action<long> awardGold)
         {
@@ -194,7 +193,6 @@ namespace Pachari.Game
             if (Pieces > 0) PickPlace();
             wrong.Clear();
             LastFound = treasure;
-            Found?.Invoke(treasure);
             Changed?.Invoke();
             return DigResult.Found;
         }

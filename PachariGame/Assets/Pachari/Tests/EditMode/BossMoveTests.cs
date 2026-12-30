@@ -125,7 +125,7 @@ namespace Pachari.Tests
             var scene = new VisualElement();
             var foe = new VisualElement();
             var move = BossMoves.Of("mirejaw")[0];
-            var effects = new BossMoveFx(scene, foe, () => (move, 1));
+            var effects = new BossMoveFx(scene, foe, () => (move, 1), () => true);
             effects.Land(move); // not on a screen
             effects.Warn();
             var bar = scene.Q("boss-warning");

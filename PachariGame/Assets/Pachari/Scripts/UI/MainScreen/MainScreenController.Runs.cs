@@ -7,10 +7,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>In a dungeon "Stop after" is "Run again": some times, or until the player falls. The rules are in CombatManager.Runs.</summary>
+    /// <summary>A dungeon runs again and again by itself. "Stop after" ends it after some runs. The rules are in CombatManager.Runs.</summary>
     public partial class MainScreenController
     {
-        private static readonly int[] RunsAgainChoices = { 3, 10 };
+        private static readonly int[] RunChoices = { 1, 3, 10 };
 
         private DungeonDefinition DungeonOf(WorkGoal goal) =>
             database.Dungeons.FirstOrDefault(d => d != null && WorkGoals.DungeonId(d.Id) == goal.id);
@@ -18,7 +18,7 @@ namespace Pachari.UI
         private static string Runs(long count) => count == 1 ? "1 run" : $"{count:N0} runs";
 
         /// <summary>For the button in the bottom bar.</summary>
-        private static string RunsText(WorkGoal goal) => goal.IsUntilFall ? "Until you fall" : $"Run {goal.done + 1:N0} of {goal.amount:N0}";
+        private static string RunsText(WorkGoal goal) => $"Run {goal.done + 1:N0} of {goal.amount:N0}";
 
         private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {ItemCatalog.DungeonInText(DungeonOf(goal)?.DisplayName) ?? "the dungeon"} done";
 
@@ -37,39 +37,34 @@ namespace Pachari.UI
 
         private void FillRunsWindow(VisualElement panel, Work work, WorkGoal now)
         {
-            panel.Q<Label>(className: "records-title").text = "Run again";
             var goals = currentSession.WorkGoals;
-            panel.Add(Words($"{work.Name}: runs again by itself, even while you are away. Every run has its own chest.", "stop-panel__about"));
-            panel.Add(Words(now == null ? "Now it ends after this run." : now.IsUntilFall ? $"Now it goes on until you fall. This is run {now.done + 1:N0}."
-                : $"Now it ends after {Runs(now.amount)}. This is run {now.done + 1:N0}.", "stop-panel__now"));
+            panel.Add(Words($"{work.Name}: it runs again and again by itself, even while you are away. Every run has its own chest.", "stop-panel__about"));
+            panel.Add(Words(now == null ? "Now it goes on until you do something else." : $"Now it stops after {Runs(now.amount)}. This is run {now.done + 1:N0}.", "stop-panel__now"));
 
-            panel.Add(Words("After this run, do it again", "stop-panel__section"));
+            panel.Add(Words("How many runs, with this one", "stop-panel__section"));
             var choices = Div("stop-panel__row");
-            foreach (int times in RunsAgainChoices)
-                choices.Add(StopChoice($"{times} times", now != null && !now.IsUntilFall && now.amount == times + 1, () => ChooseRuns(work, () => goals.SetRunsAgain(work.Id, work.SkillId, times))));
-            var fall = StopChoice("Until you fall", now?.IsUntilFall == true, () => ChooseRuns(work, () => goals.SetRunsUntilFall(work.Id, work.SkillId)));
-            fall.AddToClassList("stop-panel__choice--wide");
-            choices.Add(fall);
+            foreach (int runs in RunChoices)
+                choices.Add(StopChoice(Runs(runs), now != null && now.amount == runs, () => ChooseRuns(work, () => goals.SetAmount(work.Id, work.SkillId, runs))));
             panel.Add(choices);
 
             string never = combat.WhyNoOtherRun(work.Dungeon);
             panel.Add(Words(never.Length > 0 ? $"{never} So it ends after this one."
-                : $"The runs go on when your potions {(CombatManager.UsesAmmo(work.SkillId) ? $"or {combat.AmmoWord(work.SkillId)} " : "")}run out. They only end early if you fall.", "stop-panel__note"));
+                : $"The runs go on when your potions {(CombatManager.UsesAmmo(work.SkillId) ? $"or {combat.AmmoWord(work.SkillId)} " : "")}run out. They only end early if you lose.", "stop-panel__note"));
             if (combat.SurvivalText is { Length: > 0 } warning) panel.Add(Words(warning, "stop-panel__note"));
 
             if (now == null) return;
-            var off = new Button(() => { goals.Clear(work.Id); CloseStopAfter(); }) { text = "Only this run", name = "stop-after-off" };
+            var off = new Button(() => { goals.Clear(work.Id); CloseStopAfter(); }) { text = "Go on without an end", name = "stop-after-off" };
             off.AddToClassList("button");
             off.AddToClassList("stop-panel__off");
             panel.Add(off);
         }
 
-        // The run can end while the window is open. A choice kept then would start runs by surprise the next time.
+        // The runs can end while the window is open. A choice kept then would stop them by surprise the next time.
         private bool ChooseRuns(Work work, Func<bool> set)
         {
-            if (combat.GoalId != work.Id) { ShowNotice("This run is over."); return true; }
-            TakeStrongPotions();
-            return set();
+            if (combat.GoalId == work.Id) return set();
+            ShowNotice("This run is over.");
+            return true;
         }
     }
 }

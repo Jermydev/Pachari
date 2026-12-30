@@ -122,6 +122,7 @@ namespace Pachari.Online
             foreach (var runes in database.GearFor("magic", EquipmentSlot.Ammo).Where(i => i.RequiredSkillLevel <= level)) session.Inventory.Set(runes.Id, 1_000_000);
             Wear("defence", EquipmentSlot.Tool, i => Shields.WorthOf(i));
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
+            foreach (string style in RaidFighter.Styles) GearPath.KeepWholeSet(session, database, style, craftable);
 
             var potion = database.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= level)
                 .Select(a => a.Item).OrderByDescending(i => i.HealingAmount).FirstOrDefault();

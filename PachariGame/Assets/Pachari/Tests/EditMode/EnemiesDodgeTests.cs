@@ -283,7 +283,6 @@ namespace Pachari.Tests
             session.Inventory.Set(potion.Id, held);
             UnityEngine.Random.InitState(9);
             Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
-            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(id), style);
             var said = combat.SuppliesNow[0];
             string what = $"{id} {style} {combat.DamageTypeOf(style)} at {level}, {held} {potion.Id}: {said.Line}";
             int t = 0;
@@ -318,7 +317,6 @@ namespace Pachari.Tests
             session.Inventory.Set(arrows, 1200);
             UnityEngine.Random.InitState(4);
             Assert.IsTrue(combat.StartDungeon(dungeon, "ranged"), combat.LastMessage);
-            session.WorkGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), "ranged");
             var said = combat.SuppliesNow[1];
             int t = 0, shots = 0;
             combat.Hit += mine => { if (mine) shots++; };

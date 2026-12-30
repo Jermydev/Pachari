@@ -23,6 +23,7 @@ namespace Pachari.Game
 
         private readonly SupplyClock supplyClock = new();
         private double supplySeconds;
+        private (int bank, int gear) suppliesOf;
 
         /// <summary>The same for the fight that runs: the times run down calmly, and do not jump with every blow.</summary>
         public IReadOnlyList<Supply> SuppliesNow
@@ -31,9 +32,42 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return Array.Empty<Supply>();
                 var fight = (activeDungeon == null ? CurrentEnemy : null, activeDungeon, ActiveSkillId);
-                return supplyClock.Read(supplySeconds, fight, StockOf(ActiveSkillId), () => SuppliesFor(fight.Item1, fight.activeDungeon, ActiveSkillId, Math.Max(1, PlayerHealth)));
+                // Asked for with every picture: between two looks nothing is counted again while bank and gear are the same.
+                var goods = (inventory?.Version ?? 0, equipment?.Version ?? 0);
+                if (goods == suppliesOf && supplyClock.IsFresh(supplySeconds, fight)) return supplyClock.Shown;
+                suppliesOf = goods;
+                return ReadSupplies(fight);
             }
         }
+
+        // After new gear or a new level every kind of potion is worked out again, and that takes a moment. So in the middle of a fight it is spread over a few pictures, like in the
+        // list of enemies, and the times of before stay until then.
+        private IReadOnlyList<Supply> ReadSupplies((CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style) fight)
+        {
+            bool canWait = hurry == null && supplyClock.CanWait(supplySeconds, fight);
+            if (canWait) Hurry(PatienceInTheFight);
+            try
+            {
+                return supplyClock.Read(supplySeconds, fight, StockOf(fight.style), () =>
+                {
+                    var supplies = SuppliesFor(fight.enemy, fight.dungeon, fight.style, Math.Max(1, PlayerHealth));
+                    if (hurry == null || !isMissing) return supplies; // also when the line that asks for them is in a hurry (ReadSoon)
+                    suppliesOf = (-1, -1); // asks again with the next picture
+                    return null;
+                });
+            }
+            finally { if (canWait) hurry = null; }
+        }
+
+        /// <summary>
+        /// What stands as a picture beside the time of a supply: the potion that is drunk next, or the arrow or bolt that is shot next, as in the slots. Null when there is none.
+        /// </summary>
+        /// <param name="inGroup">In a raid, a dungeon done together and the tower only the potions in the slot are drunk.</param>
+        public ItemDefinition ItemOf(Supply supply, string styleId, bool inGroup = false) =>
+            supply.Name != Supply.Potions ? AmmoFor(ValidStyle(styleId)) : inGroup ? SlotPotion : NextPotion;
+
+        // The potion in the slot, when there is one left.
+        private ItemDefinition SlotPotion => RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;
 
         /// <summary>All potions and arrows or runes together: when more of them are gone than a fight can take, some were sold or put away.</summary>
         internal long StockOf(string style) => PotionsInOrder().Sum(p => p.count) + AmmoHeld(style);
@@ -83,7 +117,7 @@ namespace Pachari.Game
             var key = ((object)dungeon ?? enemy, style, potion?.Id ?? "", arrows?.Id ?? "");
             int kit = HashCode.Combine(KitOf(style, potion), PlayerMaximumHealth, RecoveryAfterWin, PlayerDamage(), IncomingDamage());
             if (losses.TryGetValue(key, out var kept) && kept.kit == kit) return kept.loss;
-            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see OutlookSoon
+            if (MustWait()) return 0; // nobody reads this answer, see OutlookSoon
             var parts = new List<WalkPart>();
             void Meet(CombatEnemyDefinition foe, int times, int potionsADrink) => InThere(dungeon, foe, style, () =>
             {
@@ -139,7 +173,7 @@ namespace Pachari.Game
             float every = RaidHitSeconds(style, true);
             int hit = Math.Max(1, (int)Math.Round(RaidHit(foe, style))), chance = HitChance(foe, style);
             int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
-            var worn = RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;
+            var worn = SlotPotion;
             var key = ((object)foe, style, worn?.Id ?? "", "in a group");
             int kit = HashCode.Combine(KitOf(style, worn), PlayerMaximumHealth, hit, blow, every, chance);
             if (!losses.TryGetValue(key, out var kept) || kept.kit != kit)

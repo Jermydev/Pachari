@@ -8,7 +8,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The number in the bar at the bottom during a fight: per hour only when the fight lasts the hour.</summary>
+    /// <summary>The number in the bar at the bottom during a fight: per hour at the pace of now, and never until a fall.</summary>
     public class FightOutlookTests
     {
         private SkillDatabase database;
@@ -25,13 +25,36 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void BareHandsAreToldWhenTheyFallAndNoHourlyNumber()
+        public void WhoFallsInAMomentIsOnlyToldThatItIsTooStrong()
         {
             var session = GameSession.CreateNew(0, "Bare", DateTime.UtcNow, database);
             Assert.AreEqual("", Line(session), "no fight, no line");
+            foreach (string potion in database.HealingItems.Select(i => i.Id)) session.Inventory.Set(potion, 0);
+            session.Combat.RestoreHealth(new Pachari.Save.SaveData { healthLost = .9, healthUtcTicks = DateTime.UtcNow.Ticks });
             Fight(session, "melee");
-            StringAssert.IsMatch(@"^(You won't last long here:|Potions: about [\dhms ]+,) about \d+ Knight XP before you fall$", Line(session));
+            Assert.Less(session.Combat.EstimatedSecondsToFall, 300);
+            Assert.AreEqual("This enemy is too strong for you right now", Line(session));
             Assert.IsTrue(FightOutlook.IsLosing(session.Combat, database));
+        }
+
+        [Test]
+        public void PotionsThatDoNotLastTheHourChangeNothingOnTheNumber()
+        {
+            var area = database.CombatAreas.OrderByDescending(a => a.RequiredLevel).First(a => a.RequiredLevel <= 60);
+            string Said(int potions, out double lasts)
+            {
+                var session = RaidSimulation.Crafted(database, 60, potions);
+                foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
+                foreach (var dungeon in database.Dungeons) session.Combat.Records[dungeon.Id] = 1000;
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.Where(e => e.Level <= 60).OrderByDescending(e => e.Level).First(), "melee"), session.Combat.LastMessage);
+                lasts = session.Combat.EstimatedSecondsToFall;
+                return Line(session);
+            }
+            string many = Said(1000000, out double enough), few = Said(8, out double tooFew);
+            Assert.Greater(enough, 3600);
+            Assert.Less(tooFew, 3600);
+            Assert.AreEqual(many, few);
+            StringAssert.IsMatch(@"^\d+ Knight XP / hr$", few);
         }
 
         [Test]
@@ -49,7 +72,7 @@ namespace Pachari.Tests
             var dungeon = database.Dungeons.OrderBy(d => d.RecommendedLevel).First();
             var strong = RaidSimulation.Crafted(database, 40, 100000);
             DungeonSimulation.Open(strong, dungeon.Id);
-            Assert.IsTrue(strong.Combat.StartDungeon(dungeon, "melee"), strong.Combat.LastMessage);
+            Assert.IsTrue(strong.EnterOnce(dungeon, "melee"), strong.Combat.LastMessage);
             string line = Line(strong);
             StringAssert.IsMatch(@"^About \d+ Knight XP for the whole dungeon$", line);
             double said = double.Parse(new string(line.Where(char.IsDigit).ToArray()));

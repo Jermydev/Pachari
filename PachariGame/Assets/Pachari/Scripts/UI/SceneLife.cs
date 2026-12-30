@@ -24,7 +24,7 @@ namespace Pachari.UI
         public const int Most = 64;
         private const int GlowSides = 20, GlowRings = 4, RippleDots = 14, PuffDots = 7;
 
-        private readonly IVisualElementScheduledItem step, look;
+        private readonly IVisualElementScheduledItem step;
         private IReadOnlyList<LifeSpot> spots = Array.Empty<LifeSpot>();
         private Texture2D picture;
         private LivingPicture living;
@@ -43,7 +43,7 @@ namespace Pachari.UI
             generateVisualContent += Draw;
             step = schedule.Execute(Step).Every(StepMs);
             step.Pause();
-            look = schedule.Execute(Look).Every(LookMs);
+            schedule.Execute(Look).Every(LookMs);
             RegisterCallback<DetachFromPanelEvent>(_ => Still());
         }
 
@@ -228,7 +228,7 @@ namespace Pachari.UI
         private static float LifeOf(LifeKind kind) => kind switch
         {
             LifeKind.Leaf => 11f, LifeKind.Dust => 13f, LifeKind.Firefly => 9f, LifeKind.Spark => 2.6f, LifeKind.Steam => 5f,
-            LifeKind.Ripple => 5.5f, LifeKind.Glint => 2.4f, LifeKind.Sparkle => 2.6f, LifeKind.Bubble => 6f, _ => 5f
+            LifeKind.Ripple => 5.5f, LifeKind.Glint => 2.4f, LifeKind.Sparkle => 2.6f, _ => 5f
         };
 
         // u runs from 0 to 1 over a life. Everything comes and goes softly, nothing blinks.
@@ -314,14 +314,6 @@ namespace Pachari.UI
                     Square(x, y, cell * .8f, cell * (1f + 3f * soft), .3f * soft * soft);
                     Square(x, y, cell * 1.1f, cell * 1.1f, .8f * soft * soft);
                     break;
-                case LifeKind.Bubble:
-                {
-                    float size = cell * (1f + 1.4f * c), by = area.yMax - u * area.height, bx = x + Mathf.Sin(t * 2f + seed) * cell * 1.5f;
-                    float alpha = .4f * Mathf.Min(1f, Mathf.Min(u, 1f - u) * 6f);
-                    Square(bx, by, size, size, alpha * .5f);
-                    Square(bx - size * .25f, by - size * .25f, cell * .7f, cell * .7f, alpha * 1.4f);
-                    break;
-                }
             }
         }
     }

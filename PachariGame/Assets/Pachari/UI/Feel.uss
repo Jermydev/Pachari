@@ -8,11 +8,8 @@
     top: 0;
     max-width: 360px;
     padding: 7px 11px;
-    background-color: rgb(25, 15, 10);
-    border-width: 1px;
     border-color: rgb(150, 124, 74);
     border-bottom-width: 2px;
-    border-radius: 4px;
     opacity: 0;
 }
 .hover-box--in { opacity: 1; transition-property: opacity; transition-duration: 0.1s; }
@@ -39,7 +36,6 @@
 }
 .feel .unity-button.is-wide:active:enabled, .feel .is-pressed.is-wide { scale: 0.985; }
 /* The icons in the top bar grow a little when pointed at. */
-.feel .nav-tile__icon { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
 .feel .nav-tile:hover .nav-tile__icon { scale: 1.08; }
 
 /* A window or screen that just opened. */
@@ -70,12 +66,8 @@
 /* ===== Readability, screen by screen ===== */
 /* A greyed main button stays readable: dark with light letters instead of faded gold. */
 .button--primary:disabled {
-    opacity: 1;
-    color: rgb(196, 186, 158);
-    background-color: rgb(58, 53, 42);
     border-color: rgb(104, 92, 64);
 }
-.button:disabled { opacity: 0.85; color: rgb(203, 190, 171); }
 
 /* Scroll bars in windows that sit outside the main screen (statistics, monster book) were plain white. */
 .unity-scroller--vertical { width: 10px; min-width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
@@ -91,7 +83,6 @@
 .goal-box__title, .goal-box__eta { letter-spacing: 0; }
 .goal-box__row { height: 20px; }
 .goal-box__drop { width: 20px; height: 20px; }
-.goal-pin { min-height: 26px; font-size: var(--text-14); }
 
 /* Settings: the right edge of every field stays clear of the scroll bar. */
 .settings-panel__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { margin-right: 8px; }
@@ -99,25 +90,21 @@
 .settings-panel__field > .unity-base-field__input { margin-left: 0; }
 
 /* Pop-ups of gained items: over the end of the bottom bar, which says the same thing, so they never cover a title or a button. */
-.item-toast-stack { bottom: 84px; }
 .item-toast-stack--top { bottom: auto; }
-.item-toast-stack--combat { bottom: 128px; } /* clear of Run Away */
+ /* clear of Run Away */
 .content-toast-stack { bottom: 292px; } /* achievements and companions: above two lines of item pop-ups */
 .combat-equipment-choice__clear:disabled { opacity: 0.8; }
-.item-toast-stack--header { top: auto; left: auto; right: 22px; bottom: 16px; }
+.item-toast-stack--header { top: auto; left: auto; right: 22px; }
 
 /* The bottom bar: both lines of every box fit, and what you are doing stays on one line. */
 .resource-change-bar .skill-forecast { height: 58px; }
 .resource-change-bar .skill-forecast__picker, .resource-change-bar .skill-forecast__metric,
 .resource-change-bar .skill-forecast__item, .resource-change-bar .skill-forecast__items { height: 52px; }
-.resource-change-bar .skill-forecast__action { max-width: 190px; }
 .resource-change-bar__title { max-width: 260px; }
 /* The time to the goal, with its pin button beside it instead of hanging out of the box. */
 .resource-change-bar .skill-forecast__metric--eta { padding-right: 104px; }
 .skill-forecast__metric--eta .goal-pin { position: absolute; right: 6px; top: 12px; margin: 0; }
 
-/* Title screen: room for the line that says what each profile is doing. */
-.slots, .slot { height: 278px; min-height: 278px; }
 
 /* The signs said the page's name a second time: without them the list below gets the room. */
 .shop-sign { display: none; }
@@ -128,7 +115,6 @@
 .bank-slot { padding-top: 4px; }
 .bank-slot__name { height: 36px; margin: 0 -5px; padding: 0; letter-spacing: 0; }
 .combat-equipment-slots--compact .combat-equipment-slot__name { top: 31px; height: 16px; }
-.combat-equipment-slots--compact .combat-equipment-slot__item { top: 46px; height: 16px; }
 /* Fishing: the rod's picture clear of the word before it, and closed waters that can be read. */
 .fishing-spot__name { width: 56px; }
 .fishing-area--locked .fishing-area__name, .fishing-spot--unknown .fishing-spot__rod { color: rgb(236, 104, 92); letter-spacing: 1px; }
@@ -144,5 +130,4 @@
 .bank__sort > .unity-base-field__label { padding: 3px 8px; border-radius: 3px; color: rgb(214, 208, 190); background-color: rgba(22, 13, 9, 0.8); }
 
 /* Empty seats and locked areas sit on pictures. */
-.camp-empty { padding: 2px 8px; border-radius: 3px; color: rgb(206, 200, 182); background-color: rgba(21, 12, 9, 0.72); }
-.combat-area-choice--locked, .combat-area-choice--locked:disabled { opacity: 1; color: rgb(202, 188, 168); background-color: rgb(35, 22, 16); }
+.combat-area-choice--locked, .combat-area-choice--locked:disabled { opacity: 1; }

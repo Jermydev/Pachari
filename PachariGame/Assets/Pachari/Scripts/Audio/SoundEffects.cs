@@ -32,7 +32,6 @@ namespace Pachari.Audio
         private readonly float[] voiceGains = new float[Voices];
         private readonly bool[] voiceIsUi = new bool[Voices];
         private int nextVoice;
-        private readonly List<AudioClip> madeClips = new();
         private readonly CueLimiter cueLimiter = new(), hoverLimiter = new();
 
         public static SoundEffects Instance { get; private set; }
@@ -99,13 +98,13 @@ namespace Pachari.Audio
         }
 
         /// <summary>
-        /// Plays one of the small placeholder cues, using the UI sounds volume and mute.
+        /// Plays one of the small sounds, using the UI sounds volume and mute.
         /// False if it was held back because another one just played.
         /// </summary>
         public static bool PlayCue(Cue cue)
         {
-            if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime, PlaceholderCues.IsImportant(cue))) return false;
-            Instance.Play(Instance.ReadyCue(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
+            if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime, Cues.IsImportant(cue))) return false;
+            Instance.Play(Cues.KeyOf(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
             return true;
         }
 
@@ -125,11 +124,21 @@ namespace Pachari.Audio
             if (Instance.cueLimiter.TryPlay(Time.unscaledTime, sound != BossSound.Move)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted, sound == BossSound.Fall);
         }
 
+        /// <summary>A heavy blow is on its way: two quick plucked strings, the clips "cue_heavy_blow_warning_1" and so on in Resources/Sfx. Without one it is silent.</summary>
+        public const string HeavyBlowWarning = "heavy_blow_warning";
+
+        public static void PlayHeavyBlowWarning()
+        {
+            string key = "cue_" + HeavyBlowWarning;
+            if (Instance == null || !Instance.takes.ContainsKey(key)) return;
+            if (Instance.cueLimiter.TryPlay(Time.unscaledTime, true)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted);
+        }
+
         /// <summary>The very soft tick of the mouse moving onto a button. Gives way to every other sound.</summary>
         public static void PlayHover()
         {
             if (Instance == null || !GameSettings.HoverSounds || Instance.voices[Instance.nextVoice].isPlaying) return;
-            if (Instance.hoverLimiter.TryPlay(Time.unscaledTime)) Instance.Play(Instance.ReadyCue(Cue.Hover), UiVolume, UiMuted || GameSettings.MasterMuted);
+            if (Instance.hoverLimiter.TryPlay(Time.unscaledTime)) Instance.Play(Cues.KeyOf(Cue.Hover), UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
         /// <summary>The fanfare of level 99 (Resources/Moments, Art/Sfx/build_fanfare.py): a few seconds, with its own voice.</summary>
@@ -221,7 +230,7 @@ namespace Pachari.Audio
                 takes[pair.Key] = pair.Value.ToArray();
             }
             // Grass being parted is just right for planting. Recorded and already in the game.
-            string plant = PlaceholderCues.KeyOf(Cue.Plant);
+            string plant = Cues.KeyOf(Cue.Plant);
             if (!takes.ContainsKey(plant) && takes.TryGetValue("herbalism", out var rustle)) takes[plant] = rustle;
             if (takes.Count == 0) Debug.LogWarning($"No action sounds in Resources/{ClipFolder}: run Art/Sfx/build_sounds.py.");
 
@@ -237,23 +246,8 @@ namespace Pachari.Audio
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
         }
 
-        // The made-up cues, unless a recorded clip with the same name was added. Each is made the first time it is
-        // needed, so starting the game doesn't wait for sounds that may never play.
-        private string ReadyCue(Cue cue)
-        {
-            string key = PlaceholderCues.KeyOf(cue);
-            if (takes.ContainsKey(key)) return key;
-            var clips = new AudioClip[PlaceholderCues.Takes];
-            for (int i = 0; i < clips.Length; i++) clips[i] = PlaceholderCues.Build(cue, i);
-            madeClips.AddRange(clips);
-            takes[key] = clips;
-            return key;
-        }
-
         private void OnDestroy()
         {
-            foreach (var clip in madeClips) Destroy(clip); // made in code, so nothing else frees them
-            madeClips.Clear();
             if (Instance == this) Instance = null;
         }
 

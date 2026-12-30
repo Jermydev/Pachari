@@ -234,7 +234,7 @@ namespace Pachari.Tests
             var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
             var careless = fighter.Ready(500);
             Assert.IsTrue(careless.Equipment.Unequip("combat", EquipmentSlot.Potion, careless.Inventory));
-            Assert.IsTrue(careless.Combat.StartDungeon(fighter.Dungeon, "melee"));
+            Assert.IsTrue(careless.EnterOnce(fighter.Dungeon, "melee"));
             for (double t = 0; t < 7200 && careless.Combat.IsActive; t += .25) careless.Combat.Tick(.25f);
             if (!careless.Combat.IsDead) Assert.Inconclusive("a lucky run");
             StringAssert.DoesNotContain("You had no potions left", careless.Combat.LastMessage, "500 lie in the bank");
@@ -274,7 +274,7 @@ namespace Pachari.Tests
             {
                 poor = fighter.Ready(1);
                 UnityEngine.Random.InitState(luck);
-                Assert.IsTrue(poor.Combat.StartDungeon(fighter.Dungeon, "melee"));
+                Assert.IsTrue(poor.EnterOnce(fighter.Dungeon, "melee"));
                 for (double t = 0; t < 7200 && poor.Combat.IsActive; t += .25) poor.Combat.Tick(.25f);
             }
             Assert.IsTrue(poor.Combat.IsDead, "one potion is not enough for the Winter King");

@@ -141,7 +141,7 @@ namespace Pachari.Tests
                     Assert.LessOrEqual(database.FindSourceAction(need.item.Id)?.RequiredLevel ?? int.MaxValue, shield.RequiredLevel, shield.Id + " needs " + need.item.Id);
             }
             if (skill == "smithing") Assert.AreEqual(10, forged.Count);
-            var sets = defence.Except(shields).GroupBy(a => a.Item.RequiredSkillLevel).OrderBy(g => g.Key).ToArray();
+            var sets = defence.Except(shields).GroupBy(a => a.Item.GearLevel).OrderBy(g => g.Key).ToArray();
             CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 }, sets.Select(g => g.Key));
             int lastGuard = 0;
             foreach (var set in sets)
@@ -161,7 +161,7 @@ namespace Pachari.Tests
                 foreach (var recipe in set)
                 {
                     Assert.AreEqual("Armor", recipe.Category, recipe.Id);
-                    Assert.AreEqual(set.Key, recipe.Item.RequiredSkillLevel, recipe.Id);
+                    Assert.AreEqual(set.Key, recipe.Item.GearLevel, recipe.Id);
                     Assert.IsNotNull(recipe.Item.Icon, recipe.Id);
                     Assert.IsNotEmpty(recipe.Ingredients, recipe.Id);
                     foreach (var need in recipe.Ingredients)
@@ -189,7 +189,7 @@ namespace Pachari.Tests
                     "worldheart_leggings" or "worldheart_mace" => 98,
                     "worldheart_chestplate" or "worldheart_bolt_heads" or "worldheart_bolts" => 99, _ => 95 };
                 Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
-                if (item.IsEquipment) Assert.AreEqual(item.IsShield ? 93 : 95, item.RequiredSkillLevel, item.Id);
+                if (item.IsEquipment) Assert.AreEqual(item.IsShield ? 93 : 95, item.GearLevel, item.Id);
             }
             foreach (string piece in new[] { "helmet", "chestplate", "leggings", "boots" })
             {

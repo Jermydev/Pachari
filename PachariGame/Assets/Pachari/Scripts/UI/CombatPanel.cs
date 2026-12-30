@@ -32,7 +32,7 @@ namespace Pachari.UI
         private readonly Label stageLocation;
         private readonly Label stageMessage;
         // The pace estimate under the message: defeats and XP an hour, and how long the player would last.
-        private readonly Label stagePace;
+        private readonly SupplyText stagePace;
         private readonly Label stageBlock;
         private readonly Button stanceButton;
         private readonly Label stageRespawn;
@@ -66,10 +66,12 @@ namespace Pachari.UI
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
-        private readonly List<Label> dungeonBrings = new();  // the same
+        private readonly List<SupplyText> dungeonBrings = new();  // the same
         private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
         /// <summary>The player wants to see the health potions of the shop.</summary>
         public event System.Action PotionsWanted;
+        /// <summary>The player went into a dungeon, which goes on by itself from now on.</summary>
+        public event System.Action DungeonEntered;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
         private readonly BossRuleCard enemyRule = new();
 
@@ -143,7 +145,7 @@ namespace Pachari.UI
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
             stageLocation = root.Q<Label>("combat-stage-location");
             stageMessage = root.Q<Label>("combat-stage-message");
-            stagePace = new Label { pickingMode = PickingMode.Ignore };
+            stagePace = new SupplyText("supply-text--wide");
             foreach (var cls in stageMessage.GetClasses()) stagePace.AddToClassList(cls);
             // Under the place name at the top, so it never sits on the message at the bottom.
             stagePace.style.bottom = StyleKeyword.Auto;
@@ -250,6 +252,7 @@ namespace Pachari.UI
             combat = null;
             BindEffects(null);
             refreshQueued = areCardsTryingOut = isTryingOut = false; // what was being tried out was for the fighter who left
+            pace.Forget();
             Hide();
         }
 
@@ -379,9 +382,10 @@ namespace Pachari.UI
             // Called every frame: only move the portraits while one is on screen, so the panel
             // isn't repainted on every other screen of the game.
             if (combatStage.style.display == DisplayStyle.Flex) ShowMoves();
+            stanceButton.EnableInClassList("stance--wanted", IsStageShown && combat?.IsActive == true && effects?.Moves?.IsToAnswer == true);
             bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
             if (!shown) return;
-            ShowSupplies();
+            if (pace.IsWaiting) RefreshPace(combat.CurrentEnemy, combat.ActiveSkillId); else ShowSupplies(); // one after the other: both take their time after new gear
             if (stageRespawn != null)
             {
                 // Only touch the label when what it says changes (once a second while counting down):
@@ -445,19 +449,34 @@ namespace Pachari.UI
         }
 
         private int shownHealth;
-        private string paceWords = "";
+        private string paceWords = "", shownPaceWords;
+        private IReadOnlyList<Supply> shownSupplies;
+        private (ItemDefinition potion, ItemDefinition ammo) shownNext; // their pictures stand beside the times
+
+        private readonly FightLine<string> pace = new();
+
+        private void RefreshPace(CombatEnemyDefinition enemy, string style)
+        {
+            string words = "";
+            if (enemy == null || !combat.IsActive) pace.Forget();
+            else if (!pace.Read(combat, Time.unscaledTimeAsDouble, () => PaceText(style))) return;
+            else words = pace.Shown;
+            if (enemy != null && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare) words += (words.Length > 0 ? "\n" : "") + bare;
+            paceWords = words;
+            ShowSupplies(); // written once, with the times below it: a text that changes twice is laid out twice
+        }
 
         // How long the potions and the arrows last runs down every second, also when nothing else changes.
         private void ShowSupplies()
         {
-            string words = combat?.IsActive == true ? Supply.Lines(combat.SuppliesNow, "  ·  ") : "";
-            string all = paceWords + (paceWords.Length > 0 && words.Length > 0 ? "\n" : "") + words;
-            if (stagePace.text != all)
-            {
-                stagePace.text = all;
-                stagePace.parent.EnableInClassList("combat-scene--many-words", all.Split('\n').Length > 2); // the warning of a boss stands below them
-            }
-            stagePace.style.display = all.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            var supplies = combat?.IsActive == true ? combat.SuppliesNow : null;
+            var next = combat?.IsActive == true ? (combat.NextPotion, combat.AmmoInUse) : default;
+            if (supplies == shownSupplies && paceWords == shownPaceWords && next == shownNext) return; // the same list as long as nothing in it changes
+            (shownSupplies, shownPaceWords, shownNext) = (supplies, paceWords, next);
+            stagePace.Show(paceWords, supplies, combat, combat?.ActiveSkillId);
+            int rows = (paceWords.Length > 0 ? paceWords.Split('\n').Length : 0) + (supplies?.Count > 0 ? 1 : 0);
+            stagePace.parent.EnableInClassList("combat-scene--many-words", rows > 2); // the warning of a boss stands below them
+            SetDisplay(stagePace, rows > 0);
         }
 
         private void RefreshCombatStage()
@@ -487,15 +506,12 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
-            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
-            if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
-                stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
-            paceWords = stagePace.text;
-            ShowSupplies();
+            RefreshPace(enemy, style);
             stageBlock.text = $"Defense {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style):N0} HP" : $"Block {combat.BlockChanceFor(style)}%");
             stageBlock.tooltip = $"Defense makes every hit smaller. {ClassDefence.Explain(style)}";
             stanceButton.text = $"Stance: {GuardRules.Name(style, combat.StanceOf(style))}";
+            Signs.PutOn(stanceButton, Signs.Of(style, combat.StanceOf(style)));
             stanceButton.tooltip = StanceHelp(style);
             stageRun.tooltip = combat.RunAwayText;
             stageRun.SetEnabled(combat.IsActive);
@@ -596,18 +612,17 @@ namespace Pachari.UI
         private static string NeedsText(string level, bool levelMet, string gate) =>
             $"<color={(levelMet ? "#9ed788" : "#ff9186")}>{level}</color>" + (gate.Length > 0 ? $"\n<color=#ff9186>{gate}</color>" : "");
 
-        /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
+        /// <summary>What an hour brings at the pace of now, and what is wrong. A fight that is lost in a moment has only the warning.</summary>
         private string PaceText(string style)
         {
-            string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
-            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
+            string warning = combat.SurvivalText;
             // Two lines of about the same length: one long one would run into the special attacks.
-            if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + BeforeFallNow;
-            if (combat.PotionTooWeak)
-                return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
-            return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defense XP" : "")} an hour.", combat.SurvivalText)
-                : OneOrTwoLines(combat.SurvivalText, combat.SurvivalText.Contains("won't last") ? $"That is about {kills} and {xp}." : $"About {kills} and {xp} before you fall.");
+            if (combat.CanBeCrushedHere) return warning.Replace("weak. ", "weak.\n");
+            if (combat.PotionTooWeak) return warning.Replace("at any time. ", "at any time.\n");
+            if (combat.IsLostSoon) return warning;
+            string kills = Wins(combat.WinsAtThisPace), xp = $"{combat.XpAtThisPace(style):N0} {CombatManager.StyleName(style)} XP";
+            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
+            return OneOrTwoLines($"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.XpAtThisPace("defence"):N0} Defense XP" : "")} an hour.", warning);
         }
 
         /// <summary>So many letters fit into one line between the special attacks and the other side.</summary>

@@ -86,7 +86,7 @@ namespace Pachari.Game
             // A tier of armour: every body slot the defence skill wears, at one level (metal, leather and cloth together).
             var worn = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             foreach (var tier in database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == "defence" && worn.Contains(i.EquipmentSlot))
-                         .GroupBy(i => i.RequiredSkillLevel).OrderBy(g => g.Key))
+                         .GroupBy(i => i.GearLevel).OrderBy(g => g.Key))
                 Add(Gear, $"armour.{tier.Key}", $"Level {tier.Key} armor", tier.OrderBy(i => i.Id), tier.Key);
 
             foreach (var area in database.CombatAreas.Where(a => a != null))
@@ -176,7 +176,7 @@ namespace Pachari.Game
                 }
                 foreach (var crop in skill.Crops.Where(c => c != null)) { Note(crop.ProduceItem, crop.RequiredLevel); Note(crop.SeedItem, crop.RequiredLevel); }
             }
-            foreach (var item in database.AllItems.Where(i => i.IsEquipment && !levels.ContainsKey(i.Id))) levels[item.Id] = item.RequiredSkillLevel;
+            foreach (var item in database.AllItems.Where(i => i.IsEquipment && !levels.ContainsKey(i.Id))) levels[item.Id] = item.GearLevel;
             return levels;
         }
     }

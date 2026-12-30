@@ -242,11 +242,14 @@ namespace Pachari.UI
             return char.ToUpperInvariant(text[0]) + text[1..];
         }
 
-        /// <summary>A question mark where the player chooses, then the bonus they chose. Every other step has its own picture (MasteryPictures).</summary>
+        /// <summary>A signpost where the player chooses, then the bonus they chose. Every other step has its own picture (MasteryPictures).</summary>
         private VisualElement PictureOfStep(MasteryStep step, string look)
         {
             if (step.Choice == null) return Picture(MasteryPictures.Of(database, step) ?? masterySkill.Icon, look);
-            return step.Choice.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked ? Picture(MasterySigns.Of(picked, step.SkillId, database), look) : Words("?", look, "mastery-question");
+            if (step.Choice.Option(currentSession.Choices.PickOf(step.Choice)) is { } picked) return Picture(MasterySigns.Of(picked, step.SkillId, database), look);
+            var signpost = Picture(MasterySigns.YourChoice, look);
+            signpost.AddToClassList("mastery-question");
+            return signpost;
         }
 
         private static VisualElement Tick(string look)
