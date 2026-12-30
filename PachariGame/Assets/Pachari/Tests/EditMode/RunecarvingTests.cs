@@ -78,8 +78,8 @@ namespace Pachari.Tests
             var gear = Database().Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Item.GearSetId == SkillSet.IdOf("runecarving", false)).OrderBy(a => a.RequiredLevel);
             CollectionAssert.AreEqual(new[]
             {
-                "33 leatherworking.glowstone_gloves goose_leather quartz", "36 weaving.glowstone_cap silk_cloth quartz", "39 leatherworking.glowstone_shoes fox_leather quartz",
-                "42 weaving.glowstone_trousers frostlace_cloth obsidian", "45 smithing.glowstone_chisel obsidian_bar obsidian", "48 leatherworking.glowstone_coat owl_leather obsidian",
+                "34 leatherworking.glowstone_gloves goose_leather quartz", "37 weaving.glowstone_cap silk_cloth quartz", "40 leatherworking.glowstone_shoes fox_leather quartz",
+                "43 weaving.glowstone_trousers frostlace_cloth obsidian", "46 smithing.glowstone_chisel obsidian_bar obsidian", "49 leatherworking.glowstone_coat owl_leather obsidian",
             }, gear.Select(a => $"{a.RequiredLevel} {a.Id} {string.Join(" ", a.Ingredients.Select(i => i.item.Id))}"));
             CollectionAssert.IsEmpty(Recipes(a => !a.Item.IsRune && a.Category is not ("Staves" or "Wands")), "runes, staffs and wands, and nothing else");
         }

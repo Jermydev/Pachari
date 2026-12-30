@@ -32,11 +32,11 @@ namespace Pachari.Editor
 
         // ---- Recipes of the crafted sets ----
 
-        // The level of a skill's easiest piece; the other pieces follow in the order below.
+        // The level of a skill's easiest piece; the other pieces follow in the order below. None may open together with an upgrade of its maker (UpgradeLevelsTests).
         private static readonly Dictionary<string, int> FirstLevel = new()
         {
             ["woodcutting"] = 20, ["mining"] = 22, ["fishing"] = 24, ["herbalism"] = 20, ["farming"] = 25, ["hunting"] = 26,
-            ["smithing"] = 30, ["woodworking"] = 28, ["cooking"] = 24, ["alchemy"] = 30, ["leatherworking"] = 32, ["weaving"] = 34, ["runecarving"] = 33,
+            ["smithing"] = 30, ["woodworking"] = 28, ["cooking"] = 24, ["alchemy"] = 30, ["leatherworking"] = 32, ["weaving"] = 34, ["runecarving"] = 34,
         };
         private static readonly EquipmentSlot[] LevelOrder =
             { EquipmentSlot.Accessory, EquipmentSlot.Helmet, EquipmentSlot.Boots, EquipmentSlot.Legs, EquipmentSlot.Tool, EquipmentSlot.Chest };
