@@ -2037,6 +2037,7 @@
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row { width: 56px; }
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row .badge--icon { width: 54px; }
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { height: auto; padding: 0; font-size: var(--text-14); }
+.computer.text-125 .town.town--small .town__header { width: 370px; }
 .computer.text-140 .town.town--small .town__header { width: 430px; }
 .computer.larger-text .screen--low .dungeon-tab__level > .dungeon-tab__word { display: none; }
 .computer.larger-text .fishing-menu__title { white-space: normal; }
@@ -2213,3 +2214,11 @@
 .computer.text-140 .screen--low .combat-scene > .combat-scene__location { font-size: var(--text-14); }
 /* A little air between the sentence and the button behind it. */
 .computer #contracts-others { margin-left: 14px; }
+.water-spot-pair { flex-direction: row; align-items: center; flex-shrink: 0; }
+/* Larger words of a plot reach over the things painted beside the field. */
+.computer.larger-text .farm-bed > .farm-plot__status { padding: 0 8px; border-radius: 4px; background-color: rgba(18, 10, 12, 0.87); }
+/* In a raid the bar is short: the words begin behind the sign, or it covers the first letter. */
+.computer .raid-fight__scene .move-warning--signed > .move-warning__text { left: 34px; right: 4px; }
+.computer.text-125 .raid-fight__scene .move-warning > .move-warning__text { font-size: var(--text-14); }
+.computer.text-140 .raid-fight__scene .move-warning > .move-warning__text { font-size: var(--text-13); }
+.computer.text-140 .raid-fight__scene .move-warning { left: 144px; right: 4px; }
