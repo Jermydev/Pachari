@@ -43,6 +43,7 @@ namespace Pachari.Tests
             }
             Assert.AreEqual((1f, 1f, 1f, 1f), (plan.Read(ChestPart.Window, ChestValue.Alpha, plan.End), plan.Read(ChestPart.Window, ChestValue.Scale, plan.End), plan.Read(ChestPart.Buttons, ChestValue.Alpha, plan.End), plan.Read(ChestPart.Open, ChestValue.Alpha, plan.End)));
             Assert.AreEqual(best > 0 && (!quick || best > 1), plan.AllSparks.Count > 0, "light flies out of what is rare");
+            Assert.AreEqual((90f, 0f), (plan.Read(ChestPart.Keyhole, ChestValue.Turn, plan.LidAt), plan.Read(ChestPart.Keyhole, ChestValue.Turn, plan.WindowAt)), "the lock is open before the lid moves, and has turned back when the window comes");
         }
 
         [Test]
@@ -51,14 +52,20 @@ namespace Pachari.Tests
             Assert.IsTrue(ChestPictures.Lines.ContainsKey("chest"), "the plain one is always there");
             foreach (var (kind, at) in ChestPictures.Lines)
             {
-                Assert.AreEqual(5, at.Length, kind);
-                Assert.IsTrue(0f < at[0] && at[0] < at[1] && at[1] < at[2] && at[2] <= 1f && at[4] > at[1] && at[4] < at[2], $"{kind}: the hinge, the front wall and the feet stand below each other, the lock is on the front wall");
+                Assert.That(at.Length, Is.InRange(6, 7), kind);
+                Assert.IsTrue(0f < at[0] && at[0] < at[1] && at[1] < at[2] && at[2] <= 1f, $"{kind}: the hinge, the front wall and the feet stand below each other");
+                // What turns lies on the front wall, which does not move. Without it only light comes out, somewhere below the hinge.
+                Assert.IsTrue(at[4] > (at[5] > 0f ? at[1] : at[0]) && at[4] < at[2] && at[3] > 0f && at[3] < 1f, $"{kind}: the place of the lock");
+                Assert.IsTrue(at[5] == 0f || at[5] >= .05f && at[4] - at[5] / 2f >= at[0] && at[4] + at[5] / 2f <= at[2] && at[3] - at[5] / 2f >= 0f && at[3] + at[5] / 2f <= 1f, $"{kind}: what turns is on the chest");
+                if (at.Length > 6) Assert.IsTrue(at[6] > 0f && at[6] <= 1f, $"{kind}: how far it stretches");
                 if (kind != "chest") Assert.IsNotNull(database.FindItem(kind), $"{kind} is no item");
                 foreach (string step in new[] { "closed", "half", "open" })
                 {
                     var picture = Resources.Load<Texture2D>($"Pachari/Chests/{kind}_{step}");
                     Assert.IsNotNull(picture, $"{kind}_{step}");
                     Assert.AreEqual(picture.width, picture.height, $"{kind}_{step} is a square");
+                    Assert.AreEqual(TextureFormat.BC7, picture.format, $"{kind}_{step} is compressed: there are many of them");
+                    Assert.IsFalse(picture.isReadable, $"{kind}_{step} is in memory only once");
                 }
             }
             foreach (var picture in Resources.LoadAll<Texture2D>("Pachari/Chests"))

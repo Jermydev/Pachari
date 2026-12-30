@@ -21,11 +21,11 @@ namespace Pachari.UI
             public VisualElement Slot, Words;
         }
 
-        private const float Wide = 544f, High = 889f, ChestLeft = 22f, ChestTop = 351f, Chest = 500f, KeySize = 48f, SparkSize = 14f;
+        private const float Wide = 544f, High = 889f, ChestLeft = 22f, ChestTop = 351f, Chest = 500f, SparkSize = 14f;
         private const float LongestStep = 50f; // a slow moment, as when the pictures are loaded, does not swallow a part of it
 
         private readonly VisualElement back, stage, behind, dim, front, old, air, cover;
-        private readonly VisualElement glow, rays, flash, keyhole, keylight;
+        private readonly VisualElement glow, rays, flash, keyhole, plate, keylight;
         private readonly Image closed;
         private Piece halfBody, halfLid, halfFront, openBody, openLid, openFront;
         private ChestPictures look;
@@ -68,6 +68,7 @@ namespace Pachari.UI
             closed = new Image { scaleMode = ScaleMode.StretchToFill };
             Square(closed, ChestLeft, ChestTop, Chest);
             keyhole = new VisualElement { style = { overflow = Overflow.Hidden } };
+            plate = Part(keyhole);
             keylight = new VisualElement();
             keylight.style.backgroundImage = Light(LightOf.Key);
             flash = Part(back); Stretch(flash); flash.style.backgroundImage = Light(LightOf.Flash); flash.style.top = -165f; flash.style.height = 1450f; flash.style.left = -453f; flash.style.width = 1450f;
@@ -145,12 +146,10 @@ namespace Pachari.UI
                 stage.Add(part);
             }
             float x = ChestLeft + look.Lock.x * Chest, y = ChestTop + look.Lock.y * Chest;
-            Square(keyhole, x - KeySize / 2f, y - KeySize / 2f, KeySize);
-            Round(keyhole, KeySize / 2f);
-            keyhole.Clear();
-            var plate = Part(keyhole);
-            Square(plate, ChestLeft - x + KeySize / 2f, ChestTop - y + KeySize / 2f, Chest);
-            Fill(plate, look.Closed);
+            float turns = look.Turns * Chest;
+            Square(keyhole, x - turns / 2f, y - turns / 2f, turns);
+            Round(keyhole, turns / 2f);
+            Square(plate, ChestLeft - x + turns / 2f, ChestTop - y + turns / 2f, Chest);
             Square(keylight, x - 50f, y - 50f, 100f);
         }
 
@@ -279,19 +278,18 @@ namespace Pachari.UI
                 float size = Of(ChestPart.Closed, ChestValue.Scale);
                 Seen(closed, Of(ChestPart.Closed, ChestValue.Alpha));
                 closed.style.scale = new Scale(new Vector2(size, size * body));
-                keyhole.style.translate = new Translate(0f, (1f - body) * (look.Feet - look.Lock.y) * Chest);
-                keyhole.style.rotate = new Rotate(Of(ChestPart.Keyhole, ChestValue.Turn));
-                Seen(keyhole, Of(ChestPart.Closed, ChestValue.Alpha) >= 1f ? 1f : 0f);
             }
             else
             {
                 var (rear, lid, wall) = step == 2 ? (halfBody, halfLid, halfFront) : (openBody, openLid, openFront);
-                float light = was ? 1f : Of(ChestPart.Light, ChestValue.Alpha);
+                // The inside of a chest is dark at first. A stone or a log has no straight front wall: there the dark part would end in a line across it.
+                float light = was || look.Stretch < 1f ? 1f : Of(ChestPart.Light, ChestValue.Alpha);
                 rear.Root.style.scale = wall.Root.style.scale = new Scale(new Vector2(1f, body));
-                lid.Root.style.scale = new Scale(new Vector2(1f, was ? 1f : Of(step == 2 ? ChestPart.HalfLid : ChestPart.OpenLid, ChestValue.High)));
+                lid.Root.style.scale = new Scale(new Vector2(1f, was ? 1f : 1f + (Of(step == 2 ? ChestPart.HalfLid : ChestPart.OpenLid, ChestValue.High) - 1f) * look.Stretch));
                 lid.Root.style.translate = new Translate(0f, (1f - body) * (look.Feet - look.Hinge) * Chest); // the hinge goes down with the body
                 rear.Picture.style.unityBackgroundImageTintColor = lid.Picture.style.unityBackgroundImageTintColor = new Color(light, light, light);
             }
+            DrawLock(step, body);
             Sized(keylight, Of(ChestPart.KeyLight, ChestValue.Alpha), Of(ChestPart.KeyLight, ChestValue.Scale));
             Sized(glow, Of(ChestPart.Glow, ChestValue.Alpha), Of(ChestPart.Glow, ChestValue.Scale));
             Sized(rays, Of(ChestPart.Rays, ChestValue.Alpha), Of(ChestPart.Rays, ChestValue.Scale));
@@ -335,6 +333,19 @@ namespace Pachari.UI
             foreach (var spark in sparks) DrawSpark(spark);
         }
 
+        // The piece of the lock that turns is cut out of the picture that is shown. It lies on the front wall, which stands at the same place in all three,
+        // so it turns back by itself while the lid goes up and does not jump when the pictures change.
+        private void DrawLock(int step, float body)
+        {
+            float turn = Of(ChestPart.Keyhole, ChestValue.Turn);
+            bool isSeen = look.Turns > 0f && turn != 0f;
+            Seen(keyhole, isSeen ? 1f : 0f);
+            if (!isSeen) return;
+            Fill(plate, step switch { 1 => look.Closed, 2 => look.Half, _ => look.Open });
+            keyhole.style.translate = new Translate(0f, (1f - body) * (look.Feet - look.Lock.y) * Chest);
+            keyhole.style.rotate = new Rotate(turn);
+        }
+
         private float RingFrom(int find)
         {
             foreach (var burst in plan.AllSparks) if (burst.Find == find) return burst.At;
@@ -369,6 +380,7 @@ namespace Pachari.UI
             openBody.Root.style.scale = openFront.Root.style.scale = openLid.Root.style.scale = new Scale(Vector2.one);
             openLid.Root.style.translate = new Translate(0f, 0f);
             openBody.Picture.style.unityBackgroundImageTintColor = openLid.Picture.style.unityBackgroundImageTintColor = Color.white;
+            Seen(keyhole, 0f);
             Seen(keylight, 0f);
             Seen(flash, 0f);
             Sized(glow, best switch { 0 => .6f, 1 => .68f, 2 => .8f, _ => 1f }, best switch { 0 => .92f, 1 => 1f, 2 => 1.08f, _ => 1.25f });
@@ -390,7 +402,8 @@ namespace Pachari.UI
         // 0 nothing yet, 1 closed, 2 the lid is half up, 3 open.
         private void ShowStep(int step)
         {
-            if (step != 1) { Seen(closed, 0f); Seen(keyhole, 0f); }
+            if (step != 1) Seen(closed, 0f);
+            if (step == 0) Seen(keyhole, 0f);
             foreach (var (piece, at) in new[] { (halfBody, 2), (halfLid, 2), (halfFront, 2), (openBody, 3), (openLid, 3), (openFront, 3) }) Seen(piece.Root, step == at ? 1f : 0f);
         }
 
