@@ -70,6 +70,8 @@ namespace Pachari.UI
         private readonly List<Button> dungeonPotions = new(); // the same: the way to the shop when potions are the weak point
         /// <summary>The player wants to see the health potions of the shop.</summary>
         public event System.Action PotionsWanted;
+        /// <summary>The player went into a dungeon, which goes on by itself from now on.</summary>
+        public event System.Action DungeonEntered;
         private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
         private readonly BossRuleCard enemyRule = new();
 

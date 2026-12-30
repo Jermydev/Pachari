@@ -117,7 +117,7 @@ namespace Pachari.Game
                 new HelpCard("Places", "Pick a place, then an enemy, and fight it for as long as you like. A closed place needs its level, and often wins over one enemy or a dungeon cleared: point at it to read which.", "sign:help_choosing_a_fight"),
                 new HelpCard("Dungeon maps", "Some dungeons need a map too. The enemy the card names drops it, for sure after 1,000 wins, and the story gives it when a quest sends you to that boss.", "journal:map_piece"),
                 new HelpCard("Dungeons", "A row of fights with a boss and a chest at the end. Open the chest from your bank, and bring potions and good armor.", "sign:help_dungeons", "nav:bank"),
-                new HelpCard("Stop by itself, or again", $"Press Stop after in the bar at the bottom to end a fight after that many enemies, or at a level. In a dungeon the same button is Run again: 3 times, 10 times or {Skills.WorkGoal.UntilFallName}.", "skill:defence", "item:minor_health_potion")),
+                new HelpCard("Again and again", "A dungeon you have cleared begins again by itself, until you do something else. Press Stop after in the bar at the bottom to end it after some runs, or a fight after some enemies or at a level.", "skill:defence", "item:minor_health_potion")),
             new HelpPage("raids", "Weekend raids",
                 new HelpCard("Saturday and Sunday", "One huge boss for 2 to 4 players in the same camp. Nobody can beat it alone.", "boss:mirejaw", "boss:tidemother"),
                 new HelpCard("Supplies first", "The camp has to gather supplies before a raid can start. Everybody can give some from their own bank.", "nav:bank", "nav:camp"),

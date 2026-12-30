@@ -53,7 +53,7 @@ namespace Pachari.Tests
             int falls = 0, defence = session.Skills.GetLevel("defence"), level = session.Skills.GetLevel(style);
             for (int run = 0; run < runs; run++)
             {
-                Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                 for (int i = 0; i < 28800 && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
                 if (session.Combat.IsDead) { falls++; session.Combat.Respawn(); if (session.Combat.LastDeathItemId != null) break; } // a lost weapon ends it
                 session.Skills.SetXp("defence", XpTable.XpForLevel(defence));

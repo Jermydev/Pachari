@@ -121,7 +121,7 @@ namespace Pachari.Tests
             var session = Ready(plenty);
             UnityEngine.Random.InitState(luck);
             long cleared = session.Combat.DefeatedCount(Dungeon.Id);
-            if (!session.Combat.StartDungeon(Dungeon, Style)) throw new InvalidOperationException(session.Combat.LastMessage);
+            if (!session.EnterOnce(Dungeon, Style)) throw new InvalidOperationException(session.Combat.LastMessage);
             for (double t = 0; t < 7200 && session.Combat.IsActive; t += step) session.Combat.Tick(step);
             return (session.Combat.DefeatedCount(Dungeon.Id) > cleared, plenty - session.Inventory.Count(Potion.Id));
         }

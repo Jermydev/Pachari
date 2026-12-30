@@ -59,7 +59,7 @@ namespace Pachari.UI
                 card.Add(top);
                 var start = new Button(() =>
                 {
-                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
+                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) { HideEncounters(); DungeonEntered?.Invoke(); } else ShowStartProblem();
                 }) { text = "Enter Dungeon" };
                 start.AddToClassList("button");
                 start.AddToClassList("button--primary");

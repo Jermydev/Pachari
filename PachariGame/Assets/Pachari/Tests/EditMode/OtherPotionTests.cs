@@ -186,7 +186,7 @@ namespace Pachari.Tests
                 var session = Fighter(Math.Max(1, dungeon.RecommendedLevel), worn.Id);
                 foreach (var kind in kinds) session.Inventory.Set(kind.Id, kind == worn ? held : eachOther);
                 DungeonSimulation.Open(session, id);
-                Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                 return session;
             }
             int need = Player(1000, 0).Combat.NeedOf(dungeon).Potions;

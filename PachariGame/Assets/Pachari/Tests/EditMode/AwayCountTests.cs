@@ -39,8 +39,7 @@ namespace Pachari.Tests
             session.Combat.Note("summit_map");
             if (dungeon)
             {
-                var place = db.Dungeons.First(d => session.Combat.StartDungeon(d, style));
-                session.WorkGoals.SetRunsAgain(WorkGoals.DungeonId(place.Id), style, 5000);
+                Assert.IsTrue(db.Dungeons.Any(d => session.Combat.StartDungeon(d, style)));
             }
             else
             {

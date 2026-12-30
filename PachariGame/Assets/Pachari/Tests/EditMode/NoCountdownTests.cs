@@ -79,8 +79,8 @@ namespace Pachari.Tests
                 Call("ShowStopAfter", Call("RunningWork"));
                 Picture(50);
                 string window = Read(root.Q("stop-after-window"));
-                StringAssert.Contains("Run again", window);
-                AssertNoCountdown(window, "to run it again " + where);
+                StringAssert.Contains("again and again", window);
+                AssertNoCountdown(window, "to let it stop " + where);
                 Call("CloseStopAfter");
                 session.Combat.Stop();
             }
@@ -117,9 +117,9 @@ namespace Pachari.Tests
             Assert.Fail("nobody is too strong");
         }
 
-        /// <summary>The third choice has one name everywhere: in the window, on the card after a run, in the bar and in the help.</summary>
+        /// <summary>A dungeon goes on by itself, so no page has a choice for that any more. Only "Stop after" is left, as in every other fight.</summary>
         [Test]
-        public void TheRunsWithoutANumberHaveOneName()
+        public void NoPageHasAButtonForRunningADungeonAgain()
         {
             var session = RaidSimulation.Crafted(database, 99);
             Open(session, database);
@@ -128,24 +128,36 @@ namespace Pachari.Tests
             var dungeon = database.Dungeons.OrderBy(d => d.RecommendedLevel).First();
             Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
             Pictures();
-            Call("ShowStopAfter", Call("RunningWork"));
-            var choice = root.Q("stop-after-window").Query<Button>().ToList().Single(b => b.text == WorkGoal.UntilFallName);
-            Assert.AreEqual(WorkGoal.UntilFallHelp, choice.tooltip);
-            Call("CloseStopAfter");
-            string id = WorkGoals.DungeonId(dungeon.Id);
-            Assert.IsTrue(session.WorkGoals.SetRunsUntilFall(id, "melee"));
             Call("RefreshStopAfter");
-            Assert.AreEqual(WorkGoal.UntilFallName, root.Q("stop-after").Q<Label>(className: "stop-after__state").text);
-            StringAssert.Contains(WorkGoal.UntilFallName, root.Q("stop-after").tooltip);
-            session.WorkGoals.Clear(id);
+            var bar = root.Q("stop-after");
+            string State() => bar.Q<Label>(className: "stop-after__state").text;
+            Assert.AreEqual(("STOP AFTER", "Off"), (bar.Q<Label>(className: "stop-after__caption").text, State()));
+            Call("ShowStopAfter", Call("RunningWork"));
+            var window = root.Q("stop-after-window");
+            StringAssert.Contains("Now it goes on until you do something else.", Read(window));
+            CollectionAssert.AreEqual(new[] { "Close", "1 run", "3 runs", "10 runs" }, window.Query<Button>().ToList().Select(b => b.text));
+            Press(window.Query<Button>().ToList().Single(b => b.text == "3 runs"));
+            Assert.IsNull(root.Q("stop-after-window"));
+            Call("RefreshStopAfter");
+            Assert.AreEqual("Run 1 of 3", State());
+
+            long before = session.Combat.DefeatedCount(dungeon.Id);
             for (int i = 0; i < 4 * 7200 && session.Combat.IsActive; i++) session.Combat.Tick(.25f);
-            Assert.IsFalse(session.Combat.IsActive || session.Combat.IsDead, "the run is won");
+            Assert.AreEqual((before + 3, false), (session.Combat.DefeatedCount(dungeon.Id), session.Combat.IsDead));
             Pictures();
             Call("TickDungeonDone");
             var card = root.Q("dungeon-done");
-            Assert.AreEqual(WorkGoal.UntilFallHelp, card.Query<Button>().ToList().Single(b => b.text == WorkGoal.UntilFallName).tooltip);
-            AssertNoCountdown(Read(card), "after a run");
-            Assert.IsTrue(HelpBook.Pages.SelectMany(p => p.Cards).Any(c => c.Text.Contains($"10 times or {WorkGoal.UntilFallName}.")), "in the help");
+            StringAssert.Contains("3 runs of ", Read(card));
+            StringAssert.Contains("These 3 runs brought ", Read(card));
+            AssertNoCountdown(Read(card), "after the runs");
+            Press(card.Q<Button>("dungeon-done-again"));
+            Assert.AreSame(dungeon, session.Combat.ActiveDungeon);
+            Assert.IsEmpty(session.WorkGoals.All);
+
+            foreach (string text in HelpBook.Pages.SelectMany(p => p.Cards).Select(c => $"{c.Title} {c.Text}").Append(bar.tooltip).Append(Read(card)))
+                StringAssert.DoesNotMatch("(?i)nonstop|run again|run this dungeon|until you lose", text);
+
+            void Press(Button button) { using var press = NavigationSubmitEvent.GetPooled(); press.target = button; button.SendEvent(press); }
         }
 
         private sealed class Clock : IRaidClock { public DateTime LocalNow => RaidSimulation.ComingSaturday; }

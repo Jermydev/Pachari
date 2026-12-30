@@ -72,7 +72,7 @@ namespace Pachari.Tests
             var dungeon = database.Dungeons.OrderBy(d => d.RecommendedLevel).First();
             var strong = RaidSimulation.Crafted(database, 40, 100000);
             DungeonSimulation.Open(strong, dungeon.Id);
-            Assert.IsTrue(strong.Combat.StartDungeon(dungeon, "melee"), strong.Combat.LastMessage);
+            Assert.IsTrue(strong.EnterOnce(dungeon, "melee"), strong.Combat.LastMessage);
             string line = Line(strong);
             StringAssert.IsMatch(@"^About \d+ Knight XP for the whole dungeon$", line);
             double said = double.Parse(new string(line.Where(char.IsDigit).ToArray()));

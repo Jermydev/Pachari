@@ -210,7 +210,7 @@ namespace Pachari.Tests
             double seconds = 0, said = 0, before = session.Skills.GetXp(style);
             for (int run = 0; run < 12; run++)
             {
-                Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(dungeon, style), combat.LastMessage);
                 said = combat.EstimatedXpPerHour(style);
                 var enemy = combat.CurrentEnemy;
                 while (combat.IsActive)

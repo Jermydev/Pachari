@@ -10,8 +10,8 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The dungeon is cleared and nothing runs any more: a card above "Choose a fight" with the boss, what it left, and the
-    /// ways to run it again. It is part of the page, so it hides nothing, and it stays until the player goes on. On any other
+    /// The runs of a dungeon are over, because the player let them stop there or another one would never end: a card above "Choose a fight" with
+    /// the boss, what the runs brought, and the way back in. It is part of the page, so it hides nothing, and it stays until the player goes on. On any other
     /// page only a small note says it, and the card waits here.
     /// </summary>
     public partial class MainScreenController
@@ -21,7 +21,7 @@ namespace Pachari.UI
             public DungeonDefinition Dungeon;
             public string Style;
             public bool FirstTime;
-            /// <summary>How the runs ended, when there were several.</summary>
+            /// <summary>How the runs ended.</summary>
             public string Runs;
         }
 
@@ -36,11 +36,10 @@ namespace Pachari.UI
             if (RareMomentWords.LastBoss(dungeon) is not { } boss) return;
             bool first = combat.DefeatedCount(dungeonId) == 1, last = !combat.AnotherRunFollows(dungeon);
             if (last) dungeonDone = new ClearedDungeon { Dungeon = dungeon, Style = combat.ActiveSkillId, FirstTime = first };
-            if (last && !phoneLayout && stopGoals.For(WorkGoals.DungeonId(dungeonId)) != null) return; // the end of the runs is told in a moment (TellRunsOver)
+            if (last && !phoneLayout) return; // the end of the runs is told in a moment (TellRunsOver)
             switch (RareMomentWords.TellClear(first, last, IsFightPage || phoneLayout))
             {
-                case ClearTelling.Moment: case ClearTelling.Card when phoneLayout: TellBossFell(dungeon); break;
-                case ClearTelling.Card: SoundEffects.PlayCue(Cue.QuestDone); break;
+                case ClearTelling.Moment: case ClearTelling.Card: TellBossFell(dungeon); break;
                 case ClearTelling.Note:
                     SoundEffects.PlayCue(Cue.QuestDone);
                     ShowGoldNote(boss.Icon, first ? "Dungeon cleared for the first time" : "Dungeon cleared", $"{boss.DisplayName} is beaten", ShowFightingPage);
@@ -91,13 +90,6 @@ namespace Pachari.UI
             words.Add(Words(dungeonDone.FirstTime ? "CLEARED FOR THE FIRST TIME" : "DUNGEON CLEARED", "rare-moment__above"));
             words.Add(Words($"{boss.DisplayName} is beaten", "dungeon-done__title"));
             if (dungeonDone.Runs != null) words.Add(Words(dungeonDone.Runs, "dungeon-done__text"));
-            else if (dungeon.Chest != null)
-            {
-                var gift = Div("dungeon-done__gift");
-                gift.Add(ContractImage(ItemImage(dungeon.Chest), "dungeon-done__chest"));
-                gift.Add(Words(RareMomentWords.ChestLine(dungeon.Chest, combat.PendingLoot.Any(l => l.item == dungeon.Chest)), "dungeon-done__text"));
-                words.Add(gift);
-            }
             if (combat.Haul is { } haul && haul.dungeonId == dungeon.Id)
             {
                 words.Add(Words($"{(haul.runs == 1 ? "This run" : $"These {haul.runs:N0} runs")} brought {RareMomentWords.HaulText(haul.gold, style, haul.styleXp, haul.defenceXp, dungeon.Chest, haul.chests)}.", "dungeon-done__text"));
@@ -106,15 +98,17 @@ namespace Pachari.UI
             }
             dungeonDoneCard.Add(words);
 
-            // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when they can end, with a win or a fall.
-            string never = combat.WhyNoOtherRun(dungeon) is { Length: > 0 } why ? why : null;
             var again = Div("dungeon-done__again");
-            again.Add(Words($"Run {ItemCatalog.DungeonInText(dungeon.DisplayName)} again", "dungeon-done__caption"));
-            var row = Div("dungeon-done__row");
-            row.Add(Run("Once", () => { }, null));
-            foreach (int times in RunsAgainChoices) row.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), never));
-            again.Add(row);
-            again.Add(Run(WorkGoal.UntilFallName, () => stopGoals.SetRunsUntilFall(WorkGoals.DungeonId(dungeon.Id), style), never, WorkGoal.UntilFallHelp));
+            again.Add(Words("It goes on until you do something else.", "dungeon-done__caption"));
+            var enter = new Button(() =>
+            {
+                if (!combat.StartDungeon(dungeon, style)) { ShowNotice(combat.LastMessage); return; }
+                TakeStrongPotions();
+                ForgetDungeonDone();
+            }) { text = "Go in again", name = "dungeon-done-again" };
+            enter.AddToClassList("button");
+            enter.AddToClassList("dungeon-done__button");
+            again.Add(enter);
             dungeonDoneCard.Add(again);
 
             var close = new Button(ForgetDungeonDone) { text = "×", name = "dungeon-done-close" };
@@ -127,21 +121,6 @@ namespace Pachari.UI
             dungeonDoneCard.AddToClassList("pop-in");
             var card = dungeonDoneCard;
             card.schedule.Execute(() => card.AddToClassList("pop-in--in")).StartingIn(30);
-
-            Button Run(string text, Action goal, string whyNot, string help = null)
-            {
-                var button = new Button(() =>
-                {
-                    if (!combat.StartDungeon(dungeon, style)) { ShowNotice(combat.LastMessage); return; }
-                    TakeStrongPotions();
-                    goal();
-                    ForgetDungeonDone();
-                }) { text = text };
-                button.AddToClassList("button");
-                button.AddToClassList("dungeon-done__button");
-                Allow(button, whyNot, help);
-                return button;
-            }
         }
     }
 }

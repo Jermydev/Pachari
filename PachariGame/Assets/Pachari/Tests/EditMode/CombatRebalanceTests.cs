@@ -389,7 +389,7 @@ namespace Pachari.Tests
             Assert.IsFalse(camp.ChestDrops.Any(d => d.Item.Id == "goblin_token"));
             for (int run = 0; run < 15; run++)
             {
-                Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"), session.Combat.LastMessage);
+                Assert.IsTrue(session.EnterOnce(camp, "melee"), session.Combat.LastMessage);
                 for (int i = 0; i < 400 && session.Combat.IsActive; i++) session.Combat.Tick(1f);
             }
             Assert.Greater(session.Inventory.Count("goblin_token"), 0);
@@ -498,12 +498,12 @@ namespace Pachari.Tests
             foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
             session.Inventory.Add("bloodstone_sword", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("bloodstone_sword")));
-            Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"));
+            Assert.IsTrue(session.EnterOnce(camp, "melee"));
             var back = Reloaded(session);
             long chests = back.Inventory.Count(camp.Chest.Id);
             var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
                 System.DateTime.UtcNow.AddHours(-10), System.DateTime.UtcNow, back.Combat);
-            Assert.AreEqual(Pachari.Save.CombatAwayStop.DungeonCleared, report.Fight.Stop);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.GoalReached, report.Fight.Stop);
             Assert.AreEqual(5, report.Fight.Kills);
             Assert.AreEqual(chests + 1, back.Inventory.Count(camp.Chest.Id));
             Assert.IsFalse(back.Combat.IsActive);

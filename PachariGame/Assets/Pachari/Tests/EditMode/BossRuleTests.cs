@@ -89,7 +89,7 @@ namespace Pachari.Tests
             long had = session.Inventory.Count(potion), before = had;
             int healed = 0;
             combat.EnemyHealed += amount => healed += amount;
-            Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+            Assert.IsTrue(session.EnterOnce(dungeon, style), combat.LastMessage);
             double boss = 0;
             for (double t = 0; combat.IsActive && t < 3600; t += step)
             {

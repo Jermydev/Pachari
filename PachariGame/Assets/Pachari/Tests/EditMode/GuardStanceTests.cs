@@ -212,7 +212,7 @@ namespace Pachari.Tests
                     UnityEngine.Random.InitState(luck);
                     session.Skills.SetXp("defence", XpTable.XpForLevel(defence));
                     session.Skills.SetXp(style, XpTable.XpForLevel(75));
-                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, style), session.Combat.LastMessage);
+                    Assert.IsTrue(session.EnterOnce(dungeon, style), session.Combat.LastMessage);
                     long before = session.Combat.DamageTaken;
                     for (double t = 0; t < 3600 && session.Combat.IsActive; t += .25) session.Combat.Tick(.25f);
                     lost += session.Combat.DamageTaken - before;

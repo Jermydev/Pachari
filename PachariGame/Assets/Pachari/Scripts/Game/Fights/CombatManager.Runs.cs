@@ -35,8 +35,8 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// "Run it again" for dungeons: the "stop after" goal of a dungeon counts its runs, or goes on until the player falls. Nothing that runs out
-    /// stops it, neither potions nor arrows: the player falls then, and after a fall nothing begins again by itself.
+    /// A dungeon that is cleared begins again by itself, live and while away, until the player does something else, leaves or falls. "Stop after" can end it
+    /// after a number of runs. Nothing that runs out stops it, neither potions nor arrows: the player falls then, and after a fall nothing begins again by itself.
     /// </summary>
     public sealed partial class CombatManager
     {
@@ -164,27 +164,24 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// A run is over: counts it, and says whether the next one begins. When the runs the player asked for end here, the
-        /// goal is handed back, to be told when the last drops are in the bank.
+        /// A run is over: counts it, and says whether the next one begins. When the runs end here, that is handed back as a goal, to be told when
+        /// the last drops are in the bank.
         /// </summary>
         private bool RunsAgain(DungeonDefinition dungeon, out WorkGoal over)
         {
             over = null;
             if (away != null) away.Runs++;
-            string id = WorkGoals.DungeonId(dungeon.Id);
-            if (Goals?.For(id) is not { } goal) return false;
-            if (!Goals.Count(id, 1))
-            {
-                if (WhyNoOtherRun(dungeon) is not { Length: > 0 } why) return true;
-                goal.why = why;
-            }
-            over = goal;
+            if (Goals == null) return false; // a copy that tries one run out
+            string id = WorkGoals.DungeonId(dungeon.Id), why = null;
+            if (!Goals.Count(id, 1) && (why = WhyNoOtherRun(dungeon)).Length == 0) return true;
+            over = Goals.For(id) ?? new WorkGoal { id = id, skill = ActiveSkillId, amount = WorkGoals.MostAmount, done = (Haul?.runs ?? 0) + 1 };
+            over.why = why;
             return false;
         }
 
-        /// <summary>The run that ends now is not the last one the player asked for, and the next will start.</summary>
+        /// <summary>The run that ends now is not the last one, and the next will start.</summary>
         public bool AnotherRunFollows(DungeonDefinition dungeon) =>
-            dungeon != null && Goals?.For(WorkGoals.DungeonId(dungeon.Id)) is { } goal && goal.done + 1 < goal.amount && !NeverEnds(dungeon);
+            dungeon != null && Goals != null && (Goals.For(WorkGoals.DungeonId(dungeon.Id)) is not { } goal || goal.done + 1 < goal.amount) && !NeverEnds(dungeon);
 
         // The hits are too weak to win and nothing in there can end it with a fall either: the player would stand there for ever.
         private bool NeverEnds(DungeonDefinition dungeon) => NeedOf(dungeon) is { CanFinish: false, IsHarmless: true };
