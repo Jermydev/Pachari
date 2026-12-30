@@ -310,17 +310,17 @@ namespace Pachari.UI
             // On a computer what is worn stands beside the choices, so the line is kept for what the player must know.
             if (!phone) equipmentPickerCaption.text = "";
             if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = combat.WaitsText(owner);
-            // Always shown so the picker looks the same each time; greyed out when nothing is worn. While another one waits for the next enemy it keeps the one in the hands.
-            bool waits = slot == EquipmentSlot.Tool && wornItem != null && combat.NextWeapon(owner) != null;
+            // Always shown so the picker looks the same each time; greyed out when nothing is worn. While another one waits for the next enemy it takes that back.
+            bool waits = slot == EquipmentSlot.Tool && combat.NextWeapon(owner) != null;
             {
                 var clear = new Button(() =>
                 {
-                    if (waits ? combat.TryEquipItem(owner, slot, wornItem) : combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
+                    if (waits ? combat.TakeBack(owner) : combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = waits ? "Keep it" : slot == EquipmentSlot.Potion ? "Take the potion out" : phone ? $"Unequip {slotLabel}" : "Take it off" };
+                }) { text = waits ? wornItem != null ? "Keep it" : "Leave it empty" : slot == EquipmentSlot.Potion ? "Take the potion out" : phone ? $"Unequip {slotLabel}" : "Take it off" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
-                MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
+                MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) && !waits ? "Nothing is equipped here." : null);
                 if (slot == EquipmentSlot.Potion) equipmentPickerItems.Add(OtherPotionsSwitch());
                 if (phone) equipmentPickerItems.Add(clear);
                 else
