@@ -973,10 +973,12 @@
 .computer .bank__stats { margin-left: auto; }
 .computer .bank__stat { font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer #bank-slots { font-size: var(--text-20); -unity-font-style: bold; }
-.computer .bank__tools { position: absolute; left: 142px; top: 27px; margin: 0; }
-.computer.larger-text .bank__tools { left: 40px; }
-.computer .bank__search { width: 230px; margin: 0 14px 0 0; }
-.computer .bank__sort { width: 210px; }
+/* They end before the button for more slots. On a window that is less wide the two fields give way, not the buttons. */
+.computer .bank__tools { position: absolute; left: 142px; right: 590px; top: 27px; margin: 0; }
+.computer.larger-text .bank__tools { left: 40px; right: auto; }
+.computer .bank__search { width: 230px; min-width: 120px; flex-shrink: 1; margin: 0 14px 0 0; }
+.computer .bank__sort { width: 210px; min-width: 140px; flex-shrink: 1; }
+.computer .bank__tools > .button { flex-shrink: 0; }
 .computer .bank__sort > .unity-base-field__label { display: none; }
 .computer .bank__search > .unity-base-text-field__input, .computer .bank__sort > .unity-base-field__input, .computer .bank__sell-amount > .unity-base-text-field__input { border-radius: 0; border-width: 1px; border-color: var(--edge); min-height: 36px; background-color: rgba(10, 5, 4, 0.907); }
 .computer .bank__search > .unity-base-text-field__input:focus, .computer .bank__sell-amount > .unity-base-text-field__input:focus { border-width: 0; background-color: rgba(10, 5, 4, 0.987); }
@@ -2126,7 +2128,7 @@
 .computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
 
 /* The bank on a low window: the tools have their own row, or they lie over "Get more slots". */
-.computer .screen--low .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
+.computer .screen--low .bank__tools { position: relative; left: 0; right: auto; top: 0; margin: 0 0 4px 0; }
 
 /* Fishing on a low window: the rod is smaller, so the catch below it is seen whole. */
 .computer .screen--low .water-front { min-height: 214px; }
@@ -2222,3 +2224,22 @@
 .computer.text-125 .raid-fight__scene .move-warning > .move-warning__text { font-size: var(--text-14); }
 .computer.text-140 .raid-fight__scene .move-warning > .move-warning__text { font-size: var(--text-13); }
 .computer.text-140 .raid-fight__scene .move-warning { left: 144px; right: 4px; }
+/* News stands beside the card of a recipe, which is wider now. */
+.computer .content-toast-stack.content-toast-stack--crafting { right: 448px; }
+.computer.larger-text .content-toast-stack.content-toast-stack--crafting { right: 512px; }
+/* The tag of a friend stands between "Leatherworking" and its level. With larger letters there is no room for it, so it lies over the end of the bar. */
+.computer .skill-list .skill-row__camp { right: 30px; }
+.computer .skill-list .skill-row__camp.skill-row__camp--many { right: 42px; }
+.computer.larger-text .skill-list .skill-row__camp, .computer.larger-text .skill-list .skill-row__camp.skill-row__camp--many { right: 60px; top: auto; bottom: 0; }
+.computer .skill-list.skill-list--collapsed .skill-row__camp, .computer .skill-list.skill-list--collapsed .skill-row__camp.skill-row__camp--many, .computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp, .computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp.skill-row__camp--many { right: -2px; top: -1px; bottom: auto; }
+/* Who works on the same skill now: a little apart from the title, and never pushed over it. */
+.computer .skill-detail-host--place .detail__heading, .computer.larger-text .skill-detail-host--place .detail__heading { flex-wrap: nowrap; }
+.computer .detail__heading > .low-cards { flex-shrink: 0; }
+.computer .detail__heading .detail__identity { flex-shrink: 1; min-width: 0; }
+.computer .detail__heading .detail__identity-row { flex-shrink: 0; }
+.computer .detail__heading > .button { flex-shrink: 0; }
+.computer .detail__heading .together { align-self: center; flex-shrink: 1; min-width: 0; margin: 0 14px 0 22px; padding: 2px 12px 2px 6px; }
+.computer .detail__heading .together > .together__text { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.computer.larger-text .detail__heading .together > .together__text { font-size: var(--text-14); }
+.computer.text-140 .detail__heading .together > .together__text { font-size: var(--text-13); }
+.computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp-tag { width: 22px; font-size: 13px; }
