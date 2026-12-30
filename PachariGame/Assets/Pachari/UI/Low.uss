@@ -2,37 +2,37 @@
    then carries the class "screen--low" (MainScreenController.Header.cs), and heads and pickers take less, so lists show at
    least three rows. Loaded after the other sheets. */
 
-/* Party: it lies flat along the bottom, in one row, with the own choices beside each other under it. */
-.screen--low .party { padding: 10px 24px 12px 24px; }
-.screen--low .party .party-header { height: 56px; margin-bottom: 8px; }
-.screen--low .party .party-tab { height: 54px; }
-.screen--low .party .raid-cards { margin-bottom: 8px; }
-.screen--low .party .raid-cards .raid-card, .screen--low .party .raid-cards .raid-card:hover { padding-top: 6px; padding-bottom: 6px; }
-.screen--low .party .raid-cards .raid-card__picture { height: 56px; }
-.screen--low .party .raid__column { padding: 10px 16px; }
-.screen--low .party .raid-supply { margin-top: 5px; padding: 3px 8px; }
-.screen--low .party .raid-supply__track { margin: 2px 0; }
-.screen--low .party .party-bar { flex-direction: column; min-height: 0; margin-top: 8px; }
-.screen--low .party .party-seats { flex-grow: 0; flex-basis: auto; flex-shrink: 0; margin-bottom: 8px; }
-.screen--low .party .party-seat { flex-direction: row; justify-content: flex-start; height: 72px; padding: 4px 12px; }
-.screen--low .party .party-seat:last-child { margin-right: 0; }
-.screen--low .party .party-seat .party-seat__icon { width: 56px; height: 62px; margin: 0 8px 0 0; flex-shrink: 0; }
-.screen--low .party .party-trophies { margin-top: 2px; }
-.screen--low .party .party-trophies__icon { width: 22px; height: 22px; }
-.screen--low .party .party-seat__words { flex-grow: 1; flex-basis: 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.screen--low .party .party-seat__name { width: 100%; -unity-text-align: middle-left; }
-.screen--low .party .party-seat__class, .screen--low .party .party-seat__role, .screen--low .party .party-seat__state { margin: 1px 10px 0 0; font-size: var(--text-14); }
-.screen--low .party .party-own { flex-direction: row; width: 100%; padding: 8px 16px; }
-.screen--low .party .party-own > * { flex-shrink: 1; }
-.screen--low .party .party-own__choices { flex-direction: row; flex-grow: 2; flex-basis: 0; margin-right: 16px; }
-.screen--low .party .party-own__style { flex-direction: row; flex-wrap: wrap; align-items: center; flex-grow: 1; flex-basis: 0; margin-right: 16px; }
-.screen--low .party .party-own__style > .raid-supply__line, .screen--low .party .party-own__style > .raid-styles { width: 100%; }
-.screen--low .party .party-own__roles { flex-grow: 1; flex-basis: 0; }
-.screen--low .party .party-own__next { margin-top: 0; }
-.screen--low .party .raid__potions { flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 2px 0 0 10px; }
-.screen--low .party .party-own > .raid__space { display: none; }
-.screen--low .party .party-own__go { flex-grow: 1; flex-basis: 0; justify-content: center; }
-.screen--low .party .party-own .raid-styles__button--role { font-size: var(--text-13); }
+/* Party on the phone (party--lying): it lies flat along the bottom, in one row, with the own choices beside each other under it. How a low window of a computer looks is in Painted.uss. */
+.screen--low .party--lying { padding: 10px 24px 12px 24px; }
+.screen--low .party--lying .party-header { height: 56px; margin-bottom: 8px; }
+.screen--low .party--lying .party-tab { height: 54px; }
+.screen--low .party--lying .raid-cards { margin-bottom: 8px; }
+.screen--low .party--lying .raid-cards .raid-card, .screen--low .party--lying .raid-cards .raid-card:hover { padding-top: 6px; padding-bottom: 6px; }
+.screen--low .party--lying .raid-cards .raid-card__picture { height: 56px; }
+.screen--low .party--lying .raid__column { padding: 10px 16px; }
+.screen--low .party--lying .raid-supply { margin-top: 5px; padding: 3px 8px; }
+.screen--low .party--lying .raid-supply__track { margin: 2px 0; }
+.screen--low .party--lying .party-bar { flex-direction: column; min-height: 0; margin-top: 8px; }
+.screen--low .party--lying .party-seats { flex-grow: 0; flex-basis: auto; flex-shrink: 0; margin-bottom: 8px; }
+.screen--low .party--lying .party-seat { flex-direction: row; justify-content: flex-start; height: 72px; padding: 4px 12px; }
+.screen--low .party--lying .party-seat:last-child { margin-right: 0; }
+.screen--low .party--lying .party-seat .party-seat__icon { width: 56px; height: 62px; margin: 0 8px 0 0; flex-shrink: 0; }
+.screen--low .party--lying .party-trophies { margin-top: 2px; }
+.screen--low .party--lying .party-trophies__icon { width: 22px; height: 22px; }
+.screen--low .party--lying .party-seat__words { flex-grow: 1; flex-basis: 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.screen--low .party--lying .party-seat__name { width: 100%; -unity-text-align: middle-left; }
+.screen--low .party--lying .party-seat__class, .screen--low .party--lying .party-seat__role, .screen--low .party--lying .party-seat__state { margin: 1px 10px 0 0; font-size: var(--text-14); }
+.screen--low .party--lying .party-own { flex-direction: row; width: 100%; padding: 8px 16px; }
+.screen--low .party--lying .party-own > * { flex-shrink: 1; }
+.screen--low .party--lying .party-own__choices { flex-direction: row; flex-grow: 2; flex-basis: 0; margin-right: 16px; }
+.screen--low .party--lying .party-own__style { flex-direction: row; flex-wrap: wrap; align-items: center; flex-grow: 1; flex-basis: 0; margin-right: 16px; }
+.screen--low .party--lying .party-own__style > .raid-supply__line, .screen--low .party--lying .party-own__style > .raid-styles { width: 100%; }
+.screen--low .party--lying .party-own__roles { flex-grow: 1; flex-basis: 0; }
+.screen--low .party--lying .party-own__next { margin-top: 0; }
+.screen--low .party--lying .raid__potions { flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 2px 0 0 10px; }
+.screen--low .party--lying .party-own > .raid__space { display: none; }
+.screen--low .party--lying .party-own__go { flex-grow: 1; flex-basis: 0; justify-content: center; }
+.screen--low .party--lying .party-own .raid-styles__button--role { font-size: var(--text-13); }
 
 /* Every page begins a little higher, and its question mark with it. */
 .screen--low .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container, .screen--low .detail.quest-view, .screen--low #tower-view { padding-top: 14px; }
@@ -49,7 +49,6 @@
 .screen--low .shop-view .side-view__status { min-height: 0; margin-bottom: 0; }
 .screen--low .shop-view .shop-categories { margin-top: 0; margin-bottom: 6px; padding-top: 5px; }
 .screen--low .shop-tabgroup { margin-bottom: 0; }
-.screen--low .shop-tabgroup .upgrade-group { width: 162px; height: 40px; margin-bottom: 3px; }
 .screen--low .shop-tabgroup .upgrade-group__icon { width: 26px; height: 26px; }
 .screen--low .shop-tabgroup__tabs > .button.sold-lately-button { height: 38px; }
 .screen--low .shop-view .upgrade-heading { margin: 0 0 4px 0; }
@@ -88,91 +87,17 @@
 .computer .screen--low .detail__heading--fishing > #skill-bonus-button { top: 84px; }
 .computer .screen--low .detail__heading--fishing > .fishing-header { margin-right: 170px; }
 
-/* Party on a low page: a seat is as high as its words, the gear sets have two rows, and the note about potions stands beside the start button (RaidView.Party.cs),
-   so all that needs no more height than before. With larger text the class (IsTight) and what all roles come to stand on the hover cards. */
-.computer .screen--low .party .party-seat { height: auto; min-height: 72px; }
-.computer .screen--low .party .party-own__style { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
-.computer .screen--low .party .party-own__style > .gear-sets { width: 100%; }
-/* The points or the six elements stand in one row behind their word. */
-.computer .screen--low .party .damage-type { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 2px; }
-.computer .screen--low .party .damage-type__line { flex-shrink: 0; margin-right: 8px; }
-.computer .screen--low .party .damage-type__points, .computer .screen--low .party .damage-type__elements { flex-grow: 1; flex-basis: 0; margin-top: 0; }
-.computer .screen--low .party .damage-type__elements > .button { width: 16.2%; margin-bottom: 0; font-size: var(--text-13); }
-.computer .screen--low .party .damage-type__points > .button { font-size: var(--text-13); }
-.computer .screen--low .party .damage-type__note { width: 100%; margin-top: 0; font-size: var(--text-13); }
-.computer .screen--low .party .party-own__go > .raid__potions { flex-grow: 0; flex-basis: auto; margin: 0; }
-.computer.larger-text .screen--low .party .party-own__hint--quiet, .computer.larger-text .screen--low .party .party-own__role { display: none; }
-.computer.text-140 .screen--low .party .party-own { padding-top: 5px; padding-bottom: 5px; }
-/* The words of a button stay inside of it on every page. */
-.computer .screen--low .party .party-own .raid-styles__button, .computer.text-125 .party .party-own .raid-styles__button, .computer.text-140 .party .party-own .raid-styles__button { font-size: var(--text-13); }
-.computer .raid-styles__button { white-space: normal; }
-.computer.larger-text .raid-styles__button { margin-right: 4px; padding-left: 1px; padding-right: 1px; }
-.computer.text-140 .party .party-own__role { display: none; }
-/* Larger letters on a page of full height: class and role stand beside each other, so the box is low enough for the words about the boss above it. */
-.computer.text-125 .party .party-own, .computer.text-140 .party .party-own { width: 750px; }
-.computer.text-125 .party .party-seat__class, .computer.text-140 .party .party-seat__class { max-width: 100%; white-space: normal; }
-.computer.text-125 .screen--low .party .party-own, .computer.text-140 .screen--low .party .party-own { width: 100%; }
-.computer.text-125 .party .party-own__choices, .computer.text-140 .party .party-own__choices { flex-direction: row; }
-.computer.text-125 .party .party-own__style, .computer.text-140 .party .party-own__style { flex-grow: 1; flex-basis: 0; margin-right: 16px; }
-.computer.text-125 .party .party-own__roles, .computer.text-140 .party .party-own__roles { width: 330px; flex-shrink: 0; }
-.computer.text-125 .party .party-own__next, .computer.text-140 .party .party-own__next { margin-top: 0; }
-.computer.text-125 .party .party-own__hint--quiet, .computer.text-140 .party .party-own__hint--quiet { display: none; }
-.computer.text-140 .party .party-tab { padding-left: 4px; padding-right: 4px; }
+/* Party: words wrap instead of running out of their part. */
 .computer .raid-supply__own { white-space: normal; }
-.computer.larger-text .raid-supply__body > .raid-supply__line { flex-wrap: wrap; }
 
 /* The settings hang under a top bar that can have two rows here, and still end on the screen. */
 .computer .screen--low .sound-panel { max-height: 82%; }
 .computer.pad-on .screen--low .sound-panel { max-height: 77%; }
 
-/* A fight in the tower and in a raid: on a low page, and with much larger text, what the player has to know stands under
-   the enemy (RaidView.PlaceNote), and the player's own column is the wider one. */
+/* A fight in the tower and in a raid: with a low window and much larger text, what the player has to know stands under the enemy (RaidView.PlaceNote). */
 .raid-fight__middle { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
 .raid-fight__middle > .raid__why { flex-shrink: 0; margin: 8px 12px 0 0; }
-.computer .screen--low .raid__columns > .raid__column--own { width: 36%; }
-.computer .screen--low .raid__columns > .raid__column--group { width: 28%; }
-.computer .screen--low .raid__column--own > .raid__caption, .computer .screen--low .raid__column--own .raid__caption--next { margin: 4px 0 2px 0; }
-.computer .screen--low .raid__column--own .raid-styles__button { padding-top: 5px; padding-bottom: 5px; font-size: var(--text-13); }
-.computer .screen--low #tower-view .raid__column { padding-top: 10px; padding-bottom: 10px; }
-.computer .screen--low .raid__column--own > .button--danger { padding-top: 4px; padding-bottom: 4px; }
-.computer.text-125 .screen--low .raid__column--own .raid__caption, .computer.text-140 .screen--low .raid__column--own .raid__caption { display: none; }
-.computer.text-140 .screen--low .raid__column--own > .raid__copy { margin-top: 1px; }
-.computer.text-140 .raid__column--own .raid-styles__button { font-size: var(--text-13); }
-.computer.text-140 .screen--low .raid__column--group > .raid-player { margin-top: 3px; padding-top: 3px; padding-bottom: 3px; }
 .computer .raid-player__name, .computer .raid-supply__name { white-space: normal; max-width: 100%; }
-
-/* The gate of the tower: all of this week's first floors stand on a low page as well. */
-.computer .screen--low #tower-view .raid-styles__button { font-size: var(--text-13); }
-.computer.text-140 .screen--low #tower-view .raid-styles__button { margin-right: 2px; padding-left: 0; padding-right: 0; }
-.computer.text-140 .screen--low #tower-view .raid__column--last { width: 32.5%; }
-.computer.text-140 .screen--low #tower-view .raid__column--group { width: 28%; }
-.computer.text-140 .screen--low #tower-view .raid__column--boss { width: 31%; }
-.computer.larger-text .screen--low #tower-view .raid-wave { margin-top: 3px; padding-top: 2px; padding-bottom: 2px; }
-.computer.larger-text .screen--low #tower-view .raid-wave__icon { width: 34px; height: 34px; }
-.computer.larger-text .screen--low #tower-view .raid__column--supplies > .raid__caption { margin-top: 0; }
-.computer .screen--low #tower-view .raid__column--own .raid__copy { margin-top: 3px; font-size: var(--text-15); }
-.computer .screen--low #tower-view .raid__column--own .supply__icon { width: var(--text-17); height: var(--text-17); }
-.computer.larger-text .screen--low #tower-view .raid__column--own .raid__copy { margin-top: 1px; font-size: var(--text-14); }
-.computer.text-140 .screen--low #tower-view .raid__column--own .raid__copy { margin-top: 0; font-size: var(--text-13); }
-.computer.text-140 .screen--low #tower-view .raid__column--own .supply__icon { width: var(--text-15); height: var(--text-15); }
-.computer.text-125 .screen--low #tower-view .raid__copy, .computer.text-140 .screen--low #tower-view .raid__copy { margin-top: 2px; font-size: var(--text-14); }
-.computer.text-140 .screen--low #tower-view .raid-supply__own { font-size: var(--text-13); }
-.computer.text-140 .screen--low #tower-view .raid__column--supplies .raid-wave { margin-top: 2px; padding-top: 0; padding-bottom: 0; }
-
-/* What a raid came to: wider and with a smaller picture where the page is low or the letters are large. */
-.computer.larger-text .raid-result { width: 760px; }
-.computer.larger-text .raid-result__picture { width: 120px; height: 120px; }
-.computer .screen--low .raid-result { width: 900px; }
-.computer .screen--low .raid-result__picture { width: 84px; height: 84px; }
-.computer .screen--low .raid-result__title { margin-top: 4px; }
-.computer .screen--low .raid-result__loot { flex-shrink: 0; margin: 4px 0 6px 0; }
-.computer .screen--low .raid-result__icon { width: 40px; height: 40px; }
-.computer .screen--low .raid-result__item, .computer.text-140 .raid-result__item { margin: 0 12px; }
-.computer .screen--low .raid-result > .raid__button { margin-top: 8px; }
-.computer.larger-text .screen--low .raid-result { padding-top: 10px; padding-bottom: 10px; }
-.computer.larger-text .screen--low .raid-result__picture { display: none; }
-.computer.text-140 .screen--low .raid-result { width: 1120px; max-width: 100%; padding-top: 6px; padding-bottom: 6px; }
-.computer.text-125 .raid-result__picture, .computer.text-140 .raid-result__picture { width: 72px; height: 72px; }
 
 /* The panel of a crafting page: on a low page the work that goes on is said shortly, so that the chosen recipe has the room. */
 .computer .screen--low .crafting-panel { margin-bottom: 6px; padding: 8px 10px; }
@@ -192,18 +117,8 @@
 .computer .screen--low .crafting-item-row { min-height: 32px; padding-top: 1px; padding-bottom: 1px; }
 .computer.text-140 .crafting-stop-after { font-size: var(--text-14); }
 
-/* The large card of the gathering pages: its words end above its buttons, and these keep theirs. */
-.computer.text-125 .button.gather-panel__button { padding-left: 4px; padding-right: 4px; font-size: var(--text-16); }
-.computer.text-140 .button.gather-panel__button { padding-left: 2px; padding-right: 2px; font-size: var(--text-14); }
-.computer.larger-text .screen--low .button.gather-panel__button { min-height: 32px; margin-top: 5px; padding-top: 3px; padding-bottom: 3px; }
-.computer.larger-text .screen--low .gather-panel { padding: 10px 14px 12px 14px; }
-.computer.text-125 .screen--low .gather-panel .gather-card > .landscape { min-height: 30px; margin-bottom: 6px; }
-.computer.text-140 .screen--low .gather-panel .gather-card > .landscape { display: none; }
-
 /* The line about the gold in the shop stays inside of its bar beside the peddler's button. */
 .computer.text-125 .screen--low .shop-view .side-view__header > .detail__name, .computer.text-140 .screen--low .shop-view .side-view__header > .detail__name { font-size: var(--text-20); }
-.computer.text-125 .screen--low .shop-line, .computer.text-140 .screen--low .shop-line { font-size: var(--text-14); }
-.computer.text-125 .screen--low .shop-view .shop-merchant-button, .computer.text-140 .screen--low .shop-view .shop-merchant-button { width: 270px; white-space: normal; font-size: var(--text-14); }
 .computer.text-140 .upgrade-row__side, .computer.text-140 .upgrade-row__buy { width: 244px; }
 .computer.larger-text .town-need__amount { flex-shrink: 0; }
 .computer.larger-text .town-need__name { flex-shrink: 1; white-space: normal; }

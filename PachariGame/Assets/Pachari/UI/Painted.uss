@@ -277,7 +277,9 @@
 .computer .action-card--recipe .action-card__need { flex-direction: row; align-items: center; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .computer .action-card--recipe .action-card__needs--many .action-card__need { margin: 0 9px 0 0; }
 .computer .action-card--recipe .action-card__need-icon { width: 28px; height: 28px; margin: 0 7px 2px 0; padding: 3px; }
-.computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 28px; height: 28px; margin: 0 3px 0 0; }
+.computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 24px; height: 24px; margin: 0 3px 0 0; }
+.computer.larger-text .action-card--recipe .action-card__need { max-width: 100%; }
+.computer.text-125 .action-card--recipe .action-card__need > .action-card__need-name, .computer.text-125 .action-card--recipe .action-card__need > .action-card__need-have { font-size: var(--text-15); }
 .computer .action-card--recipe .action-card__need-have { flex-shrink: 0; margin: 0 7px 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: var(--good); }
 .computer .action-card--recipe .action-card__need--missing .action-card__need-have { color: var(--bad); }
 .computer .action-card--recipe .action-card__needs--many .action-card__need-have { margin: 0; }
@@ -476,7 +478,7 @@
 /* The moon on the water is as bright as the numbers. */
 .computer .catch-group--junk .catch__count, .computer .catch-group--junk .catch__xp { padding: 0; background-color: rgba(0, 0, 0, 0); }
 .catch-group--rare .catch__name { color: var(--gold); }
-.water-catch__summary { margin: 2px 0 0 -14px; padding: 5px 22px 9px 18px; font-size: var(--text-18); white-space: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); align-self: flex-start; }
+.water-catch__summary { margin: 2px 0 0 0; padding: 5px 22px 9px 18px; font-size: var(--text-18); white-space: normal; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); align-self: flex-start; }
 .computer .fishing-menu { background-image: var(--board); -unity-slice-left: var(--board-side); -unity-slice-right: var(--board-side); -unity-slice-top: var(--board-top); -unity-slice-bottom: var(--board-bottom); -unity-slice-scale: var(--board-scale); -unity-slice-type: sliced; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); padding: 24px 30px 26px 30px; }
 .computer .fishing-menu__row, .computer .fishing-menu__row.fishing-menu__row--current { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 .computer .fishing-menu__row:hover { background-color: var(--touch); }
@@ -546,12 +548,14 @@
 .computer .camp-panels .camp-chat__log { border-width: 0; border-radius: 0; background-color: rgba(6, 4, 8, 0.76); }
 
 /* ===== The town: names under the trees, one board with the house that is open, and whoever lives there behind it ===== */
-.computer .town .town__header, .computer .town.town--small .town__header { left: 20px; top: 14px; width: 470px; border-width: 0; border-radius: 0; padding: 12px 20px 14px 20px; }
-.computer .town.town--small .town__header { width: 360px; }
-.computer .town .town__header .detail__name { font-size: var(--text-30); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
+.computer .town .town__header, .computer .town.town--small .town__header { left: 20px; top: 14px; width: 392px; border-width: 0; border-radius: 0; padding: 8px 20px 9px 20px; }
+/* Narrow, so the name of the library has its place beside it. */
+.computer .town.town--small .town__header { width: 220px; }
+.computer .town .town__header .detail__name { font-size: var(--text-28); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town.town--small .town__header .detail__name { font-size: var(--text-24); }
 .computer .town .town__note { margin: 8px 0 0 0; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .town #library-research { position: absolute; left: auto; right: 16px; top: 12px; margin: 0; }
+.computer .town #library-research { position: absolute; left: auto; right: 16px; top: 9px; margin: 0; }
+.computer .town.town--small #library-research { position: relative; right: 0; top: 0; align-self: flex-start; margin: 4px 0 0 0; }
 .computer .town-tag { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 2px 6px; color: var(--words); }
 .computer .town-tag > .town-tag__name { font-size: var(--text-17); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town-tag.town-tag--unknown > .town-tag__name { font-size: var(--text-19); color: var(--bad); }
@@ -1185,7 +1189,10 @@
 .computer .combat-loadout-panel > .next-gear .next-gear__head { flex-shrink: 1; }
 .computer .combat-loadout-panel > .next-gear .next-gear__buttons { flex-shrink: 0; }
 .computer .combat-loadout-panel > .next-gear .next-gear__button { margin: 0 0 0 8px; }
-.computer .combat-loadout-panel .damage-type__points > .button.button--signed { min-height: 46px; padding: 2px 2px 2px 26px; }
+.computer .combat-loadout-panel .damage-type__points > .button.button--signed { min-height: 46px; padding: 2px 0 2px 22px; }
+/* With larger letters the words need the whole button. */
+.computer.larger-text .combat-loadout-panel .damage-type__points > .button.button--signed { padding: 2px; }
+.computer.larger-text .combat-loadout-panel .damage-type__points > .button > .sign { display: none; }
 .computer .combat-loadout-panel > .next-gear .next-gear__title { font-size: var(--text-16); -unity-font-style: bold; color: var(--words-quiet); }
 .computer .combat-stage .combat-loadout-panel > .next-gear > .next-gear__text { display: none; }
 
@@ -1215,6 +1222,10 @@
 /* Under the enemy's health: what comes next, then what it cannot stand, then what it leaves behind. */
 .computer .combat-scene > .move-warning { left: 46.6%; right: 0; top: 0; height: 24px; border-width: 0; border-radius: 4px; overflow: visible; background-color: rgb(18, 8, 7); }
 .computer .combat-scene > .move-warning > .move-warning__fill { border-radius: 4px; }
+/* The sign of the blow stands at the left end of the bar and a little over its edges. */
+.move-warning__sign { display: none; position: absolute; left: 0; top: 50%; width: 40px; height: 40px; margin-top: -20px; }
+.computer .move-warning--signed > .move-warning__sign { display: flex; }
+.computer .move-warning.move-warning--signed { overflow: visible; }
 .computer .combat-scene > .combat-enemy-sheet { position: absolute; left: 46.8%; right: 0; top: 30px; bottom: auto; width: auto; height: 130px; margin: 0; padding: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); }
 .computer .combat-enemy-sheet > .combat-panel-heading, .computer .combat-enemy-sheet .combat-enemy-sheet__drop-heading { display: none; }
 .computer .combat-enemy-sheet .combat-enemy-sheet__stats { flex-direction: row; flex-wrap: wrap; margin: 0; }
@@ -1390,7 +1401,7 @@
 .computer .dungeon-wave__icon { width: 100%; height: auto; max-height: 218px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; margin: 0; }
 .computer .dungeon-wave--boss .dungeon-wave__icon { max-height: 340px; }
 .computer .dungeon-wave--chest .dungeon-wave__icon { max-height: 140px; }
-.computer .dungeon-wave__another { display: flex; position: absolute; left: 24%; right: -24%; bottom: 106px; height: 190px; --unity-image-tint-color: rgb(150, 146, 158); }
+.computer .dungeon-wave__another { display: flex; position: absolute; left: 24%; right: -24%; bottom: 106px; --unity-image-tint-color: rgb(150, 146, 158); }
 .computer .dungeon-wave__words { flex-shrink: 0; width: 100%; height: 92px; align-items: center; justify-content: flex-start; padding-top: 34px; }
 .computer .dungeon-wave__name { margin: 0; padding: 0 4px; font-size: var(--text-19); white-space: normal; -unity-text-align: upper-center; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .game-fonts.computer .dungeon-wave__name { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
@@ -1430,7 +1441,7 @@
 .computer.larger-text .dungeon-wave__words { height: 104px; }
 .computer.larger-text .dungeon-waves { background-position-y: bottom 72px; }
 .computer.larger-text .dungeon-wave--chest { padding-bottom: 104px; }
-.computer.larger-text .dungeon-wave__another { bottom: 118px; height: 60%; }
+.computer.larger-text .dungeon-wave__another { bottom: 118px; }
 .computer.text-140 .dungeon-wave__words { height: 122px; }
 .computer.text-140 .dungeon-waves { background-position-y: bottom 90px; }
 .computer.text-140 .dungeon-wave--chest { padding-bottom: 122px; }
@@ -1990,3 +2001,174 @@
 .computer .contract-card > .contract-card__picture, .computer .contract-now__picture, .computer .pets__shown > .pets__large { padding: 12px; }
 .computer .merchant-offer .merchant-offer__icon, .computer .sold-row .sold-row__picture, .computer .spare-row .sold-row__picture, .computer .welcome-find > .welcome-find__icon, .computer .equipment-tooltip--low > .equipment-tooltip__header > .equipment-tooltip__icon { padding: 4px; }
 .computer .equipment-tooltip__header > .equipment-tooltip__icon { padding: 7px; }
+
+/* ===== Large letters and a low window: words go on two lines before they touch something ===== */
+/* As wide as their column: a label as wide as its own longest word can lose the last letter to a line of its own. */
+.computer .enemy-row__name, .computer .enemy-row__safety, .computer .party--place .raid-card__name, .computer .party--place .raid-card__level, .computer .dungeon-wave__name, .computer .special-card__text, .raid-good__name { width: 100%; }
+.computer.larger-text .enemy-row__safety, .computer.larger-text .shop-view .upgrade-row__level { white-space: normal; }
+.computer.larger-text .shop-view .upgrade-row__body { flex-shrink: 1; min-width: 0; }
+.computer.larger-text .raid-good__name { padding: 0; font-size: var(--text-14); }
+.computer.text-140 .raid-good__name { font-size: var(--text-12); }
+.computer.text-140 .raid-good__edge { font-size: var(--text-13); letter-spacing: -0.5px; }
+.computer.larger-text .water > .water__name { width: 100%; letter-spacing: -0.4px; }
+.computer.text-125 .screen--low .water > .water__name, .computer.text-140 .screen--low .water > .water__name { font-size: var(--text-14); }
+.computer.text-140 .screen--low .place-tile__name { font-size: var(--text-16); }
+.computer.text-125 .camp-goal__line { flex-wrap: wrap; }
+.computer.text-125 .camp-goal__total { margin-left: auto; }
+.computer.larger-text .action-card--recipe > .action-card__buff { letter-spacing: -0.3px; }
+.computer.larger-text .screen--low .action-card--recipe > .action-card__buff { font-size: var(--text-13); letter-spacing: -0.5px; }
+.computer .screen--low .shop-line, .computer.larger-text .shop-line { width: 430px; }
+.computer.larger-text .screen--low .shop-line { top: 2px; width: 400px; padding: 22px 26px 12px 24px; font-size: var(--text-14); }
+.computer.text-140 .screen--low .shop-line { font-size: var(--text-13); }
+/* The peddler stands on the other side of the note, and is not under it. */
+.computer .screen--low .shop-view .shop-merchant-button, .computer.larger-text .shop-view .shop-merchant-button { right: 524px; }
+.computer.larger-text .screen--low .shop-view .shop-merchant-button { right: 494px; }
+.computer.larger-text .screen--low .shop-view .shop-merchant-button, .computer.text-125 .shop-view .shop-merchant-button, .computer.text-140 .shop-view .shop-merchant-button { top: 2px; max-width: 280px; padding: 3px 14px; white-space: normal; }
+.computer.text-125 .shop-view .side-view__header, .computer.text-140 .shop-view .side-view__header { min-height: 70px; }
+.computer.larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { height: auto; padding: 0; font-size: var(--text-14); }
+.computer.text-140 .town.town--small .town__header { width: 430px; }
+.computer.larger-text .screen--low .dungeon-tab__level > .dungeon-tab__word { display: none; }
+.computer.larger-text .fishing-menu__title { white-space: normal; }
+.unknown-picture__sign { width: 72%; height: 72%; max-width: 72px; max-height: 72px; flex-shrink: 0; margin: 0; }
+.quest-board-line__sign { width: 44px; height: 44px; flex-shrink: 0; margin: 0 12px 0 0; }
+.combat-stat-row__sign { width: 28px; height: 28px; flex-shrink: 0; margin: 0 6px 0 0; }
+/* The word of a slot is as wide as it is long: the number stands beside it. */
+.computer .gear-slot--counted .gear-slot__word { right: auto; max-width: 66%; }
+/* The keyboard gets the same light as the mouse. */
+.computer.feel-keys .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
+.computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-slice-scale: 0.24px; border-radius: 0; }
+
+/* ===== A low window: less than 1,000 lines at the chosen size of the letters ===== */
+.computer .screen--low .crafting-panels > .crafting-panel { padding: 14px 22px 12px 22px; }
+.computer .screen--low .gather-panel .gather-card > .action-card__needs { max-width: 100%; }
+.computer.text-140 .special-card__picture { width: 62px; height: 62px; }
+.computer .screen--low .bank__search { width: 180px; }
+
+/* The party on a low window or with large letters: class and role stand below each other, so nothing runs out of the page. */
+.computer .screen--low .party--place .party-own__choices,
+.computer.larger-text .party--place .party-own__choices { flex-direction: column; justify-content: flex-end; }
+.computer .screen--low .party--place .party-own__style,
+.computer.larger-text .party--place .party-own__style { flex-direction: row; flex-wrap: wrap; align-items: center; flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0 0 6px 0; }
+.computer .screen--low .party--place .party-own__style > .raid-supply__line,
+.computer.larger-text .party--place .party-own__style > .raid-supply__line { width: auto; }
+.computer .screen--low .party--place .party-own__style > .raid-styles,
+.computer.larger-text .party--place .party-own__style > .raid-styles { width: auto; margin-right: 8px; }
+.computer .screen--low .party--place .party-own__style > .party-own__right,
+.computer.larger-text .party--place .party-own__style > .party-own__right,
+.computer .screen--low .party--place .party-own__style > .raid__potions,
+.computer.larger-text .party--place .party-own__style > .raid__potions,
+.computer .screen--low .party--place .party-own__style > .damage-type,
+.computer.larger-text .party--place .party-own__style > .damage-type,
+.computer .screen--low .party--place .party-own__roles,
+.computer.larger-text .party--place .party-own__roles { width: 100%; }
+.computer .screen--low .party--place .party-bar { min-height: 0; flex-shrink: 0; }
+.computer .screen--low .party--place .raid-cards { flex-shrink: 0; }
+.computer .screen--low .party--place .raid-card__picture { height: 84px; }
+.computer .screen--low .party--place .raid-dungeon__picture { height: 68px; }
+.computer .screen--low .party--place .raid-dungeon .raid-card__name { padding: 0 0 9px 0; font-size: var(--text-15); }
+.computer.larger-text .party--place .raid-dungeon .raid-card__name { padding: 0 0 10px 0; font-size: var(--text-15); }
+.computer.text-140 .party--place .raid-dungeon .raid-card__name { font-size: var(--text-13); }
+/* Large letters on a low window: what the hover says as well is left out, and the boss stands in the row above only. */
+.computer.larger-text .screen--low .party--place .party-own__role, .computer.larger-text .screen--low .party--place .party-own__hint--quiet, .computer.larger-text .screen--low .party--place .raid-stand { display: none; }
+.computer.larger-text .screen--low .party--place .raid-card__picture { height: 62px; }
+.computer.larger-text .screen--low .party--place .raid-card__name { padding: 0 2px 9px 2px; font-size: var(--text-16); }
+.computer.larger-text .screen--low .party--place .raid-card__level, .computer.larger-text .screen--low .party--place .raid-card__mark { font-size: var(--text-14); }
+.computer.text-140 .screen--low .party--place .raid-card__mark { display: none; }
+.computer.text-140 .screen--low .party--place .party-own__style > .raid-supply__line { display: none; }
+.computer.text-140 .screen--low .party--place .button.raid-styles__button--role { margin-right: 4px; font-size: var(--text-14); }
+.computer.text-140 .screen--low .party--place .party-seat__state, .computer.text-140 .screen--low .party--place .party-seat--free .party-seat__name { font-size: var(--text-14); }
+.computer.larger-text .screen--low .party--place .raid-dungeon .raid-card__name { display: none; }
+.computer.larger-text .screen--low .party--place .party-seat .party-seat__icon { width: 96px; height: 96px; }
+.computer.larger-text .screen--low .party--place .raid__heading { font-size: var(--text-28); }
+.computer.larger-text .screen--low .party--place .raid__copy { margin: 2px 0 0 0; font-size: var(--text-16); }
+
+/* The tower with the largest letters on a low window. */
+.computer.text-140 .screen--low #tower-view.tower--place .raid__copy { margin: 2px 0 0 0; font-size: var(--text-15); }
+.computer.text-140 .screen--low #tower-view.tower--place .raid-supply__name { font-size: var(--text-16); }
+.computer.text-140 .screen--low #tower-view.tower--place .raid-supply__own { font-size: var(--text-14); }
+
+/* A dungeon with large letters on a low window: potions and arrows stand beside each other, and the shelf of chests is lower. */
+.computer .dungeon-bring { flex-shrink: 0; }
+.computer.larger-text .screen--low .dungeon-bring > .supply-text__supplies { flex-direction: row; flex-wrap: wrap; }
+.computer.larger-text .screen--low .dungeon-bring > .supply-text__supplies > .supply { margin-right: 20px; }
+.computer.larger-text .screen--low .dungeon-view .combat-area-picker { height: 100px; background-position-y: top 60px; }
+.computer.larger-text .screen--low .dungeon-tab__chest { height: 62px; }
+.computer.larger-text .screen--low .dungeon-view > .enemies__head { top: 106px; }
+.computer.larger-text .screen--low .dungeon-view .dungeon-card__title { font-size: var(--text-30); }
+.computer.larger-text .screen--low .dungeon-preview .encounter-kicker { display: none; }
+.computer.larger-text .screen--low .dungeon-foot__go > .take-best { min-height: 40px; margin-bottom: 6px; }
+.computer.larger-text .screen--low .dungeon-foot__go > .dungeon-start { min-height: 46px; }
+
+/* The six elements stand in one row where there is room for it, each as wide as its word. */
+.computer .party--place .damage-type__elements > .button.button--signed.damage-type__middle, .computer .tower--place .damage-type__elements > .button.button--signed.damage-type__middle,
+.computer.larger-text .party--place .damage-type__elements > .button.button--signed, .computer.larger-text .party--place .damage-type__elements > .button.button--signed.damage-type__middle,
+.computer.larger-text .tower--place .damage-type__elements > .button.button--signed, .computer.larger-text .tower--place .damage-type__elements > .button.button--signed.damage-type__middle { width: auto; padding: 2px 8px 11px 8px; }
+.computer .party--place .party-seat__words { width: 100%; align-items: center; }
+/* The words above the fight stand on the sky, and there is a moon in it. */
+.computer .party--place .raid-fight__clock, .computer .tower--place .raid-fight__clock { padding: 0 10px 2px 10px; border-radius: 4px; background-color: rgba(8, 6, 12, 0.72); }
+.computer .party--place .raid-player__state { padding-left: 10px; }
+.computer.text-140 .party--place .raid-player__state { font-size: var(--text-15); }
+
+/* What can be clicked at the top gets the same soft light everywhere, under the mouse and for the keyboard. */
+.computer .header .header__right .header-new-button:hover:enabled, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover,
+.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
+
+/* The bank on a low window: the tools have their own row, or they lie over "Get more slots". */
+.computer .screen--low .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
+
+/* Fishing on a low window: the rod is smaller, so the catch below it is seen whole. */
+.computer .screen--low .water-front { min-height: 214px; }
+.computer .screen--low .water-front__rod { width: 210px; height: 210px; }
+.computer .screen--low .water-catch { margin-top: 4px; }
+
+/* The large card of a gathering page with much to find, on a low window or with large letters. */
+.computer .screen--low .gather-panel .gather-card--many .action-card__top, .computer.larger-text .gather-panel .gather-card--many .action-card__top { margin-bottom: 2px; }
+.computer .screen--low .gather-panel .gather-card.gather-card--many > .action-card__needs, .computer.larger-text .gather-panel .gather-card.gather-card--many > .action-card__needs { max-width: 100%; margin-top: 4px; }
+.computer .screen--low .gather-panel .gather-card--many .action-card__need-icon, .computer.larger-text .gather-panel .gather-card--many .action-card__need-icon { width: 34px; height: 34px; }
+.computer .screen--low .gather-panel .gather-card--many > .bar, .computer.larger-text .gather-panel .gather-card--many > .bar { margin-top: 9px; }
+.computer .screen--low .gather-panel__buttons, .computer.larger-text .gather-panel__buttons { margin-top: 12px; }
+
+/* The floors of the tower: with larger letters the names get more room beside the shelf. */
+.computer .screen--low .tower--place .tower-floors > .raid-wave, .computer.larger-text .tower--place .tower-floors > .raid-wave { background-size: 38% 28px; }
+.computer .screen--low .tower--place .tower-floors > .raid-wave > .raid-wave__icon, .computer.larger-text .tower--place .tower-floors > .raid-wave > .raid-wave__icon,
+.computer .screen--low .tower--place .tower-floors .tower-floor__edge, .computer.larger-text .tower--place .tower-floors .tower-floor__edge { width: 38%; }
+.computer .screen--low .tower--place .tower-floors > .raid-wave > .raid-supply__body, .computer.larger-text .tower--place .tower-floors > .raid-wave > .raid-supply__body { margin: 0 0 4px 16px; }
+.computer.larger-text #tower-view.tower--place .raid-wave .raid-supply__name { font-size: var(--text-17); }
+.computer.larger-text #tower-view.tower--place .raid-wave .raid-supply__own { font-size: var(--text-15); }
+.computer.larger-text .screen--low #tower-view.tower--place .raid-wave .raid-supply__name { font-size: var(--text-14); }
+.computer.larger-text .screen--low #tower-view.tower--place .raid-wave .raid-supply__own { font-size: var(--text-14); }
+
+/* A fight in the tower on a low window. */
+.computer .screen--low #tower-view.tower--place .raid__column--own .raid__copy { margin: 2px 0 0 0; font-size: var(--text-15); }
+.computer .screen--low .tower--place .raid__column--own > .button--danger, .computer .screen--low .party--place .raid__column--own > .button--danger { min-height: 38px; }
+
+/* The tasks of the camp in a narrow camp: the number stands below the words. */
+.computer.text-125 .camp--narrow .camp-goal__line { flex-shrink: 0; }
+.computer.text-125 .camp--narrow .camp-goal__name { width: 100%; }
+
+/* What a raid came to, on a low window: the same picture with smaller things on it. */
+.computer .screen--low .party--place .raid-result__title, .computer .screen--low .tower--place .raid-result__title { font-size: var(--text-30); }
+.computer .screen--low .party--place .raid-result__loot { margin-top: 8px; background-position-y: top 66px; }
+.computer .screen--low .party--place .raid-result__item { width: 118px; }
+.computer .screen--low .party--place .raid-result__icon { width: 68px; height: 68px; }
+.computer .screen--low .party--place .raid-party { margin-top: 8px; }
+.computer .screen--low .raid-party__one { width: 128px; }
+.computer .screen--low .raid-party__figure { width: 96px; height: 96px; }
+.computer .screen--low .party--place .raid-result > .raid__button, .computer .screen--low .tower--place .raid-result .raid__button { min-height: 46px; margin-top: 10px; }
+.computer.larger-text .screen--low .party--place .raid-result__line { margin-top: 2px; font-size: var(--text-16); }
+.computer.larger-text .screen--low .party--place .raid-result__pay { margin-top: 4px; font-size: var(--text-18); }
+.computer.larger-text .screen--low .raid-party__figure { width: 72px; height: 72px; }
+.computer .screen--low .gather-panel .gather-card .action-card__name { font-size: var(--text-32); }
+/* Large letters on a low window: the own part of the tower and of a fight is wider, and what a class still needs stands small below its name. */
+.computer.larger-text .screen--low #tower-view.tower--place .raid__column--last { width: 29%; }
+.computer.larger-text .screen--low .tower--place .button.raid-styles__button { margin-right: 2px; padding: 2px 4px 11px 4px; font-size: var(--text-14); }
+.computer.text-140 .screen--low .tower--place .button.raid-styles__button { font-size: var(--text-13); }
+.computer.larger-text .screen--low #tower-view.tower--place .raid__column--own, .computer.larger-text .screen--low .party--place .raid__column--own { width: 33%; }
+.computer.larger-text .screen--low #tower-view.tower--place .raid__column--own .raid__copy { margin: 1px 0 0 0; font-size: var(--text-14); }
+.computer.text-140 .screen--low #tower-view.tower--place .raid__column--own .raid__copy { margin: 0; font-size: var(--text-13); }
+/* What a raid came to, with the largest letters on a low window. */
+.computer.text-140 .screen--low .party--place .raid-result__loot { margin-top: 4px; background-position-y: top 46px; }
+.computer.text-140 .screen--low .party--place .raid-result__item { width: 148px; }
+.computer.text-140 .screen--low .party--place .raid-result__icon { width: 48px; height: 48px; margin-bottom: 26px; }
+.computer.text-140 .screen--low .party--place .raid-result__item > .raid__copy { font-size: var(--text-13); }
+.computer.text-140 .screen--low .raid-party__figure { width: 56px; height: 56px; }

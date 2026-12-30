@@ -42,12 +42,12 @@ namespace Pachari.UI
             if (!StoryNames.IsHidden(enemy.Id) && BossMoves.Of(enemy.Id) is { Count: > 0 } moves)
             {
                 BookSection(list, "Its moves");
-                foreach (var move in moves) RecordRow(list, move.Name, move.Text, "");
+                foreach (var move in moves) RecordRow(list, move.Name, move.Text, "", Signs.Of(move));
             }
             if (form != null)
             {
                 BookSection(list, $"{form.Name}, below half health");
-                foreach (var move in form.Moves) RecordRow(list, move.Name, move.Text, "");
+                foreach (var move in form.Moves) RecordRow(list, move.Name, move.Text, "", Signs.Of(move));
             }
 
             BookSection(list, "Steps");

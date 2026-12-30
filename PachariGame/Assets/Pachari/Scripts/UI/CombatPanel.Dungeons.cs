@@ -131,6 +131,7 @@ namespace Pachari.UI
             {
                 var another = new Image { image = enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 another.AddToClassList("dungeon-wave__another");
+                picture.RegisterCallback<GeometryChangedEvent>(e => another.style.height = e.newRect.height * .87f); // a little further away than the first
                 root.Insert(0, another);
             }
             var words = Box("dungeon-wave__words");

@@ -39,6 +39,7 @@ namespace Pachari.Tests
             (e => e.ClassListContains("town-need__picture"), "the name of the item beside it does the same"),
             (e => e.ClassListContains("town-need__source"), "the name of the item beside it does the same"),
             (e => e.ClassListContains("content-toast"), "goes away by itself, and every one leads to a page that has its own way"),
+            (e => e.name == "chest-opening", "a click anywhere shows everything at once, a later one beside the window closes it: the first press on a button and B do"),
         };
 
         private static readonly string[] BankItems = { "pine_logs", "bronze_sword", "minor_health_potion", "cooked_minnow" };
@@ -423,8 +424,8 @@ namespace Pachari.Tests
             Assert.AreEqual(person.Portrait == PeoplePages.NoPortrait ? 0 : person.Portraits.Count, pictures.Count);
             foreach (var picture in pictures)
             {
-                Assert.AreEqual(280f, picture.layout.width, 1f);
-                Assert.AreEqual(280f, picture.layout.height, 1f);
+                Assert.AreEqual(380f, picture.layout.width, 1f);
+                Assert.AreEqual(380f, picture.layout.height, 1f);
                 Assert.LessOrEqual(picture.worldBound.xMax, page.contentViewport.worldBound.xMax, "not cut off");
             }
             var texts = page.Query<Label>(className: "stories__text").ToList();

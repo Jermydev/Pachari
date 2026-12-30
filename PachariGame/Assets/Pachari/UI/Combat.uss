@@ -52,9 +52,6 @@
 .computer .screen--low .combat-stage__health-row { margin-bottom: 7px; }
 .computer .screen--low .combat-health-card { padding-top: 4px; padding-bottom: 6px; }
 .computer .screen--low .combat-health-card__name { margin-bottom: 2px; }
-.computer .screen--low .combat-loadout-panel > .next-gear > .next-gear__text { display: none; } /* it stands there while a fight is chosen */
-.computer .screen--low .combat-stage--choosing .combat-loadout-panel > .next-gear > .next-gear__text { display: flex; }
-.computer.text-140 .screen--low .combat-stage--choosing .combat-loadout-panel > .next-gear > .next-gear__text { display: none; } /* the mouse over the box tells it */
 .larger-text .combat-stage--narrow .enemies__head { flex-wrap: wrap; }
 .larger-text .combat-stage--narrow .enemies__head > .combat-region__description { flex-basis: auto; flex-grow: 0; width: 98%; margin: 2px 6px 0 6px; }
 .computer .screen--low .combat-enemy-sheet__stats { margin-bottom: 7px; }
@@ -236,8 +233,6 @@
 .computer .damage-type__elements > .button.button--signed { width: 30.5%; padding-left: 24px; font-size: var(--text-14); }
 .computer .damage-type__elements > .button.button--signed.damage-type__middle { width: 37%; }
 .computer.larger-text .damage-type__elements > .button.button--signed, .computer.larger-text .damage-type__elements > .button.button--signed.damage-type__middle { width: 32%; padding-left: 2px; }
-.computer .screen--low .party .damage-type__elements > .button.button--signed { width: 16.2%; padding-left: 2px; font-size: var(--text-13); }
-.computer .screen--low .party .damage-type__points > .button.button--signed { padding-top: 2px; min-height: 40px; }
 
 /* ===== A low screen ===== */
 .screen--low .place-tile { min-height: 104px; margin-bottom: 7px; padding: 4px 8px; }

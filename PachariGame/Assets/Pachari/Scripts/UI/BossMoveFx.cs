@@ -18,6 +18,7 @@ namespace Pachari.UI
 
         private readonly VisualElement scene, foe, layer, veil, warning, fill;
         private readonly Label words, alert;
+        private readonly Image sign;
         private readonly VisualElement[] puffs = new VisualElement[Puffs];
         private readonly IVisualElementScheduledItem timer;
         private readonly Func<(BossMove move, double seconds)> coming;
@@ -70,6 +71,7 @@ namespace Pachari.UI
             words.AddToClassList("move-warning__text");
             warning.Add(fill);
             warning.Add(words);
+            warning.Add(sign = Signs.Picture(null, "move-warning__sign"));
             warning.style.display = DisplayStyle.None;
             scene.Add(warning);
             alert = new Label("!") { name = "heavy-blow-alert", pickingMode = PickingMode.Ignore };
@@ -126,9 +128,16 @@ namespace Pachari.UI
             fill.style.backgroundColor = UnderWords(struckBack ? new Color(.96f, .67f, .16f) : new Color(.33f, .61f, .32f));
             fill.style.width = Length.Percent(100f);
             words.text = GuardRules.Shout(struckBack);
+            ShowSign(null);
             warning.style.display = DisplayStyle.Flex;
             warning.BringToFront();
             heldTimer.ExecuteLater(HeldMs);
+        }
+
+        private void ShowSign(Texture2D picture)
+        {
+            sign.image = picture;
+            warning.EnableInClassList("move-warning--signed", picture != null);
         }
 
         private void HideHeld()
@@ -195,6 +204,7 @@ namespace Pachari.UI
                 if (IsCalled(isOpen(), LivelyTouches.IsShown(scene), !GameSettings.InBackground, isSameBlow)) Call();
                 var (colour, _) = ColoursOf(move.Look);
                 fill.style.backgroundColor = UnderWords(colour);
+                ShowSign(Signs.Of(move));
                 warning.style.display = DisplayStyle.Flex;
                 warning.BringToFront();
             }

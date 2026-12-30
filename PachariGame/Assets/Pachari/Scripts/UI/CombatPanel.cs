@@ -564,7 +564,12 @@ namespace Pachari.UI
             AddEnemyStat("Armor", enemy.Armour.ToString(), "quiet");
             AddEnemyStat("Magic ward", enemy.MagicWard.ToString(), "quiet");
             AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {WeakSpots.WhyOf(enemy.Id)}".Trim();
-            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id)) AddEnemyStat("Boss move", move.Name, "move").parent.tooltip = $"{move.Name}: {move.Text}";
+            foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id))
+            {
+                var row = AddEnemyStat("Boss move", move.Name, "move").parent;
+                row.tooltip = $"{move.Name}: {move.Text}";
+                if (Signs.Of(move) is { } sign) row.Insert(1, Signs.Picture(sign, "combat-stat-row__sign"));
+            }
             AddEnemyStat("XP a win", enemy.ExperienceReward.ToString("N0"), "xp");
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)

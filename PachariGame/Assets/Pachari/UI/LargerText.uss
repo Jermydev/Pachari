@@ -146,12 +146,12 @@
 .larger-text .combat-enemy-sheet { width: var(--lt-sheet); }
 .larger-text .combat-loadout-panel { width: var(--lt-gear); }
 .larger-text .combat-stat-row { flex-wrap: wrap; }
-.larger-text .party .raid-cards .raid-card, .larger-text .party .raid-cards .raid-card:hover { padding-left: 8px; padding-right: 4px; margin-right: 8px; }
-.larger-text .party .raid-cards .raid-card__picture { width: 46px; margin-right: 6px; }
-.larger-text .party .raid-cards--narrow .raid-card__picture { width: 34px; margin-right: 4px; }
-.text-140 .party .raid-card__name { font-size: var(--text-14); }
-.text-140 .party .raid-cards--narrow .raid-card__name { font-size: var(--text-13); }
-.text-140 .party .raid-cards--narrow .raid-card__picture { width: 26px; }
+.larger-text .party--lying .raid-cards .raid-card, .larger-text .party--lying .raid-cards .raid-card:hover { padding-left: 8px; padding-right: 4px; margin-right: 8px; }
+.larger-text .party--lying .raid-cards .raid-card__picture { width: 46px; margin-right: 6px; }
+.larger-text .party--lying .raid-cards--narrow .raid-card__picture { width: 34px; margin-right: 4px; }
+.text-140 .party--lying .raid-card__name { font-size: var(--text-14); }
+.text-140 .party--lying .raid-cards--narrow .raid-card__name { font-size: var(--text-13); }
+.text-140 .party--lying .raid-cards--narrow .raid-card__picture { width: 26px; }
 .larger-text .music-volume__name { width: 92px; }
 .larger-text .raid-card__level, .larger-text .raid-supply__name { white-space: normal; }
 .larger-text .action-card__bank-pill > .action-card__need-have { overflow: visible; }

@@ -692,7 +692,7 @@ namespace Pachari.Tests
                         var parts = cards[i].Query<Label>().ToList().Where(l => l.text.Length > 0 && IsDrawn(l)).ToList();
                         foreach (var part in parts)
                         {
-                            if (part.worldBound.yMax > box.yMax - 2f || part.worldBound.xMax > box.xMax - 2f || part.worldBound.yMin < box.yMin) wrong.Add($"{tab}, {Name(cards[i])}: {part.text} ends outside its box");
+                            if (part.worldBound.yMax > box.yMax - 2f || part.worldBound.xMax > box.xMax - 2f || part.worldBound.yMin < box.yMin) wrong.Add($"{tab}, {Name(cards[i])}: {part.text} ends outside its box, {part.worldBound} in {box}");
                             foreach (var other in parts) if (other != part && other.worldBound.Overlaps(new Rect(part.worldBound.x + 1f, part.worldBound.y + 2f, part.worldBound.width - 2f, part.worldBound.height - 4f))) wrong.Add($"{tab}, {Name(cards[i])}: {part.text} lies over {other.text}");
                         }
                         var name = cards[i].Q<Label>(className: "action-card__name");

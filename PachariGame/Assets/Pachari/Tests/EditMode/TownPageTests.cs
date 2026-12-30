@@ -102,7 +102,7 @@ namespace Pachari.Tests
                     if (tag.style.marginTop.keyword == StyleKeyword.Null) continue;
                     // The market makes room for the name of the notice board, and no more than it needs.
                     if (tag.name == "town-tag-market") Assert.Less(tag.worldBound.yMin - root.Q("town-tag-" + TownBoard.Id).worldBound.yMax, 7f, $"{levels}: {tag.name} has moved too far down");
-                    else if (text == 100) Assert.Fail($"{levels}: {tag.name} has moved for the box");
+                    else if (text == 100) Assert.Fail($"{levels}: {tag.name} has moved for the box by {tag.resolvedStyle.marginTop}, {tag.worldBound} and {head}");
                 }
                 var board = root.Q("town-board").worldBound;
                 Assert.IsTrue(host.Contains(board.min) && host.Contains(board.max), $"{levels}: the notice board is cut off");

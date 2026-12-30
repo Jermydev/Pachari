@@ -31,6 +31,8 @@ namespace Pachari.UI
         public static Texture2D Points(CombatDamageType type) => Of("points_" + type.ToString().ToLowerInvariant());
 
         public static Texture2D Of(MoveKind move) => Of("move_" + move.ToString().ToLowerInvariant());
+        /// <summary>None for the plain heavy blow of a strong enemy: it has no name of its own.</summary>
+        public static Texture2D Of(BossMove move) => move == null || move.IsOfStrong ? null : Of(move.Kind);
         /// <summary>What the boss does, not what helps against it. The two rules that the story tells of last have none yet.</summary>
         public static Texture2D Of(BossRule rule) => Of("rule_" + rule.BossId);
         /// <summary>For the second set of special attacks. The other goods of the contracts show what they are.</summary>

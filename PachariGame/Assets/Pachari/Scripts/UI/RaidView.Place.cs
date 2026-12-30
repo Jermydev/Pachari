@@ -40,6 +40,7 @@ namespace Pachari.UI
         {
             onPhone = on;
             Element.EnableInClassList("party--place", !on);
+            Element.EnableInClassList("party--lying", on);
             foreach (var (label, words) in captions) label.text = on ? words.ToUpperInvariant() : words;
             (on ? fightPicture.parent : ownColumn).Add(leaveButton);
 

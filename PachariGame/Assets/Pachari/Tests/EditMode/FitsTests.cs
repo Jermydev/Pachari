@@ -99,7 +99,7 @@ namespace Pachari.Tests
 
         private static bool Scrolls(ScrollView view) => view.contentContainer.layout.height > view.contentViewport.layout.height + 1f;
 
-        private void AllFits() => CollectionAssert.IsEmpty(wrong.Distinct());
+        private void AllFits() => Assert.IsEmpty(wrong, string.Join("\n", wrong.Distinct()));
 
         [Test]
         public void TheCampTasksAndTheChatOfFourAreSeenWhole()
@@ -455,7 +455,14 @@ namespace Pachari.Tests
                 peddler.text = "The Gloam Peddler is here · See his wares";
                 peddler.style.display = DisplayStyle.Flex;
                 Frames();
+                // The note hangs over the lower edge of the head. It lies on nothing else and is seen whole.
+                var note = bar.Q<Label>(className: "shop-line");
+                LookOver(where, note);
+                var beside = root.Q(className: "shop-view").Query<Button>().ToList().Where(b => IsSeen(b) && Meet(b.worldBound, note.worldBound)).Select(b => b.text).ToList();
+                if (beside.Count > 0) wrong.Add($"{where}: the note lies over {string.Join(", ", beside)}");
+                note.style.display = DisplayStyle.None;
                 LookOver(where, bar);
+                note.style.display = StyleKeyword.Null;
                 Call("ShowTown");
                 ((TownView)Get("town")).Select("apothecary");
                 Call("RefreshTownRebuild");

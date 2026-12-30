@@ -169,12 +169,13 @@ namespace Pachari.UI
             searchRows.Add((row, open));
         }
 
-        /// <summary>Three question marks where the picture of a thing would be that the player has not found.</summary>
-        private static VisualElement UnknownPicture(params string[] styles)
+        /// <summary>The sign for "not found yet" where the picture of a thing would be, on the phone three question marks.</summary>
+        private VisualElement UnknownPicture(params string[] styles)
         {
             var box = Div("unknown-picture");
             foreach (string style in styles) box.AddToClassList(style);
-            box.Add(Plain(Words(Finds.Unknown, "unknown-picture__marks")));
+            if (!phoneLayout && Signs.NotFoundYet is { } sign) box.Add(Signs.Picture(sign, "unknown-picture__sign"));
+            else box.Add(Plain(Words(Finds.Unknown, "unknown-picture__marks")));
             return box;
         }
 

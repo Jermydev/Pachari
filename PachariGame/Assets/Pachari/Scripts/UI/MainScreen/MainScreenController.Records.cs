@@ -58,7 +58,7 @@ namespace Pachari.UI
         private void RecordItem(VisualElement parent, Pachari.Items.ItemDefinition item, string note, string value, bool muted = false) =>
             RegisterItemTooltip(RecordRow(parent, item.DisplayName, note, value, item.Icon, muted), item);
 
-        private static void UnknownRow(ScrollView list, string hint)
+        private void UnknownRow(ScrollView list, string hint)
         {
             RecordRow(list, Finds.Unknown, hint, "Not found yet", null, true);
             var row = list[list.childCount - 1];

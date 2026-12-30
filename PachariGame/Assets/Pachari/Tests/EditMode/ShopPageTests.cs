@@ -158,7 +158,7 @@ namespace Pachari.Tests
             bool IsOpen(string kind) => root.Q("shop-row-" + kind).parent.ClassListContains("shop-fold--open");
             Assert.IsFalse(IsOpen("upgrades"));
             Assert.IsFalse(IsOpen("space"));
-            StringAssert.Contains("from Woodcutting level", root.Q("shop-row-space").Q<Label>(className: "shop-fold__note").text);
+            StringAssert.Contains("requires Woodcutting level", root.Q("shop-row-space").Q<Label>(className: "shop-fold__note").text);
             Press(root.Q<Button>("shop-row-space"));
             Assert.IsTrue(IsOpen("space"));
             Call("ShowShop");

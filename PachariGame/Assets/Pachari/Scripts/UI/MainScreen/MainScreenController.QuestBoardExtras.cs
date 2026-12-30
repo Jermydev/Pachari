@@ -118,6 +118,7 @@ namespace Pachari.UI
             PlaceQuestHead();
             SetDisplay(questActBanner, boardTab != BoardTab.Story == phoneLayout); // on the phone the main story has its own button above, on a computer the act stands here
             SetDisplay(achievementChoice, boardTab == BoardTab.Achievements);
+            if (bountySign != null) SetDisplay(bountySign, boardTab == BoardTab.Bounties);
             foreach (var view in new[] { questActiveButton, questAllButton, questCompletedButton }) SetDisplay(view, boardTab == BoardTab.Story);
             RefreshFireSign();
             if (boardTab != BoardTab.Bounties) questList.RemoveFromClassList("quest-board-list--beside");

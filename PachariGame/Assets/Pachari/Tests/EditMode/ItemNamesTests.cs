@@ -23,6 +23,7 @@ namespace Pachari.Tests
             ("item-window__name", "the window of that very item"), ("equipment-tooltip", "the item card itself"), ("item-toast", "goes away by itself"),
             ("content-toast", "goes away by itself"), ("resource-changes", "goes away by itself"), ("archives-title", "the page of that very item"),
             ("item-window__heading", "the window of that very item"),
+            ("water__rod", "which rod a water needs: all rods lie on the page below with their pictures, and the name has the card"),
         };
 
         private void LayOut() { for (int i = 0; i < 3; i++) root.panel.GetType().GetMethod("ValidateLayout").Invoke(root.panel, null); }

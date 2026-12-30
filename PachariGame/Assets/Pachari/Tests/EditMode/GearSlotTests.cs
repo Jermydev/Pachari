@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
-    /// <summary>Worn gear: the picture fills its slot, and one whole word lies over it.</summary>
+    /// <summary>Worn gear: one whole word stands at the bottom of its slot, and the picture fills all that is left above it.</summary>
     public class GearSlotTests : PageTests
     {
         private void Frames() { for (int i = 0; i < 4; i++) Picture(300); }
@@ -19,17 +19,17 @@ namespace Pachari.Tests
         private static Label Count(VisualElement slot) => slot.Q<Label>(className: "gear-slot__count");
         private static bool Seen(VisualElement e) => e.resolvedStyle.display != DisplayStyle.None;
 
-        /// <summary>On the gear board of the fight the things hang without a word: the name is on the card one gets by pointing at it.</summary>
-        private static void AllAreRight(List<VisualElement> slots, string where, bool withWords = true)
+        private static void AllAreRight(List<VisualElement> slots, string where)
         {
             Assert.IsNotEmpty(slots, where);
             foreach (var slot in slots)
             {
                 var (word, count, room) = (Word(slot), Count(slot), slot.contentRect);
                 string which = $"{where}: {word.text}";
-                Assert.AreEqual(room.height - 4f, slot.Q(className: "gear-slot__picture").layout.height, 1f, which);
+                var picture = slot.Q(className: "gear-slot__picture");
+                Assert.GreaterOrEqual(picture.layout.height, room.height - 28f, which);
+                Assert.LessOrEqual(picture.worldBound.yMax, slot.worldBound.yMax - 3f, which);
                 Assert.IsTrue(word.text.Length > 0, which);
-                if (!withWords && !Seen(word)) continue;
                 Assert.IsTrue(Seen(word), which);
                 float Wide(Label label) => label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
                 bool beside = count.text.Length > 0 && count.worldBound.yMax > word.worldBound.yMin + 3f;
@@ -39,7 +39,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void InAFightThePictureFillsTheSlotAndTheWordIsWholeAtEverySizeOfText()
+        public void InAFightThePictureFillsWhatTheWordLeavesAndTheWordIsWholeAtEverySizeOfText()
         {
             var session = Play(99, true);
             var worn = new[] { "worldheart_helmet", "worldheart_chestplate", "worldheart_boots", "cinderhorn_greatsword" }.Select(database.FindItem).ToList();
@@ -52,8 +52,7 @@ namespace Pachari.Tests
                 TextAt(percent);
                 Frames();
                 var slots = root.Q("combat-equipment-slots").Query(className: "gear-slot").ToList();
-                AllAreRight(slots, $"fight at {percent}%", false);
-                Assert.IsTrue(slots.Where(s => !s.ClassListContains("gear-slot--empty")).All(s => !Seen(Word(s))), "what one wears is a picture");
+                AllAreRight(slots, $"fight at {percent}%");
                 VisualElement Slot(string word) => slots.First(s => Word(s).text == word);
                 Assert.IsTrue(Slot("Ring").ClassListContains("gear-slot--empty"));
                 Assert.IsTrue(Slot("Both hands").ClassListContains("gear-slot--taken"));

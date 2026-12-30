@@ -23,7 +23,7 @@ namespace Pachari.Tests
         private static string Sign(Slider slider) => slider.Q("slider-tip").Q<Label>().text;
 
         [TearDown]
-        public void AComputerAgain() { Set("phoneLayout", false); root.RemoveFromClassList("phone"); }
+        public void AComputerAgain() { Set("phoneLayout", false); root.RemoveFromClassList("phone"); root.AddToClassList("computer"); }
 
         /// <summary>The list is longer than the window. Every song can be reached, and nothing is cut off, on every size of screen and of letters.</summary>
         [Test] public void EverySongCanBeReachedAndNothingIsCutOff() => Cases.Run(this);
@@ -45,7 +45,7 @@ namespace Pachari.Tests
             TextAt(text);
             LayOut();
             bool phone = height < 600;
-            if (phone) { Set("phoneLayout", true); root.AddToClassList("phone"); }
+            if (phone) { Set("phoneLayout", true); root.AddToClassList("phone"); root.RemoveFromClassList("computer"); }
             Call("ShowMusic");
             LayOut();
 

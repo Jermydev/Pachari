@@ -16,6 +16,8 @@ namespace Pachari.UI
         private VisualElement questHead, achievementChoice;
         private string petShown;
 
+        private Image bountySign; // stands before the line about the bounties, which is their heading on a computer
+
         /// <summary>On a computer the act and the count stand at the right of the head, on the phone in the line above the cards.</summary>
         private void PlaceQuestHead()
         {
@@ -28,6 +30,7 @@ namespace Pachari.UI
             {
                 questHead.RemoveFromHierarchy();
                 achievementChoice.RemoveFromHierarchy();
+                bountySign.RemoveFromHierarchy();
                 line.Insert(1, questActBanner);
                 line.Add(questCountLabel);
                 return;
@@ -37,6 +40,7 @@ namespace Pachari.UI
             questHead.Add(questActBanner);
             questHead.Add(questCountLabel);
             line.Insert(0, achievementChoice = Div("quest-views", "quest-views--achievements"));
+            line.Insert(0, bountySign = Signs.Picture(Signs.DailyBounty, "quest-board-line__sign"));
             SoftShade.Behind(line);
         }
 

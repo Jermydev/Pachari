@@ -131,7 +131,7 @@ namespace Pachari.Tests
             Call("RefreshStopAfter");
             var bar = root.Q("stop-after");
             string State() => bar.Q<Label>(className: "stop-after__state").text;
-            Assert.AreEqual(("STOP AFTER", "Off"), (bar.Q<Label>(className: "stop-after__caption").text, State()));
+            Assert.AreEqual(("Stop after", "Off"), (bar.Q<Label>(className: "stop-after__caption").text, State()));
             Call("ShowStopAfter", Call("RunningWork"));
             var window = root.Q("stop-after-window");
             StringAssert.Contains("Now it goes on until you do something else.", Read(window));

@@ -120,7 +120,7 @@ namespace Pachari.Tests
                     var tile = Tile(piece);
                     var texts = Texts(tile);
                     if (known) { CollectionAssert.DoesNotContain(texts, "???", piece); continue; }
-                    CollectionAssert.AreEqual(new[] { "???", "???" }, texts, piece);
+                    CollectionAssert.AreEqual(new[] { "???" }, texts, piece); // and the sign as its picture
                     Assert.IsEmpty(tile.Query<Image>().ToList(), piece);
                     Assert.IsTrue(tile.Q<Label>(className: "sets__name").ClassListContains("unknown-name"), piece);
                     if (set.Kind == SetKind.Items) StringAssert.DoesNotContain(database.FindItem(piece).DisplayName, tile.tooltip, piece);
@@ -128,7 +128,7 @@ namespace Pachari.Tests
             }
             Show("Recipes");
             foreach (var card in root.Q("secret-recipes").Query<Button>().ToList())
-                Assert.AreEqual(2, Texts(card).Count(t => t == "???"), card.name);
+                Assert.AreEqual(1, Texts(card).Count(t => t == "???"), card.name);
         }
 
         // The item card and the right click ask ItemHover: whatever is marked there would be named after all.

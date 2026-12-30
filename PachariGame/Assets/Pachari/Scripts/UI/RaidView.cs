@@ -207,7 +207,7 @@ namespace Pachari.UI
             string giantRules = $"At least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work.";
             if (!onPhone)
             {
-                bossMeta.text = boss.IsGiant ? "All weekend" : $"Level {boss.Level}, {boss.Minutes} minutes";
+                bossMeta.text = boss.IsGiant ? "All weekend" : $"Level {boss.MinimumLevel}, {boss.Minutes} minutes";
                 bossStand.image = PictureOf(boss);
                 ShowWeak(weak, boss.IsGiant ? "Weak to, one after the other, and then again" : "Weak to, while its health goes down");
             }

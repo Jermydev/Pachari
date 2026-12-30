@@ -191,7 +191,7 @@ namespace Pachari.UI
         private void LayOutRidges(VisualElement container, float width)
         {
             var places = container.Children().Where(c => c.ClassListContains("action-card")).ToList();
-            float host = skillDetailHost.layout.height, larger = 1f + LettersLarger;
+            float host = skillDetailHost.contentRect.height, larger = 1f + LettersLarger; // without the frame of the page
             if (places.Count == 0 || float.IsNaN(host) || host <= 0f) return;
             int fit = Mathf.Clamp(Mathf.FloorToInt(width / (PlaceStep * (1f + LettersLarger * .45f))), 1, MostOnARidge);
             int rows = Mathf.CeilToInt(places.Count / (float)fit), inARow = Mathf.CeilToInt(places.Count / (float)rows);
