@@ -310,7 +310,7 @@ flint_chisel | Flint Chisel | runecarving | tool | found | xp 4, speed 3, insigh
 crystal_chisel | Crystal Chisel | runecarving | tool | rare | xp 5, speed 4, again 2 | It hums when the line is right.
 chisel_of_the_first_rune | Chisel of the First Rune | runecarving | tool | legendary | xp 8, speed 5, again 6, double 10 | It has never slipped. Not once.
 glowstone_gloves | Glowstone Gloves | runecarving | accessory | crafted | xp 3, speed 1, yield 4 | Warm hands, straight lines.
-string_of_test_stones | String of Test Stones | runecarving | accessory | found | xp 3, speed 1, yield 3, save 2 | The first one says 'fier'.
+string_of_test_stones | String of Test Stones | runecarving | accessory | found | xp 3, speed 1, yield 3, save 2 | The first one says "fier".
 reading_lens | Reading Lens | runecarving | accessory | rare | xp 4, speed 1, yield 3, gold 10 | Small signs, big words.
 heart_of_the_first_rune | Heart of the First Rune | runecarving | accessory | legendary | xp 6, speed 2, yield 3, finds 90, gold 16, double 12 | Hold it to your ear.
 # For fighting: id | name | combat | slot | rarity | effects | description | level | power | defence
