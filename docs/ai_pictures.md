@@ -340,3 +340,4 @@ All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small 
 ## Painted again on December 29, 2026: item icons (256 px, same names, same .meta files)
 
 - glass, common_fillet, fine_fillet, prized_fillet, emberroot, dawnfruit, duskberry, frostmelon, silverbeet
+- cinderhorn_shard, duskwyrm_shard, galeshriek_shard, mirejaw_shard, nightmaw_shard, tidemother_shard, boglight_wand, elite_boglight_wand, rimecaller, elite_rimecaller (the elite ones also in Resources/Pachari/Gear)
