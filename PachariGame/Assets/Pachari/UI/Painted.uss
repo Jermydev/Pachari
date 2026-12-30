@@ -2243,3 +2243,7 @@
 .computer.larger-text .detail__heading .together > .together__text { font-size: var(--text-14); }
 .computer.text-140 .detail__heading .together > .together__text { font-size: var(--text-13); }
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row__camp-tag { width: 24px; height: 18px; font-size: var(--text-11); }
+/* The music window with larger letters: less air in the head, so that nine songs stay in sight on a low window. */
+.computer.larger-text .music-panel > .music-now { margin-top: 0; }
+.computer.larger-text .music-panel > .music-now > .music-now__mood { margin-bottom: 4px; }
+.computer.larger-text .music-panel > .records-note.music-note { margin: 4px 0 2px 0; }

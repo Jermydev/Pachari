@@ -11,6 +11,9 @@ namespace Pachari.Tests
     /// <summary>Every area and every dungeon has a ground of its own kind, and nobody hangs in the air above it.</summary>
     public sealed class GroundsTests
     {
+        // A boss the story has not come to yet shows a dark picture without a file. Who played last in another test must not decide about that.
+        [SetUp] public void NobodyPlays() => Pachari.Game.StoryNames.For(null);
+
         private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         [Test]
