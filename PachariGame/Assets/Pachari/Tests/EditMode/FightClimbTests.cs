@@ -171,7 +171,8 @@ namespace Pachari.Tests
         {
             Assert.AreEqual(1, FightPay.XpShare(1));
             Assert.AreEqual(1, FightPay.XpShare(8));
-            Assert.AreEqual((1, FightPay.LateXp, FightPay.LateXp), (FightPay.LateShare(45), FightPay.LateShare(55), FightPay.LateShare(99)));
+            Assert.AreEqual(1, FightPay.LateShare(45));
+            foreach (int late in new[] { 55, 99 }) Assert.AreEqual(FightPay.LateXp, FightPay.LateShare(late), 1e-9);
             for (int level = 2; level <= 99; level++)
             {
                 Assert.That(FightPay.XpShare(level) / FightPay.XpShare(level - 1), Is.InRange(.93, 1.07), $"XP {level}");

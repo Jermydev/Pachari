@@ -32,7 +32,7 @@ namespace Pachari.Skills
         // Since crafted weapons are stronger, enemies die quicker. So each one pays a little less gold, and an hour brings as much as before.
         private static readonly (int level, double share)[] QuickerWins =
         {
-            (5, 1), (10, .935), (20, .935), (30, .965), (40, .94), (50, .9), (80, .89)
+            (5, 1), (10, .935), (45, .935), (50, .9), (80, .89)
         };
 
         /// <summary>The same for its gold.</summary>
