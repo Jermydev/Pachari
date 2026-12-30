@@ -239,7 +239,19 @@ namespace Pachari.Game
             foreach (var quest in QuestDefinitions.Where(Runs))
                 foreach (var part in quest.Parts)
                     if (part.Kind == QuestPartKind.Bring && part.TargetId == itemId && quest.ActNumber >= CurrentActNumber) left += LeftOf(quest, part);
-            return left == 0 ? 0 : Math.Max(0, left - (countToGive?.Invoke(itemId) ?? inventory?.Count(itemId) ?? 0));
+            return LackedOf(itemId, left);
+        }
+
+        private long LackedOf(string itemId, long left) => left == 0 ? 0 : Math.Max(0, left - (countToGive?.Invoke(itemId) ?? inventory?.Count(itemId) ?? 0));
+
+        /// <summary>All items with a <see cref="MissingOf"/> above 0. One look at the quests, where asking for every item would be hundreds.</summary>
+        public HashSet<string> MissingItems()
+        {
+            var left = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var quest in QuestDefinitions.Where(Runs))
+                foreach (var part in quest.Parts)
+                    if (part.Kind == QuestPartKind.Bring && quest.ActNumber >= CurrentActNumber) left[part.TargetId] = left.GetValueOrDefault(part.TargetId) + LeftOf(quest, part);
+            return left.Where(item => LackedOf(item.Key, item.Value) > 0).Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
         }
 
         /// <summary>Hands over all the bank has of what the quest still needs, but nothing that is in use. What was given stays given.</summary>

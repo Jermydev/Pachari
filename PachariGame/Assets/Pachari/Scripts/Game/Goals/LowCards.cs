@@ -54,8 +54,7 @@ namespace Pachari.Game
             var wanted = new HashSet<string>(asked ?? Array.Empty<string>(), StringComparer.Ordinal);
             foreach (var request in session.Requests.Own) wanted.Add(request.item);
             foreach (var goal in session.Pins.Goals) if (goal.Kind == GoalKind.Item) wanted.Add(goal.Id);
-            foreach (var quest in session.Quests.Definitions)
-                foreach (var part in quest.Parts) if (session.Quests.MissingOf(part.TargetId) > 0) wanted.Add(part.TargetId);
+            wanted.UnionWith(session.Quests.MissingItems());
             return wanted;
         }
 
