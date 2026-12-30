@@ -148,7 +148,7 @@ namespace Pachari.Game
         private const double SpareForLuck = 1.15;
 
         /// <summary>How many of this potion the last fight takes in this time, by the estimates of the fight and with some to spare. 0 when none are needed.</summary>
-        public long PotionsForTime(ItemDefinition potion, double seconds) => PotionsForTime(potion, seconds, LastFight);
+        public long PotionsForTime(ItemDefinition potion, double seconds) => WithNext(() => PotionsForTime(potion, seconds, LastFight));
 
         private long PotionsForTime(ItemDefinition potion, double seconds, (string style, CombatEnemyDefinition enemy, DungeonDefinition dungeon) fight)
         {

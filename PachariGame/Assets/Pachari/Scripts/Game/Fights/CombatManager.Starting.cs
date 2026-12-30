@@ -21,6 +21,7 @@ namespace Pachari.Game
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = WeaponPlaces.Needed(database, style); Changed?.Invoke(); return false; }
             runner?.Stop();
+            TakeNext();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             float wait = TakeHealthAlong();
             Meet(enemy, wait);
@@ -37,6 +38,7 @@ namespace Pachari.Game
             if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
             FlushPendingLoot(); // there is room for all of it
             runner?.Stop();
+            TakeNext();
             EnterDungeon(dungeon, skillId);
             Haul = NewHaul(dungeon);
             Goals?.Started(WorkGoals.DungeonId(dungeon.Id));
@@ -72,6 +74,7 @@ namespace Pachari.Game
         internal void LeaveForAnotherFight()
         {
             if (!IsActive || CurrentEnemy == null) return;
+            TakeNext();
             if (activeDungeon != null)
             {
                 if (IsBetweenRuns) return; // the next run has not begun
@@ -94,6 +97,7 @@ namespace Pachari.Game
         {
             SaveStances(data);
             SaveTypes(data);
+            SaveNext(data);
             data.onlyWornPotion = !OtherPotions;
             data.lastFightStyle = LastFight.style;
             data.lastFightEnemyId = LastFight.enemy?.Id;
@@ -118,8 +122,16 @@ namespace Pachari.Game
         {
             RestoreStances(data);
             RestoreTypes(data);
+            RestoreNext(data);
             OtherPotions = !data.onlyWornPotion;
             RestoreLastFight(data);
+            bool goesOn = GoOnWith(data);
+            TakeNext(onlyFree: true); // chosen in a raid or a climb, or for a fight that can not go on: nothing of these is saved
+            return goesOn;
+        }
+
+        private bool GoOnWith(SaveData data)
+        {
             if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
             string style2 = ValidStyle(data.fightStyle);
             CombatEnemyDefinition enemy;

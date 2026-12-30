@@ -134,7 +134,8 @@ namespace Pachari.Game
             session.Combat.BetterStyle(floor.Foe, Style, style => CanUse(style) && !session.Combat.CanBeCrushed(floor.Foe, style));
 
         /// <summary>One or two sentences about the floor above, so the player can get ready for it.</summary>
-        public string NextAdvice
+        public string NextAdvice => session.Combat.WithNext(() => AdviceForNext);
+        private string AdviceForNext
         {
             get
             {
@@ -145,7 +146,7 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>On a floor nothing can be changed; in the rest before it everything can.</summary>
+        /// <summary>On a floor nothing changes, and another weapon that is chosen there waits for the next one; in the rest before it everything can be changed.</summary>
         public bool IsFixed => IsRunning && RestLeft <= 0;
 
         /// <summary>Picks the style to go in with, or changes style in the rest between two floors.</summary>
@@ -224,6 +225,7 @@ namespace Pachari.Game
             }
             Fighter.Heal(TowerCatalog.RestHealing + session.Combat.GearPerkFor(Fighter.Style, Pachari.Items.GearPerk.HealAfterWin) / 100.0);
             Begin(number + 1);
+            session.Combat.AfterOtherFight();
             Changed?.Invoke();
         }
 
@@ -262,6 +264,7 @@ namespace Pachari.Game
             session.Combat.ComeBackWith(Fighter.Health);
             Fighter = null;
             running = null;
+            session.Combat.AfterOtherFight();
             Result = climb;
             Ended?.Invoke(climb);
             Changed?.Invoke();

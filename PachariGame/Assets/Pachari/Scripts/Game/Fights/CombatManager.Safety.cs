@@ -144,7 +144,7 @@ namespace Pachari.Game
 
         /// <summary>This potion carries the player through a whole night against this enemy, also with the bad luck of a night.</summary>
         public bool IsStrongEnough(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
-            potion != null && enemy != null && !CanBeCrushed(enemy, style) && MakesUpForBlows(potion, enemy, ValidStyle(style));
+            WithNext(() => potion != null && enemy != null && !CanBeCrushed(enemy, style) && MakesUpForBlows(potion, enemy, ValidStyle(style)));
 
         /// <summary>Strong enough for all blows but the crushing ones.</summary>
         private bool MakesUpForBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
@@ -152,7 +152,7 @@ namespace Pachari.Game
 
         /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs with bad luck.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
-            potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), RunAmmo(dungeon, ValidStyle(styleId)), double.PositiveInfinity).holds;
+            WithNext(() => potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), RunAmmo(dungeon, ValidStyle(styleId)), double.PositiveInfinity).holds);
 
         /// <summary>The same for a screen: tries a few runs on, and answers null as long as it is not known.</summary>
         /// <param name="rest">For the run that goes on now: the arrows or runes only have to last to its end.</param>
@@ -256,7 +256,8 @@ namespace Pachari.Game
             Specials.Version, StanceOf(style), UsesAmmo(style) ? Chosen(style) : DamageTypeOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent, IsOldRule(style));
 
         /// <summary>The potions that are drunk next are too weak for the fight that runs: the player can fall at any time.</summary>
-        public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null
+        public bool PotionTooWeak => WithNext(() => IsPotionTooWeak);
+        private bool IsPotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null
             ? IsStrongEnough(potion, CurrentEnemy, ActiveSkillId)
             // After a new level the runs are tried out again; until then the answer from before stands.
             : IsStrongEnoughSoon(potion, activeDungeon, ActiveSkillId, true) ?? trials[(activeDungeon, ActiveSkillId, potion.Id, RunAmmo(activeDungeon, ActiveSkillId, true)?.Id ?? "")].before ?? true);
@@ -286,7 +287,8 @@ namespace Pachari.Game
         /// The one judgement whether old armour is why this fight is lost: the enemy cuts through it, and neither the potion that is next
         /// nor one that lies in the bank makes up for that. The cards ask it before the fight, the fight page during it and the window after a fall.
         /// </summary>
-        public bool IsLostByOldArmour(CombatEnemyDefinition enemy, string styleId)
+        public bool IsLostByOldArmour(CombatEnemyDefinition enemy, string styleId) => WithNext(() => IsLostByArmour(enemy, styleId));
+        private bool IsLostByArmour(CombatEnemyDefinition enemy, string styleId)
         {
             string style = ValidStyle(styleId);
             if (enemy == null || !IsArmourTooOld(enemy, style) || CanBeCrushed(enemy, style)) return false;
@@ -300,7 +302,7 @@ namespace Pachari.Game
 
         /// <summary>The same for the last fight that was begun.</summary>
         public bool IsLastFightLostByOldArmour =>
-            LastFight.dungeon != null ? IsLostByOldArmour(LastFight.dungeon, LastFight.style) : IsLostByOldArmour(LastFight.enemy, LastFight.style);
+            WithNext(() => LastFight.dungeon != null ? IsLostByOldArmour(LastFight.dungeon, LastFight.style) : IsLostByOldArmour(LastFight.enemy, LastFight.style));
 
 
         // Reads a number of a fight in an area, whatever goes on now.
@@ -320,19 +322,19 @@ namespace Pachari.Game
         /// enough. Going back into that fight would end in a sure fall. Null when all is well, or when there is no potion at all.
         /// </summary>
         public ItemDefinition OnlyWeakPotion =>
-            NextPotion is { } next && !SuitsLastFight(next) && !PotionsInOrder().Any(p => SuitsLastFight(p.potion)) ? next : null;
+            WithNext(() => NextPotion is { } next && !SuitsLastFight(next) && !PotionsInOrder().Any(p => SuitsLastFight(p.potion)) ? next : null);
 
         /// <summary>What a dungeon's card says before the player goes in alone: how well prepared they are and what the weak point is, in words. It never says how
         /// many potions the fight takes; "well prepared" is only said when nobody falls.</summary>
         public (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string styleId) =>
-            WhatToBring(dungeon, ValidStyle(styleId), p => IsStrongEnough(p, dungeon, styleId));
+            WithNext(() => WhatToBring(dungeon, ValidStyle(styleId), p => IsStrongEnough(p, dungeon, styleId)));
 
         /// <summary>The same for the card on the screen, which must not stand still for it: ask again with the next picture until it is known.</summary>
         public (string text, bool isReady) WhatToBringSoon(DungeonDefinition dungeon, string styleId, out bool isKnown)
         {
             string style = ValidStyle(styleId);
             bool known = true;
-            var bring = WhatToBring(dungeon, style, p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false));
+            var bring = WithNext(() => WhatToBring(dungeon, style, p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false)));
             isKnown = known;
             return known ? bring : (TryingOutText, true);
         }
@@ -362,12 +364,12 @@ namespace Pachari.Game
         /// <summary>
         /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows or runes. The card shows it as a warning. Empty when they last.
         /// </summary>
-        public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksAmmo(dungeon, styleId) ? ""
-            : AmmoFor(ValidStyle(styleId)) == null ? InWords($"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage.", styleId) : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
+        public string AmmoWarning(DungeonDefinition dungeon, string styleId) => WithNext(() => !LacksAmmo(dungeon, styleId) ? ""
+            : AmmoFor(ValidStyle(styleId)) == null ? InWords($"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage.", styleId) : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.");
 
         /// <summary>This archer or mage has not enough arrows or runes for a whole run of the dungeon.</summary>
         public bool LacksAmmo(DungeonDefinition dungeon, string styleId) =>
-            dungeon != null && ValidStyle(styleId) is var style && UsesAmmo(style) && !IsOldRule(style) && HasRequiredWeapon(style) && RunAmmo(dungeon, style) == null;
+            WithNext(() => dungeon != null && ValidStyle(styleId) is var style && UsesAmmo(style) && !IsOldRule(style) && HasRequiredWeapon(style) && RunAmmo(dungeon, style) == null);
 
         // Strong enough for it even so.
         private bool IsReadyWithoutAmmo(DungeonDefinition dungeon, string style, RunNeed need, Func<ItemDefinition, bool> isStrong) =>
@@ -394,7 +396,7 @@ namespace Pachari.Game
         private static readonly FightShape[] LongFight = { new() { Seconds = RaidSeconds } };
 
         /// <summary>The same question for the normal blows of a raid boss, or of the enemies of a dungeon done together, as hard as they are at the end of the fight.</summary>
-        public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players) => FallsInGroup(potion, boss, styleId, players) <= RaidRisk;
+        public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players) => WithNext(() => FallsInGroup(potion, boss, styleId, players) <= RaidRisk);
 
         /// <summary>How often this player falls in a fight of ten minutes, in its worst part.</summary>
         internal double FallsInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players)

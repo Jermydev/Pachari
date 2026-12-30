@@ -342,7 +342,8 @@ namespace Pachari.Game
     public sealed partial class CombatManager
     {
         /// <summary>About how many of this enemy the player beats in an hour with this style and the gear they wear.</summary>
-        internal double KillsPerHour(CombatEnemyDefinition enemy, string style)
+        internal double KillsPerHour(CombatEnemyDefinition enemy, string style) => WithNext(() => WinsAnHour(enemy, style));
+        private double WinsAnHour(CombatEnemyDefinition enemy, string style)
         {
             var fight = SpecialForecast.PerEnemy(Specials, false, style, StyleLevel(style), RaidHit(enemy, style) * LuckyHitsOnAverage(style), HitChance(enemy, style), RaidHitSeconds(style),
                 EvasionFor(style) / 100.0, new CombatEnemyFacts(enemy.MaximumHealth, enemy.AttackInterval, enemy.IsBoss), PlayerMaximumHealth);

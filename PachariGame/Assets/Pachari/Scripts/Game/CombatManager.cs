@@ -15,7 +15,7 @@ namespace Pachari.Game
         public const int ItemSafeLevel = 15;
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
-        private readonly EquipmentLoadout equipment;
+        private EquipmentLoadout equipment; // only WithNext ever puts another one in, for as long as it reads
         private readonly SkillDatabase database;
         private readonly System.Action<long> awardGold;
         private readonly ActionRunner runner;
@@ -55,8 +55,8 @@ namespace Pachari.Game
         public WorkGoals Goals;
         private void StopAtGoal(string enemyId)
         {
-            EndFight();
             LastMessage = "Your goal is reached. The fight is over.";
+            EndFight();
             Goals.Finish(WorkGoals.FightId(enemyId));
         }
         private int UpgradeSum(string skillId, UpgradeKind kind) => Upgrades?.Sum(skillId, kind) ?? 0;
@@ -147,9 +147,17 @@ namespace Pachari.Game
             string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
-            if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
+            if (IsInTheFight(owner, slot)) return WaitWith(owner, item);
+            bool isOn = PutOn(owner, slot, item);
+            Changed?.Invoke();
+            return isOn;
+        }
+
+        // The message says what came of it.
+        private bool PutOn(string owner, EquipmentSlot slot, ItemDefinition item)
+        {
             int level = EquipLevel(owner, item);
-            if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
+            if (!MakeRoomInHands(item, out var putAway)) return false;
             bool freesAHand = owner == "melee" && slot == EquipmentSlot.Tool && EquippedBlade.IsTwoHanded() && !item.IsTwoHanded();
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
             if (!equippedItem && putAway != null) TakeBack(putAway);
@@ -158,9 +166,9 @@ namespace Pachari.Game
                 ? shield != null ? $"{item.DisplayName} equipped, and your {shield.DisplayName} with it." : putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
                 : equipment.WearsOnOtherFinger(owner, slot, item.Id) ? $"You wear {item.DisplayName} already. Each ring is worn once."
                 : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
+                : inventory.Count(item.Id) > 0 && database?.FindItem(GetEquippedItemId(owner, slot)) is { } worn ? $"Your bank is full, so you keep your {worn.DisplayName} on."
                 : $"{item.DisplayName} has to be in your bank before you can put it on.";
             if (equippedItem && UsesAmmo(owner) && slot == EquipmentSlot.Tool) TookWeapon?.Invoke(owner);
-            Changed?.Invoke();
             return equippedItem;
         }
 
@@ -172,7 +180,7 @@ namespace Pachari.Game
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
             string owner = EquipmentOwner(slot, skillId);
-            if (IsInTheFight(owner, slot)) { LastMessage = WeaponStaysText; Changed?.Invoke(); return false; }
+            if (IsInTheFight(owner, slot)) { LastMessage = TakeOffLaterText; Changed?.Invoke(); return false; }
             string worn = database?.FindItem(GetEquippedItemId(owner, slot))?.DisplayName;
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
             LastMessage = slot == EquipmentSlot.Potion ? "Your potion slot is empty, so you won't drink when your health gets low." : $"Back in your bank: {worn}.";
@@ -201,7 +209,7 @@ namespace Pachari.Game
             bool waitingForSpace = pendingLoot.Count > 0;
             if (waitingForSpace && !FlushPendingLoot())
             {
-                if (IsActive) { EndFight(); LastMessage = "Your bank is full, so the fight is over. Free a slot for what you found, then fight again."; Changed?.Invoke(); }
+                if (IsActive) { LastMessage = "Your bank is full, so the fight is over. Free a slot for what you found, then fight again."; EndFight(); Changed?.Invoke(); }
                 return;
             }
             if (waitingForSpace)
@@ -221,17 +229,19 @@ namespace Pachari.Game
                 float waited = enemyRespawnRemaining;
                 enemyRespawnRemaining = Mathf.Max(0, enemyRespawnRemaining - deltaSeconds);
                 if (enemyRespawnRemaining > 0) return;
+                string taken = TakeNext(); // before anything of the next enemy is worked out
                 var returningEnemy = queuedRespawnEnemy;
                 queuedRespawnEnemy = null;
                 SpawnEnemy(returningEnemy);
                 LastMessage = RuleHere is { } rule ? $"{returningEnemy.DisplayName} is here. {rule.Name}: {rule.Text}" : $"{returningEnemy.DisplayName} returned. Fight on.";
+                if (taken.Length > 0) LastMessage = $"{taken} {LastMessage}";
                 Changed?.Invoke();
                 // The time left over after the wait goes to the fight, so a long step loses nothing.
                 deltaSeconds -= waited;
                 if (deltaSeconds <= 0) return;
                 potionCooldown = System.Math.Max(potionCooldown, -deltaSeconds); // nothing was drunk while nobody was there
             }
-            if (!HasRequiredWeapon(ActiveSkillId)) { EndFight(); LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); Changed?.Invoke(); return; }
+            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = WeaponPlaces.Needed(database, ActiveSkillId); EndFight(); Changed?.Invoke(); return; }
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             barrier.Recover(deltaSeconds);

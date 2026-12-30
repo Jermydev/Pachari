@@ -135,6 +135,18 @@ namespace Pachari.Items
             Tell(itemId, count);
         }
 
+        /// <summary>The same bank once more, to try something out in it. Nobody hears of what happens there.</summary>
+        internal Inventory Copy()
+        {
+            var copy = new Inventory(Capacity) { SellsOnArrival = SellsOnArrival };
+            foreach (var id in order)
+            {
+                copy.order.Add(id);
+                copy.counts[id] = counts[id];
+            }
+            return copy;
+        }
+
         /// <summary>Removes items if there are enough. Returns false and changes nothing otherwise. Frees the slot at zero.</summary>
         public bool TryRemove(string itemId, long amount)
         {

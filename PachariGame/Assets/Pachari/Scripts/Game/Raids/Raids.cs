@@ -48,7 +48,7 @@ namespace Pachari.Game
         private float hostSilence;
         // The player's part in a fight they left because the host was silent, until it is known how that fight ended.
         private RaidFighter parted;
-        private bool gearChanged;
+        private bool gearChanged, wasFighting;
         private (Items.ItemDefinition arrows, Items.ItemDefinition runes) toldAmmo;
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
@@ -179,6 +179,8 @@ namespace Pachari.Game
             NoticeOpening();
             if (DecidesHere) TickHost(deltaSeconds);
             TickFight(deltaSeconds);
+            if (Fighter == null && wasFighting) session.Combat.AfterOtherFight();
+            wasFighting = Fighter != null;
             TickHeldGifts(deltaSeconds);
             TickDungeon(deltaSeconds);
             // Another kind of arrows or runes, or the last one used, is other gear too.
