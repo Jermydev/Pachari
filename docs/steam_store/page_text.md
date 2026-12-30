@@ -196,7 +196,7 @@ Live-generated AI: **No.**
 | Journal sets and trophies | `ItemSets.cs`, `Trophies.cs` (camp places: banner, post, tree stump) |
 | 15 pets | `Scripts/Game/Companions.cs` |
 | 100 quests, 12 acts, all 16 skills in every four acts | `Scripts/Game/Story/StoryPartOne.cs` to `StoryPartThree.cs`: 42 + 30 + 28 quests, 52 stops; `StoryStopTests.EveryPartOfTheStoryAsksForEverySkill...`, `QuestStoryTests.TheWholeStoryRuns...` (claims all 100) |
-| Each act ends with a fight, acts 4, 8 and 12 with a great one | the quest with `IsActFinal` in each act: Ghelbak, the Lantern Warden, Karn, the Drowned Crown (big), Old Tock, Kester, Hroth, the Burning Man (big), the king on floor 20 of the Endless Tower (act 9), Neferis, the Astral Hydra, Veyra (big); `StoryStopTests.TwelveActsEachEnd...` |
+| Each act ends with a fight, acts 4, 8 and 12 with a great one | the quest with `IsActFinal` in each act: Ghelbak, the Lantern Warden, Karn, the Drowned Crown (big), Old Tock, Kester, Hroth, the Man on Fire (big), the king on floor 20 of the Endless Tower (act 9), Neferis, the Astral Hydra, Veyra (big); `StoryStopTests.TwelveActsEachEnd...` |
 | The story waits until a step is done | `QuestStoryTests`, `StoryStopTests.TheStoryStopsUntilEveryQuestOfTheStopIsClaimed`, `LaterQuestsStayHiddenUntil...` |
 | Story names (Wren, Bramble, Ashe, Tobin, the lamplighter) | `Scripts/Game/Story/StoryTexts.cs` |
 | 70 achievements | the list in [steam_setup.md](../steam_setup.md) |

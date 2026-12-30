@@ -3438,7 +3438,7 @@ MonoBehaviour:
   - id: void_citadel
     displayName: Citadel of the Black Sun
     recommendedLevel: 75
-    description: Defeat the Burning Man to win the Eclipse Coffer.
+    description: Defeat the Man on Fire to win the Eclipse Coffer.
     waves:
     - enemy:
         id: blackguard
@@ -3517,7 +3517,7 @@ MonoBehaviour:
       count: 1
     - enemy:
         id: eclipse_queen
-        displayName: The Burning Man
+        displayName: The Man on Fire
         level: 85
         maximumHealth: 1070
         attackDamage: 32

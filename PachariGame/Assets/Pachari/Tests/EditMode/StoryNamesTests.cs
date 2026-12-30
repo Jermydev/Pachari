@@ -43,7 +43,7 @@ namespace Pachari.Tests
         {
             var lists = EveryList(New()).ToList();
             foreach (string line in lists) StringAssert.DoesNotMatch(@"\bKester\b|\bVeyra\b(?!'s)", line);
-            foreach (string line in lists) StringAssert.DoesNotMatch("Burning Man|Lantern Warden|Black Rider|Lady of the House|Defeat .*(Karn|Hroth|Tock|Neferis|Hydra|Drowned Crown)", line);
+            foreach (string line in lists) StringAssert.DoesNotMatch("Man on Fire|Burning Man|Lantern Warden|Black Rider|Lady of the House|Defeat .*(Karn|Hroth|Tock|Neferis|Hydra|Drowned Crown)", line);
             Assert.GreaterOrEqual(lists.Count(l => l.StartsWith("monster book: ???")), 10);
             Assert.IsTrue(lists.Any(l => l.Contains("Ghelbak")), "the boss of the first act is no secret");
         }
@@ -97,6 +97,21 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The owner's choice of 30 December 2026; the id stays, because it is in the saves.</summary>
+        [Test]
+        public void TheManOnFireHasHisNewNameEverywhere()
+        {
+            var session = New();
+            session.Combat.Records["eclipse_queen"] = 1;
+            var dungeon = database.Dungeons.Single(d => d.Id == "void_citadel");
+            Assert.AreEqual("The Man on Fire", Boss("eclipse_queen").DisplayName);
+            Assert.AreEqual("Defeat the Man on Fire to win the Eclipse Coffer.", dungeon.Description);
+            Assert.AreEqual("The Man on Fire", session.Trophies.Catalog.Find("dungeon.void_citadel").Name);
+            var lists = EveryList(session).ToList();
+            Assert.IsTrue(lists.Any(l => l.Contains("Man on Fire")));
+            foreach (string line in lists) StringAssert.DoesNotContain("Burning Man", line);
+        }
+
         [Test]
         public void WhoeverStandsBeforeAHiddenBossSeesIt()
         {
@@ -108,7 +123,7 @@ namespace Pachari.Tests
             Assert.IsNull(BossRules.ToShow(dungeon, session.Combat), "the citadel is still locked");
             var field = typeof(CombatManager).GetProperty("CurrentEnemy");
             field.SetValue(session.Combat, boss);
-            Assert.AreEqual("The Burning Man", boss.DisplayName);
+            Assert.AreEqual("The Man on Fire", boss.DisplayName);
             Assert.IsNotNull(BossRules.ToShow(dungeon, session.Combat));
             field.SetValue(session.Combat, null);
             Assert.AreEqual("???", boss.DisplayName);
