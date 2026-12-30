@@ -140,7 +140,8 @@ namespace Pachari.UI
                 "woodcutting" => action.RequiredLevel < 35 ? "oakwood" : "forest",
                 "mining" => Species(action) switch
                 {
-                    "stone" or "quartz" or "sand_bucket" or "jade_vein" => "quarry_terraces",
+                    "stone" or "quartz" or "sand_bucket" => "quarry_terraces",
+                    "jade_vein" => "quarry_pink", // the pink Tourmaline
                     "copper_ore" or "topaz_vein" => "quarry_canyon",
                     "emerald_vein" => "quarry_grotto",
                     "coal" => "quarry_lanterns",
