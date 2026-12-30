@@ -110,7 +110,7 @@ mainspring_sabre rare shine wide 24 line 127 150 173 130 215 87 242 13 bright 1 
 coilspring_bow rare metal runs 35 239 240 34 glows 1 .75 .3 .4 bright 1 .93 .7 glints 240 34
 pendulum_staff rare glint wide 17 line 206 69 208 69 glows 1 .75 .3 .45 glints 203 61 strong 1.5 small 1.3
 coral_bow rare glint glows 1 .93 .85 .12 colour 1 .7 .65 bright 1 .97 .93 glints 137 37 28 183 strong 1.5
-elite_cinderknife rare glint wide 34 line 107 153 173 87 250 10 glows 1 .6 .08 .32 colour 1 .36 .05 bright 1 .84 .36 glints 100 158 strong .35 small 1.3
+elite_cinderknife rare glint wide 34 line 107 153 173 87 250 10 glows 1 .6 .08 .32 colour 1 .36 .05 bright 1 .84 .36 glints 100 158 strong .28 small 1.3
 mirejaw_cleaver rare metal glows 1 .8 .5 .4 wide 50 line 109 120 160 77 229 37 bright .9 1 .65 strong .8
 mirejaw_bow rare metal glows 1 .75 .4 .5 runs 36 225 244 35 colour .6 .7 .3 bright .9 1 .65 strong 1
 mirejaw_staff rare glint glows .78 1 .1 .3 colour .3 .7 .05 bright .8 1 .4 glints 193 57 strong 1.9 small 1.3
