@@ -404,6 +404,18 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong);
         }
 
+        // A click on the slot, and then on a piece or a button in the window that opens.
+        private void Pick(string cell, string what)
+        {
+            Click((Button)Cells.Single(e => e.ClassListContains(cell)));
+            Frames(2);
+            var window = root.Q("combat-equipment-picker-items").parent;
+            var choice = window.Query<Button>().ToList().First(b => IsSeen(b) && (b.text == what || b.Query<Label>().ToList().Any(l => l.text == what)));
+            Assert.IsTrue(choice.enabledInHierarchy, what);
+            Click(choice);
+            Frames(2);
+        }
+
         /// <summary>With real clicks on the fight page: chosen, taken back by a click on what is used now, chosen again, and in the hands when the next enemy comes.</summary>
         [Test]
         public void WhatIsChosenInAFightCanBeTakenBackAndCountsForTheNextEnemy()
@@ -416,17 +428,6 @@ namespace Pachari.Tests
                 Frames();
                 Assert.IsTrue(combat.IsActive, combat.LastMessage);
             }
-            void Pick(string cell, string what)
-            {
-                Click((Button)Cells.Single(e => e.ClassListContains(cell)));
-                Frames(2);
-                var window = root.Q("combat-equipment-picker-items").parent;
-                var choice = window.Query<Button>().ToList().First(b => IsSeen(b) && (b.text == what || b.Query<Label>().ToList().Any(l => l.text == what)));
-                Assert.IsTrue(choice.enabledInHierarchy, what);
-                Click(choice);
-                Frames(2);
-            }
-
             // A mage on the wheel.
             var session = Fighter("magic", true);
             session.Combat.TakeType(CombatDamageType.Fire);
@@ -498,6 +499,35 @@ namespace Pachari.Tests
             Assert.AreEqual(maul.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
             Assert.IsTrue(string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool)), "both hands");
             Assert.AreEqual(shields + 1, session.Inventory.Count(shieldHeld), "the shield is in the bank");
+        }
+
+        /// <summary>Nothing was in this hand: then what waits is taken back with "Leave it empty", and it lies in the bank at the next enemy too.</summary>
+        [Test] public void AnEmptyHandCanStayEmpty() => Cases.Run(this);
+        private void AnEmptyHandCanStayEmpty([Values("melee", "defence")] string owner)
+        {
+            Size(1920, 1080);
+            var session = Fighter("melee", false);
+            var combat = session.Combat;
+            var piece = database.FindItem(owner == "melee" ? "iron_sword" : "rootwall");
+            foreach (string hand in new[] { "melee", "defence" }) session.Equipment.Unequip(hand, EquipmentSlot.Tool, session.Inventory);
+            session.Inventory.Set(piece.Id, 1);
+            Assert.IsTrue(combat.StartAreaCombat(database.CombatAreas[0], database.CombatAreas[0].Enemies[0], "melee"), combat.LastMessage);
+            Frames();
+            string cell = owner == "melee" ? "gear-cell--weapon" : "gear-cell--offhand";
+            Pick(cell, piece.DisplayName);
+            Assert.AreSame(piece, combat.NextWeapon(owner));
+            Pick(cell, "Leave it empty");
+            Assert.AreEqual(((ItemDefinition)null, "Your hand stays empty."), (combat.NextWeapon(owner), combat.LastMessage));
+            Assert.IsFalse(IsSeen(root.Q("combat-equipment-modal")), "the window closes");
+            Assert.IsFalse(combat.TakeBack(owner), "nothing waits any more");
+            int enemies = 0;
+            void Count(string _) => enemies++;
+            combat.EnemyDefeated += Count;
+            for (int i = 0; i < 40000 && enemies < 2; i++) combat.Tick(.25f);
+            combat.EnemyDefeated -= Count;
+            Assert.AreEqual(2, enemies, combat.LastMessage);
+            Assert.IsTrue(string.IsNullOrEmpty(session.Equipment.GetItemId(owner, EquipmentSlot.Tool)));
+            Assert.AreEqual(1, session.Inventory.Count(piece.Id));
         }
 
         /// <summary>"Better gear" does not say that a weapon is on while it still waits.</summary>

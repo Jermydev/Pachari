@@ -64,6 +64,18 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>Takes back the weapon or shield that waits: what is in this hand stays there, also when that is nothing.</summary>
+        public bool TakeBack(string owner)
+        {
+            if (NextWeapon(owner) == null) return false;
+            if (WornNow(owner, EquipmentSlot.Tool) is { } held) return TryEquipItem(owner, EquipmentSlot.Tool, held);
+            nextWeapons[HandOf(owner)] = null;
+            NextChanged(null);
+            LastMessage = "Your hand stays empty.";
+            Changed?.Invoke();
+            return true;
+        }
+
         private string NextText(ItemDefinition item, string owner, CombatManager ahead)
         {
             var (now, then) = (EquippedShield, owner == "melee" ? ahead.EquippedShield : EquippedShield);

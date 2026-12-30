@@ -38,7 +38,7 @@ namespace Pachari.UI
             // What it needs is of no use any more once it is worn.
             about.text = worn == null ? "" : string.Join("\n", numbers.Split(" · ").Where(n => !n.Contains(" level ")));
             if (takesOff.parent != takeOff) { takeOff.Clear(); takeOff.Add(takesOff); }
-            takeOff.style.display = worn != null ? DisplayStyle.Flex : DisplayStyle.None;
+            takeOff.style.display = worn != null || takesOff.enabledSelf ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         /// <summary>"Choose a helmet", for the title of the window.</summary>
