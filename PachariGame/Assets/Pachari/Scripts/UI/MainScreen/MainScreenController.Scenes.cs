@@ -26,7 +26,6 @@ namespace Pachari.UI
 
     public partial class MainScreenController
     {
-        private string sceneClass;
         // The picture behind the animals of an area.
         private static string LandscapeOf(string area) => area switch { "Pasture" => "pasture", "Wetlands" => "marsh", "Highlands" => "peaks", "Caldera" => "caldera", _ => "forest" };
 
@@ -65,13 +64,30 @@ namespace Pachari.UI
             });
         }
 
+        /// <summary>
+        /// The parts that look different on every skill. The page around them does not get these classes: Unity then matches the styles of all below it again,
+        /// and the whole fight page lies there too, seen or not (13 ms on every change of the page).
+        /// </summary>
+        private IEnumerable<VisualElement> PlaceParts => new[] { skillDetail, gatherPanel }.Where(part => part != null);
+
+        private void StylePlaceParts(SkillDefinition skill)
+        {
+            var parts = PlaceParts.Append(skillBackdrop);
+            if (IsCombatSkill(skill.Id)) parts = new[] { skillBackdrop }; // the others are hidden there, and keep what they had
+            string scene = "scene-" + skill.Id;
+            foreach (var part in parts)
+            {
+                if (part == null || part.ClassListContains(scene)) continue;
+                foreach (string old in part.GetClasses().Where(c => c.StartsWith("scene-")).ToList()) part.RemoveFromClassList(old);
+                part.AddToClassList(scene);
+            }
+        }
+
         private void StyleSkillScene(SkillDefinition skill)
         {
             if (skill.Id != "fishing") RemoveFishingHeaderWaters();
             KeepScrollOf(skill);
-            if (sceneClass != null) skillDetailHost.RemoveFromClassList(sceneClass);
-            sceneClass = "scene-" + skill.Id;
-            skillDetailHost.AddToClassList(sceneClass);
+            StylePlaceParts(skill);
             var title = actionsSection.Q<Label>(className: "section-title");
             if (title != null) title.text = skill.Id switch
             {

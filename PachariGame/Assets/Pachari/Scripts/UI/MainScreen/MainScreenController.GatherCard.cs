@@ -71,14 +71,18 @@ namespace Pachari.UI
             if (panel.style.top != top) panel.style.top = top;
         }
 
+        private bool isPlacePage;
+
         // Called with the cards of the page.
         private void RefreshGatherCard()
         {
             if (gatherPanel == null) return;
             bool has = HasGatherCard, open = has || HasRecipes || !phoneLayout && selected?.Id is "fishing" or "farming"; // the painting is the ground of the page
-            if (open != skillDetailHost.ClassListContains("skill-detail-host--place"))
+            if (selected != null && !IsCombatSkill(selected.Id))
+                foreach (var part in PlaceParts) part.EnableInClassList("skill-detail-host--place", open);
+            if (open != isPlacePage)
             {
-                skillDetailHost.EnableInClassList("skill-detail-host--place", open);
+                isPlacePage = open;
                 RefreshNextGoal(true); // it stands elsewhere on these pages
             }
             SetDisplay(gatherPanel, has);
